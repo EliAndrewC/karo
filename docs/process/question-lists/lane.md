@@ -25,6 +25,7 @@ naming what you saw, and go on. **DEEPER WHEN** says what sends you further, and
 | 8 | Is each check at the right stage, and run again only for what a fix touched? | yes | yes | no | yes |
 | 9 | What does it add to the time a change takes to land? | yes | yes | no | yes |
 | 10 | What will show whether it works, and when do we look? | yes | yes | no | yes |
+| 11 | What would someone who sees only its words take to be so? | yes | yes | yes | yes |
 
 The lane's log is `lane.jsonl`, and its list of repairs `repairs.jsonl`, both in `karo-lane/` under the repository's shared git directory.
 The lane's own tests, which run its real steps on a small made-up repository, are in `rust/gate/crates/lane_flow/src/flow/tests/`; the
@@ -171,6 +172,21 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
 - **What happened**: when the GM went back to check, some safeguards had caught nothing and slowed everything.
 - **It would have caught**: those safeguards, at the first date set for them.
 - **From**: RN-001, RN-002, RN-009, RN-013, RN-015, RN-020, RN-029, RN-032, RN-136. Answers RN-032.
+
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+## 11. What would someone who sees only its words take to be so?
+
+This is about any words a tool shows a person: the status line, a notice, a report.
+
+- **SETTLED BY**: the words as they come out, quoted, for each state they are shown in, a stop and a wait among them. For each, one sentence:
+  what someone who sees only these words would take to be the case, and whether it is so. Where something is wrong, also whether they say
+  what it is, and whether the reader has to do anything. Work that shows nobody any words says so, and that is all.
+- **DEEPER WHEN**: a reader would take something that is not so, two states read the same, or they would have to ask. Then mend the words,
+  and lay them beside each state again. A report for the GM is also held to [the rules for reports](../REPORT_TO_GM_READS_ALONE/CLAUDE.md).
+- **What happened**: on 2026-12-29 the status line said that builder place b7 was empty, which read as a free place. It held a task whose
+  builder had stopped to wait for another landing, and the GM asked what the line was telling them (S2848 mended it).
+- **It would have caught**: that line, if a builder that stops to wait was among the states looked at.
+- **From**: row 46 of `make question-misses` (S3015), after the trial.
 
 # Tried on five past cases
 

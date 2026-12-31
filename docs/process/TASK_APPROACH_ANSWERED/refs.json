@@ -664,10 +664,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "TASK_APPROACH_ANSWERED.map_work_questioned"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
     },
     {
@@ -677,10 +673,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "TASK_APPROACH_ANSWERED.one_section_a_gate"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "TASK_APPROACH_ANSWERED.property_traced"
     },
     {
       "file": "docs/process/claims-index.json",

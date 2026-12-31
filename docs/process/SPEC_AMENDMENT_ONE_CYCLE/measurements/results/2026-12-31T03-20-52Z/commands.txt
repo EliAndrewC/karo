@@ -1,0 +1,19 @@
+The commands behind results.md, run 2026-12-31 from the session transcripts of this machine (~/.claude/projects).
+
+The scripts are those of ../2026-12-25T20-03-59Z/commands.txt, split at its `=== <name>` lines, with these changes:
+
+- steps.sh 40 > steps.tsv: as it stands. The steps.tsv beside this file is its two runs: 531 is agent-adda34a359b51180d, 532's first cycle
+  agent-a5cd180065078ae93.
+- table.py: reads that file, and every run in place of the first ten. It ends a run at its last step, so it gives 26.3 for 532 (its filing in it)
+  and 14.4 for 531 (its cycle alone); the ends below are used instead. It stops with an error at a run with no step.
+- draft.py: its glob replaced by the two drafters, ac5704d4e98b712f2 (531) and a62e010a31c5ffc6f (532).
+
+The ends, read from the transcripts:
+- 531: the steps after the cycle are the session's own dispatches, in the same subagents folder: a2f0d0019997856bd (plan review 2),
+  a11a3efd38e1aeaae and a3f22db102f399018 (arbiter, T01 and T02), ab3d803c8956bf0ea (the spec, on the GM's late words). First and last timestamp of each.
+- 532: a37b3f54b51491e32 (plan review 2), its reply read at 15:04:35Z; the cycle's last message 15:16:12Z.
+- "No agent at work": the span less the union of the steps' spans.
+
+Sizes: git cat-file -s <commit>:<path>, at c3aec0d37aa, 1e836463754 and 29259da3ebf for 531; 760c576ff9f, a4251697f80 and 515344614ed for 532.
+Verdicts: /karo/.git/karo-spec-cycle/{525,531,532}-*, and the last message of each review agent under
+~/.claude/projects/-diagram--worktrees-{b1,b2,b3,b6,b13}/*/subagents/. Builders' runs: "builder-ended" in /karo/.git/builder-pool.log.

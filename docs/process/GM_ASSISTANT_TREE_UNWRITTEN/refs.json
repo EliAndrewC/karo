@@ -165,10 +165,6 @@
       "rule": "GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass"
     },
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.two_routes"
-    },
-    {
       "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
       "rule": "GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only"
     },

@@ -1244,10 +1244,6 @@
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "TASK_TICK_BRANCH.waits_read_develop"
-    },
-    {
       "file": "docs/process/worktrees/part-5.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },

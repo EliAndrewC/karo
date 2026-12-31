@@ -171,6 +171,10 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3009"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "477 T96"
     },
     {
@@ -224,6 +228,14 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "530 T23"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "532 T40"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "532 T83"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
@@ -440,6 +452,78 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T14-04-48Z/calibration.txt",
       "name": "530 T23"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2016"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2073"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2088"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2174"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2192"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2371"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2880"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2883"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S2984"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S3103"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "S3170"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "477 T358"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "479 T14"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "479 T29"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "483 T26"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "530 T23"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "532 T71"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-31T03-22-00Z/calibration.txt",
+      "name": "532 T83"
     }
   ],
   "rules": [
@@ -457,15 +541,7 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "REVIEWER_CALIBRATION.remeasured"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEWER_CALIBRATION.unread_said"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",

@@ -87,3 +87,16 @@
 - **Rejected**: a `make` command that writes the entry: S2955 declined it, and its words have to be the builder's in any case.
 - **Measurements**: `measurements/2026-12-30/s3147-entry-form/results.md`.
 - **Reopens**: a third or more of the builders shown the form still running `tail` on a history: then they read it for something else.
+
+## The changes read at 793 with a cost: nothing moved but the line (2026-12-31, S3009)
+
+- **Weighed**: the reading that the first twenty set for a hundred (`history/05.md`), owed at 793: the trigger moved, taken out,
+  or a rule changed on what it shows.
+- **Taken**: no rule changed. The six take 5.0% of the tokens, at their line of 5% and under twice it; of 188 blocks with a
+  verdict after them 182 were borne out. 39.1% of changes are tried again against a line of 10%: a miss, which the first twenty
+  showed already. The `figure` trigger moves to above 1599, about twice the count now (GUESS).
+- **Rejected**: a first question that asks for the right checklist: it is the reason of no repeat.
+- **Rejected**: the trigger taken out: the blocks cost 451.6M tokens of reviews, which is worth reading again.
+- **Measurements**:
+  - `measurements/results/2026-12-31T03-22-00Z/results.md` (`measurements.jsonl` line 1): the reading's figures, set beside the first twenty's; no reply was read by hand.
+- **Reopens**: a block that a later entry finds wrong, or the six past 10% of the tokens.

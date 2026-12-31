@@ -11,7 +11,7 @@ On a question's **From** line, `RN-<number>` says where the question came from, 
 only where it does.
 
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at -->
-These lists are asked of new work. What stood before them is looked at every 30 days, by that rule.
+These lists are asked of new work. What stood before them is looked at every 30 days, by that rule, which asks question 3 of `aim.md` of it.
 
 `make question-misses` prints what the GM had to correct himself, and the question of these lists that should have caught it: read a
 question's rows before you reword it.
@@ -20,11 +20,12 @@ question's rows before you reword it.
 - `aim.md` - the four questions every task is asked first, whatever its types: is the complaint right, is the thing counted right, does the
   change hide the fault, what is it for and what would its limits hide. Written from the GM's words (S1783, S3097); they have not read the page.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
-- `measurements.md` - the eleven questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
+- `measurements.md` - the eleven questions for a measurement or a measuring tool, and which a quick count, a message to the GM or a trial only proposed answers.
 - `measurements-tried.md` - that list tried on paper on five past cases, and what it missed: when you change one of its questions.
-- `task-handling.md` - the ten questions for work on how tasks are filed, kept, ranked and given to a builder, by the kind of change;
+- `task-handling.md` - the eleven questions for work on how tasks are filed, kept, ranked and given to a builder, by the kind of change;
   written after the sign-off (S1095), so the GM has not read it yet.
-- `lane.md` - the ten questions for the lane, and which of them a new, a changed, a mended or a standing part of it answers. Written on
+- `task-handling-tried.md` - that list tried on paper on seven past cases, and what it missed: when you change one of its questions.
+- `lane.md` - the eleven questions for the lane, and which of them a new, a changed, a mended or a standing part of it answers. Written on
   2026-12-25 (S1094), after the sign-off: the GM has not gone through it.
 - `checks.md` - the twelve questions for a new, changed or standing check and for a test, and which a small change answers (not yet seen by the GM).
 - `moves.md` - the eight questions for a thing moved, renamed, split or deleted, and which of them each kind of move answers. Written

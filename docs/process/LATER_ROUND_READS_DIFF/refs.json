@@ -370,6 +370,10 @@
       "rule": "LATER_ROUND_READS_DIFF.changes_read_alone"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "LATER_ROUND_READS_DIFF.changes_read_alone"
     },
@@ -396,10 +400,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "LATER_ROUND_READS_DIFF.spent_when_sent"
     },
     {
       "file": "docs/process/claims-index.json",

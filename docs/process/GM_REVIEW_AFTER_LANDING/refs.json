@@ -499,10 +499,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "GM_REVIEW_AFTER_LANDING.decisions_listed_first"
     },
     {

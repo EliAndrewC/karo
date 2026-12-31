@@ -111,3 +111,14 @@
 - **Rejected**: a branch guessed from the project's name or its coordinator's tree: that tree is `coordinator` in both, which is our branch.
 - **Rejected**: a repository for each project: the GM alone can make one, and a branch parts them as well.
 - **Reopens**: a project's state on another's branch, or a project worked for a day whose pushes say `skipped`.
+
+## A project's own guard suites run beside the tools' (2026-12-30, S2839)
+
+- **Weighed**: a further attempt after S2834, not enough because it left `make hooks-test` starting `tests/hooks/hookrun.sh` from the tree's top, which a
+  project without tools does not hold, and a kept build held no `tests/` either. **The cause**: the suites were written when one tree held all.
+- **Taken**: `running_build_named`, unchanged: a kept build holds `tests/hooks`, and in such a project the suites run in a scratch world, its own files
+  linked with the tools' beside them. The tools are told the project's tree: untold, the kept guard answered for ours, and refused nothing.
+  In a copy of the map project 16 of 17 suites are green; `test-page-session.sh` is that project's S2849.
+- **Rejected**: links to the tools laid in the project's own tree: a run cut short leaves them, and they stand in its status.
+- **Rejected**: every suite and `hookrun.sh` taught two roots: the paths are in each suite, the project's own among them.
+- **Reopens**: a suite green in the tools' tree and red in a project for a file the world lacks.

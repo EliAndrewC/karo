@@ -473,6 +473,10 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-30/s2729-unbroken/results.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
@@ -671,6 +675,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1839"
     },
     {
@@ -740,6 +748,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2633"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S3009"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1464,6 +1476,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "533 T12"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
+      "name": "S1766"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
@@ -4458,6 +4474,14 @@
       "name": "483 T46"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/results/2026-12-31T03-22-00Z/results.md",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/results/2026-12-31T03-22-00Z/results.md",
+      "name": "S3009"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
       "name": "docs/process/audits/building-before-review-clears.md"
     },
@@ -4614,6 +4638,10 @@
     {
       "file": "docs/process/audits/build-half-at-hand-in.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -78,6 +78,7 @@
     "docs/process/TASK_ID_FROM_ONE_WRITER/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/claims-index.json",
     "rust/gate/crates/arbiter/src/arbiter/filed.rs",
     "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
@@ -313,6 +314,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c5.md",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.lock_per_tree"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/filed.rs",

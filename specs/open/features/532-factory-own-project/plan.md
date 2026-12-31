@@ -96,28 +96,4 @@ Python project proves it afterwards (D18).
 
 T29 is withdrawn (D11). T46 and T47, filed twice, were withdrawn too. T12 is at work; T18, T19, T20, T38 and T42 are the next that can start.
 
-<!-- plan-archive: T21 to T71 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->
-
-### T40 repair r777 (the hook suites red since the project split)
-
-**Small change.** The move took the map project's programs, guards and commands out of karo, and `hooks-changed` came back into the correctness tier only on 2026-12-30 (15064c4106), so 16 suites and three checks met it at once in check-5012. Four faults were real and are mended at their cause: `gate-write-hooks` let a commit through where the gate had noted no snapshot (`unseen` now answers false there); `state-sync.sh` asked `karo-gate record merge-answers`, which left, so it merges the answers itself (`merge_answers`); `tools_unknown` asked git inside a merge driver, whose GIT_DIR names another repository, so promotion's check tree ran no merge driver; `.settings/project/names.toml` is compiled into the tools and was in no key. The held target `maps` becomes the project's own list `verdict-runs`. The rest is the suites': cases of what left are dropped, `test-review-gate.sh` answers for the project by a stand-in, `project-tools` is on the roster, pipes into an early-exit `grep` are here-strings. `test-karo-gate.2.sh` and `.3.sh` tested the map project's `record` and `embed` alone and are deleted here.
-
-**Aims.** (1) Yes: each red was seen in `/karo/.git/karo-lane/attempts/check-5012.log`, and each suite named there runs green in this tree. (2) A suite counts what it drives; most drove programs that karo no longer holds, a wrong outcome of the suite, and the four faults above are wrong outcomes of the tools. (3) The suites run at every promotion again, so the next command or guard that leaves is met by its own landing. (4) So that promotion can run again after `F532.T40`; it adds no limit.
-
-### T40 repair r779 (two cases of the feature-approval suite red since a tree with no launcher is asked about through the running build)
-
-**Small change.** e398944209 has `karo_os::kept_build::launcher` answer with the running build's launcher where a tree has no `scripts/gates/karo-gate.sh`. The suite's fixture had none, and that was how its two 477 T14 and T15 cases made the close check of a feature whose one open box is the GM's go unanswered; it is now answered, so the feature reads open and the added task passes. The guard is right and stays: the fixture gets a launcher that exits 127, left out of its commits. The cause is a test resting on a missing file to mean no answer. The correctness tier's other suites were green, so no other case fails on it.
-
-**Aims.** (1) Yes: both cases are red in `/karo/.git/karo-lane/attempts/check-5021.log` and green in this tree. (2) It counts nothing; one fixture lacked a launcher. (3) The fixture now states the unanswered check itself.
-
-### T40 repair r782 (three hook suites red on develop)
-
-**Small change.** One cause for two of the three: the move took programs of the map project out of karo and left what named them. `stall-watchdog-hooks`: `page-session` is now a command its project hands over, run by the project's own program (`karo-maps-commands`), so the suite could start no runner here - and the watchdog, which asked for the name `karo-gate`, would have told a queue in its usage-limit wait that it had stalled. `runs_queue` no longer asks the program's name, only the exact command line and run log; the suite's runner is a stand-in with that command line, waited for 30 s at most, not 5 minutes. `layout-world`: section 3 drove `new-file-hooks`, which left; it is dropped. `foreground-hooks`: S3099 reworded the filing's notice (`its end wakes you neither way`) and its suite kept the old words; it asks for the new. The other sites were looked for: every guard and gate command that `tests/hooks/` names was checked against what stands, and no other suite runs one that left.
-
-**Aims.** (1) Yes: each red was seen in `/karo/.git/karo-lane/attempts/check-5045.log`, and each suite runs green in this tree. (2) A suite counts what it drives; two drove programs that karo no longer holds, and the exemption's miss is a wrong outcome of the tool, shown first by its unit test failing on the old code. (3) The exemption holds for any project's program, so the next renamed one needs no change here. (4) So that promotion runs again and a queue that waits on its usage limit is not nudged; its limits, a live process and a retry line under its wait plus five minutes (`retry_wait_exempt`), would hide a queue hung inside that wait until those minutes end.
-
-### T40 repair r783 (two hand-in tests of `lane_flow` red on develop)
-
-**Small change.** S3111 (30eca948c9) has a filing owe a description, and a late note split off a task's file carry a short title with its words in the description. It mended the tests of the crates it changed; two in `rust/gate/crates/lane_flow/src/flow/tests/hand_in.rs`, a crate it did not touch, still filed a title alone and looked for the note's words in the title. The code is right and stays: the first test now files both parts, and each looks for the title and the description in the task's file. The other sites were looked for: every test that calls `task_add` directly or folds a note was read or run, and none keeps the old form.
-
-**Aims.** (1) Yes: both reds were seen in `/karo/.git/karo-lane/attempts/check-5046.log`, and both tests are green in this tree. (2) It counts nothing; two tests kept a form that a filing refuses. (3) Each test now holds the two parts as a task's file has them. (4) So that promotion runs again; it adds no limit.
+<!-- plan-archive: T21 to T40 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->

@@ -305,10 +305,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "BUILDER_STOPS_READY_TO_LAND.cap_passes"
     },
     {

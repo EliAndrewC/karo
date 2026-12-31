@@ -282,35 +282,7 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "STALE_TERMS_SEARCHED.criterion_left_behind"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "STALE_TERMS_SEARCHED.old_value_beside_subject"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "STALE_TERMS_SEARCHED.records_not_searched"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "STALE_TERMS_SEARCHED.rewritten_line_spared"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "STALE_TERMS_SEARCHED.subject_in_its_sense"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
     },
     {
       "file": "rust/gate/crates/spec_files/src/stale_terms.rs",

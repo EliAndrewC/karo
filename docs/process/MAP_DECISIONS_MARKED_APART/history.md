@@ -1,3 +1,13 @@
+## 2026-12-30: A citation of a decision that another project holds is no claim here (F532.T28)
+
+- **Weighed**: a further attempt after S2950, not enough because other: it let such a citation pass `check process-idents` by a list, and left the claims, which do not read that list. They took each one for a claim of
+  this repository, owed a check against a decision whose text is not here, and wrote the map project's decision into the index.
+- **Taken**: the claims read `.settings/project/decisions-elsewhere.json` too. A decision on it is left out of what a claim cites, and a citation of nothing else is no claim. One on no list and with no folder is still told.
+- **Taken**: let go: nobody judges whether the code here still follows the map project's decision that it cites. The two repositories stand apart, and a judge here has no text to read.
+- **Taken**: `refs.json` and `docs/generated/make-targets.html` stay as they are: the first is made of files this repository tracks and names no path of the other's, the second repeats the make files' own words, written by hand.
+- **Rejected**: every citation with no folder here passed over: a decision's name written wrong would go unseen in the claims.
+- **Reopens**: a row of `docs/process/claims-index.json`, written after this, that names a decision with no folder here, 1 at a look.
+
 ## 2026-12-29: A push, a landing and a sync-in ask the project for what only a project has (S2936)
 
 - **Weighed**: a further attempt after S2837 and S2932, not enough because other: S2837 mended the Rust tests and S2932 one hook suite, and left the push itself asking for the map

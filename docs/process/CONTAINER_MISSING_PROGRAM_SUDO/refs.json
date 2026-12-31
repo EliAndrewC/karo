@@ -94,10 +94,6 @@
   "rules": [
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder"
     },
     {

@@ -88,3 +88,12 @@ So formatting and tests, which the GM's message names as a pair, cannot start to
 
 Question 9's case, moved here on 2026-12-30 (S2758): the GM says that a report ranked by size drops savings of 3%. The question would have caught
 little of that by itself; question 4 needs it.
+
+# Cases of questions 1, 5 and 12, two of them moved here to make room (2026-12-30, S2759)
+
+- The session named the fixed cost of a task as the main problem. It was 11 to 16% of the time. Question 1 would have caught that claim, when it was made.
+- One idea would have helped 3 more of 258 cases. Five others saved under a second a run. Question 5 would have caught all six.
+- On 2026-12-26 the session called 10 minutes reasonable for a 4-line change, having trimmed each of today's steps and added them up. Worked out
+  from what the change needs it came to about 3. On 2026-12-28 it filed a check's goal as under a second, which was the GM's own expectation
+  (rows 3 and 24 of `make question-misses`). Question 12 forbade the first already, but was asked only in a task's file, after the goal was named.
+  It is now asked where the goal is first set.

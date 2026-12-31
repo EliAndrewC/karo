@@ -108,39 +108,11 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.edited_by_tool"
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
     },
     {
       "file": "docs/process/efficiency-tooling/part-4.md",

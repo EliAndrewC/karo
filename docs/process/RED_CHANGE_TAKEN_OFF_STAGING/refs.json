@@ -97,6 +97,8 @@
     "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
     "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history/02.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
@@ -357,6 +359,10 @@
     {
       "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert.rs",

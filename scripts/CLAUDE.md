@@ -32,4 +32,5 @@ stand in the files its `scripts/make/project.mk` names; every other target is th
 The launcher there builds the project's drawing engines in the tree that asks, from that tree's code.
 
 Each guard's suite is `tests/hooks/test-<guard>.sh`, run by `make hooks-test`, which fails a guard that has none; the commands the
-suites replay are in `tests/hooks/fixtures/`.
+suites replay are in `tests/hooks/fixtures/`. In a project with no tools of its own the target runs that project's suites alone, the tools'
+runner and helpers laid beside them (`gates/project-suites.sh`).
