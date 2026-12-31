@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::take::{counted, take, World, DONE};
 use super::*;
-use crate::checks::tests::{git, held, put, repo};
+use crate::checks::tests::{git, held, put};
 
 const AT: &str = "docs/process/SOME_RULE/ident.json";
 const RECORDS: &str = "docs/process/SOME_RULE/measurements/looks.jsonl";
@@ -32,7 +32,7 @@ pub(super) fn trigger(task: &str) -> Value {
 
 // A repository whose `develop` was promoted at T0 with the triggers `all`, `staging` beside it.
 pub(super) fn world(tag: &str, all: &[Value]) -> TempDir {
-    world_in(repo(tag), all)
+    world_in(held(tag), all)
 }
 
 // [`world`] in the new repository `dir`, which may be one held in memory (`held`) for what asks git nothing through another program (`timeout`).

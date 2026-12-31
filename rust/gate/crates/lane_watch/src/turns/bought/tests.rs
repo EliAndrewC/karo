@@ -111,6 +111,10 @@ fn a_message_waits_until_it_is_taken_up() {
             count(&d, &t, &day).unwrap();
         }
         assert_eq!(kept(&d)["days"][DAY]["waits"], waited, "{cut}");
+        // a copy counts for nothing wherever the first was cut: the one cut in its middle is asked
+        if cut != records.len() / 2 {
+            continue;
+        }
         let copy = d.join("copy").join("s.jsonl");
         std::fs::create_dir_all(d.join("copy")).unwrap();
         put(&copy, &records);

@@ -7,6 +7,7 @@ use serde_json::json;
 
 use super::{
     take, watch, why, Bounds, Guard, Why, AGAIN_S, DOWN_S, HAND_S, LAST_S, LOCK, LOG, NEXT, POLL_S,
+    QUIET_MOST_MIN,
 };
 use crate::lane_wake::watchdog::{record, see};
 use crate::lane_wake::WATCHDOG_LOCK;
@@ -126,8 +127,9 @@ fn a_stop_on_the_gm_s_word_stands_till_the_scheduler_is_on_or_work_waits() {
     };
     let now = karo_os::iso::now();
     stop(now, true);
-    // most of a day with nothing waiting
-    assert_eq!(guard(&common, (now, now + 72_000.0), None, QUIET), None);
+    // past the longest time a stop may name, by an hour of looks, with nothing waiting
+    let past = (QUIET_MOST_MIN + 60.0) * 60.0;
+    assert_eq!(guard(&common, (now, now + past), None, QUIET), None);
     // the same stop with no words of theirs speaks at its time
     stop(now, false);
     let (at, _) = guard(&common, (now, 9e9), None, QUIET).unwrap();

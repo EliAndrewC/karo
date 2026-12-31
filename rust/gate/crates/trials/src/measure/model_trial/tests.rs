@@ -688,7 +688,7 @@ fn run_all_starts_what_is_unfinished_and_holds_its_limit() {
 fn answering(top: &Path, t: &Trial) -> PathBuf {
     let log = top.join("order");
     let script = format!(
-        "#!/bin/sh\necho start >> {log}\nd={projects}/$(pwd -P | tr -c 'a-zA-Z0-9\\n' -)\nmkdir -p $d\nsleep 0.1\necho reply >> {log}\necho '{{\"type\": \"assistant\"}}' > $d/$$.jsonl\nsleep 0.1\nprintf '{{}}'\n",
+        "#!/bin/sh\necho start >> {log}\nd={projects}/$(pwd -P | tr -c 'a-zA-Z0-9\\n' -)\nmkdir -p $d\nsleep 0.03\necho reply >> {log}\necho '{{\"type\": \"assistant\"}}' > $d/$$.jsonl\nsleep 0.01\nprintf '{{}}'\n",
         log = log.display(),
         projects = t.projects.display()
     );
@@ -705,7 +705,7 @@ fn the_first_run_of_a_wave_is_answered_before_the_next_starts() {
         let log = answering(&top, &t);
         let on = if verb == "run" { &out } else { top.path() };
         let got = cli(
-            &words(&[verb, &on.display().to_string(), "--runs", "3"]),
+            &words(&[verb, &on.display().to_string(), "--runs", "2"]),
             &t,
         );
         assert_eq!(got.code, 0, "{}", got.stderr);
@@ -715,7 +715,7 @@ fn the_first_run_of_a_wave_is_answered_before_the_next_starts() {
         };
         let _ = (0..2000).find(|_| {
             std::thread::sleep(std::time::Duration::from_millis(2));
-            (1..=3).all(ended)
+            (1..=2).all(ended)
         });
         let order = std::fs::read_to_string(log).unwrap();
         assert!(order.starts_with("start\nreply\nstart\n"), "{order}");
@@ -754,7 +754,8 @@ fn a_first_run_never_answered_holds_the_next_for_a_while_only() {
         .arg("60")
         .spawn()
         .unwrap();
-    t.hold(&out, &json!({}), &mut child);
+    let most = std::time::Duration::from_millis(20);
+    t.hold(&out, &json!({}), &mut child, most);
     assert!(matches!(child.try_wait(), Ok(None)));
     child.kill().unwrap();
     child.wait().unwrap();

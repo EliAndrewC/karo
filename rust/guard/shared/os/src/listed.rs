@@ -263,7 +263,7 @@ pub fn told_in_hook(
         .transpose()
 }
 
-// [`told_in_hook`] for a caller that must go on: the program is ended after `limit` seconds, and that is a failure.
+// [`told_in_hook`] for a caller that must go on: the program is ended after `limit` seconds, a part of one too, and that is a failure.
 //
 // # Errors
 // As [`told_in_hook`]'s, or the program gave no answer in that time.
@@ -271,8 +271,9 @@ pub fn told_within(
     root: &Path,
     listed: (&str, &str),
     input: &str,
-    limit: u32,
+    limit: impl Into<f64>,
 ) -> Result<Option<String>, String> {
+    let limit = limit.into();
     let Some(one) = listed::line(root, listed.0, listed.1)? else {
         return Ok(None);
     };
@@ -285,7 +286,7 @@ pub fn told_within(
 }
 
 // `asked` as `timeout` starts it, ended with its process group after `limit` seconds and killed where it stays 10 s more.
-fn ended_after(asked: &Command, limit: u32) -> Command {
+fn ended_after(asked: &Command, limit: f64) -> Command {
     let mut bounded = Command::new("timeout");
     let limit = limit.to_string();
     bounded.args(["--kill-after=10", &limit]);

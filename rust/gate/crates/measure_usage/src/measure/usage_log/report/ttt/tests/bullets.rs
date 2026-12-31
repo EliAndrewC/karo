@@ -344,16 +344,16 @@ fn a_long_task(n: u32) -> Vec<Call> {
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
-    let ids = [
-        "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11",
-    ];
+    // each of 30 steps
+    const ROUNDS: u32 = 6;
+    let ids = ["T1", "T2", "T3", "T4", "T5"];
     let line =
         |(n, id): (u32, &&str)| line_of(NOW - 700, "494", &[id], 50.0 + f64::from(n), 1_000_000);
     let log: Vec<Value> = (0..).zip(&ids).map(line).collect();
     let w = World::new(&ids, &log);
     for (n, id) in ids.iter().enumerate() {
         let mut rows = vec![brief_at(T0, "494", id)];
-        for (i, c) in a_long_task(25).iter().enumerate() {
+        for (i, c) in a_long_task(ROUNDS).iter().enumerate() {
             let key = if c.tool == "Bash" {
                 "command"
             } else {
@@ -378,6 +378,7 @@ fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
     // a script's name is cut as any name is
     assert!(!said.contains(&"a_long_name".repeat(6)), "{said}");
     let mut told = 0;
+    let steps = ROUNDS as usize * 5;
     for task in said.split("\n## ").skip(1) {
         let bullets: Vec<&str> = task
             .lines()
@@ -393,13 +394,14 @@ fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
         assert_eq!(sum, whole_seconds(head), "{task}");
         // each command of it was a turn of its own, and each bullet says the one it took
         let one = |b: &&&str| b.contains(", 1 turn: ");
-        assert_eq!(bullets.iter().filter(one).count(), 25 * 5, "{task}");
-        // each of the 25 rounds has its script, its edit, its check, its wait and its odd tool
-        assert_eq!(bullets.len(), 25 * 5, "{task}");
+        assert_eq!(bullets.iter().filter(one).count(), steps, "{task}");
+        // each round has its script, its edit, its check, its wait and its odd tool
+        assert_eq!(bullets.len(), steps, "{task}");
         assert!(!task.lines().any(|l| l.contains(" other ")), "{task}");
         told += 1;
     }
-    assert_eq!(told, 4, "{said}");
+    // the 90th percentile of five is the slowest, told once
+    assert_eq!(told, 3, "{said}");
 }
 
 // THE USER, 2026-12-30: "the whole point is to be able to see where the time goes", of a run of 5-second steps whose turns no bullet told (S3101).

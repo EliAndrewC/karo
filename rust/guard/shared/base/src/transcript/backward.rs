@@ -8,7 +8,7 @@ use std::path::Path;
 
 // The bytes read a step. Any size reads the same lines, and this one is unmeasured.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
-const CHUNK: u64 = 1 << 20;
+pub const CHUNK: u64 = 1 << 20;
 
 // `path`'s lines, last first and each without its newline (an empty one skipped), handed to `visit` until it answers true; the bytes
 // read from the end, which the callers' tests hold under the file's size.

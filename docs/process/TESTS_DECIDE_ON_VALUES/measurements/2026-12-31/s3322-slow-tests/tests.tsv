@@ -1,0 +1,123 @@
+crate	test	listed_s	read_part_way_cpu_s	fate	how
+rust/gate/crates/lane_flow	flow::tests::two_projects::a_red_a_hold_or_a_stopped_run_in_one_project_leaves_the_other_s_landing	10.654	4.638	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/lane_dispatch	spec_cycle::tests::real::a_cycle_runs_from_its_ask_to_its_line	6.104	0.197	rewritten	the waits handed in
+rust/gate/crates/lane_flow	flow::tests::watched::a_builders_step_with_no_verdict_is_promoted_with_all_beside_it_and_filed_once	5.568	2.698	kept	two promotions
+rust/gate/crates/lane_dispatch	spec_cycle::tests::real::a_reviewer_with_no_reply_is_asked_once_and_its_pass_is_logged	4.020	0.079	rewritten	the waits handed in
+rust/gate/crates/lane_dispatch	spec_cycle::tests::real::a_drafter_is_resumed_and_its_new_reply_is_the_one_read	4.017	0.069	rewritten	the waits handed in
+rust/gate/crates/lane_flow	flow::tests::red_whole::a_red_promotion_is_mended_whole_put_onto_develop_and_taken_back_into_staging	3.651	2.414	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/lane_dispatch	spec_cycle::tests::real::a_silent_agent_is_ended	2.437	0.078	rewritten	the waits handed in
+rust/gate/crates/measure_usage	measure::usage_log::report::ttt::tests::bullets::however_long_the_tasks_every_step_is_told_and_they_add_up	2.404	0.530	rewritten	5 tasks of 6 rounds
+rust/guard/command_rules	guards::static_runs_hooks::tests::reading::a_decide_reads_the_log_back_to_its_callers_start_alone	2.325	0.013	rewritten	the reading step handed in
+rust/gate/crates/trials	measure::model_trial::tests::a_first_run_never_answered_holds_the_next_for_a_while_only	2.043	0.040	rewritten	the longest wait handed in
+rust/gate/crates/lane_dispatch	spec_cycle::tests::real::the_runner_starts_an_ask_and_says_its_end	2.039	0.054	rewritten	the waits handed in
+rust/gate/crates/lane_flow	flow::tests::standalone::a_task_withdrawn_while_it_is_built_is_asked_as_any_and_closed_as_built	1.838	1.431	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/trials	measure::setting_trials::tests::a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory	1.773	1.659	rewritten	files of 6 MB, the program's own memory left out
+rust/gate/crates/lane_flow	flow::tests::prose::a_hand_in_whose_decision_s_history_rolled_over_meanwhile_lands_with_no_stop	1.586	1.509	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/lane_flow	flow::tests::standalone::a_task_filed_with_its_finding_is_handed_in_inside_another	1.507	1.030	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/lane_flow	flow::tests::promotion::a_blocking_hand_in_that_cannot_go_to_main_alone_does_not_keep_back_the_next	1.479	1.408	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/task_tree	builder_tree::tests::finds::the_finds_of_a_tree_cleaned_before_its_release_are_filed_first	1.366	0.189	rewritten	the git in memory
+rust/gate/crates/lane_flow	flow::tests::step_reader::a_refused_step_s_task_is_next_in_the_queue	1.185	0.907	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/lane_flow	flow::tests::in_promotion::designated_work_running_short_is_said_once_by_the_sweeps	1.052	1.852	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/lane_flow	flow::tests::withdrawn::a_find_filed_beside_a_task_already_built_is_filed_and_promoted_with_its_withdrawal	1.049	1.523	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/guard/shared/os	listed::tests::one_that_gives_no_answer_in_its_time_is_ended_and_said	1.023	0.033	rewritten	the limit handed in as a part of a second
+rust/gate/crates/trials	measure::model_trial::tests::the_first_run_of_a_wave_is_answered_before_the_next_starts	0.863	0.156	rewritten	a wave of 2 runs
+rust/gate/crates/lane_flow	flow::tests::mend::a_mend_stays_owed_through_a_red_batch_and_is_closed_by_the_batch_that_passes_with_it	0.783	1.112	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/guard/upkeep	guards::scratch_sweep_hooks::sweep::hourly::tests::a_builder_s_scratch_on_the_external_drive_goes_entry_by_entry_and_is_counted_apart	0.639	0.267	left	
+rust/gate/crates/task_tree	builder_tree::tests::finds::a_find_the_door_refuses_stays_in_the_tree_and_is_said_to_the_session	0.632	0.072	rewritten	the git in memory
+rust/gate/crates/lane_flow	flow::tests::ends::a_handed_in_builder_s_end_wakes_no_one_whatever_words_its_state_has	0.606	0.975	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/process_checks	checks::process_idents::looks::asking::by_hand::tests::a_command_s_miss_is_checked_before_it_is_filed	0.567	0.897	rewritten	the git in memory, taught fast-import
+rust/gate/crates/trials	measure::setting_trials::tests::next::a_look_is_put_off_a_day_at_most	0.559	0.737	rewritten	2 looks, a log of 2 days
+rust/gate/crates/task_tree	builder_tree::tests::finds::a_release_files_the_finds_of_a_builder_that_handed_nothing_in_and_leaves_the_rest	0.517	0.052	rewritten	the git in memory
+rust/gate/crates/checks	checks::builder_steps::tests::worth::a_step_whose_figures_do_not_pay_is_filed_with_no_reader_asked	0.512	0.586	rewritten	the rule on rows, two through the check
+rust/gate/crates/process_checks	checks::process_idents::looks::tests::a_miss_that_a_later_change_to_the_rule_mended_is_not_checked	0.503	0.801	rewritten	the git in memory, taught fast-import
+rust/gate/crates/lane_flow	flow::tests::in_promotion::a_pass_starts_builders_and_leaves_the_landing_to_a_thread_of_its_own	0.493	1.010	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/guard/shared/queue	builder_queue::policy::early::tests::many_held_tasks_ask_git_no_more_than_a_few	0.482	0.304	rewritten	3 held tasks against 1
+rust/gate/crates/task_add	task_add::tests::parts::a_filing_s_questions_read_the_description_and_the_gm_s_words_in_the_details	0.400	0.388	left	pages cut to what is read
+rust/gate/crates/trials	measure::setting_trials::tests::next::the_look_names_the_next_value_and_is_put_off_by_the_hours_stood_still	0.384	0.491	rewritten	a log of 2 days
+rust/guard/upkeep	guards::scratch_sweep_hooks::sweep::cargo::tests::a_linked_build_directory_is_swept_by_the_same_rules_and_the_drive_s_marker_stays	0.382	0.225	left	
+rust/guard/shared/lane	lane_wake::watchdog::guard::tests::a_stop_on_the_gm_s_word_stands_till_the_scheduler_is_on_or_work_waits	0.375	0.606	rewritten	3 hours of looks
+rust/guard/tree_rules	guards::source_block_hooks::under::tests::a_patch_the_command_makes_is_judged_by_what_its_diff_names	0.373	0.480	rewritten	the git in memory
+rust/guard/questions	guards::escalation_hooks::promise::unfiled::tests::a_hold_is_said_once_until_the_commits_change_or_the_gm_writes	0.317	0.226	left	
+rust/gate/crates/lane_flow	flow::tests::filing::a_find_held_back_from_a_pool_tree_ends_red_and_from_the_coordinator_s_is_kept	0.317	0.740	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/trials	measure::setting_trials::tests::settled::a_look_keeps_the_figures_its_answer_rests_on	0.312	0.344	left	
+rust/gate/crates/task_add	task_add::tests::shape::a_task_takes_the_shape_the_phase_and_its_question	0.290	0.409	left	pages cut to what is read
+rust/gate/crates/task_add	task_add::tests::purpose::a_task_of_the_gm_s_words_says_what_it_is_for_at_the_head_of_its_file	0.290	0.424	left	pages cut to what is read
+rust/gate/crates/rustc	rustc::tests::spent::a_step_has_its_own_programs_seconds_alone	0.289	0.352	left	
+rust/gate/crates/task_add	task_add::tests::saving::a_filing_that_names_a_cost_says_what_it_saves_or_that_it_saves_nothing	0.285	0.301	left	pages cut to what is read
+rust/gate/crates/task_tree	builder_tree::tests::finds::what_a_stopped_merge_adds_is_no_find	0.280	0.039	rewritten	the git in memory
+rust/gate/crates/task_add	task_add::tests::label::a_filing_s_labels_are_worked_out_or_asked	0.263	0.326	left	pages cut to what is read
+rust/gate/crates/task_add	task_add::tests::severity::a_bug_of_the_status_line_is_filed_as_critical	0.257	0.338	left	pages cut to what is read
+rust/gate/crates/plan	plan::cited_rules::tests::a_builder_is_asked_once_and_an_answer_ends_it	0.254	0.383	left	
+rust/gate/crates/lane_flow	flow::tests::spec_cycle::an_amendment_asked_for_is_run_and_its_end_said_once	0.239	0.309	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/guard/upkeep	guards::scratch_sweep_hooks::sweep::hourly::tests::the_build_directories_on_the_external_drive_are_swept_and_counted_apart	0.233	0.141	left	
+rust/gate/crates/checks	checks::builder_steps::tests::a_step_is_filed_to_be_taken_out_once_the_task_it_stands_until_is_closed	0.230	0.245	left	
+rust/gate/crates/lane_flow	flow::tests::desk::promotion_idle_starts_a_helper_only_once_it_stands_still	0.229	0.242	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/gate/crates/process_checks	checks::process_idents::looks::scatter::tests::a_look_files_no_miss_within_its_scatter_and_the_next_one_judges_it	0.227	0.329	rewritten	the git in memory, taught fast-import
+rust/gate/crates/task_add	task_add::tests::waits::a_title_that_speaks_of_a_day_to_come_is_asked_for_its_time_which_holds_the_task	0.223	0.334	left	pages cut to what is read
+rust/gate/crates/land_hand_in	hand_in::tests::formatted::the_files_of_the_commit_are_formatted_once_and_the_hook_is_skipped	0.217	0.137	left	
+rust/gate/crates/land_run	carry_filed::tests::a_carry_is_filed_and_one_no_program_filed_is_a_stop	0.196	0.179	left	
+rust/gate/crates/task_add	task_add::tests::severity::an_answer_that_another_contradicts_is_refused	0.192	0.149	left	pages cut to what is read
+rust/gate/crates/task_add	task_add::tests::purpose::a_draft_is_read_for_the_gm_s_words_and_its_own_field_is_held_to_the_same	0.191	0.250	left	pages cut to what is read
+rust/gate/crates/lane_tier	promotion_fix::tests::a_command_killed_after_the_swap_is_finished_by_the_next_run_with_no_check	0.191	0.128	left	
+rust/gate/crates/task_add	task_add::tests::own_file::a_title_that_an_open_task_bears_is_refused_unless_the_filer_says_it_is_another	0.190	0.256	left	pages cut to what is read
+rust/gate/crates/task_add	task_add::setting_trial::tests::a_title_that_tries_a_setting_apart_from_its_page_is_refused_writing_nothing	0.189	0.274	left	
+rust/gate/crates/task_add	task_add::tests::severity::the_severity_and_the_cause_are_fields_and_a_showstopper_is_blocking	0.180	0.187	left	pages cut to what is read
+rust/gate/crates/checks	checks::documents::agent_models::set::tests::a_set_writes_the_row_and_the_file_together	0.179	0.124	left	
+rust/gate/crates/task_add	task_add::tests::severity::a_bug_that_says_no_severity_is_told_the_five_and_given_the_place	0.177	0.165	left	pages cut to what is read
+rust/gate/crates/land_filing	fast_track::tests::agent_tier::a_green_snapshot_is_promoted_over_a_tier_set_meanwhile	0.177	0.061	under	under 100 ms of processor time at load, its text unchanged
+rust/gate/crates/task_add	task_add::tests::parts::a_filing_out_of_form_is_refused_with_every_fault_at_once	0.174	0.210	left	pages cut to what is read
+rust/gate/crates/lane_tier	snapshot::listed::tests::a_failed_test_of_any_language_is_run_again_at_once_alone	0.174	0.024	under	under 100 ms of processor time at load, its text unchanged
+rust/guard/builders	guards::builder_confine_hooks::tests::trial::a_test_run_while_a_manifest_stands_at_another_setting_is_a_trial	0.173	0.197	left	
+rust/gate/crates/rustc	rustc::tests::laid_over::a_red_that_was_there_before_or_no_program_to_ask_stops_no_set	0.170	0.243	left	
+rust/gate/crates/lane_tier	promotion_fix::tests::a_changed_refusal_is_committed_only_with_its_decision_answered_for	0.168	0.110	left	
+rust/guard/questions	guards::escalation_hooks::lapse::tests::a_turn_the_gm_did_not_start_is_read_where_its_words_ask_or_promise	0.166	0.089	under	under 100 ms of processor time at load, its text unchanged
+rust/gate/crates/lane_tier	promotion_fix::tests::a_doubled_task_id_and_a_closing_feature_are_refused_with_every_check_green	0.163	0.099	under	under 100 ms of processor time at load, its text unchanged
+rust/guard/shared/project	text::tests::shell::the_scripts_act_on_the_branches_the_project_names	0.161	0.161	left	
+rust/gate/crates/rustc	rustc::tests::laid_over::a_set_a_test_disagrees_with_is_refused_and_put_back_and_one_it_takes_goes_on	0.161	0.252	left	
+rust/gate/crates/lane_watch	turns::bought::tests::a_message_waits_until_it_is_taken_up	0.158	0.156	rewritten	read again at one cut
+rust/gate/crates/lane_tier	promotion_fix::tests::a_lost_swap_is_made_again_over_what_won_it_and_given_up_after_the_tries	0.155	0.159	left	
+rust/gate/crates/task_brief	pool_hold::run::start::tests::a_named_task_is_let_go_and_taken_in_where_only_some_work_is_offered	0.153	0.139	left	
+rust/gate/crates/process_checks	checks::process_idents::tests::tested::a_test_that_stood_before_the_change_owes_no_rule_and_one_added_or_edited_does	0.151	0.138	left	
+rust/gate/crates/lane_dispatch	dispatch::run::short::tests::work_that_runs_short_is_said_once_a_set_with_what_could_be_taken	0.143	0.255	left	
+rust/gate/crates/lane_tier	snapshot::tests::direct::passed_over::a_blocking_change_the_register_refuses_keeps_back_no_other	0.142	0.170	left	
+rust/gate/crates/land_carry	carry::tests::files::a_history_both_sides_rolled_over_keeps_every_entry_once	0.142	0.068	under	under 100 ms of processor time at load, its text unchanged
+rust/gate/crates/land_filing	file_staged::tests::own_tree::no_shelf_tree_reply_names_make_file_staged	0.138	0.209	left	
+rust/guard/command_rules	guards::make_only_hooks::tests::guard_writes::reach::a_guard_file_reached_through_a_directory_is_written	0.137	0.163	left	
+rust/gate/crates/land_hand_in	hand_in::tests::moved::a_resume_makes_a_second_commit_only_where_a_rule_still_had_a_path_to_resolve	0.136	0.370	left	
+rust/gate/crates/task_brief	pool_hold::designate::tests::a_goal_prints_what_serves_it_to_take_or_leave	0.135	0.146	left	
+rust/gate/crates/task_brief	pool_hold::run::order::tests::the_gm_s_own_stay_first_and_the_rest_go_by_their_number	0.132	0.164	left	
+rust/gate/crates/lane_dispatch	dispatch::run::tests::dry::a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back	0.131	0.466	left	
+rust/gate/crates/task_brief	builder_brief::tests::light::a_brief_holds_what_the_project_tells_its_builder	0.129	0.084	under	under 100 ms of processor time at load, its text unchanged
+rust/gate/crates/task_add	task_add::tests::parts::a_note_has_its_parts_on_its_one_line	0.129	0.181	left	pages cut to what is read
+rust/gate/crates/task_add	labels::tests::a_weight_is_shown_first_and_set_on_the_gms_words	0.128	0.114	left	
+rust/gate/crates/land_filing	step_judged::removal::tests::a_refused_step_s_task_goes_ahead_of_every_speed_up	0.123	0.282	left	
+rust/guard/shared/os	tool::tests::what_a_killed_asker_asked_ends_with_it	0.122	0.118	left	
+rust/gate/crates/task_brief	builder_queue::waits_by_kind::tests::each_kind_waits_in_tasks_finished_and_newer_ones_pass_it	0.122	0.107	left	
+rust/gate/crates/lane_flow	flow::tests::too_early::a_builder_that_must_wait_for_a_day_leaves_its_task_held_and_its_unchanged_tree_free	0.121	0.100	kept	the real git of FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
+rust/guard/shared/hooks	guards::listed_hooks::tests::a_verdict_in_any_form_is_never_lost	0.117	0.174	left	
+rust/gate/crates/measure_usage	measure::usage_log::report::ttt::tests::short_form::a_page_that_stands_is_never_written_over	0.116	0.170	left	
+rust/gate/crates/land_hand_in	hand_in::tests::already_built::filing::a_filing_is_filed_onto_staging_and_the_task_then_withdrawn	0.116	0.181	left	
+rust/guard/shared/project	text::tests::shell::a_commit_left_is_kept_where_the_project_names_its_staging	0.115	0.165	left	
+rust/gate/crates/task_add	task_add::tests::factory::the_task_ends_its_details_with_where_the_fault_was_found	0.115	0.205	left	pages cut to what is read
+rust/guard/command_rules	guards::no_poll_hooks::on_main::tests::a_loop_on_main_passes_on_its_reason_and_a_loop_on_another_branch_is_not_its_matter	0.113	0.195	left	
+rust/gate/crates/task_add	task_add::tests::needed::a_speed_up_says_what_needs_the_step_and_until_when_and_it_stands_in_its_header	0.112	0.263	left	pages cut to what is read
+rust/gate/crates/trials	measure::setting_trials::tests::next::the_next_value_is_asked_of_any_hours	0.111	0.233	rewritten	a log of 2 days
+rust/gate/crates/task_add	task_add::tests::parts::a_draft_s_header_may_give_the_description_and_only_one_is_taken	0.111	0.250	left	pages cut to what is read
+rust/gate/crates/rustc	rustc::tests::reaching::a_green_stands_for_its_own_change_alone_and_a_red_or_a_fresh_run_on_none	0.110	0.173	left	
+rust/gate/crates/land_hand_in	hand_in::tests::missed_by::the_question_named_is_a_row_of_the_record	0.110	0.260	left	
+rust/gate/crates/checks	checks::builder_steps::tests::a_refused_row_with_other_answers_goes_to_a_reader_once	0.110	0.129	left	
+rust/gate/crates/task_tree	builder_tree::tests::close_out::make_procedure_take_s_recipe_frees_after_a_refused_take_alone	0.108	0.108	left	
+rust/gate/crates/plan	plan::rule_first::alone::mended::tests::a_plan_review_is_settled_too	0.108	0.130	left	
+rust/guard/shared/queue	builder_queue::policy::tests::goal::tasks_that_serve_a_goal_are_found_with_whether_they_can_start	0.107	0.188	left	
+rust/gate/crates/measure_time	measure::task_time::cross_tests::the_narrow_reading_gives_the_whole_ones_figure	0.107	0.038	under	under 100 ms of processor time at load, its text unchanged
+rust/gate/crates/measure_where	measure::shared::tests::the_two_branches_are_read_as_one_history	0.106	0.109	left	
+rust/gate/crates/measure_usage	measure::usage_log::report::ttt::tests::bullets::each_step_has_a_turn_a_name_and_the_turns_add_up	0.106	0.106	left	
+rust/gate/crates/checks	checks::documents::agent_models::set::tests::the_keys_leave_the_file_for_the_session_s_and_are_added_where_there_were_none	0.106	0.070	under	under 100 ms of processor time at load, its text unchanged
+rust/gate/crates/task_brief	pool_hold::designate::tests::his_words_beside_a_change_that_takes_no_task_lift_no_hold	0.105	0.103	left	
+rust/gate/crates/task	project_sample::tests::the_sample_is_a_repository_with_an_origin_at_its_path	0.104	0.130	left	
+rust/gate/crates/process_checks	checks::process_idents::tests::delta_reads::what_a_changed_file_says_of_a_decision_left_alone_is_refused	0.103	0.136	left	
+rust/gate/crates/lane_base	drive::tests::a_runners_folder_is_placed_as_its_run_begins	0.101	0.043	under	under 100 ms of processor time at load, its text unchanged
+rust/guard/upkeep	guards::scratch_sweep_hooks::tests::a_project_that_names_no_build_folder_has_none_swept_and_its_scratch_and_disk_as_before	0.100	0.042	under	under 100 ms of processor time at load, its text unchanged
+rust/gate/crates/task_add	task_add::tests::needed::a_draft_s_own_need_is_held_to_the_same	0.100	0.150	left	pages cut to what is read
+rust/gate/crates/lane_base	drive::tests::a_gate_that_the_drive_went_away_under_says_so_and_another_red_does_not	0.100	0.072	under	under 100 ms of processor time at load, its text unchanged
+rust/gate/crates/checks	checks::documents::agent_models::tests::a_move_with_the_old_reason_is_refused_and_one_with_its_own_is_not	0.100	0.069	under	under 100 ms of processor time at load, its text unchanged

@@ -31,11 +31,7 @@ const LOOK: std::time::Duration = std::time::Duration::from_millis(2);
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
 // How long it looks at most, a GUESS: the first replies of 2026-12-28 came in 1 to 21 s, and a start that never sees one goes on, at the
 // price of one opening.
-#[cfg(not(test))]
 const HELD: std::time::Duration = std::time::Duration::from_secs(60);
-// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
-#[cfg(test)]
-const HELD: std::time::Duration = std::time::Duration::from_secs(2);
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
 // The shorter of the prompt cache's two lives; an opening kept an hour is at worst waited for once more.
 const LIFE: std::time::Duration = std::time::Duration::from_secs(300);
@@ -142,12 +138,18 @@ impl Trial {
     }
 
     // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
-    // Holds the next start until `child`'s opening is in the cache: at once where it is there already, and no longer than the run or `HELD`.
-    pub(super) fn hold(&self, out: &Path, meta: &Value, child: &mut Child) {
+    // Holds the next start until `child`'s opening is in the cache: at once where it is there already, and no longer than the run or `most`.
+    pub(super) fn hold(
+        &self,
+        out: &Path,
+        meta: &Value,
+        child: &mut Child,
+        most: std::time::Duration,
+    ) {
         let since = std::time::Instant::now();
         while !self.warm(out, meta)
             && matches!(child.try_wait(), Ok(None))
-            && since.elapsed() < HELD
+            && since.elapsed() < most
         {
             std::thread::sleep(LOOK);
         }
@@ -179,7 +181,7 @@ impl Trial {
                 log.display()
             );
             if i < runs {
-                self.hold(out, &meta, &mut child);
+                self.hold(out, &meta, &mut child, HELD);
             }
         }
         Ok(shown)
@@ -219,7 +221,7 @@ impl Trial {
                 out.file_name().unwrap_or_default().to_string_lossy()
             );
             if n + 1 < total {
-                self.hold(&out, &meta, &mut child);
+                self.hold(&out, &meta, &mut child, HELD);
             }
             live.push(child);
         }

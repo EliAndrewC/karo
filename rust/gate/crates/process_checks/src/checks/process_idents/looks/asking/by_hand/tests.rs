@@ -18,7 +18,7 @@ fn by_hand(task: &str, ongoing: bool) -> Value {
 
 // The clone with a look taken at `hours` at each change of `all`.
 fn looked(tag: &str, all: &[Value], hours: f64) -> Clone {
-    let mut c = Clone::new(tag);
+    let mut c = Clone::held(tag);
     c.dir = world(tag, all);
     c.pass(hours, &take).unwrap();
     c
@@ -160,7 +160,7 @@ fn a_figure_nobody_could_read_ends_and_files_nothing() {
 
 // A look at 72 hours at T1, whose command for `works` gives `n` and is `ongoing`, and T2, whose `works` is within its line; `used` gives 1, under 2.
 fn commanded(tag: &str, n: &str) -> Clone {
-    let mut c = Clone::new(tag);
+    let mut c = Clone::plain(tag);
     let mut fine = trigger("T2");
     fine["figures"]["unbroken"] = json!({"target": "fine", "figure": "F ([0-9]+)", "above": 3});
     fine["figures"]["works"] = fine["figures"]["unbroken"].clone();
@@ -345,7 +345,7 @@ fn agents_that_answer_nothing_are_filed_and_end_for_the_day() {
 fn a_time_left_to_a_person_is_read_with_its_load() {
     let mut t = by_hand("T1", false);
     t["figures"]["works"]["clock"] = json!(true);
-    let mut c = Clone::new("by-hand-load");
+    let mut c = Clone::held("by-hand-load");
     c.dir = world("by-hand-load", &[t]);
     let at = c.common().join("karo-events/samples");
     std::fs::create_dir_all(&at).unwrap();

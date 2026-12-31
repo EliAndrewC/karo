@@ -34,8 +34,20 @@ fn commit(dir: &Path) {
 // holds a block, is not yet there.
 fn repo(name: &str) -> TempDir {
     let dir = TempDir::new(name);
+    git(dir.path(), &["init", "-q", "-b", "main"]);
+    filled(dir)
+}
+
+// [`repo`], its commits and index held in memory.
+fn in_memory(name: &str) -> TempDir {
+    let dir = TempDir::new(name);
+    let at = dir.path().to_str().unwrap();
+    karo_held_git::run(at, &["init", "-q", "-b", "main"]);
+    filled(dir)
+}
+
+fn filled(dir: TempDir) -> TempDir {
     let d = dir.path();
-    git(d, &["init", "-q", "-b", "main"]);
     write(d, "docs/gm.md", &BLOCK.replace("sky", "sea"));
     write(d, "late/keep.md", "ours\n");
     write(d, "ours/a.md", "one\n");
@@ -190,8 +202,8 @@ fn an_unread_patch_is_held_by_what_the_repository_holds() {
 // says that diff names, and a loop's patches are each read. Each form here was refused with no block touched (S2430).
 #[test]
 fn a_patch_the_command_makes_is_judged_by_what_its_diff_names() {
-    let dir = repo("source-under-made");
-    let other = repo("source-under-other");
+    let dir = in_memory("source-under-made");
+    let other = in_memory("source-under-other");
     let d = dir.path();
     let gm = Some("docs/gm.md".to_owned());
     write(d, "ours/a.md", "three\n");

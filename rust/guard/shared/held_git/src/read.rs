@@ -26,13 +26,16 @@ fn bytes_id(bytes: &[u8]) -> String {
 }
 
 // An id for what git would name by a hash not worked out here, a commit or a directory: alike for two alike, in the shape of git's. By the
-// standard library's hash, which is built optimized, where the SHA-1 is built for debugging and takes much of a test's time.
+// standard library's hash, which is built optimized, where the SHA-1 is built for debugging and takes much of a test's time. `what` itself is
+// hashed once, and the id's three parts from that: a tree hashed anew for each part was 2 in 5 of a filing's instructions.
 pub(super) fn id_of(what: &impl Hash) -> String {
-    let part = |n: u8| {
+    let hashed = |what: &dyn Fn(&mut DefaultHasher)| {
         let mut h = DefaultHasher::new();
-        (n, what).hash(&mut h);
-        format!("{:016x}", h.finish())
+        what(&mut h);
+        h.finish()
     };
+    let whole = hashed(&|h| what.hash(h));
+    let part = |n: u8| format!("{:016x}", hashed(&|h| (n, whole).hash(h)));
     let mut id = part(0) + &part(1) + &part(2);
     id.truncate(40);
     id

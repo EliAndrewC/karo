@@ -194,6 +194,45 @@ fn it_writes_into_the_object_store_as_the_real_git_does() {
     assert_eq!(told(&held, &run), theirs);
 }
 
+// Would catch a commit fed as a stream that loses a file of its parent, miscounts a text of several bytes a letter, or moves HEAD.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+fn a_commit_fed_as_a_stream_is_made_as_the_real_git_makes_it() {
+    let told = |at: &str, git: &dyn Fn(&str, &[&str]) -> Said| {
+        assert!(git(at, &["init", "-q", "-b", "main"]).ok());
+        for (path, text) in [("a.md", "a\n"), ("b.md", "b\n")] {
+            std::fs::write(Path::new(at).join(path), text).unwrap();
+        }
+        assert!(git(at, &["add", "-A"]).ok());
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        assert!(git(at, &[&who[..], &["commit", "-qm", "one"]].concat()).ok());
+        let head = git(at, &["rev-parse", "HEAD"]).out;
+        let feed = |from: &str, text: &str| {
+            let stream = format!(
+                "commit refs/own/x\ncommitter t <t@t> 5 +0000\ndata 3\ntwo\nfrom {from}\nM 100644 inline a.md\ndata {}\n{text}\nM 100644 inline d/n.md\ndata 0\n\n",
+                text.len()
+            );
+            asked(at, &["fast-import", "--quiet", "--force"], &stream).0
+        };
+        let mut said = vec![format!("{}", feed(head.trim(), "\u{e9}\n\nM 100644 x\n"))];
+        // a second one takes the ref from the first, which is no parent of it; a parent that does not stand is refused
+        said.push(format!("{}", feed(head.trim(), "\u{e9}, no last newline")));
+        said.push(format!("{}", feed(&"1".repeat(40), "")));
+        for words in [
+            &["ls-tree", "-r", "refs/own/x"][..],
+            &["cat-file", "blob", "refs/own/x:a.md"],
+            &["log", "--format=%s", "refs/own/x"],
+            &["log", "--format=%s"],
+        ] {
+            said.push(asked(at, words, "").1);
+        }
+        said
+    };
+    let (real, held) = (top("import-real"), top("import-held"));
+    let theirs = told(&real, &real_git);
+    assert_eq!(told(&held, &run), theirs);
+}
+
 // A directory that stands in no repository holds no index and no object, and a command with no index of its own finds the repository's.
 // Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]

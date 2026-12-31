@@ -40,6 +40,7 @@
 //   gate, it would be sent to run the full checks a second time on a tree whose gate is about to run or is running.
 
 use std::collections::{HashMap, HashSet};
+use std::fs::File;
 use std::io::Read as _;
 use std::path::Path;
 
@@ -48,6 +49,7 @@ use serde_json::Value;
 use karo_base::escape::{escape_or_refuse, Escape};
 use karo_base::make::{invoked_for_real, values_for_real};
 use karo_base::state::field;
+use karo_base::transcript::backward::{lines_of, CHUNK};
 use karo_event_log::guards::event_log_hooks::read::pick_jsonl_from;
 
 // The foreground rule's escape: its own token, not the run count's `STATIC_OK`.
@@ -99,16 +101,17 @@ fn began(input: &Value) -> Option<f64> {
 
 // Where in the log `log` the reading for the caller of `input` begins: at or before its first line, found from the log's end back. 0, the
 // whole log, where the caller's start cannot be told. Only a hook's line, which opens with its time, is asked for one.
-fn from(input: &Value, log: &Path) -> u64 {
+fn from(input: &Value, log: &Path, step: u64) -> u64 {
     let size = std::fs::metadata(log).map_or(0, |m| m.len());
     let Some(since) = began(input).map(|at| at - EARLIER_S) else {
         return 0;
     };
-    let read = karo_base::transcript::backward::lines(log, &mut |raw| {
+    let mut before = |raw: &[u8]| {
         let line = String::from_utf8_lossy(raw);
         let at = line.strip_prefix("{\"t\":\"").and_then(|l| l.get(..24));
         at.and_then(karo_os::iso::parse).is_some_and(|t| t < since)
-    });
+    };
+    let read = File::open(log).and_then(|f| lines_of(f, step, u64::MAX, &mut before));
     size.saturating_sub(read.unwrap_or(size))
 }
 
@@ -118,6 +121,11 @@ fn from(input: &Value, log: &Path) -> u64 {
 // for the whole of it (S3051).
 // PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
 pub(super) fn rows(input: &Value, log: &Path) -> Vec<Value> {
+    rows_by(input, log, CHUNK)
+}
+
+// [`rows`], the log read back `step` bytes at a time.
+pub(super) fn rows_by(input: &Value, log: &Path, step: u64) -> Vec<Value> {
     let by = field(input, "agent_id");
     let me = if by.is_empty() {
         field(input, "session_id")
@@ -125,7 +133,7 @@ pub(super) fn rows(input: &Value, log: &Path) -> Vec<Value> {
         by
     };
     let mut ran = HashSet::new();
-    let kept = pick_jsonl_from(log, from(input, log), &mut |line| {
+    let kept = pick_jsonl_from(log, from(input, log, step), &mut |line| {
         if !line.contains(me) && !line.contains("\"end\"") {
             return None;
         }

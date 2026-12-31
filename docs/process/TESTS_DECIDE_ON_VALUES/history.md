@@ -103,3 +103,16 @@
 - **Rejected**: the third bar of RN-201, 1 ms: he wanted it weighed and not added then.
 - **Measurements**: `measurements/2026-12-31/new-slow-tests/results.md`.
 - **Reopens**: over half of the tests it named at 100 ms still that slow in their task's last run, or two sound tests refused in a week. Answers RN-195. Answers RN-223.
+
+## Waits and worlds taken out of 26 of the 122 slow tests, and the flow tests listed (2026-12-31, S3322, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S3073, not enough because it was left by plan: it took `lane_tier`'s tests, and the 122 that S1638 counted stood in
+  31 other crates. **The cause**: a wait or a size written for real use stood in the code, so its test slept or read as long (`spec_cycle`, `model_trial`,
+  `static_runs_hooks`, `listed`), or a rule was tried by a whole check for each of its rows (`builder_steps`).
+- **Taken**: `slow_test_rewritten`, unchanged. The wait or the step is handed in, the rows of a rule go to the rule, and the git in memory learned
+  `fast-import` and `show -z`, each held to the real git in its `e2e` scripts.
+- **Taken**: the 17 tests of `lane_flow` are listed and kept, as 491 T27 and T28 did: `FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real` asks for real git there.
+- **Rejected**: the git in memory under the flow tests: they are there to show what real git does with the lane's steps.
+- **Rejected**: calling the listed 122 done: 67 are not rewritten and 12 were read by processor time alone; S3350 takes both.
+- **Measurements**: `measurements/2026-12-31/s3322-slow-tests/results.md` - what became of each test; no saving is measured.
+- **Reopens**: over 8 of the 26 at 100 ms or more, each the least of three alone at a quiet hour, or a fault that one of them would have caught in its old form.

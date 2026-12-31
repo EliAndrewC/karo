@@ -338,6 +338,7 @@ const SHOW_OPTIONS: &[&str] = &[
     "-m",
     "-p",
     "-s",
+    "-z",
 ];
 
 const UPDATE_INDEX_OPTIONS: &[&str] = &[

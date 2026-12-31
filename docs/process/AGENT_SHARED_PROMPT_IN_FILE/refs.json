@@ -62,10 +62,6 @@
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
     {
-      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
-      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
-    },
-    {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
     },

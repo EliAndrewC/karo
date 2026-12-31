@@ -22,6 +22,7 @@ impl Repo {
             }
             ["hash-object", ..] => self.commit_of_text(input),
             ["mktree", _] => self.tree_of_rows(input),
+            ["fast-import", ..] => self.import(input),
             ["update-index", .., "--stdin"] => self.take_named(from, input),
             ["checkout-index", ..] => self.write_named(from, input),
             ["update-index", "--add", "--cacheinfo", row] => self.put_by_id(row),
@@ -162,6 +163,36 @@ impl Repo {
             self.commits.push(Arc::new(made));
         }
         said(id)
+    }
+
+    // `fast-import`, fed one commit on a parent, with files given inline: the ref it names stands on it. A parent not held is refused.
+    fn import(&mut self, stream: &str) -> Said {
+        // `data <bytes>` and a line end, that many bytes, and one line end more: the bytes, and what is left
+        let data = |s: &str| {
+            let (size, rest) = s.strip_prefix("data ")?.split_once('\n')?;
+            let (text, rest) = rest.split_at_checked(size.parse().ok()?)?;
+            Some((text.to_owned(), rest.strip_prefix('\n')?.to_owned()))
+        };
+        let read = || {
+            let (name, rest) = stream.strip_prefix("commit ")?.split_once('\n')?;
+            let (message, rest) = data(rest.strip_prefix("committer ")?.split_once('\n')?.1)?;
+            let (parent, rest) = rest.strip_prefix("from ")?.split_once('\n')?;
+            let on = self.commit_of(parent)?;
+            let (mut tree, parent, mut rest) = (on.tree.clone(), on.id.clone(), rest.to_owned());
+            while !rest.is_empty() {
+                let (path, more) = rest.strip_prefix("M 100644 inline ")?.split_once('\n')?;
+                let (text, more) = data(more)?;
+                tree.insert(path.to_owned(), text);
+                rest = more;
+            }
+            Some((name.to_owned(), parent, tree, message))
+        };
+        let Some((name, parent, tree, message)) = read() else {
+            return refused(128, "fatal: a stream fast-import does not take");
+        };
+        let id = self.made(vec![parent], tree, message);
+        self.refs.insert(name, id);
+        fails(0)
     }
 
     // `mktree -z`, fed `<mode> <kind> <id>\t<name>` an entry: the tree of them. Of a directory, one at the top of a commit is known.

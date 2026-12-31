@@ -486,6 +486,7 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
         | ["hash-object", "-w", "--stdin"]
         | ["hash-object", "-t", "commit", "-w", "--stdin"]
         | ["mktree", "-z"]
+        | ["fast-import", "--quiet", "--force"]
         | ["update-index", "--add", "--cacheinfo", _]
         | ["commit-tree", _, "-p", _, "-F", "-"]
         | ["update-index", "-z", "--add", "--remove", "--stdin"]

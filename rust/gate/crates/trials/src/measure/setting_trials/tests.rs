@@ -133,8 +133,9 @@ impl World {
         std::fs::read_to_string(self.place.common.join("ran")).unwrap_or_default()
     }
 
-    // A week of hand-ins, 6 compiled an hour, and from the set on 1 compiled and 5 documentation tasks: the total holds.
+    // Two days of hand-ins, 6 compiled an hour, and from the set on 1 compiled and 5 documentation tasks: the total holds.
     fn squeezed(&self) {
+        const DAYS: u32 = 2;
         self.put("a.rs", "fn a() {}\n");
         git(&self.place.tree, &["add", "-A"]);
         git(&self.place.tree, &["commit", "-q", "-m", "compiled"]);
@@ -143,8 +144,8 @@ impl World {
             .to_owned();
         let none = "0".repeat(40);
         let mut pool = String::new();
-        let from = epoch(SET) - 8.0 * 86_400.0;
-        for n in 0..=(8 * 24 * 6 + 24) {
+        let from = epoch(SET) - 86_400.0 * f64::from(DAYS);
+        for n in 0..=(DAYS * 24 * 6 + 24) {
             let at = from + 600.0 * f64::from(n) + 60.0;
             let commit = if at < epoch(SET) || n % 6 == 0 {
                 &sha
@@ -458,37 +459,23 @@ fn a_look_cut_short_is_taken_again_and_none_is_taken_twice() {
 
 // The clone that the memory test's own process looks at.
 const LOOKED_AT: &str = "KARO_TRIALS_LOOKED_AT";
-// The bytes each log and the transcript are filled past, over the 25 MB of the pool log's largest day (2026-12-24), and the most memory a
-// look may hold: under each of them, so that none can be held whole, and far under the 500 MB asked for.
-const DAY: usize = 26 << 20;
-const MOST_MB: usize = 25;
+// The one with short logs that it looks at first, so that what the program itself holds is not counted.
+const FIRST_AT: &str = "KARO_TRIALS_FIRST_AT";
+// The bytes each log and the transcript are filled past, and the most megabytes a look at them may hold over a look at short ones: under
+// each of them, so that none can be held whole.
+const LONG: usize = 6 << 20;
+const MOST_MB: usize = 4;
 
-// `lines`, then the line `row` again and again until the file is past [`DAY`].
-fn filled(file: &std::path::Path, lines: &str, row: &str) {
+// `lines`, then the line `row` again and again until the file is past `long` bytes.
+fn filled(file: &std::path::Path, lines: &str, row: &str, long: usize) {
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    let rows = format!("{row}\n").repeat(DAY / row.len() + 1);
+    let rows = format!("{row}\n").repeat(long / row.len() + 1);
     std::fs::write(file, format!("{lines}{rows}")).unwrap();
 }
 
-// Catches a look that never ends, its memory growing, at a trial whose setting was set minutes before (S2673: 4.2 GB in 20 minutes), such
-// a trial judged on no hours, and a log or a transcript of a day held whole.
-// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
-#[test]
-fn a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory() {
-    if let Some(tree) = std::env::var_os(LOOKED_AT) {
-        let tree = PathBuf::from(tree);
-        let (common, shell) = (tree.join(".git"), "true".into());
-        let place = Place {
-            tree,
-            common,
-            shell,
-        };
-        let said = cli(&["look".to_owned()], &place, epoch(DUE));
-        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-        println!("{}", std::fs::read_to_string("/proc/self/status").unwrap());
-        return;
-    }
-    let mut w = settled::still("trial-no-hours");
+// A clone whose trial of `places` was set minutes after another, with two logs and a transcript each past `long` bytes.
+fn no_hours(tag: &str, long: usize) -> World {
+    let mut w = settled::still(tag);
     w.place.common = w.place.tree.join(".git");
     w.put(".settings/sheets/places.md", &sheet("None.\n"));
     let common = &w.place.common;
@@ -506,33 +493,60 @@ fn a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory() {
         .collect();
     let words = "w".repeat(4000);
     let other = json!({"utc": SET, "event": "beat", "detail": words}).to_string();
-    filled(&common.join("builder-pool.log"), &pool, &other);
+    filled(&common.join("builder-pool.log"), &pool, &other, long);
     let (from, to) = ("2026-12-20T10:00:00Z", "2026-12-20T11:00:00Z");
     let session = format!(
         "{}\n{}\n",
         json!({"utc": from, "event": "move", "move": "research-started", "work": "S1", "tree": "/t/pages"}),
         json!({"utc": to, "event": "move", "move": "research-ended", "work": "S1", "started": from}),
     );
-    filled(&common.join("karo-lane/lane.jsonl"), &session, &other);
+    filled(&common.join("karo-lane/lane.jsonl"), &session, &other, long);
     let call = json!({"type": "assistant", "timestamp": from, "message": {"id": "m1", "model": "claude-opus-5-5", "usage": {"input_tokens": 100}, "content": words}});
     let home = common.join("home");
     let transcript = home.join(".claude/projects/-t-pages/a.jsonl");
-    filled(&transcript, "", &call.to_string());
+    filled(&transcript, "", &call.to_string(), long);
+    w
+}
 
+// Catches a look that never ends, its memory growing, at a trial whose setting was set minutes before (S2673: 4.2 GB in 20 minutes), such
+// a trial judged on no hours, and a log or a transcript of a day held whole.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+#[test]
+fn a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory() {
+    if let Some(tree) = std::env::var_os(LOOKED_AT) {
+        let short = PathBuf::from(std::env::var_os(FIRST_AT).unwrap());
+        for tree in [short, PathBuf::from(tree)] {
+            let (common, shell) = (tree.join(".git"), "true".into());
+            let place = Place {
+                tree,
+                common,
+                shell,
+            };
+            let said = cli(&["look".to_owned()], &place, epoch(DUE));
+            assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+            println!("{}", std::fs::read_to_string("/proc/self/status").unwrap());
+        }
+        return;
+    }
+    let short = no_hours("trial-no-hours-short", 1);
+    let w = no_hours("trial-no-hours", LONG);
+    let home = w.place.common.join("home");
     let name = "measure::setting_trials::tests::a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory";
     let ran = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", name, "--nocapture", "--test-threads=1"])
         .env(LOOKED_AT, &w.place.tree)
+        .env(FIRST_AT, &short.place.tree)
         .env("HOME", &home)
         .output()
         .unwrap();
     let said = String::from_utf8_lossy(&ran.stdout) + String::from_utf8_lossy(&ran.stderr);
-    let peak = said
+    let peaks: Vec<usize> = said
         .lines()
         .filter_map(|l| l.strip_prefix("VmHWM:")?.trim().strip_suffix(" kB"))
-        .find_map(|kb| Some(kb.trim().parse::<usize>().ok()? / 1024));
-    let little = peak.is_some_and(|mb| mb <= MOST_MB);
-    assert!(little, "{peak:?} MB: {said}");
+        .map(|kb| kb.trim().parse::<usize>().unwrap() / 1024)
+        .collect();
+    assert_eq!(peaks.len(), 2, "{said}");
+    assert!(peaks[1] - peaks[0] <= MOST_MB, "{peaks:?} MB: {said}");
     let kept = w.kept();
     let line = &kept[0];
     assert_eq!(line["before"], format!("{SET}..{SET}"));

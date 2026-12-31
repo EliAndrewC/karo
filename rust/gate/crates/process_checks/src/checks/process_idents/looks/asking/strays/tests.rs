@@ -7,7 +7,7 @@ use crate::checks::tests::{git, put};
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_with_no_answers_listed.
 #[test]
 fn a_fix_that_went_round_the_command_is_listed_once_a_day() {
-    let c = Clone::new("asking-strays");
+    let c = Clone::held("asking-strays");
     assert_eq!(c.pass(1.0, &list).unwrap(), "");
     let commit = |path: &str, said: &str| {
         put(&c.dir, path, said);

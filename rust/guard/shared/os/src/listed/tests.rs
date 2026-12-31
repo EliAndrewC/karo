@@ -59,10 +59,10 @@ fn what_one_prints_is_told_and_any_other_exit_is_an_error() {
 #[test]
 fn one_that_gives_no_answer_in_its_time_is_ended_and_said() {
     let dir = project("listed-within", "echo = \"cat\"\nhangs = \"sleep 600\"\n");
-    let asked = |name, limit| told_within(dir.path(), ("checks", name), "a.rs\n", limit);
-    assert_eq!(asked("echo", 60), Ok(Some("a.rs".to_owned())));
-    let why = asked("hangs", 1).unwrap_err();
-    let held = why.ends_with("it gave no answer in 1 s and was ended");
+    let asked = |name, limit: f64| told_within(dir.path(), ("checks", name), "a.rs\n", limit);
+    assert_eq!(asked("echo", 60.0), Ok(Some("a.rs".to_owned())));
+    let why = asked("hangs", 0.05).unwrap_err();
+    let held = why.ends_with("it gave no answer in 0.05 s and was ended");
     assert!(held, "{why}");
     let bare = project("listed-within-none", "");
     std::fs::remove_file(bare.path().join(karo_project::listed::file("checks"))).unwrap();
@@ -74,7 +74,7 @@ fn one_that_gives_no_answer_in_its_time_is_ended_and_said() {
     one.args(["-c", "echo $A${B-none}"])
         .env("A", "a")
         .env_remove("B");
-    let mut bounded = super::ended_after(&one, 60);
+    let mut bounded = super::ended_after(&one, 60.0);
     // given before the program's own, which takes it off
     assert!(bounded.get_envs().any(|(k, v)| k == "B" && v.is_none()));
     let said = bounded.output().unwrap();

@@ -7,7 +7,7 @@ use crate::checks::tests::{git, put};
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
 #[test]
 fn a_small_change_that_landed_is_judged_with_the_hand_fixes() {
-    let c = Clone::new("asking-small");
+    let c = Clone::held("asking-small");
     let close = |id: &str| {
         let text = format!("---\nid: {id}\nkind: local/tooling\nrule: changes A.one\n---\n\n**Small change.** a word.\n");
         put(

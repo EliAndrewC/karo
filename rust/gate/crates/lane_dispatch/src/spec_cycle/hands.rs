@@ -31,6 +31,23 @@ const GRACE: Duration = Duration::from_secs(30);
 // What an agent that ended its turn with no reply in form is resumed with, once: a headless session is not woken by its own background work.
 const NUDGE: &str = "Your last message was not your final reply. Finish what is left, wait for it in this turn, and end with the reply in the form your instructions give.";
 
+// How long a turn is waited on, which a test shortens.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+#[derive(Clone, Copy)]
+pub struct Pace {
+    pub silent: Duration,
+    pub grace: Duration,
+    // Between two looks at an agent's transcript.
+    pub step: Duration,
+}
+
+// The pace of every cycle but a test's.
+const LIVE: Pace = Pace {
+    silent: SILENT,
+    grace: GRACE,
+    step: STEP,
+};
+
 // The real hands of a cycle in `tree`.
 pub struct Real<'a> {
     pub common: &'a Path,
@@ -40,9 +57,7 @@ pub struct Real<'a> {
     // The cycle's own directory: its replies, and what the guard reads.
     pub dir: PathBuf,
     pub program: String,
-    // [`SILENT`] and [`GRACE`], which a test shortens.
-    pub silent: Duration,
-    pub grace: Duration,
+    pub pace: Pace,
 }
 
 impl Real<'_> {
@@ -81,6 +96,11 @@ impl Real<'_> {
         prompt: &str,
     ) -> Result<Option<String>, String> {
         let mark = marker(self.feature);
+        let Pace {
+            silent,
+            grace,
+            step,
+        } = self.pace;
         let cmd = self.command(s.agent, id, new);
         let sent = dispatch::start_fed(
             self.common,
@@ -103,7 +123,7 @@ impl Real<'_> {
         let end = |after: Duration| {
             let since = std::time::Instant::now();
             while alive() && since.elapsed() < after {
-                std::thread::sleep(STEP.min(after));
+                std::thread::sleep(step.min(after));
             }
             if alive() {
                 send(Target::Group(sent.pid), SIGTERM);
@@ -113,9 +133,9 @@ impl Real<'_> {
             // asked before the transcript is read, so that a reply written as the process ended is still seen
             let living = alive();
             let at = session_transcript(id, &self.projects()).unwrap_or_default();
-            let (_, code) = await_new_reply(&at, &reply, s.form, prior, Duration::ZERO, STEP)?;
+            let (_, code) = await_new_reply(&at, &reply, s.form, prior, Duration::ZERO, step)?;
             if code == 0 {
-                end(self.grace);
+                end(grace);
                 let kept =
                     std::fs::copy(&reply, &last).and_then(|_| std::fs::read_to_string(&reply));
                 return kept
@@ -125,11 +145,11 @@ impl Real<'_> {
             let moved = std::fs::metadata(&at)
                 .and_then(|m| m.modified())
                 .map_or(began, |t| t.max(began));
-            if !living || moved.elapsed().unwrap_or_default() >= self.silent {
+            if !living || moved.elapsed().unwrap_or_default() >= silent {
                 end(Duration::ZERO);
                 return Ok(None);
             }
-            std::thread::sleep(STEP.min(self.silent));
+            std::thread::sleep(step.min(silent));
         }
     }
 
@@ -211,6 +231,16 @@ impl Hands for Real<'_> {
 // run, and the tree dropped where all of it is filed. Its line is printed, for the runner to say.
 #[must_use]
 pub fn cli(common: &Path, env: &(dyn Fn(&str) -> Option<String> + Sync), feature: &str) -> Reply {
+    paced(common, env, feature, LIVE)
+}
+
+// [`cli`] with its agents waited on at `pace`.
+pub(super) fn paced(
+    common: &Path,
+    env: &(dyn Fn(&str) -> Option<String> + Sync),
+    feature: &str,
+    pace: Pace,
+) -> Reply {
     let said = |line: String, code| Reply {
         stdout: format!("{line}\n"),
         stderr: String::new(),
@@ -262,8 +292,7 @@ pub fn cli(common: &Path, env: &(dyn Fn(&str) -> Option<String> + Sync), feature
         feature,
         dir: ask::home(common).join(format!("{feature}-{stamp}")),
         program,
-        silent: SILENT,
-        grace: GRACE,
+        pace,
     };
     let _ = std::fs::create_dir_all(&hands.dir);
     let (line, done) = run(

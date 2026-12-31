@@ -64,7 +64,9 @@ fn a_decide_holds_only_its_callers_edits_and_runs_and_the_landings() {
 // Asserts STATIC_RUNS_PER_TASK.closing_order_told, STOP_HOOKS_TIME_BUDGET.other_hook_asked_why.
 #[test]
 fn a_decide_reads_the_log_back_to_its_callers_start_alone() {
-    let edit = |t: &str| json!({"t": t, "ev": "PostToolUse", "tool": "Edit", "id": "e", "sid": "s1", "pad": "x".repeat(1 << 20)});
+    // each line as long as a step of the reading, which is 1 MB where a hook asks
+    const STEP: usize = 1 << 10;
+    let edit = |t: &str| json!({"t": t, "ev": "PostToolUse", "tool": "Edit", "id": "e", "sid": "s1", "pad": "x".repeat(STEP)});
     let lines = [
         edit("2026-11-20T10:00:00.000Z"),
         edit("2026-11-20T10:01:00.000Z"),
@@ -88,7 +90,7 @@ fn a_decide_reads_the_log_back_to_its_callers_start_alone() {
     let caller = json!({"session_id": "s1", "transcript_path": transcript});
     let read = |first: &str| {
         std::fs::write(&transcript, format!("{{\"type\":\"mode\"}}\n{first}\n")).unwrap();
-        let rows = order::rows(&caller, &log);
+        let rows = order::rows_by(&caller, &log, STEP as u64);
         rows.iter()
             .map(|r| r["t"].as_str().unwrap()[11..16].to_owned())
             .collect::<Vec<_>>()
@@ -100,5 +102,5 @@ fn a_decide_reads_the_log_back_to_its_callers_start_alone() {
     assert_eq!(read("{\"timestamp\":\"2026-11-20T09:00:00.000Z\"}"), whole);
     assert_eq!(read("no record"), whole);
     std::fs::remove_file(&transcript).unwrap();
-    assert_eq!(order::rows(&caller, &log).len(), 4);
+    assert_eq!(order::rows_by(&caller, &log, STEP as u64).len(), 4);
 }

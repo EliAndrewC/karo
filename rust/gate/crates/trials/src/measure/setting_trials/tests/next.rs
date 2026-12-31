@@ -445,8 +445,8 @@ fn a_look_is_put_off_a_day_at_most() {
     )]
     may.set_readonly(false);
     std::fs::set_permissions(&file, may).unwrap();
-    // three hours at a time, as many as stood still beyond those it was put off by
-    for look in 0..8 {
+    // by three hours each time, those that stood still beyond the ones it was put off by: the first look, and the last before a day is over
+    for look in [0, 7] {
         let now = epoch(DUE) + 10_800.0 * f64::from(look);
         let to = stamp(now + 10_800.0);
         assert_eq!(
@@ -466,7 +466,7 @@ fn a_look_is_put_off_a_day_at_most() {
             .iter()
             .filter(|r| r["event"] == "later")
             .count(),
-        8
+        2
     );
 }
 

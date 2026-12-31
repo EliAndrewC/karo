@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 
 use super::names::printed;
-use super::read::blob_id;
+use super::read::{blob_id, listed};
 use super::state::{indexed, under, Repo, Tree, Words};
 use super::{fails, refused, said};
 use crate::Said;
@@ -117,8 +117,8 @@ impl Repo {
             let held = Self::between(self.commit_of(other), c, &[]);
             names.retain(|n| held.contains(n));
         }
-        let names = names.iter().map(|n| printed(w, n));
-        said(names.collect::<Vec<_>>().join("\n"))
+        let names: Vec<String> = names.iter().map(|n| printed(w, n).into_owned()).collect();
+        listed(w, &names)
     }
 
     // `diff-tree --stdin -r -z --root --always --name-only`: for each line of `asks`, a commit and the parent it is compared with, its id and

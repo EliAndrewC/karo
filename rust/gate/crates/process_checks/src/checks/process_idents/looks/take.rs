@@ -9,9 +9,8 @@
 // [`recorded`] puts the decision back before it, so that all else here knows a rule by its full name.
 
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use karo_lane_facts::machine_load;
 use karo_lane_facts::watch_filing::Filing;
@@ -552,19 +551,17 @@ impl World<'_> {
 
 // The commit `stream` tells of, made by `git fast-import` in `tree`'s repository, with no working tree and no index.
 fn imported(tree: &Path, stream: &str) -> Result<(), String> {
-    let mut git = Command::new("git")
-        .arg("-C")
+    let mut git = Command::new("git");
+    git.arg("-C")
         .arg(tree)
-        .args(["fast-import", "--quiet", "--force"])
-        .stdin(Stdio::piped())
-        .spawn()
+        .args(["fast-import", "--quiet", "--force"]);
+    let done = karo_os::spawn::fed_bytes(&mut git, stream.as_bytes().to_vec())
         .map_err(|e| format!("git fast-import: {e}"))?;
-    let wrote = git.stdin.take().map(|mut i| i.write_all(stream.as_bytes()));
-    let done = git.wait().map_err(|e| format!("git fast-import: {e}"))?;
-    match (wrote, done.success()) {
-        (Some(Ok(())), true) => Ok(()),
-        _ => Err("git fast-import made no commit".to_owned()),
+    if done.status.success() {
+        return Ok(());
     }
+    let why = String::from_utf8_lossy(&done.stderr);
+    Err(format!("git fast-import made no commit: {}", why.trim()))
 }
 
 // The number `pattern`'s first group finds in `out`.

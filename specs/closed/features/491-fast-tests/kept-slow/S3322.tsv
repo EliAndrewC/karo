@@ -1,0 +1,19 @@
+# S3322: the 17 lane flow tests added from 2026-12-28 to 12-31 that take 100 ms or more, kept: FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real has each case run the lane's own steps on real git, and its lane_change_extends_flow asks for the case. As in T27 and T28. Milliseconds: one reading, 2026-12-31, load 28 (TESTS_DECIDE_ON_VALUES, new-slow-tests/slow.tsv). None is timed since
+test	status	ms	why
+flow::tests::two_projects::a_red_a_hold_or_a_stopped_run_in_one_project_leaves_the_other_s_landing	kept	10654	real git: two projects over one runner, a red, a hold and a stopped run in the one, and the other landed each time
+flow::tests::watched::a_builders_step_with_no_verdict_is_promoted_with_all_beside_it_and_filed_once	kept	5568	real git: a promotion with a step no reader has judged, and the filing it makes once however many promotions follow (three before S3322, two now)
+flow::tests::red_whole::a_red_promotion_is_mended_whole_put_onto_develop_and_taken_back_into_staging	kept	3651	real git: a red promotion mended whole, put onto develop and merged back into staging
+flow::tests::standalone::a_task_withdrawn_while_it_is_built_is_asked_as_any_and_closed_as_built	kept	1838	real git: a hand-in of a task withdrawn meanwhile, through the tick that closes it
+flow::tests::prose::a_hand_in_whose_decision_s_history_rolled_over_meanwhile_lands_with_no_stop	kept	1586	real git: a history rolled over on staging while the hand-in was made, laid by git and the roll together
+flow::tests::standalone::a_task_filed_with_its_finding_is_handed_in_inside_another	kept	1507	real git: a filing and a hand-in that carries it, both closed by one landing
+flow::tests::promotion::a_blocking_hand_in_that_cannot_go_to_main_alone_does_not_keep_back_the_next	kept	1479	real git: a blocking hand-in whose pick onto main conflicts, and the next one that goes alone
+flow::tests::step_reader::a_refused_step_s_task_is_next_in_the_queue	kept	1185	real git: a verdict of a reader, the filing it makes and the queue that puts it first
+flow::tests::in_promotion::designated_work_running_short_is_said_once_by_the_sweeps	kept	1052	real git: two sweeps of one runner on a designation that runs short
+flow::tests::withdrawn::a_find_filed_beside_a_task_already_built_is_filed_and_promoted_with_its_withdrawal	kept	1049	real git: a hand-in that withdraws its task and brings a find, through its promotion
+flow::tests::mend::a_mend_stays_owed_through_a_red_batch_and_is_closed_by_the_batch_that_passes_with_it	kept	783	real git: a red batch, a mend that stays owed, and the batch that closes it
+flow::tests::ends::a_handed_in_builder_s_end_wakes_no_one_whatever_words_its_state_has	kept	606	real git: a builder that ends after its hand-in, read by the runner from the refs the hand-in left
+flow::tests::in_promotion::a_pass_starts_builders_and_leaves_the_landing_to_a_thread_of_its_own	kept	493	real git: a pass of the runner with the landing on a thread of its own
+flow::tests::filing::a_find_held_back_from_a_pool_tree_ends_red_and_from_the_coordinator_s_is_kept	kept	317	real git: a find held back from a pool tree and one from the coordinator, by the refs each leaves
+flow::tests::spec_cycle::an_amendment_asked_for_is_run_and_its_end_said_once	kept	239	real git: an amendment asked for, run by the runner to its end and committed
+flow::tests::desk::promotion_idle_starts_a_helper_only_once_it_stands_still	kept	229	real git: a promotion that stands still, by the times of its own run
+flow::tests::too_early::a_builder_that_must_wait_for_a_day_leaves_its_task_held_and_its_unchanged_tree_free	kept	121	real git: a hand-in held to a day, its tree given back to the pool

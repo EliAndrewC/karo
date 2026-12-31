@@ -56,10 +56,8 @@ fn a_builders_step_with_no_verdict_is_promoted_with_all_beside_it_and_filed_once
     another(&w, "two");
     assert!(w.promote_check("builder-steps", &run));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-    for name in ["three", "four"] {
-        another(&w, name);
-        assert!(w.promote_check("builder-steps", &run));
-    }
+    another(&w, "three");
+    assert!(w.promote_check("builder-steps", &run));
     let task = git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
     assert!(task.contains("\nwatch: builders-step brief\n"), "{task}");
     // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.

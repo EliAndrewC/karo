@@ -418,25 +418,37 @@ pub(super) const HOOK_SORTS: &str = "Hook: new | changed | standing | small chan
 // A page of one question, asked of two sorts of work.
 const SMALL_LIST: &str = "# A list\n\n| # | The question | A finding | A claim alone |\n|---|---|---|---|\n| 1 | Is it so? | yes | yes |\n\n# The questions\n\n## 1. Is it so?\n\n- **SETTLED BY**: one look.\n- **DEEPER WHEN**: it is not.\n";
 
-// The pages a filing attaches questions from, as this tree holds them; for the two lists of a project's own work, whose pages the tools'
-// repository has not, a small one.
+// The pages a filing attaches questions from, as this tree holds them, less their prose ([`slim`]); for the two lists of a project's own
+// work, whose pages the tools' repository has not, a small one.
 pub(super) fn put_lists(root: &Path) {
-    let tree = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .nth(4)
-        .unwrap();
-    for list in karo_gate_plan::plan::questions::every(tree) {
-        let rel = list.page().to_owned();
-        put(
-            root,
-            &rel,
-            &std::fs::read_to_string(tree.join(&rel)).unwrap(),
-        );
+    static PAGES: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    let pages = PAGES.get_or_init(|| {
+        let tree = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let tree = tree.ancestors().nth(4).unwrap();
+        let every = karo_gate_plan::plan::questions::every(tree).into_iter();
+        let page = |rel: String| {
+            let text = std::fs::read_to_string(tree.join(&rel)).unwrap();
+            (rel, slim(&text))
+        };
+        every.map(|list| page(list.page().to_owned())).collect()
+    });
+    for (rel, text) in pages {
+        put(root, rel, text);
     }
     let own = karo_gate_plan::plan::questions::LISTS.iter();
     for list in own.filter(|l| ["Map", "Research"].contains(&l.of)) {
         put(root, list.page(), SMALL_LIST);
     }
+}
+
+// What a filing reads of a list's page: its headings, its table, and the first line of what settles each question and what sends one deeper.
+// The rest of a page, two thirds of it, was committed and read again at each filing.
+fn slim(page: &str) -> String {
+    let read = ["#", "|", "- **SETTLED BY", "- **DEEPER WHEN"];
+    let lines = page
+        .lines()
+        .filter(|l| l.is_empty() || read.iter().any(|r| l.starts_with(r)));
+    lines.map(|l| format!("{l}\n")).collect()
 }
 
 // Would catch: a filing that leaves its task without a type or with one of no list, one refused that gives it in its

@@ -40,7 +40,7 @@ fn ident(c: &Clone) -> String {
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
 fn a_miss_too_small_for_a_task_is_kept_and_asked_anew() {
-    let mut c = Clone::new("worth-small");
+    let mut c = Clone::held("worth-small");
     let mut t = trigger("T1");
     // `N 7` is what the clone's commands print
     t["figures"]["used"] = json!({"by_hand": "count the uses, none is a miss"});
@@ -102,7 +102,7 @@ fn a_miss_too_small_for_a_task_is_kept_and_asked_anew() {
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
 fn a_miss_worth_a_task_says_what_it_costs() {
-    let mut c = Clone::new("worth-task");
+    let mut c = Clone::held("worth-task");
     c.dir = world("worth-task-one", &[trigger("T1")]);
     c.pass(72.0, &take).unwrap();
     c.pass(72.1, &pass).unwrap();

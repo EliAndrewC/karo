@@ -19,6 +19,7 @@ pub(super) struct Clone {
 }
 
 impl Clone {
+    // On the real git, for an agent's `git` command, which `timeout` starts.
     pub(super) fn new(tag: &str) -> Self {
         Self::of(repo(tag))
     }
@@ -107,9 +108,8 @@ impl Clone {
     }
 }
 
-// The clone with a look taken at each of its two changes.
-fn looked(tag: &str) -> Clone {
-    let c = Clone::new(tag);
+// `c` with a look taken at each of its two changes.
+fn looked(c: Clone) -> Clone {
     c.pass(3.0, &super::super::take::take).unwrap();
     assert_eq!(records(&c.dir).len(), 2);
     c
@@ -120,7 +120,7 @@ fn looked(tag: &str) -> Clone {
 // Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily.
 #[test]
 fn the_day_s_question_files_only_what_its_command_shows() {
-    let c = looked("asking-day");
+    let c = looked(Clone::new("asking-day"));
     assert!(c
         .step(3.1)
         .unwrap()
@@ -182,7 +182,7 @@ fn the_day_s_question_files_only_what_its_command_shows() {
 // Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily.
 #[test]
 fn a_day_with_no_answer_is_the_next_day_s_and_two_are_filed() {
-    let c = looked("asking-silent");
+    let c = looked(Clone::held("asking-silent"));
     let failed = |c: &Clone| c.filed().iter().any(|f| f.key.starts_with("day question"));
     c.step(3.1).unwrap();
     // it began only the next day, which is then that day's one
@@ -282,7 +282,7 @@ fn only_a_reading_command_is_run() {
 // Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily.
 #[test]
 fn the_page_names_the_task_and_the_newest_look() {
-    let c = looked("asking-page");
+    let c = looked(Clone::held("asking-page"));
     put(
         &c.dir,
         "specs/open/T1.md",
@@ -330,7 +330,7 @@ fn the_page_names_the_task_and_the_newest_look() {
 // Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily.
 #[test]
 fn an_asking_that_fails_leaves_the_looks_taken_and_is_no_good_end() {
-    let c = Clone::new("asking-beside");
+    let c = Clone::held("asking-beside");
     let lane = karo_text::names::lane_dir(&c.common());
     // no file can take the page's place
     std::fs::create_dir_all(lane.join("looks-day.md")).unwrap();

@@ -2,20 +2,24 @@
 
 use serde_json::{json, Value};
 
-use super::super::readers;
+use super::super::{readers, worth};
 use super::{answered, git, told, World};
 
 const STEP: &str = "builder-done: apply";
 
 // The list with the row of [`STEP`] at 3 minutes a day where `develop` has 1, and `set` put on it.
 fn with(w: &World, set: &[(&str, Value)]) {
+    let mut rows = w.rows();
+    rows[1] = row(set);
+    w.list(&rows);
+}
+
+fn row(set: &[(&str, Value)]) -> Value {
     let mut row = answered(STEP, 3.0);
     for (k, v) in set {
         row[*k] = v.clone();
     }
-    let mut rows = w.rows();
-    rows[1] = row;
-    w.list(&rows);
+    row
 }
 
 fn faults(count: u32, days: u32, from: &str) -> (&'static str, Value) {
@@ -28,11 +32,12 @@ fn faults(count: u32, days: u32, from: &str) -> (&'static str, Value) {
 // Asserts BUILDER_STEP_WEIGHED.worth_weighed, BUILDER_STEP_WEIGHED.own_page_told.
 #[test]
 fn a_step_whose_figures_do_not_pay_is_filed_with_no_reader_asked() {
-    let w = World::new("steps-worth");
-    w.put("docs/more.md", "1 of 2.5; 1,200 of 2.5.\n");
-    git(w.root(), &["add", "-A"]);
-    git(w.root(), &["commit", "-qm", "a count"]);
-    git(w.root(), &["checkout", "-q", "--detach"]);
+    // the list itself is read as a file that holds both numbers
+    let read = |f: &str| match f {
+        "docs/more.md" => Some("1 of 2.5; 1,200 of 2.5.\n".to_owned()),
+        "docs/counted.md" | super::LIST => Some("4 faults of 2.5 minutes each\n".to_owned()),
+        _ => None,
+    };
     let page = json!(10_000);
     for (set, want) in [
         (vec![("faults", Value::Null)], "does not say what it saves"),
@@ -63,13 +68,8 @@ fn a_step_whose_figures_do_not_pay_is_filed_with_no_reader_asked() {
             "takes builders 14.6 minutes a day and saves them 10.0",
         ),
     ] {
-        with(&w, &set);
-        w.filed(&[STEP, want]);
-        let said = told(&w);
-        assert!(said.contains(want) && said.lines().count() == 1, "{said}");
-        git(w.root(), &["commit", "-qam", "a row"]);
-        assert!(readers::unread(w.root(), "HEAD").is_empty(), "{want}");
-        git(w.root(), &["reset", "-q", "--hard", "develop"]);
+        let said = worth::refusal(&row(&set), &read).unwrap_or_default();
+        assert!(said.contains(STEP) && said.contains(want), "{want}: {said}");
     }
     let shown = [("waited", json!("parallel")), ("shown", json!("s"))];
     let beside = [&shown[..], &[faults(4, 40, "docs/counted.md")]].concat();
@@ -80,10 +80,22 @@ fn a_step_whose_figures_do_not_pay_is_filed_with_no_reader_asked() {
         // beside the work it holds nobody up
         beside,
     ] {
-        with(&w, &set);
-        w.filed(&["no reader has adopted"]);
-        assert_eq!(told(&w), "");
+        assert_eq!(worth::refusal(&row(&set), &read), None);
     }
+    // the check files the refusal, the change that adds the row is told it, and no reader is asked; one that pays goes to a reader
+    let w = World::new("steps-worth");
+    git(w.root(), &["checkout", "-q", "--detach"]);
+    let want = "takes builders 3.0 minutes a day and saves them 2.5";
+    with(&w, &[faults(4, 4, "docs/counted.md")]);
+    w.filed(&[STEP, want]);
+    let said = told(&w);
+    assert!(said.contains(want) && said.lines().count() == 1, "{said}");
+    git(w.root(), &["commit", "-qam", "a row"]);
+    assert!(readers::unread(w.root(), "HEAD").is_empty());
+    git(w.root(), &["reset", "-q", "--hard", "develop"]);
+    with(&w, &[faults(4, 1, "docs/counted.md")]);
+    w.filed(&["no reader has adopted"]);
+    assert_eq!(told(&w), "");
 }
 
 // Would catch a reader left to look for the row by itself, one told of figures or of an earlier verdict that are not its to judge, and a step once taken

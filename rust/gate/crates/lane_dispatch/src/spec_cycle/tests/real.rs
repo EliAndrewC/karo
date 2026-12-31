@@ -8,13 +8,23 @@ use karo_gate_core::via_make::{refused, Live};
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::super::hands::{self, Real};
+use super::super::hands::{self, Pace, Real};
 use super::super::{ask, sweep, Hands, Start};
 use crate::dispatch::run::restart::At;
 use crate::spec_cycle::Form;
 
 const NOW: &str = "2026-12-28T20:00:00Z";
 const LONG: Duration = Duration::from_secs(60);
+// Between two looks at what a stand-in writes: it answers at once, where an agent takes minutes.
+const LOOK: Duration = Duration::from_millis(2);
+
+fn pace(silent: Duration) -> Pace {
+    Pace {
+        silent,
+        grace: Duration::from_millis(50),
+        step: LOOK,
+    }
+}
 
 struct World {
     dir: TempDir,
@@ -79,8 +89,7 @@ impl World {
             feature: "900",
             dir,
             program: self.at("claude").to_string_lossy().into_owned(),
-            silent,
-            grace: Duration::from_millis(50),
+            pace: pace(silent),
         })
     }
     fn read(&self, p: &str) -> String {
@@ -150,7 +159,7 @@ fn a_silent_agent_is_ended() {
         })
     };
     let w = World::new("cycle-silent", "sleep 30");
-    assert!(refused(&w, Duration::from_millis(100)).contains("gave no reply in form"));
+    assert!(refused(&w, Duration::from_millis(20)).contains("gave no reply in form"));
     let w = World::new("cycle-dead", "rm -r \"$p\"");
     assert!(refused(&w, LONG).contains("gave no reply in form"));
     assert_eq!(w.read("turns").trim(), "1");
@@ -254,7 +263,7 @@ fn the_command_line_the_sweep_builds_is_not_refused() {
     assert_eq!(ask::cli(&common, &vars(&ASKED), NOW).code, 0);
     assert_eq!(sweep::sweep(at, Path::new("/proc")).len(), 1);
     while !words.exists() {
-        std::thread::sleep(Duration::from_millis(20));
+        std::thread::sleep(LOOK);
     }
     let args: Vec<String> = w.read("words").lines().map(str::to_owned).collect();
     assert_eq!(args.join(" "), "lane spec-cycle run 900");
@@ -270,10 +279,10 @@ fn the_command_line_the_sweep_builds_is_not_refused() {
 #[test]
 fn the_runner_starts_an_ask_and_says_its_end() {
     let spoke = (
-        "sleep 1; echo \"spec-cycle $4: FAITHFUL\"",
+        "echo \"spec-cycle $4: FAITHFUL\"",
         "lane: spec-cycle 900: FAITHFUL",
     );
-    for (does, line) in [spoke, ("sleep 1", "it ended with no line of report")] {
+    for (does, line) in [spoke, ("", "it ended with no line of report")] {
         let w = World::new("cycle-sweep", "");
         let (common, env, proc) = (w.common(), w.env(), Path::new("/proc"));
         let home = karo_text::layout::Layout::from_common(&common).coordinator();
@@ -284,7 +293,14 @@ fn the_runner_starts_an_ask_and_says_its_end() {
             "[ \"$KARO_PROJECT_TREE\" = '{}' ] || exit 1",
             home.display()
         );
-        executable(&w.at("cycle"), &format!("{told}\n{does}"));
+        // it lives until the test has seen it live, or has ended and taken its world with it
+        let seen = w.at("seen");
+        let stays = format!(
+            "until [ -e '{}' ] || [ ! -e '{}' ]; do sleep 0.01; done",
+            seen.display(),
+            w.at("cycle").display()
+        );
+        executable(&w.at("cycle"), &format!("{told}\n{stays}\n{does}"));
         let at = At {
             common: &common,
             env: &env,
@@ -301,8 +317,9 @@ fn the_runner_starts_an_ask_and_says_its_end() {
         assert_eq!(sweep::sweep(at, proc)[0]["move"], sweep::STARTED);
         assert!(sweep::in_flight(&common, proc));
         assert!(sweep::sweep(at, proc).is_empty());
+        std::fs::write(&seen, "").unwrap();
         while sweep::in_flight(&common, proc) {
-            std::thread::sleep(Duration::from_millis(20));
+            std::thread::sleep(LOOK);
         }
         let made = sweep::sweep(at, proc);
         assert!(made[0]["line"].as_str().unwrap().contains(line), "{made:?}");
@@ -319,7 +336,9 @@ fn a_cycle_runs_from_its_ask_to_its_line() {
         r#"case $prompt in *"MODE 2: SPEC"*) say FAITHFUL;; *) say "COMMIT: aaaaaa$turn x";; esac"#;
     let w = World::new("cycle-whole", reply);
     let (common, env) = (w.common(), w.env());
-    let go = |env: &(dyn Fn(&str) -> Option<String> + Sync)| hands::cli(&common, env, "900").stdout;
+    let go = |env: &(dyn Fn(&str) -> Option<String> + Sync)| {
+        hands::paced(&common, env, "900", pace(LONG)).stdout
+    };
     assert!(go(&env).contains("no ask of this feature stands"));
     assert_eq!(ask::cli(&common, &vars(&ASKED), NOW).code, 0);
     let home = karo_text::layout::Layout::from_common(&common).coordinator();

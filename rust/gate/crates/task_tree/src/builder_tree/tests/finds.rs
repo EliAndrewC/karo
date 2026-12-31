@@ -1,33 +1,32 @@
 // What a builder filed in a tree released with nothing handed in: filed onto `staging` and taken out of the tree, the rest of its work left;
-// or, where the door refuses, left there and said on the lane's log. Stands on real `git`: the filing is built through a scratch index.
+// or, where the door refuses, left there and said on the lane's log.
 
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::ci::fixtures::{git, put};
-use karo_os::tempdir::TempDir;
 use karo_text::builder_pool::Tree;
 
 use crate::builder_tree::back::{stepped, turned_back, waiting};
 use crate::builder_tree::stopped_merge::{mark, Owed};
 use crate::builder_tree::tests::develop::at_develop;
 use crate::builder_tree::{finds, pool, run, Env, Pool};
-use crate::world::{common_of, layout_world, pool_of, words};
+use crate::told::{doors, layout_world, Told, REFUSING};
+use crate::world::{common_of, pool_of, words};
 
 const STAGING: &str = "refs/heads/staging";
+// a door that no path of the tests is one it resolves
+const FILING: &str = "no rule/";
 const FOUND: &str = "specs/open/standalone-tasks/S9.md";
 const OWN: &str = "specs/open/features/9001-x/tasks/F9001.T01.md";
 const OF_A_FEATURE: &str = "specs/open/features/9001-x/tasks/F9001.T7.md";
 
-// A clone with `staging`, its tree b1 held for 9001 T01 with a file of half-built work, and the land doors a script that exits `code`,
-// having moved `staging` where that is 0.
-fn held(tag: &str, code: i32) -> (TempDir, PathBuf, PathBuf, Env) {
+// A described clone with `staging`, its tree b1 held for 9001 T01 with a file of half-built work, and the land doors `door`: one that moves
+// `staging` to the commit it is given, or refuses it.
+fn held(tag: &str, door: &str) -> (Told, PathBuf, PathBuf, Env) {
     let (dir, root) = layout_world(tag);
-    let script = dir.join("land-doors");
-    let door = format!("#!/bin/sh\n[ {code} = 0 ] || {{ echo 'no room' >&2; exit {code}; }}\n[ \"$2\" = --file-beside ] && git update-ref {STAGING} \"$3\"\n");
-    karo_gate_core::write_executable(&script, &door);
     let mut e = at_develop(&dir);
     e.staged = true;
-    e.land = vec![script.to_string_lossy().into_owned(), "land".to_owned()];
+    e.land = doors(door);
     put(&root, "specs/closed/standalone-tasks/S8.md", "closed\n");
     // the held task's own file is new in the tree
     git(&root, &["rm", "-q", "--ignore-unmatch", "--", OWN]);
@@ -52,7 +51,7 @@ fn staged(root: &Path, path: &str) -> String {
 // Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
 #[test]
 fn a_release_files_the_finds_of_a_builder_that_handed_nothing_in_and_leaves_the_rest() {
-    let (_dir, root, b1, e) = held("pool-finds", 0);
+    let (_dir, root, b1, e) = held("pool-finds", FILING);
     put(&b1, FOUND, "a find\n");
     put(&b1, OF_A_FEATURE, "a second\n");
     git(&b1, &["add", OF_A_FEATURE]);
@@ -84,11 +83,13 @@ fn a_release_files_the_finds_of_a_builder_that_handed_nothing_in_and_leaves_the_
 // Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
 #[test]
 fn a_find_the_door_refuses_stays_in_the_tree_and_is_said_to_the_session() {
-    let (_dir, root, b1, e) = held("pool-finds-refused", 1);
+    let (_dir, root, b1, e) = held("pool-finds-refused", REFUSING);
     put(&b1, FOUND, "a find\n");
     let freed = run(&words(&["release", "T01", "9001"]), &root, &e);
     assert_eq!(freed.code, 0, "{}", freed.stderr);
-    assert!(freed.stderr.contains("is NOT on staging (no room)"));
+    assert!(freed
+        .stderr
+        .contains("is NOT on staging (file-staged: STOPPED)"));
     assert!(b1.join(FOUND).exists());
     let log = karo_lane::lane_log::write::path(&common_of(&root));
     let lines = || karo_lane::lane_log::lines_with(&log, &["\"finds\""]);
@@ -120,7 +121,7 @@ fn the_finds_of_a_tree_cleaned_before_its_release_are_filed_first() {
         }),
     ];
     for (n, (label, end)) in ends.into_iter().enumerate() {
-        let (_dir, root, b1, e) = held(&format!("pool-finds-{n}"), 0);
+        let (_dir, root, b1, e) = held(&format!("pool-finds-{n}"), FILING);
         put(&b1, FOUND, "a find\n");
         let since = git(&b1, &["rev-parse", "HEAD"]);
         let t = pool_of(&root).into_iter().find(|t| t.tree == b1).unwrap();
@@ -131,7 +132,7 @@ fn the_finds_of_a_tree_cleaned_before_its_release_are_filed_first() {
         assert!(work.contains("half.rs"), "{n}: {work}");
         assert!(!work.contains(FOUND), "{n}: {work}");
     }
-    let (_dir, root, b1, e) = held("pool-finds-alone", 0);
+    let (_dir, root, b1, e) = held("pool-finds-alone", FILING);
     std::fs::remove_file(b1.join("half.rs")).unwrap();
     put(&b1, FOUND, "a find\n");
     let since = git(&b1, &["rev-parse", "HEAD"]);
@@ -145,7 +146,7 @@ fn the_finds_of_a_tree_cleaned_before_its_release_are_filed_first() {
 // Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
 #[test]
 fn what_a_stopped_merge_adds_is_no_find() {
-    let (_dir, root, b1, e) = held("pool-finds-merge", 0);
+    let (_dir, root, b1, e) = held("pool-finds-merge", FILING);
     let t = pool_of(&root).into_iter().find(|t| t.tree == b1).unwrap();
     put(&b1, FOUND, "of the other branch\n");
     git(&b1, &["add", FOUND]);
@@ -165,7 +166,7 @@ fn what_a_stopped_merge_adds_is_no_find() {
 // Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
 #[test]
 fn a_filed_find_leaves_no_folder_that_git_still_lists() {
-    let (_dir, root, b1, e) = held("pool-finds-cached", 0);
+    let (_dir, root, b1, e) = held("pool-finds-cached", FILING);
     std::fs::remove_file(b1.join("half.rs")).unwrap();
     git(&b1, &["config", "core.untrackedCache", "true"]);
     git(&b1, &["status", "--porcelain"]);

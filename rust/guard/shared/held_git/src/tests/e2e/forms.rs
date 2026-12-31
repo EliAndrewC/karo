@@ -43,6 +43,7 @@ const SCRIPT: &[Step] = &[
     Git("log -1 --format=%B HEAD"),
     Git("log -1 --format=%b HEAD"),
     Git("show --name-only --format= HEAD"),
+    Git("show --name-only -z --no-renames --format= HEAD"),
     Git("-C docs ls-files --full-name -- a.md"),
     Git("-C docs ls-files -- a.md"),
     Git("show --numstat --format= HEAD"),
