@@ -3,6 +3,7 @@
 use std::fmt::Write as _;
 
 use super::super::super::read::Call;
+use super::script::brief;
 use super::steps::Made;
 use super::story::{Answers, Rows, Side, Stretch};
 use super::*;
@@ -241,7 +242,7 @@ pub(super) fn alone(builders: &[Builder]) -> (Alone<'_>, Alone<'_>) {
 
 // Question 13's two lists for `builder`: the turns, and the steps, each a bullet that says what it was, and what it waited for where it did.
 pub(super) fn together(out: &mut String, builder: &Builder, answers: &Answers) {
-    let turns = story::turns(&builder.agent, answers);
+    let turns = story::turns(&builder.agent, answers, &builder.scripts);
     let free = turns.iter().filter(|t| t.2.is_none()).count();
     let _ = writeln!(
         out,
@@ -306,6 +307,9 @@ pub(super) fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
             out.push(words);
         }
     }
+    if out.len() > 1 {
+        out = out.iter().map(|w| brief(w)).collect();
+    }
     out.join(", then ")
 }
 
@@ -352,6 +356,9 @@ pub(super) fn headed(rank: &str, w: &Whole, took: &str) -> String {
     }
     for title in &w.titles {
         let _ = write!(out, "\n> {title}\n");
+    }
+    if w.measures {
+        out.push_str("\nThis task is itself a measurement, so the scripts that its builder wrote and ran are its work.\n");
     }
     out + &format!("\n{}\n\n", short::TOOK)
 }
@@ -410,7 +417,10 @@ pub(super) fn tell(
         let told = b.told.iter();
         let told: Vec<_> = told.map(|s| (s, heading(s, &teller.steps(s)))).collect();
         for step in by_turn(told, |t| t.0.turns) {
-            let mut titles: Vec<&str> = step.iter().map(|t| t.1.as_str()).collect();
+            let mut titles: Vec<String> = step.iter().map(|t| t.1.clone()).collect();
+            if titles.len() > 1 {
+                titles = titles.iter().map(|t| brief(t)).collect();
+            }
             titles.dedup();
             let _ = writeln!(
                 out,

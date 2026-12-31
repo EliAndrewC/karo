@@ -139,3 +139,18 @@
   window, 2026-12-30T05:10:50Z to 06:13:15Z, read again gives 4.3%, and up to 20:32Z 1.9%.
 - **Rejected**: a further change to the report: S3102 had taken the cause away.
 - **Reopens**: the figure above 15 over a window that begins after S3102 landed.
+
+## A script is told as the script it is, and the model's own time as the model's (2026-12-31, S3222, `ttt_line_clear_alone`)
+
+- **Weighed**: a further attempt after S3061, S3083, S3108 and S3121, not enough because the rule was too loose: it asked for a purpose, and any word of a script's
+  text could give one. **The cause**: a purpose guessed from words, with nothing to say that it was a guess. The GM read `16.2 s: reading the plan
+  (first.py)`: "I don't understand why reading the plan would take 16 seconds". The script went through the transcripts and held `make plan-section` in a pattern.
+- **Taken**: `ttt/script.rs`: a script's file by its name and its opening comment, the same each time it runs; with no comment, a script and no more. `common.md` asks a
+  builder for that line, after the GM's "they will need to, I guess, label their scripts in some way". Of 21 rows on
+  two pages 18 were named by such words, and none is now. The builder's own `description` still comes first.
+- **Taken**: every row of the model's own time opens with `the model`, the page says once what that is, and a task that is a measurement says so under its title.
+- **Taken**: a command that saves edits and runs something is named by each; the hand-in's ticking says what closing a task does.
+- **Rejected**: what a script opens or does, read from its paths and calls: built first, and taken out as the guess that failed, in better words.
+- **Rejected**: a script without its comment line refused: the task says refused nowhere, and the report says plainly that it does not know.
+- **Rejected**: the builder's sentence beside a command as a script's name: one script then has a name a run.
+- **Reopens**: a line that the GM asks about, a look's miss on any of the three figures of the S3222 trigger, or S3230 counting more than 12 of 409.

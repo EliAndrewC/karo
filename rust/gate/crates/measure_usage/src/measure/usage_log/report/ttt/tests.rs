@@ -21,6 +21,7 @@ mod bullets;
 mod form;
 mod given;
 mod purpose;
+mod scripts;
 mod tasks;
 mod what_ran;
 

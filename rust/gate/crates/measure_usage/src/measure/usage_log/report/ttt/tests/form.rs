@@ -176,7 +176,7 @@ fn a_row_keeps_every_command_it_stands_for() {
         let shown: Vec<String> = told.iter().map(|s| s.shown(row)).collect();
         shown.concat()
     };
-    let script = "working out figures with a script";
+    let script = "running a script of its own";
     let x = whole::kept("`x.py`", "python3 /tmp/x.py 1\n\npython3 /tmp/x.py 2");
     let y = whole::kept("`z.py`", "python3 /tmp/z.py");
     assert_eq!(
@@ -222,7 +222,7 @@ What happened, in order:
 3. 23.0s 1t 1c: compiling the code (it found faults)
 4. 4.0s 1t: running the project's checks (this code was tested before, so no test ran)
 5. 8.0s 1t: handing in
-6. 10.0s 1t: the report and the final message
+6. 10.0s 1t: telling the scheduler and the session how it went
 Turns that could have been one with the turn before, in one command: 2 of 7 (by rule: they use nothing that its answer first showed)
 - turn 3: reading other.md; it could have gone with the turn before
 - turn 5: running tests; it could have gone with the turn before
@@ -241,7 +241,7 @@ Steps inside one command that ran one at a time, and could have run at the same 
         &["--text", &format!("/x/{name}.html"), "--step", "F494.T1.1"],
     )
     .stdout;
-    assert_eq!(step, "1. 18.0s 3t: reading the task and the code\n - 9.0s choosing which files to read\n - 9.0s reading and searching files\n");
+    assert_eq!(step, "1. 18.0s 3t: reading the task and the code\n - 9.0s reading and searching files\n - 9.0s the model working out what to read, and writing the commands\n");
     let last = cli_of(&w, &["--text", name, "--step", "F494.T1.6"]).stdout;
     assert!(
         last.ends_with(" 2.0s starting the program that promotes staging to develop\n"),

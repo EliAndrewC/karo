@@ -69,7 +69,7 @@ fn the_list_of_turns_tells_a_searched_range_as_a_wait() {
             ..Turn::default()
         });
     }
-    let told = story::turns(&agent, &answers);
+    let told = story::turns(&agent, &answers, &HashMap::new());
     let waits: Vec<_> = told.iter().map(|t| (t.0, t.2.as_deref())).collect();
     let lines = "the line numbers that the turn before first showed";
     assert_eq!(waits, [(2, Some(lines)), (3, None)]);

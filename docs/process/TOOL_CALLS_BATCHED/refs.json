@@ -176,6 +176,7 @@
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/handed.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/handed/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/scripts.rs",
     "rust/guard/questions/src/guards/wake_calls_hooks.rs",
     "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks.rs",

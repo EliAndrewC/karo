@@ -91,6 +91,7 @@ What it took:
 What happened, in order:
 
 - **18s, 3 turns: reading the task and the code**
+  - 9s: the model working out what to read
 - **1m 27s, 2 turns, 1 compile, 1 test run: first version of the change, then compiling and running 12 tests**
   - 27s: first version of the change
   - 1m: compiling and running 12 tests
@@ -104,7 +105,7 @@ What happened, in order:
     - 10s: the plan review
 - **4s, 1 turn: running the project's checks (this code was tested before, so no test ran)**
 - **8s, 1 turn: handing in**
-- **10s, 1 turn: the report and the final message**
+- **10s, 1 turn: telling the scheduler and the session how it went**
 
 What could have gone together:
 
@@ -239,13 +240,13 @@ fn each_step_is_a_bullet_however_short() {
         "2.0 writing a script of its own",
         "2.0 updating the process records",
         "2.0 waiting for a profiler started earlier to end",
-        "1.0 running a program, what for is not said",
-        "5.0 running a program, what for is not said",
+        "1.0 running a script of its own (`other.sh`)",
+        "5.0 running a script of its own (`go.sh`)",
         "2.0 waiting for an earlier command to end",
-        "2.0 the report and the final message",
+        "2.0 telling the scheduler and the session how it went",
     ];
     assert_eq!(said, want);
-    assert_eq!(all[3].beside["working out figures with a script"], 2.0);
+    assert_eq!(all[3].beside["running a script of its own (`z.py`)"], 2.0);
     let last = told(true).last().unwrap().words();
     assert_eq!(
         last,
@@ -285,7 +286,7 @@ fn a_report_opened_before_the_change_is_no_final_message() {
     let want = [
         "reading more of the code",
         "first version of the change",
-        "the report and the final message",
+        "telling the scheduler and the session how it went",
     ];
     assert_eq!(said, want);
     let under = short::parts(&told[0], "20s");
@@ -374,7 +375,8 @@ fn however_long_the_tasks_every_step_is_told_and_they_add_up() {
         w.transcript(&format!("s{n}.jsonl"), &rows.join("\n"));
     }
     let said = w.ask(&["--lists"], &some_sizes).stdout;
-    assert!(!said.contains("a_long_name"), "{said}");
+    // a script's name is cut as any name is
+    assert!(!said.contains(&"a_long_name".repeat(6)), "{said}");
     let mut told = 0;
     for task in said.split("\n## ").skip(1) {
         let bullets: Vec<&str> = task
@@ -442,9 +444,9 @@ fn every_turn_is_told_on_one_step() {
     let want = [
         (1, "reading the task and the code"),
         (1, "first version of the change"),
-        (1, "running a program, what for is not said"),
+        (1, "running a script (`go.sh`)"),
         (0, "running the project's checks"),
-        (1, "the report and the final message"),
+        (1, "telling the scheduler and the session how it went"),
     ];
     assert_eq!(got, want.map(|w| (w.0, w.1.to_owned())));
 }
@@ -575,12 +577,12 @@ fn a_run_beside_a_step_stands_at_its_level() {
         whole::shown(&out)
     };
     let head = "* 50.0 s, side by side:\n";
-    let own = "  * 50.0 s: working out figures with a script (`x.py`)\n";
+    let own = "  * 50.0 s: running a script of its own (`x.py`)\n";
     let sent = "  * 9.0 s: starting the reviewer\n";
     assert_eq!(of(&[]), format!("{head}{own}{sent}"));
     let helper = agent("helper", Vec::new());
     let beside = "  * 50.0 s: the agent `helper`, 1 turn in all\n";
-    assert_eq!(of(&[&helper]), format!("{head}{beside}{own}{sent}"));
+    assert_eq!(of(&[&helper]), format!("{head}{own}{beside}{sent}"));
 }
 
 // THE GM, 2026-12-30 (S3108), of `2.1 s: check run (0 turns)`: "how would it be 0 turns?" and of the page: "lines like `keeping its output for that` are

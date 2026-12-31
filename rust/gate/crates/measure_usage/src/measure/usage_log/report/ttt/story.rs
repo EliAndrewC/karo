@@ -316,7 +316,17 @@ impl Stretch {
                 let name = whole::kept(&format!("`{}", name.trim_end_matches(')')), &all);
                 format!("{why} ({name})")
             }
-            None => whole::kept(row, &all),
+            None => {
+                // a script's name stands in the words, not after them
+                let of = row.split_once(" script `");
+                match of.and_then(|(on, rest)| Some((on, rest.split_once('`')?))) {
+                    Some((on, (name, rest))) => {
+                        let name = whole::kept(&format!("`{name}`"), &all);
+                        format!("{on} script {name}{rest}")
+                    }
+                    None => whole::kept(row, &all),
+                }
+            }
         }
     }
 
@@ -456,21 +466,25 @@ fn files(calls: &[Call]) -> String {
     }
 }
 
-// What the thinking before a command wrote.
+// The model's own time before it reads: `choosing which files to read` was taken for a step of Claude Code's (the GM, 2026-12-31, S3222).
+pub const LOOKING: &str = "the model working out what to read, and writing the commands";
+
+// What the thinking before a command wrote, said to be the model's: no command ran then.
+// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
 fn wrote(kind: Kind, calls: &[Call]) -> String {
     match kind {
-        Kind::Read => "choosing which files to read".to_owned(),
-        Kind::Write | Kind::Plan => format!("writing {}", files(calls)),
-        Kind::Check => "writing the command that starts the tests or checks".to_owned(),
+        Kind::Read => LOOKING.to_owned(),
+        Kind::Write | Kind::Plan => format!("the model writing {}", files(calls)),
+        Kind::Check => "the model writing the command that starts the tests or checks".to_owned(),
         Kind::HandIn if calls.iter().any(|c| c.command.contains("karo-reports")) => {
-            "writing the final report and the hand-in's command".to_owned()
+            "the model writing how it went, for the scheduler and the session, and the command that hands in".to_owned()
         }
-        Kind::HandIn => "writing the commit message and the command that hands in".to_owned(),
-        Kind::File => "writing the titles of the tasks it files".to_owned(),
-        Kind::Report => "writing the report and the final message".to_owned(),
-        Kind::Review => "writing to the reviewer, and reading its answer".to_owned(),
-        Kind::Own => "writing the builder's own commands and scripts".to_owned(),
-        Kind::Wait => "writing a command that waits for an earlier one to end".to_owned(),
+        Kind::HandIn => "the model writing the commit message and the command that hands in".to_owned(),
+        Kind::File => "the model writing the titles of the tasks it files".to_owned(),
+        Kind::Report => "the model telling the scheduler and the session how it went".to_owned(),
+        Kind::Review => "the model writing to the reviewer, and reading its answer".to_owned(),
+        Kind::Own => "the model writing its own commands and scripts".to_owned(),
+        Kind::Wait => "the model writing a command that waits for an earlier one to end".to_owned(),
     }
 }
 
@@ -905,7 +919,12 @@ fn agent_calls(calls: &[&Call]) -> Vec<Call> {
 // THE TURNS ONE COMMAND COULD HAVE DONE: each turn's number, what it did, and what it waited for, or none where it could have gone with the
 // turn before. It waited where that turn's answer first showed a name it uses or the lines it reads ([`gave_lines`]), came back red, or was
 // a run whose end decides what is next; and an edit waits for what was read. A turn with no call of its own is none.
-pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<String>)> {
+// `called` has the words of each command by its call's id, where they are known.
+pub fn turns(
+    agent: &Agent,
+    answers: &Answers,
+    called: &HashMap<String, String>,
+) -> Vec<(usize, String, Option<String>)> {
     let mut out = Vec::new();
     let mut before: Option<(Vec<&Call>, String, String)> = None;
     let mut said = String::new();
@@ -951,9 +970,14 @@ pub fn turns(agent: &Agent, answers: &Answers) -> Vec<(usize, String, Option<Str
                     None => "reading and searching files".to_owned(),
                 },
                 Kind::Write | Kind::Plan | Kind::Report if edits(one) => {
-                    wrote(now, &agent_calls(&calls))
+                    // a turn is the model's own already
+                    let on = wrote(now, &agent_calls(&calls));
+                    on.trim_start_matches("the model ").to_owned()
                 }
-                _ => short::called(one, (&Scripts::new(), &Helps::new())),
+                _ => called
+                    .get(&one.id)
+                    .cloned()
+                    .unwrap_or_else(|| short::called(one, (&Scripts::new(), &Helps::new()))),
             };
             out.push((n + 1, line, waited));
             said.push_str(text);

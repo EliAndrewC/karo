@@ -138,8 +138,8 @@ fn a_run_beside_an_edit_is_told_as_the_run() {
     };
     let got = of(vec![edit(100.0), at(10.0, 100.0, "Bash", "python3 a.py")]);
     assert_eq!((got[0].0, got[1].0), (Kind::Write, Kind::Own));
-    assert_eq!(got[0].1["writing a.rs"], 10.0);
-    assert_eq!(got[1].1["working out figures with a script (`a.py`)"], 90.0);
+    assert_eq!(got[0].1["the model writing a.rs"], 10.0);
+    assert_eq!(got[1].1["running a script (`a.py`)"], 90.0);
     let got = of(vec![edit(100.0), at(10.0, 11.0, "Bash", "ls")]);
     assert_eq!(
         got[0].1["reading and searching files beside saving the edits"],
@@ -279,7 +279,7 @@ fn a_call_of_several_parts_is_told_by_the_part_that_ran() {
         (rows, one.unnamed)
     };
     let row = |name: &str, secs: f64| (name.to_owned(), secs);
-    let script = "working out figures with a script (`t.py`)";
+    let script = "running a script (`t.py`)";
     let waited = "waiting for something else to end";
     // no line of any: the program or the wait beside the make, and else the make itself, none of it unknown
     let quiet = |command: &str| told(command, &[]);
@@ -366,7 +366,7 @@ fn a_hand_in_by_a_script_is_told_as_one() {
     let scripts = calls::scripts(&calls);
     assert_eq!(
         why::why(&calls[0], (&scripts, &Helps::new())),
-        "running the checks and handing in"
+        "running a script of its own (`handin.sh`)"
     );
     let agent = Agent {
         head: Head::Other,
@@ -679,7 +679,7 @@ fn a_line_that_a_reader_did_not_understand_says_what_happened() {
     assert_eq!(wait.shown(calls::EARLIER), timing);
     let wrote = |s: &Stretch| {
         s.rows
-            .contains_key("writing the notes for the next builder")
+            .contains_key("the model writing the notes for the next builder")
     };
     assert!(told.iter().any(wrote), "{told:?}");
     assert_eq!(

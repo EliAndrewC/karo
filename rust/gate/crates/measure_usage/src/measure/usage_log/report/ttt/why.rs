@@ -4,8 +4,10 @@
 // 1. its `description`, which `docs/instructions/builder/common.md` asks of a command that will take over 30 s;
 // 2. what it runs: a build, a profiler, a clock, a comparison, a make target ([`ran`]);
 // 3. what the builder said in the same message, its "I'm ..." or "I'll ..." ([`clause`]): 1 command in 10 has one;
-// 4. the opening comment of the command, or of the script it runs, where it says a piece of work ([`comment`]);
-// 5. the kind of work, by a program's name or a script's text.
+// 4. the opening comment of the command, where it says a piece of work ([`comment`]);
+// 5. the kind of work, by a program's name.
+//
+// A SCRIPT'S FILE is told as the script it is ([`super::script`]), and no word of its text or of the command names it (S3222).
 //
 // A WRONG PURPOSE IS WORSE THAN A KIND OF WORK (S3083): a sentence beside a command that does not say "I'm" or "I'll" is about something else
 // ("Restoring them comes first" named a wait of 229 s), and a comment that names a thing is a note of the builder's to itself.
@@ -16,6 +18,7 @@
 use super::super::super::read::Call;
 use super::calls::{bare, purpose, runs, targets, Scripts, CHECKS};
 use super::names::Helps;
+use super::script::{code, named, with};
 use super::short::asked;
 
 // The words of one bullet.
@@ -170,7 +173,7 @@ pub fn clause(said: &str) -> Option<String> {
 }
 
 // `said` with its first word, a plain verb, as work: "time both programs", timing both programs.
-fn at_work(said: &str) -> String {
+pub fn at_work(said: &str) -> String {
     let said = lowered(said);
     match said
         .split_once(' ')
@@ -224,21 +227,15 @@ fn of_line(line: &str) -> Option<String> {
     first.ends_with("ing").then_some(said)
 }
 
-// The opening comment of `call`'s command, else of a script that it hands a program or runs by its name.
-fn comment(call: &Call, scripts: &Scripts) -> Option<String> {
+// The opening comment of `call`'s command, else of a script that it hands a program.
+fn comment(call: &Call) -> Option<String> {
     let command = call.command.as_str();
     let own = command.lines().take(3).find_map(of_line);
     let handed = || {
         let (_, text) = command.split_once("- <<")?;
         of_line(text.lines().nth(1)?)
     };
-    let by_name = || {
-        let runs = runs(&bare(command));
-        let named = runs.iter().flat_map(|p| p.split_whitespace());
-        let mut texts = named.filter_map(|w| scripts.get(file(w)));
-        texts.find_map(|t| t.lines().skip(1).take(3).find_map(of_line))
-    };
-    own.or_else(handed).or_else(by_name)
+    own.or_else(handed)
 }
 
 // The name of the file at the path `word`.
@@ -280,18 +277,12 @@ pub fn both(mut each: Vec<String>) -> Option<String> {
 fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
     let bare = bare(&call.command);
     let runs = runs(&bare);
-    let mut held = String::new();
-    for word in runs.iter().flat_map(|p| p.split_whitespace()) {
-        held += scripts.get(file(word)).copied().unwrap_or_default();
-    }
-    let mut text = runs.join("\n") + &held;
-    // `sed 's/6/3/' turns.py > turns2.py; python3 turns2.py`: a script made of another is told as that one
-    if text.len() <= runs.join("\n").len() {
-        let named = bare.split_whitespace().filter(|w| w.contains('.'));
-        text.extend(named.filter_map(|w| scripts.get(file(w))).copied());
-    }
+    let script = named(call, scripts);
+    let none = script.is_none();
+    let mut text = runs.join("\n");
+    let its_code = code(&call.command);
     if runs.iter().all(|r| r.contains("<<")) {
-        text += &call.command;
+        text += &its_code;
     }
     let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
     let apart = |c: char| !(c.is_ascii_alphanumeric() || "-_./".contains(c));
@@ -310,19 +301,16 @@ fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
     };
     let mut timings = starts.filter(|p| clocked(p)).peekable();
     // a program written out in the command holds its own clock
-    let handed = bare.contains("- <<") && CLOCKS.iter().any(|c| call.command.contains(c));
+    let handed = bare.contains("- <<") && CLOCKS.iter().any(|c| its_code.contains(c));
     let timed = timings.peek().is_some() || handed;
     // a `make` beside another program's timing is not what was timed
     let made_timed = timings.any(|p| p.contains("make "));
-    let two = [&text, &call.command]
+    let two = [&text, &its_code]
         .iter()
         .any(|t| t.contains("old") && t.contains("new"))
         || word("before") && word("after");
     let mut out: Vec<String> = Vec::new();
-    if ["-mut.", "mutant", "mutat"]
-        .iter()
-        .any(|w| text.contains(w))
-    {
+    if none && has(&["-mut.", "mutant", "mutat"]) {
         return Some("putting faults in, to see the tests catch them".to_owned());
     }
     if has(&["cargo build", "cargo run", "rustc "]) {
@@ -343,7 +331,7 @@ fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
         let verb = if timed { "timing" } else { "trying" };
         let on = if timed { "" } else { " on the real project" };
         out.push(format!("{verb} {its}'make {target}'{on}"));
-    } else if timed {
+    } else if timed && none {
         // what was timed says more than what was asked beside it
         let what = if two {
             "the old version against the new"
@@ -359,27 +347,19 @@ fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
             each.retain(|e| e != super::short::LOOKED_UP);
         }
         out.append(&mut each);
-    } else if two && (word("cmp") || word("diff")) {
+    } else if none && two && (word("cmp") || word("diff")) {
         out.push("comparing the old version's output with the new one's".to_owned());
     }
-    // a script that asks for makes is for them: a word of its text, `git` in a guard's reason, told a hand-in as a look at the history
-    if out.is_empty() {
-        for target in targets(&held) {
-            let said = asked(&target, helps);
-            if !out.contains(&said) {
-                out.push(said);
-            }
-        }
-    }
-    both(out)
+    // whatever else the command ran, the script is told by its name
+    with(script, both(out))
 }
 
 // What `call` was for.
 pub fn why(call: &Call, words: (&Scripts, &Helps)) -> String {
     let own = described(call).or_else(|| ran(call, words));
     let own = own.or_else(|| clause(&call.said));
-    let own = own.or_else(|| comment(call, words.0));
-    own.unwrap_or_else(|| purpose(call, words.0))
+    let own = own.or_else(|| comment(call));
+    own.unwrap_or_else(|| purpose(call))
 }
 
 // The kinds of file that a builder changes.

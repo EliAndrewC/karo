@@ -17,6 +17,7 @@ use super::super::super::read::Call;
 use super::calls::{self, short, targets, Kind, Scripts};
 use super::names::{Helps, BY_HAND};
 use super::parts::{Part, Teller};
+use super::script::brief as titled;
 use super::story::{turns, Answers, Rows};
 use super::told::alone;
 use super::why::{both, cut, glance, why};
@@ -182,7 +183,9 @@ const ASKED: [(&[&str], &str); 26] = [
 ];
 
 pub const LOOKED_UP: &str = "looking up what a project command does";
-const THINKING: &str = "thinking, and writing the commands";
+const THINKING: &str = "the model thinking, and writing the commands";
+// The model's own time before a look, in the words of a line here.
+const LOOKS: &str = "the model working out what to read";
 const EDITS: &str = "writing and saving the edits";
 
 // What the make target `target` is asked for, where a row here names it.
@@ -230,12 +233,12 @@ pub fn plain(row: &str) -> String {
         return "running the project's tool by hand".to_owned();
     }
     let said = match row {
-        "choosing which files to read"
-        | "writing a command that waits for an earlier one to end"
-        | "writing the command that starts the tests or checks"
-        | "writing the builder's own commands and scripts"
-        | "writing the commit message and the command that hands in" => THINKING,
-        "writing the edits" | "saving the edits" => EDITS,
+        super::story::LOOKING
+        | "the model writing a command that waits for an earlier one to end"
+        | "the model writing the command that starts the tests or checks"
+        | "the model writing its own commands and scripts"
+        | "the model writing the commit message and the command that hands in" => THINKING,
+        "the model writing the edits" | "saving the edits" => EDITS,
         _ => row,
     };
     said.to_owned()
@@ -252,13 +255,12 @@ fn under(row: &str) -> Option<String> {
             _ => format!("another agent, {agent}"),
         });
     }
-    if [
-        "reading and searching files",
-        "choosing which files to read",
-    ]
-    .contains(&row)
-    {
-        return Some("reading".to_owned());
+    match row {
+        "reading and searching files" => return Some("reading".to_owned()),
+        super::story::LOOKING => return Some(LOOKS.to_owned()),
+        // a step of its own, whose title says it whole
+        _ if row.contains(" script `") || row.starts_with("running a script") => return None,
+        _ => {}
     }
     // what stands in brackets says more than a line here has room for
     let said = plain(row.split(" (").next().unwrap_or(row));
@@ -290,7 +292,7 @@ pub fn parts(p: &Part, took: &str) -> Vec<String> {
     let mut own = of(&p.rows);
     // of writing, only the reading for it: the rest is its title
     if ![Kind::Check, Kind::HandIn, Kind::Own].contains(&p.kind) {
-        own.retain(|e| e.0 == "reading");
+        own.retain(|e| ["reading", LOOKS].contains(&e.0.as_str()));
     }
     let own = own
         .into_iter()
@@ -376,6 +378,7 @@ fn lines(w: &Whole, answers: &Answers) -> String {
             }
             let took = brief(each.iter().map(|e| e.0).sum());
             let mut words: Vec<String> = step.iter().map(|p| p.words()).collect();
+            words = words.iter().map(|w| titled(w)).collect();
             words.dedup();
             let _ = writeln!(out, "- **{took}, {turns}: {}**", words.join(", then "));
             for (p, (_, took)) in step.iter().zip(&each) {
@@ -418,7 +421,9 @@ pub fn task((rank, w): (&str, &Whole), totals: &[String], answers: &Answers) -> 
 // PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered
 fn together(w: &Whole, answers: &Answers) -> String {
     let each = w.builders.iter();
-    let turns: Vec<_> = each.flat_map(|b| turns(&b.agent, answers)).collect();
+    let turns: Vec<_> = each
+        .flat_map(|b| turns(&b.agent, answers, &b.scripts))
+        .collect();
     let mut free: BTreeMap<&str, usize> = BTreeMap::new();
     for (_, what, _) in turns.iter().filter(|t| t.2.is_none()) {
         *free.entry(what).or_default() += 1;

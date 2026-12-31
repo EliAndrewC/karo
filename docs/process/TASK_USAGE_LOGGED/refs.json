@@ -127,6 +127,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -194,12 +198,20 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/script.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/steps.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
@@ -360,6 +372,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/script.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/steps.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
@@ -367,6 +380,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/form.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/given.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/purpose.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/scripts.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/what_ran.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/text.rs",
@@ -490,6 +504,14 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3151"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3222"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3230"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
@@ -770,6 +792,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3151"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3222"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -1510,6 +1536,14 @@
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/script.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/script.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
@@ -1571,6 +1605,14 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/purpose.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/scripts.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/scripts.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {

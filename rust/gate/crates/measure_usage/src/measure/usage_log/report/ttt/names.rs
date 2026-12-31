@@ -52,7 +52,8 @@ const WRITTEN: &str = "the files written";
 const IN: &str = "the commit on staging";
 const CACHE: &str = "starting or stopping the shared compile cache";
 const ONTO: &str = "applying the change to the newest staging code";
-const TICK: &str = "ticking the task's box as done";
+const TICK: &str =
+    "closing the task: its file checked, moved to the finished ones and put in the lists";
 const COMMIT: &str = "committing";
 pub const STARTING: &str = "starting the `make` command";
 const TOOL: &str = "starting the project's checking tool";
@@ -195,22 +196,22 @@ const STEPS: &[(&str, &str, Waits)] = &[
     (
         "write:own",
         "writing the task's own record files, as part of handing in",
-        For("the task's box to be ticked"),
+        For("the task to be closed"),
     ),
     (
         "write:rows",
         "saving the review's result",
-        For("the task's box to be ticked"),
+        For("the task to be closed"),
     ),
     (
         "write:lists",
         "bringing the generated lists of tasks and commands up to date, as part of handing in",
-        For("the task's box to be ticked"),
+        For("the task to be closed"),
     ),
     (
         "write",
         "writing the task records and lists that go with the change, as part of handing in",
-        For("the task's box to be ticked"),
+        For("the task to be closed"),
     ),
     (
         "first-pass",

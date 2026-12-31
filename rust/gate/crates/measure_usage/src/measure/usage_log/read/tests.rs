@@ -323,6 +323,26 @@ fn a_session_resumed_into_a_new_transcript_counts_the_rows_it_copied_once() {
     assert_eq!(got[0].sid, "s1");
 }
 
+// Catches a script written by the `Write` tool whose text, and so its comment line, is not kept (S3222), and the text of every other file held.
+#[test]
+fn the_text_of_a_script_that_the_write_tool_wrote_is_kept_and_no_other_file_s() {
+    let dir = TempDir::new("usage-read-wrote");
+    let wrote = |file: &str| json!({"file_path": file, "content": "# counts x"});
+    let calls = [
+        ("a", "Write", wrote("/tmp/a.py")),
+        ("b", "Write", wrote("/tmp/b.md")),
+    ];
+    let rows = [
+        brief_at(NOW, "494", "T1"),
+        turn_at((NOW + 1, "m1"), (1, 0, 0, 1), &calls),
+    ];
+    put(&dir.join("-karo/s1.jsonl"), &rows.join("\n"));
+    let index = Index::new(&[dir.to_path_buf()], 0.0);
+    let got = agents(&index.of("494", &tasks(&["T1"])));
+    let texts: Vec<&str> = got[0].calls.iter().map(|c| c.wrote.as_str()).collect();
+    assert_eq!(texts, ["# counts x", ""]);
+}
+
 // A transcript is known by its brief or its close-out wherever that stands before the first answer, and by nothing after it. Would catch
 // a row passed over unparsed that held the head, or the first answer passed over, so that a brief quoted later is taken for the agent's own.
 #[test]

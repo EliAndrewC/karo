@@ -76,6 +76,8 @@ pub struct Call {
     pub id: String,
     pub tool: String,
     pub command: String,
+    // The text of a script that the call wrote by the `Write` tool: the one file whose words are asked for later.
+    pub wrote: String,
     // Its `description`, and the text of its message before it: what the builder said that it was for.
     pub description: String,
     pub said: String,
@@ -395,6 +397,13 @@ fn said(input: &Value) -> String {
         .to_owned()
 }
 
+// The text that a tool call wrote to `file`, where that is a script.
+fn script_text(input: &Value, file: &str) -> String {
+    let script = [".sh", ".py", ".pl"].iter().any(|e| file.ends_with(e));
+    let text = input["content"].as_str().filter(|_| script);
+    text.unwrap_or_default().to_owned()
+}
+
 // Whether `command` asks a hand-in, and not only to bring work onto `staging`.
 fn asks(command: &str) -> bool {
     command.contains("make builder-done") && !command.contains("ONTO_STAGING")
@@ -557,6 +566,7 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
                 agent.calls.push(Call {
                     id: text("id"),
                     tool,
+                    wrote: script_text(&b["input"], &command),
                     command,
                     description: b["input"]["description"]
                         .as_str()

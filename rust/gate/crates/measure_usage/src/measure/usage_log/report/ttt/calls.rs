@@ -4,6 +4,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use super::super::super::super::shared::program;
 use super::super::super::read::Call;
+use super::script;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {
@@ -51,7 +52,7 @@ impl Kind {
             Self::File => "filing tasks for what it found and left",
             Self::Plan => "writing up the change in the task's documents",
             Self::Write => "writing the change",
-            Self::Report => "the report and the final message",
+            Self::Report => "telling the scheduler and the session how it went",
             Self::Review => "the plan review",
             // a wait is told by what it waited for (`heading`)
             Self::Own | Self::Wait => "commands of its own",
@@ -318,7 +319,7 @@ pub fn waits_beside(command: &str) -> bool {
     bare.contains("tail --pid=") || parts(&bare).iter().filter_map(first).any(sleeps)
 }
 
-// What words of a command, or of the script it runs, say that it was for, the first that any holds: no command says so itself.
+// What words of a command say that it was for, the first that any holds: no command says so itself, and a script's text is not asked (S3222).
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const FOR: [(&[&str], &str); 8] = [
     (&["cargo "], "compiling a trial copy of the code"),
@@ -379,12 +380,33 @@ pub const UNSAID: &str = "running a program, what for is not said";
 const BEFORE: [&str; 7] = ["timeout", "nohup", "time", "exec", "bash", "sh", "cd"];
 
 // The text of every script that `calls` wrote, by its file's name.
-pub type Scripts<'a> = HashMap<&'a str, &'a str>;
+#[derive(Debug, Default)]
+pub struct Scripts<'a> {
+    wrote: HashMap<&'a str, &'a str>,
+    // The text of each script of the project's own that a command ran ([`super::script::saved`]).
+    pub saved: HashMap<String, String>,
+}
 
-// Those that the calls `calls` wrote with `cat > <file> <<'E'`.
+impl Scripts<'_> {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn get(&self, name: &str) -> Option<&str> {
+        self.wrote.get(name).copied()
+    }
+}
+
+// Those that the calls `calls` wrote, with `cat > <file> <<'E'` or by the `Write` tool, the last text of a name standing.
 pub fn scripts(calls: &[Call]) -> Scripts<'_> {
     let mut out = Scripts::new();
-    for command in calls.iter().map(|c| c.command.as_str()) {
+    for call in calls {
+        let command = call.command.as_str();
+        if !call.wrote.is_empty() {
+            let name = command.rsplit('/').next().unwrap_or_default();
+            out.wrote.insert(name, &call.wrote);
+            continue;
+        }
         for at in command.split("cat > ").skip(1) {
             let Some((file, text)) = at.split_once("<<") else {
                 continue;
@@ -393,8 +415,13 @@ pub fn scripts(calls: &[Call]) -> Scripts<'_> {
             let mut lines = text.lines();
             let end = lines.next().unwrap_or_default().split([' ', ';', '&']);
             let end = end.map(|w| w.trim_matches(['\'', '"'])).next();
+            // the body begins on the line after the end word
+            let text = text.split_once('\n').map_or("", |t| t.1);
             let body = end.and_then(|e| text.split_once(&format!("\n{e}\n")));
-            out.insert(name, body.map_or(text, |b| b.0));
+            // one that ends the command has no line after its end word
+            let last = || end.and_then(|e| text.strip_suffix(&format!("\n{e}")));
+            let body = body.map(|b| b.0).or_else(last);
+            out.wrote.insert(name, body.unwrap_or(text));
         }
     }
     out
@@ -402,7 +429,7 @@ pub fn scripts(calls: &[Call]) -> Scripts<'_> {
 
 // The file name of what the command `part` ran: a script's, and not that of the program which reads it. One that it only names, as
 // `tail --pid=$(pgrep -f x.sh)` does, it did not run.
-fn ran_first(part: &str) -> String {
+pub fn ran_first(part: &str) -> String {
     let reads = ["env", "python3", "perl"];
     let mut words = part.split_whitespace().map(|w| w.trim_matches(QUOTES));
     let first = words.find(|w| {
@@ -481,26 +508,27 @@ impl Asked {
     }
 }
 
-// What `call`, a command of its own, was for: by what it ran, then by the text of a script it ran or that stands in it.
+// What `call`, a command of its own that ran no script's file, was for: by what it ran, then by the program that stands in it.
 // A program that no list here knows is told as one that nothing says the purpose of: its name tells a reader nothing. Asked where [`super::why`] found no better words.
-pub fn purpose(call: &Call, scripts: &Scripts) -> String {
+pub fn purpose(call: &Call) -> String {
     let of = |text: &str| {
         let held = FOR.iter().find(|f| f.0.iter().any(|w| text.contains(w)));
         held.map(|f| f.1)
     };
-    let script = |w: &str| {
-        let name = w.trim_matches(['\'', '"']).rsplit('/').next()?;
-        of(scripts.get(name)?)
-    };
     let runs = runs(&bare(&call.command));
     let mut ran = runs.iter().filter(|p| !p.contains("<<"));
-    let said = ran.find_map(|p| of(p).or_else(|| p.split_whitespace().find_map(script)));
-    if let Some(said) = said.or_else(|| of(&call.command)) {
+    let said = ran.find_map(|p| of(p));
+    // a program written out in the command: what its code does, and no word of its texts
+    let handed = script::code(&call.command);
+    if let Some(said) = said.or_else(|| of(&handed)) {
         return said.to_owned();
     }
     let known = program(&runs).and_then(|name| PROGRAMS.iter().find(|p| p.0.contains(&name)));
     known.map_or(UNSAID, |p| p.1).to_owned()
 }
+
+// What a command that writes files alone is told by.
+const SAVING: &str = "saving the edits";
 
 pub const CHANGING: &str = "changing files by a command";
 
@@ -508,9 +536,9 @@ pub const CHANGING: &str = "changing files by a command";
 // it puts in, `cargo test` say, tell nothing of what it is for.
 pub fn changes_files(run: &str) -> bool {
     let name = program(&[run.to_owned()]).map(str::to_owned);
-    let named = |s: String| ["edit", "mend", "write"].iter().any(|w| s.contains(w));
-    name.is_some_and(|n| n == "perl" || n == "sed" && run.contains(" -i"))
-        || script(&[run.to_owned()]).is_some_and(named)
+    // a script's file has one name each time that it runs
+    script_of(&[run.to_owned()]).is_none()
+        && name.is_some_and(|n| n == "perl" || n == "sed" && run.contains(" -i"))
 }
 
 const QUOTES: [char; 3] = ['\'', '"', '('];
@@ -546,13 +574,24 @@ fn program(runs: &[String]) -> Option<&str> {
 // script or program that ran: its own line tells a reader of neither (the GM, 2026-12-30, S3108).
 // PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
 pub fn on_page(call: &Call, why: &str) -> String {
-    if !by_program(call) {
-        return told(call);
-    }
     let runs = runs(&bare(&call.command));
-    match script(&runs).or_else(|| program(&runs).map(str::to_owned)) {
+    if !by_program(call) {
+        let row = told(call);
+        // a command that saved edits and then ran something is named by each (S3222)
+        let ran = |p: &String| !p.contains("<<") && !changes_files(p);
+        let both = row == SAVING && why != UNSAID && call.tool == "Bash" && runs.iter().any(ran);
+        return if both {
+            format!("{row}, and {why}")
+        } else {
+            row
+        };
+    }
+    match script_of(&runs).or_else(|| program(&runs).map(str::to_owned)) {
         Some(name) if name == "which" => {
             "looking which programs are installed (`which`)".to_owned()
+        }
+        Some(name) if why.contains(&format!("`{}`", short(&name, super::short::NAME))) => {
+            why.to_owned()
         }
         // a name that only the shell knows tells a reader nothing
         Some(name) if !name.starts_with('$') && name != "true" => format!("{why} (`{name}`)"),
@@ -569,7 +608,7 @@ pub fn by_program(call: &Call) -> bool {
 }
 
 // The file name of the script that the command whose parts are `runs` ran.
-fn script(runs: &[String]) -> Option<String> {
+fn script_of(runs: &[String]) -> Option<String> {
     let of = |p: &String| {
         let mut words = p.split_whitespace().map(|w| w.trim_matches(QUOTES));
         let one = words.find(|w| [".py", ".sh", ".pl"].iter().any(|e| w.ends_with(e)))?;
@@ -602,7 +641,7 @@ pub fn told(call: &Call) -> String {
             each.join(" and ")
         }
         (_, Kind::Read) => "reading and searching files".to_owned(),
-        (_, Kind::Write | Kind::Plan | Kind::Report) => "saving the edits".to_owned(),
+        (_, Kind::Write | Kind::Plan | Kind::Report) => SAVING.to_owned(),
         (_, Kind::Wait) => EARLIER.to_owned(),
         _ => {
             let main = main_part(&bare(&call.command));

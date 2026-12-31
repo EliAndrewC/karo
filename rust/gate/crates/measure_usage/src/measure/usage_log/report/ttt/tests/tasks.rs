@@ -33,12 +33,12 @@ What it took:
 What happened, in order:
 
 * **18.0 s: reading the task and the code** (3 turns)
-  * 9.0 s: choosing which files to read
   * 9.0 s: reading and searching files
+  * 9.0 s: the model working out what to read, and writing the commands
 * **1 min 27 s: first version of the change, then compiling and running 12 tests** (2 turns, 1 compile, 1 test run)
   * 27.0 s: first version of the change
-    * 22.0 s: writing a.rs
-    * 4.0 s: writing the edits
+    * 22.0 s: the model writing a.rs
+    * 4.0 s: the model writing the edits
     * 1.0 s: saving the edits
   * 1 min 0 s: compiling and running 12 tests
     * 1 min 0 s, side by side:
@@ -65,20 +65,20 @@ What happened, in order:
       * 2.0 s: starting the `make` command
       * 1.0 s: unaccounted for
     * 10.0 s: the agent `plan-review`, 1 turn in all
-  * 3.0 s: writing the command that starts the tests or checks
+  * 3.0 s: the model writing the command that starts the tests or checks
   * `make builder-checks` came back red after 20.0 s: FAILED: one test
 * **4.0 s: running the project's checks (this code was tested before, so no test ran)** (1 turn)
   * 2.0 s: running `make builder-checks`, its part `part`
-  * 2.0 s: writing the command that starts the tests or checks
+  * 2.0 s: the model writing the command that starts the tests or checks
   * `make builder-checks`: no test ran, this code was tested before
 * **8.0 s: handing in** (1 turn)
   * 3.0 s: applying the change to the newest staging code
   * 3.0 s: committing
-  * 2.0 s: writing the commit message and the command that hands in
+  * 2.0 s: the model writing the commit message and the command that hands in
   * `make builder-done` was cut off at its time limit after 6.0 s; its check went on
-* **10.0 s: the report and the final message** (1 turn)
+* **10.0 s: telling the scheduler and the session how it went** (1 turn)
   * 10.0 s, side by side:
-    * 10.0 s: writing the report and the final message
+    * 10.0 s: the model telling the scheduler and the session how it went
     * 2.0 s: starting the program that promotes staging to develop
 
 Turns that could have been one with the turn before, in one command: 2 of 7 (by rule: they use nothing that its answer first showed)
@@ -156,15 +156,15 @@ fn each_builder_of_a_task_is_told_and_what_is_not_known_is_said() {
     let told = section(&got, "1 min 52 s: F494.T4 (its commits not found)");
     for want in [
         "\n* how busy the machine was: no sample of it was kept\n\nWhat happened",
-        "\nBuilder 1, 32.0 s:\n\n* **20.0 s: sending the plan to its review** (1 turn)\n  * 10.0 s: writing to the reviewer, and reading its answer\n  * 10.0 s, side by side:\n    * 10.0 s: working out figures with a script (`x.py`)\n    * 2.0 s: starting the reviewer\n",
-        "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: writing the titles of the tasks it files\n  * 2.0 s: filing a task (`make task-add`)\n",
-        "\nBuilder 2, 1 min 20 s, taking over from builder 1, which had filled its context, 1 min 8 s after it ended (time that no figure counts):\n\n* **10.0 s: writing the documents** (2 turns)\n  * 10.0 s: writing a.md\n",
-        "* **15.0 s: waiting for an earlier command to end** (1 turn)\n  * 10.0 s: writing a command that waits for an earlier one to end\n  * 5.0 s: waiting for an earlier command to end\n",
+        "\nBuilder 1, 32.0 s:\n\n* **20.0 s: sending the plan to its review** (1 turn)\n  * 10.0 s: the model writing to the reviewer, and reading its answer\n  * 10.0 s, side by side:\n    * 10.0 s: running a script of its own (`x.py`)\n    * 2.0 s: starting the reviewer\n",
+        "* **12.0 s: filing tasks for what it found and left** (1 turn)\n  * 10.0 s: the model writing the titles of the tasks it files\n  * 2.0 s: filing a task (`make task-add`)\n",
+        "\nBuilder 2, 1 min 20 s, taking over from builder 1, which had filled its context, 1 min 8 s after it ended (time that no figure counts):\n\n* **10.0 s: writing the documents** (2 turns)\n  * 10.0 s: the model writing a.md\n",
+        "* **15.0 s: waiting for an earlier command to end** (1 turn)\n  * 10.0 s: the model writing a command that waits for an earlier one to end\n  * 5.0 s: waiting for an earlier command to end\n",
         "  * 10.0 s: waiting for the plan review\n",
         "  * `make static`: tests ran; its output does not say how many\n",
         "  * `make hooks-test`: no test ran; its output does not say why\n",
-        "  * 2.0 s: writing the report and the final message\n  * 1.0 s: saving the edits\n",
-        "  * 3.0 s: writing the final report and the hand-in's command\n",
+        "  * 2.0 s: the model telling the scheduler and the session how it went\n  * 1.0 s: saving the edits\n",
+        "  * 3.0 s: the model writing how it went, for the scheduler and the session, and the command that hands in\n",
         "in one command: 0 of 1 (by rule: they use nothing that its answer first showed)\n\n* the others could not go with the turn before:\n  * turn 2: filing a task; it waited for the end of the command before\n",
     ] {
         assert!(told.contains(want), "{want}\n{told}");

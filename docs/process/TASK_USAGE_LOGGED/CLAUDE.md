@@ -24,7 +24,8 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
 - `ttt_shows_where_time_goes`: `make ttt` is for seeing where the time goes: every step is told, however short, and nothing is dropped to look tidy; what a
   line has no room for stands whole behind it, under the mouse.
 - `ttt_line_clear_alone`: each line is clear alone to a reader who knows Claude Code and the project, not our processes: what a thing was for first,
-  then the script or program that ran. No bullet of the page is longer than one line. Time in no step says what the program did in it, or
+  then the program that ran. A script's file is told as the script it is, by one name each time it runs, never by words of its text; the model's own
+  time opens with `the model`. No bullet of the page is longer than one line. Time in no step says what the program did in it, or
   `unaccounted for`, never the steps beside it.
 - `ttt_nothing_reads_wrong`: nothing on it makes a reader ask how that can be: parts come to their wholes, but for rounding at a tenth of a second, no
   step has 0 turns, and no line says that time was not logged.

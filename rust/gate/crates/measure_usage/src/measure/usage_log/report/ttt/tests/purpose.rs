@@ -75,7 +75,7 @@ fn a_step_has_its_own_name_and_an_unknown_one_says_so() {
     );
     assert_eq!(
         name("tick:root", "builder-done"),
-        "ticking the task's box as done"
+        "closing the task: its file checked, moved to the finished ones and put in the lists"
     );
     assert_eq!(
         (name("new", "x"), waits("new", "x")),
@@ -144,12 +144,12 @@ fn a_command_is_told_by_what_it_was_for() {
             "timeout 9 scripts/gates/karo-gate.sh x",
             "running the project's tool by hand",
         ),
-        ("bash /tmp/b.sh", "profiling to find what is slow"),
+        ("bash /tmp/b.sh", "running a script of its own (`b.sh`)"),
         (
             "python3 -I /tmp/c.py",
-            "counting in the logs and the builders' transcripts",
+            "running a script of its own (`c.py`)",
         ),
-        ("python3 /tmp/d.py", "working out figures with a script"),
+        ("python3 /tmp/d.py", "running a script of its own (`d.py`)"),
         (
             "python3 - <<'E'\nprint(open(p).read())\nE",
             "reading figures out of files with a script",
@@ -165,19 +165,16 @@ fn a_command_is_told_by_what_it_was_for() {
         ),
         (
             "bash /tmp/b.sh # which no make target builds\n# make help",
-            "profiling to find what is slow",
+            "running a script of its own (`b.sh`)",
         ),
         ("make unknown", "'make unknown'"),
-        (
-            "A=1 timeout 9 bash /x/go.sh",
-            "running a program, what for is not said",
-        ),
+        ("A=1 timeout 9 bash /x/go.sh", "running a script (`go.sh`)"),
         ("timeout 9 patch -p1", "changing files by a command"),
-        ("timeout 9 ./trial.sh cold", "trying its own change"),
+        ("timeout 9 ./trial.sh cold", "running a script (`trial.sh`)"),
         ("ls a", "reading and searching files"),
         (
             "bash /tmp/b.sh; python3 -c \"open(p)\"",
-            "profiling to find what is slow",
+            "running a script of its own (`b.sh`)",
         ),
     ] {
         assert_eq!(
@@ -257,22 +254,22 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
         ),
         (
             "python3 /tmp/pull.py",
-            "reading figures out of files with a script",
+            "running its own script `pull.py`: every 'make decide' call, its output",
         ),
         (
             "sed s/a/b/ /tmp/old.sh > /tmp/o2.sh; bash /tmp/o2.sh",
-            "timing the old version against the new",
+            "running a script of its own (`o2.sh`)",
         ),
         (
             "python3 - <<'E'\nimport time\ntime = 3\nE",
             "working out figures with a script",
         ),
         (
-            "bash /tmp/a-mut.sh",
+            "cargo mutants x",
             "putting faults in, to see the tests catch them",
         ),
         (
-            "time ./x.sh; make how-sure",
+            "time ./x; make how-sure",
             "timing how long the program takes",
         ),
         ("time make how-sure", "timing 'make how-sure'"),
@@ -284,7 +281,7 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
             "make settled; make crate-users",
             "looking things up in the project's records",
         ),
-        ("bash /tmp/old.sh", "timing the old version against the new"),
+        ("bash /tmp/old.sh", "running a script of its own (`old.sh`)"),
         ("cargo test -p x", "running tests by hand"),
         // a guard's escape is no purpose, in either form (the plan review of S3061)
         (
@@ -389,9 +386,9 @@ fn each_step_says_what_it_did_or_why_it_was_made() {
         "changes after the plan review",
         "looking which of the guards' messages need a review",
         "looking which of the guards' messages need a review",
-        "running a program, what for is not said",
+        "running a script (`go.sh`)",
         "compiling and running the tests",
-        "running a program, what for is not said",
+        "running a script (`go.sh`)",
         "running the project's checks",
     ];
     assert_eq!(got, want);
@@ -425,13 +422,10 @@ fn a_command_on_the_page_says_its_purpose_and_then_what_ran() {
     );
     assert_eq!(page("bash -c $B"), "timing it");
     // the words that an edit puts in are not what it is for
-    let edits = [
-        "perl -0pi -e 's/a/cargo test/' x.rs",
-        "timeout 9 perl /tmp/more.pl",
-        "sed -i 's/a/b/' x",
-        "python3 -I /tmp/s1-edit3.py",
-    ];
+    let edits = ["perl -0pi -e 's/a/cargo test/' x.rs", "sed -i 's/a/b/' x"];
     assert!(edits.iter().all(|e| calls::changes_files(e)));
+    // a script's file has one name each time that it runs
+    assert!(!calls::changes_files("timeout 9 perl /tmp/more.pl"));
     assert!(!calls::changes_files("sed -n 1,9p x") && !calls::changes_files("'"));
     assert_eq!(
         page("make rust-test CRATE=a"),

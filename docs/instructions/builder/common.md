@@ -35,6 +35,7 @@ THE PROJECT'S RULES: you launch without the root CLAUDE.md. What you need of the
 <!-- PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way -->
 - A command you expect to take over 30 s, and no other, carries a `description`: what it is for, for a reader who does not know the task, under 12 plain words, an -ing word first
   ("timing the old and new version three times each"). The GM reads it in the report of the tasks' times.
+  A script you write to a file opens with one comment line saying what it finds out or does: that report prints it.
 - Never append `; echo $?` to a backgrounded command or pipe a gate into `tail` before `&&` - both report success on failure; log to a
   file and read its tail.
 - Indexes: a folder's own `CLAUDE.md` (`rust/guard/`, `map-data/`, `research/`) is attached when you read a file under it.

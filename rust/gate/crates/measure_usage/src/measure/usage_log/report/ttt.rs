@@ -48,6 +48,7 @@ mod machine;
 mod names;
 mod page;
 mod parts;
+mod script;
 mod short;
 mod steps;
 mod story;
@@ -83,11 +84,17 @@ pub struct Asked<'a> {
     pub again: Recompiled<'a>,
 }
 
+// What the page says once of the steps that are the model's own time.
+// PROCESS: TASK_USAGE_LOGGED.ttt_line_clear_alone
+const THE_MODEL: &str = "A line that opens with `the model` is Claude thinking and writing, with nothing else running but what a line says ran beside it.";
+
 // One of a task's builders, told.
 struct Builder {
     span: (f64, f64),
     agent: Agent,
     told: Vec<Stretch>,
+    // What the list of its turns calls a script that it ran ([`script::names`]).
+    scripts: HashMap<String, String>,
 }
 
 struct Whole<'a> {
@@ -96,6 +103,8 @@ struct Whole<'a> {
     name: String,
     // The title of each of its tasks, whole, as its file has it.
     titles: Vec<String>,
+    // Whether it is itself a measurement, by its file: scripts of the builder's own are then the work.
+    measures: bool,
     // The turns of the agents under its builders: its reviewers', mostly.
     others: usize,
     points: Option<f64>,
@@ -367,23 +376,31 @@ fn ids_of(name: &str) -> Vec<String> {
     ids.map(|id| format!("{feature}{id}")).collect()
 }
 
-// The title of each of the tasks `ids` that has a file on `develop`, all by one search.
-fn titles(root: &Path, ids: &[String]) -> HashMap<String, String> {
+// The title of each of the tasks `ids` that has a file on `develop`, all by one search, and whether it is a measurement and no change of a tool
+// that measures, which has the same type and another kind.
+fn titles(root: &Path, ids: &[String]) -> HashMap<String, (String, bool)> {
     let files = ids.iter().map(|id| format!(":(glob)specs/**/{id}.md"));
     let files: Vec<String> = files.collect();
-    let mut words = vec!["grep", "-E", "^title: ", "develop", "--"];
+    let mut words = vec!["grep", "-E", "^(title|type|kind): ", "develop", "--"];
     words.extend(files.iter().map(String::as_str));
     let found = karo_gate_core::record::repo::git(root, &words);
     let each = found.lines().filter_map(|l| {
-        let (path, title) = l.split_once(":title: ")?;
-        let id = path.rsplit('/').next()?.strip_suffix(".md")?;
-        Some((id.to_owned(), title.to_owned()))
+        let (path, field) = l.split_once(".md:")?;
+        let (name, said) = field.split_once(": ")?;
+        Some(((path.rsplit('/').next()?, name), said))
     });
-    let mut out = HashMap::new();
-    for (id, title) in each {
-        out.entry(id).or_insert(title);
+    // the first of each: a line of the body can open as a field does
+    let mut fields: HashMap<(&str, &str), &str> = HashMap::new();
+    for (key, said) in each {
+        fields.entry(key).or_insert(said);
     }
-    out
+    let of = |id: &String| {
+        let field = |name: &'static str| fields.get(&(id.as_str(), name)).copied();
+        let has = |name, word| field(name).is_some_and(|said: &str| said.contains(word));
+        let measures = has("type", "Measurement") && has("kind", "docs/");
+        Some((id.clone(), (field("title")?.to_owned(), measures)))
+    };
+    ids.iter().filter_map(of).collect()
 }
 
 // A task's feature and its ids, as its line names them.
@@ -401,6 +418,7 @@ fn whole<'a>(
     index: &Index,
     (steps, calls): &(Steps, Logged),
     (again, helps): (&Again, &names::Helps),
+    (root, files): (&Path, &[String]),
 ) -> Whole<'a> {
     let (feature, ids) = key(task);
     let found = index.of(&feature, &ids);
@@ -414,12 +432,14 @@ fn whole<'a>(
     let (mut own, mut builders) = (Vec::new(), Vec::new());
     // a builder runs the scripts of the one before it too
     let calls: Vec<Call> = at.iter().flat_map(|a| a.calls.clone()).collect();
-    let scripts = calls::scripts(&calls);
+    let mut scripts = calls::scripts(&calls);
+    scripts.saved = script::saved(root, files, &calls);
     for (sent, agent) in all.iter().zip(&at).filter(|(a, _)| is_builder(a)) {
         let mine = steps::of(steps, agent);
         builders.push(Builder {
             span: story::clock(agent),
             told: story::stretches(agent, &mine, &others, (&scripts, helps)),
+            scripts: script::names(&agent.calls, &scripts),
             agent: sent.clone(),
         });
         own.extend(mine.into_iter().map(|s| (agent.sid.as_str(), s)));
@@ -432,6 +452,7 @@ fn whole<'a>(
         task,
         name: called(&task.name),
         titles: Vec::new(),
+        measures: false,
         others: others.iter().map(|a| a.turns.len()).sum(),
         points: None,
         size: None,
@@ -495,6 +516,7 @@ fn run(
             .map(|t| called(&t.name)),
     );
     let mut out = top.clone();
+    let _ = writeln!(out, "\n{THE_MODEL}");
     let mut notes = Vec::new();
     if !lacking.is_empty() {
         notes.push(format!(
@@ -532,9 +554,12 @@ fn run(
     let of_size = (asked.sizes)(&common, &iso_of(lo - BACK_S), &keys)?;
     let point = of_a_point(&common, home, &lines, hi);
     let helps = names::helps(root);
+    let files = ["ls-files", "--", "*.py", "*.sh", "*.pl"];
+    let files = karo_gate_core::record::repo::git(root, &files);
+    let files: Vec<String> = files.lines().map(str::to_owned).collect();
     let mut all: Vec<Whole> = known
         .iter()
-        .map(|t| whole(t, &index, &logs, (&again, &helps)))
+        .map(|t| whole(t, &index, &logs, (&again, &helps), (root, &files)))
         .collect();
     for (w, size) in all.iter_mut().zip(of_size) {
         w.size = size;
@@ -605,10 +630,9 @@ fn run(
     let titles = titles(root, &ids);
     for w in &mut all {
         let own = ids_of(&w.name);
-        w.titles = own
-            .iter()
-            .filter_map(|id| titles.get(id).cloned())
-            .collect();
+        let own: Vec<&(String, bool)> = own.iter().filter_map(|id| titles.get(id)).collect();
+        w.measures = own.iter().any(|t| t.1);
+        w.titles = own.iter().map(|t| t.0.clone()).collect();
     }
     for w in &all {
         bullet(
