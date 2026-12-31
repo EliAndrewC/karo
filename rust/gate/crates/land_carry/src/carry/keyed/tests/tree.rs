@@ -25,6 +25,10 @@ const NO_RULE_NEEDED: &[(&str, &str)] = &[
     ),
     (".tooling/logs/review-ledger-r0.json", "a frozen record"),
     (
+        "docs/process/claims-written-off.txt",
+        "written once, on 2026-12-30: its writer refuses a second time",
+    ),
+    (
         ".settings/",
         "a person's, edited by hand; the two that commands write have a rule",
     ),

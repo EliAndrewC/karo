@@ -50,7 +50,7 @@ pub struct Build {
     pub reason: String,
 }
 
-// How the launchers end `kept_why` for such a build (`tools_unchanged_why` in `scripts/hooks/lib/tool-source.sh`): with no reason given,
+// How the launchers end `kept_why` for such a build (`tools_unchanged_why` in `scripts/hooks/lib/tool-command.sh`): with no reason given,
 // or with one, a bracket after it.
 const UNCHANGED: &str = " (tool unchanged)";
 const BUILT_FOR: &str = " (tool unchanged, built for: ";

@@ -497,7 +497,7 @@ elif stale || failed_builder; then
     [ -z "${KARO_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$SUITE_BIN"; exit 0; }
     GOOD=$SUITE_BIN
   else
-    # IN A BUILDER'S TREE NO CALL BUILDS THE GUARD (`tools_kept_any`, lib/tool-source.sh) but for a command its own code adds, and a suite
+    # IN A BUILDER'S TREE NO CALL BUILDS THE GUARD (`tools_kept_any`, lib/tool-command.sh) but for a command its own code adds, and a suite
     # or a print-fresh call after an edit of that code: they are to test it. That build is the cheap one, of a name of its own
     # (`karo-guard.cheap`), which no store keeps and no other tree runs. `bench` times this tree's guard, so it too builds.
     # KARO_GUARD_OWN_BUILD=1, which the line names, asks for it by hand.
