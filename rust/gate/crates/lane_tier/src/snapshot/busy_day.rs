@@ -1,20 +1,26 @@
 // A DAY ON WHICH THE COORDINATING SESSION WAS WOKEN, OR WORKED BY HAND, PAST ITS LINE FILES A TASK BY ITSELF, so that nobody has to notice
 // it: the day waits in the lane's directory (`karo_lane_facts::busy_day`) and beside the next batch's run is filed as a standalone task, by the
 // program behind `make task-add`. One such task is open at a time (its header says [`HEADER`]); a day past the line meanwhile is dropped,
-// its figures still in `make session-turns`. A filing that fails is said once a day and tried again beside the first batch an hour on.
+// and so is one while the look at finished tasks has a task open for the session's turns: one matter has one task. The day's own goes first and on the
+// GM's list, since the one of 2026-12-25 was worked by nobody. A dropped day's
+// figures still in `make session-turns`. A filing that fails is said once a day and tried again beside the first batch an hour on.
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed
 
 use karo_lane_facts::busy_day;
+use karo_lane_facts::watch_filing::of_look;
 use karo_text::layout::Layout;
 
 use super::again::{open_with, Filing};
 use super::beside::Files;
 use super::look::{put_off, unfiled};
+use super::watched::listed;
 use crate::log;
 use crate::tier::at;
 
 const HEADER: &str = "watch: coordinator-day";
 const EVENT: &str = "busy-day";
+// The look's figure of the session's turns (the `pace` crate's `turns::NAME`).
+const TURNS: &str = "turns-an-hour";
 
 // Files the day that waits, where one does.
 //
@@ -25,7 +31,9 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
         return Ok(());
     };
     let tree = Layout::from_common(t.common).coordinator();
-    if open_with(&tree, HEADER).is_some() {
+    let of_turns = format!("watch: {}", of_look(TURNS));
+    let mut stands = [HEADER, &of_turns].into_iter();
+    if stands.any(|h| open_with(&tree, h).is_some()) {
         busy_day::done(t.common);
         return Ok(());
     }
@@ -43,9 +51,10 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
         into: None,
     };
     match filing.filed(t.common) {
-        Ok(_) => {
+        Ok(id) => {
             busy_day::done(t.common);
-            Ok(())
+            let title = format!("the session's day was past its line on {day}");
+            listed(t.common, &id, Some(&title))
         }
         Err(why) => unfiled(
             t,

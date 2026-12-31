@@ -44,3 +44,16 @@ fn a_verdict_is_found_on_whichever_line_it_stands() {
     );
     assert_eq!(verdict_within("CHANGED: up.\nIt was NEEDED: yes"), None);
 }
+
+// Would catch a line for the GM lost beside another, or said twice.
+// Asserts TARGET_TIME_RATCHETED.past_figure_worked.
+#[test]
+fn what_waits_for_the_gm_is_told_whole_and_once() {
+    let d = karo_os::tempdir::TempDir::new("shown-next");
+    std::fs::create_dir_all(karo_text::names::lane_dir(&d)).unwrap();
+    assert_eq!(super::told_next(&d), None);
+    super::to_tell(&d, "- one");
+    super::to_tell(&d, "- two");
+    assert!(super::told_next(&d).unwrap().ends_with(":\n- one\n- two"));
+    assert_eq!(super::told_next(&d), None);
+}

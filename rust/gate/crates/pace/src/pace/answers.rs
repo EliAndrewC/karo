@@ -5,15 +5,19 @@
 // (`karo_lane_facts::watch_filing`), so that nothing found is lost. While its task is open a later one is a note in it. A figure past its limit is
 // left so only where the look before had no answer to it either: the next look asks of it again where it is still past, and a reader cut off says
 // nothing of the figure. A closed speed task and a step are asked of once, so each is filed at once.
+//
+// Of a figure of the session's own ([`standing`]) the answer is `CAUSE <title>: <what mends it>`, filed from here as its one task, first and on the
+// GM's list. The task that an answer names for any other figure is put there too, once ([`raised`]): a note alone left it to nobody.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+// PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use karo_lane_facts::watch_filing::Filing;
+use karo_lane_facts::watch_filing::{of_look, Filing};
 use serde_json::{json, Map, Value};
 
-use super::{keep, mends, page_of, rows, walk};
+use super::{keep, mends, page_of, refusals, rows, standing, turns, walk, whole};
 
 // The answers there are, and whether each names a task: a note in an open task, a new task put first, a task that takes the landing out, chance
 // with its why, and a task that sets a wrong limit right.
@@ -24,6 +28,9 @@ const KINDS: [(&str, bool); 5] = [
     ("CHANCE", false),
     ("LIMIT", true),
 ];
+
+// How the answer to a figure of the session's own opens.
+pub const CAUSE: &str = "CAUSE ";
 
 // Whether `word` is a task's id: `S12`, or `F529.T02`.
 #[must_use]
@@ -44,6 +51,11 @@ fn answer(said: &str, figure: &str) -> Option<String> {
             .strip_prefix(&opens)
     })?;
     let line = line.trim();
+    if standing::FIGURES.contains(&figure) {
+        let (title, mends) = line.strip_prefix(CAUSE)?.split_once(':')?;
+        let holds = !title.trim().is_empty() && !mends.trim().is_empty();
+        return holds.then(|| line.to_owned());
+    }
     let mut words = line.split(|c: char| c.is_whitespace() || c == ',');
     let kind = words.next()?;
     let (_, names) = KINDS.iter().find(|(k, _)| *k == kind)?;
@@ -109,12 +121,80 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
     }
     Filing {
         key: format!("pace-{figure}-{utc}"),
-        mark: format!("the look at finished tasks, {figure}"),
+        mark: standing::mark(figure),
         title: format!("{figure} is past its limit in the look at finished tasks"),
         note: format!("{figure} past its limit{of} at {utc}, unanswered: {page}"),
         asks: "Read the page as `.claude/agents/pace-look.md` says and mend the cause. It is done when a look after it no longer names the figure.".to_owned(),
+        first: standing::FIGURES.contains(&figure),
+        listed: standing::FIGURES.contains(&figure),
         ..Filing::default()
     }
+}
+
+// The task for the largest cause of `figure`, as `given` names it, or as the count does where one rule refused in vain.
+// PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
+fn cause((all, look): (&[Value], &Value), figure: &str, given: &str) -> Filing {
+    let utc = look["utc"].as_str().unwrap_or_default();
+    let said = given.strip_prefix(CAUSE).unwrap_or_default();
+    let mut title = said.split(':').next().unwrap_or_default().trim().to_owned();
+    let value = whole(look, figure).unwrap_or_default();
+    let mut note = format!("{figure} is {value:.1} at the look of {utc}, past its limit. ");
+    if let Some(named) = refusals::named(look).filter(|_| figure != turns::NAME) {
+        title = named;
+        if look["refusals"]["vain"].is_array() {
+            note += &format!("By the count {}. ", refusals::in_vain(&look["refusals"]));
+        }
+    }
+    if let Some(id) = standing::last(all, figure) {
+        note += &format!("{id} was the last task for the figure. ");
+    }
+    Filing {
+        key: format!("pace-{figure}-{utc}"),
+        mark: standing::mark(figure),
+        title,
+        note: note + said,
+        asks: "Take that cause away; never hold back a true finding or raise the limit. The look after this is on develop says whether the figure is back within its limit (make pace-report).".to_owned(),
+        first: true,
+        listed: true,
+        ..Filing::default()
+    }
+}
+
+// The open task that `given` names for `figure`, one of the look's limits, to be put first and on the GM's list; none where an answer in `all`, or one of
+// `now`, did so already, and none for a feature's task, whose feature decides its place.
+// PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
+fn raised(
+    (all, now): (&[Value], &[String]),
+    (look, figure): (&Value, &str),
+    given: &str,
+) -> Option<Filing> {
+    if !mends::said(look, figure).is_empty() || walk::said(look, figure).is_some() {
+        return None;
+    }
+    let mut words = given.split([' ', ',', ':']);
+    words
+        .next()
+        .filter(|k| ["NOTE", "TASK", "OUT"].contains(k))?;
+    let id = words.next().filter(|w| w.starts_with('S') && is_id(w))?;
+    let has = |r: &Value| {
+        r["raised"]
+            .as_array()
+            .is_some_and(|l| l.contains(&json!(id)))
+    };
+    if all.iter().any(has) || now.iter().any(|i| i == id) {
+        return None;
+    }
+    let utc = look["utc"].as_str().unwrap_or_default();
+    Some(Filing {
+        key: format!("pace-raised-{id}"),
+        mark: of_look(figure),
+        title: format!("{figure} is past its limit, and this task is to mend it"),
+        note: format!("put first and on the GM's list by the look of {utc}, for {figure}"),
+        first: true,
+        into: id.to_owned(),
+        listed: true,
+        ..Filing::default()
+    })
 }
 
 // The answers to the look `utc` in its reader's log `at`, kept, and what has none filed or left to the next look ([`asked_again`]); what was done.
@@ -128,6 +208,8 @@ pub fn take(common: &Path, utc: &str, at: &Path) -> Result<String, String> {
     let said = std::fs::read_to_string(at).unwrap_or_default();
     let mut answers = Map::new();
     let mut out = String::new();
+    let unwritten = |e: std::io::Error| format!("its filing could not be written: {e}");
+    let mut ids: Vec<String> = Vec::new();
     for figure in look["past"]
         .as_object()
         .into_iter()
@@ -135,17 +217,27 @@ pub fn take(common: &Path, utc: &str, at: &Path) -> Result<String, String> {
         .map(|(k, _)| k)
     {
         let given = if let Some(given) = answer(&said, figure) {
+            if standing::FIGURES.contains(&&**figure) {
+                let own = cause((&all, look), figure, &given);
+                own.keep(common).map_err(unwritten)?;
+            } else if let Some(task) = raised((&all, &ids), (look, figure), &given) {
+                task.keep(common).map_err(unwritten)?;
+                ids.push(task.into);
+            }
             given
         } else if asked_again(&all, look, figure) {
             format!("{NONE}, asked again at the next look that has it past its limit")
         } else {
             let left = filing(look, figure, &page_of(common, utc)).keep(common);
-            left.map_err(|e| format!("its filing could not be written: {e}"))?;
+            left.map_err(unwritten)?;
             format!("{NONE}, left to be filed")
         };
         let _ = writeln!(out, "{figure}: {given}");
         answers.insert(figure.clone(), json!(given));
     }
-    keep(common, &json!({"answered": utc, "answers": answers}))?;
+    keep(
+        common,
+        &json!({"answered": utc, "answers": answers, "raised": ids}),
+    )?;
     Ok(out)
 }

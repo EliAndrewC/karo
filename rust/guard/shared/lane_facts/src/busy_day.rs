@@ -43,7 +43,7 @@ pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
     let rest = [
         ("TASK_KIND", "local/tooling"),
         ("TASK_RULE", "unsettled"),
-        ("TASK_PRIORITY", "no"),
+        ("TASK_PRIORITY", "first"),
         ("TASK_BLOCKING", "0"),
         ("TASK_RESEARCH", "rendering"),
         // its aim is fewer wakes and turns

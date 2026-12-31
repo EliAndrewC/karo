@@ -83,9 +83,19 @@ One finished task, the median by its minutes, with its every step beside what th
 - `calls that run no make`: the builder's reading, its edits and git, over a twentieth of the task. Name the longest, and what an index, a tool or a
   shorter page would have spared; a call that did the task's own work is a chance.
 
-## The session's turns, where the page has them
+## The session's turns and the Stops refused, where the page has them
 
-They are counted in two, and each has a mend of its own. Read a sample of five in the session's transcript, by their times, since the split on the page is
+<!-- PROCESS: TARGET_TIME_RATCHETED.past_figure_worked -->
+For `turns-an-hour`, `refusals-ten` and `rule-repeats` you file nothing and note nothing: name the largest cause, and a program files its one task, first and on the
+GM's list. While that task stands no look asks you of the figure. Where the page says a task for it is on `develop`, name the largest cause that is left.
+
+`refusals-ten` is the Stops that a hook refused, for every ten messages of the GM's. Read a sample of five by `make messages-held`, as the page says.
+`rule-repeats` is the most times one rule spoke in a day: the GM takes it for a mistake repeated. A hook that catches a true fault once works as meant.
+One of three things is wrong, and your answer says which: the session's instructions on how to write to the GM; a rule that refuses what is
+right; or a rule that is right and refuses each message anew, where its refusal should also say how to write the next ones. Where the page says THE
+CAUSE IS NAMED, that rule is it.
+
+The turns are counted in two, and each has a mend of its own. Read a sample of five in the session's transcript, by their times, since the split on the page is
 the session's own word; say in the task where you found otherwise.
 
 - NEEDLESS: nothing for the session to judge or do. The mend is in what woke it.
@@ -106,7 +116,9 @@ One task for one cause, with the figures and the commits in it:
 - The limit is wrong by what the work must take: file a task that argues it. Answer `LIMIT <id>`.
 - Chance: answer `CHANCE` and why, in a sentence.
 
-You edit no file and run no make but `task-add`, `task-files`, `pace-report` and `screen-turns`.
+The task that you name for a figure is put first and on the GM's list by a program, once.
+
+You edit no file and run no make but `task-add`, `task-files`, `pace-report`, `screen-turns` and `messages-held`.
 
 ## Your reply
 
@@ -116,5 +128,6 @@ a closed task with no such line is filed, and so is a figure that the look befor
     moved-s: NOTE S1516 the base moved under 22 of 40 tasks, as at the look before
     optimized-s: OUT S2001 a1b2c3d set the guard crates to opt-level 2
     red-runs: CHANCE one task of 40, whose own test was wrong for an hour
+    turns-an-hour: CAUSE the watchdog offers tasks that are held back: 6 of 13 turns; pick.rs does not read the hold, and should
     S1998: TASK S2002 the waits it was to end are still there
     builder-checks:reach-pick: NOTE S2286 one pick a run is what it is to leave

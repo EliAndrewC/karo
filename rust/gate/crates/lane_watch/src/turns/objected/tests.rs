@@ -72,6 +72,9 @@ fn each_hook_that_fires_at_a_message_counts() {
             "2026-12-25T12:02:00 held QUESTION UNFILTERED: at \"Sorry. It is slow.\"; then \"No answer is owed.\"",
             "2026-12-25T12:03:00 woken NO FIX NAMED: at \"Sorry. It is slow.\"; then \"S1 mends it.\"",
             "2026-12-25T12:04:00 woken NO FIX NAMED: at \"Sorry. It is slow.\"; then nothing before the GM's next word",
+            "HELD 1 OF_GM 2",
+            "RULE 2 DID 0: NO FIX NAMED",
+            "RULE 1 DID 0: QUESTION UNFILTERED",
             "BY CHECK: NO FIX NAMED 2; QUESTION UNFILTERED 1",
             "SILENT, fired in the 7 days before and not in these hours: none",
             "READ, of 0 turns' ends: none; by the model that reads messages, 0 reads",
@@ -104,7 +107,7 @@ fn a_message_written_again_is_seen_with_no_label() {
     );
     let fired = "2026-12-25T12:01:00 quiet NO FIX NAMED: at \"One.\"; then \"Two.\"\n";
     let again = "AGAIN 2026-12-25T12:02:00: Two.\n  then: Three, / in full.\n";
-    let held = told.starts_with(&format!("{fired}{again}BY CHECK: "));
+    let held = told.starts_with(&format!("{fired}{again}HELD 0 OF_GM 0\nBY CHECK: "));
     assert!(held, "{told}");
     let held_2 = told.contains("not counted: 1\n1 firings at 1 of 4");
     assert!(held_2, "{told}");
@@ -190,4 +193,43 @@ fn a_check_and_a_hook_have_short_names() {
         assert_eq!(check(said), name);
     }
     assert_eq!(hook("true"), "true");
+}
+
+// Would catch a refusal answered by a few words, or by words on why it was not needed, taken for one that changed something, the work done after a later refusal laid to an earlier one, and a
+// wake of another matter or another turn's work counted, and a rule lost in a text that holds two.
+// Asserts TARGET_TIME_RATCHETED.past_figure_worked.
+#[test]
+fn a_rule_s_refusals_are_told_with_those_that_changed_something() {
+    let two = || held("FILINGS NOT FILED: x");
+    let calls = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash"}]}});
+    let told = said(
+        "objected-rules",
+        &[
+            at(1, from("human")),
+            at(1, two()),
+            at(2, wrote("Waiting on the cap.")),
+            at(3, two()),
+            at(4, calls),
+            at(5, held("OWED, DUE: y")),
+            at(
+                5,
+                wrote("NOT NEEDED: that line only says when I will be in touch, and asks nothing."),
+            ),
+            at(5, held("NO FIX NAMED: z")),
+            at(
+                5,
+                wrote("One correction: of our 50 checking agents, 17 are on Sonnet already."),
+            ),
+            at(6, from("human")),
+            at(6, held("OFFER UNFILTERED: w\n\nOWED, DUE: v\n\nOWED_OK: how it is passed\n\nA model read it")),
+            at(6, from("human")),
+            at(
+                7,
+                wrote("Of something else, and in quite as many words as it takes to say so."),
+            ),
+            at(8, woke("watchdog: a tree is free")),
+        ],
+    );
+    let rules = "\nHELD 5 OF_GM 3\nRULE 2 DID 1: FILINGS NOT FILED\nRULE 1 DID 1: NO FIX NAMED\nRULE 1 DID 0: OFFER UNFILTERED\nRULE 2 DID 0: OWED, DUE\nBY CHECK: ";
+    assert!(told.contains(rules), "{told}");
 }

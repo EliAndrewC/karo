@@ -5,24 +5,35 @@
 // filing that fails is said once a day and tried again beside the first batch an hour on; the others go on. One that a task has since been
 // filed for by hand, and closed before that try, is filed no more: a closed task of its header, filed since the finding was first kept,
 // settles it, with a `watch-settled` line in the lane's log. An older closed task settles nothing: the finding is a new one.
+//
+// A task whose filing says so (`listed`) goes on the GM's list and is named once in the next answer to them; its failed filing writes no `owed` line,
+// which would wake the session, and is named in that answer too, once a day. A failed note into a task named by its id writes none either and is told to nobody: it is
+// tried again, and its figure stands in the look's own row.
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
+// PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
 
 use karo_gate_land_base::branches::STAGING;
+use karo_lane::pool_hold::designated;
+use karo_lane_facts::shown;
 use karo_lane_facts::watch_filing::{self, Filing as Found};
 use karo_records::features::lookup::{home, Kind};
 use karo_text::layout::Layout;
+use karo_text::names::STANDALONE;
 
 use serde_json::json;
 use std::path::Path;
 
 use super::again::{id_of, open_with, with_header, Filing};
 use super::beside::Files;
-use super::look::{put_off, unfiled};
+use super::look::{put_off, unfiled, unfiled_quietly};
 use crate::git::git;
 use crate::tier::{at, line};
 
 // The lane log's event for a finding that a task filed by hand, and since closed, has settled.
 const SETTLED: &str = "watch-settled";
+
+// Why such a task is on the GM's list.
+const LISTED: &str = "the look at finished tasks found its figure past the limit";
 
 // Files each that waits.
 //
@@ -34,7 +45,16 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
         if put_off(t, &found.key) {
             continue;
         }
-        let open = open_with(&tree, &found.header()).or_else(|| named(&tree, &found.hook));
+        let open = if found.into.is_empty() {
+            open_with(&tree, &found.header()).or_else(|| named(&tree, &found.hook))
+        } else if is_open(&tree, &found.into) {
+            Some(found.into.clone())
+        } else {
+            found.done(t.common);
+            continue;
+        };
+        // a note that finds the task by its mark meets one the GM was told of
+        let fresh = open.is_none() || !found.into.is_empty();
         let filing = match open {
             Some(id) => noted(&found, id),
             None => {
@@ -49,11 +69,41 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
             }
         };
         match filing.filed(t.common) {
-            Ok(_) => found.done(t.common),
+            Ok(id) => {
+                if found.listed {
+                    listed(t.common, &id, fresh.then_some(&*found.title))?;
+                }
+                found.done(t.common);
+            }
+            Err(why) if found.listed || !found.into.is_empty() => {
+                if unfiled_quietly(t, &found.key)? && found.listed {
+                    let said = format!("- a task could not be filed ({why}): {}", found.title);
+                    shown::to_tell(t.common, &said);
+                }
+            }
             Err(why) => unfiled(t, &found.key, &found.title, (&why, &filing))?,
         }
     }
     Ok(())
+}
+
+// The task `id` on the GM's list, where one stands, and named in the next answer to them where `title` says what it is.
+pub(super) fn listed(common: &Path, id: &str, title: Option<&str>) -> Result<(), String> {
+    let name = format!("{STANDALONE} {id}");
+    designated::filed(common, &name, &[], Some(LISTED))?;
+    if let Some(title) = title {
+        shown::to_tell(
+            common,
+            &format!("- {id} goes first and is on their list: {title}"),
+        );
+    }
+    Ok(())
+}
+
+// Whether the standalone task `id` stands open on `staging`.
+fn is_open(tree: &Path, id: &str) -> bool {
+    let at = format!("{}:{}/{id}.md", *STAGING, home(Kind::Standalone));
+    git(tree, &["show", &at]).is_some()
 }
 
 // A closed standalone task on `staging` whose header holds the line `header`, filed at `since` or later, in seconds since 1970: by the

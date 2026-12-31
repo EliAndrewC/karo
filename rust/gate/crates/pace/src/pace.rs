@@ -13,7 +13,7 @@
 // Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
 // the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
 // `make pace-answered` ([`answers`]). A closed speed task whose figure has not fallen is named beside them ([`mends`]). A look with nothing to name
-// starts nobody. One task of each look, the median, has its every step held to what the step should take ([`walk`]).
+// starts nobody, and so does one whose figures of the session have a task already ([`standing`]). One task of each look, the median, has its every step held to what the step should take ([`walk`]).
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
@@ -43,10 +43,12 @@ pub mod minutes;
 pub mod page;
 pub mod promotion;
 pub mod recompiled;
+pub mod refusals;
 pub mod refused;
 pub mod settings;
 pub mod slower;
 pub mod small;
+pub mod standing;
 pub mod starts;
 pub mod stood;
 pub mod turns;
@@ -116,8 +118,10 @@ pub fn page_of(common: &Path, utc: &str) -> PathBuf {
 }
 
 // The figures of the whole look, which no task has.
-const WHOLE: [&str; 5] = [
+const WHOLE: [&str; 7] = [
     turns::NAME,
+    refusals::NAME,
+    refusals::REPEATS,
     promotion::COMPILE,
     promotion::WAIT,
     slower::NAME,
@@ -129,6 +133,10 @@ const WHOLE: [&str; 5] = [
 pub fn whole(row: &Value, name: &str) -> Option<f64> {
     if name == turns::NAME {
         row["turns"]["rate"].as_f64()
+    } else if name == refusals::REPEATS {
+        row["repeats"]["times"].as_f64()
+    } else if name == refusals::NAME {
+        row["refusals"]["rate"].as_f64()
     } else if name == slower::NAME {
         row["tests"]["slower"].as_f64()
     } else if name == refused::NAME {
@@ -225,6 +233,8 @@ fn look(
         tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "lines": lines.code, "test_lines": lines.tests(), "size": lines.size(), "figures": of, "past": past}));
     }
     let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
+    let from_then = refusals::from(looks, &from.0);
+    let held = refusals::read(&place.make, &place.tree, (from_then, &from.1));
     let (promoted, gone) =
         promotion::read(&place.common, (&read, &closings), (since, now), &mut spent);
     let tests = slower::read(&place.common, (since, now));
@@ -236,6 +246,7 @@ fn look(
     // each input is there, or quiet - read, with nothing in it for these hours -, or gone
     let lacks = [
         ("the session's turns (make screen-turns)", talk.is_null()),
+        ("the Stops refused (make messages-held)", held.is_null()),
         // a quiet night finishes nothing and builds nothing
         (
             "the finished tasks (karo-events/usage/usage.jsonl)",
@@ -265,6 +276,11 @@ fn look(
         (since, now)
     ));
     row["refused"] = refused::read(walk::listed(settings).ok().as_deref(), now);
+    row["refusals"] = held;
+    row["repeats"] = refusals::repeats(&place.make, &place.tree, looks, &from.1);
+    if let Some((rule, [n, did])) = refusals::vain(&row, looks) {
+        row["refusals"]["vain"] = json!([rule, n, did]);
+    }
     row["past"] = json!(past_in(&row, limits));
     row["walk"] = walk;
     let asked: Vec<String> = walk::asked(&row).map(str::to_owned).collect();
@@ -328,6 +344,7 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
     let hours = hours(&before, now);
     let (mut row, spent) = look(place, (settings, &limits, &before), hours)?;
     mends::judge(&place.common, &mut row, &limits, &before)?;
+    standing::held(&place.common, &mut row, &limits, &before)?;
     let at = row["utc"].as_str().unwrap_or_default().to_owned();
     if row["past"].as_object().is_some_and(|p| !p.is_empty()) {
         let text = page::text(&place.common, (&row, &spent), &limits, &before);
@@ -408,6 +425,7 @@ fn line(row: &Value) -> String {
     if let Some(said) = walk::line(row) {
         let _ = write!(out, "  {said}");
     }
+    out += &standing::line(row);
     if let Some(cpu) = row["cpu"].as_f64() {
         let _ = write!(out, "  look-processor-s {cpu:.1}");
     }

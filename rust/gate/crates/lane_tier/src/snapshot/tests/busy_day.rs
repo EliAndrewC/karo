@@ -1,11 +1,12 @@
 // An ended day of the coordinating session's past its line, filed by the runner (`snapshot/busy_day.rs`), the filing
 // program a stand-in.
 
-use karo_lane_facts::busy_day;
+use karo_lane_facts::watch_filing::of_look;
+use karo_lane_facts::{busy_day, shown};
 use karo_os::testkit::says;
 use karo_text::task_parts::titled;
 
-use super::again::{batch, filer};
+use super::again::{batch, filer, on_staging};
 use super::*;
 
 fn past(w: &World, day: &str) {
@@ -24,6 +25,10 @@ fn a_day_past_its_line_is_filed_once_and_none_beside_the_open_task() {
     past(&w, "2026-12-24");
     batch(&w, 200.0, "rust/c/b.rs", "");
     assert_eq!(filer.count(), 1);
+    assert_eq!(filer.told(0, "TASK_PRIORITY").unwrap(), "first");
+    assert!(shown::told_next(&w.common)
+        .unwrap()
+        .contains("- S1 goes first"));
     let title = filer.told(0, "TASK_TITLE").unwrap();
     assert!(title.ends_with(" on 2026-12-24"));
     assert_eq!(titled(&title), title);
@@ -57,4 +62,18 @@ fn a_day_that_cannot_be_filed_is_said_once_and_tried_again() {
     let line = of(&w, "owed")[0]["line"].to_string();
     assert!(line.contains("past its line (2026-12-24) is due") && line.contains("make task-add"));
     assert!(busy_day::waiting(&w.common).is_some());
+}
+
+// Would catch a second task for the session's turns beside the one that the look at finished tasks filed.
+// Asserts TARGET_TIME_RATCHETED.past_figure_worked.
+#[test]
+fn a_day_is_not_filed_beside_the_look_s_task_for_the_turns() {
+    let w = World::new("busy-day-look");
+    let filer = filer(&w);
+    batch(&w, 50.0, "rust/c/z.rs", "");
+    let head = format!("---\nid: S7\nwatch: {}\n---\n", of_look("turns-an-hour"));
+    on_staging(&w.root, "specs/open/standalone-tasks/S7.md", Some(&head));
+    past(&w, "2026-12-24");
+    batch(&w, 100.0, "rust/c/a.rs", "");
+    assert_eq!((filer.count(), busy_day::waiting(&w.common)), (0, None));
 }

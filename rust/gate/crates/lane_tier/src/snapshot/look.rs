@@ -44,6 +44,19 @@ pub(super) fn put_off(t: &Files, event: &str) -> bool {
     })
 }
 
+// A failed filing under `event` written down with no `owed` line, which would wake the session; whether none was within [`SAID_S`], so that it is said.
+//
+// # Errors
+// The line could not be written.
+pub(super) fn unfiled_quietly(t: &Files, event: &str) -> Result<bool, String> {
+    let now = t.now;
+    let failed = lines(t.common).iter().any(|r| {
+        r["event"] == UNFILED && r["why"] == event && now - r["at"].as_f64().unwrap_or(0.0) < SAID_S
+    });
+    line(t.common, UNFILED, &json!({"why": event, "at": now}))?;
+    Ok(!failed)
+}
+
 // Files the look where it is due.
 //
 // # Errors

@@ -39,5 +39,11 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   `should` of its row in the list of builders' steps. The time no step names is a step of its own. Its reader answers each that stands `TIMES`
   times above or more, has no row or a row that says no `should`, or is over `SHARE` of the task and unnamed or a call that no list names, by a task, a note or a chance; not one that a task still open goes on with. A step whose log line holds no
   processor seconds is held by the clock, and said so. A call's time goes to a command only as far as that command ran, where its own log lines say when. The compiler cache's server, and a check that a hand-in runs inside its own step, are no steps. No builder runs or waits for any of it.
+- `past_figure_worked`: a figure past its limit has one task that is worked, and wakes nobody. For the session's turns and for the Stops that a hook
+  refused, counted for every ten messages of the GM's and by the most times one rule spoke in a day, on one task, the reader names the largest cause and the program files its task, first and on the GM's list. While
+  that task is open, or closed and not yet on `develop`, a look adds its figure and asks no reader. The first look whose hours all come after says
+  whether the figure is back within its limit; if not, the next largest cause gets a task that names the last. A Stop hook's rule that changed something
+  after fewer than half of its last ten refusals or more is the cause by the count, and so is one past its limit for a day. The task that a note names for any other figure is put first and on the
+  list too, once. The GM hears of each in the next answer to them, and a failed filing is said there.
 - `turns_counted_in_two`: in that look the session's needless wakes and its right ones are counted apart and held to one limit together,
   2 an hour. A right wake is mended in the fault behind it, never by holding it back, and the limit goes down and never up.

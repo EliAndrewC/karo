@@ -12,7 +12,7 @@ use super::answers::is_id;
 use super::figures::{Of, Spent, EACH};
 use super::limits::Limit;
 use super::minutes;
-use super::{git, mends, promotion, refused, slower, stood, turns, walk};
+use super::{git, mends, promotion, refusals, refused, slower, standing, stood, turns, walk};
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
 // PROCESS: GUESS
@@ -186,6 +186,8 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
     );
     out += &match name {
         turns::NAME => of_turns(&row["turns"]),
+        refusals::NAME => refusals::page(row),
+        refusals::REPEATS => refusals::page_of_repeats(row),
         promotion::COMPILE | promotion::WAIT => of_promotion(seen, name, before),
         slower::NAME => slower::page(&row["tests"]),
         refused::NAME => {
@@ -203,6 +205,8 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
     let now = then(row).unwrap_or_else(|| "none".to_owned());
     let unit = match name {
         turns::NAME => "An hour",
+        refusals::REPEATS => "A day",
+        refusals::NAME => "For ten messages of the GM's",
         promotion::COMPILE | promotion::WAIT => "A change",
         EACH => "A task, over those that have it",
         n if minutes::sized(n) => "A task, over those of that size",
@@ -229,6 +233,16 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
             ""
         };
         let _ = writeln!(out, "Last answered, to the look of {at}: {said}{state}");
+    }
+    if standing::FIGURES.contains(&name) {
+        out += "Name its largest cause by `CAUSE`, and file nothing: a program does.";
+        if let Some(id) = standing::last(before, name) {
+            let _ = write!(
+                out,
+                " {id}, the last task for it, is on develop: name the largest cause that is left."
+            );
+        }
+        out.push('\n');
     }
     out
 }

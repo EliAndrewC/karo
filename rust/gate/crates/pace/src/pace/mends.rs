@@ -18,7 +18,7 @@ use super::answers::is_id;
 use super::figures::EACH;
 use super::limits::Limit;
 use super::minutes;
-use super::{promotion, refused, slower, turns};
+use super::{promotion, refusals, refused, slower, turns};
 
 // The looks after a task is closed that its figure is judged by: a day of them.
 // PROCESS: GUESS
@@ -43,6 +43,12 @@ const HEADER: usize = 40;
 pub fn of(row: &Value, figure: &str) -> Option<(f64, f64)> {
     if figure == turns::NAME {
         return Some((row["turns"]["rate"].as_f64()?, 1.0));
+    }
+    if figure == refusals::REPEATS {
+        return Some((row["repeats"]["times"].as_f64()?, 1.0));
+    }
+    if figure == refusals::NAME {
+        return Some((row["refusals"]["rate"].as_f64()?, 1.0));
     }
     if figure == slower::NAME {
         return Some((row["tests"]["slower"].as_f64()?, 1.0));
@@ -187,6 +193,10 @@ pub fn said(row: &Value, task: &str) -> String {
     };
     let unit = if figure == turns::NAME {
         "an hour"
+    } else if figure == refusals::REPEATS {
+        "a day"
+    } else if figure == refusals::NAME {
+        "for ten messages of the GM's"
     } else if promotion::over(figure).is_some() {
         "a change"
     } else if figure == slower::NAME || figure == refused::NAME {

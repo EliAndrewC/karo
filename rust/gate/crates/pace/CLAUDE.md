@@ -19,10 +19,12 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace/crates.rs` | which crate a file is in, and which crates stand on which; `make crate-users` |
 | `pace/lines.rs` | the build lines of the event logs |
 | `pace/turns.rs` | the session's turns an hour, right and needless |
+| `pace/refusals.rs` | the Stops that a hook refused, for every ten messages of the GM's, by rule, which rule refuses in vain, and the most times one spoke in a day |
+| `pace/standing.rs` | the one task of the session's own figures: open, landing, or on `develop` and judged |
 | `pace/mends.rs` | whether a closed speed task lowered the figure it named, and when that is judged |
 | `pace/promotion.rs` | promotion's two figures, each a change's: compiling, and the wait from `staging` to `develop`; the finished tasks landed an hour |
 | `pace/stood.rs` | how long `develop` took no code while a change waited, the snapshots red by kind, and the rules' findings filed |
 | `pace/refused.rs` | the steps that their reader refused and that still run, and those a day after the verdict |
 | `pace/walk.rs` | every step of the median task beside what the step should take |
 | `pace/page.rs` | the page that the look's reader judges by |
-| `pace/answers.rs` | the reader's answers taken, and a figure without one filed |
+| `pace/answers.rs` | the reader's answers taken: a cause filed, a named task put first and on the GM's list, and a figure without an answer filed |

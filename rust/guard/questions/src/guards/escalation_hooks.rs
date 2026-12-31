@@ -828,6 +828,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let unstarted = unasked.is_some();
         let common = karo_text::layout::common_dir(&clone).unwrap_or_default();
         let day = his.then(|| shown::day_said(&common)).flatten();
+        let next = his.then(|| shown::told_next(&common)).flatten();
         let reads = part("reads", || owed::reads::latest(&clone, transcript));
         let lines: Vec<String> = [
             part("questions", || {
@@ -840,6 +841,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             }),
             unasked,
             day,
+            next,
             miss::day::page_said(&common),
             his.then(|| complaint::said(&common)).flatten(),
         ]

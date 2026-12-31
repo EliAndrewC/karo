@@ -94,6 +94,20 @@
     "reason": "the GM, 2026-12-26: 0 in a perfect system, and 1 to 2 an hour 'a compromise we can live with given the current brittleness of the system'. It goes down as the faults behind the right wakes are mended, and never up"
   },
   {
+    "name": "refusals-ten",
+    "says": "Stops of the coordinating session that a hook refused, for every ten messages of the GM's, over the hours since the last look that had ten of them",
+    "needs": "none",
+    "limit": 1,
+    "reason": "a refusal is a message the GM reads twice. The GM expects some always. 1 is well under the 3.5 of 2026-12-29 (29 refusals, 82 of the GM's messages) and the 2.4 of 2026-12-30 (23 and 96), the days that the GM called excessive on 2026-12-31 (measured 2026-12-31, the session's transcripts); 1 itself is a GUESS"
+  },
+  {
+    "name": "rule-repeats",
+    "says": "The most times that one rule of the Stop hooks spoke of a message of the session's to the GM in the day before the look, by a Stop refused or a later wake",
+    "needs": "none; one that catches a true fault once works as meant",
+    "limit": 3,
+    "reason": "the GM, 2026-12-31: 29 in a day 'almost necessarily implies that a mistake is being repeated'. The most of one rule were 7 on 2026-12-29 and 23 on 2026-12-30 (measured 2026-12-31, the session's transcripts); 3 is a GUESS under half the lesser"
+  },
+  {
     "name": "compile-min-a-change",
     "says": "Minutes of promotion's own builds (make check-tier), its red runs and searches with them and its waits and tools without, over the changes with Rust in them that reached develop in the same hours. A longer run that holds more changes is no finding",
     "needs": "about 0.7",

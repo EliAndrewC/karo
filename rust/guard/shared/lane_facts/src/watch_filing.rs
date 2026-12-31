@@ -32,6 +32,17 @@ pub struct Filing {
     pub saves_tokens: bool,
     // Whether its task is put first in the queue.
     pub first: bool,
+    // The open task it goes into as a note, by its id, and into no other: where that one is closed the filing is dropped. "" where its mark finds the task.
+    pub into: String,
+    // Whether the task is put on the GM's list and named in the next answer to them, once, and a filing that fails wakes nobody.
+    // PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
+    pub listed: bool,
+}
+
+// The mark of the task that the look at finished tasks has filed for `figure`: the look finds the task by it, and a busy day is not filed beside one.
+#[must_use]
+pub fn of_look(figure: &str) -> String {
+    format!("the look at finished tasks, {figure}")
 }
 
 fn dir(common: &Path) -> PathBuf {
@@ -57,7 +68,7 @@ impl Filing {
 
     #[must_use]
     pub fn json(&self) -> Value {
-        json!({"key": self.key, "mark": self.mark, "hook": self.hook, "title": self.title, "note": self.note, "asks": self.asks, "benefit": self.benefit, "rule": self.rule, "saves_tokens": self.saves_tokens, "first": self.first})
+        json!({"key": self.key, "mark": self.mark, "hook": self.hook, "title": self.title, "note": self.note, "asks": self.asks, "benefit": self.benefit, "rule": self.rule, "saves_tokens": self.saves_tokens, "first": self.first, "into": self.into, "listed": self.listed})
     }
 
     // The filing that `v` holds; none where a field is missing.
@@ -76,6 +87,8 @@ impl Filing {
             rule: text("rule").unwrap_or_default(),
             saves_tokens: v["saves_tokens"] == true,
             first: v["first"] == true,
+            into: text("into").unwrap_or_default(),
+            listed: v["listed"] == true,
         })
     }
 

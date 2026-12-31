@@ -526,19 +526,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "docs/process/audits/citation-trials"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "docs/process/audits/citation-trials.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "docs/process/audits/coordinator-foreground-cap.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "docs/settings/status-line.jinja"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -566,31 +554,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S1864"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "S1872"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "477 T262"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "477 T306"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "477 T309"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "477 T329"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "477 T334"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "477 T451"
+      "name": "S3337"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -602,51 +574,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "483 T10"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "483 T15"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "483 T62"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "483 T63"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "483 T64"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "483 T65"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "499 T74"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "499 T82"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "500 T58"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "500 T89"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "501 T30"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "502 T02"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -783,6 +715,82 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/02.md",
       "name": "484 T34"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "docs/process/audits/citation-trials"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "docs/process/audits/citation-trials.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "477 T262"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "477 T306"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "477 T329"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "477 T451"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "483 T15"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "483 T62"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "483 T63"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "483 T64"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "483 T65"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "499 T74"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "500 T58"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "500 T89"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/03.md",
+      "name": "502 T02"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",

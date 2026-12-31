@@ -15,6 +15,10 @@
 //
 // A message is a record of the session's with text in it, within a turn or at its end. One that a display hook held back (2026-12-25 to 28) counts.
 //
+// `HELD <n> OF_GM <the GM's messages>` counts the Stops refused alone, and under it stands a line for each rule: how often it spoke of a message, by a Stop
+// refused or a later wake, each rule of a joined text once ([`rules`]), and after how many of those the session did something before the next thing came ([`changes`]). The look at finished tasks reads them (the `pace` crate).
+// PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
+//
 // The last line is `NUMBER <a figure> WORK <a count>`, as [`super::screen`] has it; the work is the messages, so that silence is not read as good.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -27,7 +31,7 @@ use serde_json::Value;
 
 use super::drawn::{arrival, HOLD, HOOK, NEWS, WATCHDOG};
 use super::screen::{read, Reads};
-use super::text;
+use super::{commands, text};
 use crate::watchdog::reply;
 
 // How many characters of a text are printed, and how far into a line its words on a message stand: they open within 110 in every text of
@@ -40,8 +44,11 @@ struct Firing {
     at: String,
     how: &'static str,
     check: String,
+    rules: Vec<String>,
     message: Option<usize>,
     next: Option<usize>,
+    // whether the session changed anything of it ([`changes`])
+    did: bool,
 }
 
 impl Firing {
@@ -58,6 +65,10 @@ struct Objected {
     firings: Vec<Firing>,
     // the first of `firings` that no message has followed yet
     open: usize,
+    // the first of `firings` that nothing has come after yet
+    acting: usize,
+    // the messages of the GM's
+    gm: u64,
     // the last message, where it ended its turn and nothing has come since, and the pairs written so
     ended: Option<usize>,
     again: Vec<(String, usize, usize)>,
@@ -82,8 +93,10 @@ impl Objected {
             at: time(r),
             how,
             check: check(said),
+            rules: rules(said),
             message: self.meant(said),
             next: None,
+            did: false,
         });
         self.ended = None;
     }
@@ -91,8 +104,12 @@ impl Objected {
     fn came(&mut self, r: &Value, by: &str) {
         let said = words(r);
         self.ended = None;
+        self.acting = self.firings.len();
         match by {
-            "gm" => self.open = self.firings.len(),
+            "gm" => {
+                self.gm += 1;
+                self.open = self.firings.len();
+            }
             HOLD => self.fire(r, "held", &said),
             HOOK if speaks(&said) => self.fire(r, "woken", &said),
             HOOK => *self.others.entry(check(&said)).or_default() += 1,
@@ -127,6 +144,11 @@ impl Objected {
             }
         }
         if r["type"] == "assistant" {
+            if changes(r) {
+                for f in &mut self.firings[self.acting..] {
+                    f.did = true;
+                }
+            }
             let said = text(&r["message"]["content"]).unwrap_or_default();
             if said.contains(char::is_alphanumeric) {
                 self.wrote(r, said);
@@ -188,6 +210,19 @@ impl Reads for Objected {
             }
         }
     }
+}
+
+// The words under which a text is a word of answer and no message written anew. On 2026-12-30 "Waiting on the cap." answered 15 refusals.
+// PROCESS: GUESS
+const ANEW: usize = 10;
+
+// Whether `r`, a record of the session's after a refusal, changed the work, by a call of a tool, or the message, by one written anew. A text that says the
+// refusal was not needed changed neither.
+// PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
+fn changes(r: &Value) -> bool {
+    let said = text(&r["message"]["content"]).unwrap_or_default();
+    let refuses = shown::verdict_within(&said).is_some_and(|v| v.starts_with("NOT"));
+    commands(r) > 0 || !refuses && said.split_whitespace().count() >= ANEW
 }
 
 // When `r` was written, to the second.
@@ -253,6 +288,20 @@ fn check(said: &str) -> String {
     cut(name.trim())
 }
 
+// The names of the rules whose words are in `said`: since S3340 the refusals of one Stop are one text, and a wake may tell several. Each opens a
+// paragraph with its name in capitals; a lone word in capitals further on is an escape's.
+fn rules(said: &str) -> Vec<String> {
+    let mut all = vec![check(said)];
+    for part in said.split("\n\n").skip(1) {
+        let name = check(part);
+        let is = name.contains(' ') && !name.contains(char::is_lowercase);
+        if is && name.len() > 3 && !all.contains(&name) {
+            all.push(name);
+        }
+    }
+    all
+}
+
 // A Stop hook's command by its script's name and what it is given.
 fn hook(command: &str) -> String {
     let command = command.split(" # ").next().unwrap_or_default();
@@ -300,7 +349,8 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     };
     let (mut fired, mut again) = (Vec::new(), Vec::new());
     let mut checks: BTreeMap<String, u64> = BTreeMap::new();
-    let (mut messages, mut objected, mut ends) = (0, 0, 0);
+    let mut held: BTreeMap<&str, [u64; 2]> = BTreeMap::new();
+    let (mut messages, mut objected, mut ends, mut refused) = (0, 0, 0, 0);
     for o in &read {
         let [f, a] = o.lines();
         fired.extend(f);
@@ -309,6 +359,13 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
         for f in o.firings.iter().filter(|f| f.drew()) {
             *checks.entry(f.check.clone()).or_default() += 1;
             at.extend(f.message);
+        }
+        for f in o.firings.iter().filter(|f| f.how != "quiet") {
+            refused += u64::from(f.how == "held");
+            for rule in &f.rules {
+                let of = held.entry(rule).or_default();
+                *of = [of[0] + 1, of[1] + u64::from(f.did)];
+            }
         }
         messages += o.texts.len();
         objected += at.len();
@@ -326,6 +383,11 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     let mut said = String::new();
     for line in fired.iter().chain(&again) {
         let _ = writeln!(said, "{line}");
+    }
+    let gm: u64 = read.iter().map(|o| o.gm).sum();
+    let _ = writeln!(said, "HELD {refused} OF_GM {gm}");
+    for (rule, [n, did]) in &held {
+        let _ = writeln!(said, "RULE {n} DID {did}: {rule}");
     }
     #[allow(clippy::cast_precision_loss)]
     let [rate, share] = [

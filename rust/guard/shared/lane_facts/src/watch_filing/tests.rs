@@ -86,6 +86,8 @@ fn a_filing_may_name_its_rule_and_go_first() {
     let own = Filing {
         rule: "changes A.one".to_owned(),
         first: true,
+        into: "S1".to_owned(),
+        listed: true,
         saves_tokens: true,
         hook: String::new(),
         ..one("k", "n")
@@ -107,7 +109,7 @@ fn a_filing_may_name_its_rule_and_go_first() {
     let mut old = one("k", "n").json();
     old.as_object_mut()
         .unwrap()
-        .retain(|k, _| !["rule", "first", "saves_tokens"].contains(&k.as_str()));
+        .retain(|k, _| !["rule", "first", "saves_tokens", "into", "listed"].contains(&k.as_str()));
     assert_eq!(Filing::of(&old), Some(one("k", "n")));
     assert_eq!(one("k", "n").place(), "no");
 }

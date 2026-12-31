@@ -1,6 +1,8 @@
 // What the coordinator's watchdog found and left to be filed, filed by the runner (`snapshot/watched.rs`), the filing
 // program a stand-in.
 
+use karo_lane::pool_hold::designated;
+use karo_lane_facts::shown;
 use karo_lane_facts::watch_filing::{waiting, Filing};
 use karo_os::testkit::says;
 
@@ -154,4 +156,78 @@ fn a_task_filed_by_hand_and_closed_since_settles_its_finding() {
     batch(&w, 5000.0, "rust/c/c.rs", "");
     assert_eq!((filer.count(), waiting(&w.common)), (2, Vec::new()));
     assert_eq!(filer.told(1, "TASK_FOLD_INTO"), None);
+}
+
+// Would catch a task left off the GM's list or told to them at each look, one filed into a closed task, and a failed filing, or a failed note, that wakes the session.
+// Asserts TARGET_TIME_RATCHETED.past_figure_worked.
+#[test]
+fn a_listed_task_is_put_on_the_gm_s_list_and_told_once_waking_nobody() {
+    let w = World::new("watched-listed");
+    let filer = filer(&w);
+    designated::change(&w.common, |d| *d = Some(designated::Designated::default())).unwrap();
+    batch(&w, 50.0, "rust/c/z.rs", "");
+    let own = Filing {
+        key: "pace".to_owned(),
+        mark: "the look, a figure".to_owned(),
+        title: "a cause".to_owned(),
+        first: true,
+        listed: true,
+        ..Filing::default()
+    };
+    own.keep(&w.common).unwrap();
+    *filer.refuses.borrow_mut() = Some(says(2, ""));
+    batch(&w, 100.0, "rust/c/a.rs", "");
+    let told = || shown::told_next(&w.common);
+    assert!(told()
+        .unwrap()
+        .contains("could not be filed (exit 2: ): a cause"));
+    batch(&w, 4000.0, "rust/c/b.rs", "");
+    // said once a day, and in no line that wakes the session
+    assert_eq!(
+        (told(), of(&w, "owed").len(), of(&w, "unfiled").len()),
+        (None, 0, 2)
+    );
+    *filer.refuses.borrow_mut() = None;
+    batch(&w, 8000.0, "rust/c/c.rs", "");
+    let id = "S3";
+    let marks = || designated::read(&w.common).unwrap().marks;
+    assert!(
+        marks().contains_key(&format!("standalone {id}")),
+        "{:?}",
+        marks()
+    );
+    assert!(told().unwrap().ends_with(&format!(
+        "\n- {id} goes first and is on their list: a cause"
+    )));
+    // found by its mark, it was told of already; a note into it by its id alone lists nothing
+    own.keep(&w.common).unwrap();
+    let note = |key: &str, into: &str| Filing {
+        key: key.to_owned(),
+        into: into.to_owned(),
+        note: "3.0".to_owned(),
+        ..Filing::default()
+    };
+    note("q", id).keep(&w.common).unwrap();
+    note("r", "S99").keep(&w.common).unwrap();
+    batch(&w, 9000.0, "rust/c/d.rs", "");
+    assert_eq!(
+        (filer.count(), waiting(&w.common), told()),
+        (5, Vec::new(), None)
+    );
+    assert_eq!(filer.told(4, "TASK_FOLD_INTO").unwrap(), id);
+    // an open task put forward by its id is told of
+    let raised = Filing {
+        listed: true,
+        title: "b".to_owned(),
+        ..note("s", id)
+    };
+    raised.keep(&w.common).unwrap();
+    batch(&w, 9500.0, "rust/c/e.rs", "");
+    assert!(told().unwrap().ends_with("on their list: b"));
+    // a note that fails is told to nobody, and is tried again
+    *filer.refuses.borrow_mut() = Some(says(2, ""));
+    note("n", id).keep(&w.common).unwrap();
+    batch(&w, 9800.0, "rust/c/n.rs", "");
+    assert_eq!((told(), of(&w, "owed").len()), (None, 0));
+    assert!(waiting(&w.common).iter().any(|f| f.key == "n"));
 }

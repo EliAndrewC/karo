@@ -2,7 +2,7 @@
 // (S1588) a display hook held back each message that no mark opened, so a transcript of those days is read with the marks and the words
 // below, or its counts would call a text shown that was not.
 //
-// Beside it, the session's verdict on a hook's wake, and the ended day's figure on its way to the GM's next prompt.
+// Beside it, the session's verdict on a hook's wake, and what waits for the GM's next prompt: the ended day's figure, and lines to tell them.
 
 use std::path::{Path, PathBuf};
 
@@ -72,6 +72,30 @@ pub fn day_said(common: &Path) -> Option<String> {
     let said = std::fs::read_to_string(day_file(common)).ok()?;
     let _ = std::fs::remove_file(day_file(common));
     Some(said.trim().to_owned()).filter(|s| !s.is_empty())
+}
+
+// The lines to tell the GM in the next answer to them, which wake nobody.
+// PROCESS: TARGET_TIME_RATCHETED.past_figure_worked
+fn told_file(common: &Path) -> PathBuf {
+    karo_text::names::lane_dir(common).join("gm-next.txt")
+}
+
+// Keeps `line` for the next answer to the GM, beside those that wait.
+pub fn to_tell(common: &Path, line: &str) {
+    let mut all = std::fs::read_to_string(told_file(common)).unwrap_or_default();
+    all.push_str(line);
+    all.push('\n');
+    let _ = std::fs::write(told_file(common), all);
+}
+
+// The lines that wait, once.
+#[must_use]
+pub fn told_next(common: &Path) -> Option<String> {
+    let said = std::fs::read_to_string(told_file(common)).ok()?;
+    let _ = std::fs::remove_file(told_file(common));
+    let said = said.trim();
+    (!said.is_empty())
+        .then(|| format!("Tell the GM in this answer, each in a line of plain words:\n{said}"))
 }
 
 #[cfg(test)]

@@ -204,7 +204,7 @@ session-turns:  ## [project] the coordinating session's turns, a row a day: what
 	@DAYS="$(DAYS)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog turns
 
 # PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
-pace:          ## [project] {internal} the lane's runner, every four hours: one look at the tasks finished since the last - what each compiled, waited and turned beyond what its own change needed, the session's turns an hour and promotion's minutes and wait a change with them - each figure held to its limit in .settings/pace.json; it builds nothing, and what is past a limit goes to one reader. Only the runner's own call is kept, by KEEP=1; any other prints the page of the hours since the last look, or of those from SINCE= to UNTIL=, and keeps nothing (S2408)   [SINCE=<utc> UNTIL=<utc>] (S1927)
+pace:          ## [project] {internal} the lane's runner, every four hours: one look at the tasks finished since the last - what each compiled, waited and turned beyond what its own change needed, the session's turns an hour, the Stops refused for every ten messages of the GM's and promotion's minutes and wait a change with them - each figure held to its limit in .settings/pace.json; it builds nothing, and what is past a limit goes to one reader. Only the runner's own call is kept, by KEEP=1; any other prints the page of the hours since the last look, or of those from SINCE= to UNTIL=, and keeps nothing (S2408)   [SINCE=<utc> UNTIL=<utc>] (S1927)
 	@gate="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; "$$gate" measure pace $(if $(KEEP),keep,look) "$(SINCE)" "$(UNTIL)"; rc=$$?; \
 	  if [ -n "$(KEEP)" ]; then "$$gate" measure trials moved || rc=1; fi; exit $$rc
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near
@@ -236,7 +236,7 @@ screen-drawn:  ## [project] everything drawn on the GM's screen that they did no
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog screen-drawn
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-messages-held: ## [project] each hook that fired at a message the session had sent the GM, a Stop held or a later wake about it: when, by which check, the message and what was written next; then the count by check, the checks of the week before that fired none, what each hook read, the messages written again with no firing recorded, and `NUMBER <firings an hour> WORK <messages sent>` (S2926)   SINCE=<utc> [UNTIL=<utc>, now]
+messages-held: ## [project] each hook that fired at a message the session had sent the GM, a Stop held or a later wake about it: when, by which check, the message and what was written next; then `HELD <Stops refused> OF_GM <the GM's messages>` and of each rule how often it refused and after how many the session changed something, the count by check, the checks of the week before that fired none, what each hook read, the messages written again with no firing recorded, and `NUMBER <firings an hour> WORK <messages sent>` (S2926)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog messages-held
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved

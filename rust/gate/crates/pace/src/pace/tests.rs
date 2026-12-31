@@ -19,8 +19,8 @@ use super::minutes::{AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW}
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
 use super::settings::Settings;
 use super::{
-    cli, finished, git, keep, limits, line, lines, page_of, refused, rows, run, slower, turns,
-    Place,
+    cli, finished, git, keep, limits, line, lines, page_of, refusals, refused, rows, run, slower,
+    turns, Place,
 };
 
 mod before_tests;
@@ -34,6 +34,7 @@ mod promotion_tests;
 mod recompiled_tests;
 mod slower_tests;
 mod small_tests;
+mod standing_tests;
 mod starts_tests;
 mod stood_tests;
 mod walk_tests;
@@ -68,6 +69,8 @@ const LIMITS: &[(&str, f64)] = &[
     (REVIEW, 4.0),
     (BETWEEN, 10.0),
     (turns::NAME, 2.0),
+    (refusals::NAME, 1.0),
+    (refusals::REPEATS, 9.0),
     (COMPILE, 1.4),
     (TO_DEVELOP, 15.0),
     (slower::NAME, 0.0),
@@ -103,7 +106,7 @@ impl World {
             std::fs::write(w.place.common.join("karo-events").join(f), "").unwrap();
         }
         std::fs::write(w.place.common.join("karo-lane/lane.jsonl"), "").unwrap();
-        w.says("NUMBER 0.0 WORK 3");
+        w.says("HELD 0 OF_GM 0\nNUMBER 0.0 WORK 3");
         let all: Vec<Value> = LIMITS
             .iter()
             .map(|(n, l)| json!({"name": n, "says": "What it is", "needs": "none", "limit": l, "reason": "a test's"}))
@@ -403,7 +406,7 @@ fn paperwork_is_the_builders_own_and_untold_where_a_row_does_not_say() {
 #[test]
 fn the_session_s_turns_are_counted_in_two_and_held_to_one_limit() {
     let w = World::new("pace-turns");
-    w.says("2026-12-26T05:00:00Z watchdog: 1 texts shown, 0 tool calls, NEEDED: a tree filled\n2026-12-26T05:10:00Z hook: 1 texts shown, 0 tool calls, NOT NEEDED: said before\n2026-12-26T05:20:00Z agent: 0 texts shown, 2 tool calls\n3 of the 3\nNUMBER 2.5 WORK 5\n");
+    w.says("2026-12-26T05:00:00Z watchdog: 1 texts shown, 0 tool calls, NEEDED: a tree filled\n2026-12-26T05:10:00Z hook: 1 texts shown, 0 tool calls, NOT NEEDED: said before\n2026-12-26T05:20:00Z agent: 0 texts shown, 2 tool calls\n3 of the 3\nHELD 0 OF_GM 3\nNUMBER 2.5 WORK 5\n");
     let look = w.look(T0);
     let t = &look["turns"];
     assert_eq!(
@@ -428,12 +431,12 @@ fn an_input_gone_for_three_looks_is_filed_though_nothing_is_past() {
         let all = watch_filing::waiting(&w.place.common);
         (look["lacks"].as_array().unwrap().len(), all.len())
     };
-    assert_eq!(filed("2026-12-25T20:00:00Z"), (1, 0));
-    assert_eq!(filed("2026-12-26T00:00:00Z"), (1, 0));
+    assert_eq!(filed("2026-12-25T20:00:00Z"), (2, 0));
+    assert_eq!(filed("2026-12-26T00:00:00Z"), (2, 0));
     // builders at work and none in the log of finished tasks
     w.line(("S1", "b2"), "test", 1, &json!({}));
-    assert_eq!(filed(T0), (2, 1));
-    let title = watch_filing::waiting(&w.place.common)[0].title.clone();
+    assert_eq!(filed(T0), (3, 2));
+    let title = watch_filing::waiting(&w.place.common)[1].title.clone();
     assert!(title.ends_with(", 3 times in a row") && title.contains("screen-turns"));
     assert!(line(rows(&w.place.common).last().unwrap()).contains("without the session's turns"));
     // a finished task with no commit, and the log of builds empty when it should not be
@@ -443,7 +446,7 @@ fn an_input_gone_for_three_looks_is_filed_though_nothing_is_past() {
     )
     .unwrap();
     w.finished("standalone", "S7", "2026-12-26T09:00:00Z", 9);
-    assert_eq!(filed("2026-12-26T12:00:00Z"), (3, 1));
+    assert_eq!(filed("2026-12-26T12:00:00Z"), (4, 2));
 }
 
 // Catches a log that cannot be read taken for a quiet night, and a quiet night for a log that is gone.
@@ -475,6 +478,14 @@ fn the_answers_are_kept_and_a_figure_without_one_is_asked_of_again() {
     let (said, code) = w.cli(&["answered", T0, log.to_str().unwrap()]);
     assert_eq!(code, 0, "{said}");
     assert!(said.contains("moved-s: NOTE S1516 the base moved"));
+    // the open task that a note names goes first and on the GM's list, once; a feature's is left to its feature
+    // Asserts TARGET_TIME_RATCHETED.past_figure_worked.
+    let raised = watch_filing::waiting(&w.place.common);
+    let of = |f: &watch_filing::Filing| (f.into.clone(), f.first, f.listed);
+    let raised: Vec<_> = raised.iter().map(of).collect();
+    assert_eq!(raised, [("S1516".to_owned(), true, true)]);
+    std::fs::remove_dir_all(w.place.common.join("karo-lane/to-file")).unwrap();
+    assert_eq!(w.cli(&["answered", T0, log.to_str().unwrap()]).1, 0);
     assert!(watch_filing::waiting(&w.place.common).is_empty());
     let (report, _) = w.cli(&["report"]);
     assert!(report.contains("optimized-s: no answer, asked again at the next look"));

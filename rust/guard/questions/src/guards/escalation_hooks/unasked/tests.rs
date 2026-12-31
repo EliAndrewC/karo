@@ -174,6 +174,20 @@ fn the_gm_s_prompt_brings_the_ended_days_figure_once() {
     assert!(t.prompt("Go on").is_empty());
 }
 
+// Would catch a task's line given to a turn the GM did not start, where nobody reads it, lost or said twice.
+// Asserts TARGET_TIME_RATCHETED.past_figure_worked.
+#[test]
+fn the_gm_s_prompt_brings_the_lines_to_tell_them_once() {
+    let t = Told::new("unasked-next");
+    let common = t.d.join(".git");
+    std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
+    shown::to_tell(&common, "- S7 goes first");
+    assert_eq!(t.prompt(NOTICE), [plain()]);
+    let said = "Tell the GM in this answer, each in a line of plain words:\n- S7 goes first";
+    assert_eq!(t.prompt("Go on"), [Answer::Print(said.to_owned())]);
+    assert!(t.prompt("Go on").is_empty());
+}
+
 // Would catch a hook that takes any of the session's words off the GM's screen again: the event by which one can has no entry.
 // Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
 #[test]
