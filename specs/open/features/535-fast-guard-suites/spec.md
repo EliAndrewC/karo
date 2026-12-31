@@ -115,3 +115,4 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
 ## Review history
 
 - 2026-12-31, round 1: CHANGES REQUIRED, 4 items (suite run owed at hand-in; listed suite held to time; S3317 stays apart; the figures' window put right), applied.
+- 2026-12-31, round 2: FAITHFUL.
