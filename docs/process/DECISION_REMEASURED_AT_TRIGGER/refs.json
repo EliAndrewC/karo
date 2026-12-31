@@ -361,7 +361,15 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2633"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2645"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -397,6 +405,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2992"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2998"
     },
     {
@@ -410,6 +422,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3209"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -701,6 +717,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs"
     },
     {
@@ -861,11 +881,19 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2620"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2633"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2645"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -918,6 +946,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3209"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",

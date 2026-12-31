@@ -126,6 +126,8 @@
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -299,6 +301,10 @@
       "name": "S3057"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S3209"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
       "name": ".settings/sheets/model-and-effort.md"
     },
@@ -428,10 +434,6 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2532"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2560"
     },
     {
@@ -449,10 +451,6 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2606"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
-      "name": "S2609"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",

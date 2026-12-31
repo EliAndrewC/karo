@@ -145,3 +145,10 @@
   nothing, and one case is too few to mend by.
 - **Reopens**: the looks of S2645: more than half of first reads with a harm, or a serious fault let by in over 5% of sections.
 - **Measurements**: `measurements/2026-12-30/s2645-plan-review/results.md`.
+
+## The look at the ten pairs ends, all read and their miss mended (2026-12-30, S3209, `downgrade_after_trial`)
+
+- **Weighed**: S2609's figures read ten pairs and no more. Look 2 read them all, and S2645 mended what it found.
+- **Taken**: the trigger is taken out: S2645's asks the same of the mended page, over every section it judges.
+- **Rejected**: ten more pairs on Opus: S2645 found that a second Opus run lets by as much as Sonnet does.
+- **Reopens**: a miss at a look of S2645.

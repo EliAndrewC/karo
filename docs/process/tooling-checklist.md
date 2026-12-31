@@ -127,6 +127,8 @@ well: "<task> was a further attempt after <tasks>" (`make process-changes` count
   longer and are no fault. Put the whole way beside it, from a task's start to `develop`, and the tasks landed an hour.
 - A figure left to a person names the log or record that holds its cases already. Its reader runs nothing that writes, so one that names a suite to
   run stays unread. Where it can be read only at certain times, such as with builders at work, it says so.
+- Work that mends a miss found in a sample that takes no more cases takes that figure's trigger out, where its own three ask the same of what it
+  mended: a later look could only read the old cases again.
 
 ## 5. Could the first figure look good while what was complained of goes on?
 

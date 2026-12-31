@@ -111,3 +111,16 @@
 - **Rejected**: the samples that show a stall above some floor: a floor is a guess, and the build lines say when steps ran.
 - **Rejected**: the same change in every other caller of `machine_load::over` in this task: each picks its spans from other records, filed apart.
 - **Reopens**: a look whose load is again moved by hours in which nothing it judges ran.
+
+## A trigger whose sample is full goes with the change that mends its miss (2026-12-30, S3209, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2976, not enough because the rule was too loose: it leaves the cases before a mend out of a later look, and
+  said nothing of a sample that can get no case after it. S2609's figures read the pairs of `second_plan_reads`, which stop at ten. All ten were
+  read at look 2, which filed S2992, and S2645 mended the page. Look 3 could count them again, or find nothing to count and be filed as unread.
+  **The cause**: nothing asked the change that mends a miss what is left for the old trigger to read.
+- **Taken**: S2609's trigger is taken out of `CHECK_AGENT_PINS_ITS_TIER`. S2645's asks its three questions of every section judged since the mend:
+  faults let by, blocks, verdicts given. The card and question 4 of `tooling-checklist.md` ask the same of the next such mend.
+- **Rejected**: the trigger kept for its third look: no pair can be added, so it can say nothing of the mended page.
+- **Rejected**: a check that refuses such a trigger: that a sample is full stands in the code that draws it. Of the 869 triggers standing on
+  2026-12-30, searched for figures over pairs, a first so many or a fixed time, no other had its miss mended by a later change.
+- **Reopens**: a miss filed by a look on cases that an earlier look had read and a landed change had mended.
