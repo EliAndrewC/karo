@@ -92,6 +92,7 @@
     "specs/closed/features/531-designated-work/",
     "tests/fixtures/rust/",
     "tests/hooks/",
+    "tests/sample-project/",
     "tests/tooling/_deps_site/"
   ],
   "map project": [

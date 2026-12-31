@@ -1,23 +1,6 @@
 <!-- Part 2 of feature 532-factory-own-project's plan.md, its head's oldest decisions, whole and in order (477 T384); plan.md lists every part -->
 
-### D16 A project's path is a link until the next remake (T36, T42, T43; FR-032 to FR-035)
-
-- A row of the list in `.settings/project/projects.toml` gives a project's path and its folder under `/host-l7r-repo`, so the factory's code names
-  neither. Until the move `karo`'s path is `/diagram`. The setting beside the list says which other project is worked.
-- One command adds a project: the folder where there is none, the row, and the link at the path. The project's mount is asked of Host with the
-  next remake. Were it forgotten, the files are still on the laptop and the link is made again, so no check stands before a remake.
-- While the path is a link, git reports the folder: `rev-parse --show-toplevel` and a work tree's `.git` file both do, tried 2026-12-28. One reader
-  resolves a path before it is compared, and what mends T12's lookups uses that reader.
-- After the remake the path is no link, and a work tree made before it still names the folder. So the reader takes either name of a row as the one
-  project.
-- The guards ask the same reader. Where the resolved place is in the folder of `karo` or of the project worked, the two rules of FR-035 stand aside, and
-  the guards on the main checkout and on branches judge the place as if named by the project's path. A link to any other folder is judged by where it leads. T43 changes `HOST_REPO_NO_GIT_WRITES` and
-  `GM_ASSISTANT_TREE_UNWRITTEN`, which refuse these today, and the root guide's sentence that forbids them, once T15 is done with that guide. It also changes
-  `NO_LOCAL_BRANCHES.other_repository_passes`, which lets a branch through anywhere under `/host-l7r-repo`.
-- The GM's repository lists its project folders in its own `.gitignore`, so a new one shows there as untracked until the GM adds it.
-
-Turned down: a project made inside the container and copied out before a remake, which needs a check; the GM's link needs none.
-
+<!-- plan-archive: T36 to T43 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
 ### D17 The overhaul: names leave the code by one script (T48 to T53; FR-016, FR-020, FR-021)
 
 T48's script is given a list: each name, path, or lookup, and the key in `.settings/project/` that holds it. In a package it changes the code

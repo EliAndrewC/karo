@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+# karo's work trees and a builder's scratch
+.worktrees/
+.scratch/
+.claude/settings.local.json
+# the pinned versions of the tools, tracked though karo's own list leaves out every lock file
+!uv.lock

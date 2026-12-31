@@ -12,6 +12,7 @@ The engine's data stands in `map-data/`: read `map-data/CLAUDE.md`, which says h
 | `fixtures/*-red.svg` | a building or compound sheet that a check must fail, listed in `rust/building_maps/src/audit/registry.rs`; one that no check names fails the pool sweep |
 | `fixtures/rust/fixture/` | the small crate `rust/gate/crates/rustc` is tested on |
 | `fixtures/`, every other entry | no reader is known (searched by name, 2026-12-23): `*.json`, `offmap_lines.txt`, `shrine-synthetic.*`, `modal-triage-343/`, `work-budget/`. Do not build on one |
+| `sample-project/` | a small Python project with tests and settings of its own, which `make project-sample` makes a repository of, to try the tools on another language; its own `CLAUDE.md` says what it does |
 | `tooling/` | fixtures of single gate and guard crates (`fixtures/brief_load`, `_deps_site`); `deleted-engine-logs.txt` and `fixtures/archive/` have no known reader |
 | `soak/` | empty: the place for tests that roll more maps than the gate needs |
 

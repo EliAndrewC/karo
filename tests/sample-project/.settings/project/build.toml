@@ -1,0 +1,25 @@
+# How this project is tested and linted, for karo. Each command ends with its answer in karo's form, which scripts/check.py writes.
+
+[package]
+# the whole project is one package, `.`
+marker = "pyproject.toml"
+shared = ["pyproject.toml", "uv.lock"]
+
+[kinds]
+code = [".py"]
+other = [".md", ".toml", ".lock", ".json", ".jsonl", ".txt", ".csv", ".log", ".gitignore", ".gitattributes", "docs/", "specs/", ".tooling/"]
+tests = ["tests/", "test_"]
+comment = "#"
+
+# `compile` is left out: nothing here is compiled, so karo says it as not run. `test-changed` is too, and `test` runs in its place.
+[commands]
+format = "uv run --frozen --quiet python scripts/check.py format"
+format-files = "uv run --frozen --quiet ruff format"
+test = "uv run --frozen --quiet python scripts/check.py test"
+lint = "uv run --frozen --quiet python scripts/check.py lint"
+lint-fix = "uv run --frozen --quiet python scripts/check.py lint-fix"
+coverage = "uv run --frozen --quiet python scripts/check.py coverage"
+
+# started by the commands above, never by hand
+[by-hand]
+refused = ["pytest", "ruff"]

@@ -20,6 +20,8 @@ other = [
   "docs/", "specs/", ".tooling/",
   # a made-up crate that a test of the tools reads
   "tests/fixtures/",
+  # a project of its own, in Python, whose tests its own settings name (`make project-sample`)
+  "tests/sample-project/",
   ".md", ".json", ".jsonl", ".toml", ".txt", ".tsv", ".lock", ".pin", ".log", ".jinja", ".jq", ".gitignore", ".gitattributes",
   # the makefiles, scripts and hooks, which `make static` and the guards' suites check
   ".sh", ".mk", "Makefile", "karo-hook", "make", "own-wakeup-guard", "post-checkout", "pre-commit", "statusline-segment",

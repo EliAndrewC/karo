@@ -42,6 +42,7 @@ pub const VERBS: &[&str] = &[
     "prioritize",
     "paperwork-tree",
     "project-add",
+    "project-sample",
 ];
 
 // The command line `args` where its verb is this program's, the lane asked through `karo-gate`.

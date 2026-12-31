@@ -4,6 +4,7 @@
 
 pub mod lane_door;
 mod project_add;
+mod project_sample;
 
 use std::path::Path;
 
@@ -27,6 +28,7 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         // a paperwork dispatch's own tree, made off staging's tip and dropped when it reports
         "paperwork-tree" => paperwork_tree::cli(args, cwd),
         "project-add" => project_add::cli(args, cwd, &karo_project::projects::LINK),
+        "project-sample" => project_sample::cli(cwd, &karo_project::projects::LINK),
         "queue" | "builder-next" => builder_queue::cli(verb, args, cwd),
         "tick" => tick::cli(args, cwd),
         "task-start" => task_start::cli(args, cwd),

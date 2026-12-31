@@ -169,6 +169,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("paperwork-tree make", "paperwork-tree"),
     ("paperwork-tree drop", "paperwork-tree-drop"),
     ("project-add", "project-add"),
+    ("project-sample", "project-sample"),
     ("checks-close", "check-closed"),
     ("gm-review question", "gm-question"),
     ("gm-review escalated", "gm-escalated"),

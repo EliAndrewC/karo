@@ -14,3 +14,7 @@ folder = "karo"
 [projects.diagram]
 path = "/diagram"
 folder = "diagram"
+
+[projects.karo-sample]
+path = "/karo-sample"
+folder = "karo-sample"
