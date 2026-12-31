@@ -4,7 +4,9 @@
 
 use std::path::Path;
 
+use karo_hooks::worked::Worked;
 use karo_os::tool;
+use karo_project::projects::resolve;
 use karo_text::layout;
 use karo_tree_walk::tree::{classify, normpath, walk, written::git_operands, GitRun};
 
@@ -295,22 +297,43 @@ fn ask(at: &str, words: &[&str]) -> Option<String> {
     said.ok().then_some(said.out)
 }
 
-// The mount as the guard reads it: the GM's repository at `host`, and gm-assistant under it.
+// The mount as the guard reads it: the GM's repository at `host`, gm-assistant under it, and the projects worked on, whose folders stand
+// there too.
 struct Mount<'a> {
     host: &'a str,
     gm: String,
+    // gm-assistant's main tree by each of its names, two where it is the project worked on
+    gms: Vec<String>,
+    worked: Worked,
 }
 
 impl Mount<'_> {
     fn copy(&self, place: &str) -> bool {
-        classify(Some(place), &self.gm) == "clone"
+        self.gms.iter().any(|g| classify(Some(place), g) == "clone")
+    }
+
+    // PROCESS: HOST_REPO_NO_GIT_WRITES.worked_project_passes
+    // Whether a place is in gm-assistant's main tree, which stays the GM's while gm-assistant is worked on: the work is done in its separate
+    // trees, and a main tree left dirty refuses every push.
+    fn main_tree(&self, place: &str) -> bool {
+        self.gms.iter().any(|g| classify(Some(place), g) == "main")
     }
 
     // PROCESS: HOST_REPO_NO_GIT_WRITES.gm_assistant_copy_passes
-    // Whether a place is the GM's: under the mount, a separate copy of gm-assistant apart.
-    fn theirs(&self, place: &str) -> bool {
-        let under = place == self.host || place.starts_with(&format!("{}/", self.host));
-        under && !self.copy(place)
+    // PROCESS: HOST_REPO_NO_GIT_WRITES.worked_project_passes
+    // Whether a place is the GM's: under the mount, as named or where its links lead, a separate copy of gm-assistant and a project
+    // worked on apart. Git in a project's folder that is no repository yet lands in the one around it, so there `init` and `clone` alone pass.
+    fn theirs(&self, place: &str, sub: &str) -> bool {
+        let real = resolve(Path::new(place)).to_string_lossy().into_owned();
+        let under = |p: &str| p == self.host || p.starts_with(&format!("{}/", self.host));
+        let held = [place, &real].iter().any(|p| under(p) && !self.copy(p));
+        let its_own = || {
+            let around = layout::common_dir(Path::new(&real));
+            ["init", "clone"].contains(&sub)
+                || around.is_none_or(|c| c != Path::new(self.host).join(".git"))
+        };
+        [place, &real].iter().any(|p| self.main_tree(p))
+            || held && !(self.worked.named(place).is_some() && its_own())
     }
 
     // Whether the copy at `place` is a linked work tree, its refs and config those of the repository it came from. One not there yet
@@ -319,7 +342,11 @@ impl Mount<'_> {
         let at = Path::new(place);
         let common = at.is_dir().then(|| layout::common_dir(at)).flatten();
         common.map_or_else(
-            || place.starts_with(&format!("{}/{}/", self.gm, layout::WORKTREES)),
+            || {
+                self.gms
+                    .iter()
+                    .any(|g| at.starts_with(Path::new(g).join(layout::WORKTREES)))
+            },
             |c| !self.copy(&c.to_string_lossy()),
         )
     }
@@ -337,14 +364,20 @@ impl Mount<'_> {
             {
                 // the copy the gm-assistant route is made in, or put away
                 return at
-                    .filter(|a| !a.starts_with(&self.gm))
+                    .filter(|a| !self.main_tree(a) && !self.copy(a))
                     .into_iter()
                     .collect();
             }
             _ => {}
         }
         let mut out = match at {
-            Some(a) if self.copy(&a) && !in_its_tree(&g.sub, &g.args, &a) && self.linked(&a) => {
+            // the refs a linked copy shares are the work's own where gm-assistant is worked on
+            Some(a)
+                if self.gms.len() == 1
+                    && self.copy(&a)
+                    && !in_its_tree(&g.sub, &g.args, &a)
+                    && self.linked(&a) =>
+            {
                 vec![self.gm.clone()]
             }
             at => at.into_iter().collect(),
@@ -392,23 +425,25 @@ fn target(g: &GitRun) -> Option<&str> {
 }
 
 // PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused
-// The first git command of `cmd` that writes in the GM's repository at `host`, the shell standing in `cwd`. The walk is asked only
-// where the command or the shell's place names the mount, or the command pushes, whose remote may be there.
+// The first git command of `cmd` that writes in the GM's repository at `host`, the shell standing in `cwd`. Every git
+// command is walked, whatever it names, since a link or a remote may lead there.
 pub(crate) fn write(cmd: &str, cwd: Option<&str>, home: &str, host: &str) -> Option<Hit> {
-    let name = host.trim_start_matches('/');
-    if !(cmd.contains(name) || cwd.is_some_and(|c| c.contains(name)) || cmd.contains("push")) {
-        return None;
-    }
+    let (gm, worked) = (format!("{host}/{GM_ASSISTANT}"), Worked::here());
     let mount = Mount {
         host,
-        gm: format!("{host}/{GM_ASSISTANT}"),
+        gms: worked.names(&gm),
+        gm,
+        worked,
     };
     walk(cmd, cwd, &mount.gm, home)
         .gits
         .into_iter()
         .filter(|g| !reads(&g.sub, &g.args))
         .find_map(|g| {
-            let place = mount.places(&g).into_iter().find(|p| mount.theirs(p))?;
+            let place = mount
+                .places(&g)
+                .into_iter()
+                .find(|p| mount.theirs(p, &g.sub))?;
             Some(Hit { sub: g.sub, place })
         })
 }

@@ -8,7 +8,7 @@ main-tree guard judges each write of a Bash command, and the file an Edit, Write
   session's tree, and the session is told why. The shell stays there.
 - `unmovable_refused`: such a write is refused where it cannot be moved. Run it in your tree yourself.
 - `named_refused`: a write that names the mirror (`git -C /karo commit`, `> /karo/x`, an Edit of `/karo/x`) is refused. Name
-  your tree.
+  your tree. For a project worked on (`.settings/project/projects.toml`) its folder under `/host-l7r-repo`, or a link, names it too.
 - `git_forms_read`: a git command writes where git runs or where its form says; most forms that change `.git` alone are no write.
 - `text_resolved`: a place the command's text settles is resolved as bash does it, up to 128 values of one name and 64 combinations
   of several.

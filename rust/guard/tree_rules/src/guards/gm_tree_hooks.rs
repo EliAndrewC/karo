@@ -13,8 +13,10 @@ use karo_base::listed::capped;
 use karo_base::state::field;
 use karo_hooks::after_script::{said, unread, Look};
 use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_hooks::worked::Worked;
 use karo_os::log;
 use karo_os::session::Session;
+use karo_project::projects::resolve;
 use karo_tree_walk::tree::{classify, git_writes_a_file, normpath, walk_judged, Target};
 
 // The guard.
@@ -39,26 +41,39 @@ const LOOK: Look = Look {
 // The first path the call would write inside the tree, its own trees' directories (`.clones/` and `.worktrees/`) not counted.
 pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
+    let trees = Worked::here().names(tree);
     if event.tool() != "Bash" {
         let named = Some(field(input, "file_path"))
             .filter(|p| !p.is_empty())
             .unwrap_or(field(input, "notebook_path"));
         let path = named.starts_with('/').then(|| normpath(named));
-        return path.filter(|p| classify(Some(p), tree) == "main");
+        return path.filter(|p| in_tree(p, &trees));
     }
     let cmd = field(input, "command");
     let standing = Some(field(&event.input, "cwd")).filter(|c| !c.is_empty());
-    if !cmd.contains("gm-assistant") && !standing.is_some_and(|c| c.starts_with(tree)) {
-        return None;
-    }
     // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing
     walk_judged(cmd, standing, tree, home)
         .targets
         .into_iter()
         // a `python3 -c` program that only reads is a target marked "read", which is no write; a stdin program that can write
         // is a write where the shell stands
-        .find(|t| t.class == "main" && t.how != "read" && !gits_own(t))
+        .find(|t| {
+            let there = t.class == "main" || t.path.as_deref().is_some_and(|p| in_tree(p, &trees));
+            there && t.how != "read" && !gits_own(t)
+        })
         .map(|t| t.path.unwrap_or_else(|| tree.to_owned()))
+}
+
+// Whether `path` is in the main tree: as named, where its links lead, or by the path of gm-assistant worked on, which a mount makes a
+// second name of the tree.
+fn in_tree(path: &str, trees: &[String]) -> bool {
+    let real = resolve(Path::new(path)).to_string_lossy().into_owned();
+    let held = |tree| {
+        [path, &real]
+            .iter()
+            .any(|p| classify(Some(p), tree) == "main")
+    };
+    trees.iter().any(|t| held(t))
 }
 
 // Whether the write is git's own, which repo-safety judges: not the file a git command's redirect fills, nor the one a reading
@@ -98,7 +113,14 @@ fn marked(event: &Event, tree: &str) -> Vec<Answer> {
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
     let cwd = Path::new(field(&event.input, "cwd"));
-    if !unread(cmd) || !(cwd.starts_with(tree) || said(cmd, cwd).contains("gm-assistant")) {
+    // the shell's place comes by the name git gives, which is the tree's path where that is a mount
+    let within = || {
+        Worked::here()
+            .names(tree)
+            .iter()
+            .any(|t| cwd.starts_with(t))
+    };
+    if !unread(cmd) || !(within() || said(cmd, cwd).contains("gm-assistant")) {
         return Vec::new();
     }
     LOOK.before(event, &[PathBuf::from(tree)])
@@ -156,9 +178,6 @@ Where the GM told you to write here, leave it, and end the next such command wit
 
 // The refusal of a call whose words, read before it runs, write in the tree.
 fn refusal(event: &Event, session: &Session, tree: &str, home: &str) -> Vec<Answer> {
-    if !event.input.to_string().contains("gm-assistant") {
-        return Vec::new();
-    }
     let Some(hit) = offending(event, tree, home) else {
         return Vec::new();
     };

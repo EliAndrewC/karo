@@ -84,3 +84,16 @@
   - no escape in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks. Six refusals, in two seconds of 2026-12-25, each of
     a command that writes, so none wrong.
 - **Reopens**: sessions sent to work in that repository more often, which would make 2 a small share of the guard's firings.
+
+## A project worked on takes git in its folder there (2026-12-31, 532 T43, `worked_project_passes`)
+
+- **Weighed**: a first attempt at this trouble: a project's folder stands in the GM's directory, so the work on it was refused by the
+  folder's name. The folders of the projects worked on let through, those of every project listed, or each one named in the guard.
+- **Taken**: the two worked, by the list and reader of 532 T42 (532 FR-035). A place is judged by where its links lead, so a link into the
+  GM's notes is refused as the notes are; for that every git command is walked, not those alone that name the directory.
+  gm-assistant's main tree is held by each of its names, since no other guard judges git there; a separate tree of it takes git, the refs
+  it shares too.
+- **Rejected**: every project listed: the GM allowed those worked on, and those alone. Names in the guard: a path in the code
+  (`NO_MACHINE_PATH_IN_CODE`).
+- **Measurements**: `measurements/2026-12-31/f532-t43-worked/results.md`.
+- **Reopens**: work wanted in a project that is neither the tools' own nor the one `other` names.

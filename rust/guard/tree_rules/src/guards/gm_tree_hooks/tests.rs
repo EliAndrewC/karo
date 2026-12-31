@@ -284,3 +284,56 @@ fn a_command_that_names_no_tree_or_has_a_reason_is_not_told() {
     let named = format!("python3 e.py {}", d.display());
     assert!(call(&d, tmp, &named, ".worktrees/b1/a.md").is_empty());
 }
+
+// Catches the main tree written through a link that does not name it, or by gm-assistant's own path while it is the project worked on, and
+// its separate trees held there, where that work is done.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass.
+#[test]
+fn the_main_tree_is_held_by_every_name_and_its_separate_trees_by_none() {
+    let dir = karo_os::tempdir::TempDir::new("gm-link");
+    let link = dir.path().join("a");
+    std::os::unix::fs::symlink(G, &link).unwrap();
+    let link = link.to_string_lossy();
+    let held = |place: &str| {
+        let calls = [
+            event(
+                "Edit",
+                &json!({"file_path": format!("{place}/b.md")}),
+                "/tmp",
+            ),
+            event(
+                "Bash",
+                &json!({"command": format!("cd {place} && echo x > b.md")}),
+                "/tmp",
+            ),
+        ];
+        calls.map(|c| refused(&run(&c), "main working tree"))
+    };
+    let path = "/gm-assistant-of-a-test";
+    let projects = [
+        ("karo", Path::new("/karo")),
+        ("gm-assistant", Path::new(path)),
+    ];
+    for other in ["", "gm-assistant"] {
+        let _told = crate::guards::worked::told("gm-worked", Path::new("/gm"), other, &projects);
+        assert_eq!((held(G), held(&link)), ([true; 2], [true; 2]), "{other}");
+        assert_eq!(held(path), [!other.is_empty(); 2], "{other}");
+        for place in [G, &*link, path] {
+            let trees = held(&format!("{place}/.worktrees/w"));
+            assert_eq!(trees, [false; 2], "{place}");
+        }
+    }
+}
+
+// Catches a script that names nothing, run in the main tree, left unlooked at where the shell's place comes by gm-assistant's own path.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.script_judged_after.
+#[test]
+fn a_script_run_in_the_tree_by_its_path_is_told_after_it() {
+    let d = gm("by-path");
+    let (path, host) = (Path::new("/t43-path"), d.parent().unwrap());
+    let projects = [("karo", Path::new("/karo")), ("gm-assistant", path)];
+    let _told = crate::guards::worked::told("gm-by-path", host, "gm-assistant", &projects);
+    assert!(refused(&call(&d, path, "bash x.sh", "new.md"), "/new.md"));
+    assert!(call(&d, Path::new("/t43-other"), "bash x.sh", "b.md").is_empty());
+}

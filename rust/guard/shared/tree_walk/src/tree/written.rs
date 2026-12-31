@@ -401,6 +401,7 @@ fn in_order(command: &str, cwd: &str, home: &str) -> Vec<(super::Target, Vec<(St
                 files.push((path, way));
             }
         }
+        files.iter_mut().for_each(|(p, _)| super::names::by_git(p));
         out.push((t, files));
     }
     out

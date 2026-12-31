@@ -144,10 +144,15 @@ fn the_refusals_and_the_escape() {
         "with no reason"
     ));
     // the mount's name for this repository is sent to its own path
-    assert!(refused(
-        &run("git -C /host-l7r-repo/karo commit -m x"),
-        "Run it by its /karo path"
-    ));
+    // a project worked on is not refused, and where the list of them cannot be read the refusal says so
+    let by_folder = "git -C /host-l7r-repo/karo commit -m x";
+    let world = crate::guards::worked::world("safety-worked");
+    assert!(run(by_folder).is_empty());
+    std::fs::create_dir(world.path().join("rust")).unwrap();
+    std::fs::write(world.path().join("rust/Cargo.toml"), "").unwrap();
+    std::fs::write(world.path().join(".settings/project/projects.toml"), "x").unwrap();
+    let got = run(by_folder);
+    assert!(refused(&got, "projects.toml cannot be read") && refused(&got, "folder is refused"));
     assert!(run("ls").is_empty());
     // a command naming nothing is judged where the session stands
     let standing = |cwd: &str| {

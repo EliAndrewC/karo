@@ -11,7 +11,8 @@ are in `specs/open/features/532-factory-own-project/request.md`. What holds for 
 @docs/instructions/main-session.md
 
 The project it works on beside itself is the map project, `/diagram`: `.settings/project/projects.toml`. Nothing of the maps, their engine or their research is
-kept here. Nothing under `/host-l7r-repo` is edited, committed or pushed from here.
+kept here. Nothing under `/host-l7r-repo` is edited, committed or pushed from here, but in the folder there of a project worked on:
+this one, and the one that list's `other` names. Such a place is held to the same rules by its folder as by its path.
 
 ## Folders
 

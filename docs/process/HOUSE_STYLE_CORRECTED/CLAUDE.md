@@ -14,7 +14,7 @@ A dash or a British spelling is corrected where written; `make quick` fails on a
   there is refused, a Bash write warned and run as typed, one
   that only may land there (a Python program naming it) among them. No escape: record the GM's words as written by a Bash write.
 - `rule_files_exempt`: the files that state or quote the rule (the hook's `EXEMPT` list), `tests/hooks/fixtures/`,
-  `/host-l7r-repo`, `l7r.md` and `gm-request.md` are not read, a Bash command being judged by the files it writes (a Python
+  `/host-l7r-repo` but for a project worked on, `l7r.md` and `gm-request.md` are not read, a Bash command being judged by the files it writes (a Python
   program by the files the command names, a path it joins from a name and a string read whole); the delta check also passes a feature's `request.md` and its
   `request/` parts, its `measure/` dumps (`*_cells_by_address.txt`, `*_rows_raw.txt`), and any path under a `.worktrees` directory.
 - `outside_left`: a write whose every resolved target is under `/tmp/` or `~/.claude/projects/` is not read; a command with no

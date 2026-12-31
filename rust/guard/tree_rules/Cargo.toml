@@ -24,6 +24,8 @@ name = "karo_guard_tree_rules"
 karo_text = { path = "../shared/text" }
 karo_os = { path = "../shared/os" }
 karo_base = { path = "../shared/base" }
+# the projects the tools work on (532 T43)
+karo_project = { path = "../shared/project" }
 karo_records = { path = "../shared/records" }
 # the walk of a command and its parked stages, out of `karo_records` (499 T97)
 karo_tree_walk = { path = "../shared/tree_walk" }

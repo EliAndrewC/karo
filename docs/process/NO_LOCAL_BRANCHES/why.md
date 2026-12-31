@@ -31,5 +31,7 @@ nothing.
 - **`other_repository_passes`: the rule is this project's.** A session may rightly branch in a repository it is helping with.
   The repository is the one git acts in: where the shell stands, `-C`, `--git-dir` or `GIT_DIR`. The path named elsewhere in the
   command passes nothing.
+  The rule is of every project worked on, and each has a folder there that git may report as its place, so the folder is judged as the
+  path is.
   A branch in a scratch repository, such as one a test has just made, is refused, because only `/host-l7r-repo` is excepted; no
   reason for that is recorded. `NO_BRANCH_OK="scratch repository only"` passes it.

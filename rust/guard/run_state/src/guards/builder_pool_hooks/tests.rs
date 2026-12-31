@@ -378,3 +378,42 @@ fn a_hand_move_and_an_emptied_cache_are_refused_as_a_removal_is() {
         assert_eq!(ask(&cmd), None, "{cmd}");
     }
 }
+
+// Catches a builder's tree removed by its folder's name in the laptop's directory, which a mount makes a second name that no link shows.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
+#[test]
+fn a_pool_tree_is_not_removed_by_its_project_s_folder_name() {
+    let (d, main) = world("folder-name");
+    karo_os::log::quiet();
+    let tools = d.join("tools");
+    std::fs::create_dir_all(tools.join(".settings/project")).unwrap();
+    let list = format!(
+        "shared = \"/t43-host\"\nfactory = \"karo\"\nother = \"\"\n[projects.karo]\npath = \"{}\"\nfolder = \"karo\"\n",
+        main.canonicalize().unwrap().display()
+    );
+    std::fs::write(tools.join(".settings/project/projects.toml"), list).unwrap();
+    karo_text::env::set("KARO_GUARD_TREE", &tools);
+    let code = |command: &str| {
+        let cwd = main.join(".worktrees/coordinator");
+        let input = json!({"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": command}});
+        let name = "PreToolUse".to_owned();
+        karo_hooks::protocol::run(&mut Event { name, input }, &[super::GUARD]).code
+    };
+    for held in [
+        "rm -rf /t43-host/karo/.worktrees/b1",
+        "cd /t43-host && rm -rf karo/.worktrees/b1",
+        "H=/t43-host; rm -rf $H/karo/.worktrees/b1",
+        "rm -rf /t43-host/kar*/.worktrees/{b1,b2}",
+        "rm -rf /t43-host/*",
+        "cd /t43-host && git -C karo worktree remove /t43-host/karo/.worktrees/b1",
+        "cd /t43-host && git worktree add karo/.worktrees/x develop",
+    ] {
+        assert_eq!(code(held), 2, "{held}");
+    }
+    for free in [
+        "rm -rf /t43-host/karo/.worktrees/scratch",
+        "cd /t43-host && rm -rf setting/.worktrees/b1",
+    ] {
+        assert_eq!(code(free), 0, "{free}");
+    }
+}

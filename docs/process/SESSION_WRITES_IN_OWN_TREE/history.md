@@ -174,3 +174,12 @@
   The shell forms mended with it, read otherwise than bash as 451 T295's entry of 2026-12-01 foresaw, are in `WHO_MAY_WRITE_WHERE`'s entry of S2632.
 - **Rejected**: the move kept for other writes there: no tree has the same place.
 - **Reopens**: one of git's own files written by a program that passed so; or a command there refused that writes records alone.
+
+## The main checkout is held by either of its names (2026-12-31, 532 T43, `named_refused`)
+
+- **Weighed**: a first attempt at this trouble: `/host-l7r-repo/karo` is the mirror too, and a write naming it was judged as landing
+  elsewhere. The command walked once with every place resolved, or walked once for each name.
+- **Taken**: once for each name, the second only where the command or its place could reach it, so that a `cd` there is moved to the
+  session's tree as one to `/karo` is. A write through any other link is refused, since no word of it can be moved.
+- **Rejected**: every place resolved inside the walk, which other guards read for the path as written.
+- **Reopens**: a write found in the main checkout of a project worked on, by any name.

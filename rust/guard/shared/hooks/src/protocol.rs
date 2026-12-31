@@ -7,6 +7,8 @@ use serde_json::{json, Value};
 
 use karo_os::session::Session;
 
+use crate::worked::Named;
+
 // A hook event: its name (`PreToolUse`, `Stop`, ...) and the input Claude Code handed it, rewritten in place as guards rewrite it.
 pub struct Event {
     pub name: String,
@@ -108,9 +110,11 @@ pub struct Reply {
 // Runs `guards`, in their order, on `event` and merges their answers. A refusal wins, and every refusal is reported. A rewrite
 // replaces the tool's input before the next guard decides. Notices are joined. The reasons of stop-blocks are joined, and win
 // over a printed text, which they carry. A printed text beside a notice or a rewrite is said with them, first among the notices.
-// A write kept for the call's passing is applied only where nothing refused or held the call.
+// A write kept for the call's passing is applied only where nothing refused or held the call. A place in a project worked on is judged by
+// one name, whichever the call gave (`worked`).
 pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
-    let (reply, on_pass) = asked(event, guards, "");
+    let named = Named::of(&mut event.input);
+    let (reply, on_pass) = asked(event, guards, "", &named);
     for write in on_pass {
         (write.apply)(&write.with);
     }
@@ -121,7 +125,8 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
 // held. For a program whose caller has guards of its own still to ask.
 pub fn judged(event: &mut Event, guards: &[Guard]) -> (Reply, Vec<OnPass>) {
     // its time is a part of the guard that started it, whose run records the whole
-    asked(event, guards, "listed-hooks/")
+    let named = Named::of(&mut event.input);
+    asked(event, guards, "listed-hooks/", &named)
 }
 
 // The key on the input of `karo-guard --only <guard>` for a guard that a listed program holds: which of its guards the program asks.
@@ -131,8 +136,13 @@ pub const ONLY: &str = "only_guard";
 // said together, but one that counts the call as it judges it must not count a call that never runs.
 pub const REFUSED: &str = "refused_before";
 
-// [`judged`], the rows of its guards' times named with `part_of` before them.
-fn asked(event: &mut Event, guards: &[Guard], part_of: &str) -> (Reply, Vec<OnPass>) {
+// [`judged`], the rows of its guards' times named with `part_of` before them, and a rewritten call given back as `named` says it was typed.
+fn asked(
+    event: &mut Event,
+    guards: &[Guard],
+    part_of: &str,
+    named: &Named,
+) -> (Reply, Vec<OnPass>) {
     let (mut refusals, mut notices, mut held, mut printed) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let mut shown: Vec<String> = Vec::new();
@@ -227,6 +237,7 @@ fn asked(event: &mut Event, guards: &[Guard], part_of: &str) -> (Reply, Vec<OnPa
     let notices = printed;
     let mut out = serde_json::Map::new();
     if rewritten {
+        named.typed(&mut event.input["tool_input"]);
         out.insert("updatedInput".to_owned(), event.input["tool_input"].clone());
     }
     if !notices.is_empty() {

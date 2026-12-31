@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use super::{write, HOST};
+use crate::guards::worked;
 use karo_os::tempdir::TempDir;
 use karo_os::tool;
 
@@ -206,4 +207,114 @@ fn a_gm_assistant_copy_takes_its_own_git_and_no_more() {
     ] {
         assert_eq!(hit(&cmd), Some(gm.clone()), "{cmd}");
     }
+}
+
+// Catches git refused in a project worked on by its folder, and git let through by a link, in a project that is listed and not worked, or
+// in one worked on that is no repository yet, where it would land in the GM's.
+// Asserts HOST_REPO_NO_GIT_WRITES.worked_project_passes.
+// Asserts HOST_REPO_NO_GIT_WRITES.git_write_refused.
+#[test]
+fn a_project_worked_on_takes_git_by_either_name_and_no_other_folder_does() {
+    let dir = TempDir::new("host-worked");
+    let top = dir.path().canonicalize().unwrap();
+    let host = top.join("host").display().to_string();
+    let made = |place: &str| std::fs::create_dir_all(top.join(place)).unwrap();
+    [
+        "host/.git",
+        "host/karo/.git",
+        "host/idle/.git",
+        "host/shop",
+        "host/setting",
+    ]
+    .map(made);
+    let link = |to: &str, name: &str| {
+        std::os::unix::fs::symlink(top.join(to), top.join(name)).unwrap();
+    };
+    link("host/setting", "a");
+    link("host/karo", "b");
+    // the path of a project added by a link, and of one that is not worked
+    link("host/shop", "shop");
+    link("host/idle", "idle");
+    let paths = ["karo", "shop", "idle"].map(|n| (n, top.join(n)));
+    let projects = paths.each_ref().map(|(n, p)| (*n, p.as_path()));
+    let _told = worked::told("host-list", Path::new(&host), "shop", &projects);
+    let refused = |cmd: &str| {
+        let cmd = cmd.replace('@', &top.to_string_lossy());
+        write(&cmd, Some("/"), "/home/u", &host).is_some()
+    };
+    for cmd in [
+        "git -C @/karo/.worktrees/w commit -m x",
+        "git -C @/host/karo/.worktrees/w commit -m x",
+        "cd @/host/karo/.worktrees/w && git add a && git merge develop",
+        "git push @/host/karo HEAD:x",
+        "git -C @/b commit -m x",
+        "git -C @/a log",
+        "git init @/shop",
+        "cd @/host/shop && git init",
+    ] {
+        assert!(!refused(cmd), "{cmd}");
+    }
+    for cmd in [
+        "git -C @/host/setting commit -m x",
+        "git -C @/host commit -m x",
+        "git -C @/host/idle commit -m x",
+        "git -C @/idle commit -m x",
+        "git -C @/host/karo/../setting commit -m x",
+        "cd @/host/karo && git -C ../setting commit -m x",
+        "git -C @/a commit -m x",
+        "cd @/a && git commit -m x",
+        "git -C @/shop add a",
+        "cd @/host/shop && git commit -m x",
+    ] {
+        assert!(refused(cmd), "{cmd}");
+    }
+    made("host/shop/.git");
+    assert!(!refused("git -C @/shop add a"));
+}
+
+// Catches git's own write let through in gm-assistant's main tree while it is the project worked on, which no other guard judges and which
+// leaves every push of it refused, or its separate trees and the refs they share held there.
+// Asserts HOST_REPO_NO_GIT_WRITES.worked_project_passes.
+#[test]
+fn gm_assistant_s_main_tree_takes_no_git_while_it_is_worked_on() {
+    let dir = TempDir::new("host-gm-worked");
+    let top = dir.path().canonicalize().unwrap();
+    let host = top.join("host").display().to_string();
+    let trees = [".git", ".worktrees", ".clones/c/.git"];
+    for place in ["host/gm-assistant", "gm-assistant"] {
+        trees.map(|t| std::fs::create_dir_all(top.join(place).join(t)).unwrap());
+    }
+    std::os::unix::fs::symlink(top.join("host/gm-assistant"), top.join("a")).unwrap();
+    let path = top.join("gm-assistant");
+    let projects = [
+        ("karo", Path::new("/karo")),
+        ("gm-assistant", path.as_path()),
+    ];
+    let _told = worked::told("host-gm-list", Path::new(&host), "gm-assistant", &projects);
+    let refused = |cmd: &str| {
+        let cmd = cmd.replace('@', &top.to_string_lossy());
+        write(&cmd, Some("/"), "/home/u", &host).is_some()
+    };
+    for gm in ["@/host/gm-assistant", "@/gm-assistant"] {
+        for sub in [
+            "commit -m x",
+            "rm a.md",
+            "apply /tmp/p",
+            "checkout HEAD~1 -- a.md",
+            "init",
+        ] {
+            assert!(refused(&format!("git -C {gm} {sub}")), "{gm} {sub}");
+            assert!(refused(&format!("cd {gm} && git {sub}")), "{gm} {sub}");
+        }
+        for free in [
+            format!("git -C {gm} log"),
+            format!("git -C {gm} worktree add {gm}/.worktrees/w develop"),
+            format!("git -C {gm}/.worktrees/w commit -m x"),
+            format!("git -C {gm}/.worktrees/w fetch origin"),
+            format!("git clone {gm} {gm}/.clones/d"),
+        ] {
+            assert!(!refused(&free), "{free}");
+        }
+    }
+    assert!(refused("git -C @/a commit -m x"));
 }

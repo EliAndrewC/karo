@@ -3,6 +3,7 @@
   "summary": "The GM's repository takes no git write from a session",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "F532.T43", "rule": "worked_project_passes", "past_cases": "none on record: make guard-log GUARD=repo-safety SINCE=2026-12-24, no refusal in a worked project's folder", "figures": {"works": {"target": "look-script SCRIPT=docs/process/HOST_REPO_NO_GIT_WRITES/measurements/2026-12-31/f532-t43-worked/worked.py ARGS={start}", "figure": "worked folders refused: ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/HOST_REPO_NO_GIT_WRITES/measurements/2026-12-31/f532-t43-worked/worked.py ARGS={start}", "figure": "other folders written: ([0-9.]+)", "above": 2, "before": 1, "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/HOST_REPO_NO_GIT_WRITES/measurements/2026-12-31/f532-t43-worked/worked.py ARGS={start}", "figure": "worked folders used: ([0-9.]+)", "below": 1, "before": 1, "clock": false}}},
     {
       "kind": "event",
       "case": "its escapes and its refusals of a command that writes nothing in the GM's repository, by make guard-log GUARD=repo-safety, above 2 of the last 500 landed tasks (0.4%, a GUESS; each taken as a task of its own, so a bound from above; no escape measured 2026-12-25)"

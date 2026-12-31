@@ -31,6 +31,7 @@ use std::path::{Path, PathBuf};
 use karo_base::escape::{escape_or_refuse, Escape};
 use karo_base::state::field;
 use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_hooks::worked::Worked;
 use karo_lane_facts::builds_outside::real;
 use karo_os::log;
 use karo_os::session::Session;
@@ -122,14 +123,23 @@ pub(crate) fn refusal(
     let trees = Layout::of(main)
         .filter(|l| l.shape() == Shape::Layout)
         .map(|l| l.main_checkout().join(layout::WORKTREES));
+    // a place in a project worked on by each of its names, since a glob, a relative word or a variable reaches it by either
+    let worked = Worked::here();
+    let names = |place: &Path| worked.names(&place.to_string_lossy());
+    let made: Vec<String> = [Some(&clones), trees.as_ref()]
+        .into_iter()
+        .flatten()
+        .flat_map(|d| names(d))
+        .collect();
     let by_hand = |path: &Path| {
-        [Some(&clones), trees.as_ref()]
-            .into_iter()
-            .flatten()
-            .any(|d| path.starts_with(d) && path != d)
+        made.iter()
+            .any(|d| path.starts_with(d) && path != Path::new(d))
     };
     // the registry whole, since the lane's tree and its cache are kept as a builder's are
-    let pool = builder_pool::pools_all(&clones);
+    let pool: Vec<(PathBuf, Vec<String>)> = builder_pool::pools_all(&clones)
+        .into_iter()
+        .map(|p| (builder_pool::cache(cache, &p.tree), names(&p.tree)))
+        .collect();
     walk(cmd, Some(dir), &main.to_string_lossy(), home)
         .targets
         .iter()
@@ -140,21 +150,20 @@ pub(crate) fn refusal(
                 "remove" => {
                     let named = worktree_named(&t.head);
                     pool.iter()
-                        .any(|p| {
-                            p.tree == path || named.as_deref().is_some_and(|n| ends_in(&p.tree, n))
-                        })
+                        .flat_map(|(_, trees)| trees)
+                        .map(Path::new)
+                        .any(|t| t == path || named.as_deref().is_some_and(|n| ends_in(t, n)))
                         .then_some(REMOVE)
                 }
                 // what is moved INTO a directory takes nothing from it
                 "mv" if t.into => None,
                 _ => pool
                     .iter()
-                    .any(|p| {
-                        let cache = builder_pool::cache(cache, &p.tree);
+                    .any(|(cache, trees)| {
                         // the folder on the external drive that a linked cache leads to, too
-                        [real(&cache), cache]
+                        [&real(cache), cache]
                             .iter()
-                            .any(|c| chill::chills(&path, &p.tree, c))
+                            .any(|c| trees.iter().any(|t| chill::chills(&path, Path::new(t), c)))
                     })
                     .then_some(REMOVE),
             }

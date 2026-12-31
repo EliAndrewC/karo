@@ -12,3 +12,5 @@ pub mod source_block_hooks;
 pub mod spec_commit_hooks;
 pub mod ttt_page_hooks;
 pub mod wakeup_hooks;
+#[cfg(test)]
+mod worked;

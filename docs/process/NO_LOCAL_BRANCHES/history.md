@@ -89,3 +89,12 @@
   The setting had stood at `branch` since 2026-12-05; feature 503's FR-023 asks that a finished setting go.
 - **Rejected**: `done-ref` kept as a way back: it was never taken.
 - **Reopens**: handouts that make no branch wanted again, now a change of the code. This takes the place of the 2026-12-05 entry's.
+
+## A project worked on is no other repository (2026-12-31, 532 T43, `other_repository_passes`)
+
+- **Weighed**: a first attempt at this trouble: every place under `/host-l7r-repo` passed, so a branch refused at `/karo` was made by naming
+  the folder. The folders of the projects worked on held to the rule, or the whole directory.
+- **Taken**: the projects worked on, by the list of 532 T42. The one test of the place serves the refusals on `staging` and `develop` too,
+  which had looked for the path anywhere in git's `-C` word.
+- **Rejected**: the whole directory: a repository no session works in is not this project's to rule on.
+- **Reopens**: a branch made by hand in a project worked on, by any name of its place.

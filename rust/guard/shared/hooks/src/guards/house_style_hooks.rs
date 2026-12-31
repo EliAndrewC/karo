@@ -17,6 +17,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
+use crate::worked::Worked;
 use karo_base::escape::{drop_search_segments, program_at, runs, searches, SEARCHERS};
 use karo_base::state::field;
 use karo_os::log;
@@ -543,9 +544,10 @@ enum Kind {
 
 type Held = (usize, usize, Kind);
 
-// The GM's setting notes, and a request file under its older name.
+// The GM's setting notes, and a request file under its older name; a project worked on, whose folder stands beside the notes, is not theirs.
 fn gm_notes(path: &str) -> bool {
-    path.contains("/host-l7r-repo") || path.ends_with("l7r.md") || path.contains("gm-request.md")
+    let theirs = path.contains("/host-l7r-repo") && Worked::here().named(path).is_none();
+    theirs || path.ends_with("l7r.md") || path.contains("gm-request.md")
 }
 
 // Whether the guard leaves `path` unread: the GM's notes, a fixture, a file that must quote the rule.

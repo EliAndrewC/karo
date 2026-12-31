@@ -50,6 +50,7 @@
     "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",
     "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
     "docs/process/HOST_REPO_NO_GIT_WRITES/why.md",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/audits/citation-trials/522-T06.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -58,6 +59,10 @@
     "tests/hooks/test-gm-tree-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/CLAUDE.md",
+      "name": ".settings/project/projects.toml"
+    },
     {
       "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/CLAUDE.md",
       "name": "docs/process/HOST_REPO_NO_GIT_WRITES"
@@ -121,6 +126,10 @@
     {
       "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
       "name": "522 T75"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "532 T43"
     },
     {
       "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/ident.json",

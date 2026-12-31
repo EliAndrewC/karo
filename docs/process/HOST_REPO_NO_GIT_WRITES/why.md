@@ -7,8 +7,13 @@ appears on their machine as work they did not do.
   line stands there. The guard works out the repository each git command lands in, from `cd`, `-C`, `--git-dir`, `GIT_DIR` and
   the command's variables, and asks git for a pushed remote's address. It passes a place it cannot work out, such as `-C $(...)`. It
   lists the forms that only read, so a git command nobody listed is refused, not let through.
-  - The repositories beside the GM's under the same path are refused with it. `/host-l7r-repo/karo` is `/karo` by another name:
-    this repository's own guards know it as `/karo`, so its git goes by that path.
+  - The repositories beside the GM's under the same path are refused with it, but for a project worked on.
+- **`worked_project_passes`**: a session commits in the projects the tools work on, and each one's folder stands under this path. Until the
+  container is remade a project's path is a link to that folder, and git reports the folder, so the rule would stop the work itself. Only
+  the two projects the list says are worked are let through: that a project is listed gives no session work there. Where the list
+  cannot be read, every folder is refused and the refusal says why. A new project's folder has no `.git` until it is made one, and git
+  there would write in the GM's repository around it. gm-assistant's main tree stays refused while gm-assistant is
+  worked on: `docs/process/GM_ASSISTANT_TREE_UNWRITTEN/` leaves git's own writes to this rule, and a dirty main tree refuses every push.
 - **`gm_assistant_copy_passes`**: gm-assistant is a repository of its own where sessions do commit, and `two_routes` of
   `docs/process/GM_ASSISTANT_TREE_UNWRITTEN/` sends a session of this repository to commit in a separate copy of it. A copy
   with a `.git` directory of its own is a repository of its own. One made by `git worktree add` is not: `git branch -D`, `git config`

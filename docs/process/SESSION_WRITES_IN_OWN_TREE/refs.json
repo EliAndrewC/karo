@@ -88,6 +88,14 @@
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
       "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused"
     }
   ],
   "named_by": [
@@ -98,7 +106,10 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-28T04-30-00Z/results.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
+    "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/HOST_REPO_NO_GIT_WRITES/CLAUDE.md",
+    "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -134,6 +145,10 @@
     "tests/hooks/test-main-tree-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/CLAUDE.md",
+      "name": ".settings/project/projects.toml"
+    },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/CLAUDE.md",
       "name": "tests/hooks/test-main-tree-hooks.sh"
@@ -265,6 +280,10 @@
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "527 T20"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "532 T43"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",

@@ -120,7 +120,7 @@ pub(super) fn cases() -> Vec<Case> {
             "blocked",
         ),
         (
-            "this repository, by the mount's name for it",
+            "this repository by the mount's name for it, no list saying it is worked on",
             cmd("git -C /host-l7r-repo/karo commit -m x"),
             "blocked",
         ),

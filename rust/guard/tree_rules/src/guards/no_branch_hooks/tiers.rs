@@ -92,8 +92,8 @@ pub(super) fn git_sub<'a>(words: &[&'a str]) -> Option<(usize, Option<&'a str>)>
 // command, read for the refs an update-ref's `--stdin` takes.
 fn judged(words: &[&str], cmd: &str) -> Option<(Move, &'static str)> {
     let (at, dir) = git_sub(words)?;
-    // another repository under /host-l7r-repo is not this guard's business
-    if dir.is_some_and(|p| p.contains("/host-l7r-repo")) {
+    // PROCESS: NO_LOCAL_BRANCHES.other_repository_passes
+    if dir.is_some_and(|p| super::made::elsewhere(tree::shown(p).trim_matches(['"', '\'']))) {
         return None;
     }
     let sub = *words.get(at)?;

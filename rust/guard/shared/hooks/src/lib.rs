@@ -5,6 +5,7 @@
 pub mod after_script;
 pub mod brought;
 pub mod protocol;
+pub mod worked;
 
 // Guards that take their place in the guard's fixed order, which names each through its own `guards` module.
 pub mod guards {

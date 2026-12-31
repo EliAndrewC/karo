@@ -10,6 +10,7 @@
 use karo_base::escape::{escape_or_refuse, Escape};
 use karo_base::state::field;
 use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_hooks::worked::Worked;
 use karo_os::log;
 use karo_os::session::Session;
 
@@ -87,17 +88,17 @@ What to do instead:
 
 No escape hatch.";
 
-// The refusal of a git write in the GM's repository. `/host-l7r-repo/karo` is `/karo` by another name, and its git goes by the
-// path the guards on this repository know.
+// The refusal of a git write in the GM's repository, with why the projects worked on are not known where their list cannot be read.
 fn host_write(hit: &host::Hit) -> String {
     let (sub, place) = (&hit.sub, &hit.place);
-    let what = if place.starts_with("/host-l7r-repo/karo") {
-        "that is /karo under the GM's mount. Run it by its /karo path."
-    } else {
-        "the GM does all git there; reading (log, diff, show, status) passes.
+    let what = "the GM does all git there; reading (log, diff, show, status) passes, and so does git in the folder of a project
+worked on (.settings/project/projects.toml).
 A change to gm-assistant: hand the wording over on an issue:
-  python3 ~/.claude/hooks/issue_watch.py open EliAndrewC/gm-assistant \"<title>\" < body.md"
-    };
+  python3 ~/.claude/hooks/issue_watch.py open EliAndrewC/gm-assistant \"<title>\" < body.md";
+    let broken = Worked::here().broken;
+    let broken = broken.map_or_else(String::new, |why| {
+        format!("No project is known as worked on, so each one's folder is refused: {why}\n")
+    });
     let remote = if sub == "push" {
         "A push naming no remote is judged against every remote: name yours.\n"
     } else {
@@ -105,7 +106,7 @@ A change to gm-assistant: hand the wording over on an issue:
     };
     format!(
         "BLOCKED (repo-safety): `git {sub}` writes in {place}: {what}
-{remote}Misread, and it writes nothing there? HOST_GIT_OK=\"<what was misread: 2+ words, 8+ characters>\" before the command."
+{broken}{remote}Misread, and it writes nothing there? HOST_GIT_OK=\"<what was misread: 2+ words, 8+ characters>\" before the command."
     )
 }
 

@@ -20,6 +20,7 @@ mod last_word;
 mod make_dir;
 mod marks;
 mod moves;
+mod names;
 mod options;
 mod posix;
 pub mod program;
@@ -43,6 +44,7 @@ pub use git::{git_valued, git_writes_a_file};
 pub use git_run::GitRun;
 use git_run::Runs;
 pub use marks::glob_is;
+pub use names::name_places;
 pub use posix::normpath;
 use posix::{join, relpath};
 pub use py_c::files::changes_files;
@@ -684,6 +686,10 @@ fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge)
         if walk.final_dir != more.final_dir {
             walk.final_dir = None;
         }
+    }
+    // a guard that names its main checkout judges that by each of its names itself, and has the places as the command reaches them
+    if main.is_empty() {
+        walk = names::walk_by_git(walk);
     }
     walk
 }

@@ -1,7 +1,8 @@
 // PROCESS: `NO_LOCAL_BRANCHES`
 // `no-branch-hooks`: THIS PROJECT DOES NOT USE FEATURE BRANCHES, not even for a feature's work. Isolation already comes from the session's
 // own tree, so a branch is a second axis that buys nothing. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason
-// is the escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
+// is the escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo`, no project worked on, is not this guard's
+// business.
 // What makes a branch is read in one place ([`made`]).
 // It also keeps the lane's two branches, `staging` and `develop`, the tools' alone ([`tiers`], [`descent`]), a handout's `task/` branch
 // `make builder-tree`'s alone ([`task`]) and main the lane's alone ([`main_push`]).

@@ -94,3 +94,13 @@
 - **Rejected**: the paths read beforehand: a script file is not read, and the ways to build a path have no end. The tree looked at after every
   script, whether or not it is named: a gm-assistant session's change would be laid to it.
 - **Reopens**: a file of the main tree changed by a script and not told; or one told of that another session changed.
+
+## Its main tree is held by every name, worked on or not (2026-12-31, 532 T43, `no_main_tree_write`)
+
+- **Weighed**: a first attempt at this trouble: 532 FR-035 asks that this decision give way to the work where gm-assistant is the project worked
+  on, and that such a project's main checkout stay held. The guard standing aside whole, or for the separate trees alone.
+- **Taken**: the separate trees, which `other_places_pass` leaves free already, so an edit the work needs has its place. The main tree is
+  refused by its folder, by the project's path and through a link.
+- **Rejected**: the guard standing aside: the main-tree guard holds a checkout whose registry names a coordinator's tree, which
+  gm-assistant's does not, so its main tree would have been open (the plan review of T43).
+- **Reopens**: work on gm-assistant that needs a write in its main tree.

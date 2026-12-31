@@ -865,3 +865,21 @@ fn a_quote_inside_a_quoted_word_is_masked_as_the_shell_reads_it() {
     let words = super::command_words(r"sed 'it'\''s x' f");
     assert_eq!(words, ["sed", r"'it'\''s x'", "f"]);
 }
+
+// Catches a file of a project worked on, named by its folder beside the GM's notes, taken for one of them.
+// Asserts HOUSE_STYLE_CORRECTED.corrected_not_refused.
+// Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
+#[test]
+fn a_worked_project_s_file_is_corrected_by_its_folder_s_name() {
+    let dir = karo_os::tempdir::TempDir::new("style-worked");
+    std::fs::create_dir_all(dir.path().join(".settings/project")).unwrap();
+    let list = "shared = \"/host-l7r-repo\"\nfactory = \"karo\"\nother = \"\"\n[projects.karo]\npath = \"/t43\"\nfolder = \"karo\"\n";
+    std::fs::write(dir.path().join(".settings/project/projects.toml"), list).unwrap();
+    karo_text::env::set("KARO_GUARD_TREE", dir.path());
+    let said = |path: &str| report(&edit(path, &format!("the {WORD}")));
+    assert!(matches!(
+        said("/host-l7r-repo/karo/x.md"),
+        Report::Corrected(..)
+    ));
+    assert_eq!(said("/host-l7r-repo/setting/x.md"), Report::Silent);
+}

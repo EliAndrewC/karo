@@ -255,3 +255,34 @@ fn a_switch_to_a_remotes_branch_makes_it_here() {
         assert_eq!(made(cmd, &repo), None, "{cmd}");
     }
 }
+
+// Catches a branch made in a project worked on let through because its folder is named, and a link into the GM's folders taken for this
+// project.
+// Asserts NO_LOCAL_BRANCHES.other_repository_passes.
+// Asserts NO_LOCAL_BRANCHES.hand_branch_refused.
+#[test]
+fn a_project_worked_on_is_no_other_repository_by_either_name() {
+    let dir = crate::guards::worked::world("made-worked");
+    let link = dir.path().join("a");
+    std::os::unix::fs::symlink("/host-l7r-repo/setting", &link).unwrap();
+    for cmd in [
+        "git -C /shop branch x",
+        "git -C /host-l7r-repo/shop branch x",
+        "cd /host-l7r-repo/karo/.worktrees/w && git checkout -b x",
+        "git push /host-l7r-repo/shop HEAD:x",
+    ] {
+        assert_eq!(named(cmd).as_deref(), Some("x"), "{cmd}");
+    }
+    for cmd in [
+        "git -C /host-l7r-repo/setting branch x".to_owned(),
+        "git -C /host-l7r-repo/idle branch x".to_owned(),
+        "git push /host-l7r-repo/idle HEAD:x".to_owned(),
+        format!("git -C {} branch x", link.display()),
+    ] {
+        assert_eq!(named(&cmd), None, "{cmd}");
+    }
+    let tier = |cmd: &str| super::super::tiers::hit(cmd).is_some();
+    assert!(tier("git -C /host-l7r-repo/karo branch -f staging HEAD"));
+    assert!(tier("git -C \"/host-l7r-repo/karo\" checkout develop"));
+    assert!(!tier("git -C /host-l7r-repo/idle branch -f staging HEAD"));
+}

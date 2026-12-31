@@ -1,7 +1,8 @@
 No session of this repository writes in gm-assistant's main working tree.
 
 - `no_main_tree_write`: an Edit, Write or NotebookEdit of a file in `/host-l7r-repo/gm-assistant`'s main tree, or a Bash command
-  that writes there, is refused.
+  that writes there, is refused, by a link that leads there
+  too, and by gm-assistant's own path where it is the project worked on (`other` in `.settings/project/projects.toml`).
 - `two_routes`: the refusal names what to do instead: make the edit in a separate copy of gm-assistant, made by that repository's
   own procedure and in its layout, or hand the wording over on an issue there.
 - `judged_by_landing`: a Bash command is judged by the files it would write, never by a mention: a redirection, `tee`, `sed -i`,
@@ -11,7 +12,7 @@ No session of this repository writes in gm-assistant's main working tree.
   wrote files it does not name, and it or its script names gm-assistant or it started there. Undo what the command wrote, by the
   commands the message gives.
 - `other_places_pass`: gm-assistant's separate trees, under its `.worktrees/` or its older trees' directory, and the rest of
-  `/host-l7r-repo` are not this rule's.
+  `/host-l7r-repo` are not this rule's. Where gm-assistant is the project worked on, its work is done in those trees.
 - `git_writes_left`: a git write there is `docs/process/HOST_REPO_NO_GIT_WRITES/`'s to refuse. A file that a git command's
   redirect or output option fills there is `no_main_tree_write`'s.
 - `escape_bash_only`: `GM_TREE_OK: <reason>` in a Bash command passes it, only where the GM has said to write there or to undo

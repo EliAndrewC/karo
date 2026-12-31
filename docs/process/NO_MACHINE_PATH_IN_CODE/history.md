@@ -20,3 +20,13 @@
 - **Rejected**: the path's own link followed to find the project: a path turned to the GM's notes would make those the project.
 - **Rejected**: a row for the maps now: they share this repository with the tools until the tools move, and two rows for one place would answer for two projects.
 - **Reopens**: a place taken for the wrong project.
+
+## Every guard reads a worked project by the one name git gives (2026-12-31, 532 T43, `no_machine_constant`)
+
+- **Weighed**: a first attempt at this trouble: a project has a path and a folder, and a guard that compares paths knew one of them, so
+  `rm -rf` of a builder's tree by the folder passed. Each such guard asking the list, or the call renamed before the first guard reads it.
+- **Taken**: the call renamed, in `karo_hooks::worked` (`Named`), for its place, its command and the file it names. A line no guard rewrites
+  runs as it was typed. The guards on the main checkout, on branches and on `/host-l7r-repo` also resolve what a variable, a `cd` or a link
+  leads to, which no renaming of words shows.
+- **Rejected**: each guard by itself: some 35 compare places, and the next one written would miss it again.
+- **Reopens**: a refusal by a project's path that its folder's name gets round.

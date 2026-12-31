@@ -7,6 +7,9 @@ use serde_json::json;
 use super::{decide, judge, mirror};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
+
+use crate::guards::worked;
 
 // The develop branch layout (`testkit::new_layout`): the checkout `karo` - the mirror - holding the common directory, its trees
 // `.worktrees/coordinator` and `.worktrees/b1`, and the registry naming the coordinator's, which every session with an id resolves
@@ -408,4 +411,73 @@ fn a_scratch_repository_s_writes_are_its_own_and_the_mirror_is_held_from_it() {
         assert!(moved, "{at:?}: {got:?}");
     }
     karo_text::env::unset("KARO_GUARD_TREE");
+}
+
+// Catches a write of the main checkout that one of its names refuses and the other lets through, its path being the link (before the
+// container's remake) or the real directory (after it), and a work tree refused by either.
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+// Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
+#[test]
+fn the_main_checkout_of_a_worked_project_is_held_by_either_name() {
+    let (m, c) = tree("both");
+    let beside = m.parent().unwrap();
+    let link = |at: &str| {
+        let at = beside.join(at);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(&*m, &at).unwrap();
+        at
+    };
+    // the project's path before the remake, its folder after it, and a link that is neither
+    let (path, folder, through) = (link("named"), link("shared/karo"), link("through"));
+    let real = m.to_path_buf();
+    let edit = |path: String| {
+        let input =
+            json!({"session_id": "sid", "tool_name": "Edit", "tool_input": {"file_path": path}});
+        let s = Session::from_input(&input);
+        let name = "PreToolUse".to_owned();
+        judge(&Event { name, input }, &s, Some(&c), "/h")
+    };
+    for (path, folder) in [(&path, &real), (&real, &folder)] {
+        let shared = folder.parent().unwrap();
+        let _told = worked::told("both-list", shared, "", &[("karo", path)]);
+        for name in [path, folder, &through] {
+            let at = name.display();
+            for cmd in [
+                format!("git -C {at} commit -m x"),
+                format!("echo x > {at}/a"),
+                format!("P={at}; echo x > $P/a"),
+            ] {
+                let got = run(&cmd, &c, &m, "sid");
+                assert!(matches!(&got[..], [Answer::Refuse(_)]), "{cmd}: {got:?}");
+            }
+            assert!(matches!(&edit(format!("{at}/a"))[..], [Answer::Refuse(_)]));
+            for cmd in [
+                format!("git -C {at}/.worktrees/b1 commit -m x"),
+                format!("echo x > {at}/.worktrees/b1/a"),
+                format!("git -C {at} log"),
+            ] {
+                assert!(run(&cmd, &c, &m, "sid").is_empty(), "{cmd}");
+            }
+            assert!(edit(format!("{at}/.worktrees/b1/a")).is_empty());
+        }
+        let by_folder = format!("cd {} && touch a", folder.display());
+        let got = run(&by_folder, &c, &m, "sid");
+        let there = format!("cd {} && touch a", c.display());
+        let held =
+            matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(_)] if v["command"] == there);
+        assert!(held, "{got:?}");
+    }
+}
+
+// Catches a list that cannot be read passed over in silence, when the folder's name would no longer be held.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_broken_list_of_projects_is_told() {
+    let (m, c) = tree("broken-list");
+    let dir = TempDir::new("broken-list-tools");
+    std::fs::create_dir_all(dir.path().join("rust")).unwrap();
+    std::fs::write(dir.path().join("rust/Cargo.toml"), "").unwrap();
+    karo_text::env::set("KARO_GUARD_TREE", dir.path());
+    let got = run("ls", &c, &m, "sid");
+    assert!(matches!(&got[..], [Answer::Notice(n)] if n.contains("projects.toml")));
 }

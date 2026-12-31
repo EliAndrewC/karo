@@ -1,8 +1,9 @@
 // The local branch a command makes by hand, whatever git form makes it and whatever shell runs it: the one reader behind the guard's two
 // refusals, a `task/` branch's (`task`) and any other's. The command is walked by `conflict_marker_hooks::each_command`, which
 // follows `cd`, the command's own variables, and every text the command holds and a shell runs (`bash -c`, `eval`, a heredoc or an `echo`
-// fed to `bash`, a script file written and then run); any other quoted text or heredoc is a mention. Only a git call acting in `/host-l7r-repo` is another repository's: the path elsewhere in the command says
-// nothing of where git acts.
+// fed to `bash`, a script file written and then run); any other quoted text or heredoc is a mention. Only a git call acting in
+// `/host-l7r-repo`, and there in no project worked on, is another repository's: the path elsewhere in the command says nothing of where
+// git acts.
 //
 // Not read, since the command does not hold it: a script file an earlier call wrote, a program's output fed to a shell, and the lines
 // of an `update-ref --stdin` that come from either.
@@ -10,7 +11,9 @@
 use std::path::Path;
 
 use karo_hooks::guards::conflict_marker_hooks::{each_command, git_call};
+use karo_hooks::worked::Worked;
 use karo_os::tool;
+use karo_project::projects::resolve;
 use karo_text::spelled::names;
 use karo_tree_walk::tree::normpath;
 
@@ -236,8 +239,8 @@ fn of_branches(to: &str) -> bool {
 }
 
 // The local branch a `push <path> <src>:<dst>` makes in a repository named by its place on this disk (`.`, `../b2`, `/karo`,
-// `file://`), git run in `repo`; none for a named remote or a URL (GitHub), for a delete (`:<dst>`, `--delete`), or for a place under
-// `/host-l7r-repo`.
+// `file://`), git run in `repo`; none for a named remote or a URL (GitHub), for a delete (`:<dst>`, `--delete`), or for a place in
+// another repository.
 fn pushed<'a>(args: &[&'a str], repo: &str) -> Option<&'a str> {
     const VALUED: [&str; 4] = ["-o", "--push-option", "--receive-pack", "--exec"];
     if args.contains(&"--delete") || args.contains(&"-d") {
@@ -246,10 +249,10 @@ fn pushed<'a>(args: &[&'a str], repo: &str) -> Option<&'a str> {
     let words = positional(args, &VALUED);
     let (place, specs) = words.split_first()?;
     let path = place.strip_prefix("file://").unwrap_or(place);
-    if !path.starts_with(['/', '.', '~']) || elsewhere(path) {
+    let place = Path::new(repo).join(path).display().to_string();
+    if !path.starts_with(['/', '.', '~']) || elsewhere(&place) {
         return None;
     }
-    let place = Path::new(repo).join(path).display().to_string();
     specs
         .iter()
         .filter_map(|spec| spec.split_once(':'))
@@ -258,10 +261,12 @@ fn pushed<'a>(args: &[&'a str], repo: &str) -> Option<&'a str> {
         .find(|to| makes(&place, to))
 }
 
-// Whether `path` is the other repository or stands in it.
-fn elsewhere(path: &str) -> bool {
-    let place = normpath(path);
-    place == OTHER || place.starts_with(&format!("{OTHER}/"))
+// Whether `path` is the other repository or stands in it, by its name or where its links lead, and in no project worked on, whose folder
+// is judged as its path is.
+pub(super) fn elsewhere(path: &str) -> bool {
+    let real = resolve(Path::new(path));
+    let there = Path::new(&normpath(path)).starts_with(OTHER) || real.starts_with(OTHER);
+    there && Worked::here().named(path).is_none()
 }
 
 // The branches an `update-ref` or a `symbolic-ref` writes: the ref it names with a value after it, or with `--stdin` each that a

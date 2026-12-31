@@ -19,7 +19,8 @@ Work is isolated by its tree, not a branch: a local branch made by hand is refus
 - `creation_alone`: switching to a branch, listing, deleting, and renaming a branch, a `task/` one too, to a name outside `task/`; a
   push to a branch on GitHub alone. A rename that ends in a `task/` name is refused, under `task_branch_by_handout`.
 - `mention_passes`: a branch-making command only quoted, in a task title, a commit message or a heredoc.
-- `other_repository_passes`: a command on another repository, `/host-l7r-repo`.
+- `other_repository_passes`: a command on another repository, under `/host-l7r-repo` by its name or a link. The folder there of a project
+  worked on (`.settings/project/projects.toml`) is no other repository: a branch is refused there as at the project's path.
 
 Owners: the backup branches on GitHub `UNLANDED_WORK_BACKED_UP`; what may be written in `/host-l7r-repo` `HOST_REPO_NO_GIT_WRITES`.
 The same guard's refusals of a hand move of `staging` or `develop` and of a push to main belong to no decision yet.

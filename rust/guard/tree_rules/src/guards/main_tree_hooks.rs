@@ -7,9 +7,12 @@
 
 use std::path::{Path, PathBuf};
 
+use serde_json::{json, Value};
+
 use karo_base::escape::{escape_or_refuse, Escape};
 use karo_base::state::field;
 use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_hooks::worked::Worked;
 use karo_os::log;
 use karo_os::session::Session;
 use karo_text::layout::{Layout, Shape};
@@ -105,8 +108,7 @@ pub(crate) fn judge(
             .clone_dir()
             .map(|c| c.to_string_lossy().into_owned())
     };
-    let v: Verdict = tree_judge(&event.input, &main, clone, home);
-    let note = |kind: &str, rule: &str| {
+    let note = |v: &Verdict, kind: &str, rule: &str| {
         let _ = log::write(&log::Entry {
             guard: "main-tree",
             event: kind,
@@ -117,22 +119,65 @@ pub(crate) fn judge(
             session_name: &session.name(),
         });
     };
-    match v.verdict {
-        "allow" => Vec::new(),
-        "rewrite" => {
-            note("rewrote", "moved-to-clone");
-            let mut updated = event.input.get("tool_input").cloned().unwrap_or_default();
-            updated["command"] = serde_json::Value::String(v.command.clone().unwrap_or_default());
-            vec![
-                Answer::Rewrite(updated),
-                Answer::Notice(context_line(&v, &main)),
-            ]
+    let refused = |v: &Verdict, main: &str| {
+        note(v, "blocked", v.reason);
+        vec![Answer::Refuse(explain(v, main.trim_end_matches('/')))]
+    };
+    let worked = Worked::here();
+    let names = worked.names(&main);
+    let mut input = event.input.clone();
+    let mut moved = None;
+    // PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused
+    // by each name the command can reach it by; what one name moved is judged by the next as moved
+    for name in &names {
+        if *name != main && !mentions(&input, name) {
+            continue;
         }
-        _ => {
-            note("blocked", v.reason);
-            vec![Answer::Refuse(explain(&v, main.trim_end_matches('/')))]
+        let mut v = tree_judge(&input, name, clone, home);
+        if v.verdict == "refuse" || linked(&mut v, &names, &worked) {
+            return refused(&v, name);
+        }
+        if v.verdict == "rewrite" {
+            input["tool_input"]["command"] = json!(v.command);
+            moved = Some((v, name));
         }
     }
+    let mut out = Vec::new();
+    if let Some((v, name)) = moved {
+        note(&v, "rewrote", "moved-to-clone");
+        out.push(Answer::Rewrite(input["tool_input"].take()));
+        out.push(Answer::Notice(context_line(&v, name)));
+    }
+    let broken = worked.broken.iter();
+    out.extend(broken.map(|why| {
+        Answer::Notice(format!(
+            "main-tree: the main checkout is held by one of its names alone: {why}"
+        ))
+    }));
+    out
+}
+
+// Whether the command, or the place it starts in, holds the first folder of `name`, without which no word of it leads there but a link.
+fn mentions(input: &Value, name: &str) -> bool {
+    let first = name.split('/').find(|p| !p.is_empty()).unwrap_or(name);
+    let cmd = field(&input["tool_input"], "command");
+    cmd.contains(first) || field(input, "cwd").contains(first)
+}
+
+// Whether the command writes in the main checkout through a link, which neither of its `names` shows; the verdict is then that refusal.
+fn linked(v: &mut Verdict, names: &[String], worked: &Worked) -> bool {
+    let through = v.walk.targets.iter_mut().find(|t| {
+        let path = t.path.as_deref().filter(|_| t.how != "read");
+        let path = path.filter(|p| !names.iter().any(|n| Path::new(p).starts_with(n)));
+        let named = path.and_then(|p| worked.named(p));
+        named.is_some_and(|p| classify(Some(&p), &names[0]) == "main")
+    });
+    let Some(t) = through else {
+        return false;
+    };
+    (t.class, t.how) = ("main", "named");
+    (v.verdict, v.reason, v.cause) = ("refuse", "named-main", "named");
+    true
 }
 
 // A file tool's call, refused where the file it names lies in the mirror. The mirror is found from the file, never from where the shell
@@ -149,14 +194,12 @@ fn judge_edit(event: &Event, session: &Session, here: Option<&Path>) -> Vec<Answ
     if !named.starts_with('/') {
         return Vec::new();
     }
+    // PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused
     let path = normpath(named);
-    let Some(layout) = Layout::of(Path::new(&path)).filter(|l| l.shape() == Shape::Layout) else {
+    let by_path = Worked::here().named(&path);
+    let Some((path, layout, main)) = by_path.into_iter().chain([path]).find_map(in_mirror) else {
         return Vec::new();
     };
-    let main = layout.main_checkout().to_string_lossy().into_owned();
-    if classify(Some(&path), &main) != "main" {
-        return Vec::new();
-    }
     log::fire(
         "main-tree",
         "blocked",
@@ -173,6 +216,13 @@ Edit it in your tree: {}{rest}\n\
 A write the mirror itself must have goes through Bash, with MAIN_TREE_OK=\"<reason: 2+ words, 8+ characters>\" in the command.",
         tree.display()
     ))]
+}
+
+// `path` with its layout and its mirror, where it is a file of the mirror.
+fn in_mirror(path: String) -> Option<(String, Layout, String)> {
+    let layout = Layout::of(Path::new(&path)).filter(|l| l.shape() == Shape::Layout)?;
+    let main = layout.main_checkout().to_string_lossy().into_owned();
+    (classify(Some(&path), &main) == "main").then_some((path, layout, main))
 }
 
 // The tree under the layout's directory of trees that the shell stands in, a builder's among them.

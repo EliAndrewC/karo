@@ -1659,6 +1659,7 @@ dependencies = [
  "karo_hooks",
  "karo_lane_facts",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "karo_tree_walk",
