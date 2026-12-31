@@ -40,6 +40,7 @@ has_target() { grep -qsE "^$2[ ]*:" "$1/Makefile" "$1"/scripts/make/*.mk; }
 # THE ROOT IS DERIVED, NOT HARDCODED (feature 131, 2026-08-25): main is found from the tree, wherever it is mounted, with no per-repo
 # edit (GUARD_EDIT_OK: comment only - gm-assistant's split-era copy has since diverged). CLONE_MAIN stays as the test seam.
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
+. "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/branches.sh"; branch_names "$ROOT"
 # THE MAIN CHECKOUT IS THE LAYOUT RESOLVER'S ANSWER (feature 463 T071, plan D2 and step 4's unit S0): `karo-gate layout main-checkout`,
 # asked in the tree, answers `/karo` for a tree under `/karo/.worktrees/` (476 T56: the old shape's clone under `.clones/`
 # gone, and with it the grandparent this once answered). One gate call a run: about 20-50 ms (2026-12-01).
@@ -198,7 +199,7 @@ mirror_at_develop() {
 # PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops
 mirror_stray() { # true, said on stderr, where the mirror under the staged tiers stands on a commit neither develop nor GitHub main holds
   local b
-  for b in refs/heads/develop refs/remotes/origin/main; do
+  for b in refs/heads/$BRANCH_DEVELOP refs/remotes/origin/$BRANCH_MAIN; do
     git -C "$MAIN" merge-base --is-ancestor HEAD "$b" 2>/dev/null && return 1
   done
   echo "sync-with-main: mirror $MAIN carries $(git -C "$MAIN" log -1 --format='%h %s'), which neither develop nor GitHub main holds - a commit made in it by hand (a bare 'cd $MAIN' that leaked into the next command). It stays there and nothing else moves until it is taken out.
@@ -222,7 +223,7 @@ mirror_follow() {
       elif out=$(git -C "$MAIN" checkout -q --detach "$TOOLS_WANT" 2>&1 8>&-); then :
       else MIRROR_HELD="git refused the move: $(backup_last "$out")"; fi
     fi
-    git -C "$MAIN" fetch -q . refs/remotes/origin/main:refs/heads/main 2>/dev/null 8>&- || :
+    git -C "$MAIN" fetch -q . refs/remotes/origin/$BRANCH_MAIN:refs/heads/$BRANCH_MAIN 2>/dev/null 8>&- || :
   else MIRROR_HELD=$(printf '%s\n' "$out" | head -1); fi
   exec 8>&-
   [ -z "$MIRROR_HELD" ] || echo "sync-with-main: the mirror $MAIN did not follow develop to ${TOOLS_WANT:0:10} - $MIRROR_HELD"
@@ -234,18 +235,18 @@ mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the
   # By URL, not by remote name: the mirror's `origin` is the GM's (see GITHUB_URL).
   # Under the staged tiers no file moves here and no lock is taken: the caller's render runner moves them (mirror_follow)
   if mirror_at_develop; then
-    [ "${2:-}" = local ] || git -C "$MAIN" fetch -q "$GITHUB_URL" +refs/heads/main:refs/remotes/origin/main || die "cannot fetch GitHub main from $GITHUB_URL"
+    [ "${2:-}" = local ] || git -C "$MAIN" fetch -q "$GITHUB_URL" +refs/heads/$BRANCH_MAIN:refs/remotes/origin/$BRANCH_MAIN || die "cannot fetch GitHub main from $GITHUB_URL"
     # PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops
     ! mirror_stray || exit 1
     return 0
   fi
   # no develop any more: detached on what GitHub main holds, it takes its branch again
-  if ! git -C "$MAIN" symbolic-ref -q HEAD >/dev/null && ! mirror_stray 2>/dev/null; then refresh_from='git -C "$M" checkout -q main && '; else refresh_from=; fi
-  local refresh='git -C "$M" fetch -q "$U" +refs/heads/main:refs/remotes/origin/main && git -C "$M" merge -q --ff-only refs/remotes/origin/main'
-  [ "${2:-}" != local ] || refresh='git -C "$M" merge -q --ff-only refs/remotes/origin/main'
+  if ! git -C "$MAIN" symbolic-ref -q HEAD >/dev/null && ! mirror_stray 2>/dev/null; then refresh_from='git -C "$M" checkout -q "$BRANCH_MAIN" && '; else refresh_from=; fi
+  local refresh='git -C "$M" fetch -q "$U" +refs/heads/$BRANCH_MAIN:refs/remotes/origin/$BRANCH_MAIN && git -C "$M" merge -q --ff-only refs/remotes/origin/$BRANCH_MAIN'
+  [ "${2:-}" != local ] || refresh='git -C "$M" merge -q --ff-only refs/remotes/origin/$BRANCH_MAIN'
   refresh=$refresh_from$refresh
-  if [ -n "${1:-}" ]; then flock -E 75 -w "$1" "$LOCK" env M="$MAIN" U="$GITHUB_URL" sh -c "$refresh" || rc=$?
-  else flock "$LOCK" env M="$MAIN" U="$GITHUB_URL" sh -c "$refresh" || rc=$?; fi
+  if [ -n "${1:-}" ]; then flock -E 75 -w "$1" "$LOCK" env M="$MAIN" U="$GITHUB_URL" BRANCH_MAIN="$BRANCH_MAIN" sh -c "$refresh" || rc=$?
+  else flock "$LOCK" env M="$MAIN" U="$GITHUB_URL" BRANCH_MAIN="$BRANCH_MAIN" sh -c "$refresh" || rc=$?; fi
   [ "$rc" = 75 ] && [ -n "${1:-}" ] && return 75
   [ "$rc" = 0 ] \
     || die "mirror $MAIN cannot fast-forward to GitHub main - someone committed there by hand (main is a MIRROR, nobody's workspace). Inspect 'git -C $MAIN log origin/main..HEAD' and move that work into a clone."
@@ -257,8 +258,8 @@ mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the
   # clean clone in the container was refused as stale. `CLAUDE.md` has always described this as
   # stopping the next sync-in; this is the check that makes that true.
   # PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops
-  if git -C "$MAIN" rev-parse --verify -q origin/main >/dev/null 2>&1 \
-     && ! git -C "$MAIN" merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
+  if git -C "$MAIN" rev-parse --verify -q origin/$BRANCH_MAIN >/dev/null 2>&1 \
+     && ! git -C "$MAIN" merge-base --is-ancestor HEAD origin/$BRANCH_MAIN 2>/dev/null; then
     die "mirror $MAIN is AHEAD of GitHub main - it carries $(git -C "$MAIN" log -1 --format='%h %s') which GitHub does not have, so nothing was merged into this clone.
 Main is a MIRROR and nobody's workspace: this is a commit made in main's tree, almost always a bare 'cd $MAIN' that leaked into the next command (docs/process/worktrees.md, 'Name the tree in the command'; GUARD_EDIT_OK: message pointer retargeted 2026-09-15, no rule changed). It blocks EVERY clean clone, not just this one.
 It belongs to whoever made it - do NOT reset it unless it is yours, because the mirror's working tree may be the only copy. Recovery: format-patch or copy the content into THAT session's clone and commit it there, check 'git -C $MAIN status --porcelain' for untracked files a reset would destroy, then 'git -C $MAIN reset --hard origin/main'."
@@ -292,9 +293,9 @@ fetch_main() {
 # the rewrite records whose two ids differ. The records are read from origin/main, since a tree on the old history lacks them.
 replaced_commits() {
   local ours rows rc=0
-  ours=$(git rev-list origin/main..HEAD) || return 1
+  ours=$(git rev-list origin/$BRANCH_MAIN..HEAD) || return 1
   [ -n "$ours" ] || return 0
-  rows=$(git grep -h -E '^ +[0-9a-f]{40} [0-9a-f]{40}$' origin/main -- ':(top).tooling/logs/history-rewrite-*') || rc=$?
+  rows=$(git grep -h -E '^ +[0-9a-f]{40} [0-9a-f]{40}$' origin/$BRANCH_MAIN -- ':(top).tooling/logs/history-rewrite-*') || rc=$?
   [ "$rc" -le 1 ] || return 1   # 1: no record there
   printf '%s\n' "$rows" "$ours" | awk 'NF == 2 && $1 != $2 { old[$1] = 1 } NF == 1 && $1 in old { n++; if (n == 1) newest = $1 } END { if (n) print n, newest }'
 }
@@ -312,8 +313,8 @@ replaced_commits() {
 # PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged
 refuse_unrelated_history() {
   local held why
-  git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
-  if git merge-base HEAD origin/main >/dev/null 2>&1; then
+  git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/$BRANCH_MAIN >/dev/null || return 0
+  if git merge-base HEAD origin/$BRANCH_MAIN >/dev/null 2>&1; then
     held=$(replaced_commits) || die "could not read whether this tree holds a commit that main's history rewrite replaced (above)"
     [ -n "$held" ] || return 0
     why="this tree is on the history that main's rewrite replaced (${held% *} of its commits, the newest ${held#* })"
@@ -347,7 +348,7 @@ staged_coordinator() {
 take_develop() {
   local dev
   coordinator_tree || return 0
-  dev=$(git rev-parse -q --verify refs/heads/develop) || return 0
+  dev=$(git rev-parse -q --verify refs/heads/$BRANCH_DEVELOP) || return 0
   git merge-base --is-ancestor "$dev" HEAD && return 0
   git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
     merge --no-edit -q "$dev" \
@@ -384,7 +385,7 @@ sync_in() { # [--hook]
   # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
   if mirror_at_develop; then
     mirror_refresh "" local; render_sync_background  # GitHub was asked above; the runner takes the lock and moves the mirror
-  elif [ "$(git -C "$MAIN" rev-parse -q --verify HEAD 2>/dev/null)" = "$(git rev-parse -q --verify origin/main)" ]; then
+  elif [ "$(git -C "$MAIN" rev-parse -q --verify HEAD 2>/dev/null)" = "$(git rev-parse -q --verify origin/$BRANCH_MAIN)" ]; then
     render_sync_background  # the mirror already holds GitHub main: no refresh, no lock to wait on; the render runner (never blocking)
     # is still started, so a render an earlier pass FAILED is retried and its failure reported
   elif mirror_refresh "$SYNC_LOCK_WAIT" ${HOOK_RUN:+local}; then
@@ -407,18 +408,18 @@ sync_in() { # [--hook]
   take="$(dirname "${BASH_SOURCE[0]}")/take-tip.sh"
   if [ -n "$staged" ]; then
     echo "sync-with-main: the staged tiers: the coordinator's tree takes develop, never GitHub main (promotion's integrate brings main)"
-  elif owed=$(built_only "$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
+  elif owed=$(built_only "$take" --owed origin/$BRANCH_MAIN) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
     [ -n "$owed" ]; then
     echo "sync-with-main: a pull would stop on the clone's uncommitted $(printf '%s ' $owed)- taking GitHub main with that work kept (take-tip.sh)"
     # through built_only (477 T188): the take's archive merge asks `layout common` and `land --merge-archive`, and its tasks driver
     # `land --merge-tasks`, each a child of take-tip's Python that inherits this environment - so the hook's take builds no gate
     GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=merge.union.driver GIT_CONFIG_VALUE_0="$UNION_BY_ROW" \
-      GIT_CONFIG_KEY_1=merge.tasks.driver GIT_CONFIG_VALUE_1="$TASKS_BY_BLOCK" built_only "$take" origin/main \
+      GIT_CONFIG_KEY_1=merge.tasks.driver GIT_CONFIG_VALUE_1="$TASKS_BY_BLOCK" built_only "$take" origin/$BRANCH_MAIN \
       || die "the clone did not take GitHub main (above) - commit or set aside the work named, then sync-in again"
   else
     # PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     # a hook's run merges the ref at hand, never a pull: its fetch would ask GitHub again, with no bound (494 T45)
-    local from=(pull --no-rebase origin main); [ -z "$HOOK_RUN" ] || from=(merge --no-edit origin/main)
+    local from=(pull --no-rebase origin "$BRANCH_MAIN"); [ -z "$HOOK_RUN" ] || from=(merge --no-edit origin/$BRANCH_MAIN)
     git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
       "${from[@]}" || ( cd "$ROOT" && built_only_env && eval "$MERGE_ARCHIVE" )
   fi
@@ -478,7 +479,7 @@ push_cmd() {
   export KARO_DELTA_BASE=
   local base before ours theirs overlap
   git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"   # the delta and the route are judged against the LATEST main
-  base=$(git rev-parse origin/main)
+  base=$(git rev-parse origin/$BRANCH_MAIN)
   before=$(git rev-parse HEAD)
   ours=$(git diff --name-only "$base"...HEAD | sort -u)
   # A FEATURE IN PROGRESS LANDS NOTHING - ON EITHER ROUTE (feature 133, GM 2026-08-25: *"even though
@@ -662,7 +663,7 @@ push_cmd() {
       || die "gated route: nothing landed (the conditions refused - see above; the work stays in this clone)"
   fi
   # PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
-  flock "$LOCK" sh -c 'pre=$(git rev-parse HEAD) && { git -c merge.union.driver="$1" -c merge.tasks.driver="$2" pull --no-rebase origin main || eval "$3"; } && { eval "$4 $pre" || :; } && git push origin HEAD:main' sh "$UNION_BY_ROW" "$TASKS_BY_BLOCK" "$MERGE_ARCHIVE" "$PULL_STUBS"
+  flock "$LOCK" sh -c 'pre=$(git rev-parse HEAD) && { git -c merge.union.driver="$1" -c merge.tasks.driver="$2" pull --no-rebase origin "$5" || eval "$3"; } && { eval "$4 $pre" || :; } && git push origin "HEAD:$5"' sh "$UNION_BY_ROW" "$TASKS_BY_BLOCK" "$MERGE_ARCHIVE" "$PULL_STUBS" "$BRANCH_MAIN"
   # A HOLD THIS PUSH LANDED IS NAMED (461 T174, 468 T168): a builder's pool tree whose work origin/main now holds is named with its
   # release, one line a tree, and left held - its builder may still be running; it never fails the push (nothing held: silent)
   "$TS/gates/karo-gate.sh" builder-tree pushed >&2 || :
@@ -838,12 +839,12 @@ backup_step() {
   if ! out=$(backup_git fetch -q --prune origin 2>&1); then
     echo "sync-with-main: backup NOT checked - cannot reach origin: $(backup_last "$out")" >&2; return 0
   fi
-  git rev-parse -q --verify refs/remotes/origin/main >/dev/null || { echo "sync-with-main: backup NOT checked - origin has no main" >&2; return 0; }
+  git rev-parse -q --verify refs/remotes/origin/$BRANCH_MAIN >/dev/null || { echo "sync-with-main: backup NOT checked - origin has no main" >&2; return 0; }
   head=$(git rev-parse HEAD) || return 0
   tip=$(git rev-parse -q --verify "refs/remotes/origin/$br" || true)
   # PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
-  if git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
-    if [ -n "$tip" ] && git merge-base --is-ancestor "$tip" refs/remotes/origin/main; then backup_delete "$br" "$tip"
+  if git merge-base --is-ancestor HEAD refs/remotes/origin/$BRANCH_MAIN; then
+    if [ -n "$tip" ] && git merge-base --is-ancestor "$tip" refs/remotes/origin/$BRANCH_MAIN; then backup_delete "$br" "$tip"
     elif [ -n "$tip" ]; then echo "sync-with-main: $br on GitHub holds commits main lacks - kept (only a branch main contains is deleted)" >&2
     fi
   elif [ "$tip" = "$head" ]; then :
@@ -861,7 +862,7 @@ backup_step() {
   while read -r b t; do
     b=${b#refs/remotes/origin/}
     [ "$b" = "$br" ] && continue
-    git merge-base --is-ancestor "$t" refs/remotes/origin/main 2>/dev/null && backup_delete "$b" "$t"
+    git merge-base --is-ancestor "$t" refs/remotes/origin/$BRANCH_MAIN 2>/dev/null && backup_delete "$b" "$t"
   done < <(git for-each-ref --format='%(refname) %(objectname)' refs/remotes/origin/backup/)
   return 0
 }

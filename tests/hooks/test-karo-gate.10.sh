@@ -18,7 +18,7 @@ unset KARO_GATE_FRESH KARO_GATE_PRINT_FRESH KARO_GATE_TOOLS KARO_GATE_STALE_OK K
 M="$TMP/main"; G="$M/rust/gate"
 mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$G/src" "$G/crates/task/src" "$G/crates/land/src/land" "$G/crates/checks/src/checks" "$G/crates/core" "$M/rust/guard" "$M/.settings"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"
-cp "$ROOT/scripts/hooks/lib/"{tool-source,tool-refresh,tool-command,lld-path,build-folder,build-slot,build-slot-pool,tool-store,put-back}.sh "$M/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/"{branches,tool-source,tool-refresh,tool-command,lld-path,build-folder,build-slot,build-slot-pool,tool-store,put-back}.sh "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/guard/lib.rs"; echo a > "$G/crates/core/lib.rs"
 echo 'Some("builder-brief" | "builder-done" | "tick") Some("land") Some("check") Some("switches") "lane" "wait" "watchdog" "measure" "task-time" "work-budget" "stamp" "make-docs"' > "$G/src/lib.rs"; : > "$G/Cargo.toml"
 for c in task land checks lane measure tree cohort ci; do mkdir -p "$G/crates/$c"; printf '[dependencies]\nk = { path = "../core" }\n' > "$G/crates/$c/Cargo.toml"; done

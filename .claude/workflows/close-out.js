@@ -617,7 +617,7 @@ const driftOwed = text => {
 // THE RUN'S OWN FILINGS ARE AMONG THEM (S1370): a format fix round's builder filed 523 T46 and the drift step 523 T48 seven minutes later, one
 // fault, as T46's line said neither `by` nor `in` the task. So whatever their words, the tasks whose files this tree adds to staging's
 // are named too, and, a round's builder in a tree of its own handing its filings in, those its report says it filed.
-const FILED_HERE = `{ git diff --name-only --diff-filter=A "$(git merge-base HEAD refs/heads/staging)" -- specs/open; git ls-files -o --exclude-standard specs/open; } 2>/dev/null | sed -nE 's#.*/((F[0-9]+\\.T|S)[0-9]+[a-z]?)\\.md$#\\1#p'`
+const FILED_HERE = `{ git diff --name-only --diff-filter=A "$(git merge-base HEAD "refs/heads/$(scripts/hooks/lib/branches.sh staging)")" -- specs/open; git ls-files -o --exclude-standard specs/open; } 2>/dev/null | sed -nE 's#.*/((F[0-9]+\\.T|S)[0-9]+[a-z]?)\\.md$#\\1#p'`
 const heldBy = []
 const openTasks = (pass, claims) => {
   const file = `${OUT}/${F}-${T}-held${pass}.md`
@@ -710,7 +710,7 @@ const fileCode = async (pass, code) => {
 // verdict-apply had passed over twice. Between the rounds `--of` reads what an edit of a few lines can move; the whole tree is judged
 // once, by the same rule, at the filing (`--of-whole`).
 const idents = mode => `scripts/gates/karo-gate.sh check process-idents ${mode} ${ID} .`
-const based = checks => `( export KARO_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; ${checks} )`
+const based = checks => `( export KARO_DELTA_BASE="$(git merge-base HEAD "refs/heads/$(scripts/hooks/lib/branches.sh staging)")"; ${checks} )`
 const CHECKED = `make process-refs IDENT=${ID} && ${based(`${idents('--of')} && scripts/gates/karo-gate.sh check house-style-delta . && scripts/gates/karo-gate.sh check md-size`)}`
 // the claims whose fix is the text: verdict-apply's, then the fix-reader's, then a builder's for what is left
 const driftText = async (pass, dfile, text) => {

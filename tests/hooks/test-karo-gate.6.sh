@@ -17,7 +17,7 @@ unset KARO_GATE_FRESH KARO_GATE_PRINT_FRESH KARO_GATE_TOOLS KARO_GATE_STALE_OK K
 
 M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/guard" "$M/.settings" "$M/docs"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"
-cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$M/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/branches.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
 for k in checks lane rustc; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
@@ -260,7 +260,7 @@ is "no develop: its own" "own x" "$(lgate x)"
 # forever. A scratch copy of the wrapper whose tool-source library asks `layout` the way a careless edit would.
 is "layout: reaches the binary with its words" "own layout role-tree b1" "$(lgate layout role-tree b1)"
 P=$TMP/loop; mkdir -p "$P/scripts/gates" "$P/scripts/hooks/lib"
-cp "$ROOT/scripts/gates/karo-gate.sh" "$P/scripts/gates/"; cp "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$P/scripts/hooks/lib/"
+cp "$ROOT/scripts/gates/karo-gate.sh" "$P/scripts/gates/"; cp "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/branches.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$P/scripts/hooks/lib/"
 cat > "$P/scripts/hooks/lib/tool-source.sh" <<'LIB'
 tools_at() { echo ask >> "$LOOP_CALLS"; "$HERE/karo-gate.sh" layout shape > /dev/null 2>> "$LOOP_ERR"; }
 tools_clone_of() { TOOLS_CLONE=; }

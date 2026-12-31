@@ -42,6 +42,7 @@ fn a_source_that_names_main_is_named_by_its_line_unless_a_mark_gives_the_reason(
             "// origin/main\nsay(\"not on origin/main yet\");\n",
         ),
         ("scripts/x.sh", "# origin/main\ngit log refs/heads/main\n"),
+        ("scripts/z.sh", "git log \"origin/$BRANCH_MAIN\"\n"),
         ("scripts/y.rs", "git(&text(\"origin/{branches.main}\"));\n"),
     ];
     assert_eq!(
@@ -52,6 +53,7 @@ fn a_source_that_names_main_is_named_by_its_line_unless_a_mark_gives_the_reason(
             "rust/shop/stock/src/d.rs:2: names main",
             "scripts/x.sh:2: names main",
             "scripts/y.rs:1: names main",
+            "scripts/z.sh:1: names main",
         ]
     );
 }

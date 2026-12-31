@@ -123,6 +123,7 @@ ok "a target of its own, from the file its project.mk names" '[ "$RC" = 0 ] && [
 run "$P" pool-index
 ok "...and none of this project's own" '[ "$RC" = 2 ] && case $OUT in *"No rule to make target"*) true ;; *) false ;; esac'
 cp "$SRC/scripts/gates/any-tree.mk" "$SRC/scripts/gates/any-tree.sh" "$M/scripts/gates/"
+mkdir -p "$M/scripts/hooks/lib"; cp "$SRC/scripts/hooks/lib/branches.sh" "$M/scripts/hooks/lib/"
 export MAKEFILES="$M/scripts/gates/any-tree.mk"
 run "$P" own-target
 ok "named to every make, any-tree.mk leaves a tree with a Makefile as it was" '[ "$RC" = 0 ] && [ "$OUT" = "its own" ]'
@@ -256,7 +257,7 @@ echo "case 8: make builder-checks asks process-idents of the karo-gate there is 
 # the real launcher over a fake cargo, whose build would be a fresh one; each answer is logged to $T/asked
 B="$T/b" D="$T/target/tool"; mkdir -p "$B/scripts/gates" "$B/scripts/hooks/lib" "$B/rust/gate" "$B/rust/guard" "$D"
 makefile_copy "$SRC" "$B"; cp "$SRC/scripts/gates/"{karo-gate,builder-green,meets-staging}.sh "$B/scripts/gates/"
-cp "$SRC/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$SRC/scripts/hooks/lib/lld-path.sh" "$SRC/scripts/hooks/lib/"build-slot{,-pool}.sh "$SRC/scripts/hooks/lib/tool-store.sh" "$SRC/scripts/hooks/lib/put-back.sh" "$B/scripts/hooks/lib/"
+cp "$SRC/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$SRC/scripts/hooks/lib/lld-path.sh" "$SRC/scripts/hooks/lib/"build-slot{,-pool}.sh "$SRC/scripts/hooks/lib/tool-store.sh" "$SRC/scripts/hooks/lib/branches.sh" "$SRC/scripts/hooks/lib/put-back.sh" "$B/scripts/hooks/lib/"
 : > "$B/rust/Cargo.toml"; : > "$B/rust/Cargo.lock"; echo a > "$B/rust/gate/lib.rs"; echo a > "$B/rust/guard/lib.rs"
 g init -q "$B" && g -C "$B" add -A && g -C "$B" commit -qm base
 binary() { # <whose> <its process-idents exit>: a karo-gate answering every other ask 0

@@ -32,6 +32,7 @@
 # unkept or unserved, and the log could not say which: 221 runs of it here (2026-12-21) never failed. It was `moved` (501 T25, `tool_store_open`).
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all
 
+declare -F branch_names > /dev/null || . "${BASH_SOURCE[0]%/*}/branches.sh"
 declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
 
 # tool_store_list <tree> <binary>: STORE_LIST, the keyed files from the tree's root, sorted; false for a binary with no crate here
@@ -169,7 +170,7 @@ tool_store_log() {
 tool_store_task() {
   local b
   b=$(git -C "$1" symbolic-ref --short -q HEAD 2>/dev/null) || b=
-  b=${b#task/}
+  branch_names "$1"; b=${b#"$BRANCH_TASK"/}
   printf '%s' "${b:--}"
 }
 

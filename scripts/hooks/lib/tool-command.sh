@@ -172,7 +172,8 @@ tools_builder_tree() {
   if [ -n "$TOOLS_COMMON" ] && [ "${1%/*}" = "$at" ]; then
     case ${1##*/} in coordinator|land|check|check-develop|review|tooling|pages|pages[0-9]*) ;; *) return 0 ;; esac
   fi
-  case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) return 0 ;; esac
+  branch_names "$1"
+  case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in "$BRANCH_TASK"/*) return 0 ;; esac
   return 1
 }
 
@@ -349,9 +350,9 @@ tools_beside() {
   shift
   TOOLS_BIN= TOOLS_OLDER= TOOLS_BESIDE_WHY="no task branch"
   tools_builder_tree "$tree" || return 1
-  TOOLS_BESIDE_WHY="HEAD off develop and staging"
-  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && { git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null \
-    || git -C "$tree" merge-base --is-ancestor HEAD refs/heads/staging 2>/dev/null; } || return 1
+  TOOLS_BESIDE_WHY="HEAD off develop and staging"; branch_names "$tree"
+  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && { git -C "$tree" merge-base --is-ancestor HEAD "refs/heads/$BRANCH_DEVELOP" 2>/dev/null \
+    || git -C "$tree" merge-base --is-ancestor HEAD "refs/heads/$BRANCH_STAGING" 2>/dev/null; } || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   TOOLS_BESIDE_WHY="stamp unwritable"
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$new" 2>/dev/null || return 1

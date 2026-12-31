@@ -80,7 +80,7 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      owes it no builder. One with a cut not made says so instead.
    - House style: hyphens only, American spellings, and the directory's own words where the FIX quotes them.
 4. **The cheap checks, then the hand-in.** `cd <TREE> && make process-refs IDENT=<IDENT> &&
-   ( export KARO_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; scripts/gates/karo-gate.sh check process-idents --of <IDENT> . &&
+   ( export KARO_DELTA_BASE="$(git merge-base HEAD "refs/heads/$(scripts/hooks/lib/branches.sh staging)")"; scripts/gates/karo-gate.sh check process-idents --of <IDENT> . &&
    scripts/gates/karo-gate.sh check house-style-delta . && scripts/gates/karo-gate.sh check md-size )` (the
    base: what `staging` holds was checked at its own hand-in, 511 T27); a red is the ident's own or in a file changed here, fixed and
    the checks run again; a line `passed over, another task's` is no red and wants nothing (500 T46).

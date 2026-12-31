@@ -98,6 +98,8 @@ TEXTS=("${BESIDE[@]}") ALL=("${CODE[@]}")
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 beside=${BASH_SOURCE[0]%/*}
 ours() { if [ -f "${top:-.}/scripts/gates/$1" ]; then echo "${top:-.}/scripts/gates/$1"; else echo "$beside/$1"; fi; }
+# (a copy of this script that stands alone, as a test lays it, reads a project that names no branch)
+BRANCH_DEVELOP=develop; . "$beside/../hooks/lib/branches.sh" 2> /dev/null || branch_names() { :; }
 aside() {
   local d
   while IFS= read -r d; do [ -z "$d" ] || { BESIDE+=("$d"); CODE+=(":(exclude)$d"); }; done <<< "$1"
@@ -211,7 +213,8 @@ base_of() {
 # revision named, which `--last` compares.
 both_of() {
   local seen=$1 develop from
-  develop=$(base_of refs/heads/develop) && from=$develop || return 1
+  branch_names "${top:-$PWD}"
+  develop=$(base_of "refs/heads/$BRANCH_DEVELOP") && from=$develop || return 1
   if [ -n "${2:-}" ]; then from=$develop$'\n'$(base_of "$2") || return 1; fi
   set -- "$(held "$seen" "${CODE[@]}")" "$(held "$seen" "${BESIDE[@]}")"$'\n'"$from" ${3:+"$(held "$seen" "${ALL[@]}")" "$(held "$seen" "${TEXTS[@]}")"$'\n'"$develop"}
   hashes "$@"

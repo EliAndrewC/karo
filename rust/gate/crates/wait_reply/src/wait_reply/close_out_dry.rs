@@ -273,6 +273,30 @@ fn a_fix_round_s_brief_refused_for_a_tree_waits_and_asks_again() {
     assert!(asked > 1 && asked < 40, "{asked}");
 }
 
+// The script the commands ask for the name of a branch, laid in the scratch tree `root`.
+fn reader_in(root: &std::path::Path) {
+    std::fs::create_dir_all(root.join("scripts/hooks/lib")).unwrap();
+    let text = include_str!("../../../../../../scripts/hooks/lib/branches.sh");
+    karo_gate_core::write_executable(&root.join("scripts/hooks/lib/branches.sh"), text);
+}
+
+// Catches a close-out that takes its base from a branch called `staging` in a project that calls it otherwise: the base would be empty, and
+// its checks would judge all that main lacks.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop.
+#[test]
+fn the_close_out_asks_the_project_for_staging_s_name() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let asked = "git merge-base HEAD \"refs/heads/$(scripts/hooks/lib/branches.sh staging)\"";
+    for (file, times) in [
+        (".claude/workflows/close-out.js", 2),
+        (".claude/agents/verdict-apply.md", 1),
+    ] {
+        let text = std::fs::read_to_string(root.join(file)).unwrap();
+        assert_eq!(text.matches(asked).count(), times, "{file}");
+        assert!(!text.contains("refs/heads/staging"), "{file}");
+    }
+}
+
 // Every defined type the script names must be one the Workflow guard lets the saved close-out dispatch (`CLOSE_OUT_TYPES` in
 // `rust/guard/session/src/guards/workflow_hooks.rs`), or the guard refuses the whole close-out. A script change naming a type the guard
 // does not admit fails here, in its builder's checks; the guard's whole verdict over this file is its own test,

@@ -17,7 +17,8 @@ old=${1:-} new=${2:-}
 [[ $old =~ ^0+$ ]] && exit 0 # a new worktree's first checkout
 mapfile -t at < <(git rev-parse --path-format=absolute --show-toplevel --git-dir 2>/dev/null)
 [[ ${at[0]:-} == */.worktrees/coordinator || -f ${at[1]:-}/karo-paperwork ]] || exit 0
-staging=refs/heads/staging left=refs/karo/left/
+. "${BASH_SOURCE[0]%/*}/../hooks/lib/branches.sh" 2>/dev/null && branch_names "${at[0]}"
+staging=refs/heads/${BRANCH_STAGING:-staging} left=refs/karo/left/
 git rev-parse -q --verify "$staging^{commit}" >/dev/null || exit 0
 git merge-base --is-ancestor "$old" "$new" && exit 0
 lacked=$(git cherry "$staging" "$old" 2>/dev/null | sed -n 's/^+ //p')

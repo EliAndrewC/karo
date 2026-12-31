@@ -42,6 +42,7 @@ trap lt_record EXIT
 tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/generated/make-targets.html|.tooling/logs/review-ledger|.tooling/logs/review-ledger/*|docs/process/[[:upper:]]*/*|rust/guard/guide/*|research/citation-rules.md|research/citation-rules/*|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
+. "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/branches.sh"; branch_names "$ROOT"
 # the tools' scripts: the tree's own where it holds the gates, else those beside this one - another project's tree holds none (S2838)
 TS=scripts; [ -d "$ROOT/scripts/gates" ] || TS=${LT_GATE%/gates/karo-gate.sh}
 # THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `karo-gate layout <name>`, asked in the tree):
@@ -75,7 +76,7 @@ steps_done() { # <outcome>
 git -C "$ROOT" fetch -q origin 2>/dev/null || true
 # feature 385 T91's lint first, in the clone (`python3 -m ruff check` on the .py files given), deleted by 449 T247
 # (`ask:449-T247-python-starts`): no Python is started for a landing, and no tracked .py file is left outside specs/ to land
-base=$(git -C "$ROOT" merge-base HEAD origin/main) || die "no merge base with origin/main"
+base=$(git -C "$ROOT" merge-base HEAD origin/$BRANCH_MAIN) || die "no merge base with origin/main"
 
 if [ "$#" -eq 0 ]; then
   eligible=$(git -C "$ROOT" diff --name-only "$base" HEAD | while read -r f; do tooling "$f" && printf '%s ' "$f"; done)
@@ -138,7 +139,7 @@ git -C "$ROOT" diff --binary "$base" HEAD -- "$@" > "$patch"
 
 [ -e "$WT" ] && die "$WT exists (a run that did not finish?) - remove it: git -C $ROOT worktree remove --force $WT"
 step prepare
-git -C "$ROOT" worktree add -q --detach "$WT" origin/main || die "cannot add the worktree at $WT"
+git -C "$ROOT" worktree add -q --detach "$WT" origin/$BRANCH_MAIN || die "cannot add the worktree at $WT"
 step worktree
 cleanup() { git -C "$ROOT" worktree remove --force "$WT" 2>/dev/null; rm -f "$patch"; }
 LT_FILES="$*"
@@ -155,12 +156,12 @@ trap 'cleanup; lt_record' EXIT
 # changed by no other session since, so the clone's side is the whole truth and is kept; a conflict in any other file refuses, as
 # before - another session's change is never overwritten. Returns 1 on such a conflict, the merge aborted.
 merge_main() {
-  git -C "$ROOT" merge -q --no-edit origin/main >/dev/null 2>&1 && return 0
+  git -C "$ROOT" merge -q --no-edit origin/$BRANCH_MAIN >/dev/null 2>&1 && return 0
   # stopped on a feature's archive alone (two ticks' parts numbered alike): finished by the archive's rule (464 T133)
   ( cd "$ROOT" && KARO_GATE_STALE_OK=1 "$TS/gates/karo-gate.sh" land --merge-archive ) && return 0
   local own="" other="" f
   for f in $(git -C "$ROOT" diff --name-only --diff-filter=U); do
-    case "$(git -C "$ROOT" log -1 --format=%s origin/main -- "$f")" in "Tooling from $(basename "$ROOT"),"*) own="$own $f" ;; *) other="$other $f" ;; esac
+    case "$(git -C "$ROOT" log -1 --format=%s origin/$BRANCH_MAIN -- "$f")" in "Tooling from $(basename "$ROOT"),"*) own="$own $f" ;; *) other="$other $f" ;; esac
   done
   if [ -n "$other" ] || [ -z "$own" ]; then
     git -C "$ROOT" merge --abort 2>/dev/null
@@ -182,7 +183,7 @@ if ! git -C "$WT" apply --index "$patch" 2>/dev/null; then
   fi
   printf 'land-tooling: main had moved under FILES - merged origin/main into the clone and took the patch again\n' >&2
   "$(dirname "${BASH_SOURCE[0]}")/gates/karo-gate.sh" log usage --tool land-tooling-merge --kind step --outcome changed 2>/dev/null || true  # feature 406 T03 (D162); 449 T129
-  base=$(git -C "$ROOT" merge-base HEAD origin/main) || die "no merge base with origin/main"
+  base=$(git -C "$ROOT" merge-base HEAD origin/$BRANCH_MAIN) || die "no merge base with origin/main"
   git -C "$ROOT" diff --binary "$base" HEAD -- "$@" > "$patch"
   [ -s "$patch" ] || die "FILES carry no change since main - nothing to land (main already has them)"
   git -C "$WT" reset -q --hard
@@ -276,7 +277,7 @@ if [ "$rc" -eq 0 ] || [ "$rc" -eq 3 ]; then tail -6 "$log"; else tail -25 "$log"
 LT_OUTCOME="landed"
 # ...AND MAIN MERGED BACK AT ONCE (the GM, 2026-10-30): the landing is fresh, so main's copy of each landed file and the clone's are
 # the same change and merge cleanly now - a later edit then builds on main's copy and never conflicts with it
-git -C "$ROOT" fetch -q origin main 2>/dev/null
+git -C "$ROOT" fetch -q origin "$BRANCH_MAIN" 2>/dev/null
 if merge_main; then
   printf 'land-tooling: landed %s on main, and merged main back into the clone.\n' "$*"
 else

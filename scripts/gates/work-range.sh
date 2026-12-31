@@ -6,8 +6,9 @@
 # Run: scripts/gates/work-range.sh   (in the tree; prints the range)
 # NAMES MAIN: the shell's helper
 set -uo pipefail
-if [ -n "${KARO_DELTA_BASE-unset}" ] && git rev-parse -q --verify refs/heads/develop >/dev/null; then
-  echo 'refs/heads/develop...HEAD'
+. "${BASH_SOURCE[0]%/*}/../hooks/lib/branches.sh"; branch_names
+if [ -n "${KARO_DELTA_BASE-unset}" ] && git rev-parse -q --verify "refs/heads/$BRANCH_DEVELOP" >/dev/null; then
+  echo "refs/heads/$BRANCH_DEVELOP...HEAD"
 else
-  echo 'origin/main...HEAD'
+  echo "origin/$BRANCH_MAIN...HEAD"
 fi

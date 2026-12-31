@@ -170,7 +170,7 @@ _quick:
 # so the two never differ. The delta is read from the tree's own start, as make builder-checks reads it: from develop's merge base, a
 # tree taken on staging's tip is red on the staged words of other tasks (29 of feature 510's, 2026-12-24).
 doc-checks:     ## [tests] make quick without its engine build: the text, size, ident, tree and derived-file checks, in seconds - what a light tree runs before its hand-in, as nothing compiles there (500 T35)
-	@g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; b="$${KARO_DELTA_BASE:-$$(KARO_GATE_AS_BUILT=1 "$$g" rust base)}" || b="$$(git merge-base HEAD develop)"; export KARO_DELTA_BASE="$$b"; \
+	@g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; b="$${KARO_DELTA_BASE:-$$(KARO_GATE_AS_BUILT=1 "$$g" rust base)}" || b="$$(git merge-base HEAD "$(BRANCH_DEVELOP)")"; export KARO_DELTA_BASE="$$b"; \
 	$(call TIMED,doc-checks,doc-checks,$(MAKE) --no-print-directory _doc-checks)
 	@printf '\n\033[1mdoc-checks: clean\033[0m\n'
 

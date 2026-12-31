@@ -57,6 +57,10 @@ done: export KARO_RUST_FRESH := $(if $(FULL),1,)
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 TOOLS_AT ?= $$(git rev-parse --show-toplevel)
 
+# The project's own name of `develop` (S3253), asked by the first recipe that uses it and kept for the rest of the run; the tools' own
+# where no reader of names stands, as in a test's copy of the make files alone.
+BRANCH_DEVELOP = $(eval BRANCH_DEVELOP := $(or $(shell "$(TOOLS_AT)/scripts/hooks/lib/branches.sh" develop 2>/dev/null),develop))$(BRANCH_DEVELOP)
+
 STATE_WRITE = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" state write
 
 # the logs the tools write and read, from the tree's top (`rust/guard/shared/text/src/logs_dir.rs` names each)

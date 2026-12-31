@@ -3297,6 +3297,10 @@
     },
     {
       "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
     },
     {

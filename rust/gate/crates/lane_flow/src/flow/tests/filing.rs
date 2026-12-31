@@ -266,6 +266,10 @@ const LIBS: &[(&str, &str)] = &[
         include_str!("../../../../../../../scripts/hooks/lib/tool-source.sh"),
     ),
     (
+        "scripts/hooks/lib/branches.sh",
+        include_str!("../../../../../../../scripts/hooks/lib/branches.sh"),
+    ),
+    (
         "scripts/hooks/lib/tool-refresh.sh",
         include_str!("../../../../../../../scripts/hooks/lib/tool-refresh.sh"),
     ),

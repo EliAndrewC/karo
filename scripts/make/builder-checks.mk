@@ -128,7 +128,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	there() { KARO_GATE_PRINT_FRESH=1 KARO_GATE_AS_BUILT=1 "$$g" "$$1"; }; \
 	e=$$(mktemp -d) || exit 1; there rust > "$$e/r" & there check > "$$e/h" & seen; wait; r=$$(cat "$$e/r"); h=$$(cat "$$e/h"); rm -rf "$$e"; \
 	ran() { p=$$(cat "$${1%/*}/commit" 2>/dev/null); git -C "$$top" rev-parse -q --verify "$${p:-HEAD}^{commit}" || echo HEAD; }; \
-	b="$$(q rust base)" || b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; export KARO_GATE_KEPT_SAID=1; \
+	b="$$(q rust base)" || b="$$(git rev-parse -q --verify "refs/heads/$(BRANCH_DEVELOP)" >/dev/null && git merge-base HEAD "$(BRANCH_DEVELOP)")"; export KARO_GATE_KEPT_SAID=1; \
 	asks_meets() { "$(TOOLS_AT)/scripts/gates/meets-staging.sh" refuse; [ $$? -ne 3 ]; }; \
 	asks_size() { q check md-size --base "$${b:-HEAD}"; }; \
 	asks_idents() { q check process-idents --delta "$$top"; c=$$?; \
@@ -166,4 +166,4 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 # under rust/ (`karo-gate check comment-form --tree`), and this rewrites those a change wrote - ALL=1 every `.rs` file under rust/,
 # a `//!` header running straight into code given a blank line after it: the workspace's one-time sweep.
 comment-form-fix: ## [static] rewrite each `///` or `//!` this tree's change wrote to `//` (the one Rust comment form, 477 T576), the base the hand-in's, else the tree's own start in the pool, else develop's merge base (490 T43); ALL=1 sweeps every .rs under rust/   [ALL=1]
-	@top="$$(git rev-parse --show-toplevel)"; g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; b="$$("$$g" rust base)" || b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; KARO_DELTA_BASE="$${KARO_DELTA_BASE:-$$b}" "$$g" check comment-form $(if $(filter 1,$(ALL)),--all,--fix) "$$top"
+	@top="$$(git rev-parse --show-toplevel)"; g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; b="$$("$$g" rust base)" || b="$$(git rev-parse -q --verify "refs/heads/$(BRANCH_DEVELOP)" >/dev/null && git merge-base HEAD "$(BRANCH_DEVELOP)")"; KARO_DELTA_BASE="$${KARO_DELTA_BASE:-$$b}" "$$g" check comment-form $(if $(filter 1,$(ALL)),--all,--fix) "$$top"

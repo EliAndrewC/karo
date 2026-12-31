@@ -3,7 +3,7 @@
 # The suites fan out in parallel. A suite that turns out to race is serialized, never retried: a retry hides the race.
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier, CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion
 hooks-changed:  ## [tests] the correctness tier's hook suites (461 T182; the GM 2026-11-29: "if we do change a hook, then we should rerun the tests for that specific hook ... we certainly don't need to run all 72 every time"): make hooks-test HOOKS_OWN=develop, only the suites whose hook's own sources (its module, script, suite and fixtures) changed since develop, without the guard-messages step (462 T603); every suite and the guard-messages step run in the full make hooks-test, at make done and the develop-to-main promotion
-hooks-changed: HOOKS_OWN = develop
+hooks-changed: HOOKS_OWN = $(BRANCH_DEVELOP)
 hooks-changed: hooks-test
 
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named

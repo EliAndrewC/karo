@@ -148,6 +148,7 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/staging_start.rs",
     "rust/guard/shared/os/src/work_base.rs",
     "rust/guard/shared/os/src/work_base/tests.rs",
+    "rust/guard/shared/project/src/text/tests/shell.rs",
     "rust/guard/shared/queue/src/builder_queue/staging_start.rs",
     "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/tool_wait.rs",
@@ -795,6 +796,10 @@
     {
       "file": "rust/guard/shared/os/src/work_base/tests.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/guard/shared/project/src/text/tests/shell.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/staging_start.rs",

@@ -10,7 +10,8 @@ at=$(cd "${BASH_SOURCE[0]%/*}/../.." && pwd) || exit 0
 main=$at
 [ ! -r "$at/main-checkout" ] || read -r main < "$at/main-checkout"
 common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
-list=$(git -C "$main" show refs/heads/develop:.settings/project/projects.toml 2>/dev/null) || exit 0
+. "$at/scripts/hooks/lib/branches.sh"; branch_names "$main"
+list=$(git -C "$main" show "refs/heads/$BRANCH_DEVELOP:.settings/project/projects.toml" 2>/dev/null) || exit 0
 awk -F'"' -v place="${common%/.git}" '
   /^shared[ \t]*=/ { shared = $2 }
   /^path[ \t]*=/ && $2 == place { found = 1 }

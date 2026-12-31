@@ -200,6 +200,7 @@ mod e2e {
     fn the_run_s_own_filings_are_asked_of_the_gate() {
         let d = scratch("close-out-own-filings");
         let at: &Path = &d;
+        super::super::reader_in(at);
         let standalone = "specs/open/standalone-tasks";
         git(at, &["init", "-q", "-b", "staging"]);
         put(at, &format!("{standalone}/S1.md"), "before\n");

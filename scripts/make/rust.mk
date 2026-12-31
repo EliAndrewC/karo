@@ -18,11 +18,11 @@ crate-users:     ## [project] how many crates of rust/ are built on each crate n
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace crate-users $(CRATE)
 
 rust-changed:    ## [tests] the correctness tier's Rust tests (461 T188; the GM 2026-11-29: "That feels like something that could come later in develop to main unless we have good reason to believe we're likely to have frequent downstream problems based on real precedent"): make rust-test RUST_OWN=develop, only the crates whose own files (their sources, a workspace manifest, a declared read, a file they compile in) changed since develop, and of the crates built on them those alone that name a public item the change altered (S1991); every crate runs at the develop-to-main promotion
-rust-changed: RUST_OWN = develop
+rust-changed: RUST_OWN = $(BRANCH_DEVELOP)
 rust-changed: rust-test
 
 lint-changed:    ## [tests] the correctness tier's lint (464 T101: lane-26, -27, -29 and -30 each reached develop with a lint red the tier never ran, and turned their batch red at the landing; since 464 T153 its red is REPORTED on the run and moved lines, never ejected, the develop-to-main batch's one fix-up mending it): karo-gate rust lint --own develop, clippy over only the crates whose own files changed since develop - 462 T609's own-crate lint, the landing tier's LINT_OWN - the crates built on them not linted, each crate once; the rest of make static stays at the landing tier
-	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust lint --own develop
+	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust lint --own "$(BRANCH_DEVELOP)"
 
 rust-test:       ## [project] cargo test over the Rust phases' crates (or CRATE=<dir>), in the shared target directory - a bare cargo is refused like a bare pytest (feature 444 T17); only the crates whose sources, test binary or declared reads moved since their last green run, the rest's result reused (449 T93); ONLY= hands its words to the test binaries as name filters, a builder's run of the tests its change reaches, kept as no crate's green (451 T435) but as its own, the same words on the same code not run again (489 T61); RUST_OWN=<rev> tests only the crates whose own files changed since its merge base with HEAD, not the crates built on them (461 T188); AGAIN= runs the tests of CRATE= it names, by their whole names, one at a time and once, and says of each whether it passed, failed or is not there (525 T05)   [CRATE=tests/fixtures/rust/fixture] [ONLY="<module::path> ..."] [AGAIN="<test>,<test>"] [RUST_OWN=<rev>] [FRESH=1 REASON="..."]
 	$(FRESH_ESCAPE)

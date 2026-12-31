@@ -20,8 +20,8 @@ set -uo pipefail
 # running_good <clone> <commit>: true where that build may run; RUNNING_WHY says what is wrong with it
 running_good() {
   local at=$TOOLS/good.$2
-  RUNNING_WHY= TOOLS_WHY=
-  if ! git -C "$1" merge-base --is-ancestor "$2" refs/heads/develop 2>/dev/null; then RUNNING_WHY="is not on develop, so it passed no promotion"
+  RUNNING_WHY= TOOLS_WHY=; branch_names "$1"
+  if ! git -C "$1" merge-base --is-ancestor "$2" "refs/heads/$BRANCH_DEVELOP" 2>/dev/null; then RUNNING_WHY="is not on develop, so it passed no promotion"
   elif ! tools_kept "$2"; then RUNNING_WHY="has no kept build"
   elif [ ! -e "$at/main-checkout" ]; then RUNNING_WHY="was kept without its hooks' scripts"
   else tools_passes "$at" 9>&-; RUNNING_WHY=$TOOLS_WHY; fi
@@ -31,7 +31,7 @@ running_good() {
 # running_say <clone>: the build that runs, the newest good one, and the kept ones it may be moved to
 running_say() {
   local run new d sha
-  tools_run; tools_first "$TOOLS_RUN/commit"; run=$TOOLS_LINE; tools_first "$TOOLS/good/commit"; new=$TOOLS_LINE
+  branch_names "$1"; tools_run; tools_first "$TOOLS_RUN/commit"; run=$TOOLS_LINE; tools_first "$TOOLS/good/commit"; new=$TOOLS_LINE
   [ -n "$run" ] || { echo "running-build: no build is kept in $TOOLS"; return 1; }
   if [ "$TOOLS_RUN" = "$TOOLS/good" ]; then
     echo "running-build: ${run:0:10}, develop's newest good build; none is named, so it follows develop"
@@ -47,7 +47,7 @@ running_say() {
   fi
   while IFS= read -r d; do
     sha=${d%/}; sha=${sha##*/good.}
-    [ -e "$d/main-checkout" ] && [ "$sha" != "$run" ] && git -C "$1" merge-base --is-ancestor "$sha" refs/heads/develop 2>/dev/null \
+    [ -e "$d/main-checkout" ] && [ "$sha" != "$run" ] && git -C "$1" merge-base --is-ancestor "$sha" "refs/heads/$BRANCH_DEVELOP" 2>/dev/null \
       && echo "kept: $(git -C "$1" log -1 --format='%h %cI' --abbrev=10 "$sha")"
   done < <(ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
   running_failed
@@ -62,8 +62,9 @@ running_failed() {
   local p b on failed
   for p in "$TOOLS"/projects/*/clone; do
     tools_first "$p"; p=$TOOLS_LINE
-    [ -n "$p" ] && git -C "$p" rev-parse -q --verify refs/heads/develop > /dev/null 2>&1 || continue
-    tools_side_of "$p"; tools_side_names "$p" refs/heads/develop; failed=()
+    branch_names "$p"
+    [ -n "$p" ] && git -C "$p" rev-parse -q --verify "refs/heads/$BRANCH_DEVELOP" > /dev/null 2>&1 || continue
+    tools_side_of "$p"; tools_side_names "$p" "refs/heads/$BRANCH_DEVELOP"; failed=()
     for b in "${SIDE_NAMES[@]}"; do
       [ -e "$SIDE_AT/failed.$b" ] || continue
       tools_first "$SIDE_AT/failed-base.$b"; on=${TOOLS_LINE:0:10}; failed+=("$b on $on")
@@ -73,7 +74,7 @@ running_failed() {
 }
 
 # running_alone <clone>: true where develop's list of projects names no other one as worked; a list that is missing says nothing, so false
-running_alone() { grep -qE '^other[[:space:]]*=[[:space:]]*""' <<< "$(git -C "$1" show refs/heads/develop:.settings/project/projects.toml 2>/dev/null)"; }
+running_alone() { branch_names "$1"; grep -qE '^other[[:space:]]*=[[:space:]]*""' <<< "$(git -C "$1" show "refs/heads/$BRANCH_DEVELOP:.settings/project/projects.toml" 2>/dev/null)"; }
 
 # running_follow <clone>: the running build moved to develop's newest good one, where it is to follow (the header). The sources of the builds that
 # are neither it nor the one before go, 100 MB each and a move every few minutes

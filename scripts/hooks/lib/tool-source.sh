@@ -104,6 +104,7 @@ tools_untested() {
     }'
 }
 
+. "${BASH_SOURCE[0]%/*}/branches.sh"
 . "${BASH_SOURCE[0]%/*}/tool-refresh.sh"
 . "${BASH_SOURCE[0]%/*}/tool-command.sh"
 
@@ -178,9 +179,9 @@ tools_ref() {
 }
 
 # PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
-# tools_develop <clone>: TOOLS_WANT, the tip of the clone's `refs/heads/develop` (loose, else packed); empty where it has none, and by nothing
+# tools_develop <clone>: TOOLS_WANT, the tip of the clone's `refs/heads/develop`, by its project's name for it (loose, else packed); empty where it has none, and by nothing
 # else: no setting turns the tools off (S2147). Read with no process started: the gate's every call in the clone asks it.
-tools_develop() { tools_ref "$1" develop; TOOLS_WANT=$TOOLS_REF; }
+tools_develop() { branch_names "$1"; tools_ref "$1" "$BRANCH_DEVELOP"; TOOLS_WANT=$TOOLS_REF; }
 
 # tools_run: TOOLS_RUN, the build that hooks and commands run: the running one where `make running-build` named one (tool-running.sh), else the
 # newest good one
@@ -553,7 +554,8 @@ tools_which() {
 # tools_side_mine <tree> <ask>: true where the builder's tree <tree> builds its own copy of a program kept in a place of its own (SIDE_PATHS,
 # its code): it asks for that, it holds work of its own on the program, or develop does not hold the program yet, so no kept one is to wait for (F532.T24)
 tools_side_mine() {
-  [ "$2" = own ] || ! git -C "$1" cat-file -e "develop:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null \
+  branch_names "$1"
+  [ "$2" = own ] || ! git -C "$1" cat-file -e "$BRANCH_DEVELOP:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null \
     || tools_own_work "$1" "${SIDE_PATHS[@]}" ':(exclude)*tests*' ':(exclude)*.md'
 }
 

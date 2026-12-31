@@ -100,6 +100,7 @@
     "rust/gate/crates/reviews/src/reviews/clone_kept/tests.rs",
     "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
     "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs",
+    "rust/guard/shared/project/src/text/tests/shell.rs",
     "scripts/CLAUDE.md",
     "scripts/git-hooks/post-checkout",
     "tests/hooks/test-post-checkout.sh"
@@ -426,6 +427,10 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded"
+    },
+    {
+      "file": "rust/guard/shared/project/src/text/tests/shell.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
     },
     {
       "file": "scripts/git-hooks/post-checkout",

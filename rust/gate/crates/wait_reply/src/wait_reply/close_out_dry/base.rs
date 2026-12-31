@@ -88,6 +88,11 @@ fn a_close_out_s_checks_read_what_staging_lacks() {
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     let gate = root.join("scripts/gates/karo-gate.sh");
     karo_gate_core::write_executable(&gate, "#!/bin/sh\necho \"$2 $KARO_DELTA_BASE\"\n");
+    // a project that calls its `staging` otherwise
+    super::reader_in(root);
+    std::fs::create_dir_all(root.join(".settings/project")).unwrap();
+    let names = "[branches]\nstaging = \"next\"\n";
+    std::fs::write(root.join(".settings/project/names.toml"), names).unwrap();
     let commit = || {
         git(root, &["commit", "-q", "--allow-empty", "-m", "more"]);
         git(root, &["rev-parse", "HEAD"])
@@ -106,7 +111,7 @@ fn a_close_out_s_checks_read_what_staging_lacks() {
         assert_eq!(asked(root, command), told(""), "{command}");
     }
     let staging = commit();
-    git(root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(root, &["update-ref", "refs/heads/next", "HEAD"]);
     commit();
     for command in &commands {
         assert_eq!(asked(root, command), told(&staging), "{command}");
