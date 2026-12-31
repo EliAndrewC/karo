@@ -98,3 +98,13 @@
 - **Taken**: below the soft cap, follow-ups and fixes are added without asking; above it the GM names each task (`soft_cap_starts_nothing`). S3135 withdrawn.
 - **Rejected**: `make designate ADD=` refused without the GM's words.
 - **Reopens**: a task added below the cap that the GM did not want.
+
+## A held-off task's tree with nothing changed in it is freed though its report asks the session something (2026-12-30, S3194, `too_early_held_off`)
+
+- **Weighed**: a further attempt after S2934, not enough because it kept the tree for a report that asks: `standalone-S3182.md` asked for a claims round,
+  so light1 stayed held with nothing in it while its task waited for 532 T28. **The cause**: `ended` in `dispatch/run.rs` freed only where nothing was owed. The reading of
+  `NOT met` the task guessed at was not it: S3182's `run-early` move had no `built` field (`lane.jsonl`, 2026-12-31T03:30:00Z).
+- **Taken**: the tree is asked whatever the report says or asks. The ask still wakes the session, from the report and the lane's log, and both
+  outlive the tree.
+- **Rejected**: the STATE's words read otherwise: they were read rightly. S2934's exception kept for the answer to be taken up in the tree: an unchanged tree holds nothing a new one lacks.
+- **Reopens**: a session or a builder that needed something of a tree so freed.

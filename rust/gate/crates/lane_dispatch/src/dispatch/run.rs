@@ -276,8 +276,9 @@ fn ended_until(
         let early = !turned && early::held(common, name, text.as_deref());
         // one held off that asks nothing is left to its hold: its end wakes no one
         owed = owed.filter(|_| !(early && text.as_deref().is_some_and(asks::nothing_asked)));
+        // the tree is asked, not the report: one with nothing changed goes back though its end still asks the session something (S3194)
         // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
-        let freed = if early && owed.is_none() {
+        let freed = if early {
             early::freed(common, now, d)
         } else {
             String::new()
@@ -322,7 +323,7 @@ fn ended_until(
             (None, None) if early => format!("lane: the runner's run-list builder for {name} stopped and its task is held off (make pool-hold lists it){freed}, nothing owed{noted} (its report {report}{reaped})"),
             (None, None) => format!("lane: the runner's run-list builder for {name} handed in, nothing owed{noted} (its report {report}{reaped})"),
             (Some(o), _) => format!(
-                "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {tree}{reaped})",
+                "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {tree}{freed}{reaped})",
                 outputs(out)
             ),
         };

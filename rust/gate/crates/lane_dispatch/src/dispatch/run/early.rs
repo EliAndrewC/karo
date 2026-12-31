@@ -46,7 +46,7 @@ pub fn held(common: &Path, name: &str, text: Option<&str>) -> bool {
     log::append(common, &written, moves::MOVE, &mv).is_ok()
 }
 
-// The tree of dispatch line `d`, whose builder's end left its task held off and asks nothing, freed where nothing is changed in it: what the
+// The tree of dispatch line `d`, whose builder's end left its task held off, freed where nothing is changed in it: what the
 // end's line says of it, "" where the tree stays held. Kept, it stood for as long as the hold with nobody in it (S2931's light1, held to
 // 2027-01-01), and the status line named it as waiting. The hold is the task's and stands without its tree.
 #[must_use]

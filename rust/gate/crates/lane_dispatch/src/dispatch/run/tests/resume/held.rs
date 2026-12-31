@@ -242,3 +242,40 @@ fn a_task_of_a_held_category_is_not_started_again_unless_its_hold_goes_on() {
         }
     }
 }
+
+// Would catch a tree with nothing changed in it kept for a task held off, its report saying `NOT met` and asking the session
+// something (S3182's light1); and one with work in it given back.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_held_off_task_keeps_its_tree_only_where_there_is_work_in_it() {
+    let state =
+        "477 T16 stopped before building, NOT met: 34 rows; nothing handed in, until S9 lands";
+    for (tag, work) in [("s3194-clean", false), ("s3194-work", true)] {
+        let h = held(tag, state);
+        git(&h.tree, &["init", "-q"]);
+        git(
+            &h.tree,
+            &[
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                "base",
+            ],
+        );
+        git(&h.tree, &["branch", "-f", "staging"]);
+        if work {
+            std::fs::write(h.tree.join("new.rs"), "fn f() {}\n").unwrap();
+        }
+        let _ = swept(&h);
+        let w = woke(&h.common);
+        assert_eq!(w.len(), 1, "{tag}: {w:?}");
+        let given_back = w[0].contains("its tree freed with nothing changed in it")
+            || w[0].contains("its tree unchanged and still held (");
+        assert_eq!(given_back, !work, "{tag}: {w:?}");
+    }
+}
