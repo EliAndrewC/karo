@@ -683,6 +683,8 @@ is "gate first: and it says so no more once it ended" free "$(mark_of token-want
 release; echo off > "$SLOTS/gate-first"; fresh; : > "$JOBSLOG"; hold token-0 token-1 token-2 token-3 token-5 token-6 token-7
 ( PROBE_GROW=1 PROBE_TOKEN=5 lent "$B/scripts/gates/karo-gate.sh" x > /dev/null 2>&1 ) & gatew=$!
 sleep 1
+# looked at till it is free: the build asks for others' marks by locking this one an instant, and one look can meet that; its own would stay
+for _ in $(seq 20); do [ "$(mark_of token-want-gate-more)" = free ] && break; sleep 0.05; done
 is "gate first, off: a builder's gate build marks nothing" free "$(mark_of token-want-gate-more)"
 kill "$HELD_token_5"; wait "$gatew"; rm -f "$SLOTS/gate-first"
 release
