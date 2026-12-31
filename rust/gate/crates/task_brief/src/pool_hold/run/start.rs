@@ -6,7 +6,9 @@
 // THE NAME IS THE GO: each one's `make pool-hold` hold is lifted, and it is taken into the designated work or the run list where one stands,
 // since the ranking offers nothing outside those. What a named task waits on is not started with it, only said: he named what is to run.
 //
-// Refused with no pause of the soft cap: with none the ranking starts tasks itself, and a pause for another reason is the GM's own stop.
+// WITH NO PAUSE the same words put the tasks at the front of the queue in the order given, as `make prioritize` does, marked with the GM's words
+// ([`put_first`]); the lane's after-step then starts each that a free builder can take and says of each what became of it
+// (`karo_gate_lane_dispatch::dispatch::run::named::by_the_gm`). A pause for another reason is the GM's own stop, and refuses.
 
 use std::path::Path;
 
@@ -17,6 +19,7 @@ use karo_queue::builder_queue::light::Lights;
 use karo_queue::builder_queue::policy;
 use karo_queue::builder_queue::policy::run::{left_out, left_research, mark, Mark};
 
+use crate::builder_brief::offered;
 use crate::builder_tree::{log_in, pool, refused, Pool};
 use crate::reply;
 
@@ -42,7 +45,7 @@ pub fn run(cwd: &Path, (words, gm, clear): (&str, &str, bool), utc: &str) -> Rep
         if words.trim().is_empty() {
             return Ok(listed(&p));
         }
-        started(&p, words, gm.trim(), utc)
+        started(&p, cwd, words, gm.trim(), utc)
     });
     match done {
         Ok(out) => reply(out, String::new(), 0),
@@ -62,8 +65,8 @@ fn listed(p: &Pool) -> String {
 // The tasks `words` started at `utc`: what is said of them.
 //
 // # Errors
-// Why none is: a word that names no open task, no words of the GM's, no pause of the soft cap, or a record that cannot be written.
-fn started(p: &Pool, words: &str, gm: &str, utc: &str) -> Result<String, String> {
+// Why none is: a word that names no open task, no words of the GM's, the GM's own pause, or a record that cannot be written.
+fn started(p: &Pool, cwd: &Path, words: &str, gm: &str, utc: &str) -> Result<String, String> {
     let names = pool_hold::parse(words)?;
     for n in &names {
         if !n.contains(' ') {
@@ -81,12 +84,19 @@ fn started(p: &Pool, words: &str, gm: &str, utc: &str) -> Result<String, String>
     }
     if gm.is_empty() {
         return Err(
-            "GM=\"<his words>\" is missing: only the GM starts work past the cap".to_owned(),
+            "GM=\"<his words>\" is missing: only the GM starts work past the cap or the queue"
+                .to_owned(),
         );
     }
-    // the pause first: with none to start them under, no hold is lifted and no list changed
-    let all = start::change(&p.common, &|to| add(to, &names))
-        .map_err(|e| format!("{e} (with no pause make prioritize puts a task first; a pause for another reason is the GM's own stop)"))?;
+    if pool_hold::paused(&p.common).is_none() {
+        return put_first(p, cwd, &names, gm, utc);
+    }
+    // the pause first: under another than the soft cap's, no hold is lifted and no list changed
+    let all = start::change(&p.common, &|to| add(to, &names)).map_err(|e| {
+        format!(
+            "{e} (a pause for another reason is the GM's own stop, which make pool-resume ends)"
+        )
+    })?;
     let mut out = String::new();
     let lifted = pool_hold::clear(&p.common, &names, "make pool-start")?;
     if !lifted.is_empty() {
@@ -105,6 +115,43 @@ fn started(p: &Pool, words: &str, gm: &str, utc: &str) -> Result<String, String>
         &serde_json::json!({"utc": utc, "event": "pool-start", "names": names, "gm": gm}),
     );
     Ok(out + &said(p, &all))
+}
+
+// `names` put at the front of `p`'s queue in the order given, no pause standing: what `make prioritize` says of each.
+//
+// # Errors
+// A record that cannot be written, or a name `make prioritize` refuses.
+fn put_first(
+    p: &Pool,
+    cwd: &Path,
+    names: &[String],
+    gm: &str,
+    utc: &str,
+) -> Result<String, String> {
+    // marked before any is put: his own stand ahead of the rest, the last put first
+    for n in names {
+        pool_hold::named::set(&p.common, n, gm, utc)?;
+    }
+    if designated::read(&p.common).is_some() {
+        taken_in(p, names, utc)?;
+    }
+    let mut out = String::new();
+    for (key, task) in names.iter().rev().filter_map(|n| n.split_once(' ')) {
+        let put = super::prioritize::run(cwd, (task, key, false), utc);
+        if put.code != 0 {
+            return Err(put.stderr.trim_end().to_owned());
+        }
+        out += &put.stdout;
+    }
+    log_in(
+        &p.common,
+        &serde_json::json!({"utc": utc, "event": "pool-start", "names": names, "gm": gm}),
+    );
+    let all = names.join(", ");
+    Ok(out
+        + &format!(
+            "pool-start: no pause stands - at the front of the queue, in this order: {all}\n"
+        ))
 }
 
 // `names` added to `to`, each once.
@@ -144,8 +191,8 @@ fn taken_in(p: &Pool, names: &[String], utc: &str) -> Result<(), String> {
 
 // Why the lane's runner would start `name` in no tree though the ranking offers it: its walk (`offer.rs` of the runner's crate) leaves research
 // with no list naming it and a task that only ticks others, and starts nothing where the session dispatches. None where it would.
-fn runner_leaves(p: &Pool, lights: &Lights, name: &str) -> Option<&'static str> {
-    let run = pool_hold::run::dispatching(&p.common).filter(|_| tiers::run_dispatches(&p.common));
+fn runner_leaves(common: &Path, lights: &Lights, name: &str) -> Option<&'static str> {
+    let run = pool_hold::run::dispatching(common).filter(|_| tiers::run_dispatches(common));
     let Some(run) = run else {
         return Some("the session hands tasks out, not the runner (make tiers, run-dispatch) - make builder-brief starts it");
     };
@@ -159,20 +206,38 @@ fn runner_leaves(p: &Pool, lights: &Lights, name: &str) -> Option<&'static str> 
         .then_some("it only ticks other tasks - make tick does it")
 }
 
+// Why each of `names` cannot start now: the ranking of `clone` leaves it out, the runner's walk does, its brief would refuse it as built already,
+// or every handout is refused for the clone itself. None of one that waits for a free builder alone.
+#[must_use]
+pub fn kept_back(clone: &Path, common: &Path, names: &[String]) -> Vec<Option<String>> {
+    let r = policy::ranked(clone, "");
+    let lights = Lights::at(clone, common, tiers::lights(common));
+    let staged = karo_os::work_base::tiered(common);
+    let mut specs = std::collections::BTreeMap::new();
+    let mut built = |n: &String| {
+        let (key, task) = n.split_once(' ')?;
+        offered::built(clone, common, key, &[task.to_owned()], staged, &mut specs)
+    };
+    let every = karo_lane::clone_refused::standing(common).map(|r| r.take());
+    let why = |n: &String| {
+        let not = left_out(&r, n).map(|why| format!("not offered now: {why}"));
+        let left =
+            || runner_leaves(common, &lights, n).map(|why| format!("not started by this: {why}"));
+        not.or_else(left)
+            .or_else(|| built(n))
+            .or_else(|| every.clone())
+    };
+    names.iter().map(why).collect()
+}
+
 // Each of `names` with whether the ranking offers it and the runner takes it, and why not.
 fn said(p: &Pool, names: &[String]) -> String {
-    let r = policy::ranked(&p.clone, "");
-    let lights = Lights::at(&p.clone, &p.common, tiers::lights(&p.common));
     let mut out = "pool-start: started under the weekly soft cap's pause, and nothing else but the lane's repairs (make pool-start CLEAR=1 takes them off, the pause's end does too):\n".to_owned();
-    for n in names {
+    for (n, not) in names.iter().zip(kept_back(&p.clone, &p.common, names)) {
         let why = if mark(&p.clone, n) == Mark::Ticked {
             "done".to_owned()
         } else {
-            let not = left_out(&r, n).map(|why| format!("not offered now: {why}"));
-            let left =
-                || runner_leaves(p, &lights, n).map(|why| format!("not started by this: {why}"));
-            not.or_else(left)
-                .unwrap_or_else(|| "the runner starts it as a tree is free".to_owned())
+            not.unwrap_or_else(|| "the runner starts it as a tree is free".to_owned())
         };
         out += &format!("pool-start:   {n} - {why}\n");
     }

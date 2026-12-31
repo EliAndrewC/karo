@@ -20,27 +20,44 @@ use crate::runner;
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 #[must_use]
 pub fn after_verb(verb: &str, done: Reply, cwd: &Path, exe: &Path) -> Reply {
-    after_in(verb, done, exe, &Programs(cwd))
+    let env = |k: &str| std::env::var(k).ok();
+    after_in(verb, done, exe, (&Programs(cwd), &env))
 }
 
-// [`after_verb`] in the clone `asks` names.
-fn after_in(verb: &str, mut done: Reply, exe: &Path, asks: &dyn Asks) -> Reply {
+// [`after_verb`] in the clone `asks` names, the verb's own words read from `env`. A `pool-start` with no pause standing starts its tasks here, and
+// says what became of each on the last lines.
+fn after_in(
+    verb: &str,
+    mut done: Reply,
+    exe: &Path,
+    (asks, env): (&dyn Asks, &dyn Fn(&str) -> Option<String>),
+) -> Reply {
     if !["pool-run", "pool-start", "designate"].contains(&verb) || done.code != 0 {
         return done;
     }
     let Ok(Some(common)) = asks.clone_dir() else {
         return done;
     };
+    let word = |k: &str| env(k).filter(|_| verb == "pool-start").unwrap_or_default();
+    let names = karo_lane::pool_hold::parse(&word("POOL_START_TASKS")).unwrap_or_default();
+    let mut each = String::new();
+    if !names.is_empty() && karo_lane::pool_hold::paused(&common).is_none() {
+        let now = karo_gate_core::record::repo::utc_now();
+        let gm = word("POOL_START_GM");
+        each = crate::dispatch::run::named::by_the_gm(&common, env, &now, (&names, &gm));
+    }
     if !(karo_lane::tiers::run_dispatches(&common)
         // a pause that stands beside designated work keeps it unworked, so it starts no runner
         && (verb != "designate" || karo_lane::pool_hold::paused(&common).is_none())
         && (verb == "pool-start" || karo_lane::pool_hold::run::read(&common).is_some()))
     {
+        done.stdout += &each;
         return done;
     }
     let exe = runner::runner_exe(&common, exe);
     let started = runner::start(&common, &exe, "setsid", START_WAIT_S);
     done.stdout += &started.stdout;
+    done.stdout += &each;
     done.stderr += &started.stderr;
     done
 }

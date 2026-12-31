@@ -1,0 +1,5 @@
+# S3411: this task's test kept at 10 ms or more. Milliseconds: the run of make builder-checks, 2026-12-31.
+test	crate	status	ms	why
+flow::tests::start_named::each_named_task_a_free_builder_can_take_starts_and_the_rest_say_why_not	karo_gate_lane_flow	kept	360	the command is asked five times over one described repository, each a ranking and a place on the list; only the stand-in shell of three briefs is a program
+pool_hold::run::start::tests::with_no_pause_the_tasks_go_to_the_front_of_the_queue_in_the_order_given	karo_gate_task_brief	kept	21	four asks over one described repository, each a write of the list read back; no program is started
+pool_hold::run::start::tests::a_task_built_already_and_a_clone_refused_every_handout_each_say_so	karo_gate_task_brief	kept	14	two rankings of one described repository; no program is started

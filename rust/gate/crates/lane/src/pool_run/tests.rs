@@ -35,11 +35,20 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
         stderr: String::new(),
         code: 0,
     };
-    let ask = |verb: &str, done| super::after_in(verb, done, &exe, &Told(t.path()));
+    let ask = |verb: &str, done| super::after_in(verb, done, &exe, (&Told(t.path()), &|_| None));
     run_list(&common, &["477 T416"], "u");
-    // the knob's default: the session dispatches, so no runner is started for the list
+    // the knob's default: the session dispatches, so no runner is started for the list, and a task named is said not to start
+    let words = |k: &str| (k == "POOL_START_TASKS").then(|| "477 T416".to_owned());
+    let named = super::after_in("pool-start", ok(), &exe, (&Told(t.path()), &words)).stdout;
+    assert!(named.contains("477 T416 - not started"), "{named}");
     assert_eq!(ask("pool-run", ok()), ok());
     set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
+    // a pool-start with no pause says of each task it names what became of it, on the last line
+    let named = super::after_in("pool-start", ok(), &exe, (&Told(t.path()), &words)).stdout;
+    let last = named.lines().last().unwrap();
+    let held = last.starts_with("pool-start: 477 T416 - not started");
+    assert!(held, "{named}");
+    assert_eq!(crate::runner::stop(&common, true, 5.0).code, 0);
     // another verb, or a refused pool-run, starts nothing
     assert_eq!(ask("pool-pause", ok()), ok());
     let refused = || karo_gate_core::Reply { code: 2, ..ok() };

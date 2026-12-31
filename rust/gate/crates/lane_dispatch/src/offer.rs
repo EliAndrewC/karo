@@ -162,6 +162,12 @@ pub fn free_verdict_at(
     Some(on_ground(walk))
 }
 
+// [`free_verdict`] over what `back` lets through, with no pick above it named as ground: a brief of a task the GM named is not ranked.
+#[must_use]
+pub fn named_verdict(common: &Path, back: &dyn Fn(&handout::Pick) -> bool) -> Option<Verdict> {
+    free_walk(common, Some(back), karo_lane::tiers::lights(common), false).map(|w| w.verdict)
+}
+
 // The verdict of the runner's `walk`, its pick [`grounded`] below the picks passed over without a handout refusal, if any: those the
 // runner holds back, or built already. Every one is named, since the brief asks after the first of the pick's own set, a light tree's
 // or a Rust one's.

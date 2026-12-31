@@ -1,3 +1,13 @@
+## Tasks the GM names started with no pause too (2026-12-31, S3411, `soft_cap_starts_nothing`)
+
+- **Weighed**: a further attempt after S3088, not enough because a case was left: `make pool-start` refused with no pause standing. At 23:24Z that day
+  the session had told the GM that S3408 and S3400 were starting, and S3400 was not.
+- **Taken**: with no pause, `make prioritize`'s place for each name, then the runner's own walk over those names alone, its starts waited for, so the
+  last lines say what happened and not what should.
+- **Rejected**: `make builders-start`'s way, which briefs without asking what can start: a full pool refuses the brief, and the refusal holds the
+  task back for a minute, in which a freed place goes to another. The wait left to the runner's next pass: nothing could then be said of each task.
+- **Reopens**: a task said to be started that has no builder, or one left whose stated wait was not what held it.
+
 ## A new critical bug joins the designated work by itself (2026-12-31, S3220, `designated_only`)
 
 - **Weighed**: a first attempt at bugs that are no showstopper; 531 T01 took in showstoppers alone and `status_line_bug_next` those of one label.

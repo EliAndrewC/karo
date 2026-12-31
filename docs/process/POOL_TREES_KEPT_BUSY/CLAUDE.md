@@ -31,7 +31,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `pause_silences`: under `make pool-pause` no pick is offered and each filing is held until its end.
 - `soft_cap_starts_nothing`: at the login's weekly soft cap the runner writes the pool's pause itself and briefs no new task; builders at
   work, their resumes, repairs, fix-ups and batches go on, and `make pool-start TASKS= GM=` starts the tasks the GM names and nothing else,
-  until the pause ends.
+  until the pause ends. With no pause the same command puts them at the front of the queue in the order given, starts at once each that a free
+  builder can take, and says of each which tree it is in or what it waits for. Under the GM's own pause it is refused.
 - `run_list`: under `make pool-run` only its tasks, in order (`BUILDER_SCHEDULING_POLICY.rank_order`), and any owed lane repair are picks. A filing is held until its end, a close-out's fix round
   too, since its own brief takes it; the session's other tooling or bug filings and `FOLLOW`'s joins go onto the list.
   Each change of the priority's names first logs the list before it; every change of a pool list holds one lock from its read to its write;

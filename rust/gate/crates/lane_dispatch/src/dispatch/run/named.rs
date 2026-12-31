@@ -13,10 +13,12 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_core::Reply;
+use karo_gate_task_brief::pool_hold::run::start::kept_back;
 use karo_lane_facts::agent;
+use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
-use super::{launch, several, CGROUP, DISPATCHED};
+use super::{launch, places, several, CGROUP, DISPATCHED};
 use crate::dispatch::account::ONE;
 use crate::dispatch::{builder, PROGRAM};
 use crate::{log, moves};
@@ -70,14 +72,112 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Re
     let one = Some(var("ACCOUNT")).filter(|a| !a.is_empty());
     let asked = json!({"move": NAMED, "tasks": names, "reason": reason, "account": one});
     let _ = log::written(common, now, moves::MOVE, &asked);
-    let read: Vec<(&str, Option<String>)> = READS
-        .iter()
-        .map(|k| (*k, env(k)))
-        .chain([(ONE, one)])
-        .collect();
+    let read = read(env, one);
     let env = |k: &str| read.iter().find(|(r, _)| *r == k)?.1.clone();
     let (made, why) = start(common, &env, now, (&names, &kind));
     said(&names, &made, &why)
+}
+
+// What a start reads of `env` ([`READS`]), with the account `one`.
+fn read(
+    env: &dyn Fn(&str) -> Option<String>,
+    one: Option<String>,
+) -> Vec<(&'static str, Option<String>)> {
+    let read = READS.iter().map(|k| (*k, env(k)));
+    read.chain([(ONE, one)]).collect()
+}
+
+// The tasks `names`, put at the front of the queue by `make pool-start` on the GM's words `gm` with no pause standing: each that a free builder
+// can take is started at once, and a line for each says the tree it was started in or what it waits for. Unlike `make builders-start` it asks the
+// runner's own walk what can start, so a full count briefs nothing and leaves no refusal, which would hold the task back once a place is free.
+// PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`
+#[must_use]
+pub fn by_the_gm(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    (names, gm): (&[String], &str),
+) -> String {
+    let before: Vec<_> = names.iter().map(|n| tree_of(common, n)).collect();
+    let wound = karo_lane::lane_hold::winding(common);
+    let (mut made, mut stop) = (Vec::new(), wound.clone().unwrap_or_default());
+    if wound.is_none() && karo_lane::tiers::run_dispatches(common) {
+        (made, stop) = start_ready(common, &read(env, None), now, names);
+    }
+    let kept = kept_back(&crate::git::pool_tree(common), common, names);
+    let mut out = String::new();
+    for ((name, was), kept) in names.iter().zip(before).zip(kept) {
+        let refused = made
+            .iter()
+            .find(|l| l["task"] == name.as_str() && l["move"] == super::REFUSED);
+        let what = match (was, tree_of(common, name)) {
+            (Some(tree), _) => format!("in hand already, in {tree}"),
+            (None, Some(tree)) => format!("started, in {tree}"),
+            (None, None) => {
+                let refused = refused.and_then(|l| l["said"].as_str());
+                let why = refused.map(str::to_owned).or(kept).unwrap_or_else(|| {
+                    if wound.is_some() || stop == several::NO_MEMORY {
+                        return stop.clone();
+                    }
+                    let (code, light) = (places::open(common), places::lights_open(common));
+                    format!(
+                        "no free builder can take it (places open: {code} for code, {light} light)"
+                    )
+                });
+                format!("not started, at the front of the queue - {why}")
+            }
+        };
+        let _ = writeln!(out, "pool-start: {name} - {what}");
+    }
+    let said: Vec<&str> = out.lines().collect();
+    let asked = json!({"move": NAMED, "tasks": names, "reason": gm, "said": said});
+    let _ = log::written(common, now, moves::MOVE, &asked);
+    out
+}
+
+// The tree that holds the task `name` now.
+fn tree_of(common: &Path, name: &str) -> Option<String> {
+    let (key, task) = name.split_once(' ')?;
+    let trees = karo_text::builder_pool::read(common);
+    let holds = |t: &&Tree| t.feature == key && t.tasks.iter().any(|h| h == task);
+    trees
+        .iter()
+        .find(holds)
+        .map(|t| t.tree.display().to_string())
+}
+
+// Starts each of `names` that the runner's walk finds a free builder for, tried once each: the lines written, and why the last sweep began no more.
+fn start_ready(
+    common: &Path,
+    read: &[(&str, Option<String>)],
+    now: &str,
+    names: &[String],
+) -> (Vec<Value>, String) {
+    let env = |k: &str| read.iter().find(|(r, _)| *r == k)?.1.clone();
+    let left = RefCell::new(names.to_vec());
+    let pick = |_: &[String]| {
+        let of = |p: &karo_queue::handout::Pick| {
+            let named = |t: &String| left.borrow().contains(&format!("{} {t}", p.key));
+            !p.repair && p.tasks.iter().any(named)
+        };
+        let run = karo_lane::pool_hold::run::dispatching(common)?;
+        let picked = super::of_verdict(crate::offer::named_verdict(common, &|p| !of(p)), &run)?;
+        // a piece of work of several tasks, `900 T02,T03`, is tried once for them all
+        let (key, tasks) = picked.0.split_once(' ')?;
+        let tried = |n: &String| tasks.split(',').any(|t| *n == format!("{key} {t}"));
+        left.borrow_mut().retain(|n| !tried(n));
+        Some(picked)
+    };
+    let mut made = Vec::new();
+    loop {
+        let before = left.borrow().len();
+        let filled = several::fill(common, &env, (now, 0.0), &pick, (before, None));
+        made.extend(filled.made);
+        let after = left.borrow().len();
+        if after == 0 || after == before {
+            return (made, filled.why);
+        }
+    }
 }
 
 // Starts each of `names` once as `kind`, and returns the lines written with why the last sweep began no more. A refusal ends a

@@ -69,7 +69,7 @@ pool-resume:    ## [project] END THE POOL'S PAUSE (make pool-pause) and any run 
 pool-start: export POOL_START_TASKS = $(TASKS)
 pool-start: export POOL_START_GM = $(GM)
 pool-start: export POOL_START_CLEAR = $(CLEAR)
-pool-start:     ## [project] START THE TASKS THE GM NAMES WHILE THE WEEKLY SOFT CAP'S PAUSE STANDS, and nothing else (S3088): the lane's runner takes them as it takes a repair, the pause standing for all else; each one's hold is lifted, and it joins the designated work or the run list where one stands; what a named task waits on is said, not started; they end with the pause, CLEAR=1 takes them off, and bare it lists each with whether it can start; refused with no pause of the soft cap (make prioritize then), so under the GM's own pause too   TASKS="<F> T<n> [T<n> ...] S<n>" GM="<his words>" | CLEAR=1
+pool-start:     ## [project] START THE TASKS THE GM NAMES, NOW. With no pause (S3411) they go to the front of the queue in the order given, each that a free builder can take is started at once, and the last lines say of each which tree it is in or what it waits for. While the weekly soft cap's pause stands they start and nothing else does (S3088): the lane's runner takes them as it takes a repair, the pause standing for all else; each one's hold is lifted, and it joins the designated work or the run list where one stands; what a named task waits on is said, not started; they end with the pause, CLEAR=1 takes them off, and bare it lists each with whether it can start; refused under the GM's own pause   TASKS="<F> T<n> [T<n> ...] S<n>" GM="<his words>" | CLEAR=1
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" pool-start
 # PROCESS: `POOL_TREES_KEPT_BUSY.run_list`
 # PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`

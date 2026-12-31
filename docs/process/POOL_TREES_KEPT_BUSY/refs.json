@@ -94,6 +94,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.named_started_together`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.repair_one_dispatcher`"
     },
@@ -693,6 +697,7 @@
     "rust/gate/crates/lane_flow/src/flow/tests/in_promotion.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/start_named.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/stopped.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/too_early.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/two_projects.rs",
@@ -885,6 +890,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3088"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3220"
     },
     {
@@ -910,6 +919,18 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3377"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3400"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3408"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3411"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2406,6 +2427,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S3377"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3411"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -4010,6 +4035,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.named_started_together"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.named_started_together"
     },
@@ -4279,6 +4308,10 @@
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/start_named.rs",
       "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
     },
     {

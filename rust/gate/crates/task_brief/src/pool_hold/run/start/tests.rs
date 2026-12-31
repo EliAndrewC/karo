@@ -60,7 +60,7 @@ fn what_cannot_be_started_is_refused_and_changes_nothing() {
         assert_eq!(r.code, 2, "{}", r.stdout);
         assert!(r.stderr.contains(why), "{}", r.stderr);
     };
-    no("9001 T01", GM, "no pause of the weekly soft cap");
+    no("9001 T01", " ", "GM=");
     pool_hold::pause(&common, "the GM's stop", UTC).unwrap();
     no("9001 T01", GM, "no pause of the weekly soft cap");
     pool_hold::pause_as(&common, &soft()).unwrap();
@@ -70,6 +70,51 @@ fn what_cannot_be_started_is_refused_and_changes_nothing() {
     no("9001 T01 T77", GM, "9001 T77 has no open box");
     assert_eq!(pool_hold::recorded(&common).len(), 1);
     assert!(pool_hold::paused(&common).unwrap().start.is_empty());
+}
+
+// Catches tasks put first in another order than the GM gave, one left held or outside the designated work, and one named where no list stands.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
+#[test]
+fn with_no_pause_the_tasks_go_to_the_front_of_the_queue_in_the_order_given() {
+    let (_dir, root) = world("pool-start-front");
+    let common = common_of(&root);
+    let held = ["9001 T02".to_owned()];
+    pool_hold::set(&common, &held, "wait for the go", "t").unwrap();
+    let ask = |words: &str| {
+        let r = run(&root, (words, GM, false), UTC);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        r.stdout
+    };
+    let said = ask("9001 T02 T01");
+    let last = "at the front of the queue, in this order: 9001 T02, 9001 T01\n";
+    assert!(said.ends_with(last), "{said}");
+    assert_eq!(
+        pool_hold::run::standing_priority(&common),
+        ["9001 T02", "9001 T01"]
+    );
+    assert!(pool_hold::recorded(&common).is_empty());
+    let marks = pool_hold::named::read(&common);
+    assert!(marks.len() == 2 && marks.iter().all(|m| m.words == GM));
+    // under a run list they are its head
+    let list = ["9001 T03", "9001 T01"].map(|n| (n.to_owned(), None));
+    pool_hold::run::set(&common, &list, ("the run", UTC), (false, 2, 10)).unwrap();
+    ask("9001 T02 T01");
+    let tasks = pool_hold::run::list(&common).unwrap().tasks;
+    assert_eq!(tasks, ["9001 T02", "9001 T01", "9001 T03"]);
+    pool_hold::run::clear(&common).unwrap();
+    // beside designated work they join it, since nothing outside it is offered
+    designated::change(&common, |was| {
+        *was = Some(designated::Designated::default());
+    })
+    .unwrap();
+    ask("9001 T01");
+    assert_eq!(designated::read(&common).unwrap().names, ["9001 T01"]);
+    // what make prioritize refuses is the answer, and nothing is said to start
+    std::fs::remove_file(common.join(pool_hold::run::PRIORITY_FILE)).ok();
+    std::fs::create_dir(common.join(pool_hold::run::PRIORITY_FILE)).unwrap();
+    let r = run(&root, ("9001 T01", GM, false), UTC);
+    assert_eq!(r.code, 2, "{}", r.stdout);
+    assert!(r.stderr.contains("not written"), "{}", r.stderr);
 }
 
 // Catches a named task still held, or left outside the designated work or the run list, where the runner would never be offered it.
@@ -140,4 +185,34 @@ fn a_task_the_runner_leaves_is_said_not_to_be_started() {
     assert!(held, "{said}");
     let held_2 = said.contains("9001 T03 - not started by this: it only ticks");
     assert!(held_2, "{said}");
+}
+
+// Catches a task told to wait for a builder that no wait will start: one its brief refuses as built already, and any while every handout is
+// refused for the clone itself.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
+#[test]
+fn a_task_built_already_and_a_clone_refused_every_handout_each_say_so() {
+    let (_dir, root) = world("pool-start-built");
+    let common = common_of(&root);
+    runner(&root);
+    task_files(
+        &root.join("specs/open/features/9001-x"),
+        "- [ ] T01 one: red on key ff8983905809d86d\n- [ ] T02 two\n",
+    );
+    put(
+        &root,
+        ".tooling/logs/guard-messages.tsv",
+        "key\tverdict\tchars\tguard\tkind\tby\tover\thead\nff8983905809d86d\tPASS\t387\tx\trefuse\tad2f28\t\tBLOCKED\n",
+    );
+    let names = ["9001 T01", "9001 T02"].map(str::to_owned);
+    let why = || super::kept_back(&root, &common, &names);
+    let said = why();
+    let built = said[0].as_deref().unwrap_or_default();
+    assert!(built.contains("built already (9001 T01"), "{said:?}");
+    assert_eq!(said[1], None);
+    karo_lane::clone_refused::record(&common, "builder-tree: no staging").unwrap();
+    let said = why();
+    let every = said[1].as_deref().unwrap_or_default();
+    let held = every.contains("refuses every take") && every.contains("no staging");
+    assert!(held, "{said:?}");
 }
