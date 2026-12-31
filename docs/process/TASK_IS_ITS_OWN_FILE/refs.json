@@ -3423,6 +3423,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
     },
     {

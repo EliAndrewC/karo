@@ -287,6 +287,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.until_said"
     },
     {
@@ -517,6 +521,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2294"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2304"
     },
     {
@@ -606,6 +614,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S3186"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S3214"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -1153,6 +1165,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S1913"
     },
     {
@@ -1306,6 +1322,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S3134"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S3214"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",

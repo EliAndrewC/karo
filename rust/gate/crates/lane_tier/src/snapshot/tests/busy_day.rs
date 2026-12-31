@@ -3,6 +3,7 @@
 
 use karo_lane_facts::busy_day;
 use karo_os::testkit::says;
+use karo_text::task_parts::titled;
 
 use super::again::{batch, filer};
 use super::*;
@@ -25,6 +26,7 @@ fn a_day_past_its_line_is_filed_once_and_none_beside_the_open_task() {
     assert_eq!(filer.count(), 1);
     let title = filer.told(0, "TASK_TITLE").unwrap();
     assert!(title.ends_with(" on 2026-12-24"));
+    assert_eq!(titled(&title), title);
     let about = filer.told(0, "TASK_DESCRIPTION").unwrap();
     assert!(about.starts_with("The session was woken 20.0 times"));
     let section = w.common.join("karo-lane/busy-day.md");

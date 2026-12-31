@@ -100,13 +100,16 @@ fn step(step: &str, id: &str, records: &[Value]) -> Filing {
     let gone = ended.map_or_else(String::new, |until| {
         format!("; {until}, until which it stood, is no open task")
     });
+    // A title holds no colon and at most 120 characters, so the name loses its colon and the words around it are few.
+    // PROCESS: BUILDER_STEP_WEIGHED.row_judged
+    let name = step.replace(':', "");
     let (title, rule) = match ended {
         Some(_) => (
-            format!("the builders' step {step:?} is taken out, or its row says what needs it now"),
+            format!("take out the builders' step {name:?} or restate its need"),
             "serves BUILDER_STEP_WEIGHED.until_said",
         ),
         None => (
-            format!("the builders' step {step:?} is cut back to what its row states, or its row says what it asks"),
+            format!("cut back the builders' step {name:?} or restate its row"),
             "serves BUILDER_STEP_WEIGHED.row_judged",
         ),
     };

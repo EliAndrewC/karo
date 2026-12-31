@@ -1,6 +1,7 @@
 // A builders' step that `make builder-steps` found uncovered and did not hold (`snapshot/ruled.rs`), filed as one task a step.
 
 use karo_lane_facts::watch_filing::waiting;
+use karo_text::task_parts::titled;
 
 use super::again::{batch, filer, on_staging};
 use super::*;
@@ -33,7 +34,10 @@ fn a_step_its_list_does_not_cover_is_one_task_and_its_batch_is_promoted() {
     batch(&w, 200.0, "rust/c/b.rs", &both);
     assert_eq!((filer.count(), waiting(&w.common)), (1, Vec::new()));
     let title = filer.told(0, "TASK_TITLE").unwrap();
-    assert!(title.contains("\"read - a.md\" is cut back"), "{title}");
+    assert_eq!(
+        title,
+        "cut back the builders' step \"read a.md\" or restate its row"
+    );
     // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
     let types = filer.told(0, "TASK_TYPE").unwrap();
     assert_eq!(types, "Lane, Token-efficiency");
@@ -65,7 +69,7 @@ fn a_step_whose_need_has_ended_is_filed_as_a_removal() {
     let title = filer.told(0, "TASK_TITLE").unwrap();
     assert_eq!(
         title,
-        "the builders' step \"builder-checks - x\" is taken out, or its row says what needs it now"
+        "take out the builders' step \"builder-checks x\" or restate its need"
     );
     let about = filer.told(0, "TASK_DESCRIPTION").unwrap();
     assert!(about.contains("S7, until which it stood, is no open task"));
@@ -146,4 +150,23 @@ fn a_step_taken_out_gives_its_row_s_minutes_and_one_cut_back_says_no_size_is_kno
         .map(|(_, saves, ok)| (saves.as_deref(), ok.as_deref()))
         .collect();
     assert_eq!(got, want);
+}
+
+// Would catch a step's task filed under a title that task-add refuses or that reaches it cut, for the longest name a row had on 2026-12-30.
+// Asserts TASK_IS_ITS_OWN_FILE.form_refused.
+#[test]
+fn a_long_step_s_titles_are_in_form_as_written() {
+    let w = World::new("ruled-long");
+    let filer = filer(&w);
+    let step = "read: the plan stub's line on what the work leaves as it is";
+    let ended = serde_json::json!({"step": format!("{step} 2"), "what": "x", "ended": "S7"});
+    let page = said(step, &["x"]) + &format!("check-builder-steps: TO FILE {ended}\n");
+    batch(&w, 100.0, "rust/c/a.rs", &page);
+    batch(&w, 200.0, "rust/c/b.rs", "");
+    assert_eq!(filer.count(), 2);
+    for n in 0..2 {
+        let title = filer.told(n, "TASK_TITLE").unwrap();
+        assert!(title.contains("\"read the plan stub's"), "{title}");
+        assert_eq!(titled(&title), title);
+    }
 }

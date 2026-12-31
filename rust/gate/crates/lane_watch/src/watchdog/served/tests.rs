@@ -1,4 +1,5 @@
 use karo_os::tempdir::TempDir;
+use karo_text::task_parts::titled;
 use serde_json::json;
 
 use super::{found, KIND};
@@ -44,6 +45,7 @@ fn a_cache_that_serves_little_is_filed_once() {
     assert!(one.line.contains("5 of the 102 crates"), "{}", one.line);
     let all = super::super::filing::of(&one);
     assert_eq!((all.len(), all[0].mark.as_str()), (1, KIND));
+    assert_eq!(titled(&all[0].title), all[0].title);
     let said = [json!({"event": "filing", "found": [{"kind": KIND, "evidence": one.evidence}]})];
     assert_eq!(asked(&fell, &said), None);
 }

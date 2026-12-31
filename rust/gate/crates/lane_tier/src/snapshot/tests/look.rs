@@ -2,6 +2,7 @@
 // a stand-in.
 
 use karo_os::testkit::says;
+use karo_text::task_parts::titled;
 use serde_json::json;
 
 use super::again::{batch, filer, on_staging};
@@ -44,7 +45,9 @@ fn a_look_is_filed_once_when_enough_tasks_were_filed() {
     task(&w, "S93");
     batch(&w, 300.0, "rust/c/c.rs", "");
     assert_eq!(filer.count(), 1);
-    assert!(filer.told(0, "TASK_TITLE").unwrap().contains("the 2 tasks"));
+    let title = filer.told(0, "TASK_TITLE").unwrap();
+    assert!(title.contains("the 2 tasks"));
+    assert_eq!(titled(&title), title);
     batch(&w, 400.0, "rust/c/d.rs", "");
     assert_eq!(filer.count(), 1);
     assert!(of(&w, "owed").is_empty());

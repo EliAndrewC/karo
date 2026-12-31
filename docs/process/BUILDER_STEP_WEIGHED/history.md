@@ -126,3 +126,12 @@
 - **Rejected**: a new reading only for a row that asks less. `common.md` grew by rules that others landed (S2999), and would stay refused for good.
 - **Measurements**: `measurements/2026-12-31/s2929-lint-in-a-builder/results.md`.
 - **Reopens**: a refused row reworded over and over until a reader adopts it, or either page refused again.
+
+## A builders' step is filed under a title that reaches its task whole (2026-12-30, S3214, `row_judged`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the titles of `step()` in `snapshot/ruled.rs` wrapped a step's name in so many words
+  that `titled` cut them, so a task's title lost what it asked. S3214 named this as the cause of a refused filing; the guard log of
+  2026-12-31T04:37:49Z shows the refusal was `quick-red`, which is S2294's.
+- **Taken**: shorter words round the name, and the name without its colon.
+- **Rejected**: the title left to `titled`: it keeps the filing in form by cutting what the task asks.
+- **Reopens**: a filed task of a builders' step whose title ends in `...`.

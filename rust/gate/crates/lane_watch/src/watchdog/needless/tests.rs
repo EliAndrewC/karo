@@ -1,6 +1,7 @@
 // A tool built in a builder's tree that had not changed it is said once.
 
 use karo_os::tempdir::TempDir;
+use karo_text::task_parts::titled;
 use serde_json::{json, Value};
 
 use super::{found, KIND, SHOWN, WINDOW_S};
@@ -51,6 +52,7 @@ fn a_needless_build_is_said_once_and_a_needed_one_never() {
         (all.len(), all[0].header().as_str()),
         (1, "watch: needless-tool-build")
     );
+    assert_eq!(titled(&all[0].title), all[0].title);
     let note = &all[0].note;
     assert!(note.ends_with("(S9), 60 s: own build asked"), "{note}");
     let said = [
