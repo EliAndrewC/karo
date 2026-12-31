@@ -39,6 +39,7 @@ if [ -r "$TREE/main-checkout" ]; then
   read -r KARO_GUARD_TREE < "$TREE/main-checkout"; export KARO_GUARD_TREE
   # another project's tree, where its hooks or our own code name one, as in karo-kept.sh
   [ -z "${KARO_PROJECT_TREE:-}" ] || KARO_GUARD_TREE=$KARO_PROJECT_TREE
+  [ -z "${KARO_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$TREE/karo-guard"; exit 0; }  # asked which binary runs, as karo-gate.sh answers
   exec "$TREE/karo-guard" "$@"
 fi
 . "$HERE/lib/build-folder.sh"; build_name "$TREE"

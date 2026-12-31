@@ -98,3 +98,10 @@
 - **Rejected**: the row removed, as the note says: the step runs, and would stand with no row.
 - **Rejected**: a step of its own through `lined`: it would take the `stage` part as its own, and `tick`'s time already holds the format.
 - **Reopens**: `make builder-steps` naming the format's row as no longer running, or a `tick` line with no `tick:format` beside it.
+
+## Another project's promotion passes the list, which it does not hold (2026-12-30, S3179, `asked_at_promotion`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the runner asks the list in every project, and only the tools' own tree has one.
+- **Taken**: a tree with neither the tools' launcher nor a list passes and says why; its builders take the tools' steps, judged where the tools promote.
+- **Rejected**: the tools' list judged again at each project's promotion: it is the same list, and a red there would hold a change that did not make it.
+- **Reopens**: a project that adds steps of its own to what its builders pay.

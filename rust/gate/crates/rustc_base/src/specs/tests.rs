@@ -51,6 +51,7 @@ fn a_read_that_names_specs_is_known_by_path_or_by_id() {
         "F12a/x",
         "",
         ".settings/",
+        ".tooling/logs/history-rewrite-301/",
     ] {
         assert!(!crate::specs::named(read), "{read}");
     }

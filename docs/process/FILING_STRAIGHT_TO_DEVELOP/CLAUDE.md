@@ -11,7 +11,7 @@ It covers every filing `make file-staged` puts on `staging`.
   and, in an agent's file, a change to the `model:` and `effort:` lines alone. Any other word of the file, a new agent's file, or a tier that
   differs from its row waits for the promotion.
 - `records_laid_at_once`: the records of the work outside `specs/` go the same way: a decision's `measurements/looks.jsonl`, any log under
-  `.tooling/logs/` (the review ledger among them) and `.settings/switches.toml`. A new record of a decision that `develop` lacks waits for it.
+  `.tooling/logs/` (the review ledger among them, but not `history-rewrite-*`, the old commit ids that a landing reads and nothing adds to) and `.settings/switches.toml`. A new record of a decision that `develop` lacks waits for it.
   No crate's test is run for a record, and a `Cargo.toml` whose `reads` name one is refused, as `CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test`
   has it of `specs/`.
 - `records_start_no_batch`: where `staging` is ahead of `develop` by files under `specs/`, records and `refs.json` alone, or by merges that

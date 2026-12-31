@@ -43,6 +43,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion, MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.own_page_told"
     },
     {
@@ -583,6 +587,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S3179"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "468 T91"
     },
     {
@@ -1080,10 +1088,6 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "rust/gate/crates/checks/src/checks/builder_steps/should.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -2540,6 +2544,10 @@
       "rule": "BUILDER_STEP_WEIGHED.taken_out_stays_out"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
+      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
@@ -2598,6 +2606,10 @@
     {
       "file": "rust/gate/crates/checks/builder-steps.json",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps.rs",
+      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps.rs",

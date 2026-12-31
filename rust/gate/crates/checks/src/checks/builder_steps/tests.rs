@@ -174,6 +174,25 @@ fn the_list_is_read_and_judged_in_the_settings_folder_and_beside_its_check() {
     assert!(text.contains("\"by\": \"r746\""), "{text}");
 }
 
+// Another project's promotion was red whatever it held, for a list that only the tools have (S3179); the tools' own tree without its list is
+// refused still.
+// Asserts BUILDER_STEP_WEIGHED.asked_at_promotion, MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+#[test]
+fn another_project_s_tree_lists_no_steps_and_passes() {
+    let w = World::new("steps-elsewhere");
+    std::fs::remove_file(w.root().join(LIST)).unwrap();
+    for more in [&[][..], &["--daily"]] {
+        let got = w.ask(more);
+        assert_eq!((got.code, got.stdout.as_str()), (0, ELSEWHERE));
+    }
+    w.put(karo_os::kept_build::LAUNCHER, "");
+    for more in [&[][..], &["--daily"]] {
+        let got = w.ask(more);
+        assert_eq!(got.code, 1);
+        assert!(got.stderr.contains(LIST), "{}", got.stderr);
+    }
+}
+
 // CHECK-4554 (2026-12-28) replayed, small: one reader's refusal turned the promotion red and held every change behind it.
 // Asserts BUILDER_STEP_WEIGHED.row_judged, BUILDER_STEP_WEIGHED.asked_at_promotion.
 #[test]
@@ -763,6 +782,7 @@ fn a_row_must_say_all_it_is_asked_once_and_an_idle_one_is_only_noted() {
     );
 }
 
+// Asserts BUILDER_STEP_WEIGHED.asked_at_promotion.
 #[test]
 fn what_cannot_be_read_is_refused() {
     let w = World::new("steps-unread");
@@ -778,6 +798,7 @@ fn what_cannot_be_read_is_refused() {
     assert!(w.ask(&[]).stderr.contains("make -n builder-checks failed"));
     w.put(LIST, "{}");
     assert!(w.ask(&[]).stderr.contains("is not {"));
+    w.put(karo_os::kept_build::LAUNCHER, "");
     std::fs::remove_file(w.root().join(LIST)).unwrap();
     assert!(w
         .ask(&["--daily"])

@@ -134,3 +134,14 @@
 - **Rejected**: the program told to find such texts by itself: `DIAGRAM_ALLOW_MAIN` stands on both sides too and is the factory's, so a person has to say.
 - **Measurements**: `specs/*/features/532-factory-own-project/renaming.md`, "The checks on a renamed copy".
 - **Reopens**: a suite red in a renamed copy set up as `renaming.md` says and green in the tree it was made from.
+
+## A promotion in another project asks for no list and refuses no read that only the tools' own tree is held to (2026-12-30, S3179, `marked_stay_behind`)
+
+- **Weighed**: a further attempt after S2936, not enough because it mended the push, the landing and the sync-in and left the promotion's own checks, which no other project had run yet. **The cause**: the one
+  F532.T24 names: the tools were written for one project, so they name its things as if they were always there.
+- **Taken**: `make builder-steps` passes, and says so, in a tree with neither the tools' launcher nor a list. The tools' own tree without its list is refused as before.
+- **Taken**: the old commit ids of a rewrite of `main` (`history-rewrite-*`) are no record of `records_laid_at_once`: nothing adds to them and a landing reads them, so the project's test may declare them.
+- **Taken**: a kept guard's launcher names its binary when asked, as the gate's does; it ran the guard with no words and printed its usage. The suites themselves run by S2839.
+- **Rejected**: the check left out by the runner for such a project: the runner would have to know whose list it is, and a call by hand would still be red.
+- **Rejected**: the read taken out of the map project's manifest: its test would then stand over a change to the ids it holds.
+- **Reopens**: a promotion check of another project red for a file that only the tools have, 1 at a look.

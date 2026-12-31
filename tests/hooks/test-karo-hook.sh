@@ -286,6 +286,7 @@ other "$P"; is "its hook: the running guard, told the project" "${S1:0:10} PreTo
 other "$P/w"; is "...from a work tree of it, its main checkout" "${S1:0:10} PreToolUse|$P 0" "$OUT $RC"
 is "...and the guard's launcher, asked by our own code for a tree of it" "${S1:0:10} --only x|$P/w" "$(KARO_PROJECT_TREE="$P/w" "$TOOLS/running/scripts/hooks/karo-guard.sh" --only x < /dev/null)"
 is "...or told of no project, for the tools' own" "${S1:0:10} --only x|$M" "$("$TOOLS/running/scripts/hooks/karo-guard.sh" --only x < /dev/null)"
+is "...or asked which binary runs, as make hooks-test asks: named, not run" "$TOOLS/running/karo-guard" "$(KARO_GUARD_PRINT_FRESH=1 KARO_PROJECT_TREE="$P/w" "$TOOLS/running/scripts/hooks/karo-guard.sh" < /dev/null)"
 GUARD_RC=2 other "$P"; is "...a block is a block" 2 "$RC"
 other "$C"; is "the tools' own project is served as before" "${S1:0:10} PreToolUse|$M 0" "$OUT $RC"
 is "its make: the running gate, answering for the project" "gate check x tree=$P build=id" "$(make -s -C "$P" check)"

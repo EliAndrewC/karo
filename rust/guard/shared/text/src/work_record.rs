@@ -7,13 +7,17 @@ use crate::{logs_dir, settings_dir, settings_file};
 // The looks at a process decision's changes, in the decision's directory.
 pub const LOOKS: &str = "measurements/looks.jsonl";
 
+// The old and new commit ids of a rewrite of `main`'s history. They stand among the logs, but nothing adds to them: a landing reads
+// them, so a project's test holds their form, and a change to one is checked as any other file's is.
+const REWRITES: &str = ".tooling/logs/history-rewrite-";
+
 // Whether `path`, from the tree's top, is such a record: a decision's looks or its `refs.json`, a log of `.tooling/logs/` (the review
 // ledger among them), or the switches.
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.records_laid_at_once
 #[must_use]
 pub fn holds(path: &str) -> bool {
     of_decision(path).is_some_and(|(_, file)| file == LOOKS || file == "refs.json")
-        || logs_dir::holds(path)
+        || (logs_dir::holds(path) && !path.starts_with(REWRITES))
         || settings_dir::named(path) == settings_file::SWITCHES
 }
 
@@ -49,6 +53,8 @@ mod tests {
             ".tooling/templates/spec-template.md",
             ".settings/knobs.json",
             "rust/refs.json",
+            ".tooling/logs/history-rewrite-301.md",
+            ".tooling/logs/history-rewrite-301/00-06.md",
         ] {
             assert!(!holds(path), "{path}");
         }

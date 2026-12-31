@@ -66,6 +66,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion, MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/gate/crates/cohort/src/push.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -190,6 +194,8 @@
     "rust/gate/crates/arbiter/src/arbiter/project.rs",
     "rust/gate/crates/checkpoint/Cargo.toml",
     "rust/gate/crates/checks/Cargo.toml",
+    "rust/gate/crates/checks/src/checks/builder_steps.rs",
+    "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/core/src/record.rs",
@@ -316,6 +322,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2839"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2901"
     },
     {
@@ -333,6 +343,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2950"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S3179"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1264,6 +1278,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "S3179"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T01"
     },
     {
@@ -2093,6 +2111,10 @@
       "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -2134,6 +2156,14 @@
     },
     {
       "file": "rust/gate/crates/checks/Cargo.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

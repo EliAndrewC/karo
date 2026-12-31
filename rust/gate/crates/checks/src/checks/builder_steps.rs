@@ -39,11 +39,22 @@ const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
 // What opens the line of a fault that is filed and stops nobody; its JSON record follows, `step` and `what`.
 const FILED: &str = "check-builder-steps: TO FILE ";
 
+// What the check says in another project's tree.
+const ELSEWHERE: &str = "check-builder-steps: this project lists no steps: its builders take those of the tools, judged where the tools are promoted\n";
+
+// Is `root` a tree of another project, which has neither the tools' launcher nor a list of its own? The tools' own tree that lost its list
+// has the launcher still, and is refused.
+// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion, MAP_DECISIONS_MARKED_APART.marked_stay_behind
+fn elsewhere(root: &Path) -> bool {
+    karo_os::kept_build::told(root).is_some() && !karo_text::settings_dir::at(root, LIST).exists()
+}
+
 // `karo-gate check builder-steps ...`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let now = karo_gate_core::record::repo::utc_now();
     let answer = match words.as_slice() {
+        [root] | [root, "--daily"] if elsewhere(Path::new(root)) => Ok(ELSEWHERE.to_owned()),
         [root] => checked(Path::new(root)),
         [root, "--daily"] => return daily(Path::new(root), &now),
         [root, "--cost", "told"] => cost::common(Path::new(root)).map(|c| cost::lately(&c)),

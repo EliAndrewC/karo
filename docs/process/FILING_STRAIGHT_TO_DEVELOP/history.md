@@ -161,3 +161,10 @@
 - **Rejected**: the audits: a crate's test reads one of them (`rust/gate/crates/wait_reply/Cargo.toml`).
 - **Rejected**: a batch with its checks left out in place of none: it would still hold the promotion's place and be said on the status line.
 - **Reopens**: `develop` red in a check that a record laid at once would have failed, or a batch of records alone.
+
+## The old commit ids of a rewrite are no record laid at once (2026-12-30, S3179, `records_laid_at_once`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: every file under `.tooling/logs/` was taken for a log that grows all day, and `history-rewrite-*` is finished.
+- **Taken**: a change to one waits for the promotion, and a project's test may declare that it reads them.
+- **Rejected**: the files moved out of the logs' folder: `scripts/sync-with-main.sh` and the landing read them there, in both projects.
+- **Reopens**: another finished file among the logs that a test must read.

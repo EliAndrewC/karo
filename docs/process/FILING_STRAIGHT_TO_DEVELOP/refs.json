@@ -158,7 +158,15 @@
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
+      "name": ".tooling/logs"
+    },
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
       "name": "rust/gate/crates/wait_reply/Cargo.toml"
+    },
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
+      "name": "scripts/sync-with-main.sh"
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
@@ -183,6 +191,10 @@
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
       "name": "S2922"
+    },
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
+      "name": "S3179"
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
