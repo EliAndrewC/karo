@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Date**: 2026-12-31
 
-**Price**: 4 to 6 points of the week, an estimate (GUESS; the sum is at the end), about 2.5 of them up to the stop
+**Price**: 4 to 6 points of the week, told 2026-12-31T23:34Z, an estimate (GUESS; the sum is at the end), about 2.5 of them up to the stop
 
 ## Summary
 
