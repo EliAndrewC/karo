@@ -81,3 +81,8 @@ land-batch:     ## [project] the same command as make land (feature 385 T117's n
 	@$(LAND_RUN) "$(F)" "$(T)"; rc=$$?; \
 	  if [ $$rc = 0 ] || [ $$rc = 3 ]; then $(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" builder-tree landed "$(F)" $(T) || printf 'make land-batch: the landed tasks'"'"' pool trees were not released (the landing stands) - make builder-tree-release T="$(T)"\n' >&2; fi; \
 	  exit $$rc
+
+.PHONY: lane-events
+lane-events:    ## [project] how many lines of one event the lane's log holds since a time, then each of them; COMMON= another repository's git common directory, whose lane's log it reads   EVENT=<name> SINCE=<ISO UTC> [COMMON=<dir>]
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure lane-events --lane "$(or $(COMMON),$$(git rev-parse --path-format=absolute --git-common-dir))/karo-lane" --event "$(EVENT)" --since "$(SINCE)"
+

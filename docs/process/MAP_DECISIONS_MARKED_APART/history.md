@@ -153,3 +153,15 @@
 - **Taken**: `about_maps_marked` keeps its words, and the trigger is taken out: two of its figures count what is no longer here.
 - **Rejected**: the look moved to the map project: its count of marks would say only that nothing was added.
 - **Reopens**: a decision about the maps written here.
+
+## A hand-in asks the project alone for its claims' moved rows, and an answer that cannot be read is counted (2026-12-31, S3091, `marked_stay_behind`)
+
+- **Weighed**: a further attempt after F532.T79, not enough because other: it gave the project's line to the common way and left the one for work that changes the writer of `refs.json`, which
+  still called the tools' own `check claims-rekey`. F532.T66 took that command out of the tools the same day, and the test's stand-in tool answered any words, so nothing was red (S2912's hand-in was the first).
+  **The cause**: the one F532.T24 names: the tools were written for one project, so they name its things as if they were always there.
+- **Taken**: `claims-rekey` of the project's list is asked whatever the work changes. The tree's own build writes the touched `refs.json` alone, which are the tools' own.
+- **Taken**: a claims answer that a hand-in or a snapshot batch could not read is a `claims-unread` line of the lane's log, where the batch said it on an output that went nowhere (F532.T27's figure).
+  `make lane-events` counts one event's lines, in another project's log too, since the claims left with the map project.
+- **Rejected**: the command put back into the tools: it would tie the checks to the claims again.
+- **Rejected**: the runner's whole output kept in a file: the words would still have no command that counts them.
+- **Reopens**: a `claims-unread` line, 1 at a look.

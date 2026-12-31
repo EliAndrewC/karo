@@ -204,6 +204,7 @@
     "rust/gate/crates/lane_dispatch/src/project_work.rs",
     "rust/gate/crates/lane_dispatch/src/project_work/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs",
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/places/src/lib.rs",
     "rust/gate/crates/places/src/tests.rs",
@@ -768,6 +769,10 @@
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

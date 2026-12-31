@@ -15,7 +15,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use karo_project::listed::LANDING;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::super::change_of;
 use super::HandIn;
@@ -51,30 +51,35 @@ pub(super) struct Reads<'a> {
 }
 
 // Each change of `todo` that bears on an owed claim no check in flight judges, by its index, and its row, read in the candidate
-// `tree`. A reading that fails is said and holds nothing, since the gate still refuses behind it. Public for the lane's flow test.
+// `tree`. A reading that fails is a `claims-unread` line of `common`'s lane log and holds nothing, since the gate still refuses
+// behind it. Public for the lane's flow test.
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out
 #[must_use]
-pub fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
+pub fn held(common: &Path, tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
     let files = |h: &HandIn| change_of(tree, h, false).files;
-    let owed = |f: &[String]| or_said(owed_in(tree, f));
+    let owed = |f: &[String]| or_said(common, "claims-owed", owed_in(tree, f));
     held_by(
         todo,
         &Reads {
             files: &files,
             owed: &owed,
             tree,
-            in_flight: &|tree| or_said(judged(tree)),
+            in_flight: &|tree| or_said(common, "claims-judged", judged(tree)),
         },
     )
 }
 
-// What was read, or nothing where it could not be, why said on the runner's stderr.
+// What the project's `listed` line answered, or nothing where it could not be read: why is a line of the lane's log, where it can be
+// counted, the runner's own output going nowhere (S3091). Where that line cannot be written the batch goes on all the same.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
-fn or_said<T: Default>(read: Result<T, String>) -> T {
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+fn or_said<T: Default>(common: &Path, listed: &str, read: Result<T, String>) -> T {
     read.unwrap_or_else(|why| {
-        eprintln!(
-            "lane: the claims a change owes could not be read, so none is held for one: {why}"
-        );
+        let said = json!({"by": "snapshot", "listed": listed, "why": why});
+        let now = karo_gate_core::record::repo::utc_now();
+        if let Err(e) = crate::log::append(common, &now, "claims-unread", &said) {
+            eprintln!("{e}");
+        }
         T::default()
     })
 }

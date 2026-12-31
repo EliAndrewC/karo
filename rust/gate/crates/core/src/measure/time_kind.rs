@@ -244,6 +244,7 @@ pub const REPORTS: &[Report] = &[
 // PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
 pub const NO_TIME: &[&str] = &[
     "bash-calls",
+    "lane-events",
     "builder-context",
     "builder-turns",
     "standard-change",

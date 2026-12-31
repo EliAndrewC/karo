@@ -210,6 +210,10 @@ pub const EVENTS: &[&str] = &[
     // a finding of the watchdog's that waited to be filed, settled by a closed task filed for it by hand since it was first kept
     // (`lane_tier/src/snapshot/watched.rs`): `key`, `task`, `at`
     "watch-settled",
+    // the project's answer about its claims that a hand-in (`land_hand_in/src/hand_in/claims_owed.rs`) or a snapshot batch
+    // (`lane_snapshot/src/run/snapshot/claims_owed.rs`) could not read: `by` (`hand-in`, `snapshot`), `listed` (the line of its list), `why`;
+    // the work goes on, the claims gate behind it (`make lane-events EVENT=claims-unread`)
+    "claims-unread",
 ];
 
 // The repairs' file, in the lane's directory.

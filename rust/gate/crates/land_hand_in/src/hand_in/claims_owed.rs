@@ -69,7 +69,10 @@ pub(super) fn notice(
 ) -> String {
     let owed = match owed {
         Ok(owed) => owed,
-        Err(why) => return format!("hand-in: NOTICE (the work is handed in): what it owes a check could not be read, so that is not known before the landing's gate: {why}\n"),
+        Err(why) => {
+            unread(common, "claims-owed", why);
+            return format!("hand-in: NOTICE (the work is handed in): what it owes a check could not be read, so that is not known before the landing's gate: {why}\n");
+        }
     };
     if owed.is_empty() {
         return String::new();
@@ -95,6 +98,20 @@ pub(super) fn notice(
         owed.len(),
         said(owed)
     )
+}
+
+// A failed reading of the project's `listed` line put in the lane's log of `common`, where it can be counted; the hand-in's own reply
+// says it too, so a line that cannot be written is let go.
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+pub(super) fn unread(common: Option<&Path>, listed: &str, why: &str) {
+    if let Some(common) = common {
+        let _ = karo_lane::lane_log::write::append(
+            common,
+            &karo_gate_core::record::repo::utc_now(),
+            "claims-unread",
+            &json!({"by": "hand-in", "listed": listed, "why": why}),
+        );
+    }
 }
 
 // The lane's owed line for the commit's owed claims.

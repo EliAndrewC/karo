@@ -284,6 +284,10 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
     let left = unclosed::found(&hand.tree, &made.done);
     let common = karo_text::layout::common_dir(&hand.tree);
     let mut kept = hand.f.kept(sha, Some(staged::WORD));
+    // a rekey that failed, once a hand-in however many swaps it lost
+    if kept.code == 0 && !hand.unmoved.is_empty() {
+        claims_owed::unread(common.as_deref(), "claims-rekey", &hand.unmoved);
+    }
     let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
     let owing = (kept.code == 0).then(noted).unwrap_or_default();
     let unclosed = (kept.code == 0)

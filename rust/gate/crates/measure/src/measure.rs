@@ -20,7 +20,7 @@ pub mod tier_findings;
 // every report is `measure::<name>`.
 pub use karo_gate_measure_lane::measure::{
     census, check_changes, cover_builds, crate_split, fixup_builders, fixup_reruns, holders,
-    pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
+    lane_events, pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
 };
 pub use karo_gate_measure_session::measure::{
     bash_calls, builder_context, builder_turns, event_log, fix_yield, guard_log, handover,
@@ -170,6 +170,8 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("cover-builds") => cover_builds::cli(rest, tool_yield::now()),
         // the partial re-runs' table, a batch with a fix-up at a time
         Some("fixup-reruns") => fixup_reruns::cli(rest, root, tool_yield::now()),
+        // how often one event stands in the lane's log
+        Some("lane-events") => lane_events::cli(rest),
         // a fix-up builder's minutes by make target, its steps, rest, kills and repeats
         Some("fixup-builders") => fixup_builders::cli(rest, root, &home(), tool_yield::now()),
         // the past features' measurements that still run: some read the tree's top, some the working directory
@@ -188,7 +190,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | ttt | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | bash-calls | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
+const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | ttt | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | bash-calls | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
@@ -294,6 +296,7 @@ mod tests {
         assert_eq!(ask(&["handover"]), 2);
         std::fs::write(dir.join("lane.jsonl"), "").unwrap();
         assert_eq!(ask(&["fixup-reruns", "--lane", &there]), 0);
+        assert_eq!(ask(&["lane-events"]), 2);
         assert_eq!(ask(&["fixup-builders", "--common", &there]), 2);
     }
 

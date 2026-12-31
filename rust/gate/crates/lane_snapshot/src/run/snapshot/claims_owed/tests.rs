@@ -145,6 +145,8 @@ fn a_row_names_three_claims_and_counts_the_rest() {
 }
 
 // The candidate's own reading: a change's files from its commit, and a tree with no engine owing nothing, holds nothing.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn a_candidate_with_no_engine_holds_nothing() {
     use karo_gate_core::ci::fixtures::{commit, git};
@@ -155,11 +157,15 @@ fn a_candidate_with_no_engine_holds_nothing() {
     commit(t, "rust/gate/x.rs", "pub fn x() {}\n");
     let mut h = change("496", &["T12"]);
     h.commit = git(t, &["rev-parse", "HEAD"]);
-    assert!(held(t, &[&h]).is_empty());
+    assert!(held(&dir, t, &[&h]).is_empty());
+    // a project that lists no claims is no failed reading
+    assert!(crate::log::read(&dir).is_empty());
 }
 
 // The project's list answers what is owed and what the checks in flight judge. Catches a change let through because its claims were asked
-// in another form than the list's, and one held for a claim a check judges; an answer that fails or does not read holds nothing.
+// in another form than the list's, and one held for a claim a check judges; an answer that fails or does not read holds nothing
+// and is a line of the lane's log, one a reading. Would catch a failure said where nobody can count it, as until S3091.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn the_project_s_list_says_what_is_owed_and_what_is_judged() {
@@ -177,7 +183,7 @@ fn the_project_s_list_says_what_is_owed_and_what_is_judged() {
         std::fs::write(t.join("owed.sh"), script).unwrap();
         std::fs::write(t.join("judged"), judged).unwrap();
         std::fs::write(t.join("judged.sh"), "cat judged\n").unwrap();
-        held(t, &[&h])
+        held(&dir, t, &[&h])
     };
     // the answer names the files it was given
     let row = format!("[{{\"key\": \"{OFF}\", \"why\": \"new\", \"by\": [\"BY\"]}}]\n");
@@ -187,6 +193,22 @@ fn the_project_s_list_says_what_is_owed_and_what_is_judged() {
     assert_eq!(got.len(), 1, "{got:?}");
     assert!(got[0].1.contains(&format!("owed (new): {OFF}")), "{got:?}");
     assert!(asked(row, &format!("{OFF}\n")).is_empty());
+    let unread = || -> Vec<(Value, Value, String)> {
+        crate::log::read(&dir)
+            .iter()
+            .filter(|l| l["event"] == "claims-unread")
+            .map(|l| (l["by"].clone(), l["listed"].clone(), l["why"].to_string()))
+            .collect()
+    };
+    assert_eq!(unread(), Vec::new());
     assert!(asked("echo none\n", "").is_empty());
     assert!(asked("exit 1\n", "").is_empty());
+    let said = unread();
+    assert_eq!(said.len(), 2, "{said:?}");
+    assert!(said
+        .iter()
+        .all(|(by, listed, _)| by == "snapshot" && listed == "claims-owed"));
+    assert!(said[0].2.contains("no answer that reads"), "{said:?}");
+    // a log that cannot be written stops no batch
+    assert!(or_said::<Vec<Owed>>(&t.join("row"), "claims-owed", Err("no".to_owned())).is_empty());
 }

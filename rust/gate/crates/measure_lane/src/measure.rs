@@ -8,6 +8,7 @@ pub mod crate_split;
 pub mod fixup_builders;
 pub mod fixup_reruns;
 pub mod holders;
+pub mod lane_events;
 pub mod pool_count;
 pub mod slot_tell;
 pub mod tier_counts;

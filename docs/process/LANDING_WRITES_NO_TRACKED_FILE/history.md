@@ -49,3 +49,9 @@
 - **Rejected**: the hand-in refused: the fault may be another change's, and the claims gate refuses a row left behind.
 - **Taken**: the hand-in says the failure, with its exit and its reply, and goes on.
 - **Reopens**: a claims row found at a place its unit has left, with no hand-in having said a failed rekey.
+
+## The rekey is the project's own command whatever the work changes (2026-12-31, S2925, `compared_file_by_hand_in`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: F532.T66 took `check claims-rekey` out of the tools, and the hand-in of work that changes the writer of `refs.json` still called it.
+- **Taken**: `compared_file_by_hand_in`, served: the rekey is asked of the project's `claims-rekey` always (S3091, where it is built, has the rest). The tree's own build writes `refs.json` alone.
+- **Reopens**: a `claims-unread` line of the lane's log whose `listed` is `claims-rekey`, 1 at a look of S3091's.

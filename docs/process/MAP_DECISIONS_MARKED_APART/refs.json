@@ -78,11 +78,23 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
@@ -199,9 +211,13 @@
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/core/src/record.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/claims_wait.rs",
     "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/process_claims/Cargo.toml",
@@ -338,6 +354,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2912"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2932"
     },
     {
@@ -347,6 +367,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2950"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S3091"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -403,6 +427,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T26"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T27"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1283,6 +1311,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "S2936"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "S3091"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -2183,6 +2215,14 @@
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -2192,6 +2232,14 @@
     },
     {
       "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

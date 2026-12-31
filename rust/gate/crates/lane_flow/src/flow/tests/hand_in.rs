@@ -443,6 +443,13 @@ fn a_hand_in_whose_rekey_fails_goes_on_and_says_it() {
     for part in ["`claims rekey` FAILED (exit 1)", "JSONDecodeError"] {
         assert!(said.stdout.contains(part), "{}", said.stdout);
     }
+    let lines = crate::log::read(&w.common);
+    let unread: Vec<_> = lines
+        .iter()
+        .filter(|l| l["event"] == "claims-unread")
+        .collect();
+    assert_eq!(unread.len(), 1, "{unread:?}");
+    assert_eq!(unread[0]["listed"], "claims-rekey");
 }
 
 // A task ticked on `staging` while this tree was held comes back by no road: its unfilled stub, which the tree's own roll-over had moved

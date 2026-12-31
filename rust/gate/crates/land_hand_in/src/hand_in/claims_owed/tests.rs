@@ -79,6 +79,7 @@ fn nothing_owed_says_nothing_and_an_unwritable_line_is_said() {
 fn the_owed_claims_are_the_project_s_and_no_answer_is_said() {
     use karo_gate_core::ci::fixtures::put;
     let dir = TempDir::new("hand-in-claims-read");
+    let common = dir.join("common");
     let t = tasks();
     let c = commit(dir.path(), &t);
     assert_eq!(owed(&c), Ok(Vec::new()));
@@ -93,8 +94,12 @@ fn the_owed_claims_are_the_project_s_and_no_answer_is_said() {
     assert_eq!(owed(&c), Ok(vec![Owed { key, why }]));
     for (script, why) in [("echo no", "no answer that reads"), ("exit 1", "failed: ")] {
         put(&dir, "owed.sh", script);
-        let said = notice(&c, None, &owed(&c));
+        let said = notice(&c, Some(&common), &owed(&c));
         let held = said.contains("could not be read") && said.contains(why);
         assert!(held, "{said}");
     }
+    // each is in the lane's log, where it can be counted
+    let log = std::fs::read_to_string(lane_dir(&common).join(LANE_LOG)).unwrap();
+    let unread = "\"event\":\"claims-unread\",\"by\":\"hand-in\",\"listed\":\"claims-owed\"";
+    assert_eq!(log.matches(unread).count(), 2, "{log}");
 }

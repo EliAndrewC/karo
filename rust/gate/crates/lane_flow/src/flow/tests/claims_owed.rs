@@ -61,7 +61,7 @@ fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_un
     };
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    let held = claims_held(&lane, &[&change]);
+    let held = claims_held(&w.common, &lane, &[&change]);
     assert_eq!(held.len(), 1, "{held:?}");
     let row = &held[0].1;
     assert!(
@@ -71,6 +71,6 @@ fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_un
     // the claims round recorded, the project's program names none and nothing is held
     let script = w.root.parent().unwrap().join("claims-owed.sh");
     std::fs::write(script, "echo '[]'\n").unwrap();
-    let after = claims_held(&lane, &[&change]);
+    let after = claims_held(&w.common, &lane, &[&change]);
     assert!(after.is_empty(), "{after:?}");
 }

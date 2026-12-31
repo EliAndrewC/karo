@@ -631,7 +631,7 @@ fn before_gate(
     let (waits, kind, commands) = match pending::held(tree, set) {
         w if !w.is_empty() => (w, "pending", Vec::new()),
         _ => (
-            claims_owed::held(tree, set),
+            claims_owed::held(l.common, tree, set),
             "claims",
             claims_owed::COMMANDS.map(str::to_owned).to_vec(),
         ),
