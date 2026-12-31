@@ -172,6 +172,10 @@ for n in oven:0 mill:1; do printf '#!/bin/sh\necho "%s $*" >> "%s/asked"\nexit %
 echo 'container-programs = ["oven", "mill"]' > "$NAMES"; check "$M"
 ok "each listed one is asked with --check, the one that is there said so" \
    'grep -F "ok      oven (the project" "$T/out" >/dev/null && grep -F "MISSING mill (the project" "$T/out" >/dev/null && [ "$(cat "$T/asked")" = "$(printf "oven --check\nmill --check")" ]'
+key() { (cd "$M" && CLAUDE_PROJECT_DIR='' bash "$M/scripts/container/setup-dev-env.sh" --key); }
+KEY1=$(key); echo "V=2" > "$M/scripts/container/oven.pin"; KEY2=$(key); echo "# newer" >> "$M/scripts/container/install-oven.sh"; KEY3=$(key)
+# red where a listed program's new pin or installer left the key as it was, so no container already provisioned installed it
+ok "a listed one's pin and its installer each move the key --ensure goes by" '[ ${#KEY1} = 64 ] && [ "$KEY1" != "$KEY2" ] && [ "$KEY2" != "$KEY3" ] && [ "$KEY3" = "$(key)" ]'
 K="$T/kept"; rm -rf "$K"; mkdir -p "$K"; cp -r "$M/scripts" "$K/scripts"; echo "$M" > "$K/main-checkout"; echo "$M" > "$K/clone"; check "$K"
 ok "the copy kept with the tools build, which has no settings, asks its checkout's" 'grep -F "MISSING mill" "$T/out" >/dev/null'
 # another project, whose list was never read: it had the tools' own two, and what it listed was not installed

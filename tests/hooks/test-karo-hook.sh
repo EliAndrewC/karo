@@ -333,9 +333,8 @@ echo "7. the setup: provisioned once for each copy of it, whichever copy a sessi
 SD="$TMP/stamps"; mkdir -p "$SD"
 setup() { SETUP_STAMP_DIR="$SD" SETUP_ENSURE_DRY=1 bash "$ROOT/scripts/container/setup-dev-env.sh" --ensure; }
 if [ -f /run/.containerenv ] || [ -f /.dockerenv ]; then
-  # the files the setup keys itself by are read from its own env_key: a second list here went stale when S1531 added one
-  setup_keyed=$(sed -n "/^env_key()/,/^}/p" "$ROOT/scripts/container/setup-dev-env.sh" | grep -o "scripts/container/[a-z.-]*")
-  key=$(cd "$ROOT" && cat scripts/container/setup-dev-env.sh $setup_keyed | sha256sum | cut -d' ' -f1)
+  # the key is asked of the setup itself: a list of its files here went stale when S1531 added one, and when S3270 read them from the settings
+  key=$(bash "$ROOT/scripts/container/setup-dev-env.sh" --key)
   has "never provisioned" "would provision" "$(setup)"
   echo "$key" > "$SD/karo-dev-env.stamp"; is "its own key in the stamp" "" "$(setup)"
   echo other > "$SD/karo-dev-env.stamp"; has "another copy's key alone" "would provision" "$(setup)"
