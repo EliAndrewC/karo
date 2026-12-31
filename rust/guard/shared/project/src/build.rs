@@ -184,6 +184,13 @@ impl Build {
     }
 }
 
+// Whether the project of the tree at `root` lists Rust as code, in `[kinds]` of its file. True where no file says, so that no check goes
+// quiet by one that is missing or broken.
+#[must_use]
+pub fn lists_rust(root: &Path) -> bool {
+    Build::at(root).map_or_else(|_| true, |b| b.code.iter().any(|c| c == ".rs"))
+}
+
 // PROCESS: GUESS
 // The paths a refusal names, the rest counted.
 const SHOWN: usize = 5;

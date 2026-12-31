@@ -709,6 +709,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

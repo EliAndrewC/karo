@@ -165,6 +165,19 @@ fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_one_that_doe
     );
 }
 
+// Would catch a check of Rust source run, and so refusing or recorded, on a project that lists no Rust.
+#[test]
+fn a_check_of_rust_source_is_not_run_for_a_project_with_none() {
+    let dir = repo("check-no-rust");
+    let python = "[package]\nmarker = \"p\"\n[kinds]\ncode = [\".py\"]\n";
+    put(&dir, karo_project::build::FILE, python);
+    let at = dir.display().to_string();
+    let args = ["tool-signals", "--root", &at].map(str::to_owned);
+    let said = cli(&args, std::path::Path::new("."));
+    assert_eq!(said.code, 0);
+    assert!(said.stdout.contains("lists no Rust"), "{}", said.stdout);
+}
+
 // A builder's check leaves its time in the event log, by which its cost is read each day, and the processor seconds it used, without which
 // the four-hourly look sets its clock on a busy machine against a sum of processor seconds (S2391).
 #[test]

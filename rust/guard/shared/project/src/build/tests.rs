@@ -134,6 +134,21 @@ fn with_no_file_all_but_documents_are_refused() {
     assert!(why(&old, &["till.py"]).contains("cannot be read"));
 }
 
+// Catches the Rust checks run on a project that lists no Rust, or gone quiet where the file lists it or says nothing.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_project_lists_rust_unless_its_file_lists_only_other_code() {
+    let dir = TempDir::new("lists-rust");
+    std::fs::create_dir_all(dir.join(".git")).unwrap();
+    assert!(super::lists_rust(&dir));
+    put(&dir, FILE, SNAKE);
+    assert!(!super::lists_rust(&dir));
+    put(&dir, FILE, &SNAKE.replace(".py", ".rs"));
+    assert!(super::lists_rust(&dir));
+    put(&dir, FILE, "[kinds");
+    assert!(super::lists_rust(&dir));
+}
+
 // Catches a kind of file that karo itself holds and its own file does not name, which would stop the next change of one at its hand-in.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.untested_code_refused.
 #[test]

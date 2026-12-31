@@ -45,6 +45,12 @@ pub(super) const SCANS: &[Scan] = &[
 // where either is, or where the project's gave none.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 fn both(scans: &[Scan], root: &Path) -> Outcome {
+    let scans: Vec<Scan> = scans
+        .iter()
+        .filter(|(name, _)| !super::without_rust(name, root))
+        .copied()
+        .collect();
+    let scans = scans.as_slice();
     let top = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     let (own, said) = std::thread::scope(|threads| {
         let own = threads.spawn(|| run(scans, root));

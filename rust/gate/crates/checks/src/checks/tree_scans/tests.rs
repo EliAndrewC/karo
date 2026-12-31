@@ -73,6 +73,25 @@ fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
     );
 }
 
+// Would catch a scan of Rust source asked of a project that lists none, or one of the rest left out with them.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_project_that_lists_no_rust_is_asked_no_scan_of_it() {
+    let dir = repo("tree-scans-no-rust");
+    let scans: [Scan; 2] = [
+        ("tree-paths", |_| vec!["no Rust source found".to_owned()]),
+        ("md-links", |_| Vec::new()),
+    ];
+    assert_eq!(both(&scans, &dir).code, 1);
+    let python = "[package]\nmarker = \"p\"\n[kinds]\ncode = [\".py\"]\n";
+    put(&dir, karo_project::build::FILE, python);
+    let said = both(&scans, &dir);
+    assert_eq!(
+        (said.code, said.stdout.as_str()),
+        (0, "tree-scans: all 1 scans clean\n")
+    );
+}
+
 #[test]
 fn the_command_line_takes_a_root_alone() {
     let words = |list: &[&str]| list.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();

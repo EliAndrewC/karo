@@ -48,6 +48,35 @@ use named_root::named_root;
 pub use spec_lint::introduced;
 pub use spec_rows::{brought as spec_rows_brought, NAMES as SPEC_ROWS_NAMES};
 
+// The checks and tree scans that read the Rust source of the tree they are asked of, by the names they are asked by. Each runs for a project
+// that lists Rust as code (`build.toml`, F532.T58); in any other there is nothing for it to read, and several would refuse that.
+const RUST_SOURCE: &[&str] = &[
+    "agent-waves",
+    "claude-md-quotes",
+    "comment-form",
+    "constant-tiers",
+    "coverage-marks",
+    "derived-quick",
+    "escape-records",
+    "feature-sets",
+    "guard-deps",
+    "ledger-readers",
+    "main-refs",
+    "measurement-doc",
+    "outside-sets",
+    "regex-scans",
+    "rust-readers",
+    "rust-tooling",
+    "task-readers",
+    "tool-signals",
+    "tree-paths",
+];
+
+// Whether the check or scan `name` has nothing to ask of the tree at `root`.
+fn without_rust(name: &str, root: &Path) -> bool {
+    RUST_SOURCE.contains(&name) && !karo_project::build::lists_rust(root)
+}
+
 // What the `agent-models` scan of `make static` says of the tree at `root`, for a filing that puts agents' tiers onto `develop` unrun.
 #[must_use]
 pub fn agent_tiers(root: &Path) -> Vec<String> {
@@ -94,6 +123,17 @@ fn line(
 // `karo-gate check <name> [args]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
+    let asked = args.first().map_or("", String::as_str);
+    // the tree the check is asked of: the one its words name, else the one the command works in
+    let named = rest.last().map(Path::new).filter(|p| p.is_dir());
+    if without_rust(asked, named.unwrap_or(root)) {
+        let stdout = format!("check {asked}: not run - this project lists no Rust\n");
+        return crate::Reply {
+            stdout,
+            stderr: String::new(),
+            code: 0,
+        };
+    }
     let began = karo_event_log::guards::event_log_hooks::began();
     let spending = karo_os::cpu::began();
     let own;

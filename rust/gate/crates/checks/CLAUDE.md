@@ -27,5 +27,6 @@ What is not told by a file's name:
 | `documents.rs`, `documents/` | tests over the real tree, no command: the agent files, the `CLAUDE.md` quotes and the links between documents |
 | `tree_scans.rs` | the scans of the whole tree, and the project's own `tree-scans` started beside them; the runner is the `tree` crate's `scans.rs` |
 
-A new check: its module, its arm in `checks.rs`, and its caller (`make quick`, `scripts/gates/static-run.sh` or the push). A test that reads
-the real tree is named in `readers` in `Cargo.toml`.
+A new check: its module, its arm in `checks.rs`, and its caller (`make quick`, `scripts/gates/static-run.sh` or the push). One that reads
+Rust source also gets its name in `RUST_SOURCE` there, so that a project that lists no Rust is not asked it. A test that reads the real tree
+is named in `readers` in `Cargo.toml`.
