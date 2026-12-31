@@ -162,3 +162,13 @@
   `before.<name>` that named an earlier laying of that commit move to the new one, as they saw its new content before. `test-karo-gate.20.sh` 3b failed on the old code.
 - **Rejected**: exchanging the two folders in one rename: the shell has no such command, and a program started from the old folder would find another build under its path.
 - **Reopens**: a hook that finds no program while one is kept.
+
+## The stand-ins for trees older than the guards' move are taken out (2026-12-31, F532.T87, `guard_unanswered_said`)
+
+- **Weighed**: a further attempt after F532.T77, not enough because it put in two stand-ins to last until no tree held a list of `SubagentStart` alone. **The cause**: trees that had not taken its landing; 0 hold such a list on 2026-12-31.
+- **Taken**: `guard_unanswered_said`, unchanged. `from_before` and `dropped` of `listed_hooks.rs` go with their tests and the `dropped` arm of the guard's command line: a program is asked at the events its lines
+  name and no others.
+- **Taken**: the trees `light4` to `light14` of `/diagram` still have the old recipe of `make dispatch-dropped`. It starts `l7r-guard`, which the kept tools no longer hold, so the arm did nothing for them.
+- **Rejected**: keeping the arm until those trees are renewed: they cannot reach it.
+- **Measurements**: `measurements/2026-12-31/f532-t87-old-lists/results.md`.
+- **Reopens**: a tree found with a list of `SubagentStart` alone, or a session held by a refused dispatch that `make dispatch-dropped` did not record.

@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{asked_at, decide, dropped, judge, GUARD};
+use super::{asked_at, decide, judge, GUARD};
 use crate::protocol::{run, Answer, Event, Guard};
 use karo_os::session::Session;
 use karo_os::tempdir::TempDir;
@@ -47,55 +47,6 @@ fn said(does: &str) -> Vec<Answer> {
         &call("PreToolUse", &d, &json!({"command": "ls"})),
         &[d.path()],
     )
-}
-
-// Catches a tree whose list is older than the guards' move, where every one of them would go unasked and nothing say so.
-// Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
-#[test]
-fn a_list_from_before_the_guards_moved_has_its_program_judge_calls_and_turn_ends() {
-    let refused = [Answer::Refuse("no".to_owned())];
-    let ask = |list: &str, event: &str| {
-        let d = project("listed-older", list, "echo no >&2; exit 2");
-        judged(&call(event, &d, &json!({"command": "ls"})), &[d.path()])
-    };
-    let older = "SubagentStart = \"tools/guard\"\n";
-    for event in ["PreToolUse", "Stop", "SubagentStart"] {
-        assert_eq!(ask(older, event), refused, "{event}");
-    }
-    assert_eq!(ask(older, "PostToolUse"), []);
-    // a list that names another event says itself where it is asked
-    let newer = format!("{older}Stop = \"tools/guard\"\n");
-    assert_eq!(ask(&newer, "PreToolUse"), []);
-}
-
-// Catches the recipe of an older tree that exits 0 with nothing recorded, while the refusal that names it holds the session.
-// Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
-#[test]
-fn a_dispatch_dropped_in_an_older_tree_is_recorded_by_the_program_that_judges() {
-    let ask = |list: &str, does: &str| {
-        let d = project("listed-dropped", list, does);
-        let at = d.to_string_lossy();
-        dropped(&["drop", "--root", &at, "--why", "folded into it"].map(str::to_owned))
-    };
-    let older = "SubagentStart = \"tools/guard judge\"\n";
-    let got = ask(older, "echo \"$1|$2|$6\"; echo told >&2; exit 3");
-    let want = ("dropped|drop|folded into it\n", "told\n", 3);
-    assert_eq!((got.stdout.as_str(), got.stderr.as_str(), got.code), want);
-    let none = "SubagentStart = \"tools/guard\"\n";
-    for (list, does, why) in [
-        (older, "echo building >&2; exit 75", "building"),
-        (older, "exit 127", "could not be started"),
-        (none, "exit 0", "is a `judge`"),
-        ("not toml", "exit 0", "guards.toml"),
-    ] {
-        let got = ask(list, does);
-        assert_eq!((got.code, got.stdout.as_str()), (1, ""), "{list} {does}");
-        let said = got.stderr.starts_with("dispatch-dropped: not recorded: ");
-        assert!(said && got.stderr.contains(why), "{}", got.stderr);
-    }
-    let nowhere = dropped(&["drop".to_owned()]);
-    assert_eq!(nowhere.code, 1);
-    assert!(nowhere.stderr.contains("no project here lists its guards"));
 }
 
 // Catches an answer of the hook protocol that is lost or taken for another.

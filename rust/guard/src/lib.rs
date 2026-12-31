@@ -102,7 +102,6 @@ pub fn reads_input(first: Option<&str>) -> bool {
                 | "--scratch-sweep"
                 | "--finished-run"
                 | "permit"
-                | "dropped"
                 | "deps"
                 | "trace"
                 | "bench"
@@ -233,7 +232,6 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         Some("--finished-run") => guards::finished_run_hooks::cli(&args[1..]),
         // the suites' own tooling, `messages` below included, and the guards' own commands
         Some("permit") => guards::guard_file_hooks::cli(&args[1..]),
-        Some("dropped") => guards::listed_hooks::dropped(&args[1..]),
         Some("deps") => suite_tools::deps::cli(&args[1..]),
         Some("trace") => suite_tools::trace::cli(&args[1..]),
         Some("bench") => suite_tools::bench::cli(&args[1..]),
@@ -299,7 +297,6 @@ mod tests {
             None,
             Some("messages"),
             Some("deps"),
-            Some("dropped"),
             Some("--builder-status"),
             Some("--version"),
         ] {
@@ -578,13 +575,6 @@ mod tests {
         let of = args(&["--only", "y-hooks", "PreToolUse"]);
         assert_eq!(cli(&of, input, &listed).stderr, "\"y-hooks\"");
         assert_eq!(cli(&of, "not json", &listed).code, 0);
-        // the old recipe of `make dispatch-dropped` is never taken for a hook event, which would answer nothing with exit 0
-        let d = karo_os::tempdir::TempDir::new("cli-dropped");
-        std::fs::create_dir_all(d.join(".git")).unwrap();
-        std::fs::create_dir_all(d.join(".settings/project")).unwrap();
-        std::fs::write(d.join(".settings/project/guards.toml"), "not toml").unwrap();
-        let old = ["dropped", "drop", "--root", &d.to_string_lossy()].map(str::to_owned);
-        assert_eq!(cli(&old, "", &g).code, 1);
         let bad = cli(&args(&["PreToolUse"]), "not json", &g);
         assert!(bad.code == 0 && bad.stderr.is_empty() && bad.stdout.is_empty());
         assert!(guards().iter().map(|g| g.name).collect::<Vec<_>>() == ORDER);
