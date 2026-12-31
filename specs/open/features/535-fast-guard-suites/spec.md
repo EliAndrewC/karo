@@ -14,8 +14,8 @@
 
 ## Why
 
-The guards' shell suites are slow, nothing stops one from growing slower, and most run whether or not a change touched what they test. On
-2026-12-30 half of them usually took over 13 seconds and six over a minute, on a loaded machine; each of the night's 20 promotions that ran suites
+The guards' shell suites are slow, nothing stops one from growing slower, and most run whether or not a change touched what they test. In the
+24 hours to about 10:35 AM ET on 2026-12-31 (event log, the middle run of each suite) half of them took over 13 seconds and six over a minute, on a loaded machine; each of the night's 20 promotions that ran suites
 ran about 57 of the 93 (`request.md`, "What the session had found"). Every change waits for that.
 
 ## Scope
@@ -50,13 +50,16 @@ seconds (`tests/hooks/hookrun.sh`).
 
 - **FR-007**: A suite has a bar in seconds: 20 (GUESS). It is weighed on the event log's suite runs before the check is switched on: how many suites
   it names, and how often it would name one only because the machine was busy.
-- **FR-008**: A builder's own run of the suites is red for a suite past its bar, as for a failing one, where the change touches the suite or what it
-  tests. The message names the suite, its time, the bar and the usual causes: a sleep, a wait that runs out, a program started where a value
-  would do, a larger number than the case needs.
+- **FR-008**: A change that touches a suite, or the guard's own sources that it tests, is not handed in without the builder's own run of that
+  suite, green and within its bar on the content handed in. A suite past its bar is red there, as a failing one is. The message names the
+  suite, its time, the bar and the usual causes: a sleep, a wait that runs out, a program started where a value would do, a larger number
+  than the case needs. What this adds to a builder's time is measured and weighed under `BUILDER_STEP_WEIGHED` before it is switched on. A
+  suite slowed by a change further off is FR-011's.
 - **FR-009**: The check does not refuse for a busy machine. A suite past its bar beside others is judged by a run alone, or by a measure that load
   does not move; the plan says which.
 - **FR-010**: A suite already past the bar when the check is switched on is held to its own time, which only goes down. The one other exception is
-  a suite on a named list, with its time and the reason it can be no faster.
+  a suite on a named list, with the reason it can be no faster, answered against FR-008's usual causes, and its time. It is held to that
+  time, which is raised only with a new reason.
 - **FR-011**: Growth that no one builder's run shows is seen too: a suite whose usual time has doubled in a week is named by `make pace` and filed
   as a task (S2050, which comes into this feature).
 - **FR-012**: A hang is ended soon. A suite is stopped at a bound taken from its own last green times, so that one that usually takes seconds is
@@ -81,14 +84,15 @@ rule already (`HOOK_SUITES_RUN_BY_CHANGE.affected_alone`), but any file a suite 
 
 ## Success Criteria
 
-Times are the middle of a suite's green runs in the event log, over at least 10 runs or three days (GUESS), taken before and after. A
-before and an after are compared at a like load on the machine.
+Times are the middle of a suite's green runs in the event log, over at least 10 runs or three days (GUESS), taken before and after. The
+before-figures of SC-001 and SC-002 are of the window "Why" names. A before and an after are compared at a like load on the machine.
 
 - **SC-001** (FR-001, FR-003): each of the six is at or under the bar, or on the named list with its reason.
 - **SC-002** (FR-002): the same holds of every other suite, and the suites' total time in a promotion is given before and after.
 - **SC-003** (FR-004, FR-005, FR-006): for each suite changed, the map from old cases to new tests has no gap; a fault put into the guard on purpose
   turns a test red; the new unit tests each keep to `slow_test_rewritten`.
-- **SC-004** (FR-007 to FR-010): a suite slowed past its bar on purpose is refused in a builder's run. Over a week of ordinary work, no suite is refused
+- **SC-004** (FR-007 to FR-010): a suite slowed past its bar on purpose is refused in a builder's run; a change that slows a suite past
+  its bar, handed in with no run of that suite, is refused; and the week's count of suites judged is given. Over a week of ordinary work, no suite is refused
   that passes the bar when run alone.
 - **SC-005** (FR-011): a week of kept times with one suite's doubled names that suite and no other.
 - **SC-006** (FR-012, FR-013): a suite made to hang, with green times of about 11 seconds, is ended within two minutes. The event log's green runs,
@@ -96,15 +100,18 @@ before and an after are compared at a like load on the machine.
 - **SC-007** (FR-014, FR-015): the same 20 promotions, picked again with the narrowed reach, run 20 suites or fewer on the average (GUESS, for 57; set
   again once FR-014 has shown what is needless). The promotions of the week after are counted the same way.
 - **SC-008** (FR-016): in that replay every suite that was truly red for its change is still picked; and in the week after, no suite is found red
-  on a change for which it was skipped.
+  on a change for which this narrowing skipped it; a miss the old pick would have made too is S3317's and is counted apart.
 - **SC-009** (FR-017): validation run twice on the same content runs no suite the second time that passed in the first.
 
 ## Choices
 
 - The bar is 20 seconds because that guess stands already; the GM gave no figure for a suite.
-- A slow suite is refused at the builder's run, not at promotion: the GM's "mechanically enforced at the builder level" is of unit tests, taken here for suites too.
+- A slow suite is refused at the builder's stage: the run is owed at the hand-in, and promotion refuses nothing for a suite's time. The GM's "mechanically enforced at the builder level" is of unit tests, taken here for suites too.
 - The named list with a reason follows his "if there isn't a tagged explanation for why it's so slow", also said of unit tests.
 - "Within two minutes" for a hang is S3299's, not his. A suite that is itself slow may have a longer bound until Point 1 reaches it.
 - S3300 (a named suite's shards run one after another) and S3316 (names in scratch repositories) stay standalone tasks: neither is one of the three goals.
+- S3317 stays a standalone task.
 
 ## Review history
+
+- 2026-12-31, round 1: CHANGES REQUIRED, 4 items (suite run owed at hand-in; listed suite held to time; S3317 stays apart; the figures' window put right), applied.
