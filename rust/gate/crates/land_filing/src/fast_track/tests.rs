@@ -7,7 +7,10 @@ use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::take_main::TAKE_TRIES;
-use super::{carried, filed, must, promotable, promote, spec_only, under_staging, Track, Unmoved};
+use super::{
+    carried, commit, filed, lacks_code, must, promotable, promote, spec_only, under_staging, Track,
+    Unmoved,
+};
 use karo_gate_land_base::testkit::{held, TASKS};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
@@ -756,3 +759,36 @@ mod moves;
 mod records;
 mod refs;
 // A box develop rolled into a part.
+
+// Would catch a mend `develop` holds passed for a filing, in a conflict or out of one, and a filing or a copy passed for a mend.
+#[test]
+fn a_commit_lacks_code_where_develop_holds_a_mend_and_none_where_it_holds_filings_or_the_same_change(
+) {
+    let (_dir, root) = tiers("fast-lacks");
+    let d = git(&root, &["rev-parse", *DEVELOP]);
+    let note = "specs/open/features/9-x/note.md";
+    let s = on(&root, &d, &[("rust/x.rs", "fn x() {}\n"), (note, "ours\n")]);
+    let cases: [(&[(&str, &str)], bool); 5] = [
+        (&[("rust/y.rs", "fn y() {}\n")], true),
+        (&[("rust/x.rs", "fn other() {}\n")], true),
+        (&[("rust/x.rs", "fn x() {}\n")], false),
+        (&[("specs/open/features/9-x/more.md", "more\n")], false),
+        (&[(note, "theirs\n")], false),
+    ];
+    for (files, lacks) in cases {
+        let now = on(&root, &d, files);
+        assert_eq!(lacks_code(&root, &s, &now), Ok(lacks), "{files:?}");
+    }
+    assert_eq!(lacks_code(&root, &s, &d), Ok(false));
+    // the commit's own code, which `develop` has by a merge with a filing that the commit's later edit conflicts with
+    let filing = on(&root, &d, &[(note, "theirs\n")]);
+    let x = on(&root, &d, &[("rust/x.rs", "fn x() {}\n")]);
+    let of = must(&root, &["merge-tree", "--write-tree", &x, &filing]).unwrap();
+    let now = commit(&root, &of, &[&x, &filing], "both").unwrap();
+    let s = on(
+        &root,
+        &x,
+        &[(note, "ours\n"), ("rust/x.rs", "fn x2() {}\n")],
+    );
+    assert_eq!(lacks_code(&root, &s, &now), Ok(false));
+}

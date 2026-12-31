@@ -16,7 +16,8 @@ rule is its own.
   whole of `staging` as it stands when they start. They mend every red, and put the tree straight onto `develop` by `make promotion-fix`,
   with no second promotion. They alone take a commit out, one that is wrong in itself, and file its work again. No snapshot is taken until
   that repair is answered; once it has been open for 45 minutes (a GUESS), the session is told, once. A failed quick check ends the run at
-  once. A snapshot held by the runner's own questions is such a red; a test that passed when run again alone is none. The builder's steps: `docs/instructions/builder/promotion-fix.md`. A project beside
+  once. A snapshot held by the runner's own questions is such a red; a test that passed when run again alone is none, and neither is a check that passes with the
+  code `develop` took during the run: the next snapshot holds that code. The builder's steps: `docs/instructions/builder/promotion-fix.md`. A project beside
   karo that records no `lane-dispatch` takes karo's, so its builder is started too.
 
 Nothing is refused, so there is no escape.

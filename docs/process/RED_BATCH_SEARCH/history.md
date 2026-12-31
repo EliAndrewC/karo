@@ -168,3 +168,14 @@
 - **Taken**: the clause out, and 533 T11's look with it: its three figures counted lines that nothing writes now, each 0 on 2026-12-30.
 - **Rejected**: the look kept at 0: it could show nothing.
 - **Reopens**: what reopens the entries above.
+
+## No repair for a red that `develop` has mended (2026-12-31, S3312, `red_promotion_given_whole`)
+
+- **Weighed**: a further attempt after S3297, not enough because it mended the prefix of a blocking hand-in alone. **The cause**: a snapshot was
+  taken of `staging` as it stood, and nothing asked whether it held the code `develop` holds; a red was then given to a builder unasked.
+- **Taken**: `staging` takes that code in before a snapshot is taken, and one that cannot merge with it is held for its builder with no check run.
+  Where `develop` took code during a red run, the red checks are run once more with it, and no repair is filed where all pass.
+- **Rejected**: every red asked again with `develop`'s code: a snapshot that already holds that code would only run the same red twice.
+- **Rejected**: the snapshot promoted on that second pass: what else the new code changes was not checked, and the next snapshot checks it whole.
+- **Measurements**: `measurements/2026-12-31/s3312-snapshots-without-the-mend/results.md`.
+- **Reopens**: a repair started for a red whose mend `develop` held when it was filed.

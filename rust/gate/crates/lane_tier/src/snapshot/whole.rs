@@ -5,6 +5,7 @@
 //   onto `develop` by `make promotion-fix` (`promotion_fix.rs`), which answers the entry once `staging` holds `develop` again.
 // - A quick check that is red ends the run, with `develop` not asked (`early.rs`): the builder runs the rest.
 // - A test that failed twice, that `develop` passed while the run went on, is run once more alone, and counts as passed where it then passes.
+// - Red checks that pass with the code `develop` took during the run are nobody's: no repair is filed (`develop_held.rs`).
 // - While the repair is open no snapshot is taken, whatever lands on `staging` ([`held`]), `make develop-fix`'s left check among it. The
 //   runner goes on living, so the next promotion begins by itself.
 // - A repair still open [`LATE_S`] after its filing is told to the session on one line. That line names it under `late` and never under
@@ -19,7 +20,7 @@ use karo_queue::builder_queue::repairs;
 use serde_json::json;
 
 use super::red::{self, Snap};
-use super::{asked, leftover, Tier, RED};
+use super::{asked, develop_held, leftover, Tier, RED};
 use crate::tier::{line, lines};
 
 // The seconds after which a repair still open is told to the session.
@@ -54,13 +55,17 @@ pub(super) fn held(t: &Tier) -> Result<Option<f64>, String> {
     Ok(Some(f64::INFINITY))
 }
 
-// The red snapshot `snap` given to its builder, or promoted where every failed test passed at last.
+// The red snapshot `snap` given to its builder, left to the next one where `develop` holds its mend, or promoted where every failed test
+// passed at last.
 //
 // # Errors
 //
 // A tree that could not be brought, a line or entry that could not be written, or the promotion's own.
 // PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole
 pub(super) fn red(t: &Tier, snap: &Snap) -> Result<(), String> {
+    if develop_held::mended(t, snap)? {
+        return Ok(());
+    }
     let left = asked::left(t, snap)?;
     if left.as_ref().is_some_and(|l| l.red.is_empty()) {
         return red::moves(t, snap);

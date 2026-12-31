@@ -3,7 +3,7 @@
 // 1. The command calls [`merged`] once `develop` is moved, and again each time it is run after that, no check run. A mark in the tree's git
 //    directory, written before anything else, says which commit is still to be taken.
 // 2. `staging` is moved to `develop` where nothing landed there meanwhile, so that the next promotion finds nothing to do; else
-//    `develop` is merged onto its tip by the rules of a taking of main (`take_main::merge_as`). A lost swap is made again, [`TAKE_TRIES`]
+//    `develop` is merged onto its tip by the rules of a taking of main ([`into_staging`]). A lost swap is made again, a few
 //    times at most, and what landed stays on `staging` for the next promotion.
 // 3. A conflict is left in the tree, the repair open, exit [`OWED`]. The builder resolves it and runs the command again: the
 //    resolution is committed as the merge, and where `staging` moved meanwhile that commit is what the next merge takes.
@@ -15,13 +15,15 @@
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::Reply;
-use karo_gate_land_base::branches::{self, short, Swap, STAGING};
+use karo_gate_land_base::branches::{short, STAGING};
 use karo_gate_land_base::must;
 use karo_gate_land_base::unfinished::{git, git_dir};
 use karo_gate_land_carry::keep;
-use karo_gate_land_carry::take_main::{merge_as, Sides, TAKE_TRIES};
+use karo_gate_land_carry::take_main::Sides;
 use karo_gate_task_brief::builder_done::Found;
 use karo_gate_task_tree::builder_tree::stopped_merge::OWED;
+
+use crate::snapshot::develop_held::into_staging;
 
 // The mark's file: the repair, `develop`'s commit, and the commit to take, which is `develop`'s or a resolution that holds it.
 const MARK: &str = "karo-promotion-merge";
@@ -78,36 +80,18 @@ fn taking(tree: &Path, taken: &str) -> Result<End, String> {
         onto: karo_project::text("{branches.staging}"),
         way_on: "",
     };
-    for _ in 0..TAKE_TRIES {
-        let Some(tip) = branches::tip(tree, *STAGING)? else {
-            return Ok(End::Not(format!(
-                "{STAGING} does not exist",
-                STAGING = *STAGING
-            )));
-        };
-        if holds(tree, &tip, taken)? {
-            return Ok(End::Held);
-        }
-        let to = if holds(tree, taken, &tip)? {
-            taken.to_owned()
-        } else {
-            match merge_as(tree, taken, &tip, &subject(taken, &tip), sides)? {
-                Ok((to, _)) => to,
-                // the tree is back at the tip: the same merge again, its conflict kept
-                Err(stops) => {
-                    let (left, _) = keep::merge(tree, taken)?;
-                    let not = End::Not(stops.join("; "));
-                    let left = Some(left).filter(|l| !l.is_empty());
-                    return Ok(left.map_or(not, End::Stopped));
-                }
+    Ok(
+        match into_staging(tree, taken, sides, &|tip| subject(taken, tip))? {
+            Ok(_) => End::Held,
+            // the tree is back at the tip: the same merge again, its conflict kept
+            Err(stops) => {
+                let (left, _) = keep::merge(tree, taken)?;
+                let not = End::Not(stops.join("; "));
+                let left = Some(left).filter(|l| !l.is_empty());
+                left.map_or(not, End::Stopped)
             }
-        };
-        if branches::advance(tree, *STAGING, &to, &tip)? == Swap::Moved {
-            return Ok(End::Held);
-        }
-    }
-    let why = format!("staging moved under each of {TAKE_TRIES} merges");
-    Ok(End::Not(why))
+        },
+    )
 }
 
 // What the command run again takes, `taken` the mark's: the builder's resolution, committed here or by hand, or `taken` once more where

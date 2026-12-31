@@ -192,6 +192,9 @@ pub const EVENTS: &[&str] = &[
     "asked-again",
     // those that passed then, charged to nobody: `id`, `snapshot`, `tests`, `red` (the checks still red), `promotes`
     "cleared",
+    // the red checks of a snapshot of that tier run once more with the code `develop` took during its run
+    // (`lane_tier/src/snapshot/develop_held.rs`): `id`, `snapshot`, `develop`, `checks`, `passed` (no repair is then filed), `minutes`, `attempt`
+    "asked-mended",
     // the second tree's first build, or why it stopped: `crates`, `minutes`, `kib`, `attempt`; `why`
     "develop-built",
     // what a killed runner's check left running, ended by the correctness tier's next runner before it moves the tree

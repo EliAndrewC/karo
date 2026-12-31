@@ -398,6 +398,28 @@ pub fn promotable(tree: &Path, commit: &str, now: &str) -> Result<bool, String> 
     Ok(holds(tree, now, commit)? || joined(tree, commit, now)?.is_ok())
 }
 
+// Whether `commit` lacks code that `develop`'s tip `now` holds, as a mend. Filings alone, which [`promote`] merges or keeps the green for,
+// are none, and neither is code that `commit` holds as a copy.
+//
+// # Errors
+// A git call that fails.
+pub fn lacks_code(tree: &Path, commit: &str, now: &str) -> Result<bool, String> {
+    if holds(tree, now, commit)? {
+        return Ok(false);
+    }
+    match joined(tree, commit, now)? {
+        Ok(_) => Ok(false),
+        Err(Unmoved::Moved(_)) => Ok(true),
+        // read from the merge's tree too, its conflicts in it: from a merge base, what a prefix merged with a filing gave `develop` reads as
+        // code that `commit` lacks
+        Err(Unmoved::Conflict { .. }) => {
+            let (_, said) = git(tree, &["merge-tree", "--write-tree", commit, now])?;
+            let of = said.lines().next().unwrap_or_default();
+            Ok(!documents_alone(tree, commit, of)?)
+        }
+    }
+}
+
 // The correctness tier's move of `develop` to `green`, a snapshot or prefix it ran green, which holds `base`. `develop` stands at
 // `now`, which is `base` where nothing else moved it. Returns `develop`'s new tip - `green`, or `green` merged with the spec-only
 // filings `develop` took meanwhile, `staging` holding that merge - or why it was not moved ([`Unmoved`]).

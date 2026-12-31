@@ -10,6 +10,8 @@
 //    `snapshot` line with its `id` (`check-<n>`), `snapshot` (S), `develop` and `changes` (the first-parent chain `develop`..S,
 //    oldest first, the merges that took main among them). A hand-in that arrives during the run is in the next snapshot.
 //
+//     Code that `develop` holds and `staging` lacks is taken into `staging` before that (`develop_held.rs`), so S holds the last repair.
+//
 // 2'. Before S is frozen, the agent files that repeat a page changed since `develop` are written again on it, in a commit of the runner's
 //     own that the snapshot takes with it, named on its line's `synced` (`copies.rs`).
 //
@@ -84,6 +86,7 @@ mod busy_day;
 mod checkout;
 mod closes;
 mod copies;
+pub(crate) mod develop_held;
 pub mod direct;
 mod early;
 mod first;
@@ -226,12 +229,8 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         }) => conflict(t, &main, &files, &repair)?,
         Err(e) => return Err(format!("the correctness tier could not take main: {e}")),
     }
-    let tip = |name: &str| {
-        branches::tip(&tree, name)?.ok_or_else(|| {
-            format!("{name} names no commit - make tiers-init makes the tiers' branches")
-        })
-    };
-    let (s, d) = (tip(*STAGING)?, tip(*DEVELOP)?);
+    let (s, d) = (tip_of(&tree, *STAGING)?, tip_of(&tree, *DEVELOP)?);
+    let s = develop_held::held(&tree, s, &d)?;
     if s == d {
         *seen = None;
         return Ok(false);
@@ -312,9 +311,10 @@ fn conflict(t: &Tier, main: &str, files: &[String], repair: &str) -> Result<(), 
     crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ())
 }
 
-// `staging`'s tip as it is to be taken ([`copies::synced`]) and `develop`'s.
+// `staging`'s tip as it is to be taken ([`develop_held::held`], [`copies::synced`]) and `develop`'s.
 fn tips(tree: &Path) -> Result<(String, String), String> {
     let (s, d) = (tip_of(tree, *STAGING)?, tip_of(tree, *DEVELOP)?);
+    let s = develop_held::held(tree, s, &d)?;
     Ok((copies::synced(tree, &d, s)?, d))
 }
 

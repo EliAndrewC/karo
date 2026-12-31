@@ -106,6 +106,7 @@
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/CLAUDE.md",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
@@ -280,6 +281,10 @@
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
       "name": "rust/gate/crates/land_filing/src/fast_track/tests.rs"
+    },
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/develop_held.rs"
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
