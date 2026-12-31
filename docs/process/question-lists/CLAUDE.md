@@ -22,9 +22,10 @@ question's rows before you reword it.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
 - `measurements.md` - the eleven questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
 - `measurements-tried.md` - that list tried on paper on five past cases, and what it missed: when you change one of its questions.
-- `task-handling.md` - the ten questions for work on how tasks are filed, kept, ranked and given to a builder, by the kind of change;
+- `task-handling.md` - the eleven questions for work on how tasks are filed, kept, ranked and given to a builder, by the kind of change;
   written after the sign-off (S1095), so the GM has not read it yet.
-- `lane.md` - the ten questions for the lane, and which of them a new, a changed, a mended or a standing part of it answers. Written on
+- `task-handling-tried.md` - that list tried on paper on seven past cases, and what it missed: when you change one of its questions.
+- `lane.md` - the eleven questions for the lane, and which of them a new, a changed, a mended or a standing part of it answers. Written on
   2026-12-25 (S1094), after the sign-off: the GM has not gone through it.
 - `checks.md` - the twelve questions for a new, changed or standing check and for a test, and which a small change answers (not yet seen by the GM).
 - `moves.md` - the eight questions for a thing moved, renamed, split or deleted, and which of them each kind of move answers. Written

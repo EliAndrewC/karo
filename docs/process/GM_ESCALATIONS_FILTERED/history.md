@@ -98,3 +98,15 @@
 - **Rejected**: a model reading each message for a time with no sum: S2164 found a hook on figures held 17 messages of 50, 2 of them rightly.
 - **Taken**: kept by hand until S3183, which is code, has the filing ask for the sum itself.
 - **Reopens**: a later row of `make question-misses` for a time called a goal or reasonable with no sum beside it.
+
+## Work on the lane and on tasks is asked how the words it shows would be taken (2026-12-30, S3015, `correction_names_question`)
+
+- **Weighed**: a first attempt at row 46 of `make question-misses`: the status line called builder place b7 empty while it held a task whose builder
+  had stopped to wait for another landing. **The cause**: question 5 of the Task handling list asks who reads a text and how long it is, and the
+  Lane list asks nothing of readers, so no one laid the words beside each state they are shown in.
+- **Taken**: `correction_names_question` served: question 11 of `docs/process/question-lists/task-handling.md` and of `lane.md`, for every kind of work.
+- **Taken**: the trial of `task-handling.md` moves to `task-handling-tried.md`, words unchanged, as the page was nearly full.
+- **Rejected**: words in question 5: it is asked of a step or a brief alone, and a mended fault or a limit changes such words too.
+- **Rejected**: the Aim list, asked of all work: most work shows nobody any words.
+- **Rejected**: a pointer to `REPORT_TO_GM_READS_ALONE` alone: it holds for reports, and neither for a status line nor for a notice.
+- **Reopens**: a later row of `make question-misses` on a line or a notice that misled, in work whose list asked question 11.
