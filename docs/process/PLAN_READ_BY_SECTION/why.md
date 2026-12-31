@@ -24,7 +24,7 @@ it. The parts keep every word and bound what one read costs.
 - `direct_read_refused`: a direct read brings in much of a long file that the builder does not need. It is refused only where
   `make plan-section` prints a section of the builder's own task from that file, or the refusal would name a command that prints
   nothing of what is looked for. A read that shows little passes: a count, matches or headings alone, a short `head` or `tail`. So does
-  one plan-section cannot stand in for: a file in conflict, and at review tier `builder` a Read with a `limit`, which the Edit needs. A
+  one plan-section cannot stand in for: a file in conflict, and a Read with a `limit`, which the Edit needs. A
   recursive search of the whole tree is not seen.
 - `note_for_reader`: a session that arrives with a grep would otherwise meet thousands of matching lines. The note has one row a
   record, so its length does not grow with the parts.
