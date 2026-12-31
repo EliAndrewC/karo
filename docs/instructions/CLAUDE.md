@@ -8,6 +8,7 @@ Read by a tool or an agent as it starts, so a change here changes how they work 
 - `any-session.md` - what every session holds to, whatever the project: writing, git, commands, agents. A project's root `CLAUDE.md` imports it, and
   the runner of page sessions puts it in their system prompt.
 - `main-session.md` - how work is taken in, handed out, checked and landed; imported by the root `CLAUDE.md` too.
+- `gm-standing.md` - the GM's standing directions that a summary alone held; the main session reads it after a summary, where one is doubted.
 - `any-code.md` - changing code, whatever the project; imported by the guide of a project's code folder.
 - `builder-brief.md` - for the session that briefs a builder.
 - `builder/` - the builder's own rules: `common.md` and a file a kind, `light.md` for the briefs that name it.

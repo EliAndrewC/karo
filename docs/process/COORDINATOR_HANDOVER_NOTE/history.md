@@ -50,3 +50,13 @@
 - **Rejected**: 100,000 tokens: the start alone is about that size after a summary.
 - **Measurements**: `measurements/2026-12-31/s3238-main-window/results.md`.
 - **Reopens**: a builder started with the Agent tool summarized before its cap; or a week's cost no lower than at 400,000.
+
+## The main session's summary is told what to keep, by a section of the root CLAUDE.md (2026-12-31, S3249, `handover_by_hand`)
+
+- **Weighed**: a further attempt after S3238, not enough because it did not do its point 4, the summary's instructions. **The cause**: the
+  summary was told nothing, and directions of the GM's stood in the newest summary alone.
+- **Taken**: `# Compact instructions` in the root `CLAUDE.md`, which builders do not load; the older directions written to
+  `docs/instructions/gm-standing.md`.
+- **Rejected**: a PreCompact hook: its output reaches the summary too, but it would have to tell the main session from a builder, which the
+  root `CLAUDE.md` does with no code. Words after `/compact`: only a summary run by hand takes them.
+- **Reopens**: the next own summaries losing a direction of the GM's, or still carrying finished work and command output.

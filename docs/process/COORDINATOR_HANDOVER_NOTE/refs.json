@@ -60,6 +60,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "CLAUDE.md",
+    "docs/instructions/gm-standing.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
@@ -80,11 +82,19 @@
   "names": [
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "docs/instructions/gm-standing.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
       "name": "docs/process/audits/coordinator-handover.md"
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
       "name": "S3238"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "S3249"
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
@@ -127,6 +137,10 @@
       "name": "tests/hooks/test-pool-idle-hooks.sh"
     },
     {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "S3249"
+    },
+    {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements.jsonl",
       "name": "docs/process/audits/coordinator-handover.md"
     },
@@ -152,6 +166,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "CLAUDE.md",
+      "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
     {
       "file": "docs/process/audits/coordinator-handover.md",
       "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"

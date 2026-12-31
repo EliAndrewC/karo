@@ -26,3 +26,15 @@ A folder's own `CLAUDE.md`, where it has one, says the rest.
 - `scripts/` - the shell behind the make targets and hooks.
 - `specs/` - the features and the standalone tasks, a file each: when you work a task.
 - `tests/` - the hook tests and the fixtures; a crate's own tests stand in the crate.
+
+<!-- PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand -->
+# Compact instructions
+
+When this conversation is summarized:
+
+- KEEP FIRST: every direction of the GM's still in force, in their own words, and every security or privacy limit word for word.
+- Then keep: what is under way and what each part waits on, what the GM was last told and asked, and what is owed them.
+- LEAVE OUT: what a command prints again (`make owed`, `make queue`, the designated list, a task's file), finished work, and how a command is
+  typed where its help says it.
+- The older directions are also in `docs/instructions/gm-standing.md`: name that file in the summary. A direction that is in no file is kept
+  whole, and marked as in no file.
