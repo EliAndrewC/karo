@@ -2,7 +2,8 @@
 //
 // A page that is moved, or split into a directory of its own, keeps its links as they were written, and each then points one level off; a
 // deleted file leaves dead the links to it. A link to a directory resolves where the directory stands, so a link to a deleted file may be
-// pointed at the nearest directory of its old path.
+// pointed at the nearest directory of its old path. A page in a hidden directory below one of the trees is not read: no tracked page stands in
+// one, and a tool's leftovers that git ignores do (a map roll's `.roll-*`).
 
 use std::path::Path;
 
@@ -25,13 +26,26 @@ const LINK: &str = r"\]\(([^)]*)\)";
 // A target that is not a relative path: an absolute path, an anchor within the file, or a URL (`https:`, `mailto:`).
 const NOT_RELATIVE: &str = r"^(?:/|#|[A-Za-z][A-Za-z0-9+.-]*:)";
 
+// Whether `page` stands in a hidden directory below `tree`, whose own name may be hidden (`.settings`).
+fn in_hidden_dir(page: &Path, tree: &Path) -> bool {
+    page.parent()
+        .and_then(|dir| dir.strip_prefix(tree).ok())
+        .is_some_and(|dir| dir.iter().any(|d| d.to_string_lossy().starts_with('.')))
+}
+
 // Each relative link target in each `.md` file under `docs/`, `.settings/` and `pool/` of `root` that resolves to no file or directory from that
 // file's own directory, as `<file>:<line>: <target> ...`, naming its fix.
 // PROCESS: DOCUMENT_LINKS_RESOLVE.relative_link_checked
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let (link, not_relative) = (re(LINK), re(NOT_RELATIVE));
     let mut out = Vec::new();
-    for page in TREES.iter().flat_map(|t| files_under(&root.join(t), ".md")) {
+    let pages = TREES.iter().flat_map(|t| {
+        let tree = root.join(t);
+        let mut pages = files_under(&tree, ".md");
+        pages.retain(|page| !in_hidden_dir(page, &tree));
+        pages
+    });
+    for page in pages {
         let at = page.parent().unwrap_or(root);
         for (n, line) in read(&page).lines().enumerate() {
             for caps in link.captures_iter(line).map_while(Result::ok) {
@@ -91,6 +105,30 @@ mod tests {
                 format!(".settings/a.md:1: ../process/none.md {fix}"),
                 format!("pool/m/m.notes.md:1: ../../map-data/tools/pack_audit/CLAUDE.md {fix}"),
             ]
+        );
+    }
+
+    // Catches a scan that reads a roll's ignored leftovers, or that takes a hidden tree (`.settings`) or a hidden file for one of them.
+    // Asserts DOCUMENT_LINKS_RESOLVE.relative_link_checked.
+    #[test]
+    fn a_page_in_a_hidden_folder_below_a_tree_is_not_read() {
+        let dir = crate::checks::scratch("md-links-hidden");
+        for page in [
+            "pool/hamlets/m/.roll-x1/m.notes.md",
+            "pool/hamlets/m/.roll-x1/deeper/m.notes.md",
+            "docs/.left/a.md",
+            ".settings/.left/a.md",
+            ".settings/a.md",
+            "docs/.a.md",
+            "pool/hamlets/m/m.notes.md",
+        ] {
+            crate::checks::tests::put(&dir, page, "[n](none.md)\n");
+        }
+        let found = scan(&dir);
+        let pages: Vec<&str> = found.iter().filter_map(|p| p.split(':').next()).collect();
+        assert_eq!(
+            pages,
+            ["docs/.a.md", ".settings/a.md", "pool/hamlets/m/m.notes.md"]
         );
     }
 }

@@ -14,6 +14,10 @@
   "names": [
     {
       "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "S3279"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
       "name": "484 T13"
     },
     {
@@ -31,6 +35,22 @@
     {
       "file": "docs/process/DOCUMENT_LINKS_RESOLVE/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/md_links.rs"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/ident.json",
+      "name": "S3279"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/2026-12-31/s3279-hidden-folders/hidden.py",
+      "name": ".tooling/logs"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/2026-12-31/s3279-hidden-folders/hidden.py",
+      "name": "S3279"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/2026-12-31/s3279-hidden-folders/results.md",
+      "name": "S3279"
     }
   ],
   "rules": [

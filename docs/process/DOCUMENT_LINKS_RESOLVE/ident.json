@@ -3,6 +3,7 @@
   "summary": "Every relative link in a Markdown file under docs/ or pool/ leads to a file or folder that exists",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3279", "rule": "relative_link_checked", "past_cases": "caught 1 of 1, stopped 0 of 857", "figures": {"works": {"target": "look-script SCRIPT=docs/process/DOCUMENT_LINKS_RESOLVE/measurements/2026-12-31/s3279-hidden-folders/hidden.py ARGS=\"{start} /diagram\"", "figure": "runs red in hidden folders: ([0-9.]+)", "above": 0, "before": 1, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/DOCUMENT_LINKS_RESOLVE/measurements/2026-12-31/s3279-hidden-folders/hidden.py ARGS=\"{start} /karo\"", "figure": "tracked pages passed over: ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/DOCUMENT_LINKS_RESOLVE/measurements/2026-12-31/s3279-hidden-folders/hidden.py ARGS=\"{start} /diagram\"", "figure": "(?m)^pages passed over: ([0-9.]+)", "below": 1, "before": 4, "clock": false}}},
     {
       "kind": "event",
       "case": "a dead link found by hand in a Markdown file the scan does not read, or of a kind it does not ask"

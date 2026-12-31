@@ -25,3 +25,15 @@
   - `measurements/results/2026-12-25T07-31-32Z/` - 623 relative links under `docs/` and `pool/`, none dead; 134 dead of 1,577 under
     `specs/`, and none in the other folders.
 - **Reopens**: a rule on a document's links that this card does not hold.
+
+## A page in a hidden folder is not read (2026-12-31, S3279, `relative_link_checked`)
+
+- **Weighed**: a first attempt at this trouble; no earlier entry is of a page that git ignores. **The cause**: `files_under` lists every
+  folder on disk, so `scan` of `md_links.rs` read the four `.roll-*` folders that old map rolls left under `/diagram/pool/hamlets/`.
+- **Taken**: `in_hidden_dir` leaves out a page in a hidden folder below one of the trees. A tree whose own name is hidden (`.settings`)
+  and a hidden file are still read. No tracked page stands in such a folder.
+- **Rejected**: asking git which files are tracked: a new page not yet added would go unread, and the scan would need a repository.
+- **Rejected**: `files_under` itself changed: its other callers read only `rust/` and `scripts/`, where no such leftover was seen.
+- **Rejected**: the four leftovers deleted alone: the next one would turn the scan red again.
+- **Measurements**: `measurements/2026-12-31/s3279-hidden-folders/results.md`.
+- **Reopens**: a tracked page in a hidden folder below one of the trees, or a red on an ignored page in a folder that is not hidden.
