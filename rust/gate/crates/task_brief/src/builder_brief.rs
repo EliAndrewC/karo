@@ -506,6 +506,10 @@ fn block(
     // a fix-up files nothing (its STOP POINT)
     if a.kind != repairs::FIXUP {
         let _ = writeln!(out, "FILE what you find and leave: `make task-add F={key} TITLE=\"<what it is>\" DESCRIPTION=\"<to know a duplicate>\" DETAILS=\"<paths, figures>\"`.");
+        // PROCESS: DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory
+        if !karo_text::env::var("KARO_PROJECT_TREE").is_empty() {
+            let _ = writeln!(out, "A fault of the tools themselves (`make`, a hook, the lane): the same with `F=standalone FACTORY=1`, filed in their own project.");
+        }
     }
     // PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     // the full report goes to a file beside the handoffs and the final message is a three-line headline, so that the coordinating

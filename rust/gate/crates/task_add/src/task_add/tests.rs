@@ -600,6 +600,7 @@ mod concurrent;
 mod detection;
 // the filings kept on real programs
 mod e2e;
+mod factory;
 mod figure;
 mod follow;
 mod in_flight;

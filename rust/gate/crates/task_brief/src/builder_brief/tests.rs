@@ -278,6 +278,12 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     ] {
         assert!(fix.stdout.contains(&words), "{words}\n{}", fix.stdout);
     }
+    // Asserts DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory: told in another project's tree alone
+    assert!(!fix.stdout.contains("FACTORY=1"));
+    karo_text::env::set("KARO_PROJECT_TREE", &tree);
+    let other = ask(&["T01", "9001", "fix"]).stdout;
+    assert!(other.contains("the same with `F=standalone FACTORY=1`"));
+    karo_text::env::set("KARO_PROJECT_TREE", "");
     assert!(!fix.stdout.contains("ORDER:") && !fix.stdout.contains("LOADS"));
     assert!(!fix.stdout.contains("LIGHT TREE"));
     // the tree the task already holds, every option given

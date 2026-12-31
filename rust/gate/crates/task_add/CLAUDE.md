@@ -18,6 +18,7 @@ In `src/task_add/`:
   it shares with a hand-in of the same tree), `wrote.rs` (what was written, for a caller that commits it).
 - A small finding noted under an open task in place of a task: `fold.rs` suggests it, `fold/into.rs` is `FOLD_INTO=`.
 - `own_file.rs`: the file of its own that every filing makes.
+- `factory.rs`: `FACTORY=1`, a fault of the tools found in another project, filed in the project that holds them.
 - Why a filed task is, or is not, on the run list: `hold_filed_as` (`rust/guard/shared/lane/src/pool_hold.rs`), which `task_add.rs` calls.
   `parents.rs`: whose follow-up it is. `close_out.rs`: a close-out's fix round, held from the run list.
 - `task_move.rs` and `task_move/`: `make task-move`, a closing feature's open tasks carried into its successors. `gather.rs` reads them,

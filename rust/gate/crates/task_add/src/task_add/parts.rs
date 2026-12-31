@@ -56,9 +56,10 @@ pub(super) fn held(title: &str, description: &str) -> Result<(), Reply> {
     Err(refusal(&faults.join("; ")))
 }
 
-// The filing's details, "" for none.
+// The filing's details and, of a fault filed from another project, where it was found; "" for none.
 pub(super) fn details(env: Env) -> String {
-    env("TASK_DETAILS").unwrap_or_default().trim().to_owned()
+    let given = env("TASK_DETAILS").unwrap_or_default();
+    super::factory::placed(given.trim(), env)
 }
 
 // `details` as the filing's questions read them: on one line and without the mark of a list or a quotation that opens a line, since a quote of the GM's is

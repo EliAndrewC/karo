@@ -5,6 +5,8 @@ A defect found on the way is fixed there and then, or filed as a task in the sam
   change did not write, which is filed or kept as `DEFECT_IS_WRONG_OUTCOME.outside_note_filed` says.
 - `filed_same_turn`: a defect that needs other files or another review round, or that is an edge case (a rare case of work that otherwise holds), is
   filed as a task in the turn that found it, even where it lies in the code being worked on. None is left unsaid.
+- `factory_fault_to_factory`: a fault of the tools themselves, found while working on another project, is filed from there with
+  `make task-add FACTORY=1`, in the queue of the project that holds the tools. The task names the project and the build it was found on.
 - `known_first`: the known defects of a step are fixed before the next step's new code is begun.
 - `redesign_deferred`: a fix that would change the architecture may wait. Its task carries the measurement that shows the
   defect, how it arises and a sketch of the fix. That it would take a while is no reason to wait.

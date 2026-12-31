@@ -20,9 +20,14 @@ use karo_gate_task_add::task_add::wrote::Wrote;
 use super::own;
 
 // `karo-gate task-add <args>` (`make task-add`), its title `TASK_TITLE`: the task crate's filing, then in the
-// coordinator's tree, where the repository has `staging`, its commit and filing ([`filed`]).
+// coordinator's tree, where the repository has `staging`, its commit and filing ([`filed`]). `FACTORY=1` from another project is
+// the tools' own project's filing (`task_add::factory`).
 #[must_use]
 pub fn task_add(args: &[String], cwd: &Path) -> Reply {
+    let env = |name: &str| std::env::var(name).ok();
+    if let Some(away) = karo_gate_task_add::task_add::factory::away(args, cwd, &env) {
+        return away;
+    }
     let title = std::env::var("TASK_TITLE").unwrap_or_default();
     let (said, wrote) = karo_gate_task_add::task_add::cli_kind_wrote(args, cwd, &title);
     let root = karo_gate_task_base::place::repo_root(cwd);

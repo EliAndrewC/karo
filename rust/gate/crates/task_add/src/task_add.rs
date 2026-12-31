@@ -626,6 +626,7 @@ mod closed;
 pub mod compiler;
 pub mod coordinator;
 pub(crate) mod designated;
+pub mod factory;
 mod figure;
 mod fold;
 mod held;

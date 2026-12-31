@@ -41,6 +41,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   never "X except where Y".
 - No known regressions; fix a defect in the code at hand, file any other in the same turn - a defect is a wrong outcome, not a
   difference (`docs/process/feature-work/part-2.md`).
+<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory -->
+- At work on another project, file a fault of the tools themselves (`make`, a hook, the lane) from there with `make task-add FACTORY=1
+  F=standalone ...`: it goes into the tools' own queue and names the project and the build.
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
 - What works only if you remember it (work held back by hand, a reminder to yourself, a step to take next time) is given to a program in the same
   turn, by a command or a task filed: question 4 of `docs/process/question-lists/task-handling.md`.

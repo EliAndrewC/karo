@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.fixed_here -->"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory -->"
+    },
+    {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->"
     },
@@ -38,13 +42,26 @@
       "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/factory.rs",
+      "citation": "// PROCESS: DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
+    },
+    {
       "file": "scripts/gates/builder-green.sh",
       "citation": "# PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
     }
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder/common.md",
+    "docs/instructions/main-session.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
@@ -62,7 +79,12 @@
     "docs/process/feature-work/part-3.md",
     "docs/process/reviewer-notes/small-fixes.md",
     "docs/process/work-habits.md",
-    "scripts/gates/builder-green.sh"
+    "rust/gate/crates/task_add/src/task_add/factory.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/factory.rs",
+    "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "scripts/gates/builder-green.sh",
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {
@@ -72,6 +94,10 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "name": "docs/process/feature-work/part-2.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/open/features/532-factory-own-project/spec.md"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
@@ -102,12 +128,36 @@
       "name": "528 T80"
     },
     {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "532 T34"
+    },
+    {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
       "name": "docs/process/work-habits.md"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
       "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "532 T34"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/why.md",
@@ -118,6 +168,10 @@
     {
       "file": "docs/instructions/builder/common.md",
       "rule": "DEFECTS_FIXED_WHERE_FOUND.fixed_here"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
     },
     {
       "file": "docs/process/feature-work/part-2.md",
@@ -152,8 +206,28 @@
       "rule": "DEFECTS_FIXED_WHERE_FOUND.end_named"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/factory.rs",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/factory.rs",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
+    },
+    {
       "file": "scripts/gates/builder-green.sh",
       "rule": "DEFECTS_FIXED_WHERE_FOUND.end_named"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.factory_fault_to_factory"
     }
   ]
 }

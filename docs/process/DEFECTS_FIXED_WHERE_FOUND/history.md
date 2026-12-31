@@ -64,3 +64,14 @@
 - **Reopens**: a check that can see a defect noticed and not mentioned.
 - **Measurements**: what the builders' reports say of the defects they left
   - `2026-12-22T22-18-38Z`: of 2,887 reports, 724 name a task filed for something found and left, and 308 name one that was not filed
+
+## A fault of the tools found in another project is filed in the tools' own queue, from where it was found (2026-12-31, 532 T34, `factory_fault_to_factory`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: since the move of 2026-12-29 the maps are a project of their own, and
+  `make task-add` files in the queue of the tree it is run in, where nobody who mends the tools looks.
+- **Taken**: `FACTORY=1`, which runs the same filing in the coordinator's tree of the tools' project, by that project's own launcher, so
+  it is asked the same questions and is on `staging` at once. The task's details end with the project and the build. The brief of a builder
+  in another project says so. The GM asked for it: `specs/open/features/532-factory-own-project/spec.md`, FR-025.
+- **Rejected**: guessing from the title whether the fault is the tools': a wrong guess loses the task in the other queue. A field of the
+  file's header: no tool reads it yet.
+- **Reopens**: a fault of the tools found standing in another project's queue.

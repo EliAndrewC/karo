@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "A defect found on the way is fixed there and then, or filed as a task in the same turn",
   "triggers": [
+    {"kind": "looks", "task": "F532.T34", "rule": "factory_fault_to_factory", "past_cases": "none on record: the maps became a project of their own on 2026-12-29", "figures": {"works": {"by_hand": "the look's reader: open tasks of the other projects (specs/open of /diagram's develop) added since F532.T34 landed that are faults of the tools' own; above 0 is a miss", "no_command": "whether a fault is the tools' is a reading of the task"}, "unbroken": {"by_hand": "the look's reader: tasks of this repository that say 'Found while working on the project' and are no fault of the tools; above 0 is a miss", "no_command": "whether a fault is the tools' is a reading of the task"}, "used": {"by_hand": "the look's reader: task files that say it (git grep -l 'Found while working on the project' develop -- specs/open/standalone-tasks specs/closed/standalone-tasks specs/open/features/*/tasks); 0 on 2026-12-31; none by the third look is a miss where another project was worked", "no_command": "git grep alone counts them, and no make target does"}}},
     {
       "kind": "event",
       "case": "a defect found to have been seen by an earlier session that neither fixed nor filed it"

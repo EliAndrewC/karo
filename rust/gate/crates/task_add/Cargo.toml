@@ -31,6 +31,7 @@ karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
 karo_hooks = { path = "../../../guard/shared/hooks" }
 karo_lane = { path = "../../../guard/shared/lane" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_project = { path = "../../../guard/shared/project" }
 karo_queue = { path = "../../../guard/shared/queue" }
 karo_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }

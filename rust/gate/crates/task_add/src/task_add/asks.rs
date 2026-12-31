@@ -86,6 +86,7 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("REGRESSES", "TASK_REGRESSES", ""),
     ("PROCEDURE", "TASK_PROCEDURE", ""),
     ("FOLD_INTO", "TASK_FOLD_INTO", ""),
+    ("FACTORY", "TASK_FACTORY", ""),
     ("CLOSE_OUT", "TASK_CLOSE_OUT", ""),
     // ESCAPE RECORDED ELSEWHERE: BENEFIT_OK
     ("BENEFIT_OK", "BENEFIT_OK", ""),
