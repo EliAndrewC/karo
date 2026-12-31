@@ -293,7 +293,13 @@
       ],
       "should": 0.02,
       "should_sum": "one diff of two trees that git holds, for the names added: git started 0.007 and the folders that differ read, 0.003 (GUESS). Where a file was added: a start of the program 0.005, the diff once more 0.007, and two lists of 12 KB read, under 0.001",
-      "takes": 0.037
+      "takes": 0.037,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2026-12-31T160950Z",
+        "on": "2026-12-31",
+        "key": "f8bd34fdb10328e1"
+      }
     },
     {
       "step": "builder-checks: check split-ties",
