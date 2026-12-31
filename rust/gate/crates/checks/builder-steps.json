@@ -1813,7 +1813,13 @@
         "1 run of the changed suite, at its bar (GUESS)": 20,
         "3 git questions and 1 start of the program (GUESS)": 0.03
       },
-      "takes": 98
+      "takes": 98,
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-31T191207Z",
+        "on": "2026-12-31",
+        "key": "0913f1f7fdf277c0"
+      }
     },
     {
       "step": "make guard-messages",
