@@ -377,9 +377,21 @@ check "... for good" '! again && [ "$(runs "$O" fx-hooks)" = 3 ] || { echo "$out
 printf '# shell\n' >> "$O/scripts/hooks/fx-hooks.sh"; c3=$(save "a change of the guard's shell alone")
 tier "$c2"
 check "a change the tools are not built from was judged as it stands: nothing is owed" '[ "$(runs "$O" fx-hooks)" = 4 ] && [ -z "$(owes)" ] || { echo "$out"; false; }'
+# r805: A SUITE CHANGED WITH ITS GUARD'S RUST ASKS FOR WHAT OLDER TOOLS DO NOT DO. Catches the red of check-5120 (2026-12-31): S3339 had changed
+# both, develop held them, and the tools were still those of before it
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
+printf '// new wording\n' > "$O/rust/guard/session/src/guards/fx_hooks.rs"; printf '# asks for it\n' >> "$O/tests/hooks/test-fx-hooks.sh"; c4=$(save "a guard and its suite")
+tier "$c3"
+check "a suite changed with its guard's Rust is put off on older tools, and owed" 'off && [ "$(runs "$O" fx-hooks)" = 4 ] && [ "$(owes)" = "fx-hooks.sh@$c4 " ] || { echo "$out"; owes; false; }'
+rm -f "$A/.git/hooks-test/older/"*; printf '# more shell\n' >> "$O/scripts/hooks/fx-hooks.sh"; c5=$(save "its script, once develop holds both")
+tier "$c4"
+check "... and where develop holds both and the tools lag it" 'off && [ "$(runs "$O" fx-hooks)" = 4 ] && [ "$(owes)" = "fx-hooks.sh@$c5 " ] || { echo "$out"; owes; false; }'
+echo "$c5" > "$D/kept/commit"; tier "$c5"
+check "... to run once they hold it" 'again && ! off && [ "$(runs "$O" fx-hooks)" = 5 ] && [ -z "$(owes)" ] || { echo "$out"; owes; false; }'
+c3=$c5
 rm "$D/older"; printf '// two\n' > "$O/rust/guard/session/src/guards/fx_hooks.rs"; save "Rust again" > /dev/null
 tier "$c3"
-check "... nor where the tools are this tree's own code" '[ "$(runs "$O" fx-hooks)" = 5 ] && [ -z "$(owes)" ] || { echo "$out"; false; }'
+check "... nor where the tools are this tree's own code" '[ "$(runs "$O" fx-hooks)" = 6 ] && [ -z "$(owes)" ] || { echo "$out"; false; }'
 
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
 # Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.

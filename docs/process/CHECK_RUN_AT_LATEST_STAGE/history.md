@@ -201,3 +201,10 @@
   **The cause**: promotion runs `develop`'s kept guard, of before the change.
 - **Taken**: the first run is put off, and the suite owed at once. The reasons, the figures and what was turned down: `HOOK_SUITES_RUN_BY_CHANGE`, its entry of the same day.
 - **Reopens**: what reopens that entry.
+
+## A suite changed with its guard is put off as well (2026-12-31, r805, `correctness_at_promotion`)
+
+- **Weighed**: a further attempt after 535 T02, not enough because a suite picked for another reason ran all the same, and tools that lag `develop` itself were not thought of.
+  **The cause**: check-5120 ran two suites that S3339 had changed with their guards on the tools of before S3339, which `develop` already held.
+- **Taken**: such a suite is put off and owed. The reasons and what was turned down: `HOOK_SUITES_RUN_BY_CHANGE`, its entry of the same day.
+- **Reopens**: what reopens that entry.
