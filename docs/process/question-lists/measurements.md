@@ -5,7 +5,7 @@ task-add` writes its questions into each new task of the type Measurement (S1089
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are eleven questions. The first two are asked before the work starts, because the answer may be not to do
-it. The eleventh came after the sign-off (S1546). Past cases, questions left out, what the GM settled: [measurements-tried.md](measurements-tried.md).
+it. The eleventh came after the sign-off (S1546). Past cases, questions left out, what the GM settled, the filing checklist's end: [measurements-tried.md](measurements-tried.md).
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. A review
@@ -27,6 +27,11 @@ nobody asked for is no answer; the other rules are in [answering.md](answering.m
 
 **An analysis** is a measurement whose result is a judgment and not a figure alone: why, whether it is worth doing, what it should be. It
 answers what one figure does, and its builder stays on the session's model where a plain figure's may not (the setting `builder-model`).
+
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another -->
+**Its record is read by another agent** before the hand-in, whatever sort it was filed as, since few are filed as an analysis: `analysis-read`
+makes its leading figure again, reads three of its cases and says whether the conclusion follows. `make decide` prints the dispatch. A quick count
+and a tool owe none, nor a figure whose plan section says `**Plain figure.** <why nothing rests on it>` on a line of its own.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
 **A quick count** answers questions 1, 3, 4 and 10 alone, and 11 as well where it reports a cost (`SORT="quick count: 11"`). It is one
@@ -215,13 +220,3 @@ transcripts.
 - **What happened**: a report on the tasks' time kept about a million lines in memory to print totals (S1543).
 - **It would have caught**: the first version of that report, before it landed.
 - **From**: RN-258. Answers RN-044. Answers RN-258.
-
-# What becomes of the filing checklist
-
-From 2026-12-18 a measurement answered four short questions in place of a review of its plan. Questions 1, 4 and 10 hold them, so since
-S1104 nobody is asked both. The GM signed this off on 2026-12-22:
-
-- **For a measurement**, this list takes the checklist's place. Its file says so in one line, and once the list is answered no plan
-  review is owed.
-- **For other work that changes no code**, such as a written rule, the checklist stays.
-- **A measurement that changes code**, as a new reporting tool does, keeps its plan review and answers this list as well.

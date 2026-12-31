@@ -1,4 +1,12 @@
 {
+  "analysis-read": {
+    "model": "opus",
+    "effort": "low",
+    "why": "it says whether a conclusion follows, which is analytical work the GM keeps on Opus (S2582); low effort as every agent; new, so no run of it is read yet (S2589)",
+    "tried": "no",
+    "when": "",
+    "where": ""
+  },
   "builder": {
     "model": "session",
     "effort": "session",

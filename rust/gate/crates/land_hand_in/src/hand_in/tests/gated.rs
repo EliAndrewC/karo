@@ -221,7 +221,10 @@ fn passed(fx: &Fx, tree: &Path, kind: &str, message: &str) -> String {
 fn measured(tree: &Path) {
     let at = "docs/process/NO_POLLING/measurements/2026-11-27/x/results.md";
     put(tree, at, "| a | 1 s |\n");
+    put(tree, READ, "CLEAR\n");
 }
+// The verdict of the agent that read that record.
+const READ: &str = "docs/process/NO_POLLING/measurements/2026-11-27/x/read-by-another.md";
 const COMPLETED: &str = "449 T1: the work\n\nCompletes: T1\n";
 
 // The feature-close ask's refusal.
@@ -299,15 +302,58 @@ fn a_build_half_s_tree_still_owes_its_section_at_the_landing() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another.
 #[test]
 fn a_measurement_hands_in_its_record_beside_its_section() {
     let (fx, tree) = briefed_as("hand-in-measurement", "measurement");
     let none = "a measurement hands in its record beside its plan section, and the work holds none in docs/process/<IDENT>/measurements/ or its feature's measurements/";
     has(&passed(&fx, &tree, "measurement", COMPLETED), none);
     measured(&tree);
-    // the record written, the stub section is still refused, by the tick
+    std::fs::remove_file(tree.join(READ)).unwrap();
+    has(
+        &passed(&fx, &tree, "measurement", COMPLETED),
+        "no read-by-another.md stands beside its record",
+    );
+    measured(&tree);
+    // the record written and read, the stub section is still refused, by the tick
     assert_eq!(passed(&fx, &tree, "measurement", COMPLETED), "");
     has(&tick_refuses(&tree, COMPLETED), UNREVIEWED);
+}
+
+// Catches a measurement briefed as a fix, as most are, handed in with a record nobody else has read; and a fix that measures nothing held.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another.
+#[test]
+fn a_measurement_briefed_as_a_fix_owes_the_reading_too() {
+    let (_fx, tree) = briefed_as("hand-in-measured-fix", "fix");
+    let held = |types: &str| {
+        let text = format!("---\nid: S7\ntitle: a count\ntype: {types}\nkind: docs/tooling\nresearch: rendering\n---\n\n### S7 (it)\n\nA count.\n");
+        put(&tree, "specs/open/standalone-tasks/S7.md", &text);
+        git(&tree, &["add", "-A"]);
+        super::super::record_refusal(&Asked {
+            tree: &tree,
+            base: "HEAD",
+            feature: "standalone",
+            tasks: &["S7".to_owned()],
+            note: "S7: a count",
+            message: "S7: a count",
+            kind: "fix",
+        })
+    };
+    // no record, nothing to read
+    assert_eq!(held("Measurement"), None);
+    measured(&tree);
+    assert_eq!(held("Measurement"), None);
+    std::fs::remove_file(tree.join(READ)).unwrap();
+    has(
+        &held("Measurement").unwrap(),
+        "S7 is a measurement, whose conclusion is read by an agent that did not write it",
+    );
+    assert_eq!(held("Rule text"), None);
+    // a record saved by its moment (S2164's was) is one too
+    git(&tree, &["commit", "-qm", "read"]);
+    let by_moment = "docs/process/NO_POLLING/measurements/results/2026-12-27T23-30-00Z/results.md";
+    put(&tree, by_moment, "| a | 1 s |\n");
+    has(&held("Measurement").unwrap(), "S7 is a measurement");
 }
 
 #[test]

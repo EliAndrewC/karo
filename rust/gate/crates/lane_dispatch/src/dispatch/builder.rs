@@ -102,7 +102,9 @@ pub fn command(program: &str) -> Vec<String> {
 
 // The agents a builder may start: every one that a builder started on 2026-12-26 to 28, 876 starts by 824 builders.
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.builder_listed_its_agents
-pub const STARTS: [&str; 11] = [
+pub const STARTS: [&str; 12] = [
+    // every measurement's reader since S2589
+    "analysis-read",
     "builder-step-check",
     "general-purpose",
     "measure-reader",

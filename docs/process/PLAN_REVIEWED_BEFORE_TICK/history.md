@@ -139,3 +139,20 @@
 - **Reopens**: a bundle that search names.
 - **Measurements**:
   - `measurements/results/2026-12-31T03-22-00Z/results.md` (`measurements.jsonl` line 2): no bundle of 2202 says it.
+
+## 2026-12-30: an analysis is read by an agent that did not write it, before its hand-in (S2589, `analysis_read_by_another`)
+
+- **Weighed**: a first attempt at this trouble: a measurement landing no code owes no plan review since 489 T89, and nobody made its figure
+  again. S2583 read three blocked plan reviews of such work, and two corrected a figure (S1877, S2311). **The cause**: question 9 of the
+  Measurement list has another go back to the source only where its author sees that the act is dear to undo.
+- **Taken**: `analysis-read`, on Opus at low effort since it weighs a conclusion, dispatched by `make decide` and asked for by the hand-in.
+  One reading: what it blocks on is mended and said so, as `harm_earns_a_round` has it for a finding with no harm.
+- **Taken**: every measurement owes it unless its section says why nothing rests on the figure. Of the 12 standalone analyses S2583 counted, 6
+  were filed as `two compared`, 5 as `one figure`, 1 with no list, and none as an analysis.
+- **Rejected**: the sort `an analysis` as what asks for it: it would have caught none of the 12. And the brief's `KIND=measurement`: 73 of the 78
+  briefed measurements that land no code were briefed `fix`. The task's own type and kind ask, and its saved record.
+- **Rejected**: the plan review, which reads the section and never the source; and a second reading after a mend, at the price of the first.
+- **Rejected**: the verdict kept outside git as a plan review's is: beside the record, whoever rests on the figure meets it. That a builder could
+  write it is seen at the look, by the agent's own runs.
+- **Reopens**: fewer than 1 of 20 readings that change what a record says (`review_kept_by_its_finds`); or `**Plain figure.**` said of a figure that a setting was
+  then changed on.

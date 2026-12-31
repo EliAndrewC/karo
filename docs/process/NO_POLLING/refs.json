@@ -265,6 +265,7 @@
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/plan/src/plan/lint/perf_line.rs",
     "rust/gate/crates/plan/src/plan/lint/tests.rs",
+    "rust/gate/crates/plan/src/plan/read_by_another/tests.rs",
     "rust/gate/crates/plan/src/plan/tests/checklist.rs",
     "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/tests.rs",

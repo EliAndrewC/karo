@@ -95,3 +95,13 @@ On 2026-12-22 the GM accepted what the draft of the list suggested, and left the
 2. **A new or changed tool is run on a small case whose answer is already known** (question 9). Other measurements are not asked it.
 3. **A quick count answers 1, 3, 4 and 10 alone**, which already hold the filing checklist's four items. The draft had no suggestion
    here, and this is the lighter way. The first twenty tasks that carry a list will show whether it is enough.
+
+# What becomes of the filing checklist
+
+From 2026-12-18 a measurement answered four short questions in place of a review of its plan. Questions 1, 4 and 10 hold them, so since
+S1104 nobody is asked both. The GM signed this off on 2026-12-22:
+
+- **For a measurement**, this list takes the checklist's place. Its file says so in one line, and once the list is answered no plan
+  review is owed.
+- **For other work that changes no code**, such as a written rule, the checklist stays.
+- **A measurement that changes code**, as a new reporting tool does, keeps its plan review and answers this list as well.

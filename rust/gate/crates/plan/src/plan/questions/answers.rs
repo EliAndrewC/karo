@@ -283,6 +283,13 @@ pub(in crate::plan) fn measured(section: &str) -> Option<bool> {
     Some(own.all(|b| judged(section, b, "", false).is_empty()))
 }
 
+// The sort of work the Measurement list of `section`'s own task was filed with, or None where it holds none.
+pub(in crate::plan) fn measured_sort(section: &str) -> Option<&str> {
+    let blocks = read(section);
+    let own = |b: &&Block| b.whose.is_none() && b.of.eq_ignore_ascii_case(MEASUREMENT);
+    blocks.iter().find(own).map(|b| b.sort)
+}
+
 // Does `section` say, on a line of its own, that the list `of` was taken out, of `whose` where it was another task's? Its reason names
 // something that can be looked up, as an answer does: where the task has no plan review nobody else would weigh it.
 fn taken_out(section: &str, of: &str, whose: Option<&str>) -> bool {

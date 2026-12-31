@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/analysis-read.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another -->"
+    },
+    {
       "file": ".claude/agents/escalation-check.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->"
     },
@@ -66,12 +70,20 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
     },
     {
+      "file": "docs/process/question-lists/measurements.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another -->"
+    },
+    {
       "file": "docs/process/question-lists/reviews.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/record.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
@@ -152,6 +164,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/read_by_another.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
@@ -431,6 +447,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/analysis-read.md",
     ".claude/agents/escalation-check.md",
     ".claude/agents/plan-review.md",
     ".claude/agents/spec-cycle.md",
@@ -541,11 +558,13 @@
     "docs/process/for-other-projects.md",
     "docs/process/process-decisions/part-11.md",
     "docs/process/process-decisions/part-3.md",
+    "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/reviews.md",
     "docs/process/reviewer-notes/part-17.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/record.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
@@ -568,6 +587,8 @@
     "rust/gate/crates/plan/src/plan/lint.rs",
     "rust/gate/crates/plan/src/plan/procedure.rs",
     "rust/gate/crates/plan/src/plan/procedure/tests.rs",
+    "rust/gate/crates/plan/src/plan/read_by_another.rs",
+    "rust/gate/crates/plan/src/plan/read_by_another/tests.rs",
     "rust/gate/crates/plan/src/plan/record.rs",
     "rust/gate/crates/plan/src/plan/record/tests.rs",
     "rust/gate/crates/plan/src/plan/record/tests/accept.rs",
@@ -685,6 +706,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1877"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1899"
     },
     {
@@ -741,11 +766,23 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2311"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2323"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2513"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2589"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1462,6 +1499,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2513"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S2589"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -4490,6 +4531,10 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/analysis-read.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another"
+    },
+    {
       "file": ".claude/agents/escalation-check.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
     },
@@ -4686,6 +4731,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.start_not_held"
     },
     {
+      "file": "docs/process/question-lists/measurements.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another"
+    },
+    {
       "file": "docs/process/question-lists/reviews.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
     },
@@ -4698,12 +4747,20 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/record.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
@@ -4844,6 +4901,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/read_by_another.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/read_by_another/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.analysis_read_by_another"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",

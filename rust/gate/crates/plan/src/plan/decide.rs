@@ -162,6 +162,7 @@ pub(super) fn decide(
     }
     karo_os::steps::at("decide:rule");
     let unasked = checklist::said(&section, &shown);
+    let read = super::read_by_another::told(&top, &dir, &lead);
     let changed = checklist::changed(&top);
     let rule_owed = |t: &&String| rule_unjudged(&dir, t, Some(&section), &changed).is_some();
     // and the rule of each task built inside the section, whose answers stand in it, but not of one closed so already
@@ -198,9 +199,9 @@ pub(super) fn decide(
     karo_os::steps::at("decide:bundle");
     let prompt = if let Some(words) = &unasked {
         Ok(if rules.is_empty() {
-            words.clone()
+            words.clone() + &read
         } else {
-            String::new()
+            read.trim_start().to_owned()
         })
     } else if status::review_stands(&dir, &members, &section) {
         // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`

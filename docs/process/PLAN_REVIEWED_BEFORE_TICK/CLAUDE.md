@@ -14,6 +14,10 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   the section says how on a line `**Mended.** <its name>: <how, or why it stands>`, which `make wait-reply FORM=plan-review` prints with a
   verdict that blocks, then clear the block, the first round's too, and nobody judges the
   mend, nor another decision changed with it, which that line names. One with a harm gets one more look, at that finding alone, and past it the round arbiter (`ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped`).
+- `analysis_read_by_another`: a measurement the GM or a setting will rest on is read before its hand-in by one agent that did not write it,
+  `analysis-read`: it makes the leading figure again, reads three cases and says whether the conclusion follows. The verdict stands beside the record as
+  `read-by-another.md`. The hand-in refuses a measurement that lands no code and saves a record with none, or with one that blocks and has no line `**Mended.** <how>`; what is
+  mended is not read again. A quick count and a tool owe none, nor one whose section says `**Plain figure.** <why nothing rests on it>`. No escape.
 
 **Refused:**
 
