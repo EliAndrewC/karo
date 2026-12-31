@@ -1799,6 +1799,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
       "name": "S1079"
     },
     {
@@ -1852,6 +1856,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
       "name": "S2289"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "S2292"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
@@ -1951,6 +1959,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "S3085"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
       "name": "S3100"
     },
     {
@@ -1960,6 +1972,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
       "name": "S3170"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "S3177"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T10-09-00Z/commands.txt",
