@@ -137,13 +137,14 @@ fn a_step_taken_out_gives_its_row_s_minutes_and_one_cut_back_says_no_size_is_kno
             (told("TASK_TITLE"), told("TASK_BENEFIT"), told("BENEFIT_OK"))
         })
         .collect();
+    // by title: the three "cut back" before the one "take out"
     all.sort();
     let unknown = Some("the finding gives no size");
     let want = [
         (Some("22.4 min/day, the row of a refused"), None),
+        (None, unknown),
+        (None, unknown),
         (Some("3 min/day, the row of b ended"), None),
-        (None, unknown),
-        (None, unknown),
     ];
     let got: Vec<_> = all
         .iter()
