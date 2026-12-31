@@ -9,10 +9,11 @@ publish = false
 
 # What the tests read of the tree at run time
 [package.metadata.karo]
-reads = [".settings/project/", "scripts/gates/", "scripts/git-hooks/post-checkout", "scripts/hooks/lib/", ".settings/split/elsewhere.json", "rust/names-in-tests.toml"]
+reads = [".settings/project/", "scripts/gates/", "scripts/git-hooks/post-checkout", "scripts/hooks/lib/", "scripts/hooks/karo-guard.sh", ".settings/split/elsewhere.json", "rust/names-in-tests.toml"]
 readers = [
   "projects::tests::this_repository_s_own_list_holds_the_tools",
   "build::tests::this_repository_s_own_file_knows_every_file_it_holds",
+  "builds::tests::",
   "here",
   "testkit::tests::",
   "text::given",

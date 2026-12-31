@@ -28,7 +28,7 @@ fn world(tag: &str, at: &str) -> TempDir {
     std::fs::create_dir_all(guard.parent().unwrap()).unwrap();
     let said = t.join("said");
     let text = format!(
-        "#!/bin/sh\necho \"$@\" > {0}.part && mv {0}.part {0}\n",
+        "#!/bin/sh\necho \"$@ $SCRATCH_SWEEP_CARGO\" > {0}.part && mv {0}.part {0}\n",
         said.display()
     );
     std::fs::write(&guard, text).unwrap();
@@ -57,7 +57,10 @@ fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_t
             std::thread::sleep(Duration::from_millis(20));
         }
         let said = std::fs::read_to_string(t.join("said")).unwrap();
-        assert_eq!(said, "--scratch-sweep hourly act\n");
+        // told the project's build folder, since from `/` it finds no project
+        let builds = karo_project::builds::named(&t.join("home")).unwrap();
+        let want = format!("--scratch-sweep hourly act {}\n", builds.display());
+        assert_eq!(said, want);
         std::fs::remove_file(t.join("said")).unwrap();
     };
     assert!(look(&common, Some(&exe), &env));

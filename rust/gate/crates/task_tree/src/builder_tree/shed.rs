@@ -100,7 +100,7 @@ pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf
     let set = |k: &str| var(k).filter(|v| !v.is_empty());
     let cache = set("KARO_BUILDER_CACHE")
         .map(PathBuf::from)
-        .or_else(|| Some(PathBuf::from(set("HOME")?).join(".cache/l7r-cargo-target")));
+        .or_else(|| karo_project::builds::named(Path::new(&set("HOME")?)));
     let (Some(cache), Ok(p)) = (cache, pool(at)) else {
         return Vec::new();
     };

@@ -279,7 +279,7 @@ pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path
     let target = match target.filter(|t| !t.is_empty()) {
         Some(t) => std::path::PathBuf::from(t),
         None => account_home()?
-            .join(".cache/l7r-cargo-target")
+            .join(karo_project::builds::TOOLS)
             .join(karo_text::builder_pool::cache_name(tree)),
     };
     Some(target.join("tool/karo-gate"))

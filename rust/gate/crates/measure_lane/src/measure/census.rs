@@ -166,8 +166,8 @@ pub fn origin(env: &Env, pid: u32) -> String {
     "other".to_owned()
 }
 
-// A compiler's tree and profile from its `--out-dir`: the directory after `l7r-cargo-target/` and the path between it and the last
-// part; `?` and the directory where it is not under `l7r-cargo-target/`, `?` and `?` with no `--out-dir`.
+// A compiler's tree and profile from its `--out-dir`: the directory after the build folder ([`builds_outside::caches`]) and the path between it and the last
+// part; `?` and the directory where it is not under that folder, `?` and `?` with no `--out-dir`.
 #[must_use]
 pub fn tree_profile(args: &[String]) -> (String, String) {
     let Some(dir) = args
@@ -178,7 +178,10 @@ pub fn tree_profile(args: &[String]) -> (String, String) {
         return ("?".to_owned(), "?".to_owned());
     };
     let parts: Vec<&str> = dir.split('/').collect();
-    match parts.iter().position(|p| *p == "l7r-cargo-target") {
+    match parts
+        .iter()
+        .position(|p| *p == karo_lane_facts::builds_outside::caches())
+    {
         Some(k) => {
             let rest = &parts[k + 1..];
             let tree = rest.first().copied().unwrap_or("?").to_owned();

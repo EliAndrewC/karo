@@ -15,7 +15,7 @@
 
 use std::fs::File;
 use std::os::unix::fs::MetadataExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, SystemTime};
 
@@ -24,6 +24,7 @@ use serde_json::{json, Value};
 use karo_hooks::protocol::{Answer, Event, Guard, Reply};
 use karo_os::log;
 use karo_os::session::Session;
+use karo_project::builds;
 
 pub(crate) mod disk;
 pub(crate) mod sweep;
@@ -46,7 +47,8 @@ pub(crate) struct Config {
     pub root: PathBuf,
     // `~/.claude/projects`, where each session's transcript says when it was last used.
     pub projects: PathBuf,
-    // The cargo target cache (`~/.cache/l7r-cargo-target`): one build directory a tree that builds, named for the tree.
+    // The project's build folder (`karo_project::builds`): one build directory a tree that builds, named for the tree. The sweeps know
+    // cargo's form of one. A path that is nowhere where the project names none, so that nothing there is swept.
     pub cargo: PathBuf,
     // Where the session clones are (`/karo/.clones`): a clone's build directory is never removed whole.
     pub clones: PathBuf,
@@ -143,7 +145,7 @@ impl Config {
             projects: set("SCRATCH_SWEEP_PROJECTS")
                 .map_or_else(|| home.join(".claude/projects"), PathBuf::from),
             cargo: set("SCRATCH_SWEEP_CARGO")
-                .map_or_else(|| home.join(".cache/l7r-cargo-target"), PathBuf::from),
+                .map_or_else(|| builds::or_nowhere(&home), PathBuf::from),
             clones: set("SCRATCH_SWEEP_CLONES").map_or_else(
                 || base("/karo").join(karo_text::layout::CLONES),
                 PathBuf::from,
@@ -210,9 +212,19 @@ impl Config {
         }
     }
 
-    // The cache's disk: its size and free bytes (`space`, else `df`); None where neither says.
+    // The folder whose disk is asked for its room: the build cache, or the home's `.cache` where the project names none, since what else
+    // the work writes fills a disk too.
+    pub(crate) fn room(&self) -> &Path {
+        if self.cargo == Path::new(builds::NOWHERE) {
+            &self.cache_home
+        } else {
+            &self.cargo
+        }
+    }
+
+    // That disk: its size and free bytes (`space`, else `df`); None where neither says.
     pub(crate) fn disk(&self) -> Option<(u64, u64)> {
-        self.space.or_else(|| disk::df(&self.cargo))
+        self.space.or_else(|| disk::df(self.room()))
     }
 
     // The same for each folder of the external drive that a linked build directory leads to (`builds_outside`), found by the links and not
@@ -310,6 +322,8 @@ pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
             .args(["-f", "nice", "-n", "19", "ionice", "-c", "3"])
             .arg(&c.exe)
             .args(["--scratch-sweep", "dead", "--keep", keep])
+            // from `/` the sweep finds no project of its own
+            .env("SCRATCH_SWEEP_CARGO", &c.cargo)
             .current_dir("/")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -349,6 +363,8 @@ fn start(event: &Event, c: &Config, now: SystemTime) -> bool {
             "--keep",
             keep,
         ])
+        // from `/` the sweep finds no project of its own
+        .env("SCRATCH_SWEEP_CARGO", &c.cargo)
         .current_dir("/")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -392,11 +408,11 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
         Some("floor") => {
             // below it, what no build can use goes first, and the disk is read again
             // PROCESS: GATE_ASKS_FREE_DISK.dead_builds_first
-            let short = disk::free(&c.cargo).is_some_and(|f| f < c.floor);
+            let short = disk::free(c.room()).is_some_and(|f| f < c.floor);
             if short {
                 let _ = locked_by(c, || dead_builds(c, false, "floor"));
             }
-            disk::floor(c, disk::free(&c.cargo), now)
+            disk::floor(c, disk::free(c.room()), now)
         }
         // the dead builds alone, which a prompt starts, and what they hold
         Some(mode @ ("dead" | "dead-dry")) => {

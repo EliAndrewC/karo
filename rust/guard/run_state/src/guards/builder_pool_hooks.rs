@@ -173,7 +173,7 @@ pub(crate) fn refusal(
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let home = karo_text::env::var("HOME");
     let cache = karo_text::env::opt("KARO_BUILDER_CACHE").map_or_else(
-        || Path::new(&home).join(".cache/l7r-cargo-target"),
+        || karo_project::builds::or_tools(Path::new(&home)),
         PathBuf::from,
     );
     let cmd = event

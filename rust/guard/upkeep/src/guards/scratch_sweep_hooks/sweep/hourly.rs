@@ -684,7 +684,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
     let sweep = || {
         let live = live_paths(&c.proc)?;
         let mut round = Round::new(c, now, act);
-        let before = super::super::disk::free(&c.cargo);
+        let before = super::super::disk::free(c.room());
         let outside = round.outside();
         round.sweep(&live);
         let took = round.began.elapsed();
@@ -701,7 +701,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
                 "cut": round.cut,
                 "folders": {"reached": round.reached.len(), "of": round.folders},
                 "free_before": before,
-                "free_after": super::super::disk::free(&c.cargo),
+                "free_after": super::super::disk::free(c.room()),
                 "tmp_free_after": super::super::disk::free(&c.tmp),
                 "freed": json!({(passed::DISKS[0]): freed[0], (passed::DISKS[1]): freed[1]}),
                 "passed": over,

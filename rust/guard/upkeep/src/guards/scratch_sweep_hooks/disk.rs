@@ -109,7 +109,7 @@ pub(super) fn floor(c: &Config, free: Option<u64>, now: SystemTime) -> Reply {
         None => say(
             format!(
                 "disk floor: the free space of {} could not be read (df); not checked\n",
-                c.cargo.display()
+                c.room().display()
             ),
             0,
         ),

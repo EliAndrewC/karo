@@ -372,6 +372,16 @@ fn a_builder_s_scratch_on_the_external_drive_goes_entry_by_entry_and_is_counted_
     act(&c, at(73));
     assert!(!own.exists() && drive.join("scratch").exists());
     assert_eq!(entries(&c, "kept"), 0);
+    // with no build folder named the record holds the scratch alone, by which the watchdog knows it (`watchdog/disk/filling.rs`)
+    let bare = Config {
+        cargo: karo_project::builds::NOWHERE.into(),
+        ..c.clone()
+    };
+    act(&bare, at(74));
+    let last = lines(&bare).pop().unwrap();
+    let scratch = drive.join("scratch").display().to_string();
+    assert_eq!(last["folders"]["of"], 0);
+    assert_eq!(last["outside"], serde_json::json!({ scratch: 0 }));
 }
 
 // Asserts DISK_SWEPT_BY_AGE.scratch_moved.

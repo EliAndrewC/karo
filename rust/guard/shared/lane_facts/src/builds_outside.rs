@@ -19,6 +19,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use karo_project::{builds, Kept};
 use karo_text::builder_pool;
 
 use crate::knobs;
@@ -33,8 +34,6 @@ pub const MARKER: &str = ".karo-drive-present";
 pub const SCRATCH: &str = "scratch";
 // The file written, synced and read back beside it.
 const TRIED: &str = ".karo-drive-tried";
-// The folder every build cache stands in.
-const CACHES: &str = "l7r-cargo-target";
 // The folder of the shared tools, on the laptop and on the drive, whose targets `tools_target` (`scripts/hooks/lib/tool-refresh.sh`) links.
 const TOOLS: &str = "l7r-tools";
 // A build's line for a folder on the machine's own drive.
@@ -63,6 +62,19 @@ pub const WENT: &str = "the external drive went away under this run";
 const NO_TREES: [&str; 3] = [SCRATCH, TOOLS, "lost+found"];
 // The folder of large scratch on the repository's own disk, whose copies build beside themselves (`scripts/gates/karo-gate.sh`).
 const KEPT: &str = "karo-tmp-kept";
+
+// The name of the folder every build cache stands in.
+#[must_use]
+pub fn caches() -> &'static str {
+    static NAME: Kept<String> = Kept::new(|| {
+        let root = builds::or_tools(Path::new(""));
+        root.file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    });
+    &NAME
+}
 
 // What the settings say.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -163,7 +175,7 @@ fn abroad(cache: &Path) -> Option<PathBuf> {
 // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive
 #[must_use]
 pub fn drive(target: &Path) -> String {
-    let in_caches = |p: &&Path| p.parent().is_some_and(|d| d.ends_with(CACHES));
+    let in_caches = |p: &&Path| p.parent().is_some_and(|d| d.ends_with(caches()));
     let to = target.ancestors().find(in_caches).and_then(abroad);
     let tools = target.ancestors().find_map(link);
     let tools = tools.as_deref().and_then(tools_on);
@@ -214,6 +226,10 @@ fn used(proc: &Path, dir: &Path) -> bool {
 #[must_use]
 pub fn placed(share: &Share, caches: &Path, tree: &Path, proc: &Path) -> String {
     let cache = builder_pool::cache(caches, tree);
+    // the project names no folder
+    if caches == Path::new(builds::NOWHERE) {
+        return String::new();
+    }
     let busy = || used(proc, &real(&cache)) || used(proc, tree);
     moved(share, &cache, &busy)
 }

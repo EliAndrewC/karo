@@ -84,12 +84,19 @@ fn look(common: &Path, exe: Option<&Path>, env: &dyn Fn(&str) -> Option<String>)
     let Some(guard) = exe.and_then(|e| guard(e, env)) else {
         return false;
     };
+    // from `/` the sweep finds no project, so it is told the build folder of this one
+    let set = |k: &str| env(k).filter(|v| !v.is_empty());
+    let builds = set("SCRATCH_SWEEP_CARGO").map_or_else(
+        || karo_project::builds::or_nowhere(Path::new(&set("HOME").unwrap_or_default())),
+        PathBuf::from,
+    );
     // an unstamped start would be made again at each look
     std::fs::write(&stamp, "").is_ok()
         && Command::new("setsid")
             .args(["-f", "nice", "-n", "19", "ionice", "-c", "3"])
             .arg(guard)
             .args(["--scratch-sweep", "hourly", "act"])
+            .env("SCRATCH_SWEEP_CARGO", builds)
             .current_dir("/")
             .stdin(Stdio::null())
             .stdout(Stdio::null())

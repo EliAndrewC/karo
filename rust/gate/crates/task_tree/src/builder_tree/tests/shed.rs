@@ -285,3 +285,16 @@ fn a_handout_puts_its_tree_on_the_external_drive_and_a_drop_takes_it_off() {
     assert_eq!(gone.code, 0, "{}", gone.stderr);
     assert!(!cache.is_symlink() && !drive.join("repo.b1").exists());
 }
+
+// Catches a tree dropped with the build folder of another project, where its own project names none.
+// Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
+#[test]
+fn a_project_that_names_no_build_folder_drops_none() {
+    let (dir, root, e) = pool("pool-shed-no-builds", 8, 8);
+    release(&root, "T08", &e);
+    karo_project::testkit::shop();
+    let home = dir.path().to_string_lossy().into_owned();
+    let var = |k: &str| (k == "HOME").then(|| home.clone());
+    assert_eq!(shed::for_floor(&root, &var), Vec::<PathBuf>::new());
+    assert_eq!(names(&root).len(), 8);
+}

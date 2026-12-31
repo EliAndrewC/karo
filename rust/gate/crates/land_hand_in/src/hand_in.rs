@@ -423,11 +423,11 @@ struct Hand<'a> {
 }
 
 impl Hand<'_> {
-    // The tree's build cache, under the hand-in's `HOME`; none where it was given no home.
+    // The tree's build cache, under the hand-in's `HOME`; none where it was given no home, or the project names no folder.
     fn cache(&self) -> Option<PathBuf> {
-        let home = Path::new(self.named.home);
-        (!self.named.home.is_empty())
-            .then(|| builder_pool::cache(&home.join(".cache/l7r-cargo-target"), &self.tree))
+        let home = Some(self.named.home).filter(|h| !h.is_empty())?;
+        let root = karo_project::builds::named(Path::new(home))?;
+        Some(builder_pool::cache(&root, &self.tree))
     }
 
     // Each source that a checkout wrote again as its last build read it given the time it had then.

@@ -14,7 +14,7 @@ use karo_text::layout::{Layout, Shape};
 )]
 #[derive(Clone)]
 pub struct Env {
-    // The build cache's root (`~/.cache/l7r-cargo-target`).
+    // The build cache's root (`karo_project::builds`), a path that is nowhere where the project names none.
     pub cache: PathBuf,
     // The pool's cap: the most builders' trees it makes, but for those that stand outside it (`over_cap`).
     pub cap: usize,
@@ -107,10 +107,12 @@ impl Env {
                 .unwrap_or(d.to_owned())
         };
         Self {
-            cache: PathBuf::from(or(
-                "KARO_BUILDER_CACHE",
-                &format!("{}/.cache/l7r-cargo-target", var("HOME")),
-            )),
+            cache: Some(var("KARO_BUILDER_CACHE"))
+                .filter(|v| !v.is_empty())
+                .map_or_else(
+                    || karo_project::builds::or_nowhere(var("HOME").as_ref()),
+                    PathBuf::from,
+                ),
             // the clone's recorded count (make builders-set) plus its spare trees
             cap: builder_pool::cap(
                 karo_lane::tiers::builders_at(cwd),

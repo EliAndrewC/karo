@@ -13,6 +13,7 @@
 
 use std::path::Path;
 
+use karo_project::builds::{or_tools, TOOLS};
 use karo_text::shape::shlex;
 use karo_text::spelled;
 use karo_tree_walk::tree::{steps, Step};
@@ -47,11 +48,13 @@ const LONG_VALUED: [&str; 16] = [
 
 // The refusal of a walk by `program`.
 fn walk_refusal(program: &str) -> String {
+    let builds = or_tools(Path::new(""));
+    let builds = builds.display();
     format!(
         "BLOCKED: this `{program}` walks the whole container, which pushes every session's programs out of memory. Search the folder \
 that holds the file:
-- a test program `make rust-test` built: `ls -t ~/.cache/l7r-cargo-target/<tree>/debug/deps/<crate>-* | grep -v '[.]d$' | head -1`, <tree> the worktree's name, in another project than karo `<project>.<name>`
-- a tool's build (`karo-gate`, `karo-guard`): `~/.cache/l7r-cargo-target/<tree>/{{tool,debug}}/`; the shared copies, `~/.cache/l7r-tools/good/`
+- a test program `make rust-test` built: `ls -t ~/{builds}/<tree>/debug/deps/<crate>-* | grep -v '[.]d$' | head -1`, <tree> the worktree's name, in another project than karo `<project>.<name>`
+- a tool's build (`karo-gate`, `karo-guard`): `~/{TOOLS}/<tree>/{{tool,debug}}/`; the shared copies, `~/.cache/l7r-tools/good/`
 - a log or state file (`lane.jsonl`, `builder-pool.log`, a plan review's): `find /karo/.git/[bl]* -maxdepth 3 -name '<name>'`; the \
 hooks', `~/.claude/guard-log/`
 - a background task's or workflow's output: `ls /tmp/claude-*/*/*/tasks/<id>.output`, a workflow's there once it ends

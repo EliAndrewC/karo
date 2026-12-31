@@ -695,7 +695,7 @@ fn cargo_exe(installed: &Path) -> String {
 // where cargo builds: a run given a scratch target would otherwise write them under the home cache, which it never builds in.
 fn target_of(home: &Path, tree: &str, set: Option<&str>) -> PathBuf {
     set.filter(|s| !s.is_empty()).map_or_else(
-        || home.join(".cache/l7r-cargo-target").join(tree),
+        || karo_project::builds::or_tools(home).join(tree),
         PathBuf::from,
     )
 }
@@ -899,7 +899,7 @@ pub fn cli(args: &[String]) -> Reply {
     let own = karo_os::tool::account_home().unwrap_or_default();
     eprint!(
         "{}",
-        drive::placed(&tree(), &target, &own.join(".cache/l7r-cargo-target"))
+        drive::placed(&tree(), &target, &karo_project::builds::or_tools(&own))
     );
     drive::run(&target, &run, &|line| {
         eprint!("{line}");

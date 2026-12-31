@@ -18,10 +18,10 @@ pub struct Folder {
     was: PathBuf,
 }
 
-// The build caches' root: `KARO_BUILDER_CACHE`, else the home's.
+// The build caches' root: `KARO_BUILDER_CACHE`, else the project's, if it names one.
 fn caches() -> Option<PathBuf> {
     let set = |name: &str| karo_text::env::opt(name).filter(|v| !v.is_empty());
-    let home = || Some(Path::new(&set("HOME")?).join(".cache/l7r-cargo-target"));
+    let home = || karo_project::builds::named(Path::new(&set("HOME")?));
     set("KARO_BUILDER_CACHE").map(PathBuf::from).or_else(home)
 }
 

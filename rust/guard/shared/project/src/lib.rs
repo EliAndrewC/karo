@@ -21,6 +21,8 @@ use serde_json::{Map, Value};
 pub mod answer;
 // How a project is built, tested and linted.
 pub mod build;
+// Where its builds go, and what its compilers are called.
+pub mod builds;
 mod elsewhere;
 // The programs it hands over, a list a kind.
 pub mod listed;
@@ -123,22 +125,34 @@ impl Names {
     // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
     #[must_use]
     pub fn list_kept(&self, key: &str) -> Vec<String> {
+        let own = |names: &Self| names.list(key).into_iter().map(str::to_owned).collect();
+        self.kept("lists", key, own).unwrap_or_default()
+    }
+
+    // The folder of the key `key`, looked for as [`Names::list_kept`] looks for a list.
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+    #[must_use]
+    pub fn folder_kept(&self, key: &str) -> Option<String> {
+        self.kept("folders", key, |names| names.folder(key).map(str::to_owned))?
+    }
+
+    // What `own` makes of the first of these names, its checkout's and that checkout's coordinator's whose `table` has `key`.
+    fn kept<T>(&self, table: &str, key: &str, own: impl Fn(&Self) -> T) -> Option<T> {
         let has = |names: &Self| {
             names
                 .tables
-                .get("lists")
+                .get(table)
                 .is_some_and(|t| t.get(key).is_some())
         };
-        let own = |names: &Self| names.list(key).into_iter().map(str::to_owned).collect();
         if has(self) {
-            return own(self);
+            return Some(own(self));
         }
         let older = self.top.as_deref().map(trees).unwrap_or_default();
         let texts = older
             .iter()
             .filter_map(|t| std::fs::read_to_string(t.join(FILE)).ok());
         let mut names = texts.filter_map(|text| Self::read(&text).ok());
-        names.find(has).map(|n| own(&n)).unwrap_or_default()
+        names.find(has).map(|n| own(&n))
     }
 }
 

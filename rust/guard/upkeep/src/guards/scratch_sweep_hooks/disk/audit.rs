@@ -109,7 +109,7 @@ pub(in super::super) fn audit(c: &Config, now: SystemTime) -> Reply {
             let _ = writeln!(
                 out,
                 "disk: df could not read {}; these places {}",
-                c.cargo.display(),
+                c.room().display(),
                 gb(accounted)
             );
         }

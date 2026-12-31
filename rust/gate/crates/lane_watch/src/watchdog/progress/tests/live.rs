@@ -237,3 +237,12 @@ fn the_pools_default_is_the_count_an_unset_build_uses() {
     karo_gate_memory::mem_limit::write(&slots, karo_gate_memory::mem_limit::FILE, 1);
     assert_eq!(pool(&env), 1);
 }
+
+// Catches a compiler of this project's counted in one that names none; `make` and the gate's own programs are the tools'.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
+#[test]
+fn a_project_s_compilers_are_those_it_names() {
+    karo_project::testkit::shop();
+    assert!(!takes_tokens("rustc", &[]) && !takes_tokens("cargo", &[]));
+    assert!(takes_tokens("make", &[]) && takes_tokens("karo-gate", &["g"]));
+}

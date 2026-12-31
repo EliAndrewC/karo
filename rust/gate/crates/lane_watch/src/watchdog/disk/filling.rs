@@ -4,10 +4,12 @@
 // would bring it there within a day. The rest stays in the sweeps' record, which gives, for the disk of the repository and the build output
 // (the image) and for `/tmp`'s, what was freed, what was free as the sweep ended, and the largest folders passed over and why
 // (`rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/passed.rs`). Said for each disk once and then hourly. Before either, and
-// whatever is free, comes a sweep whose time ran out with no build folder reached: that one gives nothing back.
+// whatever is free, comes a sweep whose time ran out with no build folder reached, or that found none where sweeps before it did (the
+// project's setting lost, or its folder): that one gives nothing back.
 
 use std::path::Path;
 
+use karo_lane_facts::builds_outside;
 use serde_json::{json, Value};
 
 use super::super::{stall, stamp, Finding};
@@ -139,32 +141,54 @@ fn fresh(log: &[Value], what: &str, since: f64, now: f64, again: f64) -> Option<
     (!stall::said(log, KIND, &key)).then_some(key)
 }
 
-// The finding where the last sweep in `record`, ended within `bound` seconds, ran out of time with none of the build folders reached. Said
+// Whether the sweep of line `l` found no build folder, here or on the external drive. A line without the count is unknown, and no such one.
+// The drive's scratch folder, which the sweep finds by the drive's own setting whatever `builds` says, is no build folder.
+fn found_none(l: &Value) -> bool {
+    let builds = |at: &String| !Path::new(at).ends_with(builds_outside::SCRATCH);
+    let outside = l["outside"].as_object();
+    l["folders"]["of"] == 0 && !outside.is_some_and(|o| o.keys().any(builds))
+}
+
+// The finding where the last sweep in `record`, ended within `bound` seconds, ran out of time with none of the build folders reached, or
+// found none though the record has a sweep that did. The record tells the second and not the setting, which the watchdog reads from the
+// same file as the sweep: lost, it is lost to both. A project that names no folder never had one found, and is not told. Said
 // once for an unbroken run of such sweeps and then daily, since a mend takes its hours to reach the tools the sweep runs.
 fn unreached(record: &[Value], log: &[Value], now: f64, bound: f64) -> Option<Finding> {
     let ends: Vec<(f64, &Value)> = record
         .iter()
         .filter_map(|l| Some((karo_os::iso::parse(l["utc"].as_str()?)?, l)))
         .collect();
+    let of = |l: &Value| l["folders"]["of"].as_u64().unwrap_or(0);
+    let some = record.iter().any(|l| of(l) > 0);
     let none = |l: &Value| {
-        let of = l["folders"]["of"].as_u64().unwrap_or(0);
-        l["cut"] == true && of > 0 && l["folders"]["reached"] == 0
+        let ran_out = l["cut"] == true && of(l) > 0 && l["folders"]["reached"] == 0;
+        ran_out || some && found_none(l)
     };
     let run = ends.iter().rev().take_while(|(_, l)| none(l));
     let since = run.last()?.0;
     let (t, last) = ends.last().filter(|(t, _)| now - t < bound)?;
     let key = fresh(log, "unreached", since, now, DAY)?;
     let free = last["free_after"].as_f64().unwrap_or(0.0) / 1e9;
-    Some(Finding {
-        kind: KIND,
-        line: format!(
+    let line = if found_none(last) {
+        format!(
+            "watchdog: the disk sweep ended at {} found no build folder, where sweeps before it did, so it gave none of their space back \
+             ({free:.1} GB free) - see that `builds` of [folders] in .settings/project/names.toml of the coordinator's tree names the \
+             folder the builds go in and that `make disk-sweep` there lists them; do nothing where the project took its folder out",
+            stamp(*t),
+        )
+    } else {
+        format!(
             "watchdog: the disk sweep ended at {} reached none of the {} build folders: its {} s ran out first, so it gave none of their \
              space back ({free:.1} GB free) - find what took the time (its line in karo-lane/disk-sweep.jsonl gives each part) and file the \
              mend, or do nothing where an open task mends it; a folder freed by hand or lower ages do not",
             stamp(*t),
             last["folders"]["of"],
             last["secs"],
-        ),
+        )
+    };
+    Some(Finding {
+        kind: KIND,
+        line,
         evidence: json!({"key": key, "free_gb": free}),
     })
 }

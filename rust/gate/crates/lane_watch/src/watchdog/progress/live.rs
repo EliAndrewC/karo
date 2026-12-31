@@ -21,7 +21,7 @@ const SAMPLER: [&str; 3] = ["measure", "sampler", "run"];
 #[must_use]
 pub fn takes_tokens(comm: &str, argv: &[&str]) -> bool {
     let gate = comm.starts_with("karo-gate") && argv.get(1..4) != Some(&SAMPLER[..]);
-    gate || matches!(comm, "make" | "cargo" | "rustc")
+    gate || comm == "make" || karo_project::builds::compilers().iter().any(|c| c == comm)
 }
 
 // The container's own memory slice, whose limit lowers the pool's default.

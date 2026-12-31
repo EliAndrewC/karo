@@ -181,3 +181,17 @@ fn a_list_not_given_is_the_tools_own_and_an_empty_one_is_the_project_s() {
     }
     assert_eq!(Names::default().list_or_own("stages")[0], "now");
 }
+
+// Catches a folder that a tree is too old to name read as named by nobody, so that a sweep finds nothing to do and says nothing.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_folder_the_tree_is_too_old_to_name_is_its_checkout_s() {
+    let dir = TempDir::new("project-folder-kept");
+    let [b1, _] = checkout(&dir);
+    project(&dir, "[folders]\nbuilds = \"out\"\n");
+    project(&b1, "[folders]\ndata = \"d\"\n");
+    assert_eq!(Names::at(&b1).folder_kept("builds").as_deref(), Some("out"));
+    project(&b1, "[folders]\nbuilds = \"own\"\n");
+    assert_eq!(Names::at(&b1).folder_kept("builds").as_deref(), Some("own"));
+    assert_eq!(Names::at(&b1).folder_kept("other"), None);
+}

@@ -371,3 +371,14 @@ fn another_projects_tree_is_kept_inside_by_its_own_name() {
     assert!(!share.sends("land") && !share.sends("diagram.land"));
     assert!(share.sends("diagram.b1"));
 }
+
+// Would catch a folder made on the drive, at each handout and each run, for a project that names no place for its builds.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn a_project_that_names_no_build_folder_has_none_placed() {
+    let w = world("outside-none");
+    let caches = Path::new(karo_project::builds::NOWHERE);
+    let said = placed(&w.share, caches, &w.at("b1"), &w.at("proc"));
+    assert_eq!(said, "");
+    assert!(!w.at("ext/builds/b1").exists());
+}

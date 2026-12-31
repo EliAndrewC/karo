@@ -54,6 +54,10 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
     },
     {
+      "file": "rust/guard/shared/project/src/builds.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.only_under_root"
+    },
+    {
       "file": "rust/guard/shared/text/src/names.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
     },
@@ -524,6 +528,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs",
     "rust/gate/crates/lane_watch/src/watchdog/disk/filling/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/disk/tests.rs",
+    "rust/guard/shared/project/src/builds.rs",
+    "rust/guard/shared/project/src/builds/tests.rs",
     "rust/guard/shared/text/src/names.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
@@ -1157,6 +1163,18 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/disk/tests.rs",
       "rule": "DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
+      "file": "rust/guard/shared/project/src/builds.rs",
+      "rule": "DISK_SWEPT_BY_AGE.only_under_root"
+    },
+    {
+      "file": "rust/guard/shared/project/src/builds/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "rust/guard/shared/project/src/builds/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.only_under_root"
     },
     {
       "file": "rust/guard/shared/text/src/names.rs",

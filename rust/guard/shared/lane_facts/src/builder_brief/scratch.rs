@@ -50,14 +50,15 @@ fn kept(common: &Path) -> PathBuf {
     common.join("karo-tmp-kept/builders")
 }
 
-// How the path of a build folder of its own opens: a tree is built in `~/.cache/l7r-cargo-target/<the tree's name>`, so a copy made in
+// How the path of a build folder of its own opens: a tree is built in the project's build folder, under the tree's name, so a copy made in
 // its large scratch builds under that copy's name.
 // PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
 #[must_use]
 pub fn scratch_build(home: &str, feature: &str, task: &str) -> String {
     let own = scratch(feature, task);
     let name = own.trim_start_matches("/tmp/");
-    format!("{home}/.cache/l7r-cargo-target/{name}")
+    let root = karo_project::builds::or_tools(Path::new(home));
+    format!("{}/{name}", root.display())
 }
 
 #[cfg(test)]

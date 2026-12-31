@@ -59,6 +59,7 @@ pub(in super::super) fn trigger(c: &Config, keep: &str, now: SystemTime) -> bool
         .arg("-f")
         .arg(&c.exe)
         .args(["--scratch-sweep", "evict", "--keep", keep])
+        .env("SCRATCH_SWEEP_CARGO", &c.cargo)
         .current_dir("/")
         .stdin(Stdio::null())
         .stdout(Stdio::null())

@@ -175,6 +175,33 @@ fn a_sweep_that_reached_no_build_folder_is_said_first_and_then_daily() {
     }
 }
 
+// Catches a lost `builds` setting that leaves every build folder unswept with nothing said, or a project that never had one told of it.
+// Asserts DISK_SWEPT_BY_AGE.swept_hourly.
+#[test]
+fn a_sweep_that_found_no_build_folder_where_others_did_is_said_once_a_day() {
+    let bare = |hour: f64, outside: Value| {
+        let mut line = sweep(hour, (0.0, 96.4), (0.0, 90.0));
+        line["folders"] = json!({"reached": 0, "of": 0});
+        line["outside"] = outside;
+        line
+    };
+    let before = sweep(3.0, (2.0, 100.0), (0.0, 90.0));
+    let lines = [before.clone(), bare(4.0, json!({})), bare(5.0, json!({}))];
+    let first = ask(&lines[..2], &[], 4.1);
+    assert_eq!(first.len(), 1);
+    let line = "ended at 2026-12-24T04:00:00Z found no build folder, where sweeps before it did, so it gave none of their space back \
+                (96.4 GB free) - see that `builds` of [folders]";
+    assert!(first[0].line.contains(line), "{}", first[0].line);
+    assert_eq!(ask(&lines, &[said(&first[0])], 5.1), []);
+    // a project with no folder never had one found, and folders all on the external drive are found
+    assert_eq!(ask(&lines[1..], &[], 5.1), []);
+    let drive = bare(4.0, json!({"/ext/builds": 0, "/ext/builds/scratch": 0}));
+    assert_eq!(ask(&[before.clone(), drive], &[], 4.1), []);
+    // the drive's scratch is swept with the setting lost too, as karo's own record would have it
+    let scratch = bare(4.0, json!({"/ext/builds/scratch": 0}));
+    assert_eq!(ask(&[before, scratch], &[], 4.1).len(), 1);
+}
+
 // Asserts DISK_SWEPT_BY_AGE.swept_hourly.
 #[test]
 fn no_record_an_old_sweep_and_a_line_without_the_figures_say_nothing() {

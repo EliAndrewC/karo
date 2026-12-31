@@ -550,3 +550,25 @@ fn a_sweep_waits_for_a_lock_about_to_be_let_go() {
         assert!(ran.stdout.contains("1 entries"), "{mode}: {}", ran.stdout);
     }
 }
+
+// Catches a project that names no build folder whose scratch is no longer swept, whose disk is no longer asked, or whose sweep takes some
+// other folder for its builds.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
+#[test]
+fn a_project_that_names_no_build_folder_has_none_swept_and_its_scratch_and_disk_as_before() {
+    let (base, mut c) = world("no-builds");
+    karo_project::testkit::shop();
+    let home = base.join("home").display().to_string();
+    let read = Config::from_env(&|k| (k == "HOME").then(|| home.clone()), 4242);
+    assert_eq!(read.cargo, Path::new(karo_project::builds::NOWHERE));
+    assert_eq!(read.room(), base.join("home/.cache"));
+    assert_eq!(c.room(), base.join("cargo"));
+    c.cargo = read.cargo;
+    // a build folder of another project, and a session's scratch
+    put(&base.join("cargo/b1/debug/x"), false);
+    put(&base.join("root/-p/old/x"), false);
+    let said = with(&["now".to_owned()], &mut c, now());
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(base.join("cargo/b1/debug/x").exists());
+    assert!(!base.join("root/-p/old").exists(), "{}", said.stdout);
+}

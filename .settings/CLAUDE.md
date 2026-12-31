@@ -37,7 +37,7 @@ never taking the setting as unset.
   place a file.
   Its place - never moved: a list of where files belong, corrected where a file is on the wrong side, and no figure judges it.
 - `project/` - what this project tells the tools about itself, a file for each kind of thing, read from the tree a command works in by
-  `rust/guard/shared/project`. `names.toml` holds its names: folders, files and lists, each under the key the code asks for, and in `[addresses]` where the project's branches are read on the web, in `[state-backup]` where its tooling state is kept. A name the tools need is
+  `rust/guard/shared/project`. `names.toml` holds its names: folders, files and lists, each under the key the code asks for, where its builds go (`builds`) and what its compilers' processes are called (`compilers`) among them, and in `[addresses]` where the project's branches are read on the web, in `[state-backup]` where its tooling state is kept. A name the tools need is
   added there and never written in their code. A list a project does not give is, for the readers by `list_or_own`, the one here, built into the tools: it gives an empty one for none. `projects.toml` lists the projects the container holds, each by its path and its folder, and names
   the other one worked, read by `src/projects.rs` there: `make project-add` writes a row, `other` is changed by hand. Every other file lists programs the tools start and build on none of, one kind to a file, each
   `<name> = "<program and its words>"`, read by `src/listed.rs` there and started by `rust/guard/shared/os/src/listed.rs`: `commands.toml` holds the

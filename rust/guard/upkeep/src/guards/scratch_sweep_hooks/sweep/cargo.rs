@@ -1,4 +1,4 @@
-// The cargo target cache's share of the sweep. Every tree that builds gets its own `~/.cache/l7r-cargo-target/<tree name>/`
+// The build cache's share of the sweep. Every tree that builds gets its own `<the project's build folder>/<tree name>/`
 // (`scripts/gates/karo-gate.sh`), which outlives the tree, and inside it cargo keeps one variant of a crate for each path and flag set
 // it was ever built with. Nothing but this sweep removes either.
 //

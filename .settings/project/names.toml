@@ -1,13 +1,18 @@
 # This project's own names, which the tools read from the tree they work in: `rust/guard/shared/project`. The factory works on itself with
-# none of the names a project may give: no data folder, no guards of its own beside `rust/guard`, no lists. Given below are only the names
-# its own scans still hold its files to: the checks its agent authorization and Makefile name, and the folder of made maps, which stands in the
+# none of the names a project may give: no data folder, no guards of its own beside `rust/guard`, no lists. Given below are where its
+# builds go and the names its own scans still hold its files to: the checks its agent authorization and Makefile name, and the folder of made maps, which stands in the
 # map project's repository (`files-elsewhere`).
 [folders]
 made = "pool"
+# Where the project's builds go, from the account's home: one folder a tree in it, which the sweeps empty by cargo's form, and nothing else. A
+# project that names none has none swept. This one is the folder the tools' launchers build in (`scripts/gates/karo-gate.sh`), so the two move together.
+builds = ".cache/l7r-cargo-target"
 
 [files]
 
 [lists]
+# What the processes of its builds are called; may be left out.
+compilers = ["cargo", "rustc"]
 # The files that now stand in the map project's repository, which the tools and the record here still name: a path, or a folder with all in it.
 # The checks of such a name (`agent-waves`, `docs-mechanism`, `process-coverage`) do not ask it of this tree. The decisions that stand there
 # are in `decisions-elsewhere.json`.

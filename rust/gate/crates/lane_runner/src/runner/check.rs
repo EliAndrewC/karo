@@ -419,7 +419,7 @@ fn steps_read(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
 fn second_built(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
     let set = |name: &str| env(name).filter(|v| !v.is_empty());
     let root = set("KARO_BUILDER_CACHE").map(std::path::PathBuf::from);
-    let home = || Some(Path::new(&set("HOME")?).join(".cache/l7r-cargo-target"));
+    let home = || karo_project::builds::named(Path::new(&set("HOME")?));
     let Some(caches) = root.or_else(home) else {
         return;
     };
