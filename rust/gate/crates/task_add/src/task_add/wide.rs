@@ -21,7 +21,7 @@ static MODULE: LazyLock<Regex> =
 // The note on a task titled `title`; "" where it names fewer than [`MANY`] files and modules.
 // PROCESS: BUILDER_CONTEXT_CAP.wide_task_told
 pub(super) fn told(title: &str) -> String {
-    let found = MODULE.find_iter(title).filter_map(Result::ok);
+    let found = MODULE.find_iter(title).map_while(Result::ok);
     let named: BTreeSet<&str> = found.map(|m| m.as_str()).collect();
     if named.len() < MANY {
         return String::new();

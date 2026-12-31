@@ -360,8 +360,8 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
     for part in [
         "sync-with-main.sh: its dependencies do not hold .tooling/affects.json",
         "sync-with-main.sh: it is held to 2 files",
-        "claims-gate.sh: its dependencies do not hold guardlog.sh",
-        "claims-gate.sh: it is held to 2 of the 0 files indexed",
+        "plan-gate.sh: its dependencies do not hold guardlog.sh",
+        "plan-gate.sh: it is held to 2 of the 0 files indexed",
         "test-karo-gate.6.sh: it is held to",
         "karo-guard.sh: its suite drives the guard and is keyed by none",
         "the most widely shared helper: 0 of the 0 suites reach it",
@@ -381,9 +381,9 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
             "tests/hooks/test-sync-with-main.sh",
             "cp \"$HERE/../../.tooling/affects.json\" x/\n",
         ),
-        ("scripts/gates/claims-gate.sh", ". \"$X/lib/guardlog.sh\"\n"),
-        ("scripts/hooks/record-edit-hooks.sh", ". lib/guardlog.sh\n"),
-        ("tests/hooks/test-record-edit-hooks.sh", "echo\n"),
+        ("scripts/gates/plan-gate.sh", ". \"$X/lib/guardlog.sh\"\n"),
+        ("scripts/hooks/gate-write-hooks.sh", ". lib/guardlog.sh\n"),
+        ("tests/hooks/test-gate-write-hooks.sh", "echo\n"),
         ("scripts/hooks/karo-guard.sh", "exec karo-guard \"$@\"\n"),
     ] {
         put(&root, file, text);

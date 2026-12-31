@@ -14,9 +14,10 @@ use crate::{reply, Reply};
 
 // The words of a title that say its task waits for a day.
 static SAYS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)\b(waits? till|not before)\b").unwrap());
+    LazyLock::new(|| karo_text::regex::build(r"(?i)\b(waits? till|not before)\b").unwrap());
 // A day as a title writes it.
-static DAY: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d{4}-\d{2}-\d{2}").unwrap());
+static DAY: LazyLock<Regex> =
+    LazyLock::new(|| karo_text::regex::build(r"\b\d{4}-\d{2}-\d{2}").unwrap());
 
 // A TASK THAT WAITS FOR A DAY IS HELD FROM ITS FILING: `NOT_BEFORE=<UTC time>` (`TASK_NOT_BEFORE`) is written at the title's end as the
 // `(waits: <time>)` clause the queue reads. S2931 said its day in its words alone, and was handed to a builder that could only stop.
@@ -51,7 +52,7 @@ pub(super) fn dated(title: &str, env: Env, need: bool) -> Result<String, Reply> 
     let coming = |day: &str| karo_os::iso::parse(&format!("{day}T00:00Z")).is_some_and(|t| t > now);
     let day = DAY
         .find_iter(title)
-        .flatten()
+        .map_while(Result::ok)
         .map(|m| m.as_str())
         .find(|d| coming(d));
     let says = SAYS.find(title).ok().flatten().map(|m| m.as_str());

@@ -17,6 +17,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make prompt-head` | a transcript's path and its task's first two lines, past the workflow harness's frame (495 T51) | `rust/gate/crates/measure_time/src/measure/prompt_head.rs` |
 | `make reads` | the bytes builders' tool calls return from named files, by day; with `RANK=1`, every transcript's reads of every `.md` file ranked by token cost | `rust/gate/crates/measure_session/src/measure/reads.rs` |
 | `make bash-calls` | a span's Bash commands that match a pattern, for a replay | `rust/gate/crates/measure_session/src/measure/bash_calls.rs` |
+| `make builder-context` | what the bar on a builder's reads does: the share past 300,000 tokens of context, and what is read of the same files after a refusal (S1508) | `rust/gate/crates/measure_session/src/measure/builder_context.rs` |
 | `make builder-turns` | where a fix builder's turns go, at the mean, small tasks beside all: before the first edit, to the first `make decide`, to the last hand-in and after it (and after one that went through), and the calls our own tools refused | `rust/gate/crates/measure_session/src/measure/builder_turns.rs` |
 | `make standard-change` | the standard 4-line change built by real builders (`RUNS=<n>` starts them): each step's seconds from the tree's taking to `staging`, each run, the middle one and the spread; `TASKS=` the same of any finished standalone tasks | `rust/gate/crates/measure_session/src/measure/standard_change.rs` |
 | `make tool-yield` | every tool of the project (guard, check, target, review, step): how often it runs, how often it changed something, its likely misfires | `rust/gate/crates/measure_session/src/measure/tool_yield.rs` |
@@ -27,6 +28,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make screen-turns` | how many turns an hour the GM did not start and saw a line of: is the session chatty (S1842) | `rust/gate/crates/lane_watch/src/turns/screen.rs` |
 | `make screen-drawn` | how many things an hour were drawn unasked on the GM's screen, each kind apart (S1877) | `rust/gate/crates/lane_watch/src/turns/drawn.rs` |
 | `make messages-held` | how often an hour a hook fired at a message to the GM (S2926) | `rust/gate/crates/lane_watch/src/turns/objected.rs` |
+| `make ttt-shown` | how often the GM asked for the breakdown of the tasks' time and was not given it as asked (S3019) | `rust/gate/crates/lane_watch/src/turns/asked.rs` |
 | `make passed-over` | how often a task was started while a weightier one stood free in the queue: each one passed over, and the percent of the starts (S2455) | `rust/gate/crates/lane_watch/src/passed_over.rs` |
 | `make builder-steps-cost DAY=` | what did each step every builder pays for take on a day, all builders together, against what its row states (516 T08) | `rust/gate/crates/checks/src/checks/builder_steps/cost.rs` |
 | `make work-price` | what has each priced feature spent of the week, with what came of it, beside its price and the share of its work done (S2865) | `rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs` |
@@ -49,6 +51,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make past-cases` | whether the changes to a process rule say how many past cases they would have caught: how many say nothing, the percent refused for it twice, and how many give counts (S2302) | `rust/gate/crates/process_checks/src/checks/process_idents/past_cases.rs` |
 | `make speed-aims COUNT=1` | whether the sums of the speed-ups hold: the percent nobody but the author judged, how many passed ones a second reader refused, the percent refused more than once, and how many were judged (S2303) | `rust/gate/crates/plan/src/plan/speed_aims.rs` |
 | `make trials`, `make trial-figures`, `make trial-look` | did a setting's new value do what it was set for: its figures of the hours before and after, judged by the setting's sheet (529 T11) | `rust/gate/crates/trials/src/measure/setting_trials.rs` |
+| `make place-waits` | whether `compiler-places` goes up, down or stays, by two spans of hours: what builders waited for a first place, and what got worse (S2933) | `rust/gate/crates/trials/src` |
 | `make settled` | what trials and measurements have settled already, and which answers are owed again since their figures moved (S2518) | `rust/gate/crates/trials/src/measure/setting_trials/settled.rs` |
 | `make complaints` | the GM's complaints, each with the numbers it is judged by and what makes it up (S1842) | `rust/guard/questions/src/guards/escalation_hooks/complaint.rs` |
 | `make filing-labels` | how rightly new tasks are typed: a sample typed again by a reader who sees no label, and the shares that differ (S1711) | `rust/gate/crates/measure_where/src/measure/filing_labels.rs`; the looks kept, `rust/gate/crates/measure_where/src/measure/filing_look.rs` |
@@ -62,6 +65,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make slow-run` | why a flagged slow run was slow: a figure for each question of `docs/process/question-lists/slow-run.md` (S1639) | `rust/gate/crates/lane_watch/src/watchdog/flag/figures.rs` |
 | `make test-times` | each test of a crate timed alone, those over a tenth of a second listed; with `GIT=1`, a crate's modules with more than 5 tests that start the real git (S2428) | `rust/gate/crates/rustc/src/rustc/times.rs` |
 | `make split-count` | how many tracked files are the factory's, the map project's and the project settings, by the lists of `.settings/split/`, and how many are unplaced (F532); `TIES=one-project`: the places in factory code that take it there is one project | `rust/gate/crates/split/src/count.rs` |
+| `make split-names` | what the overhaul's script changed by package, and the names it left, each with why (F532.T48) | `rust/gate/crates/split/src` |
 | `make test-starts` | the most real git processes that the tests of three mended crates started in one run of the last three days, and their mean seconds at promotion (S2301, S2313) | `rust/gate/crates/pace/src/pace/starts.rs` |
 | `make crate-users` | how many crates are built on each crate named, by their libraries or their tests, at HEAD: those compiled again at its every edit (S2393) | `rust/gate/crates/pace/src/pace/crates.rs` |
 | `make cover-builds` | the workspace coverage builds of a window, each with its wall time, peak memory and tree, and the kills | `rust/gate/crates/measure_lane/src/measure/cover_builds.rs` |
@@ -73,15 +77,11 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills; beneath it the processor's speed, temperature, power limit and throttled time | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure_sampler/src/measure/sampler/report.rs`) |
 | `make callgrind` | a gate tool under valgrind's callgrind at a given commit: its total instructions | `scripts/gates/callgrind.sh` |
 
-**The engine's counted work and the maps**
+**The maps** (the map project's own reports are told in its repository)
 
 | report | the question it answers | code |
 |---|---|---|
-| `make work-budget` | the counted work of the reference hamlet per stage against its budget at 10, 20, 40 and 80 households | `rust/maps/measures/src/measure/work_budget.rs` |
-| `make work-budget-review` | the push's ratchet: every accepted stage held to its accepted figure and to twice its budget | `rust/maps/measures/src/measure/work_budget_review.rs` |
-| `make budget-sheets` | a building-plan stage's counted operations against its per-sheet budget, and those past twice it | `rust/maps/measures/src/measure/budget_change.rs`, its `sheets` |
 | `make fresh-tally` | seeds nobody has used: the failed share, by settlement form and by cause | `rust/maps/measures/src/measure/fresh_tally.rs` |
-| `make maps-moved` | which live maps' drawings moved against HEAD's, else NOT COMPARED with why | `rust/maps/measures/src/measure/maps_moved.rs` |
 
 **The docs tree**
 
@@ -117,7 +117,6 @@ features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec
   `rust/gate/crates/tree/src/measure/ratchet.rs`).
 - `make quick`: holds a run that built no tool to its ceiling, net of the host's load (`measure ratchet`, the same file).
 - `make help`: lists every target, then prints `make done`'s median time over its recent recorded runs (`measure gatecost`).
-- `make map`: draws one pool map, then says whether its drawing moved (`measure maps-moved`).
 - `make hooks-test`: runs every hook suite and writes one Phase line a suite (`measure event-log phase`).
 - `make events-refile`: rewrites the event logs, re-filing the lines written before 451 T26 under the feature of their task, and
   prints its counts.
@@ -126,17 +125,10 @@ features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec
 `make step-back` writes the round arbiter's step-back bundle, the hour's time, dispatches, refusals and fix yields
 (`rust/gate/crates/measure_session/src/measure/stepback_bundle.rs`).
 
-`make work-budget-bundle` writes what the `work-budget` agent judges a stage's budget from
-(`rust/maps/measures/src/measure/work_budget_bundle.rs`).
-
 **Measurements no target runs**, each asked as `karo-gate measure <name>`, all of what a review check costs:
 
 - `model-trial`: a review check run again on another model against a recorded run, its reply and its cost beside the old one's
   (`rust/gate/crates/trials/src/measure/model_trial.rs`).
-- `popup-rounds`: how many rounds a clone's pop-up checks took, from its dispatch records
-  (`rust/maps/measures/src/measure/popup_rounds.rs`).
-- `depiction-replay`: how many past pop-up edits owed the `modal-depiction` check under its present rule and the one before
-  (`rust/maps/measures/src/measure/depiction_replay.rs`).
 
 **Helpers the reports share** (no command of their own): `rust/gate/crates/measure_where/src/measure/events.rs` (the event log for
 a feature, the one log in the git common directory that every tree writes to, and any transcript, deduplicated and in time

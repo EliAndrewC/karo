@@ -111,7 +111,7 @@ fn share(files: &BTreeSet<String>, cmd: &str) -> f64 {
     };
     let named: Vec<bool> = PATH
         .find_iter(cmd)
-        .flatten()
+        .map_while(Result::ok)
         .map(|m| hit(m.as_str()))
         .collect();
     float(named.iter().filter(|h| **h).count()) / float(named.len().max(1))
@@ -123,12 +123,16 @@ fn book(chains: &mut Vec<Chain>, n: usize, cmd: &str, said: &str, error: bool) {
     if let Some(m) = refusal {
         let mut files: BTreeSet<String> = NAMED
             .captures_iter(said)
-            .flatten()
+            .map_while(Result::ok)
             .map(|c| c[1].to_owned())
             .collect();
         // the rest stand in the refused command, but for those of a wildcard
         if MORE.is_match(said).unwrap_or(false) {
-            files.extend(PATH.find_iter(cmd).flatten().map(|m| m.as_str().to_owned()));
+            files.extend(
+                PATH.find_iter(cmd)
+                    .map_while(Result::ok)
+                    .map(|m| m.as_str().to_owned()),
+            );
         }
         let beside = said.len() + cmd.len();
         let old = chains

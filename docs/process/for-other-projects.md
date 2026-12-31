@@ -165,7 +165,7 @@ back for those has judged nothing. *Judgment.* [Decision](PLAN_LINTED_BEFORE_REV
 
 **One thing to a reviewer, the reviewers side by side, and the text left alone meanwhile.** One agent given four maps was the longest wait of its feature,
 11 of 36 minutes. One page went through four rounds of five to seven checks because it was edited while they ran. *Two cases.*
-[One each](REVIEW_ONE_UNIT_PER_DISPATCH/why.md), [frozen text](CHECKS_DECIDE_THEN_FREEZE/why.md)
+One each: `REVIEW_ONE_UNIT_PER_DISPATCH`, a decision of the map project, [frozen text](CHECKS_DECIDE_THEN_FREEZE/why.md)
 
 **A reviewer disagrees with itself.** Four runs of Opus on eight cases split on five. So one run proves little, and a cheaper check is
 judged by its ruling on every case, not by finding the same things. *Small.*
@@ -205,7 +205,7 @@ the fault back. Ask for the cause and its other sites in writing, before the fix
   same work ran at half speed on some of its cores. [Known limits](measurement/part-3.md)
 - **Rust's**: build and lint settings, shared build caches, trees compiled ahead, how packages are split.
   [Settings](RUST_BUILD_SETTINGS/CLAUDE.md)
-- **The maps'**: every decision on drawing, on historical sources and on the pages about them. [Example](MAPS_DRAWN_TRUE_SIZE/)
+- **The maps'**: every decision on drawing, on historical sources and on the pages about them. An example, in the map project: `MAPS_DRAWN_TRUE_SIZE`
 - **Our lane's**: the two branches before `main`, the batches, how a failing change is found and taken out, the runner that starts builders. It
   answers a dozen agents handing in at once; with one or two, an ordinary merge queue should do (a guess). [Trees and branches](worktrees.md)
 - **The numbers in the rules**: thresholds marked GUESS were never measured, and those marked MEASURED were measured here.

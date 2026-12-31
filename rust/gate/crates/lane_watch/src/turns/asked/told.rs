@@ -20,7 +20,7 @@ const SUMMED: f64 = 0.95;
 const HAPPENED: &str = "What happened, in order";
 
 pub(super) fn built(form: &str) -> Regex {
-    Regex::new(form).expect("a pattern of ours compiles")
+    karo_text::regex::build(form).expect("a pattern of ours compiles")
 }
 
 pub(super) fn found<'t>(re: &Regex, text: &'t str) -> Option<&'t str> {
@@ -54,7 +54,7 @@ fn times(text: &str) -> Vec<(usize, f64)> {
     let mut out: Vec<(usize, f64)> = Vec::new();
     // where the last part ended, and what its unit was worth
     let mut last = (0, 0.0);
-    for c in PART.captures_iter(text).flatten() {
+    for c in PART.captures_iter(text).map_while(Result::ok) {
         let part = |n: usize| c.get(n).map_or("", |m| m.as_str());
         let unit = match part(2).as_bytes()[0] {
             b'h' => 3600.0,
@@ -87,8 +87,15 @@ pub(super) fn names(text: &str) -> Vec<String> {
         _ => c[0].to_owned(),
     };
     let rank = |c: Captures| (1..5).find(|n| c.get(*n).is_some());
-    let ranks = RANK.captures_iter(text).flatten().filter_map(rank);
-    let mut out: Vec<String> = ID.captures_iter(text).flatten().map(id).collect();
+    let ranks = RANK
+        .captures_iter(text)
+        .map_while(Result::ok)
+        .filter_map(rank);
+    let mut out: Vec<String> = ID
+        .captures_iter(text)
+        .map_while(Result::ok)
+        .map(id)
+        .collect();
     out.extend(ranks.map(|n| RANKS[n - 1].to_owned()));
     out.sort();
     out.dedup();

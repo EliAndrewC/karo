@@ -444,3 +444,15 @@ fn a_line_opening_as_a_pointer_away_from_an_id_line_is_text() {
     let out = run(&tree("pc-ptr-prose", &notes, &plain()));
     assert_eq!(out.code, 0, "{}", out.stderr);
 }
+
+// Would catch a row refused whose source stands in the other project by the committed list, or one passed that stands in neither.
+#[test]
+fn a_source_listed_as_standing_in_another_project_is_no_problem() {
+    let mut rows = plain();
+    rows[2] = rows[2].replace("docs/x.md", "specs/talk.md");
+    let root = tree("pc-elsewhere", NOTES_TEXT, &rows);
+    refused(&run(&root), "RN-003's source specs/talk.md does not exist");
+    let listed = "[lists]\nfiles-elsewhere = [\"specs/talk.md\"]\n";
+    put(&root, ".settings/project/names.toml", listed);
+    assert_eq!(run(&root).code, 0);
+}

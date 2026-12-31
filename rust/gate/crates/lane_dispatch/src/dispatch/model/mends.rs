@@ -27,6 +27,7 @@ use crate::git::git;
 
 // The setting's name, and its value that starts them on Sonnet.
 pub const KNOB: &str = "test-mends-model";
+// no setting: the value of the setting above that starts them so
 const ON: &str = "sonnet";
 // The setting of their effort, apart from every other Sonnet builder's, and its default: low answered as medium did on the five past reds both settled.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task

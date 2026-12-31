@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::Tree;
 
 const HELD: &str = "sync-with-main.sh";
+// A gate that sources the log library and reads a part of the tree alone.
+const SMALL: &str = "plan-gate.sh";
 
 // What the suite held to the whole of `scripts/` must hold: the gate's launcher and the guards' log library, and what it copies from
 // outside the index.
@@ -87,9 +89,9 @@ pub(super) fn problems(tree: &Tree) -> Vec<String> {
             "{HELD}: it is held to {held} files, where its suite copies the whole of scripts/ - {FOLLOW}"
         ));
     }
-    out.extend(unheld(tree, "claims-gate.sh", &["guardlog.sh"]));
-    out.extend(overheld(tree, "claims-gate.sh", tree.index.len()));
-    let own = ["record-edit-hooks.sh", "test-record-edit-hooks.sh"];
+    out.extend(unheld(tree, SMALL, &["guardlog.sh"]));
+    out.extend(overheld(tree, SMALL, tree.index.len()));
+    let own = ["gate-write-hooks.sh", "test-gate-write-hooks.sh"];
     out.extend(unheld(tree, own[0], &own));
     for shard in 1..=GATE_SHARDS {
         let name = format!("test-karo-gate.{shard}.sh");

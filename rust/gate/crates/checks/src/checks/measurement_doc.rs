@@ -62,7 +62,6 @@ pub(super) enum Entry {
 // PROCESS: MEASURING_DESCRIBED_ONCE.report_named, MEASURING_DESCRIBED_ONCE.lists_kept_true
 // Rule 2's entries: the reports that rule 1's pattern misses.
 pub(super) const NAMED: &[Entry] = &[
-    Entry::Name("budget-sheets"),
     Entry::Subcommand("reviews census"),
     Entry::Subcommand("reviews review-cost"),
     Entry::Subcommand("reviews calibration"),
@@ -78,6 +77,10 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("lane watchdog screen-turns"),
     // everything drawn on the GM's screen that they did not ask for
     Entry::Subcommand("lane watchdog screen-drawn"),
+    // the asks for the breakdown of the tasks' time that were not met
+    Entry::Subcommand("lane watchdog ttt-shown"),
+    // what each priced feature spent of the week
+    Entry::Subcommand("lane work-price"),
     // the hooks that fired at a message to the GM
     Entry::Subcommand("lane watchdog messages-held"),
     // the share of the starts that passed over a weightier free task

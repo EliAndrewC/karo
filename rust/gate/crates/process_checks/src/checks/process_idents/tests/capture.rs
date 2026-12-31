@@ -349,3 +349,27 @@ fn a_whole_id_names_its_task_as_the_spaced_one_does() {
     );
     assert!(text.contains("483 T06's plan section"), "{text}");
 }
+
+// Would catch a history entry asked for a task that was withdrawn, which changed nothing, and one asked no more for the task that was done.
+#[test]
+fn a_withdrawn_task_owes_no_history_entry() {
+    let root = repo("pi-capture-withdrawn");
+    new_ident(&root, "NEW_RULE");
+    history(&root);
+    let file = |id: &str, end: &str| {
+        let text =
+            format!("---\nid: {id}\ntitle: t\ntype: Tool\nrule: changes NEW_RULE.the_rule\n{end}: 2026-12-28\n---\n");
+        put(
+            &root,
+            &format!("specs/closed/standalone-tasks/{id}.md"),
+            &text,
+        );
+    };
+    file("S41", "withdrawn");
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    file("S42", "done");
+    let out = run(&root, &[]);
+    refused(&out, "standalone S42 changes NEW_RULE.the_rule, and");
+    assert!(!out.stderr.contains("S41"), "{}", out.stderr);
+}

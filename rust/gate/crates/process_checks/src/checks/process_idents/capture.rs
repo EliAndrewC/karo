@@ -107,9 +107,22 @@ fn task_files<'r>(root: &'r Path, dir: &str) -> impl Iterator<Item = (String, St
             (file, karo_records::features::tasks::listed_in(&text))
         })
         .chain(own.into_iter().map(|f| {
-            let line = task_view::line(&f);
+            let line = own_line(&f);
             (f.path, line)
         }))
+}
+
+// The line of a task's own file, marked as open where the task was withdrawn: it changed nothing, whatever its title names.
+fn own_line(f: &Listed) -> String {
+    let line = task_view::line(f);
+    let withdrawn = f
+        .task
+        .as_ref()
+        .is_ok_and(|t| t.other(task_view::WITHDRAWN).is_some());
+    if withdrawn {
+        return line.replacen("- [x]", "- [ ]", 1);
+    }
+    line
 }
 
 // The lists among them.
@@ -143,7 +156,7 @@ fn changed_files(root: &Path, dir: &str, delta: &[String]) -> Vec<(String, Strin
         let open = file
             .strip_prefix(dir)
             .is_some_and(|rest| !rest.starts_with("/tasks/closed/"));
-        let line = task_view::line(&Listed {
+        let line = own_line(&Listed {
             path: file.clone(),
             open,
             task: Ok(task),

@@ -151,7 +151,13 @@ fn check_wave(js: &str) -> Vec<String> {
 // The scan: the authorization, the guard's list and the agents defined agree, and the saved workflow keeps its shape.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let text = read(&root.join("docs/instructions/append-system-prompt.md"));
-    let defined: BTreeSet<String> = pinned(&root.join(".claude/agents")).0.into_keys().collect();
+    let mut defined: BTreeSet<String> =
+        pinned(&root.join(".claude/agents")).0.into_keys().collect();
+    // the jobs whose agents the other project defines: the authorization and the guard serve both
+    let names = karo_project::Names::at(root);
+    let jobs = DRAFT_JOBS.iter().chain(&REPLACED_GP);
+    let there = jobs.filter(|j| names.stands_elsewhere(&format!(".claude/agents/{j}.md")));
+    defined.extend(there.map(|j| (*j).to_owned()));
     let hooks = read(&root.join("rust/guard/session/src/guards/workflow_hooks.rs"));
     let decider = wave_decider(&hooks).unwrap_or_default();
     let mut bad = Vec::new();
@@ -214,6 +220,23 @@ mod tests {
         let dropped = text.replace("`quote-check`", "`quote`");
         assert!(unauthorized(&dropped)[0].starts_with("quote-check: a job of the GM's draft"));
         assert_eq!(wave_decider("no list"), None);
+    }
+
+    // Would catch an agent of the other project asked for here, or one of neither passed.
+    // Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized.
+    #[test]
+    fn a_job_whose_agent_stands_in_another_project_is_not_asked_for() {
+        let dir = crate::checks::scratch("agent-waves-elsewhere");
+        let put = |at: &str, text: &str| crate::checks::tests::put(&dir, at, text);
+        put("docs/instructions/append-system-prompt.md", "Workflow is pre-authorized for recurring waves of typed agents: check-wave. WAVE JOBS: `quote-check`, `glyph-check` - run them");
+        put(".git/HEAD", "");
+        put(
+            ".settings/project/names.toml",
+            "[lists]\nfiles-elsewhere = [\".claude/agents/quote-check.md\"]\n",
+        );
+        let said = scan(&dir).join("\n");
+        assert!(!said.contains("quote-check: no .claude"), "{said}");
+        assert!(said.contains("glyph-check: no .claude"), "{said}");
     }
 
     // Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave.

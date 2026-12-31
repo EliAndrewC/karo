@@ -9,7 +9,8 @@ use std::sync::LazyLock;
 const PART: usize = 28_000;
 
 // A question's title, where a part may open when no list opens late enough in the one before.
-static QUESTION: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n[0-9]+\. \*\*").unwrap());
+static QUESTION: LazyLock<Regex> =
+    LazyLock::new(|| karo_text::regex::build(r"\n[0-9]+\. \*\*").unwrap());
 
 // The byte at which the part that opens `text` ends: before the last list that opens in its second half, else before its last question, else
 // after its last whole line, else where the room ends.
@@ -19,7 +20,13 @@ fn end(text: &str, room: usize) -> usize {
     };
     let head = &text[..full];
     let list = head.rfind("\n### ").filter(|at| *at >= full / 2);
-    let question = || QUESTION.find_iter(head).flatten().last().map(|m| m.start());
+    let question = || {
+        QUESTION
+            .find_iter(head)
+            .map_while(Result::ok)
+            .last()
+            .map(|m| m.start())
+    };
     let line = || head.rfind('\n');
     list.or_else(question)
         .or_else(line)

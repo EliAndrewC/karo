@@ -17,6 +17,7 @@ use std::sync::OnceLock;
 
 use serde_json::{Map, Value};
 
+mod elsewhere;
 // The programs it hands over, a list a kind.
 pub mod listed;
 // The projects one container holds.

@@ -1,9 +1,7 @@
 {"target":"accept","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"access-tags","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"agent-model","reason":"its help line names no figure: it lists and sets which model and effort each agent runs on"}
 {"target":"agent-sync","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"append","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"apply-edits","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"approach-withdraw","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"arbiter-ask","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"arbiter-bundle","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -11,18 +9,9 @@
 {"target":"arbiter-fix-done","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"arbiter-nit","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"arbiter-ruled","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"archive","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"archive-find","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"archive-inbox","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"archive-sources","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"archive-split","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"attempts","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"audits","reason":"a list or a state, not a figure"}
 {"target":"backup","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"budget-accept","reason":"it acts and prints a figure only beside its own work"}
-{"target":"budget-change","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"budget-program","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"budget-set","reason":"it acts and prints a figure only beside its own work"}
 {"target":"builder-brief","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"builder-checks","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"builder-done","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -34,18 +23,14 @@
 {"target":"builder-tree-release","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"builder-trees","reason":"a size on disk, not a figure of work"}
 {"target":"builders-set","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"building-programs","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"bypass-audit","reason":"a list or a state, not a figure"}
 {"target":"cache-clean","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"canon","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"carry","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"carry-stacked","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"check-bundle","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"check-closed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"check-tier","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"ci-status","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"citations","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"cite-uncited","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"claim","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"claims-backfill","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"claims-backfill-sections","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -62,10 +47,6 @@
 {"target":"claims-report-only","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"claims-triage","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"claims-triaged","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"cohort","reason":"it acts and prints a figure only beside its own work"}
-{"target":"cohort-landing","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"cohort-seeds","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
-{"target":"compound","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"context-ok","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"counters-inert","reason":"a test, a test harness or a replay, not a figure of work"}
 {"target":"coverage-bundle","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -77,21 +58,14 @@
 {"target":"disk-sweep","reason":"lists or removes left-over build output and scratch (523 T49): sizes on disk, not a figure of work"}
 {"target":"dispatch-dropped","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"docs","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"download-add","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"downloads-ingest","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"downloads-sync","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"downloads-tag","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"engine-key","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"file-staged","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"file-pages","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"footnote-census","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
 {"target":"format","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"found-close","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"found-list","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"fragment-move","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"gated-check","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"git-settings","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"glossary","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"gm-escalated","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"gm-question","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"gm-review","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -100,7 +74,6 @@
 {"target":"guard-edit","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"guard-messages","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"guards","reason":"a view of what is enforced, each citing file's idents and their ident.json, not a figure"}
-{"target":"hamlet","reason":"it acts and prints a figure only beside its own work"}
 {"target":"decision-quiz","reason":"bundles a quiz's agents and takes in their work; the grades and token counts it records are that run's record in the ident's measurements/quiz/, not a figure of the tree"}
 {"target":"hookbench","reason":"a test, a test harness or a replay, not a figure of work"}
 {"target":"hooks-changed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -129,35 +102,22 @@
 {"target":"lines","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"lint-changed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"lint-fix","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"maps","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"modal-bundle","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"modal-prepass","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"modal-triage","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"modal-triaged","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"money-candidates","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"money-conversions","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"notes","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"notes-census","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
-{"target":"open-questions","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"owe","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"owed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"owed-done","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"pack-audit","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
 {"target":"page-check","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"page-lit","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"page-session","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"parts-sweep","reason":"a test, a test harness or a replay, not a figure of work"}
 {"target":"phase-read","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"picture-diff","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
-{"target":"placement-stages","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"plan-archive","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"plan-delta","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"plan-section","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"plan-split","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"plan-verdict","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"pool-hold","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"pool-index","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"pool-index-if-stale","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"pool-pause","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"pool-resume","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"pool-run","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -169,25 +129,12 @@
 {"target":"process-refs","reason":"prints one ident's references - its citations, the files naming it and what its own files name - not a figure"}
 {"target":"process-history-gaps","reason":"lists the task ids an ident's citing code names that its history.md does not, each to weigh - a list for the converting builder, not a figure"}
 {"target":"process-owed","reason":"a list or a state, not a figure"}
-{"target":"promise-ruled","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"question-sizes","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
 {"target":"queue","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"quote-verbatim","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"record","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"record-checked","reason":"a bundle or a record for an agent, not a figure of work"}
-{"target":"record-owed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"record-prepass","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"render-sync","reason":"its recipe renders the tree it runs in; it reports no figure"}
 {"target":"repair-moot","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"request-split","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"research-backlog","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
-{"target":"research-claim","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"research-claims","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"research-claims-move","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"research-deferred","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"research-open","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"research-search","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"reserve","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"review-accept","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"review-discharge","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"review-fixed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -200,32 +147,20 @@
 {"target":"rust-tooling","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"scratch-sweep","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"section-sha","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"seeds","reason":"a test, a test harness or a replay, not a figure of work"}
 {"target":"self-assessment-bundle","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"self-assessment-check","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"self-assessment-close","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"self-assessment-dispute","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"self-assessment-seed","reason":"a test, a test harness or a replay, not a figure of work (the seeded-flaw calibration test, 479 T14)"}
 {"target":"self-assessment-start","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"semantic-find","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"semantic-index","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"set-down","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"sheet-render","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"size-table","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
-{"target":"source-outcome","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"source-pages","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"source-tags-contract","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"sources-consulted","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"sources-import","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"open-features","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"stale-terms","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"state-push","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"state-restore","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"static","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"step-back","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"step-back-off","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"step-back-on","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"style-prepass","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"switches","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"task-add","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"task-start","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -237,16 +172,13 @@
 {"target":"tier-review","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"tiers","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"tiers-init","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"translation-owed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"tunables","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
-{"target":"uncited","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"under-load","reason":"a test, a test harness or a replay, not a figure of work"}
 {"target":"use-feature","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"verify","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"verify-wait","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"wait-for","reason":"its help line names no figure: it waits on a condition of the lane, the refs or the owed list and wakes the session when it holds"}
 {"target":"wait-reply","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"work-budget-bundle","reason":"a bundle or a record for an agent, not a figure of work"}
 {"target":"process-format-bundle","reason":"bundles a new-layout ident for the process-format agent: it bundles an agent's work, no figure"}
 {"target":"process-format-owed","reason":"lists the new-layout idents a delta owes a process-format review, not a figure"}
 {"target":"watchdog","reason":"the coordinator watchdog (477 T398): it wakes the session over a Stop condition and records the wake; make watchdog-report is its figure"}
@@ -256,7 +188,6 @@
 {"target":"procedure-take","reason":"takes staging's tip into the close-out tree where it lacks the procedure task's commit, its edits kept (485 T76), no figure"}
 {"target":"procedure-apply","reason":"the verdict-apply step's opening check of a process-format verdict and an ident's directory (485 T132), no figure"}
 {"target":"prioritize","reason":"reorders the run list or the pool's priority (477 T436), no figure"}
-{"target":"tier-carry","reason":"its help line names no figure: it carries the correctness tier past a commit on the round arbiter's ruling, one line of the tier's, acting on the lane"}
 {"target":"comment-form-fix","reason":"rewrites the one Rust comment form into the tree (477 T576), no figure"}
 {"target":"paperwork-tree","reason":"makes a paperwork dispatch's own worktree and prints its path (477 T656), no figure"}
 {"target":"paperwork-tree-drop","reason":"removes a paperwork dispatch's worktree once it has reported (477 T656), no figure"}
@@ -300,3 +231,6 @@
 {"target":"project-add","reason":"adds a project to the running container: its folder, link and row (F532.T42), an act and no figure of work"}
 {"target":"running-build","reason":"names or moves the one build of the tools that hooks and commands run (F532.T33), a state and an act, no figure of work"}
 {"target":"split-rename","reason":"renames the tooling's own names in a tree, or the live files and refs of a folder (F532.T38), an act and no figure of work"}
+{"target":"has-target","reason":"answers whether the makefiles hold a target (S3137), a question of the gate's own and no figure of work"}
+{"target":"pool-start","reason":"starts the tasks the GM names while the soft cap's pause stands (S3088), an act and no figure of work"}
+{"target":"promotion-fix","reason":"mends a red promotion and moves develop to the tree (feature 533), an act and no figure of work"}

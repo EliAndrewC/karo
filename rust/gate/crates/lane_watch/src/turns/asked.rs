@@ -62,7 +62,7 @@ enum Said {
 
 fn sentences(said: &str) -> impl Iterator<Item = &str> {
     static END: LazyLock<Regex> = LazyLock::new(|| built(r"(?<=[.?!])\s+|\n+"));
-    END.split(said).flatten()
+    END.split(said).map_while(Result::ok)
 }
 
 fn classed(said: &str, talk: bool) -> Said {
@@ -107,7 +107,7 @@ fn classed(said: &str, talk: bool) -> Said {
         }
         // the GM says a task's number without its letter too
         let mut names = names(s);
-        let bare = BARE.find_iter(s).flatten();
+        let bare = BARE.find_iter(s).map_while(Result::ok);
         names.extend(bare.map(|m| format!("S{}", m.as_str())));
         return Said::Ask(Ask {
             later: found(&LATER, s).is_some(),

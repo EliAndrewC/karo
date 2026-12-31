@@ -45,7 +45,7 @@ pub fn notes_files(read: &dyn Fn(&str) -> Option<String>) -> Vec<(String, String
 pub struct Tree<'a> {
     // A file's text by its path from the root, none where it is absent.
     pub read: &'a dyn Fn(&str) -> Option<String>,
-    // Whether a path from the root exists.
+    // Whether a path from the root exists, or is listed as standing in another project.
     pub exists: &'a dyn Fn(&str) -> bool,
 }
 
@@ -133,7 +133,8 @@ pub fn cli(args: &[String]) -> Outcome {
     }
     let root = PathBuf::from(args.first().map_or(".", String::as_str));
     let read = |p: &str| std::fs::read_to_string(root.join(found(&root, p))).ok();
-    let exists = |p: &str| root.join(found(&root, p)).exists();
+    let names = karo_project::Names::at(&root);
+    let exists = |p: &str| names.stands_elsewhere(p) || root.join(found(&root, p)).exists();
     let verdict = judge(
         &Tree {
             read: &read,

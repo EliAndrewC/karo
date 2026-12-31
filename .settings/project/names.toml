@@ -5,6 +5,29 @@
 [files]
 
 [lists]
+# The files that now stand in the map project's repository, which the tools and the record here still name: a path, or a folder with all in it.
+# The checks of such a name (`agent-waves`, `docs-mechanism`, `process-coverage`) do not ask it of this tree. The decisions that stand there
+# are in `decisions-elsewhere.json`.
+files-elsewhere = [
+  ".claude/agents/source-applicability.md",
+  ".claude/agents/quote-check.md",
+  ".claude/agents/settlement-review.md",
+  ".claude/agents/modal-depiction.md",
+  ".claude/agents/record-format.md",
+  ".claude/agents/impl-drift.md",
+  ".claude/agents/modal-research.md",
+  ".claude/agents/building-review.md",
+  ".claude/agents/source-reader.md",
+  ".claude/agents/glyph-check.md",
+  ".claude/agents/modal-form.md",
+  ".claude/agents/claims-triage.md",
+  ".claude/agents/modal-triage.md",
+  ".claude/agents/translation-check.md",
+  "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER",
+  "pool",
+  "specs/closed/features/449-rust-codebase/port-talk-handoff.md",
+  "specs/closed/features/449-rust-codebase/port-talk-interrogations-draft.md",
+]
 
 # The branches that work goes through, and what the name of a task's own begins with. A project that names none of a key works with the one
 # here, built into the tools (`rust/guard/shared/project/src/text.rs`).

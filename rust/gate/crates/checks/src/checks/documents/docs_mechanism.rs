@@ -30,10 +30,11 @@ static OPERATIVE: karo_project::Kept<[&str; 11]> = karo_project::Kept::new(|| {
 
 // A moved or renamed document must be re-pointed here: passed over in silence, it would leave its check checking nothing.
 fn missing(root: &Path, named: &[&str]) -> Vec<String> {
+    let names = karo_project::Names::at(root);
     named
         .iter()
-        // a project with no data folder has no such document of it
-        .filter(|p| !p.starts_with('/') && !root.join(p).is_file())
+        // a project with no data folder has no such document of it, nor one whose document stands in the other project
+        .filter(|p| !p.starts_with('/') && !names.stands_elsewhere(p) && !root.join(p).is_file())
         .map(|p| format!("OPERATIVE names {p}, which does not exist - re-point the list in rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs"))
         .collect()
 }
@@ -188,6 +189,11 @@ mod tests {
         assert_eq!(missing(&dir, &*OPERATIVE), Vec::<String>::new());
         // a project with no data folder is not told that it lacks that folder's document
         assert_eq!(missing(&dir, &["/CLAUDE.md"]), Vec::<String>::new());
+        // nor of one listed as standing in another project
+        let listed = "[lists]\nfiles-elsewhere = [\"pool/OTHER.md\"]\n";
+        crate::checks::tests::put(&dir, ".git/HEAD", "");
+        crate::checks::tests::put(&dir, ".settings/project/names.toml", listed);
+        assert_eq!(missing(&dir, &["pool/OTHER.md", "pool/HERE.md"]).len(), 1);
         crate::checks::tests::put(&dir, "CLAUDE.md", "a\nPut `fail_under = 100` in the config.\nb\n\nc\nd\nThe config deliberately omits\n`fail_under = 100` in the config.\nThe floors are deferred to the full run.\nThe floors were retired; deferred to `make done FULL=1` printed.\n");
         assert_eq!(prescribed(&dir), ["CLAUDE.md:2: Put `fail_under = 100` in the config. - this tells of a coverage floor the gate does not have; the floor is `make static`'s `rust cover` step: describe that"]);
         assert_eq!(deferred(&dir), ["CLAUDE.md:9: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
