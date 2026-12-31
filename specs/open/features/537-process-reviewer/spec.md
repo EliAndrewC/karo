@@ -20,7 +20,7 @@ today holds counts of tasks to fixed limits. It compares only one task's steps w
 
 ## Scope
 
-- **In**: the steps of tasks and of promotion, make targets, hooks and checks of the karo project; the run that reads them; what it files.
+- **In**: the steps of tasks, of promotion and, where a validation or a practice run took place, of validation; make targets, hooks and checks of the karo project; the run that reads them; what it files.
 - **Out**: the reports themselves: `make ttt` (S3355, S3347), promotion's (S3354), validation's (F534.T09).
 - **Out**: turning validation on. Nothing here starts it.
 - **Out, for later**: running it for other projects. "But for now, let's just worry about the karo project." The design must not stand in the way (FR-016).
@@ -100,3 +100,5 @@ Ours, not the GM's words:
 - When most of what the runs filed did not help, the runs stop filing and the GM is told.
 
 ## Review history
+
+- 2026-12-31, round 1: FAITHFUL, 1 mended (validation's steps named in Scope).
