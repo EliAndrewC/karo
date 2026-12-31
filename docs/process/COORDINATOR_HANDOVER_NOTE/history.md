@@ -38,3 +38,15 @@
   - `measurements/results/2026-12-25T06-08-00Z/` - 2 handovers written, the last on 2026-12-04; 85 compactions of the two
     coordinating sessions since 2026-12-12 and no handover beside them; the note current.
 - **Reopens**: a state or the GM's words lost to a compaction that the file would have held.
+
+## The main session's window is lowered by its own start, never by a shared setting (2026-12-31, S3238, `handover_by_hand`)
+
+- **Weighed**: a first attempt at a window for the main session alone: the GM asked whether 100,000 tokens would do. **The cause**: the
+  window is kept by model, so one value holds for the main session and every builder.
+- **Taken**: 250,000 tokens and a smaller start, both in one file given to `--settings` as the session starts. Proposed to Host, who
+  starts it; no rule here changes.
+- **Rejected**: the environment variable: a headless builder started from the session inherits it (tried).
+- **Rejected**: `--autocompact`: the documentation does not list it among the flags a session keeps in the background.
+- **Rejected**: 100,000 tokens: the start alone is about that size after a summary.
+- **Measurements**: `measurements/2026-12-31/s3238-main-window/results.md`.
+- **Reopens**: a builder started with the Agent tool summarized before its cap; or a week's cost no lower than at 400,000.

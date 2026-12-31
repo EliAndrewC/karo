@@ -60,6 +60,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
@@ -80,6 +81,10 @@
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
       "name": "docs/process/audits/coordinator-handover.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "S3238"
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
@@ -140,6 +145,10 @@
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-09/477-t01-handover-cost/results.md",
       "name": "477 T01"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-31/s3238-main-window/results.md",
+      "name": "S3238"
     }
   ],
   "rules": [
