@@ -909,10 +909,6 @@
       "name": "S3347"
     },
     {
-      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
-      "name": "S3355"
-    },
-    {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
       "name": "S2536"
     },
@@ -1483,6 +1479,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "S3234"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3355"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/why.md",
