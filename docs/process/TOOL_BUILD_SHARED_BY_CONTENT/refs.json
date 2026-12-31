@@ -1296,6 +1296,14 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
       "name": "S1921"
     },
     {
