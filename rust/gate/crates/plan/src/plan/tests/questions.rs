@@ -107,9 +107,7 @@ fn decide_asks_the_answers_due_and_the_reviewer_judges_them() {
         assert!(read("MANIFEST.md").contains(words), "{words}");
     }
     assert!(read("blocks.md").contains("RN-213 waits for it."));
-    assert!(
-        read("blocks.md").contains("   - **SETTLED BY**: one or two sentences, before the start")
-    );
+    assert!(read("blocks.md").contains("   - **SETTLED BY**: first, is the change"));
 
     feature_at(&root, Some(HEAD), None, "375-x");
     let said = run(&root, &["decide", "375", "T05"]);
