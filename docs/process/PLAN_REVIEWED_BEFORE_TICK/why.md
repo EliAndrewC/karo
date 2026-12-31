@@ -1,6 +1,6 @@
 A plan is written after its spec's review, and nothing else reads it before its tasks are built: a plan decision that narrows
 what the GM asked would reach the ticked tasks and the landing unchecked. So the tick, the one step every finished task takes,
-asks that an independent reviewer has ruled on the plan blocks the task answers for.
+asks for an independent review of the plan.
 
 - **`tick_held`: a task is finished at its tick, so the review is asked there.** It holds whatever the feature's age or how
   many of its boxes are ticked: a narrowing is presumed wrong until ruled. A feature with tasks and no `plan.md` is held too:
@@ -18,7 +18,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
     Do instead: the close-out, ended by `make procedure-close`.
 - **`small_change_unreviewed`: the review of a small change seldom finds anything.** Of 576 reviews of changes under 100 lines, 13 found
   something serious and 41 an edge case (from 50 to 99 lines alone, 6 and 22 of 216), under the GM's bars of 5% and 20%
-  (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md`). The finished diff is counted because nobody knows the size
+  (`measurements/2026-12-26/s1836-review-by-size/results.md`). The finished diff is counted because nobody knows the size
   before the work. Do instead, at the setting: take the line out and send the section to review.
   - Its limit: one or two serious faults a day, by those figures (13 in 8 days), are now found later or not at all.
 - **`review_kept_by_its_finds`: a bar he has set answers the question.** Asked whether a look with 3 finds in 115 should end, the GM wrote that he should not have
@@ -87,8 +87,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   every other ask stands, and the closing half's hand-in and the tick owe the section and the close. Its code waits for neither: kept
   off `staging` until its closing half handed in, a fix the GM had asked for, green at 3:57 PM on 2026-12-25, reached nobody. A
   measurement's hand-in owes its section as a fix's does, since its own builder is the one who can write it.
-- **`builder_tier`: the review is asked where the switch says it is done.** At review-tier `builder` each builder writes its plan
-  section and has it reviewed before it hands in; past it a builder's task owes no plan section and its commit's `Decisions:` list is
+- **`builder_tier`: the review is asked where the switch says it is done.** At review-tier `builder` each builder has its plan section
+  reviewed before it hands in; past it a task owes no section and its commit's `Decisions:` list is
   read by the tier's batched review. The tick reads the tier on its task's last brief line, since a switch is never applied to work
   briefed before it: a line written before briefs recorded a tier reads by its time against the first brief at `builder`, and a task
   no brief names, the session's own work, reads the tier in force. The push reads the tier in force: at `develop-to-main`,
@@ -106,11 +106,10 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
 - **`letter_alone_narrows`: a review that looks for conflict with his words finds none in a thing that technically fits them.** The builds'
   compilers were once capped so, by a share for each build, and a lone build ran at 3 of 22 cores. No tool can tell; the reviewer judges.
 - **`reviewer_records`: the reviewer finds the decisions, since an author may frame a narrowing as a question the spec left open.** So
-  the reviewer is given the GM's `request.md` verbatim beside the spec and the plan and finds the decisions itself, every one the spec
-  does not settle. It records a ruling on each, and the tool derives CLEAR or BLOCKED from the rulings. `make plan-verdict` declines
-  without `AS=spec-fidelity`, and has no escape: dispatch the `spec-fidelity` review `make decide` or `make plan-delta` names. Its
-  limit: the gate checks that a review is RECORDED and CURRENT, never that it was good, and nothing tells one shell from another, so
-  the declaration is recorded, not proven. A plan's review goes to the round arbiter after two rounds that blocked in a row, or past four on one subject,
+  it is given the GM's `request.md` verbatim beside the spec and the plan, and finds every decision the spec does not settle. It
+  records a ruling on each, and the tool derives CLEAR or BLOCKED from the rulings. Where `make plan-verdict` declines, dispatch the `spec-fidelity` review `make decide` or `make plan-delta` names.
+  Its limit: the gate checks that a review is RECORDED and CURRENT, never that it was good, and nothing tells one shell from another, so
+  the declaration (`AS=spec-fidelity`) is recorded, not proven. A plan's review goes to the round arbiter after two rounds that blocked in a row, or past four on one subject,
   `ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped`'s cap and its basis; the arbiter's accept is then the verdict, or the tick would wait
   on a CLEAR that no further round may give. A procedure task's row (`"as": "procedure"`) is written by `make procedure-close` alone,
   its close-out task's row with it, once it has checked the close-out's evidence: the process-format reply clear under the stopping
@@ -128,13 +127,13 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   an `accept` alone, where the format verdict takes any ruling, is unexplained.
 - **`cited_request_in_bundle`: the reviewer reads the bundle and nothing in the repository.** Its `request.md` is its own feature's,
   so a task filed from another feature's request would be judged without the GM's words it rests on, a narrowing of them ruled against
-  the task line alone. The request comes whole, as `request-<n>.md`; where none is cited no file is added, which keeps the bundle
-  lean. A cited request that is not found is said in the bundle's MANIFEST and stops nothing.
+  the task line alone. The request comes whole, as `request-<n>.md`; where none is cited, none is added. A cited request that is
+  not found is said in the bundle's MANIFEST and stops nothing.
 - **`escape_when_held`: an escape is read by what it stood aside.** `PLAN_REVIEW_OK="<reason>"`, its reason two words and eight
   characters, the floor every escape shares (`GUARD_ESCAPE_STATES_REASON`'s floor, a ruling, not measured), is for a plan whose review
   stands where the record cannot show it, such as a review run at a tier the gate does not read; at the push it opens every row owed,
-  a batch's tier-review rows among them. It opens a procedure task's `procedure-close-owed` at the tick and the push as any row the
-  gate holds, recorded; that case is not its purpose, and the way through is the close-out, ended by `make procedure-close`. A round
+  a batch's tier-review rows among them. It opens a procedure task's `procedure-close-owed` too, recorded,
+  but the way through there is the close-out, ended by `make procedure-close`. A round
   arbiter's accept needs none, since its recording marks the blocks CLEAR. It is asked after the gate, so a reason carried from push
   to push where nothing is owed is told to drop it and written nowhere; an honored one goes to the guard log and the bypass records
   with each feature, rule and block held, which `make audit` lists.
@@ -150,7 +149,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   reviewer reads the section and never the code, so code written meanwhile reopens nothing. A BLOCKED mostly names a part, a
   place or a case left out, which is added to what is built (the GM's account, history.md; the counts
   above are not sorted that way); work is thrown away only where the finding makes it wrong, and
-  where it says the task should not be done the builder stops and reports that. The hand-in still asks a CLEAR. It covers
+  where it says the task should not be done the builder stops and reports that. It covers
   the two kinds that write a plan section and then change source, at review-tier `builder`, the one tier that asks a section.
   `start_not_held` is the same reason for a new feature's first task, whoever builds it. No guard holds it: the brief's STOP POINT
   line, `common.md` and `fix.md` say the same order. The wait comes once, before the hand-in, since only the hand-in needs the verdict.
