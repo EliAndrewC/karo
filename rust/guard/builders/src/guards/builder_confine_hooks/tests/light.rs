@@ -75,6 +75,8 @@ fn a_mention_builds_nothing() {
 fn built(makefile: &str) -> BTreeSet<String> {
     let re = |p: &str| karo_text::regex::build(p).unwrap();
     let head = re(r"^([A-Za-z0-9_. -]+):(?!=)(.*)$");
+    // make's own conditionals stand inside a recipe and end none
+    let conditional = re(r"^(?:ifn?def|ifn?eq|else|endif)\b");
     let mark = re(
         r#"(?:karo-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|building-maps|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|rust-compiles\.sh|"\$\$cargo""#,
     );
@@ -103,7 +105,7 @@ fn built(makefile: &str) -> BTreeSet<String> {
                     runs.entry(t.clone()).or_default().extend(words);
                 }
             }
-        } else if !l.is_empty() && !l.starts_with('#') {
+        } else if !l.is_empty() && !l.starts_with('#') && !conditional.is_match(l).unwrap() {
             now.clear();
         }
     }

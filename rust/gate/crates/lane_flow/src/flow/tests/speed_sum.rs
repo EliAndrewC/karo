@@ -42,7 +42,7 @@ fn landed(world: &str, way: &str) {
         );
         put(&w.tree, OPEN, &text);
     };
-    put(&w.tree, "scripts/x.mk", "# the word\n");
+    put(&w.tree, "scripts/x.sh", "# the word\n");
     let done = || hand_in_as(&w, "S2: fewer starts\n\nDecisions: none");
     let stops = || {
         let kept = std::fs::read_to_string(w.common.join("karo-speed-aims.jsonl"));

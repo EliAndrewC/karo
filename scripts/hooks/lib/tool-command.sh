@@ -117,7 +117,7 @@ tools_outside() {
   TOOLS_OUTSIDE=()
   for d in "${TOOLS_PATHS[@]}"; do
     case ${d#"$1"/} in
-      rust/guard/shared/project) TOOLS_OUTSIDE+=("$1/.settings/project/names.toml") ;;
+      rust/guard/shared/project) TOOLS_OUTSIDE+=("$1/.settings/project/names.toml" "$1/.settings/project/push.toml") ;;
       rust/gate/crates/rustc) TOOLS_OUTSIDE+=("$1/scripts/container/sccache.pin") ;;
       rust/browser) TOOLS_OUTSIDE+=("$1/scripts/container/chromium.pin") ;;
       rust/embed) TOOLS_OUTSIDE+=("$1/scripts/container/onnxruntime.pin") ;;

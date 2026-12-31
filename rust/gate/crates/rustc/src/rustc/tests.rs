@@ -139,7 +139,8 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         run_spec: "spec.json".to_owned(),
         cover_work: None,
         make: "static".to_owned(),
-        unsaid: super::phase::UNSAID,
+        // a stretch that a busy machine drew out writes no line that a test did not ask for
+        unsaid: std::time::Duration::from_secs(3600),
         began: karo_event_log::guards::event_log_hooks::began(),
         at_once: Box::new(|_| ()),
         slots: super::slot::Slots::off(),
@@ -658,7 +659,8 @@ fn the_real_cargo_tests_a_real_crate() {
         run_spec: "spec.json".to_owned(),
         cover_work: None,
         make: "static".to_owned(),
-        unsaid: super::phase::UNSAID,
+        // a stretch that a busy machine drew out writes no line that a test did not ask for
+        unsaid: std::time::Duration::from_secs(3600),
         began: karo_event_log::guards::event_log_hooks::began(),
         at_once: Box::new(|_| ()),
         slots: super::slot::Slots::off(),

@@ -12,9 +12,9 @@ use super::order::staged;
 use super::repair::{held_as, MENDED};
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
-// Promotion's checks for the builder's run: the tests are red without the mend, and the rest pass.
+// Promotion's checks for the builder's run: the tests are red without the mend and answer as a project's test command does with it; the rest pass.
 const MAKEFILE: &str =
-    "Makefile: ;\n%:\n\t@echo ran $@\nrust-changed:\n\t@test -e notes/mended.txt\n";
+    "Makefile: ;\n%:\n\t@echo ran $@\nrust-changed:\n\t@test -e notes/mended.txt && printf 'answer: test passed\\trust/x\\nanswer: test done 1\\n'\n";
 const WRONG: &str = "notes/wrong.txt";
 
 fn fixed(w: &World) -> Reply {

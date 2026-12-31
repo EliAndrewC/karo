@@ -356,7 +356,7 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         run_args: String::new(),
         run_spec: String::new(),
         cover_work: None,
-        unsaid: super::super::phase::UNSAID,
+        unsaid: std::time::Duration::from_secs(3600),
         began: karo_event_log::guards::event_log_hooks::began(),
         at_once: Box::new(|_| ()),
         make: "builder-checks".to_owned(),

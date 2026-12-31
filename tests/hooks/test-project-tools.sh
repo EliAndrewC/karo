@@ -22,7 +22,7 @@ crate() { mkdir -p "$1/src"; echo "fn $2() {}" > "$1/src/main.rs"; printf '[pack
 
 # the tools' own repository, with two commits and a kept build of each; the project, which names the tools' crate in its workspace's table
 crate "$M/rust/guard/base" one karo_base; mkdir -p "$M/scripts"
-cp -r "$ROOT/scripts/hooks" "$ROOT/scripts/gates" "$M/scripts/"; : > "$M/rust/Cargo.toml"
+cp -r "$ROOT/scripts/hooks" "$ROOT/scripts/gates" "$M/scripts/"; : > "$M/rust/Cargo.toml"; mkdir -p "$M/.settings/project"; cp "$ROOT/.settings/project/names.toml" "$M/.settings/project/"
 git init -q -b develop "$M"; git -C "$M" add -A; git -C "$M" commit -qm one; S1=$(git -C "$M" rev-parse HEAD)
 echo 'fn two() {}' >> "$M/rust/guard/base/src/main.rs"; git -C "$M" commit -qam two; S2=$(git -C "$M" rev-parse HEAD)
 for s in "$S1" "$S2"; do
@@ -37,11 +37,9 @@ serde = { workspace = true }
 crate "$P/rust/shop/till" a karo_shop_till 'karo_shop_shared = { path = "../shared" }
 '
 crate "$P/rust/engine" a engine
-# the two engines the launcher has an arm for, by its own lines: each one's word, its crate's folder and its program. The first is built on the tools' crates
-L="$ROOT/scripts/gates/karo-gate.sh"
-mapfile -t E < <(grep -oP 'karo-gate:\K[a-z-]+(?=[|)])' "$L")
-arm() { grep -oP -m 1 "$2" <<< "$(sed -n "/^if.* = $1 \]/,/^fi/p" "$L")"; }
-for i in 0 1; do DIR[i]=$(arm "${E[i]}" 'SOURCES=\("\$TREE"/\K[a-z_/]+'); N[i]=$(arm "${E[i]}" '\-\-bin \K[a-z0-9-]+'); done
+# two engines the tools' own project lists: each one's word, its crate's folder and its program. The first is built on the tools' crates
+mapfile -t ROWS < <(sed -n '/^\[engines\]$/,/^\[/s/^\([a-z-]*\) = "\([^ ]*\) [^ ]* \([^ ]*\)"$/\1 \2 \3/p' "$ROOT/.settings/project/names.toml")
+for i in 0 1; do read -r "E[i]" "DIR[i]" "N[i]" <<< "${ROWS[i]:-}"; done
 crate "$P/${DIR[0]}" a karo_engine_one 'karo_base.workspace = true
 '
 crate "$P/${DIR[1]}" a karo_engine_two
@@ -157,7 +155,7 @@ chmod +x "$bin"; echo "$PWD/$bin: $main $base" > "$bin.d"
 EOS
 chmod +x "$TMP/engine-cargo"; export ONE="${DIR[0]}" TWO="${DIR[1]}" TWO_BIN="${N[1]}"
 draw() { local t=$1; shift; KARO_PROJECT_TREE="$t" KARO_GATE_CARGO="$TMP/engine-cargo" KARO_GATE_TARGET="$TMP/target.${t##*/}" "$TOOLS/running/scripts/gates/karo-gate.sh" "$@" 2> "$TMP/err" < /dev/null; }
-is "the launcher's two engines are read" "2 2 2" "${#E[@]} $(printf '%s\n' "${DIR[@]}" | grep -c ^rust/) $(printf '%s\n' "${N[@]}" | grep -c .)"
+is "the two engines the project lists are read" "2 2 2" "${#E[@]} $(printf '%s\n' "${DIR[@]}" | grep -c ^rust/) $(printf '%s\n' "${N[@]}" | grep -c .)"
 B="$P/.worktrees/b2"; git -C "$P" worktree add -q --detach "$B" develop; head=$(git -C "$P" rev-parse develop); running "$S1"; : > "$CALLS"
 id="{\"commit\": \"$head\", \"dirty\": {}}"
 is "the one" "${N[0]}1 on tools1, built in shop for shop: x y $id" "$(draw "$P" "${E[0]}" x y)"
