@@ -397,6 +397,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3198"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "532 T33"
     },
     {
@@ -594,6 +598,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S3181"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S3198"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",

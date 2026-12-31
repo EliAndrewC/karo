@@ -142,6 +142,10 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "scripts/gates/project-suites.sh",
+      "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
       "file": "scripts/make/hooks-test.mk",
       "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
     },
@@ -222,6 +226,7 @@
     "rust/guard/tree_rules/src/guards/discard_hooks.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+    "scripts/gates/project-suites.sh",
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
     "tests/hooks/test-guard-log.sh",
@@ -893,6 +898,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "scripts/gates/project-suites.sh",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
       "file": "scripts/make/hooks-test.mk",

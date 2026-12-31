@@ -131,3 +131,12 @@
   part 4 of `test-project-suites.sh` renders and judges a wording there.
 - **Rejected**: a second runner written in `project-suites.sh`: `hookrun.sh` holds the keys, stamps and stored renderings already.
 - **Reopens**: a `guard-messages` run in another project that finds no runner, or judges another tree's wording.
+
+## A project without tools runs its suites by the tools' runner and judges their messages (2026-12-30, S3198, `running_build_named`)
+
+- **Weighed**: a further attempt after S2839 and S3181, not enough because `make hooks-test` there still ran each suite by `bash`, keeping no
+  rendering and asking no messages check. **The cause**: the recipes were written when one tree held all.
+- **Taken**: `running_build_named`, unchanged: `project-suites.sh` runs `hookrun.sh --suite` for each guard, then `karo-guard messages check`
+  on the tree's store. Under `HOOKS_OWN` a red check withholds the stamp alone, as in the tools' tree.
+- **Rejected**: keeping `bash` and setting `KARO_MESSAGE_CORPUS` there: a second runner, without the bound, the shards or the kept logs.
+- **Reopens**: a project's guard wording past its budget that its `make hooks-test` passes.

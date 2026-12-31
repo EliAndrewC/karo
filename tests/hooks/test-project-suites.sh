@@ -33,6 +33,7 @@ under_make true || { echo "under_make failed"; exit 1; }
 [ "${KARO_PROJECT_TREE:-}" = "$(cat "$HERE/../data/tree")" ] || { echo "the tools answer for ${KARO_PROJECT_TREE:-no project}"; exit 1; }
 [ -z "${KARO_GATE_STARTED:-}" ] || { echo "a session's build reached the suite"; exit 1; }
 EOS
+chmod +x "$P/tests/hooks/test-mine-hooks.sh"
 git -C "$P" add -A; git -C "$P" -c user.email=a@b -c user.name=a commit -qm project
 run() { OUT=$(PLANTED_OK=1 KARO_GATE_STARTED=/planted/karo-gate "$RUN" "$P" "$@" 2>&1); RC=$?; }
 
@@ -42,7 +43,7 @@ run
 [ -z "$(git -C "$P" status --porcelain)" ] && ok "the project's tree is untouched" || no "the run wrote in the project's tree"
 
 echo "2. a red suite, a guard with no test, and SUITE="
-printf 'echo the red suite spoke; exit 1\n' > "$P/tests/hooks/test-other.sh"
+printf '#!/usr/bin/env bash\necho the red suite spoke; exit 1\n' > "$P/tests/hooks/test-other.sh"; chmod +x "$P/tests/hooks/test-other.sh"
 run
 [ "$RC" != 0 ] && seen OUT -q "HOOK TESTS FAILED: test-other.sh" && seen OUT -q "the red suite spoke" && ok "a red suite fails the run, its log shown" || no "a red suite passed" "(rc=$RC) $OUT"
 run mine-hooks
@@ -72,6 +73,18 @@ OUT=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL make -C "$P" --no-print-directory 
 [ "$RC" = 0 ] && seen OUT -q "test-no-branch-hooks.sh green" && seen OUT -q "GUARD MESSAGE" && ok "its wording is rendered and judged" || no "the project's wordings were not judged" "(rc=$RC) $OUT"
 store=$("$TOOLS/scripts/hooks/karo-guard.sh" messages store "$P" 2>/dev/null)
 [ -s "$store/no-branch-hooks.sh.jsonl" ] && ok "the rendering is in the project tree's store" || no "no rendering was stored" "at $store"
+# Would catch: a whole run that keeps no rendering, or judges none (S3198).
+rm -f "$store"/*.jsonl; : > "$store/gone-hooks.sh.jsonl"
+hooks() { OUT=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL make -C "$P" --no-print-directory hooks-test 2>&1); RC=$?; }
+hooks
+[ "$RC" = 0 ] && [ -s "$store/no-branch-hooks.sh.jsonl" ] && seen OUT -q "within its budget" && ok "make hooks-test renders and judges them" || no "the whole run judged no wording" "(rc=$RC) $OUT"
+[ ! -e "$store/gone-hooks.sh.jsonl" ] && ok "a gone suite's rendering is dropped" || no "a gone suite's rendering stayed"
+# the same message made far too long, as a suite's guard would render it
+long=$(head -n 1 "$store/no-branch-hooks.sh.jsonl" | jq -c '.text = ("word " * 2000)')
+printf '#!/usr/bin/env bash\nmkdir -p "$KARO_MESSAGE_CORPUS" && printf "%%s\\n" %q >> "$KARO_MESSAGE_CORPUS/messages.jsonl"\n' "$long" > "$P/tests/hooks/test-long.sh"; chmod +x "$P/tests/hooks/test-long.sh"
+hooks
+[ "$RC" != 0 ] && seen OUT -q "FAILED: guard-messages" && ok "a wording past its budget fails the run" || no "a long wording passed" "(rc=$RC) $OUT"
+rm "$P/tests/hooks/test-long.sh"
 rm "$P/tests/hooks/test-no-branch-hooks.sh"
 
 echo "5. a project with no suite of its own"
@@ -84,7 +97,7 @@ echo "5. each run is recorded, passed or refused"
 USED=$(cat "$P/.git/tool-usage.jsonl" 2>/dev/null)
 seen USED -q "project-suites.*passed" && ok "a green run is recorded passed" || no "no green run recorded" "$USED"
 seen USED -q "project-suites.*refused" && ok "a red run is recorded refused" || no "no red run recorded" "$USED"
-[ "$(grep -c project-suites <<< "$USED")" = 7 ] && ok "every run, once" || no "not one record a run" "$USED"
+[ "$(grep -c project-suites <<< "$USED")" = 11 ] && ok "every run, once" || no "not one record a run" "$USED"
 
 echo
 echo "$PASS passed, $FAIL failed"

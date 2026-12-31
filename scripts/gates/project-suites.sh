@@ -4,6 +4,7 @@
 # A project's suites are written beside the tools' runner and helpers (`$HERE/seen.sh`, `$HERE/../../scripts/...`, a guard's link to
 # guard-shim.sh), which such a tree does not hold. They run in a world laid out for the run: the project's own files, linked, with the
 # tools' beside them wherever the project has none. Nothing is written in the project's tree.
+# Each suite runs by hookrun.sh, so its messages are rendered into the tree's store, and a whole run judges them (S3198).
 #
 # `--hookrun <project's tree> <args>` lays out the same world and runs hookrun.sh there with the args: `make guard-messages SUITE=`,
 # which renders one suite's messages into the tree's store and judges them (S3181).
@@ -14,6 +15,9 @@ TOOLS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd) ROOT=$(cd "${1:?the pr
 if [ -n "$HOOKRUN" ]; then shift; else ONLY=${2:-}; fi
 say() { printf 'hooks-test: %s\n' "$*"; }
 gate() { (cd "$ROOT" && "$TOOLS/scripts/gates/karo-gate.sh" "$@"); }
+gate_guard() { (cd "$ROOT" && "$TOOLS/scripts/hooks/karo-guard.sh" "$@"); }
+logs=${KARO_HOOKS_LOGS:-.tooling/logs} own=${HOOKS_OWN:-}
+unset KARO_HOOKS_LOGS HOOKS_OWN HOOKS_NAMED
 # each run is recorded as it ends, whichever way it ends
 W=
 ended() {
@@ -87,27 +91,42 @@ export KARO_PROJECT_TREE=$ROOT
 export KARO_GUARD_TARGET=${KARO_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${TOOLS##*/}}
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 if [ -n "$HOOKRUN" ]; then (cd "$world" && "$world/tests/hooks/hookrun.sh" "$@"); exit; fi
-# PROCESS: NONE - hookrun.sh's bound on one suite, so a hung one ends
-bound=${HOOKS_SUITE_TIMEOUT_S:-1200}
-one() { # <suite>
-  mkdir -p "$W/tmp/$1"
-  (cd "$world" && TMPDIR="$W/tmp/$1" timeout -k 5 "$bound" bash "$world/tests/hooks/$1") < /dev/null > "$W/logs/$1" 2>&1
+# EACH SUITE RUNS BY hookrun.sh, AS THE TOOLS' OWN DO (S3198): run by bash it kept no rendering, so no wording was ever judged here.
+gitdir=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir) || exit 1
+store=$(gate_guard messages store "$ROOT") && [ -n "$store" ] || { say "no store of rendered messages (karo-guard messages store $ROOT said nothing)" >&2; exit 1; }
+guards=()
+for s in "${suites[@]}"; do
+  g=${s#test-}; g=${g%.sh}; [[ $g =~ ^(.*)\.[0-9]+$ ]] && g=${BASH_REMATCH[1]}
+  case " ${guards[*]-} " in *" $g "*) ;; *) guards+=("$g") ;; esac
+done
+# a whole run renders the store afresh, so a suite that has gone leaves no wording behind
+[ -n "$ONLY" ] || rm -f "$store"/*.jsonl
+one() { # <guard>
+  "$world/tests/hooks/hookrun.sh" --suite "$gitdir" "$store" "$1" hooks-test < /dev/null > "$W/logs/$1" 2>&1
   echo $? > "$W/logs/$1.rc"
 }
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 jobs=${HOOKS_JOBS:-$(n=$(nproc); echo $((n < 8 ? n : 8)))} running=0
-for s in "${suites[@]}"; do
-  one "$s" &
+for g in "${guards[@]}"; do
+  (cd "$world" && one "$g") &
   running=$((running + 1))
   [ "$running" -lt "$jobs" ] || { wait -n; running=$((running - 1)); }
 done
 wait
 
 red=()
-for s in "${suites[@]}"; do
-  [ "$(cat "$W/logs/$s.rc" 2>/dev/null)" = 0 ] || { red+=("$s"); printf '\nHOOK TESTS FAILED: %s\n' "$s"; tail -n 40 "$W/logs/$s" | sed 's/^/  /'; }
+for g in "${guards[@]}"; do
+  [ "$(cat "$W/logs/$g.rc" 2>/dev/null)" = 0 ] || { red+=("$g"); printf '\nHOOK TESTS FAILED: test-%s.sh\n' "$g"; sed 's/^/  /' "$W/logs/$g"; }
 done
-say "$((${#suites[@]} - ${#red[@]})) of ${#suites[@]} of this project's guard suites green"
+say "$((${#guards[@]} - ${#red[@]})) of ${#guards[@]} of this project's guard suites green"
 [ "${#red[@]}" = 0 ] && [ "${#missing[@]}" = 0 ] || exit 1
-[ -n "$ONLY" ] || [ -z "$ranat" ] || gate stamp --write hooks "$ranat" || say "no hooks stamp written: a hook path changed while the suites ran" >&2
+# SUITE= leaves its wordings to `make guard-messages SUITE=`; the correctness tier (HOOKS_OWN) asks, and withholds only the stamp
+# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
+[ -z "$ONLY" ] || exit 0
+# suites that fire no guard render nothing, which the check reads as a run that was not made
+if grep -qs . "$store"/*.jsonl && ! gate_guard messages check "$store" "$ROOT/$logs/guard-messages.tsv"; then
+  if [ -n "$own" ]; then say "no hooks stamp written: the guard-messages check is red here - the full make hooks-test fails on it"; exit 0; fi
+  say "FAILED: guard-messages"; exit 1
+fi
+[ -z "$ranat" ] || gate stamp --write hooks "$ranat" || say "no hooks stamp written: a hook path changed while the suites ran" >&2
 exit 0
