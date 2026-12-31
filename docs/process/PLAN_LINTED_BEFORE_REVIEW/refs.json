@@ -653,6 +653,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S2337"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
       "name": "S2539"
     },
     {
