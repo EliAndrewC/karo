@@ -22,6 +22,10 @@
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.empty_says_why"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/kept.rs",
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.blank_logged"
     },
@@ -142,6 +146,14 @@
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S3353"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S3361"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
       "name": "470 T162"
     },
     {
@@ -193,6 +205,10 @@
       "name": "S3349"
     },
     {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "S3361"
+    },
+    {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s2378-old-line/count.sh",
       "name": "S2378"
     },
@@ -239,6 +255,14 @@
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3349-own-lines/results.md",
       "name": "S3360"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3361-handover/results.md",
+      "name": "S3353"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3361-handover/results.md",
+      "name": "S3361"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/looks.jsonl",
@@ -341,6 +365,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
       "rule": "STATUS_SEGMENT_KEPT.asking_not_empty"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "rule": "STATUS_SEGMENT_KEPT.empty_says_why"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/kept.rs",

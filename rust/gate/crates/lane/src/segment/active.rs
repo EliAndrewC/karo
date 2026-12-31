@@ -13,7 +13,8 @@
 // session holds it: once the question has stood unanswered for [`ASKING_S`] it is named as waiting for an answer
 // ([`Active::asking`]), and until then the line leaves it out ([`Active::asked`]). Once the session has answered in a handoff
 // (`karo_queue::handout::idle::answered`) nothing is owed any more: it waits to be taken up again. Left out of both is a tree whose brief is under way, and, unless its builder's end is
-// recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being started.
+// recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being started. So is one whose builder's own stop
+// ([`stops`]) is no older than that and has not been read by the runner yet: the runner moves the report aside and briefs the next.
 //
 // The builders that the lane's runners started for a repair are outside the builder count (`repairs::runner_held_for`), so they
 // are counted apart, by kind ([`mark`]). Counted with the rest, they would make the line show more builders than the system
@@ -29,7 +30,7 @@ use karo_queue::builder_queue::policy::early;
 use karo_queue::builder_queue::repairs::{self, Repair};
 use karo_queue::handout::idle::answered::answered;
 use karo_queue::handout::idle::own_work::{self, Work};
-use karo_queue::handout::idle::{at_work, held_idle_in, stopped};
+use karo_queue::handout::idle::{at_work, hand, held_idle_in, stopped};
 use karo_text::builder_pool::Tree;
 use serde_json::Value;
 
@@ -157,9 +158,10 @@ pub(super) fn count(
         }
         false
     });
-    let briefs = briefs(common);
+    let briefs = pool(common, &["\"brief\""]);
+    let stops = stops(common, &held);
     let on_hold = karo_lane::pool_hold::read_at_work(common);
-    let idle: Vec<&Tree> = empty(&briefs, now, &ended, &held)
+    let idle: Vec<&Tree> = empty(&briefs, now, (&ended, &stops), &held)
         .filter(|t| !t.tasks.iter().any(|x| readied.contains(x)))
         .collect();
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
@@ -191,7 +193,8 @@ pub(super) fn count(
             Some(_) => out.asked.push(name(t)),
             None => {
                 out.empty.push(name(t));
-                out.empty_why.push(why::said(common, &briefs, t, end));
+                let stop = end.or_else(|| stop_of(&stops, t));
+                out.empty_why.push(why::said(common, &briefs, t, stop));
             }
         }
     }
@@ -216,18 +219,42 @@ pub(super) fn name(t: &Tree) -> String {
     name.to_string_lossy().into_owned()
 }
 
-// The brief lines of the pool's log under `common`.
-fn briefs(common: &Path) -> Vec<Value> {
+// The lines of the pool's log under `common` that hold one of `marks`.
+fn pool(common: &Path, marks: &[&str]) -> Vec<Value> {
     let log = common.join(karo_text::names::POOL_LOG);
-    karo_lane::lane_log::kept::lines_kept(&log, common, &["\"brief\""])
+    karo_lane::lane_log::kept::lines_kept(&log, common, marks)
+}
+
+// The recorded stop of the last builder of each of `held`, where no brief has followed it. A run-list builder's is here from its stop on;
+// `held_idle_in` gives it only once the runner has read it.
+fn stops(common: &Path, held: &[Tree]) -> Vec<(PathBuf, f64)> {
+    let lines = pool(common, &["\"brief\"", "\"builder-ended\""]);
+    held.iter()
+        .filter_map(|t| {
+            let tree = t.tree.display().to_string();
+            let on: Vec<&Value> = lines
+                .iter()
+                .filter(|l| l["tree"] == tree.as_str())
+                .collect();
+            let at = hand::ended(&on, t)?;
+            Some((t.tree.clone(), karo_os::iso::parse(&at)?))
+        })
+        .collect()
+}
+
+// The stop in `stops` of the builder of `t`.
+fn stop_of(stops: &[(PathBuf, f64)], t: &Tree) -> Option<f64> {
+    stops.iter().find(|(s, _)| *s == t.tree).map(|(_, at)| *at)
 }
 
 // The trees of `idle`, held with no builder at work, that stand empty at `now` by the pool's log's `briefs`: one whose
-// builder's end is recorded (`ended`), and any other once its hold and its last brief are past `stopped::GRACE_S`.
+// builder's end is recorded (`ended`), and any other once its hold, its last brief and its builder's stop (`stops`) are past
+// `stopped::GRACE_S`.
+// PROCESS: STATUS_SEGMENT_KEPT.empty_says_why
 fn empty<'a>(
     briefs: &'a [Value],
     now: SystemTime,
-    ended: &'a [PathBuf],
+    (ended, stops): (&'a [PathBuf], &'a [(PathBuf, f64)]),
     idle: &'a [Tree],
 ) -> impl Iterator<Item = &'a Tree> {
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
@@ -237,6 +264,7 @@ fn empty<'a>(
         let tree = t.tree.display().to_string();
         let mut own = briefs.iter().rev().filter(|l| l["tree"] == tree.as_str());
         let started = own.next().and_then(|l| l["utc"].as_str());
-        ended.contains(&t.tree) || !(recent(&t.since) || started.is_some_and(recent))
+        let stopped = stop_of(stops, t).is_some_and(|at| at > since);
+        ended.contains(&t.tree) || !(stopped || recent(&t.since) || started.is_some_and(recent))
     })
 }

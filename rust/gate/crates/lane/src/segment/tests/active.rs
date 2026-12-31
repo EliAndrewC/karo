@@ -377,3 +377,37 @@ fn a_tree_under_restart_review_or_held_idle_is_named_not_counted() {
     write(&lane);
     b7_empty();
 }
+
+// Would catch `S3353 in b2 (its builder died)` of 2026-12-31: its builder's end recorded at 19:43:22Z, its report moved aside by the
+// runner, the next brief at 19:43:30Z and that builder's start at 19:43:41Z. A builder killed without a stop still reads as died, and an
+// end the runner never reads is named past the grace, as an end.
+// Asserts STATUS_SEGMENT_KEPT.empty_says_why.
+#[test]
+fn a_tree_between_two_builders_is_not_named_and_none_that_ended_reads_as_died() {
+    let dir = repo("lane-segment-active-handover");
+    let root = dir.path();
+    let b2 = format!("{}/b2", root.display());
+    let b3 = format!("{}/b3", root.display());
+    let held = |tree: &str, task: &str| json!({"tree": tree, "feature": "standalone", "tasks": [task], "since": stamp(9000)});
+    let registry = json!({"trees": [held(&b2, "S3353"), held(&b3, "S1")]});
+    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
+    let sent = |tree: &str, task: &str| json!({"utc": stamp(8030), "event": "move", "move": "run-dispatch", "task": format!("standalone {task}"), "agent_log": format!("/l/{task}.log"), "builder": tree});
+    let lane = format!("{}\n{}\n", sent(&b2, "S3353"), sent(&b3, "S1"));
+    put(root, ".git/karo-lane/lane.jsonl", &lane);
+    let brief = |tree: &str, secs: u64| json!({"utc": stamp(secs), "event": "brief", "tree": tree, "kind": "fix"});
+    let end = |secs: u64| json!({"utc": stamp(secs), "event": "builder-ended", "tree": b2, "started": stamp(7990), "transcript": root.join("gone.jsonl")});
+    let said = |lines: &[serde_json::Value]| {
+        let log: String = lines.iter().map(|l| format!("{l}\n")).collect();
+        put(root, ".git/builder-pool.log", &log);
+        read(root).empty_why
+    };
+    let first = [brief(&b2, 8000), brief(&b3, 8000)];
+    let with = |more: &[serde_json::Value]| [&first[..], more].concat();
+    let died = "S1 in b3 (its builder died)";
+    // 5 s after its end, its next brief not written; then 3 s after that brief, its builder not up
+    assert_eq!(said(&with(&[end(5)])), [died]);
+    assert_eq!(said(&with(&[end(11), brief(&b2, 3)])), [died]);
+    // no runner has read the end
+    let ended = "S3353 in b2 (its builder ended with no report)";
+    assert_eq!(said(&with(&[end(400)])), [ended, died]);
+}

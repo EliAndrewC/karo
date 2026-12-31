@@ -9,7 +9,8 @@
     {
       "kind": "event",
       "case": "the GM reporting the line gone again, or one day's timeouts counted at any number under a load of builders"
-    }
+    },
+    {"kind": "looks", "task": "S3361", "rule": "empty_says_why", "past_cases": "caught 49 of 67, stopped 0 of 4", "figures": {"works": {"target": "look-script SCRIPT=docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3361-handover/handover.py ARGS={start}", "figure": "[\\s\\S]*ends read past the quiet, percent: ([0-9.]+)", "above": 10, "before": 3.7, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3361-handover/handover.py ARGS={start}", "figure": "[\\s\\S]*starts past the quiet, percent: ([0-9.]+)", "above": 5, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3361-handover/handover.py ARGS={start}", "figure": "[\\s\\S]*ends counted: ([0-9.]+)", "below": 1, "before": 82, "clock": false}}}
   ],
   "enforcement": [
     {

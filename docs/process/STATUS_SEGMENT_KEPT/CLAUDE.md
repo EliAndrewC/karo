@@ -13,6 +13,7 @@ The status line never drops out, and calls a held tree empty only where nothing 
 - `answered_waits`: a tree reads as `waiting for an answer` only while one is owed. Once a handoff of its task is written after its builder
   ended, or where the builder's report names the time or the landing it waits for, it reads as `waiting`.
 - `empty_says_why`: a tree the line would call empty is named by its task, with why nobody works on it: `no builder: S2839 in b7 (its builder
-  stopped unfinished)`.
+  stopped unfinished)`. One whose builder stopped under 5 minutes ago (`stopped::GRACE_S`), its end not yet read by the runner, is left out:
+  its next is being briefed. `died` is said only of a builder with no recorded stop.
 
 Nothing is refused, so there is no escape.

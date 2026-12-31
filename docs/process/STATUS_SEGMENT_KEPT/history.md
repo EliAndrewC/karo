@@ -129,3 +129,14 @@
 - **Measurements**: `measurements/2026-12-31/s3349-own-lines/results.md`.
 - **Reopens**: a `since` seen to be too late, a change having entered its snapshot more than `LOG_END` back; or a line that names no stage at
   work where `make lane` does.
+
+## A tree between two builders is not named, and an end is never called a death (2026-12-31, S3361, `empty_says_why`)
+
+- **Weighed**: a first attempt at this trouble, which S2848 brought with the words `its builder died`. The GM, 2026-12-31: "I've also never seen
+  this before: `(no builder: S3353 in b2 (its builder died))`  What happened?" **The cause**: the line knew a run-list builder's end only from
+  the runner's `run-ended`, written after the next builder's start. Until the next brief it judged by the old one, and the runner had by
+  then moved the report aside.
+- **Taken**: the builder's own stop in the pool's log is read too: quiet for `stopped::GRACE_S` after it, and past that `ended`, never `died`.
+- **Rejected**: a longer quiet after a brief, which the task asked for: that quiet stood already, and the gap lies before the brief.
+- **Measurements**: `measurements/2026-12-31/s3361-handover/results.md`.
+- **Reopens**: `its builder died` said of a builder with a recorded stop, or a tree left out for longer than the grace with nobody in it.
