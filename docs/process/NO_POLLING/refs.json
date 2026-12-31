@@ -467,6 +467,10 @@
     },
     {
       "file": "docs/process/NO_POLLING/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/looks.jsonl",
       "name": "S1675"
     },
     {
