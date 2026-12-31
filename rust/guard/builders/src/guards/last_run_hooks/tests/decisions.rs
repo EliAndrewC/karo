@@ -42,6 +42,7 @@ fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
         of() { read_words "$@"; echo "$how|$goals|$at|$own|$crates|$hand|$other"; }
         of builder-checks CRATE='a b'
         CRATE=c of rust-test RUST_OWN=HEAD
+        of lint-fix CRATE='b a'
         of -C /t rust-test
         of -sk --no-print-directory --directory=/t -j 2 rust-test
         of -C/t -j rust-test --jobs=3 -j4 --jobs 5
@@ -60,6 +61,7 @@ fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
         &[
             "check|builder-checks|.||a b||",
             "check|rust-test|.|HEAD|c||",
+            "check|lint-fix|.||b a||",
             "check|rust-test|/t||||",
             "check|rust-test|/t||||",
             "check|rust-test|/t||||",

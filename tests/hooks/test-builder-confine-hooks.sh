@@ -96,8 +96,8 @@ expect_allow a9 Read "$(r "$P")"
 # 10 min); another target, the main session and a foreground call pass untouched
 # Asserts CHECK_OUTLIVES_ITS_CALL.long_make_foreground.
 bg() { jq -nc --arg c "$1" '{command:$c,run_in_background:true}'; }
-# a check the last-run stand-in keeps is waited on by itself, any other by its pid (494 T95)
-for c in 'crate-checks:timeout 170 make crate-checks <the same arguments>' 'lint-fix:tail --pid=<pid>'; do
+# each is a check the last-run stand-in keeps, so it is waited on by itself (494 T95, S3372)
+for c in 'crate-checks:timeout 170 make crate-checks <the same arguments>' 'lint-fix:timeout 170 make lint-fix <the same arguments>'; do
   run a1 Bash "$(bg "cd $T && make ${c%%:*} CRATE=rust/guard")"
   if [ "$RC" -eq 0 ] && grep -qF '"run_in_background":false' <<< "$OUT" && grep -qF -- "${c#*:}" <<< "$OUT"; then
     pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the foreground rewrite of ${c%%:*}, got rc=$RC: $OUT"; fi

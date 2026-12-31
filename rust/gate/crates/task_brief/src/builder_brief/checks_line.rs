@@ -11,12 +11,12 @@ use karo_queue::builder_queue::repairs::Repair;
 pub(super) const CHECK_WAIT: &str =
     " Long runs: repeat `timeout 170 make ...` till done, no turn end.";
 
-// The first tier's CHECKS line for a block of `kind` over `crates` in a tree that is `light` or not, the repair it mends `fixing`; and the wait for a run the last-run stand-in does not keep, which a lint-only fix-up's CHECKS line ends with.
+// The first tier's CHECKS line for a block of `kind` over `crates` in a tree that is `light` or not, the repair it mends `fixing`.
 pub(super) fn first_tier(
     (kind, light): (&str, bool),
     fixing: Option<&Repair>,
     crates: &str,
-) -> (String, &'static str) {
+) -> String {
     // PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only
     // TWO TIERS (docs/process/process-decisions.md, "Two tiers of checking"): every kind that changes source, the closing half too,
     // runs the first tier and no coverage, which is the landing tier's alone. The one builder that runs coverage is the one whose
@@ -45,11 +45,8 @@ pub(super) fn first_tier(
     } else {
         ""
     };
-    // The wait for a run the last-run stand-in does not keep: a subagent's foreground Bash call is moved to the background at 180 s
-    // whatever its timeout, so such a run is waited on in 170 s blocks repeated, as builder_stop_hooks's background rule tells a
-    // held builder. A check the stand-in keeps is waited on by itself, `timeout 170 make ...` again: never moved, so never cut.
-    let wait =
-        " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
+    // Every check named here is one the last-run stand-in keeps. A subagent's foreground Bash call is moved to the background at 180 s
+    // whatever its timeout, so a run is waited on by itself, `timeout 170 make ...` again: never moved, so never cut.
     // PROCESS: `NO_POLLING.review_waited_by_reply`
     // Where a plan review stands (a fix or closing half), its reply is waited on by `make wait-reply
     // FORM=plan-review`, which ends as the reply lands, where a fixed sleep often outlasts it by a minute or more. It is waited on
@@ -69,8 +66,7 @@ pub(super) fn first_tier(
     } else {
         ""
     };
-    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"`{suite}{landing}{repair}.{first_wait}");
-    (first_tier, wait)
+    format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"`{suite}{landing}{repair}.{first_wait}")
 }
 
 // The line that names the checks of a project in another language than the tools', in the tree `tree`: what the make commands above run there.

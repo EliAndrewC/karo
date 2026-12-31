@@ -307,6 +307,7 @@
     "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
@@ -3726,6 +3727,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
       "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",

@@ -6,8 +6,8 @@
 // longer than what its message has left of [`MOST_S`], counted from the message's first call in the builder's own transcript.
 //
 // A REWRITE AND NOT A REFUSAL: a check of `last_run_hooks`' `SLOW` runs on without its call (`scripts/gates/last-run.sh`), as
-// `wait-reply` and `tail --pid` only watch, so a wait cut short loses nothing and the same command again follows it. `lint-fix`
-// runs inside its call and is left alone. A refusal would cost the turn this saves.
+// `wait-reply` and `tail --pid` only watch, so a wait cut short loses nothing and the same command again follows it.
+// A refusal would cost the turn this saves.
 //
 // A RUN OF THE BUILDER'S OWN IS REFUSED INSTEAD, since a cut would lose it: a call that says it waits past the limit, by a shell
 // `timeout` over [`MOST_S`], or one whose own `timeout` would end it past the limit in a message that has waited [`BEGUN_S`].
@@ -85,13 +85,10 @@ pub(crate) enum Held {
     Refused(u64),
 }
 
-// What the call `input`, of id `id`, gets at `now`; none where it ends in time or is `lint-fix`, which is left alone.
+// What the call `input`, of id `id`, gets at `now`; none where it ends in time.
 pub(crate) fn held(input: &Value, id: &str, own: &Path, now: f64) -> Option<Held> {
     let cmd = field(input, "command");
     let targets = invoked(cmd);
-    if targets.iter().any(|t| t == "lint-fix") {
-        return None;
-    }
     let named = input.get("timeout").and_then(Value::as_u64);
     let run = kept(cmd, &targets);
     // an ordinary call, which neither waits nor names a time, is never held: no transcript is read for it

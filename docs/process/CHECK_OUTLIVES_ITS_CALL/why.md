@@ -4,11 +4,12 @@ with its call and paid the queue again, so the check no longer runs inside the c
 - **`run_followed_not_restarted`**: a run that goes on without its call keeps the slot it waited for, and the next ask reads its answer.
   - It holds a pool builder's calls alone, being built into the guard that already kept those calls' output. No source
     says why a session's own call, or another agent's outside the pool, is left out.
-  - The lane's and the tiers' runs have no such limit and are left as they were. `lint-fix` writes, so an earlier run of it cannot stand for
-    a second. The other targets were each added when a cut call was seen to lose one: `decide`, `plan-delta` and `process-refs` do little
-    themselves, but build the tree's gate first. `make guard-messages SUITE=` waits for a
+  - The lane's and the tiers' runs have no such limit and are left as they were. The other targets were each added when a cut call
+    was seen to lose one: `decide`, `plan-delta` and `process-refs` do little themselves, but build the tree's gate first. `make guard-messages SUITE=` waits for a
     compiler place with its suite's build. Its output is not kept: its answer hangs on the tree's store of messages, which the key does
     not hold. `rust-recheck`, the lane's one step over named crates, is also how a builder measures coverage by hand.
+  - `lint-fix` writes, and so does `crate-checks`, whose first step it is: each write is said to the script, so the output stands for the
+    code the run left. Two of them over one tree wait for each other at the build lock, and neither is lost with its call.
   - A goal beside one of these may write, so `make` runs the two itself, held to the call.
   - Crates are sorted because each step runs every crate it is given, so the answer does not hang on their order.
   - `timeout 170` ends the call before the harness moves it, at 180 s, so the harness never stops one.
@@ -43,7 +44,7 @@ with its call and paid the queue again, so the check no longer runs inside the c
   - Its recipe puts itself under the script, so a hand-in run from a script file is held too.
 - **`long_make_foreground`**: a background call gives the builder its turn back at once, and in a headless run is stopped at 10 minutes. In
   the foreground the turn is held while it waits. The call is rewritten and not refused, since the right one differs in two fields and a
-  refusal would cost a turn. `lint-fix` writes, so it runs inside its call and is still lost with it.
+  refusal would cost a turn.
 - **`resumed_builder_told`**: a resumed builder does not know which check the last one left green, and would run it whole again.
   - `builder-checks` and `crate-checks` answer for the whole first tier. `rust-test` is a part of it, and `decide`, `plan-delta` and
     `process-refs` test no code, so after a green of theirs the check the hand-in asks is still to run.

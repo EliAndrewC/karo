@@ -53,10 +53,11 @@ const LONG_RUN: f64 = 1800.0;
 const BUILDER_RUN: f64 = 7200.0;
 
 // The makes a builder checks and hands in its work by, each of which outlives its call and is followed to its end.
-const BUILDER_MAKES: [&str; 6] = [
+const BUILDER_MAKES: [&str; 7] = [
     "builder-checks",
     "builder-done",
     "crate-checks",
+    "lint-fix",
     "promotion-fix",
     "rust-recheck",
     "rust-test",

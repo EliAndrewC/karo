@@ -22,6 +22,9 @@
 // `decide` and `plan-delta` write nothing that the stand-in compares, so the same words on the same plan are answered from the kept
 // output.
 //
+// `lint-fix` IS A CHECK THAT WRITES, as `crate-checks` is, whose first step it is: each rewrite of its own is said to the stand-in, so its
+// output is kept for the code it left.
+//
 // ONE GUARD'S SUITE, `guard-messages SUITE=`, IS FOLLOWED TOO, since it can wait for a compiler place longer than its call. The stand-in
 // never answers it from a kept output, and leaves the target's other forms to make.
 //
@@ -60,6 +63,7 @@ pub(crate) const SLOW: &[&str] = &[
     "crate-checks",
     "rust-test",
     "rust-recheck",
+    "lint-fix",
     HAND_INS[0],
     HAND_INS[1],
     "decide",

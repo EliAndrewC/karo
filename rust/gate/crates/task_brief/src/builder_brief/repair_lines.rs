@@ -296,7 +296,8 @@ fn fixup_line(r: &Repair) -> String {
 // running them there would spend nearly half such a fix-up's time for nothing
 // (F468/measurements/2026-12-05/468-t220-fixup-time/results.md). `make lint-fix` runs the format itself, so no `make
 // format` beside it.
-pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> String {
+pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str) -> String {
+    let wait = super::checks_line::CHECK_WAIT;
     let lint_only = r.is_some_and(|r| {
         r.refused.is_empty()
             && !r.units.is_empty()
@@ -307,7 +308,7 @@ pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> Stri
     if lint_only {
         format!("CHECKS (lint and format reds only): `make lint-fix CRATE=\"{crates}\"` - clippy's fixes, the format, the strict lint; exit 0 is clean. Tests and coverage are kept across a lint fix-up (468 T19): run neither.{wait}")
     } else {
-        format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - lint-fix, test, then COVERAGE, to the first red.{}", super::checks_line::CHECK_WAIT)
+        format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - lint-fix, test, then COVERAGE, to the first red.{wait}")
     }
 }
 

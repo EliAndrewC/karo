@@ -599,7 +599,7 @@ fn only_a_make_inside_the_clone_past_the_limit_counts() {
 }
 
 // Catches a builder's slow check told as stuck at the bound sized on gate runs (S1432), and one that is stuck never told: each of the
-// six makes is passed over at 1h56m and told past two hours, and a make beside it keeps the gate's bound.
+// seven makes is passed over at 1h56m and told past two hours, and a make beside it keeps the gate's bound.
 // Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
 fn a_builder_s_own_make_is_told_past_two_hours_alone() {

@@ -340,10 +340,7 @@ fn passed(event: &Event, session: &Session, input: &Value, said: Vec<Answer>) ->
     let long = background::long(input).filter(|_| builder(&event.input).is_some());
     // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed
     // a runner-started builder's wait, one the move to the foreground makes among them, ends before its prompt cache does
-    let waited = match &long {
-        Some(t) if t == "lint-fix" => None,
-        _ => held_wait(event, input, long.is_some()),
-    };
+    let waited = held_wait(event, input, long.is_some());
     if let Some(wait::Held::Refused(ends)) = waited {
         let rules = ["long-wait-ok", "BUILDER_CONFINE_OK-no-reason", "long-wait"];
         let call = (field(input, "command"), TOKEN);

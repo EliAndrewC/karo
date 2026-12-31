@@ -189,3 +189,15 @@
 - **Reopens**: a cut call of `rust-recheck` whose next ask begins anew with the code unmoved, or an answer given for another step.
 - **Measurements**: the builders' calls of it, and those cut.
   - `measurements/2026-12-31/s3401-recheck-cuts/` - 4 calls cut and their run lost, of 31 since 2026-12-28.
+
+## A lint fix is followed as any check is (2026-12-31, S3372, `run_followed_not_restarted`)
+
+- **Weighed**: a further attempt after 468 T263, 489 T68, 497 T64, 500 T89, S123 and S3401, not enough because a case was left: `lint-fix`, as a
+  target that writes. `crate-checks` makes the same writes in its first step and was followed, once the checks said their own rewrites.
+- **Taken**: `lint-fix` in `run_followed_not_restarted`, and its exceptions in `long_make_foreground` and in the cut of a wait gone. A test holds
+  every make of `LONG` to be one that is followed.
+- **Rejected**: a longer limit for its call: the harness sets it, and a call that long outlasts the builder's prompt cache.
+- **Rejected**: one crate a call, as a rule: it gives up the joined pass of a family (`COMPILER_PLACES_SHARED.builds_joined_by_family`).
+- **Reopens**: a `make lint-fix` of a builder lost with its call, or begun anew on code nothing but itself moved.
+- **Measurements**: the builders' calls of it, and those cut.
+  - `measurements/2026-12-31/s3372-lint-cuts/` - 14 calls cut and their run lost, of 48 since 2026-12-28.

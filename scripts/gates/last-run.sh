@@ -65,6 +65,8 @@
 # tree's store of messages and the record of verdicts, no part of the key. Its other forms (KEY=, BUNDLE=, PRUNE=, REHEAD=) are make's own.
 # SO IS ONE STEP OVER NAMED CRATES, `rust-recheck` (S3401): a builder's four coverage runs by it, cut at 170 s on 2026-12-31, each began
 # again. Its STEP is one of the knobs, or two steps named in the environment would be one ask.
+# `lint-fix` TOO (S3372): it rewrites the code by the very step `crate-checks` starts with, which says its writes (own_writes.rs), and was left
+# out for that writing alone. Eight calls of it over many crates were cut with all they had found on 2026-12-31 (S3326), four after some 10 min in line for the build lock.
 # A HAND-IN COMES HERE HOWEVER IT IS ASKED (500 T89): the guard reads a call's words, so three builders' hand-ins run from a script file on
 # 2026-12-22 (498 T06, 500 T58, T59) were make's own and were killed with their call. The target's recipe asks `--from-make`, which starts
 # this script over with make's own words and environment, so either way of asking is the same words; KARO_HAND_IN_HELD says it is held.
@@ -83,7 +85,7 @@
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 BEGAN=${EPOCHREALTIME/,/.}
-GOALS=' builder-checks crate-checks rust-test rust-recheck builder-done promotion-fix decide plan-delta process-refs guard-messages '
+GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone

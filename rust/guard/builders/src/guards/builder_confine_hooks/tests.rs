@@ -712,14 +712,12 @@ fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
         assert_eq!(ti["timeout"], json!(600_000));
         assert_eq!(ti["description"], json!("d"));
         assert!(text.contains(&format!("`make {target}`")), "{text}");
-        // a moved call is stopped 10 min later: only the last-run checks outlive it, so each is waited on by itself
+        // a moved call is stopped 10 min later, so each is waited on by itself: a target the stand-in does not keep would be lost
         let again = text.contains(&format!("`timeout 170 make {target} <the same arguments>`"));
-        assert_eq!(again, target != "lint-fix", "{text}");
-        let wait = text.contains("timeout 170 tail --pid=<pid> -f /dev/null");
-        assert_eq!(wait, target == "lint-fix", "{text}");
-        let lost = text.contains("10 min after the move: its run is lost");
-        assert_eq!(lost, target == "lint-fix", "{text}");
+        assert!(again, "{text}");
     }
+    let kept = |t: &&str| crate::guards::last_run_hooks::SLOW.contains(t);
+    assert!(super::background::LONG.iter().all(kept));
 }
 
 // Asserts CHECK_OUTLIVES_ITS_CALL.long_make_foreground.
@@ -912,14 +910,10 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
     // and never under the floor
     let late = json!({"command": "timeout 170 tail --pid=4 -f /dev/null"});
     assert_eq!(given(&ask("e", late)), Some(30_000));
-    // a call that waits on nothing, `lint-fix`, which its cut would lose, and a background call are left alone
-    for cmd in [
-        "ls",
-        "make lint-fix",
-        "make lint-fix && make builder-checks",
-    ] {
-        assert!(ask("zz", json!({"command": cmd, "timeout": 590_000})).is_empty());
-    }
+    // a call that waits on nothing and a background call are left alone; `lint-fix` goes on without its call, so it is cut as any check
+    assert!(ask("zz", json!({"command": "ls", "timeout": 590_000})).is_empty());
+    let lint = json!({"command": "make lint-fix CRATE=x", "timeout": 590_000});
+    assert_eq!(given(&ask("zz", lint)), Some(240_000));
     let aside = json!({"command": "tail --pid=4 -f /dev/null", "run_in_background": true, "timeout": 590_000});
     assert!(ask("zz", aside).is_empty());
     // a run of the builder's own, which a cut would lose, is refused: it says it waits past the limit, or its message has waited
@@ -939,10 +933,10 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
     assert!(ask("zz", own(why, 600_000)).is_empty());
     let bare = own("timeout 590 bash /tmp/run.sh # BUILDER_CONFINE_OK", 600_000);
     assert!(refusal(&ask("zz", bare)).is_some());
-    // a background long make moves to the foreground with the cut timeout, `lint-fix` with the longest
+    // a background long make moves to the foreground with the cut timeout
     let moved = |t: &str| json!({"command": format!("make {t}"), "run_in_background": true});
     assert_eq!(given(&ask("zz", moved("builder-checks"))), Some(240_000));
-    assert_eq!(given(&ask("zz", moved("lint-fix"))), Some(600_000));
+    assert_eq!(given(&ask("zz", moved("lint-fix"))), Some(240_000));
     // a subagent's call is not the runner's
     assert!(w.ask("a1", "Bash", &check(590_000), &w.tree).is_empty());
 }

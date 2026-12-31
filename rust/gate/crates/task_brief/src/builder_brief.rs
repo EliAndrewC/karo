@@ -327,7 +327,7 @@ fn block(
         )
     };
     let kind = (a.kind, builder_pool::is_light(tree));
-    let (first_tier, wait) = checks_line::first_tier(kind, fixing, crates);
+    let first_tier = checks_line::first_tier(kind, fixing, crates);
     // a red promotion's builder has a page, a check and a hand-in of its own
     let promotion = fixing.is_some_and(Repair::promotion);
     let (stop, checks) = match a.kind {
@@ -354,7 +354,7 @@ fn block(
         // words, this block being near its 2,000 characters
         repairs::FIXUP => (
             FIXUP_STOP.to_owned(),
-            repair_lines::fixup_checks(fixing, crates, wait),
+            repair_lines::fixup_checks(fixing, crates),
         ),
         // PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code
         // PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first
@@ -945,7 +945,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
 mod alive;
 mod arbiter;
 mod by_repair;
-// the first tier's CHECKS line and its waits
+// the first tier's CHECKS line
 mod checks_line;
 // the build half's handoff, a conversion's source notes and what an earlier builder left
 mod handoffs;
