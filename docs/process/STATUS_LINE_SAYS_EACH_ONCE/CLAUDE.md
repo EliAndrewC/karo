@@ -24,6 +24,7 @@ The status line says each fact once, counts only work under way or sure to start
 - `testing_where_a_test_runs`: promotion reads `testing` only once a check of the open snapshot has picked a crate to test or run a test. Before
   that, and where none is picked, it reads `checking`.
 - `empty_while_scheduled`: the held trees with no builder in them are named only while the scheduler runs (`run-dispatch` at `runner`).
+  A tree kept for a task that waits on purpose is not named; once its wait is over with nobody at work, it is.
 - `busy_day_said`: once the coordinating session's turns today pass 300 (GUESS), the template has their number and three largest causes to
   print. It prints none of them now, at the GM's word (2026-12-25).
   The watchdog counts them from the session's transcript each minute. `make session-turns` prints each day's turns by cause, with the

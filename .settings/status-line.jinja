@@ -56,6 +56,10 @@
 # that change came in (the GM, 2026-12-23: "how do we also communicate how long it has been since anything landed on develop?").
 # The categories on hold are left out (the GM, 2026-12-25: "I don't want to see `on hold: 13 research, 72 map` right now"); true shows them.
 {% set show_on_hold = false %}
+# A tree kept for a task that waits on purpose is left out (the GM, 2026-12-31: "I probably would like to not see waiting build trees if it
+# doesn't reflect a problem"); once its wait is over with nobody at work it is no longer in `waiting` but in `empty`, which shows. true shows them.
+{% set show_waiting = false %}
+{% set paused = waiting if show_waiting else [] %}
 {% set promotion_words = {
   "checking": "checking",
   "testing": "testing",
@@ -96,12 +100,12 @@
 # `fix` leaves out (the GM, 2026-12-30: "I would like to see the repair task running").
 {% set rep = fix + (promoting_causes | selectattr("state", "equalto", "running") | list | length) %}
 {{ builders }}{% if doc %} + {{ doc }}doc{% endif %}{% if rep %} + {{ rep }}rep{% endif %} / {{ max }} builders
-{% if handing_in or filing or waiting or empty or asking %}
+{% if handing_in or filing or paused or empty or asking %}
   ({% if handing_in %}handing in: {{ handing_in | join(", ") }}{% endif %}
   {% if filing %}{% if handing_in %};{% endif %} filing: {{ filing | join(", ") }}{% endif %}
-  {% if waiting %}{% if handing_in or filing %};{% endif %} waiting: {{ waiting | join(", ") }}{% endif %}
-  {% if empty %}{% if handing_in or filing or waiting %};{% endif %}{% if empty_why %} no builder: {{ empty_why | join(", ") }}{% else %} empty: {{ empty | join(", ") }}{% endif %}{% endif %}
-  {% if asking %}{% if handing_in or filing or waiting or empty %};{% endif %} waiting for an answer: {{ asking | join(", ") }}{% endif %})
+  {% if paused %}{% if handing_in or filing %};{% endif %} waiting: {{ paused | join(", ") }}{% endif %}
+  {% if empty %}{% if handing_in or filing or paused %};{% endif %}{% if empty_why %} no builder: {{ empty_why | join(", ") }}{% else %} empty: {{ empty | join(", ") }}{% endif %}{% endif %}
+  {% if asking %}{% if handing_in or filing or paused or empty %};{% endif %} waiting for an answer: {{ asking | join(", ") }}{% endif %})
 {% endif %}
 {% if designated %}, {{ queued }} designated queued{% elif queued %}, {{ queued }} queued{% endif %}
 {% if show_on_hold and on_hold %}, on hold: {{ on_hold | join(", ") }}{% endif %}

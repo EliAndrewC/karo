@@ -234,3 +234,10 @@
 - **Rejected**: keeping `last landed` in this state: the GM does not need it there now.
 - **Taken**: the phrase names the repair and what it does; `1rep` counts it, an exception to `said_once`; `fix` reads `rep`. All in the template.
 - **Reopens**: the GM asking for the last landing again, or a red promotion that nobody repairs reading as one under repair.
+
+## The trees that wait on purpose (2026-12-31)
+
+- **Weighed**: whether the line names a tree kept for a task that waits on another one, as in `waiting: b4, b7`. The GM: "I probably would
+  like to not see waiting build trees if it doesn't reflect a problem, because it's not really information that I would do anything with".
+- **Taken**: `empty_while_scheduled`, its second sentence; `show_waiting` in the template brings them back.
+- **Reopens**: a tree found to have waited for something that could not come, with nothing on the line to show it.
