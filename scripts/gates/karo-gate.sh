@@ -632,6 +632,9 @@ elif stale; then
         kept=("this command runs" "the crates it builds on" T65)
       fi
       [ -z "${SUITE_RUN:-}" ] || stamp=  # a suite is to test those edits (516)
+      # karo-rust's commands are all one crate's, made of fewer paths than `same` compares: a tree that fails `mine` fails `same`, so it is asked
+      # `mine` alone. Both were asked of every edited tree, 0.6 s each at a load of 36 (S3235)
+      narrower() { [ "$SHARED" = karo-rust ] && [ -n "$any" ] && [ -e "$TREE/rust/gate/crates/rustc/Cargo.toml" ]; }
       mine() { tools_command_same "$TREE" "$SHARED" "$cmd" "$TARGET/tool" "$@"; }
       # WHY NO KEPT BUILD RAN (499 T84): the build's Phase line names it as `kept_why` - the tools off for this clone, the tree's own
       # build asked, a command with no kept-build rule, or `tools_beside`'s own TOOLS_BESIDE_WHY - so `make tool-builds` classes it
@@ -652,7 +655,7 @@ elif stale; then
         if [ -n "$how" ]; then :
         elif mine kept; then how=mine
         elif [ -n "$stamp" ] && tools_beside_kept "$TREE" "$SHARED" "$stamp" "${own[@]}"; then how=beside
-        elif same; then :
+        elif ! narrower && same; then :
         elif mine; then how=mine
         elif [ -n "$stamp" ] && tools_beside "$TREE" "$SHARED" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside
         elif { [ -z "${SUITE_RUN:-}" ] || { [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED" "$GATE_AREA" "$@"; }; } && tools_kept_any "$TREE" "$SHARED" "$TOOLS_CLONE" "$@"; then how=any; fi
@@ -675,6 +678,8 @@ elif stale; then
         KARO_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
         export KARO_GATE_BUILD KARO_GATE_TREE="$TREE"
         export KARO_GATE_STARTED="$TOOLS_BIN"
+        # (karo-rust's match is of all its commands, so a later call is handed it, as `same`'s is)
+        [ "$SHARED" != karo-rust ] || export KARO_GATE_FRESH="$TOOLS_BIN"
         started; exec "$TOOLS_BIN" "$@"
       elif [ -n "$how" ]; then
         KARO_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}

@@ -286,14 +286,20 @@ tools_kept_any() {
 # word, quoted. A word that neither holds is the caller's mistake, for the kept build to refuse. Asked with git's own GIT_DIR dropped: in a
 # merge driver it names the repository merging, which has no commit <sha>, so the kept build read as lacking `land` and no driver ran (r777)
 tools_unknown() {
-  local tree=$1 sha=$2 name=$3 w n=0
+  local tree=$1 sha=$2 name=$3 w n=0 words=() has
   shift 3
   tools_own "$name" "$@"
   for w in "$@"; do
     n=$((n + 1))
     case $w in --*) ;; *[!a-z-]*|'') continue ;; *) [ "$n" -le 2 ] || continue ;; esac
-    TOOLS_WORD="\"${w%%=*}\""
-    env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$tree" grep -qF -e "$TOOLS_WORD" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && continue
+    words+=(-e "\"${w%%=*}\"")
+  done
+  [ "${#words[@]}" -gt 0 ] || return 1
+  # the words that <sha> holds, all in one git process: a grep for each took 0.05 s, three a `make rust-test` (S3235)
+  has=$(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$tree" grep -ohF "${words[@]}" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null)
+  for TOOLS_WORD in "${words[@]}"; do
+    [ "$TOOLS_WORD" != -e ] || continue
+    case $'\n'$has$'\n' in *$'\n'"$TOOLS_WORD"$'\n'*) continue ;; esac
     env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$tree" grep -qF --untracked -e "$TOOLS_WORD" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && return 0
   done
   return 1

@@ -423,7 +423,7 @@ tools_stamp() {
 # The new stamp is written under a name of this process's own and moved into place: two runs of one tree sharing one name had the second's mv
 # find none, "cannot stat .tools-same.karo-gate.checks.new", and its command fail (S1319; `tools_beside` the same).
 tools_same() {
-  local tree=$1 name=$2 stamp=$3 new=$3.new.$BASHPID sha
+  local tree=$1 name=$2 stamp=$3 new=$3.new.$BASHPID sha good head
   shift 3
   tools_same_kept "$tree" "$name" "$stamp" "$@" && return 0
   tools_first "$TOOLS/on"; [ -n "$TOOLS_LINE" ] || return 1
@@ -439,8 +439,10 @@ tools_same() {
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
     # none holds them exactly: the good build, then HEAD's own, where the tree differs from it in no program (`tools_quiet`)
-    tools_first "$TOOLS/good/commit"
-    for sha in "$TOOLS_LINE" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)"; do
+    # (one commit where the tree stands at develop, and asked once)
+    tools_first "$TOOLS/good/commit"; good=$TOOLS_LINE head=$(git -C "$tree" rev-parse HEAD 2>/dev/null)
+    [ "$head" != "$good" ] || head=
+    for sha in "$good" "$head"; do
       [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && tools_quiet "$tree" "$TOOLS/good.$sha/compiled" "$sha" "" "$@" || continue
       tools_stamp "$sha"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
@@ -711,8 +713,9 @@ tools_nearest() {
   local d kept=()
   for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$2" ] && kept+=(-e "$d"); done
   [ "${#kept[@]}" -gt 0 ] || return 1
-  # git stops at the first match, which is among the newest: the whole history, 39,000 commits, took most of a call that builds nothing
-  TOOLS_SHA=$(grep -m1 -xF "${kept[@]}" <<< "$(git -C "$1" rev-list HEAD 2>/dev/null)") || :; [ -n "$TOOLS_SHA" ]
+  # git stops at the first match, which is among the newest: the whole history, 39,000 commits, took 0.4 s of a call that builds nothing. Read from
+  # a process substitution, whose end no `pipefail` sees: a here-string waits for all of it (S3235), and in a pipe git's SIGPIPE is a failure
+  TOOLS_SHA=$(grep -m1 -xF "${kept[@]}" < <(git -C "$1" rev-list HEAD 2>/dev/null)) || :; [ -n "$TOOLS_SHA" ]
 }
 
 # tools_newest <tree> <name> <clone>: TOOLS_BIN, `tools_nearest`'s build while the tools are on for <clone>, for a call that waits for

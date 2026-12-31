@@ -661,6 +661,26 @@ is "a closing test module added to a file on the list: the same program" "same" 
 echo more >> "$L/rust/gate/crates/plan/lib.rs"
 is "a file on the list edited beside it: moved" "moved" "$(quiet39)"
 
+# 14. A START AFTER AN EDIT ASKS GIT EACH THING ONCE (S3235): `make rust-test`'s took 1 to 5 s. Would catch karo-rust's paths compared as the
+# program's and again as the command's, one kept build compared twice where the tree stands at develop, and a git process a word
+develop v40 rust/gate/crates/rustc/Cargo.toml '[package]'; refresh; dev40=$(git -C "$C" rev-parse develop); btree
+is "a tree that edited nothing: develop's karo-rust, nothing said, named to what it runs" "fresh=$TOOLS/good.$dev40/karo-rust |" "$(lgate rust fresh) $(said rust y)|"
+echo own > "$L/rust/gate/crates/rustc/lib.rs"
+cat > "$TMP/shim/git" <<EOF
+#!/usr/bin/env bash
+echo "\$*" >> "$TMP/asked"
+exec $(command -v git) "\$@"
+EOF
+rm -f "$TMP/asked"
+is "an edit of karo-rust: the kept build" "develop v40 karo-rust y --one --two" "$(PATH="$TMP/shim:$PATH" lgate rust y --one --two)"
+is "...the kept builds' paths read once, its words in one look, no diff of one build asked twice" "1 1 0" \
+  "$(grep -c cat-file "$TMP/asked") $(grep -c 'grep -ohF' "$TMP/asked") $(grep 'diff .*'"$dev40" "$TMP/asked" | sort | uniq -d | wc -l)"
+# the nearest kept build is among the newest commits: git is left at the match. Would catch the whole history waited for, 39,000 commits, 0.4 s
+is "the nearest kept build: git's list left at the match, a pipefail caller's too" "$dev40 left" "$(set -o pipefail; . "$ROOT/scripts/hooks/lib/tool-source.sh"; rm -f "$TMP/whole"
+  git() { printf '%s\n' "$dev40"; for ((i = 0; i < 100000; i++)); do echo older || exit; done; : > "$TMP/whole"; }
+  tools_nearest "$L" karo-rust; echo "$TOOLS_SHA $([ -e "$TMP/whole" ] && echo whole || echo left)")"
+is "...with none of them in the history: false" none "$(. "$ROOT/scripts/hooks/lib/tool-source.sh"; git() { echo older; }; tools_nearest "$L" karo-rust || echo none)"
+
 # TWO RUNS OF ONE TREE AT ONCE (S1319): a whole second run goes by just as the first moves its new file into place (`mv` stands in for that
 # moment). With one name for both the first's mv found none and said so, or the build's stamp took the later run's start.
 twice() { # <body>: run, its errors printed, the libs sourced, `mv` running the body's `run` once more before its first move
