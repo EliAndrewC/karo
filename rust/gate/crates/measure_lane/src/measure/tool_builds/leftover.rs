@@ -1,6 +1,6 @@
 // Why a build of the tools was not spared by a kept one, for each build of row D (a paperwork command's, of `karo-gate`) or row E
 // (`karo-rust`) that `classify.rs` found to have an edit only in a crate it builds on. The tools keep the builds they make of
-// `develop` and `staging`, and `tools_beside` in `scripts/hooks/lib/tool-source.sh` lets a tree run a kept one instead of compiling
+// `develop` and `staging`, and `tools_beside` in `scripts/hooks/lib/tool-command.sh` lets a tree run a kept one instead of compiling
 // its own.
 //
 // The kept builds are read from the tools' build log (`~/.cache/l7r-tools/build.log`): each commit it says `is the tools' build`

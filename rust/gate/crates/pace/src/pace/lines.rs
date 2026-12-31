@@ -166,7 +166,7 @@ impl Line {
     }
 
     // Whether the launcher found that the task had not changed the tool, and was given no reason to build it: a changed library that the tool only
-    // stands on is no such change. The words are those of `tools_unchanged_why` in `scripts/hooks/lib/tool-source.sh`.
+    // stands on is no such change. The words are those of `tools_unchanged_why` in `scripts/hooks/lib/tool-command.sh`.
     #[must_use]
     pub fn unchanged(&self) -> bool {
         let why = self.kept_why.as_deref();

@@ -1,5 +1,5 @@
 // A tool that a builder built though its task had not changed it. The launchers take a kept build there (`tools_spare_build` in
-// `scripts/hooks/lib/tool-source.sh`), so such a build is a path past that rule, and the bar is none. On 2026-12-25 there were 52 in eight
+// `scripts/hooks/lib/tool-command.sh`), so such a build is a path past that rule, and the bar is none. On 2026-12-25 there were 52 in eight
 // hours, and nobody saw them until the GM asked. Each build's `Phase` line in the event logs says it, by the end of its `kept_why`.
 //
 // A build its builder gave a reason for (`OWN_BUILD_OK=`) ends otherwise and is never said: `make tool-builds` counts those apart.
@@ -20,7 +20,7 @@ use super::{filing, Finding};
 
 // The finding's kind in the watchdog's log.
 pub const KIND: &str = "needless-tool-build";
-// How the launchers end the `kept_why` of a build no reason was given for (`tools_unchanged_why` in `scripts/hooks/lib/tool-source.sh`); `make tool-builds` reads the same words.
+// How the launchers end the `kept_why` of a build no reason was given for (`tools_unchanged_why` in `scripts/hooks/lib/tool-command.sh`); `make tool-builds` reads the same words.
 const UNCHANGED: &str = " (tool unchanged)";
 // GUESS: how far back the first check reads: two hours, past any gap between two watches of a working day.
 // PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
@@ -128,7 +128,7 @@ pub fn found(events: &Path, log: &[Value], now: f64) -> Option<Finding> {
             .to_owned(),
         note: format!("a tool its task had not changed was built: {builds}"),
         asks: "Each build is a `tool-build` row of the event logs, its `kept_why` the reason the launcher gave (`tools_spare_build` in \
-               `scripts/hooks/lib/tool-source.sh`); the day's count is `make tool-builds`. Find what took it past the kept build, and mend \
+               `scripts/hooks/lib/tool-command.sh`); the day's count is `make tool-builds`. Find what took it past the kept build, and mend \
                that and every other place that shares it."
             .to_owned(),
         benefit: String::new(),

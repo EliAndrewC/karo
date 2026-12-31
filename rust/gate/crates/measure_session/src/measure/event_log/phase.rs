@@ -27,7 +27,7 @@
 //   test build's line has them (`karo_gate_rustc_base::why`): the launchers put cargo's log lines after its messages (S1750). No key
 //   where there is none.
 // - `--tokens-lent <n>` becomes `tokens_lent`: the most compiler tokens the build's jobserver broker lent at once, past its first.
-// - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-source.sh`),
+// - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-command.sh`),
 //   by which `make tool-builds` classes such builds.
 // - `--cpu <s>[,<s>]...` becomes `cpu`, the processor seconds each span used, one for each span in its order, the last ones left out where nobody measured theirs (`scripts/gates/last-run.sh`).
 // - `--line <first kind>,<last kind>,<since>,<left>` goes on the `slot-wait` lines alone, as the fields of the line for a compiler token the build

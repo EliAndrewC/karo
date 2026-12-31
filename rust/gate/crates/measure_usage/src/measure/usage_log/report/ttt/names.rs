@@ -229,6 +229,7 @@ const STEPS: &[(&str, &str, Waits)] = &[
     ("decide:lint", "preparing the plan for review: checking its layout", For(PART)),
     ("decide:approach", "preparing the plan for review: checking that it says how the work is done", For(PART)),
     ("decide:questions", "preparing the plan for review: checking that its questions are answered", For(PART)),
+    ("decide:cited", "preparing the plan for review: finding the process rules cited in the code it changed", For(PART)),
     ("decide:checklist", "preparing the plan for review: checking its checklist", For(PART)),
     ("decide:rule", "preparing the plan for review: finding the process rule it changes and what was tried before", For(PART)),
     ("decide:size", "preparing the plan for review: counting the lines changed", For(PART)),
