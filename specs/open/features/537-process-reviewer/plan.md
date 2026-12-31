@@ -7,7 +7,7 @@
 ## Summary
 
 Its parts meet only in files whose form is fixed here, so that they can be built side by side: the estimates (T03), the program that sets the logged times beside
-them (T02), and the run that starts the agents (T01) with their checklists (T04). T05 is the first real run. T06 folds in the four-hourly look, T07 adds validation when its report stands, and T08 looks back after a month.
+them (T02), and the run that starts the agents (T01) with their checklists (T04). T05 is the first real run. T06 folds in the four-hourly look, T07 adds validation when its report stands, and T08 looks back after a month. T11 adds the fourth subject, the changes that did not work out.
 
 **What the goal can do without**: a report of its own (three stand or are being built), a page for the GM beyond the run's own, other projects. None is a task.
 **What a script does in one task**: the first list of steps (T03). **An overhaul or not**: no.
@@ -98,15 +98,39 @@ A task the daily run files says `FIGURE=none:"step-times <step>"`, so that `pace
 ### D6. The rules' home (T01 to T08)
 
 A new ident, `PROCESS_REVIEWED_DAILY`: no standing one covers a run that reads all steps against blind estimates, and `TARGET_TIME_RATCHETED` holds pinned targets. T04 makes it, with a rule for each of D1, D2, D4 and D5's split. T01 to T03 are built
-beside it and cite its rules by the time they hand in.
+beside it and cite its rules by the time they hand in. T11 adds the rule for D8, `short_changes_asked`.
 
 ### D7. What a run costs (T01, T05; FR-017)
 
-All GUESSES, in tokens of every kind, cache reads among them: three Sonnet readers at 0.3 million, the Opus reader at 1.5 million on a day with something wrong, new sentences and estimates 0.2 million. **About 2.6 million a day**, some 0.04 points of the week, at the 69 million a point that 536's plan reckons.
+All GUESSES, in tokens of every kind, cache reads among them: four Sonnet readers at 0.3 million each (the fourth from T11 on), the Opus reader at 1.5 million on a day with something wrong, new sentences and estimates 0.2 million. **About 2.9 million a day**, some 0.04 points of the week, at the 69 million a point that 536's plan reckons.
 **The limit is 5 million a run**: the program adds up each agent's tokens as it ends and starts no further one past the limit; one reader is ended at its share. T05 puts the measured figure here.
 What it files costs far more: three tasks at the 11 to 17 million of a tooling task (536's plan) are about 0.6 points. That is why three is the most, and why each must show its gain.
 **Our choice, not the GM's words** (the coordinating session, 2026-12-31): what a run files is follow-up work under the week's soft cap, as standalone tasks. Past the cap a run still reads and answers, writes its findings
 on its page only, and files no task. Each page shows the points of the run and of what it filed. The coordinating session tells the GM the running cost: about 0.04 points a run, and up to about 0.6 a day where a run files three tasks (GUESSES).
+
+### D8. The changes that did not work out (T11; FR-018 to FR-021)
+
+- **The report**: `make changes-short`, a program in the crate T01 makes, called by D4 item 2 as the other reports are. It reads two records and runs none of their commands: `docs/process/*/measurements/looks.jsonl` as `staging` holds
+  them, and `.tooling/logs/setting-trials.jsonl`. Both places stand in the run's settings file (FR-016).
+- **Judged** is a change with a figure recorded `good`, `missed` or `damage` at a look in the window; it **fell short** where one is `missed` or `damage`. A change is counted once a window, however many figures or looks. A setting's trial is
+  judged where its word is BETTER, WORSE or THE SAME, and fell short at the last two. Told apart and in no share: a miss no agent has checked yet (`checked` is false), one let go as `small`, and what nobody could tell.
+- **What it prints**: the counts and shares for the last day, the last three days and the seven before those (GUESSES), the same for the tasks this run filed, and by which look it was. Then a numbered line a change: task and title, rule, figure with its line and value, and
+  what became of it: **mended** (a later change is recorded as having mended it, or the task its look filed has landed), **taken out** (that task or the cause reader's `OUT` removed it), or **open**, with the task's id, or that there is none.
+  `NUMBER` is the share, and `SINCE=<time>` counts only changes landed after it.
+- **The checklist**, `docs/process/question-lists/review-changes.md`, seven questions at the most (GUESS), four to begin with:
+  1. Is the share higher than before by more than chance gives: twice its standard error (GUESS)?
+  2. Do three or more (GUESS) have something in common: the rule, the kind of work, the program, the way they fell short, a number that was a guess?
+  3. What might have prevented each: a trial on past cases, an earlier attempt that a search would have found, a question on a list the builder answers, or nothing? `WRONG` where one answer fits three or more.
+  4. Was the change at fault, or its figure: the wrong thing counted, a line too strict, too few cases? `WRONG` where three or more are the figure's fault.
+- **Its reader** is the `process-review` agent with this checklist. A numbered line here is `FINE` where a task holds the change or it was mended or taken out, and `WRONG` where it is open with no task.
+- **What is filed**: findings go to the one cause reader and count toward the three tasks of D4 item 5. The loss of such a finding is the tokens and minutes spent on the changes it names and on their mends, a day of the window. Its task names
+  `make changes-short` as its command and lowers the share among changes landed since.
+- **Not judged twice**: whether one filed task helped stays with D4 item 6. `unmeasured_asked_daily` asks of a change what nobody measured; this asks what several that fell short share.
+- **The checklist for tasks**: it asks what share of the time went to compiling (T2) and how a task's time stands to its lines (T4), and nowhere how often a task compiled for them. T11 adds that as T7, from the compiles and lines
+  that `make ttt` gives: `WRONG` where a told task compiled more than 5 times for up to 50 lines, and one more for each 50 beyond (GUESS, set right by T11 on the last seven days). `builds-without-an-edit` stays with `pace-look`: it asks whether a build
+  answered an edit, not how many edits were built one by one.
+- **What it should take**: 1,746 records on 2026-12-31, a few MB: under a second (GUESS).
+- Turned down: a new agent that judges each change anew. The look back has done that, with the figure in hand.
 
 ## Tasks
 
@@ -120,12 +144,15 @@ on its page only, and files no task. Each page shows the points of the run and o
 | T06 The four-hourly look folded in, promotion's report with it | FR-011, FR-015; SC-006 | one judge a figure; promotion's checklist answered from its own report | T05, S3354 |
 | T07 Validation's checklist | FR-011 | a practice run's report answered, validation still off | T05, F534.T09 |
 | T08 The look back after 30 days | FR-005, FR-014; SC-005 | the share of filed tasks that helped, what they cost and saved, told to the GM | T05; not before its date |
+| T11 The changes that did not work out, a fourth report and checklist; compiles against lines asked of tasks | FR-018 to FR-021; SC-008 | the report on our own last three days, its checklist answered by the agent, five lines (GUESS) checked by hand | T01 |
 
 - T01 to T04 start at once, side by side: no two write the same file. T02 tests on estimates of its own making in D1's form, T01 on a page of its own making.
 - T04 lands first, being pages alone; T01 to T03 take its rule names from it.
 - T05 waits for no report: `make ttt` stands, S3355 and S3347 only better it, and promotion's part is skipped until S3354.
 - **Today**: T01 to T05. T06 follows S3354. T07 waits for F534.T09, T08 for 2027-01-30, thirty days (GUESS) after the first run.
+- **T11** starts as soon as T01 has landed, since it builds in T01's crate. T05 does not wait for it: the first run goes without the fourth report if it is not in yet, and T11's own trial stands for its first reading.
+- T09 and T10 are not of this plan: builders of T04 and T03 filed them for what they found.
 
 ## The price
 
-The eight tasks fit in the 3 to 5 points told (GUESS): F534 had spent 2.1 points at 7 tasks done (`make work-price`, 2026-12-31), and T01 and T02 are larger than its usual task. The runs' own tokens and the tasks they file are outside this price: D7 says what they are held to.
+The nine tasks fit in the 3 to 5 points told, T11 at some 0.3 of them (GUESSES): F534 had spent 2.1 points at 7 tasks done (`make work-price`, 2026-12-31), and T01 and T02 are larger than its usual task. The runs' own tokens and the tasks they file are outside this price: D7 says what they are held to.
