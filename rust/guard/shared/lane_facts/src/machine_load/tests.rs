@@ -145,3 +145,31 @@ fn spans_that_meet_are_one() {
     let within = |at| super::ran::within(&merged, at);
     assert!(within(0.0) && within(6.9) && !within(4.0) && !within(-1.0) && !within(8.0));
 }
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a minute's samples told as another's, one outside the span read, and a load past an idle machine told as none.
+#[test]
+fn each_minute_has_the_mean_of_its_own_samples() {
+    let d = karo_os::testkit::dir("machine-load-minutes");
+    let dir = d.join("karo-events/samples");
+    std::fs::create_dir_all(dir.join("mem-samples.9.jsonl")).unwrap();
+    let line = |at: &str, cpu: f64| {
+        format!("{{\"utc\":\"2026-12-28T{at}Z\",\"own\":{{\"cpu_some\":[90,{cpu},0]}}}}\n")
+    };
+    let text = line("02:00:00", 10.0)
+        + &line("02:00:50", 20.0)
+        + &line("02:01:00", 6.0)
+        + &line("03:00:00", 99.0)
+        + "cut\n";
+    std::fs::write(dir.join("mem-samples.jsonl"), text).unwrap();
+    std::fs::write(dir.join("sampler.log"), line("02:00:05", 99.0)).unwrap();
+    let at = |t: &str| iso::epoch(&format!("2026-12-28T{t}Z"));
+    let got = super::minutes(&d, (at("02:00:00"), at("03:00:00")));
+    let first = super::minute(at("02:00:59"));
+    assert_eq!(
+        got.into_iter().collect::<Vec<_>>(),
+        [(first, 15.0), (first + 1, 6.0)]
+    );
+    assert!(super::minutes(&d.join("none"), (0.0, 1.0)).is_empty());
+    assert!((super::slowed(12.0) - 2.0).abs() < 1e-9);
+}

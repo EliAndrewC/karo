@@ -1,0 +1,191 @@
+// The settings, `.settings/step-times.json`: what the logs' lines are called as steps, and every limit a flag is raised and ended by. Whatever
+// belongs to one project stands there, so that the program holds no name of any.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use serde::Deserialize;
+use serde_json::Value;
+
+pub const FILE: &str = ".settings/step-times.json";
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Settings {
+    // The sizes an estimate may give, the smallest first, each with its top in seconds.
+    pub sizes: Vec<(String, f64)>,
+    // The estimates' file, under the tree.
+    pub estimates: String,
+    // The rows in the lane's directory whose field `nothing` names steps that were found rightly slower, at the time of their `run`.
+    pub answers: String,
+    // Where the open tasks' files stand on the branch that is worked on.
+    pub open_tasks: String,
+    // How many days the first run reads back.
+    pub fill_days: i64,
+    // The runs a day is judged by, at the least.
+    pub runs: usize,
+    // The slowdown by the machine's load past which a run is not judged.
+    pub trusted: f64,
+    // A step that has not run for so many days bears no flag.
+    pub gone_days: i64,
+    pub above: Above,
+    pub below: Below,
+    pub slower: Slower,
+    pub tail: Tail,
+    pub in_common: Common,
+    pub unestimated: Unestimated,
+    pub events: Events,
+    pub hooks: Hooks,
+    // The stage that each tier of the lane's checks is.
+    pub stages: BTreeMap<String, String>,
+    // The steps whose seconds lie in other steps too, so that they are in no total.
+    pub in_another: Vec<String>,
+}
+
+// Times the top of the size: raised at `raised` on `days` of the last `of` judged days, ended under `ended`.
+#[derive(Debug, Deserialize)]
+pub struct Above {
+    pub raised: f64,
+    pub ended: f64,
+    pub days: usize,
+    pub of: usize,
+}
+
+// Raised at `sizes` sizes under, on the days of [`Above`]; ended by as many days running past `ended` times the top of that size, so that a step on the line between
+// two sizes does not come and go.
+#[derive(Debug, Deserialize)]
+pub struct Below {
+    pub sizes: usize,
+    pub ended: f64,
+}
+
+// Raised at `raised` times the `week` days before, of which `week_least` were judged, where a day loses `loses` seconds; ended under `ended` times.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Slower {
+    pub raised: f64,
+    pub ended: f64,
+    pub week: i64,
+    pub week_least: usize,
+    pub loses: f64,
+}
+
+// Raised by `runs` runs of `times` the median in the last `days` days, where a day loses `loses` seconds; ended when those days hold none, though they hold runs
+// enough to be judged by.
+#[derive(Debug, Deserialize)]
+pub struct Tail {
+    pub times: f64,
+    pub runs: usize,
+    pub days: i64,
+    pub loses: f64,
+}
+
+// What slow runs have in common: a value that `slow` of them share and no more than `all` of all runs do.
+#[derive(Debug, Deserialize)]
+pub struct Common {
+    pub slow: f64,
+    pub all: f64,
+}
+
+// Which steps without an estimate are named: those that hold `share` of the time of the last `days` days, and those that run often.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Unestimated {
+    pub share: f64,
+    pub runs_a_day: usize,
+    pub days: i64,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Events {
+    // The lines that are no step: `<source> <step>`, a `*` standing for any words.
+    pub leave_out: Vec<String>,
+    pub each: Each,
+    // The commands that one run of is followed over many calls: their time is from the first line of a run to its last.
+    pub followed: Vec<String>,
+    // The amount an estimate may be for, and the field of a line that counts it.
+    pub amounts: BTreeMap<String, String>,
+    // The fields that slow runs are compared by.
+    pub in_common: Vec<String>,
+}
+
+// The step told apart by what stands in one of its fields: `<as>:<each>`, unless the line has the field `unless`.
+#[derive(Debug, Deserialize)]
+pub struct Each {
+    pub step: String,
+    pub field: String,
+    #[serde(rename = "as")]
+    pub called: String,
+    pub unless: String,
+}
+
+// The events whose every run keeps its whole time, and those whose every guard keeps its own; of any other the slow ones alone are kept.
+#[derive(Debug, Deserialize)]
+pub struct Hooks {
+    pub whole: Vec<String>,
+    pub guards: Vec<String>,
+}
+
+impl Settings {
+    // # Errors
+    // The file could not be read, or lacks a field.
+    pub fn read(tree: &Path) -> Result<Self, String> {
+        let at = karo_text::settings_dir::at(tree, FILE);
+        let text = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
+        serde_json::from_str(&text).map_err(|e| format!("{FILE}: {e}"))
+    }
+}
+
+// Whether `name` is of the form `form`, in which a `*` stands for any words.
+#[must_use]
+pub fn fits(form: &str, name: &str) -> bool {
+    match form.split_once('*') {
+        None => form == name,
+        Some((head, rest)) => name.strip_prefix(head).is_some_and(|n| {
+            let ends = n.char_indices().map(|(i, _)| i).chain([n.len()]);
+            ends.into_iter().any(|i| fits(rest, &n[i..]))
+        }),
+    }
+}
+
+// What a step was estimated to take: its size's place among the sizes, and the amount it is for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Estimate {
+    pub size: usize,
+    pub per: String,
+}
+
+// The estimates by step, and the words on what of the file does not hold. A file that is not there yet holds none.
+#[must_use]
+pub fn estimates(tree: &Path, set: &Settings) -> (BTreeMap<String, Estimate>, Vec<String>) {
+    let at = karo_text::settings_dir::at(tree, &set.estimates);
+    let Ok(text) = std::fs::read_to_string(at) else {
+        let none = format!(
+            "{} is not there: no step is held to an estimate",
+            set.estimates
+        );
+        return (BTreeMap::new(), vec![none]);
+    };
+    let rows: Vec<Value> = match serde_json::from_str(&text) {
+        Ok(rows) => rows,
+        Err(e) => return (BTreeMap::new(), vec![format!("{}: {e}", set.estimates)]),
+    };
+    let (mut out, mut faults) = (BTreeMap::new(), Vec::new());
+    for r in rows {
+        let word = |k: &str| r[k].as_str().unwrap_or_default().to_owned();
+        match set.sizes.iter().position(|(name, _)| *name == word("size")) {
+            Some(size) => {
+                let per = word("per");
+                out.insert(word("step"), Estimate { size, per });
+            }
+            None => faults.push(format!(
+                "{}: `{}` has no size of the settings",
+                set.estimates,
+                word("step")
+            )),
+        }
+    }
+    (out, faults)
+}

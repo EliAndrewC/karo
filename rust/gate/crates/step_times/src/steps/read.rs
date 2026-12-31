@@ -1,0 +1,386 @@
+// THE RUNS OF EVERY STEP, from the logs that stand already: the timed lines of the event logs and the calls that ran a command, the lane's log for the
+// checks of promotion, and the times that the hooks keep of themselves. Nothing is timed for it.
+//
+// Every log is read on to its end, though only runs that ended by `until` are given: a run that goes on over midnight is told by its last
+// line, and belongs to the day it ended.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fs::File;
+use std::io::{BufRead as _, BufReader, Seek as _, SeekFrom};
+use std::path::Path;
+use std::rc::Rc;
+use std::time::UNIX_EPOCH;
+
+use karo_lane_facts::machine_load::ran::start;
+use karo_os::iso::{parse, utc};
+use karo_text::names::{lane_dir, LANE_LOG, STOP_TIMING};
+use serde_json::Value;
+
+use super::line::{peek, Line};
+use super::settings::{fits, Settings};
+
+// The event logs' folder, under the git common directory.
+const EVENTS: &str = "karo-events";
+// How far before the first day a log is read from, for the lines of a run that began before it.
+// PROCESS: GUESS
+const BACK_S: f64 = 7200.0;
+
+// One run of a step.
+#[derive(Debug, Clone)]
+pub struct Run {
+    pub step: Rc<str>,
+    pub from: f64,
+    pub to: f64,
+    // what it took, which is less than its span where the machine slept
+    pub secs: f64,
+    // it ended in a failure or a refusal, so its time is not what the step's work takes
+    pub red: bool,
+    pub waited: bool,
+    pub cpu: Option<f64>,
+    // what finds it again in its log
+    pub id: Rc<str>,
+    // the amounts it was of, by the words an estimate names them with
+    pub of: Vec<(Rc<str>, usize)>,
+    pub fields: Vec<(Rc<str>, Rc<str>)>,
+}
+
+// Each text once, however many runs hold it.
+#[derive(Default)]
+struct Words(HashMap<String, Rc<str>>);
+
+impl Words {
+    fn of(&mut self, word: &str) -> Rc<str> {
+        if let Some(known) = self.0.get(word) {
+            return Rc::clone(known);
+        }
+        let new: Rc<str> = word.into();
+        self.0.insert(word.to_owned(), Rc::clone(&new));
+        new
+    }
+}
+
+struct Reader<'a> {
+    set: &'a Settings,
+    words: Words,
+    runs: Vec<Run>,
+    // the runs of the followed commands: from the first line to the last, by command, session, tree and run
+    followed: BTreeMap<String, Run>,
+    // the calls that went on in the background, by their ids, and those that a session sat through
+    moved: BTreeSet<String>,
+    calls: Vec<(String, Run)>,
+    // the lines that hold no whole JSON
+    cut: usize,
+}
+
+// What was read, and what of it could not be judged, in words.
+pub struct Read {
+    pub runs: Vec<Run>,
+    pub left: Vec<String>,
+}
+
+// Every run that ended from `from` to `until`, in UTC seconds; `hooks` is the folder of the hooks' own times.
+#[must_use]
+pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f64)) -> Read {
+    let mut r = Reader {
+        set,
+        words: Words::default(),
+        runs: Vec::new(),
+        followed: BTreeMap::new(),
+        moved: BTreeSet::new(),
+        calls: Vec::new(),
+        cut: 0,
+    };
+    let mut left = Vec::new();
+    let logs = std::fs::read_dir(common.join(EVENTS));
+    if logs.is_err() {
+        left.push("no event logs stand there".to_owned());
+    }
+    let mut logs: Vec<_> = logs
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|f| f.path())
+        .collect();
+    logs.retain(|f| f.extension().is_some_and(|e| e == "jsonl") && written(f) >= from);
+    logs.sort();
+    for log in logs {
+        if let Err(e) = r.events(&log, from - BACK_S) {
+            left.push(format!("{}: {e}", log.display()));
+        }
+    }
+    r.lane(&lane_dir(common).join(LANE_LOG));
+    let slow_alone = r.hooks(hooks, from);
+    if slow_alone > 0 {
+        left.push(format!("{slow_alone} times of hooks whose quick runs keep none, so that their usual time is not known"));
+    }
+    if r.cut > 0 {
+        left.push(format!(
+            "{} lines of the event logs that do not read",
+            r.cut
+        ));
+    }
+    let Reader {
+        mut runs,
+        followed,
+        moved,
+        calls,
+        ..
+    } = r;
+    runs.extend(followed.into_values());
+    runs.extend(
+        calls
+            .into_iter()
+            .filter(|(id, _)| !moved.contains(id))
+            .map(|(_, run)| run),
+    );
+    runs.retain(|r| r.to >= from && r.to < until);
+    Read { runs, left }
+}
+
+// When `file` was last written, in UTC seconds.
+fn written(file: &Path) -> f64 {
+    let at = file.metadata().and_then(|m| m.modified()).ok();
+    let at = at.and_then(|t| t.duration_since(UNIX_EPOCH).ok());
+    at.map_or(0.0, |t| t.as_secs_f64())
+}
+
+// `at` as the logs write it.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "seconds since 1970, after it"
+)]
+#[must_use]
+pub fn stamp(at: f64) -> String {
+    utc(at.max(0.0) as u64)
+}
+
+impl Reader<'_> {
+    fn events(&mut self, log: &Path, from: f64) -> std::io::Result<()> {
+        let day = stamp(from);
+        let day = day.trim_end_matches('Z');
+        let mut file = File::open(log)?;
+        let at = start(&mut file, day)?;
+        file.seek(SeekFrom::Start(at))?;
+        let mut lines = BufReader::with_capacity(1 << 20, file);
+        let mut line = Vec::new();
+        while lines.read_until(b'\n', &mut line)? > 0 {
+            self.event(&line, day);
+            line.clear();
+        }
+        Ok(())
+    }
+
+    fn event(&mut self, line: &[u8], day: &str) {
+        // what a line is of stands first in it, and its tail may be long
+        let head = String::from_utf8_lossy(&line[..line.len().min(600)]);
+        let ev = peek(&head, "ev").unwrap_or_default();
+        let call = ev.starts_with("PostToolUse") || ev == "BgEnd";
+        if !(ev == "Phase" || call && head.contains("\"make"))
+            || peek(&head, "t").is_some_and(|t| t < day)
+        {
+            return;
+        }
+        match serde_json::from_slice::<Line>(line) {
+            Ok(v) if call => self.call(&v, ev == "BgEnd"),
+            Ok(v) => self.phase(&v),
+            Err(_) => self.cut += 1,
+        }
+    }
+
+    // A timed line of a step: `<command, or the source where none ran it>:<step>`.
+    fn phase(&mut self, v: &Line) {
+        let (Some(from), Some(to)) = (v.time("t0"), v.time("t1")) else {
+            return;
+        };
+        let (make, src, own) = (v.text("make"), v.text("src"), v.text("step"));
+        let step = format!("{}:{own}", if make.is_empty() { src } else { make });
+        let of = format!("{src} {step}");
+        if own.is_empty() || self.set.events.leave_out.iter().any(|f| fits(f, &of)) {
+            return;
+        }
+        // a session that was guessed at, by whom the tree is held, did not wait
+        let waited = v.has("sid") && !v.has("fallback");
+        let run = self.run(&step, v, (from, to), waited);
+        let each = &self.set.events.each;
+        if own == each.step && !v.has(&each.unless) {
+            // a run of several has no time for each
+            if let [one] = v.words(&each.field) {
+                let step = self.words.of(&format!("{}:{one}", each.called));
+                self.runs.push(Run {
+                    step,
+                    ..run.clone()
+                });
+            }
+        }
+        if self.set.events.followed.iter().any(|m| m == make) {
+            let key = format!("{make} {} {} {}", v.text("sid"), v.text("clone"), run.id);
+            let step = self.words.of(&format!("make:{make}"));
+            let whole = self.followed.entry(key).or_insert_with(|| Run {
+                step,
+                cpu: None,
+                ..run.clone()
+            });
+            whole.from = whole.from.min(from);
+            if to >= whole.to {
+                (whole.to, whole.red) = (to, run.red);
+            }
+            whole.secs = whole.to - whole.from;
+            for (word, n) in &run.of {
+                match whole.of.iter_mut().find(|(w, _)| w == word) {
+                    Some((_, had)) => *had = (*had).max(*n),
+                    None => whole.of.push((Rc::clone(word), *n)),
+                }
+            }
+        }
+        self.runs.push(run);
+    }
+
+    // A session's call of one command. A call of several has no time for each, and a followed command's runs are told by their own lines.
+    fn call(&mut self, v: &Line, ended: bool) {
+        let make = v.text("make");
+        let own = make.is_empty() || v.words("makes").len() > 1;
+        let id = v.text("id").to_owned();
+        if ended {
+            self.moved.insert(id.clone());
+        }
+        // one that goes on in the background is told at its end
+        if own || v.has("bg") && !ended || self.set.events.followed.iter().any(|m| m == make) {
+            return;
+        }
+        let Some(to) = v.time("t") else {
+            return;
+        };
+        let from = if ended {
+            v.time("t0")
+        } else {
+            v.number("ms").map(|ms| to - ms / 1000.0)
+        };
+        if let Some(from) = from {
+            let mut run = self.run(&format!("make:{make}"), v, (from, to), !ended);
+            run.id = self.words.of(&id);
+            run.red |=
+                v.text("ev") == "PostToolUseFailure" || v.number("exit").is_some_and(|c| c != 0.0);
+            if ended {
+                self.runs.push(run);
+            } else {
+                self.calls.push((id, run));
+            }
+        }
+    }
+
+    fn run(&mut self, step: &str, v: &Line, (from, to): (f64, f64), waited: bool) -> Run {
+        let set = self.set;
+        let amounts = set.events.amounts.iter();
+        let amounts = amounts.filter_map(|(word, field)| Some((word, v.length(field)?)));
+        let of = amounts.map(|(word, n)| (self.words.of(word), n)).collect();
+        let fields = set.events.in_common.iter();
+        let fields = fields.filter_map(|f| Some((f, v.said(f)?)));
+        let fields = fields.map(|(f, said)| (self.words.of(f), self.words.of(&said)));
+        let fields = fields.collect();
+        Run {
+            step: self.words.of(step),
+            from,
+            to,
+            secs: (to - from - v.number("asleep").unwrap_or_default()).max(0.0),
+            red: v.number("code").is_some_and(|c| c != 0.0),
+            waited,
+            cpu: v.number("cpu"),
+            id: self.words.of(&v.said("run").unwrap_or_default()),
+            of,
+            fields,
+        }
+    }
+
+    // The runs of a tier's checks: the whole, and each check by its first word. Nobody sits through one.
+    fn lane(&mut self, log: &Path) {
+        let text = std::fs::read(log).unwrap_or_default();
+        for l in String::from_utf8_lossy(&text)
+            .lines()
+            .filter(|l| l.contains("\"event\":\"run\""))
+        {
+            let v: Value = serde_json::from_str(l).unwrap_or_default();
+            let stage = self.set.stages.get(v["tier"].as_str().unwrap_or_default());
+            let to = v["utc"].as_str().and_then(parse);
+            let (Some(stage), Some(to), Some(whole)) = (stage, to, v["minutes"].as_f64()) else {
+                continue;
+            };
+            let id = self.words.of(v["id"].as_str().unwrap_or_default());
+            let checks = v["checks"].as_array().into_iter().flatten();
+            let checks = checks.filter_map(|c| {
+                let name = c["target"].as_str()?.split(' ').next()?;
+                Some((name, c["minutes"].as_f64()?, c["code"] != 0))
+            });
+            for (name, minutes, red) in checks.chain([("run", whole, v["code"] != 0)]) {
+                let step = self.words.of(&format!("{stage}:{name}"));
+                self.runs.push(Run {
+                    step,
+                    from: to - whole * 60.0,
+                    to,
+                    secs: minutes * 60.0,
+                    red,
+                    waited: false,
+                    cpu: None,
+                    id: Rc::clone(&id),
+                    of: Vec::new(),
+                    fields: Vec::new(),
+                });
+            }
+        }
+    }
+
+    // The hooks' own times, and how many of them tell of slow runs alone, which would make a hook's usual time that of its worst ones.
+    fn hooks(&mut self, dir: &Path, since: f64) -> usize {
+        let mut slow_alone = 0;
+        // the file before this one, by the name its writer moves it to
+        for name in [
+            STOP_TIMING.replace(".tsv", ".1.tsv"),
+            STOP_TIMING.to_owned(),
+        ] {
+            let text = std::fs::read(dir.join(name)).unwrap_or_default();
+            for l in String::from_utf8_lossy(&text).lines() {
+                let f: Vec<&str> = l.split('\t').collect();
+                let [at, event, guard, secs, session, ref rest @ ..] = f[..] else {
+                    continue;
+                };
+                let (Some(to), Ok(secs)) = (parse(at), secs.parse::<f64>()) else {
+                    continue;
+                };
+                // a guard's own part lies inside the guard's row
+                if to < since || guard.contains('/') {
+                    continue;
+                }
+                let all = guard == "(all)";
+                let kept = if all {
+                    &self.set.hooks.whole
+                } else {
+                    &self.set.hooks.guards
+                };
+                if !kept.iter().any(|e| e == event) {
+                    slow_alone += 1;
+                    continue;
+                }
+                let step = format!("hook:{}", if all { event } else { guard });
+                let tree = rest.first().copied().unwrap_or_default();
+                let said = [("clone", tree), ("sid", session), ("event", event)];
+                let fields = said
+                    .map(|(k, v)| (self.words.of(k), self.words.of(v)))
+                    .to_vec();
+                self.runs.push(Run {
+                    step: self.words.of(&step),
+                    from: to - secs,
+                    to,
+                    secs,
+                    red: false,
+                    waited: true,
+                    cpu: None,
+                    id: self.words.of(session),
+                    of: Vec::new(),
+                    fields,
+                });
+            }
+        }
+        slow_alone
+    }
+}

@@ -1,3 +1,16 @@
+## Flags worked out from days that have ended (2026-12-31, F537.T02, `wide_gap_flagged`)
+
+- **Weighed**: `make rule-history` holds no earlier attempt at this rule. The figures `crates-tests-slower` and `crate-times-usual` of `TARGET_TIME_RATCHETED` ask some of it, each of one kind of step
+  and with a week that moves on, so that a crate that stays slow becomes its own past.
+- **Weighed**: judging a whole day by its mean load. On six of the nine days that have samples the usual minute was past the slowdown that can be taken out (2.24), and those days would have told nothing.
+- **Taken**: each run is divided by the load of its own minutes, and only runs under that slowdown are judged: the quiet minutes of a busy day tell what a step takes.
+- **Taken**: only days that have ended are judged, and what stands is worked out from the kept days each time, so that no morning raises a flag that the evening takes back.
+- **Taken**: a step below its size ends only by two days running past 1.5 times that size's top (GUESS). The plan ended it at the line that raised it, where a step on the line comes and goes.
+- **Taken**: a slow tail ends only by three days that hold five runs or more (GUESS). In the first replay of 2026-12-24 to 30 it ended on two days of 4 and 2 runs and came back, and two tests' `below` ended by one day.
+- **Taken**: a slow tail is raised from a loss of 10 s a day (GUESS), as a slower step is. Of 118 steps with three slow runs or more on 2026-12-29 to 31, 54 lost that much.
+- **Rejected**: the times of guards on tool calls. They keep a time only where they were slow, which would tell a hook's worst runs as its usual one.
+- **Reopens**: a flag comes, goes and comes again within a week for more than one step in a hundred.
+
 ## A daily look back that reads numbers, with a cheap reader first (2026-12-31, F537.T04, `checklist_read_cheaply`)
 
 - **Weighed**: whether the look back that failed before should be tried again. `make rule-history` prints no earlier attempt at this rule. The first try, of which the GM says over 80 in 100 did harm

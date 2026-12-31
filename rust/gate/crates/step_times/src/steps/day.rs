@@ -1,0 +1,206 @@
+// A LINE A STEP A DAY, `karo-lane/step-times.jsonl`: how often it ran, its usual, high and longest time, and its slowest runs. Only a day that has
+// ended has lines, so that none is written over and no flag rests on a morning.
+//
+// A run's time is first divided by how many times as long the machine's load made it ([`machine_load::slowed`], over the minutes it ran in). One
+// past the trusted slowdown, or with no sample, is counted and not judged: the quiet minutes of a busy day still tell what a step takes.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+
+use std::collections::BTreeMap;
+use std::rc::Rc;
+
+use karo_lane_facts::machine_load;
+use serde::{Deserialize, Serialize};
+
+use super::read::{stamp, Run};
+use super::settings::Settings;
+
+// PROCESS: NONE - the seconds of a day
+pub const DAY_S: f64 = 86_400.0;
+// The slow runs that a line names.
+// PROCESS: NONE - how much a line holds
+const NAMED: usize = 3;
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Row {
+    pub day: String,
+    pub step: String,
+    pub runs: usize,
+    // the runs that ended well under a load that can be taken out: what `median` and `p90` are of
+    pub judged: usize,
+    // the seconds of all runs, as the clock had them
+    pub total: f64,
+    pub median: Option<f64>,
+    pub p90: Option<f64>,
+    // as the clock had it
+    pub longest: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cpu: Option<f64>,
+    // the usual slowdown its runs met
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub load: Option<f64>,
+    // the share of the runs that somebody sat through
+    pub waited: f64,
+    pub red: usize,
+    // the median for one of each amount
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub per: BTreeMap<String, f64>,
+    // the runs many times the median, of those whose load can be taken out, and the seconds they took over it
+    pub slow: usize,
+    pub slow_s: f64,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub slowest: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub common: Vec<String>,
+}
+
+#[expect(clippy::cast_possible_truncation, reason = "days since 1970")]
+#[must_use]
+pub fn number(at: f64) -> i64 {
+    (at / DAY_S).floor() as i64
+}
+
+#[expect(clippy::cast_precision_loss, reason = "days since 1970")]
+#[must_use]
+pub fn begins(day: i64) -> f64 {
+    day as f64 * DAY_S
+}
+
+#[must_use]
+pub fn name(day: i64) -> String {
+    stamp(begins(day))[..10].to_owned()
+}
+
+#[must_use]
+pub fn named(day: &str) -> Option<i64> {
+    karo_os::iso::parse(&format!("{day}T00:00:00Z")).map(number)
+}
+
+#[must_use]
+pub fn count(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap_or(u32::MAX))
+}
+
+// To a thousandth of a second.
+#[must_use]
+pub fn round(x: f64) -> f64 {
+    (x * 1000.0).round() / 1000.0
+}
+
+// The value that `part` of `of` are at or under; of two in the middle the lower, so that one slow run of two is told as the slow one.
+#[must_use]
+pub fn at_part(of: &mut [f64], part: f64) -> Option<f64> {
+    of.sort_by(f64::total_cmp);
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a place in a list"
+    )]
+    let place = (count(of.len()) * part).ceil() as usize;
+    of.get(place.saturating_sub(1)).copied()
+}
+
+// How many times as long the load made the run; none where no sample stands for its minutes.
+fn slowdown(run: &Run, load: &BTreeMap<i64, f64>) -> Option<f64> {
+    let minute = machine_load::minute;
+    let met: Vec<f64> = load
+        .range(minute(run.from)..=minute(run.to))
+        .map(|(_, l)| *l)
+        .collect();
+    (!met.is_empty()).then(|| machine_load::slowed(met.iter().sum::<f64>() / count(met.len())))
+}
+
+// The lines of `runs`, by day and step.
+#[must_use]
+pub fn rows(runs: &[Run], load: &BTreeMap<i64, f64>, set: &Settings) -> Vec<Row> {
+    let mut by: BTreeMap<(i64, &str), Vec<&Run>> = BTreeMap::new();
+    for r in runs {
+        by.entry((number(r.to), &r.step)).or_default().push(r);
+    }
+    by.into_iter()
+        .map(|((day, step), runs)| row(day, step, &runs, load, set))
+        .collect()
+}
+
+fn row(day: i64, step: &str, runs: &[&Run], load: &BTreeMap<i64, f64>, set: &Settings) -> Row {
+    let met: Vec<Option<f64>> = runs.iter().map(|r| slowdown(r, load)).collect();
+    // each run whose load can be taken out, and its time without it
+    let clean = runs
+        .iter()
+        .zip(&met)
+        .filter_map(|(r, met)| Some((*r, r.secs / met.filter(|m| *m <= set.trusted)?)));
+    let clean: Vec<(&Run, f64)> = clean.collect();
+    let well: Vec<&(&Run, f64)> = clean.iter().filter(|(r, _)| !r.red).collect();
+    let mut secs: Vec<f64> = well.iter().map(|(_, s)| *s).collect();
+    let median = at_part(&mut secs, 0.5);
+    let mut slow: Vec<&(&Run, f64)> = clean
+        .iter()
+        .filter(|(_, s)| median.is_some_and(|m| m > 0.0 && *s >= m * set.tail.times))
+        .collect();
+    slow.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let mut per: BTreeMap<String, Vec<f64>> = BTreeMap::new();
+    for (r, s) in &well {
+        for (word, n) in &r.of {
+            per.entry(word.to_string())
+                .or_default()
+                .push(s / count((*n).max(1)));
+        }
+    }
+    let cpu: Vec<f64> = runs.iter().filter_map(|r| r.cpu).collect();
+    Row {
+        day: name(day),
+        step: step.to_owned(),
+        runs: runs.len(),
+        judged: well.len(),
+        total: round(runs.iter().map(|r| r.secs).sum()),
+        median: median.map(round),
+        p90: at_part(&mut secs, 0.9).map(round),
+        longest: round(runs.iter().map(|r| r.secs).fold(0.0, f64::max)),
+        cpu: (!cpu.is_empty()).then(|| round(cpu.iter().sum())),
+        load: at_part(&mut met.into_iter().flatten().collect::<Vec<_>>(), 0.5).map(round),
+        waited: round(count(runs.iter().filter(|r| r.waited).count()) / count(runs.len())),
+        red: runs.iter().filter(|r| r.red).count(),
+        per: per
+            .into_iter()
+            .filter_map(|(w, mut s)| Some((w, round(at_part(&mut s, 0.5)?))))
+            .collect(),
+        slow: slow.len(),
+        slow_s: round(
+            slow.iter()
+                .map(|(_, s)| s - median.unwrap_or_default())
+                .sum(),
+        ),
+        slowest: slow
+            .iter()
+            .take(NAMED)
+            .map(|(r, s)| format!("{s:.1} s to {} (run {})", stamp(r.to), r.id))
+            .collect(),
+        common: common(&slow, runs, set),
+    }
+}
+
+// What the slow runs share and most others do not.
+fn common(slow: &[&(&Run, f64)], all: &[&Run], set: &Settings) -> Vec<String> {
+    let mut seen: BTreeMap<(&Rc<str>, &Rc<str>), usize> = BTreeMap::new();
+    for (field, value) in slow.iter().flat_map(|(r, _)| &r.fields) {
+        *seen.entry((field, value)).or_default() += 1;
+    }
+    let shared = seen
+        .into_iter()
+        .filter(|(_, n)| *n > 1 && count(*n) >= set.in_common.slow * count(slow.len()));
+    let told = shared.filter_map(|((field, value), n)| {
+        let of_all = all
+            .iter()
+            .filter(|r| r.fields.iter().any(|(f, v)| f == field && v == value))
+            .count();
+        let rare = count(of_all) <= set.in_common.all * count(all.len());
+        rare.then(|| {
+            format!(
+                "{field} {value}: {n} of the {} slow, {of_all} of all {}",
+                slow.len(),
+                all.len()
+            )
+        })
+    });
+    told.collect()
+}

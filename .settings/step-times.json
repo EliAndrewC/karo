@@ -1,0 +1,26 @@
+{
+  "sizes": [["under 0.1 s", 0.1], ["some tenths", 0.7], ["about 1 s", 2], ["some seconds", 10], ["tens of seconds", 60], ["minutes", 600]],
+  "estimates": ".settings/step-estimates.json",
+  "answers": "process-review.jsonl",
+  "open-tasks": "specs/open",
+  "fill-days": 14,
+  "runs": 5,
+  "trusted": 2.24,
+  "gone-days": 7,
+  "above": {"raised": 3, "ended": 2, "days": 2, "of": 3},
+  "below": {"sizes": 2, "ended": 1.5},
+  "slower": {"raised": 1.5, "ended": 1.2, "week": 7, "week-least": 2, "loses": 10},
+  "tail": {"times": 10, "runs": 3, "days": 3, "loses": 10},
+  "in-common": {"slow": 0.8, "all": 0.5},
+  "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
+  "events": {
+    "leave-out": ["overlap *", "* *:shared-build", "* builder-done:check:*"],
+    "each": {"step": "test", "field": "crates", "as": "test", "unless": "only"},
+    "followed": ["builder-checks", "rust-test"],
+    "amounts": {"a crate": "crates"},
+    "in-common": ["clone", "make", "code", "name", "drive", "wide", "sid"]
+  },
+  "hooks": {"whole": ["Stop", "SubagentStop", "UserPromptSubmit"], "guards": ["Stop", "SubagentStop"]},
+  "stages": {"check": "promotion"},
+  "in-another": ["make:*", "test:*"]
+}

@@ -11,6 +11,7 @@ use karo_gate_measure::measure::usage_log::report::{
 use karo_gate_measure::{measure, preflight};
 use karo_gate_pace::pace::{self, changed, recompiled};
 use karo_gate_split::{count, rename};
+use karo_gate_step_times::steps;
 use karo_gate_tree::top;
 
 // The program's name, its `[[bin]]`.
@@ -69,6 +70,7 @@ pub fn arm(verb: &str) -> Option<Arm> {
             Some((word, rest)) if word == "promotion-report" => {
                 promotions::cli(rest, measure::now_secs(), &home(), &recompiled::recompiled)
             }
+            Some((word, rest)) if word == "step-times" => step_times(rest),
             Some((word, rest)) if word == "split" => count::cli(rest, &top()),
             Some((word, rest)) if word == "split-rename" => rename::cli(rest, &top()),
             _ => measure::cli(a, &top()),
@@ -91,6 +93,18 @@ fn paced(rest: &[String]) -> Reply {
         make: "make".into(),
     };
     pace::cli(rest, &place)
+}
+
+// `measure step-times` in this tree's clone, by its settings.
+fn step_times(rest: &[String]) -> Reply {
+    let tree = top();
+    let place = steps::Place {
+        common: karo_text::layout::common_git_dir(&tree),
+        hooks: karo_os::log::dir(),
+        git: &|words| pace::git(&tree, words),
+        tree: tree.clone(),
+    };
+    steps::cli(rest, karo_os::iso::now(), &place)
 }
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)

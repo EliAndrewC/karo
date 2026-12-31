@@ -1,0 +1,377 @@
+// WHAT IS PRINTED: a table for a person, the lines that the daily run reads (`TEXT=1`: `FLAG <json>`, `UNESTIMATED <step>`, `TOTAL <seconds of a day>`), one
+// step's days with its figure (`STEP=`), and the flags that came and went (`DAYS=`).
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+
+use std::collections::BTreeSet;
+use std::fmt::Write as _;
+
+use serde_json::{json, Value};
+
+use super::day::{self, count, round, Row};
+use super::flags::{last, of_one, Flag, Kind};
+use super::settings::fits;
+use super::{Place, Steps};
+
+// The days over which a figure's change from day to day is told, and those a step's own page shows.
+// PROCESS: GUESS
+const SHOWN: usize = 14;
+// The landings that a slower step names.
+// PROCESS: NONE - how much a page prints
+const LANDED: usize = 3;
+
+fn judged<'a>(steps: &'a Steps, rows: &'a [Row]) -> impl DoubleEndedIterator<Item = &'a Row> {
+    rows.iter().filter(|r| r.judged >= steps.set.runs)
+}
+
+// Whether the step of `rows` still runs.
+fn runs_on(steps: &Steps, rows: &[Row], days: i64) -> bool {
+    let ran = rows.last().and_then(|r| day::named(&r.day));
+    ran.is_some_and(|d| d > steps.day - days)
+}
+
+// Every flag of a step that still runs, those that lose most first and those too quick last.
+fn standing(steps: &Steps) -> Vec<(&String, &Flag)> {
+    let all = steps
+        .told
+        .iter()
+        .filter(|(step, _)| runs_on(steps, &steps.rows[*step], steps.set.gone_days));
+    let mut all: Vec<_> = all
+        .flat_map(|(step, t)| t.flags.iter().map(move |f| (step, f)))
+        .collect();
+    all.sort_by(|a, b| b.1.loss.total_cmp(&a.1.loss));
+    all
+}
+
+// One flag as the daily run takes it.
+fn told(steps: &Steps, place: &Place<'_>, tasks: &str, step: &str, f: &Flag) -> Value {
+    let rows = &steps.rows[step];
+    let estimate = steps.estimates.get(step);
+    let now = judged(steps, rows).next_back().or(rows.last());
+    let mut out = json!({"step": step, "flag": f.kind.word(), "since": day::name(f.since), "loss_s": round(f.loss)});
+    if let Some(now) = now {
+        out["runs"] = json!(now.runs);
+        out["figure"] = json!(now.median);
+        out["longest"] = json!(now.longest);
+        out["waited"] = json!(now.waited >= 0.5);
+        out["load"] = json!(now.load);
+        if let Some(one) = estimate
+            .filter(|e| now.per.contains_key(&e.per))
+            .and_then(|e| of_one(now, Some(e)))
+        {
+            out["figure_for_one"] = json!(one);
+        }
+    }
+    if let Some(e) = estimate {
+        let per = if ["", "run"].contains(&e.per.as_str()) {
+            String::new()
+        } else {
+            format!(", for {}", e.per)
+        };
+        out["should"] = json!(format!("{}{per}", steps.set.sizes[e.size].0));
+    }
+    if let Some(past) = f.past {
+        out["past"] = json!(past);
+        out["landed"] = landed(place, step, f.since);
+    }
+    if f.kind == Kind::Tail {
+        let of = last(rows, steps.day, steps.set.tail.days);
+        out["slow"] = json!(of.iter().map(|r| r.slow).sum::<usize>());
+        out["slow_of"] = json!(of.iter().map(|r| r.runs).sum::<usize>());
+        out["slowest"] = json!(of.iter().flat_map(|r| &r.slowest).collect::<Vec<_>>());
+        out["common"] = json!(of.iter().flat_map(|r| &r.common).collect::<Vec<_>>());
+        // the median of such a step says nothing of a mend
+        out["by"] = json!(format!("make step-times STEP={step} OF=tail"));
+    }
+    if let Some(task) = holder(tasks, step) {
+        out["task"] = json!(task);
+    }
+    out
+}
+
+// What landed on the day a step began to be slower: how much, and what of it names the step.
+fn landed(place: &Place<'_>, step: &str, since: i64) -> Value {
+    let branch = branch();
+    let (from, to) = (
+        format!("--since={}T00:00:00Z", day::name(since)),
+        format!("--until={}T00:00:00Z", day::name(since + 1)),
+    );
+    let Ok(said) = (place.git)(&[
+        "log",
+        "--first-parent",
+        "--format=%h %s",
+        &from,
+        &to,
+        branch,
+    ]) else {
+        return json!(format!("not known: git log of {branch} failed"));
+    };
+    let words: Vec<&str> = step.split([':', '/']).filter(|w| w.len() > 3).collect();
+    let names = said.lines().filter(|l| words.iter().any(|w| l.contains(w)));
+    let names: Vec<&str> = names.take(LANDED).collect();
+    json!({"in_all": said.lines().count(), "naming_it": names})
+}
+
+fn branch() -> &'static str {
+    karo_project::text("{branches.develop}")
+}
+
+// The lines of the open tasks that name a step's figure.
+fn tasks(steps: &Steps, place: &Place<'_>) -> String {
+    let words = [
+        "grep",
+        "-F",
+        "-e",
+        "step-times ",
+        branch(),
+        "--",
+        &steps.set.open_tasks,
+    ];
+    (place.git)(&words).unwrap_or_default()
+}
+
+// The open task whose file names the figure of `step`, `step-times <step>` or `step-times STEP=<step>`.
+fn holder(tasks: &str, step: &str) -> Option<String> {
+    let names = |l: &str| {
+        l.split("step-times ").skip(1).any(|rest| {
+            let rest = rest.strip_prefix("STEP=").unwrap_or(rest);
+            let after = rest
+                .strip_prefix(step)
+                .map(|r| r.trim_end_matches(['.', ',']).chars().next());
+            after.is_some_and(|c| c.is_none_or(|c| !(c.is_alphanumeric() || ":-_/.".contains(c))))
+        })
+    };
+    tasks.lines().find(|l| names(l)).and_then(|l| {
+        let path = l.split(':').nth(1)?;
+        path.rsplit('/')
+            .next()?
+            .strip_suffix(".md")
+            .map(str::to_owned)
+    })
+}
+
+// The steps without an estimate that hold most of the time of the last days or run often, by name.
+fn unestimated(steps: &Steps) -> Vec<&String> {
+    let u = &steps.set.unestimated;
+    let of = steps
+        .rows
+        .iter()
+        .filter(|(_, rows)| runs_on(steps, rows, u.days));
+    let mut of: Vec<(&String, f64, usize)> = of
+        .map(|(step, rows)| {
+            let rows = last(rows, steps.day, u.days);
+            (
+                step,
+                rows.iter().map(|r| r.total).sum(),
+                rows.iter().map(|r| r.runs).sum(),
+            )
+        })
+        .collect();
+    of.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let whole: f64 = of.iter().map(|(_, s, _)| s).sum();
+    let (mut had, mut out) = (0.0, BTreeSet::new());
+    let days = usize::try_from(u.days).unwrap_or(1);
+    for (step, secs, runs) in of {
+        if (had < u.share * whole || runs >= u.runs_a_day * days)
+            && !steps.estimates.contains_key(step)
+        {
+            out.insert(step);
+        }
+        had += secs;
+    }
+    out.into_iter().collect()
+}
+
+// The seconds that all steps took on the last day, each second once.
+fn total(steps: &Steps) -> f64 {
+    let day = day::name(steps.day);
+    let of = steps
+        .rows
+        .iter()
+        .filter(|(step, _)| !steps.set.in_another.iter().any(|f| fits(f, step)));
+    of.flat_map(|(_, rows)| rows.last())
+        .filter(|r| r.day == day)
+        .map(|r| r.total)
+        .sum()
+}
+
+// How many flags came, went and came again in a week; how many steps got slower and lose little; how many ran and could not be judged.
+fn counts(steps: &Steps) -> [usize; 3] {
+    let live = || {
+        steps
+            .told
+            .iter()
+            .filter(|(step, _)| runs_on(steps, &steps.rows[*step], steps.set.gone_days))
+    };
+    let of_late = |rows: &[Row]| {
+        last(rows, steps.day, steps.set.gone_days)
+            .iter()
+            .any(|r| r.judged >= steps.set.runs)
+    };
+    let often = |rows: &[Row]| {
+        last(rows, steps.day, steps.set.gone_days)
+            .iter()
+            .any(|r| r.runs >= steps.set.runs)
+    };
+    [
+        live().map(|(_, t)| t.flipped(steps.day - 6)).sum(),
+        live().filter(|(_, t)| t.little).count(),
+        live()
+            .filter(|(step, _)| often(&steps.rows[*step]) && !of_late(&steps.rows[*step]))
+            .count(),
+    ]
+}
+
+#[must_use]
+pub fn text(steps: &Steps, place: &Place<'_>) -> String {
+    let tasks = tasks(steps, place);
+    let mut out = String::new();
+    for (step, f) in standing(steps) {
+        let _ = writeln!(out, "FLAG {}", told(steps, place, &tasks, step, f));
+    }
+    for step in unestimated(steps) {
+        let _ = writeln!(out, "UNESTIMATED {step}");
+    }
+    let [flipped, little, unjudged] = counts(steps);
+    let _ = write!(
+        out,
+        "TOTAL {:.0}\nFLIPPED {flipped}\nLITTLE {little}\nUNJUDGED {unjudged}\n",
+        total(steps)
+    );
+    for l in &steps.left {
+        let _ = writeln!(out, "LEFT {l}");
+    }
+    out
+}
+
+#[must_use]
+pub fn table(steps: &Steps, place: &Place<'_>) -> String {
+    let tasks = tasks(steps, place);
+    let flags = standing(steps);
+    let mut out = format!("Steps that stand out, by the days to {}: {} flags. Times are the machine's load taken out.\n\n", day::name(steps.day), flags.len());
+    out += "| step | flag | since | usual s | should be | week before | runs | longest s | lost s a day | waited for | task |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
+    let plain = |v: &Value| match v {
+        Value::Null => "-".to_owned(),
+        Value::String(s) => s.clone(),
+        v => v.to_string(),
+    };
+    let mut more = String::new();
+    // a sum for each kind of time: one that somebody sat through is not another that nobody did
+    let mut lost = [0.0, 0.0];
+    for (step, f) in flags {
+        let v = told(steps, place, &tasks, step, f);
+        lost[usize::from(v["waited"] == true)] += f.loss;
+        let cells = [
+            "step", "flag", "since", "figure", "should", "past", "runs", "longest", "loss_s",
+            "waited", "task",
+        ];
+        let cells: Vec<String> = cells.iter().map(|k| plain(&v[*k])).collect();
+        let _ = writeln!(out, "| {} |", cells.join(" | "));
+        if f.kind == Kind::Tail {
+            let _ = writeln!(
+                more,
+                "- {step}: {} of {} runs were slow; {}; in common: {}",
+                v["slow"], v["slow_of"], v["slowest"], v["common"]
+            );
+        } else if f.past.is_some() {
+            let _ = writeln!(
+                more,
+                "- {step}: landed on {}: {}",
+                plain(&v["since"]),
+                v["landed"]
+            );
+        }
+    }
+    if !more.is_empty() {
+        out += &format!("\n{more}");
+    }
+    let [flipped, little, unjudged] = counts(steps);
+    let _ = write!(
+        out,
+        "\nLost a day where somebody waited: {:.0} s, where nobody did: {:.0} s; one step may bear several flags, and one may hold another.\nAll steps took {:.0} s on the last day. FLIPPED {flipped} (flags that came, went and came again in 7 days). Slower but losing little: {little}. Not judged in {} days, by the load or too few runs: {unjudged}.\nWithout an estimate: {}.\n",
+        lost[1], lost[0], total(steps), steps.set.gone_days, unestimated(steps).len(),
+    );
+    for l in &steps.left {
+        let _ = writeln!(out, "Left out: {l}");
+    }
+    out
+}
+
+// One step's last days and its figure, `NUMBER <s> VARIES <s>`: its usual time, or by `tail` the seconds a day that its slow runs took over it.
+//
+// # Errors
+// No such step, or no day of it that could be judged.
+pub fn one(steps: &Steps, step: &str, tail: bool) -> Result<String, String> {
+    let Some(rows) = steps.rows.get(step) else {
+        let near = steps
+            .rows
+            .keys()
+            .filter(|k| k.contains(step))
+            .take(8)
+            .cloned()
+            .collect::<Vec<_>>();
+        return Err(format!(
+            "step-times: no step `{step}`; near it: {}\n",
+            near.join(", ")
+        ));
+    };
+    let mut out = "| day | runs | judged | usual s | 90th s | longest s | slow runs | load |\n|---|---|---|---|---|---|---|---|\n".to_owned();
+    let dash = |n: Option<f64>| n.map_or("-".to_owned(), |n| n.to_string());
+    for r in &rows[rows.len().saturating_sub(SHOWN)..] {
+        let _ = writeln!(
+            out,
+            "| {} | {} | {} | {} | {} | {} | {} | {} |",
+            r.day,
+            r.runs,
+            r.judged,
+            dash(r.median),
+            dash(r.p90),
+            r.longest,
+            r.slow,
+            dash(r.load)
+        );
+    }
+    let figures: Vec<f64> = judged(steps, rows)
+        .filter_map(|r| if tail { Some(r.slow_s) } else { r.median })
+        .collect();
+    let figures = &figures[figures.len().saturating_sub(SHOWN)..];
+    let Some(now) = figures.last() else {
+        return Err(format!("{out}step-times: no day of `{step}` could be judged: too few runs, or too heavy a load\n"));
+    };
+    let moved: f64 = figures.windows(2).map(|w| (w[1] - w[0]).abs()).sum();
+    let varies = round(moved / count(figures.len() - 1).max(1.0));
+    let _ = writeln!(out, "NUMBER {now} VARIES {varies}");
+    Ok(out)
+}
+
+// Each flag raised and ended in the last `days` days.
+#[must_use]
+pub fn moves(steps: &Steps, days: i64) -> String {
+    let all = steps
+        .told
+        .iter()
+        .flat_map(|(step, t)| t.moves.iter().map(move |m| (m, step)));
+    let mut all: Vec<_> = all
+        .filter(|((day, ..), _)| *day > steps.day - days)
+        .collect();
+    all.sort_by_key(|((day, ..), _)| *day);
+    let mut out = String::new();
+    for ((day, kind, up), step) in all {
+        let _ = writeln!(
+            out,
+            "{} {} {} {step}",
+            day::name(*day),
+            if *up { "raised" } else { "ended" },
+            kind.word()
+        );
+    }
+    let _ = writeln!(
+        out,
+        "FLIPPED {}",
+        steps
+            .told
+            .values()
+            .map(|t| t.flipped(steps.day - days + 1))
+            .sum::<usize>()
+    );
+    out
+}

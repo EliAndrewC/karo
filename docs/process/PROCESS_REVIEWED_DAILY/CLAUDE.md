@@ -5,7 +5,7 @@ About once a day a program and cheap agents read what our work took against what
   step was found to accomplish that was left out, written beside it with the date; never because the step is slow.
 - `wide_gap_flagged`: a step is flagged for a wide gap from its expected size, from its own past, or between its usual run and its slowest ones, over several runs. One run
   on the wrong side of a line flags nothing, and a flag once raised ends only well inside the line. The machine's load is taken out first; where that cannot be done, the step is
-  not judged that day and the page says so.
+  not judged that day and the page says so. `make step-times` lists them by the seconds a day loses; every limit is in `.settings/step-times.json`.
 - `run_after_a_days_tasks`: the lane's runner starts the review after about a day's worth of finished tasks, never twice within 12 hours, and after 48 at the latest if any task
   landed (GUESSES). Nobody asks for it and nothing waits for it. It is held to 5 million tokens and to three tasks filed (GUESSES), those that lose most first; past the week's soft cap
   it files none, and its findings stand on its page. Each task names its figure, what that should become and the command that prints it. Once it has landed the figure is read again:
@@ -16,7 +16,7 @@ About once a day a program and cheap agents read what our work took against what
 - `one_judge_a_figure`: no figure is judged both here and by the four-hourly look (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`). That one keeps what a task did needlessly, which is
   worth knowing within hours; how long things take is asked here.
 
-Until F537.T05 lands nothing starts this review. The first three rules are built by F537.T03, T02 and T01, and until F537.T06 the four-hourly look still judges the minutes of tasks and
+Until F537.T05 lands nothing starts this review. `wide_gap_flagged` is built (F537.T02); the first and third rules come with F537.T03 and T01, and until F537.T06 the four-hourly look still judges the minutes of tasks and
 promotions too.
 
 **Escape**: none; nothing here refuses any work. A run is stopped by the switch in `.settings/process-review.json`, which comes with F537.T01.

@@ -11,6 +11,7 @@
 
 pub mod ran;
 
+use std::collections::BTreeMap;
 use std::io::{BufRead as _, BufReader};
 use std::path::Path;
 
@@ -126,11 +127,53 @@ pub fn over(common: &Path, spans: &[(f64, f64)]) -> Option<Load> {
     (load.samples > 0).then_some(load)
 }
 
+// The minute that `at`, in UTC seconds, falls in.
+#[expect(clippy::cast_possible_truncation, reason = "minutes since 1970")]
+#[must_use]
+pub fn minute(at: f64) -> i64 {
+    (at / 60.0).floor() as i64
+}
+
+// The per cent of the time that some process waited for a processor in each minute from `from` to `to` that a sample stands for, so that each of a
+// million runs can be laid beside its own minutes with the samples read once.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+#[must_use]
+pub fn minutes(common: &Path, (from, to): (f64, f64)) -> BTreeMap<i64, f64> {
+    let mut all: BTreeMap<i64, Load> = BTreeMap::new();
+    for e in std::fs::read_dir(common.join(DIR))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        if !e.file_name().to_string_lossy().starts_with("mem-samples") {
+            continue;
+        }
+        let Ok(file) = std::fs::File::open(e.path()) else {
+            continue;
+        };
+        for line in BufReader::new(file).lines().map_while(Result::ok) {
+            let at = line.strip_prefix("{\"utc\":\"").and_then(|l| l.get(..20));
+            let at = at.and_then(iso::parse).filter(|at| from <= *at && *at < to);
+            let own = line.split_once("\"own\":").map(|(_, rest)| rest);
+            let own = own.and_then(|o| serde_json::Deserializer::from_str(o).into_iter().next());
+            if let (Some(at), Some(Ok(own))) = (at, own) {
+                all.entry(minute(at)).or_default().add(&own);
+            }
+        }
+    }
+    all.into_iter().map(|(m, l)| (m, l.cpu)).collect()
+}
+
+// How many times an idle machine's time a step takes where work waits for a processor `cpu` per cent of the time.
+#[must_use]
+pub fn slowed(cpu: f64) -> f64 {
+    1.0 + cpu / DOUBLES
+}
+
 // How many times as long a step nobody changed takes under `now` as under `before`; none where either is not on record.
 #[must_use]
 pub fn times(before: Option<&Load>, now: Option<&Load>) -> Option<f64> {
-    let slowed = |l: &Load| 1.0 + l.cpu / DOUBLES;
-    Some(slowed(now?) / slowed(before?))
+    Some(slowed(now?.cpu) / slowed(before?.cpu))
 }
 
 // Which way the load moved a time by more than can be told apart: `Some(true)` made longer, `Some(false)` shorter, none where the two are

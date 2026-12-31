@@ -14,17 +14,50 @@
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
     },
     {
+      "file": ".settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged -->"
+    },
+    {
       "file": "docs/process/question-lists/review-promotion.md",
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
     },
     {
       "file": "docs/process/question-lists/review-tasks.md",
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/day.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/flags.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/page.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/settings.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     }
   ],
   "named_by": [
     ".claude/agents/process-review-cause.md",
     ".claude/agents/process-review.md",
+    ".settings/CLAUDE.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
@@ -32,9 +65,25 @@
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/process-review.md",
     "docs/process/question-lists/review-promotion.md",
-    "docs/process/question-lists/review-tasks.md"
+    "docs/process/question-lists/review-tasks.md",
+    "rust/gate/crates/step_times/src/steps.rs",
+    "rust/gate/crates/step_times/src/steps/day.rs",
+    "rust/gate/crates/step_times/src/steps/flags.rs",
+    "rust/gate/crates/step_times/src/steps/page.rs",
+    "rust/gate/crates/step_times/src/steps/read.rs",
+    "rust/gate/crates/step_times/src/steps/settings.rs",
+    "rust/gate/crates/step_times/src/steps/tests.rs",
+    "rust/gate/crates/step_times/src/steps/tests/flags_tests.rs",
+    "rust/gate/crates/step_times/src/steps/tests/forms_tests.rs",
+    "rust/gate/crates/step_times/src/steps/tests/line_tests.rs",
+    "rust/gate/crates/step_times/src/steps/tests/read_tests.rs",
+    "scripts/make/measure.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": ".settings/step-times.json"
+    },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
       "name": "docs/process/question-lists/review-tasks.md"
@@ -42,6 +91,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
       "name": "537 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": "537 T02"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
@@ -69,6 +122,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T02"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T03"
     },
     {
@@ -89,6 +146,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": ".settings/step-times.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "docs/process/question-lists/review-promotion.md"
     },
     {
@@ -97,7 +158,15 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "rust/gate/crates/step_times"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T02"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -182,6 +251,10 @@
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
+      "file": ".settings/CLAUDE.md",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
       "file": "docs/process/audits/process-review.md",
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
@@ -192,6 +265,58 @@
     {
       "file": "docs/process/question-lists/review-tasks.md",
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/day.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/flags.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/page.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/settings.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests/flags_tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests/forms_tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests/line_tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests/read_tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     }
   ]
 }

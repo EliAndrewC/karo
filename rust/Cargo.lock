@@ -1122,9 +1122,11 @@ dependencies = [
  "karo_gate_pace",
  "karo_gate_program",
  "karo_gate_split",
+ "karo_gate_step_times",
  "karo_gate_task_base",
  "karo_gate_tree",
  "karo_held_git",
+ "karo_os",
  "karo_text",
 ]
 
@@ -1313,6 +1315,19 @@ dependencies = [
  "karo_os",
  "karo_records",
  "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_step_times"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_text",
+ "serde",
  "serde_json",
 ]
 

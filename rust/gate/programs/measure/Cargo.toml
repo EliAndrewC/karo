@@ -14,9 +14,11 @@ reads = ["."]
 karo_gate_measure = { path = "../../crates/measure" }
 karo_gate_pace = { path = "../../crates/pace" }
 karo_gate_split = { path = "../../crates/split" }
+karo_gate_step_times = { path = "../../crates/step_times" }
 karo_gate_core = { path = "../../crates/core" }
 karo_gate_program = { path = "../common" }
 karo_gate_tree = { path = "../../crates/tree" }
+karo_os = { path = "../../../guard/shared/os" }
 karo_text = { path = "../../../guard/shared/text" }
 
 [dev-dependencies]
