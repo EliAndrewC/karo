@@ -147,3 +147,12 @@
 - **Measurements**: read 2026-12-31 over the 2,703 tasks finished since 2026-12-21: of 2,021 that changed lines 9 were under the bar (S3115 on Sonnet, the
   eight fix rounds on Opus), now 0; at a twentieth of the tokens 1,928 are, all 57 of Sonnet's among them, in 206 of 209 hours, as many hours as before.
 - **Reopens**: an honest task under the bar, or a `NUMBER` over hours whose builders' tokens are cut to a twentieth.
+
+## S2877 and S2989, the first looks' follow-ups to S2830 and S2918, withdrawn with nothing changed (2026-12-29, standalone S2877, standalone S2989)
+
+- **Weighed**: two further attempts at `complaint_proved`, each filed because look 1 got no number from `make token-spend`: it ran before a whole clock
+  hour had finished since the change, at 16:22:26Z for a landing at 15:16:03Z and at 22:32:21Z for a start at 21:22:20Z.
+- **Taken**: both withdrawn as no defect of S2830 or S2918: the same commands later that day printed `NUMBER 15.06 WORK 65` (22:06Z), against 25.14 before
+  S2830, and `NUMBER 13.02 WORK 16` (23:25Z), against 12.01 before S2918; where below 0.01 is a miss.
+- **Rejected**: changing the rule or the number for it: that a look reads too early is S2743's.
+- **Reopens**: the same command over whole known hours printing a number on the bad side of its look's line.

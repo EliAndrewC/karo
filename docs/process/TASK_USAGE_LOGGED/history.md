@@ -130,3 +130,12 @@
 - **Rejected**: any number of the answer for any file: it took reads from line 1 and numbers of other files for waits.
 - **Measurements**: `measurements/2026-12-30/s3151-line-ranges/results.md`, which also puts the figures of S3141 right.
 - **Reopens**: a look's miss on any of the three figures of the S3151 trigger.
+
+## S3060, the first look's follow-up to S3017, withdrawn with nothing changed (2026-12-30, standalone S3060, `ttt_told_one_way`)
+
+- **Weighed**: a further attempt at `ttt_told_one_way`, filed because look 1 at S3017 read its figure `unbroken` as 15.7%, above its line of 15.
+  **The cause**: a command that wrote no line was given all the seconds of its call.
+- **Taken**: withdrawn as already built: S3102, landed after that look, has each command write a line and tells a call by the part that ran. The look's own
+  window, 2026-12-30T05:10:50Z to 06:13:15Z, read again gives 4.3%, and up to 20:32Z 1.9%.
+- **Rejected**: a further change to the report: S3102 had taken the cause away.
+- **Reopens**: the figure above 15 over a window that begins after S3102 landed.

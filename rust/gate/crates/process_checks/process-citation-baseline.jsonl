@@ -53,7 +53,6 @@
 {"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"LOCKED","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"UNWRITTEN","kind":"rust","init":"4"}
 {"file":"rust/gate/crates/lane/src/segment/tree_hold.rs","name":"ORDINARY_HOLD","kind":"rust","init":"Duration::from_secs(5)"}
-{"file":"rust/gate/crates/lane/src/snapshot/red/stuck.rs","name":"MOST","kind":"rust","init":"8"}
 {"file":"rust/gate/crates/lane/src/wake.rs","name":"WAIT_POLL_S","kind":"rust","init":"5.0"}
 {"file":"rust/gate/crates/lane/src/wake.rs","name":"DEAD_GRACE_S","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/lane/src/wake.rs","name":"STALL_S","kind":"rust","init":"45.0 * 60.0"}
@@ -175,7 +174,6 @@
 {"file":"rust/guard/shared/src/builder_queue/policy/held.rs","name":"MOST","kind":"rust","init":"3"}
 {"file":"rust/guard/shared/src/builder_queue/policy/passed.rs","name":"NAMED","kind":"rust","init":"8"}
 {"file":"rust/guard/shared/src/builder_queue/policy/stopped.rs","name":"NEAR_WORDS","kind":"rust","init":"3"}
-{"file":"rust/guard/shared/src/builder_queue/repairs.rs","name":"NAMED","kind":"rust","init":"5"}
 {"file":"rust/guard/shared/src/checks.rs","name":"PARSES","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/shared/src/checks/handle.rs","name":"BATCHES_FRESH_S","kind":"rust","init":"7200.0"}
 {"file":"rust/guard/shared/src/checks/rounds/freeze.rs","name":"COUNTED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}

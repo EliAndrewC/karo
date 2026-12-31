@@ -130,3 +130,11 @@
   S2220's rejection of a hand-in that writes the report stands, as this one takes no field.
 - **Reopens**: a report placed that is another task's, or builders that go on looking at a report the hand-in said stands.
 - **Measurements**: `docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-29/s2767-hand-in-tail/results.md`.
+
+## S2773, the second look's follow-up to S2233, withdrawn with nothing changed (2026-12-29, standalone S2773)
+
+- **Weighed**: a further attempt at `written_with_hand_in`, filed because look 2 at S2233 counted 17 builders that sent their report's text again after a
+  hand-in refused or failed, where above 0 is a miss.
+- **Taken**: withdrawn as already built: S2543, landed 2026-12-28T22:18:28Z, mended it. 17 of 372 builders did so before that landing, 0 of 229 since.
+- **Rejected**: a further change to the form: all 17 came before S2543. That a look counts cases from before a later mend was S2976's.
+- **Reopens**: a report's text sent again after a refusal by a builder begun since S2543 landed.
