@@ -436,6 +436,7 @@ dependencies = [
  "karo_gate_process_checks",
  "karo_gate_review_ledger",
  "karo_gate_reviews",
+ "karo_gate_rustc_base",
  "karo_gate_task_add",
  "karo_gate_task_base",
  "karo_gate_task_brief",

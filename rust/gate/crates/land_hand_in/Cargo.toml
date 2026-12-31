@@ -19,6 +19,7 @@ karo_gate_land_run = { path = "../land_run" }
 karo_gate_plan = { path = "../plan" }
 karo_gate_plan_procedure = { path = "../plan_procedure" }
 karo_gate_reviews = { path = "../reviews" }
+karo_gate_rustc_base = { path = "../rustc_base" }
 karo_gate_review_ledger = { path = "../review_ledger" }
 karo_gate_task_add = { path = "../task_add" }
 karo_gate_task_base = { path = "../task_base" }

@@ -108,6 +108,17 @@ pub fn crates(root: &Path, named: &[String]) -> Vec<PathBuf> {
     found
 }
 
+// The crate directories under `rust/` whose last word is `name`, relative to `root`: what a bare `CRATE=<name>` may mean.
+#[must_use]
+pub fn bearing(root: &Path, name: &str) -> Vec<String> {
+    crates(root, &[])
+        .iter()
+        .filter_map(|m| m.parent())
+        .filter(|d| d.file_name().is_some_and(|n| n == name))
+        .map(|d| d.strip_prefix(root).unwrap_or(d).display().to_string())
+        .collect()
+}
+
 // Every `.rs` file under `dir`, added to `out`.
 pub fn rust_sources(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {

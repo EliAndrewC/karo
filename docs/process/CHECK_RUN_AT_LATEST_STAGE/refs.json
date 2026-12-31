@@ -55,6 +55,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
@@ -344,6 +348,14 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3297"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3298"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "462 T629"
     },
     {
@@ -517,6 +529,14 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S3297"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S3298"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",

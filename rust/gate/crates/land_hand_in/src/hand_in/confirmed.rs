@@ -28,6 +28,7 @@
 use std::path::{Path, PathBuf};
 
 use karo_gate_comments::comment_form::only::more_than;
+use karo_gate_rustc_base::bearing;
 use karo_gate_task_tree::builder_tree::GREENS;
 use karo_os::kept_build::LAUNCHER;
 use karo_project::build::Build;
@@ -83,10 +84,17 @@ fn greens(tree: &Path) -> Result<Vec<Green>, String> {
     Ok(text.lines().rev().filter_map(green).collect())
 }
 
-// A package as `CRATE=` may name it, from the root or a crate from `rust/`, as its directory from the root.
+// A package as `CRATE=` may name it, as its directory from the root: that directory, a crate from `rust/`, or the bare name one crate
+// there bears, which the Rust checks resolve the same way (`rustc/src/rustc/named.rs`).
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 fn named(tree: &Path, word: &str) -> String {
-    let word = word.trim_end_matches('/');
-    if word.starts_with("rust/") || tree.join(word).is_dir() {
+    let word = word.trim_end_matches("Cargo.toml").trim_end_matches('/');
+    if word.starts_with("rust/") || tree.join(word).join("Cargo.toml").is_file() {
+        return word.to_owned();
+    }
+    if let [only] = bearing(tree, word).as_slice() {
+        only.clone()
+    } else if tree.join(word).is_dir() {
         word.to_owned()
     } else {
         format!("rust/{word}")

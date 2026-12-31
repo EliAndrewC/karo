@@ -147,3 +147,11 @@
 - **Rejected**: asking it in `make builder-checks` too: the hand-in asks it minutes later, and the mend is one line.
 - **Reopens**: a change let into `develop` whose code no command of its project tested; or more than 3 lines a look added to `other` for files
   that were never code, each of them a builder stopped for nothing.
+
+## A hand-in reads a crate's short name as the Rust checks do (2026-12-31, S3298, `green_confirmed_at_hand_in`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: `builder-green.sh` records `CRATE=` as given, and `named()` in
+  `confirmed.rs` resolved it by a shorter rule than `rustc/src/rustc/named.rs`, so S3297's green `lane_tier land_filing` was refused.
+- **Taken**: both ask `bearing` of `karo_gate_rustc_base`.
+- **Rejected**: `builder-green.sh` recording resolved directories: it would give the script a third rule of resolution.
+- **Reopens**: a hand-in refused as no green over a crate that its tree's green names.

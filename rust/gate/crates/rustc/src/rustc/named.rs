@@ -5,6 +5,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use karo_gate_rustc_base::bearing;
+
 // Does `word` name a crate under `root` as given: a directory holding a `Cargo.toml`, or the manifest itself?
 fn stands(root: &Path, word: &str) -> bool {
     if word.ends_with("Cargo.toml") {
@@ -12,16 +14,6 @@ fn stands(root: &Path, word: &str) -> bool {
     } else {
         root.join(word).join("Cargo.toml").is_file()
     }
-}
-
-// The crate directories under `rust/` whose last word is `name`, relative to `root`.
-fn bearing(root: &Path, name: &str) -> Vec<String> {
-    super::crates(root, &[])
-        .iter()
-        .filter_map(|m| m.parent())
-        .filter(|d| d.file_name().is_some_and(|n| n == name))
-        .map(|d| d.strip_prefix(root).unwrap_or(d).display().to_string())
-        .collect()
 }
 
 // One word of a `--crate` value: itself where it stands, the one crate its bare name names, or the refusal with the fix.

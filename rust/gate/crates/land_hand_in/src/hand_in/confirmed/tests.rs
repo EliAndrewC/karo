@@ -156,6 +156,22 @@ fn a_crate_and_the_paths_shown_are_named_one_way() {
     let none = Path::new("/none");
     assert_eq!(named(none, "rust/a/"), "rust/a");
     assert_eq!(named(none, "guard"), "rust/guard");
+    // a bare name one crate bears is that crate, as the checks resolve it; one that two bear is left, and a root package stands first
+    let tree = TempDir::new("confirmed-named");
+    let root = tree.path();
+    for dir in [
+        "rust/gate/crates/lane_tier",
+        "rust/a/two",
+        "rust/b/two",
+        "rust/c/shop",
+        "shop",
+    ] {
+        put(root, &format!("{dir}/Cargo.toml"), "[package]\n");
+    }
+    assert_eq!(named(root, "lane_tier"), "rust/gate/crates/lane_tier");
+    assert_eq!(named(root, "rust/a/two/Cargo.toml"), "rust/a/two");
+    assert_eq!(named(root, "two"), "rust/two");
+    assert_eq!(named(root, "shop"), "shop");
     let paths: Vec<String> = (0..7).map(|n| format!("p{n}")).collect();
     assert_eq!(shown(&paths), "p0, p1, p2, p3, p4 (+2 more)");
 }
