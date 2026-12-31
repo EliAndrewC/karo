@@ -28,6 +28,8 @@ stub() { printf '#!/bin/sh\nexit 0\n' > "$1"; chmod +x "$1"; }
 for g in $GATES; do stub "$A/scripts/gates/$g.sh"; done
 for g in $OTHERS; do stub "$A/scripts/$g.sh"; done
 stub "$A/tests/hooks/parts.sh"; stub "$A/scripts/hooks/fx-hooks.sh"
+# the project's gates are on the roster by its settings' names: the tree's own reader, so that the names read are its own settings'
+mkdir -p "$A/scripts/hooks/lib" && printf '. "%s/scripts/hooks/lib/engines.sh"\n' "$ROOT" > "$A/scripts/hooks/lib/engines.sh"
 # the guard's binary is the real one, asked in the FIXTURE's tree (a suite's key is its own files' there); the gate's launcher does nothing
 BIN=$(KARO_SUITE_OTHER="$D/other-guard" KARO_GUARD_PRINT_FRESH=1 "$ROOT/scripts/hooks/karo-guard.sh" < /dev/null 2> "$D/guard-fresh")
 # no fresh binary, no fixture (451 T449): a wrapper exec'ing an empty path failed 14 cases for a cause none named

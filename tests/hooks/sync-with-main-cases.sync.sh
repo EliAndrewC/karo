@@ -569,7 +569,7 @@ grep -q '^1 1 layout coordinator$' "$glog" && yes_ || no_ "take_develop's layout
 grep -q '^1 1 pool index$' "$glog" && yes_ || no_ "the pool index was not asked: $(cat "$glog")"
 # each step's seconds, beside the trees: a start line, then its end with its seconds
 local steps="$D/main/.worktrees/.sync-in.steps.log"
-for s in setup fetch mirror take-main take-develop pool-index; do
+for s in setup fetch mirror take-main take-develop sync-in-targets; do
   grep -Eq " step=$s [0-9]+\.[0-9]{3}s\$" "$steps" 2>/dev/null && yes_ || no_ "no seconds for step $s: $(cat "$steps" 2>/dev/null)"
 done
 grep -Eq ' hook end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "no end line: $(cat "$steps" 2>/dev/null)"

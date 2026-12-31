@@ -258,7 +258,7 @@ fn guarded(
 ) -> crate::Reply {
     let tree = crate::codeid::gate_tree(root);
     let repo = tree.as_path();
-    if let Some(text) = via_make::refusal(procs, repo, "l7r.diagram.ci", "ci-status") {
+    if let Some(text) = via_make::refusal(procs, repo, "karo-gate ci", "ci-status") {
         return reply(String::new(), text, 2);
     }
     cli(args, root, specify)

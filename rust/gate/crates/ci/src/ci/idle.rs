@@ -70,7 +70,7 @@ pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {
 pub fn guarded(root: &Path, procs: &dyn karo_gate_core::via_make::Procs) -> Reply {
     let tree = crate::codeid::gate_tree(root);
     let refused =
-        karo_gate_core::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches");
+        karo_gate_core::via_make::refusal(procs, &tree, "karo-gate switches idle", "switches");
     let under = u8::from(idle_context(root, std::process::id(), &LiveTable));
     match refused {
         Some(stderr) => Reply {

@@ -406,7 +406,7 @@ D=$(topology lr)
   && echo 'def a(): return 7' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
 OUT=$(syncmain "$D" push); check "STAYS QUIET: the gated push lands" 0 $?
 OUT=$(syncmain "$D" sync-in); check "a sync-in" 0 $?
-case "$OUT" in *"pool index refresh failed"*) no_ "a sync-in asked for an index the project has none of: $OUT" ;; *) yes_ ;; esac
+case "$OUT" in *"failed in the clone"*|*"was read from"*) no_ "a sync-in asked for an index the project has none of: $OUT" ;; *) yes_ ;; esac
 OUT=$(syncmain "$D" render-sync); check "render-sync exits 0" 0 $?
 expect_out "has no target render-sync - nothing to draw"
 }

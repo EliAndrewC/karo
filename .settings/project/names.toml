@@ -164,6 +164,10 @@ page-check-agents = [
 ]
 # The gates of the project's own that its landing and push ask beside the tools', each a script of its `scripts/gates/`.
 push-gates = ["claims-gate.sh", "entry-gate.sh"]
+# The gates of the project's own that the push asks on the GATED route alone, where its delta changes what is drawn; the landing asks none.
+gated-route-gates = ["cohort-gate.sh"]
+# The project's make targets that a sync-in runs, each where the tree has it: what it derives for one tree and commits none of.
+sync-in-targets = ["pool-index-if-stale"]
 # The make targets that write the project's derived files, which the full gate's preflight runs after the tools' own.
 derived-targets = ["building-programs", "glossary"]
 # The Python package whose modules only make may start: one name, the first alone being read, or none.

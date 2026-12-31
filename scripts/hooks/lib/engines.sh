@@ -1,17 +1,50 @@
 #!/usr/bin/env bash
 # engines.sh - THE PROGRAMS AND NAMES THAT A PROJECT'S TABLES GIVE, for the shell (S3266, S3269, S3256): rows of
 # `.settings/project/names.toml`, `[engines]` its drawing engines, `<word> = "<folder> <package> <binary>"`. Sourced by the gate's launcher,
-# the review gate and the tool store's libraries. It starts no process: every call of the launcher asks it.
+# the review gate and the tool store's libraries, and by the push and the hook suites' run for the lists of `[lists]` (S3273). It starts no
+# process: every call of the launcher asks it.
 # TOOL_RECORD: a reader of names, run inside the scripts that ask it, which record their own runs
+
+# project_trees <tree>: PROJECT_TREES, where a name is looked for, in order
+project_trees() {
+  local own=${BASH_SOURCE[0]%/*}/../../.. clone= main=
+  [ ! -r "$own/clone" ] || read -r clone < "$own/clone"
+  [ ! -r "$own/main-checkout" ] || read -r main < "$own/main-checkout"
+  PROJECT_TREES=("$1" "$own" "$clone" "$main" "${main:+$main/.worktrees/coordinator}")
+}
+
+# project_list <tree> <key>: PROJECT_LIST, the quoted names of the list `<key> = [...]` of `[lists]`, on one line or several, comments left
+# out. It is that of the first of the trees that HAS THE KEY, so a project that gives none has the tools' own, as `list_or_own` reads it.
+# False where none has it, or the first that does never closes it: a caller that asks gates by it stops there, never reading it as empty.
+# PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+project_list() {
+  local at text line
+  PROJECT_LIST=()
+  project_trees "$1"
+  for at in "${PROJECT_TREES[@]}"; do
+    [ -n "$at" ] && [ -r "$at/.settings/project/names.toml" ] || continue
+    text=$'\n'$(< "$at/.settings/project/names.toml")
+    [[ $text == *$'\n[lists]\n'* ]] || continue
+    text=${text#*$'\n[lists]'}; text=${text%%$'\n['*}
+    [[ $text == *$'\n'"$2 = ["* ]] || continue
+    text=${text#*$'\n'"$2 = ["}
+    while IFS= read -r line; do
+      line=${line%%#*}
+      while [[ $line =~ ^[^]\"]*\"([^\"]*)\"(.*)$ ]]; do PROJECT_LIST+=("${BASH_REMATCH[1]}"); line=${BASH_REMATCH[2]}; done
+      [[ $line != *']'* ]] || return 0
+    done <<< "$text"
+    return 1
+  done
+  return 1
+}
 
 # project_row <table> <tree> <key> <value>: BASH_REMATCH of the first row `<key> = "<value>"` of the table, both regexes, the value's groups its
 # own; false where none matches. The first table of that name met is the list: <tree>'s, else that of the tree this file stands in, else (a
 # kept copy, which holds no settings) of the clone or checkout its build came from or that checkout's coordinator.
 project_row() {
-  local own=${BASH_SOURCE[0]%/*}/../../.. clone= main= at text row=$'\n'"$3 = \"$4\""
-  [ ! -r "$own/clone" ] || read -r clone < "$own/clone"
-  [ ! -r "$own/main-checkout" ] || read -r main < "$own/main-checkout"
-  for at in "$2" "$own" "$clone" "$main" "${main:+$main/.worktrees/coordinator}"; do
+  local at text row=$'\n'"$3 = \"$4\""
+  project_trees "$2"
+  for at in "${PROJECT_TREES[@]}"; do
     [ -n "$at" ] && [ -r "$at/.settings/project/names.toml" ] || continue
     text=$'\n'$(< "$at/.settings/project/names.toml")
     [[ $text == *$'\n['"$1"$']\n'* ]] || continue

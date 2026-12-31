@@ -357,6 +357,26 @@ fn a_gate_added_to_the_pushs_gates_array_is_a_landing_script() {
 
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
+fn a_gate_named_on_the_gated_routes_list_is_a_landing_script() {
+    // the push holds no gate's name, so one added to the settings alone would land with no entry asked
+    let dir = base("gates-named");
+    let names = ".settings/project/names.toml";
+    put(
+        &dir,
+        names,
+        "[lists]\ngated-route-gates = [\"a-gate.sh\"]\n",
+    );
+    commit(&dir);
+    put(
+        &dir,
+        names,
+        "[lists]\ngated-route-gates = [\n  \"a-gate.sh\",\n  \"new-gate.sh\",\n]\n",
+    );
+    assert_eq!(scripts_asked(&judged(&dir)), "scripts/gates/new-gate.sh");
+}
+
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
+#[test]
 fn a_script_called_by_its_callers_own_directory_is_a_landing_script() {
     // `"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"` is no path written `scripts/...`
     let dir = base("own-dir");

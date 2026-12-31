@@ -41,6 +41,7 @@ has_target() { grep -qsE "^$2[ ]*:" "$1/Makefile" "$1"/scripts/make/*.mk; }
 # edit (GUARD_EDIT_OK: comment only - gm-assistant's split-era copy has since diverged). CLONE_MAIN stays as the test seam.
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 . "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/branches.sh"; branch_names "$ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/engines.sh"   # project_list: the gates and targets the project names
 # THE MAIN CHECKOUT IS THE LAYOUT RESOLVER'S ANSWER (feature 463 T071, plan D2 and step 4's unit S0): `karo-gate layout main-checkout`,
 # asked in the tree, answers `/karo` for a tree under `/karo/.worktrees/` (476 T56: the old shape's clone under `.clones/`
 # gone, and with it the grandparent this once answered). One gate call a run: about 20-50 ms (2026-12-01).
@@ -428,8 +429,8 @@ sync_in() { # [--hook]
   pre=$(git rev-parse HEAD)
   take_develop
   drop_stubs "$pre"
-  step pool-index
-  clone_index_refresh
+  step sync-in-targets
+  clone_derived_refresh
   # No render pull-in anymore (GM 2026-07-22): its old rationale was that a clone's stale renders
   # would flow back into main via render-sync's copy - but render-sync no longer copies anything,
   # it REGENERATES main in place, so nothing flows clone -> main and the clone never needs main's
@@ -442,15 +443,18 @@ sync_in() { # [--hook]
   if [ -n "$staged" ]; then echo "sync-with-main: clone synced with develop (git)"; else echo "sync-with-main: clone synced with GitHub main (git)"; fi
 }
 
-# THE CLONE GETS ITS OWN POOL INDEX (GM 2026-08-27). pool/index.html is derived and gitignored, and
-# render-sync writes only main's - so a clone had none, and the GM could not use it as an index of
-# that clone's work in progress. Refreshed at each sync-in (`make pool-index` writes it by hand) through the skill's `pool-index-if-stale`, the Rust pool walk's index (feature 449 T220,
-# GUARD_EDIT_OK: a comment brought up to date, nothing loosened), which rewrites the page only when it differs, so a no-change
-# run writes nothing. Never fatal: a broken index must not stop a sync.
-clone_index_refresh() {
-  has_target "$ROOT" pool-index-if-stale || return 0   # a project with no maps has no index (S2936)
-  ( cd "$ROOT" && built_only_env && make --no-print-directory pool-index-if-stale ) \
-    || echo "sync-with-main: WARNING - pool index refresh failed in the clone (run: make pool-index)" >&2
+# WHAT THE PROJECT DERIVES FOR EACH TREE, `sync-in-targets` of its names (S3273), each run where the tree has the target. THE CLONE GETS ITS
+# OWN POOL INDEX by it (GM 2026-08-27): pool/index.html is derived and gitignored, and render-sync writes only main's - so a clone had none,
+# and the GM could not use it as an index of that clone's work in progress. The target rewrites only what differs, so a no-change run
+# writes nothing. Never fatal: a broken index must not stop a sync.
+clone_derived_refresh() {
+  local t
+  project_list "$ROOT" sync-in-targets || echo "sync-with-main: WARNING - no list sync-in-targets was read from .settings/project/names.toml" >&2
+  for t in "${PROJECT_LIST[@]}"; do
+    has_target "$ROOT" "$t" || continue   # a project with no maps has no index (S2936)
+    ( cd "$ROOT" && built_only_env && make --no-print-directory "$t" ) \
+      || echo "sync-with-main: WARNING - $t failed in the clone (run: make $t)" >&2
+  done
 }
 
 push_cmd() {
@@ -621,11 +625,17 @@ push_cmd() {
   # the landing cohort's gate on the gated route (feature 386: a DIRECT delta changes no map). SIDE BY SIDE, EVERY REFUSAL
   # REPORTED (feature 430 T04, D4; the GM 2026-10-26, item 4): one after another they cost their sum - 5.7 s, 2.3 s and 8.8 s
   # measured 2026-10-26 (each timed alone, `F430/request.md`) - and the first refusal hid the rest
-  local gates=(entry-gate claims-gate) gdir g failed=()
+  # GUARD_EDIT_OK: S3273 - the same three gates, their names read from the project's settings; an unread list stops the push
+  local gates=() gdir g failed=()
+  project_list "$ROOT" push-gates || die "no list push-gates was read from .settings/project/names.toml (absent, or never closed) - not pushing"
+  gates=("${PROJECT_LIST[@]%.sh}")
 # PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
-  [ "$route" = GATED ] && gates+=(cohort-gate)
+  if [ "$route" = GATED ]; then
+    project_list "$ROOT" gated-route-gates || die "no list gated-route-gates was read from .settings/project/names.toml (absent, or never closed) - not pushing"
+    gates+=("${PROJECT_LIST[@]%.sh}")
+  fi
   gdir=$(mktemp -d); GATE_SCRATCH=$gdir   # removed by backup_on_exit too, on an interrupt or a die (feature 449 T101)
-  # GUARD_EDIT_OK: S2936 - these three are the project's own: its tree's script is asked, and a project that has none owes it nothing
+  # GUARD_EDIT_OK: S2936 - these are the project's own: its tree's script is asked, and a project that has none owes it nothing
   # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
   local theirs=(); for g in "${gates[@]}"; do [ ! -f "$ROOT/scripts/gates/$g.sh" ] || theirs+=("$g"); done
   gates=("${theirs[@]}")

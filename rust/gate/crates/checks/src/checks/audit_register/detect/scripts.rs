@@ -1,13 +1,18 @@
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // The landing's scripts: every `scripts/<path>` that the landing's recipes and the push's own scripts name, and what each of those names in
-// its turn, to any depth. A script need not be written out to be found: a gate added to the push's `gates=(...)` array and a script called
+// its turn, to any depth. A script need not be written out to be found: a gate the project's names list for the push (`GATE_LISTS`), one
+// added to a shell array, and a script called
 // by its caller's own directory (`"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"`) are resolved too, since either would otherwise land with
 // no entry asked.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::{file_at, landing_recipes, makefile_at, LANDING_SCRIPTS};
+use super::{file_at, landing_recipes, makefile_at, step_names, LANDING_SCRIPTS};
+
+// The project's names, and the keys of the lists by which the push asks its gates (S3273), each a script of `scripts/gates/`.
+const NAMES: &str = ".settings/project/names.toml";
+const GATE_LISTS: [&str; 2] = ["push-gates =", "gated-route-gates ="];
 
 // The forms a shell script names its own directory by. The Makefile's recipes are read with no own directory: `$0` there is
 // the recipe's shell, no script's.
@@ -31,7 +36,7 @@ fn plain(word: &str) -> Option<&str> {
 }
 
 // The values each loop variable of `text` takes: `for V in a "b"` binds its plain words, `for V in "${A[@]}"` every plain word
-// an array `A=(...)` or `A+=(...)` of the same text holds (the push's `gates=(entry-gate claims-gate)`, `gates+=(cohort-gate)`).
+// an array `A=(...)` or `A+=(...)` of the same text holds (`gates=(a b)`, `gates+=(c)`).
 fn bindings(text: &str) -> BTreeMap<String, BTreeSet<String>> {
     let lines: Vec<&str> = text
         .lines()
@@ -174,6 +179,11 @@ fn script_names(text: &str, own: Option<&str>) -> BTreeSet<String> {
 // script names in its turn, each file read once.
 pub(super) fn landing_scripts(root: &Path, rev: Option<&str>) -> BTreeSet<String> {
     let mut out = script_names(&landing_recipes(&makefile_at(root, rev)), None);
+    let names = file_at(root, rev, NAMES);
+    for key in GATE_LISTS {
+        let gates = step_names(&names, key);
+        out.extend(gates.iter().map(|g| format!("scripts/gates/{g}")));
+    }
     let mut todo: Vec<String> = LANDING_SCRIPTS.iter().map(|s| (*s).to_owned()).collect();
     todo.extend(out.iter().cloned());
     let mut read = BTreeSet::new();
