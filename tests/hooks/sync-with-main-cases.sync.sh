@@ -432,8 +432,39 @@ s=$(date +%s); OUT=$(timeout 15 git ls-remote ssh://git@192.0.2.1/t11.git 2>&1);
 expect_out "no fixture may reach the network"
 }
 
-# the stub as `make task-add` writes it: the plan crate's TEMPLATE, its literals joined
-stub() { python3 -c 'import re,sys; s=open(sys.argv[1]).read(); b=s[s.index("pub const TEMPLATE: &str = concat!("):]; b=b[:b.index("\"#);")+3]; print("".join(a or q for a,q in re.findall(r"r#\"(.*?)\"#|\"([^\"]*)\"", b[b.index("(")+1:], re.S)).replace("{T}", sys.argv[2]), end="")' "$HERE/../../rust/gate/crates/plan/src/plan/template.rs" "$1"; }
+# stub <task>: the stub as `make task-add` wrote it until 2026-12-31, kept here word for word. Promotion runs develop's build over the
+# snapshot's suites, and that build does not know a wording the snapshot brings; one of an earlier day every later build knows
+# (`an_older_wording_is_never_changed` in `rust/gate/crates/plan/src/plan/template.rs`). So it is not read from today's TEMPLATE
+stub() { sed "s/{T}/$1/g" << 'STUB'
+### {T} (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### {T} Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for work that makes something faster its answers to the questions of docs/process/question-lists/speed-ups.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved in docs/process/<IDENT>/measurements/ or its feature's measurements/ (the push refuses one no entry names, 451 T320)>
+STUB
+}
 
 case_41() {  # 468 T74: not yet measured
 echo "41. both pulls of main drop a closed task's stale stub: the clone filed the task with its stub, main withdrew it (468 T74)"

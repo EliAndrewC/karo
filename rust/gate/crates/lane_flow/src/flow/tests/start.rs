@@ -90,6 +90,12 @@ fn made() -> TempDir {
     put(&root, &format!("{SPEC}/plan.md"), PLAN);
     put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
     put(&root, "a.txt", "a\n");
+    // what of the project is code and what is not, which every hand-in that confirms a green asks
+    put(
+        &root,
+        karo_project::build::FILE,
+        karo_project::testkit::BUILD,
+    );
     let month = format!("{}/2026-10.md", karo_records::ledger::folder::DIR);
     put(
         &root,

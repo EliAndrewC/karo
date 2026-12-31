@@ -19,6 +19,7 @@ T=$(mktemp -d); T=$(cd "$T" && pwd -P)
 cleanup() { local p; p=$(cat "$T/stall/pid" 2>/dev/null); [ -n "$p" ] && kill "$p" 2>/dev/null; rm -rf "$T"; }
 trap cleanup EXIT
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
+source "$HERE/makefile.sh"  # names_in_tests
 # PROCESS: GUARD_MESSAGE_TERSE.review_owed
 # this suite reads the log and not the words: a guard's wordings are reviewed as its own suite renders them (GUARD_MESSAGE_TERSE.review_owed),
 # so what these payloads render goes to a corpus of this run's own and never to the store `make guard-messages` judges
@@ -59,7 +60,9 @@ agent_in() { call Agent "$(jq -nc --arg t "$1" --arg p "$2" '{subagent_type: $t,
 g() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
 
 # the plain world: a repository of one commit, which is no session's tree
-R="$T/repo"; mkdir -p "$R"; g init -q "$R"; echo a > "$R/dirty.md"; g -C "$R" add -A; g -C "$R" commit -qm base; echo b >> "$R/dirty.md"
+R="$T/repo"; mkdir -p "$R"; g init -q "$R"; echo a > "$R/dirty.md"
+names_in_tests "$HERE/../.." "$R" || exit 1  # the reviews' names, which the guards read of the repository they are started in
+g -C "$R" add -A; g -C "$R" commit -qm base; echo b >> "$R/dirty.md"
 AT=$R
 
 echo "1. calls judged by their words alone"

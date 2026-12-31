@@ -276,8 +276,10 @@ fn a_fix_round_s_brief_refused_for_a_tree_waits_and_asks_again() {
 // The script the commands ask for the name of a branch, laid in the scratch tree `root`.
 fn reader_in(root: &std::path::Path) {
     std::fs::create_dir_all(root.join("scripts/hooks/lib")).unwrap();
-    let text = include_str!("../../../../../../scripts/hooks/lib/branches.sh");
-    karo_gate_core::write_executable(&root.join("scripts/hooks/lib/branches.sh"), text);
+    // read as the test runs: compiled in, it would be a file that the tools' own key has to name (`test-karo-gate.13.sh`)
+    let own = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let text = std::fs::read_to_string(own.join("scripts/hooks/lib/branches.sh")).unwrap();
+    karo_gate_core::write_executable(&root.join("scripts/hooks/lib/branches.sh"), &text);
 }
 
 // Catches a close-out that takes its base from a branch called `staging` in a project that calls it otherwise: the base would be empty, and
