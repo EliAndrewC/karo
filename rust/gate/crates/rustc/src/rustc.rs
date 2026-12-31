@@ -527,7 +527,12 @@ fn answer_wide(
     });
     let inputs = inputs.as_ref();
     // under `--own`, only the crates whose own files changed, not those built on them (`changed.rs`)
-    let (found, stood) = match changed::pick(world, cmd, inputs, found) {
+    let pick = || changed::pick(world, cmd, inputs, found);
+    let picked = match &world.own {
+        Some(_) => phase::stretch(world, "own-pick", &[], pick),
+        None => pick(),
+    };
+    let (found, stood) = match picked {
         Ok(picked) => {
             stdout.push_str(&picked.line);
             // a crate tested only for a file it reads is tried on the program that stands (`standing.rs`)

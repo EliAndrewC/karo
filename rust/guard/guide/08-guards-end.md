@@ -45,4 +45,4 @@ this `guide/` folder.
 |  | `escalation_hooks/woken.rs` (S1832) - what a hook's wake says, shown to the GM on the screen, and the line telling the session to say only what is news |
 |  | `escalation_hooks/owed/reads.rs` (S1549) - the git and transcript readings behind the prompt's owed lines, made by a detached run after each prompt and Stop and kept, so no prompt waits for them |  |
 |  | `rust/guard/shared/hooks/src/guards/listed_hooks.rs` (532 T21) - the guards a project hands over in `.settings/project/guards.toml`: each started at its event and answering by the hook protocol, one that gives no answer said and passed, a broken list refused |  |
-|  | `ttt_page_hooks` (S3116) - a model's Read, Grep or Bash read of a page under `karo-ttt-pages` refused with the `make ttt TEXT=` that prints it as text; a listing, a mention and the text files pass, `TTT_PAGE_OK` escapes; |
+|  | `ttt_page_hooks` (S3116) - a model's Read, Grep or Bash read of a page under `karo-ttt-pages` refused with the `make ttt TEXT=` or `make promotion-report TEXT=` that prints it as text; a listing, a mention and the text files pass, `TTT_PAGE_OK` escapes; |

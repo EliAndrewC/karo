@@ -86,6 +86,10 @@ fn the_revision_is_a_test_or_lint_run_s_alone_and_names_one() {
 #[test]
 fn a_crate_s_own_edit_tests_it_and_not_the_crate_built_on_it() {
     let (root, world) = based("own");
+    let world = world.map(|w| World {
+        unsaid: std::time::Duration::ZERO,
+        ..w
+    });
     std::fs::write(root.join("rust/a/src/lib.rs"), "pub fn moved() {}\n").unwrap();
     git(&root, &["commit", "-qam", "a moved"]);
     let done = answer(&world, "test", &[], false);
@@ -101,6 +105,9 @@ fn a_crate_s_own_edit_tests_it_and_not_the_crate_built_on_it() {
     let whole = world.map(|w| World { own: None, ..w });
     assert_eq!(answer(&whole, "test", &[], false).code, 0);
     assert_eq!(ran(&whole, before), ["b"]);
+    // the own run alone said how long it took to pick its crates
+    let picks = super::phases::phases(&root);
+    assert_eq!(picks.iter().filter(|p| p["step"] == "own-pick").count(), 1);
 }
 
 // Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.

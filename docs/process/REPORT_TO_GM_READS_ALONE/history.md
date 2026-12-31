@@ -32,3 +32,19 @@
 - **Rejected**: the rule told as if the tools held to it already: they take only the status line's template from the session, and none from a light
   tree (`rust/gate/crates/comments/src/comment_form/only.rs`). The card says so until S3358 lands.
 - **Reopens**: a change of wording alone that needed a build, after S3354 and S3355; or a template edit that put a wrong line before the GM.
+
+## The report on promotions takes its every word from two templates (2026-12-31, S3354, `reworded_without_build`)
+
+- **Weighed**: a first attempt at this report, and the first new one made under the rule of S3356; 502 T02 made the status line so. **The cause**: nothing
+  told where a promotion's time goes, though every step of it is in the event log already.
+- **Weighed**: one program for this report and `make ttt`, or two. The GM guessed that they would be separate, and one counts promotions where the other
+  counts tasks; what they do alike (a page's name and keeping, a time's words, a repair's calls told) is `make ttt`'s own code, called.
+- **Taken**: `make promotion-report`, with `.settings/promotion-report.html.jinja` for the page and `.settings/promotion-report.txt.jinja` for the text a
+  model reads. The program hands over named values and says nothing itself but its first figures. A template that does not read gives way to the last
+  that did, and the command says so; `CHECK=1` refuses it, for whoever edits one.
+- **Taken**: no test asserts a word of the two templates, so that a rewording has none to mend.
+- **Taken**: three stretches that no step told are logged from now on: `own-pick`, `suite-pick` and `suite-checks`.
+- **Rejected**: the four promotions of a kind worked out between two, as the first sketch did: each figure is of a promotion that ran, since it is told.
+- **Rejected**: that check as a step of `make builder-checks`: no template has yet been broken, and every builder would pay for it.
+- **Rejected**: the slowest cases of a suite, which no log keeps: S3366.
+- **Reopens**: a rewording of it that needed a build; or a second report whose code repeats this one's, 534 T09's on validation being the next.

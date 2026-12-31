@@ -16,7 +16,7 @@
 //
 // - `reach-pick` (`reaching.rs`: which tests a change reaches), `lock-wait` (`runlock.rs`: another run's hold of the target directory)
 //   `kept-read` (`kept.rs`: every source hashed for the kept keys, which a run that picked its tests did at its pick) and `unwired`
-//   (`unwired.rs`: the crates searched for a file that no `mod` line names): what a run
+//   (`unwired.rs`: the crates searched for a file that no `mod` line names) and, under `--own` alone, `own-pick` (`changed.rs`): what a run
 //   does before its first build is told; and at a run's two ends `shared-began` (`given_back.rs`), `times-back` and `times-kept`
 //   (`kept/same_code.rs`) and `cache-stop` (`shared.rs`). Each is written only from [`UNSAID`] on, with its processor seconds, `cpu`. Booked to no category, so their seconds stay their run's.
 //   They may overlap the lines of the checks that compile nothing, which run beside the pick. WHY: with no line of theirs, a builder's checks

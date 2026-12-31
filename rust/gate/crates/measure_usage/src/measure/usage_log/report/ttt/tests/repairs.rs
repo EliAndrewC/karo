@@ -1,0 +1,50 @@
+// The builder of a promotion's repair, as `make promotion-report` has it told.
+
+use super::*;
+
+// Would catch a repair not found by its id, one told that no log holds, and steps that lose the time, the turns or the parts of the task's report.
+// Asserts TASK_USAGE_LOGGED.ttt_shows_where_time_goes.
+#[test]
+fn a_repair_is_told_by_the_steps_of_a_task() {
+    let w = World::new(
+        &["T1"],
+        &[line_of(NOW - 700, "main", &["r1"], 3.5, 1_500_000)],
+    );
+    w.transcript(
+        "s1.jsonl",
+        &known_case().replace("BUILDER-BRIEF 494 T1", "BUILDER-BRIEF main r1"),
+    );
+    put(&w.common().join("karo-events/494.jsonl"), &steps_of_it());
+    let [root, home] = ["root", "home"].map(|d| w.dir.join(d));
+    let of = |ids: &[&str]| {
+        let ids: Vec<String> = ids.iter().map(|i| (*i).to_owned()).collect();
+        repairs(
+            &root,
+            &w.common(),
+            &home,
+            &ids,
+            float(i64::try_from(T0).unwrap()),
+        )
+    };
+    assert!(of(&[]).is_empty() && of(&["r2"]).is_empty());
+    let got = of(&["r1", "r2"]);
+    assert_eq!(
+        (got.len(), got[0].id.as_str(), got[0].turns, got[0].tokens),
+        (1, "r1", 9, 3_000_000)
+    );
+    let steps = &got[0].steps;
+    assert_eq!(
+        (&steps[0]["name"], &steps[0]["secs"], &steps[0]["turns"]),
+        (
+            &json!("reading the task and the code"),
+            &json!(18.0),
+            &json!(3)
+        )
+    );
+    let all: f64 = steps.iter().filter_map(|s| s["secs"].as_f64()).sum();
+    assert!((all - 150.0).abs() < 0.01, "{steps:?}");
+    assert_eq!(
+        steps[0]["rows"][0],
+        json!({"name": "reading and searching files", "secs": 9.0})
+    );
+}

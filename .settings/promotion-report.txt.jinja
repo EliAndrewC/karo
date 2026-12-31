@@ -1,0 +1,67 @@
+{# THE SHORT TEXT OF `make promotion-report` (S3354), which a model reads with TEXT=, and whose lines above the first empty one the command prints.
+   A change here builds nothing; `make promotion-report CHECK=1` says whether it reads. The names it can use are listed in promotion-report.html.jinja.
+   Of a check's steps the `most` longest of `least` seconds or more stand here, and those that failed, and of the suites with a slow run the `longs`
+   slowest; the page has every one. #}
+{% set least = 30 %}
+{% set most = 6 %}
+{% set longs = 15 %}
+{% macro name(s) %}{{ s.kind }}{% if s.name %} {{ s.name }}{% endif %}{% endmacro %}
+Promotions {{ from|date }} to {{ to|date }}: {{ count }} reached develop, {{ sum|clock }} in all; {{ idle.secs|clock }} idle with a change ready ({{ idle.count }} stretches)
+{% for k in kinds if k.count %}
+{{ "with a problem" if k.problem else "without a problem" }}, {{ k.count }}: 10th percentile {{ k.rows[0].p10|clock }}, middle {{ k.rows[0].p50|clock }}, 90th {{ k.rows[0].p90|clock }}, longest {{ k.rows[0].max|clock }}, sum {{ k.rows[0].sum|clock }}
+{% endfor %}
+{% if open %}
+not on develop by the end, so in no figure: {% for o in open %}{{ o.id }}{{ "" if loop.last else ", " }}{% endfor %}
+
+{% endif %}
+
+PARTS: part | p10 | middle | p90 | longest | promotions | sum. setup: before the first check; red, wait: until the checks ran again, until a repair builder started; builder: that builder; move: onto develop
+{% for k in kinds if k.count %}
+{{ "with a problem" if k.problem else "without a problem" }}
+{% for r in k.rows %}
+{{ name(r) }} | {{ r.p10|clock }} | {{ r.p50|clock }} | {{ r.p90|clock }} | {{ r.max|clock }} | {{ r.count }} | {{ r.sum|clock }}
+{% endfor %}
+{% endfor %}
+
+STANDS OUT
+checks one after another: {{ together.secs|clock }} in {{ together.runs }} runs; side by side at least {{ together.longest|clock }}, so at most {{ together.saved|clock }} saved
+compiles with nothing to do: {{ nothing.count }}, {{ nothing.sum|clock }}, longest {{ (nothing.max or 0)|clock }}
+crates compiled again of the same code: {% for u in twice %}{{ u.count|int }} {{ {"own": "promotion's own tree had made before (needless)", "other": "that another tree had made before (needless)", "needed": "whose library had changed (needed)"}[u.kind] }}, {{ u.secs|clock }}{{ "" if loop.last else "; " }}{% endfor %}
+
+suites and test programs run again in a promotion where they had passed (the logs do not say whether their code had changed): {{ rerun.count }}, {{ rerun.secs|clock }} added up{% if rerun.each %}; most: {% for r in rerun.each[:most] %}{{ name(r) }} {{ r.count }}x {{ r.secs|clock }}{{ "" if loop.last else ", " }}{% endfor %}{% endif %}
+
+one step by itself inside a check: {{ alone.sums.secs|clock }} in {{ alone.sums.count }} checks; beside the others at most {{ alone.sums.saved|clock }} saved (what was ready is not logged)
+{% for a in alone.each[:most] %}
+  {{ a.id }} {{ a.check }} at {{ a.from|utc }}: {{ a.saved|clock }} of {{ a.whole|clock }}, longest {{ name(a) }} {{ a.most|clock }}
+{% endfor %}
+
+{{ long|length }} suites, test programs and compiles had a run {{ long_times|int }} times their own middle or more{% if long|length > longs %}, the longest {{ longs }}{% endif %}: name | longest | middle | such runs of all
+{% for l in long[:longs] %}
+{{ name(l) }} | {{ l.secs|clock }} at {{ l.each[0].from|utc }}{{ ", failed" if l.each[0].failed else "" }} | {{ l.middle|clock }} | {{ l.each|length }} of {{ l.runs }}
+{% endfor %}
+
+STEP BY STEP. Of each check, its {{ most }} longest steps of {{ least }} s and more, and the first {{ most }} that failed; all are on the page. beside: steps that ran at the same time; t: turns of the model
+{% for p in told %}
+
+{{ p.id }}: {{ p.secs|clock }}, {{ p.ranks|join("+") }} {{ "with" if p.problem else "without" }} a problem, {{ p.changes }} change{{ "" if p.changes == 1 else "s" }}, {{ p.runs }} check run{{ "" if p.runs == 1 else "s" }}{% if p.repairs %}, repair {{ p.repairs|join(", ") }}{% if p.model_told %}: {{ p.turns }} turns, {{ (p.tokens / 1000000)|round(2) }}M tokens{% endif %}{% else %}, no model{% endif %}
+
+{% for q in p.parts %}
+{{ q.from|utc }} {{ q.secs|clock }} {{ name(q) }}{{ " RED" if q.code else "" }}{% if q.steps %} (steps cover {{ q.covered|clock }}){% endif %}
+
+{% for b in q.bare %}
+  UNCOVERED {{ b.secs|clock }} from {{ b.from|utc }}, after {{ name(b.after) if b.after else "its start" }}, before {{ name(b.before) if b.before else "its end" }}
+{% endfor %}
+{% set failed = q.steps|selectattr("failed")|list %}
+{% set big = q.steps|rejectattr("failed")|rejectattr("over")|selectattr("secs", "ge", least)|sort(attribute="secs", reverse=true)|list %}
+{% for s in failed[:most] + big[:most] %}
+  {{ s.from|utc }} {{ s.secs|clock }} {{ name(s) }}{% if s.compiled is not none %} {{ s.compiled }} compiled{% endif %}{{ " FAILED" if s.failed else "" }}{% if s.beside %}, {{ s.beside|length }} beside{% endif %}{% if s.slowest %}, slowest {{ s.slowest }}{% endif %}
+
+{% endfor %}
+{% if failed|length > most or big|length > most %}
+  ({{ [failed|length - most, 0]|max + [big|length - most, 0]|max }} more)
+{% endif %}
+{% for s in q.model if s.secs >= least %}
+  {{ s.from|utc }} {{ s.secs|clock }} {{ s.name }}, {{ s.turns }}t
+{% endfor %}
+{% endfor %}
+{% endfor %}

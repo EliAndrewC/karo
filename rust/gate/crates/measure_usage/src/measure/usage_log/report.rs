@@ -47,6 +47,7 @@ mod hand_ins;
 mod held;
 pub mod high_effort;
 mod memory;
+pub mod promotions;
 pub mod rate;
 mod seen;
 pub mod spend;

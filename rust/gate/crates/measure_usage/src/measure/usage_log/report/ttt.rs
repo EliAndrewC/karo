@@ -36,6 +36,7 @@ use crate::Reply;
 use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
 use names::Waits;
+pub(super) use repair::{repairs, Repaired};
 pub use steps::Again;
 use steps::{Built, Steps};
 use story::{Answers, Stretch};
@@ -46,9 +47,10 @@ mod given;
 mod look;
 mod machine;
 mod names;
-mod page;
+pub(super) mod page;
 mod parts;
 mod places;
+mod repair;
 mod script;
 mod short;
 mod steps;
@@ -125,7 +127,7 @@ fn count(n: u64) -> f64 {
 }
 
 // Seconds as a reader says them; under a minute to the tenth.
-fn clock(s: f64) -> String {
+pub(super) fn clock(s: f64) -> String {
     if s < 59.95 {
         return format!("{} s", fixed(s, 1));
     }

@@ -173,18 +173,26 @@ fn made(at: &Path, text: &str) -> std::io::Result<bool> {
 // `name`, or `name-2` and on where another report has it already; one that stands with this very report is given as it is.
 // PROCESS: TASK_USAGE_LOGGED.ttt_page_never_written_over
 pub fn write(dir: &Path, name: &str, text: &str, look: &Look) -> Result<(PathBuf, String), String> {
+    put(dir, name, (&html(text, look), text))
+}
+
+// [`write`] of a `page` made already, `text` the form of it that a model reads.
+pub fn put(
+    dir: &Path,
+    name: &str,
+    (page, text): (&str, &str),
+) -> Result<(PathBuf, String), String> {
     let failed = |e: std::io::Error| format!("{}: {e}", dir.display());
     std::fs::create_dir_all(dir).map_err(failed)?;
-    let page = html(text, look);
     let (mut n, mut own) = (1, name.to_owned());
     let at = loop {
         let [at, source] = [".html", SOURCE].map(|end| dir.join(format!("{own}{end}")));
-        if made(&at, &page).map_err(failed)? {
+        if made(&at, page).map_err(failed)? {
             std::fs::write(source, text).map_err(failed)?;
             break at;
         }
         let holds = |at: &Path, text: &str| std::fs::read(at).is_ok_and(|t| t == text.as_bytes());
-        if holds(&at, &page) && holds(&source, text) {
+        if holds(&at, page) && holds(&source, text) {
             break at;
         }
         n += 1;

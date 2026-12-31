@@ -54,6 +54,9 @@ never taking the setting as unset.
 - `status-line.jinja` - the status line's format: a Jinja template holding its every word, over the fields `karo-gate lane segment` fills
   (`rust/gate/crates/lane/src/segment/format.rs`). The coordinating session edits it directly, no Rust; `make status-line DRAFT=<file>`
   tries a draft.
+- `promotion-report.html.jinja`, `promotion-report.txt.jinja` - `make promotion-report`'s page and its short text for a model: every word, the order and
+  the look, over the fields `rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs` fills. Edited directly, no build;
+  `make promotion-report CHECK=1` says whether they read.
 - `step-back.toml` - the hourly step-back checkpoint, `off` to suspend it (`make step-back-off`, `make step-back-on`).
   Its place - never moved: an on/off switch, set on the GM's word and unmoved since 2026-10-21.
 Lists that stood here are beside the tools that read them, under `rust/gate/crates/` but for the last: in `checks/`, `builder-steps.json`

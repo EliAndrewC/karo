@@ -58,6 +58,27 @@ fn a_command_that_shows_a_page_is_told_with_its_name() {
     assert_eq!(shows("cat a.html", d).as_deref(), Some("a"));
 }
 
+// Catches a page of promotions sent to the command of the tasks, which knows no such page.
+// Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
+#[test]
+fn a_page_of_promotions_is_sent_to_its_own_command() {
+    let path = format!("/karo/.git/karo-ttt-pages/promotions-{NAME}.html");
+    let got = ask("Read", &json!({"file_path": path}));
+    assert!(
+        refused(
+            &got,
+            &format!("make promotion-report TEXT=promotions-{NAME}\n")
+        ) && !refused(&got, "make ttt")
+    );
+    let several = ask(
+        "Bash",
+        &json!({"command": "cat /karo/.git/karo-ttt-pages/*.html"}),
+    );
+    assert!(
+        refused(&several, "make ttt TEXT=<") && refused(&several, "make promotion-report TEXT=<")
+    );
+}
+
 // Catches a refusal of correct work: a listing, a size, a mention, the text files, a note or a script that only holds the path.
 // Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
 #[test]

@@ -1,0 +1,153 @@
+{# THE PAGE OF `make promotion-report` (S3354): its every word, order, table and color. A change here builds nothing; it shows on the next page made in
+   the tree that holds it. `make promotion-report CHECK=1` says at once whether it reads. A file that does not read gives way to the last one that did.
+
+   Jinja: {{ "{{ value }}" }}, {{ "{% if %}, {% for %}, {% set %}, {% macro %}" }}. Filters of ours: `clock` (2 min 5 s), `band` (1 to 6, a time's color), `utc` (01:02:03),
+   `date` (2026-12-31T01:02:03Z). Every time is in seconds. What there is:
+     from, to, count, sum, bare_limit, long_times, long_secs
+     kinds: problem, count, rows (kind, name, count, sum, p10, p50, p90, max)
+     idle: secs, count      open: id, from      together: runs, secs, longest, saved
+     rerun: count, secs, each (kind, name, count, secs)      alone: least, sums (count, secs, saved), each (id, check, from, secs, saved, whole, kind, name, most)
+     twice: kind (own, other, needed), count, secs      nothing: a row as of kinds
+     long: kind, name, secs, middle, runs, each (from, secs, failed)
+     told: id, ranks, problem, from, to, secs, changes, runs, red, repairs, turns, tokens, model_told, together, sum, parts
+       parts: kind, name, from, secs, code, try, covered, unnamed, bare (from, secs, after, before), model, steps
+         steps: kind, name, names, from, secs, count, code, failed, over (its span holds other steps), beside, compiled, crates, units (crate, kind, secs, why), git, hits, misses, libraries, log, slowest,
+           again (as twice, a count and its seconds of each of the three)
+         model, a step of a repair's builder: from, secs, name, turns, compiles, tests, rows and beside (name, secs) #}
+{% set ranks = {"p10": "10th percentile", "p50": "middle", "p90": "90th percentile", "max": "longest"} %}
+{% set checks = {"builder-steps": "looking whether a rule for builders stops promotions", "rust-changed": "testing the changed Rust code",
+  "hooks-changed": "testing the changed guards and scripts"} %}
+{% set steps = {"build": "compiling", "test": "running the tests of", "test-standing": "running tests already compiled of", "suite": "test suite",
+  "own-pick": "working out which changed crates to test", "suite-pick": "working out which test suites to run",
+  "suite-checks": "checking the scripts after the test suites",
+  "slot-tell": "looking whether a crate must be compiled", "slot-wait": "waiting for a turn to compile", "lock-wait": "waiting for another compile in the same folder",
+  "kept-read": "looking which crates' tests passed before", "times-back": "restoring the compiled files' timestamps",
+  "times-kept": "saving the compiled files' timestamps", "unwired": "looking for Rust files that nothing uses",
+  "shared-fill": "from the first compile until every library stood in the shared compile cache",
+  "shared-build": "from the opening of the shared compile cache to its closing",
+  "shared-began": "clearing libraries made outside the shared compile cache", "shared-back": "putting back the shared cache's libraries",
+  "cache-stop": "stopping the shared compile cache", "guard-cases": "running the guards' test cases", "tool-build": "building our own tools"} %}
+{% set parts = {"setup": "getting ready: the code fetched, the first check started", "red": "after the red check, before the checks ran again",
+  "wait": "waiting for a repair builder to start", "builder": "the repair builder at work", "move": "putting it onto develop"} %}
+{% set again = {"own": "and the tree that checks promotions had made them before from the same libraries, so needlessly",
+  "other": "and another tree had made them before from the same libraries, so needlessly", "needed": "since a library that they use had changed, so needed"} %}
+{% macro t(s) %}<span class="t t{{ s|band }}">{{ s|clock }}</span>{% endmacro %}
+{% macro step(s) %}{% if s.kind == "test" and not s.name %}running crates' tests{% else %}{{ steps[s.kind] or s.kind }}{% endif %}{% if s.name %} <code>{{ s.name }}</code>{% endif %}{% endmacro %}
+{% macro part(p) %}{% if p.kind == "check" %}{{ checks[p.name] or p.name }}{% elif p.kind == "check again" %}{{ checks[p.name] or p.name }}, run again{% elif p.kind == "whole" %}<b>the whole promotion</b>{% else %}{{ parts[p.kind] }}{% endif %}{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How long each promotion took</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; font: 15px/1.5 system-ui, sans-serif;
+    color: light-dark(#1f2328, #e6e6e6); background: light-dark(#fff, #16181c); }
+  a { color: light-dark(#0550ae, #82b7ff); }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid #8886; padding: 3px 10px; text-align: left; }
+  code { font: 0.88em/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; padding: 0.15em 0.4em; border-radius: 5px;
+    background: light-dark(#eceef1, #2f343c); }
+  details > summary { cursor: pointer; }
+  details { margin: 3px 0; }
+  .in { margin-left: 26px; }
+  .at { color: light-dark(#6a6a6a, #9c9c9c); }
+  .bad { color: light-dark(#a01414, #ffaca6); font-weight: 600; }
+  .t { white-space: nowrap; }
+  .t1 { color: light-dark(#6a6a6a, #9c9c9c); }
+  .t2 { color: light-dark(#1c67ab, #74b4f2); }
+  .t3 { font-weight: 600; color: light-dark(#7a2fb5, #d3a6ff); }
+  .t4 { font-weight: 800; color: light-dark(#8f4c00, #ffb454); }
+  .t5, .t6 { font-weight: 800; color: light-dark(#a01414, #ffaca6); background: light-dark(#ffe3df, #571d1a); padding: 0 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>How long each promotion took, {{ from|date }} to {{ to|date }}</h1>
+<p>A promotion takes the finished work that has gathered on <code>staging</code>, checks it, and puts it onto <code>develop</code>. Its time runs from the moment
+the work was taken to the moment <code>develop</code> held it. All times of day are UTC.</p>
+<p>{{ count }} promotions reached <code>develop</code>, {{ sum|clock }} added up. For {{ t(idle.secs) }}, in {{ idle.count }} stretches, a change was ready and no promotion was running; a change
+counts as ready from the time it was committed.
+{% if open %}<br>Begun and not on <code>develop</code> by the end of this report, so in no figure: {% for o in open %}<code>{{ o.id }}</code>{{ "." if loop.last else ", " }}{% endfor %}{% endif %}</p>
+{% for k in kinds %}
+<h2>{{ k.count }} promotions {{ "with a problem: a check was red, or a repair was made" if k.problem else "without a problem" }}</h2>
+{% if k.count %}
+<table>
+<tr><th>each promotion</th>{% for r in ["p10", "p50", "p90", "max"] %}<th>{{ ranks[r] }}</th>{% endfor %}<th>promotions that had it</th><th>added up</th></tr>
+{% for r in k.rows %}
+<tr><td>{{ part(r) }}</td><td>{{ t(r.p10) }}</td><td>{{ t(r.p50) }}</td><td>{{ t(r.p90) }}</td><td>{{ t(r.max) }}</td><td>{{ r.count }}</td><td>{{ r.sum|clock }}</td></tr>
+{% endfor %}
+</table>
+<p>Each row is ranked by itself, over the promotions that had it, so the times of a column do not add up. In the last column they do: every row under the first adds up to the first.</p>
+{% endif %}
+{% endfor %}
+<h2>What stands out, over all {{ count }}</h2>
+<ul>
+<li><b>Checks that ran one after another.</b> The checks took {{ t(together.secs) }} in {{ together.runs }} runs. Side by side, at the same speed, they would have taken
+no less than {{ t(together.longest) }}: that saves {{ t(together.saved) }} at most.</li>
+<li><b>Compiles that found nothing to do:</b> {{ nothing.count }}, {{ t(nothing.sum) }} added up{% if nothing.count %}, the longest {{ t(nothing.max) }}{% endif %}.</li>
+{% for u in twice %}
+<li><b>Crates compiled again though their own code was the same,</b> {{ again[u.kind] }}: {{ u.count|int }}, {{ t(u.secs) }} added up.</li>
+{% endfor %}
+<li><b>Test suites and test programs run again in a promotion where they had passed:</b> {{ rerun.count }}, {{ t(rerun.secs) }} added up, though many ran side by side.
+The logs do not say whether the code had changed between, as a repair changes some, so this is the most that was run for nothing.
+{% if rerun.each %}<details><summary>each, the costliest first</summary><ul>
+{% for r in rerun.each %}<li>{{ t(r.secs) }}: {{ step(r) }}, {{ r.count }} time{{ "" if r.count == 1 else "s" }}</li>
+{% endfor %}</ul></details>{% endif %}</li>
+<li><b>One step running by itself inside a check:</b> {{ t(alone.sums.secs) }} added up, in {{ alone.sums.count }} checks. Beside the others, at the same speed, it would have saved
+{{ t(alone.sums.saved) }} at most: a check takes no less than its longest step. The logs do not say whether anything else was ready to run, and a compile by itself may use many processors.
+{% if alone.each %}<details><summary>the {{ alone.each|length }} checks where it would save {{ alone.least|int }} s or more</summary><ul>
+{% for a in alone.each %}<li>{{ t(a.saved) }} of {{ a.whole|clock }}: <code>{{ a.id }}</code>, {{ checks[a.check] or a.check }}, begun at {{ a.from|utc }}; longest by itself, {{ a.most|clock }}: {{ step(a) }}</li>
+{% endfor %}</ul></details>{% endif %}</li>
+<li><b>Test suites, test programs and compiles that once took at least {{ long_times|int }} times their own middle time, and {{ long_secs|int }} s or more:</b> {{ long|length }}.
+{% if long %}<details open><summary>each, with its longest run</summary><ul>
+{% for l in long %}<li><details><summary>{{ t(l.secs) }}: {{ step(l) }}, whose middle time is {{ l.middle|clock }}; {{ l.each|length }} of its {{ l.runs }} runs took so long</summary><ul>
+{% for r in l.each %}<li>{{ t(r.secs) }}, begun at {{ r.from|utc }}{% if r.failed %} <span class="bad">(it failed)</span>{% endif %}</li>
+{% endfor %}</ul></details></li>
+{% endfor %}</ul></details>{% endif %}</li>
+</ul>
+{% for p in told %}
+<h2 id="{{ p.id }}">{{ t(p.secs) }}: {{ p.id }}, {% for r in p.ranks %}{% if not loop.first %}{{ " and " if loop.last else ", " }}{% endif %}{{ ranks[r] }}{% endfor %} of those {{ "with" if p.problem else "without" }} a problem</h2>
+<p>{{ p.changes }} change{{ "" if p.changes == 1 else "s" }}, from {{ p.from|utc }} to {{ p.to|utc }}.
+{% if p.red %}{{ "Red: " }}{% for r in p.red %}{{ checks[r] or r }}{{ ". " if loop.last else "; " }}{% endfor %}{% endif %}
+{% if p.repairs %}Repaired by {{ p.repairs|join(", ") }}{% if p.model_told %}: {{ p.turns }} turns of the model, {{ (p.tokens / 1000000)|round(2) }} million tokens{% else %}, which the usage log does not hold yet{% endif %}.
+{% else %}No model worked on it.{% endif %} 
+{% if p.together.saved >= 1 %}Its checks side by side would have saved {{ t(p.together.saved) }} at most.{% endif %}</p>
+{% for q in p.parts %}
+{% if q.steps or q.model or q.bare %}
+<details><summary><span class="at">{{ q.from|utc }}</span> {{ t(q.secs) }}: {{ part(q) }}{% if q.try > 1 %}, run {{ q.try }}{% endif %}{% if q.code %} <span class="bad">(red)</span>{% endif %}</summary>
+<div class="in">
+{% for b in q.bare %}
+<p class="bad">Not covered by any step: {{ t(b.secs) }} from {{ b.from|utc }}, {% if b.after %}after {{ step(b.after) }}{% else %}from its start{% endif %}, {% if b.before %}before {{ step(b.before) }}{% else %}to its end{% endif %}.</p>
+{% endfor %}
+{% if q.steps %}<p>Its steps cover {{ q.covered|clock }}; {{ q.unnamed|clock }} no step covers. Steps that ran side by side do not add up to it.</p>{% endif %}
+{% for s in q.steps %}
+<details><summary><span class="at">{{ s.from|utc }}</span> {{ t(s.secs) }}: {{ step(s) }}{% if s.count > 1 %}, {{ s.count }} times{% elif s.kind == "build" %}{% if not s.name %} {{ s.crates }} crates{% endif %}{% if s.compiled == 0 %} (nothing had changed){% endif %}{% endif %}{% if s.failed %} <span class="bad">(failed)</span>{% endif %}</summary>
+<ul class="in">
+{% if s.compiled %}<li>{{ s.compiled }} crates compiled, with the libraries they use:<ul>{% for u in s.units %}<li>{% if u.secs %}{{ t(u.secs) }}: {% endif %}<code>{{ u.crate }}</code>{{ " (tests)" if "test" in u.kind }}</li>{% endfor %}</ul></li>{% endif %}
+{% if s.hits is not none %}<li>taken ready-made from the shared cache: {{ s.hits }}; compiled, not being in it: {{ s.misses }}</li>{% endif %}
+{% if s.libraries is not none %}<li>{{ s.libraries }} of our libraries are kept ready there for the builders</li>{% endif %}
+
+{% if s.slowest %}<li>its slowest tests: {{ s.slowest }}</li>{% endif %}
+{% if s.again %}{% for kind in ["own", "other", "needed"] %}{% if s.again[loop.index0][0] %}<li>{{ s.again[loop.index0][0] }} crates compiled again though their own code was the same, {{ again[kind] }}: {{ t(s.again[loop.index0][1]) }}</li>{% endif %}{% endfor %}{% endif %}
+
+{% if s.git %}<li>started <code>git</code> {{ s.git }} time{{ "" if s.git == 1 else "s" }}</li>{% endif %}
+{% if s.log %}<li>what it printed: <code>{{ s.log }}</code></li>{% endif %}
+{% if s.beside %}<li>beside it ran {{ s.beside|length }} step{{ "" if s.beside|length == 1 else "s" }}: {% for kind, each in s.beside|groupby("kind") %}{{ steps[kind] or kind }}{% for n in each|map(attribute="name")|unique if n %} <code>{{ n }}</code>{% endfor %}{{ "" if loop.last else "; " }}{% endfor %}</li>
+{% elif s.over %}<li>the compiles and tests of that time are steps of their own on this page</li>
+{% elif s.count > 1 and s.names[0] %}<li>of {% for n in s.names %}<code>{{ n }}</code>{{ "" if loop.last else ", " }}{% endfor %}</li>
+{% elif s.count == 1 %}<li>nothing ran beside it</li>{% endif %}
+</ul></details>
+{% endfor %}
+{% for s in q.model %}
+<details><summary><span class="at">{{ s.from|utc }}</span> {{ t(s.secs) }}: {{ s.name }}{% if s.turns %}, {{ s.turns }} turn{{ "" if s.turns == 1 else "s" }}{% endif %}{% if s.compiles %}, {{ s.compiles }} compile{{ "" if s.compiles == 1 else "s" }}{% endif %}{% if s.tests %}, {{ s.tests }} test run{{ "" if s.tests == 1 else "s" }}{% endif %}</summary>
+<ul class="in">{% for r in s.rows %}<li>{{ t(r.secs) }}: {{ r.name }}</li>{% endfor %}
+{% for r in s.beside %}<li>beside it, {{ t(r.secs) }}: {{ r.name }}</li>{% endfor %}</ul></details>
+{% endfor %}
+</div></details>
+{% else %}
+<p style="margin: 3px 0 3px 16px"><span class="at">{{ q.from|utc }}</span> {{ t(q.secs) }}: {{ part(q) }}{% if q.code %} <span class="bad">(red)</span>{% endif %}</p>
+{% endif %}
+{% endfor %}
+{% endfor %}
+</body>
+</html>

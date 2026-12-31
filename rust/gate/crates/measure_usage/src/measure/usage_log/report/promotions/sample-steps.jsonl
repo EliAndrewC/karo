@@ -1,0 +1,18 @@
+{"ev": "Phase", "step": "run", "t0": "2026-12-31T01:00:11Z", "t1": "2026-12-31T01:00:12Z", "code": 0, "make": "check-tier", "clone": "/k/check"}
+{"ev": "Phase", "step": "slot-tell", "t0": "2026-12-31T01:00:20.0Z", "t1": "2026-12-31T01:00:20.2Z", "code": 1, "make": "check-tier", "clone": "/k/check", "crates": ["rust/a"]}
+{"ev": "Phase", "step": "slot-tell", "t0": "2026-12-31T01:00:20.3Z", "t1": "2026-12-31T01:00:20.5Z", "code": 2, "make": "check-tier", "clone": "/k/check", "crates": ["rust/b"]}
+{"ev": "Phase", "step": "build", "t0": "2026-12-31T01:00:21Z", "t1": "2026-12-31T01:01:00Z", "code": 0, "make": "check-tier", "clone": "/k/check", "crates": ["rust/a", "rust/b"], "compiled": 2, "units": [{"crate": "b", "kind": "lib", "profile": "opt 0", "features": [], "why": "dep karo_text", "content": "c0", "secs": 5.0}, {"crate": "a", "kind": "lib", "profile": "opt 0", "features": [], "why": "dep karo_text", "content": "c0", "secs": 30.0}], "sid": "s1"}
+{"ev": "Phase", "step": "build", "t0": "2026-12-31T01:01:00Z", "t1": "2026-12-31T01:01:02Z", "code": 0, "make": "check-tier", "clone": "/k/check", "crates": ["rust/a"], "compiled": 0}
+{"ev": "Phase", "step": "test", "t0": "2026-12-31T01:01:02Z", "t1": "2026-12-31T01:02:09Z", "code": 0, "make": "check-tier", "clone": "/k/check", "crates": ["rust/a"], "git_starts": 12}
+{"ev": "Phase", "step": "shared-build", "t0": "2026-12-31T01:01:03Z", "t1": "2026-12-31T01:01:30Z", "code": 0, "make": "check-tier", "clone": "/k/check", "hits": 1, "misses": 2}
+{"ev": "Phase", "step": "shared-fill", "t0": "2026-12-31T01:01:03Z", "t1": "2026-12-31T01:02:00Z", "code": 0, "make": "check-tier", "clone": "/k/check", "libraries": 88, "standing": 88, "asked": 0}
+{"ev": "Phase", "step": "suite", "t0": "2026-12-31T01:02:12Z", "t1": "2026-12-31T01:02:40Z", "code": 0, "make": "check-tier", "clone": "/k/check", "name": "x.sh"}
+{"ev": "Phase", "step": "suite", "t0": "2026-12-31T01:02:12Z", "t1": "2026-12-31T01:05:10Z", "code": 0, "make": "check-tier", "clone": "/k/check", "name": "y.sh"}
+{"ev": "Phase", "step": "slot-wait", "t0": "2026-12-31T02:00:21Z", "t1": "2026-12-31T02:01:00Z", "code": 0, "make": "check-tier", "clone": "/k/check", "crates": ["rust/a"], "line": 2, "places": 1}
+{"ev": "Phase", "step": "suite", "t0": "2026-12-31T02:04:20Z", "t1": "2026-12-31T02:04:50Z", "code": 0, "make": "check-tier", "clone": "/k/check", "name": "x.sh"}
+{"ev": "Phase", "step": "suite", "t0": "2026-12-31T02:04:20Z", "t1": "2026-12-31T02:10:10Z", "code": 1, "make": "check-tier", "clone": "/k/check", "name": "y.sh", "log": "karo-hooks-failed/y.log"}
+{"ev": "Phase", "step": "build", "t0": "2026-12-31T02:27:01Z", "t1": "2026-12-31T02:27:50Z", "code": 0, "make": "promotion-fix", "clone": "/k/b8", "crates": ["rust/a"], "compiled": 1, "units": [{"crate": "a", "kind": "lib", "profile": "opt 0", "features": [], "why": "dep karo_text", "content": "c0", "secs": 40.0}], "sid": "s2", "again": [[1, 40.0], [0, 0.0], [2, 9.0]]}
+{"ev": "Phase", "step": "suite", "t0": "2026-12-31T02:28:01Z", "t1": "2026-12-31T02:28:20Z", "code": 0, "make": "promotion-fix", "clone": "/k/b8", "name": "y.sh"}
+{"ev": "Phase", "step": "suite", "t0": "2026-12-31T02:28:20Z", "t1": "2026-12-31T02:28:50Z", "code": 0, "make": "promotion-fix", "clone": "/k/b8", "name": "x.sh"}
+{"ev": "Phase", "step": "suite", "t0": "2026-12-31T02:28:01Z", "t1": "2026-12-31T02:28:20Z", "code": 0, "make": "promotion-fix", "clone": "/k/b7", "name": "z.sh"}
+{"ev": "Phase", "step": "suite", "t0": "2026-12-31T01:02:15Z", "t1": "2026-12-31T01:03:00Z", "code": 0, "make": "check-tier", "clone": "/k/check-develop", "name": "w.sh"}

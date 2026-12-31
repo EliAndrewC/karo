@@ -129,6 +129,9 @@ const STEPS: &[(&str, &str, Waits)] = &[
         "working out which tests the change affects",
         For("the commit to compare against"),
     ),
+    ("own-pick", "working out which changed crates to test", For("the crates' earlier results to be read")),
+    ("suite-pick", "working out which guards' test suites to run", For(ANSWER)),
+    ("suite-checks", "checking the scripts after the test suites", For("the test suites to end")),
     (
         "slot-tell",
         "working out how large the compile is, which decides its queue",

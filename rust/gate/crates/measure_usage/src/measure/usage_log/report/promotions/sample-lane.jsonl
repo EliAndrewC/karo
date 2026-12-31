@@ -1,0 +1,10 @@
+{"utc": "2026-12-31T01:00:00Z", "tier": "check", "event": "snapshot", "id": "check-1", "changes": ["a1"]}
+{"utc": "2026-12-31T01:05:10Z", "tier": "check", "event": "run", "id": "check-1", "code": 0, "red": [], "minutes": 5.1, "checks": [{"target": "builder-steps", "code": 0, "minutes": 0}, {"target": "rust-changed", "code": 0, "minutes": 2}, {"target": "hooks-changed", "code": 0, "minutes": 3}], "attempt": ""}
+{"utc": "2026-12-31T01:05:20Z", "tier": "check", "event": "moved", "id": "check-1"}
+{"utc": "2026-12-31T01:05:30Z", "tier": "check", "event": "promoted", "id": "check-1"}
+{"utc": "2026-12-31T02:00:00Z", "tier": "check", "event": "snapshot", "id": "check-2", "changes": ["b1", "b2"]}
+{"utc": "2026-12-31T02:10:10Z", "tier": "check", "event": "run", "id": "check-2", "code": 2, "red": ["hooks-changed"], "minutes": 10.1, "checks": [{"target": "builder-steps", "code": 0, "minutes": 0}, {"target": "rust-changed", "code": 0, "minutes": 4}, {"target": "hooks-changed", "code": 2, "minutes": 6}], "attempt": ""}
+{"utc": "2026-12-31T02:11:10Z", "tier": "check", "event": "move", "move": "dispatch", "batch": "check-2", "repair": "r1", "builder": "/k/b8"}
+{"utc": "2026-12-31T02:30:00Z", "tier": "check", "event": "run", "id": "check-2", "code": 0, "red": [], "minutes": 3, "repair": "r1", "checks": [{"target": "builder-steps", "code": 0, "minutes": 0}, {"target": "rust-changed", "code": 0, "minutes": 1}, {"target": "hooks-changed", "code": 0, "minutes": 2}], "attempt": ""}
+{"utc": "2026-12-31T02:30:06Z", "tier": "check", "event": "promoted", "id": "check-2"}
+{"utc": "2026-12-31T03:00:00Z", "tier": "check", "event": "snapshot", "id": "check-3", "changes": ["c1"]}

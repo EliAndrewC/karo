@@ -22,6 +22,7 @@ mod form;
 mod given;
 mod onto;
 mod purpose;
+mod repairs;
 mod scripts;
 mod short_form;
 mod tasks;
