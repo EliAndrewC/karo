@@ -8,6 +8,7 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/feature-approval-hooks.sh"
 PASS=0; FAIL=0
 LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
@@ -18,6 +19,7 @@ ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 
 git -C "$FIX" init -q 2>/dev/null
+names_in_tests "$HERE/../.." "$FIX" || exit 1  # the project's names, read where the guard is started (S3316)
 git -C "$FIX" config user.email t@t >/dev/null 2>&1
 git -C "$FIX" config user.name t >/dev/null 2>&1
 mkdir -p "$FIX/specs/open/features/376-older-feature" "$FIX/specs/open/features/377-held-feature"

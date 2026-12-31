@@ -177,7 +177,7 @@ fires main-tree-hooks blocked named-main pretool "$(bash_in "git -C $N commit -a
 # PROCESS: GUARD_FIRINGS_LOGGED.act_logged
 # a mirror whose pool registry names the coordinator's tree; the same write by a session with no id has no tree to move to. The registry stays:
 # a repository whose registry names no coordinator is no project, and the guard judges the checkout it serves in its place (S1413)
-MIRROR="$T/mirror"; g init -q "$MIRROR"; echo a > "$MIRROR/f"; g -C "$MIRROR" add f; g -C "$MIRROR" commit -qm a; g -C "$MIRROR" worktree add -q --detach "$MIRROR/.worktrees/worker"
+MIRROR="$T/mirror"; g init -q "$MIRROR"; names_in_tests "$HERE/../.." "$MIRROR" || exit 1; echo a > "$MIRROR/f"; g -C "$MIRROR" add f; g -C "$MIRROR" commit -qm a; g -C "$MIRROR" worktree add -q --detach "$MIRROR/.worktrees/worker"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$MIRROR/.worktrees/worker" > "$MIRROR/.git/builder-pool.json"
 LONG="git add -A && git commit -m $(printf 'x%.0s' $(seq 300))"
 AT=$MIRROR

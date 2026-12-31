@@ -12,13 +12,16 @@
 # test, guards::spec_commit_hooks::tests: 1 of 1 failed on the old guard).
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"
-HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/spec-commit-hooks.sh"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
+HOOK="$HERE/spec-commit-hooks.sh"
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log"
 C="$W/c"
 mkdir -p "$C/specs/open/features/467-guard-hook-correctness" "$C/specs/open/features/470-other" "$C/rust" "$C/.settings" "$C/.tooling/logs/review-ledger"
 for f in specs/open/features/467-guard-hook-correctness/spec.md specs/open/features/470-other/spec.md rust/a.rs .tooling/logs/review-ledger/2026-10.md; do echo base > "$C/$f"; done
+names_in_tests "$HERE/../.." "$C" || exit 1  # the project's names, read where the guard is started (S3316)
 git -C "$C" init -q && git -C "$C" -c user.name=t -c user.email=t@t add -A && git -C "$C" -c user.name=t -c user.email=t@t commit -qm base
 
 run() {  # run <agent type or empty> <command> -> OUT, RC

@@ -16,6 +16,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/context-cap-hooks.sh"
 PINNED="$REPO/rust/guard/command_rules/src/guards/context_cap_hooks/payloads.json"
 PASS=0; FAIL=0
@@ -29,6 +30,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 AID=af3dc58915037d8d6
 g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
 N="$T/n"; C="$N/.worktrees/coordinator"; S="$T/proj/sess.jsonl"; OWN="$T/proj/sess/subagents/agent-$AID.jsonl"
+names_in_tests "$HERE/../.." "$N" || exit 1  # the project's names, read where the guard is started (S3316)
 g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$C"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$C" > "$N/.git/builder-pool.json"
 PERMITS="$(g -C "$C" rev-parse --absolute-git-dir)/karo-guard-permits.jsonl"

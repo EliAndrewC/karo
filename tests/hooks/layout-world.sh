@@ -6,13 +6,16 @@
 # builds, under <dir>: a bare `origin.git`; the main checkout `karo`, a clone of it (its `.git` a directory, the git common
 # directory); the four trees of the new shape, `karo/.worktrees/{coordinator,b1,check,land}`, each a git worktree (its `.git` a
 # file); and the pool's registry `karo/.git/builder-pool.json` naming the coordinator's tree under the reserved holder
-# `coordinator` - the word that makes the shape the new one (463 plan D3; `rust/guard/shared/text/src/layout.rs`). It sets
+# `coordinator` - the word that makes the shape the new one (463 plan D3; `rust/guard/shared/text/src/layout.rs`). The main checkout
+# holds the names the tests are written with, untracked and passed over by git, and each of its trees takes them from there (S3316). It sets
 #   LW_ORIGIN  the bare origin      LW_MAIN   the main checkout     LW_COORD  .worktrees/coordinator
 #   LW_B1      .worktrees/b1        LW_CHECK  .worktrees/check      LW_LAND   .worktrees/land
 #   LW_TREES   the four trees, in that order
 # Its own world, never another suite's or E1a's Rust one (the round arbiter, ask:spec-463-T028, 2026-12-02): a suite that took
 # another's trees would fail with that one's cleanup.
 # GUARD_EDIT_OK: feature 463 T113 - adding an operation: the new layout's scratch world, shared by the guard suites run in it.
+
+. "${BASH_SOURCE[0]%/*}/makefile.sh"  # names_in_tests
 
 layout_world() {
   local d=$1 r
@@ -26,7 +29,8 @@ layout_world() {
   "${g[@]}" clone -q "$LW_ORIGIN" "$LW_MAIN" 2>/dev/null || return 1
   echo a > "$LW_MAIN/f"
   "${g[@]}" -C "$LW_MAIN" add f && "${g[@]}" -C "$LW_MAIN" commit -qm base && "${g[@]}" -C "$LW_MAIN" push -q origin HEAD:main || return 1
-  echo .worktrees/ >> "$LW_MAIN/.git/info/exclude"
+  printf '%s\n' .worktrees/ /.settings/project/names.toml >> "$LW_MAIN/.git/info/exclude"
+  names_in_tests "${BASH_SOURCE[0]%/*}/../.." "$LW_MAIN" || return 1
   for r in coordinator b1 check land; do
     "${g[@]}" -C "$LW_MAIN" worktree add -q -b "$r" "$LW_MAIN/.worktrees/$r" || return 1
   done

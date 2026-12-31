@@ -11,6 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/set-down-hooks.sh"
 SETDOWN="$HERE/../../scripts/gates/karo-gate.sh"  # `karo-gate set-down`, set-down.py's port (feature 449 T135)
 T=$(mktemp -d)
@@ -21,6 +22,7 @@ PASS=0; FAIL=0
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 C="$T/clone"; mkdir -p "$C/specs/open/features/385-x"; git -C "$C" init -q
+names_in_tests "$HERE/../.." "$C" || exit 1  # the project's names, read where the guard is started (S3316)
 G="$C/.git"
 printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/open/features/385-x/tasks.md" && task_files "$C/specs/open/features/385-x"
 : > "$T/tr.jsonl"
@@ -146,7 +148,7 @@ echo "9. only parked stages left (449 T244): the stop prints the ruling of the p
 # Asserts FEATURE_RUN_UNATTENDED.set_down_held.
 P="$T/parked"; mkdir -p "$P/specs/open/features/444-x"; git -C "$P" init -q
 # stand-ins of the two programs of the project, which has its own tests of them (F532.T90): no kept build of theirs is asked
-mkdir -p "$P/.settings/project"
+names_in_tests "$HERE/../.." "$P" || exit 1
 printf 'printf "phase: homesteads\\tits stage is parked\\n"\n' > "$P/parked.sh"
 printf 'echo "the GM, 2026-11-21, stop before the parked hamlet stages (T244)"; echo "the stop the GM asked for"\n' > "$P/all-wait.sh"
 printf 'parked = "sh %s/parked.sh"\nall-wait = "sh %s/all-wait.sh"\n' "$P" "$P" > "$P/.settings/project/tasks.toml"

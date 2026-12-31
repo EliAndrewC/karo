@@ -23,6 +23,7 @@ NAP="600.$$"
 trap 'pkill -f "sleep $NAP" 2>/dev/null' EXIT
 
 git -C "$R" init -q; git -C "$OTHER" init -q
+names_in_tests "$HERE/../.." "$R" "$OTHER" || exit 1  # the project's names, read where the guard is started (S3316)
 printf 'done:\n\t@sleep %s\n' "$NAP" > "$R/Makefile"
 run() {  # run <dir> <json payload>: the hook's exit code, from that directory
   ( cd "$1" && printf '%s' "$2" | "$HOOK" pretool >/dev/null 2>"$R/err" ); echo $?
@@ -142,7 +143,7 @@ echo "5. the clone free while the lane's tree gates (461 T27, plan D10, FR-001)"
 # GUARD_EDIT_OK: 461 T27 - the lane's tree a worktree of the clone beside it, its gate `make --no-print-directory done`
 # standing in it, as the lane's landing runs it; a `make task-add` writes the feature's tasks.md and plan.md, which its gate sees
 C=$(mktemp -d); L="$C-land"
-git -C "$C" init -q; printf 'a\n' > "$C/a.md"; printf 'done:\n\t@sleep %s\n' "$NAP" > "$C/Makefile"
+git -C "$C" init -q; names_in_tests "$HERE/../.." "$C" || exit 1; printf 'a\n' > "$C/a.md"; printf 'done:\n\t@sleep %s\n' "$NAP" > "$C/Makefile"
 git -C "$C" add -A; git -C "$C" -c user.email=t@t -c user.name=t commit -qm base
 git -C "$C" worktree add -q --detach "$L"
 ( cd "$L" && setsid nohup make --no-print-directory done </dev/null >/dev/null 2>&1 & )

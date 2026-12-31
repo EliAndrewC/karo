@@ -7,6 +7,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/conflict-marker-hooks.sh"
 DETECT="$HERE/../../scripts/gates/karo-gate.sh"
 PASS=0; FAIL=0
@@ -21,6 +22,7 @@ O=$(printf '<%.0s' {1..7}); M=$(printf '=%.0s' {1..7}); X=$(printf '>%.0s' {1..7
 
 FIX=$(mktemp -d)
 git -C "$FIX" init -q 2>/dev/null
+names_in_tests "$HERE/../.." "$FIX" || exit 1  # the project's names, read where the guard is started (S3316)
 git -C "$FIX" config user.email t@t >/dev/null 2>&1
 git -C "$FIX" config user.name t >/dev/null 2>&1
 printf 'base\n' > "$FIX/tracked.md"

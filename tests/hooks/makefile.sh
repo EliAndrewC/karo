@@ -20,7 +20,13 @@ project_copy() {
   mkdir -p "$2/.settings/project" && cp "$1"/.settings/project/*.toml "$2/.settings/project/" && sed -i "s|\"scripts/gates/|\"$gates/|" "$2"/.settings/project/*.toml
 }
 
-# names_in_tests ROOT DIR: the names that the tests are written with (`rust/names-in-tests.toml`), given to the scratch repository at DIR as its
+# names_in_tests ROOT DIR...: the names that the tests are written with (`rust/names-in-tests.toml`), given to the scratch repository at each DIR as its
 # project's own. A guard reads the names of the repository it is started in, so a suite whose case rests on a name (a check, a folder) starts
-# it in such a one: a repository without the file names nothing, and this tree's own names only what its project has (F532.T49)
-names_in_tests() { mkdir -p "$2/.settings/project" && cp "$1/rust/names-in-tests.toml" "$2/.settings/project/names.toml"; }
+# it in such a one: a repository without the file names nothing, and this tree's own names only what its project has (F532.T49). Every scratch
+# repository a guard is started in gets them, whether or not a case is known to rest on a name: a refusal that never fires for want of one
+# reads as a call let through (S3316). `layout_world` (layout-world.sh) lays them itself
+# PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended
+names_in_tests() {
+  local d root=$1; shift
+  for d in "$@"; do mkdir -p "$d/.settings/project" && cp "$root/rust/names-in-tests.toml" "$d/.settings/project/names.toml" || return 1; done
+}

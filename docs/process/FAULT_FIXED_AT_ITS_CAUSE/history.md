@@ -114,3 +114,15 @@
 - **Rejected**: a forced race counted as a reading under load (S2949): the rule's words stand, and no fault came of it.
 - **Rejected**: a refusal by a tool: none can tell a fault that load brought out from another.
 - **Reopens**: a fix of a fault that load brought out, called done with neither a reading nor a task for one, by a builder who read `fix.md`.
+
+## Every guard suite's scratch repository has the tests' names (2026-12-31, S3316, `class_mended`)
+
+- **Weighed**: a further attempt after repairs r795, r796, r797, r798 and r800, not enough because each mended the suites that were red before it.
+  **The cause**: F532.T48 to T50 moved names out of the guards into the settings of the project a guard is started in, and a suite's made-up
+  project had none; a suite runs only when its own sources change, so the next one waited to fail.
+- **Taken**: the names laid in all ten suites still without them, found by a guard that wrote down each name it looked for in vain, not by which
+  were red: none was. `layout_world` lays them for every suite that uses it, and `names_in_tests` takes several repositories.
+- **Rejected**: only suites that are red: a case that wants a call let through is green for want of a name too.
+- **Rejected**: a check that refuses a suite with no names: many ask for none, and five repairs in one night came of one move of names.
+- **Measurements**: `measurements/2026-12-31/S3316-suites-without-names/results.md`.
+- **Reopens**: a repair that has to give a suite its names.

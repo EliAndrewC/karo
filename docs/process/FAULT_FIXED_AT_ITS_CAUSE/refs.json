@@ -69,7 +69,9 @@
     "docs/process/hand-edit-checklist.md",
     "docs/process/question-lists/aim.md",
     "docs/process/question-lists/checks.md",
-    "rust/gate/crates/checks/builder-steps.json"
+    "rust/gate/crates/checks/builder-steps.json",
+    "tests/hooks/makefile.sh",
+    "tests/hooks/test-layout-world.sh"
   ],
   "names": [
     {
@@ -138,6 +140,10 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "S3316"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "502 T22"
     },
     {
@@ -159,6 +165,10 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "530 T21"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "532 T48"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
@@ -191,6 +201,10 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "S3178"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "S3316"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
@@ -235,6 +249,14 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-30/S2697-called-done-under-load/results.md",
       "name": "530 T20"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-31/S3316-suites-without-names/names.sh",
+      "name": "S3316"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/2026-12-31/S3316-suites-without-names/results.md",
+      "name": "S3316"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/CLAUDE.md",
@@ -365,6 +387,14 @@
     {
       "file": "docs/process/question-lists/checks.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised"
+    },
+    {
+      "file": "tests/hooks/makefile.sh",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.class_mended"
+    },
+    {
+      "file": "tests/hooks/test-layout-world.sh",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.class_mended"
     }
   ]
 }

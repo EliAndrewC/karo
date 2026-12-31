@@ -10,6 +10,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/review-round-hooks.sh"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
@@ -17,6 +18,7 @@ PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 FIX="$T/clone"; mkdir -p "$FIX/specs/open/features/301-fixture" "$FIX/specs/open/features/302-history"
 git -C "$FIX" init -q 2>/dev/null
+names_in_tests "$HERE/../.." "$FIX" "$T/plan-clone" "$T/section-clone" || exit 1  # the project's names, read where the guard is started (S3316)
 cat > "$FIX/specs/open/features/301-fixture/spec.md" <<'EOF'
 # Feature 301 - fixture
 

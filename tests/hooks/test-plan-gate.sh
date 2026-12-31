@@ -5,6 +5,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/makefile.sh"  # names_in_tests
 GATE="$HERE/../../scripts/gates/plan-gate.sh"
 FIX="$(mktemp -d)"
 # ISOLATE THE CENSUS (feature 169): a recording guard's fixtures never land in the live guard log.
@@ -18,6 +19,7 @@ run() { ( cd "$FIX/repo" && env -u PLAN_REVIEW_OK "$@" "$GATE" "$BASE..HEAD" >/d
 run_with() { ( cd "$FIX/repo" && PLAN_REVIEW_OK="$1" "$GATE" "$BASE..HEAD" >/dev/null 2>&1 ); echo $?; }
 
 mkdir -p "$FIX/repo/.settings" && g init -q
+names_in_tests "$HERE/../.." "$FIX/repo" || exit 1  # the project's names, read where the gate is started (S3316)
 # for a tool built before 534 T02, which promotion runs the suites on: without it such a tool reads develop-to-main and asks no review (534 T05 takes it out)
 printf '[review-tier]\nstate = "builder"\n' > "$FIX/repo/.settings/switches.toml"
 echo base > "$FIX/repo/README"; g add -A; g commit -q -m base; BASE=$(g rev-parse HEAD)

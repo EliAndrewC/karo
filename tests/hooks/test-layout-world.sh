@@ -39,6 +39,14 @@ for t in $LW_TREES; do
     || { printf 'FAIL  %s is no worktree of the main checkout\n' "$(name "$t")"; FAIL=$((FAIL+1)); }
 done
 
+# catches a world whose trees name nothing: the page runner's folder is then no record, and the write below is refused (S3316)
+# Asserts FAULT_FIXED_AT_ITS_CAUSE.class_mended.
+for t in $LW_TREES $LW_MAIN; do
+  bash_in main-tree-hooks "$t" "echo x > $LW_MAIN/.git/page-sessions/index.txt"
+  check "$(name "$t"): a name of the project reaches the guard - the page runner's folder is a record" 0 "$RC"
+  [ -z "$(git -C "$t" status --porcelain)" ] && { echo "ok      ...and the names leave the tree clean"; PASS=$((PASS+1)); } || { echo "FAIL  the names stand in git's status"; FAIL=$((FAIL+1)); }
+done
+
 echo "--- 1. main-tree: the mirror is the main checkout, from every tree (H1) ---"
 for t in $LW_TREES; do
   bash_in main-tree-hooks "$t" "cd $LW_MAIN && echo x > f"
