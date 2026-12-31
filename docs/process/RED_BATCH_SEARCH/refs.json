@@ -448,6 +448,10 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
+      "name": "rust/gate/crates/lane/src/segment/stuck.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
@@ -481,6 +485,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
       "name": "533 T13"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
+      "name": "533 T14"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/results/2026-12-25T07-17-10Z/searches.py",
