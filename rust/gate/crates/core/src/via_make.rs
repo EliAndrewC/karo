@@ -178,8 +178,6 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("gm-review reviewed", "gm-reviewed"),
     ("gm-review reviewed-row", "gm-reviewed"),
     ("gm-review accept", "accept"),
-    ("research-claims claim", "research-claim"),
-    ("research-claims move", "research-claims-move"),
     ("coord append", "append"),
     ("rust test-no-counters", "counters-inert"),
     ("rust test-times", "test-times"),
@@ -187,9 +185,6 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("rust laid-over", "agent-model"),
     ("rust check", "builder-checks"),
     ("rust dead", "static"),
-    ("pool map", "map"),
-    ("pool maps", "maps"),
-    ("cohort seeds", "cohort-seeds"),
     ("diff-run", "diff-run"),
     ("dispatch-dropped", "dispatch-dropped"),
     ("claim", "claim"),
@@ -225,19 +220,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("lane develop-fix", "develop-fix"),
     ("lane promotion-fix", "promotion-fix"),
     ("lane promotion-mend", "promotion-mend"),
-    ("record apply-edits", "apply-edits"),
-    ("record fragment-move", "fragment-move"),
-    ("record reserve", "reserve"),
     ("record found close", "found-close"),
-    ("record access-tags set", "access-tags"),
-    ("record sources outcome", "source-outcome"),
-    ("record sources import", "sources-import"),
-    ("record downloads ingest", "downloads-ingest"),
-    ("record downloads sync", "downloads-sync"),
-    ("record downloads tag", "downloads-tag"),
-    ("record downloads add", "download-add"),
-    ("record uncited set", "uncited"),
-    ("record uncited cite", "cite-uncited"),
     ("reviews checkpoint switch off", "step-back-off"),
     ("reviews checkpoint switch on", "step-back-on"),
     ("reviews coverage-checked", "coverage-checked"),
@@ -277,40 +260,46 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("claims rekey", "claims-rekey"),
     ("claims refingerprint", "claims-refingerprint"),
     ("claims accept", "arbiter-ruled"),
-    ("record record-owed --answer", "record-checked"),
     ("record modal-triage record", "modal-triaged"),
-    ("record archive url", "archive"),
-    ("record archive inbox", "archive-inbox"),
-    ("record archive consulted", "archive-sources"),
-    ("record archive backfill", "archive-sources"),
-    ("record archive gm-copies", "archive-sources"),
-    ("record sources mark-filled", "record"),
-    ("record attempts add", "source-outcome"),
-    ("record semantic build", "semantic-index"),
-    ("record site", "record"),
-    ("record site-stale", "record"),
-    ("record glossary", "glossary"),
-    ("record money-conversions", "money-conversions"),
-    ("record source-tags-contract", "source-tags-contract"),
-    ("record uncited fetch", "uncited"),
-    ("record uncited apply", "uncited"),
-    ("record uncited install", "uncited"),
-    ("record uncited merge", "uncited"),
-    ("record uncited dedupe", "uncited"),
-    ("record uncited unkeep", "uncited"),
-    ("record uncited requeue", "uncited"),
-    ("record uncited copy-verdicts", "uncited"),
-    ("record uncited stands", "uncited"),
-    ("record uncited retire-cited", "uncited"),
     ("reviews prereq accept", "review-accept"),
     ("reviews prereq fixed", "review-fixed"),
     ("reviews prereq verdict", "review-verdict"),
     ("reviews checkpoint open", "step-back"),
     ("reviews agent-sync", "agent-sync"),
+    ("research-claims claim", "research-claim"),
+    ("research-claims move", "research-claims-move"),
+    ("pool map", "map"),
+    ("pool maps", "maps"),
+    ("cohort seeds", "cohort-seeds"),
     ("pool index", "pool-index"),
 ];
 
-// The forms of an operation that write nothing, each read as a row of [`OPERATIONS`] is.
+// The first words and the target of the project's own operation that `row` writes, `<first words> = <target>`.
+fn project_row(row: &str) -> Option<(&str, &str)> {
+    row.split_once(" = ")
+}
+
+// Every operation: the rows of [`OPERATIONS`], and those of the project's own commands, `run-through-make` of its names.
+pub fn operations() -> impl Iterator<Item = (&'static str, &'static str)> {
+    static PROJECT: karo_project::Kept<Vec<(&str, &str)>> = karo_project::Kept::new(|| {
+        let rows = karo_project::here().list_or_own(PROJECT_ROWS);
+        rows.into_iter().filter_map(project_row).collect()
+    });
+    OPERATIONS.iter().chain(&*PROJECT).copied()
+}
+
+// The key of the project's list of its own operations.
+const PROJECT_ROWS: &str = "run-through-make";
+
+// The first words of each operation of the project that `names` are of.
+pub(crate) fn project_words(names: &karo_project::Names) -> Vec<String> {
+    let rows = names.list_or_own(PROJECT_ROWS).into_iter();
+    rows.filter_map(project_row)
+        .map(|(words, _)| words.to_owned())
+        .collect()
+}
+
+// The forms of an operation that write nothing, each read as a row of [`operations`] is.
 const ASKS: [&str; 7] = [
     "tick --land-check",
     "tick --resolve",
@@ -347,13 +336,13 @@ fn starts(said: &[&str], form: &str) -> bool {
     })
 }
 
-// The row of [`OPERATIONS`] that the command line `args` starts, None for any other command.
-fn operation(args: &[String]) -> Option<&'static (&'static str, &'static str)> {
+// The row of [`operations`] that the command line `args` starts, None for any other command.
+fn operation(args: &[String]) -> Option<(&'static str, &'static str)> {
     let said = said(args);
     if ASKS.iter().any(|form| starts(&said, form)) {
         return None;
     }
-    OPERATIONS.iter().find(|(form, _)| starts(&said, form))
+    operations().find(|(form, _)| starts(&said, form))
 }
 
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make

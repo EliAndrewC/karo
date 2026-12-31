@@ -10,36 +10,26 @@
 // (`tests/hooks/guard-shim.sh`).
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 pub static BUILDS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
-    vec![
+    let mut all = vec![
         karo_project::text("{checks.drawn-programs}"),
-        "cohort",
-        "compound",
         "counters-inert",
         "crate-checks",
         "done",
-        "hamlet",
         "hooks-changed",
         "hooks-test",
         "idle-tests",
         "lint-changed",
         "lint-fix",
-        "map",
-        "maps",
-        "notes-census",
-        "pack-audit",
-        "page-lit",
-        "picture-diff",
         "quick",
-        "render-sync",
         "rust-changed",
         "rust-compiles",
         "rust-recheck",
         "rust-test",
-        "seeds",
-        "sheet-render",
-        "size-table",
         "static",
         "test-times",
         "under-load",
-    ]
+    ];
+    // those of the project's own make files
+    all.extend(karo_project::here().list_or_own("compiling-targets"));
+    all
 });

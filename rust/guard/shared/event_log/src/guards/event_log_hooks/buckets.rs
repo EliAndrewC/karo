@@ -9,10 +9,6 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
     // TESTS: what checks a change while it is being worked on - the test and static checks, the crates' tests, and the gate's own
     // forms of them for one crate. Each `rust-` command is named and none is taken by that prefix, since `rust-hamlet` is a
     // counting run. `test-file` is no longer a target and stands for past logs.
-    //
-    // `map`, the drivers of one map, `maps-moved` and a sheet's `pack-audit` are here and not under gate with `cohort`: one map is
-    // drawn to see the change just made, where a cohort is the sweep after it, which the landing's gate reads. `work-budget` and
-    // `budget-sheets` hold counted work to its budget, as a test holds a figure.
     (
         "tests",
         &[
@@ -35,14 +31,6 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "rust-tooling",
             "page-check",
             "parts-sweep",
-            "map",
-            "hamlet",
-            "compound",
-            "sheet-render",
-            "maps-moved",
-            "pack-audit",
-            "work-budget",
-            "budget-sheets",
             // a failure reproduced under load, whose loops are test runs
             "under-load",
         ],
@@ -58,10 +46,7 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "verify-wait",
             "idle-tests",
             "push-checks",
-            "cohort",
-            "cohort-landing",
             "gated-check",
-            "work-budget-review",
         ],
     ),
     // LAND: a landing and its stop.
@@ -78,7 +63,6 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "claims-bundle",
             "arbiter-bundle",
             "modal-bundle",
-            "record-owed",
             "claims-owed",
             "claims-triage",
             "claims-triaged",
@@ -92,11 +76,6 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "modal-triage",
             "modal-triaged",
             "modal-prepass",
-            "translation-owed",
-            "record-checked",
-            "record-prepass",
-            "style-prepass",
-            "quote-verbatim",
             "review-verdict",
             "review-accept",
             // the settlement-review's paired gate's state (green, running or red): a query about a review, no gate run of its own
@@ -113,31 +92,17 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "arbiter-fix-declined",
             "gm-escalated",
             "step-back",
-            "work-budget-bundle",
         ],
     ),
-    // DOCS: what builds a page that someone reads. `render-sync` is here and not under land: it rebuilds the renders, the pool
-    // index and the record's site for the GM to browse, after both the `done` and the `sync-in` of `scripts/sync-with-main.sh`.
+    // DOCS: what builds a page that someone reads.
     (
         "docs",
         &[
             "docs",
             "make-docs",
-            "record",
             "feature-report",
             "where-time",
             "task-time",
-            "render-sync",
-            "pool-index",
-            "pool-index-if-stale",
-            "building-programs",
-            "citations",
-            "footnote-census",
-            "glossary",
-            "source-tags-contract",
-            "money-candidates",
-            "money-conversions",
-            "fragment-move",
         ],
     ),
     // FEATURE STEP: the bookkeeping of a feature and its tasks.
@@ -163,11 +128,22 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
     ("other", &[]),
 ];
 
-// The bucket that a make target's minutes go to: its row of [`BUCKETS`], else `other`, so that no minutes are dropped.
+// The rows that are the project's own targets: `minutes-<bucket>` of its names, for each bucket of [`BUCKETS`] that has one. A target that
+// draws one thing to see the change just made is a test there; the sweep after it, which the landing's gate reads, is under gate.
+static PROJECT: karo_project::Kept<Vec<(&str, Vec<&str>)>> = karo_project::Kept::new(|| {
+    let names = karo_project::here();
+    let key = |bucket: &str| format!("minutes-{}", bucket.replace(' ', "-"));
+    let rows = BUCKETS.iter();
+    rows.map(|(bucket, _)| (*bucket, names.list_or_own(&key(bucket))))
+        .collect()
+});
+
+// The bucket that a make target's minutes go to: its row of [`BUCKETS`] or of the project's own, else `other`, so that no minutes are dropped.
 #[must_use]
 pub fn bucket_of(target: &str) -> &'static str {
-    BUCKETS
-        .iter()
-        .find(|(_, targets)| targets.contains(&target))
-        .map_or("other", |(bucket, _)| bucket)
+    let own = BUCKETS.iter().find(|(_, all)| all.contains(&target));
+    let project = || PROJECT.iter().find(|(_, all)| all.contains(&target));
+    own.map(|(bucket, _)| *bucket)
+        .or_else(|| project().map(|(bucket, _)| *bucket))
+        .unwrap_or("other")
 }

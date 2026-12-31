@@ -80,8 +80,9 @@ pub const STATES: [&str; 4] = [
     "in progress",
     "done - GM review pending",
 ];
-// When an open feature is owed, in the order the work reaches it.
-pub const STAGES: [&str; 5] = ["now", "village", "town", "provincial city", "capital"];
+// When an open feature is owed, in the order the work reaches it: the project's own stages (`stages` of its names), the first of them the work of today.
+pub static STAGES: karo_project::Kept<Vec<&str>> =
+    karo_project::Kept::new(|| karo_project::here().list_or_own("stages"));
 // The tag vocabulary, by its name in the tooling home (`karo_os::tooling_home`).
 pub const AFFECTS: &str = "affects.json";
 

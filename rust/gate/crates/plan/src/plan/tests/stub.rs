@@ -206,8 +206,23 @@ fn a_stub_that_names_the_old_measurements_folder_is_still_a_stub() {
     let all = stubs("T07");
     for of_today in &all[..2] {
         let old = of_today.replace(now, was);
+        let old = old.replace("| results moved |", "| pool manifests moved |");
         assert_ne!(&old, of_today);
         assert!(all.contains(&old), "{old}");
     }
-    assert!(all[2..].iter().all(|s| !s.contains(now)));
+    assert!(all[2..22].iter().all(|s| !s.contains(now)));
+}
+
+// Catches a stub filed before the table's column lost the map project's word taken for a section somebody wrote: hundreds of open tasks hold one.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_stub_with_the_older_column_is_still_a_stub() {
+    let all = stubs("T07");
+    for (now, was) in all[..2].iter().zip(&all[22..]) {
+        assert_eq!(was.replace("pool manifests moved", "results moved"), *now);
+        assert!(!now.contains("pool manifests") && was != now);
+    }
+    assert!(all[2..]
+        .iter()
+        .all(|s| s.contains("| pool manifests moved |")));
 }

@@ -34,16 +34,12 @@ pub const RECORD: &str = "record and pop-up checks: agents";
 // What is left of a run that draws maps or sheets, its map phases, and a builder's scratch renders.
 pub const MAPS: &str = "map generation";
 
-// The targets booked to [`MAPS`]; the guard's table calls some of them tests and others a gate.
-pub const MAP_TARGETS: [&str; 7] = [
-    "map",
-    "hamlet",
-    "compound",
-    "sheet-render",
-    "maps-moved",
-    "cohort",
-    "cohort-landing",
-];
+// The project's targets booked to [`MAPS`]; the guard's table calls some of them tests and others a gate.
+pub static MAP_TARGETS: karo_project::Kept<Vec<&str>> =
+    karo_project::Kept::new(|| karo_project::here().list_or_own("drawing-targets"));
+// The targets of the project's checks of its pages, a kind of review of their own.
+static PAGE_CHECKS: karo_project::Kept<Vec<&str>> =
+    karo_project::Kept::new(|| karo_project::here().list_or_own("page-check-targets"));
 pub const UNLINED: &str = "builders: inside its span, no line of its";
 pub const UNREAD: &str = "commands no transcript holds";
 pub const BOOKED_ELSEWHERE: &str = "Makefile targets the guard's table does not book";
@@ -64,7 +60,9 @@ pub const FIRST_TIER: [&str; 2] = ["crate-checks", "builder-checks"];
 pub fn review_cat(kind: &str) -> Option<&'static str> {
     Some(match kind {
         "claims-triage" => "claims round: agents",
-        "modal-triage" | "source-filter" | "size-exception" => RECORD,
+        "size-exception" => RECORD,
+        k if k == karo_project::text("{checks.panel-choice}") => RECORD,
+        k if k == karo_project::text("{checks.sources-first}") => RECORD,
         "escalation-check" => "the GM's filter: agents (escalation-check)",
         "research-pass" => PAGES,
         "work-budget" | "message-check" => {
@@ -102,9 +100,7 @@ pub fn review_kind(target: &str) -> &'static str {
         "decide" | "plan-delta" | "plan-verdict" => "plan review: commands",
         t if t.starts_with("claims-") || t == "impl-check" => "claims round: commands",
         t if t.starts_with("arbiter-") => "arbiter: commands",
-        "check-bundle" | "modal-bundle" | "record-owed" | "modal-triage" | "modal-triaged"
-        | "modal-prepass" | "translation-owed" | "record-checked" | "record-prepass"
-        | "style-prepass" | "quote-verbatim" => "record and pop-up checks: commands",
+        t if PAGE_CHECKS.contains(&t) => "record and pop-up checks: commands",
         _ => "review: other commands",
     }
 }

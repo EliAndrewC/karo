@@ -166,3 +166,18 @@ fn a_project_is_looked_for_from_the_working_directory_first() {
     assert_eq!(all, [PathBuf::from("/work"), PathBuf::from("/session")]);
     assert!(places(None, [None, None]).is_empty());
 }
+
+// Catches a project that has not been given a new key read as having nothing for it, and an empty list it does give passed over for the tools'.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_list_not_given_is_the_tools_own_and_an_empty_one_is_the_project_s() {
+    let text = "[lists]\nstages = [\"dough\", \"loaf\"]\nprocedures = []\n";
+    let names = Names::read(text).unwrap();
+    assert_eq!(names.list_or_own("stages"), ["dough", "loaf"]);
+    assert!(names.list_or_own("procedures").is_empty());
+    for none in [&names, &Names::default()] {
+        assert!(!none.list_or_own("compiling-targets").is_empty());
+        assert!(none.list_or_own("no-such-key").is_empty());
+    }
+    assert_eq!(Names::default().list_or_own("stages")[0], "now");
+}

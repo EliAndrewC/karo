@@ -96,7 +96,7 @@ impl Names {
     #[must_use]
     pub fn name(&self, key: &str) -> Option<&str> {
         let (table, key) = key.split_once('.')?;
-        let own = || text::branches().text(table, key);
+        let own = || text::own().text(table, key);
         self.text(table, key).or_else(own)
     }
 
@@ -106,6 +106,16 @@ impl Names {
         let list = self.tables.get("lists").and_then(|t| t.get(key));
         let list = list.and_then(Value::as_array).into_iter().flatten();
         list.filter_map(Value::as_str).collect()
+    }
+
+    // The list of the key `key`, for a reader whose tools hold one of their own: that of the project where it gives one, an empty one too, else
+    // the tools' own, as it was built. So a project that has not yet been given a new key is worked as before.
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+    #[must_use]
+    pub fn list_or_own(&self, key: &str) -> Vec<&str> {
+        let lists = self.tables.get("lists");
+        let given = lists.is_some_and(|t| t.get(key).is_some());
+        if given { self } else { text::own() }.list(key)
     }
 
     // The list of the key `key`, for a reader to whom an empty one lets something by: where the file has no such key, as in a tree whose base

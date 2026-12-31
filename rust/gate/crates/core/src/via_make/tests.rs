@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use super::{
-    compute, foreign_makefile, lexical, operation, parent_of, refusal, refused, refused_here, Live,
-    Procs, OPERATIONS,
+    compute, foreign_makefile, lexical, operation, operations, parent_of, refusal, refused,
+    refused_here, Live, Procs,
 };
 
 #[derive(Default)]
@@ -117,7 +117,7 @@ fn each_operation_runs_under_make_alone() {
     bare.0.insert(1, ("bash", "/repo", argv(&["bash"])));
     let mut made = Tree::default();
     made.0.insert(1, ("make", "/repo", argv(&["make", "x"])));
-    for (words, target) in OPERATIONS {
+    for (words, target) in operations() {
         let mut args: Vec<String> = words.split(' ').map(str::to_owned).collect();
         args.push("498".to_owned());
         let said = refused(&args, &bare, repo).unwrap();
@@ -126,6 +126,18 @@ fn each_operation_runs_under_make_alone() {
         assert!(named, "{words}");
         assert_eq!(refused(&args, &made, repo), None, "{words}");
     }
+}
+
+// Catches the commands of the project worked in not asked for make, or another's asked in its place.
+// Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
+#[test]
+fn a_project_s_own_operations_are_its_settings() {
+    let site = argv(&["record", "site"]);
+    assert_eq!(operation(&site), Some(("record site", "record")));
+    karo_project::testkit::shop();
+    let bake = argv(&["shop", "bake", "x"]);
+    assert_eq!(operation(&bake), Some(("shop bake", "loaves")));
+    assert_eq!(operation(&site), None);
 }
 
 // What stands close to an operation and is none: a question of the same verb, a check, a filing the lane's runner makes with no make
@@ -222,7 +234,7 @@ fn each_operation_names_a_target_that_stands() {
         .collect();
     // a project's own programs answer these, and its repository holds their recipes
     let elsewhere = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "verbs");
-    for (words, target) in OPERATIONS {
+    for (words, target) in operations() {
         let verb = words.split(' ').next().unwrap();
         let its = elsewhere.iter().any(|v| v == verb);
         if its && !text.contains(&format!("\n{target}:")) {

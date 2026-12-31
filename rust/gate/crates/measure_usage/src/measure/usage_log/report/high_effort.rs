@@ -35,29 +35,8 @@ use set::{high, Kinds, Set, BRANCH, SESSION};
 
 // The kinds that serve the maps and their research alone, which the session left out of the list it showed the GM on 2026-12-29T16:15:02Z.
 // Each has gone to the map project since (F532.T40). `fix-check` went with them and is not here: it stood in that list.
-const MAPS: [&str; 21] = [
-    "building-review",
-    "claims-triage",
-    "glyph-check",
-    "impl-drift",
-    "intro-check",
-    "modal-depiction",
-    "modal-form",
-    "modal-research",
-    "modal-triage",
-    "quote-check",
-    "record-format",
-    "record-style",
-    "research-pass",
-    "settlement-review",
-    "size-audit",
-    "size-exception",
-    "source-applicability",
-    "source-filter",
-    "source-reader",
-    "translation-check",
-    "work-budget",
-];
+static MAPS: karo_project::Kept<Vec<&str>> =
+    karo_project::Kept::new(|| karo_project::here().list_or_own("kinds-for-maps"));
 // The map project's folder, whose name was this project's until it moved out at 2026-12-29T18:58:11Z (F532.T40).
 // PROCESS: NONE (when a folder changed hands, no process decision)
 const MAPS_AT: (&str, f64) = ("-diagram", 1_798_570_691.0);

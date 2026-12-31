@@ -1,7 +1,7 @@
 // A make file's added targets and recipe forms against the lists: over the repository's own files, and over a tree a test writes.
 
 use super::*;
-use crate::via_make::OPERATIONS;
+use crate::via_make::operations;
 use karo_os::tempdir::TempDir;
 
 fn top() -> std::path::PathBuf {
@@ -35,7 +35,7 @@ fn each_make_file_s_targets_and_forms_are_listed() {
 #[test]
 fn each_listed_form_is_run_and_the_table_is_read_as_it_is_compiled() {
     let lists = Lists::read(&top()).unwrap();
-    let words: Vec<&str> = OPERATIONS.iter().map(|(w, _)| *w).collect();
+    let words: Vec<&str> = operations().map(|(w, _)| w).collect();
     assert_eq!(lists.asking, words);
     let run: Vec<String> = every().iter().flat_map(|(_, t)| lists.run_by(t)).collect();
     assert!(run.len() > 100, "{}", run.len());
@@ -217,8 +217,7 @@ fn the_gate_s_own_verbs_are_read_and_each_stands_on_one_list() {
     let mut all: BTreeSet<String> = verbs.into_keys().collect();
     assert!(all.len() > 50, "{}", all.len());
     all.extend(
-        OPERATIONS
-            .iter()
+        operations()
             .filter_map(|(w, _)| w.split(' ').next())
             .map(str::to_owned),
     );

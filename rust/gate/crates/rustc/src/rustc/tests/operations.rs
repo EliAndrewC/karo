@@ -11,9 +11,7 @@ const BARE: [&str; 2] = ["hamlet", "uncovered"];
 fn each_command_asks_for_make_or_says_why_not() {
     for cmd in COMMANDS {
         let words = format!("rust {cmd}");
-        let asks = karo_gate_core::via_make::OPERATIONS
-            .iter()
-            .any(|(w, _)| *w == words);
+        let asks = karo_gate_core::via_make::operations().any(|(w, _)| w == words);
         assert_ne!(asks, BARE.contains(cmd), "{cmd}");
     }
 }

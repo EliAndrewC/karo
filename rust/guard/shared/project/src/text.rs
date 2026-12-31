@@ -3,7 +3,7 @@
 //
 // A NAME THE PROJECT DOES NOT GIVE is written as one that is nowhere: `no-name-given/files.price-list`, a folder no project has, which a
 // reader understands. An empty text would fit everything; one that began with `/` would end every git call that lists it among others, since
-// git refuses a path outside its tree. A branch alone has a name all the same, the tools' own ([`branches`]): a guard that knew no `staging`
+// git refuses a path outside its tree. A branch alone has a name all the same, the tools' own ([`own`]): a guard that knew no `staging`
 // in a project would let through what it is there to refuse.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 
@@ -67,13 +67,15 @@ fn given() -> &'static Names {
     &GIVEN
 }
 
-// The branches of the tools' own project, as they were built, for a project that does not name its own.
-pub fn branches() -> &'static Names {
+// The branches and the lists of the tools' own project, as they were built, for a project that does not give its own.
+pub fn own() -> &'static Names {
     static OWN: OnceLock<Names> = OnceLock::new();
     const FILE: &str = include_str!("../../../../../.settings/project/names.toml");
     OWN.get_or_init(|| {
         let mut names = Names::read(FILE).unwrap_or_default();
-        names.tables.retain(|table, _| table == "branches");
+        names
+            .tables
+            .retain(|table, _| table == "branches" || table == "lists");
         names
     })
 }

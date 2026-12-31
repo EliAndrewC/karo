@@ -48,24 +48,26 @@ pub const GUARD: Guard = Guard {
 // `rust/gate/crates/checks/src/checks/documents/agent_waves.rs` holds the two equal. Spec-fidelity is not among them: its round
 // hook rewrites the prompt, which a workflow cannot carry.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
-pub(crate) const WAVE_JOBS: &[&str] = &[
-    "source-applicability",
-    "quote-check",
-    "settlement-review",
-    "modal-depiction",
-    "record-format",
-    "impl-drift",
-    "modal-research",
-    "building-review",
-    "source-reader",
-    "glyph-check",
-    "modal-form",
-    "round-arbiter",
-    "claims-triage",
-    "modal-triage",
-    "translation-check",
-    "process-format",
-];
+pub(crate) static WAVE_JOBS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        karo_project::text("{checks.sources-fit}"),
+        karo_project::text("{checks.quotes}"),
+        karo_project::text("{checks.large-drawing}"),
+        karo_project::text("{checks.panel-pictures}"),
+        karo_project::text("{checks.page-form}"),
+        karo_project::text("{checks.code-agrees}"),
+        karo_project::text("{checks.panel-facts}"),
+        karo_project::text("{checks.drawing}"),
+        karo_project::text("{checks.sources-read}"),
+        karo_project::text("{checks.symbols}"),
+        karo_project::text("{checks.panel-form}"),
+        "round-arbiter",
+        "claims-triage",
+        karo_project::text("{checks.panel-choice}"),
+        karo_project::text("{checks.translations}"),
+        "process-format",
+    ]
+});
 const WAVE: &str = "check-wave";
 
 // THE SAVED CLOSE-OUT. `.claude/workflows/close-out.js` runs a procedure task's close-out: each judgment is one of these defined

@@ -32,6 +32,126 @@ files-elsewhere = [
   "specs/closed/features/449-rust-codebase/port-talk-interrogations-draft.md",
 ]
 
+# The map project's lists, which stood in the tools' Rust until S3254. A project that gives none of a key works with the one here, built into the
+# tools (`list_or_own` of `rust/guard/shared/project`); one that has nothing for a key gives an empty list. They stand here for this
+# repository's logs and records of the time when it held the maps too.
+# When an open feature is owed, in the order the work reaches it, the first being now: `make open-features`, a spec's `**Owed at**` line.
+stages = ["now", "village", "town", "provincial city", "capital"]
+# The commands of the project's own program that only make may start, `<first words> = <target>`, beside the tools' own in `rust/gate/crates/core/src/via_make.rs`.
+run-through-make = [
+  "record apply-edits = apply-edits",
+  "record fragment-move = fragment-move",
+  "record reserve = reserve",
+  "record access-tags set = access-tags",
+  "record sources outcome = source-outcome",
+  "record sources import = sources-import",
+  "record downloads ingest = downloads-ingest",
+  "record downloads sync = downloads-sync",
+  "record downloads tag = downloads-tag",
+  "record downloads add = download-add",
+  "record uncited set = uncited",
+  "record uncited cite = cite-uncited",
+  "record record-owed --answer = record-checked",
+  "record archive url = archive",
+  "record archive inbox = archive-inbox",
+  "record archive consulted = archive-sources",
+  "record archive backfill = archive-sources",
+  "record archive gm-copies = archive-sources",
+  "record sources mark-filled = record",
+  "record attempts add = source-outcome",
+  "record semantic build = semantic-index",
+  "record site = record",
+  "record site-stale = record",
+  "record glossary = glossary",
+  "record money-conversions = money-conversions",
+  "record source-tags-contract = source-tags-contract",
+  "record uncited fetch = uncited",
+  "record uncited apply = uncited",
+  "record uncited install = uncited",
+  "record uncited merge = uncited",
+  "record uncited dedupe = uncited",
+  "record uncited unkeep = uncited",
+  "record uncited requeue = uncited",
+  "record uncited copy-verdicts = uncited",
+  "record uncited stands = uncited",
+  "record uncited retire-cited = uncited",
+]
+# The project's make targets that compile, which a light builder's tree refuses.
+compiling-targets = [
+  "cohort",
+  "compound",
+  "hamlet",
+  "map",
+  "maps",
+  "notes-census",
+  "pack-audit",
+  "page-lit",
+  "picture-diff",
+  "render-sync",
+  "seeds",
+  "sheet-render",
+  "size-table",
+]
+# The project's make targets by what their minutes are booked to: `minutes-<bucket>`, beside the tools' own in `buckets.rs` of the event log.
+minutes-tests = ["map", "hamlet", "compound", "sheet-render", "maps-moved", "pack-audit", "work-budget", "budget-sheets"]
+minutes-gate = ["cohort", "cohort-landing", "work-budget-review"]
+minutes-review = ["record-owed", "translation-owed", "record-checked", "record-prepass", "style-prepass", "quote-verbatim", "work-budget-bundle"]
+minutes-docs = [
+  "record",
+  "render-sync",
+  "pool-index",
+  "pool-index-if-stale",
+  "building-programs",
+  "citations",
+  "footnote-census",
+  "glossary",
+  "source-tags-contract",
+  "money-candidates",
+  "money-conversions",
+  "fragment-move",
+]
+# Those whose minutes the task times book to map generation, and those they book to the checks of pages.
+drawing-targets = ["map", "hamlet", "compound", "sheet-render", "maps-moved", "cohort", "cohort-landing"]
+page-check-targets = [
+  "check-bundle",
+  "modal-bundle",
+  "record-owed",
+  "modal-triage",
+  "modal-triaged",
+  "modal-prepass",
+  "translation-owed",
+  "record-checked",
+  "record-prepass",
+  "style-prepass",
+  "quote-verbatim",
+]
+# The procedures read for words given to the GM, each by its path under the `data` folder.
+procedures = ["buildings/drawing.md", "buildings/programs/magistracies.md", "buildings/programs/country-shrines.md"]
+# The kinds of agent that serve the maps and their research alone, which `make high-effort` tells apart.
+kinds-for-maps = [
+  "building-review",
+  "claims-triage",
+  "glyph-check",
+  "impl-drift",
+  "intro-check",
+  "modal-depiction",
+  "modal-form",
+  "modal-research",
+  "modal-triage",
+  "quote-check",
+  "record-format",
+  "record-style",
+  "research-pass",
+  "settlement-review",
+  "size-audit",
+  "size-exception",
+  "source-applicability",
+  "source-filter",
+  "source-reader",
+  "translation-check",
+  "work-budget",
+]
+
 # The branches that work goes through, and what the name of a task's own begins with. A project that names none of a key works with the one
 # here, built into the tools (`rust/guard/shared/project/src/text.rs`).
 [branches]

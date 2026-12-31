@@ -17,7 +17,7 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+| step | alone off: fixed and pinned | fresh block vs HEAD | results moved | the last resort |
 |---|---|---|---|---|
 
 ### {T} Approach (checklist part A)
@@ -78,6 +78,11 @@ fn tooling_template() -> String {
 // know.
 const RULE: &str = "(docs/process/feature-work/part-2.md)>";
 const RULE_WAS: &str = "(constitution XIV)>";
+
+// The column of [`TEMPLATE`]'s table that asks what else the step moved, and as the map project's word had it in the stubs filed before
+// 2026-12-31 (S3254).
+const MOVED: &str = "| results moved |";
+const MOVED_WAS: &str = "| pool manifests moved |";
 
 // The line of [`TEMPLATE`] that asks of every task what a speed-up is asked last (`speed-ups.md`), so that a tooling or process change a measurement decided records
 // the decision as a `[perf]` task does. It stands apart since older stubs lack it, and [`stubs`] must still know them.
@@ -160,28 +165,37 @@ const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <ad
 // a withdrawn task's removed block only where it was a block of one ([`stub_block`]) - a section somebody filled in is a decision, whatever
 // form its task's box takes.
 #[must_use]
-pub fn stubs(task: &str) -> [String; 22] {
+pub fn stubs(task: &str) -> [String; 24] {
     // the wordings are made once a process: a gate reading a plan asks for them at every section in it
-    static WORDINGS: LazyLock<[String; 22]> = LazyLock::new(wordings);
+    static WORDINGS: LazyLock<[String; 24]> = LazyLock::new(wordings);
     WORDINGS.each_ref().map(|t| t.replace("{T}", task))
 }
 
-// [`stubs`] of no task yet, `{T}` standing for its id.
-fn wordings() -> [String; 22] {
+// [`stubs`] of no task yet, `{T}` standing for its id: today's two, then the older ones, and last the two of the day the column was reworded.
+fn wordings() -> [String; 24] {
+    let [tooling, plain, older @ ..] = before_moved();
+    let now = [tooling_template(), TEMPLATE.to_owned()];
+    let mut all = now.into_iter().chain(older).chain([tooling, plain]);
+    std::array::from_fn(|_| all.next().unwrap_or_default())
+}
+
+// The wordings of the stubs filed while the table's column was [`MOVED_WAS`], those of that column's last day first.
+fn before_moved() -> [String; 22] {
     let saved = |text: &str| text.replace(SAVED, SAVED_WAS);
     let seven = |text: &str| {
         saved(text)
             .replace(LISTED, LISTED_WAS)
             .replace(NAMED, NAMED_WAS)
     };
-    let tooling = tooling_template();
+    let template = TEMPLATE.replace(MOVED, MOVED_WAS);
+    let tooling = tooling_template().replace(MOVED, MOVED_WAS);
     let tooling_was = seven(&tooling);
-    let listed = seven(TEMPLATE);
+    let listed = seven(&template);
     let cited = listed.replace(RULE, RULE_WAS);
     let before = cited.replace(&seven(DECIDED), "");
     let checklist_before = PERFORMANCE_WAS.replace(QUESTION_7, "");
     let was = before.replace(FASTER, FASTER_WAS);
-    let (tooling_saved, plain_saved) = (saved(&tooling), saved(TEMPLATE));
+    let (tooling_saved, plain_saved) = (saved(&tooling), saved(&template));
     let older = [
         format!(
             "{listed}{PERFORMANCE_WAS}",
@@ -206,7 +220,7 @@ fn wordings() -> [String; 22] {
     let [i, j, k, l, m, n, o, p] = unmoved;
     [
         tooling,
-        TEMPLATE.to_owned(),
+        template,
         a,
         b,
         c,
@@ -366,7 +380,7 @@ mod tests {
         let held = stubs("T07").map(|s| s.len());
         let pinned = [
             3777, 2468, 3758, 2449, 3126, 2103, 3051, 2028, 3276, 1967, 1977, 2478, 3709, 2434,
-            3690, 2415, 3110, 2095, 3035, 2020,
+            3690, 2415, 3110, 2095, 3035, 2020, 2013, 2514,
         ];
         assert_eq!(held[2..], pinned);
     }

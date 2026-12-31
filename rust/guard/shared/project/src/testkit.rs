@@ -34,6 +34,13 @@ logs = [".tooling/logs/shop-words.jsonl", ".tooling/logs/shop-skips.jsonl", ".to
 kept-as-tested = ["figures.md", "measurements.json"]
 settings-moved = ["rust/shop/claims-deferred.json", "rust/shop/budgets.json"]
 tree-records = ["shop-searched.json"]
+stages = ["now", "bakery"]
+run-through-make = ["shop bake = loaves"]
+compiling-targets = ["loaves"]
+minutes-docs = ["price-list"]
+drawing-targets = ["loaves"]
+page-check-targets = ["price-check"]
+procedures = ["baking.md"]
 "#;
 
 // The `build.toml` of a made-up project in Rust, for a test's scratch repository whose checks ask what its files are.

@@ -407,7 +407,7 @@ fn off_placeholder<'a>(vocab: &Vocabulary, listed: &'a [Feature]) -> Vec<&'a Fea
         .iter()
         .filter(|f| {
             f.state != "closed"
-                && STAGES[1..].contains(&f.owed.as_str())
+                && STAGES.iter().skip(1).any(|stage| *stage == f.owed)
                 && vocab.placeholder(&f.owed).and_then(|v| v.as_str()) != Some(f.name.as_str())
         })
         .collect()

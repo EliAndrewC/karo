@@ -737,3 +737,12 @@ fn t02_every_form_s_first_target_is_the_event_s() {
         assert_eq!(super::make_target(cmd), first, "{cmd}");
     }
 }
+
+// Catches a project's own targets booked by another project's list, or the tools' own rows lost in it.
+// Asserts HOOK_EVENTS_LOGGED.event_a_line.
+#[test]
+fn a_project_s_own_targets_are_booked_by_its_settings() {
+    karo_project::testkit::shop();
+    let booked = ["price-list", "render-sync", "land"].map(bucket_of);
+    assert_eq!(booked, ["docs", "other", "land"]);
+}

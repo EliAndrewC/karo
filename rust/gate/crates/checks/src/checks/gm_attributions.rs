@@ -36,12 +36,11 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-gm-attributions";
 static PAGES: karo_project::Kept<&str> =
     karo_project::Kept::new(|| karo_project::text("{folders.facts}/questions"));
-static PROCEDURES: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
-    vec![
-        karo_project::text("{folders.data}/buildings/drawing.md"),
-        karo_project::text("{folders.data}/buildings/programs/magistracies.md"),
-        karo_project::text("{folders.data}/buildings/programs/country-shrines.md"),
-    ]
+// The project's procedures, each by its path under its data folder: `procedures` of its names.
+static PROCEDURES: karo_project::Kept<Vec<String>> = karo_project::Kept::new(|| {
+    let data = karo_project::text("{folders.data}");
+    let pages = karo_project::here().list_or_own("procedures");
+    pages.iter().map(|page| format!("{data}/{page}")).collect()
 });
 // The trees under `rust/` that hold no research claim, the project's own tools beside them (`tools` of its names): the tooling, whose tests write attributions as fixtures.
 const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
@@ -211,8 +210,8 @@ fn claim_findings(root: &Path, out: &mut Vec<Found>) {
     }
     // each document's head, then the parts a split left beside it, so that a finding names the file its line stands in
     let mut files = Vec::new();
-    for &doc in &**PROCEDURES {
-        files.push(doc.to_owned());
+    for doc in &**PROCEDURES {
+        files.push(doc.clone());
         let part = |n| karo_gate_core::split_doc::part_path(doc, n);
         files.extend((1..).map(part).take_while(|p| root.join(p).is_file()));
     }

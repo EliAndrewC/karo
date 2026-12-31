@@ -5084,6 +5084,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests/stub.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/stub.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
     },
     {

@@ -89,16 +89,21 @@ fn unauthorized(text: &str) -> Vec<String> {
         .collect()
 }
 
-// `WAVE_JOBS` as `workflow_hooks.rs` declares it, or None where it is gone.
-fn wave_decider(text: &str) -> Option<Vec<String>> {
-    let caps = re(r"(?s)const WAVE_JOBS: &\[&str\] = &\[(.*?)\];")
+// `WAVE_JOBS` as `workflow_hooks.rs` declares it, a job written by its key (`{checks.quotes}`) as `names` has it, or None where it is gone.
+fn wave_decider(text: &str, names: &karo_project::Names) -> Option<Vec<String>> {
+    let caps = re(r"(?s)static WAVE_JOBS: .*?vec!\[(.*?)\]")
         .captures(text)
         .ok()??;
+    let job = |c: fancy_regex::Captures| {
+        let key = c.get(1).map(|k| k.as_str());
+        let named = |k: &str| names.name(k).unwrap_or(k).to_owned();
+        key.map_or_else(|| c[2].to_owned(), named)
+    };
     Some(
-        re(r#""([\w-]+)""#)
+        re(r#""(?:\{([\w.-]+)\}|([\w-]+))""#)
             .captures_iter(&caps[1])
             .map_while(Result::ok)
-            .map(|c| c[1].to_owned())
+            .map(job)
             .collect(),
     )
 }
@@ -162,7 +167,7 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let there = jobs.filter(|j| names.stands_elsewhere(&format!(".claude/agents/{j}.md")));
     defined.extend(there.map(|j| (*j).to_owned()));
     let hooks = read(&root.join("rust/guard/session/src/guards/workflow_hooks.rs"));
-    let decider = wave_decider(&hooks).unwrap_or_default();
+    let decider = wave_decider(&hooks, &names).unwrap_or_default();
     let mut bad = Vec::new();
     if decider.is_empty() {
         bad.push("workflow_hooks.rs declares no WAVE_JOBS - put the list back, or re-point this scan (rust/gate/crates/checks/src/checks/documents/agent_waves.rs) at where it stands".to_owned());
@@ -222,7 +227,11 @@ mod tests {
         assert!(found.iter().any(|f| f.contains("WAVE_JOBS disagree")));
         let dropped = text.replace("`quote-check`", "`quote`");
         assert!(unauthorized(&dropped)[0].starts_with("quote-check: a job of the GM's draft"));
-        assert_eq!(wave_decider("no list"), None);
+        let names = karo_project::Names::read("[checks]\nquotes = \"quote-check\"\n").unwrap();
+        assert_eq!(wave_decider("no list", &names), None);
+        let list = r#"static WAVE_JOBS: X = X::new(|| { vec![text("{checks.quotes}"), text("{checks.none}"), "round-arbiter"] });"#;
+        let read = wave_decider(list, &names).unwrap();
+        assert_eq!(read, ["quote-check", "checks.none", "round-arbiter"]);
     }
 
     // Would catch an agent of the other project asked for here, or one of neither passed.

@@ -65,10 +65,14 @@ impl Lists {
         let text = |path: &str| {
             std::fs::read_to_string(root.join(path)).map_err(|e| format!("{path}: {e}"))
         };
-        let asking = asking(&text(ASKING)?);
+        let mut asking = asking(&text(ASKING)?);
         if asking.is_empty() {
             return Err(format!("{ASKING}: no row of OPERATIONS found"));
         }
+        // the project's own commands, in its settings
+        asking.extend(crate::via_make::project_words(&karo_project::Names::at(
+            root,
+        )));
         let forms = forms(&text(FORMS)?)
             .ok_or_else(|| format!("{FORMS}: not a list of forms under each reason"))?;
         Ok(Self {

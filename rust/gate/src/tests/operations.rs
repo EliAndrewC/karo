@@ -1,7 +1,7 @@
 // Every verb of the gate either asks whether make started it or says who starts it without one.
 
 // The verbs that run with no make above them, each group with who starts it so. A verb on neither side is refused here, so that a new
-// one is put among the operations that ask (`karo_gate_core::via_make::OPERATIONS`) or named below.
+// one is put among the operations that ask (`karo_gate_core::via_make::operations`) or named below.
 const BARE: [(&str, &[&str]); 5] = [
     (
         "the hooks, the scripts and the lane's detached programs ask it",
@@ -58,8 +58,7 @@ const BARE: [(&str, &[&str]); 5] = [
 ];
 
 fn asks() -> Vec<&'static str> {
-    karo_gate_core::via_make::OPERATIONS
-        .iter()
+    karo_gate_core::via_make::operations()
         .map(|(words, _)| words.split(' ').next().unwrap())
         .collect()
 }
