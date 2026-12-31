@@ -100,3 +100,13 @@ fn an_answer_that_is_not_whole_is_an_error_never_an_absent_file() {
     let why = "git hash-object answered 0 of 1 paths".to_owned();
     assert_eq!(said, Err(why));
 }
+
+// Catches a git that did not start read as a tree that holds nothing, or files that hash to nothing.
+#[test]
+fn a_git_that_cannot_be_started_is_an_error() {
+    let nowhere = std::path::Path::new("no\0root");
+    let listed = at(nowhere, "HEAD", &["a"]).unwrap_err();
+    assert!(listed.starts_with("git ls-tree: "), "{listed}");
+    let hashed = super::answered(nowhere, &["hash-object"], Vec::new(), 1).unwrap_err();
+    assert!(hashed.starts_with("git hash-object: "), "{hashed}");
+}

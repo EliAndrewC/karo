@@ -43,10 +43,7 @@ fn a_word_is_followed_to_the_commit_that_brought_it_in() {
     assert_eq!(said, format!("{id} {day} alpha comes in\n"));
     // where the tree before holds it nowhere, the first commit found is the origin
     let said = ask(&dir, &["gamma \"q\""]).1;
-    assert!(
-        said.ends_with(" alpha moved, beta gone, gamma in\n"),
-        "{said}"
-    );
+    assert!(said.ends_with(" alpha moved, beta gone, gamma in\n"));
     // within a path alone
     let said = ask(&dir, &["alpha", "b.txt"]).1;
     assert!(said.ends_with(" alpha said again\n"), "{said}");
@@ -83,10 +80,7 @@ fn a_command_it_cannot_answer_says_why() {
     let dir = world("word-origin-refused");
     for args in [&[][..], &[""], &["--message"]] {
         let (code, said) = ask(&dir, args);
-        assert!(
-            code == 2 && said.starts_with("usage: make word-origin"),
-            "{said}"
-        );
+        assert!(code == 2 && said.starts_with("usage: make word-origin"));
     }
     let (code, said) = ask(&dir, &["alpha", "../outside"]);
     assert!(code == 3 && said.contains("outside"), "{said}");
@@ -112,4 +106,16 @@ fn a_search_runs_alone_and_ends_at_its_limit() {
     let spent = Search::within(&dir, Duration::ZERO, 5.0).unwrap();
     let why = spent.log(&["-1"]).unwrap_err();
     assert!(why.contains("60 second limit"), "{why}");
+}
+
+// Catches a git that could not be run read as one that found nothing.
+#[test]
+fn a_git_that_cannot_run_stops_the_search() {
+    let dir = world("word-origin-gone-root");
+    let mut search = Search::of(&dir).unwrap();
+    let gone = std::path::PathBuf::from("/no/such/directory");
+    search.root = &gone;
+    // on a thread of its own, which holds no repository in memory to answer for the missing directory
+    let said = std::thread::scope(|s| s.spawn(|| search.log(&[]).unwrap_err()).join().unwrap());
+    assert!(said.contains("second limit"), "{said}");
 }

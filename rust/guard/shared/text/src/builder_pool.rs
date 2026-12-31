@@ -484,6 +484,14 @@ mod tests {
         assert!(list.contains(&format!("\nfactory = \"{FACTORY}\"\n")));
     }
 
+    // Catches two projects' trees of one name built in one folder.
+    #[test]
+    fn a_tree_of_another_project_has_that_project_in_its_build_name() {
+        let name = |tree: &str| cache_name(Path::new(tree));
+        assert_eq!(name("/x/diagram/.worktrees/b1"), "diagram.b1");
+        assert_eq!(name(&format!("/x/{FACTORY}/.worktrees/b1")), "b1");
+    }
+
     // Catches a registry parsed again for the text it was just parsed from, and a kept one that answers for a changed, a broken or a
     // missing file.
     #[test]

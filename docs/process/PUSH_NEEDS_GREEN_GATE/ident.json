@@ -67,6 +67,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/tree/src/stamp/tests.rs::a_check_with_no_base_is_made_against_the_branch_s_own", "why": "which base a check is made against where none is named"},
+    {"tests": "rust/gate/crates/tree/src/stamp/tests.rs::a_blank_attempt_names_none", "why": "how the name of a lane's attempt is read"},
     {
       "tests": "rust/gate/crates/checks/src/checks/run_plausible/history.rs::the_records_are_read_at_every_depth_of_the_store",
       "why": "how the store's files are read"

@@ -120,3 +120,15 @@ fn task_add_is_the_lane_s_filing_and_another_verb_the_task_crate_s() {
     );
     assert_eq!(lane.0.borrow().len(), 3, "queue asks no close");
 }
+
+// Catches the reading fake made to file a task in silence, a `builder-next` that files one then passing unseen.
+#[test]
+#[should_panic(expected = "builder-next files nothing")]
+fn the_reading_lane_refuses_a_filing() {
+    let lane = Reads {
+        common: PathBuf::new(),
+        closed: false,
+        made: RefCell::default(),
+    };
+    let _ = lane.task_add(&[], Path::new("."));
+}

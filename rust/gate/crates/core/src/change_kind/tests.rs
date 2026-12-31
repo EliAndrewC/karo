@@ -14,7 +14,7 @@ fn a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept() {
     put(
         root,
         "specs/open/features/477-x/tasks-done.md",
-        "- [x] T6 done\n",
+        "Prose of the list.\n- [x] T6 done\n",
     );
     put(
         root,

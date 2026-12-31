@@ -268,6 +268,12 @@ docs/b.md
         ask(&["key", "HEAD"]).stdout
     );
     assert_eq!(ask(&["compute", "base"]).code, 0);
+    // with no base named, the branch's own is asked
+    let unnamed = ask(&["compute"]);
+    assert_eq!(
+        unnamed.code,
+        ask(&["compute", karo_gate_core::delta_base::against(&dir)]).code
+    );
     assert_eq!(ask(&["engine-paths"]).stdout, "pool/a.json\n");
     assert_eq!(ask(&["nonsense"]).code, 2);
     let bad = ask(&["compute", "no-such-ref"]);

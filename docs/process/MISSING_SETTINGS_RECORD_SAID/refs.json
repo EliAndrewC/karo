@@ -420,6 +420,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/core/src/cohort.rs"
     },
     {
@@ -429,6 +433,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/measure/src/measure.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/places/src/tests.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",

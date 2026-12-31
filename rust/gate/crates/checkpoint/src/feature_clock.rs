@@ -84,10 +84,10 @@ pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
     }
     let g = gitdir(root);
     let clock = read_object(g.as_ref().map(|g| g.join(CLOCK)).as_deref());
-    if let Some(Value::Object(kept)) = clock.get(feature).and_then(|m| m.get("reopened")) {
-        if kept.get("key").and_then(Value::as_str) == Some(newest.as_str()) {
-            return kept.get("at").and_then(Value::as_f64);
-        }
+    let kept = clock.get(feature).and_then(|m| m.get("reopened"));
+    let of_newest = |k: &&Value| k.get("key").and_then(Value::as_str) == Some(newest.as_str());
+    if let Some(kept) = kept.filter(of_newest) {
+        return kept.get("at").and_then(Value::as_f64);
     }
     let walk = format!("-{}", REOPEN_WALK + 1);
     let log = git(root, &["log", &walk, "--format=%H %ct", "--", &dir]).unwrap_or_default();

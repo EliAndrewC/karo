@@ -14,6 +14,7 @@
   "enforcement": [{"kind": "tool", "what": "rust/guard/command_rules/src/guards/shell_check_hooks.rs and the files of its directory refuse or rewrite the command"}],
   "self_assessment": [{"kind": "tool", "what": "the guard log's shell-check entries counted by event and rule, and each escape read, recorded under measurements/results/"}],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/core/src/word_origin/tests.rs::a_git_that_cannot_run_stops_the_search", "why": "what the search the rule sends a reader to says where git cannot run"},
     {"tests": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs::words_are_kept_as_written", "why": "how the command is split into words, the parsing its rules stand on; no rule of this card"},
     {"tests": "rust/guard/shared/text/src/shape.rs::a_command_is_split_as_shlex_splits_it", "why": "the word splitter many guards share; no rule of this card"},
     {"tests": "rust/guard/shared/text/src/shape.rs::a_heredoc_body_and_a_quoted_string_are_blanked_but_a_dash_c_string_is_kept", "why": "the blanking of quoted text many guards share; no rule of this card"},

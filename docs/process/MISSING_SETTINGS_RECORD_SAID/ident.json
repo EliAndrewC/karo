@@ -82,6 +82,10 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/places/src/tests.rs::a_call_whose_places_cannot_be_opened_is_said_and_goes_without_one", "why": "the folder of the places, which is no settings record"},
+    {"tests": "rust/gate/crates/places/src/tests.rs::a_command_off_the_list_holds_nothing_and_the_environment_is_this_process_s", "why": "which environment the holder reads, no settings record missing"},
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs::a_row_s_command_holds_the_project_s_branch_and_the_clone", "why": "how a row of the push is written as a command, no settings record missing"},
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs::a_tool_that_cannot_start_refuses", "why": "that a row whose tool cannot start is red; what is said of the program is not asserted there"},
     {
       "tests": "rust/gate/crates/task/src/tests.rs",
       "why": "the verbs dispatched, and a tree taken, listed and freed in the project asked (SC-010 of F532): no rule of this card"

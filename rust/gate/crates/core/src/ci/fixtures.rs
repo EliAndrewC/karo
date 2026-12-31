@@ -380,7 +380,9 @@ fn based(dir: &Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::{relist, scratch, task_file, task_files, tasks, tasks_done};
+    use super::{
+        plan_clear, plan_files, put, relist, scratch, task_file, task_files, tasks, tasks_done,
+    };
 
     // Catches a fixture's task the readers would not take for one: each is listed under its id, open or finished, with its tags.
     #[test]
@@ -430,5 +432,73 @@ mod tests {
         let dir = scratch("fixture-relist");
         task_files(&dir.join("77-x"), "- [ ] T1 a\n");
         relist(&dir.join("77-x"), "- [ ] T9", "- [x] T9");
+    }
+
+    // Catches a fixture's plan lost or doubled as its tasks are written again, a task's text not put in its file, a review not
+    // recorded, and a settings folder left under its new name.
+    #[test]
+    fn a_feature_s_fixture_keeps_its_plan_its_texts_and_its_verdicts() {
+        use karo_records::features::review_record;
+        let dir = scratch("fixture-plan");
+        let home = "77-x";
+        let d = dir.join(home);
+        put(&dir, "77-x/plan.md", "# Plan\n");
+        tasks(&dir, home, &["T1 a"]);
+        super::task_text(&dir, home, "T1", "### T1 (a)\n\nIt is decided.");
+        let plan = super::whole_plan(&d);
+        assert!(plan.contains("It is decided."), "{plan}");
+        task_files(&d, "- [ ] T1 a\n- [ ] T2 b\n");
+        assert_eq!(super::whole_plan(&d).matches("It is decided.").count(), 1);
+        plan_clear(&dir, home, &["T1"]);
+        let record = review_record::value(&d).unwrap();
+        assert_eq!(record["tasks"]["T1"]["verdict"], "CLEAR");
+        assert!(!record["blocks"].as_object().unwrap().is_empty());
+        std::fs::create_dir(dir.join(".settings")).unwrap();
+        super::settings_before(&dir);
+        assert!(dir.join(karo_text::settings_dir::OLD).is_dir());
+        assert!(!dir.join(karo_text::settings_dir::NEW).exists());
+    }
+
+    // Catches a list written again that loses the plan or a line that is no task's, a plan's section put over what its task's file says
+    // itself, and a plan with no section of a task changed as it is written.
+    #[test]
+    fn a_plan_is_written_beside_what_the_tasks_say() {
+        let dir = scratch("fixture-beside");
+        let d = dir.join("77-x");
+        task_files(&d, "- [ ] T1 a\n- [ ] GM review\n");
+        put(&d, "plan.md", "# Plan\n\nIt is so.");
+        relist(&d, "GM review", "GM look");
+        let own = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+        assert!(own.contains("- [ ] GM look"), "{own}");
+        plan_files(&d, "# Plan\n\nIt is so.");
+        let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+        assert_eq!(plan, "# Plan\n\nIt is so.");
+        super::task_text(&dir, "77-x", "T1", "Its own words.\n");
+        plan_files(&d, "# Plan\n\n### T1 (a)\n\nIt is decided.\n");
+        let task = std::fs::read_to_string(dir.join(task_file("77-x", "T1"))).unwrap();
+        let held = task.contains("Its own words.\n\n### T1 (a)\n\nIt is decided.");
+        assert!(held, "{task}");
+    }
+
+    // Catches a feature directory of an empty list left with no sign that it is one, and one with no plan reviewed without being given one.
+    #[test]
+    fn an_empty_feature_is_given_a_list_and_a_plan() {
+        let dir = scratch("fixture-none");
+        let d = dir.join("77-x");
+        task_files(&d, "");
+        let list = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+        assert_eq!(list, "# Tasks\n");
+        plan_clear(&dir, "77-x", &["T1"]);
+        let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+        assert_eq!(plan, "# Plan\n");
+    }
+
+    // Catches a feature with no task left with no list.
+    #[test]
+    fn a_feature_with_no_task_has_a_list_of_its_own() {
+        let dir = scratch("fixture-empty");
+        tasks(&dir, "77-x", &[]);
+        let list = std::fs::read_to_string(dir.join("77-x/tasks.md")).unwrap();
+        assert_eq!(list, "# Tasks\n");
     }
 }

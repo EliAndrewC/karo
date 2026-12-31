@@ -142,4 +142,20 @@ mod tests {
         assert!(read_text(&dir.join("bad.txt")).is_err());
         assert!(read_text(&dir.join("none.txt")).is_err());
     }
+
+    // Catches a thread a test starts asking a real git of a repository held in memory.
+    #[test]
+    fn a_thread_that_is_handed_the_repositories_reads_them() {
+        let dir = super::testkit::held("record-sharing");
+        let head = crate::ci::fixtures::git(&dir, &["rev-parse", "HEAD"]);
+        let share = super::sharing();
+        let there = std::thread::scope(|s| {
+            let asked = s.spawn(|| {
+                share();
+                crate::ci::fixtures::git(&dir, &["rev-parse", "HEAD"])
+            });
+            asked.join().unwrap()
+        });
+        assert_eq!(there, head);
+    }
 }

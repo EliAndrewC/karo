@@ -20,6 +20,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/places/src/tests.rs::a_call_whose_places_cannot_be_opened_is_said_and_goes_without_one", "why": "what a call does where the places cannot be opened, which no rule of the card states"},
+    {"tests": "rust/gate/crates/places/src/tests.rs::a_command_off_the_list_holds_nothing_and_the_environment_is_this_process_s", "why": "which environment the holder reads; which commands take a place is asserted by its neighbors"},
     {
       "tests": "rust/gate/crates/measure/src/preflight/tests.rs",
       "why": "the preflight's own steps, GATE_PREFLIGHT_FIRST's; the test of a landing's bounded wait names its rule"

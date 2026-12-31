@@ -575,3 +575,23 @@ fn a_root_that_is_not_there_is_refused_on_stderr_alone() {
         assert!(said.stderr.starts_with("FileNotFoundError"), "{verb}");
     }
 }
+
+// Catches a unit dispatched since the checkpoint opened still owed, or the project's reviews asked about nothing.
+#[test]
+fn a_unit_dispatched_since_the_checkpoint_opened_is_not_owed() {
+    let r = bare("all-dispatched");
+    let pairing = json!({"dispatched": {"oven-check--m": {"at": 200.0}}}).to_string();
+    put(&r, &format!(".git/{PAIRING}"), &pairing);
+    let by = stub(&r);
+    let units = ["oven-check--m".to_owned()];
+    assert_eq!(undispatched(&r, &units, 100.0, &by), Ok(Vec::new()));
+}
+
+// Catches a command line that does not parse taken as a verb.
+#[test]
+fn a_flag_with_no_value_is_a_usage_refusal() {
+    let r = bare("flag-bare");
+    let said = cli_in(&["--root".to_owned()], &own(&r));
+    assert_ne!(said.code, 0);
+    assert!(!said.stderr.is_empty());
+}

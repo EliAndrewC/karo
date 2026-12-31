@@ -184,14 +184,18 @@ pub fn held_in_push(words: &[&str]) -> Option<Held> {
     let (area, args) = words.split_first()?;
     let args: Vec<String> = args.iter().map(|&a| a.to_owned()).collect();
     let cwd = std::env::current_dir().unwrap_or_default();
-    let var = |k: &str| push_var(&env, k);
     held(
         &listed(&tools_tree(&cwd)),
         (area, &args),
-        &var,
+        &push_env,
         &cwd,
         (&said, &std::thread::sleep),
     )
+}
+
+// [`push_var`] over this process's environment.
+fn push_env(key: &str) -> String {
+    push_var(&env, key)
 }
 
 // `key` as the push checks read it from `var`: a landing's longest wait where the call names none.

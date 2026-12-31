@@ -650,3 +650,18 @@ fn a_feature_s_number_finds_its_first_directory_by_name() {
         Some(root.join("specs/open/features/470-b"))
     );
 }
+
+// Catches a requirement rewritten inside a cited range and not named.
+// Asserts STALE_TERMS_SEARCHED.criterion_left_behind.
+#[test]
+fn a_criterion_citing_a_range_is_named_for_a_requirement_inside_it() {
+    let spec = |word: &str| {
+        format!("- **FR-002**: must do {word}\n- **SC-001** (FR-001 to FR-003): holds\n")
+    };
+    let found = criteria_left_behind(
+        &files(&[("spec.md", &spec("one"))]),
+        &files(&[("spec.md", &spec("two"))]),
+    );
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].old_values, ["FR-002"]);
+}

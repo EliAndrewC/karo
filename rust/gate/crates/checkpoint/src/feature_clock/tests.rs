@@ -129,7 +129,8 @@ fn a_reopening_is_the_commit_after_which_the_feature_is_open_again() {
     assert_eq!(read(["", "closed", "open", "open"], 0.0), None);
     // the walk stops at a change older than the feature's first event
     assert_eq!(read(["open", "open", "closed", "open"], 350.0), None);
-    assert_eq!(reopening("", 0.0, |_| "open"), None);
+    // a single change is no reopening
+    assert_eq!(reopening("a 100\n", 0.0, |_| "open"), None);
     // a clock entry that is not an object is replaced
     let mut c = Map::new();
     c.insert("900-x".to_owned(), json!(3));

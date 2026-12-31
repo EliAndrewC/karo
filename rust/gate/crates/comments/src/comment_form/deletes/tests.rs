@@ -354,4 +354,7 @@ fn a_search_that_fails_is_an_error() {
     let gone = ["old.sh".to_owned()];
     let said = read(&dir.path().join("none"), "HEAD", &gone).unwrap_err();
     assert!(said.starts_with("git grep: "), "{said}");
+    // a root no program can be handed: git does not start at all
+    let said = read(std::path::Path::new("no\0root"), "HEAD", &gone).unwrap_err();
+    assert!(said.starts_with("git grep: "), "{said}");
 }

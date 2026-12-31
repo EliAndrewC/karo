@@ -18,5 +18,8 @@
       "kind": "tool",
       "what": "the source files under rust/, tests left out, that write the root's path in a string, counted by the search in a run's commands.txt"
     }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/task/src/project_sample/tests.rs::a_sample_the_list_does_not_name_stands_in_the_shared_folder", "why": "which folder the sample goes to, taken from the list of projects or beside it"}
   ]
 }

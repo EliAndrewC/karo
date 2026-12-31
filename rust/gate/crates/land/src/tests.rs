@@ -103,3 +103,28 @@ fn the_landing_door_runs_the_landing_s_own_checks() {
         0
     );
 }
+
+// Catches the plan driver or the step verdict not reached through the command line.
+#[test]
+fn the_plan_driver_and_a_step_verdict_answer_for_themselves() {
+    let (_dir, root) = repo("land-plan-step");
+    let driven = asked(
+        &["--merge-plan", "base", "ours", "theirs", "plan.md"],
+        &root,
+    );
+    assert_eq!(driven.code, 1);
+    assert!(
+        driven.stderr.contains("plan.md left to git's merge"),
+        "{}",
+        driven.stderr
+    );
+    let judged = asked(
+        &["--step-judged", "a-step", "perhaps", "reader", "key"],
+        &root,
+    );
+    assert!(
+        judged.stderr.contains("VERDICT is adopt or refuse"),
+        "{}",
+        judged.stderr
+    );
+}

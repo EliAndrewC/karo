@@ -343,3 +343,9 @@ fn origin_main_s_moved_features_count() {
     git(&m, &["commit", "-qm", "gone"]);
     assert_eq!(ask(&["--dry-run", "--", "later"], &a).stdout, "121-later\n");
 }
+
+// Catches a git that could not be started read as a repository found.
+#[test]
+fn a_directory_git_cannot_start_in_is_an_error() {
+    assert!(super::repo_root(Path::new("/no/such/directory")).is_err());
+}

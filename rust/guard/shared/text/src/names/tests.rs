@@ -55,3 +55,14 @@ fn a_standalone_task_is_its_home_s_whatever_feature_is_given() {
     assert!(is_key("498") && is_key("standalone"));
     assert!(!is_key("") && !is_key("498-x") && !is_key("main"));
 }
+
+// Catches a hand-in's branch named other than the project names it.
+#[test]
+fn the_hand_in_s_branch_is_the_project_s_staging() {
+    karo_project::testkit::shop();
+    assert_eq!(
+        *super::STAGING,
+        karo_project::text("refs/heads/{branches.staging}")
+    );
+    assert!(super::STAGING.starts_with("refs/heads/"));
+}

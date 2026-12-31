@@ -178,19 +178,18 @@ pub(super) fn runs(before: &str, after: &str, later: &str) -> Runs {
 // a body an interpreter runs is kept too. A kept body is read in turn: a script's own here-documents are text as well.
 pub fn blank_text_bodies(cmd: &str, programs: bool) -> String {
     let mut out = String::with_capacity(cmd.len());
-    for found in HEREDOC.captures_iter(cmd).map_while(Result::ok) {
-        if let (Some(all), Some(words)) = (found.get(0), found.get(3)) {
-            let from = words.end() + 1;
-            // `out` is what stands before, its text bodies blanked, so an apostrophe in one opens no quote here
-            out.push_str(&cmd[out.len()..all.start()]);
-            let by = runs(&out, words.as_str(), &cmd[all.end()..]);
-            out.push_str(&cmd[all.start()..from]);
-            let body = &cmd[from..all.end()];
-            if by == Runs::Shell || (programs && by == Runs::Program) {
-                out.push_str(&blank_text_bodies(body, programs));
-            } else {
-                out.push_str(&blank(body, &[(0, body.len())], ' '));
-            }
+    let found = HEREDOC.captures_iter(cmd).map_while(Result::ok);
+    for (all, words) in found.filter_map(|f| f.get(0).zip(f.get(3))) {
+        let from = words.end() + 1;
+        // `out` is what stands before, its text bodies blanked, so an apostrophe in one opens no quote here
+        out.push_str(&cmd[out.len()..all.start()]);
+        let by = runs(&out, words.as_str(), &cmd[all.end()..]);
+        out.push_str(&cmd[all.start()..from]);
+        let body = &cmd[from..all.end()];
+        if by == Runs::Shell || (programs && by == Runs::Program) {
+            out.push_str(&blank_text_bodies(body, programs));
+        } else {
+            out.push_str(&blank(body, &[(0, body.len())], ' '));
         }
     }
     let from = out.len();

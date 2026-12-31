@@ -332,14 +332,14 @@ struct Tools {
 }
 
 // A row's command, in the clone.
-fn row_command(tools: &Tools, row: &Row, root: &Path) -> Command {
+fn row_command(tree: &Path, row: &Row, root: &Path) -> Command {
     let root_text = root.display().to_string();
     let args: Vec<String> = row
         .2
         .iter()
         .map(|&a| karo_project::text(a).replace("{root}", &root_text))
         .collect();
-    let mut command = karo_os::kept_build::start(&tools.tree);
+    let mut command = karo_os::kept_build::start(tree);
     command.args(&args).current_dir(root);
     command
 }
@@ -349,12 +349,6 @@ fn row_command(tools: &Tools, row: &Row, root: &Path) -> Command {
 // measured is what the checks cost.
 #[must_use]
 pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
-    let tools = Tools {
-        tree: tree.to_owned(),
-        off: false,
-        hold: |_| None,
-        binary: None,
-    };
     let mut whole = karo_os::kept_build::start(tree);
     whole.arg("push-checks").arg(root).current_dir(root);
     let mut rows = vec![("push checks (one process)".to_owned(), Some(whole))];
@@ -366,7 +360,7 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
         (
             row.0.to_owned(),
             (row.5.starts_with("delta:") || holds(root, row.5))
-                .then(|| row_command(&tools, row, root)),
+                .then(|| row_command(tree, row, root)),
         )
     }));
     rows
@@ -385,7 +379,7 @@ fn run_row(tools: &Tools, row: &Row, root: &Path) -> Option<std::process::Output
             stderr: said.stderr.into_bytes(),
         });
     }
-    let mut command = row_command(tools, row, root);
+    let mut command = row_command(&tools.tree, row, root);
     if row.4 {
         command.stdout(Stdio::null());
     }

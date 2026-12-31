@@ -99,6 +99,10 @@
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/ident.json",
+      "name": "rust/gate/crates/lane_flow/src/flow/tests.rs"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs"
     },
     {

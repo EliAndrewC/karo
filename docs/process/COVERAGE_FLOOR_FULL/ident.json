@@ -3,6 +3,7 @@
   "summary": "Main takes a batch only when each Rust crate's own tests run 100% of its lines",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3324", "rule": "own_lines_own_tests", "figures": {"works": {"by_hand": "the session: lines the next validation's `rust cover` lists in the 17 crates S3324 took (its results.md names them), those changed since by another task left out; 271 on 2026-12-31, above 10 is a miss", "no_command": "which of the lines a later change brought in is only told by reading the commits"}, "unbroken": {"by_hand": "the session: of ten functions the cover step lists nothing of and no test names, those that no test runs; above 0 is a miss", "no_command": "a line the reader wrongly passes is only found by reading its callers"}, "used": {"by_hand": "the session: tasks filed from S3324's left.txt that were handed in; below 1 is a miss", "no_command": "the filings are named in S3324's report, and no target counts them"}}},
     {
       "kind": "event",
       "case": "changes reaching main by the direct route above 20 of the last 200 (10%, a GUESS; 6 of 204 measured 2026-12-22); or code that is no test found marked out of the coverage build"

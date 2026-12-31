@@ -288,6 +288,7 @@ fn each_other_arm_reaches_its_command() {
         "log",
         "rust",
         "find",
+        "switches",
     ] {
         assert_ne!(ask(&[verb, "--no-such-word"]).code, 0, "{verb}");
     }

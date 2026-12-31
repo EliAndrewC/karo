@@ -34,3 +34,22 @@ fn many_paths_are_hashed_in_one_question_each_with_its_own_answer() {
     let moved = moved_only(&dir, "HEAD", &names);
     assert_eq!(moved.into_iter().collect::<Vec<_>>(), ["f7.md"]);
 }
+
+// Catches a move reported where the files' own ids could not be told.
+#[test]
+fn nothing_moved_is_told_where_the_files_cannot_be_hashed() {
+    let dir = repo("moves-unhashed");
+    put(&dir, "a.md", "a\n");
+    crate::spawn::answering(Some(std::rc::Rc::new(
+        |cmd: &std::process::Command, _: &str| {
+            cmd.get_args()
+                .any(|a| a == "hash-object")
+                .then(|| std::process::Output {
+                    status: std::process::ExitStatus::default(),
+                    stdout: Vec::new(),
+                    stderr: Vec::new(),
+                })
+        },
+    )));
+    assert!(moved_only(&dir, "HEAD", &["a.md".to_owned()]).is_empty());
+}

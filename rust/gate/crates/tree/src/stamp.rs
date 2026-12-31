@@ -285,7 +285,12 @@ pub(crate) const ATTEMPT: &str = "KARO_LANE_ATTEMPT";
 // The lane attempt this run is part of; none outside the lane.
 #[must_use]
 pub fn lane_attempt() -> Option<String> {
-    std::env::var(ATTEMPT).ok().filter(|a| !a.trim().is_empty())
+    named(std::env::var(ATTEMPT).ok())
+}
+
+// The attempt the variable's value names: a blank one names none.
+fn named(attempt: Option<String>) -> Option<String> {
+    attempt.filter(|a| !a.trim().is_empty())
 }
 
 // The key as `attempt` alone may read it. A gate that kept suites across a fix-up did not run them on this content, so its green

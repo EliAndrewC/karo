@@ -40,6 +40,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/core/src/make_files/tests.rs::a_tree_with_an_index_alone_is_asked_for_nothing_of_the_gate", "why": "which files the lists are read from, not when a check runs"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs::a_crate_and_the_paths_shown_are_named_one_way", "why": "how a refusal words a crate and its paths"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs", "why": "which build of the tools writes a hand-in's generated lists, not whether the hand-in tests or builds"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed.rs::the_revision_is_a_test_or_lint_run_s_alone_and_names_one", "why": "how the command line and the base are read, plumbing no card rule states"},

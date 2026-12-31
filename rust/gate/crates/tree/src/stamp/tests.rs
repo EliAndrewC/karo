@@ -778,3 +778,21 @@ fn an_area_holds_the_map_data_s_files() {
         assert!(held.contains(&dir.join(file)), "{area}: {held:?}");
     }
 }
+
+// Catches a blank variable taken as the name of an attempt.
+#[test]
+fn a_blank_attempt_names_none() {
+    assert_eq!(super::named(Some(" ".to_owned())), None);
+    assert_eq!(super::named(Some("b-1".to_owned())), Some("b-1".to_owned()));
+}
+
+// Catches a check asked with no base refused for want of one, where the branch's own is meant.
+#[test]
+fn a_check_with_no_base_is_made_against_the_branch_s_own() {
+    let dir = repo("check-unnamed");
+    put(&dir, "docs/a.md", "a\n");
+    commit(&dir);
+    let base = karo_gate_core::delta_base::against(&dir);
+    let (unnamed, named) = (call(&dir, &["--check"]), call(&dir, &["--check", base]));
+    assert_eq!((unnamed.code, unnamed.stderr), (named.code, named.stderr));
+}

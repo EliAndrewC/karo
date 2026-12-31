@@ -457,3 +457,22 @@ fn the_checkout_is_that_of_the_repository_told_and_no_path_written_in_the_code()
     );
     assert_eq!(served_from(&other.join("karo-guard")), None);
 }
+
+// Catches a program that stands in no kept build told it serves a checkout.
+#[test]
+fn a_test_binary_serves_no_checkout() {
+    assert_eq!(served_checkout(), None);
+}
+
+// Catches a `.git` file naming a directory no longer there answered with another repository's.
+#[test]
+fn a_git_file_naming_a_missing_directory_is_answered_as_named() {
+    let t = karo_os::tempdir::TempDir::new("layout-gone-gitdir");
+    let gone = t.path().join("gone");
+    std::fs::write(
+        t.path().join(".git"),
+        format!("gitdir: {}\n", gone.display()),
+    )
+    .unwrap();
+    assert_eq!(common_git_dir(t.path()), gone);
+}

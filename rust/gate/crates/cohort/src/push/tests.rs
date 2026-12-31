@@ -307,7 +307,7 @@ fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
     // the command's word for it, beside a skip: every row skipped, the run passes; one left, it is run
     let cli = |words: &[&str]| {
         let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
-        checks_cli(&words, &root, true, |_| None)
+        checks_cli(&words, &root, true, tools(&root, true).hold)
     };
     let top = root.display().to_string();
     assert_eq!(cli(&[&top, "--every", "--skip", "nothing"]).code, 2);
@@ -559,7 +559,7 @@ fn a_tool_that_cannot_start_refuses() {
     let tool = Tools {
         tree: root.join("no/such/tree"),
         off: true,
-        hold: |_| None,
+        hold: tools(&root, true).hold,
         binary: None,
     };
     assert_eq!(run_checks(&tool, &[OK], &root, &[]).code, 1);
@@ -577,7 +577,7 @@ fn the_table_lists_its_rows_and_the_arguments_are_checked() {
             &words.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
             &root,
             true,
-            |_| None,
+            tools(&root, true).hold,
         )
     };
     assert!(run(&["--list"]).stdout.starts_with("file-scale selftest\n"));
@@ -600,9 +600,15 @@ fn the_table_lists_its_rows_and_the_arguments_are_checked() {
     for name in &all {
         args.extend(["--skip".to_owned(), name.clone()]);
     }
-    assert_eq!(checks_cli(&args, &root, true, |_| None).code, 0);
+    assert_eq!(
+        checks_cli(&args, &root, true, tools(&root, true).hold).code,
+        0
+    );
     args[0] = "/no/such/root".to_owned();
-    assert_eq!(checks_cli(&args, &root, true, |_| None).code, 0);
+    assert_eq!(
+        checks_cli(&args, &root, true, tools(&root, true).hold).code,
+        0
+    );
 }
 
 #[test]
@@ -728,14 +734,14 @@ fn the_make_page_row_runs_in_process() {
         (refused.code, refused.stderr.contains("make docs")),
         (1, true)
     );
-    let timed = super::row_command(&tools(&root, true), &docs[0], &root);
+    let timed = super::row_command(&tools(&root, true).tree, &docs[0], &root);
     assert!(timed
         .get_program()
         .to_string_lossy()
         .ends_with("karo-gate.sh"));
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     karo_os::testkit::tools_elsewhere(&root, &root.join("kept"));
-    let served = super::row_command(&tools(&root, true), &docs[0], &root);
+    let served = super::row_command(&tools(&root, true).tree, &docs[0], &root);
     let kept = root.join("kept/scripts/gates/karo-gate.sh");
     assert_eq!(served.get_program(), kept.as_os_str());
 }
@@ -860,7 +866,7 @@ fn a_row_of_the_project_s_own_work_is_owed_where_the_project_lists_it() {
     write(karo_project::push_rows::FILE.to_owned(), "row = 3\n");
     let top = root.display().to_string();
     for words in [vec![top], vec!["--list".to_owned()]] {
-        let said = checks_cli(&words, &root, true, |_| None);
+        let said = checks_cli(&words, &root, true, tools(&root, true).hold);
         assert_eq!((said.code, said.stderr.contains("push.toml")), (1, true));
     }
 }
@@ -871,7 +877,7 @@ fn a_row_s_command_holds_the_project_s_branch_and_the_clone() {
     let root = Path::new("/c");
     let said = |name: &str| {
         let row = CHECKS.iter().find(|r| r.0 == name).unwrap();
-        let command = super::row_command(&tools(root, false), row, root);
+        let command = super::row_command(&tools(root, false).tree, row, root);
         let args = command.get_args().map(|a| a.to_string_lossy().into_owned());
         args.collect::<Vec<_>>().join(" ")
     };

@@ -87,6 +87,10 @@
       "name": "docs/process/rust-code.md"
     },
     {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/ident.json",
+      "name": "rust/gate/crates/task/src/project_sample/tests.rs"
+    },
+    {
       "file": "docs/process/NO_MACHINE_PATH_IN_CODE/measurements/looks.jsonl",
       "name": ".settings/project/projects.toml"
     },

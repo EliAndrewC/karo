@@ -37,6 +37,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/guard/shared/text/src/builder_pool.rs::a_tree_of_another_project_has_that_project_in_its_build_name", "why": "how the build folder of a tree is named, which no rule of the card states"},
     {"tests": "rust/guard/shared/text/src/builder_pool.rs::the_plain_names_are_the_factorys", "why": "which project's build folders bear their trees' names alone, which no rule of the card states"},
     {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests/designated.rs", "why": "which held trees fill the builder count under make designate, POOL_TREES_KEPT_BUSY.designated_only, asserted there; how a tree is made is unchanged"},
     {

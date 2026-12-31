@@ -12,10 +12,15 @@ fn heavy() -> Vec<String> {
         .into()
 }
 
+// A sayer that keeps each line in `lines`.
+fn keeping(lines: &RefCell<Vec<String>>) -> impl Fn(&str) + '_ {
+    move |l| lines.borrow_mut().push(l.to_owned())
+}
+
 // `f` with a wait of its own times (its notice and its longest, in ms; no longest, no end), and what it said. No time passes between
 // two looks.
 fn said<T>(notice: u64, most: Option<u64>, f: impl FnOnce(&Wait) -> T) -> (T, Vec<String>) {
-    said_while(notice, most, &|_| {}, f)
+    said_while(notice, most, &std::thread::sleep, f)
 }
 
 // [`said`], `pause` called between two looks.
@@ -26,7 +31,7 @@ fn said_while<T>(
     f: impl FnOnce(&Wait) -> T,
 ) -> (T, Vec<String>) {
     let lines = RefCell::new(Vec::new());
-    let say = |l: &str| lines.borrow_mut().push(l.to_owned());
+    let say = keeping(&lines);
     let got = f(&Wait {
         poll: Duration::from_millis(5),
         notice: Duration::from_millis(notice),
@@ -34,7 +39,7 @@ fn said_while<T>(
         say: &say,
         pause,
     });
-    (got, lines.into_inner())
+    (got, lines.take())
 }
 
 // Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
@@ -109,7 +114,7 @@ fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_dire
             (&words[0], &words[1..]),
             var,
             Path::new("/no/such/tree"),
-            (&|_| {}, &|_| {}),
+            (&super::said, &std::thread::sleep),
         )
     };
     for command in &heavy() {
@@ -149,8 +154,7 @@ fn a_landing_s_longest_wait_alone_ends_a_wait() {
     let asked = |most: &'static str, say: &dyn Fn(&str)| {
         let var = |k: &str| match k {
             DIR_VAR => dir.clone(),
-            MOST_VAR => most.to_owned(),
-            _ => String::new(),
+            _ => most.to_owned(),
         };
         held(
             &heavy(),
@@ -212,4 +216,30 @@ fn a_tree_older_than_the_list_has_its_checkout_s() {
     let list = "[lists]\nheavy-commands = [\"survey bundle\"]\n";
     put(".settings/project/names.toml", list);
     assert_eq!(listed(&tmp.path().join("b1")), ["survey bundle"]);
+}
+
+// Catches this process's waits said nowhere while its environment reads another's, and a command that needs no place given one.
+#[test]
+fn a_command_off_the_list_holds_nothing_and_the_environment_is_this_process_s() {
+    let home = std::env::var("HOME").unwrap_or_default();
+    assert_eq!(super::env("HOME"), home);
+    assert_eq!(super::push_env("HOME"), home);
+    assert_eq!(super::env("KARO_NO_SUCH_VARIABLE"), "");
+    assert!(super::held_here("no-such-area", &[]).is_none());
+}
+
+// Catches the program's own sayer failing a call that runs with no place.
+#[test]
+fn a_call_whose_places_cannot_be_opened_is_said_and_goes_without_one() {
+    let tmp = TempDir::new("record-places-said");
+    let not_a_directory = tmp.path().join("file");
+    std::fs::write(&not_a_directory, "").unwrap();
+    let wait = Wait {
+        poll: Duration::from_millis(5),
+        notice: Duration::from_millis(5),
+        most: None,
+        say: &super::said,
+        pause: &std::thread::sleep,
+    };
+    assert!(take(&not_a_directory, 1, "a caller", &wait).is_none());
 }

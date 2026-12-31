@@ -242,3 +242,15 @@ fn the_gate_s_own_verbs_are_read_and_each_stands_on_one_list() {
     );
     assert_eq!(unsided(&top(), &all), Ok(Vec::new()));
 }
+
+// Catches a tree that keeps an index and no gate asked for the gate's lists.
+#[test]
+fn a_tree_with_an_index_alone_is_asked_for_nothing_of_the_gate() {
+    let dir = TempDir::new("make-files-index");
+    let at = dir.path().join(INDEX);
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(&at, "the index\n").unwrap();
+    let lists = Lists::read(dir.path()).unwrap();
+    assert_eq!(lists.index.as_deref(), Some("the index\n"));
+    assert!(lists.asking.is_empty() && lists.forms.is_empty());
+}

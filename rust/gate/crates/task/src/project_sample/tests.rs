@@ -64,6 +64,27 @@ fn the_sample_is_a_repository_with_an_origin_at_its_path() {
     assert_eq!(kept, "x = 2\n");
 }
 
+// Catches a sample with no row in the list made anywhere but in the shared folder.
+#[test]
+fn a_sample_the_list_does_not_name_stands_in_the_shared_folder() {
+    // git is answered from memory from here on
+    let _held = karo_gate_core::ci::fixtures::no_repo("project-sample-held");
+    let (_dir, _top, tools, shared) = container("project-sample-unlisted");
+    let list = std::fs::read_to_string(tools.join(LIST)).unwrap();
+    let unlisted = list.split("[projects.karo-sample]").next().unwrap();
+    std::fs::write(tools.join(LIST), unlisted).unwrap();
+    let folder = shared.join("karo-sample");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::write(folder.join("theirs"), "").unwrap();
+    let done = cli(&tools, &["ln"]);
+    let at = folder.display().to_string();
+    assert!(
+        done.code == 1 && done.stderr.contains(&at),
+        "{}",
+        done.stderr
+    );
+}
+
 // Catches another's files written over, a half-made sample left behind, which a second run would refuse, and a place taken for granted where no
 // list says one.
 // Asserts NO_MACHINE_PATH_IN_CODE.no_machine_constant.

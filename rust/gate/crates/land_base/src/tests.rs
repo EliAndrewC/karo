@@ -16,6 +16,7 @@ const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 fn the_root_s_helpers_say_what_git_said_and_the_default_target() {
     let (_dir, root) = repo("base-helpers");
     assert_eq!(crate::io("no such file"), "no such file");
+    assert_eq!(crate::io(std::io::Error::other("no room")), "no room");
     assert_eq!(crate::name_of(&root), "repo");
     assert_eq!(crate::name_of(Path::new("/")), "");
     assert_eq!(
@@ -174,3 +175,84 @@ fn the_fixtures_registry_keeps_one_coordinator() {
 }
 
 mod e2e;
+
+// Catches a fixture's repository that holds no `origin/main`, or one that is not where its `main` stands.
+#[test]
+fn the_bare_repository_holds_its_one_commit_on_origin_main() {
+    let dir = held::bare("base-bare");
+    let head = git(&dir, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&dir, &["rev-parse", "origin/main"]), head);
+    assert!(dir.join("map-data/m.py").is_file());
+}
+
+// Catches a rival writer that moves no ref, or goes on moving it past the swaps asked.
+#[test]
+fn a_rival_moves_the_ref_before_each_of_its_swaps_and_no_more() {
+    let (_dir, root) = repo("base-rival");
+    let first = git(&root, &["rev-parse", "HEAD"]);
+    put(&root, "b.md", "b\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "b"]);
+    let second = git(&root, &["rev-parse", "HEAD"]);
+    let name = "refs/heads/staging";
+    git(&root, &["update-ref", name, &first]);
+    held::rival(name, [&first, &second], 1);
+    let swap = || {
+        karo_os::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(["update-ref", name, &first, &first]),
+        )
+        .unwrap()
+    };
+    assert!(!swap().status.success(), "the rival took the ref first");
+    assert_eq!(git(&root, &["rev-parse", name]), second);
+    git(&root, &["update-ref", name, &first]);
+    assert!(swap().status.success());
+}
+
+// Catches the stand-in `make` answering for a Makefile that is not the quick one.
+#[test]
+fn make_is_answered_in_place_for_the_quick_makefile_alone() {
+    let (_dir, root) = repo("base-make");
+    held::answered();
+    put(&root, "Makefile", held::QUICK);
+    let mut make = std::process::Command::new("make");
+    make.args(["-n", "quick"]).current_dir(&root);
+    let said = karo_os::spawn::output(&mut make).unwrap();
+    assert_eq!(String::from_utf8_lossy(&said.stdout), "printf 'quick\\n'\n");
+}
+
+// Catches trees taken in an order read from a git that told nothing.
+#[test]
+fn standing_trees_are_taken_by_number_where_git_cannot_compare_them() {
+    let (_dir, root) = repo("base-no-compare");
+    held::locks_real();
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let both = (
+        standing(&root, &head).unwrap(),
+        standing(&root, &head).unwrap(),
+    );
+    // each tree's `HEAD` file names its commit, as the real git writes a detached one
+    for tree in [&both.0, &both.1] {
+        let admin = git(tree.at(), &["rev-parse", "--absolute-git-dir"]);
+        std::fs::write(Path::new(&admin).join("HEAD"), format!("{head}\n")).unwrap();
+    }
+    let at = both.0.at().to_path_buf();
+    drop(both);
+    karo_os::spawn::answering(Some(std::rc::Rc::new(
+        |cmd: &std::process::Command, input: &str| {
+            if cmd.get_args().any(|a| a == "diff-tree") {
+                return Some(std::process::Output {
+                    status: std::process::ExitStatus::default(),
+                    stdout: Vec::new(),
+                    stderr: Vec::new(),
+                });
+            }
+            karo_git_seam::output(cmd, input)
+        },
+    )));
+    let taken = standing(&root, &head).unwrap();
+    assert!(crate::name_of(taken.at()).starts_with("karo-filing-0-"));
+}

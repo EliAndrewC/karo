@@ -591,3 +591,10 @@ fn ruled(root: &Path, spec: &str, tasks: &[&str]) {
         std::fs::write(&file, named).unwrap();
     }
 }
+
+// Catches the record's commit asked for outside a repository and answered as made.
+#[test]
+fn a_setting_filed_outside_a_repository_is_refused() {
+    let dir = TempDir::new("flow-setting-nowhere");
+    assert_ne!(ask(&["setting-filed"], dir.path()).code, 0);
+}

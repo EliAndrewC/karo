@@ -9,30 +9,12 @@ use serde_json::json;
 #[cfg(test)]
 use super::*;
 use crate::ci::fixtures::put;
-use crate::record::testkit::{self, record};
+use crate::record::testkit::record;
 
 // The testkit's record with what the modal bundles read besides: the style guide, the variant index, the knob registry and the
 // choices table.
 pub fn scratch(tag: &str) -> karo_os::tempdir::TempDir {
     let root = record(tag);
-    read_besides(&root);
-    root
-}
-
-// The day a bundle made in a repository of [`held`] is told it is.
-const TODAY: &str = "2026-12-24";
-
-// [`scratch`], its repository held in memory and the day given ([`TODAY`]): no process is started for either.
-pub fn held(tag: &str) -> karo_os::tempdir::TempDir {
-    crate::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
-        let day = cmd.get_program() == "date" && cmd.get_args().eq(["+%F"]);
-        day.then(|| std::process::Output {
-            status: std::process::ExitStatus::default(),
-            stdout: format!("{TODAY}\n").into_bytes(),
-            stderr: Vec::new(),
-        })
-    })));
-    let root = testkit::held(tag);
     read_besides(&root);
     root
 }

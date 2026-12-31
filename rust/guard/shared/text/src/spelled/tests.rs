@@ -217,13 +217,10 @@ fn a_wrapper_s_option_and_its_value_are_read_past_by_both_readers() {
         "time --output /tmp/t -vf %e git add",
         "exec -cla name git add",
     ] {
-        if program_of(cmd) != "git" {
-            missed.push(format!("reader: {cmd}"));
-        }
-        if !re.is_match(cmd).unwrap() {
-            missed.push(format!("pattern: {cmd}"));
-        }
+        let reader = (program_of(cmd) != "git").then_some(("reader", cmd));
+        let pattern = (!re.is_match(cmd).unwrap()).then_some(("pattern", cmd));
+        missed.extend(reader.into_iter().chain(pattern));
     }
-    assert_eq!(missed, Vec::<String>::new());
+    assert_eq!(missed, Vec::<(&str, &str)>::new());
     assert_eq!(program_of("xargs --max-lines add git"), "add");
 }

@@ -156,3 +156,11 @@ fn a_merge_left_uncommitted_is_named_with_the_command_that_finishes_it() {
 }
 
 mod e2e;
+
+// Catches a name git wrote in its own quotes handed to the shell as other letters.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.finishing_command.
+#[test]
+fn a_name_git_quoted_is_given_to_the_shell_in_its_escapes() {
+    let paths = ["\"d\\305\\215ba.json\"".to_owned()];
+    assert_eq!(super::as_arguments(&paths), "$'d\\305\\215ba.json'");
+}

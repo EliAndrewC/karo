@@ -227,6 +227,20 @@ fn the_one_reader_counts_a_closure_never_called_on_a_line_that_runs() {
     assert_eq!(lcov_missed(twice), BTreeMap::new());
 }
 
+// Catches a generic that its test ran listed as unrun for the unused copy of it, and a generic nothing ran let through.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn an_unused_generic_copy_says_nothing_of_a_generic_that_ran() {
+    let report = |ran: u8| {
+        format!("SF:/c/src/lib.rs\nFN:7,_RINvCsAAA_3lib4bothReEB2_\nFN:7,_RINvCsBBB_3lib4bothpEB2_\nFNDA:{ran},_RINvCsAAA_3lib4bothReEB2_\nFNDA:0,_RINvCsBBB_3lib4bothpEB2_\nFN:7,_RINvCsBBB_3lib4bothNtC3std7PathBufEC1o\nFNDA:0,_RINvCsBBB_3lib4bothNtC3std7PathBufEC1o\nDA:7,{ran}\nend_of_record\n")
+    };
+    assert_eq!(lcov_missed(&report(2)), BTreeMap::new());
+    assert_eq!(
+        lcov_missed(&report(0)),
+        BTreeMap::from([("/c/src/lib.rs".to_owned(), vec![7])])
+    );
+}
+
 #[test]
 fn no_crate_is_no_work_and_nothing_is_kept_outside_a_repository() {
     let empty = scratch("rustc-empty");

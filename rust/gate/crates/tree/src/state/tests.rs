@@ -312,6 +312,18 @@ mod lane {
         assert!(!owed_after_two_reds(&land, "b1", 0));
     }
 
+    // Catches a runner's lock taken as this run's own where the runner is no ancestor of it.
+    #[test]
+    fn a_runner_that_is_no_ancestor_started_nothing_of_this_run() {
+        let dir = karo_os::tempdir::TempDir::new("lane-no-ancestor");
+        let lock = karo_text::names::lane_dir(dir.path()).join("lane.lock");
+        std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+        std::fs::write(&lock, format!("{}\n", std::process::id())).unwrap();
+        let _held = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+        // the first process has no ancestor, so this one is none of its
+        assert!(!super::super::runner_started(dir.path(), 1));
+    }
+
     #[test]
     fn a_run_the_lanes_runner_started_is_left_to_the_lane_and_no_other() {
         let (coordinator, land) = lane_world("lane-runner");

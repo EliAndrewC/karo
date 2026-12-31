@@ -624,3 +624,51 @@ fn a_hand_ins_successor_is_the_first_later_one_sharing_a_task() {
         assert_eq!(next[i], read);
     }
 }
+
+// Catches a log or the samples read out of time order, or a line with no time kept.
+#[test]
+fn the_logs_and_samples_are_read_in_time_order() {
+    let dir = karo_os::tempdir::TempDir::new("tier-logs-order");
+    let write = |rel: &str, text: &str| {
+        let at = dir.path().join(rel);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    write(
+        "builder-pool.log",
+        "{\"utc\":\"2026-11-29T00:02:00Z\",\"event\":\"done\"}\nnot json\n{\"utc\":\"2026-11-29T00:01:00Z\",\"event\":\"take\"}\n",
+    );
+    let sample =
+        |m: u32, load: u32| format!("{{\"utc\":\"2026-11-29T00:0{m}:00Z\",\"load1\":{load}}}\n");
+    write(
+        "karo-lane/lane.jsonl",
+        "{\"utc\":\"2026-11-29T00:04:00Z\",\"event\":\"push\"}\n{\"utc\":\"2026-11-29T00:03:00Z\",\"event\":\"batch\"}\n",
+    );
+    write(
+        &format!("{}/mem-samples.jsonl", super::samples::DIR),
+        &(sample(2, 20) + &sample(1, 10)),
+    );
+    let logs = super::read(dir.path());
+    let events: Vec<&str> = logs
+        .pool
+        .iter()
+        .map(|(_, v)| v["event"].as_str().unwrap())
+        .collect();
+    assert_eq!(events, ["take", "done"]);
+    let lane: Vec<&str> = logs
+        .lane
+        .iter()
+        .map(|(_, v)| v["event"].as_str().unwrap())
+        .collect();
+    assert_eq!(lane, ["batch", "push"]);
+    // the same order where the caller hands in its own keeping
+    let of: fn(Value) -> Option<Value> = Some;
+    let two = "{\"utc\":\"2026-11-29T00:02:00Z\"}\n{\"utc\":\"2026-11-29T00:01:00Z\"}\n";
+    let times: Vec<f64> = super::kept(two.as_bytes(), of)
+        .iter()
+        .map(|(t, _)| *t)
+        .collect();
+    assert!(times.len() == 2 && times[0] < times[1]);
+    let loads: Vec<f64> = logs.load.iter().map(|(_, l)| *l).collect();
+    assert_eq!(loads, [10.0, 20.0]);
+}

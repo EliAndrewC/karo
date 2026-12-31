@@ -364,3 +364,12 @@ fn a_headless_session_is_neither_waited_for_nor_woken_idle() {
     assert_eq!(said, None);
     assert!(headless.waits.borrow().is_empty());
 }
+
+// Catches what the first reading says dropped for the idle check's own answer.
+// Asserts SESSION_SET_DOWN_CHECKED.idle_check_says.
+#[test]
+fn what_the_first_reading_says_is_the_answer() {
+    let first = |_: &serde_json::Value| Some("read first".to_owned());
+    let said = super::super::idle_check_after(&serde_json::json!({}), &table(&[&[]], &[]), &first);
+    assert_eq!(said.as_deref(), Some("read first"));
+}

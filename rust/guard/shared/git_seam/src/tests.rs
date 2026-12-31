@@ -85,6 +85,9 @@ fn a_question_reaches_the_git_the_program_was_given() {
         "stage /r f [None, Some(\"a\"), None]",
     ];
     assert_eq!(ASKED.take(), want);
+    // a commit made with no date is asked as none
+    assert_eq!(dated(None, || "made"), "made");
+    assert_eq!(ASKED.take(), ["from None", "to"]);
 }
 
 // Catches a linked tree whose files do not point at each other, as git's do.

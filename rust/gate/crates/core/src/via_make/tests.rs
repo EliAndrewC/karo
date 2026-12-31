@@ -145,6 +145,12 @@ fn a_project_s_own_operations_are_its_settings() {
 #[test]
 fn a_question_and_a_command_started_without_make_pass() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
+    // the repository is asked for an operation alone
+    let asked = std::cell::Cell::new(0);
+    let unasked = || {
+        asked.set(asked.get() + 1);
+        std::path::PathBuf::from(REPO)
+    };
     for line in [
         "tick --land-check 498 n T01",
         "tick --resolve 498",
@@ -174,9 +180,13 @@ fn a_question_and_a_command_started_without_make_pass() {
         let args: Vec<String> = line.split_whitespace().map(str::to_owned).collect();
         assert_eq!(operation(&args), None, "{line}");
         assert_eq!(refused(&args, &Tree::default(), Path::new(REPO)), None);
-        let unasked = || panic!("the repository is asked for an operation alone");
-        assert_eq!(refused_here(&args, unasked), None);
+        assert_eq!(refused_here(&args, &unasked), None);
     }
+    assert_eq!(asked.get(), 0);
+    let (form, _) = operations().next().unwrap();
+    let operation: Vec<String> = form.split_whitespace().map(str::to_owned).collect();
+    let _ = refused_here(&operation, &unasked);
+    assert_eq!(asked.get(), 1);
 }
 
 // The flag that has a question write, wherever it stands.

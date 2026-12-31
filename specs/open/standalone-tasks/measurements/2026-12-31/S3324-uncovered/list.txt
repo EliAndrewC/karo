@@ -1,0 +1,777 @@
+# Lines no test reaches, by crate and file, from make rust-recheck STEP=cover over all 88 crates at a3d241d7a3f, 2026-12-31 20:29-20:40 UTC (S3324).
+total 2966 lines, 702 files, 73 crates
+## rust/gate/crates/author 1
+  rust/gate/crates/author/src/claim.rs (1): 378
+## rust/gate/crates/lane_flow 1
+  rust/gate/crates/lane_flow/src/flow/tests.rs (1): 122
+## rust/gate/crates/spec_files 1
+  rust/gate/crates/spec_files/src/stale_terms.rs (1): 453
+## rust/gate/programs/rest 1
+  rust/gate/programs/rest/src/lib.rs (1): 106
+## rust/guard/shared/set_down 1
+  rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs (1): 189
+## rust/gate/crates/comments 2
+  rust/gate/crates/comments/src/comment_form/deletes/named.rs (1): 68
+  rust/gate/crates/comments/src/comment_form/only.rs (1): 207
+## rust/gate/crates/land 2
+  rust/gate/crates/land/src/verbs.rs (2): 49, 72
+## rust/guard/shared/git_seam 2
+  rust/guard/shared/git_seam/src/lib.rs (2): 89, 91
+## rust/gate/crates/task 3
+  rust/gate/crates/task/src/lane_door/tests.rs (2): 31, 32
+  rust/gate/crates/task/src/project_sample.rs (1): 75
+## rust/gate/crates/checkpoint 4
+  rust/gate/crates/checkpoint/src/checkpoint.rs (2): 383, 565
+  rust/gate/crates/checkpoint/src/feature_clock.rs (1): 91
+  rust/gate/crates/checkpoint/src/feature_clock/tests.rs (1): 132
+## rust/gate/crates/measure_lane 4
+  rust/gate/crates/measure_lane/src/measure/tier_counts.rs (4): 215, 216, 218, 248
+## rust/gate/crates/tree 4
+  rust/gate/crates/tree/src/delta.rs (1): 405
+  rust/gate/crates/tree/src/stamp.rs (2): 288, 525
+  rust/gate/crates/tree/src/state.rs (1): 260
+## rust/gate/crates/cohort 7
+  rust/gate/crates/cohort/src/push.rs (1): 355
+  rust/gate/crates/cohort/src/push/tests.rs (6): 310, 562, 580, 603, 605, 863
+## rust/gate/programs/common 8
+  rust/gate/programs/common/src/tests.rs (1): 140
+  rust/gate/programs/common/src/walked.rs (7): 63, 64, 65, 91, 102, 109, 113
+## rust/guard/run_state 8
+  rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs (2): 66, 372
+  rust/guard/run_state/src/guards/measure_hooks.rs (1): 302
+  rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs (4): 392, 393, 394, 395
+  rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs (1): 57
+## rust/guard/tree_rules 8
+  rust/guard/tree_rules/src/guards/discard_hooks.rs (1): 333
+  rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs (1): 246
+  rust/guard/tree_rules/src/guards/ledger_hooks.rs (2): 205, 247
+  rust/guard/tree_rules/src/guards/main_tree_hooks.rs (1): 134
+  rust/guard/tree_rules/src/guards/repo_safety_hooks.rs (1): 103
+  rust/guard/tree_rules/src/guards/ttt_page_hooks.rs (1): 175
+  rust/guard/tree_rules/src/guards/wakeup_hooks.rs (1): 79
+## rust/gate/crates/lane_base 9
+  rust/gate/crates/lane_base/src/ask.rs (5): 144, 145, 146, 147, 148
+  rust/gate/crates/lane_base/src/attribute/another/tests.rs (2): 60, 78
+  rust/gate/crates/lane_base/src/attribute/failed.rs (1): 35
+  rust/gate/crates/lane_base/src/bisect/tests.rs (1): 64
+## rust/gate/crates/process_claims 9
+  rust/gate/crates/process_claims/src/process.rs (1): 182
+  rust/gate/crates/process_claims/src/process/each.rs (7): 20, 23, 31, 35, 38, 39, 51
+  rust/gate/crates/process_claims/src/verbs.rs (1): 32
+## rust/guard/session 9
+  rust/guard/session/src/guards/agent_prefix_hooks.rs (1): 271
+  rust/guard/session/src/guards/foreground_hooks.rs (4): 53, 54, 55, 56
+  rust/guard/session/src/guards/foreground_hooks/kept/tests.rs (2): 58, 64
+  rust/guard/session/src/guards/foreground_hooks/tests.rs (1): 64
+  rust/guard/session/src/guards/review_round_hooks/transcript.rs (1): 23
+## rust/guard/upkeep 9
+  rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs (5): 57, 76, 77, 78, 79
+  rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs (2): 475, 476
+  rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs (1): 531
+  rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/tests.rs (1): 548
+## rust/gate/crates/rustc_base 11
+  rust/gate/crates/rustc_base/src/lib.rs (9): 69, 113, 114, 115, 116, 117, 118, 119, 120
+  rust/gate/crates/rustc_base/src/line.rs (1): 126
+  rust/gate/crates/rustc_base/src/why.rs (1): 234
+## rust/gate/crates/task_tick 11
+  rust/gate/crates/task_tick/src/task_start.rs (1): 160
+  rust/gate/crates/task_tick/src/task_start/bundle.rs (1): 135
+  rust/gate/crates/task_tick/src/tick.rs (5): 182, 285, 417, 423, 571
+  rust/gate/crates/task_tick/src/tick/late.rs (2): 73, 169
+  rust/gate/crates/task_tick/src/tick/refusal.rs (1): 537
+  rust/gate/crates/task_tick/src/wording.rs (1): 280
+## rust/guard/builders 11
+  rust/guard/builders/src/guards/builder_confine_hooks/tests.rs (2): 206, 898
+  rust/guard/builders/src/guards/builder_confine_hooks/trial.rs (2): 161, 386
+  rust/guard/builders/src/guards/builder_confine_hooks/wait.rs (1): 67
+  rust/guard/builders/src/guards/builder_confine_hooks/whole.rs (2): 231, 338
+  rust/guard/builders/src/guards/builder_memory_hooks/tests.rs (1): 28
+  rust/guard/builders/src/guards/last_run_hooks/tests.rs (1): 145
+  rust/guard/builders/src/guards/pool_idle_hooks/autostart/tests.rs (1): 103
+  rust/guard/builders/src/guards/pool_idle_hooks/watchdog_guard.rs (1): 45
+## rust/guard/shared/event_log 11
+  rust/guard/shared/event_log/src/guards/event_log_hooks.rs (8): 236, 253, 256, 257, 258, 259, 260, 801
+  rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs (2): 592, 595
+  rust/guard/shared/event_log/src/own.rs (1): 59
+## rust/gate/crates/round_marks 13
+  rust/gate/crates/round_marks/src/lib.rs (13): 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 302, 303, 304
+## rust/gate/crates/arbiter 15
+  rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs (13): 51, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 370
+  rust/gate/crates/arbiter/src/arbiter/commands.rs (1): 65
+  rust/gate/crates/arbiter/src/arbiter/filed.rs (1): 122
+## rust/gate/crates/measure_session 16
+  rust/gate/crates/measure_session/src/measure/bash_calls.rs (1): 133
+  rust/gate/crates/measure_session/src/measure/builder_context.rs (1): 337
+  rust/gate/crates/measure_session/src/measure/builder_turns.rs (1): 249
+  rust/gate/crates/measure_session/src/measure/event_log/phase.rs (1): 191
+  rust/gate/crates/measure_session/src/measure/stepback_bundle.rs (4): 384, 385, 386, 457
+  rust/gate/crates/measure_session/src/measure/stepback_bundle/tests.rs (8): 211, 212, 213, 214, 215, 216, 217, 218
+## rust/guard 16
+  rust/guard/shared/check_rounds (1): 0
+  rust/guard/src/call_cost.rs (3): 53, 88, 89
+  rust/guard/src/suite_tools/deps/own.rs (1): 175
+  rust/guard/src/suite_tools/messages/tests.rs (1): 520
+  rust/guard/src/suite_tools/suites.rs (10): 260, 383, 384, 385, 386, 387, 388, 389, 390, 391
+## rust/gate/crates/lane 18
+  rust/gate/crates/lane/src/hold.rs (1): 59
+  rust/gate/crates/lane/src/lane.rs (15): 206, 207, 208, 209, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 518
+  rust/gate/crates/lane/src/lane/develop_fix.rs (2): 40, 41
+## rust/gate/crates/lane_runner 19
+  rust/gate/crates/lane_runner/src/runner.rs (1): 687
+  rust/gate/crates/lane_runner/src/runner/check.rs (4): 479, 480, 481, 482
+  rust/gate/crates/lane_runner/src/runner/check/moved/tests.rs (1): 309
+  rust/gate/crates/lane_runner/src/runner/check/tests.rs (1): 356
+  rust/gate/crates/lane_runner/src/runner/stand_in.rs (4): 36, 38, 108, 109
+  rust/gate/crates/lane_runner/src/runner/start_tests.rs (2): 43, 411
+  rust/gate/crates/lane_runner/src/runner/start_tests/e2e.rs (4): 21, 22, 325, 326
+  rust/gate/crates/lane_runner/src/runner/supervise/tests.rs (1): 645
+  rust/gate/crates/lane_runner/src/runner/tests.rs (1): 517
+## rust/gate/crates/pace 20
+  rust/gate/crates/pace/src/pace.rs (4): 91, 316, 352, 458
+  rust/gate/crates/pace/src/pace/answers.rs (2): 184, 211
+  rust/gate/crates/pace/src/pace/crates.rs (2): 49, 69
+  rust/gate/crates/pace/src/pace/finished.rs (2): 141, 155
+  rust/gate/crates/pace/src/pace/held_off.rs (1): 230
+  rust/gate/crates/pace/src/pace/mends.rs (3): 105, 197, 199
+  rust/gate/crates/pace/src/pace/page.rs (2): 59, 205
+  rust/gate/crates/pace/src/pace/promotion.rs (1): 95
+  rust/gate/crates/pace/src/pace/standing.rs (1): 143
+  rust/gate/crates/pace/src/pace/starts.rs (1): 51
+  rust/gate/crates/pace/src/pace/walk.rs (1): 118
+## rust/gate/crates/measure_time 21
+  rust/gate/crates/measure_time/src/measure/task_time/book/capped.rs (1): 37
+  rust/gate/crates/measure_time/src/measure/task_time/book/days.rs (1): 182
+  rust/gate/crates/measure_time/src/measure/task_time/book/days_tests.rs (2): 110, 111
+  rust/gate/crates/measure_time/src/measure/task_time/sized.rs (1): 343
+  rust/gate/crates/measure_time/src/measure/task_time/tiers.rs (14): 228, 236, 237, 243, 244, 273, 275, 279, 280, 290, 294, 314, 319, 349
+  rust/gate/crates/measure_time/src/measure/task_time/turns.rs (2): 142, 144
+## rust/gate/crates/places 21
+  rust/gate/crates/places/src/lib.rs (17): 145, 146, 147, 149, 150, 151, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 186
+  rust/gate/crates/places/src/tests.rs (4): 18, 29, 112, 153
+## rust/gate/crates/review_ledger 21
+  rust/gate/crates/review_ledger/src/reviews/coverage.rs (1): 246
+  rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs (1): 231
+  rust/gate/crates/review_ledger/src/reviews/ledger_passes/facts.rs (1): 69
+  rust/gate/crates/review_ledger/src/reviews/ledger_passes/facts/tests.rs (2): 13, 16
+  rust/gate/crates/review_ledger/src/reviews/ledger_passes/left/pool.rs (1): 69
+  rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit.rs (5): 104, 211, 215, 217, 229
+  rust/gate/crates/review_ledger/src/reviews/ledger_passes/settle.rs (1): 223
+  rust/gate/crates/review_ledger/src/reviews/note_marks.rs (8): 126, 129, 130, 131, 132, 133, 134, 154
+  rust/gate/crates/review_ledger/src/reviews/note_marks/evidence.rs (1): 71
+## rust/gate/programs/measure 21
+  rust/gate/programs/measure/src/lib.rs (21): 47, 51, 55, 58, 62, 63, 64, 65, 66, 77, 78, 79, 82, 83, 84, 85, 86, 87, 88, 89, 90
+## rust/guard/shared/held_git 21
+  rust/guard/shared/held_git/src/lib.rs (5): 59, 60, 83, 421, 424
+  rust/guard/shared/held_git/src/list.rs (1): 562
+  rust/guard/shared/held_git/src/merge.rs (1): 199
+  rust/guard/shared/held_git/src/pick.rs (1): 27
+  rust/guard/shared/held_git/src/read.rs (6): 425, 710, 711, 712, 713, 714
+  rust/guard/shared/held_git/src/state.rs (1): 413
+  rust/guard/shared/held_git/src/store.rs (1): 115
+  rust/guard/shared/held_git/src/trees.rs (1): 181
+  rust/guard/shared/held_git/src/walk.rs (2): 81, 176
+  rust/guard/shared/held_git/src/write.rs (2): 264, 366
+## rust/gate/crates/trials 22
+  rust/gate/crates/trials/src/measure/how_sure.rs (1): 246
+  rust/gate/crates/trials/src/measure/model_trial.rs (1): 252
+  rust/gate/crates/trials/src/measure/model_trial/case.rs (1): 233
+  rust/gate/crates/trials/src/measure/model_trial/fair.rs (3): 63, 83, 101
+  rust/gate/crates/trials/src/measure/setting_trials.rs (2): 80, 329
+  rust/gate/crates/trials/src/measure/setting_trials/look.rs (6): 193, 234, 314, 317, 318, 373
+  rust/gate/crates/trials/src/measure/setting_trials/opened.rs (5): 64, 131, 135, 191, 240
+  rust/gate/crates/trials/src/measure/setting_trials/sheet.rs (1): 188
+  rust/gate/crates/trials/src/measure/setting_trials/tests.rs (1): 811
+  rust/gate/crates/trials/src/measure/tasks_landed.rs (1): 55
+## rust/gate/crates/reviews 26
+  rust/gate/crates/reviews/src/reviews.rs (4): 38, 39, 40, 41
+  rust/gate/crates/reviews/src/reviews/clone_kept.rs (3): 63, 64, 65
+  rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs (10): 155, 158, 200, 208, 230, 231, 232, 233, 237, 320
+  rust/gate/crates/reviews/src/reviews/closing/landing.rs (3): 181, 204, 206
+  rust/gate/crates/reviews/src/reviews/gm_review/listing.rs (4): 197, 198, 199, 856
+  rust/gate/crates/reviews/src/reviews/gm_review/questions.rs (2): 174, 176
+## rust/guard/shared/hooks 27
+  rust/guard/shared/hooks/src/after_script.rs (2): 160, 167
+  rust/guard/shared/hooks/src/after_script/tests.rs (2): 153, 172
+  rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs (9): 110, 111, 112, 113, 114, 118, 119, 120, 121
+  rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs (1): 316
+  rust/guard/shared/hooks/src/guards/house_style_hooks.rs (1): 532
+  rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs (9): 473, 477, 478, 479, 480, 481, 482, 483, 484
+  rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs (1): 267
+  rust/guard/shared/hooks/src/worked.rs (2): 30, 108
+## rust/guard/shared/project 32
+  rust/guard/shared/project/src/build.rs (11): 319, 330, 331, 332, 372, 378, 383, 385, 391, 401, 403
+  rust/guard/shared/project/src/build/tests.rs (1): 139
+  rust/guard/shared/project/src/builds.rs (1): 38
+  rust/guard/shared/project/src/lib.rs (10): 91, 228, 229, 230, 231, 232, 233, 234, 240, 259
+  rust/guard/shared/project/src/listed.rs (4): 73, 74, 75, 76
+  rust/guard/shared/project/src/projects.rs (4): 47, 181, 244, 265
+  rust/guard/shared/project/src/text.rs (1): 115
+## rust/guard/shared/text 32
+  rust/guard/shared/text/src/builder_pool.rs (1): 473
+  rust/guard/shared/text/src/data_dir.rs (3): 77, 78, 79
+  rust/guard/shared/text/src/env.rs (11): 39, 40, 42, 82, 84, 109, 119, 122, 124, 127, 137
+  rust/guard/shared/text/src/layout.rs (4): 228, 229, 230, 327
+  rust/guard/shared/text/src/names.rs (1): 22
+  rust/guard/shared/text/src/regex.rs (2): 93, 95
+  rust/guard/shared/text/src/settings_dir.rs (2): 125, 126
+  rust/guard/shared/text/src/settings_file.rs (1): 25
+  rust/guard/shared/text/src/shape/bodies.rs (1): 194
+  rust/guard/shared/text/src/spelled.rs (4): 201, 202, 204, 208
+  rust/guard/shared/text/src/spelled/tests.rs (2): 221, 224
+## rust/gate/crates/land_base 33
+  rust/gate/crates/land_base/src/lib.rs (1): 31
+  rust/gate/crates/land_base/src/scratch_tree.rs (1): 123
+  rust/gate/crates/land_base/src/testkit/held.rs (29): 26, 27, 28, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 118, 119, 120, 121, 122, 123, 124
+  rust/gate/crates/land_base/src/unfinished.rs (2): 257, 258
+## rust/gate/crates/split 35
+  rust/gate/crates/split/src/rename.rs (6): 68, 236, 247, 248, 256, 266
+  rust/gate/crates/split/src/rename/names.rs (1): 40
+  rust/gate/crates/split/src/sides.rs (4): 117, 253, 255, 265
+  rust/gate/crates/split/src/source.rs (3): 26, 27, 28
+  rust/gate/crates/split/src/ties.rs (2): 168, 244
+  rust/gate/crates/split/src/ties/modules.rs (5): 96, 155, 214, 304, 305
+  rust/gate/crates/split/src/ties/strings.rs (14): 170, 174, 175, 176, 177, 178, 184, 197, 198, 214, 215, 219, 220, 250
+## rust/guard/command_rules 35
+  rust/guard/command_rules/src/guards/context_cap_hooks/unedited/tests.rs (3): 39, 60, 79
+  rust/guard/command_rules/src/guards/guard_file_hooks/after/tests.rs (2): 70, 107
+  rust/guard/command_rules/src/guards/guard_file_hooks/recipe.rs (1): 234
+  rust/guard/command_rules/src/guards/make_only_hooks.rs (4): 391, 468, 494, 580
+  rust/guard/command_rules/src/guards/make_only_hooks/by_hand.rs (3): 39, 40, 41
+  rust/guard/command_rules/src/guards/make_only_hooks/interp.rs (8): 118, 458, 540, 543, 555, 561, 572, 573
+  rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs (1): 75
+  rust/guard/command_rules/src/guards/make_only_hooks/runs.rs (3): 203, 260, 311
+  rust/guard/command_rules/src/guards/make_only_hooks/runs/tests.rs (1): 132
+  rust/guard/command_rules/src/guards/make_only_hooks/writes.rs (3): 215, 228, 338
+  rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs (1): 116
+  rust/guard/command_rules/src/guards/readme_hooks/after/tests.rs (1): 38
+  rust/guard/command_rules/src/guards/shell_check_hooks.rs (2): 476, 501
+  rust/guard/command_rules/src/guards/shell_check_hooks/history_search/tests.rs (1): 89
+  rust/guard/command_rules/src/guards/shell_check_hooks/message.rs (1): 149
+## rust/guard/shared/tree_walk 39
+  rust/guard/shared/tree_walk/src/tree/bind.rs (5): 516, 517, 525, 526, 527
+  rust/guard/shared/tree_walk/src/tree/git.rs (13): 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135
+  rust/guard/shared/tree_walk/src/tree/head.rs (6): 32, 33, 34, 35, 36, 37
+  rust/guard/shared/tree_walk/src/tree/program/commands/built.rs (1): 19
+  rust/guard/shared/tree_walk/src/tree/program/commands/names.rs (2): 73, 134
+  rust/guard/shared/tree_walk/src/tree/program/joins.rs (1): 338
+  rust/guard/shared/tree_walk/src/tree/program/lands.rs (1): 296
+  rust/guard/shared/tree_walk/src/tree/program/uses.rs (3): 174, 239, 242
+  rust/guard/shared/tree_walk/src/tree/py_c.rs (1): 517
+  rust/guard/shared/tree_walk/src/tree/verdict.rs (6): 75, 76, 153, 154, 156, 157
+## rust/gate/crates/land_filing 42
+  rust/gate/crates/land_filing/src/fast_track.rs (4): 359, 360, 361, 362
+  rust/gate/crates/land_filing/src/fast_track/judged.rs (7): 41, 50, 51, 52, 53, 54, 55
+  rust/gate/crates/land_filing/src/fast_track/spec_files.rs (1): 179
+  rust/gate/crates/land_filing/src/file_staged.rs (2): 103, 105
+  rust/gate/crates/land_filing/src/file_staged/hand_answers.rs (1): 32
+  rust/gate/crates/land_filing/src/file_staged/held.rs (2): 123, 310
+  rust/gate/crates/land_filing/src/file_staged/held/closing.rs (1): 113
+  rust/gate/crates/land_filing/src/file_staged/held/tests.rs (1): 247
+  rust/gate/crates/land_filing/src/file_staged/kept_commits.rs (2): 107, 120
+  rust/gate/crates/land_filing/src/file_staged/objects.rs (1): 24
+  rust/gate/crates/land_filing/src/file_staged/rolled.rs (9): 54, 91, 92, 93, 94, 95, 96, 97, 112
+  rust/gate/crates/land_filing/src/file_staged/settled.rs (1): 185
+  rust/gate/crates/land_filing/src/file_staged/stale.rs (1): 72
+  rust/gate/crates/land_filing/src/file_staged/steps.rs (1): 34
+  rust/gate/crates/land_filing/src/file_staged/tick.rs (1): 197
+  rust/gate/crates/land_filing/src/file_staged/tick/report.rs (2): 57, 59
+  rust/gate/crates/land_filing/src/step_judged.rs (3): 100, 104, 109
+  rust/gate/crates/land_filing/src/step_judged/removal.rs (1): 27
+  rust/gate/crates/land_filing/src/tree_edit.rs (1): 129
+## rust/gate/crates/task_add 45
+  rust/gate/crates/task_add/src/closing_report/tests.rs (1): 110
+  rust/gate/crates/task_add/src/labels.rs (4): 38, 104, 217, 221
+  rust/gate/crates/task_add/src/task_add.rs (2): 450, 456
+  rust/gate/crates/task_add/src/task_add/asks.rs (3): 223, 224, 225
+  rust/gate/crates/task_add/src/task_add/close_out.rs (3): 61, 75, 106
+  rust/gate/crates/task_add/src/task_add/fold/into.rs (2): 118, 156
+  rust/gate/crates/task_add/src/task_add/lookups.rs (3): 55, 110, 120
+  rust/gate/crates/task_add/src/task_add/own_file.rs (5): 292, 555, 557, 561, 671
+  rust/gate/crates/task_add/src/task_add/priority.rs (1): 113
+  rust/gate/crates/task_add/src/task_add/questions.rs (1): 189
+  rust/gate/crates/task_add/src/task_add/shape.rs (1): 62
+  rust/gate/crates/task_add/src/task_add/task_move.rs (6): 302, 366, 437, 444, 582, 624
+  rust/gate/crates/task_add/src/task_add/task_move/records.rs (1): 172
+  rust/gate/crates/task_add/src/task_add/task_move/rewrite.rs (1): 255
+  rust/gate/crates/task_add/src/task_add/task_move/tests.rs (1): 479
+  rust/gate/crates/task_add/src/task_tag/tests.rs (1): 95
+  rust/gate/crates/task_add/src/task_withdraw.rs (7): 209, 210, 211, 212, 213, 214, 215
+  rust/gate/crates/task_add/src/task_withdraw/tests.rs (2): 226, 375
+## rust/gate/crates/task_base 45
+  rust/gate/crates/task_base/src/history.rs (1): 89
+  rust/gate/crates/task_base/src/paperwork_tree.rs (1): 267
+  rust/gate/crates/task_base/src/project.rs (1): 28
+  rust/gate/crates/task_base/src/testkit.rs (42): 39, 40, 41, 42, 43, 44, 45, 46, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+## rust/guard/shared/lane 45
+  rust/guard/shared/lane/src/compiler_places.rs (1): 203
+  rust/guard/shared/lane/src/deliberate.rs (3): 193, 194, 200
+  rust/guard/shared/lane/src/deliberate/tests.rs (2): 109, 112
+  rust/guard/shared/lane/src/lane_log/built/bases.rs (1): 106
+  rust/guard/shared/lane/src/lane_log/kept.rs (8): 54, 55, 56, 57, 61, 62, 63, 64
+  rust/guard/shared/lane/src/lane_wake/reading.rs (7): 71, 72, 73, 74, 75, 76, 107
+  rust/guard/shared/lane/src/owed_due/news.rs (3): 24, 25, 26
+  rust/guard/shared/lane/src/pool_hold.rs (2): 136, 342
+  rust/guard/shared/lane/src/pool_hold/category.rs (1): 349
+  rust/guard/shared/lane/src/pool_hold/designated.rs (13): 102, 103, 105, 115, 156, 157, 158, 159, 160, 161, 162, 163, 164
+  rust/guard/shared/lane/src/pool_hold/designated/tests.rs (1): 109
+  rust/guard/shared/lane/src/pool_hold/lock/tests.rs (1): 74
+  rust/guard/shared/lane/src/pool_hold/tests.rs (1): 193
+  rust/guard/shared/lane/src/tasks_taken/tests.rs (1): 135
+## rust/gate/crates/measure_usage 50
+  rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs (1): 95
+  rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs (4): 54, 55, 56, 57
+  rust/gate/crates/measure_usage/src/measure/usage_log/price.rs (2): 72, 78
+  rust/gate/crates/measure_usage/src/measure/usage_log/read.rs (1): 148
+  rust/gate/crates/measure_usage/src/measure/usage_log/report.rs (1): 230
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort/tests.rs (1): 206
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/rate/tests.rs (1): 283
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/throttle_spend/tests.rs (3): 15, 16, 17
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs (3): 15, 16, 17
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs (9): 273, 321, 530, 663, 698, 699, 700, 701, 702
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs (2): 63, 200
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/machine.rs (1): 83
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs (1): 18
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs (1): 168
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs (4): 144, 145, 389, 518
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/short.rs (1): 60
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs (8): 108, 109, 664, 818, 831, 900, 902, 1018
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/told.rs (1): 231
+  rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs (5): 76, 155, 170, 213, 323
+## rust/gate/crates/checks 51
+  rust/gate/crates/checks/src/checks.rs (9): 110, 111, 112, 129, 130, 131, 132, 133, 134
+  rust/gate/crates/checks/src/checks/builder_steps.rs (1): 126
+  rust/gate/crates/checks/src/checks/builder_steps/cost.rs (3): 98, 419, 549
+  rust/gate/crates/checks/src/checks/builder_steps/list.rs (2): 299, 511
+  rust/gate/crates/checks/src/checks/builder_steps/ran.rs (1): 337
+  rust/gate/crates/checks/src/checks/builder_steps/readers.rs (4): 126, 157, 158, 159
+  rust/gate/crates/checks/src/checks/conflict.rs (1): 43
+  rust/gate/crates/checks/src/checks/documents/agent_models.rs (1): 109
+  rust/gate/crates/checks/src/checks/documents/agent_models/set.rs (1): 240
+  rust/gate/crates/checks/src/checks/documents/constant_tiers.rs (7): 58, 60, 62, 63, 64, 65, 81
+  rust/gate/crates/checks/src/checks/documents/escape_records.rs (2): 162, 163
+  rust/gate/crates/checks/src/checks/documents/one_root_claude_md.rs (1): 103
+  rust/gate/crates/checks/src/checks/documents/regex_scans.rs (3): 135, 136, 137
+  rust/gate/crates/checks/src/checks/file_scale.rs (1): 210
+  rust/gate/crates/checks/src/checks/file_scale/tests.rs (1): 179
+  rust/gate/crates/checks/src/checks/gm_attributions/tests.rs (1): 9
+  rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs (2): 161, 258
+  rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs (5): 348, 384, 387, 388, 389
+  rust/gate/crates/checks/src/checks/md_size/tests.rs (1): 476
+  rust/gate/crates/checks/src/checks/tree_scans.rs (3): 56, 60, 84
+  rust/gate/crates/checks/src/checks/tree_scans/tests.rs (1): 57
+## rust/gate/crates/land_carry 53
+  rust/gate/crates/land_carry/src/carry/apply.rs (1): 244
+  rust/gate/crates/land_carry/src/carry/claims_rows.rs (1): 60
+  rust/gate/crates/land_carry/src/carry/foresee.rs (8): 60, 61, 189, 192, 193, 194, 196, 198
+  rust/gate/crates/land_carry/src/carry/history.rs (2): 97, 105
+  rust/gate/crates/land_carry/src/carry/keyed.rs (7): 154, 159, 347, 377, 511, 512, 545
+  rust/gate/crates/land_carry/src/carry/ledger.rs (9): 198, 199, 200, 220, 226, 227, 228, 229, 230
+  rust/gate/crates/land_carry/src/carry/noted.rs (1): 59
+  rust/gate/crates/land_carry/src/carry/pull_plan.rs (1): 45
+  rust/gate/crates/land_carry/src/carry/relaid/feature.rs (9): 95, 142, 239, 273, 307, 398, 410, 448, 451
+  rust/gate/crates/land_carry/src/carry/relaid/followed.rs (1): 70
+  rust/gate/crates/land_carry/src/carry/relaid/store.rs (1): 47
+  rust/gate/crates/land_carry/src/carry/resolve.rs (1): 71
+  rust/gate/crates/land_carry/src/eject_revert.rs (3): 134, 816, 817
+  rust/gate/crates/land_carry/src/eject_revert/tests.rs (2): 608, 630
+  rust/gate/crates/land_carry/src/eject_revert/untick.rs (5): 150, 162, 180, 181, 185
+  rust/gate/crates/land_carry/src/take_main/tests.rs (1): 130
+## rust/gate/crates/rustc 56
+  rust/gate/crates/rustc/src/rustc.rs (6): 860, 878, 879, 880, 905, 906
+  rust/gate/crates/rustc/src/rustc/again.rs (1): 149
+  rust/gate/crates/rustc/src/rustc/assertline.rs (1): 134
+  rust/gate/crates/rustc/src/rustc/git_starts.rs (1): 195
+  rust/gate/crates/rustc/src/rustc/git_starts/tests.rs (1): 96
+  rust/gate/crates/rustc/src/rustc/kept/reach.rs (1): 266
+  rust/gate/crates/rustc/src/rustc/kept/reach/scope.rs (1): 116
+  rust/gate/crates/rustc/src/rustc/kept/same_code.rs (18): 188, 189, 198, 231, 234, 236, 237, 249, 250, 251, 252, 254, 255, 256, 257, 258, 259, 432
+  rust/gate/crates/rustc/src/rustc/lint/imports.rs (1): 97
+  rust/gate/crates/rustc/src/rustc/named.rs (1): 59
+  rust/gate/crates/rustc/src/rustc/once.rs (2): 117, 118
+  rust/gate/crates/rustc/src/rustc/phase.rs (2): 268, 375
+  rust/gate/crates/rustc/src/rustc/shared.rs (1): 543
+  rust/gate/crates/rustc/src/rustc/side.rs (2): 111, 159
+  rust/gate/crates/rustc/src/rustc/slot/jobs.rs (1): 70
+  rust/gate/crates/rustc/src/rustc/spent.rs (2): 49, 50
+  rust/gate/crates/rustc/src/rustc/tests.rs (9): 146, 666, 819, 820, 821, 822, 823, 824, 825
+  rust/gate/crates/rustc/src/rustc/unwired.rs (5): 36, 174, 311, 314, 316
+## rust/gate/crates/lane_tier 58
+  rust/gate/crates/lane_tier/src/develop_fix/tests.rs (2): 339, 459
+  rust/gate/crates/lane_tier/src/promotion_fix.rs (1): 163
+  rust/gate/crates/lane_tier/src/promotion_fix/staging.rs (1): 44
+  rust/gate/crates/lane_tier/src/promotion_fix/tests.rs (7): 136, 143, 144, 146, 376, 381, 390
+  rust/gate/crates/lane_tier/src/snapshot.rs (9): 288, 289, 413, 640, 645, 646, 647, 648, 649
+  rust/gate/crates/lane_tier/src/snapshot/again.rs (2): 263, 484
+  rust/gate/crates/lane_tier/src/snapshot/asked.rs (3): 239, 240, 254
+  rust/gate/crates/lane_tier/src/snapshot/asked/tests.rs (1): 124
+  rust/gate/crates/lane_tier/src/snapshot/beside.rs (1): 46
+  rust/gate/crates/lane_tier/src/snapshot/copies.rs (1): 62
+  rust/gate/crates/lane_tier/src/snapshot/first.rs (1): 50
+  rust/gate/crates/lane_tier/src/snapshot/order.rs (1): 81
+  rust/gate/crates/lane_tier/src/snapshot/red.rs (1): 100
+  rust/gate/crates/lane_tier/src/snapshot/skipped.rs (10): 175, 178, 179, 184, 200, 201, 202, 203, 204, 205
+  rust/gate/crates/lane_tier/src/snapshot/tests.rs (12): 541, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567
+  rust/gate/crates/lane_tier/src/tiers.rs (5): 128, 129, 130, 131, 132
+## rust/gate/crates/measure 58
+  rust/gate/crates/measure/src/measure.rs (4): 59, 81, 133, 134
+  rust/gate/crates/measure/src/measure/bug_origins.rs (2): 299, 314
+  rust/gate/crates/measure/src/measure/bug_origins/blame.rs (9): 67, 68, 69, 80, 81, 82, 83, 84, 88
+  rust/gate/crates/measure/src/measure/bug_origins/fixes.rs (4): 171, 176, 177, 359
+  rust/gate/crates/measure/src/measure/bug_origins/reviews.rs (17): 31, 43, 44, 45, 46, 57, 58, 64, 65, 66, 67, 68, 69, 70, 72, 92, 103
+  rust/gate/crates/measure/src/measure/bug_origins/tests.rs (2): 177, 181
+  rust/gate/crates/measure/src/measure/builders_table/compiled.rs (3): 135, 215, 346
+  rust/gate/crates/measure/src/measure/docs_audit.rs (3): 151, 226, 227
+  rust/gate/crates/measure/src/measure/process_changes.rs (12): 64, 111, 112, 554, 555, 556, 557, 558, 559, 560, 561, 563
+  rust/gate/crates/measure/src/measure/spec/runs.rs (1): 299
+  rust/gate/crates/measure/src/preflight.rs (1): 92
+## rust/gate/crates/lane_snapshot 61
+  rust/gate/crates/lane_snapshot/src/run/form.rs (1): 122
+  rust/gate/crates/lane_snapshot/src/run/snapshot.rs (31): 174, 183, 184, 191, 224, 228, 395, 526, 530, 531, 532, 533, 536, 537, 538, 539, 540, 543, 544, 545, 546, 578, 583, 584, 585, 586, 587, 588, 589, 590, 591
+  rust/gate/crates/lane_snapshot/src/run/snapshot/alone/tests.rs (5): 17, 18, 19, 20, 21
+  rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs (1): 77
+  rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect.rs (9): 157, 158, 159, 160, 161, 162, 163, 164, 165
+  rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/gate.rs (2): 164, 237
+  rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows.rs (1): 72
+  rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows/tests.rs (1): 108
+  rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/tests.rs (2): 102, 154
+  rust/gate/crates/lane_snapshot/src/run/snapshot/red/step.rs (1): 302
+  rust/gate/crates/lane_snapshot/src/run/snapshot/rounds/tests.rs (4): 13, 91, 141, 164
+  rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs (1): 86
+  rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs (1): 136
+  rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs (1): 465
+## rust/gate/crates/task_tree 67
+  rust/gate/crates/task_tree/src/builder_tree.rs (2): 284, 633
+  rust/gate/crates/task_tree/src/builder_tree/back.rs (6): 91, 117, 123, 124, 125, 126
+  rust/gate/crates/task_tree/src/builder_tree/base.rs (4): 198, 199, 200, 228
+  rust/gate/crates/task_tree/src/builder_tree/built_times.rs (2): 232, 236
+  rust/gate/crates/task_tree/src/builder_tree/grow/cut.rs (2): 106, 114
+  rust/gate/crates/task_tree/src/builder_tree/rehold.rs (1): 138
+  rust/gate/crates/task_tree/src/builder_tree/stopped_merge.rs (3): 32, 33, 34
+  rust/gate/crates/task_tree/src/dones/pool_log.rs (4): 89, 95, 100, 103
+  rust/gate/crates/task_tree/src/dones/whole.rs (1): 264
+  rust/gate/crates/task_tree/src/told.rs (7): 143, 226, 230, 298, 305, 306, 307
+  rust/gate/crates/task_tree/src/world.rs (35): 84, 85, 86, 87, 88, 89, 90, 91, 174, 175, 176, 180, 181, 182, 183, 184, 185, 186, 187, 191, 192, 193, 194, 195, 196, 197, 198, 201, 202, 203, 204, 205, 206, 207, 208
+## rust/guard/shared/base 67
+  rust/guard/shared/base/src/escape/search.rs (6): 151, 152, 153, 157, 158, 159
+  rust/guard/shared/base/src/light_builds.rs (24): 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35
+  rust/guard/shared/base/src/make/detached.rs (16): 58, 60, 202, 204, 206, 207, 208, 261, 262, 263, 264, 401, 402, 403, 404, 447
+  rust/guard/shared/base/src/soft_cap.rs (19): 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 149, 150, 151
+  rust/guard/shared/base/src/untracked.rs (1): 186
+  rust/guard/shared/base/src/wait.rs (1): 341
+## rust/guard/questions 71
+  rust/guard/questions/src/guards/escalation_hooks.rs (1): 813
+  rust/guard/questions/src/guards/escalation_hooks/complaint/moment.rs (2): 80, 81
+  rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs (3): 46, 47, 48
+  rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs (1): 50
+  rust/guard/questions/src/guards/escalation_hooks/lapse.rs (2): 304, 351
+  rust/guard/questions/src/guards/escalation_hooks/miss.rs (1): 147
+  rust/guard/questions/src/guards/escalation_hooks/miss/reword.rs (10): 470, 490, 533, 534, 535, 536, 537, 555, 567, 572
+  rust/guard/questions/src/guards/escalation_hooks/miss/reword/text.rs (1): 98
+  rust/guard/questions/src/guards/escalation_hooks/owed.rs (8): 174, 694, 695, 696, 697, 698, 753, 754
+  rust/guard/questions/src/guards/escalation_hooks/owed/filing/tests.rs (1): 20
+  rust/guard/questions/src/guards/escalation_hooks/owed/landed/tests.rs (1): 18
+  rust/guard/questions/src/guards/escalation_hooks/owed/news.rs (1): 171
+  rust/guard/questions/src/guards/escalation_hooks/owed/news/tests.rs (2): 285, 296
+  rust/guard/questions/src/guards/escalation_hooks/owed/wait_tests.rs (1): 128
+  rust/guard/questions/src/guards/escalation_hooks/promise.rs (1): 481
+  rust/guard/questions/src/guards/escalation_hooks/promise/underway/tests.rs (1): 212
+  rust/guard/questions/src/guards/escalation_hooks/promise/unfiled/held.rs (31): 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62
+  rust/guard/questions/src/guards/escalation_hooks/questions.rs (2): 50, 195
+  rust/guard/questions/src/guards/escalation_hooks/questions/tests.rs (1): 51
+## rust/gate/crates/process_checks 72
+  rust/gate/crates/process_checks/src/checks/process_idents.rs (7): 553, 649, 650, 651, 652, 653, 748
+  rust/gate/crates/process_checks/src/checks/process_idents/exits.rs (2): 289, 520
+  rust/gate/crates/process_checks/src/checks/process_idents/finished.rs (2): 128, 129
+  rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs (1): 110
+  rust/gate/crates/process_checks/src/checks/process_idents/ident.rs (1): 412
+  rust/gate/crates/process_checks/src/checks/process_idents/looks.rs (1): 90
+  rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs (8): 87, 94, 200, 301, 315, 316, 318, 321
+  rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand.rs (2): 106, 326
+  rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand/worth.rs (2): 45, 48
+  rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs (3): 56, 59, 61
+  rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs (1): 42
+  rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs (34): 428, 445, 449, 468, 480, 559, 562, 563, 564, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 769, 770, 771, 772, 790, 791, 792, 793, 801, 807, 810
+  rust/gate/crates/process_checks/src/checks/process_idents/looks/tests.rs (1): 401
+  rust/gate/crates/process_checks/src/checks/process_idents/past_cases.rs (5): 78, 79, 80, 81, 89
+  rust/gate/crates/process_checks/src/checks/process_idents/settings.rs (1): 791
+  rust/gate/crates/process_checks/src/checks/process_idents/streamed.rs (1): 34
+## rust/gate/crates/measure_where 73
+  rust/gate/crates/measure_where/src/measure/events.rs (3): 636, 637, 703
+  rust/gate/crates/measure_where/src/measure/events/box_log.rs (3): 30, 62, 67
+  rust/gate/crates/measure_where/src/measure/events/kept_lines.rs (2): 409, 487
+  rust/gate/crates/measure_where/src/measure/events/kept_lines/tests.rs (2): 162, 253
+  rust/gate/crates/measure_where/src/measure/events/packed.rs (3): 356, 490, 506
+  rust/gate/crates/measure_where/src/measure/events/stored.rs (4): 47, 64, 68, 78
+  rust/gate/crates/measure_where/src/measure/filing_labels.rs (1): 239
+  rust/gate/crates/measure_where/src/measure/filing_look.rs (21): 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126
+  rust/gate/crates/measure_where/src/measure/regressions/tests.rs (1): 225
+  rust/gate/crates/measure_where/src/measure/shared/cats.rs (6): 104, 113, 133, 169, 170, 171
+  rust/gate/crates/measure_where/src/measure/shared/processor.rs (5): 56, 62, 67, 84, 85
+  rust/gate/crates/measure_where/src/measure/shared/ticked.rs (2): 66, 161
+  rust/gate/crates/measure_where/src/measure/where_time/columns.rs (9): 597, 606, 615, 621, 649, 650, 651, 653, 876
+  rust/gate/crates/measure_where/src/measure/where_time/columns/flight.rs (4): 97, 100, 111, 152
+  rust/gate/crates/measure_where/src/measure/where_time/columns/kept_rows/tests.rs (1): 101
+  rust/gate/crates/measure_where/src/measure/where_time/columns/spent.rs (6): 159, 160, 161, 162, 163, 164
+## rust/gate/crates/land_run 80
+  rust/gate/crates/land_run/src/carry_filed.rs (1): 141
+  rust/gate/crates/land_run/src/cheap/tests.rs (1): 562
+  rust/gate/crates/land_run/src/lib.rs (8): 226, 227, 228, 229, 230, 231, 232, 520
+  rust/gate/crates/land_run/src/long_runs.rs (4): 190, 191, 192, 193
+  rust/gate/crates/land_run/src/route/tests.rs (1): 283
+  rust/gate/crates/land_run/src/testkit.rs (64): 364, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 388, 390, 391, 394, 395, 396, 397, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 445, 446, 447, 451, 452, 453, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471
+  rust/gate/crates/land_run/src/testkit/held.rs (1): 128
+## rust/guard/shared/lane_facts 82
+  rust/guard/shared/lane_facts/src/builder_brief.rs (3): 114, 115, 116
+  rust/guard/shared/lane_facts/src/builder_brief/scratch.rs (6): 57, 58, 59, 60, 61, 62
+  rust/guard/shared/lane_facts/src/builds_outside.rs (2): 129, 375
+  rust/guard/shared/lane_facts/src/busy_day.rs (46): 11, 12, 13, 20, 21, 22, 23, 27, 28, 29, 30, 31, 34, 35, 36, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70
+  rust/guard/shared/lane_facts/src/knobs/list.rs (7): 135, 156, 157, 158, 160, 161, 162
+  rust/guard/shared/lane_facts/src/machine_load.rs (1): 106
+  rust/guard/shared/lane_facts/src/machine_load/ran.rs (2): 38, 39
+  rust/guard/shared/lane_facts/src/short_reads.rs (1): 40
+  rust/guard/shared/lane_facts/src/shown.rs (11): 60, 61, 62, 65, 66, 67, 71, 72, 73, 74, 75
+  rust/guard/shared/lane_facts/src/watch_filing.rs (3): 44, 45, 46
+## rust/gate/crates/land_hand_in 89
+  rust/gate/crates/land_hand_in/src/hand_in.rs (8): 120, 324, 337, 338, 339, 340, 341, 440
+  rust/gate/crates/land_hand_in/src/hand_in/already_built.rs (1): 317
+  rust/gate/crates/land_hand_in/src/hand_in/closed_reviews.rs (1): 26
+  rust/gate/crates/land_hand_in/src/hand_in/closing.rs (1): 58
+  rust/gate/crates/land_hand_in/src/hand_in/committed.rs (3): 56, 72, 96
+  rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs (1): 133
+  rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs (2): 131, 212
+  rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs (1): 141
+  rust/gate/crates/land_hand_in/src/hand_in/kept_work.rs (9): 137, 153, 155, 156, 157, 158, 159, 160, 161
+  rust/gate/crates/land_hand_in/src/hand_in/others.rs (12): 13, 14, 15, 18, 19, 20, 21, 24, 27, 54, 57, 58
+  rust/gate/crates/land_hand_in/src/hand_in/own_check.rs (1): 90
+  rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs (6): 71, 73, 295, 342, 343, 344
+  rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs (2): 99, 150
+  rust/gate/crates/land_hand_in/src/hand_in/past_filing.rs (1): 62
+  rust/gate/crates/land_hand_in/src/hand_in/placing.rs (1): 235
+  rust/gate/crates/land_hand_in/src/hand_in/staging.rs (2): 146, 168
+  rust/gate/crates/land_hand_in/src/hand_in/tests.rs (1): 197
+  rust/gate/crates/land_hand_in/src/hand_in/trial.rs (35): 29, 38, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 79, 80, 81, 82, 83
+  rust/gate/crates/land_hand_in/src/hand_in/waiting.rs (1): 51
+## rust/guard/shared/records 97
+  rust/guard/shared/records/src/features.rs (1): 806
+  rust/guard/shared/records/src/features/archive.rs (2): 406, 473
+  rust/guard/shared/records/src/features/archive/less.rs (1): 98
+  rust/guard/shared/records/src/features/archive/plan_parts/tests.rs (1): 464
+  rust/guard/shared/records/src/features/archive/series.rs (2): 250, 302
+  rust/guard/shared/records/src/features/lookup.rs (1): 363
+  rust/guard/shared/records/src/features/lookup/at.rs (1): 63
+  rust/guard/shared/records/src/features/lookup/dead.rs (3): 42, 57, 77
+  rust/guard/shared/records/src/features/lookup/tests.rs (3): 98, 99, 100
+  rust/guard/shared/records/src/features/lookup/words.rs (1): 175
+  rust/guard/shared/records/src/features/numbered.rs (2): 97, 102
+  rust/guard/shared/records/src/features/review_record.rs (3): 119, 227, 230
+  rust/guard/shared/records/src/features/rulings.rs (2): 310, 311
+  rust/guard/shared/records/src/features/shelf.rs (1): 71
+  rust/guard/shared/records/src/features/task_turned.rs (13): 199, 200, 201, 202, 203, 204, 205, 207, 208, 209, 210, 211, 213
+  rust/guard/shared/records/src/features/task_view.rs (28): 81, 169, 219, 220, 221, 230, 231, 238, 239, 240, 241, 242, 243, 244, 249, 250, 251, 252, 253, 254, 325, 326, 327, 328, 329, 350, 379, 490
+  rust/guard/shared/records/src/features/tasks/listed.rs (20): 41, 42, 43, 44, 45, 46, 47, 48, 74, 80, 81, 142, 144, 149, 152, 159, 160, 250, 252, 262
+  rust/guard/shared/records/src/features/tasks/listed/tests.rs (2): 75, 138
+  rust/guard/shared/records/src/features/testkit.rs (6): 13, 14, 15, 16, 17, 18
+  rust/guard/shared/records/src/gm_questions.rs (3): 201, 203, 290
+  rust/guard/shared/records/src/procedure/found_by.rs (1): 63
+## rust/gate/crates/lane_batch 98
+  rust/gate/crates/lane_batch/src/built.rs (6): 316, 317, 318, 319, 320, 321
+  rust/gate/crates/lane_batch/src/built/tests.rs (1): 110
+  rust/gate/crates/lane_batch/src/eject_ask.rs (1): 42
+  rust/gate/crates/lane_batch/src/fixup_carry.rs (9): 340, 373, 374, 375, 376, 377, 378, 379, 380
+  rust/gate/crates/lane_batch/src/fixup_carry/keeping.rs (1): 13
+  rust/gate/crates/lane_batch/src/fixup_carry/onto.rs (1): 276
+  rust/gate/crates/lane_batch/src/lock_wait.rs (2): 157, 158
+  rust/gate/crates/lane_batch/src/run/attempt.rs (1): 408
+  rust/gate/crates/lane_batch/src/run/bare.rs (23): 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238
+  rust/gate/crates/lane_batch/src/run/bring.rs (4): 128, 129, 130, 131
+  rust/gate/crates/lane_batch/src/run/fixup.rs (13): 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595
+  rust/gate/crates/lane_batch/src/run/fixup/head.rs (4): 252, 358, 359, 360
+  rust/gate/crates/lane_batch/src/run/fixup/tests.rs (1): 282
+  rust/gate/crates/lane_batch/src/run/last_wrote.rs (19): 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43
+  rust/gate/crates/lane_batch/src/run/snapshot_base/hunks.rs (6): 124, 125, 134, 135, 182, 199
+  rust/gate/crates/lane_batch/src/run/stream.rs (1): 142
+  rust/gate/crates/lane_batch/src/run/unowned/foreign.rs (1): 110
+  rust/gate/crates/lane_batch/src/run/unowned/foreign/tests.rs (2): 109, 112
+  rust/gate/crates/lane_batch/src/run/unowned/tests.rs (2): 547, 548
+## rust/gate/crates/plan 101
+  rust/gate/crates/plan/src/plan.rs (8): 506, 507, 508, 509, 510, 511, 512, 513
+  rust/gate/crates/plan/src/plan/bundle.rs (3): 159, 649, 694
+  rust/gate/crates/plan/src/plan/cited_rules.rs (1): 346
+  rust/gate/crates/plan/src/plan/decide.rs (3): 190, 207, 368
+  rust/gate/crates/plan/src/plan/filed.rs (1): 28
+  rust/gate/crates/plan/src/plan/folded.rs (3): 72, 77, 78
+  rust/gate/crates/plan/src/plan/hand_fix.rs (4): 127, 165, 268, 336
+  rust/gate/crates/plan/src/plan/histories.rs (5): 64, 65, 66, 67, 68
+  rust/gate/crates/plan/src/plan/history.rs (1): 511
+  rust/gate/crates/plan/src/plan/lint.rs (1): 852
+  rust/gate/crates/plan/src/plan/procedure/tests.rs (1): 228
+  rust/gate/crates/plan/src/plan/questions.rs (8): 72, 73, 74, 75, 76, 77, 78, 79
+  rust/gate/crates/plan/src/plan/questions/answers.rs (2): 207, 331
+  rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs (1): 30
+  rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs (3): 28, 75, 167
+  rust/gate/crates/plan/src/plan/questions/answers/change/past_cases/tests.rs (1): 56
+  rust/gate/crates/plan/src/plan/questions/answers/change/preference.rs (3): 100, 101, 102
+  rust/gate/crates/plan/src/plan/questions/answers/should.rs (1): 105
+  rust/gate/crates/plan/src/plan/questions/shape.rs (2): 120, 182
+  rust/gate/crates/plan/src/plan/record/nit.rs (3): 34, 43, 62
+  rust/gate/crates/plan/src/plan/rule_first.rs (2): 64, 114
+  rust/gate/crates/plan/src/plan/rule_first/alone.rs (12): 113, 114, 115, 116, 117, 118, 520, 524, 525, 526, 527, 528
+  rust/gate/crates/plan/src/plan/rule_first/alone/mended.rs (5): 147, 148, 149, 150, 151
+  rust/gate/crates/plan/src/plan/rule_first/cut.rs (2): 156, 169
+  rust/gate/crates/plan/src/plan/rule_first/tests.rs (1): 135
+  rust/gate/crates/plan/src/plan/second.rs (1): 124
+  rust/gate/crates/plan/src/plan/show.rs (10): 200, 201, 202, 203, 204, 205, 206, 207, 208, 209
+  rust/gate/crates/plan/src/plan/small.rs (1): 95
+  rust/gate/crates/plan/src/plan/small/tests.rs (1): 88
+  rust/gate/crates/plan/src/plan/speed_aims.rs (3): 184, 185, 186
+  rust/gate/crates/plan/src/plan/status.rs (1): 645
+  rust/gate/crates/plan/src/plan/status/kept.rs (6): 64, 67, 91, 96, 97, 98
+  rust/gate/crates/plan/src/plan/status/kept/tests.rs (1): 87
+## rust/guard/shared/queue 120
+  rust/guard/shared/queue/src/builder_queue/idle.rs (6): 309, 310, 311, 312, 313, 314
+  rust/guard/shared/queue/src/builder_queue/lane.rs (2): 21, 22
+  rust/guard/shared/queue/src/builder_queue/lasting.rs (2): 45, 46
+  rust/guard/shared/queue/src/builder_queue/light.rs (4): 128, 129, 130, 131
+  rust/guard/shared/queue/src/builder_queue/lined.rs (5): 21, 46, 47, 48, 76
+  rust/guard/shared/queue/src/builder_queue/memo.rs (1): 57
+  rust/guard/shared/queue/src/builder_queue/policy.rs (1): 160
+  rust/guard/shared/queue/src/builder_queue/policy/ahead.rs (11): 124, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136
+  rust/guard/shared/queue/src/builder_queue/policy/closed.rs (1): 208
+  rust/guard/shared/queue/src/builder_queue/policy/designated.rs (22): 334, 344, 428, 457, 458, 468, 469, 489, 507, 514, 515, 516, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532
+  rust/guard/shared/queue/src/builder_queue/policy/goal.rs (3): 119, 130, 153
+  rust/guard/shared/queue/src/builder_queue/policy/kept.rs (2): 478, 488
+  rust/guard/shared/queue/src/builder_queue/policy/ranked.rs (24): 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155
+  rust/guard/shared/queue/src/builder_queue/policy/run.rs (1): 269
+  rust/guard/shared/queue/src/builder_queue/policy/sweep.rs (1): 143
+  rust/guard/shared/queue/src/builder_queue/policy/unpromoted.rs (2): 229, 230
+  rust/guard/shared/queue/src/builder_queue/readings.rs (1): 308
+  rust/guard/shared/queue/src/builder_queue/tests.rs (1): 163
+  rust/guard/shared/queue/src/handout/idle/left.rs (1): 30
+  rust/guard/shared/queue/src/handout/idle/outside.rs (25): 37, 38, 88, 89, 90, 91, 92, 93, 94, 95, 96, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 118
+  rust/guard/shared/queue/src/handout/idle/stopped.rs (3): 185, 186, 187
+  rust/guard/shared/queue/src/sched_pass.rs (1): 221
+## rust/gate/crates/lane_watch 127
+  rust/gate/crates/lane_watch/src/passed_over/free.rs (1): 37
+  rust/gate/crates/lane_watch/src/passed_over/worth.rs (1): 121
+  rust/gate/crates/lane_watch/src/real/described.rs (3): 36, 37, 38
+  rust/gate/crates/lane_watch/src/turns.rs (3): 270, 442, 608
+  rust/gate/crates/lane_watch/src/turns/asked.rs (5): 161, 222, 243, 297, 369
+  rust/gate/crates/lane_watch/src/turns/asked/told.rs (10): 144, 186, 195, 370, 374, 375, 376, 377, 387, 388
+  rust/gate/crates/lane_watch/src/turns/objected.rs (1): 199
+  rust/gate/crates/lane_watch/src/turns/screen.rs (1): 201
+  rust/gate/crates/lane_watch/src/wake.rs (2): 530, 638
+  rust/gate/crates/lane_watch/src/wake/promotion/tests.rs (1): 331
+  rust/gate/crates/lane_watch/src/wake/quiet.rs (1): 79
+  rust/gate/crates/lane_watch/src/wake/tests.rs (2): 745, 746
+  rust/gate/crates/lane_watch/src/watchdog.rs (39): 260, 412, 440, 441, 442, 443, 585, 654, 688, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 812, 813, 814, 815, 820, 821, 822, 823, 828, 829, 830, 831, 836, 837, 838, 839, 844, 845, 846, 847
+  rust/gate/crates/lane_watch/src/watchdog/desk.rs (3): 109, 239, 467
+  rust/gate/crates/lane_watch/src/watchdog/desk/settle.rs (1): 82
+  rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs (1): 399
+  rust/gate/crates/lane_watch/src/watchdog/find/tests.rs (4): 135, 174, 212, 637
+  rust/gate/crates/lane_watch/src/watchdog/flag/figures.rs (2): 194, 195
+  rust/gate/crates/lane_watch/src/watchdog/guard/tests.rs (1): 53
+  rust/gate/crates/lane_watch/src/watchdog/hooks.rs (2): 301, 441
+  rust/gate/crates/lane_watch/src/watchdog/hooks/tests.rs (1): 274
+  rust/gate/crates/lane_watch/src/watchdog/idle/live.rs (1): 90
+  rust/gate/crates/lane_watch/src/watchdog/idle/tests.rs (4): 133, 134, 210, 246
+  rust/gate/crates/lane_watch/src/watchdog/jobs.rs (2): 71, 72
+  rust/gate/crates/lane_watch/src/watchdog/line/gone.rs (3): 99, 177, 206
+  rust/gate/crates/lane_watch/src/watchdog/line/live.rs (1): 372
+  rust/gate/crates/lane_watch/src/watchdog/looks.rs (1): 86
+  rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs (2): 62, 71
+  rust/gate/crates/lane_watch/src/watchdog/needless.rs (1): 81
+  rust/gate/crates/lane_watch/src/watchdog/progress/stuck.rs (17): 88, 89, 90, 91, 92, 93, 94, 95, 96, 98, 99, 100, 101, 102, 103, 104, 105
+  rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs (1): 39
+  rust/gate/crates/lane_watch/src/watchdog/tests.rs (5): 77, 142, 143, 275, 395
+  rust/gate/crates/lane_watch/src/watchdog/twice/live.rs (4): 44, 132, 159, 168
+## rust/gate/crates/lane_dispatch 140
+  rust/gate/crates/lane_dispatch/src/dispatch.rs (1): 248
+  rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs (1): 114
+  rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs (2): 129, 130
+  rust/gate/crates/lane_dispatch/src/dispatch/run.rs (7): 229, 328, 543, 630, 638, 651, 688
+  rust/gate/crates/lane_dispatch/src/dispatch/run/beside.rs (30): 20, 64, 66, 70, 76, 82, 83, 84, 85, 86, 91, 92, 93, 94, 103, 104, 105, 114, 115, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133
+  rust/gate/crates/lane_dispatch/src/dispatch/run/briefed.rs (2): 65, 88
+  rust/gate/crates/lane_dispatch/src/dispatch/run/dry.rs (1): 57
+  rust/gate/crates/lane_dispatch/src/dispatch/run/early.rs (2): 43, 61
+  rust/gate/crates/lane_dispatch/src/dispatch/run/misses.rs (1): 121
+  rust/gate/crates/lane_dispatch/src/dispatch/run/other.rs (2): 96, 199
+  rust/gate/crates/lane_dispatch/src/dispatch/run/other/tests.rs (6): 144, 165, 173, 175, 385, 412
+  rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs (2): 143, 164
+  rust/gate/crates/lane_dispatch/src/dispatch/run/places.rs (21): 25, 26, 27, 28, 29, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80
+  rust/gate/crates/lane_dispatch/src/dispatch/run/priced/tests.rs (1): 57
+  rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs (1): 122
+  rust/gate/crates/lane_dispatch/src/dispatch/run/step_readers.rs (1): 91
+  rust/gate/crates/lane_dispatch/src/dispatch/run/stop.rs (3): 244, 250, 251
+  rust/gate/crates/lane_dispatch/src/dispatch/run/stopped.rs (8): 38, 42, 43, 44, 45, 46, 48, 49
+  rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs (1): 220
+  rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs (1): 117
+  rust/gate/crates/lane_dispatch/src/dispatch/silent.rs (1): 138
+  rust/gate/crates/lane_dispatch/src/dispatch/stand/sh.rs (13): 60, 68, 133, 149, 175, 204, 205, 288, 321, 330, 417, 517, 520
+  rust/gate/crates/lane_dispatch/src/dispatch/stand/tests.rs (1): 84
+  rust/gate/crates/lane_dispatch/src/filing/at_once.rs (2): 29, 103
+  rust/gate/crates/lane_dispatch/src/filing/own.rs (1): 94
+  rust/gate/crates/lane_dispatch/src/moves.rs (12): 124, 125, 126, 127, 128, 129, 133, 134, 136, 138, 139, 140
+  rust/gate/crates/lane_dispatch/src/offer.rs (1): 240
+  rust/gate/crates/lane_dispatch/src/project_work.rs (1): 46
+  rust/gate/crates/lane_dispatch/src/project_work/tests.rs (1): 108
+  rust/gate/crates/lane_dispatch/src/spec_cycle.rs (1): 305
+  rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs (7): 126, 127, 143, 167, 233, 234, 235
+  rust/gate/crates/lane_dispatch/src/spec_cycle/sweep.rs (5): 55, 56, 57, 58, 85
+## rust/gate/crates/core 152
+  rust/gate/crates/core/src/blobs.rs (2): 70, 109
+  rust/gate/crates/core/src/change_kind.rs (1): 51
+  rust/gate/crates/core/src/checks/moves.rs (1): 23
+  rust/gate/crates/core/src/ci/fixtures.rs (80): 53, 65, 67, 72, 77, 78, 79, 87, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 121, 123, 124, 126, 128, 129, 131, 133, 134, 154, 194, 195, 196, 197, 198, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 259, 261, 262, 263
+  rust/gate/crates/core/src/ci/fixtures/kept/tests.rs (7): 45, 46, 47, 48, 49, 50, 51
+  rust/gate/crates/core/src/make_files.rs (5): 96, 97, 98, 99, 100
+  rust/gate/crates/core/src/program.rs (5): 26, 27, 28, 29, 30
+  rust/gate/crates/core/src/record.rs (8): 30, 31, 32, 33, 34, 35, 36, 37
+  rust/gate/crates/core/src/record/bundle/tests.rs (13): 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38
+  rust/gate/crates/core/src/record/testkit.rs (26): 12, 13, 14, 15, 16, 17, 20, 21, 22, 23, 25, 26, 27, 51, 52, 53, 54, 55, 63, 64, 65, 66, 67, 68, 69, 70
+  rust/gate/crates/core/src/via_make/tests.rs (1): 177
+  rust/gate/crates/core/src/word_origin.rs (1): 79
+  rust/gate/crates/core/src/word_origin/tests.rs (2): 48, 88
+## rust/gate/crates/task_brief 152
+  rust/gate/crates/task_brief/src/builder_brief.rs (1): 662
+  rust/gate/crates/task_brief/src/builder_brief/arbiter.rs (1): 102
+  rust/gate/crates/task_brief/src/builder_brief/offered.rs (1): 53
+  rust/gate/crates/task_brief/src/builder_brief/rule.rs (1): 142
+  rust/gate/crates/task_brief/src/builder_brief/waits.rs (1): 118
+  rust/gate/crates/task_brief/src/builder_done.rs (5): 682, 683, 774, 775, 776
+  rust/gate/crates/task_brief/src/builder_done/also.rs (3): 71, 72, 73
+  rust/gate/crates/task_brief/src/builder_done/answered.rs (8): 48, 49, 50, 51, 52, 53, 54, 55
+  rust/gate/crates/task_brief/src/builder_done/doors.rs (3): 81, 82, 84
+  rust/gate/crates/task_brief/src/builder_done/waiting.rs (4): 15, 16, 17, 18
+  rust/gate/crates/task_brief/src/builder_done/withdrawn.rs (16): 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75
+  rust/gate/crates/task_brief/src/builder_queue.rs (38): 36, 138, 139, 140, 141, 143, 246, 247, 248, 249, 252, 253, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 372, 376
+  rust/gate/crates/task_brief/src/builder_queue/waits.rs (6): 43, 47, 52, 53, 54, 55
+  rust/gate/crates/task_brief/src/builder_queue/waits_by_kind.rs (2): 178, 246
+  rust/gate/crates/task_brief/src/builder_queue/waits_on.rs (2): 49, 51
+  rust/gate/crates/task_brief/src/feature_rank.rs (1): 103
+  rust/gate/crates/task_brief/src/feature_rank/tests.rs (1): 56
+  rust/gate/crates/task_brief/src/pool_hold.rs (19): 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 94, 96, 252, 253, 254, 255, 256
+  rust/gate/crates/task_brief/src/pool_hold/category.rs (1): 18
+  rust/gate/crates/task_brief/src/pool_hold/goals.rs (17): 97, 98, 99, 100, 280, 287, 297, 306, 343, 344, 345, 346, 347, 352, 363, 373, 391
+  rust/gate/crates/task_brief/src/pool_hold/on.rs (1): 26
+  rust/gate/crates/task_brief/src/pool_hold/run/order.rs (4): 120, 121, 146, 189
+  rust/gate/crates/task_brief/src/pool_hold/run/prioritize.rs (7): 179, 184, 188, 200, 201, 202, 221
+  rust/gate/crates/task_brief/src/pool_hold/run/start.rs (9): 25, 26, 27, 28, 29, 30, 31, 32, 37
+## rust/guard/shared/os 174
+  rust/guard/shared/os/src/arena.rs (2): 92, 93
+  rust/guard/shared/os/src/calm.rs (3): 20, 21, 22
+  rust/guard/shared/os/src/file_swap.rs (1): 42
+  rust/guard/shared/os/src/held.rs (1): 77
+  rust/guard/shared/os/src/iso.rs (10): 307, 308, 309, 310, 311, 358, 359, 360, 361, 362
+  rust/guard/shared/os/src/kept_build.rs (1): 54
+  rust/guard/shared/os/src/listed.rs (1): 280
+  rust/guard/shared/os/src/objects.rs (2): 100, 114
+  rust/guard/shared/os/src/plan_text.rs (8): 59, 60, 61, 62, 63, 64, 65, 66
+  rust/guard/shared/os/src/sha1.rs (2): 12, 55
+  rust/guard/shared/os/src/signal.rs (1): 77
+  rust/guard/shared/os/src/testkit.rs (23): 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 117, 118, 119, 120, 121
+  rust/guard/shared/os/src/testkit/git.rs (6): 48, 91, 92, 93, 94, 95
+  rust/guard/shared/os/src/testkit/knobs.rs (78): 27, 28, 29, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 51, 52, 53, 54, 55, 56, 60, 61, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 81, 82, 83, 84, 91, 92, 93, 94, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150
+  rust/guard/shared/os/src/testkit/tests.rs (2): 53, 54
+  rust/guard/shared/os/src/tool.rs (4): 336, 340, 508, 533
+  rust/guard/shared/os/src/transcript.rs (26): 175, 176, 177, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 202, 203, 204, 205, 206
+  rust/guard/shared/os/src/work_base.rs (3): 64, 65, 66

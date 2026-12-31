@@ -49,6 +49,7 @@ fn a_test_whose_git_is_answered_from_values_keeps_a_real_repository() {
             stderr: Vec::new(),
         })
     };
+    assert!(nothing(&std::process::Command::new("git"), "").is_some());
     let before = crate::spawn::answering(Some(std::rc::Rc::new(nothing)));
     let kept = three();
     crate::spawn::answering(before);

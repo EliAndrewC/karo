@@ -92,6 +92,8 @@ fn re(pattern: &str) -> Regex {
 }
 
 static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0-9a-f]{16}E"));
+// Where a generic's name, instantiated nowhere, holds its parameters' placeholders in place of types.
+static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| re(r"p+E"));
 
 // Where everything runs, read once from the environment.
 pub struct World {
@@ -188,9 +190,26 @@ fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
             }
         }
     }
-    for ((p, at, _), n) in calls {
-        if n == 0 {
-            lines.entry(p).or_default().insert(at);
+    // A copy of the crate built into its own tests' dependencies names each generic it never instantiates with placeholders (`p`),
+    // and holds instantiations only its own callers would call. None says anything of a generic that an instantiation on that line
+    // ran.
+    let ran_somewhere: Vec<(&String, u32, &str)> = calls
+        .keys()
+        .filter_map(|(p, at, name)| {
+            let found = PLACEHOLDER.find(name).ok().flatten()?;
+            Some((p, *at, &name[..found.start()]))
+        })
+        .filter(|(p, at, stem)| {
+            calls
+                .iter()
+                .any(|((q, l, other), n)| *n > 0 && q == *p && l == at && other.starts_with(stem))
+        })
+        .collect();
+    for ((p, at, name), n) in &calls {
+        let ran =
+            |(q, l, stem): &(&String, u32, &str)| *q == p && l == at && name.starts_with(stem);
+        if *n == 0 && !ran_somewhere.iter().any(ran) {
+            lines.entry(p.clone()).or_default().insert(*at);
         }
     }
     lines

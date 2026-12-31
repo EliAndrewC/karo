@@ -126,3 +126,17 @@
   day says why.
 - **Rejected**: leaving the rest to the landing's coverage - one builder's line would hold up a whole batch.
 - **Reopens**: a coverage red at promotion for an assert's message that a hand-in passed, once.
+
+## 2026-12-31: the lines no test reaches are tested a tenth at a time, and the reader skips a generic's unused copy (S3324)
+
+- **Weighed**: a first attempt at this trouble: 2,957 lines in 73 crates that no test of their own crate runs, found by the practice run of
+  validation (F534.T04). **The cause**: only the landing tier asks coverage (`landing_tier_only`), and changes reached main without it.
+  Beside it the reader listed lines that do run: a crate built into its own tests' dependencies names a generic it never instantiates,
+  and that copy's zero calls were read as an unrun line.
+- **Taken**: whole crates to about a tenth of the lines, for the price of the rest, each line reached by a test on values, or deleted where
+  nothing calls it; the rest filed by whole crates, about 200 lines a task. `lcov_missed` drops a generic's zero-call copy where an
+  instantiation of it on that line ran; one that nothing ran is still listed.
+- **Rejected**: the falsely listed lines marked out of the count - `nothing_marked_out` stands. A test that starts a child process to reach
+  `started()` of `core/src/program.rs` - the task asks for tests that start no program.
+- **Measurements**: `specs/open/standalone-tasks/measurements/2026-12-31/S3324-uncovered/results.md`.
+- **Reopens**: a line that no test runs is found that the reader no longer lists.

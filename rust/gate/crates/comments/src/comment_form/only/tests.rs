@@ -216,6 +216,7 @@ fn the_paths_that_are_more_than_comments_are_named_in_order() {
     let files = ["bin.md", "a new one.md", "a.rs", "c.md", "new.md", "b.rs"];
     assert_eq!(more_than(&root, &from, files), ["bin.md", "b.rs"]);
     assert!(more_than(&root, &from, ["a.rs"]).is_empty());
+    assert_eq!(more_than(&root, &from, ["b.rs"]), ["b.rs"]);
 }
 
 // Catches a table that code opens by its name, a setting or a program taken for an entry of a folder of many, wherever it lies.
