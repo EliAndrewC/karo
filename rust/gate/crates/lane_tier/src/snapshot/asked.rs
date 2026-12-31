@@ -23,17 +23,15 @@ use std::sync::{mpsc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use karo_lane_facts::builds_outside;
+use karo_project::answer::{self, End};
 use serde_json::{json, Value};
 
 use super::early::At;
 use super::red::Snap;
 use super::{again, leftover, line, untested, waited, Tier};
 use crate::attribute::afresh::FRESH;
-use crate::attribute::failed::failed;
+use crate::attribute::failed::{self, failed};
 use crate::log;
-
-// What opens the line that answers for each test asked by name (`rust/gate/crates/rustc/src/rustc/only.rs`).
-const BY_NAME: &str = "rust-checks: BY NAME ";
 
 // How often the attempt's file is looked at in production.
 // PROCESS: GUESS - half a second, against the minutes a question takes; a look reads what the file gained
@@ -47,9 +45,6 @@ const GROWN: u64 = 2;
 // How many of the last questions to `develop` name the crates the second tree is first built for.
 // PROCESS: GUESS - 200, about a week's
 const LAST: usize = 200;
-
-// What a run says of a crate that failed one of its steps.
-const FAILED_ON: &str = " FAILED on ";
 
 const LOST: &str = "lane: the questions beside the run ended in a panic";
 
@@ -81,16 +76,46 @@ pub(super) struct Answer {
 }
 
 impl Answer {
-    // Whether the run judged the crate: it answered for its tests, passed, or says which step failed. A run that did not (a tool from
+    // What its output answers for each test asked. A whole crate's pass, where the tests could not be asked by name, names none: it does not
+    // say that the crate holds them.
+    fn read(&mut self) {
+        let all = answer::read(&self.said).unwrap_or_default().into_iter();
+        let mut part = false;
+        for a in all.filter(|a| a.package == self.dir && failed::of_tests(a)) {
+            match a.end {
+                End::Lacks(names) => self.lacking = names,
+                End::Failed(names) => {
+                    part = true;
+                    self.failed = names;
+                }
+                End::Part => part = true,
+                End::NotRun => self.lacking.clone_from(&self.names),
+                End::Passed | End::Broke => {}
+            }
+        }
+        // a run of the whole crate names other tests too
+        self.failed.retain(|n| self.names.contains(n));
+        if part && by_name(&self.dir, &self.names).contains("AGAIN=") {
+            let gone = |n: &&String| !self.failed.contains(n) && !self.lacking.contains(n);
+            self.passed = self.names.iter().filter(gone).cloned().collect();
+        }
+    }
+
+    // Whether the run judged the crate: it answered for its tests, passed, or answers that it is red. A run that did not (a tool from
     // before `AGAIN=`, a `make` that was killed) is asked again of the whole crate, and never read as a red.
     pub fn judged(&self) -> bool {
         let named = [&self.passed, &self.failed, &self.lacking];
-        self.code == 0 || named.iter().any(|n| !n.is_empty()) || self.said.contains(FAILED_ON)
+        self.code == 0 || named.iter().any(|n| !n.is_empty()) || !failed::red(&self.said).is_empty()
     }
 }
 
-// The target that runs the tests `names` of the crate at `dir` alone, on no kept result.
-fn by_name(dir: &str, names: &[String]) -> String {
+// The target that runs the tests `names` of the crate at `dir` alone, on no kept result; the whole crate where one of them holds a comma or a
+// space, which the list cannot tell from what parts two names.
+pub(super) fn by_name(dir: &str, names: &[String]) -> String {
+    let apart = |c: char| c == ',' || c.is_whitespace();
+    if names.iter().any(|n| n.contains(apart)) {
+        return format!("rust-test CRATE={dir} {FRESH}");
+    }
     format!("rust-test CRATE={dir} AGAIN={} {FRESH}", names.join(","))
 }
 
@@ -119,14 +144,7 @@ pub(super) fn ask(
     answer.code = run(&by_name(dir, names));
     answer.minutes = minutes(began);
     answer.said = untested::output(attempt, usize::try_from(before).unwrap_or(0));
-    let mut said = answer.said.lines().filter_map(|l| l.strip_prefix(BY_NAME));
-    // a tree from before `AGAIN=` runs the whole crate and says no such line: its exit alone answers
-    if let Some(r) = said.find_map(|l| serde_json::from_str::<Value>(l).ok()) {
-        let of = |key: &str| again::names(&r, key).into_iter().map(str::to_owned);
-        let (passed, failed) = (of("passed").collect(), of("failed").collect());
-        let lacking = of("lacking").collect();
-        (answer.passed, answer.failed, answer.lacking) = (passed, failed, lacking);
-    }
+    answer.read();
     answer
 }
 
@@ -417,6 +435,7 @@ fn without(whole: &str, is: &dyn Fn(&str, &str) -> bool) -> (String, Vec<String>
             gone.push(dir.to_owned());
         }
     }
+    out.push_str(&answer::mended(whole, is));
     (out, gone)
 }
 

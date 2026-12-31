@@ -1,6 +1,6 @@
 // Tests of the one form of answer.
 
-use super::{read, told, Answer, End};
+use super::{mended, read, told, Answer, End};
 
 fn of(package: &str, end: End) -> (String, End) {
     (package.to_owned(), end)
@@ -59,4 +59,37 @@ fn an_answer_that_is_not_whole_is_none() {
     ] {
         assert_eq!(read(text), None, "{text}");
     }
+}
+
+// Catches a test that the package lacks read as one that passed, a failure still told after the test passed when it was run again, and one
+// that did not pass lost with it.
+#[test]
+fn a_later_answer_of_a_package_stands_in_place_of_the_earlier_one() {
+    let two = vec!["t::x".to_owned(), "t::y".to_owned()];
+    let first = told(
+        "test",
+        &[
+            of("a", End::Failed(two.clone())),
+            of("b", End::Failed(vec!["u::z".to_owned()])),
+            of("c", End::Broke),
+        ],
+    );
+    let ends = |text: &str| -> Vec<(String, End)> {
+        let all = read(text).unwrap();
+        all.into_iter().map(|a| (a.package, a.end)).collect()
+    };
+    let later = mended(&first, &|p, t| p == "b" || t == "t::x");
+    let want = [
+        of("c", End::Broke),
+        of("b", End::Part),
+        of("a", End::Failed(vec!["t::y".to_owned()])),
+    ];
+    let mut got = ends(&format!("{first}{later}"));
+    got.sort_by_key(|(p, _)| std::cmp::Reverse(p.clone()));
+    assert_eq!(got, want);
+    assert_eq!(mended(&first, &|_, _| false), "");
+    // of the tests asked for by name one is not there: both lines of the package stand
+    let named = [of("a", End::Lacks(two)), of("a", End::Part)];
+    assert_eq!(ends(&told("test", &named)).len(), 2);
+    assert_eq!(read("answer: test lacks\ta\nanswer: test done 1\n"), None);
 }

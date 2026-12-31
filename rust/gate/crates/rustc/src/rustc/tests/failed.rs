@@ -150,6 +150,14 @@ fn a_red_run_names_its_failed_tests_only_where_it_names_them_all() {
     let one = || vec!["tests::broken".to_owned()];
     assert_eq!(end("test", &red()), End::Failed(one()));
     assert_eq!(end("lint", &red()), End::Broke);
+    // a built program's output comes here without its line of each test
+    let (kept, lines) = crate::rustc::alive::split(RED);
+    assert!(!lines.is_empty() && !kept.contains("... FAILED"));
+    let built = Ran {
+        stdout: kept,
+        ..red()
+    };
+    assert_eq!(end("test", &built), End::Failed(one()));
     let said = |stdout: String| Ran { stdout, ..red() };
     // a run cut short before its result, a name lost among a test's own output, and a build that failed
     let cut = RED.split("test result").next().unwrap_or_default();

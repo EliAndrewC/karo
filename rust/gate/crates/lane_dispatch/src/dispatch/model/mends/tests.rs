@@ -23,7 +23,7 @@ pub(in crate::dispatch) fn set(root: &Path, state: &str) {
 }
 
 // The lines that say what is red in promotion's output, as check-4720 wrote them (2026-12-29).
-const RED: &str = "rust-checks: AGAIN {\"crate\":\"rust/a\",\"failed\":[\"t::x\"]}\nrust-checks: test FAILED on rust/a\nmake: *** [/t/scripts/make/rust.mk:30: rust-test] Error 1\n";
+const RED: &str = "rust-checks: AGAIN {\"crate\":\"rust/a\",\"failed\":[\"t::x\"]}\nrust-checks: test FAILED on rust/a\nmake: *** [/t/scripts/make/rust.mk:30: rust-test] Error 1\nanswer: test failed\trust/a\tt::x\nanswer: test done 1\n";
 
 // Files the repair of a red with the output `said`, whose ejected change is the commit at HEAD of `root`; its id.
 pub(in crate::dispatch) fn filed(root: &Path, common: &Path, (kind, said): (&str, &str)) -> String {
@@ -63,9 +63,9 @@ fn a_red_is_of_tests_alone_where_nothing_else_is_red_and_no_code_of_theirs_moved
     }
     assert!(!in_tests(RED, "docs/a.md\nrust/a/src/lib.rs"));
     for more in [
-        "error: could not compile `a`\n",
+        "answer: test broke\trust/b\nanswer: test done 1\n",
         "make: *** [m.mk:9: builder-steps] Error 1\n",
-        "rust-checks: test FAILED on rust/c\n",
+        "answer: test failed\trust/c\tt::y\nanswer: test done 1\n",
     ] {
         assert!(!in_tests(&format!("{RED}{more}"), ""), "{more}");
     }

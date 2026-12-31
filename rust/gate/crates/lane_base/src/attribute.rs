@@ -488,6 +488,16 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
     findings::units(&text, &roots, &mut add);
     stamp_units(&text, &mut add);
     md_size_units(&text, &roots, &mut add);
+    // a package red in its tests by the one form of answer, where no Phase line of its runner names it: another language's runner writes none
+    for package in failed::red(&text) {
+        let named = |r: &Red| matches!(&r.kind, Kind::Crates(dirs) if dirs.contains(&package));
+        if !out.iter().any(named) {
+            out.push(Red {
+                unit: format!("{package} test"),
+                kind: Kind::Crates(vec![package]),
+            });
+        }
+    }
     out
 }
 
@@ -615,7 +625,8 @@ fn touches(red: &Red, change: &Change) -> bool {
     match &red.kind {
         Kind::Crates(dirs) => dirs.iter().any(|d| {
             let dir = format!("{d}/");
-            change.files.iter().any(|f| f.starts_with(&dir))
+            // a project that is one package has it at its top
+            d == "." || change.files.iter().any(|f| f.starts_with(&dir))
         }),
         Kind::File(file)
         | Kind::Test(file)

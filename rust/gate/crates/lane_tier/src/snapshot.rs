@@ -90,6 +90,7 @@ mod first;
 mod git_tests;
 mod kept;
 mod leftover;
+mod listed;
 mod look;
 pub(crate) mod order;
 pub mod promoted;
@@ -549,12 +550,38 @@ fn run_make(tree: &Path, target: &str, attempt: &Path, began: &dyn Fn(u32)) -> i
     run_command(command(tree, target), target, attempt, began)
 }
 
+// `c`, the check run of `target`, run as [`make`] runs it ([`run_kept`]), and what a project's own tests answered judged (`listed.rs`). Another
+// run that this one asks for has its variables too.
+fn run_command(
+    mut c: std::process::Command,
+    target: &str,
+    attempt: &Path,
+    began: &dyn Fn(u32),
+) -> i32 {
+    let tree = c.get_current_dir().unwrap_or(Path::new("")).to_path_buf();
+    let before = std::fs::metadata(attempt).map_or(0, |m| m.len());
+    let exit = run_kept(&mut c, target, attempt, began);
+    let mut more = |target: &str, attempt: &Path| {
+        let mut again = command(&tree, target);
+        let own = c.get_envs().filter(|(k, _)| *k != listed::RUN);
+        for (key, value) in own {
+            match value {
+                Some(value) => again.env(key, value),
+                None => again.env_remove(key),
+            };
+        }
+        run_kept(&mut again, target, attempt, began)
+    };
+    let from = (attempt, usize::try_from(before).unwrap_or(0));
+    listed::judged((&tree, target), from, exit, &mut more)
+}
+
 // `c`, the check run of `target`, run as [`make`] runs it, its tree's build folder put first where the settings say. A red run that the
 // external drive went away under is made again at once on the laptop's drive, what it wrote taken off `attempt`; its red Phase lines are
 // left out of what a red is read from by the `drive-lost` line it leaves (`red/red_lines.rs`).
 // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red
-fn run_command(
-    mut c: std::process::Command,
+fn run_kept(
+    c: &mut std::process::Command,
     target: &str,
     attempt: &Path,
     began: &dyn Fn(u32),
@@ -564,7 +591,7 @@ fn run_command(
     let _ = append_to(attempt, &said);
     let before = std::fs::metadata(attempt).map_or(0, |m| m.len());
     let t0 = now_stamp(SystemTime::now());
-    let exit = run_once(&mut c, target, attempt, began);
+    let exit = run_once(c, target, attempt, began);
     let output = || untested::output(attempt, usize::try_from(before).unwrap_or(0));
     let red = folder.filter(|_| exit != 0);
     let Some(line) = red.and_then(|f| f.lost(&output())) else {
@@ -580,7 +607,7 @@ fn run_command(
         let said = json!({"tree": tree, "target": target, "t0": t0, "t1": t1, "why": line.trim(), "attempt": attempt.to_string_lossy()});
         let _ = self::line(&common, DRIVE_LOST, &said);
     }
-    run_once(&mut c, target, attempt, began)
+    run_once(c, target, attempt, began)
 }
 
 // The tier's line of a run made again because the external drive went away under it, over the span of the first.
@@ -645,6 +672,10 @@ pub fn command(tree: &Path, target: &str) -> std::process::Command {
     karo_os::kept_build::under_make(&mut c, tree);
     // promotion waits on the tier's builds, so they take the critical build slot (`karo_gate_rustc`'s `slot/critical.rs`)
     c.env(karo_gate_rustc_base::BUILD_CRITICAL, "1");
+    // the project's own command for its tests, which the recipe starts
+    if let Some(run) = listed::command(tree, target) {
+        c.env(listed::RUN, run);
+    }
     c
 }
 

@@ -86,6 +86,10 @@
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/listed.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone, CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop"
     },
@@ -110,6 +114,7 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/history/08.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -175,6 +180,8 @@
     "rust/gate/crates/lane_tier/src/snapshot/asked.rs",
     "rust/gate/crates/lane_tier/src/snapshot/asked/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/leftover.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/listed.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/listed/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/again.rs",
@@ -190,6 +197,10 @@
     "rust/gate/crates/rustc/src/rustc/tests/side.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/listed.rs"
+    },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "S108"
@@ -349,6 +360,14 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "527 T05"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "532 T13"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "532 T55"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
@@ -583,6 +602,14 @@
       "name": "S2460"
     },
     {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "532 T55"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/2026-12-31/f532-t55-answers/answers.py",
+      "name": "532 T55"
+    },
+    {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
       "name": "rust/gate"
     },
@@ -801,6 +828,10 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
     },
@@ -1011,6 +1042,14 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/leftover.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/listed.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/listed/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",

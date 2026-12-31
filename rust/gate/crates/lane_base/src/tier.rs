@@ -14,6 +14,8 @@ pub const TAKEN: &str = "taken-ids";
 
 // What a snapshot is red in where it closes a feature that owes what closing owes: its `run` line's red unit and its `owed` line's `why`.
 pub const CLOSES: &str = "closing-owed";
+// The red of a snapshot that changes code which nothing would test, by the project's `build.toml`.
+pub const UNTESTED: &str = "untested-code";
 
 // A line of the tier's: `tier` first, then `fields`.
 pub fn line(common: &Path, event: &str, fields: &Value) -> Result<(), String> {

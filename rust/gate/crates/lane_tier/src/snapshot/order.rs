@@ -14,7 +14,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{command, Tier};
+use super::{command, listed, Tier};
 use crate::tier::lines;
 
 // PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first - GUESS
@@ -76,6 +76,10 @@ fn median(own: &[Value], target: &str) -> f64 {
 
 // Whether the check `target` can compile, or run crates' tests, in `tree`.
 fn compiles(tree: &Path, target: &str) -> bool {
+    // the project's own tests, in whatever language
+    if listed::command(tree, target).is_some() {
+        return true;
+    }
     let printed = karo_gate_core::spawn::output(command(tree, target).arg("-n"));
     let Some(out) = printed.ok().filter(|o| o.status.success()) else {
         return true;

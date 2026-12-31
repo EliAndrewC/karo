@@ -156,3 +156,18 @@
 - **Taken**: `develop_asked_first`, `prefix_before_asked` and `mended_red_starts_no_builder` in validation's words alone, as its code has them.
   What promotion still asks of a failed test stands in `failed_test_run_again_alone` and `asked_again_after_develop`.
 - **Reopens**: a red promotion whose builder finds nothing to mend, in more than 1 of 10 (a GUESS).
+
+## Promotion reads a failed test of any language from the one form of answer (2026-12-31, 532 T55, `failed_test_run_again_alone`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: promotion knew which test failed by the words that the Rust runner prints, so the red
+  of any other runner named no test: none could be run again, asked of `develop` or filed (532 T13, read in the code).
+- **Taken**: a project's own command runs its tests, and its answer names those that failed (`rust/gate/crates/lane_tier/src/snapshot/listed.rs`).
+  A failed test is run again at once whatever the language: by the Rust runner itself, and by the lane for a command that does not.
+- **Taken**: the Rust runner's answer reads its failed tests off the harness's own list: read off lines taken out before, `check-5107`'s red said
+  `broke` though its tests had failed twice.
+- **Taken**: a pass that does not answer for its tests, and a project that lists no command for them, are red, since nothing would show that the code
+  was tested.
+- **Rejected**: a new key in `build.toml` for how a test is asked by name: the tools running now refuse a key they do not know, and would have
+  held the very change that adds it. `--again` is a fixed word, which a wrapper round a runner can take.
+- **Rejected**: a reader for each runner's words: it would know those someone thought of (FR-027).
+- **Reopens**: a red of promotion that names no failed test though one failed twice, or a green run refused for want of an answer.

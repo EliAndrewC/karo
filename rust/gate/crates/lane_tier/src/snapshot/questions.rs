@@ -1,20 +1,35 @@
 // What the runner itself asks of a snapshot (step 3a), before any check: whether it uses a task id twice, whether it reverts a hand-in
-// that `develop` holds (`reverts.rs`), whether it closes a feature with work owed (`closes.rs`).
+// that `develop` holds (`reverts.rs`), whether it closes a feature with work owed (`closes.rs`), whether it changes code that nothing would
+// test, by the project's `build.toml` ([`untested`]).
 //
 // Each is read from git in seconds. Each is asked against `develop`, which so cannot have the fault itself, and each is put right by a
 // builder, never by an ejection. So one that finds something ends the run, and the snapshot is given to the one builder of a red
-// (`whole.rs`). All three are asked, so that one run names all it is held for.
+// (`whole.rs`). All are asked, so that one run names all it is held for.
 
 use std::path::Path;
 
-use super::{append_to, closes, reverts, REVERTS};
-use crate::tier::{CLOSES, TAKEN};
+use karo_project::build::{self, Build};
 
-// What the three questions found.
+use super::{append_to, closes, reverts, REVERTS};
+use crate::git::git;
+use crate::tier::{CLOSES, TAKEN, UNTESTED};
+
+// What the questions found.
 pub(crate) struct Found {
     taken: Vec<String>,
     reverts: reverts::Reading,
     closing: Vec<String>,
+    untested: Vec<String>,
+}
+
+// Why the files that `s` changes over `d` may not pass as tested: one of a kind the project's `build.toml` does not know, or code in no package
+// of it. A project with no such file, or a broken one, is asked nothing here: its tests are then run as the Rust runner's, which refuses.
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused
+fn untested(tree: &Path, s: &str, d: &str) -> Option<String> {
+    let build = Build::at(tree).ok()?;
+    let changed = git(tree, &["diff", "--name-only", "-z", d, s])?;
+    let paths = changed.split('\0').filter(|p| !p.is_empty());
+    build::refused(tree, paths, |p| build.tests_code(tree, p))
 }
 
 // The questions asked of the snapshot `s` over `develop` `d`, its chain `changes`, in `tree`; what each found is put in `attempt`.
@@ -51,10 +66,16 @@ pub(crate) fn ask(
     if !closing.is_empty() {
         closes::noted(attempt, &closing)?;
     }
+    let untested: Vec<String> = untested(tree, s, d).into_iter().collect();
+    if !untested.is_empty() {
+        let why = untested.join("\n");
+        append_to(attempt, &format!("== {UNTESTED} ==\n{why}\n"))?;
+    }
     Ok(Found {
         taken,
         reverts,
         closing,
+        untested,
     })
 }
 
@@ -65,6 +86,7 @@ impl Found {
             (TAKEN, self.taken.is_empty()),
             (REVERTS, self.reverts.held.is_empty()),
             (CLOSES, self.closing.is_empty()),
+            (UNTESTED, self.untested.is_empty()),
         ]
         .into_iter()
         .filter(|(_, clear)| !clear)
@@ -74,10 +96,15 @@ impl Found {
 
     // Each thing found, in words.
     pub(crate) fn said(&self) -> Vec<String> {
-        [&self.taken, &self.reverts.held, &self.closing]
-            .into_iter()
-            .flatten()
-            .cloned()
-            .collect()
+        [
+            &self.taken,
+            &self.reverts.held,
+            &self.closing,
+            &self.untested,
+        ]
+        .into_iter()
+        .flatten()
+        .cloned()
+        .collect()
     }
 }

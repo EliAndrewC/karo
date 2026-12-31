@@ -59,17 +59,17 @@ impl Said {
             self.stdout.push_str(&done.stdout);
         }
         let only = world.only_of(manifest);
-        if only::by_name(only) {
-            self.stdout
-                .push_str(&only::answered(only, shown, &done.stdout).unwrap_or_default());
+        let ends = if only::by_name(only) {
+            only::ends(only, &done.stdout, done.code != 0)
         } else {
             test_line(only, cmd, shown, &mut done, &mut self.stdout);
-        }
-        let end = match failed::end(cmd, &done) {
-            End::Passed => passed(world, manifest),
-            red => red,
+            vec![match failed::end(cmd, &done) {
+                End::Passed => passed(world, manifest),
+                red => red,
+            }]
         };
-        self.ends.push((shown.to_owned(), end));
+        let ends = ends.into_iter().map(|e| (shown.to_owned(), e));
+        self.ends.extend(ends);
         if done.code == 0 {
             // a run past its bound says what it stood in on a green crate too (`alive.rs`'s `SLOW`)
             self.stdout.push_str(&alive::slow_lines(&done.stderr));

@@ -1,7 +1,7 @@
 // Code that a test run would pass over, since it is none of Rust's packages: a file of a kind the project's `build.toml` does not know, and
 // code that stands in no package. A run of what changed (`--own`) asks it of the files that changed, and a run that finds no crate in the
-// tree asks it of every file, before either says that there is nothing to test. Another language's own run takes this one's place with
-// F532.T55, which starts the command its project lists.
+// tree asks it of every file, before either says that there is nothing to test. Promotion asks a project of another language, whose own
+// command it starts, by the packages its settings name (`rust/gate/crates/lane_tier/src/snapshot/questions.rs`).
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused
 
 use std::path::Path;

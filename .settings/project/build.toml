@@ -40,6 +40,10 @@ comment = "//"
 # Two more a project of another language may want, and this one does not: `format-files`, the format that writes, given files or folders in
 # place of packages, which the hand-in runs and which owes no answer; and a table `[by-hand]`, `refused = ["pytest"]`, the programs nobody
 # starts by hand, since a make command runs them. `cargo` and `rustfmt` are refused in any project.
+# Promotion starts the two for tests itself and reads its failed tests from the answer, not from the runner's own words
+# (`rust/gate/crates/lane_tier/src/snapshot/listed.rs`). It gives `test`, after a package, `--again <test>,<test>`, to run those tests alone,
+# on no kept result, with `lacks` answered for one the package does not hold; and it makes the word `develop` in `test-changed` the commit
+# that tests are owed from.
 [commands]
 format = "scripts/gates/karo-gate.sh rust format --check"
 test = "scripts/gates/karo-gate.sh rust test"

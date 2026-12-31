@@ -1,6 +1,7 @@
 // A builder's filtered test run (`only.rs`): the filter reaches every test binary, the run is kept as no crate's green, and its `test`
 // Phase line is marked.
 
+use karo_project::answer::End;
 use serde_json::Value;
 
 use super::phases::phases;
@@ -330,19 +331,25 @@ fn tests_asked_by_name_are_run_exactly_and_one_at_a_time() {
 #[test]
 fn each_test_asked_by_name_is_answered_passed_failed_or_lacking() {
     let only = args(&["t::a", "t::b", "t::c", "--exact", "--test-threads=1"]);
-    let said = |out: &str| {
-        super::super::only::answered(&only, "rust/a", out).map(|l| {
-            let json = l.strip_prefix(super::super::only::BY_NAME).unwrap();
-            serde_json::from_str::<Value>(json).unwrap()
-        })
-    };
+    let said = |out: &str, red: bool| super::super::only::ends(&only, out, red);
     let red = "test t::a ... ok\ntest t::b ... FAILED\n\nfailures:\n    t::b\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored\n";
-    let told = serde_json::json!({"crate": "rust/a", "passed": ["t::a"], "failed": ["t::b"], "lacking": ["t::c"]});
-    assert_eq!(said(red), Some(told));
-    let none = said("test result: ok. 0 passed; 0 failed; 0 ignored\n").unwrap();
-    assert_eq!(none["lacking"].as_array().unwrap().len(), 3);
-    assert_eq!(said("test t::a ... ok\n"), None);
-    assert_eq!(said("test result: FAILED. 0 passed; 1 failed\n"), None);
+    let lacks = |names: &[&str]| End::Lacks(args(names));
+    let told = vec![lacks(&["t::c"]), End::Failed(args(&["t::b"]))];
+    assert_eq!(said(red, true), told);
+    let none = said("test result: ok. 0 passed; 0 failed; 0 ignored\n", false);
+    assert_eq!(none, [lacks(&["t::a", "t::b", "t::c"])]);
+    let passed =
+        "test t::a ... ok\ntest t::b ... ok\ntest t::c ... ok\ntest result: ok. 3 passed\n";
+    assert_eq!(said(passed, false), [End::Part]);
+    for (cut, red) in [
+        ("test t::a ... ok\n", true),
+        ("test t::a ... ok\n", false),
+        ("test result: FAILED. 0 passed; 1 failed\n", true),
+        // every test passed, and the program was red all the same
+        (passed, true),
+    ] {
+        assert_eq!(said(cut, red), [End::Broke], "{cut}");
+    }
 }
 
 // Would catch a crate made red for a test it does not hold, by which `develop` would be charged with a batch's own failure.
@@ -352,14 +359,8 @@ fn a_crate_that_lacks_every_test_asked_by_name_is_no_failure() {
     let world = only(world, &["t::gone", "--exact", "--test-threads=1"]);
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
     assert_eq!(done.code, 0, "{}", done.stderr);
-    let line = done
-        .stdout
-        .lines()
-        .find(|l| l.starts_with(super::super::only::BY_NAME));
-    assert!(
-        line.unwrap().contains("\"lacking\":[\"t::gone\"]"),
-        "{}",
-        done.stdout
-    );
+    let told = karo_project::answer::read(&done.stdout).unwrap();
+    let ends: Vec<&End> = told.iter().map(|a| &a.end).collect();
+    assert_eq!(ends, [&End::Lacks(args(&["t::gone"]))]);
     assert!(!kept(&world.root, "test-rust_a"));
 }

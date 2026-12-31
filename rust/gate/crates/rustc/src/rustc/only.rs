@@ -17,13 +17,13 @@
 //
 // TESTS ASKED BY NAME. `make rust-test CRATE=<dir> AGAIN="<test>,<test>"` (`--again`) runs those tests alone, one at a time, as promotion
 // runs a failed one again (`again.rs`), and none of them a second time. Promotion asks `develop` so whether it fails a batch's failed test
-// too, and the batch once more where it does not (`rust/gate/crates/lane_tier/src/snapshot/asked.rs`). It reads the answer off one line a crate, [`BY_NAME`]
-// and a JSON record: the tests that `passed`, those that `failed` and those the crate is `lacking`. A crate that lacks them all is no
-// failure, and a run whose failures cannot be read says no such line.
+// too, and the batch once more where it does not (`rust/gate/crates/lane_tier/src/snapshot/asked.rs`). It reads the run's closing answer
+// (`karo_project::answer`): the tests that failed and those the crate `lacks` ([`ends`]). A crate that lacks them all is no failure, and one
+// whose failures cannot be read answers `broke`.
 
 use std::path::Path;
 
-use serde_json::json;
+use karo_project::answer::End;
 
 use super::{again, alive, Ran, World};
 
@@ -32,9 +32,6 @@ pub(super) const FLAG: &str = "--only";
 
 // The flag of a run that asks tests by name; its value is their names, commas between.
 pub(super) const NAMED: &str = "--again";
-
-// What opens the line that answers for each test asked by name.
-pub(super) const BY_NAME: &str = "rust-checks: BY NAME ";
 
 // libtest's word for a filter that is a test's whole name. No `--only` can hold it, so it marks a run that asks tests by name.
 const EXACT: &str = "--exact";
@@ -52,7 +49,7 @@ pub(super) fn by_name(only: &[String]) -> bool {
 }
 
 // A run's output as the checks read it, and its per-test lines (`alive::split`). A run that asks its tests by name keeps those lines in
-// its output too, since only they say which test passed (`answered`).
+// its output too, since only they say which test passed ([`ends`]).
 pub(super) fn read_of(only: &[String], stdout: &str) -> (String, Vec<String>) {
     let (kept, tests) = alive::split(stdout);
     if by_name(only) {
@@ -62,28 +59,34 @@ pub(super) fn read_of(only: &[String], stdout: &str) -> (String, Vec<String>) {
     }
 }
 
-// The line that answers for each test `only` names on the crate `shown`, by its run's `stdout`; none where its failures cannot be read.
-pub(super) fn answered(only: &[String], shown: &str, stdout: &str) -> Option<String> {
+// How a run by name, red where `red`, ended by its `stdout`: the tests of `only` that the crate does not hold, and how those it holds ended. One
+// that did not end, or whose failures cannot be read, says nothing of them.
+pub(super) fn ends(only: &[String], stdout: &str, red: bool) -> Vec<End> {
     let failed = if stdout.contains(again::NOT_OK) {
-        again::listed(stdout)?
+        again::listed(stdout)
     } else {
-        Vec::new()
+        (!red).then(Vec::new)
+    };
+    // a program that did not end says nothing of the tests it did not come to
+    let Some(failed) = failed.filter(|_| stdout.contains("test result: ")) else {
+        return vec![End::Broke];
     };
     let ran = |n: &&String| {
         let head = format!("test {n} ... ");
-        stdout.lines().any(|l| l.starts_with(&head))
+        failed.contains(n) || stdout.lines().any(|l| l.starts_with(&head))
     };
-    let names = only.iter().filter(|w| !w.starts_with('-'));
-    let (held, lacking): (Vec<&String>, Vec<&String>) =
-        names.partition(|n| failed.contains(n) || ran(n));
-    let (failed, passed): (Vec<&String>, Vec<&String>) =
-        held.into_iter().partition(|n| failed.contains(n));
-    // a program that did not end says nothing of the tests it did not come to
-    if !stdout.contains("test result: ") {
-        return None;
+    let names = only.iter().filter(|w| !w.starts_with('-')).cloned();
+    let (held, lacking): (Vec<String>, Vec<String>) = names.partition(|n| ran(&n));
+    let mut ends = Vec::new();
+    if !lacking.is_empty() {
+        ends.push(End::Lacks(lacking));
     }
-    let said = json!({"crate": shown, "passed": passed, "failed": failed, "lacking": lacking});
-    Some(format!("{BY_NAME}{said}\n"))
+    if !failed.is_empty() {
+        ends.push(End::Failed(failed));
+    } else if !held.is_empty() {
+        ends.push(End::Part);
+    }
+    ends
 }
 
 // The filter words of one `--only` value: none where it is empty or a word would be a libtest flag.

@@ -13,6 +13,7 @@
 
 use std::path::Path;
 
+use karo_gate_lane_base::attribute::failed;
 use karo_lane::lane_wake::silent::repair_of;
 use karo_lane::repair_type::{Repair, FIXUP};
 use karo_lane_facts::knobs::{clone_of, value};
@@ -37,9 +38,8 @@ const EFFORT: &str = "low";
 // What such a builder is told after its brief.
 pub const GIVE_BACK: &str = "\nTHIS RED IS READ AS ONE OF TESTS: mend the test, its fixture or its list. Never make a test pass by asking less of it. Where the red shows broken behavior, so that code outside tests must change what it does, change nothing and hand nothing in: end with `STATE: stopped before building: the red shows broken behavior, not before <the time now, YYYY-MM-DDTHH:MMZ>` and what you found; a builder on the session's model takes it.\n";
 // What opens the line of promotion's output that names a crate's failing tests (`SAID` in
-// `rust/gate/crates/lane_tier/src/snapshot/again.rs`), and the line of a crate whose tests are red.
+// `rust/gate/crates/lane_tier/src/snapshot/again.rs`).
 const NAMED: &str = "rust-checks: AGAIN ";
-const RED: &str = "rust-checks: test FAILED on ";
 
 // Whether the setting starts them on Sonnet in the clone whose git common directory is `common`.
 pub(super) fn on(common: &Path) -> bool {
@@ -86,11 +86,12 @@ fn in_tests(said: &str, touched: &str) -> bool {
         .filter_map(|v| v["crate"].as_str().map(str::to_owned))
         .collect();
     let named = |c: &str| failed.iter().any(|f| f == c);
-    let other = said.lines().any(|l| {
-        l.contains("could not compile")
-            || (l.contains("make: *** [") && !l.contains(": rust-test]"))
-            || l.strip_prefix(RED).is_some_and(|c| !named(c.trim()))
-    });
+    // every red its checks answer for is a named test of a crate whose tests failed twice, and no other check is red
+    let tests = failed::failed(said).is_some_and(|all| all.iter().all(|f| named(&f.dir)));
+    let other = !tests
+        || said
+            .lines()
+            .any(|l| l.contains("make: *** [") && !l.contains(": rust-test]"));
     let code = |f: &str| {
         let test = ["/tests/", "tests.rs", "testkit", "fixture"];
         let within = f.rsplit_once("/src/").map(|(c, _)| c);

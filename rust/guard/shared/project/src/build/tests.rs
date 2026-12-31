@@ -193,3 +193,29 @@ fn this_repository_s_own_file_knows_every_file_it_holds() {
     let unknown: Vec<&&str> = files.iter().filter(|f| build.kind(f).is_none()).collect();
     assert!(files.len() > 1000 && unknown.is_empty(), "{unknown:?}");
 }
+
+// Catches a file read as another package's than the nearest above it, a marker without its line taken for one, a project that is one package
+// read as having none, and a step the project lists no command for answered with another's.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.untested_code_refused.
+#[test]
+fn a_file_s_package_is_the_nearest_marked_folder_above_it() {
+    let dir = TempDir::new("build-package");
+    let top = dir.path();
+    let build = Build::read(SNAKE, top).unwrap();
+    assert_eq!(build.package.above(top, "shop/a.py"), None);
+    put(top, "pyproject.toml", "");
+    put(top, "tools/a/pyproject.toml", "");
+    let of = |path: &str| build.package.above(top, path).unwrap();
+    assert_eq!(of("tools/a/b/c.py"), "tools/a");
+    assert_eq!((of("tools/x.py"), of("x.py")), (".".into(), ".".into()));
+    let lined = SNAKE.replace("[kinds]", "line = \"[project]\"\n[kinds]");
+    let build = Build::read(&lined, top).unwrap();
+    assert_eq!(build.package.above(top, "x.py"), None);
+    put(top, "pyproject.toml", "[project]\n");
+    assert_eq!(build.package.above(top, "tools/a/x.py").unwrap(), ".");
+    assert_eq!(
+        build.command("test").unwrap().command,
+        "tools/answer pytest -q"
+    );
+    assert_eq!(build.command("test-changed"), None);
+}

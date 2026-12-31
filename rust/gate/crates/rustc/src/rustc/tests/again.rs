@@ -287,7 +287,7 @@ fn a_run_that_asks_tests_by_name_runs_none_of_them_again() {
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
     assert_ne!(done.code, 0);
     assert!(
-        done.stdout.contains("\"failed\":[\"t::a\"]"),
+        done.stdout.contains("answer: test failed\trust/a\tt::a\n"),
         "{}",
         done.stdout
     );
@@ -322,7 +322,7 @@ fn a_test_that_passes_is_answered_as_passed_by_the_built_program() {
     a_lib(&world, one_of_two, one_of_two);
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
     assert_eq!(done.code, 0, "{}", done.stderr);
-    let told = "\"passed\":[\"t::a\"],\"failed\":[],\"lacking\":[\"t::gone\"]";
+    let told = "answer: test part\trust/a\nanswer: test lacks\trust/a\tt::gone\n";
     assert!(done.stdout.contains(told), "{}", done.stdout);
 }
 
@@ -341,7 +341,7 @@ fn a_test_that_passes_is_answered_as_passed_by_cargo_test() {
     let (world, _) = under(asking_two(world), "check-tier");
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
     assert_eq!(done.code, 0, "{}", done.stderr);
-    let told = "\"passed\":[\"t::a\"],\"failed\":[],\"lacking\":[\"t::gone\"]";
+    let told = "answer: test part\trust/a\nanswer: test lacks\trust/a\tt::gone\n";
     assert!(done.stdout.contains(told), "{}", done.stdout);
     let by_name = calls(&world);
     let asked = by_name.iter().find(|c| c.contains("--exact")).unwrap();

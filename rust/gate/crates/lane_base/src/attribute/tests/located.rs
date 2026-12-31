@@ -131,3 +131,26 @@ fn a_row_names_the_checks_that_refuse_in_it() {
         ["entry-gate.sh"]
     );
 }
+
+// Catches another language's red, of which no Phase line tells, naming no change, or a red that such a line names told twice.
+#[test]
+fn a_package_red_by_its_answer_alone_names_the_changes_under_it() {
+    use crate::attribute::{touches, Change};
+    let said = "answer: test failed\tshop\tt\nanswer: test broke\t.\nanswer: test done 2\n";
+    let read = reds(&[], SPAN, &at("/lane"), said);
+    let units: Vec<&str> = read.iter().map(|r| r.unit.as_str()).collect();
+    assert_eq!(units, ["shop test", ". test"]);
+    let change = |file: &str| Change {
+        files: vec![file.to_owned()],
+        tasks: Vec::new(),
+    };
+    assert!(touches(&read[0], &change("shop/a.py")));
+    assert!(!touches(&read[0], &change("till/a.py")));
+    // a project that is one package
+    assert!(touches(&read[1], &change("a.py")));
+    let lines = [
+        serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": SPAN.0, "t1": SPAN.1, "clone": "/lane", "crates": ["shop"]}),
+    ];
+    let one = "answer: test failed\tshop\tt\nanswer: test done 1\n";
+    assert_eq!(reds(&lines, SPAN, &at("/lane"), one).len(), 1);
+}

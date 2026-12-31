@@ -27,7 +27,13 @@ lint-changed:    ## [tests] the correctness tier's lint (464 T101: lane-26, -27,
 rust-test:       ## [project] cargo test over the Rust phases' crates (or CRATE=<dir>), in the shared target directory - a bare cargo is refused like a bare pytest (feature 444 T17); only the crates whose sources, test binary or declared reads moved since their last green run, the rest's result reused (449 T93); ONLY= hands its words to the test binaries as name filters, a builder's run of the tests its change reaches, kept as no crate's green (451 T435) but as its own, the same words on the same code not run again (489 T61); RUST_OWN=<rev> tests only the crates whose own files changed since its merge base with HEAD, not the crates built on them (461 T188); AGAIN= runs the tests of CRATE= it names, by their whole names, one at a time and once, and says of each whether it passed, failed or is not there (525 T05)   [CRATE=tests/fixtures/rust/fixture] [ONLY="<module::path> ..."] [AGAIN="<test>,<test>"] [RUST_OWN=<rev>] [FRESH=1 REASON="..."]
 	$(FRESH_ESCAPE)
 	@"$(TOOLS_AT)/scripts/gates/meets-staging.sh" compile; [ $$? -ne 3 ]
+# promotion's runner names the command that the project lists for its tests (rust/gate/crates/lane_tier/src/snapshot/listed.rs, 532 T55), which
+# stands in place of the Rust runner; the variable goes no further, or a make that the tests start would run it too
+ifdef LISTED_RUN
+	@run="$$LISTED_RUN"; unset LISTED_RUN; printf '%s\n' "$$run"; eval "$$run"
+else
 	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust test $(if $(CRATE),--crate "$(CRATE)",) $(if $(ONLY),--only "$$ONLY",) $(if $(AGAIN),--again "$$AGAIN",) $(if $(RUST_OWN),--own "$(RUST_OWN)",)
+endif
 
 # A FAILURE REPRODUCED UNDER LOAD, BOUNDED (462 T321): builders held the machine at a load of 240 to 400 for over an hour by hand
 # (451 T104, T304, 2026-11-26). CMD goes through the environment, as ONLY does, so its quotes and `$` reach the shell whole.

@@ -27,7 +27,7 @@ pub(super) const UNTESTED: &str = "untested";
 
 // The check that tests what changed since a revision, and the make variable that names another one.
 const OWN: &str = "rust-changed";
-const FROM: &str = "RUST_OWN=";
+pub(super) const FROM: &str = "RUST_OWN=";
 
 // The `rust test` command that a check's `output` says was left, if any.
 pub(super) fn command(output: &str) -> Option<&str> {

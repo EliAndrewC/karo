@@ -7,10 +7,13 @@
 //     answer: <step> not-run<tab><package>...
 //     answer: <step> failed<tab><package><tab><failed test>...
 //     answer: <step> broke<tab><package>
+//     answer: <step> lacks<tab><package><tab><test>...
 //     answer: <step> done <how many packages the lines above name>
 //
 // `part` is a run of some of a package's tests, all of which passed: no green of the package. `broke` is a red whose failed tests are not all named: a package that did not build, a run cut short. The last line closes the answer, so
-// that one cut off is no answer ([`read`]). A run of two steps prints two answers.
+// that one cut off is no answer ([`read`]). A run of two steps prints two answers. `lacks` names the tests asked for by name that the
+// package does not hold, beside the line of those it ran, if any. A package answered again for the same step stands as the later answer has
+// it: so promotion says that a failed test passed when it was run again ([`mended`]).
 
 use std::fmt::Write as _;
 
@@ -29,6 +32,8 @@ pub enum End {
     Failed(Vec<String>),
     // red, its failed tests not all known
     Broke,
+    // the tests asked for by name that it does not hold
+    Lacks(Vec<String>),
 }
 
 // What a step answers for a package.
@@ -64,6 +69,9 @@ pub fn told(step: &str, ends: &[(String, End)]) -> String {
                 writeln!(text, "{LEAD}{step} failed\t{package}\t{}", tests.join("\t"))
             }
             End::Failed(_) | End::Broke => writeln!(text, "{LEAD}{step} broke\t{package}"),
+            End::Lacks(tests) => {
+                writeln!(text, "{LEAD}{step} lacks\t{package}\t{}", tests.join("\t"))
+            }
             End::Passed | End::Part | End::NotRun => Ok(()),
         };
     }
@@ -82,6 +90,11 @@ pub fn read(output: &str) -> Option<Vec<Answer>> {
             if !own || count.parse() != Ok(open.len()) {
                 return None;
             }
+            all.retain(|a: &Answer| {
+                !open
+                    .iter()
+                    .any(|o| o.step == a.step && o.package == a.package)
+            });
             all.append(&mut open);
             closed = true;
             continue;
@@ -95,6 +108,7 @@ pub fn read(output: &str) -> Option<Vec<Answer>> {
             "not-run" => End::NotRun,
             "broke" => End::Broke,
             "failed" if names.len() > 1 => End::Failed(names.split_off(1)),
+            "lacks" if names.len() > 1 => End::Lacks(names.split_off(1)),
             _ => return None,
         };
         open.extend(names.into_iter().map(|package| Answer {
@@ -104,6 +118,33 @@ pub fn read(output: &str) -> Option<Vec<Answer>> {
         }));
     }
     (closed && open.is_empty()).then_some(all)
+}
+
+// The answer that closes `output` anew where some of its failed tests passed since, those that `is` names by package and test: each package
+// that held one, with the failed tests left to it. Empty where there is none.
+#[must_use]
+pub fn mended(output: &str, is: &dyn Fn(&str, &str) -> bool) -> String {
+    let mut steps: Vec<(String, Vec<(String, End)>)> = Vec::new();
+    for a in read(output).unwrap_or_default() {
+        let End::Failed(tests) = a.end else {
+            continue;
+        };
+        let count = tests.len();
+        let left: Vec<String> = tests.into_iter().filter(|t| !is(&a.package, t)).collect();
+        if left.len() == count {
+            continue;
+        }
+        let end = if left.is_empty() {
+            End::Part
+        } else {
+            End::Failed(left)
+        };
+        match steps.iter_mut().find(|(s, _)| *s == a.step) {
+            Some((_, ends)) => ends.push((a.package, end)),
+            None => steps.push((a.step, vec![(a.package, end)])),
+        }
+    }
+    steps.iter().map(|(s, ends)| told(s, ends)).collect()
 }
 
 #[cfg(test)]

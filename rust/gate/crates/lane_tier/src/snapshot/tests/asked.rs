@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+use karo_project::answer::{told, End};
 use serde_json::json;
 
 use super::again::commit_on_develop;
@@ -34,7 +35,9 @@ fn red(tests: &[&str]) -> String {
         let _ = writeln!(folded, "    {n}");
         folded
     });
-    format!("rust-checks: test FAILED on rust/c\n\nfailures:\n\n{said}\nfailures:\n{list}\ntest result: FAILED. 1 passed; {} failed; 0 ignored\n\nrust-checks: 1 crate(s) failed test - fix it\n", tests.len())
+    let names = tests.iter().map(|n| (*n).to_owned()).collect();
+    let answer = told("test", &[("rust/c".to_owned(), End::Failed(names))]);
+    format!("{answer}rust-checks: test FAILED on rust/c\n\nfailures:\n\n{said}\nfailures:\n{list}\ntest result: FAILED. 1 passed; {} failed; 0 ignored\n\nrust-checks: 1 crate(s) failed test - fix it\n", tests.len())
 }
 
 // Appended in place, as a real run writes: a file written whole again is empty for a moment, and a look at it then reads every line
@@ -54,9 +57,15 @@ fn by_name(target: &str, attempt: &Path, ends: fn(&str) -> &'static str) -> i32 
         all.filter(|n| ends(n) == end).collect()
     };
     let failed = of("failed");
-    let said = json!({"crate": "rust/c", "passed": of("passed"), "failed": failed, "lacking": of("lacking")});
-    append(attempt, &format!("rust-checks: BY NAME {said}\n"));
+    let crate_of = |end: End| ("rust/c".to_owned(), end);
+    let mut ends = Vec::new();
+    if !of("lacking").is_empty() {
+        let lacking = of("lacking").iter().map(|n| (*n).to_owned()).collect();
+        ends.push(crate_of(End::Lacks(lacking)));
+    }
     if failed.is_empty() {
+        ends.extend((!of("passed").is_empty()).then(|| crate_of(End::Part)));
+        append(attempt, &told("test", &ends));
         return 0;
     }
     append(attempt, &red(&failed));
@@ -213,7 +222,12 @@ fn beside_a_failure_of_the_batch_s_own_only_that_one_is_the_builder_s() {
     assert_eq!(of(&w, "cleared")[0]["promotes"], false);
     let left = w.common.join("karo-lane/attempts/check-1-left.log");
     let left = std::fs::read_to_string(left).unwrap();
-    assert!(left.contains("t::b") && !left.contains("t::a"), "{left}");
+    assert!(
+        left.contains("t::b") && !left.contains("---- t::a"),
+        "{left}"
+    );
+    let still = crate::attribute::failed::failed(&left).unwrap();
+    assert_eq!((still.len(), still[0].name.as_str()), (1, "t::b"));
     assert_eq!(karo_queue::builder_queue::repairs::open(&w.common).len(), 1);
 }
 

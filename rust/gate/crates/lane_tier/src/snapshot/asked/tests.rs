@@ -37,6 +37,9 @@ failures:
 test result: FAILED. 0 passed; 1 failed; 0 ignored
 
 rust-checks: 2 crate(s) failed test - fix the failing test cargo names
+answer: test failed\trust/a\tt::x\tt::y
+answer: test failed\trust/b\tu::z
+answer: test done 2
 ";
 
 fn cleared<'a>(all: &'a [(&'a str, &'a str)]) -> impl Fn(&str, &str) -> bool + 'a {
@@ -49,10 +52,11 @@ fn cleared<'a>(all: &'a [(&'a str, &'a str)]) -> impl Fn(&str, &str) -> bool + '
 fn only_the_tests_that_passed_at_last_are_cut_out_of_the_output() {
     let (text, gone) = without(RED, &cleared(&[("rust/a", "t::x")]));
     assert!(gone.is_empty());
-    assert!(!text.contains("t::x") && !text.contains("x.rs"), "{text}");
+    let held = !text.contains("t::x stdout") && !text.contains("x.rs");
+    assert!(held, "{text}");
     let left = failed(&text).unwrap();
-    let names: Vec<&str> = left.iter().map(|f| f.name.as_str()).collect();
-    assert_eq!(names, ["t::y", "u::z"]);
+    let names: BTreeSet<&str> = left.iter().map(|f| f.name.as_str()).collect();
+    assert!(names.into_iter().eq(["t::y", "u::z"]));
     assert!(text.contains("wrong"), "{text}");
     // a crate with none left goes whole, and the count follows
     let both = [("rust/a", "t::x"), ("rust/a", "t::y")];
@@ -63,7 +67,9 @@ fn only_the_tests_that_passed_at_last_are_cut_out_of_the_output() {
     let all = [both[0], both[1], ("rust/b", "u::z")];
     let (text, gone) = without(RED, &cleared(&all));
     assert_eq!(gone, ["rust/a", "rust/b"]);
-    assert_eq!(text, "== make check-tier rust-test ==\n");
+    assert!(failed::red(&text).is_empty(), "{text}");
+    let words = text.lines().filter(|l| !l.starts_with("answer: "));
+    assert!(words.eq(["== make check-tier rust-test =="]), "{text}");
 }
 
 // Would catch a crate still charged by its own red line in the event log after its failures were taken out.
@@ -143,7 +149,7 @@ fn a_run_that_judged_nothing_is_no_answer() {
         ..Answer::default()
     };
     assert!(!of(2, "usage: karo-gate rust\n").judged());
-    assert!(of(2, "rust-checks: build FAILED on rust/a\n").judged());
+    assert!(of(2, "answer: test broke\trust/a\nanswer: test done 1\n").judged());
     assert!(of(0, "").judged());
     let answered = Answer {
         failed: vec!["t::x".to_owned()],
@@ -220,4 +226,49 @@ fn the_second_tree_is_built_once_and_again_when_it_has_grown_to_twice_that() {
     readied(&common, &broken, &dir);
     let lane = log::read(&common);
     assert_eq!(lane.last().unwrap()["why"], "no tree");
+}
+
+// Catches a test the package lacks, or one it was not asked by name, taken for a pass of `develop`'s, by which a batch's own failure would be
+// cleared.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn each_test_asked_is_read_from_the_one_form_of_answer() {
+    use karo_project::answer::told;
+    let dir = karo_os::tempdir::TempDir::new("asked-form");
+    std::fs::create_dir_all(dir.join("shop")).unwrap();
+    let list = |names: &[&str]| -> Vec<String> { names.iter().map(|n| (*n).to_owned()).collect() };
+    let read = |names: &[&str], ends: &[End]| {
+        let attempt = dir.join("a.log");
+        let _ = std::fs::remove_file(&attempt);
+        let ends: Vec<_> = ends
+            .iter()
+            .map(|e| ("shop".to_owned(), e.clone()))
+            .collect();
+        let run = |_: &str| {
+            std::fs::write(&attempt, told("test", &ends)).unwrap();
+            0
+        };
+        let a = ask(&dir, ("shop", &list(names)), &attempt, &run);
+        (a.passed, a.failed, a.lacking)
+    };
+    let (none, abc) = (Vec::<String>::new(), ["a", "b", "c"]);
+    let mixed = [End::Lacks(list(&["a"])), End::Failed(list(&["b"]))];
+    assert_eq!(
+        read(&abc, &mixed),
+        (list(&["c"]), list(&["b"]), list(&["a"]))
+    );
+    let all = |n: &[&str]| (list(n), none.clone(), none.clone());
+    assert_eq!(read(&abc, &[End::Part]), all(&abc));
+    let gone = (none.clone(), none.clone(), list(&abc));
+    assert_eq!(read(&abc, &[End::NotRun]), gone);
+    // a name that cannot be asked runs the whole package: its failure is told, its pass is no word of the test
+    let odd = ["t[1, 2]"];
+    assert_eq!(
+        by_name("shop", &list(&odd)),
+        "rust-test CRATE=shop KARO_RUST_FRESH=1"
+    );
+    assert_eq!(read(&odd, &[End::Passed]), all(&[]));
+    let red = [End::Failed(list(&["t[1, 2]", "other"]))];
+    assert_eq!(read(&odd, &red), (none.clone(), list(&odd), none.clone()));
+    assert_eq!(read(&abc, &[End::Broke]), all(&[]));
 }

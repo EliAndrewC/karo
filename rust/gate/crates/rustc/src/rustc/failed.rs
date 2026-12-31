@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use karo_project::answer::End;
 use karo_text::layout::log_path_in;
 
-use super::{alive, shown, Ran, World};
+use super::{again, alive, shown, Ran, World};
 
 // The most records the directory keeps, the one just written among them: a GUESS knob. A record is `CAP` of output at most and, before
 // it, the failing tests' names and each panic's lines, which are not cut; so 50 usually stay near 12.5 MiB, and they hold days of
@@ -26,29 +26,14 @@ const CAP: usize = 256 * 1024;
 // The most lines a panic is kept with: its `panicked at` line and the message lines under it, up to a blank line.
 const PANIC_LINES: usize = 8;
 
-// How the run `ran` of `cmd` ended for its crate: a red test run with its failed tests where it names as many as the harness's own results
-// count, so that none is missing.
+// How the run `ran` of `cmd` ended for its crate: a red test run with its failed tests where the harness's own list names as many as it counts,
+// so that none is missing. The list alone is read: a built program's lines of each test were taken off its output before this (`alive::split`).
 pub(super) fn end(cmd: &str, ran: &Ran) -> End {
     if ran.code == 0 {
         return End::Passed;
     }
-    let (mut names, mut count) = (Vec::<String>::new(), 0);
-    for line in ran.stdout.lines().filter(|_| cmd.starts_with("test")) {
-        let name = line.strip_prefix("test ");
-        if let Some(name) = name.and_then(|l| l.strip_suffix(" ... FAILED")) {
-            names.push(name.trim_end_matches(" - should panic").to_owned());
-        } else if let Some(result) = line.strip_prefix("test result: FAILED. ") {
-            let failed = result.split("; ").find_map(|p| p.strip_suffix(" failed"));
-            count += failed.and_then(|n| n.parse().ok()).unwrap_or(0);
-        }
-    }
-    if names.is_empty() || names.len() != count {
-        return End::Broke;
-    }
-    // one name may be a test of two of the crate's programs
-    names.sort_unstable();
-    names.dedup();
-    End::Failed(names)
+    let names = again::listed(&ran.stdout).filter(|_| cmd.starts_with("test"));
+    names.map_or(End::Broke, End::Failed)
 }
 
 // The red run `ran` of `manifest` kept: its record written, its path named on `ran`'s stderr and returned; none where it was green
