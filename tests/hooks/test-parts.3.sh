@@ -355,7 +355,10 @@ owes() { ls "$A/.git/hooks-test/older" 2>/dev/null | tr '\n' ' '; }
 c0=$(save "the launcher"); echo "$c0" > "$D/kept/commit"; : > "$D/older"
 printf '// one\n' > "$O/rust/guard/session/src/guards/fx_hooks.rs"; c1=$(save "a change of the guard in Rust")
 tier "$c0"
-check "a changed guard's suite green on older tools is owed a second run" '[ "$(runs "$O" fx-hooks)" = 1 ] && [ "$(owes)" = "fx-hooks.sh@$c1 " ] || { echo "$out"; owes; false; }'
+off() { case $out in *"put off until the tools hold their guard's change in Rust: fx-hooks.sh "*) true ;; *) false ;; esac; }
+check_new "a suite picked for its guard's Rust alone is put off on older tools, and owed" 'off && [ "$(runs "$O" fx-hooks)" = 0 ] && [ "$(owes)" = "fx-hooks.sh@$c1 " ] || { echo "$out"; owes; false; }'
+rm -f "$A/.git/hooks-test/older/"* "$O/runs-fx-hooks"; tier "$c0" HOOKS_NAMED=fx-hooks.sh
+check "... one named runs all the same, and is owed a second run" '! off && [ "$(runs "$O" fx-hooks)" = 1 ] && [ "$(owes)" = "fx-hooks.sh@$c1 " ] || { echo "$out"; owes; false; }'
 printf 'x\n' > "$O/other"; c2=$(save "another's change")
 tier "$c1"
 check "... not while the tools still lack the change" '[ "$(runs "$O" fx-hooks)" = 1 ] && ! again || { echo "$out"; false; }'

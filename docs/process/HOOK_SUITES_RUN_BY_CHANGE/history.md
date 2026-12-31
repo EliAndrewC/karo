@@ -121,3 +121,15 @@
 - **Rejected**: the word `Makefile` written into that suite: the next suite of the form would be left out again.
 - **Measurements**: `measurements/2026-12-31/535-t17-unnamed-make/results.md`.
 - **Reopens**: a suite that runs the tree's make, red for an edited recipe and not picked.
+
+## A suite picked for its guard's change in Rust runs once the tools hold the change, not before (2026-12-31, 535 T02, `own_hook_at_tier`)
+
+- **Weighed**: a further attempt after 535 T01, not enough because it was left by plan: it narrowed the Makefile's reach and left the shared Rust modules to this task.
+  **The cause**: promotion compiles no tool, so such a suite ran on the guard of before the change, which cannot show a fault of it, and then again by S2882.
+- **Taken**: on tools older than the tree, `make hooks-changed` asks the pick with `KARO_OWN_RUST=text`: Rust counts only for a suite that reads the file. The others are put
+  off, named in the run's output and owed as S2882's are. By a replay of 41 promotions 28.4 suites a run, from 39.7, the owed ones counted in; no red suite missed.
+- **Taken**: a reader through any shared crate is seen; the pattern had left three crates out.
+- **Rejected**: a shared module known by its crate, or by the items that changed: the first missed `gate-write-hooks` (red in check-5104), and the second cuts the same readers.
+- **Rejected**: an option in place of the variable: the guard that answers at promotion is the older one, which would refuse it.
+- **Measurements**: `measurements/2026-12-31/535-t02-put-off/results.md`.
+- **Reopens**: a suite put off and never run, or red later than the first promotion whose tools held the change.

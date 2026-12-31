@@ -322,7 +322,12 @@ fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
         .iter()
         .any(|p| p == ".tooling/affects.json"));
     let changed = strings(&[".tooling/affects.json"]);
-    let selected = super::own::select(&t, &changed, &strings(&["sync-with-main.sh", "a-hooks.sh"]));
+    let selected = super::own::select(
+        &t,
+        &changed,
+        &strings(&["sync-with-main.sh", "a-hooks.sh"]),
+        false,
+    );
     assert_eq!(selected, ["sync-with-main.sh"]);
     let listed = answer(&t, &strings(&["--deps", "sync-with-main.sh"])).stdout;
     assert!(listed

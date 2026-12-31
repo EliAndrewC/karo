@@ -194,3 +194,10 @@
 - **Rejected**: the question at the hand-in: the GM ruled that out in 516 T01.
 - **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s3315-merge-rules/results.md`.
 - **Reopens**: a promotion red on `every_file_has_a_rule_or_a_reason` for a file that `check merge-rules` was asked of and passed.
+
+## A suite whose guard changed in Rust waits for the tools that hold the change (2026-12-31, 535 T02, `correctness_at_promotion`)
+
+- **Weighed**: a further attempt after S2882, not enough because a case was left: it added the run that judges the change and kept the one before it, which cannot.
+  **The cause**: promotion runs `develop`'s kept guard, of before the change.
+- **Taken**: the first run is put off, and the suite owed at once. The reasons, the figures and what was turned down: `HOOK_SUITES_RUN_BY_CHANGE`, its entry of the same day.
+- **Reopens**: what reopens that entry.

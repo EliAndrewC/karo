@@ -325,10 +325,11 @@ case ${1:-} in
   fi
   exit 0 ;;
 # A GREEN ON OLDER TOOLS IS OWED A SECOND RUN (S2882). `hooks-test/older/<guard>@<commit>`, an empty file each, says that <guard>'s suite
-# passed for <commit>, which changed that guard's Rust, on a build without the change. A file each, so that two trees' runs lose none.
+# passed for <commit>, which changed that guard's Rust, on a build without the change, or was put off for it and did not run (535 T02).
+# A file each, so that two trees' runs lose none.
 # --owed <gitdir> <root> <commit>: each such green, `<guard> <file>` a line, that the history of <commit>, what the tools hold, has
 # --judged <work> <gitdir> <root>: after a tier run, each owed suite (`again`) that passed is cleared, and each suite
-#   picked for a change in Rust (`rust-picked`) that passed on older tools (`older`) is written down for this tree's commit
+#   picked for a change in Rust (`rust-picked`) that passed on older tools (`older`), or was `put-off`, is written down for this commit
 # A commit that never reaches develop is never held: its files go after 14 days (a GUESS).
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion
 --owed)
@@ -353,7 +354,7 @@ case ${1:-} in
   done < "$W/again"
   if [ -e "$W/older" ]; then
     mkdir -p "$O"
-    while read -r g; do if passed "$g"; then : > "$O/$g@$at"; fi; done < "$W/rust-picked"
+    while read -r g; do if grep -qxF "$g" "$W/put-off" 2>/dev/null || passed "$g"; then : > "$O/$g@$at"; fi; done < "$W/rust-picked"
   fi
   [ ! -d "$O" ] || find "$O" -type f -mtime +14 -delete
   exit 0 ;;

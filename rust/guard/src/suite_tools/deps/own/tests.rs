@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::super::Tree;
-use super::{cli, module_dirs, select};
+use super::{answer, cli, module_dirs, select};
 
 fn put(root: &Path, file: &str, text: &str) {
     let path = root.join(file);
@@ -51,7 +51,7 @@ fn roster() -> Vec<String> {
 
 fn ask(root: &Path, changed: &[&str]) -> Vec<String> {
     let changed: Vec<String> = changed.iter().map(|c| (*c).to_owned()).collect();
-    select(&Tree::at(root), &changed, &roster())
+    select(&Tree::at(root), &changed, &roster(), false)
 }
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
@@ -168,7 +168,7 @@ fn a_python_hook_s_suite_selects_it() {
     let guards = vec!["record-lint.py".to_owned(), "parts.sh".to_owned()];
     let changed = vec!["tests/hooks/test-record-lint.sh".to_owned()];
     assert_eq!(
-        select(&Tree::at(&root), &changed, &guards),
+        select(&Tree::at(&root), &changed, &guards, false),
         ["record-lint.py"]
     );
 }
@@ -198,6 +198,7 @@ fn a_change_to_a_source_the_suites_key_holds_selects_it() {
             &Tree::at(&root),
             &changed.iter().map(|c| (*c).to_owned()).collect::<Vec<_>>(),
             &guards,
+            false,
         )
     };
     assert_eq!(
@@ -344,4 +345,38 @@ fn a_makefile_piece_selects_the_suites_that_can_read_the_trees_own() {
     );
     let held = Tree::at(&root).deps_for("gate-hooks.sh");
     assert!(held.iter().any(|n| n == "gate.mk"));
+}
+
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
+#[test]
+fn a_reader_through_any_shared_crate_is_selected() {
+    // a list of the crates left out `karo_project`, `karo_held_git` and `karo_git_seam`, so their readers' suites were not chosen
+    let root = tree("any-crate");
+    let reads = "use karo_project::projects::Projects;\n";
+    put(&root, "rust/guard/src/guards/gate_hooks.rs", reads);
+    let changed = "rust/guard/shared/project/src/projects.rs";
+    assert_eq!(ask(&root, &[changed]), ["gate-hooks.sh"]);
+}
+
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
+#[test]
+fn rust_as_text_selects_only_the_suites_that_read_the_file() {
+    // on tools older than the tree a guard's compiled change is not in what its suite runs; a suite that reads the source still sees it
+    let root = tree("as-text");
+    let module = "rust/guard/src/guards/pool_idle_hooks.rs";
+    put(&root, module, "use karo_os::spawn;\n");
+    let reads = format!("sed -n 1p \"$HERE/../../{module}\"\n");
+    put(&root, "tests/hooks/test-entry-gate.sh", &reads);
+    let said = |changed: &str, as_text| {
+        put(&root, "changed", changed);
+        let list = root.join("changed").to_string_lossy().into_owned();
+        answer(&Tree::at(&root), &list, &roster(), as_text).stdout
+    };
+    assert_eq!(said(module, false), "pool-idle-hooks.sh\nentry-gate.sh\n");
+    assert_eq!(said(module, true), "entry-gate.sh\n");
+    let shared = "rust/guard/shared/os/src/spawn.rs";
+    assert_eq!(said(shared, false), "pool-idle-hooks.sh\n");
+    assert_eq!(said(shared, true), "");
+    let both = format!("{shared}\ntests/hooks/test-pool-idle-hooks.sh\n");
+    assert_eq!(said(&both, true), "pool-idle-hooks.sh\n");
 }

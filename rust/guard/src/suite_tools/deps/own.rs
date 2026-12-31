@@ -13,6 +13,9 @@
 // - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
 //   files name it;
 // - a module of a shared crate its Rust module's code reads directly (`crate::m`, `karo_<piece>::m`; `own/readers.rs`);
+//   these two are the guard's compiled code, and `RUST_AS_TEXT` leaves them out: promotion compiles no tool, so where its tools are older
+//   than the tree a suite run for them would judge the guard of before the change (535 T02). `make hooks-changed` puts such a suite off
+//   to the first promotion whose tools hold the change. Rust that a suite reads as text, by the tree's root, still selects it;
 // - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
 // - a shell source the suite's key holds (`Tree::pick_paths`): a helper reached only through another helper, and every `scripts/` file
 //   and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures. The tier writes the hooks stamp only where no
@@ -106,10 +109,26 @@ fn texts(root: &Path, guard: &str) -> String {
     out
 }
 
-// The guards of `guards` (kept in their order) whose own sources (the module's doc) the repository-relative `changed` touch.
+// Set to `text` by `make hooks-changed` on tools older than its tree. An environment variable, as those tools' guard answers it: one
+// that does not know it selects as before, a suite too many, where an option it does not know would fail the run.
+const RUST_AS_TEXT: &str = "KARO_OWN_RUST";
+
+// The guards of `guards` (kept in their order) whose own sources (the module's doc) the repository-relative `changed` touch; `as_text`,
+// a change in Rust counts only where a suite reads the file.
 #[must_use]
-pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<String> {
+pub(super) fn select(
+    tree: &Tree,
+    changed: &[String],
+    guards: &[String],
+    as_text: bool,
+) -> Vec<String> {
     let root = tree.root.as_path();
+    let compiled = |p: &&String| p.starts_with("rust/");
+    let built: Vec<String> = changed
+        .iter()
+        .filter(|p| !(as_text && compiled(p)))
+        .cloned()
+        .collect();
     let in_hook_dirs = |p: &str| HOOK_DIRS.iter().any(|d| p.starts_with(d));
     let own = |p: &str, g: &str| {
         (in_hook_dirs(p) && base(p) == g)
@@ -128,12 +147,12 @@ pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<
         .map(base)
         .collect();
     // a shared module is its direct readers' own source
-    let shared = readers::named(changed);
+    let shared = readers::named(&built);
     guards
         .iter()
         .filter(|g| {
             harness
-                || changed.iter().any(|p| own(p, g))
+                || built.iter().any(|p| own(p, g))
                 || (!helpers.is_empty() && {
                     let t = texts(root, g);
                     helpers.iter().any(|h| t.contains(h))
@@ -153,6 +172,11 @@ pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<
 // `deps --own <list> <guard>...`: the paths read from `list`, one a line, and the selected guards printed one a line.
 #[must_use]
 pub(super) fn cli(tree: &Tree, list: &str, guards: &[String]) -> Reply {
+    let as_text = std::env::var(RUST_AS_TEXT).is_ok_and(|v| v == "text");
+    answer(tree, list, guards, as_text)
+}
+
+fn answer(tree: &Tree, list: &str, guards: &[String], as_text: bool) -> Reply {
     let Ok(text) = std::fs::read_to_string(list) else {
         return Reply {
             stdout: String::new(),
@@ -165,12 +189,13 @@ pub(super) fn cli(tree: &Tree, list: &str, guards: &[String]) -> Reply {
         .filter(|l| !l.is_empty())
         .map(str::to_owned)
         .collect();
-    let stdout = select(tree, &changed, guards)
-        .iter()
-        .fold(String::new(), |mut out, g| {
-            let _ = writeln!(out, "{g}");
-            out
-        });
+    let stdout =
+        select(tree, &changed, guards, as_text)
+            .iter()
+            .fold(String::new(), |mut out, g| {
+                let _ = writeln!(out, "{g}");
+                out
+            });
     Reply {
         stdout,
         stderr: String::new(),

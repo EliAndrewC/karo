@@ -75,8 +75,10 @@ pub(super) fn named(changed: &[String]) -> Vec<String> {
 }
 
 // The guard's own module `entries` (repository paths, files or directories) read one of the `names` modules by a path through the
-// shared crates: `crate::m` (a guard of a shared crate), `karo_<piece>::m`, or a `{...}` group naming it. Every shared crate must be
-// named here: a reader through a crate left out selects none of its suites, and nothing says so.
+// shared crates: `crate::m` (a guard of a shared crate), `karo_<piece>::m`, or a `{...}` group naming it. Any crate's name is taken: three
+// left out of a list here (`karo_project` among them) selected none of their readers, and nothing said so (535 T02). A module is known by
+// its name alone, not by its crate: `state` and `listed` stand in several, and an edit of one selects the readers of all. Kept so: told
+// apart, `gate-write-hooks.sh` was not chosen by the change that broke it (check-5100, red in check-5104), which it read through another.
 #[must_use]
 pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool {
     if names.is_empty() {
@@ -91,8 +93,6 @@ pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool
         .map(|n| fancy_regex::escape(n).into_owned())
         .collect();
     let alt = alt.join("|");
-    let pattern = format!(
-        r"\b(?:crate|karo_(?:text|os|base|records|tree_walk|check_rounds|hooks|lane|lane_facts|paths|queue|event_log|set_down))::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)"
-    );
+    let pattern = format!(r"\b(?:crate|karo_\w+)::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)");
     karo_text::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
 }
