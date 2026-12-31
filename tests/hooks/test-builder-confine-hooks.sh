@@ -65,7 +65,7 @@ expect_allow a9 Write "$(w "$C/rust/x.rs")"
 
 # --- 472 T23: a builder reads its plan by make plan-section, never by Read, grep or sed of a plan file
 # Asserts PLAN_READ_BY_SECTION.direct_read_refused.
-r() { jq -nc --arg f "$1" '{file_path:$f,offset:10,limit:40}'; }
+r() { jq -nc --arg f "$1" '{file_path:$f}'; }
 P="$T/specs/open/features/470-x/plan.md"
 mkdir -p "$T/specs/open/features/470-x/archive/plan-done" "$T/specs/open/features/451-x"
 printf '### T06 (why)\n\nthe section\n' > "$P"
@@ -73,6 +73,8 @@ printf '### T05 (why)\n' > "$T/specs/open/features/470-x/archive/plan-done/part-
 printf '### T06 (why)\n' > "$T/specs/open/features/451-x/plan.md"
 printf '### T04 (why)\n' > "$T/specs/open/features/470-x/plan-done.md"
 expect_block a1 Read "$(r "$P")" 'make plan-section T=T06 F=470'
+# a part of it passes: the Edit of a builder's own section needs a Read first (534 T02)
+expect_allow a1 Read "$(jq -nc --arg f "$P" '{file_path:$f,offset:10,limit:40}')"
 expect_block a1 Read "$(r "$T/specs/open/features/470-x/archive/plan-done/part-1.md")" 'plan-section'
 expect_block a1 Bash "$(b "grep -n 'T06' $P")" 'plan-section'
 expect_block a1 Bash "$(b "cd $T && sed -n '10,60p' specs/open/features/470-x/plan-done.md")" 'plan-section'
