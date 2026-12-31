@@ -3,16 +3,18 @@
 // against EVERY held builder's tree, by the module's overlap rule ([`super::super::overlap`]), and passed over where it overlaps
 // one: else builders edit one crate in parallel and break each other's work.
 //
-// WHOSE PATHS: a task has the paths its box line names ([`named`]) - a path under a Rust crate's `src/` or `tests/` widened to the crate's directory, since what two
-// builders break for each other there is crate-wide (a format, a lint, a compile break), any other repository path as written up
-// to a glob. A held tree's paths are its tasks' lines', else the crates its brief named (`make
-// builder-brief CRATE=`, kept on its registry entry, `builder_pool::crates_of`). Work whose paths are none (a line naming no path, a tree briefed with no `CRATE=`) overlaps nothing. A task not yet briefed has no brief, so its line is
-// all there is.
+// WHOSE PATHS: a task has the paths its box line names ([`named`]) - a path to a package's code, to its marker or to anything in its `src/` or
+// `tests/` widened to the package's directory, since what two builders break for each other there is package-wide (a format, a lint, a
+// compile break), any other repository path as written up to a glob. What marks a package and what is code, the clone's `build.toml` says
+// ([`karo_project::build`]); "crate" below is a package of any language, and one at the tree's top is `.`, which meets itself alone. A held
+// tree's paths are its tasks' lines', else the crates its brief named (`make builder-brief CRATE=`, kept on its registry entry,
+// `builder_pool::crates_of`). Work whose paths are none (a line naming no path, a tree briefed with no `CRATE=`) overlaps nothing. A task
+// not yet briefed has no brief, so its line is all there is.
 //
 // A LINE'S RUST NAMES: a line often names a crate's code by no repository path - `karo_tree_walk::tree's`, `tree/quoted.rs`,
-// `bind.rs`. [`Crates`] reads the clone's Rust crates once, and [`named_in`] widens a module path (`karo_tree_walk::tree`: a crate
-// by its directory's or package's name, else its segments as a file, `policy::held` is `policy/held.rs`) and a relative `.rs`
-// path (`tree/quoted.rs`, `bind.rs`: every crate holding a file so ending) to the crates they name, or to none where they name
+// `bind.rs`. [`Crates`] reads the clone's packages once, and [`named_in`] widens a module path (`karo_tree_walk::tree`: a crate
+// by its directory's or package's name, else its segments as a file, `policy::held` is `policy/held.rs`) and a relative path
+// to code (`tree/quoted.rs`, `bind.rs`: every crate holding a file so ending) to the crates they name, or to none where they name
 // more than [`MOST`]. A trailing `'s` or `:<line>` is no part of a path. A line's bracketed labels (`[kind: docs/tooling]`) name
 // no path ([`unlabeled`]). The shared code stands in several crates, and a line's `shared::<m>` or `karo_shared::<m>` names the
 // one that holds `<m>.rs`.
@@ -28,16 +30,17 @@
 // guessed wrong costs it hours where one guessed right costs a hand-in's merge. A line can name a file as evidence only, such as
 // the test that refused something.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::super::{overlap, Entry};
 use super::{boxes, dir_of, Source, Tree, Work};
+use karo_project::build::{Build, Kind};
 use karo_records::features::{lookup, task_view};
 use karo_text::builder_pool::crates_of;
 use karo_text::measurements;
 
-// The repository's top directories a path in a line starts with.
+// The repository's top directories a path in a line starts with, beside those that hold code ([`Crates::at_code`]).
 static TOPS: karo_project::Kept<[&str; 12]> = karo_project::Kept::new(|| {
     [
         "rust/",
@@ -77,48 +80,66 @@ pub const EVIDENCE: &str = ", a path its line names (there as evidence, not a fi
 // Where the shared crates stand, each a directory of it.
 const PIECES: &str = "rust/guard/shared/";
 
-// THE CLONE'S RUST CRATES (the module's doc): each crate's directory with the names a line may call it by, and every `.rs` file.
-#[derive(Debug, Default)]
+// The package at the tree's top, as `karo_project::build` names it.
+const TOP: &str = ".";
+
+// THE CLONE'S PACKAGES (the module's doc): each one's directory with the names a line may call it by, and every file of code.
+#[derive(Debug)]
 pub struct Crates {
     // Each crate's directory (`rust/gate/crates/task`) and its names (`task`, `karo_gate_task`).
     names: Vec<(String, Vec<String>)>,
-    // Every `.rs` file under `rust/`, by its repository path.
+    // Every file of code, by its repository path.
     files: Vec<String>,
+    // The first part of each such path.
+    tops: BTreeSet<String>,
+    build: Build,
+}
+
+// No package and no file, read by what this process's own project calls code.
+impl Default for Crates {
+    fn default() -> Self {
+        Self {
+            names: Vec::new(),
+            files: Vec::new(),
+            tops: BTreeSet::new(),
+            build: karo_project::build::here().clone(),
+        }
+    }
 }
 
 impl Crates {
-    // The crates under `clone`'s `rust/`, read once (a `target/` or hidden directory skipped).
+    // The packages and the code of `clone`, read once, as its `build.toml` tells them.
     #[must_use]
     pub fn read(clone: &Path) -> Self {
-        let mut out = Self::default();
-        let mut todo: Vec<PathBuf> = vec![clone.join("rust")];
+        let mut out = Self {
+            build: karo_project::build::of(clone),
+            ..Self::default()
+        };
+        let mut todo: Vec<PathBuf> = vec![clone.to_path_buf()];
         while let Some(dir) = todo.pop() {
             let Ok(read) = std::fs::read_dir(&dir) else {
                 continue;
             };
             for path in read.flatten().map(|e| e.path()) {
-                let leaf = path
-                    .file_name()
-                    .unwrap_or_default()
-                    .to_string_lossy()
-                    .into_owned();
-                let rel = path
-                    .strip_prefix(clone)
-                    .unwrap_or(&path)
-                    .to_string_lossy()
-                    .into_owned();
                 if path.is_dir() {
-                    if leaf != "target" && !leaf.starts_with('.') {
+                    if walked(&out.build, clone, &path) {
                         todo.push(path);
                     }
-                } else if leaf == "Cargo.toml" {
-                    let at = rel
-                        .trim_end_matches("Cargo.toml")
-                        .trim_end_matches('/')
-                        .to_owned();
-                    let names = crate_names(&at, &path);
-                    out.names.push((at, names));
-                } else if path.extension().is_some_and(|e| e == "rs") {
+                    continue;
+                }
+                let rel = from_top(clone, &path);
+                if path.ends_with(&out.build.package.marker) {
+                    let at = match from_top(clone, &dir) {
+                        top if top.is_empty() => TOP.to_owned(),
+                        at => at,
+                    };
+                    if out.build.package.is(clone, &at) {
+                        let names = crate_names(&at, &path);
+                        out.names.push((at, names));
+                    }
+                } else if out.build.kind(&rel) == Some(Kind::Code) {
+                    let top = rel.split('/').next().unwrap_or(&rel).to_owned();
+                    out.tops.insert(top);
                     out.files.push(rel);
                 }
             }
@@ -126,6 +147,67 @@ impl Crates {
         out.names.sort();
         out.files.sort();
         out
+    }
+
+    // Whether `word` stands under a top folder that holds code, or is code or a package's marker at the top itself.
+    fn at_code(&self, word: &str) -> bool {
+        let top = word.split('/').next().unwrap_or(word);
+        word == self.build.package.marker || self.tops.contains(top)
+    }
+
+    // Whether `at` is a package.
+    fn is_package(&self, at: &str) -> bool {
+        self.names.iter().any(|(d, _)| d == at)
+    }
+
+    // THE PATH THAT `word`, a repository path, STANDS FOR (the module's doc): the package that holds it, or itself.
+    fn stands_for(&self, word: &str) -> String {
+        let kind = self.build.kind(word);
+        let mut above = Path::new(word).ancestors().map(|d| match d.to_str() {
+            Some("") | None => TOP,
+            Some(dir) => dir,
+        });
+        let Some(at) = above.find(|d| self.is_package(d)) else {
+            // a package not made yet, known by its `src/` or `tests/` alone: under a folder, or at the top beside none
+            let one = |p: &&str| p.contains('/') || kind == Some(Kind::Code) && !self.at_code(p);
+            let made = before_src(word).filter(|p| one(p) && kind != Some(Kind::Other));
+            return made.unwrap_or(word).to_owned();
+        };
+        let rest = if at == TOP {
+            word
+        } else {
+            word[at.len()..].trim_start_matches('/')
+        };
+        let in_src = matches!(rest.split('/').next(), Some("src" | "tests"));
+        let holds = self.holds_crates(at) || at == TOP && self.names.len() > 1;
+        let made = before_src(rest);
+        let counts = match kind {
+            _ if rest.is_empty() || rest == self.build.package.marker => true,
+            _ if no_code(&self.build, word) => false,
+            Some(Kind::Code) => true,
+            Some(Kind::Other) => in_src || holds && made.is_some(),
+            None => in_src || self.at_code(word),
+        };
+        if !counts {
+            return word.to_owned();
+        }
+        // beside the packages that `at` holds, a folder with no code yet is a new one's, not a part of `at`
+        if holds && !rest.is_empty() && !in_src {
+            let begun = |p: &str| self.files.iter().any(|f| f.starts_with(p));
+            let new = match made {
+                Some(p) => Some(&word[..word.len() - rest.len() + p.len()])
+                    .filter(|p| !begun(&format!("{p}/src/")) && !begun(&format!("{p}/tests/"))),
+                // a folder of packages, or the start of several's names
+                None => Some(word).filter(|w| {
+                    kind.is_none()
+                        && (!begun(w) || self.names.iter().any(|(d, _)| d.starts_with(w)))
+                }),
+            };
+            if let Some(new) = new {
+                return new.to_owned();
+            }
+        }
+        at.to_owned()
     }
 
     // Whether `dir` is a folder of crates: another crate stands somewhere under it, whether or not it is a crate itself.
@@ -146,18 +228,22 @@ impl Crates {
         }
     }
 
-    // The crates whose files end with `/<tail>`, or none past [`MOST`].
+    // The crates whose files are `<tail>` or end with `/<tail>`, or none past [`MOST`].
     fn holding(&self, tail: &str) -> Vec<String> {
         let end = format!("/{tail}");
         let mut out: Vec<String> = Vec::new();
-        for f in self.files.iter().filter(|f| f.ends_with(&end)) {
-            let c = widened(f);
+        for f in self
+            .files
+            .iter()
+            .filter(|f| *f == tail || f.ends_with(&end))
+        {
+            let c = self.stands_for(f);
             if !out.contains(&c) {
                 out.push(c);
             }
-        }
-        if out.len() > MOST {
-            out.clear();
+            if out.len() > MOST {
+                return Vec::new();
+            }
         }
         out
     }
@@ -327,7 +413,16 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
         .map_or_else(|| unlabeled(line), Into::into);
     let followed = followed(line);
     for word in said.split_whitespace() {
+        // the package at the tree's top, as a task's file says it touches it
+        if word == TOP && touches.is_some() && crates.is_package(TOP) {
+            if !out.iter().any(|p| p == TOP) {
+                out.push(TOP.to_owned());
+            }
+            continue;
+        }
         let word = bare(word);
+        // a folder's bare name is a word like any other in prose
+        let path = word.contains('/') || touches.is_some();
         let word = word.split('*').next().unwrap_or_default();
         let word = word.trim_end_matches('/');
         // a setting by its one name, so two tasks that name it by its two still meet
@@ -338,12 +433,9 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
         let found = if TOPS
             .iter()
             .any(|t| word.len() > t.len() && word.starts_with(t))
+            || path && crates.at_code(word)
         {
-            let at = if word.starts_with("rust/") {
-                widened(word)
-            } else {
-                word.to_owned()
-            };
+            let at = crates.stands_for(word);
             // the bare folder of crates is where a search ran, not what the task edits (the module's doc)
             if at == word && crates.holds_crates(word) {
                 continue;
@@ -354,8 +446,14 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
             vec![word.to_owned()]
         } else if word.contains("::") {
             crates.of_module(word)
-        } else if Path::new(word).extension().is_some_and(|e| e == "rs") && !word.starts_with('/') {
-            crates.holding(word)
+        } else if crates.build.kind(word) == Some(Kind::Code) && !word.starts_with('/') {
+            match crates.holding(word) {
+                // code in a top folder not made yet, as a task's file says it touches it
+                none if none.is_empty() && touches.is_some() && word.contains('/') => {
+                    vec![crates.stands_for(word)]
+                }
+                found => found,
+            }
         } else {
             Vec::new()
         };
@@ -368,13 +466,37 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
     out
 }
 
-// A path under a Rust crate's `src/` or `tests/` widened to the crate's directory, any other as written.
-fn widened(word: &str) -> String {
-    let parts: Vec<&str> = word.split('/').collect();
-    match parts.iter().position(|p| *p == "src" || *p == "tests") {
-        Some(i) if i > 1 => parts[..i].join("/"),
-        _ => word.to_owned(),
+// `path` from the top of `clone`, "" for the top itself.
+fn from_top(clone: &Path, path: &Path) -> String {
+    let rel = path.strip_prefix(clone).unwrap_or(path);
+    rel.to_string_lossy().into_owned()
+}
+
+// Whether `path` stands in a folder that the project says holds no code (`docs/`).
+fn no_code(build: &Build, path: &str) -> bool {
+    build.kind(&format!("{path}/")) == Some(Kind::Other)
+}
+
+// Whether the walk for packages and code goes into the folder `dir` of `clone`: not a build's `target/`, a hidden one, one that the project
+// says holds no code, or a link, which can lead back up.
+pub(super) fn walked(build: &Build, clone: &Path, dir: &Path) -> bool {
+    let leaf = dir.file_name().unwrap_or_default().to_string_lossy();
+    leaf != "target"
+        && !leaf.starts_with('.')
+        && !dir.is_symlink()
+        && !no_code(build, &from_top(clone, dir))
+}
+
+// What stands before the first `src` or `tests` folder of `path`, none where it has none or opens with it.
+fn before_src(path: &str) -> Option<&str> {
+    let mut end = 0;
+    for part in path.split('/') {
+        if matches!(part, "src" | "tests") {
+            return (end > 0).then(|| &path[..end - 1]);
+        }
+        end += part.len() + 1;
     }
+    None
 }
 
 // The open box lines of each feature asked, by key, read once.

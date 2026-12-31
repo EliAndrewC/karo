@@ -152,3 +152,13 @@
   of the factory's pool still holds both. As the factory's runner stops, it leaves a start under way over there to end by itself.
 - **Rejected**: a wait before the other's runner takes over: the count is one for both, so the two overlap by one start at most.
 - **Reopens**: a stretch over 5 minutes (a GUESS) in which one project's stopped runner, red or hold left the other with work and no start.
+
+## Two tasks overlap by one package of any language, as `build.toml` marks it (2026-12-31, S3263, `overlap_by_crate`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the rule spelled out `rust/`, `Cargo.toml` and `.rs`, so two tasks on one
+  package of a project in another language were handed out together.
+- **Taken**: packages and code are asked of the project's settings; a page or data beside the code still overlaps as written.
+- **Rejected**: a package at the tree's top holding every path under it: one task on its code would hold back every page.
+- **Rejected**: a dotted module name read as its package: in prose it looks like a file's name or a sentence's end.
+- **Measurements**: `measurements/2026-12-31/s3263-one-package/starts.py`.
+- **Reopens**: two builders on one package at once, or a task held back by a path to no code of a package at the top.

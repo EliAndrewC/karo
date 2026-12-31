@@ -5,8 +5,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   batch or the session is a hold (`make pool-hold ON=`).
 - `ready_entry`: a task may be handed out where it waits on nothing and overlaps no task holding a tree. The overlap is read from its
   line's words, and a `[blocking]` or `[detection]` task's holds nothing.
-- `overlap_by_crate`: two tasks overlap where both name one Rust crate, even in different files; any other path overlaps as written.
-  A folder of crates named bare (`rust/gate`) is where a search ran and overlaps nothing.
+- `overlap_by_crate`: two tasks overlap where both name one package, a Rust crate or what else `build.toml` marks, even in different files; any
+  other path overlaps as written. A folder of packages named bare (`rust/gate`) is where a search ran and overlaps nothing.
 - `unread_wait_refused`: a task line's `(waits: ...)` clause in no form the tools read is refused by `make task-add`, which prints the
   forms and writes nothing, and by spec-lint.
 - `day_held_at_filing`: a task that must wait for a day is filed with `NOT_BEFORE=<UTC time>`, which `make task-add` writes as its line's `(waits: <time>)`.

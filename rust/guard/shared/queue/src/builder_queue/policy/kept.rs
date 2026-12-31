@@ -3,8 +3,8 @@
 // busy machine, a Stop should cost a fraction of one, and between many pairs of Stops nothing the ranking reads has changed.
 //
 // THE PRINT ([`Print`]) is the inventory of what the ranking reads, taken from a trace of a real Stop's file reads and from the
-// reading modules' file names: every entry of the clone's `specs/` to the depth of a feature's `plan/` parts; every directory of
-// its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `.settings/`, the reviewer notes and the `Makefile`;
+// reading modules' file names: every entry of the clone's `specs/` to the depth of a feature's `plan/` parts; every directory
+// that may hold code and each package's marker (the walk of `held::Crates::read`), and the `build.toml` that says which; `.settings/`, the reviewer notes and the `Makefile`;
 // the pool's, the lane's, the holds', the passes' and the starts' files in the git common directory; every ref with its value and
 // the tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners and
 // their supervisors hold their locks; the passes lapsed now ([`crate::sched_pass::lapsed`]); the binary itself; and
@@ -184,16 +184,6 @@ fn walk(at: &Path, depth: usize, keep: &dyn Fn(&Path, bool) -> bool, out: &mut V
     }
 }
 
-// The crate walk's keep (`held::Crates::read`): a directory but `target/` or a hidden one, a file only `Cargo.toml`.
-fn crates(p: &Path, dir: bool) -> bool {
-    let leaf = p.file_name().unwrap_or_default().to_string_lossy();
-    if dir {
-        leaf != "target" && !leaf.starts_with('.')
-    } else {
-        leaf == "Cargo.toml"
-    }
-}
-
 // Every ref with its value and the tree it is checked out in; none where git gives no answer.
 fn refs(common: &Path) -> Option<String> {
     let out = karo_os::spawn::output(
@@ -291,7 +281,16 @@ impl Print {
         for home in karo_records::features::spec_dir::folders() {
             walk(&clone.join(home), 3, &|_, _| true, &mut paths);
         }
-        walk(&clone.join("rust"), usize::MAX, &crates, &mut paths);
+        let build = karo_project::build::of(clone);
+        let keep = |p: &Path, dir: bool| {
+            if dir {
+                super::held::walked(&build, clone, p)
+            } else {
+                p.ends_with(&build.package.marker)
+            }
+        };
+        walk(clone, usize::MAX, &keep, &mut paths);
+        paths.push(clone.join(karo_project::build::FILE));
         for d in FLAT {
             walk(&clone.join(d), 1, &|_, _| true, &mut paths);
         }

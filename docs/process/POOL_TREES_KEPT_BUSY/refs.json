@@ -927,6 +927,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3263"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "477 T401"
     },
     {
@@ -2215,6 +2219,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3263"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "489 T78"
     },
     {
@@ -2548,6 +2556,14 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3220-bugs-filed/results.md",
       "name": "S3220"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3263-one-package/starts.py",
+      "name": ".settings/project/build.toml"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3263-one-package/starts.py",
+      "name": "S3263"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/CLAUDE.md",

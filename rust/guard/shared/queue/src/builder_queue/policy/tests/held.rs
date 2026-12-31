@@ -208,7 +208,7 @@ fn crates_world(tag: &str) -> (TempDir, PathBuf) {
         "[workspace]\nmembers = []\n",
     );
     for n in ["p1", "p2", "p3", "p4"] {
-        put(&clone.join(format!("rust/{n}/c/Cargo.toml")), "");
+        put(&clone.join(format!("rust/{n}/c/Cargo.toml")), "[package]\n");
         put(&clone.join(format!("rust/{n}/c/src/lib.rs")), "");
     }
     put(&clone.join("rust/target/debug/x/src/quoted.rs"), "");
@@ -456,7 +456,7 @@ fn offered_beside(folder: &str) -> Vec<String> {
     let (_dir, clone) = world("held-folder", "");
     answered(&clone);
     for at in [folder.to_owned(), format!("{folder}/deep/inner")] {
-        put(&clone.join(at).join("Cargo.toml"), "");
+        put(&clone.join(at).join("Cargo.toml"), "[package]\n");
     }
     put(
         &clone.join("specs/open/features/9101-open/spec.md"),
@@ -509,7 +509,149 @@ fn a_crate_that_holds_others_is_its_own_src_alone() {
     let own = ["rust/guard/src"];
     assert_eq!(named_in("- [ ] T2 rust/guard/tests/a.rs", &crates), own);
     assert_eq!(named_in("- [ ] T3 karo_guard::main", &crates), own);
+    // its manifest is its own too; the code and the data of a crate under it that is gone, or not made yet, are not
+    assert_eq!(named_in("- [ ] T3 rust/guard/Cargo.toml", &crates), own);
+    let gone = "- [ ] T3 rust/guard/shared/src/a.rs and rust/guard/old/src/names.tsv";
+    let each = ["rust/guard/shared/src", "rust/guard/old"];
+    assert_eq!(named_in(gone, &crates), each);
     // a crate that holds none, named bare, is still the crate
     let leaf = ["rust/guard/shared/queue"];
     assert_eq!(named_in("- [ ] T4 rust/guard/shared/queue", &crates), leaf);
+}
+
+// A clone of a project in Python whose packages stand at `at`, with the files of `code`.
+fn python(tag: &str, at: &[&str], code: &[&str]) -> (TempDir, PathBuf) {
+    let dir = TempDir::new(&format!("held-{tag}"));
+    let clone = dir.join("c");
+    put(
+        &clone.join(karo_project::build::FILE),
+        "[package]\nmarker = \"pyproject.toml\"\nshared = [\"uv.lock\"]\n[kinds]\ncode = [\".py\"]\nother = [\"docs/\", \".md\", \".toml\", \".json\", \".lock\"]\n",
+    );
+    for at in at {
+        put(&clone.join(at).join("pyproject.toml"), "");
+    }
+    for f in code {
+        put(&clone.join(f), "");
+    }
+    (dir, clone)
+}
+
+// Catches a package of a project in another language read as nothing, so that two tasks on it are handed out together.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
+#[test]
+fn a_package_is_what_the_project_s_build_file_marks() {
+    let (_dir, clone) = python(
+        "python",
+        &["shop", "shop/plugins/card", "tools/scale", "docs/sample"],
+        &[
+            "shop/till.py",
+            "shop/plugins/card/pay.py",
+            "tools/scale/tests/test_scale.py",
+            "docs/sample/a.py",
+        ],
+    );
+    std::os::unix::fs::symlink(&clone, clone.join("tools/again")).unwrap();
+    let crates = Crates::read(&clone);
+    for (said, want) in [
+        // code there and code to come, in prose and by its end alone
+        ("shop/till.py and shop/new/bread.py", "shop/src"),
+        ("fix till.py", "shop/src"),
+        ("tools/scale/weigh.py:4", "tools/scale"),
+        ("test_scale.py", "tools/scale"),
+        // the package named bare, by its marker, by data of its tests, by a glob
+        ("tools/scale/", "tools/scale"),
+        ("tools/scale/pyproject.toml", "tools/scale"),
+        ("tools/scale/tests/sums.json", "tools/scale"),
+        ("tools/scale/we*", "tools/scale"),
+        // a package not made yet, beside those that a package holds
+        ("shop/plugins/cash/src/a.py", "shop/plugins/cash"),
+        ("shop/plugins/cash", "shop/plugins/cash"),
+        // what is no code stands as written
+        ("tools/scale/README.md", "tools/scale/README.md"),
+        ("docs/sample/a.py", "docs/sample/a.py"),
+    ] {
+        assert_eq!(
+            named_in(&format!("- [ ] T1 {said}"), &crates),
+            [want],
+            "{said}"
+        );
+    }
+    // folders of packages, a folder's name in prose, and a Rust file where Rust is no code
+    for said in ["shop/ and shop/plugins", "tools/", "the shop", "bind.rs"] {
+        let line = format!("- [ ] T1 {said}");
+        assert!(named_in(&line, &crates).is_empty(), "{said}");
+    }
+    let line = "- [ ] T1 [touches: tools/scale, till.py] the scale";
+    assert_eq!(named_in(line, &crates), ["tools/scale", "shop/src"]);
+    // a new top folder: its package is known by its `src/`, else its file stands as written
+    let line = "- [ ] T1 [touches: api/src/a.py, web/a.py] the site";
+    assert_eq!(named_in(line, &crates), ["api", "web/a.py"]);
+}
+
+// Catches a project that is one package at its top handing out two tasks on its code together, or holding a page back behind them.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
+#[test]
+fn a_project_of_one_package_meets_itself_by_its_code_alone() {
+    let (_dir, clone) = python("top", &["."], &["shop/till.py", "tests/test_till.py"]);
+    let crates = Crates::read(&clone);
+    for said in [
+        "shop/till.py",
+        "shop/new/",
+        "shop/deep/tests/a.py",
+        "tests/sums.json",
+        "test_till.py",
+        "[touches: pyproject.toml] a pin",
+        "[touches: shop] all of it",
+        "[touches: api/new.py] a new folder",
+        "[touches: ., shop, .] all of it",
+    ] {
+        let line = format!("- [ ] T1 {said}");
+        assert_eq!(named_in(&line, &crates), ["."], "{said}");
+    }
+    for said in ["docs/a.md", ".claude/agents", "scripts/bake.json"] {
+        assert_eq!(named_in(&format!("- [ ] T1 {said}"), &crates), [said]);
+    }
+}
+
+// The whole way: with a tree on one package of a project in Python, a second task on that package waits and one on another does not. The kept
+// ranking is made again once `build.toml` marks packages by another file.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
+#[test]
+fn two_tasks_on_one_python_package_are_not_handed_out_together() {
+    let (_dir, clone) = world("held-python", "");
+    answered(&clone);
+    let code = ["shop/till.py", "bakery/oven.py"];
+    let (_python, built) = python("ranked", &["shop", "bakery"], &code);
+    for at in ["shop", "bakery"] {
+        std::fs::rename(built.join(at), clone.join(at)).unwrap();
+    }
+    let file = karo_project::build::FILE;
+    put(
+        &clone.join(file),
+        &std::fs::read_to_string(built.join(file)).unwrap(),
+    );
+    put(
+        &clone.join("specs/open/features/9101-open/spec.md"),
+        &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
+    );
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [touches: shop/till.py] the till\n- [ ] T13 [touches: shop/shelf.py] the shelf\n- [ ] T14 [touches: bakery/oven.py] the oven\n");
+    let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
+    karo_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
+    let all = names(&ranked(&clone, "").work);
+    assert!(!all.contains(&"9101 T13".to_owned()), "{all:?}");
+    assert!(all.contains(&"9101 T14".to_owned()), "{all:?}");
+    // what the print of a kept ranking holds
+    let common = clone.join(".git");
+    let now = 4_000_000_000;
+    let print = || crate::builder_queue::policy::kept::Print::take(&clone, &common, now);
+    let kept = print();
+    assert!(kept.still(&clone, &common, now));
+    put(&clone.join("bakery/cakes/pyproject.toml"), "");
+    assert!(!kept.still(&clone, &common, now), "a package made");
+    let kept = print();
+    put(
+        &clone.join(file),
+        "[package]\nmarker = \"setup.cfg\"\n[kinds]\ncode = [\".py\"]\n",
+    );
+    assert!(!kept.still(&clone, &common, now), "another marker");
 }
