@@ -96,6 +96,7 @@ Ours, not the GM's words:
 - The checklist for tasks also reads the figures of steps, hooks and make targets; there is no fourth checklist.
 - A step far faster than its estimate is listed too, since he said "in a different bucket": it may no longer do its work. It is no loss of time and ranks last.
 - Steps that grow with the change (a build, a test run, a whole task) are estimated for a stated amount: a crate, a hundred lines.
+- What a run files is follow-up work under the week's soft cap. Past the cap its findings stand on its page only, and it files no task.
 - When most of what the runs filed did not help, the runs stop filing and the GM is told.
 
 ## Review history

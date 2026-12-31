@@ -61,7 +61,7 @@ let in at), `COORDINATOR_KEPT_AWAKE.slow_climb_told` (a whole stage over a week)
 2. **The page**: `make process-review` runs `make step-times`, then `make ttt`'s text form and promotion's and validation's for the same hours, each only where its target exists and something ran. It numbers what stands out, under the checklist it belongs to.
 3. **The readers**: one `process-review` agent (Sonnet, low effort) a checklist. For each number and each question: `FINE` and why, or `WRONG` and what.
 4. **The cause**: one `process-review-cause` agent (Opus, low effort) for all that is `WRONG`, the eight that lose most (GUESS); with none, it is not started. It answers each `NOTHING` and why, `NOTE <id>` (an open task holds it), `TASK`, or `ESTIMATE` and what more the step accomplishes.
-5. **The filing** is a program's: at most three tasks a run (GUESS), by minutes and tokens lost, each as its share of the day's total, the larger share counting. Each holds its step, its figure, the estimate and the command. What is left over stays on the next page.
+5. **The filing** is a program's: at most three tasks a run (GUESS), by minutes and tokens lost, each as its share of the day's total, the larger share counting. Each holds its step, its figure, the estimate and the command. What is left over stays on the next page. Past the week's soft cap it files none (D7).
 6. **Afterward**: each task's change carries its `looks` trigger with that command (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`). The next page after its second look lists each with the figure before and after. One that did not reach half the promised saving
    (GUESS) goes to the cause reader, who answers `OUT`, and the program files its removal, or names the fault it also mended. Of the last ten judged, more than half without gain (GUESS): the run files nothing more and the session tells the GM.
 
@@ -91,6 +91,8 @@ beside it and cite its rules by the time they hand in.
 All GUESSES, in tokens of every kind, cache reads among them: three Sonnet readers at 0.3 million, the Opus reader at 1.5 million on a day with something wrong, new estimates 0.1 million. **About 2.5 million a day**, some 0.04 points of the week, at the 69 million a point that 536's plan reckons.
 **The limit is 5 million a run**: the program adds up each agent's tokens as it ends and starts no further one past the limit; one reader is ended at its share. T05 puts the measured figure here.
 What it files costs far more: three tasks at the 11 to 17 million of a tooling task (536's plan) are about 0.6 points. That is why three is the most, and why each must show its gain.
+**Our choice, not the GM's words** (the coordinating session, 2026-12-31): what a run files is follow-up work under the week's soft cap, as standalone tasks. Past the cap a run still reads and answers, writes its findings
+on its page only, and files no task. Each page shows the points of the run and of what it filed. The coordinating session tells the GM the running cost: about 0.04 points a run, and up to about 0.6 a day where a run files three tasks (GUESSES).
 
 ## Tasks
 
@@ -112,5 +114,4 @@ What it files costs far more: three tasks at the 11 to 17 million of a tooling t
 
 ## The price
 
-The eight tasks fit in the 3 to 5 points told (GUESS): F534 had spent 2.1 points at 7 tasks done (`make work-price`, 2026-12-31), and T01 and T02 are larger than its usual task. The runs file standalone tasks, which `make work-price` does not count to this
-feature. They would come to as much as this whole price within some eight days (GUESS, from D7), so each run's page shows their points beside its own, and the session tells the GM that figure with the first run.
+The eight tasks fit in the 3 to 5 points told (GUESS): F534 had spent 2.1 points at 7 tasks done (`make work-price`, 2026-12-31), and T01 and T02 are larger than its usual task. The runs' own tokens and the tasks they file are outside this price: D7 says what they are held to.
