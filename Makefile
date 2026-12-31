@@ -28,7 +28,7 @@ $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),
 # watchdog's does not; undefined, no target ran there, the looks at process changes among them. Make itself reads no other of them.
 $(foreach v,$(filter-out MAKE% .% SHELL,$(.VARIABLES)),$(if $(filter default,$(origin $(v))),$(eval undefine $(v))))
 
-.PHONY: rust-changed lint-changed hooks-changed audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim open-features audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-sweep disk-audit hooks-test guard-messages \
+.PHONY: rust-changed lint-changed hooks-changed audits state-push state-restore done docs static format guard _reference _quick bypass-audit quick page-check tick claim open-features audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-sweep disk-audit hooks-test guard-messages \
 	 switches _switch research-deferred research-open tiers tiers-init \
 	 idle-tests \
 	 help \

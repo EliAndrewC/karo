@@ -64,8 +64,6 @@
     "claims bundle",
     "claims triage",
     "record check-bundle",
-    "record modal-bundle",
-    "record modal-triage bundle",
     "reviews coverage-bundle"
   ],
   "the recipe's variable or condition names the third word, and each one that writes is on the list": [
