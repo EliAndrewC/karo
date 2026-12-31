@@ -61,6 +61,17 @@ is "...nor a call of the gate" "karo-gate tool1 x" "$(gate "$L" x)"
 is "each of the two built once and kept, of develop's commit" "$(tip) $(tip)" "$(at l7r-embed) $(at l7r-browser)"
 is "...by the build that makes them fast" 2 "$(grep -cxE 'tool [a-z0-9]+-(embed|browser)' "$CALLS")"; built > /dev/null
 
+# 1b. the settings' tables are read out of a long file at once: names.toml at 16 KB cost each call of the launcher 0.4 s, and a loaded
+# promotion ran this suite and the push's past their bounds (check-5119, r804). Catches a reader that cuts the whole text at a pattern,
+# whose time grows with the square of the length
+mkdir -p "$TMP/long/.settings/project"
+{ echo "[other]"; for i in $(seq 6000); do echo "word-$i = \"a value of no use to anyone here\""; done
+  printf '%s\n' '[lists]' 'a = ["x"]' 'b = [' '  "y", # "not"' '  "z",' ']' 'open = ["w"' '[engines]' 'till = "rust/till p till"' '[last]'
+} > "$TMP/long/.settings/project/names.toml"
+is "a long file's tables are read, and at once" "y z,1,rust/till p till" "$(timeout 20 bash -c '. "$1/scripts/hooks/lib/engines.sh"
+  project_list "$2" b; l=${PROJECT_LIST[*]}; project_list "$2" open; r=$?; engine_of till "$2"
+  echo "$l,$r,$ENGINE_FOLDER $ENGINE_PKG $ENGINE_BIN"' _ "$ROOT" "$TMP/long")"
+
 # 2. every tree runs that build and compiles none: the coordinator's clone, a light one, promotion's check tree, a builder's
 for t in "$M" "$L" "$K" "$B"; do is "${t##*/} runs the kept ones" "l7r-embed tool1 find x,l7r-browser tool1 crop y" "$(gate "$t" embed find x),$(gate "$t" browser crop y)"; done
 is "print-fresh names the kept one" "$TOOLS/side/l7r-embed/l7r-embed" "$(KARO_GATE_PRINT_FRESH=1 gate "$B" embed)"

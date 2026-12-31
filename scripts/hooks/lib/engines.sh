@@ -13,27 +13,38 @@ project_trees() {
   PROJECT_TREES=("$1" "$own" "$clone" "$main" "${main:+$main/.worktrees/coordinator}")
 }
 
+# table_rows <file> <table>: TABLE_TEXT, the lines under `[<table>]` of the file up to the next that opens with `[`, a newline before each;
+# false where the file or the table is not there. READ A LINE AT A TIME: bash cuts a text at a pattern (`${text#*<header>}`) in time that
+# grows with the square of its length, 0.26 s for a names.toml of 16 KB (r804, 2026-12-31), and every call of the launcher asks here
+table_rows() {
+  local lines line in=
+  TABLE_TEXT=
+  [ -r "$1" ] && mapfile -t lines < "$1" || return 1
+  for line in "${lines[@]}"; do
+    if [ -z "$in" ]; then [ "$line" != "[$2]" ] || in=1
+    elif [[ $line == '['* ]]; then break
+    else TABLE_TEXT+=$'\n'$line; fi
+  done
+  [ -n "$in" ]
+}
+
 # project_list <tree> <key>: PROJECT_LIST, the quoted names of the list `<key> = [...]` of `[lists]`, on one line or several, comments left
 # out. It is that of the first of the trees that HAS THE KEY, so a project that gives none has the tools' own, as `list_or_own` reads it.
 # False where none has it, or the first that does never closes it: a caller that asks gates by it stops there, never reading it as empty.
 # PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 project_list() {
-  local at text line
+  local at line in=
   PROJECT_LIST=()
   project_trees "$1"
   for at in "${PROJECT_TREES[@]}"; do
-    [ -n "$at" ] && [ -r "$at/.settings/project/names.toml" ] || continue
-    text=$'\n'$(< "$at/.settings/project/names.toml")
-    [[ $text == *$'\n[lists]\n'* ]] || continue
-    text=${text#*$'\n[lists]'}; text=${text%%$'\n['*}
-    [[ $text == *$'\n'"$2 = ["* ]] || continue
-    text=${text#*$'\n'"$2 = ["}
+    [ -n "$at" ] && table_rows "$at/.settings/project/names.toml" lists || continue
     while IFS= read -r line; do
+      if [ -z "$in" ]; then [[ $line == "$2 = ["* ]] || continue; in=1 line=${line#"$2 = ["}; fi
       line=${line%%#*}
       while [[ $line =~ ^[^]\"]*\"([^\"]*)\"(.*)$ ]]; do PROJECT_LIST+=("${BASH_REMATCH[1]}"); line=${BASH_REMATCH[2]}; done
       [[ $line != *']'* ]] || return 0
-    done <<< "$text"
-    return 1
+    done <<< "$TABLE_TEXT"
+    [ -z "$in" ] || return 1
   done
   return 1
 }
@@ -48,16 +59,12 @@ project_row() {
 
 # project_table <table> <tree>: TABLE_TEXT, the rows of that list, each on a line of its own; false where no tree names the table
 project_table() {
-  local at text
-  TABLE_TEXT=
+  local at
   project_trees "$2"
   for at in "${PROJECT_TREES[@]}"; do
-    [ -n "$at" ] && [ -r "$at/.settings/project/names.toml" ] || continue
-    text=$'\n'$(< "$at/.settings/project/names.toml")
-    [[ $text == *$'\n['"$1"$']\n'* ]] || continue
-    text=${text#*$'\n['"$1"$']'}; TABLE_TEXT=${text%%$'\n['*}
-    return 0
+    [ -z "$at" ] || ! table_rows "$at/.settings/project/names.toml" "$1" || return 0
   done
+  TABLE_TEXT=
   return 1
 }
 
