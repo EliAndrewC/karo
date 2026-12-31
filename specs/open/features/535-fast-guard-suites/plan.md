@@ -43,8 +43,8 @@ lands first puts it in a shared crate, and the other calls it.
 
 ### D3. One record of green times, written by `hookrun.sh` (S3299, S2050, T07; FR-010 to FR-012)
 
-`<suite>.s` holds the last time alone, a killed run's too. S3299 adds beside it the green runs of the last eight days (GUESS), each with its time of day, a wait for a compiler place
-left out. The bound reads it, and so does `make pace` (S2050). T07 reads it for the times of the suites already past the bar. The event log stays the source for what is weighed once: FR-007, FR-013 and the
+`<suite>.s` holds the last time alone, a killed run's too. S3299 adds beside it the green runs of the last eight days (GUESS), and always the last ten green runs (GUESS) however old, each with its time of
+day, a wait for a compiler place left out. Only a suite with no green run kept has the 1200 seconds of today (FR-012). The bound reads the record, and so does `make pace` (S2050). T07 reads it for the times of the suites already past the bar. The event log stays the source for what is weighed once: FR-007, FR-013 and the
 success criteria.
 
 - Turned down: `hookrun.sh` reading the event log at each suite's start, a search of large files for one number.
@@ -54,14 +54,14 @@ success criteria.
 S2462 took that run out of builders on 2026-12-30: it had cost them 496 minutes over 354 runs on 2026-12-28 (measured 2026-12-30 (`make builder-steps-cost DAY=`, S2462's entry in `docs/process/GUARD_MESSAGE_TERSE/history.md`)). FR-008 changes that
 decision, and T08 enters it in that history. What is different now:
 
-- **When it is owed**: only where the change touches the suite's own file, the guard's script or the guard's own Rust module. A helper, a shared module or the
-  harness owes nothing; promotion runs those suites, and S2050 sees them grow.
+- **When it is owed**: only where the change touches the suite's own files (its `test-` file or shard, and any file of cases that this suite alone sources, as `sync-with-main-cases.*.sh`), the
+  guard's script or the guard's own Rust module. A helper that several suites share, a shared module or the harness owes nothing; promotion runs those suites, and S2050 sees them grow.
 - **How**: `make builder-checks` runs it, on the guard built from the tree where its Rust changed and on the kept one where not, and writes its green and its time beside the
   crates' greens. The hand-in runs nothing and refuses where that green is missing (`CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in`).
 - **Its row**: both commands are marked `out` in `builder-steps.json`, and a step that is out returns only with the GM's words, dated
-  (`BUILDER_STEP_WEIGHED.taken_out_stays_out`). They are his of 2026-12-31: "making it so that our mechanical checks kind of detect when these kinds of things get really long and stop
-  that from happening". T07 puts the row back with S2462's
-  figures, and T08 puts in what T07's days as a note have shown.
+  (`BUILDER_STEP_WEIGHED.taken_out_stays_out`). They are, for its `returned`: `the GM 2026-12-31: "..."`, with these words whole: "making it so that our mechanical checks kind of detect when these kinds of things get really long and stop
+  that from happening". T07 puts the row back with S2462's figures,
+  and T08 puts in what T07's days as a note have shown.
 - T07 only names a slow suite; T08 makes it a refusal, once the bar and the step are weighed. Where the step's reader refuses it, the task
   stops and the session asks the GM.
 - Turned down: refusing at promotion, which the spec rules out.
@@ -70,6 +70,7 @@ decision, and T08 enters it in that history. What is different now:
 
 `tests/hooks/slow-suites.txt`: a line a suite, with its time and either `standing` or its reason answered against the four usual causes. A `standing` time only goes down;
 the other is raised only with a new reason. A task that makes a suite fast takes its line out. It follows `git_starts_standing.txt`, which does this for tests that start git.
+Whichever task first needs the list makes it; T07 adds the `standing` lines and keeps any reason already there.
 
 ### D6. How a suite is made fast, and what goes to Sonnet (T04 to T06, T09 to T15, S3276; FR-003 to FR-006)
 
@@ -103,7 +104,7 @@ The bar is the spec's 20 seconds (GUESS, FR-007).
 | T11, T13, T15 The mapped cases of each group moved | FR-004 to FR-006; SC-002, SC-003 | every suite of the group within the bar or on the list with its reason | T10; T12; T14 | Sonnet |
 | T16 Before and after, a week on | SC-001, SC-002, SC-004, SC-007, SC-008 | one page: the suites' times, the suites a promotion runs, refusals judged, misses | T02, T08, T15 | Opus |
 
-- S3299, S2050 and S3276 come in as they stand, with their own text. They run on Sonnet because the runner starts every small tooling task there. S3276 decides as well as moves, so a
+- S3299, S2050 and S3276 come in as they stand, with their own text and a note in each that names this feature, its plan and the requirements it answers. S2050 waits on S3299. They run on Sonnet because the runner starts every small tooling task there. S3276 decides as well as moves, so a
   builder that stops on it hands it to one on Opus, by the same setting.
 - T01 to T04, S3276 and S3299 can start side by side.
 - A group of T09's is about ten suites (GUESS). Where the shared causes leave fewer past the bar, the third group (T14, T15) is withdrawn.
