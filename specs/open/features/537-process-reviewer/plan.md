@@ -1,0 +1,116 @@
+# Implementation Plan: expected times worked out blind, and a daily run that reads our times against them
+
+**Price**: 3 to 5 points of the week, told 2026-12-31
+
+**Spec**: [spec.md](spec.md) | **Date**: 2026-12-31
+
+## Summary
+
+Its parts meet only in files whose form is fixed here, so that they can be built side by side: the estimates (T03), the program that sets the logged times beside
+them (T02), and the run that starts the agents (T01) with their checklists (T04). T05 is the first real run. T06 folds in the four-hourly look, T07 adds validation when its report stands, and T08 looks back after a month.
+
+**What the goal can do without**: a report of its own (three stand or are being built), a page for the GM beyond the run's own, other projects. None is a task.
+**What a script does in one task**: the first list of steps (T03). **An overhaul or not**: no.
+
+No map or generator is touched, so there is no single-artifact target and no performance bookend.
+
+## Rules Check
+
+- **Grounding bookends**: N/A, nothing asserted about the world changes.
+- **The GM's setting**: N/A, no setting detail.
+- **Placed right, never repaired**: N/A, nothing is placed on a map.
+
+## Decisions
+
+### D1. The estimates' file, and who fills it (T01, T02, T03; FR-001 to FR-005)
+
+`.settings/step-estimates.json`, a row a step: `step`, `accomplishes`, `size`, `per` (the amount it is for, where the work grows), `reason`, `on` (the date), `raised` (each time: the
+date and what more it accomplishes). `step` is `<make goal or source>:<step>` as the event log names it, `hook:<name>`, `make:<target>`, `test:<crate>`, `promotion:<step>`.
+
+- **Two agents.** One writes `accomplishes` from the target's help line, the hook's header or the `does` of its row in `builder-steps.json`: what is so afterward, with no word of how or how long.
+  The estimator (`step-estimate`, Opus at low effort) has no tools, gets the checklist, the project's counts (files, crates, lines, commits, log sizes) and those sentences in alphabetical order, many to a call.
+- **Raising**: the Opus reader of D4 may say only what the step accomplishes beyond the sentence. The sentence is amended and the estimator asked again, as blind as before.
+- **The `should` in `builder-steps.json`** stays: its author weighs a new step with it (`BUILDER_STEP_WEIGHED.should_stated`). The run judges by the blind estimate. Where the two are of different sizes, the page shows both.
+- Turned down: the `should` alone. Its author knows the code and often the time, which is what the GM wants kept out.
+
+### D2. What is flagged (T02; FR-006 to FR-009)
+
+`make step-times` keeps a line a step a day in `karo-lane/step-times.jsonl`: runs, total, median, 90th percentile, longest, processor seconds where logged, the load, and the longest runs' ids. Its first run fills in the last 14 days (GUESS). All numbers here are GUESSES and stand in one settings file:
+
+| flag | raised | ended |
+|---|---|---|
+| above its estimate | the median is 3 times the top of its size or more, over at least 5 runs, on 2 days of its last 3 | under twice the top |
+| below it | two sizes under, the same runs and days | one size under |
+| got slower | a day's median 1.5 times that of the week before, on 2 days running, and by at least 0.05 s (GUESS) | under 1.2 times |
+| a slow tail | 3 runs or more, and 2 to 20 in 100 of all, take 10 times the median (GUESS) | under 3 runs in the last 3 days |
+
+- The tops of the six sizes: 0.1, 0.7, 2, 10, 60 and 600 s (GUESS). So a step expected under 0.1 s is flagged from 0.3 s, and one of about 1 s from 6 s (GUESS).
+- The load is taken out as `DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load` does it, up to a slowdown of 2.24; past that the day is not judged.
+- Each flag has its loss a day: runs times what is over the estimate, or over its past; whether anyone waited is said beside it, and the two kinds are never added.
+- `STEP=<name>` prints one step's median as `NUMBER`, for FR-013 and FR-014.
+- **What it should take**: it reads only what the logs gained since its last line, tens of MB, at some 100 MB a second: some seconds (GUESS).
+
+### D3. Readers of the same times that stay (T02, T06; FR-015)
+
+They are alarms or bars at another moment, not this look: `STOP_HOOKS_TIME_BUDGET.slow_hook_said` (a slow hook, at once), `BUILDER_STEP_WEIGHED.day_told` (a builders' step against the price it was
+let in at), `COORDINATOR_KEPT_AWAKE.slow_climb_told` (a whole stage over a week) and the ratchets of `make done` and `make quick`. A flag for which an open task already stands is shown with its id and gets no second.
+
+### D4. The run (T01, T04, T05; FR-010 to FR-014)
+
+1. **Due** when the tasks landed since the last run reach the median of a day's count over the project's last 14 days, never within 12 hours of the last, and at the latest after 48 if any landed (GUESSES). It is started as `make pace` is: apart, at low priority, a late run filed.
+2. **The page**: `make process-review` runs `make step-times`, then `make ttt`'s text form and promotion's and validation's for the same hours, each only where its target exists and something ran. It numbers what stands out, under the checklist it belongs to.
+3. **The readers**: one `process-review` agent (Sonnet, low effort) a checklist. For each number and each question: `FINE` and why, or `WRONG` and what.
+4. **The cause**: one `process-review-cause` agent (Opus, low effort) for all that is `WRONG`, the eight that lose most (GUESS); with none, it is not started. It answers each `NOTHING` and why, `NOTE <id>` (an open task holds it), `TASK`, or `ESTIMATE` and what more the step accomplishes.
+5. **The filing** is a program's: at most three tasks a run (GUESS), by minutes and tokens lost, each as its share of the day's total, the larger share counting. Each holds its step, its figure, the estimate and the command. What is left over stays on the next page.
+6. **Afterward**: each task's change carries its `looks` trigger with that command (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`). The next page after its second look lists each with the figure before and after. One that did not reach half the promised saving
+   (GUESS) goes to the cause reader, who answers `OUT`, and the program files its removal, or names the fault it also mended. Of the last ten judged, more than half without gain (GUESS): the run files nothing more and the session tells the GM.
+
+- Turned down: the watchdog as the starter. It wakes the session; the runner already starts such agents and closes them.
+- Turned down: an Opus agent for each finding. Several findings often have one cause.
+
+### D5. The four-hourly look, figure by figure (T06; FR-015)
+
+It asks what a task did needlessly, which is worth knowing within hours. How long things take goes to the daily run. `.settings/pace.json` gets a field that says which of the two judges a figure; `make pace` counts as before.
+
+| | figures |
+|---|---|
+| stay with `pace-look` | `moved-s`, `compiled-before-s`, `optimized-s`, `same-text-again`, `builds-without-an-edit`, `tools-not-its-own`, `red-runs`, `turns-after-a-red`, `wait-s`, `turns`, `paper-turns`, `check-runs`, `hand-ins-refused`, `plan-review-min`, `between-builders-min`, `steps-refused-a-day-on`, `turns-an-hour`, `refusals-ten`, `rule-repeats`; closed speed tasks whose figure did not fall |
+| go to the daily run, tasks' checklist | `work-min-to-10`, `-to-40`, `-to-150`, `-over-150`, `checks-other-min` |
+| go to the daily run, promotion's checklist | `compile-min-a-change`, `wait-to-develop-min` |
+| are taken out, `make step-times` asks it | `crate-times-usual`, `crates-tests-slower`, and the walk of the median task's steps (`steps_walked`) |
+
+A task the daily run files says `FIGURE=none:"step-times <step>"`, so that `pace-look` does not judge its gain too. An open task that names a figure taken out is given that form.
+
+### D6. The rules' home (T01 to T08)
+
+A new ident, `PROCESS_REVIEWED_DAILY`: no standing one covers a run that reads all steps against blind estimates, and `TARGET_TIME_RATCHETED` holds pinned targets. T04 makes it, with a rule for each of D1, D2, D4 and D5's split. T01 to T03 are built
+beside it and cite its rules by the time they hand in.
+
+### D7. What a run costs (T01, T05; FR-017)
+
+All GUESSES, in tokens of every kind, cache reads among them: three Sonnet readers at 0.3 million, the Opus reader at 1.5 million on a day with something wrong, new estimates 0.1 million. **About 2.5 million a day**, some 0.04 points of the week, at the 69 million a point that 536's plan reckons.
+**The limit is 5 million a run**: the program adds up each agent's tokens as it ends and starts no further one past the limit; one reader is ended at its share. T05 puts the measured figure here.
+What it files costs far more: three tasks at the 11 to 17 million of a tooling task (536's plan) are about 0.6 points. That is why three is the most, and why each must show its gain.
+
+## Tasks
+
+| task | requirements | what will be seen when it is done | after |
+|---|---|---|---|
+| T01 The runner starts the run, and a program takes the answers | FR-003, FR-010 to FR-014, FR-016, FR-017 | a trial run on a made-up page: started, answered, three tasks filed at most, closed | - |
+| T02 `make step-times`: each step's day, and what is flagged | FR-006 to FR-009, FR-016; SC-002, SC-003, SC-007 | the last seven days replayed, the flags listed with their loss | - |
+| T03 The checklist, the blind estimator and the first estimates | FR-001 to FR-005; SC-001 | the estimates' file over 90 in 100 of the week's step time, with the saved prompts | - |
+| T04 The checklists for tasks and promotion, the two agents, the ident | FR-005, FR-011, FR-012 | both agents tried on a page made by hand from a real day, one fault in it found | - |
+| T05 The first real run, read whole | SC-002, SC-004 | the run on by itself; its page, answers and tokens; ten flags checked by hand | T01, T02, T03, T04 |
+| T06 The four-hourly look folded in, promotion's report with it | FR-011, FR-015; SC-006 | one judge a figure; promotion's checklist answered from its own report | T05, S3354 |
+| T07 Validation's checklist | FR-011 | a practice run's report answered, validation still off | T05, F534.T09 |
+| T08 The look back after 30 days | FR-005, FR-014; SC-005 | the share of filed tasks that helped, what they cost and saved, told to the GM | T05; not before its date |
+
+- T01 to T04 start at once, side by side: no two write the same file. T02 tests on estimates of its own making in D1's form, T01 on a page of its own making.
+- T04 lands first, being pages alone; T01 to T03 take its rule names from it.
+- T05 waits for no report: `make ttt` stands, S3355 and S3347 only better it, and promotion's part is skipped until S3354.
+- **Today**: T01 to T05. T06 follows S3354. T07 waits for F534.T09, T08 for 2027-01-30, thirty days (GUESS) after the first run.
+
+## The price
+
+The eight tasks fit in the 3 to 5 points told (GUESS): F534 had spent 2.1 points at 7 tasks done (`make work-price`, 2026-12-31), and T01 and T02 are larger than its usual task. The runs file standalone tasks, which `make work-price` does not count to this
+feature. They would come to as much as this whole price within some eight days (GUESS, from D7), so each run's page shows their points beside its own, and the session tells the GM that figure with the first run.
