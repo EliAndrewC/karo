@@ -15,7 +15,7 @@
 //
 // 2a. A `[blocking]` hand-in that stands before the tip is taken first (`first.rs`): the prefix through it is run as a snapshot
 //     of its own, named by its line's `first`, and the whole tip after it in the same step. So `develop` and main take the fix
-//     before the changes that wait behind it.
+//     before the changes that wait behind it. A prefix that lacks code `develop` holds, as a mend, runs on to the commit that took it in.
 //
 // 2c. After a step that ran nothing, the runner's polls are skipped until a branch tip or a log moves (`rest.rs`).
 //
@@ -261,7 +261,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
     // each blocking hand-in's prefix is taken first at most once, so the chain's length bounds the runs
     let mut ran = false;
     while s != d {
-        let first = first::blocking(t.common, &tree, &own, &d, &s);
+        let first = first::blocking(t.common, &tree, &own, &d, &s)?;
         let (at, first) = first.map_or((s.clone(), None), |(c, of)| (c, Some(of)));
         // a green kept over a conflict waits for develop to move, then is promoted on the run it has
         if let Some(held) = kept::standing(&own, &at) {

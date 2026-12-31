@@ -15,7 +15,7 @@ pub(super) fn world(tag: &str) -> (World, PathBuf) {
     with_origin(World::new(tag))
 }
 
-fn with_origin(w: World) -> (World, PathBuf) {
+pub(super) fn with_origin(w: World) -> (World, PathBuf) {
     let origin = w.root.with_file_name("origin.git");
     git(
         &w.root,

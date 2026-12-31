@@ -371,6 +371,33 @@ pub enum Unmoved {
     Conflict { stands: String, why: String },
 }
 
+// The tree of `green` merged with `develop`'s tip `now`, which it lacks, where that adds spec-only files alone; else why `develop` cannot
+// be moved so.
+fn joined(tree: &Path, green: &str, now: &str) -> Result<Result<String, Unmoved>, String> {
+    let stands = now.to_owned();
+    // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike
+    let ours = moves::before_merge(tree, green, now)?;
+    let of = match refs::merged(tree, &ours, now)? {
+        Ok(of) => of,
+        Err(why) => return Ok(Err(Unmoved::Conflict { stands, why })),
+    };
+    // What the merge adds to `green` is read from the trees. The merge bases would not do: where develop had already merged the
+    // prefix before this one with the filing, there are two, and from one of them the prefix's own code reads as develop's.
+    if not_spec(tree, green, &of)?.is_some() {
+        return Ok(Err(Unmoved::Moved(stands)));
+    }
+    Ok(Ok(of))
+}
+
+// Whether [`promote`] could move `develop` from `now` to `commit`: it holds `now`, or lacks spec-only filings of it alone, which merge
+// clean. One that lacks code of `develop`'s, as a mend, is run without it, and its green moves nothing.
+//
+// # Errors
+// A git call that fails.
+pub fn promotable(tree: &Path, commit: &str, now: &str) -> Result<bool, String> {
+    Ok(holds(tree, now, commit)? || joined(tree, commit, now)?.is_ok())
+}
+
 // The correctness tier's move of `develop` to `green`, a snapshot or prefix it ran green, which holds `base`. `develop` stands at
 // `now`, which is `base` where nothing else moved it. Returns `develop`'s new tip - `green`, or `green` merged with the spec-only
 // filings `develop` took meanwhile, `staging` holding that merge - or why it was not moved ([`Unmoved`]).
@@ -394,17 +421,10 @@ pub fn promote(
             if !holds(tree, base, &now)? || not_spec(tree, base, &now)?.is_some() {
                 return Ok(Err(Unmoved::Moved(now)));
             }
-            // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike
-            let ours = moves::before_merge(tree, green, &now)?;
-            let of = match refs::merged(tree, &ours, &now)? {
+            let of = match joined(tree, green, &now)? {
                 Ok(of) => of,
-                Err(why) => return Ok(Err(Unmoved::Conflict { stands: now, why })),
+                Err(why) => return Ok(Err(why)),
             };
-            // What the merge adds to `green` is read from the trees. The merge bases would not do: where develop had already merged the
-            // prefix before this one with the filing, there are two, and from one of them the prefix's own code reads as develop's.
-            if not_spec(tree, green, &of)?.is_some() {
-                return Ok(Err(Unmoved::Moved(now)));
-            }
             let msg = format!("develop: {} taken with the spec-only filings {} put onto develop beside it (468 T192)", short(green), short(&now));
             let m = commit(tree, &of, &[green, &now], &msg)?;
             if let Err(why) = under_staging(tree, &m, &[green, &now])? {

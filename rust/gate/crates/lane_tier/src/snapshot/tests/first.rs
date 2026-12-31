@@ -4,7 +4,7 @@
 use serde_json::json;
 
 use super::super::direct;
-use super::direct::{bare_main, handed_in, handed_in_to, stepped, world, BLOCKING};
+use super::direct::{bare_main, handed_in, handed_in_to, stepped, with_origin, world, BLOCKING};
 use super::*;
 
 // Red where the tree lacks the blocking change's `fix.txt` (develop's own red, which only it cures) or holds `bad.txt`.
@@ -76,4 +76,93 @@ fn a_prefix_holding_a_change_reverted_behind_it_is_not_taken_first() {
     )));
     assert_eq!(of(&w, "snapshot").len(), 1);
     assert_eq!(develop_at(&w), revert);
+}
+
+// Red where the tree lacks the mend `develop` took, else as [`cured_only_by_the_fix`].
+fn red_without_the_mend(tree: &Path, target: &str) -> i32 {
+    if tree.join("mend.txt").exists() {
+        return cured_only_by_the_fix(tree, target);
+    }
+    2
+}
+
+// `develop` moved by a commit of `file` that `staging` lacks, as `make promotion-fix` or a filing moves it.
+fn develop_takes(w: &World, file: &str) {
+    let side = w.root.with_file_name("hand");
+    git(&side, &["checkout", "-q", "--detach", DEVELOP]);
+    karo_gate_core::ci::fixtures::put(&side, file, "x\n");
+    git(&side, &["add", "-A"]);
+    git(&side, &["commit", "-qm", &format!("develop takes {file}")]);
+    git(
+        &w.root,
+        &["update-ref", DEVELOP, &git(&side, &["rev-parse", "HEAD"])],
+    );
+}
+
+// `develop` merged into `staging`, the merge.
+fn staging_takes_develop(w: &World) -> String {
+    let side = w.root.with_file_name("hand");
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    git(
+        &side,
+        &["merge", "-q", "--no-ff", "-m", "take develop", DEVELOP],
+    );
+    let merge = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &merge]);
+    merge
+}
+
+// Would catch the prefix run without the mend `develop` holds, red again on what was mended (check-5111, 2026-12-31).
+#[test]
+fn a_prefix_lacking_a_mend_of_develop_runs_on_to_the_commit_that_took_it() {
+    let (w, _origin) = with_origin(World::real("first-mend"));
+    handed_in(&w, "T01", &format!("T08 still open\n{BLOCKING}"), "fix.txt");
+    handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
+    develop_takes(&w, "mend.txt");
+    let merge = staging_takes_develop(&w);
+    handed_in(&w, "T07", "T07 another ordinary task", "bad.txt");
+    assert!(stepped(&w, &red_without_the_mend, &direct::push, &|_| Ok(
+        ()
+    )));
+    let snaps = of(&w, "snapshot");
+    assert_eq!(snaps[0]["snapshot"], merge.as_str(), "{snaps:?}");
+    assert_eq!(snaps[0]["first"], "77 T01");
+    // green with the mend, so `develop` and main have the fix, the red change behind it left
+    assert_eq!((snaps.len(), develop_at(&w)), (2, merge));
+    assert_eq!(of(&w, direct::EVENT)[0]["pushed"], true);
+}
+
+// Would catch the same where `staging` took the mend at its tip, as the promotion's repair leaves it.
+#[test]
+fn a_mend_taken_in_at_the_tip_leaves_the_whole_snapshot_alone_to_run() {
+    let (w, _origin) = with_origin(World::real("first-mend-tip"));
+    handed_in(&w, "T01", BLOCKING, "fix.txt");
+    handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
+    develop_takes(&w, "mend.txt");
+    let merge = staging_takes_develop(&w);
+    assert!(stepped(&w, &red_without_the_mend, &direct::push, &|_| Ok(
+        ()
+    )));
+    let snaps = of(&w, "snapshot");
+    assert_eq!(snaps.len(), 1, "{snaps:?}");
+    assert!(snaps[0]["first"].is_null());
+    assert_eq!(develop_at(&w), merge);
+}
+
+// Would catch a filing on `develop`, which every hour brings, holding a blocking hand-in back behind the changes after it.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
+#[test]
+fn a_prefix_lacking_a_filing_alone_is_taken_first_as_it_stands() {
+    let (w, _origin) = with_origin(World::real("first-filing"));
+    let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
+    handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
+    develop_takes(&w, "specs/open/features/78-y/note.md");
+    staging_takes_develop(&w);
+    handed_in(&w, "T07", "T07 another ordinary task", "bad.txt");
+    assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
+        ()
+    )));
+    let snaps = of(&w, "snapshot");
+    assert_eq!(snaps[0]["snapshot"], b.as_str(), "{snaps:?}");
+    assert_eq!(of(&w, "moved")[0]["snapshot"], b.as_str());
 }

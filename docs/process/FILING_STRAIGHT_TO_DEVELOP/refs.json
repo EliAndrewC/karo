@@ -136,6 +136,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/kept.rs",
     "rust/gate/crates/lane_tier/src/snapshot/records.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/first.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/records.rs",
     "rust/guard/shared/text/src/work_record.rs"
   ],
@@ -512,6 +513,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/first.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
     },
     {

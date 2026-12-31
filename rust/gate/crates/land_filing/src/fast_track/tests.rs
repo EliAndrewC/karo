@@ -7,7 +7,7 @@ use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::take_main::TAKE_TRIES;
-use super::{carried, filed, must, promote, spec_only, under_staging, Track, Unmoved};
+use super::{carried, filed, must, promotable, promote, spec_only, under_staging, Track, Unmoved};
 use karo_gate_land_base::testkit::{held, TASKS};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
@@ -426,8 +426,11 @@ fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_wi
     let h5 = on(&root, &d0, &[("rust/u.rs", "fn u() {}\n")]);
     assert_eq!(
         promote(&root, &h5, &code, &code).unwrap(),
-        Err(Unmoved::Moved(code))
+        Err(Unmoved::Moved(code.clone()))
     );
+    // asked before a run: not of code it lacks, but of the filing alone, and of what it holds
+    assert!(!promotable(&root, &h5, &code).unwrap());
+    assert!(promotable(&root, &h1, &f).unwrap() && promotable(&root, &h3, &to2).unwrap());
 }
 
 #[test]
