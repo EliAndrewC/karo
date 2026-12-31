@@ -3,6 +3,10 @@
   "summary": "A spec or plan amendment runs from draft to FAITHFUL as one cycle, by one agent, on one text of the GM's request",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3184", "rule": "draft_sized_to_ask", "past_cases": "caught 4 of 5, stopped 0 of 2", "figures": {
+      "works": {"by_hand": "the session: of the first plans drafted since S3184 landed, those whose plan review in /karo/.git/karo-spec-cycle or a builder's review was BLOCKED on an earlier decision or a reader the plan did not name; 2 of the next 5 is a miss; 2 of 2 in S1589's run", "no_command": "whether the plan left it out is read from the verdict by a person"},
+      "unbroken": {"by_hand": "the session: the minutes of each first plan's draft, by steps.sh of measurements/results/2026-12-25T20-03-59Z/commands.txt; above 5 is a miss; 2.3 and 1.1 in S1589's run", "no_command": "the drafter's transcript is picked out by hand", "clock": true},
+      "used": {"by_hand": "the session: first plans since S3184 landed whose drafter's transcript holds a rule-history WORDS= call and a grep for other readers; one without both is a miss; 0 on 2026-12-30", "no_command": "no command reads a drafter's transcript for the calls it made"}}},
     {
       "kind": "looks",
       "task": "S2616",

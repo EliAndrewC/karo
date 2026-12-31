@@ -276,11 +276,47 @@
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
+      "name": "S1589"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
       "name": "S1694"
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
       "name": "S2616"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
+      "name": "S3184"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
+      "name": "S1565"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
+      "name": "S1589"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
+      "name": "S3184"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
+      "name": "477 T464"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
+      "name": "532 T01"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/2026-12-30/s3184-bounded-look/results.md",
+      "name": "533 T08"
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/CLAUDE.md",

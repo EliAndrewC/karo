@@ -30,6 +30,8 @@ a widened ask or a stop for a ruling nobody needed. The cycle holds the handover
   about one run of four and their own plan section in nearly all.
   - The size is the sign the drafter can see of having gone too far. A cap in tooling would invite a cut to the byte, as the general bar
     for a document did: the slow feature's two files both stood within 100 bytes of it.
+  - The two searches are there because the bound on reading named nothing to be looked for all the same: of the first two features drafted
+    under it, one plan's reviewer and the other's first builder were stopped by a decision or a reader that a search finds in a second.
 - `plan_drafted_beside_review`: a review seldom changes what the plan rests on, so the drafter need not stand idle through it.
   - The scratch file is there because a later round's reviewer is given every change in the feature's directory, and would read the plan
     as part of the spec's change.

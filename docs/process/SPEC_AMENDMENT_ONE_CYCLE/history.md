@@ -116,3 +116,17 @@
 - **Measurements**: the first two features drafted this way, by step.
   - `measurements/results/2026-12-31T03-20-52Z/` - 531 and 532; a reviewer of 531 and a builder of 532 were stopped by what the plan left out.
 - **Reopens**: S3184 closed with nothing changed, and a later feature's reviewer or builder stopped in the same way.
+
+## Two searches before a first plan (2026-12-30, S3184, `draft_sized_to_ask`)
+
+- **Weighed**: a further attempt after S1585, not enough because the rule was too loose: it bounded the reading and named nothing to be looked
+  for all the same; and after S1589, not enough because other: it measured the fault and mended nothing. **The cause**: a drafter told to read little is not told which reading is cheap.
+- **Taken**: one search of the cards and histories and one of the code, in one message, each hit that bears on the plan named in its decision. On the
+  trees as they stood they find 4 of the 5 things left out, in about a second each, against about 7 and 18 minutes of rounds.
+- **Taken**: the fifth, questions left at the placeholder, by words: a task's section is its builder's, or its due questions are answered.
+- **Rejected**: the design traced through the code before a plan: that was 10.5 of the 11.6 minutes of 525's first spec (S1585).
+- **Rejected**: the search made by the program that runs the cycle: it cannot choose the words. To be weighed again if drafters leave it out.
+- **Rejected**: nothing changed, the reviewer finding it: 532's plan passed its review, and its first builder was stopped.
+- **Measurements**: `measurements/2026-12-30/s3184-bounded-look/results.md`.
+- **Reopens**: a reviewer or builder stopped by an earlier decision or a reader left out in 2 of the next 5 first plans (a GUESS), or a first plan's
+  draft over 5 minutes (a GUESS; 2.3 and 1.1 before).

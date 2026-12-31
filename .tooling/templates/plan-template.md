@@ -56,7 +56,8 @@ The project's other rules are asked where their work is done.
 
 ### D1 [the decision, in a line] (T01, T02; FR-001)
 
-[What is chosen, and why. What was turned down, one line each. Each exception named, with its bound.]
+[What is chosen, and why. The process decision that already speaks to it, followed or changed; what else reads or does the same, taken in or
+left out (S3184). What was turned down, one line each. Each exception named, with its bound.]
 
 ## Tasks
 

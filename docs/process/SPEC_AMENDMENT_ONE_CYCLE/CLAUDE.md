@@ -22,7 +22,8 @@ dispatches; an amendment reviewed by hand outside a cycle breaks `one_agent_runs
   to it once, to mend the wording alone. BLOCKED, a second refusal or a block still owed ends it STOPPED.
 - `draft_sized_to_ask`: a first spec is about 3 KB and 1 KB for each point the GM agreed, a first plan about 2 KB and 0.7 KB for each
   decision (GUESS), from the templates. The drafter reads for the words it writes, traces no design through the code and measures nothing
-  new: how a task does its work is its builder's plan section.
+  new: how a task does its work is its builder's plan section. Before a first plan it makes two searches, for the process decisions the plan
+  touches and for what else reads or does what it changes, and the plan names each that bears on it.
 - `plan_drafted_beside_review`: where a first plan is asked with the first spec, the drafter writes it to a scratch file while round 1
   judges the spec, and commits it, aligned, once the spec is FAITHFUL.
 
