@@ -272,7 +272,10 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let mut bad = problems(&crates);
     bad.extend(asked_of_the_compiler(root));
     bad.extend(unsaid(root, &crates));
-    bad.extend(too_few(&crates));
+    // the floor counts the tools' own crates
+    if crate::checks::tools_tree(root) {
+        bad.extend(too_few(&crates));
+    }
     bad
 }
 

@@ -77,7 +77,8 @@ const QUOTES_LEAST: usize = 9;
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let mut bad = unresolved(root);
     let found = quotes(root).len();
-    if found < QUOTES_LEAST {
+    // the floor counts the tools' own quotes; another project holds what few it has
+    if found < QUOTES_LEAST && crate::checks::tools_tree(root) {
         bad.push(format!("only {found} quotes of a CLAUDE.md found in the tooling, under {QUOTES_LEAST} - QUOTE no longer matches how they are written: mend it in rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs"));
     }
     bad

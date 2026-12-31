@@ -46,6 +46,8 @@ fn no_workspace() -> std::process::Output {
 #[test]
 fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
     let dir = repo("tree-scans-empty");
+    // the tools' own tree, which the floors of what they must find are asked of
+    std::fs::create_dir_all(dir.join("rust/gate/crates/checks/src/checks")).unwrap();
     let git = karo_os::spawn::answering(None);
     let fixture = git.clone();
     let given = move |cmd: &std::process::Command, input: &str| {
@@ -104,6 +106,11 @@ fn another_project_is_asked_only_the_scans_it_has_the_reading_for() {
         "docs-mechanism",
         "dry-run-floor",
         "one-root-claude-md",
+        "escape-records",
+        "agent-waves",
+        "derived-quick",
+        "measurement-doc",
+        "rust-readers",
     ];
     let scans: Vec<Scan> = names.iter().map(|name| (*name, red)).collect();
     let asked = || {
@@ -117,13 +124,23 @@ fn another_project_is_asked_only_the_scans_it_has_the_reading_for() {
     put(&dir, "docs/instructions/main-session.md", "");
     put(&dir, ".claude/settings.json", "{\"claudeMdExcludes\": []}");
     assert_eq!(asked(), [names[0], names[1], names[3]]);
+    put(&dir, "rust/guard/session/src/guards/workflow_hooks.rs", "");
+    put(&dir, "rust/gate/crates/measure/src/preflight.rs", "");
+    put(&dir, "tests/hooks/test-make-only-hooks.sh", "");
+    assert_eq!(
+        asked(),
+        [names[0], names[1], names[3], names[5], names[6], names[7], names[8]]
+    );
     let tools = repo("tree-scans-tools");
     put(
         &tools,
         "rust/gate/crates/checks/src/checks/tree_scans.rs",
         "",
     );
-    assert_eq!(both(&scans, &tools).stderr.matches(": wrong\n").count(), 4);
+    assert_eq!(
+        both(&scans, &tools).stderr.matches(": wrong\n").count(),
+        names.len()
+    );
 }
 
 #[test]

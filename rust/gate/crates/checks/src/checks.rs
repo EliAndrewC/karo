@@ -91,6 +91,12 @@ fn without_what_it_reads(name: &str, root: &Path) -> bool {
         "docs-mechanism" => !has("docs/instructions/main-session.md"),
         // the floor is tried on the two dry runs in the tools' own run records, which no other project holds
         "dry-run-floor" => true,
+        // its lists and floors are of the tools' records, and a record it looks for may stand in the tools' code, which no other holds
+        "escape-records" => true,
+        "agent-waves" => !has("rust/guard/session/src/guards/workflow_hooks.rs"),
+        "derived-quick" => !has("rust/gate/crates/measure/src/preflight.rs"),
+        "measurement-doc" => !root.join("rust/gate/crates/measure").is_dir(),
+        "rust-readers" => !has("tests/hooks/test-make-only-hooks.sh"),
         "one-root-claude-md" => !std::fs::read_to_string(root.join(".claude/settings.json"))
             .is_ok_and(|text| text.contains("\"claudeMdExcludes\"")),
         _ => false,
