@@ -101,39 +101,6 @@
     },
     {
       "kind": "looks",
-      "task": "S1000",
-      "rule": "other_hook_asked_why",
-      "figures": {
-        "works": {
-          "by_hand": "the session: rows of feature-approval-hooks at or past one second in the guard log's stop-timing.tsv; 11 from 2026-12-25T06:40Z to 2026-12-26T22:05Z, 2 of them on 2026-12-26, above 5 a day is a miss (a GUESS)"
-        },
-        "unbroken": {
-          "by_hand": "the session: refusals by make guard-log GUARD=feature-approval-hooks EVENT=blocked that call a feature reopened which its push did not reopen; 0 known on 2026-12-26, above 0 is a miss"
-        },
-        "used": {
-          "by_hand": "the session: rows of feature-approval-hooks in stop-timing.tsv at any length; 88 from 2026-12-25T06:40Z to 2026-12-26T22:05Z, below 1 a day is a miss"
-        }
-      }
-    },
-    {
-      "kind": "looks",
-      "task": "S1608",
-      "rule": "stop_under_a_second",
-      "figures": {
-        "works": {
-          "by_hand": "the session: share of a day's runs of the shared wakeup-guard.py stop at or past one second, by durationMs in the hookInfos of the karo sessions' transcripts; 10 of 962 on 2026-12-26, 562 of 1,547 on 2026-12-25, above 5% is a miss (a GUESS)"
-        },
-        "unbroken": {
-          "by_hand": "the session: turns ended here with a wakeup pending that a ScheduleWakeup call outside a loop had set, by the session's transcript; none known on 2026-12-26, above 0 is a miss",
-          "ongoing": true
-        },
-        "used": {
-          "by_hand": "the session: runs of the shared wakeup-guard.py stop in the same hookInfos, each of which looks for the marker first; 962 on 2026-12-26, below 1 a day is a miss: the hook is gone and the marker with it"
-        }
-      }
-    },
-    {
-      "kind": "looks",
       "task": "S2299",
       "rule": "other_hook_asked_why",
       "figures": {

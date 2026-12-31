@@ -6,26 +6,6 @@
     {
       "kind": "event",
       "case": "a filing's merge on staging whose two parents have more than one merge base, or a task line that a filing laid twice"
-    },
-    {
-      "kind": "looks",
-      "task": "S2977",
-      "rule": "end_verified",
-      "figures": {
-        "works": {
-          "by_hand": "ids with a file in both specs/open and specs/closed/standalone-tasks on staging, by git ls-tree; line 0",
-          "no_command": "no make target lists a ref's task files by folder or reads past filings' replies",
-          "ongoing": true
-        },
-        "unbroken": {
-          "by_hand": "filings that failed at reclosed.rs's step, from the session's make file-staged replies; line 0",
-          "no_command": "no make target lists a ref's task files by folder or reads past filings' replies"
-        },
-        "used": {
-          "by_hand": "commits on staging whose subject says `the open file of a closed task taken out`, by git log --grep; above 0 where a copy arose",
-          "no_command": "no make target lists a ref's task files by folder or reads past filings' replies"
-        }
-      }
     }
   ],
   "enforcement": [

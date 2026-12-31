@@ -4,16 +4,6 @@
   "triggers": [
     {"kind": "looks", "task": "S3178", "rule": "load_kept_until_mended", "figures": {"works": {"by_hand": "the look's reader: fixes landed since the task of a fault that load brought out, by their plan sections and reports, that were called done with no reading taken under that load and no `not yet read under load` with its task filed; at least 2 on 2026-12-30 (S2305, S3051), above 0 is a miss, and one found settles it", "no_command": "whether load brought a fault out is told by reading the task", "clock": false}, "unbroken": {"by_hand": "the look's reader: fix tasks since the task whose report ends as not met or stopped for want of a reading under load; 0 on 2026-12-30, before the ask stood, above 0 is a miss", "no_command": "why a builder stopped is told by reading its report", "clock": false}, "used": {"by_hand": "the look's reader: fixes landed since the task whose plan section or report names a reading under load, or says `not yet read under load`; 4 of the 7 in S2697's table on 2026-12-30, below 1 at the third look is a miss", "no_command": "whether the words tell of a reading is told by reading them", "clock": false}}},
     {
-      "kind": "looks",
-      "task": "F530.T20",
-      "rule": "load_kept_until_mended",
-      "figures": {
-        "works": {"by_hand": "the session: of the closed tasks since the landing whose title says `fails now and then`, `red under load`, `on a busy machine` or `flaky`, those whose plan section gives load as the cause and whose section and report name no run under load; 1 known on 2026-12-27, the watchdog called done at 19 MB (RN-255), 0 of 10 titles on 2026-12-31, above 0 is a miss"},
-        "unbroken": {"by_hand": "the session: lines under 'marks and pointers with one half missing' of make note-marks that name lane.md, measurements.md, moves.md or token-efficiency.md of docs/process/question-lists/; 0 on 2026-12-27, above 0 is a miss"},
-        "used": {"by_hand": "the session: tasks filed since the task landed whose answer to question 3 of docs/process/question-lists/aim.md names a reading under load; 0 on 2026-12-27, below 1 at the third look is a miss"}
-      }
-    },
-    {
       "kind": "event",
       "case": "a fault met again after a fix that named its cause, or a limit raised that hid one"
     }

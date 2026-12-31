@@ -3,7 +3,6 @@
   "summary": "Git history is never rewritten: no session rebases, squashes, amends or force-pushes",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "S1231", "rule": "git_however_spelled", "figures": {"works": {"by_hand": "the session: Bash commands in the transcripts since the last look that run git behind a wrapper's option and that the guard read as another program; 0 known today, above 0 is a miss", "ongoing": true}, "unbroken": {"by_hand": "the session: refusals by make guard-log GUARD=repo-safety EVENT=blocked, a suite's own left out, of a command that rewrites nothing, for a wrapper's option or a line after a comment; 0 known today, above 0 is a miss"}, "used": {"by_hand": "the session: Bash commands in the transcripts of two days with a wrapper's clustered or long option and its value; 11 on 2026-12-26, below 1 is a miss"}}},
     {
       "kind": "event",
       "case": "the guard refuses a command that rewrites nothing, as make guard-log GUARD=repo-safety shows"
