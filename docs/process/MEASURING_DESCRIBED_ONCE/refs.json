@@ -236,7 +236,15 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
+      "name": "S2306"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
       "name": "S2706"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
+      "name": "S3010"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
