@@ -55,9 +55,9 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, root.as_deref().or(session.clone_dir()))
 }
 
-// What the session is told, after a call and not before it since a refusal would drop it, of its quiet jobs that failed.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.failed_job_told`
-fn failures(event: &Event, clone: Option<&Path>) -> Vec<Answer> {
+// What the session is told, after a call and not before it since a refusal would drop it, of its quiet jobs that ended.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.failed_job_told`, `COORDINATOR_KEPT_AWAKE.quiet_job`
+fn ended_jobs(event: &Event, clone: Option<&Path>) -> Vec<Answer> {
     // asked first, since it is a look into a folder that is mostly empty, and every session's every call comes here
     let waits = |c: &&Path| untold::waits(&common_of(c));
     let Some(clone) = clone.filter(waits) else {
@@ -86,7 +86,7 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
             let now = karo_os::iso::now() as i64;
             kept::moved(&common_of(clone), &event.input, now);
         }
-        return failures(event, clone);
+        return ended_jobs(event, clone);
     }
     let Some(input) = event.input.get("tool_input").filter(|_| bash) else {
         return Vec::new();

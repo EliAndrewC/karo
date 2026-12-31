@@ -667,7 +667,7 @@
     },
     {
       "file": "rust/guard/session/src/guards/foreground_hooks.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.failed_job_told`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.failed_job_told`, `COORDINATOR_KEPT_AWAKE.quiet_job`"
     },
     {
       "file": "rust/guard/session/src/guards/foreground_hooks/filing.rs",
@@ -819,11 +819,19 @@
     },
     {
       "file": "rust/guard/shared/lane/src/quiet_job.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, `COORDINATOR_KEPT_AWAKE.failed_job_told`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, `COORDINATOR_KEPT_AWAKE.failed_job_told`, `COORDINATOR_KEPT_AWAKE.quiet_job`"
     },
     {
       "file": "rust/guard/shared/lane/src/quiet_job/untold.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.failed_job_told`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/quiet_job/untold.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/quiet_job/untold.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
     },
     {
       "file": "rust/guard/shared/lane/src/respawn.rs",
@@ -1358,6 +1366,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2990"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3026"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2514,6 +2526,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2990"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3026"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -4246,6 +4262,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.failed_job_told"
     },
     {
+      "file": "rust/guard/session/src/guards/foreground_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
+    },
+    {
       "file": "rust/guard/session/src/guards/foreground_hooks/filing.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
     },
@@ -4414,8 +4434,16 @@
       "rule": "COORDINATOR_KEPT_AWAKE.failed_job_told"
     },
     {
+      "file": "rust/guard/shared/lane/src/quiet_job/untold.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
+    },
+    {
       "file": "rust/guard/shared/lane/src/quiet_job/untold/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.failed_job_told"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/quiet_job/untold/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
     },
     {
       "file": "rust/guard/shared/lane/src/respawn.rs",

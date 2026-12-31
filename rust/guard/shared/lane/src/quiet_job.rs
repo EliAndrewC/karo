@@ -43,6 +43,9 @@ pub const RECORDS: [&str; 6] = [
 // How the name of a script opens that holds a filing the session sent as a command of its own: one in which no filing went well has failed.
 pub const FILING: &str = "filing-";
 
+// How the name of a script opens that holds a wait the session sent on the log of a job that files.
+pub const WAIT: &str = "wait-";
+
 // The jobs' directory: each job's record, `<id>.json`, and its output, `<id>.log`.
 #[must_use]
 pub fn dir(common: &Path) -> PathBuf {
@@ -88,8 +91,9 @@ pub enum End<'a> {
 }
 
 // Says the end of the job `id` at `now` in the lane's log and removes its record. The line wakes no one: a job that went well owes nothing,
-// and any other is kept for the session or a helper to take ([`untold`]). Only where it cannot be kept does its line ask.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, `COORDINATOR_KEPT_AWAKE.failed_job_told`
+// and what came of it is told the session at its next call; any other is kept for the session or a helper to take ([`untold`]). Only where a
+// failure cannot be kept does its line ask.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, `COORDINATOR_KEPT_AWAKE.failed_job_told`, `COORDINATOR_KEPT_AWAKE.quiet_job`
 //
 // # Errors
 // The line cannot be written; the record then stays, so that the watchdog says the end.
@@ -128,6 +132,10 @@ pub fn ended(common: &Path, id: &str, what: &str, how: &End, now: &str) -> Resul
         at.display()
     );
     let mut fields = json!({"line": line});
+    if good {
+        // the log below holds the end whether or not its note could be written
+        let _ = untold::well(common, id, what);
+    }
     if good || untold::keep(common, id, what, (how, &line)).is_ok() {
         fields[INFO] = json!(true);
     }

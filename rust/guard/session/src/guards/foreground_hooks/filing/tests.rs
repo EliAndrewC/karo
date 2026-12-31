@@ -168,7 +168,7 @@ fn a_filing_is_run_as_a_quiet_job_whatever_its_token_unless_a_result_stands_besi
     assert!(named, "{line}");
     assert!(told(&first)
         .unwrap()
-        .contains("tell the GM it in your next message"));
+        .contains("Tell the GM the number in your next message"));
     let again = sent("make -s task-add TITLE=x", false);
     assert!(rewritten(&again).is_some() && told(&again).is_none());
     let number = sent(

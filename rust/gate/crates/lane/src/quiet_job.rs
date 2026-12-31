@@ -114,7 +114,7 @@ pub(crate) fn start(
     match started {
         Ok(()) => reply(
             format!(
-                "quiet job started: {what} - a good end wakes nobody, a failure is told you at your next call; its output {}\n",
+                "quiet job started: {what} - its end wakes nobody and is told you at your next call or turn, what it filed or why it failed; its output {}\n",
                 output(common, &id).display()
             ),
             String::new(),

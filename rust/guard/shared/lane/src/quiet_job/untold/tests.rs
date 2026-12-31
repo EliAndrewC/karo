@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::super::{dir, ended, output, script, End};
-use super::{given, laid, named, refusals, say, taken, unsay, waits};
+use super::{given, laid, named, refusals, results, say, taken, unsay, waits};
 use karo_os::tempdir::TempDir;
 
 const NOW: &str = "2026-12-30T06:52:46Z";
@@ -82,4 +82,55 @@ fn the_refusal_s_own_line_is_what_is_told() {
     assert_eq!(refusals(""), "");
     let many = "x: refused 1\nx: refused 2\nx: refused 2\nx: refused 3\nx: refused 4\n";
     assert_eq!(refusals(many), "x: refused 1; x: refused 2; x: refused 3");
+}
+
+// Would catch a filing whose number the session has to open its output for, one told twice or given to a helper, and a wait told beside the job
+// it waited for.
+// Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
+#[test]
+fn what_a_good_job_filed_is_told_once_and_to_the_session_alone() {
+    let d = TempDir::new("untold-well");
+    let ends = |id: &str, out: Option<&str>| {
+        std::fs::create_dir_all(dir(&d)).unwrap();
+        if let Some(out) = out {
+            std::fs::write(output(&d, id), out).unwrap();
+        }
+        ended(&d, id, "files it", &End::Code(Some(0)), NOW).unwrap();
+    };
+    ends(
+        "20261230T1Z-filing-a",
+        Some("task-add: S1 FILED and kept\n"),
+    );
+    assert!(waits(&d) && given(&d).is_empty());
+    let said = taken(&d);
+    assert!(said[0].starts_with("job done: S1 filed (files it; "));
+    assert!(said[0].ends_with("/20261230T1Z-filing-a.log)"), "{said:?}");
+    assert!(taken(&d).is_empty());
+    ends("20261230T1Z-wait-a", Some("task-add: S1 FILED and kept\n"));
+    assert!(!waits(&d));
+    ends("b", None);
+    assert!(taken(&d)[0].starts_with("job done: it printed nothing (files it; "));
+}
+
+// Would catch a number left out or said twice, a refusal read as a filing, and a thing said to be held back that a later filing took. The words
+// are those of the outputs that the session opened on 2026-12-29.
+// Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
+#[test]
+fn the_tasks_filed_and_what_is_held_back_are_what_came_of_it() {
+    let held = "file-staged: held back, not filed: specs/x (the plan gate refuses it)\n";
+    let onto = "file-staged: 2 commit(s) of the clone filed onto refs/heads/staging, a -> b\n";
+    let two = "task-add: S1 FILED and kept - x\ntask-add: 532 T4 filed in specs/y.md\ntask-add: S1 filed in specs/z.md\n";
+    let of = |text: &str| results(text).unwrap_or_default();
+    assert_eq!(of(two), "S1, 532 T4 filed");
+    let told = "held back, not filed: specs/x (the plan gate refuses it)";
+    assert_eq!(
+        of(&format!("{two}{onto}{held}")),
+        format!("S1, 532 T4 filed; {told}")
+    );
+    assert_eq!(of(&format!("{held}{onto}{held}lane: runs\n")), told);
+    let taken = format!("{held}{onto}lane: the runner already runs\n\n");
+    assert!(of(&taken).starts_with("its last line: file-staged: 2 commit(s)"));
+    let refused = "task-add: refused, nothing written - it was filed in S1\n";
+    assert!(of(refused).starts_with("its last line: task-add: refused"));
+    assert!(results("\nlane: runs\n").is_none());
 }

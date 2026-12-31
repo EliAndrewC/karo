@@ -13,11 +13,12 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   builder is done by the runner at the builder's end; one it could not do wakes the session, with why. The last of these is
   taken whatever the report's STATE says, for a task, a repair or a fix-up; the others only where STATE says the builder is done. A light task
   turned back at its hand-in wakes no one. No escape.
-- `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end is such a kept line; a failure, a death or
+- `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end wakes nobody and is told at its next
+  tool call or prompt, with the tasks filed and what was held back, or else the output's last line; a failure, a death or
   a failed filing its script passed over goes by `failed_job_told`. A hook runs the session's filings, hand-ins and landings so, sent in the background or not,
   and a wait on the log of a job that files, sent in the background or in the command that starts the job,
   but one beside another make, a `sleep` with no filing after it, or what it cannot read; so does one that turns out to do more than file.
-  `WAKE_OK="<why>"` keeps the wake of those left out alone: a filing's number stands in the job's output, for the next message, and a step
+  `WAKE_OK="<why>"` keeps the wake of those left out alone: a step
   that needs its result goes into the same command. An alarm, a job whose WHAT= says it wakes or whose script can only fail, is refused: sent in
   the background with that token, its end wakes the session. No escape.
 - `failed_job_told`: a quiet job that failed is told the session at its next tool call or prompt, its refusal's own line first, and is then its

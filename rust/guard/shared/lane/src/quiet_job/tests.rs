@@ -11,35 +11,35 @@ fn process(proc: &Path, pid: u32, args: &[&str]) {
     std::fs::write(at.join("cmdline"), args.join("\0") + "\0").unwrap();
 }
 
-// Would catch a job's end that wakes the session, a failed one kept for nobody, and a record left behind.
+// Would catch a job's end that wakes the session, one that is told to nobody, and a record left behind.
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
-fn a_job_s_end_wakes_no_one_and_a_failed_one_is_kept_to_be_told() {
+fn a_job_s_end_wakes_no_one_and_is_kept_to_be_told() {
     let d = karo_os::tempdir::TempDir::new("quiet-job-ended");
-    for (id, code, kept, says) in [
+    for (id, code, told, says) in [
         (
             "a",
             Some(0),
-            false,
+            "job done: ",
             "quiet job done, nothing owed: file S9 (its output ",
         ),
         (
             "b",
             Some(3),
-            true,
+            "job failed: ",
             "quiet job FAILED (exit 3): file S9 (its output ",
         ),
         (
             "c",
             None,
-            true,
+            "job failed: ",
             "quiet job ENDED WITH NO RESULT, killed perhaps: file S9",
         ),
     ] {
         write(&d, id, "file S9", 41).unwrap();
         ended(&d, id, "file S9", &End::Code(code), NOW).unwrap();
         assert!(!owes(&d));
-        assert_eq!(untold::taken(&d).len(), usize::from(kept), "{id}");
+        assert!(untold::taken(&d)[0].starts_with(told), "{id}");
         let said = take_unread_split(&d);
         assert!(said[0].0.contains(says), "{said:?}");
         assert!(!dir(&d).join(format!("{id}.json")).exists());

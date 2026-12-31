@@ -160,7 +160,8 @@ fn the_job_runs_its_script_keeps_its_output_and_leaves_a_failure_to_be_mended() 
     assert_eq!(run("a", "echo out; echo err >&2\n").code, 0);
     let kept = std::fs::read_to_string(output(&common, "a")).unwrap();
     assert_eq!(kept, "out\nerr\n");
-    assert!(untold::taken(&common).is_empty() && !script(&common, "a").exists());
+    assert!(untold::taken(&common)[0].starts_with("job done: its last line: err (file S9; "));
+    assert!(!script(&common, "a").exists());
     assert_eq!(run("b", "rm -f -- \"$0\"\nexit 3\n").code, 0);
     assert_eq!(untold::taken(&common).len(), 1);
     let left = std::fs::read_to_string(script(&common, "b")).unwrap();

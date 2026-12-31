@@ -148,3 +148,18 @@
 - **Rejected**: `WAKE=1`: a second way to do what `WAKE_OK=` in the background does.
 - **Rejected**: every script that holds an `exit 3`: most say so of a filing that failed.
 - **Reopens**: an alarm that ended as a quiet job, or a sound job refused as one.
+
+## What a quiet job filed is told the session at its next call (2026-12-30, S3026, `quiet_job`)
+
+- **Weighed**: a further attempt after S1532, S2442a, S2570 and S2914, not enough because the rule was too loose: each took a wake away and left the
+  result in the job's output, for the session to fetch. S3099 told it the failures alone. **The cause**: the only word of a good end was a
+  line in the lane's log, "nothing owed", with neither the number nor what was held back.
+- **Measurements**: the second look at S2442a counted three outputs opened. `SnWZZNTE` was read for its task's number, and `AhrqpeiC` held a feature
+  back that its end did not say. The third, `mogZjFQh`, had failed, and S3099 has told such ones since.
+- **Taken**: the note S3099 made for a failure, for a good end too: the tasks filed and what the last `file-staged` held back, or the output's last line
+  where it names neither. It is told at the next call or prompt, opens no turn, and goes to no helper.
+- **Taken**: every quiet job, not those named `filing-` alone: the session sends its own scripts to file as well. A wait the hook ran
+  apart is left out, since the job it waited for is told.
+- **Rejected**: the wake given back to a filing whose number is wanted: S2570 counted 18 of 19 such turns that only asked how it had gone.
+- **Rejected**: the number noted by the job's stand-in for `make`: it sees the exit code and not the output, and would have to stand in its way.
+- **Reopens**: a good end's output that the session still opened to go on, or a result told that was not so.

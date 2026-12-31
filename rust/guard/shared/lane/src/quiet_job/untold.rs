@@ -8,12 +8,16 @@
 // Before this a helper took every failure, and the session heard of none: on 2026-12-30 it told the GM that a refused filing was made, and
 // it refiled three beside the helper.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.failed_job_told`
+//
+// A job that went well is told the session too, at the same call or prompt and by the same notes ([`well`]): the numbers its filings gave and
+// what they held back. Till then these stood in its output alone, and on 2026-12-29 the session opened two such outputs before it could go on.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{dir, output, End};
+use super::{dir, output, End, WAIT};
 
 // A failure nobody has, one given to a helper whose ask is not laid yet, and a line the session is to be told.
 const FAILED: &str = "failed";
@@ -67,6 +71,58 @@ fn refusals(text: &str) -> String {
     said.join("; ")
 }
 
+// What came of the filings in the job's output `text`: the tasks filed and what the last `file-staged` held back; with neither, its last
+// line, since a script that hides its makes' words prints what its writer wants to know. None where it printed nothing.
+fn results(text: &str) -> Option<String> {
+    let mut filed: Vec<&str> = Vec::new();
+    let mut held = None;
+    let mut last = None;
+    for line in text.lines().map(str::trim) {
+        // the words of `task_add` and `file_staged` in the gate; what is held back is said after the line of the filing it is of
+        if let Some(said) = line.strip_prefix("task-add: ") {
+            let ends = [" FILED", " filed in "];
+            let id = ends.iter().find_map(|end| Some(said.split_once(end)?.0));
+            let id = id.filter(|id| id.split(' ').count() <= 2 && !filed.contains(id));
+            filed.extend(id);
+        } else if let Some(said) = line.strip_prefix("file-staged: ") {
+            if said.starts_with("held back, not filed") {
+                held = Some(said);
+            } else if said.contains(" filed onto refs/") {
+                held = None;
+            }
+        }
+        if !line.is_empty() && !line.starts_with("lane: ") {
+            last = Some(line);
+        }
+    }
+    let short = |l: &str| l.chars().take(SHOWN).collect::<String>();
+    let filed = (!filed.is_empty()).then(|| format!("{} filed", filed.join(", ")));
+    let said: Vec<String> = filed.into_iter().chain(held.map(short)).collect();
+    if said.is_empty() {
+        return last.map(|l| format!("its last line: {}", short(l)));
+    }
+    Some(said.join("; "))
+}
+
+// Has the session told that the job `id`, `what` it does, went well, and what came of it. A wait that the hook ran apart is not told: the job
+// it waited for is.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
+pub(super) fn well(common: &Path, id: &str, what: &str) -> std::io::Result<()> {
+    // an id is the time its job began and its script's name
+    let name = id.split_once('-').map_or(id, |(_, name)| name);
+    if name.starts_with(WAIT) {
+        return Ok(());
+    }
+    let log = output(common, id);
+    let out = std::fs::read(&log).unwrap_or_default();
+    let came = results(&String::from_utf8_lossy(&out));
+    let came = came.unwrap_or_else(|| "it printed nothing".to_owned());
+    let text = format!("job done: {came} ({what}; {})", log.display());
+    let to = at(common, id, SAY);
+    std::fs::create_dir_all(to.with_file_name(""))?;
+    karo_os::file_swap::put(&to, text.as_bytes())
+}
+
 // Keeps the end `how` of the job `id`, `what` it does, which the lane's log says in `line`. One that made its filings and more has not failed,
 // but somebody is to read what came of the rest, so it is kept too, and told as what it is.
 pub(super) fn keep(
@@ -102,8 +158,8 @@ pub fn waits(common: &Path) -> bool {
     [FAILED, SAY].iter().any(|k| !ids(common, k).is_empty())
 }
 
-// What the session is told now, a line a job, each once: a failure it takes on by hearing of it, a helper at work on one, and what a
-// helper did.
+// What the session is told now, a line a job, each once: a failure it takes on by hearing of it, a helper at work on one, what a
+// helper did, and what came of a job that went well.
 #[must_use]
 pub fn taken(common: &Path) -> Vec<String> {
     let mut out = Vec::new();
