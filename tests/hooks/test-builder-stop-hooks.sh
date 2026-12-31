@@ -19,6 +19,8 @@ mkdir -p "$C/.git" "$C/.claude/agents" "$C/specs/open/features/451-x" "$C/script
 printf 'agent\n' > "$C/.claude/agents/spec-fidelity.md"
 printf -- '- [ ] T84 the stop\n' > "$C/specs/open/features/451-x/tasks.md" && task_files "$C/specs/open/features/451-x"
 printf '{"feature": "451-x", "task": "T84"}\n' > "$C/.git/task-starts.jsonl"
+# for a tool built before 534 T02, which promotion runs the suites on: without it such a tool reads develop-to-main and asks no review (534 T05 takes it out)
+mkdir -p "$C/.settings" && printf '[review-tier]\nstate = "builder"\n' > "$C/.settings/switches.toml"
 : > "$S"; : > "$OWN"
 printf '{"agentType":"general-purpose","description":"451 T84: the stop","spawnDepth":1}\n' > "${OWN%.jsonl}.meta.json"
 gate() {  # gate <exit> <text>: the stand-in gate's answer, its text kept in a file so its backticks are never run
