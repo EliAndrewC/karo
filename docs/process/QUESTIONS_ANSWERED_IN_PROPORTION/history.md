@@ -143,3 +143,13 @@
 - **Rejected**: the question left out for such a change: nobody would then name who reads the gain.
 - **Rejected**: the same line on question 6 of `measurements.md`: that list went deeper for nothing in 5 of 103 answers, in all its questions.
 - **Reopens**: `not shown yet` written where a count could be had in the tree, or with no look that reads it.
+
+## A comparison told to the GM in a message is asked question 6 as well (2026-12-30, S3173, `small_work_asked_less`)
+
+- **Weighed**: a further attempt after 530 T14, not enough because a question was missing: a figure in a message was asked question 3 alone, which
+  looks at one figure and never at two. **The cause**: a message belongs to no task, so only what its own rule names is asked of it.
+- **Taken**: question 6 as well, of a comparison or a forecast alone. The GM accepted one question for a message on 2026-12-22, not ten;
+  a single figure is still asked one, and the two corrections since (rows 2 and 72 of `make question-misses`) are what a second is for.
+- **Rejected**: question 6 of every figure: with nothing beside it there is nothing to answer.
+- **Rejected**: its words put into question 3: every measurement would answer them twice.
+- **Reopens**: messages to the GM found held up by the question, or a third such correction.

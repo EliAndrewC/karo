@@ -150,3 +150,16 @@
 - **Rejected**: reminders forbidden: `make owe` keeps one where something is left to decide then, and question 4's deeper look asks for that reason.
 - **Rejected**: a hook that refuses a hold with no end: `make pool-hold` already does (527 T63), but for `ON=session`, which the session chooses.
 - **Reopens**: a later row of `make question-misses` that names question 4 for something the session was left to remember.
+
+## Two things set side by side in a message are asked if they are alike (2026-12-30, S3173, `correction_names_question`)
+
+- **Weighed**: a first attempt at rows 2 and 72 of `make question-misses`: a comparison told to the GM in a message, where question 6 of the
+  Measurement list was never asked. S2116 looked at that question for row 7 and left it as it was. **The cause**: a list goes with a task, and a
+  message has none; of such a figure question 3 alone was asked.
+- **Taken**: `correction_names_question` served: a comparison in a message, a forecast too, is asked question 6 before it is sent, by the list and by a
+  line in `docs/instructions/main-session.md`, which the session reads.
+- **Taken**: the question's words name what the two rows had: what each side counts, from when to when, what it leaves out, whether it is a
+  guess, and whether the way we work changed. Tried on paper in `docs/process/question-lists/measurements-tried.md`: caught 2 of 2, stopped 0 of 1.
+- **Rejected**: the question's words alone: they asked already what else had changed, and nobody read them as either message was written.
+- **Rejected**: a model reading each message for a comparison: S2164 found a hook on figures held 17 messages of 50, 2 of them rightly.
+- **Reopens**: a later row of `make question-misses` that names question 6 for a comparison told in a message: then words do not hold it.

@@ -73,6 +73,10 @@ Models read each message once it is sent, and one that misses these wakes you (`
 - A time you call a goal, or reasonable, for a step or a task stands beside its sum, here and in what you file: each thing the work must read, start,
   compute or write, with its size or count and its rate (`docs/process/question-lists/speed-ups.md`, question 12). Today's steps trimmed and added up are no sum,
   nor is a time the GM said they expect: quote that as theirs. With no sum yet, name no time and say what is missing.
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
+- Before you set two things side by side, a plan or a forecast too ("it would take longer"), answer question 6 of
+  `docs/process/question-lists/measurements.md`: do both count the same thing, from the same start to the same end, with the way we work
+  unchanged between them? A guess is called one. Not alike: compare the part that is, or call neither the better or the longer.
 
 <!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about -->
 A table, list or page you show them has no line they must ask about: one thing a line, clear to a reader who does not know our processes, no figure

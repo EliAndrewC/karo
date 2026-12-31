@@ -5,7 +5,7 @@ task-add` writes its questions into each new task of the type Measurement (S1089
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are eleven questions. The first two are asked before the work starts, because the answer may be not to do
-it. The eleventh came after the sign-off (S1546). Past cases, and questions left out: [measurements-tried.md](measurements-tried.md).
+it. The eleventh came after the sign-off (S1546). Past cases, questions left out, what the GM settled: [measurements-tried.md](measurements-tried.md).
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. A review
@@ -32,8 +32,9 @@ answers what one figure does, and its builder stays on the session's model where
 **A quick count** answers questions 1, 3, 4 and 10 alone, and 11 as well where it reports a cost (`SORT="quick count: 11"`). It is one
 figure, with nothing compared and no tool made or changed.
 
-**A figure the session tells the GM in a message** belongs to no task, and is asked one question, 3: does the name still say what was
-counted, and is the number measured or a guess?
+**A figure the session tells the GM in a message** belongs to no task, and is asked question 3: does the name still say what was
+counted, and is the number measured or a guess? **Two things set side by side there**, a forecast ("it would take longer") too,
+are asked question 6 as well.
 
 **A trial or a count only proposed**, in a message, a plan or a filing, is first asked the opening of question 1: is the change guess and
 check? Then propose the change instead.
@@ -126,18 +127,20 @@ check? Then propose the change instead.
 
 ## 6. Are the two things compared alike?
 
-- **SETTLED BY**: one line for each side: what its minutes hold up, the size of the work, how much else was running, which model did
-  it, and, for a time, the processor and disk load it was taken under (`make measure-compare` and `make how-sure` print both). One line on what else changed between the two (`make how-sure` lists the settings that moved).
+- **SETTLED BY**: one line for each side: what it counts, from which moment to which, what it leaves out, and whether it is measured or
+  a guess; what its minutes hold up, the size of the work, how much else was running, which model did it, and, for a time, the processor
+  and disk load it was taken under (`make measure-compare` and `make how-sure` print both). One line on what else changed between the
+  two, or within one, the way we work included (`make how-sure` lists the settings that moved).
 - **DEEPER WHEN**: the two lines differ. Then compare only the cases that are alike, or try both ways by turns or at random. If neither can be
-  done, say so, and do not rest the decision on it. Only where the decision would be costly to undo, one other agent is asked:
-  what else could explain this difference?
+  done, say so, call neither side the better or the longer, and do not rest the decision on it. Only where that would be costly to undo,
+  one other agent is asked: what else could explain this difference?
 - **What happened**: minutes that held up the next task were set against minutes that held up nothing. A good change was nearly
-  dropped.
-- **It would have caught**: that comparison.
-- **From**: RN-008, RN-013, RN-016, RN-036, RN-037, RN-040, RN-048, RN-075, RN-076, RN-080, RN-106, RN-110, RN-145, RN-147, RN-148,
-  RN-150, RN-152, RN-153, RN-159, RN-165; reversed: check-tier-checks, likeness-test-bands. Answers RN-008. Answers RN-013.
-  Answers RN-016. Answers RN-036. Answers RN-037. Answers RN-040. Answers RN-041. Answers RN-075. Answers RN-080. Answers RN-145.
-  Answers RN-165.
+  dropped. Two more, in messages, are on the page of past cases.
+- **It would have caught**: all three.
+- **From**: rows 2 and 72 of `make question-misses` (S3173); RN-008, RN-013, RN-016, RN-036, RN-037, RN-040, RN-048, RN-075, RN-076,
+  RN-080, RN-106, RN-110, RN-145, RN-147, RN-148, RN-150, RN-152, RN-153, RN-159, RN-165; reversed: check-tier-checks,
+  likeness-test-bands. Answers RN-008. Answers RN-013. Answers RN-016. Answers RN-036. Answers RN-037. Answers RN-040. Answers RN-041.
+  Answers RN-075. Answers RN-080. Answers RN-145. Answers RN-165.
 
 ## 7. Is every number measured, or is one a guess?
 
@@ -222,11 +225,3 @@ S1104 nobody is asked both. The GM signed this off on 2026-12-22:
   review is owed.
 - **For other work that changes no code**, such as a written rule, the checklist stays.
 - **A measurement that changes code**, as a new reporting tool does, keeps its plan review and answers this list as well.
-
-# What the GM settled
-
-On 2026-12-22 he accepted the draft, and left the rest to us:
-
-1. **Question 3 is also asked of a figure the session tells him in a message.** Since 2026-12-27
-   its answer also says whether the number was measured (530 T14, RN-060).
-2. **A new or changed tool is run on a small case whose answer is already known** (question 9).

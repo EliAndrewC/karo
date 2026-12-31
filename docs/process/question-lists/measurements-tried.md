@@ -74,3 +74,24 @@ joined where they ask nearly the same thing. Two are not:
 
 Question 10 also carries one asked of every type, "is it what was asked for?", because the filing checklist already asks it here. The
 others of that kind are not repeated.
+
+# Question 6 tried on two comparisons told in a message (2026-12-30, S3173)
+
+Rows 2 and 72 of `make question-misses`. Question 6 was asked of neither: both stood in a message, which was asked question 3 alone. Each
+was gone through on paper with the new words, and so was one comparison that nobody corrected.
+
+| Case | Would the new words have stopped it? |
+|---|---|
+| **Row 2**, today's builder and promotion times beside the past week's | **Yes**: the way of working had changed within the week, so only its latest days are like today. The GM asked for yesterday. |
+| **Row 72**, the GM's design for a red promotion, which "would probably take longer" | **Yes**: 25 to 30 minutes, a guess, until a whole batch is through, beside 15 to 16 measured until anything at all is. Neither may be called longer. |
+| **S3170**, the finished tasks weighed under an old bar and a new one | Not stopped, rightly: the same tasks and hours on both sides, both counted. |
+
+# What the GM settled
+
+On 2026-12-22 the GM accepted what the draft of the list suggested, and left the rest to us:
+
+1. **Question 3 is also asked of a figure the session tells them in a message.** It is one question there, not ten. Since 2026-12-27 its
+   answer also says whether the number was measured (530 T14, RN-060). That a comparison there is asked question 6 too is ours (S3173).
+2. **A new or changed tool is run on a small case whose answer is already known** (question 9). Other measurements are not asked it.
+3. **A quick count answers 1, 3, 4 and 10 alone**, which already hold the filing checklist's four items. The draft had no suggestion
+   here, and this is the lighter way. The first twenty tasks that carry a list will show whether it is enough.

@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->"
+    },
+    {
       "file": "docs/process/question-lists/aim.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers -->"
     },
@@ -252,6 +256,7 @@
     ".claude/agents/spec-fidelity.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/builder/fix.md",
+    "docs/instructions/main-session.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -261,6 +266,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -502,6 +508,14 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S3097"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S3173"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "530 T14"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
@@ -1406,8 +1420,16 @@
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/CLAUDE.md",
