@@ -425,3 +425,14 @@ fn a_standstill_past_its_helper_s_time_wakes_the_session_and_keeps_the_gm_s_news
     let news = karo_lane::owed_due::news::untold(w.dir.path());
     assert_eq!((news.len(), &news[0].1["gm"]), (1, &json!("work waits")));
 }
+
+// Would catch the line that the work has run out given to a helper, who cannot judge the GM's goals, or the lines beside it lost.
+// Asserts POOL_TREES_KEPT_BUSY.out_of_work_checked.
+#[test]
+fn out_of_work_wakes_the_session_and_the_lines_beside_it_go_to_a_helper() {
+    let w = World::new("desk-out-of-work");
+    let both = "lane: T1 ended - file it\nlane: out of work - no builder is at work";
+    let woke = w.step(10.0, vec![finding(find::LANE, both)]);
+    assert_eq!(woke, ["lane: out of work - no builder is at work"]);
+    assert!(w.prompts.borrow()[0].ends_with("lane: T1 ended - file it"));
+}

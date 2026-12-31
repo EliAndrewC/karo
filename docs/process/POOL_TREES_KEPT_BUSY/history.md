@@ -162,3 +162,19 @@
 - **Rejected**: a dotted module name read as its package: in prose it looks like a file's name or a sentence's end.
 - **Measurements**: `measurements/2026-12-31/s3263-one-package/starts.py`.
 - **Reopens**: two builders on one package at once, or a task held back by a path to no code of a package at the top.
+
+## Out of work, the session is told once and checks each goal of the GM's (2026-12-31, S3310, `out_of_work_checked`)
+
+- **Weighed**: a further attempt after 489 T73, S2605 and 531 T02, not enough because the rule was too loose: the lines of the first two told that work
+  ran short, as news for the GM, and asked for no check; the third left a designation's empty places unsaid. Its trouble, wakes over places meant to be empty,
+  stays away since the line comes once, as the GM asked with a designation standing. The GM: "you should get signaled by the watchdog not constantly, but even just one time". **The cause**: nothing on disk held
+  what the work was for, so an empty queue read as work done.
+- **Taken**: a line to the session itself, past the desk, that names a checklist; the goals in a file of their own; `designated_short_said` and
+  `dry_list_said` wait for the check where it is owed, and end with what it found.
+- **Rejected**: the goals in the designated work's record: it ends with the week, and `WORK=` sets it anew. `make designate GOAL=` as their home:
+  its words are what tasks are searched by.
+- **Rejected**: a part said again after every filling of the places: 12 wakes from 04:52Z to 15:25Z on 2026-12-31, against two by the rule as taken.
+- **Rejected**: those two held whenever no check was answered: with some tasks to start, but fewer than the places, none is asked for, and the GM would
+  hear nothing. S2605's notice before a place stands empty goes at once as before.
+- **Measurements**: `measurements/2026-12-31/s3310-out-of-work/results.md`.
+- **Reopens**: a goal found unreached by the GM with nothing at work, or more than one wake with no builder started between.

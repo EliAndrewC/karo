@@ -606,6 +606,8 @@ fn back(common: &Path, word: &str) -> Vec<String> {
 pub mod category;
 // the work the GM designates while usage is short
 pub mod designate;
+// the goals the GM set, and the check of them when the work runs out
+pub mod goals;
 // the holds past their end, said by make builder-next
 pub(crate) mod ended;
 // the tree a task just held still holds, and how its builder is stopped

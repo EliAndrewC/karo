@@ -645,6 +645,8 @@ fn handed(
     }
     // a listed or designated task the brief refuses as built, passed over by the walk, is said once
     made.extend(built::said(common, now, !made.is_empty()));
+    // first, since the notices for the GM wait for the check it asks; a sweep of one start too, the only one the other project worked has
+    made.extend(spent::said(common, now, (&filled.why, filled.open), keyed));
     // what is left to start is read once the free trees are filled
     made.extend(dry::said(
         common,
@@ -744,6 +746,8 @@ pub mod dry;
 mod never;
 // the designated work running short, and a later task that serves its goal
 pub mod short;
+// out of work, said to the session once with the check of the goals it owes
+pub mod spent;
 // a builder that stopped before building, its task held off
 pub mod early;
 // the builders' places a sweep left empty, and why

@@ -90,6 +90,14 @@ designate: export DESIGNATE_GOAL = $(GOAL)
 designate: export DESIGNATE_LEAVE = $(LEAVE)
 designate:      ## [project] ONLY THE DESIGNATED WORK IS HANDED OUT, while usage is short (531): the tasks and whole features named, what they wait on, every repair, every new [blocking] filing and the follow-ups of these; everything else is passed over, no hold written. LAST= names work for the end, ADD= and DROP= change the set (a task under way finishes; DROP= of it once more takes it off), GOAL="token savings" prints every open task whose type, title or token line serves it, with whether it can start, to take (ADD=) or leave with why (LEAVE="S1 S2: <why>; S3: <why>"), a later one named to the session once, GOAL=none ends it, GM="<his words>" lifts the hold of each task named by itself, CLEAR=1 ends it, and the week's usage reset does; no argument lists it, each member with why. Lifts no pause; refused beside a run list (make pool-run)   [WORK="530 503 S2117"] [ADD=] [LAST=] [DROP=] [GOAL=] [LEAVE=] [GM=] [CLEAR=1]
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" designate
+# PROCESS: `POOL_TREES_KEPT_BUSY.out_of_work_checked`
+goals: export GOALS_GOAL = $(GOAL)
+goals: export GOALS_BY = $(BY)
+goals: export GOALS_SEEN = $(SEEN)
+goals: export GOALS_DROP = $(DROP)
+goals: export GOALS_ANSWER = $(ANSWER)
+goals:          ## [project] THE GM'S GOALS, in their own words, each with what serves it and how one sees that it is reached, kept outside git until reached or withdrawn; no argument prints of each its open tasks by what keeps them, and what those wait on to the end. The check when the work runs out goes by docs/process/question-lists/out-of-work.md; ANSWER= writes it down, and lets the notice that work runs short go to the GM   [GOAL="<words>" SEEN="<how>" [BY="532 S2117"]] [DROP=<n>] [ANSWER="1: reached, <what was seen>; 2: open, <what it needs>"]
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" goals
 prioritize: export PRIORITIZE_T = $(T)
 prioritize: export PRIORITIZE_F = $(or $(F),$(SPECIFY_FEATURE))
 prioritize: export PRIORITIZE_CLEAR = $(CLEAR)

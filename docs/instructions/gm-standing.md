@@ -44,7 +44,7 @@ rest is the session's account. A direction a rule holds names the rule instead. 
 - Priority: what the GM calls out goes to the front, behind only showstoppers and owed repairs. Status line bugs "should be high priority and done today … right below showstoppers".
 - Trials: 10 good samples are enough, about 20 at most. A review stays if it finds something serious in 5% or more, or edge cases in 20% or more.
 - Big work has its price told before it starts. All agents and builders low effort, the main session medium. Test fixes, moves, renames and small tooling changes go to Sonnet.
-- Goals: "finish the karo split (feature 532) / implement priority scheduling for the scheduler / get validation working again (feature 534) / make it possible to do Python work / do the followups from a bunch of our standalone tasks" (priority scheduling is done).
+- Goals: "finish the karo split (feature 532) / implement priority scheduling for the scheduler / get validation working again (feature 534) / make it possible to do Python work / do the followups from a bunch of our standalone tasks" (priority scheduling is done). `make goals` keeps them, each with what serves it; when the work runs out they are checked by `docs/process/question-lists/out-of-work.md`.
 
 ## Writing to the GM
 

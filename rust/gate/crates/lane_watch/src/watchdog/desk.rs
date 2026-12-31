@@ -17,7 +17,8 @@
 //   the wake's own line is written ([`told`]).
 // - An ask no helper answered wakes the session as it stands: none could be started, or it died, said nothing or passed [`BOUND_S`].
 //
-// All of it is on disk, so a watchdog that ends leaves the desk to the next. What cannot wait skips it ([`AT_ONCE`]).
+// All of it is on disk, so a watchdog that ends leaves the desk to the next. What cannot wait skips it ([`AT_ONCE`]), and so does the line
+// that the work has run out ([`out_of_work_apart`]).
 //
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 
@@ -36,6 +37,7 @@ use super::progress::stuck;
 use super::{record, reply, stamp, Finding};
 use crate::dispatch;
 use crate::dispatch::run::restart::{agent_command, At};
+use crate::dispatch::run::spent::OPENS as OUT_OF_WORK;
 
 // The log's line of a helper's end: its asks and its report.
 pub const EVENT: &str = "desk";
@@ -348,14 +350,35 @@ fn laid(log: &[Value], now: f64, f: &Finding) -> bool {
     f.kind != super::find::LANE && found.any(same)
 }
 
+// The finding `f` with the line that the work has run out, if it holds one, in a finding of its own: what is left of each goal is the
+// session's to judge, so that line skips the desk.
+// PROCESS: `POOL_TREES_KEPT_BUSY.out_of_work_checked`
+fn out_of_work_apart(f: Finding) -> Vec<Finding> {
+    if f.kind != super::find::LANE {
+        return vec![f];
+    }
+    let (out, rest): (Vec<&str>, Vec<&str>) =
+        f.line.lines().partition(|l| l.starts_with(OUT_OF_WORK));
+    let of = |lines: Vec<&str>| {
+        (!lines.is_empty()).then(|| Finding {
+            kind: f.kind,
+            line: lines.join("\n"),
+            evidence: json!({"lines": lines.len()}),
+        })
+    };
+    [of(out), of(rest)].into_iter().flatten().collect()
+}
+
 // One step of the desk at `now`: `found`, what holds now, laid on it but for what cannot wait and a stall too young ([`settle::stood`]), each
 // helper's end read and one started on what is new. What wakes the session, which [`told`] forgets once it is said.
 //
 // # Errors
 // The desk or the watchdog's log cannot be written.
 pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, String> {
-    let (mut out, mut asks): (Vec<_>, Vec<_>) =
-        found.into_iter().partition(|f| AT_ONCE.contains(&f.kind));
+    let (mut out, mut asks): (Vec<_>, Vec<_>) = found
+        .into_iter()
+        .flat_map(out_of_work_apart)
+        .partition(|f| AT_ONCE.contains(&f.kind) || f.line.starts_with(OUT_OF_WORK));
     // on the list before the wake, which names the news too: one who thinks it can wait would else be the only one to know
     for news in out.iter().filter_map(|f| f.evidence[stuck::GM].as_str()) {
         owed_due::news::keep(d.common, owed_due::news::secs(now), news, true)?;

@@ -40,6 +40,7 @@ karo_hooks = { path = "../../../guard/shared/hooks" }
 karo_lane = { path = "../../../guard/shared/lane" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 karo_queue = { path = "../../../guard/shared/queue" }
+serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

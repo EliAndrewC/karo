@@ -66,18 +66,19 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
 - **`pause_silences`: a run the GM stopped has no free tree to fill.** Filings go back to the ranking at its end. `make pool-hold
   FILINGS=on` holds each filing the same way while handouts still run, with no pause. A pause set for the weekly soft cap
   (`SOFT_CAP=1`) records its account, figure and week's end, and lifts once the cap is above the figure or the week is over, said once at a Stop;
-  the GM's own pause never lifts itself (unexplained: the source names only the soft cap's pause).
+  the GM's own pause never lifts itself (unexplained).
 - **`soft_cap_starts_nothing`: the runner's builders are headless and read no usage of their own**, so nothing else holds them to it.
   It is 90% of the account's weekly usage unless `~/.claude/usage-cap/caps.json` sets another figure or turns it off: a
   default of the GM's own usage hook, for which no source gives a basis. The GM set what goes on under it. Any session's newest live
   reading counts, all on one login. The pause is written once a week for a list, account and cap, so one lifted is not
   written again. A task the GM names passes the cap.
 - **`designated_only`: with usage short, only what the GM named and what comes of it is worked.** Without it a chosen set meant
-  "putting everything ELSE on hold" (2026-12-27), each hold to be lifted again by hand. The set follows waits and follow-ups because a named
+  "putting everything ELSE on hold" (2026-12-27), lifted again by hand. The set follows waits and follow-ups because a named
   task cannot land without them, and ends at the reset because the shortage does. `GM=` is asked for a hold since the command cannot tell whose
   choice a name is.
 - **`designated_for_a_goal`, `designated_short_said`: named from titles, a set missed ten tasks that served its goal, and empty places went
   unsaid** (2026-12-28). A task too many is left out with a word; one missed is never seen. Said once a set: a wake costs the usage being saved.
+- **`out_of_work_checked`: an empty queue does not show that the work is done** (`history.md`, 2026-12-31), and the session, not its helper, judges that.
 - **`run_list`: a chosen set is worked in the GM's order without pausing the pool and briefing each task by hand.** A listed
   task is named whatever the ranking puts first. An owed lane repair goes first, its task listed or not: it is the lane's own work, never the
   list's to confine. Setting a list lifts a standing pause, kept with the run for `make pool-run CLEAR=1` to put back. The session's own
@@ -94,15 +95,14 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   pool-resume`; the runner says it twice, on `develop` as a wake asking for the next list and on main as information that wakes no one, and
   a list set again before it lands keeps that landing's saying owed.
 - **`refused_task_carried`: a task refused for a passing want, such as memory, and left off the next list would never be briefed again.**
-  Setting a list again is no choice to drop what was refused. That it is carried, not only named, is unmeasured.
+  Setting a list again drops nothing refused. That it is carried, not only named, is unmeasured.
 - **`day_held_at_filing`: a day said in words alone holds nothing**, and its builder can only stop.
 - **`dry_list_said`: only the GM lifts his hold**, so the line comes while he may still be there to ask. A task held back after a refused
   brief counts as one to start, since its refusal clears by itself. Light tasks and light trees are
-  left out, since neither has to do with a Rust tree standing free; nothing says the light set is dry.
+  left out: neither fills a Rust tree; nothing says the light set is dry.
 - **`too_early_held_off`: briefed again at once, the next builder stops for the same reason.** Four hours is long beside the minutes
   between two briefs, short beside a day's wait. `already built` is no such stop.
-  A change to the task may have mended its reason.
-  A later builder's own end says what holds the task then, so the earlier one's word is spent.
+  A change to the task may have mended its reason, and a later builder's end says what holds it then.
   Built work that waits is the same case: the next builder can only wait too, in a builder's place, and uses up a try.
   A lane repair is never held off; no source gives its reason.
 - **`oversized_set_aside`: left the pick, it is refused at every brief, and each task below it as a departure from it.** A `fix` whose

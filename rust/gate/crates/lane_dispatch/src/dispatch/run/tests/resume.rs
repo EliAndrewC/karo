@@ -120,11 +120,15 @@ fn swept(h: &Held) -> Vec<Value> {
 // The lines that wake, except the line that the list is running dry, which a world that frees its one tree earns beside its
 // builder's end.
 fn woke(common: &Path) -> Vec<String> {
-    take_unread_split(common)
-        .into_iter()
-        .filter(|(l, info)| !info && !l.contains("is running dry"))
-        .map(|(l, _)| l)
-        .collect()
+    let all = told(common).into_iter();
+    all.filter(|(_, info)| !info).map(|(l, _)| l).collect()
+}
+
+// Every line said since the last ask, but that places stand empty beside the builder (`run/spent.rs`), which each of these clones is told.
+fn told(common: &Path) -> Vec<(String, bool)> {
+    let mut all = take_unread_split(common);
+    all.retain(|(l, _)| !l.starts_with(super::super::spent::OPENS));
+    all
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -184,7 +188,7 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
     let ends = moves_named(&h.common, ENDED);
     assert_eq!(ends.len(), 1);
     // nor is it left unread: its handoff is the next builder's to read
-    assert_eq!(take_unread_split(&h.common), []);
+    assert!(told(&h.common).is_empty());
     let said = log::read(&h.common)
         .to_vec()
         .into_iter()
@@ -214,7 +218,7 @@ fn an_end_that_left_its_handoff_and_no_report_stands_in_the_log_alone() {
     std::fs::write(&handoff, "what is built\n").unwrap();
     let _ = swept(&h);
     assert_eq!(moves_named(&h.common, DISPATCHED).len(), 2);
-    assert_eq!(take_unread_split(&h.common), []);
+    assert!(told(&h.common).is_empty());
     let lines = log::read(&h.common).to_vec();
     let said = lines.iter().find(|l| l["event"] == "owed").unwrap();
     let line = said["line"].as_str().unwrap();

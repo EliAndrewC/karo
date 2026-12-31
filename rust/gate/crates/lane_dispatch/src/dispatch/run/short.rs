@@ -2,9 +2,10 @@
 // THE DESIGNATED WORK RUNNING SHORT, AND A LATER TASK THAT SERVES ITS GOAL, each said once in an `owed` line that wakes the session.
 //
 // SHORT: fewer of the designated tasks could be started than there are builders, so that places will stand empty as those at work end. It is
-// said before one does, once for each set of names (`make designate WORK=`, `ADD=`, `DROP=`, `LAST=`): what comes in by itself, a follow-up or a
-// wait, or goes by being done, is no new set, or each end would wake. The line names the tasks that serve the goal and are neither taken nor
-// left out. On 2026-12-28 two places of four stood empty with nothing but a `run-places` line on the log.
+// news for the GM. Where the session owes a check of their goals, it waits for the answer and ends with it ([`super::spent`]); where none is
+// owed it goes at once, so the GM hears before a place stands empty. It is said once for each set of names (`make designate WORK=`, `ADD=`, `DROP=`, `LAST=`): what comes in by
+// itself, a follow-up or a wait, or goes by being done, is no new set, or each end would wake. The line names the tasks that serve the goal
+// and are neither taken nor left out. On 2026-12-28 two places of four stood empty with nothing but a `run-places` line on the log.
 //
 // A LATER TASK: one that serves the goal (`policy::goal`) and was in no list the session was shown. A follow-up of a designated task is in the
 // set already and is not named.
@@ -19,6 +20,7 @@ use karo_queue::builder_queue::policy::goal::{open_to, serving, Serving};
 use karo_queue::handout::idle::outside::designated_over;
 use serde_json::{json, Value};
 
+use super::spent::Check;
 use super::{dry, never, said_once, WHY};
 use crate::{log, moves};
 
@@ -53,9 +55,15 @@ pub fn said(common: &Path, now: &str, (lights, keyed): (usize, bool), moved: boo
     let slots = builders(Some(&clone));
     let mut made = Vec::new();
     // the end of the whole set is said by `super::landing`
-    if !told && startable < slots && !set.members.is_empty() {
+    let short = !told && startable < slots && !set.members.is_empty();
+    let check = short.then(|| super::spent::check(common, &clone, &r));
+    if let Some(check) = check.filter(|c| *c != Check::Owed) {
+        let found = match check {
+            Check::Found(found) => format!(". {found}"),
+            _ => String::new(),
+        };
         let line = format!(
-            "lane: {}the designated work runs short - {startable} task(s) of it can start for {slots} builders, so places will stand empty; {}",
+            "lane: {}the designated work runs short - {startable} task(s) of it can start for {slots} builders, so places will stand empty; {}{found}",
             never::first(&clone),
             offered(d.goal.as_ref(), &open)
         );

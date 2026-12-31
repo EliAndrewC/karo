@@ -4,6 +4,8 @@
 // nobody told that the list has nothing left for them. The line also says how many open tasks could take a free tree but for the
 // GM's hold (`make pool-hold`). Only he lifts a hold, so the line wakes the session at once, while he may still be there to ask.
 //
+// Where the session owes a check of the GM's goals, it waits for the answer and ends with it ([`super::spent`]); else it goes at once.
+//
 // Under `make designate` it says nothing: `super::short` says there when the work that can start runs short.
 //
 // It is read after the sweep's briefs (`super::handouts`), so a tree still free then is one the list had nothing for. A startable
@@ -16,6 +18,7 @@ use std::path::Path;
 use karo_queue::builder_queue::{builders, held_at, light::Lights, policy};
 use serde_json::{json, Value};
 
+use super::spent::Check;
 use super::{LANDED, WHY};
 use crate::{log, moves};
 
@@ -49,10 +52,15 @@ pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> 
     if startable >= free {
         return Vec::new();
     }
+    let found = match super::spent::check(common, &clone, &r) {
+        Check::Owed => return Vec::new(),
+        Check::Found(found) => format!("; {found}"),
+        Check::Free => String::new(),
+    };
     let left = r.run.map_or(0, |s| s.left.len());
     let held = policy::passed::gm_held(&r.passed);
     let line = format!(
-        "lane: the run list set {} is running dry - {startable} task(s) it can start for {free} free tree(s) under the builder count, {left} of its {} not done; {held} more task(s) could start but for the GM's hold (make pool-hold lists them) - tell the GM, whose word alone lifts one, then list it (make pool-run)",
+        "lane: the run list set {} is running dry - {startable} task(s) it can start for {free} free tree(s) under the builder count, {left} of its {} not done; {held} more task(s) could start but for the GM's hold (make pool-hold lists them) - tell the GM, whose word alone lifts one, then list it (make pool-run){found}",
         run.utc,
         run.tasks.len()
     );

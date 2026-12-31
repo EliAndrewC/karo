@@ -39,6 +39,7 @@ pub const VERBS: &[&str] = &[
     "pool-run",
     "pool-start",
     "designate",
+    "goals",
     "prioritize",
     "paperwork-tree",
     "project-add",

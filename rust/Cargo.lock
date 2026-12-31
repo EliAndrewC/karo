@@ -1407,6 +1407,7 @@ dependencies = [
  "karo_queue",
  "karo_records",
  "karo_text",
+ "serde",
  "serde_json",
 ]
 

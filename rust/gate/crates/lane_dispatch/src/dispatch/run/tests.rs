@@ -567,7 +567,10 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
         made.iter().map(|l| l["move"].clone()).collect()
     };
     // the empty places are said, once for each reason
-    assert_eq!(swept(), [PLACES]);
+    assert_eq!(
+        swept(),
+        [json!(null), json!(super::spent::OUT), json!(PLACES)]
+    );
     assert!(swept().is_empty());
     // a wind-down briefs no listed task: the sweep reads the ends and stops before the pick
     let hold = karo_lane::lane_hold::Hold {

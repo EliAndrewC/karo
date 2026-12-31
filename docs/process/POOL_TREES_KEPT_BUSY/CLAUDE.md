@@ -40,12 +40,17 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   start. Each is taken (`ADD=`) or left with a reason (`LEAVE=`), and what is neither stays in the listing, by name. One filed later is named to the
   session once.
   Below the soft cap the session and its helpers add a follow-up or a fix of this kind without asking the GM; above it he names each task.
+- `out_of_work_checked`: when no builder is at work, nothing queued can start and promotion is empty, the session itself is woken once, and again
+  only after a builder has worked since; and once when some places stand empty with nothing to start, again only after the work ran out whole and all were filled. The line names
+  `docs/process/question-lists/out-of-work.md`: each goal the GM set, kept in their words by `make goals`, is held against what was done, and
+  `make goals ANSWER=` writes down what was found. Under a pause, a wind-down or `run-dispatch` at `session` it says nothing.
 - `designated_short_said`: where fewer designated tasks can start than there are builders, the session is woken once a set of names, with the
-  tasks that serve the goal and are not taken. A task done, or come in by itself, makes no new set.
+  tasks that serve the goal and are not taken. Where the check of the goals (`out_of_work_checked`) is owed, it waits for the answer and ends with it;
+  else it goes at once. A task done, or come in by itself, makes no new set.
 - `refused_task_carried`: a run list set over another takes onto its end each open task whose brief the runner was refused under the old
   one, and says so; set again without the task, it drops it.
 - `dry_list_said`: a run list with fewer tasks the runner can start than free trees wakes the session once, with the count the GM's
-  hold keeps back; under `make designate`, `designated_short_said` says it.
+  hold keeps back; it waits for the check of the goals as `designated_short_said` does; under `make designate`, `designated_short_said` says it.
 - `too_early_held_off`: a task whose builder stopped before building is passed over until the time or landings its report names (each on
   `develop`), or 4 hours (a GUESS) where it names none, or until its own line or file changes (a note folded into it aside), a later builder of it is briefed or
   `make pool-hold CLEAR=1` lifts it; never a lane repair. `make prioritize` lifts none and says each it leaves standing. So is built work whose report says

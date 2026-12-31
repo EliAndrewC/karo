@@ -44,6 +44,8 @@ reminds (`GM_ESCALATIONS_FILTERED.correction_names_question`).
   after the sign-off: the GM has not gone through it.
 - `promotion-red.md` - the four questions a mend of a red promotion answers before it is called one, by `make promotion-mend`; no task carries it.
   Written on 2026-12-28 (S2497), after the sign-off: the GM has not gone through it.
+- `out-of-work.md` - the four questions for the session when nothing is at work and nothing can start: is each goal of the GM's reached, and what
+  frees the rest; no task carries it. Written on 2026-12-31 (S3310): the GM has not gone through it.
 - `types.md` (as signed, but for what Research means and for Token-efficiency: the GM, 2026-12-25) - the twelve types of work and the signs that suggest them: when a task's types are settled.
 - `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
 - `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature, by `make feature-shape`. `overhaul.md`
