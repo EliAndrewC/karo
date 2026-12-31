@@ -1,12 +1,13 @@
-// `ttt-page-hooks`: A PAGE OF `make ttt`, or of `make promotion-report`, IS READ BY THE GM IN A BROWSER, NEVER BY A MODEL, whose tokens its tags would cost: a Read, a Grep or a
-// Bash command that shows one, or a script the command hands to an interpreter that opens one, is refused with the command that prints
-// the same report as text. A command that only lists, counts or removes the pages passes, and so do a mention of the folder and the text
+// `ttt-page-hooks`: A REPORT'S PAGE IS READ BY THE GM IN A BROWSER, NEVER BY A MODEL, whose tokens its tags would cost: a Read, a Grep or a Bash
+// command that shows one, or a script the command hands to an interpreter that opens one, is refused with the command that prints the same
+// report as text. That command is read from the page's name, which opens with its make up to the first dot, so a new report needs no change here
+// (S3380). A command that only lists, counts or removes the pages passes, and so do a mention of the folder and the text
 // files that stand in it. A script that only holds a page's path, as a test's text does, opens none and passes.
 // `TTT_PAGE_OK="<why>"` escapes a Bash command, for a look at the page's own form.
 //
 // THE HABIT IS REFUSED, NOT EVASION: a path that a script builds as it runs, a copy read elsewhere, and a script file that another call wrote
 // are not seen.
-// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm
+// PROCESS: REPORT_TO_GM_READS_ALONE.text_form_for_models
 
 use std::collections::BTreeMap;
 
@@ -29,9 +30,6 @@ pub const GUARD: Guard = Guard {
 
 // The folder of the pages, in the repository's common directory (`rust/gate/crates/measure_usage`'s `ttt/page.rs`).
 const DIR: &str = "karo-ttt-pages";
-
-// How the name of a page of `make promotion-report` opens.
-const PROMOTIONS: &str = "promotions-";
 
 // What names a page and shows none of its text.
 const PASS: [&str; 24] = [
@@ -114,7 +112,7 @@ fn arguments(rest: &str) -> &str {
 
 // The page that the script `code` opens: one whose path a call that reads is handed, as written or by a name given it.
 // A path that only stands in the text, as in a test that the script writes, opens nothing.
-// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm
+// PROCESS: REPORT_TO_GM_READS_ALONE.text_form_for_models
 fn opened(code: &str) -> Option<String> {
     let word = |c: char| c.is_alphanumeric() || c == '_';
     let mut named: Vec<(&str, String)> = Vec::new();
@@ -308,29 +306,24 @@ pub(crate) fn shows(cmd: &str, cwd: &str) -> Option<String> {
     None
 }
 
-// The refusal of the page `name`, empty for several.
+// The refusal of the page `name`, empty for several. A name of before S3380 has no dot and names no make.
 fn refusal(name: &str) -> String {
-    // several pages may be of both reports
-    let (name, other) = if name.is_empty() {
-        let other = "make promotion-report TEXT=<the page's name>   of a page whose name opens with `promotions-`\n";
-        ("<the page's name>", other)
-    } else {
-        (name, "")
+    let read = match name.split_once('.') {
+        Some((make, _)) => format!("make {make} TEXT={name}"),
+        None => {
+            let name = if name.is_empty() {
+                "<the page's name>"
+            } else {
+                name
+            };
+            format!(
+                "make <report> TEXT={name}\n\
+<report>: a page's name up to its first dot; with no dot, the make whose `For a model` line named the page"
+            )
+        }
     };
-    // the report on promotions keeps its pages in the same folder
-    if name.starts_with(PROMOTIONS) {
-        return format!(
-            "BLOCKED (ttt-page): a page of `make promotion-report` is for the GM's browser. Read the same report as text:\n\
-    make promotion-report TEXT={name}\n\
-To look at the page's own form: TTT_PAGE_OK=\"<why>\" in a Bash command."
-        );
-    }
     format!(
-        "BLOCKED (ttt-page): a page of `make ttt` is for the GM's browser. Read the same report as text:\n\
-    make ttt TEXT={name}   each task's totals and its numbered steps\n\
-    make ttt TEXT={name} STEP=<task>.<n>   what one step was made of; STEP=<task>, all of a task\n\
-    FULL=1 with either: nothing left out, the commands' text too\n\
-    {other}\
+        "BLOCKED (ttt-page): a report's page is for the GM's browser. Read the same report as text:\n    {read}\n\
 To look at the page's own form: TTT_PAGE_OK=\"<why>\" in a Bash command."
     )
 }

@@ -312,6 +312,7 @@ fn the_check_refuses_a_name_that_there_is_not() {
 
 // Would catch a page not written, its short text not found by the name printed, more than the first lines printed, and a
 // compile not laid beside what is known of it.
+// Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 #[test]
 fn the_command_writes_a_page_and_gives_its_text_by_name() {
     let tmp = karo_os::tempdir::TempDir::new("promotion-run");
@@ -349,11 +350,7 @@ fn the_command_writes_a_page_and_gives_its_text_by_name() {
     let done = ask(&window, tmp.path());
     let held = done.stdout.starts_with("first 2\n") && !done.stdout.contains("the rest");
     assert!(held, "{} {}", done.stdout, done.stderr);
-    let name = done
-        .stdout
-        .split_once("TEXT=")
-        .and_then(|t| t.1.lines().next())
-        .unwrap();
+    let name = &page::both_forms(&done.stdout, "promotion-report");
     assert_eq!(
         ask(&["--root", &root, "--text", name], tmp.path()).stdout,
         "first 2\n\nthe rest 40.0 s"

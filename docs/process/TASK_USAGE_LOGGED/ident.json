@@ -40,7 +40,7 @@
     {"kind": "tool", "what": "the memory sampler writes a finished task's line, without what it took, from the row its hand-in left in the pool's log (measure_usage's usage_log/handed.rs)"},
     {"kind": "tool", "what": "the memory sampler writes a hand-in's line whole and the lines after it, those of a percentage that moved and of each finished hour"},
     {"kind": "tool", "what": "make usage-fill writes the lines that are missing"},
-    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs refuses a model's read of a page of make ttt, naming the command that prints it as text"}
+    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs refuses a model's read of any report's page, that of make ttt too, naming the command that prints it as text"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the usage log's lines counted by kind and the pool log's hand-ins matched to them by jq, recorded under measurements/results/"}

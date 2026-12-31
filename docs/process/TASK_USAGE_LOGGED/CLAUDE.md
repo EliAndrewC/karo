@@ -30,8 +30,8 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
 - `ttt_nothing_reads_wrong`: nothing on it makes a reader ask how that can be: parts come to their wholes, but for rounding at a tenth of a second, no
   step has 0 turns, and no line says that time was not logged.
 - `ttt_together_stands_together`: what ran side by side is one group, its time by the clock on its own line, and each of it a line one level deeper.
-- `ttt_page_for_the_gm`: the GM reads the page; a model reads `make ttt TEXT=<the page's name>`, each task's totals and steps, and with
-  `STEP=<task>[.<n>]` what they were made of. One program makes both from the same text; a model's read of a page is refused.
+- `ttt_page_for_the_gm`: both forms are `REPORT_TO_GM_READS_ALONE.text_form_for_models`'s; `make ttt TEXT=<the page's name>` is each task's totals and steps, and with
+  `STEP=<task>[.<n>]` what they were made of. Both are made from the same text.
 - `ttt_text_short_unless_asked`: that text form joins two or more steps in a row, each under a second and none failed, into `1.1s 17 misc actions`,
   and holds no command's text, no list of what could have gone together, no machine's figures over all the tasks and no table of ranks. Its last
   line names `FULL=1`, which prints them all. The page keeps every one.

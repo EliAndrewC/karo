@@ -4,7 +4,10 @@
 // A PAGE THAT STANDS IS NEVER WRITTEN OVER (S3231): on 2026-12-31 a builder trying its change asked for the times of a page that the GM was reading, and
 // four other tasks stood in it. The same report gives the page that stands, another of the same times has a name of its own, and a builder's pages
 // stand in its task's scratch.
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_page_never_written_over
+//
+// EVERY REPORT MADE FOR THE GM IS WRITTEN BY [`put`] (S3380): it takes the page and the text form that a model reads, and writes both or neither. The page
+// is named for the make that prints that text, up to the first dot, by which `ttt-page-hooks` tells a model what to run in place of reading the page.
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_page_never_written_over, REPORT_TO_GM_READS_ALONE.text_form_for_models
 
 use std::io::{ErrorKind, Write as _};
 use std::path::{Path, PathBuf};
@@ -17,9 +20,10 @@ use super::look::{self, Look};
 use super::whole::{self, Piece};
 use super::words;
 
+// The pages of every report stand here, not those of `make ttt` alone.
 const DIR: &str = "karo-ttt-pages";
 // How the file of the report's own text ends, after the page's name.
-pub const SOURCE: &str = "-source.txt";
+const SOURCE: &str = "-source.txt";
 // PROCESS: GUESS (a report is read the day it is asked for; it can be made again from the logs)
 const KEPT_S: u64 = 7 * 86_400;
 
@@ -131,7 +135,7 @@ fn on_host(at: &Path) -> Option<String> {
     Some(format!("{HOST}/{folder}/{}", rest.display()))
 }
 
-// The name of the page of the stretch `from` to `to`.
+// What a page of the stretch `from` to `to` is of, in its name.
 pub fn name((from, to): (&str, &str)) -> String {
     format!("{from}-to-{to}").replace(':', "")
 }
@@ -165,22 +169,35 @@ fn made(at: &Path, text: &str) -> std::io::Result<bool> {
     }
 }
 
-// Writes the report `text` as a page in `dir`, looking as `look` has it, and its own text beside it; says where the page is and its name. That is
-// `name`, or `name-2` and on where another report has it already; one that stands with this very report is given as it is.
+// Writes `make ttt`'s report `text` as a page in `dir`, looking as `look` has it, and its own text beside it; says where the page is and its name. That is
+// `ttt.<of>`, or `ttt.<of>-2` and on where another report has it already; one that stands with this very report is given as it is.
 // PROCESS: TASK_USAGE_LOGGED.ttt_page_never_written_over
-pub fn write(dir: &Path, name: &str, text: &str, look: &Look) -> Result<(PathBuf, String), String> {
-    put(dir, name, (&html(text, look), text))
+pub fn write(dir: &Path, of: &str, text: &str, look: &Look) -> Result<(PathBuf, String), String> {
+    let page = &html(text, look);
+    put(dir, ("ttt", of), &Forms { page, text })
 }
 
-// [`write`] of a `page` made already, `text` the form of it that a model reads.
+// The two forms of one report: the page for the GM, and the same figures as text, with no prose and no styling, for a model.
+pub struct Forms<'a> {
+    pub page: &'a str,
+    pub text: &'a str,
+}
+
+// Writes both forms of a report on `of`, whose text `make <make> TEXT=<name>` prints; as [`write`] says where the page is and its name.
+// PROCESS: REPORT_TO_GM_READS_ALONE.text_form_for_models
 pub fn put(
     dir: &Path,
-    name: &str,
-    (page, text): (&str, &str),
+    (make, of): (&str, &str),
+    forms: &Forms,
 ) -> Result<(PathBuf, String), String> {
+    let Forms { page, text } = *forms;
+    if text.trim().is_empty() {
+        return Err(format!("make {make} gave no text form for models"));
+    }
+    let name = format!("{make}.{of}");
     let failed = |e: std::io::Error| format!("{}: {e}", dir.display());
     std::fs::create_dir_all(dir).map_err(failed)?;
-    let (mut n, mut own) = (1, name.to_owned());
+    let (mut n, mut own) = (1, name.clone());
     let at = loop {
         let [at, source] = [".html", SOURCE].map(|end| dir.join(format!("{own}{end}")));
         if made(&at, page).map_err(failed)? {
@@ -205,4 +222,27 @@ pub fn put(
         }
     }
     Ok((at, own))
+}
+
+// The name of the page that `asked` means, and the text kept beside it in the first of `dirs` that has it.
+pub fn kept<'a>(dirs: &[PathBuf], asked: &'a str) -> (&'a str, Option<String>) {
+    let name = asked.rsplit('/').next().unwrap_or_default();
+    let name = name.trim_end_matches(".html").trim_end_matches(".txt");
+    let file = format!("{name}{SOURCE}");
+    let mut each = dirs.iter().map(|dir| dir.join(&file));
+    (name, each.find_map(|at| std::fs::read_to_string(at).ok()))
+}
+
+// Holds a report to its two forms: `said`, what `make <make>` printed, links to a page that stands, named for that make, with its text beside it, and tells
+// a model the command that prints it. Gives the page's name. The test of each report's command calls it.
+#[cfg(test)]
+pub fn both_forms(said: &str, make: &str) -> String {
+    let at = said.rsplit("file://").next().unwrap().trim_end();
+    assert!(Path::new(at).is_file(), "{said}");
+    let name = at.rsplit('/').next().unwrap().trim_end_matches(".html");
+    assert!(name.starts_with(&format!("{make}.")), "{name}");
+    assert!(said.contains(&format!("make {make} TEXT={name}\n")));
+    let dir = Path::new(at).parent().unwrap().to_owned();
+    assert!(kept(&[dir], name).1.is_some_and(|t| !t.trim().is_empty()));
+    name.to_owned()
 }

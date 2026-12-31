@@ -16,6 +16,9 @@ and each time the line was mended and the wish behind it was written nowhere the
   that nature, then that can just be done as a quick documentation task that doesn't require a compiler." More parsing or computing "might require a
   real task with a build slot". It is "the rule of thumb for things like HTML reports that we generate", "wherever possible", so a report that nobody
   rewords is left as it is: moving it would cost a build to save none. The page is looked at because a template that reads can still print a wrong line.
+- `text_form_for_models` (the GM, 2026-12-31): "anytime I ask for a new type of report, that's just what we get by default. And with some enforcement or
+  other". A page's tags and prose cost a model tokens and tell it nothing. They applied it to "the promotion report and the validation report as well".
+  It is a rule of its own because the others are on what the GM reads, and this is on what a model reads in its place.
 
-It stops at reports because prose is judged by other rules, and a form for models is made short for them. No tool holds it: whether a line is clear
+It stops at reports because prose is judged by other rules, and a form for models is made short for them. No tool holds the wording: whether a line is clear
 takes a reader, and the maker is a poor one. A reader who does not know our processes would be a better one; no rule asks for one yet.

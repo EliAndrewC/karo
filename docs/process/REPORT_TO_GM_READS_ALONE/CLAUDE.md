@@ -17,9 +17,13 @@ A report here is a table, a list or a page that a program prints for them or the
   report nobody has reworded is not moved for the rule's sake. `.settings/status-line.jinja` is the first (`make status-line DRAFT=<file>` tries one).
   Until S3358 lands, the hand-in from a light tree takes no template, and the coordinating session may edit that first one alone, whose change
   still runs one crate's tests at promotion: instead, a Rust builder hands any other in.
+- `text_form_for_models`: a report that a program makes as a page for the GM has a text form for models from its first day, asked for or not: the same
+  figures with no prose and no styling. A model reads that one, by `make <report> TEXT=<the page's name>`. One function, `put` in
+  `rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs`, writes both and refuses a page with no text; it names the page for its make,
+  and `ttt-page-hooks` refuses a model the page and names that command (`TTT_PAGE_OK="<why>"`: a look at the page's own form).
 
 Kept by whoever makes or changes the report: they read one run of it whole, as the GM would, before it is shown. Question 3 of
-`docs/process/question-lists/measurements.md` asks it, and the template, of a tool, and `docs/instructions/main-session.md`, "Writing to the GM", of the session. Nothing
-refuses a report, so there is no escape. Where the GM asks for another form of one report, that form stands for that report.
+`docs/process/question-lists/measurements.md` asks it, the template and the text form, of a tool, and `docs/instructions/main-session.md`, "Writing to the GM", of the session. Nothing
+refuses a report but one with no text form, so there is no other escape. Where the GM asks for another form of one report, that form stands for that report.
 
 Not covered: prose in a message (`GM_ESCALATIONS_FILTERED`), and what only a model or a builder reads.

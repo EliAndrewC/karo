@@ -13,7 +13,7 @@ use std::path::PathBuf;
 
 use super::ids_of;
 use super::look::time;
-use super::page::SOURCE;
+use super::page::kept;
 use super::told::short_clock;
 use super::whole::{self, pieces, Piece};
 use super::words;
@@ -373,18 +373,15 @@ pub fn form(text: &str, name: &str, (asked, full): (&str, bool)) -> Option<Strin
 
 // What `make ttt TEXT=<name> [STEP=<asked>] [FULL=1]` prints of the page of that name in the first of `dirs` that has it.
 pub fn read(dirs: &[PathBuf], name: &str, (asked, full): (&str, bool)) -> Result<String, String> {
-    let name = name.rsplit('/').next().unwrap_or_default();
-    let name = name.trim_end_matches(".html").trim_end_matches(".txt");
-    let found = dirs
-        .iter()
-        .find_map(|dir| std::fs::read_to_string(dir.join(format!("{name}{SOURCE}"))).ok());
+    let (name, found) = kept(dirs, name);
     let text = found.ok_or_else(|| {
         // `2026-12-30T072000Z` is the time 2026-12-30T07:20:00Z, and `-2` after it a second page of the same times
         let utc = |t: &str| match (t.get(..13), t.get(13..15), t.get(15..18)) {
             (Some(hour), Some(min), Some(sec)) => format!("{hour}:{min}:{sec}"),
             _ => "<UTC>".to_owned(),
         };
-        let (from, to) = name.split_once("-to-").unwrap_or_default();
+        let of = name.split_once('.').map_or(name, |n| n.1);
+        let (from, to) = of.split_once("-to-").unwrap_or_default();
         format!(
             "no text form of the page {name}: make ttt SINCE={} UNTIL={} writes one",
             utc(from),

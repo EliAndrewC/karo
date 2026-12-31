@@ -242,15 +242,14 @@ fn the_page_holds_every_step_and_none_of_the_text_form_s_marks() {
 // THE FAULT OF 2026-12-31T05:21Z: a builder's run of the same times wrote over the page that the GM was reading, which told other tasks then.
 // Catches a page that stands written over, the same report given a second page, a second page whose text form is the first's, and a builder's page
 // written where the GM's stand.
-// Asserts TASK_USAGE_LOGGED.ttt_page_never_written_over.
+// Asserts TASK_USAGE_LOGGED.ttt_page_never_written_over, REPORT_TO_GM_READS_ALONE.text_form_for_models.
 #[test]
 fn a_page_that_stands_is_never_written_over() {
     let w = known();
     let asked = || {
         let said = cli_of(&w, &[]).stdout;
         let at = said.trim_end().rsplit("file://").next().unwrap().to_owned();
-        let name = said.split("make ttt TEXT=").nth(1).unwrap();
-        (at, name.lines().next().unwrap().to_owned())
+        (at, page::both_forms(&said, "ttt"))
     };
     let text = |at: &str| std::fs::read_to_string(at).unwrap();
     let (at, name) = asked();
@@ -287,10 +286,24 @@ fn a_page_that_stands_is_never_written_over() {
     assert!(own == name && told(&own) && text(&at) == stood);
     // a page of the GM's is read from a builder's tree too
     std::fs::remove_file(&tried).unwrap();
-    std::fs::remove_file(tried.replace(".html", page::SOURCE)).unwrap();
+    std::fs::remove_file(tried.replace(".html", "-source.txt")).unwrap();
     assert!(!told(&name) && !form(&name).is_empty());
-    let second = "2026-12-30T072000Z-to-2026-12-30T075000Z-2";
+    let second = "ttt.2026-12-30T072000Z-to-2026-12-30T075000Z-2";
     let gone = cli_of(&w, &["--text", second]).stderr;
     let want = "UNTIL=2026-12-30T07:50:00Z writes one";
     assert!(gone.contains(want), "{gone}");
+}
+
+// Catches a report whose page is written with no text form for a model.
+// Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
+#[test]
+fn a_page_with_no_text_form_is_not_written() {
+    let tmp = karo_os::tempdir::TempDir::new("one-form");
+    let dir = tmp.path().join("pages");
+    let forms = |text| page::Forms { page: "<p>x", text };
+    let of = ("usage-report", "today");
+    let none = page::put(&dir, of, &forms(" \n")).unwrap_err();
+    assert!(none.contains("make usage-report gave no text form") && !dir.exists());
+    let (_, name) = page::put(&dir, of, &forms("x")).unwrap();
+    assert_eq!(name, "usage-report.today");
 }

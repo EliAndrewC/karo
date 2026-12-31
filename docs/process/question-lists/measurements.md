@@ -99,8 +99,8 @@ check? Then propose the change instead.
   place: whoever writes it lays the name used there beside what was counted, and says of the number where it was read, or that it is a
   guess. Each figure of time also says whether the work waits on it, it runs beside the work, or that was not measured; rows go by what
   the work waits on, and the kinds are never added ([part 1](../measurement/part-1.md), section 3; the GM, 2026-12-23, RN-243).
-  Of a tool whose report the GM is shown, also: one run read whole by [the rules for reports](../REPORT_TO_GM_READS_ALONE/CLAUDE.md), its words in a template.
-  <!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about, REPORT_TO_GM_READS_ALONE.reworded_without_build -->
+  Of a tool whose report the GM is shown, also: one run read whole by [the rules for reports](../REPORT_TO_GM_READS_ALONE/CLAUDE.md), its words in a template, its text form for models.
+  <!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about, REPORT_TO_GM_READS_ALONE.text_form_for_models -->
 - **DEEPER WHEN**: the result is a surprise, it makes someone or something look bad, or one of the three does not fit the
   sentence. Then read about ten. Or the runs pass question 2's 10 minutes: then the sentence, with its three cases, stands in the plan section
   before the first long run, and that run waits for the plan review's word on it, where a review is owed.

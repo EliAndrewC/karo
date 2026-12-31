@@ -6,8 +6,8 @@ use super::{decide, shows};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
 
-const P: &str = "/karo/.git/karo-ttt-pages/2026-12-30T072000Z-to-2026-12-30T075000Z.html";
-const NAME: &str = "2026-12-30T072000Z-to-2026-12-30T075000Z";
+const P: &str = "/karo/.git/karo-ttt-pages/ttt.2026-12-30T072000Z-to-2026-12-30T075000Z.html";
+const NAME: &str = "ttt.2026-12-30T072000Z-to-2026-12-30T075000Z";
 
 fn ask(tool: &str, input: &Value) -> Vec<Answer> {
     karo_os::log::quiet();
@@ -23,7 +23,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
 }
 
 // Catches a form of reading a page that goes by: each stood in a transcript of 2026-12-30, or is the same with another program.
-// Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
+// Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 #[test]
 fn a_command_that_shows_a_page_is_told_with_its_name() {
     let d = "/karo/.git/karo-ttt-pages";
@@ -49,7 +49,7 @@ fn a_command_that_shows_a_page_is_told_with_its_name() {
     let several = [
         format!("cat {d}/*.html"),
         format!("grep -rl S2457 {d}"),
-        format!("cat {d}/2026-12-30*"),
+        format!("cat {d}/ttt.2026-12-30*"),
         format!("python3 - <<'E'\nD='{d}'\np = D + '/{NAME}.html'\nprint(open(p).read())\nE"),
     ];
     for cmd in several {
@@ -58,29 +58,30 @@ fn a_command_that_shows_a_page_is_told_with_its_name() {
     assert_eq!(shows("cat a.html", d).as_deref(), Some("a"));
 }
 
-// Catches a page of promotions sent to the command of the tasks, which knows no such page.
-// Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
+// Catches a page sent to another report's command, a new report whose page the guard does not know, and a page of before S3380, whose name has no
+// make, sent to a make that there is not.
+// Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 #[test]
-fn a_page_of_promotions_is_sent_to_its_own_command() {
-    let path = format!("/karo/.git/karo-ttt-pages/promotions-{NAME}.html");
-    let got = ask("Read", &json!({"file_path": path}));
-    assert!(
-        refused(
-            &got,
-            &format!("make promotion-report TEXT=promotions-{NAME}\n")
-        ) && !refused(&got, "make ttt")
-    );
-    let several = ask(
-        "Bash",
-        &json!({"command": "cat /karo/.git/karo-ttt-pages/*.html"}),
-    );
-    assert!(
-        refused(&several, "make ttt TEXT=<") && refused(&several, "make promotion-report TEXT=<")
-    );
+fn a_page_is_sent_to_the_make_that_its_name_opens_with() {
+    let d = "/karo/.git/karo-ttt-pages";
+    let read = |name: &str| ask("Read", &json!({"file_path": format!("{d}/{name}.html")}));
+    let new = [
+        "promotion-report.2026-12-30T072000Z-to-2026-12-30T075000Z-2",
+        "validation-report.check-12",
+        "usage-report.24h",
+    ];
+    for name in new {
+        let make = name.split('.').next().unwrap();
+        let got = read(name);
+        assert!(refused(&got, &format!("    make {make} TEXT={name}\n")));
+        assert!(!refused(&got, "<report>"));
+    }
+    let old = read("promotions-2026-12-30");
+    assert!(refused(&old, "make <report> TEXT=promotions-2026-12-30\n"));
 }
 
 // Catches a refusal of correct work: a listing, a size, a mention, the text files, a note or a script that only holds the path.
-// Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
+// Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 #[test]
 fn a_listing_a_mention_and_the_text_form_pass() {
     let d = "/karo/.git/karo-ttt-pages";
@@ -110,15 +111,15 @@ fn a_listing_a_mention_and_the_text_form_pass() {
 }
 
 // Catches a refusal that does not say how the same report is read, a file tool let through, and an escape that is only mentioned.
-// Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
+// Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 #[test]
 fn the_refusal_names_the_text_form_and_the_escape_states_its_reason() {
     let got = ask("Read", &json!({"file_path": P}));
-    let held = refused(&got, &format!("make ttt TEXT={NAME}   each task"));
+    let held = refused(&got, &format!("make ttt TEXT={NAME}\n"));
     assert!(held, "{got:?}");
     let d = "/karo/.git/karo-ttt-pages";
     let got = ask("Grep", &json!({"path": d, "pattern": "x"}));
-    let held_2 = refused(&got, "make ttt TEXT=<the page's name> STEP=<task>.<n>");
+    let held_2 = refused(&got, "make <report> TEXT=<the page's name>\n");
     assert!(held_2, "{got:?}");
     assert!(ask("Grep", &json!({"path": d, "pattern": "x", "glob": "*.txt"})).is_empty());
     assert!(ask("Read", &json!({"file_path": format!("{d}/{NAME}.txt")})).is_empty());

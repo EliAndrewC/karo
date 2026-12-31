@@ -187,7 +187,7 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_page_never_written_over"
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_page_never_written_over, REPORT_TO_GM_READS_ALONE.text_form_for_models"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/parts.rs",
@@ -306,14 +306,6 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: TASK_USAGE_LOGGED.filled_and_marked"
     },
@@ -426,10 +418,7 @@
     "rust/gate/crates/pace/src/pace/tests/recompiled_tests.rs",
     "rust/guard/shared/lane_facts/src/short_reads.rs",
     "rust/guard/shared/lane_facts/src/short_reads/tests.rs",
-    "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
-    "rust/guard/tree_rules/src/guards/ttt_page_hooks/tests.rs",
-    "scripts/make/measure.mk",
-    "tests/hooks/test-ttt-page-hooks.sh"
+    "scripts/make/measure.mk"
   ],
   "names": [
     {
@@ -1511,6 +1500,14 @@
       "rule": "TASK_USAGE_LOGGED.spend_by_rule"
     },
     {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
+      "rule": "TASK_USAGE_LOGGED.ttt_page_never_written_over"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "docs/process/audits/usage-log-sweep.md",
       "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
     },
@@ -1959,14 +1956,6 @@
       "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks/tests.rs",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
-    },
-    {
       "file": "scripts/make/measure.mk",
       "rule": "TASK_USAGE_LOGGED.filled_and_marked"
     },
@@ -1977,10 +1966,6 @@
     {
       "file": "scripts/make/measure.mk",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
-    },
-    {
-      "file": "tests/hooks/test-ttt-page-hooks.sh",
-      "rule": "TASK_USAGE_LOGGED.ttt_page_for_the_gm"
     }
   ]
 }

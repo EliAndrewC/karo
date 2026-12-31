@@ -61,7 +61,7 @@ fn the_stretches_add_up_to_the_builder_s_clock() {
 #[test]
 fn a_task_is_told_in_bullets_in_the_order_things_happened() {
     let brief = known().ask(&[], &some_sizes).stdout;
-    let lines = "\n- F494.T1 (a tool): 2 min 30 s\n- F494.T2: 9 min 0 s\n\nFor a model, never the page: make ttt TEXT=2026-12-18T140000Z-to-2026-12-19T140000Z\n\nThe report, every step told: file:///";
+    let lines = "\n- F494.T1 (a tool): 2 min 30 s\n- F494.T2: 9 min 0 s\n\nFor a model, never the page: make ttt TEXT=ttt.2026-12-18T140000Z-to-2026-12-19T140000Z\n\nThe report, every step told: file:///";
     let held = brief.contains(&lines.replace("- ", "* ")) && !brief.contains("What it took");
     assert!(held, "{brief}");
     let got = known().ask(&["--lists"], &some_sizes);
@@ -131,7 +131,7 @@ What stood out: the longest step told is 1m of F494.T1: compiling and running 12
 
 Time that no step logged, known only by what came before and after it: 8.0% of these tasks' time, 12.0 s, of which 1.0 s is unaccounted for.
 
-For a model, never the page: make ttt TEXT=2026-12-18T140000Z-to-2026-12-19T140000Z
+For a model, never the page: make ttt TEXT=ttt.2026-12-18T140000Z-to-2026-12-19T140000Z
 
 The report, every step told: ";
     let told = section(&got.stdout, "2m 30s: F494.T1");

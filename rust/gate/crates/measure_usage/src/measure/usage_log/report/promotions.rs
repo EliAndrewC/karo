@@ -351,8 +351,12 @@ fn run(
     let (said, note) = template::filled(root, &lane, template::PAGE, &values)?;
     let (text, other) = template::filled(root, &lane, template::TEXT, &values)?;
     let dir = page::dirs(root, &common).swap_remove(0);
-    let name = format!("promotions-{}", page::name((&iso_of(lo), &iso_of(hi))));
-    let (at, name) = page::put(&dir, &name, (&said, &text))?;
+    let of = page::name((&iso_of(lo), &iso_of(hi)));
+    let forms = page::Forms {
+        page: &said,
+        text: &text,
+    };
+    let (at, name) = page::put(&dir, ("promotion-report", &of), &forms)?;
     // the lines above the first empty one are what the command prints
     let mut out = format!("{}\n", text.split("\n\n").next().unwrap_or_default());
     for note in [note, other].into_iter().flatten() {
@@ -369,14 +373,11 @@ fn run(
 // The short text kept beside the page `name`.
 fn kept(root: &Path, name: &str) -> Result<String, String> {
     let dirs = page::dirs(root, &common_of(root)?);
-    let file = format!("{name}{}", page::SOURCE);
-    let mut found = dirs
-        .iter()
-        .filter_map(|d| std::fs::read_to_string(d.join(&file)).ok());
+    let (name, found) = page::kept(&dirs, name);
     let none = || {
         format!("no page `{name}` is kept: make promotion-report SINCE= prints the name of the one it makes")
     };
-    found.next().ok_or_else(none)
+    found.ok_or_else(none)
 }
 
 // `karo-gate measure promotion-report [--root <tree>] --since <utc> [--until <utc>]`, or `--text <page>`, or `--check` of the templates.

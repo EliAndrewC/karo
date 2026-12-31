@@ -57,3 +57,20 @@
 - **Taken**: `measure/template.rs`, which reads a report's file, keeps the last that read and tries one, is of no report, for the next to use.
 - **Rejected**: one template reader for both reports: S3354's joins a line that ends in a tag to the next, and its two templates are written for that.
 - **Reopens**: a rewording of the page that needed a build.
+
+## Every report made for the GM has a text form for models, and models are held to it (2026-12-31, S3380, `text_form_for_models`)
+
+- **Weighed**: a further attempt after S3116, not enough because the rule was too loose: it held `make ttt` alone to a text form. S3354 gave the promotion
+  report one because the GM asked, and the guard got a branch for it by hand. **The cause**: the rule, the guard and the writer each knew a report by name.
+- **Taken**: the GM, 2026-12-31: "anytime I ask for a new type of report, that's just what we get by default". The rule stands here, for any report, and
+  `ttt_page_for_the_gm` keeps what is the time report's own.
+- **Taken**: `put`, which both reports wrote their pages with already, takes both forms and refuses a page with no text. It names the page
+  `<make>.<what it is of>`, and the guard reads the command from that name, so a new report needs no change of the guard.
+- **Taken**: the refusal no longer explains `STEP=` and `FULL=1`: the text of `make ttt` names both itself.
+- **Rejected**: the command written into the page and read by the guard: it would have to find and open the file that a script or a variable names.
+- **Rejected**: the queue page and the pace pages moved under it: the first was seen opened only to be edited, the second is written for a model.
+- **Rejected**: the folder `karo-ttt-pages` and the guard renamed: no reader gains by it, and the links given to the GM would break.
+- **Rejected**: a check of the code for a page written without `put`: an ending or a tag in Rust text is mostly no report. It is stopped by nothing but question 3 of the Measurement list; the look counts one whose
+  template stands in `.settings/`. A page of before this has no make in its name, and goes within seven days.
+- **Measurements**: `measurements/2026-12-31/s3380-both-forms/results.md`.
+- **Reopens**: a report whose page came with no text form, or a look's miss on any of the three figures of the S3380 trigger.

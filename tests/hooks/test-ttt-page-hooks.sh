@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-ttt-page-hooks.sh - prove ttt-page-hooks.sh refuses a model's read of a page of `make ttt` with the command that prints the same report as
+# test-ttt-page-hooks.sh - prove ttt-page-hooks.sh refuses a model's read of a report's page with the command that prints the same report as
 # text, and leaves a listing, a mention and the text files alone (S3116).
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,7 +8,7 @@ PASS=0; FAIL=0
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 export GUARD_LOG_DIR="$T/guard-log"
-N=2026-12-30T072000Z-to-2026-12-30T075000Z
+N=ttt.2026-12-30T072000Z-to-2026-12-30T075000Z
 D=/karo/.git/karo-ttt-pages
 
 js() { jq -nc '$ARGS.positional[0]' --args -- "$1"; }
@@ -23,18 +23,18 @@ check() { if [ "$2" = "$3" ]; then printf 'ok    %s (rc=%s)\n' "$1" "$3"; PASS=$
 says() { case "$OUT" in *"$2"*) printf 'ok    %s\n' "$1"; PASS=$((PASS+1));; *) printf 'FAIL  %s - text lacks: %s\n      out: %s\n' "$1" "$2" "$OUT"; FAIL=$((FAIL+1));; esac; }
 
 # --- A page's text on its way to a model.
-# Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
+# Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 bash_call "cat $D/$N.html";                           check "a cat of a page is refused" 2 "$RC"
 says "the refusal names the text of that very page" "make ttt TEXT=$N"
 file_call "$D/$N.html";                               check "a Read of a page is refused" 2 "$RC"
 says "the Read's refusal names it too" "make ttt TEXT=$N"
 # --- What shows none of it.
-# Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
+# Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 bash_call "ls -la $D";                                check "a listing of the folder passes" 0 "$RC"
 bash_call "cat $D/$N.txt";                            check "the text form passes" 0 "$RC"
 file_call "$D/$N.txt";                                check "a Read of the text form passes" 0 "$RC"
 # --- The escape.
-# Asserts TASK_USAGE_LOGGED.ttt_page_for_the_gm.
+# Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 bash_call "TTT_PAGE_OK=\"checking the colors of the page\" cat $D/$N.html"
 check "TTT_PAGE_OK with a reason passes" 0 "$RC"
 [ -n "$(ls "$GUARD_LOG_DIR" 2>/dev/null)" ] && { echo "ok    firings are recorded"; PASS=$((PASS+1)); } || { echo "FAIL  no guard-log entry"; FAIL=$((FAIL+1)); }
