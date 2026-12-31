@@ -154,3 +154,9 @@
 - **Rejected**: a script without its comment line refused: the task says refused nowhere, and the report says plainly that it does not know.
 - **Rejected**: the builder's sentence beside a command as a script's name: one script then has a name a run.
 - **Reopens**: a line that the GM asks about, a look's miss on any of the three figures of the S3222 trigger, or S3230 counting more than 12 of 409.
+
+## A fresh reader did not understand 114 of 537 lines (2026-12-31, standalone S3230, `ttt_line_clear_alone`)
+
+- **Taken**: the count alone, no change to the page: 21.2% not clear against 2.9% at S3121's last reading, over another window and by one reader
+  (`measurements/2026-12-31/s3230-fresh-reader/results.md`). The lines are a follow-up task's.
+- **Reopens**: the follow-up's reading of the page as it then stands.
