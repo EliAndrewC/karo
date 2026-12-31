@@ -38,11 +38,16 @@ fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
     assert!(lifted.contains("lifted"), "{lifted}");
     assert!(pool_hold::read(&common).is_empty());
 
-    // the same title with no CLOSE_OUT= joins the list's end, as any tooling filing of the session
-    let plain = cli(&words(&["9001"]), &root, ROUND);
+    // one with no CLOSE_OUT= joins the list's end, as any tooling fix of the session
+    let plain = cli(
+        &words(&["9001"]),
+        &root,
+        "[kind: local/tooling] a round by hand",
+    );
     assert!(
         plain.stdout.contains("joins the end of the run list"),
-        "{}",
-        plain.stdout
+        "{}{}",
+        plain.stdout,
+        plain.stderr
     );
 }

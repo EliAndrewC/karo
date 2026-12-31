@@ -145,7 +145,12 @@ fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
             "specs/open/features/9001-x/tasks/F9001.T05.md",
         ),
     ] {
-        let said = super::super::cli_with(&super::words(words), &root, "a late find", &env);
+        let said = super::super::cli_with(
+            &super::words(words),
+            &root,
+            &format!("a late find, {id}"),
+            &env,
+        );
         assert_eq!(said.code, 0, "{}", said.stderr);
         let subject = format!("{id} filed from the pool tree b1 after its hand-in (464 T147)");
         assert_eq!(head_subject(&root), subject);

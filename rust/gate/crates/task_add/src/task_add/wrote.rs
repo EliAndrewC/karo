@@ -1,6 +1,5 @@
-// WHAT A FILING WROTE: each file it made or changed, with its whole text before and after. The lane's `review/own.rs`, which commits a
-// filing for the tier review's carry or in the coordinator's tree, commits that change alone on that tree's HEAD, and leaves another
-// writer's edits of the same files.
+// WHAT A FILING WROTE: each file it made or changed, with its whole text before and after. The lane's `filing/own.rs`, which commits a
+// filing in the coordinator's tree, commits that change alone on that tree's HEAD, and leaves another writer's edits of the same files.
 
 use std::path::PathBuf;
 

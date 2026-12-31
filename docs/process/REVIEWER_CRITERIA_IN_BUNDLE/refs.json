@@ -10,16 +10,12 @@
       "citation": "<!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria -->"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/bundle.rs",
+      "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
       "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision, REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
-      "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
-      "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
     }
   ],
   "named_by": [
@@ -29,6 +25,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/process-idents/part-1.md",
+    "rust/gate/crates/plan/src/plan/rule_first/bundle.rs",
+    "rust/gate/crates/plan/src/plan/rule_first/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs"
   ],
@@ -58,8 +56,28 @@
       "name": "534 T02"
     },
     {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
+      "name": "534 T06"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate"
+    },
+    {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate/crates/task_add/src"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "534 T06"
     },
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/results/2026-12-25T08-11-10Z/commands.txt",
@@ -84,6 +102,14 @@
       "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/bundle.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/tests.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
       "rule": "REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision"
     },
@@ -92,20 +118,12 @@
       "rule": "REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
     },
     {
-      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
-      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
-    },
-    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
       "rule": "REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
       "rule": "REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
-      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
     }
   ]
 }

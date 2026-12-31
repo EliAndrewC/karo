@@ -37,16 +37,11 @@ fn nothing(value: &str) -> bool {
     ["nothing", "none", "no"].contains(&&*wrong) || opens.iter().any(|w| wrong.starts_with(w))
 }
 
-// The field that the filing of a task of `types` writes, "" for none; `drafted` is the one in the SECTION= file's header, and `need` is whether
-// `make task-add` itself files.
+// The field that the filing of a task of `types` writes, "" for none; `drafted` is the one in the SECTION= file's header.
 //
 // # Errors
 // Why it is refused: a speed-up that does not say it whole, one of a step that nothing needs, or both `NEEDED=` and the header's.
-pub(super) fn asked(
-    types: &str,
-    drafted: Option<&str>,
-    (env, need): (Env, bool),
-) -> Result<String, String> {
+pub(super) fn asked(types: &str, drafted: Option<&str>, env: Env) -> Result<String, String> {
     let given = one_line(env("TASK_NEEDED").unwrap_or_default().trim()).into_owned();
     if !given.is_empty() && drafted.is_some() {
         return Err(format!(
@@ -61,7 +56,7 @@ pub(super) fn asked(
         return Ok(given);
     }
     let is = |of: &str| types.split(',').any(|t| t.trim().eq_ignore_ascii_case(of));
-    let owed = need && is(SPEED) && !is("Map") && !speed_up::by_program(env);
+    let owed = is(SPEED) && !is("Map") && !speed_up::by_program(env);
     if value.is_empty() && !owed {
         return Ok(given);
     }

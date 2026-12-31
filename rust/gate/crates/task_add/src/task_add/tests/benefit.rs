@@ -75,7 +75,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         title_of(&root, "T02"),
-        "[perf] [benefit: 30 min/day, docs/process/NO_POLLING/measurements/x.md] [questions: Aim, Lane, Speed-up] [rule: unsettled] [needed: a test's step is not run; for good] a faster loop"
+        "[perf] [benefit: 30 min/day, docs/process/NO_POLLING/measurements/x.md] [questions: Aim, Lane, Speed-up] [needed: a test's step is not run; for good] a faster loop"
     );
     let r = add(
         &["9001", "--performance"],
@@ -85,7 +85,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         title_of(&root, "T03"),
-        "[perf] [benefit: 4 turns/day, GUESS] [questions: Aim, Lane, Speed-up] [rule: unsettled] [needed: a test's step is not run; for good] a faster gate"
+        "[perf] [benefit: 4 turns/day, GUESS] [questions: Aim, Lane, Speed-up] [needed: a test's step is not run; for good] a faster gate"
     );
     // an unknown: BENEFIT_OK with a reason files it marked unknown, GUESS; with no reason it is refused
     let r = add(&["9001"], "[perf] a measurement", &[("BENEFIT_OK", "x")]);
@@ -98,7 +98,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         title_of(&root, "T04"),
-        "[perf] [benefit: unknown, GUESS] [rule: unsettled] a measurement"
+        "[perf] [benefit: unknown, GUESS] a measurement"
     );
     // a title carrying its own field needs no BENEFIT=; a plain task needs none
     let r = add(&["9001"], "[perf] [benefit: 2 min/day, GUESS] a cut", &[]);
@@ -147,6 +147,6 @@ fn a_performance_title_s_own_field_is_read_and_a_malformed_one_refused() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         title_of(&root, "T02"),
-        "[perf] [benefit: unknown, GUESS] [rule: unsettled] a measurement"
+        "[perf] [benefit: unknown, GUESS] a measurement"
     );
 }

@@ -140,7 +140,7 @@ fn a_note_has_its_parts_on_its_one_line() {
     let answered = super::answered("the note", &env);
     let mut wrote = super::super::wrote::Wrote::default();
     let words = super::words(&["standalone"]);
-    let said = super::super::cli_into(&words, &root, "the note", &answered, &mut wrote, true);
+    let said = super::super::cli_into(&words, &root, "the note", &answered, &mut wrote);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let text = read(&root, &format!("{STANDALONE}/S1.md")).text;
     assert!(

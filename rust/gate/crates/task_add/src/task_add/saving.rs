@@ -123,12 +123,12 @@ pub(super) fn asked(
     (types, has): (&str, bool),
     asks: &mut Asks,
 ) -> String {
-    let (env, need) = asks.who();
+    let env = asks.env();
     let program = speed_up::by_program(env) || speed_up::by_watchdog(env);
     let no = speed_up::said_no(strip(&env("TASK_BENEFIT").unwrap_or_default()));
     // a benefit that is malformed is refused already, with its form
     let answered = !asks.lacks("BENEFIT") && !(no && saves(types));
-    if !need || has || answered {
+    if has || answered {
         return String::new();
     }
     if program {

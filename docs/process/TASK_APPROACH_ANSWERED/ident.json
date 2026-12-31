@@ -9,7 +9,6 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/approach.rs, asked by make tick, make decide and make plan-delta"},
     {"kind": "tool", "what": "rust/gate/crates/task_tick/src/set_down.rs refuses make set-down while a part B waits on a ruling"},
-    {"kind": "tool", "what": "rust/gate/crates/core/src/change_kind.rs gives a carried finding its domain"},
     {"kind": "checklist", "what": "docs/process/tooling-checklist.md"},
     {"kind": "checklist", "what": "docs/process/work-habits.md"}
   ],
@@ -17,7 +16,6 @@
     {"kind": "tool", "what": "what triggers owed, what was written and what was withdrawn, counted by the commands in a run's commands.txt"}
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/core/src/change_kind/tests.rs::a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept", "why": "how a task's line and its tag are found; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::the_checklist_s_items_are_read_by_part", "why": "how the checklist and a stamp are parsed, which the rules stand on; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::a_part_named_otherwise_is_shown_as_it_is", "why": "the wording of a part no trigger owes; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::outside_a_repository_the_git_directory_is_the_conventional_one_and_nothing_is_in_flight_but_the_active", "why": "the fallback outside a repository, a seam of the tests; no rule of this card"},

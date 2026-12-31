@@ -38,7 +38,8 @@ use checked::{checked, Put};
 #[cfg(test)]
 use id::{next_id, RESERVED};
 use parents::parents;
-pub use parents::{cli_wrote_by, PARENTS};
+#[cfg(test)]
+use tests::{cli_with, wrote_with};
 
 // The usage line, said where `F=` is not one word or the title is empty.
 const USAGE: &str = "usage: make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<what it is>\" DESCRIPTION=\"<enough to know a duplicate>\" DETAILS=\"<what its builder needs>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=\"<severity> <day it happened>\"] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [FIGURES= POPULATION= BEFORE=, asked of a docs task, never of TYPE=Measurement] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [FIGURE=<a name in .settings/pace.json, or none:why>, asked of a Speed-up] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [NOT_BEFORE=<UTC time>|no] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
@@ -56,10 +57,10 @@ pub fn cli(words: &[String], cwd: &Path, title: &str) -> Reply {
     cli_kind_with(words, cwd, title, &process_env)
 }
 
-// [`cli`] with the environment read through `env`. It asks every box for its kind tag ([`kind`]); [`cli_wrote`], the tier review's
-// carry, asks none.
-pub(crate) fn cli_kind_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
-    cli_into(words, cwd, title, env, &mut wrote::Wrote::default(), true)
+// [`cli`] with the environment read through `env`.
+#[must_use]
+pub fn cli_kind_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
+    cli_into(words, cwd, title, env, &mut wrote::Wrote::default())
 }
 
 // [`cli`], and each file the filing made or changed ([`wrote::Wrote`]), so that a caller can commit the filing's own change and
@@ -67,24 +68,7 @@ pub(crate) fn cli_kind_with(words: &[String], cwd: &Path, title: &str, env: Env)
 #[must_use]
 pub fn cli_kind_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
     let mut wrote = wrote::Wrote::default();
-    let said = cli_into(words, cwd, title, &process_env, &mut wrote, true);
-    (said, wrote)
-}
-
-// [`cli_kind_wrote`] for the tier review's carry, which is asked for no kind tag; a filing that is not kept gives no text.
-#[must_use]
-pub fn cli_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
-    cli_wrote_with(words, cwd, title, &process_env)
-}
-
-pub(crate) fn cli_wrote_with(
-    words: &[String],
-    cwd: &Path,
-    title: &str,
-    env: Env,
-) -> (Reply, wrote::Wrote) {
-    let mut wrote = wrote::Wrote::default();
-    let said = cli_into(words, cwd, title, env, &mut wrote, false);
+    let said = cli_into(words, cwd, title, &process_env, &mut wrote);
     (said, wrote)
 }
 
@@ -298,13 +282,7 @@ fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::R
         .map_or(Ok(released), Err)
 }
 
-// [`cli`] with the environment read through `env` and no kind tag asked, for the tests that check a filed task word for word.
-#[cfg(test)]
-pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
-    cli_into(words, cwd, title, env, &mut wrote::Wrote::default(), false)
-}
-
-// A title over several lines, as a carried finding's list is, put on one: a field of a file's header is one line, and the rest would fall out of it.
+// A title over several lines, put on one: a field of a file's header is one line, and the rest would fall out of it.
 fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
     if title.contains('\n') {
         title
@@ -320,14 +298,14 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
 // `title` with every mark a filing writes on its line, and the note said where a conversion's bare ident was put in backticks. A mark
 // refused is left out, and the next ones are asked of the line without it.
 fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (String, String) {
-    let (env, need_kind) = asks.who();
+    let env = asks.env();
     // before the rank, which a bug's severity answers
     let (title, raised) = severity::written(root, title, asks);
     let m = asks.or(regresses(&title, env), &[], || title.clone());
     // a title that carries a kind tag, malformed, is mended there
     let own = karo_os::change_kind::carried(&m);
     let fields: &[&str] = if own { &[] } else { &["KIND"] };
-    let kinded = kind::written(&m, env, need_kind);
+    let kinded = kind::written(&m, env);
     let known = kinded.is_ok();
     let m = asks.or(kinded, fields, || kind::stand_in(&m));
     let unnoted = |m: &str| (m.to_owned(), String::new());
@@ -335,14 +313,12 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
         unnoted(&procedure::stand_in(&m, env))
     });
     // before the rank, which is asked by the kind, and after the procedure, by which a conversion is known
-    let coded = compiler::asked(&m, root, env, (need_kind, known));
+    let coded = compiler::asked(&m, root, env, known);
     let (m, also) = asks.or(coded, &["LANDS_CODE", "DOCS_MINUTES"], || unnoted(&m));
     // before the benefit, since a speed filing is tagged [perf] here and is then asked for its benefit
-    let ranked = rank::asked(&m, performance, env, need_kind);
+    let ranked = rank::asked(&m, performance, env);
     let m = asks.or(ranked, &["BLOCKING"], || rank::stand_in(&m));
-    let m = asks.or(waits::dated(&m, env, need_kind), &["NOT_BEFORE"], || {
-        m.clone()
-    });
+    let m = asks.or(waits::dated(&m, env), &["NOT_BEFORE"], || m.clone());
     // after the rank, whose [perf] tag makes a wait until a time no form
     let m = asks.or(waits::read(m.clone(), performance), &[], || m.clone());
     let m = if performance { rank::tagged(&m) } else { m };
@@ -352,20 +328,20 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
 
 // The place in make prioritize's list that a filing asks for, `said` its title, description and details.
 fn placing(said: &str, asks: &mut Asks) -> priority::Place {
-    let (env, need) = asks.who();
-    let place = priority::asked(said, env, need);
+    let env = asks.env();
+    let place = priority::asked(said, env);
     asks.or(place, &["PRIORITY"], || priority::Place::Unasked)
 }
 
 // The filing's `research:` field and boxes, as [`research::asked`] has them of the project of `root`.
 fn researched(root: &Path, of: (bool, bool), asks: &mut Asks) -> research::Filed {
-    let filed = research::asked(root, asks.who(), of);
+    let filed = research::asked(root, asks.env(), of);
     asks.or(filed, &["RESEARCH"], research::Filed::default)
 }
 
 // The filing checklist's first answers, as [`checklist::asked`] writes them; `measured` is whether the task is given the Measurement list.
 fn listed(root: &Path, title: &str, section: &Path, measured: bool, asks: &mut Asks) -> String {
-    let list = checklist::asked(root, title, section, asks.who(), measured);
+    let list = checklist::asked(root, title, section, asks.env(), measured);
     asks.or(list, &["FIGURES", "POPULATION", "BEFORE"], String::new)
 }
 
@@ -387,13 +363,6 @@ fn placed(root: &Path, feature: &str) -> Result<std::path::PathBuf, Reply> {
         );
         reply(String::new(), why, 2)
     })
-}
-
-// Whether `feature`, a number or `standalone`, takes one more task in `root`: it is there, not closed and not at its cap. A program asks it
-// before it files, since it has no one to read the refusal.
-#[must_use]
-pub fn takes(root: &Path, feature: &str) -> bool {
-    lookup::is_home(feature) || placed(root, feature).is_ok_and(|d| cap::refusal(&d).is_none())
 }
 
 // Refuses a title that is no task to file: a small mend, or a setting's trial apart from its page.
@@ -424,20 +393,19 @@ fn quick_of(root: &Path, env: Env) -> Result<(String, Vec<String>), Reply> {
     Ok((quick_ok, lines))
 }
 
-// The filing every entry above runs: what it wrote goes into `wrote`, and `need_kind` says whether the box must carry its kind tag.
+// The filing every entry above runs: what it wrote goes into `wrote`.
 fn cli_into(
     words: &[String],
     cwd: &Path,
     title: &str,
     told: Env,
     wrote: &mut wrote::Wrote,
-    need_kind: bool,
 ) -> Reply {
     let joined = one_line(title);
     // a place of a refusal's own line left unfilled is no answer
     let env: Env = &|name: &str| asks::given(told, name);
     let given = asks::filled(words, told);
-    let mut asks = Asks::of((&given, &joined), env, need_kind);
+    let mut asks = Asks::of((&given, &joined), env);
     asks.or(asks::marks_read(env), &[], || ());
     asks.or(designated::of(env).map(|_| ()), &[], || ());
     let described = parts::described(&given, cwd, &joined, env);
@@ -450,11 +418,10 @@ fn cli_into(
                 .unwrap_or_else(|refused| refused);
         }
         Ok(own_file::Form::File(rest)) => rest,
-        Ok(own_file::Form::Homeless) if need_kind => {
+        Ok(own_file::Form::Homeless) => {
             asks.homeless();
             given.clone()
         }
-        Ok(own_file::Form::Homeless) => return reply(String::new(), USAGE.to_owned(), 2),
         Err(refused) => return refused,
     };
     own_file::cli(&rest, cwd, &joined, &mut asks, wrote).unwrap_or_else(|refused| refused)
@@ -468,7 +435,7 @@ fn note(
     asks: &mut Asks,
     wrote: &mut wrote::Wrote,
 ) -> Result<Reply, Reply> {
-    let (env, _) = asks.who();
+    let env = asks.env();
     let (physical, performance, args, section, tagged) = flags(words, title);
     // a note under a standalone task names no feature
     let alone = fold::into::standalone(env) && args.iter().all(|f| lookup::is_home(f));

@@ -172,6 +172,14 @@
       "name": "528 T21"
     },
     {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "534 T02"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "534 T06"
+    },
+    {
       "file": "docs/process/FEATURE_TASK_CAP/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/cap.rs"
     },
@@ -324,10 +332,6 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/closed.rs",
       "rule": "FEATURE_TASK_CAP.closed_takes_none"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/tests/closed.rs",
-      "rule": "FEATURE_TASK_CAP.task_cap"
     },
     {
       "file": "rust/guard/shared/records/src/features.rs",

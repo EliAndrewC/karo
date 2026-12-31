@@ -274,22 +274,16 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
 }
 
 // `types` as a filing may give them: with a place for what the work is on where they do not say it.
-fn with_subject(types: &str, need: bool) -> String {
-    let place = super::subject::asked(types, need).map_or(", <what the work is on>", |()| "");
+fn with_subject(types: &str) -> String {
+    let place = super::subject::asked(types).map_or(", <what the work is on>", |()| "");
     format!("{types}{place}")
 }
 
 // PROCESS: TASK_IS_ITS_OWN_FILE.type_owed
 // The `type` that the filing in `home` writes, and the task's types: `line` is the task's as a line with its FILES=, `text` what goes under
 // its header. It writes `TYPE=` as it is given where the layout owes none; else the types as the list has them, "" where `text`'s own header
-// gives them. A filing that gives none is refused with what the signs of its line suggest, and the sorts of work their question lists go by;
-// one whose caller is asked for no kind (`need`), a tier review's carry, takes what they show, and is refused where they show nothing, which
-// its reader answers by hand.
-fn typed(
-    home: &Home,
-    (line, text): (&str, &str),
-    (env, need): (Env, bool),
-) -> Result<(String, String), Reply> {
+// gives them. A filing that gives none is refused with what the signs of its line suggest, and the sorts of work their question lists go by.
+fn typed(home: &Home, (line, text): (&str, &str), env: Env) -> Result<(String, String), Reply> {
     let given = env("TASK_TYPE").unwrap_or_default();
     let given = super::one_line(&given);
     let given = strip(&given);
@@ -304,12 +298,8 @@ fn typed(
         .find(|(k, v)| *k == task_file::TYPE && !v.is_empty());
     let signs = work_type::of(line);
     // the sorts are told with the type, and which types do not stand alone
-    let sorts = if need {
-        let table = super::questions::table(&root, None);
-        format!("{}{table}", super::subject::BESIDE)
-    } else {
-        String::new()
-    };
+    let table = super::questions::table(&root, None);
+    let sorts = format!("{}{table}", super::subject::BESIDE);
     let named = |types: &str| {
         work_type::named(types).map_err(|why| refusal(&format!("TYPE=: {why}{sorts}")))
     };
@@ -319,13 +309,10 @@ fn typed(
     if !given.is_empty() {
         return named(given).map(|types| (types.clone(), types));
     }
-    if !need && !signs.is_empty() {
-        return Ok((signs.clone(), signs));
-    }
     let like = if signs.is_empty() {
         String::new()
     } else {
-        format!("; its line shows TYPE=\"{}\"", with_subject(&signs, need))
+        format!("; its line shows TYPE=\"{}\"", with_subject(&signs))
     };
     Err(refusal(&format!(
         "a task's file says what its work is on (498 FR-002): give TYPE=, {}{like}{sorts}",
@@ -379,8 +366,8 @@ fn types_of(
     (root, performance): (&Path, bool),
     (line, title, shows, text): (&str, &str, &str, &str),
 ) -> Types {
-    let (env, need) = asks.who();
-    let typed = typed(home, (shows, text), (env, need));
+    let env = asks.env();
+    let typed = typed(home, (shows, text), env);
     let known = typed.is_ok();
     let (work, types) = asks.or(typed, &["TYPE", "SORT"], || {
         let signs = work_type::of(shows);
@@ -388,11 +375,11 @@ fn types_of(
         let types = if none { "<type>".to_owned() } else { signs };
         (String::new(), types)
     });
-    if !known && asks.lacks("TYPE") && super::subject::asked(&types, need).is_err() {
+    if !known && asks.lacks("TYPE") && super::subject::asked(&types).is_err() {
         asks.part("TYPE", format!("<what the work is on, and {types}>"));
     }
     let said = [&speed_up::SPEED_UP, &speed_up::TOKENS].map(|ask| {
-        let said = speed_up::asked(ask, (line, title), &types, env, need);
+        let said = speed_up::asked(ask, (line, title), &types, env);
         let said = said.map_err(|why| refusal(&why));
         asks.or(said, &[ask.field, "FIGURE", "NEEDED"], || {
             speed_up::Answer::NotAsked
@@ -420,13 +407,13 @@ fn sorted(
     performance: bool,
 ) -> super::questions::Asked {
     use super::{questions, subject};
-    let (env, need) = asks.who();
-    let sorts = questions::asked(root, (types, text), (env, performance), need);
+    let env = asks.env();
+    let sorts = questions::asked(root, (types, text), (env, performance));
     let mut place = sorts.as_ref().err().and_then(|r| r.sorts.clone());
-    if let Err(why) = subject::asked(types, need) {
+    if let Err(why) = subject::asked(types) {
         let table = questions::table(root, Some(&subject::SUBJECTS));
         asks.or(Err(refusal(&format!("{why}{table}"))), &[], || ());
-        asks.part("TYPE", with_subject(types, need));
+        asks.part("TYPE", with_subject(types));
         let own = place.or_else(|| env("TASK_SORT"));
         let own = own.filter(|own| !strip(own).is_empty()).into_iter();
         let next = format!("<its type>: {}", questions::PLACE);
@@ -474,7 +461,7 @@ pub(super) fn cli(
     asks: &mut Asks,
     wrote: &mut Wrote,
 ) -> Result<Reply, Reply> {
-    let (env, _) = asks.who();
+    let env = asks.env();
     let (physical, performance, args, section, tagged) = flags(words, title);
     if args.len() > 1 || tagged.is_empty() {
         return Err(reply(String::new(), USAGE.to_owned(), 2));
@@ -544,22 +531,22 @@ pub(super) fn cli(
     let research = super::researched(&root, (own, physical), asks);
     let drafted = header.iter().find(|(k, _)| *k == rule::FIELD);
     karo_os::steps::at("task-add:rule");
-    let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.who());
+    let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.env());
     let named = named.map_err(|why| refusal(&why));
     let named = asks.or(named, &["RULE"], String::new);
     let drafted = header.iter().find(|(k, _)| *k == FIGURE).map(|(_, v)| *v);
-    let figure = super::figure::asked(&root, &types, drafted, asks.who());
+    let figure = super::figure::asked(&root, &types, drafted, asks.env());
     let figure = figure.map_err(|why| refusal(&why));
     let figure = asks.or(figure, &["FIGURE"], String::new);
     let drafted = header.iter().find(|(k, _)| *k == NEEDED).map(|(_, v)| *v);
-    let needed = super::needed::asked(&types, drafted, asks.who());
+    let needed = super::needed::asked(&types, drafted, asks.env());
     let needed = needed.map_err(|why| refusal(&why));
     let needed = asks.or(needed, &["NEEDED"], String::new);
     let drafted = header.iter().find(|(k, _)| *k == PURPOSE).map(|(_, v)| *v);
     let purpose = super::purpose::asked(
         (&words, &format!("{text}\n{asked_of}")),
         drafted,
-        asks.who(),
+        asks.env(),
     );
     let purpose = purpose.map_err(|why| refusal(&why));
     let purpose = asks.or(purpose, &["PURPOSE"], String::new);
@@ -568,7 +555,7 @@ pub(super) fn cli(
     let shape = super::shape::asked(&root, feature, env).map_err(|why| refusal(&why));
     let shape = asks.or(shape, &["SHAPE"], Default::default);
     let drafted = header.iter().find(|(k, _)| *k == LABELS).map(|(_, v)| *v);
-    let labeled = super::label::asked(&root, &line, drafted, asks.who());
+    let labeled = super::label::asked(&root, &line, drafted, asks.env());
     let labeled = labeled.map_err(|why| refusal(&why));
     let labeled = asks.or(labeled, &["LABELS"], String::new);
     let change = super::change::block(&root, &line, &text).map_err(|why| refusal(&why))?;
@@ -661,7 +648,7 @@ fn filed(
     asks: &Asks,
     wrote: &mut Wrote,
 ) -> Result<(String, Reply), Reply> {
-    let (env, by_hand) = asks.who();
+    let env = asks.env();
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     // the feature as a refusal's `make task-add F=<it>` names it
     let on_command = home
@@ -669,10 +656,7 @@ fn filed(
         .clone()
         .unwrap_or_else(|| " FORM=file".to_owned());
     let released = super::tree_of(root, &on_command, &said.title)?;
-    // a program files its finding by its own key, and has no one to read a refusal
-    if by_hand {
-        super::twice::twice(root, &said.title, env).map_or(Ok(()), Err)?;
-    }
+    super::twice::twice(root, &said.title, env).map_or(Ok(()), Err)?;
     if let Some(refused) = home
         .number
         .as_ref()
@@ -680,7 +664,7 @@ fn filed(
     {
         return Err(super::cap::or_standalone(
             refused,
-            asks.standalone(&said.waits_on),
+            &asks.standalone(&said.waits_on),
         ));
     }
     let (own, id) = home.next(root).map_err(raise)?;

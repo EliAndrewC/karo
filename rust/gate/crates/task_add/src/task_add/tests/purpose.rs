@@ -66,35 +66,31 @@ fn a_draft_is_read_for_the_gm_s_words_and_its_own_field_is_held_to_the_same() {
 // Asserts TASK_IS_ITS_OWN_FILE.purpose_asked.
 #[test]
 fn only_a_filer_s_task_that_names_the_gm_is_asked() {
-    let said = |title: &str, purpose: &str, no: &str, need: bool| {
+    let said = |title: &str, purpose: &str, no: &str| {
         let env = [("TASK_PURPOSE", purpose), ("TASK_SPEEDUP", no)];
-        asked((title, ""), None, (&env_of(&env), need))
+        asked((title, ""), None, &env_of(&env))
     };
-    for (title, no, need) in [
-        ("the GMT clock is read once", "", true),
-        (SAID, "", false),
-        (SAID, CLOSE_OUT, true),
-    ] {
-        assert_eq!(said(title, "", no, need), Ok(String::new()), "{title}");
+    for (title, no) in [("the GMT clock is read once", ""), (SAID, CLOSE_OUT)] {
+        assert_eq!(said(title, "", no), Ok(String::new()), "{title}");
     }
     let spoken = "the accounts the GM has are all read";
-    assert!(said(spoken, "", "", true).is_err());
+    assert!(said(spoken, "", "").is_err());
     let no = "no: it only says whose the accounts are";
-    assert_eq!(said(spoken, no, "", true), Ok(String::new()));
+    assert_eq!(said(spoken, no, ""), Ok(String::new()));
     let none = "to see each step; GUESS: none";
-    assert_eq!(said(SAID, none, "", true), Ok(none.to_owned()));
+    assert_eq!(said(SAID, none, ""), Ok(none.to_owned()));
     for odd in [
         "no",
         "to see each step; GUESS:",
         "x; GUESS: none",
         "to see [each] step; GUESS: none",
     ] {
-        assert!(said(SAID, odd, "", true).is_err(), "{odd}");
+        assert!(said(SAID, odd, "").is_err(), "{odd}");
     }
     // the watchdog's own filing, whose title may quote a figure that speaks of the GM, answers
     let hook = karo_lane_facts::watch_filing::Filing::default();
     let answers = hook.answers();
     let env: Vec<(&str, &str)> = answers.iter().map(|(k, v)| (*k, v.as_str())).collect();
-    let own = asked((spoken, ""), None, (&env_of(&env), true));
+    let own = asked((spoken, ""), None, &env_of(&env));
     assert_eq!(own, Ok(String::new()));
 }

@@ -46,7 +46,7 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     );
     // one that its words quote is no tag of its own, whether it reads or not
     let quotes = "a look quotes [kind: huge/x] in its words";
-    let told = |env: &[(&str, &str)]| super::super::kind::written(quotes, &env_of(env), true);
+    let told = |env: &[(&str, &str)]| super::super::kind::written(quotes, &env_of(env));
     assert!(told(&[]).unwrap_err().stderr.contains("a task carries the"));
     let note = told(&[("TASK_FOLD_INTO", "T01")]);
     assert_eq!(note.map_err(|r| r.stderr), Ok(quotes.to_owned()));

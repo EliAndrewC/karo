@@ -574,6 +574,7 @@
     "docs/process/feature-work/part-1.md",
     "docs/process/for-other-projects.md",
     "docs/process/hand-edit-checklist.md",
+    "docs/process/process-idents/part-1.md",
     "docs/process/question-lists/answering.md",
     "docs/process/tooling-checklist.md",
     "rust/gate/crates/lane_flow/src/flow/tests/domain.rs",

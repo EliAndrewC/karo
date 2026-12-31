@@ -132,12 +132,12 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     assert!(bare.code == 2 && places > 4, "{}", bare.stderr);
     // and so does one that asks for the line of a list a task once was
     let line = [FEATURE, "--form", "line"].map(str::to_owned);
-    let (line, _) = karo_gate_task_add::task_add::cli_wrote(&line, &w.tree, title);
+    let line = karo_gate_task_add::task_add::cli(&line, &w.tree, title);
     let said = line.stderr.contains("FORM=line is no form");
     assert!(line.code == 2 && said, "{}", line.stderr);
     let after = git(&w.tree, &["status", "--porcelain", "-uall"]);
     assert_eq!(after, before);
-    // a program's filing of tooling work has nobody to ask which process rule it serves, so its file says that is unsettled
+    // one that answers all it is asked says which process rule it serves
     let tagged = format!("[kind: local/tooling] {title} [description] it stops no write");
     // nor the question lists, which a filing reads for its task's type
     let pages =
@@ -148,7 +148,20 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
             .join(page);
         put(&w.tree, page, &std::fs::read_to_string(own).unwrap());
     }
-    let (said, _) = karo_gate_task_add::task_add::cli_wrote(&words, &w.tree, &tagged);
+    let answers = |name: &str| {
+        let given = match name {
+            "TASK_PRIORITY" => "no",
+            "TASK_BLOCKING" | "TASK_DOCS_MINUTES" => "0",
+            "TASK_RESEARCH" => "rendering",
+            "TASK_LANDS_CODE" => "the hook's code",
+            "TASK_TYPE" => "Hook",
+            "TASK_SORT" => "changed",
+            "TASK_RULE" => "none: a test's own task",
+            _ => return None,
+        };
+        Some(given.to_owned())
+    };
+    let said = karo_gate_task_add::task_add::cli_kind_with(&words, &w.tree, &tagged, &answers);
     for rel in pages.iter().map(String::as_str).chain(["Makefile"]) {
         std::fs::remove_file(w.tree.join(rel)).unwrap();
     }
@@ -162,7 +175,7 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
         let text = git(&w.root, &["show", &format!("{tip}:{rel}")]);
         let parts = format!("title: {title}\ndescription: it stops no write\n");
         assert!(text.contains(&parts), "{text}");
-        assert!(text.contains("\nrule: unsettled\n"), "{text}");
+        assert!(text.contains("\nrule: none: a test's own task\n"), "{text}");
         let list = git(&w.root, &["show", &format!("{tip}:{SPEC}/tasks.md")]);
         assert!(!list.contains(title), "{list}");
         assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, id));

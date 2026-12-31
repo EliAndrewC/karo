@@ -1,7 +1,7 @@
 // WHAT A TASK AFFECTS, written as it is filed into the field `labels` of its file, by which the GM's weights order the queue
 // (`karo_lane::class_tags::labels`): worked out from the files it touches and its title's opening clause. Where it names a label's thing only
 // further on, no program can say whether it is about that or saw it there, so `make task-add` asks: `LABELS="ttt-report"`, or `none`. A task
-// that names none is filed with no field. A program's filing is never asked.
+// that names none is filed with no field. A filing by a program ([`super::speed_up::by_program`]) is never asked.
 // PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted
 
 use std::path::Path;
@@ -32,8 +32,7 @@ pub(super) fn line(title: &str, env: Env) -> String {
     tags.into_iter().flatten().collect::<String>() + title
 }
 
-// The field's value for the filing of `title` in `root`, "" for none; `drafted` is the one in the SECTION= file's header, which stands, and
-// `need` is whether `make task-add` itself files.
+// The field's value for the filing of `title` in `root`, "" for none; `drafted` is the one in the SECTION= file's header, which stands.
 //
 // # Errors
 // A word that is no label, or the question, where neither the files nor the opening clause settle it.
@@ -41,7 +40,7 @@ pub(super) fn asked(
     root: &Path,
     title: &str,
     drafted: Option<&str>,
-    (env, need): (Env, bool),
+    env: Env,
 ) -> Result<String, String> {
     let all = all(root);
     let given = given(env);
@@ -68,11 +67,7 @@ pub(super) fn asked(
         return Ok(if own.is_empty() { NONE.to_owned() } else { own });
     }
     let found = all.worked_out(&line(title, env));
-    if found.labels.is_empty()
-        && !found.in_doubt.is_empty()
-        && need
-        && !super::speed_up::by_program(env)
-    {
+    if found.labels.is_empty() && !found.in_doubt.is_empty() && !super::speed_up::by_program(env) {
         return Err(format!(
             "it names what the label {} stands for, past its opening clause: is the task about that, or did it only see it there? LABELS=\"<{}, or {NONE}>\" says which it affects, by which the GM's weights order it",
             found.in_doubt.join(" and "),

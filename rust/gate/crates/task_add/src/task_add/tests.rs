@@ -53,10 +53,60 @@ pub(super) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> 
     }
 }
 
+// A filing by `words`, the environment read through `env`, with each answer it owes and does not give ([`owed`]): a test says what it is
+// about, and no more.
+pub(super) fn cli_with(
+    words: &[String],
+    cwd: &std::path::Path,
+    title: &str,
+    env: crate::tick::Env,
+) -> crate::Reply {
+    wrote_with(words, cwd, title, env).0
+}
+
+// [`cli_with`], and what the filing wrote.
+pub(super) fn wrote_with(
+    words: &[String],
+    cwd: &std::path::Path,
+    title: &str,
+    env: crate::tick::Env,
+) -> (crate::Reply, super::wrote::Wrote) {
+    let mut wrote = super::wrote::Wrote::default();
+    let said = super::cli_into(words, cwd, title, &owed(words, title, env), &mut wrote);
+    (said, wrote)
+}
+
+// `env` with what [`answered`] gives, a kind, a rank, a bug's severity, a tooling task's rule and a no to
+// the two asks that go by a title's words. The kind is map work's, which is asked no process rule.
+fn owed<'a>(
+    words: &'a [String],
+    title: &'a str,
+    env: crate::tick::Env<'a>,
+) -> impl Fn(&str) -> Option<String> + 'a {
+    let rest = answered(title, env);
+    let given = |k: &str| env(k).filter(|v| !v.is_empty());
+    let kinded = karo_os::change_kind::carried(title) || given("TASK_FOLD_INTO").is_some();
+    let tooling =
+        title.contains("/tooling]") || given("TASK_KIND").is_some_and(|k| k.contains("/tooling"));
+    let buggy = words.iter().any(|w| w == "--bugfix") || title.contains("[bugfix]");
+    let ranked = words.iter().any(|w| w == "--blocking");
+    move |k| {
+        let left = match k {
+            "TASK_KIND" if !kinded => "mechanism/map",
+            "TASK_BLOCKING" if !ranked => "0",
+            "TASK_BUGFIX" if buggy => "minor 2026-12-01",
+            "TASK_RULE" if tooling => "none: a test's own task",
+            "TASK_SPEEDUP" | "TASK_TOKENS" => "no: a test's own words",
+            _ => return rest(k),
+        };
+        env(k).or_else(|| Some(left.to_owned()))
+    }
+}
+
 // [`super::cli`] with an environment that names nothing, so that a variable the session exports, such as `QUICK_OK`, changes no
 // test. A test that wants a variable names it to `cli_with`.
 fn cli(words: &[String], cwd: &std::path::Path, title: &str) -> crate::Reply {
-    super::cli_with(words, cwd, title, &env_of(&[]))
+    cli_with(words, cwd, title, &env_of(&[]))
 }
 
 // [`super::cli_kind_with`], its `PRIORITY=no` given where `env` names none: what each asks beside it is asked of a filing that
@@ -102,14 +152,22 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
 }
 
 // Feature 9001's open tasks in the tree `root` as a list's lines, each task's own file among them, a `touches` that names nothing and the
-// questions of [`env_of`]'s own type left out.
+// questions of [`env_of`]'s own type and [`owed`]'s own kind and severity left out.
 pub(super) fn listed(root: &std::path::Path) -> String {
     let lines =
         karo_records::features::task_view::open_tasks(&root.join("specs/open/features/9001-x"));
     lines
         .replace("[touches: none] ", "")
+        .replace("[kind: mechanism/map] ", "")
+        .replace("[severity: minor 2026-12-01] ", "")
         .replace("[questions: Aim, Lane] ", "")
         .replace(" [description] why", "")
+}
+
+// What a full or a closed feature's refusal says before the line that files the same words as a standalone task.
+pub(super) fn told(said: &crate::Reply) -> &str {
+    let line = said.stderr.find("Or file it as a standalone task");
+    &said.stderr[..line.unwrap()]
 }
 
 // Feature 9001's plan.md in the tree `root` with the text of each open task's own file after it.
@@ -157,7 +215,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     // the ticked T01 is left for the writer onto staging to archive
-    assert_eq!(said.stdout, "task-add: T08 filed in specs/open/features/9001-x/tasks/F9001.T08.md\ntask-add: make quick's checks over it: clean (3 run)\n");
+    assert_eq!(said.stdout, "task-add: T08 filed in specs/open/features/9001-x/tasks/F9001.T08.md\ntask-add: make quick's checks over it: clean (3 run)\ntask-add: given no place on the priority's list (PRIORITY=no)\n");
     // the lists stay as they were, the ticked T01 a file of its own
     let bare = bytes(&root);
     assert!(String::from_utf8(bare.0.unwrap())
@@ -165,7 +223,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
         .starts_with("- [ ] GM review "));
     assert_eq!(bare.1.unwrap(), b"## T03 a section\n\n## T04 - the close\n");
     let tasks = listed(&root);
-    let line = "- [ ] T08 [perf] [benefit: 3 min/day, GUESS] [questions: Aim, Lane, Speed-up] [rule: unsettled] the next thing\n      research: physical\n";
+    let line = "- [ ] T08 [perf] [benefit: 3 min/day, GUESS] [questions: Aim, Lane, Speed-up] the next thing\n      research: physical\n";
     assert!(tasks.contains(line), "{tasks}");
     let plan = sections(&root);
     let own = std::fs::read_to_string(d.join("tasks/F9001.T08.md")).unwrap();
@@ -196,7 +254,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     );
     assert_eq!(joined.code, 0, "{}", joined.stderr);
     assert!(listed(&root)
-        .contains("- [ ] T10 [rule: unsettled] rows in - 06.5 a.rs; - 06.7 b.rs.\n      research: rendering\n"));
+        .contains("- [ ] T10 rows in - 06.5 a.rs; - 06.7 b.rs.\n      research: rendering\n"));
 }
 
 // The id takes the feature's own width: the widest of its zero-padded ids, or two digits where it has none. In a feature numbered
@@ -294,10 +352,10 @@ fn each_refusal_and_raise() {
     put(&root, "bad.md", "x");
     std::fs::write(root.join("bad.md"), [0xff]).unwrap();
     let bad = ["9001", "--section", "bad.md"];
-    assert_eq!(cli(&words(&bad), &root, "t").code, 1);
+    assert_eq!(cli(&words(&bad), &root, "not read").code, 1);
     // so does an archive the id is read from
     std::fs::write(d.join("plan-done.md"), [0xff]).unwrap();
-    assert_eq!(cli(&words(&["9001"]), &root, "t").code, 1);
+    assert_eq!(cli(&words(&["9001"]), &root, "no id").code, 1);
     std::fs::remove_file(d.join("plan-done.md")).unwrap();
     // a folder that takes no new file
     let mode = |m: u32| {
@@ -305,11 +363,11 @@ fn each_refusal_and_raise() {
         std::fs::set_permissions(d.join("tasks"), to).unwrap();
     };
     mode(0o555);
-    let blocked = cli(&words(&["9001"]), &root, "t");
+    let blocked = cli(&words(&["9001"]), &root, "no place");
     mode(0o755);
     assert_eq!(blocked.code, 1, "{}", blocked.stderr);
     std::fs::write(d.join("tasks.md"), [0xff]).unwrap();
-    assert_eq!(cli(&words(&["9001"]), &root, "t").code, 1);
+    assert_eq!(cli(&words(&["9001"]), &root, "no list").code, 1);
     assert_eq!(crate::task_add::cli(&words(&[]), &root, "").code, 2);
 }
 
@@ -386,7 +444,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
     let plan = sections(&root);
     assert_eq!(
         title_of("T03"),
-        "[perf] [benefit: 1 min/day, GUESS] [rule: unsettled] a faster loop"
+        "[perf] [benefit: 1 min/day, GUESS] a faster loop"
     );
     assert_eq!(
         plan.matches("### T02 Questions: Speed-up, other work (")
@@ -409,7 +467,8 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
         "### {T} (why)\n\n### {T} Questions: Speed-up, other work (x)\n\nmine\n",
     );
     let had = words(&["9001", "--performance", "--section", "had.md"]);
-    assert_eq!(cli(&had, &root, gate).code, 0);
+    let own = "[benefit: 2 min/day, GUESS] a list of its own";
+    assert_eq!(cli(&had, &root, own).code, 0);
     let plan = sections(&root);
     assert_eq!(plan.matches("Questions: Speed-up").count(), 2);
 }
@@ -436,9 +495,9 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
     assert_eq!(
         titles,
         vec![
-            "[bugfix] [rule: unsettled] the lane drops a superseded change",
-            "[bugfix] [rule: unsettled] tagged by its author",
-            "[rule: unsettled] a plain task"
+            "[bugfix] the lane drops a superseded change",
+            "[bugfix] tagged by its author",
+            "a plain task"
         ]
     );
     assert!(bugfix(titles[0]) && bugfix(titles[1]) && !bugfix(titles[2]));
@@ -472,9 +531,9 @@ fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
     assert_eq!(
         titles,
         vec![
-            "[blocking] [rule: unsettled] the runner stops the wrong lane",
-            "[blocking] [bugfix] [rule: unsettled] both classes",
-            "[blocking] [rule: unsettled] tagged by its author"
+            "[blocking] the runner stops the wrong lane",
+            "[blocking] [bugfix] both classes",
+            "[blocking] tagged by its author"
         ]
     );
     assert!(titles.iter().all(|t| blocking(t)));
@@ -559,7 +618,7 @@ fn a_red_already_there_keeps_the_line() {
     assert!(kept.stderr.contains("already red"), "{}", kept.stderr);
     assert!(kept.stderr.contains("cites FR-401"));
     let tasks = listed(&root);
-    assert!(tasks.contains("- [ ] T10 [rule: unsettled] a clean line\n"));
+    assert!(tasks.contains("- [ ] T10 a clean line\n"));
 }
 
 // A tree whose `make quick` cannot be listed files nothing.

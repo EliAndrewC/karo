@@ -227,6 +227,7 @@ fn rule_prompt(dir: &Path, out: &Path) -> String {
 // Would catch the answers, the rule or the work's own history entry shown among the first files; the criterion, the card or the history
 // left out; and the histories not opened to the reviewer in the dispatch or the MANIFEST.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first, PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer.
+// Asserts REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria.
 #[test]
 fn the_bundle_shows_the_change_first_and_the_answers_last() {
     let (root, dir) = world();

@@ -104,21 +104,18 @@ fn a_draft_s_own_figure_is_held_to_the_same() {
 fn only_a_filer_s_speed_up_is_asked() {
     let dir = karo_os::tempdir::TempDir::new("task-figure-who");
     let speed = "Lane, speed-up";
-    let said = |types: &str, env: &[(&str, &str)], need: bool| {
-        asked(&dir, types, None, (&env_of(env), need))
-    };
-    assert_eq!(said(speed, &[], true), Ok(String::new()));
+    let said = |types: &str, env: &[(&str, &str)]| asked(&dir, types, None, &env_of(env));
+    assert_eq!(said(speed, &[]), Ok(String::new()));
     put(&dir, LIMITS, ROWS);
-    assert!(said(speed, &[], true).is_err());
-    assert_eq!(said("Lane", &[], true), Ok(String::new()));
-    assert_eq!(said(speed, &[], false), Ok(String::new()));
+    assert!(said(speed, &[]).is_err());
+    assert_eq!(said("Lane", &[]), Ok(String::new()));
     let own = [("TASK_SPEEDUP", CLOSE_OUT)];
-    assert_eq!(said(speed, &own, true), Ok(String::new()));
+    assert_eq!(said(speed, &own), Ok(String::new()));
     // any task may name one
     let turns = [("TASK_FIGURE", "turns")];
-    assert_eq!(said("Lane", &turns, true), Ok("turns".to_owned()));
+    assert_eq!(said("Lane", &turns), Ok("turns".to_owned()));
     for odd in ["none", "none: no", "none: [a tag] of a line"] {
-        assert!(said(speed, &[("TASK_FIGURE", odd)], true).is_err(), "{odd}");
+        assert!(said(speed, &[("TASK_FIGURE", odd)]).is_err(), "{odd}");
     }
     // the watchdog's own filing of a slow hook is a speed-up, and answers
     let hook = karo_lane_facts::watch_filing::Filing {
@@ -127,9 +124,7 @@ fn only_a_filer_s_speed_up_is_asked() {
     };
     let answers = hook.answers();
     let env: Vec<(&str, &str)> = answers.iter().map(|(k, v)| (*k, v.as_str())).collect();
-    assert!(said("Hook, Speed-up", &env, true)
-        .unwrap()
-        .starts_with("none: "));
+    assert!(said("Hook, Speed-up", &env).unwrap().starts_with("none: "));
     put(&dir, LIMITS, "[");
-    assert!(said(speed, &[], true).unwrap_err().starts_with(LIMITS));
+    assert!(said(speed, &[]).unwrap_err().starts_with(LIMITS));
 }

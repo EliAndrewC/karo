@@ -21,12 +21,12 @@ static DAY: LazyLock<Regex> =
 
 // A TASK THAT WAITS FOR A DAY IS HELD FROM ITS FILING: `NOT_BEFORE=<UTC time>` (`TASK_NOT_BEFORE`) is written at the title's end as the
 // `(waits: <time>)` clause the queue reads. S2931 said its day in its words alone, and was handed to a builder that could only stop.
-// So a filing by hand (`need`) whose words speak of such a wait, or name a day still to come, is asked for it; `NOT_BEFORE=no` says that it
+// So a filing by hand whose words speak of such a wait, or name a day still to come, is asked for it; `NOT_BEFORE=no` says that it
 // waits for none. A title that gives a time in a clause of its own has answered.
 //
 // `title` with its clause, or the refusal that asks for it, or of a value that is no such time.
 // PROCESS: `POOL_TREES_KEPT_BUSY.day_held_at_filing`
-pub(super) fn dated(title: &str, env: Env, need: bool) -> Result<String, Reply> {
+pub(super) fn dated(title: &str, env: Env) -> Result<String, Reply> {
     let no = |why: String| {
         let form = "NOT_BEFORE=<UTC time, as 2027-01-01T05:00Z>, or NOT_BEFORE=no where it waits for no day (a performance task: no, then make pool-hold TASKS= UNTIL= REASON=)";
         let why = format!("task-add: refused, nothing written - {why}: give {form}\n");
@@ -56,7 +56,7 @@ pub(super) fn dated(title: &str, env: Env, need: bool) -> Result<String, Reply> 
         .map(|m| m.as_str())
         .find(|d| coming(d));
     let says = SAYS.find(title).ok().flatten().map(|m| m.as_str());
-    match says.or(day).filter(|_| need && until(title).is_none()) {
+    match says.or(day).filter(|_| until(title).is_none()) {
         Some(words) => no(format!(
             "its title says `{words}`, and no builder is kept from it till then"
         )),

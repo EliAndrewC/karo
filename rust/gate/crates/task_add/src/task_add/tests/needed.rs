@@ -69,27 +69,22 @@ fn a_draft_s_own_need_is_held_to_the_same() {
 // Asserts TASK_IS_ITS_OWN_FILE.need_asked.
 #[test]
 fn only_a_filer_s_speed_up_of_a_step_is_asked_and_both_halves_are_owed() {
-    let said = |types: &str, needed: &str, no: &str, need: bool| {
+    let said = |types: &str, needed: &str, no: &str| {
         let env = [("TASK_NEEDED", needed), ("TASK_SPEEDUP", no)];
-        asked(types, None, (&env_of(&env), need))
+        asked(types, None, &env_of(&env))
     };
     let speed = "Lane, speed-up";
-    assert!(said(speed, "", "", true).is_err());
-    let not_asked = [
-        ("Lane", "", true),
-        ("Map, Speed-up", "", true),
-        (speed, "", false),
-        (speed, CLOSE_OUT, true),
-    ];
-    for (types, no, need) in not_asked {
-        assert_eq!(said(types, "", no, need), Ok(String::new()), "{types}");
+    assert!(said(speed, "", "").is_err());
+    let not_asked = [("Lane", ""), ("Map, Speed-up", ""), (speed, CLOSE_OUT)];
+    for (types, no) in not_asked {
+        assert_eq!(said(types, "", no), Ok(String::new()), "{types}");
     }
     for needed in [
         WHOLE,
         "no one sees a red batch; for good",
         "nothing would catch a broken link; for good",
     ] {
-        assert_eq!(said(speed, needed, "", true), Ok(needed.to_owned()));
+        assert_eq!(said(speed, needed, ""), Ok(needed.to_owned()));
     }
     for odd in [
         "new ties are built unseen",
@@ -98,10 +93,10 @@ fn only_a_filer_s_speed_up_of_a_step_is_asked_and_both_halves_are_owed() {
         "bad; for good",
         "ties [a tag] go unseen; for good",
     ] {
-        assert!(said(speed, odd, "", true).is_err(), "{odd}");
+        assert!(said(speed, odd, "").is_err(), "{odd}");
     }
     for none in ["none", "Nothing would go wrong; until F1.T1"] {
-        let why = said(speed, none, "", true).unwrap_err();
+        let why = said(speed, none, "").unwrap_err();
         assert!(why.contains("file its removal"), "{why}");
     }
     // the watchdog's own filing of a slow hook is a speed-up, and answers
@@ -111,6 +106,6 @@ fn only_a_filer_s_speed_up_of_a_step_is_asked_and_both_halves_are_owed() {
     };
     let answers = hook.answers();
     let env: Vec<(&str, &str)> = answers.iter().map(|(k, v)| (*k, v.as_str())).collect();
-    let own = asked("Hook, Speed-up", None, (&env_of(&env), true));
+    let own = asked("Hook, Speed-up", None, &env_of(&env));
     assert!(own.unwrap().contains("; until its rule goes"));
 }

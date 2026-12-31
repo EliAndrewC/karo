@@ -54,31 +54,20 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
     let joins =
         line.contains("joins the end of the run list, a follow-up of 9001 T01 (depth left 1)");
     assert!(joins, "{line}");
-    // a caller names parents beside the tree's (the tier review's carry: the tasks of the commit a finding is on)
-    let given = |k: &str| (k == super::super::PARENTS).then(|| " 9001 T02 , ,9001 T03".to_owned());
+    // a filing names parents beside the tree's by OF=
+    let given = |k: &str| (k == "TASK_OF").then(|| "9001 T02, 9001 T03".to_owned());
     assert_eq!(
         super::super::parents(&common, &root, &given),
         ["9001 T02", "9001 T03"]
     );
-    // a filing whose caller names a listed task joins, through the whole filing; cli_wrote_by names them so,
-    // its environment given here, so what this run's own caller holds changes nothing
-    let env = super::env_of(&[(super::super::PARENTS, "9001 T01")]);
-    let joined = super::super::cli_with(&words(&["9001"]), &root, "a carried finding", &env);
+    // one that names a listed task joins, through the whole filing
+    let env = super::env_of(&[("TASK_OF", "9001 T01")]);
+    let joined = super::super::cli_with(&words(&["9001"]), &root, "a finding", &env);
     let line = "joins the end of the run list, a follow-up of 9001 T01";
     assert!(joined.stdout.contains(line), "{}", joined.stdout);
-    let parents = ["9001 T01".to_owned()];
-    let (by, _) = super::super::parents::cli_wrote_by_with(
-        &words(&["9001"]),
-        &root,
-        "a second finding",
-        (&parents, ""),
-        &super::env_of(&[]),
-    );
-    assert!(by.stdout.contains(line), "{}{}", by.stdout, by.stderr);
 }
 
-// A follow-up filed with a kind tag joins a `FOLLOW=1` run with its kind recorded, so that its own follow-ups count under it; one
-// with no tag records none.
+// A follow-up filed with a kind tag joins a `FOLLOW=1` run with its kind recorded, so that its own follow-ups count under it.
 #[test]
 fn a_filing_s_kind_is_recorded_on_the_run() {
     use karo_lane::pool_hold;
@@ -91,14 +80,12 @@ fn a_filing_s_kind_is_recorded_on_the_run() {
     let common = common_of(&root);
     let names = pool_hold::run::parse("9001 T01").unwrap();
     pool_hold::run::set(&common, &names, ("a set", "t"), (true, 2, 10)).unwrap();
-    let env = super::env_of(&[(super::super::PARENTS, "9001 T01")]);
-    let title = "[kind: local/tooling] a carried finding";
+    let env = super::env_of(&[("TASK_OF", "9001 T01")]);
+    let title = "[kind: local/tooling] a finding";
     let tagged = super::super::cli_with(&words(&["9001"]), &root, title, &env);
     assert!(tagged.stdout.contains("joins the end"), "{}", tagged.stdout);
-    let plain = super::super::cli_with(&words(&["9001"]), &root, "another finding", &env);
-    assert!(plain.stdout.contains("joins the end"), "{}", plain.stdout);
     let r = pool_hold::run::read(&common).unwrap();
-    assert_eq!(r.joined.len(), 2);
+    assert_eq!(r.joined.len(), 1);
     let kinds: Vec<(&str, &str)> = r
         .kind
         .iter()
@@ -108,7 +95,7 @@ fn a_filing_s_kind_is_recorded_on_the_run() {
 }
 
 // Under a run list, a tooling or bug filing by the session (from no held pool tree, no parents named) joins the run's end and does
-// not wait for the GM's go, FOLLOW on or off. A map filing that is no bug, or a filing with no kind, is held, its own output saying
+// not wait for the GM's go, FOLLOW on or off. A map filing that is no bug is held, its own output saying
 // why and how it joins. Under the pause every filing stays held.
 #[test]
 fn a_session_s_tooling_or_bug_filing_joins_a_run() {
@@ -143,7 +130,8 @@ fn a_session_s_tooling_or_bug_filing_joins_a_run() {
     );
     assert_eq!(r.depth.get(&r.tasks[2]), Some(&2));
     assert!(pool_hold::read(&common).is_empty());
-    for title in ["[kind: mechanism/map] a map tool", "a filing with no kind"] {
+    {
+        let title = "[kind: mechanism/map] a map tool";
         let said = file(title);
         let held = said
             .stdout
@@ -154,7 +142,7 @@ fn a_session_s_tooling_or_bug_filing_joins_a_run() {
             && said.stdout.contains("make prioritize");
         assert!(held, "{title}: {}", said.stdout);
     }
-    assert_eq!(pool_hold::read(&common).len(), 2);
+    assert_eq!(pool_hold::read(&common).len(), 1);
     pool_hold::pause(&common, "a pause", "t").unwrap();
     let said = file("[kind: local/tooling] a bug under the pause");
     assert!(

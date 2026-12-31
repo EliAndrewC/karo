@@ -1,4 +1,4 @@
-// What a filing says it WROTE: the lane commits that alone on the coordinator's tree's HEAD (`review/own.rs`), so a change that a
+// What a filing says it WROTE: the lane commits that alone on the coordinator's tree's HEAD (`filing/own.rs`), so a change that a
 // filing made and did not name would be left there uncommitted.
 
 use super::super::wrote::{Moved, Wrote};
@@ -10,7 +10,7 @@ use super::{quick_repo, words};
 fn a_kept_filing_names_the_file_it_wrote_and_a_refused_one_none() {
     let (_dir, root) = quick_repo("task-add-wrote");
     let nine = words(&["9001"]);
-    let filed = |title: &str| super::super::cli_wrote_with(&nine, &root, title, &env_of(&[]));
+    let filed = |title: &str| super::super::wrote_with(&nine, &root, title, &env_of(&[]));
     let (refused, none) = filed("cite FR-404 bare");
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert_eq!(none, Wrote::default());
@@ -25,6 +25,6 @@ fn a_kept_filing_names_the_file_it_wrote_and_a_refused_one_none() {
         after,
     };
     assert_eq!(wrote.moved, vec![moved]);
-    let (usage, nothing) = super::super::cli_wrote(&[], &root, "");
-    assert_eq!((usage.code, nothing), (2, Wrote::default()));
+    let (none_named, nothing) = super::super::cli_kind_wrote(&[], &root, "");
+    assert_eq!((none_named.code, nothing), (2, Wrote::default()));
 }

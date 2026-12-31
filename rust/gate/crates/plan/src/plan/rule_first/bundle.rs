@@ -13,7 +13,8 @@ use super::super::rule::{card, card_path, of_line, read, split, Said, HOME};
 use super::cut::{copy, Own};
 use super::{form, marked, CRITERION, LAST};
 
-// Where the criterion is kept.
+// Where the criterion is kept: with its decision, whose reviewer reads it in this bundle and not in its own file.
+// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria
 pub(in crate::plan) const KEPT: &str = "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md";
 
 // What is judged: each task with its line, or the one fix; what each answered; and what an earlier round's text answered.

@@ -14,7 +14,7 @@ fn said(line: &str, types: &str, given: &str) -> Result<Answer, String> {
 }
 
 fn told(ask: &Ask, line: &str, types: &str, given: (&str, &str)) -> Result<Answer, String> {
-    asked(ask, (line, line), types, &env_of(&[given]), true)
+    asked(ask, (line, line), types, &env_of(&[given]))
 }
 
 // Would catch a word of tokens passed over, one asked for a compiler's or an escape's token, a no taken without its reason, a program's own
@@ -144,11 +144,6 @@ fn a_no_wants_its_reason() {
         assert!(why.contains(&shown), "{why}");
     }
     assert!(!said(TITLE, "Hook", " ").unwrap_err().contains("not that"));
-    // a program's filing has no one to ask
-    assert_eq!(
-        asked(&SPEED_UP, (TITLE, TITLE), "Hook", &env_of(&[]), false),
-        Ok(Answer::NotAsked)
-    );
 }
 
 // Would catch a refusal that quotes words its page no longer has.

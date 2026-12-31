@@ -41,12 +41,10 @@ pub(super) fn refusal_at(d: &Path, cap: usize) -> Option<Reply> {
     ))
 }
 
-// `full`, a feature's refusal, with `line`, the command that files the task as a standalone one, under it where there is one.
+// `full`, a feature's refusal, with `line`, the command that files the task as a standalone one, under it.
 // PROCESS: FEATURE_TASK_CAP.standalone_named
-pub(super) fn or_standalone(mut full: Reply, line: Option<String>) -> Reply {
-    if let Some(line) = line {
-        full.stderr += &format!("Or file it as a standalone task, which no cap counts:\n{line}\n");
-    }
+pub(super) fn or_standalone(mut full: Reply, line: &str) -> Reply {
+    full.stderr += &format!("Or file it as a standalone task, which no cap counts:\n{line}\n");
     full
 }
 

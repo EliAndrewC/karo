@@ -10,8 +10,7 @@
 //
 // Any filing that gives PERF=1 is tagged `[perf]` too ([`tagged`]).
 //
-// Not asked: a filing that is not `make task-add`'s own (`need` false, as the tier review's carry is); a note under another box
-// (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`); a box already marked `[blocking]` or `[detection]`; a fix that is `[perf]`.
+// Not asked: a note under another box (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`); a box already marked `[blocking]` or `[detection]`; a fix that is `[perf]`.
 
 use karo_gate_core::change_kind::of;
 use karo_queue::builder_queue::perf::performance;
@@ -25,7 +24,7 @@ use crate::{reply, Reply};
 const PERF: &str = "[perf]";
 
 // `title` with the class mark its kind implies, or the refusal; `perf` where PERF=1 was given.
-pub(super) fn asked(title: &str, perf: bool, env: Env, need: bool) -> Result<String, Reply> {
+pub(super) fn asked(title: &str, perf: bool, env: Env) -> Result<String, Reply> {
     let given = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
     let elsewhere = ["TASK_FOLD_INTO", "TASK_CLOSE_OUT"]
         .iter()
@@ -36,7 +35,7 @@ pub(super) fn asked(title: &str, perf: bool, env: Env, need: bool) -> Result<Str
     let kind = of(title).and_then(Result::ok).map(|t| t.kind.word);
     let speed = kind == Some("speed");
     let fix = kind == Some("local");
-    if !need || elsewhere || !(speed || fix) {
+    if elsewhere || !(speed || fix) {
         return Ok(title.to_owned());
     }
     if !answered && (speed || !perf) {

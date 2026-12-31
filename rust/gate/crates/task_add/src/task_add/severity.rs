@@ -5,7 +5,7 @@
 //
 // A bug whose label weighs `next` (`karo_lane::class_tags::labels`; the status line's) is filed as critical, whatever lesser word was given, and the filer is told.
 //
-// Not asked: a filing that is not `make task-add`'s own (`need` false), a note under another task and a close-out's fix round. A word given
+// Not asked: a note under another task and a close-out's fix round. A word given
 // there is held to the same form.
 
 use std::path::Path;
@@ -22,13 +22,13 @@ use crate::tick::Env;
 
 // `title` with what `BUGFIX=` says written on it, and what the filer is told of it; a refusal is kept in `asks`.
 pub(super) fn written(root: &Path, title: &str, asks: &mut Asks) -> (String, String) {
-    let (env, need) = asks.who();
+    let env = asks.env();
     let given = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
     let said = given("TASK_BUGFIX");
     let elsewhere = ["TASK_FOLD_INTO", "TASK_CLOSE_OUT"]
         .iter()
         .any(|name| !given(name).is_empty());
-    if !bugfix(title) || (said.is_empty() && (!need || elsewhere)) {
+    if !bugfix(title) || (said.is_empty() && elsewhere) {
         return (title.to_owned(), String::new());
     }
     if read(&said).is_err() {

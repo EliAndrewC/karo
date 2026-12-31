@@ -206,3 +206,10 @@
   `tokens_asked`. A removal with no Move: the words stand already, and those in the sample were filed on 2026-12-25.
 - **Measurements**: about 10 minutes, and about 150,000 tokens read and written (a GUESS from the sizes of the sample and the differences).
   - `measurements/results/2026-12-30-look-1798686323/`: the 100 tasks' rows. Conclusion: the figures and causes above.
+
+## The kind of a program's filing is no longer read off its files (2026-12-31, F534.T06, `compiler_asked`)
+
+- **Weighed**: a first attempt: the card's sentence that such a filing is `docs` where each file it names is a document. **The cause**: 534 T02 took out the review
+  whose findings were filed so; `names_documents` was left with no caller but tests.
+- **Taken**: that sentence and its code out.
+- **Reopens**: a program's filing refused for want of the answer.

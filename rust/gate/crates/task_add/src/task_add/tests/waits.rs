@@ -124,9 +124,7 @@ fn a_title_that_speaks_of_a_day_to_come_is_asked_for_its_time_which_holds_the_ta
             "NOT_BEFORE='<a UTC time, or no>'",
         );
         let no = env_of(&[("TASK_NOT_BEFORE", "no")]);
-        assert_eq!(dated(title, &no, true).unwrap(), title);
-        // a program has nobody to ask
-        assert_eq!(dated(title, &env_of(&[]), false).unwrap(), title);
+        assert_eq!(dated(title, &no).unwrap(), title);
     }
     let day = "read on 2999-01-01";
     refused(
@@ -139,7 +137,7 @@ fn a_title_that_speaks_of_a_day_to_come_is_asked_for_its_time_which_holds_the_ta
     refused(&root, &[], day, &of("2026-01-01T00:00Z"), "is past");
     let twice = "(waits: T01 lands) x";
     let both = env_of(&[("TASK_NOT_BEFORE", "2999-01-01T05:00Z")]);
-    assert!(dated(twice, &both, true)
+    assert!(dated(twice, &both)
         .unwrap_err()
         .stderr
         .contains("one alone is read"));
@@ -148,7 +146,7 @@ fn a_title_that_speaks_of_a_day_to_come_is_asked_for_its_time_which_holds_the_ta
         "since 2026-01-01, 2999-42-01",
         "(waits: 2999-01-01T05:00Z) x",
     ] {
-        assert_eq!(dated(own, &env_of(&[]), true).unwrap(), own);
+        assert_eq!(dated(own, &env_of(&[])).unwrap(), own);
     }
     let (said, wrote) = file(&root, &[], day, &of("2999-01-01T05:00Z"));
     assert_eq!(said.code, 0, "{}", said.stderr);

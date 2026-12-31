@@ -675,13 +675,9 @@ fn withdraw_cli(root: &Path, words: &[&str], why: &str) -> crate::Reply {
         .map(|s| (*s).to_owned())
         .collect();
     let why = why.to_owned();
-    super::super::answer(
-        &owned,
-        root,
-        &root.join("bundles"),
-        &mut "".as_bytes(),
-        &move |k| (k == "APPROACH_WHY").then(|| why.clone()),
-    )
+    super::super::answer(&owned, root, &root.join("bundles"), &move |k| {
+        (k == "APPROACH_WHY").then(|| why.clone())
+    })
 }
 
 // An owing a misfiled ruling charged is withdrawn by feature, task and trigger, its reason recorded; one whose ruling still stands for the

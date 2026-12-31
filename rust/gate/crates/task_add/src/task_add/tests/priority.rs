@@ -212,14 +212,12 @@ fn a_close_out_s_fix_round_is_asked_nothing_and_takes_no_place() {
     };
     use super::super::priority::{asked, Place};
     for p in ["", "no"] {
-        assert_eq!(asked(HIS, &env(p), true).unwrap(), Place::Unasked);
+        assert_eq!(asked(HIS, &env(p)).unwrap(), Place::Unasked);
     }
-    let refused = asked(HIS, &env("first"), true).unwrap_err();
+    let refused = asked(HIS, &env("first")).unwrap_err();
     assert!(refused
         .stderr
         .contains("gives a close-out's fix round no place"));
-    // nor is the lane's own carry
-    assert_eq!(asked(HIS, &|_| None, false).unwrap(), Place::Unasked);
 }
 
 // A list that cannot be written costs the place alone: the filing stands, and the command that places it is named.

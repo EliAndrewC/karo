@@ -4,8 +4,6 @@
 //
 // A place left unfilled is no answer: such a value is read as not given ([`given`]), so that the line run as it was printed is refused again.
 //
-// A program's filing (`need` false) is told its refusals with no line: it has no one to fill it in.
-//
 // PROCESS: TASK_IS_ITS_OWN_FILE.refused_in_one
 
 use std::path::{Path, PathBuf};
@@ -174,7 +172,6 @@ fn quoted(value: &str) -> String {
 // A filing's refusals so far, with what its line is printed from.
 pub(super) struct Asks<'a> {
     env: Env<'a>,
-    need: bool,
     title: &'a str,
     words: &'a [String],
     refused: Vec<Reply>,
@@ -185,11 +182,10 @@ pub(super) struct Asks<'a> {
 }
 
 impl<'a> Asks<'a> {
-    // Of the filing of `title` by `words`, the form's among them; `need` is whether `make task-add` itself files.
-    pub(super) fn of((words, title): (&'a [String], &'a str), env: Env<'a>, need: bool) -> Self {
+    // Of the filing of `title` by `words`, the form's among them.
+    pub(super) fn of((words, title): (&'a [String], &'a str), env: Env<'a>) -> Self {
         Self {
             env,
-            need,
             title,
             words,
             refused: Vec::new(),
@@ -198,9 +194,9 @@ impl<'a> Asks<'a> {
         }
     }
 
-    // The environment, and whether `make task-add` itself files.
-    pub(super) fn who(&self) -> (Env<'a>, bool) {
-        (self.env, self.need)
+    // The environment.
+    pub(super) fn env(&self) -> Env<'a> {
+        self.env
     }
 
     // Refuses a filing by hand that names no home; its steps go on as a standalone task's.
@@ -271,13 +267,12 @@ impl<'a> Asks<'a> {
         self.line_in(&home, self.title, "")
     }
 
-    // The line that files the same words as a standalone task; none for a program's filing, which has no one to run it. A standalone task has no
+    // The line that files the same words as a standalone task. A standalone task has no
     // feature for a title's `(waits: T07 lands)` to be of, so the line gives that wait as `waits_on`, the ids the filing read it as.
-    pub(super) fn standalone(&self, waits_on: &str) -> Option<String> {
+    pub(super) fn standalone(&self, waits_on: &str) -> String {
         let cut = waits::cut(self.title).map(|(left, _)| left);
         let title = cut.as_deref().unwrap_or(self.title);
-        self.need
-            .then(|| self.line_in(&[("FORM", "file")], title, waits_on))
+        self.line_in(&[("FORM", "file")], title, waits_on)
     }
 
     // The line that files `title` where the words of `home` say, `waits_on` put before the WAITS= given.
@@ -348,7 +343,7 @@ impl<'a> Asks<'a> {
                 format!("task-add: refused, nothing written - all of these:\n{whys}")
             }
         };
-        if self.need && !self.owed.is_empty() {
+        if !self.owed.is_empty() {
             said += &format!(
                 "Run it again with each '<...>' filled in:\n{}\n",
                 self.line()

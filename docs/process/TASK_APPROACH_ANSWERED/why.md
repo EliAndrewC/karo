@@ -12,9 +12,6 @@ can make the session ask in time where each constraint comes from, and whether i
 - **`no_domain_refused`: a default is a choice nobody made.** The GM, 2026-12-25: "I don't think that there is one default". A task
   with no domain was asked everything, map questions included, whatever it was about. A tree that holds only the map page, from before
   there were two, is not asked for a domain.
-- **`finding_takes_domain`: a tool that files has nobody to ask.** The change a finding was made on is known almost always, so it settles
-  the domain. Files of both domains settle nothing, and there the reviewer, who read the change, says which. The old way ended in
-  "tooling" whenever the tool could not tell.
 - **`property_traced`: what the engine does looks like a rule, though it may be a side effect of how the code was written.** Work built on
   one is undone when the property is put right, and a reason thought up for it afterwards passes for research. The commonest sign is an
   extent taken from the canvas: the canvas is no fact about the world, and a thing's extent comes from something on the map. The question

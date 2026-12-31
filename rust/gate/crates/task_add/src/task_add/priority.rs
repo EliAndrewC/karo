@@ -10,8 +10,7 @@
 //   the quote holds one of [`WORDS`], and where it quotes him of the last days or names a message of his of then, whatever the words
 //   ([`called_out::fresh`]): what he noticed enough to call out goes first, behind owed repairs and `[blocking]` work alone.
 //
-// Not asked: a filing that is not `make task-add`'s own (`need` false, as the lane's carry is), and a close-out's fix round
-// (`CLOSE_OUT=`), which its close-out alone briefs and which so takes no place. A note under another box (`FOLD_INTO=`) is asked, and the
+// Not asked: a close-out's fix round (`CLOSE_OUT=`), which its close-out alone briefs and which so takes no place. A note under another box (`FOLD_INTO=`) is asked, and the
 // place is that box's.
 
 use karo_gate_core::record::repo::utc_now;
@@ -72,11 +71,11 @@ fn not_no(title: &str, now: f64) -> Option<String> {
 }
 
 // The place `title`'s filing asks for (`TASK_PRIORITY`), or its refusal.
-pub(super) fn asked(title: &str, env: Env, need: bool) -> Result<Place, Reply> {
+pub(super) fn asked(title: &str, env: Env) -> Result<Place, Reply> {
     let given = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
     let said = given("TASK_PRIORITY");
     let closing = !given("TASK_CLOSE_OUT").is_empty();
-    if !need || (closing && matches!(said.as_str(), "" | "no")) {
+    if closing && matches!(said.as_str(), "" | "no") {
         return Ok(Place::Unasked);
     }
     if closing {

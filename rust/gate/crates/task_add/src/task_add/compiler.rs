@@ -14,8 +14,7 @@
 // Each answer is a row of the guard log (`make guard-log GUARD=task-add`), its rule `needs-compiler:` and the outcome - docs, code,
 // disagree or apart - by which the change is judged.
 //
-// Not asked: a note under another box, which files no task. A tier review's carry is a program's filing, which has no one to ask: its
-// kind is taken from the files its finding names ([`names_documents`]).
+// Not asked: a note under another box, which files no task.
 
 use std::path::Path;
 
@@ -51,17 +50,6 @@ fn light_file(path: &str) -> bool {
     folder || of_record(path) || comments_only(path, "one", "other")
 }
 
-// Does `text` name files, every one of them a document? A file is a word with a folder and an extension, a `:<line>` after it or not.
-#[must_use]
-pub fn names_documents(text: &str) -> bool {
-    let mut files = text
-        .split(|c: char| c.is_whitespace() || "`'\"(),;:".contains(c))
-        .map(|w| w.trim_end_matches('.'))
-        .filter(|w| w.contains('/') && Path::new(w).extension().is_some())
-        .peekable();
-    files.peek().is_some() && files.all(light_file)
-}
-
 // `title` with its kind made `docs`, its domain kept.
 fn documents(title: &str, domain: &str) -> String {
     let (before, tag) = title.split_once(OPEN).unwrap_or((title, ""));
@@ -89,14 +77,13 @@ fn apart(root: &Path, env: Env, row: &dyn Fn(&str, &str)) -> Result<(), Reply> {
     refused(&format!("{minutes} minutes of work that needs no compiler is a task of its own ({line} or more: docs-apart-min, make tiers), so that it holds no compiling builder. File that part first, KIND=docs/<domain>, then this one without it, DOCS_MINUTES=0, and WAITS= only where one part needs the other"))
 }
 
-// `title` with the kind its answers give it, and the note said of it; or the refusal, nothing written. `need` is whether
-// `make task-add` itself files, `known` whether its kind is its own and no stand-in, whose answers are no row of the log.
+// `title` with the kind its answers give it, and the note said of it; or the refusal, nothing written. `known` is whether its kind is its own and no stand-in, whose answers are no row of the log.
 // PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked
 pub(super) fn asked(
     title: &str,
     root: &Path,
     env: Env,
-    (need, known): (bool, bool),
+    known: bool,
 ) -> Result<(String, String), Reply> {
     let row = |event: &str, rule: &str| {
         if known {
@@ -104,7 +91,7 @@ pub(super) fn asked(
         }
     };
     let same = |note: &str| Ok((title.to_owned(), note.to_owned()));
-    let filed = need && read(env, "TASK_FOLD_INTO").is_empty();
+    let filed = read(env, "TASK_FOLD_INTO").is_empty();
     let Some(Ok(tag)) = of(title).filter(|_| filed) else {
         return same("");
     };

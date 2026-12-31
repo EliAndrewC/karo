@@ -41,8 +41,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `compiler_asked`: a filing says what of its task needs a compiler, and its kind is held to that answer and to the files it names:
   `LANDS_CODE="<what code>"` or `LANDS_CODE=none`, or `FILES=` alone. With neither it is refused. Where nothing needs one it is filed as
   `docs`; where answer and files disagree it keeps its kind and the reply says so. A `docs` task, a measurement or a conversion is asked
-  nothing, and is refused where it names code to land: file it as its code change. A program's filing is `docs` where every file it
-  names is a document. A `FOLD_INTO=` note is not asked.
+  nothing, and is refused where it names code to land: file it as its code change. A `FOLD_INTO=` note is not asked.
 - `long_docs_apart`: a task any part of which needs a compiler is one task, unless the part that needs none would take `docs-apart-min`
   minutes or more (10, a GUESS), given by `DOCS_MINUTES=`: then the filing is refused. Instead: file that part first, as a `docs` task.
 - `refused_in_one`: a filing by hand is told everything it lacks or has wrong in one refusal, the whole `make task-add` line under it with

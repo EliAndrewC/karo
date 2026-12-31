@@ -60,7 +60,7 @@ pub(super) fn file(
     let args = words(&[&["--form", "file"], args].concat());
     let env = env_of(env);
     let answered = super::answered(title, &env);
-    let said = super::super::cli_into(&args, root, title, &answered, &mut wrote, true);
+    let said = super::super::cli_into(&args, root, title, &answered, &mut wrote);
     (said, wrote)
 }
 
@@ -310,16 +310,13 @@ fn a_feature_s_task_is_a_file_and_nothing_writes_a_line() {
     assert_eq!(asked(&["--performance"], &none), Form::Homeless);
     let fold = env_of(&[("TASK_FOLD_INTO", "T77")]);
     assert_eq!(asked(&["9001"], &fold), Form::Note(nine.clone()));
-    let (said, wrote) = super::super::cli_wrote_with(&nine, &root, "a carried find", &none);
+    let (said, wrote) = super::super::wrote_with(&nine, &root, "a find", &none);
     let named = "task-add: T10 filed in specs/open/features/9001-x/tasks/F9001.T10.md\n";
     assert!(said.stdout.contains(named), "{}", said.stderr);
     assert_eq!(wrote.moved.len(), 1);
     let before = changed(&root);
     assert_eq!(before, "?? specs/open/features/9001-x/tasks/F9001.T10.md\n");
-    let bare = super::words(&["--performance"]);
-    let (usage, _) = super::super::cli_wrote_with(&bare, &root, "no feature named", &none);
-    assert!(usage.stderr.starts_with("usage: "), "{}", usage.stderr);
-    let (said, _) = super::super::cli_wrote_with(&nine, &root, "a note", &fold);
+    let (said, _) = super::super::wrote_with(&nine, &root, "a note", &fold);
     let why = "FOLD_INTO=T77 is no open task of 9001-x";
     assert!(
         said.code == 2 && said.stderr.contains(why),
@@ -442,7 +439,7 @@ pub(super) fn put_lists(root: &Path) {
 }
 
 // Would catch: a filing that leaves its task without a type or with one of no list, one refused that gives it in its
-// SECTION= file, and a tier review's finding filed untyped where no sign shows a type.
+// SECTION= file.
 #[test]
 fn a_filing_gives_its_type() {
     // Asserts TASK_IS_ITS_OWN_FILE.type_owed.
@@ -492,10 +489,6 @@ fn a_filing_gives_its_type() {
         &[KIND, UNTYPED],
         "give TYPE=, ",
     );
-    let none = env_of(&[UNTYPED]);
-    let nine = super::words(&["9002"]);
-    let (carried, _) = super::super::cli_wrote_with(&nine, &root, "a find", &none);
-    assert!(carried.stderr.contains(&ask), "{}", carried.stderr);
     assert_eq!(changed(&root), before);
 
     let kind_of = |rel: &str| read(&root, rel).work_type.unwrap();
@@ -511,10 +504,6 @@ fn a_filing_gives_its_type() {
     let (said, _) = file(&root, &["--section", "typed.md"], "a map", &claim);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(kind_of(&format!("{STANDALONE}/S2.md")), "map");
-    let (said, _) = super::super::cli_wrote_with(&nine, &root, "a slow hook", &none);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let own = "specs/open/features/9002-y/tasks/F9002.T02.md";
-    assert_eq!(kind_of(own), "Hook");
 }
 
 // A conversion's file touches its ident's directory.

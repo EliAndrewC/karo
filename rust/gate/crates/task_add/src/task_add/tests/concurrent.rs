@@ -14,7 +14,7 @@ use crate::held::{inited, lint, one_check};
 pub(super) fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
     (
         super::listed(root)
-            .matches(&format!("- [ ] {tid} [rule: unsettled] {title}\n"))
+            .matches(&format!("- [ ] {tid} {title}\n"))
             .count(),
         super::sections(root)
             .matches(&format!("### {tid} ("))
@@ -170,7 +170,7 @@ fn a_withdrawal_of_a_file_another_edited_or_removed_raises() {
         let _ = std::fs::remove_file(at.join(next));
         (1, String::new())
     });
-    let removed = cli(&words(&["9001"]), &root, "a line");
+    let removed = cli(&words(&["9001"]), &root, "another line");
     assert_eq!(removed.code, 1, "{}", removed.stderr);
     assert!(
         removed.stderr.contains("F9001.T11.md: No such file"),

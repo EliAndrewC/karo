@@ -231,7 +231,7 @@ fn a_standalone_task_takes_a_note_and_what_a_note_wrote_is_named() {
     landed(&root);
     let fold = |of: &[&str], into: &str| {
         let env = [("TASK_FOLD_INTO", into), ("TASK_DESCRIPTION", "")];
-        super::super::cli_wrote_with(&words(of), &root, "a quote", &env_of(&env))
+        super::super::wrote_with(&words(of), &root, "a quote", &env_of(&env))
     };
     let mut had = own.to_owned();
     for of in [&[][..], &["standalone"]] {

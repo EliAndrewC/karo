@@ -20,7 +20,7 @@ fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archi
         "# Plan\n\n### T01 (a finished section)\n\nDone.\n\n### T02 (an open section)\n\nOpen.\n";
     put(&root, "specs/open/features/9001-x/plan.md", plan);
     landed(&root);
-    let (said, wrote) = super::super::cli_wrote_with(
+    let (said, wrote) = super::super::wrote_with(
         &words(&["9001"]),
         &root,
         "a finding beside a finished task",

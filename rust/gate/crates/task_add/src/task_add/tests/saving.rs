@@ -100,9 +100,9 @@ fn a_refused_step_s_own_minutes_stand_in_the_line_to_run_again() {
 }
 
 // What the filing of `said` with `types` and `env` is told, "" where it is not asked.
-fn told(said: &str, types: &str, env: &[(&str, &str)], (has, need): (bool, bool)) -> String {
+fn told(said: &str, types: &str, env: &[(&str, &str)], has: bool) -> String {
     let env = env_of(env);
-    let mut asks = Asks::of((&[], said), &env, need);
+    let mut asks = Asks::of((&[], said), &env);
     let root = std::path::Path::new("/nowhere");
     assert_eq!(asked(root, (said, said), (types, has), &mut asks), "");
     asks.end()
@@ -114,7 +114,7 @@ fn told(said: &str, types: &str, env: &[(&str, &str)], (has, need): (bool, bool)
 // Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
 #[test]
 fn a_cost_is_told_from_a_stretch_and_a_type_that_saves_takes_no_no() {
-    let hook = |said: &str| told(said, "Hook", &[], (false, true));
+    let hook = |said: &str| told(said, "Hook", &[], false);
     for cost in [
         "790 builders' minutes of a wait",
         "24.8 process-minutes of reads",
@@ -137,20 +137,19 @@ fn a_cost_is_told_from_a_stretch_and_a_type_that_saves_takes_no_no() {
     }
     let no = [("TASK_BENEFIT", "no: it is only tidier")];
     for types in ["Hook, Speed-up", "token-efficiency, Hook"] {
-        let bare = told("a hook", types, &[], (false, true));
+        let bare = told("a hook", types, &[], false);
         assert!(bare.contains(&format!("TYPE=\"{types}\"")), "{bare}");
-        let denied = told("a hook", types, &no, (false, true));
+        let denied = told("a hook", types, &no, false);
         assert!(
             denied.contains("a no does not go with that type"),
             "{denied}"
         );
-        assert_eq!(told("a hook", types, &[], (true, true)), "");
-        assert_eq!(told("a hook", types, &[], (false, false)), "");
+        assert_eq!(told("a hook", types, &[], true), "");
         for program in [CLOSE_OUT, WATCHDOG] {
             let own = [("TASK_SPEEDUP", program)];
-            assert_eq!(told("a hook", types, &own, (false, true)), "");
+            assert_eq!(told("a hook", types, &own, false), "");
             let env = env_of(&[own[0], ("BENEFIT_OK", "the finding gives no size")]);
-            let mut asks = Asks::of((&[], "a hook"), &env, true);
+            let mut asks = Asks::of((&[], "a hook"), &env);
             let root = std::path::Path::new("/nowhere");
             let said = asked(root, ("a hook", "a hook"), (types, false), &mut asks);
             assert_eq!(said, "unknown, GUESS");

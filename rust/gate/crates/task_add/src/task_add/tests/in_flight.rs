@@ -1,5 +1,4 @@
-// A title filed twice; a filing kept on a quick already red
-// says so last.
+// A filing kept on a quick already red says so last.
 
 use karo_gate_core::ci::fixtures::task_files;
 
@@ -8,17 +7,6 @@ use super::{quick_repo, words};
 
 fn cli(root: &std::path::Path, title: &str) -> crate::Reply {
     super::super::cli_with(&words(&["9001"]), root, title, &env_of(&[]))
-}
-
-#[test]
-fn a_title_an_open_task_has_is_filed_again() {
-    // a title that an open task has already is no reason to refuse
-    let (_dir, root) = quick_repo("in-flight-twice");
-    assert_eq!(cli(&root, "the same find").code, 0);
-    let again = cli(&root, "the same find");
-    assert_eq!(again.code, 0, "{}", again.stderr);
-    let tasks = super::listed(&root);
-    assert_eq!(tasks.matches(" the same find\n").count(), 2, "{tasks}");
 }
 
 #[test]

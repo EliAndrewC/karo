@@ -1,6 +1,6 @@
 // One writer's change laid onto another's text. A headless agent commits its filings in the coordinator's tree while the session
 // holds uncommitted lines there, so two steps lay a change of one writer onto a text the other moved: the carry's own filings onto
-// HEAD (`rust/gate/crates/lane_dispatch/src/review/own.rs`), and the session's uncommitted edits onto the tip a filing moved the clone
+// HEAD (`rust/gate/crates/lane_dispatch/src/filing/own.rs`), and the session's uncommitted edits onto the tip a filing moved the clone
 // to (`rust/gate/crates/land_filing/src/file_staged/carried.rs`). `git merge-file` alone is not enough: it calls two insertions at one
 // place a conflict, and both writers file their task boxes at one place, before the same line or at the file's end.
 //

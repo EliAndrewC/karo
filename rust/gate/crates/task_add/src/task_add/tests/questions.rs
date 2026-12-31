@@ -5,10 +5,10 @@ use std::path::{Path, PathBuf};
 
 use karo_gate_core::ci::fixtures::put;
 
+use super::landed;
 use super::own_file::{
     changed, file, put_lists, refused, world, AGAIN, HOOK_SORTS, KIND, STANDALONE, UNTYPED,
 };
-use super::{landed, words};
 use crate::tests::env_of;
 
 const ANSWER: &str = "**Answer**: <";
@@ -288,24 +288,11 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
     refused(&root, &[], "t", &both, &ask);
 }
 
-// Would catch: a tier review's find refused for a sort nobody is asked, and a list written twice.
+// Would catch a list written twice.
 #[test]
-fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
+fn a_section_that_has_a_list_gets_no_second() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let (_dir, root) = laid("questions-carried");
-    let nine = words(&["9002"]);
-    let (said, _) =
-        super::super::cli_wrote_with(&nine, &root, "a slow hook [description] why", &env_of(&[]));
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let own = root.join("specs/open/features/9002-y/tasks/F9002.T02.md");
-    let filed = std::fs::read_to_string(own).unwrap();
-    assert!(
-        filed.contains("### T02 Questions: Hook, sort not said ("),
-        "{filed}"
-    );
-    let hooks = std::fs::read_to_string(root.join("docs/process/question-lists/hooks.md")).unwrap();
-    assert_eq!(filed.matches(ANSWER).count(), 4 + questions(&hooks));
-
+    let (_dir, root) = laid("questions-had");
     put(
         &root,
         "had.md",
@@ -477,7 +464,7 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
     }
     // and its next figures are a note in that task
     let env = env_of(&[("TASK_FOLD_INTO", "S1"), ("TASK_PRIORITY", "no")]);
-    let (said, _) = super::super::cli_wrote_with(&[], &root, &hook.note, &env);
+    let (said, _) = super::super::wrote_with(&[], &root, &hook.note, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let noted = text(&root, "S1");
     assert!(

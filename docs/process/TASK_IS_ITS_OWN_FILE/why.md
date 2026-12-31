@@ -20,7 +20,7 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
 - `type_owed`: the type is there to pick tasks by, and one task without it is missed by every such pick.
   - The move of `specs/` labeled every task then open, so every open task owes one. That a finished one owes none is unexplained, no source giving a
     reason.
-  - A tool that files a task cannot be asked, so it takes the type its line's signs show. Where they show none, three have an answer in
+  - A tool that files a task cannot be asked, so it gives the type itself. Three have an answer in
     what the task is: one for owed research claims is `Map`, where the list puts the claims; a conversion's close-out is `Rule text`, as
     it names a process decision; a late note takes its host's type, being part of that work.
   - A line from a tree cut before the move, with no sign, lands without a type and is listed as malformed: refusing it would hold a

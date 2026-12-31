@@ -98,3 +98,9 @@
 - **Rejected**: reading the cap as proved or as needless: a third more is not ruled out, and only two features passed 100.
 - **Reopens**: as RN-199's ruling; these figures are for it.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md`, section 3.
+
+## Every filing refused is given the command (2026-12-31, F534.T06, `standalone_named`)
+
+- **Weighed**: a first attempt: the filing by a program with nobody to run the command, which was given none. **The cause**: 534 T02 took out the one program that filed so.
+- **Taken**: that exception out. The programs that file today run `make task-add` itself, and were given the command already.
+- **Reopens**: a program that is misled by a command in a refusal.

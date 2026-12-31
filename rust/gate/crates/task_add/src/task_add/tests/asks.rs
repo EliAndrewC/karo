@@ -30,7 +30,7 @@ pub(super) fn by_hand(
     env: &[(&str, &str)],
 ) -> crate::Reply {
     let (args, env) = (words(args), env_of(env));
-    super::super::cli_into(&args, root, title, &env, &mut Wrote::default(), true)
+    super::super::cli_into(&args, root, title, &env, &mut Wrote::default())
 }
 
 // The last line of a refusal, which is the line to run again.
@@ -313,16 +313,6 @@ fn a_docs_task_and_a_speed_up_are_told_all_too() {
         !wrong.stderr.contains("make task-add F="),
         "{}",
         wrong.stderr
-    );
-    // a program's filing
-    let none = env_of(&[]);
-    let two = words(&["9002"]);
-    let (carried, _) = super::super::cli_wrote_with(&two, &root, "a find", &none);
-    assert_eq!(carried.code, 2);
-    assert!(
-        !carried.stderr.contains("Run it again"),
-        "{}",
-        carried.stderr
     );
 }
 

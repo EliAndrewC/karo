@@ -1,8 +1,8 @@
 // WHAT RESEARCH A TASK'S OWN WORK DOES (`TASK_RESEARCH`, `make task-add RESEARCH=`), written as the task's `research:` field. The project
 // whose task it is says which words the field takes, what a filing that gives none is told, and with which boxes the task is filed: the
 // program `filed` of its list (`karo_gate_task_base::project`) is told `{"words", "asked"}` and answers `{"field", "boxes"}`, or the
-// refusal. A project that lists none has the words kept as they are given, and no field where there are none. A close-out's fix round, a
-// note under another task and a tool's own filing are asked nothing: theirs search nothing.
+// refusal. A project that lists none has the words kept as they are given, and no field where there are none. A close-out's fix round, and a
+// note under another task are asked nothing: theirs search nothing.
 //
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.asked_at_filing
 
@@ -28,19 +28,15 @@ pub(super) struct Filed {
 }
 
 // What a filing in the project of `root` gets: of `RESEARCH=`'s words, [`FLAGGED`] with them where its flag is given (`physical`). It is
-// `asked` for words where the filing is (`need`) and its text's header does not give the field (`own`).
-pub(super) fn asked(
-    root: &Path,
-    (env, need): (Env, bool),
-    (own, physical): (bool, bool),
-) -> Result<Filed, Reply> {
+// `asked` for words where its text's header does not give the field (`own`).
+pub(super) fn asked(root: &Path, env: Env, (own, physical): (bool, bool)) -> Result<Filed, Reply> {
     let var = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
     let mut words = var("TASK_RESEARCH");
     if physical && !words.contains(FLAGGED) {
         words = format!("{words} {FLAGGED}").trim_start().to_owned();
     }
     let none = |v: &&str| var(v).is_empty();
-    let asked = need && !own && ["TASK_CLOSE_OUT", "TASK_FOLD_INTO"].iter().all(none);
+    let asked = !own && ["TASK_CLOSE_OUT", "TASK_FOLD_INTO"].iter().all(none);
     let input = json!({"words": words, "asked": asked});
     let broken = |why: &str| raised("task-add", String::new(), "", why);
     match told(root, "filed", &input).map_err(|why| broken(&why))? {

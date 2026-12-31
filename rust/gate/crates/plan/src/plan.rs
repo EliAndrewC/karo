@@ -67,7 +67,6 @@ mod verbs;
 use verbs::{approach_verb, door, record_verb};
 
 use std::collections::BTreeMap;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use karo_base::{escape, sha256};
@@ -310,13 +309,7 @@ pub(super) const USAGE: &str = "usage: karo-gate plan owed <dir> | push [range] 
     clippy::too_many_lines,
     reason = "one arm a verb, each delegating; it stood at the limit before 451 T501 added `section`"
 )]
-fn answer(
-    words: &[String],
-    root: &Path,
-    out_root: &Path,
-    stdin: &mut dyn Read,
-    env: defer::Env<'_>,
-) -> crate::Reply {
+fn answer(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let verb = words.first().map_or("", String::as_str);
     let n = words.len();
     match (verb, n) {
@@ -521,13 +514,7 @@ pub fn arbiter_nit_listed(
 
 // `karo-gate plan <verb> ...`.
 pub fn cli(words: &[String], root: &Path) -> crate::Reply {
-    answer(
-        words,
-        root,
-        Path::new(BUNDLES),
-        &mut std::io::stdin(),
-        &environment,
-    )
+    answer(words, root, Path::new(BUNDLES), &environment)
 }
 
 // A variable of the process's environment, as `DEFER_FORM_OK` reaches the binary from make's command line.

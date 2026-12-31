@@ -94,25 +94,15 @@ fn a_draft_s_own_rule_is_held_to_the_same() {
 #[test]
 fn a_program_s_filing_is_unsettled_and_map_work_is_asked_nothing() {
     let dir = karo_os::tempdir::TempDir::new("task-rule-who");
-    let said = |line: &str, env: &[(&str, &str)], need: bool| {
-        asked(&dir, line, None, (&env_of(env), need)).unwrap()
-    };
+    let said = |line: &str, env: &[(&str, &str)]| asked(&dir, line, None, &env_of(env)).unwrap();
     let unsettled = "unsettled";
     let tooling = "[kind: local/tooling] t";
-    assert_eq!(said(tooling, &[], false), unsettled);
-    assert_eq!(
-        said(tooling, &[("TASK_SPEEDUP", CLOSE_OUT)], true),
-        unsettled
-    );
-    // no kind either: its start asks only where the field says so
-    assert_eq!(said("t", &[], false), unsettled);
-    assert_eq!(said("t", &[], true), "");
-    for need in [true, false] {
-        assert_eq!(said("[kind: local/map] t", &[], need), "");
-    }
+    assert_eq!(said(tooling, &[("TASK_SPEEDUP", CLOSE_OUT)]), unsettled);
+    assert_eq!(said("t", &[]), "");
+    assert_eq!(said("[kind: local/map] t", &[]), "");
     // the word itself, as our own tools give it
     let given = [("TASK_RULE", "unsettled")];
-    assert_eq!(said(tooling, &given, true), unsettled);
+    assert_eq!(said(tooling, &given), unsettled);
     let none = [("TASK_RULE", "none: a file split alone")];
-    assert_eq!(said(tooling, &none, true), "none: a file split alone");
+    assert_eq!(said(tooling, &none), "none: a file split alone");
 }

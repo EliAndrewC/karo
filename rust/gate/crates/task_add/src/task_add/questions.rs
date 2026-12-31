@@ -2,8 +2,7 @@
 // questions its sort of work is asked written into the task's file, whose header then names the lists it was filed with. `SORT=` says the
 // sort, in the list's own words (`SORT="changed"`, `SORT="small change: 5 10"`): no sign on a line shows it, so a filing without it is
 // refused with the sorts there are. One word serves every list that has it; where the lists differ each is named
-// (`SORT="Hook: new, Rule text: changed"`). A filing whose caller is asked for nothing, a tier review's carry, gets the whole lists, each
-// question with the sorts it is asked of. The Speed-up list goes by the types alone, so its sort is never asked.
+// (`SORT="Hook: new, Rule text: changed"`). The Speed-up list goes by the types alone, so its sort is never asked.
 //
 // `PERF=1` attaches the Speed-up list whatever the types are ([`speed`] where the task is a line, which has none).
 //
@@ -101,7 +100,7 @@ fn taken<'g>(
     Ok(of.into_iter().map(sorts).collect())
 }
 
-// What a filing of the types `types` and the text `text` has of its question lists; `performance` is whether it gave `PERF=1`, `need` is whether `make task-add` itself files.
+// What a filing of the types `types` and the text `text` has of its question lists; `performance` is whether it gave `PERF=1`.
 //
 // # Errors
 // Why it is refused: a sort not said, one that is none, or one that can be read two ways.
@@ -109,7 +108,6 @@ pub(super) fn asked(
     root: &Path,
     (types, text): (&str, &str),
     (env, performance): (Env, bool),
-    need: bool,
 ) -> Result<Asked, Refused> {
     let given = env("TASK_SORT").unwrap_or_default();
     let given = one_line(&given);
@@ -121,7 +119,7 @@ pub(super) fn asked(
     let taken = taken(root, &ours, &given)?;
     let (mut blocks, mut unsaid) = (String::new(), Vec::new());
     for (list, sorts) in ours.iter().zip(&taken) {
-        let ask = list.sorts(root)?.filter(|_| sorts.is_empty() && need);
+        let ask = list.sorts(root)?.filter(|_| sorts.is_empty());
         if let Some(ask) = ask {
             unsaid.push((list.of, ask));
         } else {

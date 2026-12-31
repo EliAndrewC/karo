@@ -19,7 +19,7 @@ use crate::tick::Env;
 // The environment's name of `RULE=`.
 const VAR: &str = "TASK_RULE";
 
-// What the filing of `line` says of its rule, the field's value, "" for none to write; `drafted` is the field in the SECTION= file's header, and `need` is whether `make task-add` itself files.
+// What the filing of `line` says of its rule, the field's value, "" for none to write; `drafted` is the field in the SECTION= file's header.
 //
 // # Errors
 // Why it is refused: words that name no rule, a rule on no card, both `RULE=` and the header's, or tooling work with neither.
@@ -28,7 +28,7 @@ pub(super) fn asked(
     root: &Path,
     line: &str,
     drafted: Option<&str>,
-    (env, need): (Env, bool),
+    env: Env,
 ) -> Result<String, String> {
     let given = env(VAR).unwrap_or_default();
     let given = one_line(given.trim()).into_owned();
@@ -49,7 +49,7 @@ pub(super) fn asked(
     if tag.as_ref().is_some_and(|t| t.domain != "tooling") {
         return Ok(String::new());
     }
-    if !need || speed_up::by_program(env) {
+    if speed_up::by_program(env) {
         return Ok(UNSETTLED.to_owned());
     }
     // a session is refused a line with no kind elsewhere; one that passes is no known tooling work

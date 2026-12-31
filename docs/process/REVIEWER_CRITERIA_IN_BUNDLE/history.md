@@ -54,3 +54,11 @@
 - **Weighed**: the criteria that the batch review's bundle carried for `spec-fidelity`. **The cause**: the review of a whole batch, which the words spoke of, is taken out. No criterion named that agent, so none is lost.
 - **Taken**: the rule stands on the plan review's bundle, which carries one.
 - **Reopens**: a criterion declared for an agent whose bundle and whose own file both leave it out.
+
+## The code that chose criteria by a change's citations goes too (2026-12-31, F534.T06, `shared_agent_fed_criteria`)
+
+- **Weighed**: a first attempt: `cited` and `for_agent` (479 T11), called by their own tests alone. **The cause**: the entry before this one took out their caller and
+  left them.
+- **Taken**: both out, and the card's sentence on them. The rule is cited where the plan review's bundle is written.
+- **Rejected**: both kept for a bundle that may want them: none does, and the one that carries a criterion names its file.
+- **Reopens**: a second criterion for an agent that is given a bundle, where which to carry goes by the change.

@@ -4,7 +4,7 @@
 // fault cost. So the filer is asked and nothing is guessed ([`SPEED_UP`], [`TOKENS`]).
 //
 // Asked of a task's own file, where its title or its benefit holds one of an ask's words and its types lack that ask's. Not asked: a line of
-// tasks.md or a note under another task, which have no type; and a program's filing with no one to ask, a tier review's carry.
+// tasks.md or a note under another task, which have no type.
 //
 // A step, a wait or a turn that a builder or an agent no longer has saves tokens and seldom says so, so the words of those ask of tokens too.
 //
@@ -152,8 +152,7 @@ pub(super) fn said_no(given: &str) -> bool {
     why.is_some_and(|w| enough(w.trim()))
 }
 
-// What the filing of `line` answers to `ask`: `line` is the task's as a line with its benefit, `title` its title without the tags and `types` its types;
-// `need` is whether `make task-add` itself files.
+// What the filing of `line` answers to `ask`: `line` is the task's as a line with its benefit, `title` its title without the tags and `types` its types.
 //
 // # Errors
 // Why it is refused: its words may show the ask's type, and neither its types nor the ask's field answers.
@@ -163,10 +162,9 @@ pub(super) fn asked(
     (line, title): (&str, &str),
     types: &str,
     env: Env,
-    need: bool,
 ) -> Result<Answer, String> {
     let word = ask.words.find(line).ok().flatten();
-    let Some(word) = word.filter(|_| need && !types.is_empty()) else {
+    let Some(word) = word.filter(|_| !types.is_empty()) else {
         return Ok(Answer::NotAsked);
     };
     if types

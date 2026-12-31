@@ -36,14 +36,14 @@ fn owes(title: &str, root: &Path) -> bool {
 }
 
 // The checklist written after the section of `title`, `{T}` for the id, "" where it carries none; or the refusal, nothing written.
-// `section` is the SECTION= file, a directory where none is given; `need` is whether `make task-add` itself files, `listed` whether
+// `section` is the SECTION= file, a directory where none is given; `listed` is whether
 // the task is given the Measurement list.
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
 pub(super) fn asked(
     root: &Path,
     title: &str,
     section: &Path,
-    (env, need): (Env, bool),
+    env: Env,
     listed: bool,
 ) -> Result<String, Reply> {
     let refuse = |why: &str| {
@@ -59,7 +59,7 @@ pub(super) fn asked(
         return Ok(String::new());
     }
     if answers.iter().all(String::is_empty) {
-        if !(need && owes(title, root)) {
+        if !owes(title, root) {
             return Ok(String::new());
         }
         if listed {

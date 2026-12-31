@@ -153,3 +153,10 @@
 - **Weighed**: the task briefed past review-tier `builder`, which owed no section. **The cause**: the review of a whole batch, which the words spoke of, is taken out, and the setting with it.
 - **Taken**: that exception out. A procedure that replaces the plan review still answers for its task.
 - **Reopens**: a sort of work whose section is judged somewhere else.
+
+## No tool files a finding, so none is given a domain (2026-12-31, F534.T06, `finding_takes_domain`)
+
+- **Weighed**: a first attempt: `carried` of `change_kind.rs`, called by its own test alone. **The cause**: 534 T02 took out the review whose findings it filed.
+- **Taken**: the rule off the card and its code out. A filing says its own domain (`no_domain_refused`).
+- **Rejected**: the rule kept for a tool that may file one day: git holds it, and a card says what is so.
+- **Reopens**: a tool that files findings with nobody to say their domain.

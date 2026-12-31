@@ -3,9 +3,6 @@ A task's approach is answered in its plan before its tick, and again after a tri
 - `checklist_by_domain`: a task answers the checklist of the domain its kind tag names (`[kind: <kind>/<domain>]`), for every feature's plan.
   Every task of this project is tooling work, on our whole software factory. It answers part A of `docs/process/tooling-checklist.md`: the goal, where each constraint comes from, what shows it done, and what is actually wrong. It owes
   no part B. `make task-add` writes the items. The checklists of map work are the map project's.
-- `finding_takes_domain`: a finding a tool files takes the domain of the task it names or was found on, else of the files it names, else the
-  word its reviewer wrote (`[domain: map]` or `[domain: tooling]`). Where none of these says it, it is not filed: the line that says so
-  asks for it by hand, with its kind.
 - `small_change_not_asked`: a small change (`QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none`) is asked no item of part A: its
   section says what changed and why. What a trigger owes is still asked.
 - `property_traced`: a task that builds on something the engine does says who decided it: the research, the GM or us. What nobody

@@ -64,8 +64,7 @@ fn a_drafted_field_stands() {
     let (_dir, root) = laid("labels-drafted");
     crate::held::labels_put(&root);
     let env = |_: &str| None;
-    let asked =
-        |drafted| super::super::label::asked(&root, "the ttt page", Some(drafted), (&env, true));
+    let asked = |drafted| super::super::label::asked(&root, "the ttt page", Some(drafted), &env);
     assert_eq!(asked("status-line"), Ok(String::new()));
     assert!(asked("gone").unwrap_err().contains("`gone`"));
 }

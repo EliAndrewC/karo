@@ -33,8 +33,7 @@ fn said_none(value: &str) -> bool {
     why.is_some_and(|w| enough(w.trim())) && !value.contains(['[', ']'])
 }
 
-// The field that the filing of a task of `types` writes, "" for none; `drafted` is the one in the SECTION= file's header, and `need` is whether
-// `make task-add` itself files.
+// The field that the filing of a task of `types` writes, "" for none; `drafted` is the one in the SECTION= file's header.
 //
 // # Errors
 // Why it is refused: a speed-up that names no figure, a name that is none of the settings', or both `FIGURE=` and the header's.
@@ -42,7 +41,7 @@ pub(super) fn asked(
     root: &Path,
     types: &str,
     drafted: Option<&str>,
-    (env, need): (Env, bool),
+    env: Env,
 ) -> Result<String, String> {
     let given = one_line(env("TASK_FIGURE").unwrap_or_default().trim()).into_owned();
     if !given.is_empty() && drafted.is_some() {
@@ -66,7 +65,7 @@ pub(super) fn asked(
     }
     let mut each = types.split(',');
     let speeds = each.any(|t| t.trim().eq_ignore_ascii_case(SPEED));
-    if !speeds || !need || names.is_empty() || speed_up::by_program(env) {
+    if !speeds || names.is_empty() || speed_up::by_program(env) {
         return Ok(String::new());
     }
     Err(format!(

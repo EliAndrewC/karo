@@ -3,7 +3,7 @@
 // [`super::at_once`] or the session's next filing puts that HEAD onto `staging`.
 //
 // WHAT IT WROTE, NOT THE FILE AS IT STANDS: each filing names every file it made or changed with its text before and after
-// (`task_add::cli_wrote_by`, [`Wrote::moved`]): a new task's own file, which has no text before, or an open task's with a note put in
+// (`task_add::cli_kind_wrote`, [`Wrote::moved`]): a new task's own file, which has no text before, or an open task's with a note put in
 // it. That change alone is laid onto HEAD's text (`karo_gate_land_base::lay`: a three-way merge, `git merge-file`, and where that calls
 // an insertion beside the other writer's a conflict, the inserted lines put beside their line); a file it removed is taken out of the
 // commit. So another writer's uncommitted edit of the same file stays in the tree, uncommitted. The private index and the
