@@ -133,7 +133,7 @@ on its page only, and files no task. Each page shows the points of the run and o
 - **What it should take**: 1,746 records on 2026-12-31, a few MB: under a second (GUESS).
 - Turned down: a new agent that judges each change anew. The look back has done that, with the figure in hand.
 
-**Mended.** D8, the bar for question T7: it comes from how many compiles a change of that size needs, no longer from what tasks did in the last seven days; those only show how many pass it. T11's details say the same.
+**Mended.** D8 T7's bar: it comes from how many compiles a change of that size needs, no longer from what tasks did in the last seven days; those only show how many pass it. T11's details say the same. Changed with it: D8's "Judged" now places a figure marked `chance` or `other`, told apart and in no share.
 
 ## Tasks
 
