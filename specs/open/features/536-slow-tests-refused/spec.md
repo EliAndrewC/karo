@@ -120,3 +120,4 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 - 2026-12-31, round 2: CHANGES REQUIRED, 2 items (row's time raised by load; feature 491's reasoned tests listed), and 2 mended, applied.
 - 2026-12-31, round 3: FAITHFUL, 2 mended (whom Point 1 holds said; load choice spares listed tests).
 - 2026-12-31, the plan, round 1: CHANGES REQUIRED, 4 items (S1638's standing refusal kept; rows added by T05 alone; listed test's rule in D1; FR-014's "first" dropped), applied.
+- 2026-12-31, the plan, round 2: FAITHFUL.
