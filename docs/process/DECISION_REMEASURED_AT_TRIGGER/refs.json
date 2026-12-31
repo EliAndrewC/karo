@@ -10,6 +10,10 @@
       "citation": "# PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at -->"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed -->"
     },
@@ -368,11 +372,23 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2500"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2543"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2559"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2572"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2608"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -389,6 +405,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2650"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2661"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -453,6 +473,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3341"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3342"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -889,6 +913,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3341"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3342"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -3265,6 +3293,182 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3341-worth-replay/verdicts.txt",
       "name": "S3332"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2339"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2364"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2384"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2432"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2433"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2444"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2500"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2549"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2572"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2575"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2579"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2608"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2661"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2694"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2728"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2752"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2765"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2790"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2798"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2805"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2831"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2985"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2993"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2996"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S2997"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3020"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3023"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3025"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3028"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3036"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3041"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3046"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3138"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3237"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3241"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3242"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3251"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3288"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3308"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3328"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3332"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3341"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "S3342"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
+      "name": "532 T30"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/CLAUDE.md",

@@ -158,3 +158,14 @@
 - **Rejected**: the closing of the held follow-ups on this replay: its reader had seen how they were sorted. A blind one is owed first.
 - **Measurements**: `measurements/2026-12-31/s3341-worth-replay/results.md`: 26 of 27 held ones let go, 23 of 32 listed ones kept, not blind.
 - **Reopens**: a blind replay that lets go more than 9 of the 32, or a `small` miss that a later look finds to have been worth a task.
+
+## The four worth-a-task questions stay as they are after a blind reading (2026-12-31, S3342, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S3341, not enough because other: its replay was not blind. Its **Reopens** came true: a blind reading let
+  go 21 of the 32 listed ones, above 9. The 32 were listed in one quick pass, so each of the 21 was looked at again as it stands: 17 are
+  mended, not seen of late, or cost less than their mend, and 4 (S2661, S2572, S2608, S2500) cost more.
+- **Taken**: no change to the questions, 4 of 65 being under 1 in 10. By the answers 48 follow-ups are closed and 6 freed for building.
+- **Rejected**: the questions reworded so that the 21 are kept: it would fit them to a list that was no answer key.
+- **Rejected**: a cost nobody measured answered as "not known". Three of the four misses are of that kind, too few to change a question for.
+- **Measurements**: `measurements/2026-12-31/s3342-blind-replay/results.md`.
+- **Reopens**: a `small` miss that a later look finds to have been worth a task, above 2 (`LATER` of `s3341-worth-replay/closed.py`).
