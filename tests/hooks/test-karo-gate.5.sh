@@ -766,7 +766,10 @@ is "first: backed out with the gate build's" no "$(goes_first "$C" karo-guard)";
 printf '#!/bin/sh\nexit 1\n' > "$ASK/good/karo-rust"
 is "first: a tree of no prioritized task's guard build does not" no "$(goes_first "$C" karo-guard)"
 release; fresh; hold token-4 token-5 token-6 token-7
-out=$(KARO_BUILD_SLOT_NOTICE=100000 timeout 2 env -u KARO_BUILD_TOKENS_EXPRESS "$C/scripts/gates/karo-gate.sh" x 2>&1 > /dev/null)
+# (ended once the line is said, not after a fixed 2 s: on a loaded machine the gate had not come to its first notice by then, main r807)
+KARO_BUILD_SLOT_NOTICE=100000 timeout 30 env -u KARO_BUILD_TOKENS_EXPRESS "$C/scripts/gates/karo-gate.sh" x 2> "$TMP/tok-said" > /dev/null & tokw=$!
+for _ in $(seq 600); do grep -q "waiting on a compiler token" "$TMP/tok-said" 2>/dev/null && break; kill -0 "$tokw" 2>/dev/null || break; sleep 0.05; done
+kill "$tokw" 2>/dev/null; wait "$tokw" 2>/dev/null; out=$(cat "$TMP/tok-said")
 has "tokens: a waiter's line says which tokens it means" "all 4 of the 8 that it may start on held (477 T707): tree (pid " "$out"
 release; echo places > "$SLOTS/policy"; fresh; hold slot-0 slot-1 slot-2 slot-3
 KARO_BUILD_SLOT_CEILING=0 lent "$C/scripts/gates/karo-gate.sh" x > /dev/null 2>&1
