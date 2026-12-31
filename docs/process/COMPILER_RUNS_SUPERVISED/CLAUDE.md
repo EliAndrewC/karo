@@ -15,6 +15,9 @@ A crate's test run ends at its program's exit or a ceiling, fails on what it lea
 - `heal_lock_bounded`: the heal of a link failing on `undefined hidden symbol` waits at most `LOCK_S` (120 s) for cargo's lock of each
   build directory; not had, it drops nothing and returns the failed link with the repair by hand.
 - `load_bounded`: `make under-load` refuses a `MAX_MINUTES` not above 0 or past `MAX_MINUTES_CAP` (60), and copies and
-  burners past `PER_CORE` (3) a core; at the bound the run is ended, by TERM, then KILL after `GRACE_S` (10 s).
+  burners past `PER_CORE` (3) a core; at the bound the run is ended, by TERM, then KILL after `GRACE_S` (10 s). Busy loops, whoever started
+  them, are found by the memory sampler: a shell that itself used `BUSY_S` (10 s) of processor time at `SHARE` (0.1) of a core. While a tree
+  other than theirs compiles, the oldest `BESIDE` (4) on the machine run on; the others, and any past `LONGEST_S` (an hour), are ended, and the
+  builder's next Bash call says so. Instead: time work beside the other builders' own, and note the load.
 
 **No escape**: none of the six has one.

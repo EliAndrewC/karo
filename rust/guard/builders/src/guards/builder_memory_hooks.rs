@@ -7,8 +7,10 @@
 // that runs away is told of as it ends, since nothing reaches a builder in the middle of its call.
 //
 // It carries the lane's word the same way ([`repair`]): a repair filed for the builder's own task while it works
-// (`karo_lane_facts::repair_note`), which it would otherwise learn of only when its hand-in is refused.
+// (`karo_lane_facts::repair_note`), which it would otherwise learn of only when its hand-in is refused. And
+// the word that busy loops of its own were ended ([`loops`]).
 
+mod loops;
 mod repair;
 
 use std::path::{Path, PathBuf};
@@ -40,6 +42,7 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let said = [
         (warning(&common, &holder), "tree-past-cap"),
         (repair::noted(&common, &holder), "repair-filed"),
+        (loops::ended(&common, &holder), "busy-loops"),
     ];
     let mut out = Vec::new();
     for (text, rule) in said {

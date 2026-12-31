@@ -38,6 +38,34 @@
       "at": "rust/gate/crates/rustc/src/rustc/under_load.rs:MAX_MINUTES_CAP"
     },
     {
+      "name": "BESIDE",
+      "value": 4,
+      "date": "2026-12-31",
+      "measurement": null,
+      "at": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs:BESIDE"
+    },
+    {
+      "name": "BUSY_S",
+      "value": 10,
+      "date": "2026-12-31",
+      "measurement": null,
+      "at": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs:BUSY_S"
+    },
+    {
+      "name": "SHARE",
+      "value": 0.1,
+      "date": "2026-12-31",
+      "measurement": null,
+      "at": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs:SHARE"
+    },
+    {
+      "name": "LONGEST_S",
+      "value": 3660,
+      "date": "2026-12-31",
+      "measurement": null,
+      "at": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs:LONGEST_S"
+    },
+    {
       "name": "KEEP",
       "value": 50,
       "date": "2026-12-07",
@@ -88,6 +116,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3402", "rule": "load_bounded", "past_cases": "caught 7 of 7, stopped 0 of 15", "figures": {"works": {"target": "look-script SCRIPT=docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-12-31/s3402-busy-loops/count.sh ARGS={start}", "figure": "MINUTES PAST FOUR ([0-9.]+)", "above": 10, "before": 135, "clock": false}, "unbroken": {"by_hand": "the session: the lines `busy loops of` of <git common dir>/karo-events/samples/sampler.log since the landing, each held against its builder's transcript; one that ended a shell doing honest work is a miss; 0 on 2026-12-31", "no_command": "whether a shell was doing honest work is a judgment", "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-12-31/s3402-busy-loops/count.sh ARGS={start}", "figure": "[\\s\\S]*SAMPLES LOOKED ([0-9]+)", "below": 1, "before": 0, "clock": false}}},
     {
       "kind": "event",
       "case": "a test run held past its program's exit or a crate green beside a process its tests left (a tool citing it misfiring); make under-load runs cut by their bound or their caller in the span of the last 50 landed tasks, each taken as a task, past 5 of the 50 (10%, an upper bound, a GUESS); or the event logs' alive/ records written in that span, each taken as a task, reaching all 50 of the 50 (100%, an upper bound, a GUESS; passed when written, 485 T85 its reopening)"
@@ -113,6 +142,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/rustc/src/rustc/under_load.rs and under_load/warden.rs cite it: make under-load's limits and its sentinel"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs cites it: busy loops found by their own processor time and ended past the bound; rust/guard/builders/src/guards/builder_memory_hooks/loops.rs tells the builder"
     }
   ],
   "self_assessment": [

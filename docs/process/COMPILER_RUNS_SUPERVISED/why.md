@@ -69,5 +69,6 @@ limit is a GUESS, as `ident.json` says.
   ends the run at once, its line still written. A run cut by the bound or the caller's going is counted cut, not red; the report counts
   the loops red, cut and green, and a green loop's log is removed at the end while a red or cut loop's is kept. Its limit: a command that
   starts a group of its own (`setsid`, `timeout`) leaves the group and is ended only by its own parent. A load made without `make
-  under-load` is neither refused nor bounded by this rule; why the rule stops at the helper, no source says. Instead: ask fewer copies or
+  under-load` went unseen until a builder's own script ran 14 to 36 loops for some 135 minutes (2026-12-31); the sampler now ends
+  such loops, whose processor time is no work, but not copies of a real program, nor a loop written in another language. Instead: ask fewer copies or
   a shorter bound.

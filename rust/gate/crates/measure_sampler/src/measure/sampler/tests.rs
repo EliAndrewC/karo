@@ -724,6 +724,7 @@ fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     assert_eq!(env.ceiling(), 3);
 }
 
+mod busy;
 mod contention;
 mod kinds;
 mod mem_use;

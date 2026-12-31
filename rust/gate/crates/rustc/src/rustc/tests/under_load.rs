@@ -284,6 +284,28 @@ fn every_loop_runs_beside_its_burners_the_red_counted_and_named_and_one_phase_li
         (Some(2), Some(3), Some(1))
     );
     assert_eq!(line["cmd"].as_str(), Some(cmd));
+    assert_eq!(line["burners_lost"].as_u64(), Some(0));
+    assert!(!out.contains("on the way"), "{out}");
+}
+
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
+// Would catch a run whose burners the sampler ended still told of as one beside them all.
+#[test]
+fn burners_ended_on_the_way_are_said_and_counted() {
+    let (root, _, _) = kept_crates();
+    let world = world_with(&root, "");
+    let (caller, _w) = pipe();
+    let mut k = knobs(&root);
+    // each burner ends at once, and the copy once both have ended, as the kernel shows them
+    let gone = root.join("gone").display().to_string();
+    k.burner = format!("echo $$ >> '{gone}'");
+    let cmd = format!(
+        "until [ \"$(cat $(sed 's,.*,/proc/&/stat,' '{gone}') 2>/dev/null | grep -c ') Z')\" = 2 ]; do sleep 0.01; done"
+    );
+    let reply = entry(&world, &words(&cmd, "1", "1", "1", "2"), &k, true, caller);
+    let said = "  2 of 2 burners were ended on the way: the sampler keeps few";
+    assert!(reply.stdout.contains(said), "{}", reply.stdout);
+    assert_eq!(phases(&root)[0]["burners_lost"].as_u64(), Some(2));
 }
 
 // Asserts COMPILER_RUNS_SUPERVISED.load_bounded.

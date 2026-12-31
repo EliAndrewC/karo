@@ -7,4 +7,5 @@
 | `sampler.rs` | `make sampler-start` and its loop, the samples' rotation |
 | `sampler/adjust.rs`, `adjust/` | the steps of the builder count and of the memory limit |
 | `sampler/pss.rs`, `others.rs` | each tree's memory; the other containers' |
+| `sampler/busy.rs` | the busy loops ended while other trees compile |
 | `sampler/report.rs`, `report/` | `make sampler-report` |

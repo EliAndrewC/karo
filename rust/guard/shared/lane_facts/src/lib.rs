@@ -7,6 +7,7 @@ pub mod at_work;
 pub mod builder_brief;
 pub mod builds_outside;
 pub mod busy_day;
+pub mod busy_loops;
 pub mod call_time;
 pub mod context;
 pub mod figure;

@@ -1,0 +1,6 @@
+# S3402: this task's tests kept at 10 ms or more. Milliseconds: the run of make builder-checks, 2026-12-31, at a load near 37.
+test	crate	status	ms	why
+measure::sampler::tests::busy::the_loops_past_four_are_ended_while_another_tree_compiles_and_not_beside_their_own	karo_gate_measure_sampler	kept	31	two processes of its own, started to be sent a real signal, beside a dozen processes' files under a fixture /proc
+measure::sampler::tests::busy::the_sampler_s_loop_ends_them_and_its_sample_counts_them	karo_gate_measure_sampler	kept	18	one process of its own, ended by a real signal from the sampler's whole loop
+measure::sampler::tests::busy::a_loop_deaf_to_term_is_killed_at_the_next_sample	karo_gate_measure_sampler	kept	16	a shell of its own that ignores TERM, which only a real process can, ended by KILL
+rustc::tests::under_load::burners_ended_on_the_way_are_said_and_counted	karo_gate_rustc	kept	65	a whole run of the target with real burners that end: that the warden sees their end is what is checked

@@ -171,3 +171,16 @@
 - **Taken**: `slow_runs_recorded` as it stands, the line now carried to the check's output from a crate green, one with a line no test
   reaches, one whose report failed, and each run of a crate run again for a cut profile.
 - **Reopens**: a coverage run past its bound whose check output has no `SLOW` line.
+
+## Busy loops are ended by the memory sampler, whoever starts them (2026-12-31, S3402, `load_bounded`)
+
+- **Weighed**: a further attempt after 462 T321, not enough because a case was left: a load made by a script of the builder's own, which its
+  `Reopens` line foresaw. From 19:13Z to 22:33Z on 2026-12-31 one ran 14 to 36 loops for some 135 minutes. **The cause**: the bound stood
+  in `make under-load` alone, and nothing looked at the machine for a load.
+- **Taken**: the sampler finds a shell that uses processor time itself, and ends those past `BESIDE` (4) while another tree compiles, or
+  past an hour; the builder is told, and `make under-load` reports burners it lost. The other builders' compiles are the load by then.
+- **Rejected**: a guard on the command's words: a loop in a script file, as this one was, is not in them.
+- **Rejected**: loops that take compiler places: they would hold back the builders whom the load already slows.
+- **Rejected**: a wait for a quiet hour: with builders at work day and night none is known to come.
+- **Measurements**: `measurements/2026-12-31/s3402-busy-loops/results.md`.
+- **Reopens**: an honest shell ended, or a load made by hand in a form the sampler does not see (another language, copies of a program).

@@ -6,6 +6,26 @@
       "citation": "<!-- PROCESS: COMPILER_RUNS_SUPERVISED.overlong_run_killed -->"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs",
+      "citation": "// PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs",
+      "citation": "// PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs",
+      "citation": "// PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs",
+      "citation": "// PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs",
+      "citation": "// PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
       "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.overlong_run_killed`"
     },
@@ -74,6 +94,10 @@
       "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks/loops.rs",
+      "citation": "// PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
       "file": "scripts/make/rust.mk",
       "citation": "# PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
     }
@@ -106,6 +130,8 @@
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
     "docs/process/reviewer-notes/part-17.md",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/tests/busy.rs",
     "rust/gate/crates/rustc/src/rustc/alive.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
     "rust/gate/crates/rustc/src/rustc/drain.rs",
@@ -122,6 +148,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+    "rust/guard/builders/src/guards/builder_memory_hooks/loops.rs",
+    "rust/guard/shared/lane_facts/src/busy_loops.rs",
     "scripts/make/rust.mk"
   ],
   "names": [
@@ -156,6 +184,10 @@
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
       "name": "S1198"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "S3402"
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
@@ -251,6 +283,10 @@
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/alive.rs"
     },
     {
@@ -284,6 +320,14 @@
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/under_load.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_memory_hooks/loops.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "S3402"
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
@@ -404,6 +448,14 @@
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/watch.sh",
       "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-12-31/s3402-busy-loops/results.md",
+      "name": "S3402"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-12-31/s3402-busy-loops/results.md",
+      "name": "536 T01"
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/CLAUDE.md",
@@ -608,6 +660,14 @@
       "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/busy.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/busy.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.overlong_run_killed"
     },
@@ -681,6 +741,14 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks/loops.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/busy_loops.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
     },
     {

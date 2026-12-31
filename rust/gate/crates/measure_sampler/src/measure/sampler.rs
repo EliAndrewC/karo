@@ -46,6 +46,7 @@ use super::usage_log::{after, handed};
 use crate::Reply;
 
 pub mod adjust;
+pub mod busy;
 pub mod cores;
 pub mod kinds;
 pub mod off_pool;
@@ -585,6 +586,7 @@ pub fn work(
     let mut looks = handed::Looks::default();
     let mut last = others::Last::new();
     let mut over = over::Over::default();
+    let mut busy = busy::Busy::default();
     let mut adjuster = {
         let lines = adjust::Lines::of(&env.common);
         adjust::Adjuster::seeded(&env.samples(), at0, env.every_s, &lines)
@@ -629,6 +631,10 @@ pub fn work(
         // the last to go stale
         if let Some(used) = row["shared"]["used"].as_u64() {
             karo_gate_memory::mem_limit::write(&env.slots, karo_gate_memory::mem_limit::USED, used);
+        }
+        // busy loops past what may run beside other trees' compiles, ended and counted on the row
+        for line in busy.after(env, &mut row, at) {
+            append(&dir.join(LOG), &line);
         }
         append(&env.samples(), &row.to_string());
         // a builder whose tree passed the memory one builder may take

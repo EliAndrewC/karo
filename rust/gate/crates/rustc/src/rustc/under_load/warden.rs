@@ -236,7 +236,7 @@ pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read 
         )
         .as_bytes(),
     );
-    let (burners, gone) = started(knobs, ask.burners, group, caller);
+    let (mut burners, gone) = started(knobs, ask.burners, group, caller);
     let gate = Arc::new(Mutex::new(false));
     let copy = Arc::new(Copy {
         shell: knobs.shell.clone(),
@@ -270,6 +270,11 @@ pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read 
         }
         knobs.clock.sleep(knobs.poll);
     };
+    // a burner ends by itself never: one that has was ended by the sampler, because other trees compile
+    let lost = burners
+        .iter_mut()
+        .filter_map(|b| b.try_wait().ok().flatten())
+        .count();
     let runs = end(knobs, group, ended, copies, &gate);
     for mut b in burners {
         let _ = b.wait();
@@ -283,6 +288,7 @@ pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read 
         group,
         dir: &dir,
         ended,
+        lost,
         loads: (load0, peak.max(load1), load1),
         span: (began, SystemTime::now()),
     };
@@ -297,6 +303,8 @@ struct Report<'a> {
     group: i32,
     dir: &'a Path,
     ended: Ended,
+    // The burners ended before the run was.
+    lost: usize,
     // (at the start, the peak, at the end)
     loads: (f64, f64, f64),
     span: (SystemTime, SystemTime),
@@ -348,11 +356,19 @@ impl Report<'_> {
             self.ended.said(),
             self.dir.display()
         );
+        if self.lost > 0 {
+            let _ = writeln!(
+                out,
+                "  {} of {} burners were ended on the way: the sampler keeps few while other trees compile, whose work is load too",
+                self.lost, ask.burners
+            );
+        }
         let fields: Map<String, Value> = [
             ("cmd", json!(ask.cmd)),
             ("copies", json!(ask.copies)),
             ("loops", json!(ask.loops)),
             ("burners", json!(ask.burners)),
+            ("burners_lost", json!(self.lost)),
             ("max_minutes", json!(ask.max.as_secs_f64() / 60.0)),
             ("runs", json!(self.runs.len())),
             ("red", json!(red.len())),
