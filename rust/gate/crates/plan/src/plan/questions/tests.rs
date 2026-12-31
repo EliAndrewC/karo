@@ -80,11 +80,11 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
         ("Check", &["changed"], vec![1, 2, 5]),
         ("Check", &["changed: 4 6"], vec![1, 2, 4, 5, 6]),
         ("Check", &["small change 3"], vec![1, 3, 5]),
-        ("Lane", &["mended"], vec![3, 6, 7]),
+        ("Lane", &["mended"], vec![3, 6, 7, 11]),
         (
             "Task handling",
             &["a fault mended", "an order or a limit"],
-            vec![1, 2, 4, 6, 7, 8, 9, 10],
+            vec![1, 2, 4, 6, 7, 8, 9, 10, 11],
         ),
         ("Review", &["told"], vec![2, 4, 5, 6, 8, 9, 10]),
         ("Rule text", &["put right"], vec![2, 4, 5]),
@@ -122,7 +122,7 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
     let two = block("Task handling", &["A fault mended", "an order or a limit"]);
     let heading = "### T07 Questions: Task handling, a fault mended and an order or a limit (docs/";
     assert!(two.contains(heading), "{two}");
-    assert!(two.contains(" Asked: 1, 2, 4, 6, 7, 8, 9, 10.\n"));
+    assert!(two.contains(" Asked: 1, 2, 4, 6, 7, 8, 9, 10, 11.\n"));
 }
 
 // Would catch: a word that is no sort taken for one, a quick count that names a question there is not, a small change that names none there is, and
