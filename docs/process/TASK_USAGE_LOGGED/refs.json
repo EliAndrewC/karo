@@ -331,6 +331,8 @@
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
@@ -1468,6 +1470,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "S3234"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3347"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",

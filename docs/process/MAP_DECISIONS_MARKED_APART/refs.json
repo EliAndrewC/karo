@@ -1661,6 +1661,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "specs/open/features/532-factory-own-project"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "specs/open/features/532-factory-own-project/move-steps.md"
     },
     {
@@ -1726,6 +1730,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "S3091"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "S3160"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
