@@ -13,6 +13,9 @@
 // check's quality and cost would change with whatever the session happens to run on. Both keys are owed by every file but those whose row
 // says `session`, and the roster is derived from the directory: a new agent owes its row the day it lands.
 //
+// An agent file that a project links from a kept build of the tools is theirs: their own scan holds its tier by their own table, so the project
+// owes it no row, and one it has is a copy that goes stale with the tools' next move (S3284).
+//
 // PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted
 // A defined agent is not handed the CLAUDE.md files: what a subagent should know belongs in its own specification, and the files cost tens
 // of thousands of tokens at every launch. Every file carries `omitClaudeMd: true` but the ones `KEEPS_CLAUDE_MD` names.
@@ -21,6 +24,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use karo_gate_core::record::repo::git_show;
+use karo_lane_facts::row_effort;
 
 use super::{files_in, re, read, rel};
 use crate::checks::frontmatter;
@@ -43,6 +47,21 @@ const SET: &str = "make agent-model A=<agent> MODEL=<model> EFFORT=<effort> WHY=
 fn tiered(mut pinned: Pinned, rows: &Rows) -> Pinned {
     pinned.retain(|a, _| !rows.get(a).is_some_and(rows::Row::on_session));
     pinned
+}
+
+// The agents of `pinned` whose files the tree at `root` links from a kept build of the tools.
+fn linked(pinned: &Pinned, root: &Path) -> BTreeSet<String> {
+    let theirs = |a: &&String| row_effort::linked(root, a).is_some();
+    pinned.keys().filter(theirs).cloned().collect()
+}
+
+// Each row for an agent the tools hold the tier of.
+fn copied(linked: &BTreeSet<String>, rows: &Rows) -> Vec<String> {
+    let copies: Vec<_> = linked.iter().filter(|a| rows.contains_key(*a)).collect();
+    if copies.is_empty() {
+        return Vec::new();
+    }
+    vec![format!("rows of {FILE} for agents linked from the tools, whose own table holds them - drop them: {copies:?}")]
 }
 
 // Each agent on the session's model and effort by its row whose file pins either, and the builder where its row names any other.
@@ -229,11 +248,13 @@ fn ttl_sources(root: &Path) -> Vec<std::path::PathBuf> {
 // The scan: the rows well formed and every move of them explained, every agent file pinned to its row and launched without the CLAUDE.md
 // files, and no setting that keeps a subagent's cache for an hour.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
-    let (all, mut bad) = pinned(&root.join(".claude/agents"));
+    let (mut all, mut bad) = pinned(&root.join(".claude/agents"));
     bad.extend(found(&all));
     bad.extend(claude_md(&all, &KEEPS_CLAUDE_MD));
     bad.extend(hour_ttl(&ttl_sources(root), root));
-    let rows = match rows::read(root) {
+    let linked = linked(&all, root);
+    all.retain(|a, _| !linked.contains(a));
+    let mut rows = match rows::read(root) {
         Ok(rows) => rows,
         Err(why) => {
             bad.push(why);
@@ -242,6 +263,8 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     };
     bad.extend(malformed(&rows));
     bad.extend(unexplained(&before(root), &rows));
+    bad.extend(copied(&linked, &rows));
+    rows.retain(|a, _| !linked.contains(a));
     bad.extend(untiered(&all, &rows));
     bad.extend(session_pinned(&all, &rows));
     let held = tiered(all, &rows);
@@ -306,6 +329,43 @@ mod tests {
         assert!(told()[0].starts_with("a: moved from (opus, high) to (sonnet, high)"));
         put("sonnet", "the trial passed");
         assert_eq!(told(), Vec::<String>::new());
+    }
+
+    // Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
+    // Would catch a project asked for a row of an agent the tools hold, one that keeps a copy of their row, and one whose own agent, or one linked
+    // from anywhere else, is let by with none.
+    #[test]
+    fn an_agent_linked_from_the_tools_owes_no_row_and_a_copy_of_theirs_is_refused() {
+        let fx = crate::checks::scratch("agent-linked");
+        let put = |path: &str, text: &str| crate::checks::tests::put(&fx, path, text);
+        let pins = "---\nmodel: opus\neffort: low\nomitClaudeMd: true\n---\n";
+        put("tools/good.1/agents/theirs.md", pins);
+        put("elsewhere/strange.md", pins);
+        put("tree/.claude/agents/own.md", pins);
+        let link = |to: &str, name: &str| {
+            let at = fx.join("tree/.claude/agents").join(name);
+            std::os::unix::fs::symlink(fx.join(to), at).unwrap();
+        };
+        link("tools/good.1/agents/theirs.md", "theirs.md");
+        link("elsewhere/strange.md", "strange.md");
+        karo_text::env::set("KARO_TOOLS_DIR", fx.join("tools"));
+        let told = |agents: &[&str]| -> Vec<String> {
+            let rows: Rows = agents
+                .iter()
+                .map(|a| ((*a).to_owned(), row("opus", "low", "judges")))
+                .collect();
+            put(&format!("tree/{FILE}"), &rows::written(&rows));
+            let mut bad = scan(&fx.join("tree"));
+            bad.retain(|p| !p.contains("agent files found"));
+            bad
+        };
+        assert_eq!(told(&["own", "strange"]), Vec::<String>::new());
+        let copy = told(&["own", "strange", "theirs"]);
+        assert_eq!(copy.len(), 1, "{copy:?}");
+        assert!(copy[0].contains("linked from the tools") && copy[0].ends_with("[\"theirs\"]"));
+        let bare = told(&[]);
+        assert_eq!(bare.len(), 1, "{bare:?}");
+        assert!(bare[0].contains("with no row") && bare[0].ends_with("[\"own\", \"strange\"]"));
     }
 
     #[test]

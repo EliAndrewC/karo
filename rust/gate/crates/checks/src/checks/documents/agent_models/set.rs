@@ -6,6 +6,7 @@
 //   whole: the lane's runner starts it on what two settings say, and a pinned file would stand over them.
 // - A new tier has not been measured, whatever was known of the old: its `tried` is `no` unless `TRIED=` and `WHERE=` say otherwise. A set of
 //   the same tier with those two is how a trial or a reading is recorded, or, with `TRIED=no`, the task that will read it.
+// - An agent a project links from the tools is set in the tools' own project: a write here would go through the link into the running build.
 // - In the coordinator's tree the recipe then commits both files whole, so a set there is refused while either holds an edit of someone's.
 // PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
@@ -17,9 +18,14 @@ use std::path::Path;
 use karo_gate_core::record::repo::git_show;
 use karo_gate_core::Reply;
 use karo_lane_facts::knobs::{clone_of, common_of, value};
+use karo_lane_facts::row_effort;
 
 use super::rows::{self, Row, Rows, FILE, LIVE, NO, SESSION, TRIAL};
 use super::BUILDER;
+
+// Where an agent linked from the tools is shown and set.
+const THEIRS: &str =
+    "its file is linked from the tools, whose own project holds its row: ask there";
 
 // The settings that say what a builder is started on.
 const BUILDER_KNOBS: [&str; 2] = ["builder-model", "builder-effort"];
@@ -46,7 +52,10 @@ pub(in crate::checks) fn cli(words: &[String], root: &Path, today: &str) -> Repl
         ["show", agents] => rows::read(root).and_then(|all| {
             let one = |agent: &str| {
                 let row = all.get(agent);
-                let row = row.ok_or_else(|| format!("{agent}: no row in {FILE}"))?;
+                let row = row.ok_or_else(|| match row_effort::linked(root, agent) {
+                    Some(_) => format!("{agent}: {THEIRS}"),
+                    None => format!("{agent}: no row in {FILE}"),
+                })?;
                 Ok(format!("{}\n", line(agent, row)))
             };
             agents.split_whitespace().map(one).collect()
@@ -181,6 +190,9 @@ fn one(
 ) -> Result<(String, String, Row), String> {
     if ask.agent == BUILDER {
         return Err(format!("a builder starts on what two settings say: make tiers SET={}=<value> REASON=\"<why>\", or SET={}= (make tiers lists what each takes)", BUILDER_KNOBS[0], BUILDER_KNOBS[1]));
+    }
+    if row_effort::linked(root, ask.agent).is_some() {
+        return Err(format!("{}: {THEIRS}", ask.agent));
     }
     let file = format!(".claude/agents/{}.md", ask.agent);
     let text = std::fs::read_to_string(root.join(&file))

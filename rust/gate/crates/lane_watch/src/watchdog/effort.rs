@@ -3,8 +3,8 @@
 // a word, and no launch of ours would show another such thing.
 //
 // Only a session's transcript is read: an agent of the Agent tool runs at its file's effort. A row on `session` asks none, so no builder's
-// run is told, whose effort the builder settings move. A run begun before its rows file was last written is not judged, its row having
-// perhaps asked something else then. Each run is said once.
+// run is told, whose effort the builder settings move. A run begun before the file that says its effort was last written is not judged, that
+// file having perhaps asked something else then. Each run is said once.
 
 use std::io::{BufRead as _, BufReader};
 use std::path::Path;
@@ -45,10 +45,13 @@ fn head(path: &Path) -> Option<(String, String, String)> {
 pub fn found(common: &Path, home: Option<&str>, log: &[Value]) -> Option<Finding> {
     let layout = karo_text::layout::Layout::from_common(common);
     let tree = layout.coordinator();
-    let rows = tree.join(karo_lane_facts::row_effort::ROWS);
-    let written = std::fs::metadata(rows).and_then(|m| m.modified()).ok()?;
-    let written = written.duration_since(SystemTime::UNIX_EPOCH).ok()?;
-    let written = super::stamp(written.as_secs_f64());
+    // when what `agent` is asked was last written
+    let written = |agent: &str| {
+        let place = karo_lane_facts::row_effort::place(&tree, agent);
+        let at = std::fs::metadata(place).and_then(|m| m.modified()).ok()?;
+        let at = at.duration_since(SystemTime::UNIX_EPOCH).ok()?;
+        Some(super::stamp(at.as_secs_f64()))
+    };
     // a tree's folder is its path, all but letters and digits a `-`
     let main: String = layout.main_checkout().to_string_lossy().into_owned();
     let main = main.replace(|c: char| !c.is_ascii_alphanumeric(), "-");
@@ -80,7 +83,7 @@ pub fn found(common: &Path, home: Option<&str>, log: &[Value]) -> Option<Finding
         };
         let asked = karo_lane_facts::row_effort::of(&tree, &agent);
         if let Some(asked) = asked.filter(|a| *a != said) {
-            if from >= written && !stall::said(log, KIND, &key) {
+            if written(&agent).is_some_and(|w| from >= w) && !stall::said(log, KIND, &key) {
                 lines.push(format!(
                     "{agent} ran at {said}, its row asks {asked}: {}",
                     path.display()
@@ -147,5 +150,21 @@ mod tests {
         assert_ne!(other.evidence, said.evidence);
         log.push(wake(&other));
         assert_eq!(found(&common, Some(&home), &log), None);
+        // an agent linked from the tools, with no row here, is judged by its file there. Catches its runs passing unsaid.
+        let tools = tmp.path().join("tools");
+        std::fs::create_dir_all(&tools).unwrap();
+        std::fs::create_dir_all(tree.join(".claude/agents")).unwrap();
+        std::fs::write(tools.join("t.md"), "---\neffort: low\n---\n").unwrap();
+        std::os::unix::fs::symlink(tools.join("t.md"), tree.join(".claude/agents/t.md")).unwrap();
+        karo_text::env::set("KARO_TOOLS_DIR", &tools);
+        put("before.jsonl", "t", "2000-01-01T00:00:00Z", "medium");
+        assert_eq!(found(&common, Some(&home), &log), None);
+        put("linked.jsonl", "t", "9999-01-01T00:00:00Z", "medium");
+        let said = found(&common, Some(&home), &log).unwrap();
+        assert!(
+            said.line.contains("t ran at medium, its row asks low"),
+            "{}",
+            said.line
+        );
     }
 }

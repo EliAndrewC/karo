@@ -29,7 +29,8 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
 **Refused** by the scan of `agent_models.rs`, a step of `make static`, with no escape:
 
 - `tier_pinned`: an agent file with no `model:` or no `effort:`, with one that inherits the session's, or with one that differs from
-  its row, or that has none. Instead: `make agent-model`.
+  its row, or that has none. Instead: `make agent-model`. An agent file that a project links from a kept build of the tools owes no row there: the
+  tools' own scan holds it, and a row for one is refused as a copy. Instead: drop the row, and set the agent in the tools' project.
 - `move_says_why`: a row on another model or effort than `develop`'s with the old reason still. Instead: say why it moves.
 - `session_tier_named`: an agent whose row says `session`, for the session's own model and effort, and whose file pins either. They are `builder` and the
   decision quiz's writer and grader. The lane's runner starts `builder` on Sonnet for a plain measurement alone (one figure or a quick count, no
@@ -37,4 +38,4 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
   filing), until one has; and for the small changes to tooling, until one has. The
   setting `builder-model` says which. The first builder of a red in tests alone, or of a task filed to mend tests, is on Sonnet by the
   setting `test-mends-model`, and told to give back a red that shows broken behavior. The setting `builder-effort` starts any other at low or medium effort, by turns while its trial runs. A launch of an agent whose
-  row names an effort passes it as `--effort`: a session of its own passes over the file's.
+  row names an effort passes it as `--effort`: a session of its own passes over the file's. For one linked from the tools, the linked file names it.

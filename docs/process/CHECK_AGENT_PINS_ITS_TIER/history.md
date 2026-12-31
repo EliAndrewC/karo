@@ -152,3 +152,15 @@
 - **Taken**: the trigger is taken out: S2645's asks the same of the mended page, over every section it judges.
 - **Rejected**: ten more pairs on Opus: S2645 found that a second Opus run lets by as much as Sonnet does.
 - **Reopens**: a miss at a look of S2645.
+
+## An agent linked from the tools is held by their table alone (2026-12-31, S3284, `tier_pinned`)
+
+- **Weighed**: a first attempt at this trouble: no entry here is of a second project. **The cause**: the scan took each file of `.claude/agents` for
+  the project's own, and `/diagram` links 30 from the running build, whose tier the tools' own scan has held equal to their row.
+- **Taken**: a file that resolves into the tools' directory owes no row, and a row for one is refused as a copy. A launch, and the
+  watchdog's look at one, take the effort from the linked file, as no row says it. `make agent-model` refuses to set one: it would have
+  written through the link into the running build.
+- **Rejected**: judging it by the tools' table: the running build holds none, and the tools' scan has judged it already.
+- **Rejected**: passing over every linked file: one linked from elsewhere is held by no scan, and still owes its row.
+- **Measurements**: `measurements/2026-12-31/s3284-linked-agents/results.md`.
+- **Reopens**: a linked agent running at another effort than its file says.

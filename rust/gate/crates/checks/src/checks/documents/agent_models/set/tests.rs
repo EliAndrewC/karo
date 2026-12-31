@@ -234,3 +234,33 @@ fn the_list_puts_those_not_measured_first_and_the_builders_settings_last() {
     let unread = said.contains("builder-effort         UNREADABLE - ");
     assert!(unread, "{said}");
 }
+
+// Asserts CHECK_AGENT_PINS_ITS_TIER.set_by_command.
+// Would catch a set in another project written through the link into the running build of the tools, which every project runs.
+#[test]
+fn an_agent_linked_from_the_tools_is_shown_and_set_in_their_own_project() {
+    let dir = scratch("agent-set-linked");
+    put(&dir, FILE, "{}");
+    put(&dir, ".claude/agents/own.md", FM);
+    let tools = scratch("agent-set-tools");
+    put(&tools, "theirs.md", FM);
+    let at = dir.join(".claude/agents/theirs.md");
+    std::os::unix::fs::symlink(tools.join("theirs.md"), at).unwrap();
+    karo_text::env::set("KARO_TOOLS_DIR", tools.path());
+    for words in [
+        &["show", "theirs"][..],
+        &["set", "theirs", "sonnet", "low", "it reads", "", ""],
+    ] {
+        let said = run(&dir, words);
+        assert_eq!(said.code, 2);
+        assert!(
+            said.stderr.contains(&format!("theirs: {THEIRS}")),
+            "{}",
+            said.stderr
+        );
+    }
+    assert_eq!(text(&tools, "theirs.md"), FM);
+    assert!(run(&dir, &["show", "own"])
+        .stderr
+        .contains("own: no row in"));
+}

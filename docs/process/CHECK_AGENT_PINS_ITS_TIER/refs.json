@@ -110,6 +110,10 @@
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/row_effort.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.tier_pinned"
+    },
+    {
       "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     }
@@ -187,6 +191,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/CLAUDE.md",
       "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": ".claude/agents"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -303,6 +311,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S3209"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S3284"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
@@ -455,6 +467,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2647"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S3284"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -1673,6 +1689,26 @@
       "name": "S2783"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-31/s3284-linked-agents/linked.py",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-31/s3284-linked-agents/linked.py",
+      "name": ".settings/agent-models.json"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-31/s3284-linked-agents/linked.py",
+      "name": "S3284"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-31/s3284-linked-agents/results.md",
+      "name": "S3277"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-31/s3284-linked-agents/results.md",
+      "name": "S3284"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": ".claude/agents"
     },
@@ -2261,6 +2297,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/row_effort.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/row_effort.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.tier_pinned"
     },
     {
       "file": "scripts/make/switches.mk",
