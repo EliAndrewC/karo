@@ -30,21 +30,26 @@ fn said(r: Reply) -> (i32, String) {
     (r.code, r.stdout + &r.stderr)
 }
 
-// The gates the first pass asks, in its order: the push's own, so none of them is met for the first time after the gate.
-const GATES: &[&str] = &[
-    "claims-gate.sh",
-    "review-gate.sh",
-    "plan-gate.sh",
-    "entry-gate.sh",
-];
+// The tools' own gates that the first pass asks after the project's.
+const GATES: [&str; 2] = ["review-gate.sh", "plan-gate.sh"];
 
-// The gates of [`GATES`] that are a project's own: one that has no such script owes nothing to it.
+// The gates the first pass asks, in its order: the push's own, so none of them is met for the first time after the gate.
+fn gates() -> impl Iterator<Item = &'static str> {
+    project_gates().into_iter().chain(GATES)
+}
+
+// The gates of [`gates`] that are a project's own, `push-gates` of its names: one that has no such script owes nothing to it. The lane
+// asks them too, of the rows it asks again.
 // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
-static PROJECTS: karo_project::Kept<[&str; 2]> =
-    karo_project::Kept::new(|| [CLAIMS, "entry-gate.sh"]);
+#[must_use]
+pub fn project_gates() -> Vec<&'static str> {
+    karo_project::here().list_or_own("push-gates")
+}
 // The gate whose refusal a check in flight may still answer.
-const CLAIMS: &str = "claims-gate.sh";
-// The gates of [`GATES`] that take a range as their first argument (`origin/main...HEAD` unset), given the hand-in base at hand-in.
+fn claims() -> &'static str {
+    karo_project::text("{files.claims-script}")
+}
+// The gates of [`gates`] that take a range as their first argument (`origin/main...HEAD` unset), given the hand-in base at hand-in.
 const RANGED: [&str; 2] = ["review-gate.sh", "plan-gate.sh"];
 // The variable that tells the checks that read their own delta the hand-in base: `push-checks`, `entry-gate.sh`'s `record-owed`
 // and the claims gate, each through `karo_gate_core::delta_base`.
@@ -480,9 +485,10 @@ impl Land {
         mut deferred: Option<&mut Vec<String>>,
         stops: &mut Vec<String>,
     ) -> Result<(), String> {
-        for &gate in GATES {
+        let theirs = project_gates();
+        for gate in gates() {
             let path = self.script(&format!("gates/{gate}"));
-            if PROJECTS.contains(&gate) && !Path::new(&path).is_file() {
+            if theirs.contains(&gate) && !Path::new(&path).is_file() {
                 continue;
             }
             let mut cmd = vec![path.as_str()];
@@ -511,7 +517,7 @@ impl Land {
             // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too
             // at hand-in only an owed claim with a round in flight is the lane's to wait on; any other claims refusal is the
             // builder's
-            let (to_defer, why) = if gate == CLAIMS && (deferred.is_some() || base.is_some()) {
+            let (to_defer, why) = if gate == claims() && (deferred.is_some() || base.is_some()) {
                 let flight = self.in_flight()?;
                 let (wait, why) = super::claims_wait::claims_route(&out, &said, &flight);
                 let lane_s = !flight.is_empty() && out.contains("owed (");
@@ -668,7 +674,7 @@ fn gate_said(gate: &str, out: &str) -> String {
 #[must_use]
 pub fn gate_row(gate: &str, out: &str, in_flight: &[String]) -> Option<String> {
     let said = gate_said(gate, out);
-    if gate != CLAIMS {
+    if gate != claims() {
         return Some(said);
     }
     let (wait, why) = super::claims_wait::claims_route(out, &said, in_flight);

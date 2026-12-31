@@ -116,7 +116,7 @@ static SAFE_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"[^A-Za-z0-9_-]"));
 pub fn subject_of_unit(tail: &str) -> String {
     let q = Q.captures(tail).ok().flatten().map(|c| c[1].to_owned());
     if tail.contains('/') && q.is_none() {
-        return format!("modal:{tail}");
+        return karo_project::text("{subjects.panel}:").to_owned() + tail;
     }
     q.map_or_else(String::new, |n| format!("q:{n}"))
 }
@@ -149,7 +149,9 @@ pub fn subject_of_path(path: &str) -> String {
         .captures(&p)
         .ok()
         .flatten()
-        .map_or_else(String::new, |c| format!("modal:{}", &c[1]))
+        .map_or_else(String::new, |c| {
+            karo_project::text("{subjects.panel}:").to_owned() + &c[1]
+        })
 }
 
 // The notes a note-scoped bundle reads; empty for a bundle of the whole page. A source's bundle reads the notes its `unit:` lines name.

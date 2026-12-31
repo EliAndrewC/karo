@@ -87,18 +87,8 @@ static BUCKET: karo_project::Kept<Vec<(&str, &str)>> = karo_project::Kept::new(|
         (GM_AWAY, GM_AWAY),
     ]
 });
-static RECORD: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
-    vec![
-        karo_project::text("{checks.quotes}"),
-        karo_project::text("{checks.page-form}"),
-        karo_project::text("{checks.sources-read}"),
-        karo_project::text("{checks.sources-fit}"),
-        karo_project::text("{checks.translations}"),
-        karo_project::text("{checks.page-openings}"),
-        "modal-",
-        "research-pass",
-    ]
-});
+static RECORD: karo_project::Kept<Vec<&str>> =
+    karo_project::Kept::new(|| karo_project::here().list_or_own("page-check-agents"));
 const COLUMNS: &[&str] = &[
     "model",
     "tests",
@@ -115,7 +105,7 @@ const COLUMNS: &[&str] = &[
     "background run",
     "plan review",
     "claims check",
-    "record/modal checks",
+    "page checks",
     "glyph check",
     "arbiter",
     "other subagent",
@@ -136,7 +126,7 @@ pub fn bucket(cat: &str) -> &str {
         || cat == "dispatching: record check"
         || cat == "dispatching: review check"
     {
-        return "record/modal checks";
+        return "page checks";
     }
     if cat.starts_with("waiting: ") || cat.starts_with("dispatching") {
         return "other subagent";

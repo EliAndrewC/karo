@@ -2,7 +2,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{cli, compare, error_name, float, py_str, refused, rerun, shlex, DELETED_ENGINE};
+use super::{cli, compare, error_name, float, py_str, refused, rerun, shlex, DELETED_CODE};
 
 fn feature(root: &Path, name: &str, entries: &Value) -> std::path::PathBuf {
     let d = root.join("specs/open/features").join(name);
@@ -27,14 +27,23 @@ fn a_figure_that_rolls_the_deleted_engine_is_listed_and_never_run() {
     assert!(!ran.exists() && failures.is_empty() && skipped.len() == 3);
     assert!(skipped
         .iter()
-        .all(|s| s.contains("runs the deleted Python hamlet engine (feature 444)")));
+        .all(|s| s.contains("runs code deleted since")));
     for command in [
         "make figures SPEC=specs/open/features/444-work-budget-program",
         "python3 scripts/x.py --settlement-form nucleated",
         "rust/phases",
     ] {
-        assert!(!DELETED_ENGINE.is_match(command).unwrap());
+        assert!(!DELETED_CODE.as_ref().unwrap().is_match(command).unwrap());
     }
+}
+
+// Catches a project that has deleted no code having every figure passed over: an empty list would make a pattern that fits anything.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.figures_rerun.
+#[test]
+fn a_project_with_no_deleted_code_has_no_figure_passed_over_for_it() {
+    karo_project::testkit::shop();
+    assert!(DELETED_CODE.is_none());
+    assert_eq!(super::refused("cat l7r/diagram/hamletgen/a"), None);
 }
 
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figures_rerun.

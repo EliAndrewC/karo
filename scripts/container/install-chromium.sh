@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # install-chromium.sh - the headless Chromium the browser crate (`rust/browser/`, feature 449 T146) drives, pinned by
 # `chromium.pin` beside this script: downloaded once from Chrome for Testing into ~/.cache/karo-chromium/<version>/, its SHA-256
-# checked, with the system libraries and fonts it needs. setup-dev-env.sh runs it; it runs alone too, and is idempotent.
+# checked, with the system libraries and fonts it needs. setup-dev-env.sh runs it where the project lists it; it runs alone too, and is
+# idempotent. `--check` installs nothing: exit 0 where the pinned build is there and starts.
 #
 # WHY NOT PLAYWRIGHT'S INSTALL (`ask:449-phase4-slices` Q4, `ask:449-T80-order`: one browser crate over CDP, never a Playwright
 # dependency): `python3 -m playwright install --with-deps chromium` fetched this same build into ~/.cache/ms-playwright and apt-installed
@@ -14,6 +15,7 @@ HERE=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 . "$HERE/chromium.pin"
 DEST="${KARO_CHROMIUM_HOME:-$HOME/.cache/karo-chromium}/$CHROMIUM_VERSION"
 BIN="$DEST/chrome-headless-shell-linux64/chrome-headless-shell"
+[ "${1:-}" != --check ] || exec "$BIN" --version
 
 LIBS=(libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1
       libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3

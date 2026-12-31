@@ -129,6 +129,7 @@ fn a_clean_landing_writes_each_step_in_order_and_its_end() {
 
 // Each check of a landing's first pass writes its own line under `land`, filed with the landing's task inside the `cheap` line's
 // span: a first pass that ran long says which check it was.
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn each_check_of_a_landing_s_first_pass_writes_its_line() {
     let fx = fx("phase-pass");
@@ -155,9 +156,9 @@ fn each_check_of_a_landing_s_first_pass_writes_its_line() {
             "hold",
             "others",
             "claims-gate.sh",
+            "entry-gate.sh",
             "review-gate.sh",
             "plan-gate.sh",
-            "entry-gate.sh",
             "push-checks"
         ]
     );

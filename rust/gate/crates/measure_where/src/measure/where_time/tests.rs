@@ -24,9 +24,10 @@ fn at(hms: &str) -> String {
 fn categories_go_to_buckets_and_gaps_to_tasks() {
     for (cat, want) in [
         ("thinking", "model"),
-        ("waiting: quote-check", "record/modal checks"),
-        ("dispatching: review check", "record/modal checks"),
-        ("dispatching: record check", "record/modal checks"),
+        ("waiting: quote-check", "page checks"),
+        ("waiting: modal-form", "page checks"),
+        ("dispatching: review check", "page checks"),
+        ("dispatching: record check", "page checks"),
         ("waiting: general-purpose", "other subagent"),
         ("dispatching: other subagent", "other subagent"),
         ("edit", "tools"),

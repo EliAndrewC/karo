@@ -20,7 +20,7 @@
 
 use std::path::Path;
 
-use karo_gate_land_run::{gate_row, push_row, push_rows};
+use karo_gate_land_run::{gate_row, project_gates, push_row, push_rows};
 use karo_gate_lane_batch::run::fixup::head::Lint;
 use karo_project::listed::LANDING;
 use serde_json::json;
@@ -38,7 +38,11 @@ use crate::place::Place;
 // prefix asked before a change they name (`red/bisect/rows.rs`): `prefix`, `k`, `target` and `code` in place of the set and the units.
 pub(super) const ROWS_AGAIN: &str = "rows-again";
 // The first pass's gates asked beside the rows, scripts beside the launcher (the module's doc says which is left out).
-const GATES: [&str; 3] = ["claims-gate.sh", "plan-gate.sh", "entry-gate.sh"];
+static GATES: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    let mut all = project_gates();
+    all.push("plan-gate.sh");
+    all
+});
 // A refused first pass's opening, as `make land` prints it and `attribute` reads it.
 const REFUSED: &str =
     "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:";
@@ -177,7 +181,7 @@ fn ticks(args: &LandArgs) -> String {
 // may still answer is none, as the landing waits on it; nor is one whose marks in flight cannot be read.
 fn gates(tree: &Path, env: &[(&str, &str)]) -> Vec<String> {
     let at = |g: &str| karo_os::kept_build::script(tree, &format!("scripts/gates/{g}"));
-    let there = GATES.into_iter().filter(|g| at(g).is_file());
+    let there = GATES.iter().copied().filter(|g| at(g).is_file());
     let begun: Vec<_> = there
         .map(|g| {
             let mut c = program_in(tree, &at(g), &[], env);

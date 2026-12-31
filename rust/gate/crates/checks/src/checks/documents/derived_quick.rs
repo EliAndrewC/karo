@@ -45,8 +45,8 @@ fn quick_lines(makefile: &str) -> String {
     lines.collect::<Vec<_>>().join("\n")
 }
 
-// The names in preflight's `const DERIVED: [&str; N] = [...]`.
-fn derived(preflight: &str) -> Vec<String> {
+// The names in preflight's `const DERIVED: [&str; N] = [...]`, and the project's own that it runs after them; none where it has no such line.
+fn derived(preflight: &str, theirs: &[&str]) -> Vec<String> {
     let Ok(Some(c)) = re(r"const DERIVED: \[&str; \d+\] = \[([^\]]*)\]").captures(preflight) else {
         return Vec::new();
     };
@@ -54,14 +54,15 @@ fn derived(preflight: &str) -> Vec<String> {
         .captures_iter(&c[1])
         .map_while(Result::ok)
         .map(|n| n[1].to_owned())
+        .chain(theirs.iter().map(|t| (*t).to_owned()))
         .collect()
 }
 
 // Each problem with its fix: a derived target quick does not check, and one this table does not know.
-fn problems(makefile: &str, preflight: &str) -> Vec<String> {
+fn problems(makefile: &str, preflight: &str, theirs: &[&str]) -> Vec<String> {
     let quick = quick_lines(makefile);
     let mut out = Vec::new();
-    for name in derived(preflight) {
+    for name in derived(preflight, theirs) {
         match CHECKED.iter().find(|(t, _)| *t == name) {
             None => out.push(format!(
                 "preflight regenerates `make {name}` and make quick checks no such file - add its check line to `_doc-checks:` in the Makefile and to CHECKED here"
@@ -72,7 +73,7 @@ fn problems(makefile: &str, preflight: &str) -> Vec<String> {
             Some(_) => {}
         }
     }
-    if derived(preflight).is_empty() {
+    if derived(preflight, theirs).is_empty() {
         out.push("no `const DERIVED` in measure/src/preflight.rs - update this test to where preflight lists its derived files".to_owned());
     }
     out
@@ -126,7 +127,11 @@ fn past_doc_checks(makefile: &str) -> Option<String> {
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let makefile = makefile(root);
     let preflight = read(&root.join("rust/gate/crates/measure/src/preflight.rs"));
-    let mut bad = problems(&makefile, &preflight);
+    let mut bad = problems(
+        &makefile,
+        &preflight,
+        &karo_project::here().list_or_own("derived-targets"),
+    );
     bad.extend(order_problems(&makefile));
     bad.extend(past_doc_checks(&makefile));
     bad
@@ -167,16 +172,16 @@ mod tests {
     // Asserts GATE_PREFLIGHT_FIRST.derived_in_quick.
     #[test]
     fn a_missing_check_line_and_an_unknown_derived_target_are_named() {
-        let pre = r#"const DERIVED: [&str; 2] = ["glossary", "footnote-census"];"#;
+        let pre = r#"const DERIVED: [&str; 1] = ["footnote-census"];"#;
         let make =
         "_quick:\n\t@x record check glossary\n\nother:\n\t@x building-maps building-programs --check\n";
-        assert_eq!(problems(make, pre).len(), 1);
-        assert!(problems(make, pre)[0]
+        assert_eq!(problems(make, pre, &["glossary"]).len(), 1);
+        assert!(problems(make, pre, &["glossary"])[0]
             .contains("`make footnote-census` and make quick checks no such file"));
         let make = "_quick:\n\t@x check file-scale .\n";
-        let said = problems(make, pre).join("\n");
+        let said = problems(make, pre, &["glossary"]).join("\n");
         assert!(said.contains("does not check `make glossary`'s file"));
-        assert!(problems(make, "nothing")[0].contains("no `const DERIVED`"));
+        assert!(problems(make, "nothing", &["glossary"])[0].contains("no `const DERIVED`"));
     }
 
     // Would catch a check added to `make quick` past what a light tree runs of it, which no light hand-in would then meet.

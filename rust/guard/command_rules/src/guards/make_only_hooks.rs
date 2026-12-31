@@ -135,7 +135,7 @@ static STORED_HEREDOC: Lazy = Lazy::new(
 );
 lazy!(
     ENTRY_MODULE,
-    format!(r"{POS}{DIRS}python3?\s+(?:-\S+\s+)*-m\s+l7r\.diagram\.")
+    format!(r"{POS}{DIRS}python3?\s+(?:-\S+\s+)*-m\s+{}\.", *ENGINE)
 );
 lazy!(
     CARGO,
@@ -168,10 +168,16 @@ lazy!(
 fn own_programs() -> Vec<&'static str> {
     karo_project::here().list_or_own("programs")
 }
+// The project's Python package, whose modules only make may start; for a project with none, a name that no command holds.
+fn engine() -> &'static str {
+    let own = karo_project::here().list_or_own("python-package");
+    own.first().copied().unwrap_or("no-name-given")
+}
+static ENGINE: LazyLock<String> = LazyLock::new(|| engine().replace('.', r"\."));
 static BINARIES: LazyLock<String> = LazyLock::new(|| {
     let own: String = own_programs().iter().flat_map(|n| ["|", n]).collect();
     format!(
-        r"(?:(?:karo-guard|karo-gate(?:-[a-z]+)?|l7r-pool|karo-rust|l7r-browser|l7r-embed{own})(?:[^\w.-]|$)|karo-[a-z]+-[a-z-]+(?:[^\w./-]|$))"
+        r"(?:(?:karo-guard|karo-gate(?:-[a-z]+)?|l7r-pool|karo-rust{own})(?:[^\w.-]|$)|karo-[a-z]+-[a-z-]+(?:[^\w./-]|$))"
     )
 });
 lazy!(BINARY, format!(r"{POS}{DIRS}{}", *BINARIES));
@@ -197,14 +203,17 @@ static SUITE: Lazy = Lazy::new(
 lazy!(REDIR, r"^(?:\d?>>?&?\S+|\d?<\S+)$");
 lazy!(
     ENTRY_RUN,
-    r"(?:\S*/)?python3?\s+(?:-\S+\s+)*-m\s+l7r\.diagram\.([\w.]+)"
+    format!(
+        r"(?:\S*/)?python3?\s+(?:-\S+\s+)*-m\s+{}\.([\w.]+)",
+        *ENGINE
+    )
 );
 lazy!(
     RECIPE_ARG,
     r"\$\(ARGS\)|\$\(or \$\((\w+)\),([^)]*)\)|\$\(if \$\((\w+)\),([^,]*),\)|(\S+)"
 );
 lazy!(RUN_LINE, r"^\$\(RUN\)\.([\w.]+)\s*(.*)$");
-lazy!(LABEL_MODULE, r"-m\s+(l7r\.diagram\.[\w.]+)");
+lazy!(LABEL_MODULE, format!(r"-m\s+({}\.[\w.]+)", *ENGINE));
 lazy!(LABEL_TARGET, r"\bmake\s+([a-z][\w-]*(?:\s+[A-Z_]+=\S*)*)");
 
 // The verdict: `ok`, `guard-edit-ok` for the escape, the rule broken, or `make-dup-var:<name>`; `here` is where the command starts.
@@ -258,7 +267,7 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     if judged("foreign-makefile") && gives_own_recipe(bare) {
         return Some("foreign-makefile".to_owned());
     }
-    if cmd.contains("l7r.diagram") && judged("engine-entry-point") && hit(&ENTRY_MODULE, &clean) {
+    if cmd.contains(engine()) && judged("engine-entry-point") && hit(&ENTRY_MODULE, &clean) {
         return Some("engine-entry-point".to_owned());
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused
@@ -278,7 +287,7 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.binary_refused
     // a Rust binary of ours that `BINARIES` names, since make is the one entry point
-    let named = ["karo-", "l7r-pool", "l7r-browser", "l7r-embed"];
+    let named = ["karo-", "l7r-pool"];
     if named
         .into_iter()
         .chain(own_programs())
@@ -604,7 +613,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         "engine-entry-point" => match wrapped(cmd, &makefile_for(given, &ctx.tree)) {
             Ok(fixed) => {
                 fire("rewrote", "entry-point");
-                let module = group(&LABEL_MODULE, cmd).unwrap_or(String::from("l7r.diagram..."));
+                let module = group(&LABEL_MODULE, cmd).unwrap_or(format!("{}...", engine()));
                 let target = group(&LABEL_TARGET, &fixed).unwrap_or(String::from("<target>"));
                 let note = format!("`python3 -m {module}` was rewritten to `make {target}`, the target that wraps it - every engine entry point here is invoked through its make target (`make help` lists them). Corrected rather than refused, because a refusal costs a model round trip.");
                 rewrite(input, &fixed, note)

@@ -180,6 +180,8 @@ fn a_list_not_given_is_the_tools_own_and_an_empty_one_is_the_project_s() {
         assert!(none.list_or_own("no-such-key").is_empty());
     }
     assert_eq!(Names::default().list_or_own("stages")[0], "now");
+    // what a review's subject opens with is stored in the ledgers, so a project that does not say it still reads them
+    assert_eq!(Names::default().name("subjects.panel"), Some("modal"));
 }
 
 // Catches a folder that a tree is too old to name read as named by nobody, so that a sweep finds nothing to do and says nothing.

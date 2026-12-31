@@ -95,7 +95,7 @@ impl Names {
         self.text("files", key)
     }
 
-    // The name that `key` says, a table and a key of it: `branches.staging`. A branch that the project does not name is the tools' own.
+    // The name that `key` says, a table and a key of it: `branches.staging`. A branch or a subject that the project does not name is the tools' own.
     #[must_use]
     pub fn name(&self, key: &str) -> Option<&str> {
         let (table, key) = key.split_once('.')?;

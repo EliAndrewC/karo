@@ -1104,6 +1104,10 @@
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
+      "file": "rust/gate/crates/land_run/src/phase/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
       "file": "rust/gate/crates/measure/src/measure.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },

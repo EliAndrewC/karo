@@ -42,6 +42,7 @@ minutes-docs = ["price-list"]
 drawing-targets = ["loaves"]
 page-check-targets = ["price-check"]
 procedures = ["baking.md"]
+deleted-code = []
 "#;
 
 // The `build.toml` of a made-up project in Rust, for a test's scratch repository whose checks ask what its files are.

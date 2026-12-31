@@ -193,14 +193,35 @@ STAMP="$STAMP_DIR/karo-dev-env.stamp"
 # session start. So a key listed here is provisioned, and the stamp's own key, which the older copy reads, is left as it stands
 KEYS="$STAMP_DIR/karo-dev-env.keys"
 provisioned() { [ "$(cat "$STAMP" 2>/dev/null)" = "$KEY" ] || { [ -e "$STAMP" ] && grep -qxF "$KEY" "$KEYS" 2>/dev/null; }; }
-SKILL_DIR="$REPO"
+# GUARD_EDIT_OK: S3270 - what is installed for the project beside the tools' own is its settings' to say; the same two programs are installed
+# THE PROJECT'S OWN PROGRAMS: `container-programs` of its names, a list on one line or several, printed as the path of each one's installer. The project is
+# the one worked in: the tree this is started in, else the one the session was opened in, and its installers are its own. One that gives no
+# list has the tools' own, with the installers beside this script: that of this tree, or, for the copy kept with develop's tools build, which
+# holds no settings, of the tree it came from or the checkout it serves. Exit 1 where none of them gives a list,
+# or the first that names one never closes it: that is said, and no other project's list stands in for it.
+PROJECT=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f "$PROJECT/.settings/project/names.toml" ] || PROJECT=${CLAUDE_PROJECT_DIR:-}
+project_programs() {
+    local tree line name at
+    for tree in "$PROJECT" "$REPO" "$CRATES" "$SERVES"; do
+        [ -f "$tree/.settings/project/names.toml" ] || continue
+        line=$(awk '/^container-programs[ \t]*=/ { on = 1 } on { sub(/#.*/, ""); all = all " " $0; if (/\]/) { shut = 1; exit } }
+            END { if (on && !shut) exit 1; print all }' "$tree/.settings/project/names.toml") || return 1
+        [ -n "$line" ] || continue
+        line=${line#*[}; line=${line%%]*}
+        for name in ${line//[\"\',]/ }; do
+            at=$REPO; [ ! -f "$tree/scripts/container/install-$name.sh" ] || at=$tree
+            echo "$at/scripts/container/install-$name.sh"
+        done
+        return 0
+    done
+    return 1
+}
+own_name() { local n=${1##*/install-}; echo "${n%.sh}"; }
 env_key() {
-    # the Chromium pin and its installer too (feature 449 T146), and the ONNX Runtime's (T138): a new pinned version provisions every
-    # container again
-    cat "${BASH_SOURCE[0]}" "$SKILL_DIR/scripts/container/chromium.pin" \
-        "$SKILL_DIR/scripts/container/install-chromium.sh" "$SKILL_DIR/scripts/container/onnxruntime.pin" \
-        "$SKILL_DIR/scripts/container/install-onnxruntime.sh" "$SKILL_DIR/scripts/container/sccache.pin" \
-        "$SKILL_DIR/scripts/container/install-sccache.sh" "$SKILL_DIR/scripts/container/keep-commands.sh" 2>/dev/null | sha256sum | cut -d' ' -f1
+    # each pin and its installer too (feature 449 T146, T138): a new pinned version provisions every container again
+    local at files=()
+    for at in $(project_programs) "$REPO/scripts/container/install-sccache.sh"; do files+=("${at%/*}/$(own_name "$at").pin" "$at"); done
+    cat "${BASH_SOURCE[0]}" "${files[@]}" "$REPO/scripts/container/keep-commands.sh" 2>/dev/null | sha256sum | cut -d' ' -f1
 }
 if [ "$ENSURE" = 1 ]; then
     in_container || exit 0
@@ -264,10 +285,10 @@ check_all() {
     # Asked by its path, since bash's own keyword `time` answers `command -v time` with no program there
     _t "GNU time (measure crate-split)"          "[ -x /usr/bin/time ]"
     _t "DejaVu Serif italic face"                "[ -f $ITALIC_FONT ]"
-    # the browser crate's Chromium (feature 449 T146), at the version scripts/container/chromium.pin names
-    _t "headless Chromium (the browser crate)"   ". $REPO/scripts/container/chromium.pin && \"\${KARO_CHROMIUM_HOME:-\$HOME/.cache/karo-chromium}/\$CHROMIUM_VERSION/chrome-headless-shell-linux64/chrome-headless-shell\" --version"
-    # the embedder crate's ONNX Runtime (feature 449 T138), at the version scripts/container/onnxruntime.pin names
-    _t "ONNX Runtime (the embedder crate)"       ". $REPO/scripts/container/onnxruntime.pin && V=\$ONNXRUNTIME_VERSION && [ -f \"\${KARO_ONNXRUNTIME_HOME:-\$HOME/.cache/karo-onnxruntime}/\$V/onnxruntime-linux-x64-\$V/lib/libonnxruntime.so.\$V\" ]"
+    # the project's own programs, each at the version its pin names
+    local at
+    _t "the list of the project's own programs (container-programs of .settings/project/names.toml)" project_programs
+    for at in $(project_programs); do _t "$(own_name "$at") (the project's own)" "'$at' --check"; done
     # the compiler cache a task's first build shares with the other trees (S1527), at the version scripts/container/sccache.pin names
     _t "sccache (a task's first build)"          ". $REPO/scripts/container/sccache.pin && \"\$HOME/.cache/karo-sccache/\$SCCACHE_VERSION/sccache\" --version"
     # an install leaves the command names every tree uses where they pointed (S1531)
@@ -310,12 +331,6 @@ fi
 $SUDO install -m 755 "$REPO/scripts/container/keep-commands.sh" "$KEEP_COMMANDS"
 printf 'pre-invoke=%s before || true\npost-invoke=%s after || true\n' "$KEEP_COMMANDS" "$KEEP_COMMANDS" | $SUDO tee "$KEEP_COMMANDS_CFG" >/dev/null
 
-# The semantic index's model runtime (feature 447; Rust since feature 449 T138, `ask:449-phase4-slices` Q11): the ONNX Runtime the
-# embedder crate (`rust/embed/`) loads, Microsoft's release of the version fastembed ran on, pinned by scripts/container/onnxruntime.pin
-# and downloaded and checked by install-onnxruntime.sh. It replaced `requirements-semantic.txt`'s fastembed and Python runtime, which
-# nothing imports since T138 deleted the Python that did. The model itself (BGE-M3's 8-bit build) stays where fastembed fetched it, the
-# mirror's .tooling/model-cache/ on the host disk, so a new container reuses it; the crate never downloads one. Idempotent.
-"$REPO/scripts/container/install-onnxruntime.sh"
 # the shared compiler cache of a task's first build (S1527). Without it a build is a plain one, so a failed download stops nothing
 "$REPO/scripts/container/install-sccache.sh" || echo "    sccache not installed: first builds are plain ones"
 # The Rust toolchain for the rebuilt phases (feature 444 FR-010, FR-011: one PyO3 extension module built by maturin, its
@@ -346,12 +361,8 @@ fi
 # a proxy of 127.0.0.1:9) need them present, and a fresh container had none (2026-11-28: its first land-tooling went red on
 # "failed to download from static.crates.io"). Idempotent; a warm registry fetches nothing.
 (cd "$CRATES/rust" && "$HOME/.cargo/bin/cargo" fetch --locked -q)
-# The headless Chromium the browser crate drives (`rust/browser/`: the source archive's fetch and the glyph crop, feature 449 T146;
-# and, since S7, `make page-lit`'s `l7r-browser lit`, T150): Chrome for Testing's headless shell, pinned by
-# scripts/container/chromium.pin, downloaded and checked by install-chromium.sh with its libraries and fonts. Playwright's own install
-# (`python3 -m playwright install --with-deps chromium`) is retired with it (`ask:449-phase4-slices` Q4: one browser crate, never a
-# Playwright dependency). Idempotent.
-"$REPO/scripts/container/install-chromium.sh"
+# The project's own programs, each by its installer, which says what it is for; idempotent, all of them.
+for at in $(project_programs); do "$at"; done
 
 # ---- the claude() wrapper ----------------------------------------------------------------------
 # WHY a system-prompt append and not a CLAUDE.md line: CLAUDE.md sits BELOW the system prompt in the

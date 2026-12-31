@@ -10,7 +10,7 @@ fn each_landing_steps_reader_finds_the_steps_that_stand_in_the_tree() {
     for &(path, opener, kind) in super::STEPS {
         let text = std::fs::read_to_string(root.join(path)).unwrap();
         let names = super::step_names(&text, opener);
-        assert!(names.len() > 2, "{kind}: {names:?}");
+        assert!(names.len() > 1, "{kind}: {names:?}");
     }
     for (name, file) in [("push", "lib.rs"), ("carry", "carry_done.rs")] {
         let path = root.join("rust/gate/crates/land_run/src").join(file);
@@ -19,6 +19,12 @@ fn each_landing_steps_reader_finds_the_steps_that_stand_in_the_tree() {
     }
     let one = "const GATES: [&str; 2] = [\"a.sh\", \"b.sh\"];\nconst X: &str = \"c.sh\";\n";
     assert_eq!(super::step_names(one, "const GATES").len(), 2);
+    // a project's list in its settings ends at its own bracket, so the next list's names are no gates
+    let theirs = "push-gates = [\"a.sh\"]\nderived-targets = [\"b\"]\n";
+    assert_eq!(
+        super::step_names(theirs, "push-gates ="),
+        ["a.sh".to_owned()].into()
+    );
 }
 
 // `git grep`'s lines read to each constant's first file, at a revision (its `<rev>:` stripped) and in the tree.

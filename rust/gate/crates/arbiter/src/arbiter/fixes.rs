@@ -475,7 +475,7 @@ pub(super) fn nit_answers(
 //   `plan.md` and its rolled-over `plan/` parts read whole.
 // - Any other unit: its subject, and nothing read.
 fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
-    if let Some(name) = subject.strip_prefix("modal:") {
+    if let Some(name) = subject.strip_prefix(karo_project::text("{subjects.panel}:")) {
         let p = root.join(format!(
             "{data}/{panels}/{name}.md",
             data = karo_project::text("{folders.data}"),

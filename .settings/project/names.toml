@@ -80,12 +80,13 @@ run-through-make = [
   "record uncited copy-verdicts = uncited",
   "record uncited stands = uncited",
   "record uncited retire-cited = uncited",
+  "record modal-triage record = modal-triaged",
 ]
 # The word of the Rust checks' command that runs a program of the crate's own, `karo-gate rust <word>`; its variables are `<WORD>_BIN`
 # and the like.
 run-verb = ["hamlet"]
 # The project's own programs, which only make may start, and those of them that the gate's launcher starts by a word of its own.
-programs = ["l7r-building-maps", "hamlet"]
+programs = ["l7r-building-maps", "l7r-browser", "l7r-embed", "hamlet"]
 launcher-programs = ["building-maps", "hamlet"]
 # The project's own binaries that the report of where time goes books by name when a command calls one, `<binary> = <what it is booked as>`.
 binaries-booked = ["l7r-building-maps = the hamlet binary (l7r-building-maps)"]
@@ -108,7 +109,19 @@ compiling-targets = [
 # The project's make targets by what their minutes are booked to: `minutes-<bucket>`, beside the tools' own in `buckets.rs` of the event log.
 minutes-tests = ["map", "hamlet", "compound", "sheet-render", "maps-moved", "pack-audit", "work-budget", "budget-sheets"]
 minutes-gate = ["cohort", "cohort-landing", "work-budget-review"]
-minutes-review = ["record-owed", "translation-owed", "record-checked", "record-prepass", "style-prepass", "quote-verbatim", "work-budget-bundle"]
+minutes-review = [
+  "record-owed",
+  "translation-owed",
+  "record-checked",
+  "record-prepass",
+  "style-prepass",
+  "quote-verbatim",
+  "work-budget-bundle",
+  "modal-bundle",
+  "modal-triage",
+  "modal-triaged",
+  "modal-prepass",
+]
 minutes-docs = [
   "record",
   "render-sync",
@@ -138,6 +151,42 @@ page-check-targets = [
   "style-prepass",
   "quote-verbatim",
 ]
+# What the names of the agents that check pages hold, whose minutes `make where-time` books to the page checks.
+page-check-agents = [
+  "quote-check",
+  "record-format",
+  "source-reader",
+  "source-applicability",
+  "translation-check",
+  "intro-check",
+  "modal-",
+  "research-pass",
+]
+# The gates of the project's own that its landing and push ask beside the tools', each a script of its `scripts/gates/`.
+push-gates = ["claims-gate.sh", "entry-gate.sh"]
+# The make targets that write the project's derived files, which the full gate's preflight runs after the tools' own.
+derived-targets = ["building-programs", "glossary"]
+# The Python package whose modules only make may start: one name, the first alone being read, or none.
+python-package = ["l7r.diagram"]
+# The code that is deleted since: a figure whose command names a part of it is shown as it was, and not run again.
+deleted-code = [
+  "l7r/diagram/hamletgen",
+  "l7r/diagram/settlement",
+  "l7r/diagram/sitegen",
+  "l7r/diagram/waterfields",
+  "l7r/diagram/overlap",
+  "l7r/diagram/citybudget",
+  "tests/hamletgen",
+  "tests/settlement",
+  "tests/sitegen",
+  "tests/waterfields",
+  "tests/overlap",
+  "tests/citybudget",
+]
+# The programs that `scripts/container/setup-dev-env.sh` installs for the project beside the tools' own: of each, `<name>.pin`
+# and `install-<name>.sh` stand in the project's `scripts/container/` or the tools', and the latter with `--check` installs nothing and says
+# whether it is there.
+container-programs = ["onnxruntime", "chromium"]
 # The procedures read for words given to the GM, each by its path under the `data` folder.
 procedures = ["buildings/drawing.md", "buildings/programs/magistracies.md", "buildings/programs/country-shrines.md"]
 # The lines of the landing's long run beside the gate that it shows: a line holding one of these, whatever the case of its letters.
@@ -216,6 +265,10 @@ fresh-target = "cohort"
 counter-only = "the delta is counter-only (feature 446): no fresh block owed - a counter block changes no map"
 review-target = "work-budget-review"
 review-skipped = "map-work off:"
+
+# What the subject of a review opens with in the ledgers, before its `:`. One that a project does not name is the one here, as a branch is.
+[subjects]
+panel = "modal"
 
 # Where the project is read on the web, each address ending in a `/`: `develop` is the files of that branch, a task's number on the page of
 # `make ttt` a link to its file there. With none, the number is plain text.

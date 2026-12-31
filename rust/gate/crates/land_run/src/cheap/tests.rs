@@ -813,12 +813,13 @@ fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
 
 // Catches a check over a fix-up's whole delta that the landing's own first pass does not ask: a builder's fix-up is asked none of them
 // at its hand-in, so one missing there is asked nowhere. Every one refuses, and each reason is among the landing's too.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too.
 #[test]
 fn the_landing_s_first_pass_says_every_refusal_a_fix_up_s_delta_can_meet() {
     let fx = fx("cheap-fixup-parity");
     let d = fx.root.join("specs/open/features/449-x");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
-    for &gate in super::GATES {
+    for gate in super::gates() {
         let path = tool(&format!("gates/{gate}"));
         for line in [path.clone(), format!("{path} {base}")] {
             fx.answer(&line, "rc", "1");
@@ -833,7 +834,7 @@ fn the_landing_s_first_pass_says_every_refusal_a_fix_up_s_delta_can_meet() {
     fx.answer(&push, "rc", "1");
     fx.answer(&push, "err", "file-scale: a file past the bar\n");
     let fix_up_s = fx.land.fixup_refusals(&d, &base).unwrap();
-    assert_eq!(fix_up_s.len(), super::GATES.len() + 1, "{fix_up_s:#?}");
+    assert_eq!(fix_up_s.len(), super::gates().count() + 1, "{fix_up_s:#?}");
     let landing = super::Pass::Landing;
     let asked = fx
         .land
@@ -846,11 +847,13 @@ fn the_landing_s_first_pass_says_every_refusal_a_fix_up_s_delta_can_meet() {
 
 // The lane's row of a refused gate is the landing's: a plan refusal by its heads, an owed claim a stop with none in flight and no
 // row while a check in flight may answer it.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn a_gate_s_row_is_the_landing_s_and_a_claim_in_flight_is_none() {
     let row = super::gate_row("plan-gate.sh", "no CLEAR review\n", &[]);
     assert_eq!(row.as_deref(), Some("plan-gate.sh: no CLEAR review"));
-    let owed = |flight: &[String]| super::gate_row(super::CLAIMS, "owed (impl-drift) k\n", flight);
+    let owed =
+        |flight: &[String]| super::gate_row(super::claims(), "owed (impl-drift) k\n", flight);
     assert!(owed(&[]).is_some_and(|r| r.contains("none is in flight")));
     assert_eq!(owed(&["b".to_owned()]), None);
 }

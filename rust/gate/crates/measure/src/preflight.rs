@@ -27,7 +27,8 @@ use crate::Reply;
 // PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 const RECORD_WAIT_S: &str = "900";
 // PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
-const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];
+// The tools' own; the project's follow them, `derived-targets` of its names.
+const DERIVED: [&str; 1] = ["docs"];
 // PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
 // Tracked files the gate itself writes: `make seeds`, which the gate runs while the port switch is at rust-only, rewrites the seeds known
 // to fail.
@@ -379,7 +380,8 @@ fn no_check(root: &Path, name: &str) -> bool {
 fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (bool, Option<f64>) {
     let start = Instant::now();
     let before = status_lines(root);
-    for target in DERIVED {
+    let theirs = karo_project::here().list_or_own("derived-targets");
+    for target in DERIVED.into_iter().chain(theirs) {
         if no_target(root, tools, target) {
             continue;
         }

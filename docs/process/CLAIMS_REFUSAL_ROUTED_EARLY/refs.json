@@ -349,6 +349,10 @@
     },
     {
       "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
     },
     {

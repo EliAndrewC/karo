@@ -70,7 +70,7 @@ fn target(root: &Path, trigger: &str, owed: &Value) -> (String, String, Vec<Stri
             unit.clone()
         };
         check = String::new();
-        if tgt.starts_with("q:") || tgt.starts_with("modal:") {
+        if tgt.starts_with("q:") || tgt.starts_with(karo_project::text("{subjects.panel}:")) {
             subject = tgt;
         } else {
             let path = py_path(&tgt);

@@ -418,7 +418,7 @@ fn makefile_at(root: &Path, rev: Option<&str>) -> String {
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // Where the landing steps named in one table are written, the text that opens a step's name there, and the kind: the push's checks table
-// (`Row("<name>"`, and the project's `name = "<name>"` in its list of them) and the gate scripts the landing's first pass runs (`GATES`, every quoted name of its list, on however many lines). Its
+// (`Row("<name>"`, and the project's `name = "<name>"` in its list of them) and the gate scripts the landing's first pass runs (`GATES`, and the project's `push-gates`, every quoted name of its list, on however many lines). Its
 // phases stand in no table and are read apart (`landing_phases`).
 const STEPS: &[(&str, &str, &str)] = &[
     (
@@ -430,6 +430,11 @@ const STEPS: &[(&str, &str, &str)] = &[
     (
         "rust/gate/crates/land_run/src/cheap.rs",
         "const GATES",
+        "landing gate",
+    ),
+    (
+        ".settings/project/names.toml",
+        "push-gates =",
         "landing gate",
     ),
 ];
@@ -447,7 +452,7 @@ pub(super) fn step_names(text: &str, opener: &str) -> BTreeSet<String> {
     text.split(opener).skip(1).flat_map(listed).collect()
 }
 
-// The quoted names of the list `declared` opens with, up to its `];`: rustfmt writes a list past its line's width a name a line. A
+// The quoted names of the list `declared` opens with, up to its `];`, or the `]` that ends a line of the settings: rustfmt writes a list past its line's width a name a line. A
 // comment among them is no name.
 fn listed(declared: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -455,7 +460,7 @@ fn listed(declared: &str) -> Vec<String> {
         let code = line.split("//").next().unwrap_or(line);
         let names = code.split("];").next().unwrap_or(code);
         out.extend(names.split('"').skip(1).step_by(2).map(str::to_owned));
-        if code.contains("];") {
+        if code.contains("];") || code.trim_end().ends_with(']') {
             break;
         }
     }

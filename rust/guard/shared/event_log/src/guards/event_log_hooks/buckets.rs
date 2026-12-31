@@ -62,7 +62,6 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "check-bundle",
             "claims-bundle",
             "arbiter-bundle",
-            "modal-bundle",
             "claims-owed",
             "claims-triage",
             "claims-triaged",
@@ -73,9 +72,6 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "claims-carry",
             "claims-coverage",
             "impl-check",
-            "modal-triage",
-            "modal-triaged",
-            "modal-prepass",
             "review-verdict",
             "review-accept",
             // the settlement-review's paired gate's state (green, running or red): a query about a review, no gate run of its own

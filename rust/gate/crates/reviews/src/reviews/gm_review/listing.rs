@@ -52,7 +52,11 @@ const VERDICTS: [(&str, &str); 3] = [
 static ROUND: LazyLock<Regex> = LazyLock::new(|| re(r"\Around:([^|]+)\|[a-z]+:(.+?)(?:@(\d+))?\z"));
 static KIND_AT: LazyLock<Regex> = LazyLock::new(|| re(r"\A([a-z-]+)[:@](.+?)\z"));
 static Q_PAGE: LazyLock<Regex> = LazyLock::new(|| re(r"\|q:(\d{4})"));
-static MODAL: LazyLock<Regex> = LazyLock::new(|| re(r"\|modal:(.+?)(?:@\d+)?(?=\n?\z)"));
+static MODAL: LazyLock<Regex> = LazyLock::new(|| {
+    re(karo_project::pattern(
+        r"\|{subjects.panel}:(.+?)(?:@\d+)?(?=\n?\z)",
+    ))
+});
 static HELD_BEHIND: LazyLock<Regex> =
     LazyLock::new(|| re(&format!(r"\AHeld behind[:,]?[{SPACE_CLASS}]*")));
 static HELD_PLAIN: LazyLock<Regex> =

@@ -165,6 +165,39 @@ ok "that line written again by an older copy of the script is taken out again" \
 echo "$OLD" > "$T/older"; any "$T/older"
 ok "a file of that line alone holds the new one alone" '[ "$(cat "$T/older")" = "$(tail -n1 "$T/every-bash")" ]'
 
+echo "case 11: the project's own programs are those its settings list, the kept copy asking the project worked in (S3270)"
+check() { (cd "${2:-$1}" && CLAUDE_PROJECT_DIR=${3:-} SETUP_ALLOW_HOST=1 bash "$1/scripts/container/setup-dev-env.sh" --check) >"$T/out" 2>&1; }
+setup; mkdir -p "$M/.settings/project"; NAMES="$M/.settings/project/names.toml"
+for n in oven:0 mill:1; do printf '#!/bin/sh\necho "%s $*" >> "%s/asked"\nexit %s\n' "${n%:*}" "$T" "${n#*:}" > "$M/scripts/container/install-${n%:*}.sh"; chmod +x "$M/scripts/container/install-${n%:*}.sh"; done
+echo 'container-programs = ["oven", "mill"]' > "$NAMES"; check "$M"
+ok "each listed one is asked with --check, the one that is there said so" \
+   'grep -F "ok      oven (the project" "$T/out" >/dev/null && grep -F "MISSING mill (the project" "$T/out" >/dev/null && [ "$(cat "$T/asked")" = "$(printf "oven --check\nmill --check")" ]'
+K="$T/kept"; rm -rf "$K"; mkdir -p "$K"; cp -r "$M/scripts" "$K/scripts"; echo "$M" > "$K/main-checkout"; echo "$M" > "$K/clone"; check "$K"
+ok "the copy kept with the tools build, which has no settings, asks its checkout's" 'grep -F "MISSING mill" "$T/out" >/dev/null'
+# another project, whose list was never read: it had the tools' own two, and what it listed was not installed
+W="$T/shop"; rm -rf "$W"; g init -q "$W"; mkdir -p "$W/.settings/project" "$W/scripts/container"; printf '#!/bin/sh\nexit 0\n' > "$W/scripts/container/install-till.sh"; chmod +x "$W/scripts/container/install-till.sh"
+echo 'container-programs = ["till"]' > "$W/.settings/project/names.toml"
+for how in "$W|" "$T|$W"; do
+  check "$K" "${how%|*}" "${how#*|}"
+  ok "another project's list is its own, with its own installer (${how/$T/})" 'grep -F "ok      till (the project" "$T/out" >/dev/null && ! grep -F "mill" "$T/out" >/dev/null'
+done
+# a list over several lines was passed over, the tools' own two installed in its place with nothing said
+printf '%s\n' 'container-programs = [' '  # "mill" is gone [2026]' '  "till",  # the shop' "  'scale'," ']' 'other = ["mill"]' > "$W/.settings/project/names.toml"; check "$K" "$W"
+ok "a list over several lines is read whole, its comments left out" \
+   'grep -F "ok      till (the project" "$T/out" >/dev/null && grep -F "MISSING scale (the project" "$T/out" >/dev/null && [ "$(grep -c "(the project" "$T/out")" = 2 ]'
+printf '%s\n' 'container-programs = [' ']' > "$W/.settings/project/names.toml"; check "$K" "$W"
+ok "an empty list over two lines gives nothing" '! grep -F "(the project" "$T/out" >/dev/null && ! grep -F "MISSING the list" "$T/out" >/dev/null'
+echo 'container-programs = ["till",' > "$W/.settings/project/names.toml"; check "$K" "$W"
+ok "a list never closed is said, the tools' own not put in its place" 'grep -F "MISSING the list of the project" "$T/out" >/dev/null && ! grep -F "mill" "$T/out" >/dev/null'
+echo 'container-programs = []' > "$W/.settings/project/names.toml"; check "$K" "$W"
+ok "another project's empty list gives it nothing of the tools' own project" '! grep -F "(the project" "$T/out" >/dev/null && ! grep -F "MISSING the list" "$T/out" >/dev/null'
+rm "$W/.settings/project/names.toml"; check "$K" "$W"
+ok "a project that gives no list has the tools' own" 'grep -F "MISSING mill" "$T/out" >/dev/null'
+echo 'container-programs = []' > "$NAMES"; check "$M"
+ok "an empty list is one: nothing of the project's own is asked" '! grep -F "(the project" "$T/out" >/dev/null && ! grep -F "MISSING the list" "$T/out" >/dev/null'
+rm "$NAMES"; check "$M"
+ok "no list is said, never read as an empty one" 'grep -F "MISSING the list of the project" "$T/out" >/dev/null'
+
 echo "case 8: keep-commands.sh, which dpkg runs before and after an install - a name the install moved is put back and said (S1531)"
 # the real update-alternatives over scratch folders; `alt` registers a program for a name, the higher number taking it
 KEEP="$HERE/../../scripts/container/keep-commands.sh"

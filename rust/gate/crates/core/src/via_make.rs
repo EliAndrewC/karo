@@ -260,7 +260,6 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("claims rekey", "claims-rekey"),
     ("claims refingerprint", "claims-refingerprint"),
     ("claims accept", "arbiter-ruled"),
-    ("record modal-triage record", "modal-triaged"),
     ("reviews prereq accept", "review-accept"),
     ("reviews prereq fixed", "review-fixed"),
     ("reviews prereq verdict", "review-verdict"),

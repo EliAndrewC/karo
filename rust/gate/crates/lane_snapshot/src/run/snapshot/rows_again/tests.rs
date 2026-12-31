@@ -17,7 +17,7 @@ const POINTER: &str =
 // A world whose main holds the launcher, the scripts of [`GATES`] and `f/t2.md`, its programs answered by `says`: given the tree, the
 // program's name and the command.
 fn launched(tag: &str, says: impl Fn(&Path, &str, &Command) -> (i32, String) + 'static) -> World {
-    let gates = GATES.map(|g| format!("scripts/gates/{g}"));
+    let gates: Vec<String> = GATES.iter().map(|g| format!("scripts/gates/{g}")).collect();
     let mut files: Vec<(&str, &str)> = gates.iter().map(|g| (g.as_str(), "a gate\n")).collect();
     files.extend([(LAUNCHER, "the launcher\n"), ("f/t2.md", "held\n")]);
     world(tag, &files, move |tree, cmd| {

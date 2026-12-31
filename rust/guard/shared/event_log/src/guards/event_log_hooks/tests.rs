@@ -393,6 +393,7 @@ fn the_category_table_books_a_target_by_its_bucket() {
         ("land", "land"),
         ("land-tooling", "land"),
         ("plan-delta", "review"),
+        ("modal-triaged", "review"),
         ("decide", "review"),
         ("record", "docs"),
         ("render-sync", "docs"),

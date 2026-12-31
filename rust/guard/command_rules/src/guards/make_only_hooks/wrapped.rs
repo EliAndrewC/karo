@@ -239,7 +239,8 @@ pub fn wrapped(cmd: &str, makefile: &str) -> Result<String, String> {
             })
             .collect();
         return Err(format!(
-            "no make target wraps `l7r.diagram.{module}` (wrapped: {})",
+            "no make target wraps `{}.{module}` (wrapped: {})",
+            super::engine(),
             listed.join(", ")
         ));
     };

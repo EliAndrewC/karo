@@ -272,7 +272,8 @@ pub fn record_round(v: &Value) -> bool {
             .split_once('|')
             .is_some_and(|(check, subject)| {
                 super::rounds::PAGE_CHECKS.contains(&check)
-                    && (subject.starts_with("q:") || subject.starts_with("modal:"))
+                    && (subject.starts_with("q:")
+                        || subject.starts_with(karo_project::text("{subjects.panel}:")))
             })
 }
 

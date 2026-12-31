@@ -24,9 +24,13 @@ static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| {
 static RETIRED_HARNESS: LazyLock<Regex> = LazyLock::new(|| {
     karo_text::regex::build(r"\bmake spec-harness\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
-static DELETED_ENGINE: LazyLock<Regex> = LazyLock::new(|| {
-    karo_text::regex::build(r"\bl7r[./]diagram[./](hamletgen|settlement|sitegen|waterfields|overlap|citybudget)\b|\btests/(hamletgen|settlement|sitegen|waterfields|overlap|citybudget)\b")
-        .unwrap_or_else(|e| unreachable!("{e}"))
+// A part of the project's deleted code, `deleted-code` of its names, as a path or as a module; none where it lists none.
+static DELETED_CODE: karo_project::Kept<Option<Regex>> = karo_project::Kept::new(|| {
+    let parts = karo_project::here().list_or_own("deleted-code");
+    let forms: Vec<String> = parts.iter().map(|p| p.replace('/', "[./]")).collect();
+    let any = format!(r"\b(?:{})\b", forms.join("|"));
+    (!forms.is_empty())
+        .then(|| karo_text::regex::build(&any).unwrap_or_else(|e| unreachable!("{e}")))
 });
 
 // A value as Python's `str()` prints it, which is how the report shows values.
@@ -189,10 +193,11 @@ fn refused(command: &str) -> Option<String> {
             "runs a retired spec harness (feature 449 T210) - a frozen figure, not run",
         ));
     }
-    DELETED_ENGINE.is_match(command).unwrap_or(false).then(|| {
+    let deleted = DELETED_CODE.as_ref()?;
+    deleted.is_match(command).unwrap_or(false).then(|| {
         not_measured(
             command,
-            "runs the deleted Python hamlet engine (feature 444) - a frozen figure, not run",
+            "runs code deleted since - a frozen figure, not run",
         )
     })
 }
