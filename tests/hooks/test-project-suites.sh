@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# test-project-suites.sh - `make hooks-test` in a project that holds no tools runs that project's own guard suites
+# (scripts/gates/project-suites.sh, S2839). The project is a fixture: its suites say what they find in the world laid out for them.
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+# Run: tests/hooks/test-project-suites.sh   (exit 0 = all green)
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/seen.sh"
+TOOLS=$(cd "$HERE/../.." && pwd) RUN="$TOOLS/scripts/gates/project-suites.sh"
+PASS=0; FAIL=0
+ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
+no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+P="$T/project"; mkdir -p "$P/tests/hooks" "$P/tests/data" "$P/scripts/gates" "$P/.settings"
+git init -q "$P"
+echo data > "$P/tests/data/one"; echo "$P" > "$P/tests/data/tree"
+echo 'echo the project gate' > "$P/scripts/gates/own-gate.sh"
+ln -s guard-shim.sh "$P/tests/hooks/mine-hooks.sh"
+# the suite asserts from inside the world, a helper of the tools' beside it
+cat > "$P/tests/hooks/test-mine-hooks.sh" <<'EOS'
+#!/usr/bin/env bash
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/seen.sh" || exit 1
+. "$HERE/under-make.sh" || exit 1
+[ -e "$HERE/mine-hooks.sh" ] || { echo "no shim behind the guard's link"; exit 1; }
+[ -e "$HERE/no-branch-hooks.sh" ] || { echo "no other guard of the tools'"; exit 1; }
+[ "$(bash "$HERE/../../scripts/gates/own-gate.sh")" = 'the project gate' ] || { echo "not the project's own script"; exit 1; }
+grep -q scripts/gates/karo-gate.sh "$HERE/../../scripts/gates/karo-gate.sh" || { echo "no tools' launcher"; exit 1; }
+[ -e "$HERE/../data/one" ] || { echo "no data of the project's"; exit 1; }
+under_make true || { echo "under_make failed"; exit 1; }
+[ -z "${PLANTED_OK:-}" ] || { echo "a session's escape reached the suite"; exit 1; }
+# a kept build answers for the tree this names, and asks the project's programs of the build that KARO_GATE_STARTED stands in
+[ "${KARO_PROJECT_TREE:-}" = "$(cat "$HERE/../data/tree")" ] || { echo "the tools answer for ${KARO_PROJECT_TREE:-no project}"; exit 1; }
+[ -z "${KARO_GATE_STARTED:-}" ] || { echo "a session's build reached the suite"; exit 1; }
+EOS
+git -C "$P" add -A; git -C "$P" -c user.email=a@b -c user.name=a commit -qm project
+run() { OUT=$(PLANTED_OK=1 KARO_GATE_STARTED=/planted/karo-gate "$RUN" "$P" "$@" 2>&1); RC=$?; }
+
+echo "1. the project's suite runs with the tools beside it, and nothing is written in the project"
+run
+[ "$RC" = 0 ] && seen OUT -q "1 of 1 of this project's guard suites green" && ok "its one suite is green" || no "the suite did not run green" "(rc=$RC) $OUT"
+[ -z "$(git -C "$P" status --porcelain)" ] && ok "the project's tree is untouched" || no "the run wrote in the project's tree"
+
+echo "2. a red suite, a guard with no test, and SUITE="
+printf 'echo the red suite spoke; exit 1\n' > "$P/tests/hooks/test-other.sh"
+run
+[ "$RC" != 0 ] && seen OUT -q "HOOK TESTS FAILED: test-other.sh" && seen OUT -q "the red suite spoke" && ok "a red suite fails the run, its log shown" || no "a red suite passed" "(rc=$RC) $OUT"
+run mine-hooks
+[ "$RC" = 0 ] && seen OUT -q "1 of 1" && ok "SUITE= runs that suite alone" || no "SUITE= did not run one suite" "(rc=$RC) $OUT"
+run absent-hooks
+[ "$RC" != 0 ] && seen OUT -q "no tests/hooks/test-absent-hooks.sh" && ok "an unknown SUITE= is refused" || no "an unknown SUITE= passed" "(rc=$RC) $OUT"
+rm "$P/tests/hooks/test-other.sh"; ln -s guard-shim.sh "$P/tests/hooks/bare-hooks.sh"
+run
+[ "$RC" != 0 ] && seen OUT -q "GUARD WITHOUT A TEST: bare-hooks.sh" && ok "a guard's link with no suite fails the run" || no "a guard with no test passed" "(rc=$RC) $OUT"
+
+echo "3. make hooks-test of a project whose Makefile includes the tools'"
+rm "$P/tests/hooks/bare-hooks.sh"; mkdir -p "$P/scripts/make"; : > "$P/scripts/make/project.mk"
+printf 'TOOLS_AT := %s\ninclude $(TOOLS_AT)/Makefile\n' "$TOOLS" > "$P/Makefile"
+OUT=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL make -C "$P" --no-print-directory hooks-test 2>&1); RC=$?
+[ "$RC" = 0 ] && seen OUT -q "1 of 1 of this project's guard suites green" && ok "the recipe hands the run on" || no "the recipe did not run the project's suite" "(rc=$RC) $OUT"
+
+echo "4. a project with no suite of its own"
+rm -rf "$P/tests"
+run
+[ "$RC" = 0 ] && seen OUT -q "no guard suite of its own" && ok "passes, saying so" || no "a project with no suite was not passed" "(rc=$RC) $OUT"
+
+echo
+echo "$PASS passed, $FAIL failed"
+[ "$FAIL" = 0 ]

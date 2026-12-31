@@ -46,6 +46,10 @@
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
+      "file": "scripts/gates/project-suites.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
@@ -116,6 +120,7 @@
     "rust/guard/src/suite_tools/deps/tests.rs",
     "rust/guard/src/suite_tools/trace.rs",
     "rust/guard/src/suite_tools/trace/tests.rs",
+    "scripts/gates/project-suites.sh",
     "scripts/gates/static-run.sh",
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
@@ -401,6 +406,10 @@
     {
       "file": "rust/guard/src/suite_tools/trace/tests.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "scripts/gates/project-suites.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
       "file": "scripts/gates/static-run.sh",
