@@ -43,6 +43,10 @@
     },
     {
       "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
     },
     {
@@ -96,6 +100,10 @@
     {
       "file": "docs/process/question-lists/speed-ups.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out, GM_ESCALATIONS_FILTERED.correction_names_question -->"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
       "file": "docs/process/question-lists/task-handling.md",
@@ -866,6 +874,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3100"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3115"
     },
     {
@@ -878,7 +890,15 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3174"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3183"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "527 T63"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1679,6 +1699,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3170"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3174"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",

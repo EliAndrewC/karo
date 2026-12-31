@@ -136,3 +136,17 @@
 - **Rejected**: a model that reads each message for it: a cost on every message, for three misses; the line is tried first.
 - **Rejected**: letting a check's cheaper model skip its trial: `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial` stands, run once at its size.
 - **Reopens**: a later row of `make question-misses` that names question 1 for a trial, a count or a wait put before such a change.
+
+## What works only if the session remembers it is asked about with no task too (2026-12-30, S3174, `correction_names_question`)
+
+- **Weighed**: a further attempt after S3100, not enough because a question was missing: S3100 reads what a message owns to, once it is sent. Rows 33 and
+  65 of `make question-misses`, the first with no such words. The GM: "why is that a thing that you have to do? Shouldn't it just be automatically
+  queued", and "you didn't file a task for enforcing the behavior/functionality in the future". **The cause**: question 4 of the Task
+  handling list already gives such a thing to a program, but a list is written into a task, and both times there was none.
+- **Taken**: `correction_names_question` served: question 4 of `docs/process/question-lists/task-handling.md` says that it is asked with no task, when,
+  and what answers it there. `docs/instructions/main-session.md`, always loaded, sends to it, as its words alone would not be met.
+- **Taken**: row 65 has a second hold: `lapse_not_repeated` (S3100) reads the final messages. It does not see a task held back by hand, as in row 33.
+- **Rejected**: the question asked of a fault mended too: one more answer in every such task, and neither row had a task.
+- **Rejected**: reminders forbidden: `make owe` keeps one where something is left to decide then, and question 4's deeper look asks for that reason.
+- **Rejected**: a hook that refuses a hold with no end: `make pool-hold` already does (527 T63), but for `ON=session`, which the session chooses.
+- **Reopens**: a later row of `make question-misses` that names question 4 for something the session was left to remember.

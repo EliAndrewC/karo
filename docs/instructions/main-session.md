@@ -41,6 +41,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   never "X except where Y".
 - No known regressions; fix a defect in the code at hand, file any other in the same turn - a defect is a wrong outcome, not a
   difference (`docs/process/feature-work/part-2.md`).
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+- What works only if you remember it (work held back by hand, a reminder to yourself, a step to take next time) is given to a program in the same
+  turn, by a command or a task filed: question 4 of `docs/process/question-lists/task-handling.md`.
 - A decision is recorded where it is made: `docs/process/process-decisions.md` or `docs/process/audits/`, in the same turn or landing.
 <!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES.ends_own_sessions -->
 - The coordinating session ends any agent or session it started, on its own judgment and without asking the GM: its work kept first, the

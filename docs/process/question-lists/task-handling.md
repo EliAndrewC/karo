@@ -81,16 +81,22 @@ Count the minutes and tokens of filing, briefing, reviewing and closing. Every t
 
 ## 4. Must the main session do this, or could a program?
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+Asked with no task too, as soon as you hold work back by hand, set yourself a reminder, or say what you must do next time.
+
 - **SETTLED BY**: each point where the main session is woken or asked, and what it decides there that a script, a saved workflow or an
   agent could not. A point where it decides nothing is given to a program. The same goes for anything that works only if the session
   remembers it: count the times it was forgotten or broken. Where the work goes to an agent, three things weighed together: how much
   sooner the session is free for the GM, the tokens the agent adds, and what it does worse for lacking what the session knows. A little
   more time or tokens is a good trade; many more tokens, or worse work, is not.
+  With no task, the answer is the command that does it unasked (`make pool-hold` with `ON=` for a held task), or the task filed in that turn to
+  have a program do it. This one case mended is no answer.
 - **DEEPER WHEN**: a point decides nothing and there is a reason to leave it with the session. Then write that reason down, and how
   many times a day it will happen.
 - **What happened**: the session made 1,237 calls in one night, most of them to answer routine notices. The GM's own messages waited
   up to 71 seconds. The other way round, an edit the session can make in one turn costs it about half the tokens of a small builder.
-- **It would have caught**: the notices that ask for nothing, one at a time as each was added; and such an edit given to a builder.
+  And on 2026-12-28 it held a task by hand, to requeue it from memory; on 2026-12-30 it noted what to remember when a filing fails, and filed nothing.
+- **It would have caught**: the notices that ask for nothing, one at a time as each was added; and such an edit given to a builder; the hold and the note, as made.
 - **From**: RN-004, RN-028, RN-053, RN-069, RN-081, RN-130, RN-135, RN-191. Answers RN-004. Answers RN-054. Answers RN-082.
   Answers RN-130. Answers RN-135.
 
