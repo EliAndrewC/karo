@@ -7,6 +7,7 @@
     {"name": "MESSAGE_CHARS", "value": 2000, "date": "2026-12-03", "measurement": null, "at": "rust/gate/crates/measure_session/src/measure/handover.rs:MESSAGE_CHARS"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3396", "rule": "handover_by_hand", "figures": {"works": {"target": "look-script SCRIPT=docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-31/s3396-first-turn/first-turn.py ARGS={start}", "figure": "first turn, mean tokens ([0-9.]+)", "above": 63000, "before": 65780, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-31/s3396-first-turn/first-turn.py ARGS={start}", "figure": "summaries that lost a limit ([0-9.]+)", "above": 0, "ongoing": true, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-31/s3396-first-turn/first-turn.py ARGS={start}", "figure": "summaries by the new words ([0-9.]+)", "below": 1, "clock": false}}},
     {
       "kind": "event",
       "case": "no handover run by hand over the last 4,000 landed tasks (a GUESS, about 30 days of them); or a session that read one after a compaction and still lacked a state or the GM's words"

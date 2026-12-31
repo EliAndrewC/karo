@@ -11,7 +11,19 @@
     "deny": [
       "ScheduleWakeup",
       "EnterWorktree",
-      "ReportFindings"
+      "ReportFindings",
+      "AskUserQuestion",
+      "Agent(complaint-count)",
+      "Agent(complaint-read)",
+      "Agent(desk-read)",
+      "Agent(pace-look)",
+      "Agent(process-review)",
+      "Agent(process-review-cause)",
+      "Agent(question-miss)",
+      "Agent(restart-review)",
+      "Agent(session-desk)",
+      "Agent(step-estimate)",
+      "Agent(step-sentence)"
     ]
   },
   "skillOverrides": {
@@ -30,6 +42,7 @@
     "fewer-permission-prompts": "user-invocable-only",
     "simplify": "user-invocable-only",
     "security-review": "user-invocable-only",
-    "init": "user-invocable-only"
+    "init": "user-invocable-only",
+    "claude-api": "user-invocable-only"
   }
 }

@@ -60,3 +60,15 @@
 - **Rejected**: a PreCompact hook: its output reaches the summary too, but it would have to tell the main session from a builder, which the
   root `CLAUDE.md` does with no code. Words after `/compact`: only a summary run by hand takes them.
 - **Reopens**: the next own summaries losing a direction of the GM's, or still carrying finished work and command output.
+
+## The summary names the file that holds a direction, and the session's start lists only what it dispatches (2026-12-31, S3396, `handover_by_hand`)
+
+- **Weighed**: a further attempt after S3249, not enough because the rule was too loose: seven summaries of 2026-12-31 were still 28,000 to 31,600
+  characters, with the GM's messages of earlier days and directions a file holds. **The cause**: the summary was told what to keep and not what a file
+  already holds, and each start lists every agent type and tool there is.
+- **Taken**: `# Compact instructions` says what goes by name, what `gm-standing.md` holds and what is kept word for word; the directions in no file
+  written there; 11 agent types a program alone starts, `AskUserQuestion` and the skill `claude-api` turned off in the session's settings file; shorter
+  agent descriptions; `main-session.md` without what a hook says when it matters.
+- **Rejected**: denying `CronCreate`: two guards send a session to it. Limits named by their file alone: the file is not read at each start.
+- **Measurements**: `measurements/2026-12-31/s3396-first-turn/results.md`.
+- **Reopens**: a summary that lost a limit or a direction in force; or the first turn no smaller over the next three summaries.

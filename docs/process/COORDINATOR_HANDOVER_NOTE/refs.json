@@ -98,6 +98,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "S3396"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
       "name": "470 T59"
     },
     {
@@ -137,6 +141,10 @@
       "name": "tests/hooks/test-pool-idle-hooks.sh"
     },
     {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "S3396"
+    },
+    {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements.jsonl",
       "name": "docs/process/audits/coordinator-handover.md"
     },
@@ -159,6 +167,14 @@
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-31/s3238-main-window/results.md",
       "name": "S3238"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-31/s3396-first-turn/parts.py",
+      "name": "S3396"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-31/s3396-first-turn/results.md",
+      "name": "S3396"
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/looks.jsonl",

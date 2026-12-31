@@ -1,6 +1,6 @@
 ---
 name: process-drift
-description: Judges each process claim of a unit of tooling - a PROCESS citation - against the process decision it cites (IN-STEP / DRIFTED / MISLABELED / CANNOT-TELL) - run on the claims `make claims-owed KIND=process` names, from a process claims bundle.
+description: Judges each PROCESS citation of a unit of tooling against the decision it cites - on the claims `make claims-owed KIND=process` names, from a process claims bundle.
 tools: Read, Grep
 model: opus
 effort: low

@@ -1,6 +1,6 @@
 ---
 name: process-measurer
-description: Measures a process decision for its self-assessment run - runs each recorded measurement command its bundle names, read-only, and writes each figure with its method to the run's figures.md, judging nothing - run on the bundle make self-assessment-bundle ROLE=measurer writes.
+description: Runs the recorded measurement commands of a process decision's self-assessment, read-only, judging nothing - on the bundle of `make self-assessment-bundle ROLE=measurer`.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 effort: low

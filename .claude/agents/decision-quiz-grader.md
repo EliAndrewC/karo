@@ -1,6 +1,6 @@
 ---
 name: decision-quiz-grader
-description: Grades each reader's answers to a process decision's quiz against the answer key alone - right, cannot tell or confidently wrong - run on the grader bundle `make decision-quiz IDENT=` writes once every reader has answered.
+description: Grades each reader's answers to a process decision's quiz against the answer key alone - on the grader bundle of `make decision-quiz IDENT=`.
 omitClaudeMd: true
 tools: Read, Write
 model: opus

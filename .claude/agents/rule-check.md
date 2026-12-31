@@ -1,6 +1,6 @@
 ---
 name: rule-check
-description: Judges whether a change to our process names the rule that fits and every earlier attempt at the same trouble, on the bundle `make decide` or `make hand-fix` builds - dispatched as its AGENT line says or started by the watchdog, never by hand.
+description: Judges whether a process change names the rule that fits and every earlier attempt - on the bundle of `make decide` or `make hand-fix`, dispatched as its AGENT line says or by the watchdog, never by hand.
 model: sonnet
 effort: low
 tools: Read, Grep, Bash

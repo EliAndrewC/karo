@@ -1,6 +1,6 @@
 ---
 name: verdict-apply
-description: Applies one process-format verdict to one process ident's directory - each BROKEN finding's quoted passage edited as its FIX says, nothing beyond the verdict, one PROCESS: comment line added where a finding names the file, make process-refs and the ident checks run, committed (or staged in a held tree) - and replies in one line; the close-out cycle's fix round, the verdict-apply kind's step.
+description: Applies one process-format verdict to one process ident's directory, nothing beyond it, and commits (or stages, in a held tree) - the close-out cycle's fix round.
 model: sonnet
 effort: low
 tools: Read, Grep, Bash, Edit

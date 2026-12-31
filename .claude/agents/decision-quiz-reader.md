@@ -1,6 +1,6 @@
 ---
 name: decision-quiz-reader
-description: Answers a process decision's quiz blind, from the files its bundle holds alone, saying cannot tell where they do not settle a question - the reader, the no-history control and the pilot's full-source control - run on each reader bundle `make decision-quiz IDENT=` writes.
+description: Answers a process decision's quiz blind, from its bundle's files alone - on each reader bundle of `make decision-quiz IDENT=`.
 model: sonnet
 effort: low
 omitClaudeMd: true

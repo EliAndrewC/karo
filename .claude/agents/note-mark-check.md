@@ -1,6 +1,6 @@
 ---
 name: note-mark-check
-description: Judges, note by note, whether what a process reviewer's note is marked as addressed by - a decision, a question list, a tool's file or a commit - speaks to the note's original words - CAPTURED, PARTIAL with what is left, or MISSED - run on the bundles `make coverage-bundle` writes, as a wave.
+description: Judges whether what a process reviewer's note is marked as addressed by speaks to its words (CAPTURED, PARTIAL, MISSED) - as a wave, on the bundles of `make coverage-bundle`.
 tools: Read
 model: sonnet
 effort: low

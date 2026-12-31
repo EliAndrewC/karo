@@ -1,6 +1,6 @@
 ---
 name: builder
-description: A code builder for one task of the karo project, briefed by the block `make builder-brief` prints (its first line `BUILDER-BRIEF`) - dispatch every builder as this type, never general-purpose, so it launches without the root CLAUDE.md.
+description: Builds one task of the karo project from the block `make builder-brief` prints - every builder is this type, never general-purpose, so it launches without the root CLAUDE.md.
 omitClaudeMd: true
 ---
 

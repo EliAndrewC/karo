@@ -1,6 +1,6 @@
 ---
 name: process-assessor
-description: Assesses a process decision's self-assessment run - rules every checklist item MET, NOT MET, N/A or NEEDS-MEASUREMENT on the measurer's figures alone, never measuring, and answers the open question; in a dispute rules again on the author's answer - run on the bundle make self-assessment-bundle ROLE=assessor writes.
+description: Rules each checklist item of a process decision's self-assessment on the measurer's figures alone - on the bundle of `make self-assessment-bundle ROLE=assessor`.
 tools: Read, Write, Edit, Bash
 model: opus
 effort: low

@@ -1,6 +1,6 @@
 ---
 name: close-out-runner
-description: Runs one mechanical step of the saved close-out workflow - the make commands its prompt names, verbatim, a reply written to the file named - and returns the structured result the script branches on, judging nothing.
+description: Runs one mechanical step of the saved close-out workflow, whose script alone starts it.
 model: sonnet
 effort: low
 tools: Bash, Read, Write

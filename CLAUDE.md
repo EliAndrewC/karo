@@ -30,11 +30,19 @@ A folder's own `CLAUDE.md`, where it has one, says the rest.
 <!-- PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand -->
 # Compact instructions
 
-When this conversation is summarized:
+Every later turn reads the summary again, so it holds what no file does. Aim at 12,000 characters (a GUESS), and pass that before you lose a
+direction, a limit or something owed.
 
-- KEEP FIRST: every direction of the GM's still in force, in their own words, and every security or privacy limit word for word.
-- Then keep: what is under way and what each part waits on, what the GM was last told and asked, and what is owed them.
-- LEAVE OUT: what a command prints again (`make owed`, `make queue`, the designated list, a task's file), finished work, and how a command is
-  typed where its help says it.
-- The older directions are also in `docs/instructions/gm-standing.md`: name that file in the summary. A direction that is in no file is kept
-  whole, and marked as in no file.
+- KEEP WHOLE, word for word: every security, privacy or safety limit; and every direction of the GM's still in force that stands in no file, marked
+  `in no file`.
+- KEEP SHORT: what is under way and what each part waits on; what the GM was last told and asked, with any message of theirs not yet answered; what is
+  promised or owed them; what the session may not do now (a hold, a cap), in a line each.
+- A DIRECTION THAT IS IN A FILE is named by the file alone, not repeated: a task by its id, a feature's `request.md`, and
+  `docs/instructions/gm-standing.md`. That page holds, to 2026-12-31 4:30 PM ET: the caps, the holds (validation, research, map work, follow-ups), what is never
+  deleted or stopped, mounts, how to work (causes, speed, trials, priority, no tool builds in builders), how to write to the GM, the TTT report, the
+  status line's words. What a `CLAUDE.md` or a page it imports says is read at each start: leave it out.
+- A direction marked `in no file` is written into `gm-standing.md` in the next turn that has time for it, and only then named by the file.
+- "All user messages": only those since the last summary, a line each. Leave out the list that an earlier summary carried.
+- LEAVE OUT: finished work and answered questions, figures already told, what a command prints again (`make owed`, `make queue`, `make goals`, the
+  designated list, a task's file), how a command is typed where its help says it, scratch files no work under way needs,
+  errors mended, and a next step said already.

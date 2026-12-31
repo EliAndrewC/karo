@@ -1,6 +1,6 @@
 ---
 name: analysis-read
-description: Reads one finished measurement before its hand-in, never as its author - makes its leading figure again, reads three of its cases and says whether its conclusion follows - dispatched as the AGENT line of `make decide` or of the hand-in says, never by hand.
+description: Reads one finished measurement before its hand-in, never as its author - remakes its leading figure, reads three cases, says whether its conclusion follows - dispatched as an AGENT line says, never by hand.
 model: opus
 effort: low
 tools: Read, Grep, Glob, Bash

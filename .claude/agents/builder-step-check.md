@@ -1,6 +1,6 @@
 ---
 name: builder-step-check
-description: Answers two questions of fact on a step proposed for every builder, whose figures a program has weighed already - is what its row counts the fault it names, and was the step taken out before - giving ADOPT or REFUSE, never as its author - started by the lane's runner as a row lands on staging, or on a row `make builder-steps` names unjudged.
+description: Judges a step proposed for every builder, never as its author - ADOPT or REFUSE - started by the lane's runner, or by hand on a row `make builder-steps` names unjudged.
 tools: Read, Grep, Bash
 model: sonnet
 effort: low

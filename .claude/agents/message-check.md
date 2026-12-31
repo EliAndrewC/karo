@@ -1,6 +1,6 @@
 ---
 name: message-check
-description: Judges one changed guard message - a hook's refusal or notice text as its suite rendered it - for FIDELITY (nothing its reader needs is lost) and BREVITY (no word it can spare) - run by hand alone, on the messages someone wants read, from `make guard-messages BUNDLE=1`.
+description: Judges one changed guard message for FIDELITY and BREVITY - run by hand alone, on the messages someone wants read, from `make guard-messages BUNDLE=1`.
 tools: Read, Grep
 model: sonnet
 effort: low
