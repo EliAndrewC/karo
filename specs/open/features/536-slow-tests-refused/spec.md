@@ -25,7 +25,7 @@ outside an `e2e` module take 100 ms or more (S1638's count, 2026-12-31, one read
 - **Out**: making today's slow tests fast. S3073 does that for `lane_tier`; the list of Point 4 shows what is left.
 - **Out**: a test that turns slow because other code changed. No builder is refused for it; the list of Point 4, timed again, shows it.
 - **Out**: S972, whether slow tests run at a later stage, which stays open for the GM's ruling.
-- **S1638 and S3073** are with builders now and finish as standalone tasks. S1638 names a slow new test and turns nothing red; this feature
+- **S1638 and S3073** are with builders now and finish as standalone tasks. S1638 names a slow new test and refuses one only from 500 ms, at `make builder-checks`; this feature
   starts from its code once it lands.
 
 ## Point 1: a slow test is refused, as a failing one is
@@ -74,7 +74,7 @@ make it fast" (2026-12-31).
 
 ## Point 4: today's slow tests are listed, and their number only goes down
 
-- **FR-014**: The first task lists every Rust unit test, those in `e2e` modules among them, that takes 10 ms or more, timed alone as in Point 2, by crate
+- **FR-014**: A task lists every Rust unit test, those in `e2e` modules among them, that takes 10 ms or more, timed alone as in Point 2, by crate
   and name, with its time and the bar it is past. Those of 10 ms or more and less than 100 whose reason already stands in feature 491's lists
   (`specs/closed/features/491-fast-tests/kept-slow`) are listed too, marked as having a reason, and are left out of the counts.
 - **FR-015**: The list has a count for each bar. A change that adds a row or raises a count is refused; a test made fast, removed, or passed by its tag or
@@ -99,7 +99,8 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
   two slow tests of SC-001 are refused every time. A new test that runs past ten times the raised upper bar is stopped there, is not run again, and is refused.
 - **SC-003** (FR-010): the step's row holds the measured time that the check adds to a run, and its reader's verdict.
 - **SC-004** (FR-014 to FR-016): the list stands with its two counts, the tests marked as having a reason in it and in neither count; a change that adds a row is
-  refused; and a listed test changed but no slower is named and passes, on a loaded machine too.
+  refused; a listed test changed but no slower is named and passes, on a loaded machine too; and one that the change made slower is refused, unless
+  its tag or signed checklist passes it, or is named only where the ratio is over 3 or cannot be had.
 - **SC-005** (FR-015, FR-018): the count and the list's second timing are a filed task with its date, and their results are recorded; the second timing adds no
   test that its tag or signed checklist passes.
 
@@ -118,3 +119,5 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
   again later; kept rows past 100 listed; S972 left to the GM), and 2 mended, applied.
 - 2026-12-31, round 2: CHANGES REQUIRED, 2 items (row's time raised by load; feature 491's reasoned tests listed), and 2 mended, applied.
 - 2026-12-31, round 3: FAITHFUL, 2 mended (whom Point 1 holds said; load choice spares listed tests).
+- 2026-12-31, the plan, round 1: CHANGES REQUIRED, 4 items (S1638's standing refusal kept; rows added by T05 alone; listed test's rule in D1; FR-014's "first" dropped), applied.
+- 2026-12-31, the plan, round 2: FAITHFUL.
