@@ -8,6 +8,8 @@
 
 **Affects**: tooling
 
+**Shape**: Changeover (a failed batch is mended whole, in place of the old search, which is deleted last)
+
 **Input**: `request.md`, every section, which rules; `agreed.md`, the process and the order as agreed
 
 ## Why

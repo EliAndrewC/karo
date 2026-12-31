@@ -6,6 +6,8 @@
 
 **Affects**: tooling
 
+**Shape**: Overhaul
+
 **Approved**: the GM, 2026-12-28, "yes please"
 
 **Approved**: the GM, 2026-12-28, "I'd like to pull the software factory stuff we're working on now out into its own separate project and keep the map stuff here"
