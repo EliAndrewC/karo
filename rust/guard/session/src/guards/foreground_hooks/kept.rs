@@ -4,7 +4,7 @@
 // command that gives the whole matter to a helper of its desk.
 //
 // A JOB is a command sent in the background, or one with [`TOKEN`]. A filing runs as a quiet job, with the token or without, and a make of
-// [`WAITS`] is a wait on a condition: neither is one. A foreground call that outlasts the cap wakes the session too:
+// [`WAITS`] is a wait on a condition, as a `tail --pid` is: neither is one. A foreground call that outlasts the cap wakes the session too:
 // nobody can tell beforehand, so it is a job from when Claude Code has moved it to the background ([`moved`]). Most such calls end while the
 // turn still runs and wake nobody, but no one can tell that either: over the days above, counting all 136 refused 2 more jobs. A job refused
 // and sent again in the foreground, as the same command, is refused there too ([`again`]); one reworded is let by, and counted if moved. A turn the GM opened, or wrote in, refuses none, nor does one that the watchdog, the desk or a timer opened.
@@ -14,7 +14,9 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_kept`
 
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
+use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use karo_base::escape::{escape_or_refuse, Escape};
@@ -23,13 +25,18 @@ use karo_base::once::hhmm;
 use karo_base::state::field;
 use karo_base::transcript::backward;
 use karo_hooks::protocol::{Answer, OnPass};
+use karo_text::shape::strip_quotes;
 
 // The escape's token, in the command.
 // ESCAPE RECORDED ELSEWHERE: WAKE_OK
 pub(super) const TOKEN: &str = "WAKE_OK";
 
 // The make targets that wait on a condition.
-const WAITS: [&str; 3] = ["wait-for", "lane-wait", "watchdog"];
+const WAITS: [&str; 4] = ["wait-for", "lane-wait", "watchdog", "verify-wait"];
+
+// A wait on a process by its pid, which `LIVE_RUN_NOT_ABANDONED.wait_named` asks for on a live run.
+static PID_WAIT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\btail\b[^|;&\n]*--pid").expect("the wait's pattern"));
 
 // How long after a job the next is a second one, in seconds.
 // PROCESS: GUESS
@@ -52,7 +59,8 @@ pub(super) fn reason(cmd: &str) -> Result<Option<String>, String> {
 
 // Whether the background command `cmd` is a job, and no wait on a condition.
 pub(super) fn job(cmd: &str) -> bool {
-    !invoked(cmd).iter().any(|t| WAITS.contains(&t.as_str()))
+    let on_pid = cmd.contains("--pid") && PID_WAIT.is_match(&strip_quotes(cmd)).unwrap_or(false);
+    !on_pid && !invoked(cmd).iter().any(|t| WAITS.contains(&t.as_str()))
 }
 
 // Whether the record `rec` opened the turn, and then whether it is the end of a job or an agent of the session's own. The harness's other

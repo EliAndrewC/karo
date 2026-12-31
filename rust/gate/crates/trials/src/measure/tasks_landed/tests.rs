@@ -62,7 +62,7 @@ fn each_kind_is_counted_by_itself_and_a_session_on_a_pages_tree_is_no_task() {
         (Figure::Documentation, "| 2 | 1.0 |"),
         (Figure::Research, "| 1 | 0.5 |"),
         (Figure::Minutes, "| 1 | 40.0 |"),
-        // no log of finished tasks, and three commits handed in, none of them put out
+        // no log of finished tasks, and three commits handed in, no promotion failed
         (Figure::Price, "| 0 | - |"),
         (Figure::Reds, "| 3 | 0.0 |"),
     ] {
@@ -82,6 +82,47 @@ fn each_kind_is_counted_by_itself_and_a_session_on_a_pages_tree_is_no_task() {
     assert!(held, "{said}");
 }
 
+// Catches the repairs' file left unread, the reds of hours before the count changed among those after it, and two commands that say of
+// one window what the other refuses.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn failed_promotions_are_read_from_the_repairs_and_never_across_the_change() {
+    let root = scratch("tasks-landed-reds");
+    let done = |utc: &str, commit: &str| {
+        format!("{{\"utc\":\"2026-12-30T{utc}Z\",\"event\":\"done\",\"tree\":\"b1\",\"commit\":\"{commit}\"}}\n")
+    };
+    let log = done("21:10:00", "aa") + &done("22:10:00", "bb") + &done("22:50:00", "cc");
+    put(&root, ".git/builder-pool.log", &log);
+    let lane = r#"{"utc":"2026-12-30T21:20:00Z","event":"eject","change":"aa","why":"red"}
+{"utc":"2026-12-30T22:20:00Z","event":"snapshot","id":"check-1"}
+"#;
+    put(&root, ".git/karo-lane/lane.jsonl", lane);
+    let repair =
+        r#"{"utc":"2026-12-30T22:55:00Z","batch":"check-1","kind":"integrate","why":"promotion"}"#;
+    put(&root, ".git/karo-lane/repairs.jsonl", repair);
+    let now = epoch("2026-12-30T23:00:00Z");
+    let row = |since: &str| {
+        let args = ["--root", root.to_str().unwrap(), "--since", since].map(str::to_owned);
+        cli(&args, now).stdout
+    };
+    let reds = |row: &str| format!("| {} {row}", Figure::Reds.said());
+    let across = row("2h");
+    assert!(across.contains(&reds("| 2 | 50.0 |")), "{across}");
+    let named = "The reds are of the window's hours since 2026-12-30T21:46:03Z";
+    assert!(across.contains(named), "{across}");
+    let after = row("1h");
+    let whole = after.contains(&reds("| 2 | 50.0 |")) && !after.contains(named);
+    assert!(whole, "{after}");
+    let words = format!(
+        "--root {} --before 2h..1h --after 1h..0h --matters 5 --figure reds",
+        root.display()
+    );
+    let words: Vec<String> = words.split(' ').map(str::to_owned).collect();
+    let refused = crate::measure::how_sure::cli(&words, now);
+    let said = refused.code != 0 && refused.stderr.contains("are not compared");
+    assert!(said, "{}", refused.stderr);
+}
+
 // Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
 #[test]
 fn the_movement_from_hour_to_hour_leaves_out_the_hours_a_setting_moved_in() {
@@ -94,7 +135,7 @@ fn the_movement_from_hour_to_hour_leaves_out_the_hours_a_setting_moved_in() {
         task: String::new(),
         price: None,
         unlisted: std::collections::BTreeMap::new(),
-        red: false,
+        reds: 0,
     };
     // 2 and 4 an hour in turn for ten hours, then 40 in the last
     let all: Vec<HandIn> = (0..11)
@@ -134,7 +175,7 @@ fn an_hour_of_too_few_tasks_tells_nothing_of_the_minutes() {
                 task: String::new(),
                 price: None,
                 unlisted: std::collections::BTreeMap::new(),
-                red: false,
+                reds: 0,
             })
         })
         .collect();

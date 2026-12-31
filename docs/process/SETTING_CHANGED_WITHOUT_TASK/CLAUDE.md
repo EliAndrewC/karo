@@ -22,9 +22,9 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `judged_by_kind`: a value is judged on the tasks landed an hour, read by kind: compiled, documentation, research, and beside them the
   minutes a compiled task takes. A total that holds while compiled tasks fall or take longer is a squeeze, told as one and no gain; as a
   possible one where they got worse by what matters and `make how-sure` cannot tell. Which figure judges follows the kind put first for now, none unless whoever sets the value says so. No wait and no kill sends a value back.
-  What must not get worse stands beside it: the price of a finished task and the red promotions for each hundred handed in. No trial is
-  compared across 2026-12-30T21:46Z, when promotion stopped putting changes out (`RED_BATCH_SEARCH.red_promotion_given_whole`); until S3373 lands
-  the tools still count changes put out, so a nought after that moment shows nothing. Either one worse by what matters,
+  What must not get worse stands beside it: the price of a finished task and the failed promotions for each hundred handed in (the reds, S3373). No
+  trial compares reds across 2026-12-30T21:46Z, when promotion stopped putting changes out (`RED_BATCH_SEARCH.red_promotion_given_whole`).
+  Either one worse by what matters,
   sure or possible, is written after the word whatever is put first, as a trade and no gain (`NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated`): a sure
   one is told, a possible one beside BETTER alone.
   On a sheet with no tasks landed the price judges instead, and the minutes and the reds stand beside it (a model or an effort).

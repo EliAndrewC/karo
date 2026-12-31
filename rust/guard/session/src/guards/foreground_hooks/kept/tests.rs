@@ -70,7 +70,19 @@ fn a_further_job_in_a_turn_that_a_job_opened_goes_to_the_desk() {
     // no job: a filing, which runs quietly, a wait on a condition, a short call
     let quiet = ask(&clone, &turn(job_end(), "make task-add TITLE=x"));
     assert!(rewritten(&quiet).is_some());
-    assert!(ask(&clone, &turn(job_end(), "make wait-for COND=x")).is_empty());
+    // the last two are the waits that a live run's own guard asks for
+    for wait in [
+        "make wait-for COND=x",
+        "make verify-wait",
+        "tail --pid=4711 -f /dev/null; tail -20 /x/run.log",
+    ] {
+        assert!(ask(&clone, &turn(job_end(), wait)).is_empty(), "{wait}");
+    }
+    let named = ask(
+        &clone,
+        &turn(job_end(), "bash /x/more.sh 'tail --pid=4711'"),
+    );
+    assert!(matches!(&named[..], [Answer::Refuse(_)]));
     let mut short = turn(job_end(), "ls");
     short["tool_input"] = json!({"command": "ls"});
     assert!(rewritten(&ask(&clone, &short)).is_some());

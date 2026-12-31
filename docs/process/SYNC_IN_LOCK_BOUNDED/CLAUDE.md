@@ -18,7 +18,8 @@ rule has an escape token.
   (under the staged tiers, that neither `develop` nor `origin/main` holds) stops, naming the commit or
   the `git log` that lists it; a `sync-in` then merges nothing into the tree. The session that made the commit copies it into its own
   tree and commits it there, checks `git -C /karo status --porcelain` for untracked files, then runs
-  `git -C /karo reset --hard origin/main` (staged: `git -C /karo checkout --detach develop`); no other session resets it.
+  `git -C /karo reset --hard origin/main` (staged: `git -C /karo checkout --detach develop`) with `MAIN_TREE_OK="<reason>"` before it, as
+  the message prints it; no other session resets it.
 - `render_detached`: a `sync-in` or a push starts the render in one background runner and returns. To wait for
   one, run `scripts/sync-with-main.sh render-sync`.
 - `push_refreshes_checkout`: every push the tools make to main then fast-forwards the main checkout and starts its render; under

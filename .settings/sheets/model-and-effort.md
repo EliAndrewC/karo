@@ -10,7 +10,7 @@ results of its reading. A task that reads a move names this page and keeps no li
 |---|---|---|---|
 | price of a finished task, all its builders and reviews in it, in thousands of tokens weighed by price | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 15% (GUESS, S2548) |
 | middle minutes of a compiled task, take to hand-in | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
-| reds of a hundred handed in: put out of promotion for a red | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 5 (GUESS) |
+| reds of a hundred handed in: failed promotions, a repair each | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 5 (GUESS) |
 
 The price judges here, not the tasks landed, which a model or an effort hardly moves and the count of builders does. It never settles a
 move alone: lower beside something plainly worse is a trade, written with both figures (`NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated`).

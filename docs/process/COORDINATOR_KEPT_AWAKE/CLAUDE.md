@@ -27,7 +27,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   GM's list. It wakes nobody, but where no helper answers (`desk_answers_first`). No escape.
 - `one_wake_kept`: in a turn that the end of the session's own job or agent opened, one more job within 30 minutes (GUESS) of the last is refused, with
   the `make desk ASK=` that gives the whole matter to a helper. A job is a command sent to the background, one with `WAKE_OK=`, or a foreground
-  call once Claude Code has moved it there; a quiet filing and a wait on a condition are none, nor is a job another guard refused. A refused
+  call once Claude Code has moved it there; a quiet filing and a wait on a condition or a run (`make verify-wait`, `tail --pid`) are none, nor is a job another guard refused. A refused
   job sent again in the foreground is refused too. A turn the GM opened or wrote in refuses none. No escape: the refusal says when the next is
   free; it refuses none with `run-dispatch` at `session`, where no helper starts.
 - `reminder_taken_on`: an owed item come due wakes nobody, and no Stop or prompt names it, while work that names it runs: the brief of an

@@ -387,6 +387,9 @@ for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.worktrees/.render-sync.status"
 rm -f "$D/main/Makefile"
 # a mirror that cannot fast-forward (a commit made in it by hand) fails, naming why
 ( cd "$D/main" && echo stray > s && git add -A && git commit -qm stray )
+# one merely ahead is told how to come back, in a form the guard of the mirror lets by (S3373)
+OUT=$(syncmain "$D" mirror); check "mirror refused where a hand commit is ahead" 1 $?
+expect_out "MAIN_TREE_OK=\"taking out my own stray commit\" git -C $D/main reset --hard origin/main"
 ( cd "$D/seed" && echo again > h && git add -A && git commit -qm upstream2 && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" mirror); check "mirror refused on a diverged mirror" 1 $?
 expect_out "cannot fast-forward to GitHub main"
@@ -711,6 +714,8 @@ follows "$M" && [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/git
 OUT=$(syncmain "$D" follow); ended "$M" '^HELD .*neither develop nor GitHub main' && [ "$(git -C "$M" rev-parse HEAD)" = "$b" ] && yes_ || no_ "a hand commit was moved off: $(cat "$s")"
 OUT=$(syncmain "$D" mirror); check "mirror over a hand commit" 1 $?
 expect_out "which neither develop nor GitHub main holds"
+# the recovery it prints is one the guard of the mirror lets by (S3373)
+expect_out "MAIN_TREE_OK=\"taking out my own stray commit\" git -C $M checkout --detach develop"
 git -C "$M" checkout -q --detach refs/heads/develop
 # develop gone, the checkout detached on what GitHub main holds: it takes its branch main again
 git -C "$M" checkout -q --detach refs/heads/main; git -C "$M" update-ref -d refs/heads/develop

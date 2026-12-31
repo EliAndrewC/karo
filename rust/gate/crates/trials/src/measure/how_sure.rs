@@ -185,7 +185,7 @@ fn told(
 }
 
 // A figure that got worse by what matters or more, whatever the total did: compiled tasks fewer or longer, which is a squeeze, a higher price
-// a task, or more put out for a red. It is told where the word is unsure too, since one evening's figures are seldom sure.
+// a task, or more failed promotions. It is told where the word is unsure too, since one evening's figures are seldom sure.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Loss {
@@ -212,7 +212,7 @@ fn loss(figure: Figure, told: &Told) -> String {
     let how = match figure {
         Figure::Minutes => "more minutes for a compiled task",
         Figure::Price => "thousand tokens more a finished task, by price",
-        Figure::Reds => "more of a hundred put out for a red",
+        Figure::Reds => "more failed promotions for a hundred tasks",
         _ => "fewer compiled tasks an hour",
     };
     // what must not get worse is told as a trade, never as a squeeze
@@ -366,8 +366,11 @@ pub(super) fn compared(
     if let Some(why) = too_short(before, after) {
         return Err(why);
     }
+    if let Some(why) = figure.recounted(&[before, after].concat()) {
+        return Err(why);
+    }
     let known = Known {
-        over: week_before(before[0].0),
+        over: figure.alike(week_before(before[0].0)),
         figure,
         all,
     };
@@ -405,8 +408,11 @@ fn periods(p: &Parsed, ask: &mut Ask, root: &Path) -> Result<String, String> {
     let (before, after) = (read("--before")?, read("--after")?);
     let mut asked: Vec<Period> = before.iter().chain(&after).copied().collect();
     let first = asked.iter().map(|p| p.0).fold(f64::INFINITY, f64::min);
-    let over = scatter(p, ask.now, first)?;
+    let over = figure.alike(scatter(p, ask.now, first)?);
     asked.push(over);
+    if let Some(why) = figure.recounted(&asked) {
+        return Err(why);
+    }
     let all = held(root, &asked)?;
     let known = Known {
         over,
@@ -438,7 +444,7 @@ fn periods(p: &Parsed, ask: &mut Ask, root: &Path) -> Result<String, String> {
 // Before a trial: what a run of each length can show.
 fn beforehand(p: &Parsed, ask: &Ask, root: &Path) -> Result<String, String> {
     let figure = Figure::of(p.text("--figure", "all"))?;
-    let over = scatter(p, ask.now, ask.now)?;
+    let over = figure.alike(scatter(p, ask.now, ask.now)?);
     let all = held(root, &[over])?;
     let known = Known {
         over,

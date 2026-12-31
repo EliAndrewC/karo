@@ -1523,6 +1523,7 @@ dependencies = [
  "karo_gate_measure_usage",
  "karo_gate_tree",
  "karo_held_git",
+ "karo_lane",
  "karo_lane_facts",
  "karo_os",
  "karo_project",

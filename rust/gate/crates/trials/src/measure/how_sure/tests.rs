@@ -6,7 +6,7 @@ use std::path::Path;
 use karo_gate_core::ci::fixtures::{git, put};
 use karo_os::iso::epoch;
 
-use super::known::{cut, Figure, Known};
+use super::known::{cut, Figure, Known, RECOUNTED};
 use super::pool::{hand_ins, read, researched, researched_for, unpriced, weighed, HandIn, Kind};
 use super::sums::{median, middle, range, spread, word, Block, Middle, Range, Word};
 use super::{cli, compared, stamp};
@@ -133,7 +133,7 @@ fn hand_in(at: f64, compiled: bool) -> HandIn {
         task: String::new(),
         price: None,
         unlisted: std::collections::BTreeMap::new(),
-        red: false,
+        reds: 0,
     }
 }
 
@@ -196,8 +196,9 @@ fn a_task_costs_once_and_only_its_own_red_is_charged_to_it() {
             })
             .into(),
         &lane,
+        std::iter::empty(),
     );
-    let told: Vec<(Option<f64>, bool)> = all.iter().map(|h| (h.price, h.red)).collect();
+    let told: Vec<(Option<f64>, bool)> = all.iter().map(|h| (h.price, h.reds == 1)).collect();
     assert_eq!(
         told,
         [
@@ -222,6 +223,86 @@ fn a_task_costs_once_and_only_its_own_red_is_charged_to_it() {
     assert!(cut((0.0, 3600.0), 1.0, Figure::Reds, &all)
         .iter()
         .all(|b| b.values.is_empty()));
+}
+
+// Catches a setting that breaks promotions passing as harmless, a red charged to a task its snapshot could not hold, two reds on one task
+// counted as one, and another kind of repair counted.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn a_failed_promotion_is_a_red_of_the_last_task_handed_in_before_its_snapshot() {
+    let at = |minute: u32| format!("2026-12-31T02:{minute:02}:00Z");
+    let of = |minute: u32| hand_in(epoch(&at(minute)), true);
+    let mut all = vec![of(10), of(20), of(40), of(50)];
+    let snapshot = |id: &str, minute: u32| {
+        format!(
+            r#"{{"utc":"{}","event":"snapshot","id":"{id}"}}"#,
+            at(minute)
+        )
+    };
+    let lane = [
+        snapshot("check-1", 25),
+        snapshot("check-2", 30),
+        snapshot("check-3", 45),
+        snapshot("check-0", 5),
+    ];
+    let repair = |batch: &str, kind: &str, why: &str| {
+        let utc = at(55);
+        format!(r#"{{"utc":"{utc}","batch":"{batch}","kind":"{kind}","why":"{why}"}}"#)
+    };
+    let repairs = [
+        repair("check-1", "integrate", "promotion"),
+        repair("check-2", "integrate", "promotion"),
+        // written down again
+        repair("check-2", "integrate", "promotion"),
+        repair("check-3", "integrate", "develop"),
+        // before any task, and one whose snapshot no line holds
+        repair("check-0", "integrate", "promotion"),
+        repair("check-9", "integrate", "promotion"),
+        "{broken".to_owned(),
+        r#"{"kind":"integrate","why":"promotion"}"#.to_owned(),
+    ];
+    weighed(
+        &mut all,
+        std::collections::HashMap::new(),
+        &lane,
+        repairs.into_iter(),
+    );
+    let told: Vec<u32> = all.iter().map(|h| h.reds).collect();
+    assert_eq!(told, [0, 2, 0, 1]);
+    let hour = (epoch(&at(0)), epoch(&at(0)) + 3600.0);
+    let mean = middle(&cut(hour, 1.0, Figure::Reds, &all), Middle::Mean);
+    assert_eq!(mean, Some(75.0));
+}
+
+// Catches the reds of a trial set against a count of another thing, its scatter read from both, and another figure refused with them.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn no_reds_are_compared_across_the_day_their_count_changed() {
+    let from = epoch(RECOUNTED);
+    let at = |h: f64| from + h * 3600.0;
+    // half the tasks before it are red, and none after it
+    let all: Vec<HandIn> = (-400..400)
+        .map(|i| HandIn {
+            reds: u32::from(i < 0 && i % 2 == 0),
+            ..hand_in(at(f64::from(i) / 10.0), true)
+        })
+        .collect();
+    let of = |figure, a: f64, b: f64, c: f64| {
+        let sides = ([(at(a), at(b))], [(at(b), at(c))]);
+        compared(&all, figure, "5", (&sides.0, &sides.1))
+    };
+    let why = of(Figure::Reds, -4.0, 0.5, 4.0).unwrap_err();
+    assert!(why.contains(RECOUNTED), "{why}");
+    assert_eq!(Figure::All.recounted(&[(at(-4.0), at(4.0))]), None);
+    assert_eq!(Figure::Reds.recounted(&[(at(-4.0), from)]), None);
+    assert_eq!(Figure::Reds.recounted(&[(from, at(4.0))]), None);
+    let later = of(Figure::Reds, 20.0, 22.0, 24.0).unwrap();
+    // nothing moves after it, so the scatter of the hours before it would alone widen the range
+    assert_eq!((later.word, later.high), (Word::Same, 0.0));
+    let over = (at(-1.0), at(1.0));
+    assert_eq!(Figure::Reds.alike(over), (from, at(1.0)));
+    assert_eq!(Figure::Price.alike(over), over);
+    assert_eq!(Figure::Reds.alike((at(-2.0), from)), (at(-2.0), from));
 }
 
 // Catches a research session left with no price, though the setting tried is the one that starts such sessions.
@@ -281,7 +362,7 @@ fn a_higher_price_or_more_reds_are_told_as_a_trade_sure_or_not() {
     assert!(did, "{sure}");
     // two sides too short to be sure
     let unsure = said(Figure::Reds, "5", &[0.0; 2], &[0.0, 100.0]);
-    let may = unsure.contains("AND MAY HAVE, 50.0 more of a hundred");
+    let may = unsure.contains("AND MAY HAVE, 50.0 more failed promotions");
     assert!(may, "{unsure}");
     assert_eq!(said(Figure::Price, "20%", &[1200.0; 8], &[900.0; 8]), "");
 }

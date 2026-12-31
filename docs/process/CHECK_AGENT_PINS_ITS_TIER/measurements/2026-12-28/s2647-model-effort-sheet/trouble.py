@@ -2,6 +2,8 @@
 # usage, from the root of a tree: trouble.py <side> <side>   a side: <from>..<to>[:low|medium|sonnet], UTC, by a task's hand-in; the word keeps
 # the tasks whose first builder was started so (the lane log's run-dispatch line).
 # Trouble is a second builder (T), a red charged to it at promotion (R) or a bugfix filed within three days whose title names it (B).
+# A red since 2026-12-30T21:46:03Z is a failed promotion, charged to the last task handed in before its snapshot (S3373); before that it was a
+# change put out of promotion. Sides on both sides of that moment are refused.
 # Price in fresh tokens, all a task's builders and reviews, a Sonnet agent's at half, as S2596's read.py. Lines are those its commits on
 # develop add and take out, specs/ and docs/generated left out; its place is where most of them lie, docs/ only where
 # nothing else was touched; a place with no task on side 2 is counted and not listed. Standalone tasks alone.
@@ -14,12 +16,19 @@ def lines(p):
         try: d = json.loads(l)
         except ValueError: continue
         if isinstance(d, dict): yield d
-runs, first, red = C.Counter(), {}, set()
+MOMENT = '2026-12-30T21:46:03Z'
+runs, first, red, snap = C.Counter(), {}, set(), {}
 for d in lines('karo-lane/lane.jsonl'):
     if d.get('move') == 'run-dispatch' and d['task'].startswith('standalone ') and '(repair' not in d['task']:
         for t in d['task'].split(' ')[1].split(','):
             runs[t] += 1; first.setdefault(t, (d['utc'], 'sonnet' if d.get('model') else d.get('effort')))
     elif d.get('event') == 'eject' and d.get('why') == 'red': red |= set(re.findall(r'S\d+', str(d.get('ticked'))))
+    elif d.get('event') == 'snapshot': snap[d.get('id')] = d['utc']
+handed = sorted((d['utc'], str(d.get('detail'))) for d in lines('builder-pool.log') if d.get('event') == 'done')
+for d in lines('karo-lane/repairs.jsonl'):
+    if (d.get('kind'), d.get('why')) == ('integrate', 'promotion'):
+        by = [t for u, t in handed if u <= snap.get(d.get('batch'), d['utc'])]
+        if by and by[-1].startswith('standalone '): red |= set(re.findall(r'S\d+', by[-1]))
 cost = lambda t: t.get('fresh', 0) + 2 * t.get('cache_write', 0) + .05 * t.get('cache_read', 0) + 5 * t.get('output', 0)
 last, price, done = {}, C.Counter(), {}
 for d in lines('karo-events/usage/usage.jsonl'):
@@ -38,6 +47,8 @@ for p in glob.glob('specs/**/S*.md', recursive=True):
         kind[f['id']] = f.get('type', '?').split(',')[0]
         if f.get('bugfix') == 'yes': bugs[f['id']] = [t for t in re.findall(r'\bS\d+\b', f.get('title', '')) if t != f['id']]
 sides = [re.fullmatch(r'(.+?)\.\.([^:]+(?::\d\d){0,2}Z?)(?::([a-z]+))?', a).groups() for a in sys.argv[1:3]]
+if min(secs(a) for a, _, _ in sides) < secs(MOMENT) < max(secs(b) for _, b, _ in sides):
+    sys.exit(f'reds were counted otherwise before {MOMENT}: ask for sides that both lie before it, or both after it')
 since = min(s[0] for s in sides); born, size, place, at = {}, C.Counter(), C.defaultdict(C.Counter), 0
 for l in subprocess.run(['git', 'log', '--diff-filter=A', '--name-only', '--no-renames', '--format=@%ct', '--since=' + since, 'develop', '--', 'specs'], capture_output=True, text=True).stdout.split('\n'):
     m = re.fullmatch(r'.*/(S\d+)\.md', l)

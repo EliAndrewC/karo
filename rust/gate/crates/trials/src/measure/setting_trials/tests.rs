@@ -695,7 +695,7 @@ fn a_gain_at_a_higher_price_or_with_more_reds_is_written_and_told_whatever_is_pu
             Loss::No,
             Loss::Possible,
             "",
-            "BETTER, possibly more put out for a red",
+            "BETTER, possibly more failed promotions",
             true,
         ),
         // unsure beside unsure is written and wakes nobody
@@ -720,7 +720,7 @@ fn a_gain_at_a_higher_price_or_with_more_reds_is_written_and_told_whatever_is_pu
             Loss::Possible,
             Loss::Sure,
             "",
-            "BETTER, possibly a higher price a task, more put out for a red",
+            "BETTER, possibly a higher price a task, more failed promotions",
             true,
         ),
     ] {
@@ -747,7 +747,7 @@ fn a_sheet_with_no_tasks_landed_is_judged_by_the_price() {
             Word::Better,
             Loss::Possible,
             Loss::Sure,
-            "BETTER, possibly longer minutes a compiled task, more put out for a red",
+            "BETTER, possibly longer minutes a compiled task, more failed promotions",
             true,
         ),
         (

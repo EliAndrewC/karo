@@ -18,6 +18,7 @@ karo_text = { path = "../../../guard/shared/text" }
 # the project's list, asked for a map's folder (F532.T98)
 karo_project = { path = "../../../guard/shared/project" }
 karo_os = { path = "../../../guard/shared/os" }
+karo_lane = { path = "../../../guard/shared/lane" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 karo_base = { path = "../../../guard/shared/base" }
 karo_check_rounds = { path = "../../../guard/shared/check_rounds" }

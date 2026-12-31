@@ -1,6 +1,8 @@
 // The known scatter: how far stretches of the same length stand from each other whatever else was going on, and so how long a trial must run
 // before a difference that matters can be told from it.
 
+use karo_os::iso::epoch;
+
 use super::pool::{HandIn, Kind};
 use super::sums::{middle, num, spread, Block, Middle, FEWEST, Z};
 
@@ -17,6 +19,11 @@ pub const TELLING_TASKS: usize = 8;
 // The lengths of run asked of the known scatter.
 // PROCESS: NONE
 pub const RUNS_H: [f64; 7] = [1.0, 2.0, 4.0, 8.0, 12.0, 24.0, 48.0];
+
+// From when a red is a promotion that failed: the last change put out of one for a red was put out the second before. The two counts are
+// never set against each other.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, RED_BATCH_SEARCH.red_promotion_given_whole
+pub const RECOUNTED: &str = "2026-12-30T21:46:03Z";
 
 // Two times, in seconds since the epoch.
 pub type Period = (f64, f64);
@@ -70,6 +77,25 @@ impl Figure {
         }
     }
 
+    // The part of `over` whose figure is counted as it is at its end: all of it, but for the reds of hours that go over [`RECOUNTED`].
+    #[must_use]
+    pub fn alike(self, over: Period) -> Period {
+        let from = epoch(RECOUNTED);
+        if self == Self::Reds && over.0 < from && from < over.1 {
+            (from, over.1)
+        } else {
+            over
+        }
+    }
+
+    // Why the figure of `periods` cannot be compared: some of their hours lie before [`RECOUNTED`] and some after it.
+    #[must_use]
+    pub fn recounted(self, periods: &[Period]) -> Option<String> {
+        let from = epoch(RECOUNTED);
+        let both = periods.iter().any(|p| p.0 < from) && periods.iter().any(|p| p.1 > from);
+        (self == Self::Reds && both).then(|| format!("reds are failed promotions since {RECOUNTED} and were changes put out before it, so hours before and after it are not compared"))
+    }
+
     #[must_use]
     pub const fn said(self) -> &'static str {
         match self {
@@ -79,7 +105,7 @@ impl Figure {
             Self::Research => "research tasks an hour, by the end of the session the runner started on each",
             Self::Minutes => "minutes from take to hand-in, the middle one of the compiled tasks (less is better)",
             Self::Price => "thousands of tokens a finished task took, weighed by price, the mean of them (less is better)",
-            Self::Reds => "tasks of a hundred handed in that promotion put out for a red (less is better)",
+            Self::Reds => "failed promotions for a hundred tasks handed in (less is better)",
         }
     }
 
@@ -115,7 +141,7 @@ impl Figure {
             Self::Minutes => h.minutes.filter(|_| h.kind == Kind::Compiled),
             Self::Price => h.price.map(|tokens| tokens / 1000.0),
             // a research session hands in no commit that promotion carries
-            Self::Reds => (h.kind != Kind::Research).then_some(if h.red { 100.0 } else { 0.0 }),
+            Self::Reds => (h.kind != Kind::Research).then(|| 100.0 * f64::from(h.reds)),
         }
     }
 }

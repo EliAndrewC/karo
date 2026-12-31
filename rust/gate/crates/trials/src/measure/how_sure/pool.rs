@@ -10,6 +10,8 @@ use std::path::Path;
 use karo_gate_core::record::repo::git_out;
 use karo_gate_measure_usage::measure::usage_log::list_prices::{self, Unlisted};
 use karo_gate_measure_usage::measure::usage_log::price::{self, Cost};
+use karo_lane::lane_log::write::repairs_path;
+use karo_lane::repair_type::{INTEGRATE, WHY_PROMOTION};
 use karo_os::iso::epoch;
 use karo_text::builder_pool::is_light;
 use karo_text::names::POOL_LOG;
@@ -43,8 +45,8 @@ pub struct HandIn {
     pub price: Option<f64>,
     // Its models that took another's price.
     pub unlisted: Unlisted,
-    // Promotion put it out for a red.
-    pub red: bool,
+    // The failed promotions charged to it.
+    pub reds: u32,
 }
 
 impl HandIn {
@@ -95,7 +97,7 @@ pub fn hand_ins(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
                 task: text("detail"),
                 price: None,
                 unlisted: Unlisted::new(),
-                red: false,
+                reds: 0,
             });
         }
     }
@@ -130,16 +132,48 @@ pub fn researched(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
                 task: tree,
                 price: None,
                 unlisted: Unlisted::new(),
-                red: false,
+                reds: 0,
             })
         })
         .collect()
 }
 
-// Gives each hand-in its price and says which of them the lane's lines put out for a red. A task handed in twice cost what it cost once, and
-// that is its last hand-in's.
+// The snapshot times of the promotions that failed, by the repairs' lines: a repair is filed for each. One whose snapshot the lane's lines do
+// not hold is told by when its repair was filed.
+fn failed(lane: &[String], repairs: impl Iterator<Item = String>) -> Vec<f64> {
+    let taken: HashMap<String, f64> = lane
+        .iter()
+        .filter(|l| event(l) == "snapshot")
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .map(|v| {
+            let text = |k: &str| v[k].as_str().unwrap_or("").to_owned();
+            (text("id"), epoch(&text("utc")))
+        })
+        .collect();
+    // a repair written down again is the same one
+    let each: HashMap<String, f64> = repairs
+        .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
+        .filter(|v| v["kind"] == INTEGRATE && v["why"] == WHY_PROMOTION)
+        .filter_map(|v| {
+            let batch = v["batch"].as_str()?;
+            let filed = || v["utc"].as_str().map(epoch);
+            let at = taken.get(batch).copied().or_else(filed)?;
+            Some((batch.to_owned(), at))
+        })
+        .collect();
+    each.into_values().collect()
+}
+
+// Gives each hand-in its price and the failed promotions charged to it. A task handed in twice cost what it cost once, and that is its last
+// hand-in's. A promotion that fails puts nothing out and does not say whose fault it was, so it is charged to the last task handed in before
+// its snapshot; until [`super::known::RECOUNTED`] each change put out for a red was charged with its own.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
-pub fn weighed(hand_ins: &mut [HandIn], mut prices: HashMap<String, Cost>, lane: &[String]) {
+pub fn weighed(
+    hand_ins: &mut [HandIn],
+    mut prices: HashMap<String, Cost>,
+    lane: &[String],
+    repairs: impl Iterator<Item = String>,
+) {
     let out: HashSet<String> = lane
         .iter()
         .filter(|l| event(l) == "eject")
@@ -149,7 +183,13 @@ pub fn weighed(hand_ins: &mut [HandIn], mut prices: HashMap<String, Cost>, lane:
         .collect();
     for h in hand_ins.iter_mut().rev() {
         h.cost(prices.remove(&h.task));
-        h.red = out.contains(&h.commit);
+        h.reds = u32::from(out.contains(&h.commit));
+    }
+    for at in failed(lane, repairs) {
+        let before = hand_ins.iter_mut().filter(|h| h.at <= at);
+        if let Some(h) = before.max_by(|a, b| a.at.total_cmp(&b.at)) {
+            h.reds += 1;
+        }
     }
 }
 
@@ -170,14 +210,15 @@ pub fn read(common: &Path) -> Result<Vec<HandIn>, String> {
     let path = common.join(POOL_LOG);
     let file = std::fs::File::open(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut out = hand_ins(lines(file));
-    let wanted = |l: &String| l.contains("\"research-") || event(l) == "eject";
+    let wanted = |l: &String| l.contains("\"research-") || matches!(event(l), "eject" | "snapshot");
     let lane: Vec<String> = std::fs::File::open(common.join(LANE_LOG))
         .map(|f| lines(f).filter(wanted).collect())
         .unwrap_or_default();
     let prices = std::fs::File::open(common.join(FINISHED))
         .map(|f| price::of_tasks(lines(f)))
         .unwrap_or_default();
-    weighed(&mut out, prices, &lane);
+    let repairs = std::fs::File::open(repairs_path(common)).ok();
+    weighed(&mut out, prices, &lane, repairs.into_iter().flat_map(lines));
     out.extend(researched(lane.into_iter()));
     Ok(out)
 }

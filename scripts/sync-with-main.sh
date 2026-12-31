@@ -204,7 +204,7 @@ mirror_stray() { # true, said on stderr, where the mirror under the staged tiers
     git -C "$MAIN" merge-base --is-ancestor HEAD "$b" 2>/dev/null && return 1
   done
   echo "sync-with-main: mirror $MAIN carries $(git -C "$MAIN" log -1 --format='%h %s'), which neither develop nor GitHub main holds - a commit made in it by hand (a bare 'cd $MAIN' that leaked into the next command). It stays there and nothing else moves until it is taken out.
-It belongs to whoever made it - do NOT move the mirror off it unless it is yours. Recovery: copy the content into THAT session's tree and commit it there, check 'git -C $MAIN status --porcelain' for untracked files, then 'git -C $MAIN checkout --detach develop'." >&2
+It belongs to whoever made it - do NOT move the mirror off it unless it is yours. Recovery: copy the content into THAT session's tree and commit it there, check 'git -C $MAIN status --porcelain' for untracked files, then: MAIN_TREE_OK=\"taking out my own stray commit\" git -C $MAIN checkout --detach $BRANCH_DEVELOP" >&2
 }
 
 # The mirror brought to develop's tip, under the lock a render holds, so never while one draws. Where it cannot be moved it stands, and
@@ -263,7 +263,7 @@ mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the
      && ! git -C "$MAIN" merge-base --is-ancestor HEAD origin/$BRANCH_MAIN 2>/dev/null; then
     die "mirror $MAIN is AHEAD of GitHub main - it carries $(git -C "$MAIN" log -1 --format='%h %s') which GitHub does not have, so nothing was merged into this clone.
 Main is a MIRROR and nobody's workspace: this is a commit made in main's tree, almost always a bare 'cd $MAIN' that leaked into the next command (docs/process/worktrees.md, 'Name the tree in the command'; GUARD_EDIT_OK: message pointer retargeted 2026-09-15, no rule changed). It blocks EVERY clean clone, not just this one.
-It belongs to whoever made it - do NOT reset it unless it is yours, because the mirror's working tree may be the only copy. Recovery: format-patch or copy the content into THAT session's clone and commit it there, check 'git -C $MAIN status --porcelain' for untracked files a reset would destroy, then 'git -C $MAIN reset --hard origin/main'."
+It belongs to whoever made it - do NOT reset it unless it is yours, because the mirror's working tree may be the only copy. Recovery: format-patch or copy the content into THAT session's clone and commit it there, check 'git -C $MAIN status --porcelain' for untracked files a reset would destroy, then: MAIN_TREE_OK=\"taking out my own stray commit\" git -C $MAIN reset --hard origin/$BRANCH_MAIN"
   fi
 }
 

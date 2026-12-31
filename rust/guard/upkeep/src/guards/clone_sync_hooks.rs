@@ -402,7 +402,7 @@ That is a STRAY COMMIT in main's tree, almost always a bare `cd {m}` that leaked
 'Name the tree in the command').\n\
 It belongs to whoever made it. Do NOT reset it unless it is yours. Find that session \
 (ListAgents / SendMessage); the recovery that loses nothing is: format-patch or copy the content into THAT session's clone and commit it \
-there, check `git -C {m} status --porcelain` for untracked files a reset would destroy, then `git -C {m} reset --hard origin/{main}`.", main = karo_project::text("{branches.main}")
+there, check `git -C {m} status --porcelain` for untracked files a reset would destroy, then `MAIN_TREE_OK=\"taking out my own stray commit\" git -C {m} reset --hard origin/{main}`.", main = karo_project::text("{branches.main}")
         ))];
     }
     let c = clone.display();

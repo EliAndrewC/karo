@@ -82,7 +82,8 @@ whole host use: a stall with the cores nearly all in use is a processor that is 
 other work's. An old trial that rests on load alone says so.
 
 The price is the mean, for a few dear tasks are most of what the week pays; a compiled task costs about half as much again as a documentation
-one, so read beside it how many were compiled. Reds are told by when the task was handed in, so the last half hour's may still come.
+one, so read beside it how many were compiled. A red is a promotion that failed, charged to the last task handed in before its
+snapshot, so the last half hour's may still come. Before 2026-12-30T21:46Z it was a change put out of promotion: the commands compare no reds across that moment (S3373).
 
 The smallest differences, 2 an hour, a fifth of the minutes or of the price, and 5 reds of a hundred, are GUESSES to be changed on a sheet as trials show more. One hour read alone
 settles nothing: `make tasks-landed` prints how much a figure moves from one hour to the next. The minutes' scatter is read from stretches

@@ -54,6 +54,10 @@
       "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/how_sure/known.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
     }
@@ -119,6 +123,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/whole.rs",
     "rust/gate/crates/lane_tier/src/snapshot/whole.rs",
     "rust/gate/crates/lane_watch/src/watchdog/idle.rs",
+    "rust/gate/crates/trials/src/measure/how_sure/known.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs"
   ],
@@ -642,6 +647,10 @@
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
@@ -755,6 +764,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/idle.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/how_sure/known.rs",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {

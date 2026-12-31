@@ -7,7 +7,7 @@ use std::path::Path;
 
 use karo_gate_core::record::args::{parse_with, Parsed, Spec};
 
-use super::how_sure::known::{cut, Figure, Period, TELLING_TASKS};
+use super::how_sure::known::{cut, hours, Figure, Period, RECOUNTED, TELLING_TASKS};
 use super::how_sure::pool::{unpriced, HandIn};
 use super::how_sure::sums::{middle, num, FEWEST};
 use super::how_sure::{end, held, settings_moved, stamp};
@@ -62,10 +62,11 @@ fn table(root: &Path, p: &Parsed, now: f64) -> Result<String, String> {
         (to - from) / HOUR
     );
     for figure in Figure::EACH {
-        let blocks = cut((from, to), (to - from) / HOUR, figure, &all);
+        let over = figure.alike((from, to));
+        let blocks = cut(over, hours(over), figure, &all);
         let tasks: usize = blocks.iter().map(|b| b.values.len()).sum();
         let shown = |v: Option<f64>| v.map_or_else(|| "-".to_owned(), |v| format!("{v:.1}"));
-        let moves = hour_to_hour(week, figure, &all, &moved);
+        let moves = hour_to_hour(figure.alike(week), figure, &all, &moved);
         let _ = writeln!(
             out,
             "| {} | {tasks} | {} | {} | {} |",
@@ -79,6 +80,9 @@ fn table(root: &Path, p: &Parsed, now: f64) -> Result<String, String> {
             setting was moved, and for the minutes over those of 8 compiled tasks or more. A single hour that moves less than twice that has shown nothing.\nTwo sides of a trial are compared by \
             make how-sure MATTERS= BEFORE= AFTER= FIGURE=.\nResearch is the sessions the lane's runner started; one started by hand is in \
             no log and is not counted.\n";
+    if Figure::Reds.alike((from, to)) != (from, to) {
+        let _ = writeln!(out, "The reds are of the window's hours since {RECOUNTED}: they were counted otherwise before.");
+    }
     out += &unpriced(&all);
     Ok(out)
 }

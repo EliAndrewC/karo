@@ -559,6 +559,9 @@ fn a_clean_tree_on_main_is_claimed_and_one_behind_a_stray_is_refused() {
     ));
     let section = "(docs/process/worktrees.md, 'Name the tree in the command')";
     assert!(refused(&got, section), "{got:?}");
+    // the recovery it names is one the mirror's own guard lets by (S3373)
+    let recovery = "`MAIN_TREE_OK=\"taking out my own stray commit\" git -C ";
+    assert!(refused(&got, recovery), "{got:?}");
 }
 
 // Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.

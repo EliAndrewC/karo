@@ -102,7 +102,7 @@ pub fn verdict(figures: &Figures, first: &[String]) -> Verdict {
     } else {
         (Figure::Price, "a higher price a task")
     };
-    for (figure, what) in [beside, (Figure::Reds, "more put out for a red")] {
+    for (figure, what) in [beside, (Figure::Reds, "more failed promotions")] {
         match lost(figures, &[figure]) {
             Loss::Sure => {
                 said += &format!(", {what}");

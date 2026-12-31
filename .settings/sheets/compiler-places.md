@@ -10,7 +10,7 @@ Load this file when: you set `compiler-places`, or judge a value of it.
 | research tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | price of a finished task, in thousands of tokens weighed by price | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
-| reds of a hundred handed in: put out of promotion for a red | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 5 (GUESS) |
+| reds of a hundred handed in: failed promotions, a repair each | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 5 (GUESS) |
 | the middle builder's minutes of waiting for a first place, over which the count goes up | names the next value | `make place-waits BEFORE=<before> AFTER=<after>` | 1 (GUESS) |
 | builders of a hundred that waited over a minute, from which it goes up | names the next value | `make place-waits BEFORE=<before> AFTER=<after>` | 25 (GUESS) |
 | memory stall, the share of the time all work waits for it, from which it does not go up | names the next value | `make place-waits BEFORE=<before> AFTER=<after>` | 5% (GUESS) |

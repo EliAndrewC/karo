@@ -134,3 +134,16 @@
 - **Rejected**: settings on the general page left out: with the large model ruling, 1 of 7 views on them is held.
 - **Measurements**: `measurements/2026-12-29/s2892-setting-views/results.md`.
 - **Reopens**: over half of ten wakes read found wrong, or the GM meeting such a view on a setting with a page that nothing flagged.
+
+## A red is a promotion that failed, and no reds are compared across the day the count changed (2026-12-31, S3373, `judged_by_kind`)
+
+- **Weighed**: a further attempt after S2626, which gave the sheets their reds, not enough because a case was left: 533 T04 ended the
+  ejections that the figure counted. **The cause**: `pool.rs` read the lane's `eject` lines, the last of them of 2026-12-30T21:46:02Z, so a
+  setting that breaks promotions would have shown nought on both sides. Nothing tied the figure to the step that wrote the lines.
+- **Taken**: a red is one `integrate` repair whose `why` is `promotion`, by the names that the lane's own writer uses (`repair_type.rs`), so
+  that a renamed one is renamed here too. It is charged to the last task handed in before its snapshot, since a red promotion does not say whose fault it was.
+- **Taken**: hours before that moment keep the old count. The look, `make how-sure` and the known scatter never mix the two; `make
+  tasks-landed` gives the reds of the later part and says so.
+- **Rejected**: every task of a failed batch charged: a large batch would weigh more than a small one for one and the same repair.
+- **Rejected**: the old hours counted again as failed promotions: they had no such repair, and their searches filed several for one red.
+- **Reopens**: a promotion that fails and files no such repair, or a setting whose harm shows in the size of the repairs and not in their count.

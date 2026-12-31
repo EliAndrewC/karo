@@ -106,6 +106,10 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/how_sure/known.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/how_sure/pool.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
@@ -423,6 +427,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S3373"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "470 T118"
     },
     {
@@ -452,6 +460,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "530 T13"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "533 T04"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/01.md",
@@ -696,6 +708,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "S2941"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S3373"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -1022,6 +1038,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/refs.json",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
       "file": "docs/process/audits/setting-trials.md",
