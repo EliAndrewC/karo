@@ -225,14 +225,19 @@ tools_holds() {
 # good build (`tools_shell`), by its own folder, so a `good` moved meanwhile changes nothing under it; else, with none kept or while
 # develop's last build stands failed (a refresh that cannot build would else never build its own cure), the switch home's; else this
 # one. WHY: on 2026-12-24 a call in a tree that lacked a library ran the refresh by its own copy, which stamped develop's da1aba9e79 failed
+# A BUILD THAT KEEPS AN OLDER ONE'S SCRIPTS (`shell-of`) COMES AFTER THE SWITCH HOME'S: where the fault is in the copying itself, the old
+# scripts would refuse each later build's by it, its cure's too (S3212). A copy that does not parse is passed over
+# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 tools_lib() {
-  local d f
+  local d f from
   TOOLS_LIB=${BASH_SOURCE[0]}; [[ $TOOLS_LIB == /* ]] || TOOLS_LIB=$PWD/$TOOLS_LIB  # run from `/` when detached (`tools_detached`)
   tools_first "$TOOLS/good/commit"
-  for d in "$TOOLS/good.$TOOLS_LINE" "$1"; do
+  from=("$TOOLS/good.$TOOLS_LINE" "$1")
+  [ ! -e "$TOOLS/good.$TOOLS_LINE/shell-of" ] || from=("$1" "$TOOLS/good.$TOOLS_LINE")
+  for d in "${from[@]}"; do
     [ "$d" = "$1" ] || { [ -e "$d/main-checkout" ] && [ ! -e "$TOOLS/failed" ]; } || continue
     # (`build-slot-pool.sh` and `tool-command.sh` are not asked for: a develop from before them is whole without, and a copy holds one commit's files)
-    for f in tool-source tool-refresh tool-store build-slot; do [ -r "$d/scripts/hooks/lib/$f.sh" ] || continue 2; done
+    for f in tool-source tool-refresh tool-store build-slot; do bash -n "$d/scripts/hooks/lib/$f.sh" 2>/dev/null || continue 2; done
     TOOLS_LIB=$d/scripts/hooks/lib/tool-source.sh; return 0
   done
   return 0

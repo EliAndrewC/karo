@@ -27,10 +27,10 @@ cp -r "$ROOT/scripts/hooks" "$C/scripts/"; cp "$ROOT/scripts/gates/karo-gate.sh"
 cp "$ROOT"/scripts/{sync-with-main,land-tooling,state-sync,take-tip,git-askpass-token}.sh "$C/scripts/"
 echo "echo another" > "$C/scripts/gates/another.sh"
 printf '#!/bin/bash\necho "develop-setup $*"\n' > "$C/scripts/container/setup-dev-env.sh"
-echo 'all:' > "$C/Makefile"; mkdir -p "$C/scripts/make"; echo 'piece:' > "$C/scripts/make/x.mk"; echo '{}' > "$C/research/blocked-domains.json"; mkdir -p "$C/tests/hooks"; echo '# helper' > "$C/tests/hooks/seen.sh"
+echo 'all:' > "$C/Makefile"; mkdir -p "$C/scripts/make"; echo 'piece:' > "$C/scripts/make/x.mk"; echo '{}' > "$C/research/blocked-domains.json"; mkdir -p "$C/tests/hooks"; echo '# helper' > "$C/tests/hooks/seen.sh"; ln -s seen.sh "$C/tests/hooks/linked.sh"
 # a program the project lists, kept as the search program is (F532.T24)
 mkdir -p "$C/.settings/project"; echo 'stock = "scripts/gates/karo-gate.sh project rust/shop/stock"' > "$C/.settings/project/checks.toml"
-mkdir -p "$C/.claude/agents" "$C/docs/instructions" "$C/rust"; echo agent > "$C/.claude/agents/a.md"; echo guide > "$C/docs/instructions/g.md"; echo rust > "$C/rust/r.rs"
+mkdir -p "$C/.claude/agents" "$C/docs/instructions" "$C/rust"; echo agent > "$C/.claude/agents/a.md"; echo guide > "$C/docs/instructions/g.md"; echo rust > "$C/rust/r.rs"; ln -s r.rs "$C/rust/l.rs"
 mapfile -t OUTSIDE < <(grep -oP 'TOOLS_OUTSIDE\+=\("\$1/\K[^"]+' "$ROOT/scripts/hooks/lib/tool-command.sh")  # what the tools' crates compile in from outside `rust/`
 for f in "${OUTSIDE[@]}"; do mkdir -p "$C/${f%/*}"; echo in > "$C/$f"; done
 commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
@@ -63,6 +63,9 @@ echo "1. the scripts are kept with the build, and a hook runs them"
 keep "$S1"; G="$TOOLS/good.$S1"
 is "tools_shell keeps them" "0|$M" "$KEPT|$(cat "$G/main-checkout" 2>/dev/null)"
 is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/karo-gate.sh" ] && [ -e "$G/scripts/gates/another.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/scripts/make/x.mk" ] && [ -e "$G/research/blocked-domains.json" ] && [ -e "$G/tests/hooks/seen.sh" ] && echo yes)"
+# Asserts HOOK_AND_GUARD_BRANCH.shell_from_develop: red where a symbolic link in the commit stops the copy, as `tar` did here from S2839 on (S3212)
+is "...a symbolic link as a link, a program as one that runs, and nothing said" "seen.sh yes " \
+  "$(readlink "$G/tests/hooks/linked.sh") $([ -x "$G/scripts/hooks/karo-guard.sh" ] && [ ! -x "$G/Makefile" ] && echo yes) $(cat "$TMP/kept.log")"
 # a project's own Makefile starts these from the running build, holding no scripts/ (S2838)
 is "...and the scripts the recipes start" "yes" "$(for f in sync-with-main land-tooling state-sync take-tip git-askpass-token; do [ -x "$G/scripts/$f.sh" ] || { echo "no $f"; exit; }; done; echo yes)"
 hook PreToolUse
@@ -179,6 +182,14 @@ is "with no build before it, none is kept" "1|has a syntax error in scripts/hook
   "$?|$TOOLS_SHELL_WHY|$([ -e "$TOOLS/good.$S2/main-checkout" ] || [ -e "$TOOLS/good.$S2/scripts" ] && echo yes || echo no)"
 ln -sfn "good.$S1" "$TOOLS/good"; keep "$S2"
 is "with one, its scripts go on" "1|$M|same" "$KEPT|$(cat "$TOOLS/good.$S2/main-checkout" 2>/dev/null)|$(cmp -s "$TMP/whole" "$TOOLS/good.$S2/scripts/hooks/karo-kept.sh" && echo same)"
+# Asserts HOOK_AND_GUARD_BRANCH.shell_from_develop: red where the scripts of an older build go on running the refresh, so that a fault in their
+# copying refuses every later build's, its cure's too (S3212)
+lib() { ( . "$ROOT/scripts/hooks/lib/tool-source.sh"; TOOLS="$TMP/tools"; tools_lib "$C"; echo "${TOOLS_LIB%/scripts/*}" ); }
+echo "$S1" > "$TOOLS/good.$S1/commit"; echo "$S2" > "$TOOLS/good.$S2/commit"
+is "...but the next refresh runs the switch home's" "$C" "$(git -C "$C" checkout -q "$S1" 2>/dev/null; lib)"
+is "...unless that does not parse" "$TOOLS/good.$S2" "$(echo 'if then' >> "$C/scripts/hooks/lib/tool-refresh.sh"; lib; git -C "$C" checkout -q -- scripts)"
+is "a build that keeps its own scripts runs its own refresh" "$TOOLS/good.$S1" "$(ln -sfn "good.$S1" "$TOOLS/good"; lib; ln -sfn "good.$S2" "$TOOLS/good")"
+rm "$TOOLS/good.$S1/commit" "$TOOLS/good.$S2/commit"
 git -C "$C" checkout -q "$S1" 2>/dev/null; sed -i '2i exit 2' "$C/scripts/hooks/karo-kept.sh"
 S3=$(commit "a dispatcher that blocks"); rm "$TOOLS/good"; programs "$TOOLS/good.$S3"
 tools_shell "$C" "$S3" "$TOOLS/good.$S3" > /dev/null 2>&1
@@ -219,6 +230,7 @@ is "...its commit's Rust code, agents and guides kept beside it, for another pro
 # Catches a file that a crate of ours compiles in left out of that source: no program of another project then compiles, its guards too (S2948)
 is "...and each file that code compiles in from outside it" "yes " \
   "$([ "${#OUTSIDE[@]}" -gt 1 ] && echo yes) $(for f in "${OUTSIDE[@]}"; do [ -s "$TOOLS/running/source/$f" ] || echo "$f"; done)"
+is "...a link among them kept as one" r.rs "$(readlink "$TOOLS/running/source/rust/l.rs")"
 is "...and beside no build that is not named" no "$([ -e "$TOOLS/good.$S2/source" ] && echo yes || echo no)"
 has "...with the newest beside it" "newest good build: ${S2:0:10}, 1 commits on" "$(running)"
 hook PreToolUse; is "a hook runs it, not the newest" "${S1:0:10} PreToolUse|$M 0" "$OUT $RC"

@@ -106,18 +106,6 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },
     {
-      "file": "scripts/hooks/lib/tool-source.sh",
-      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
-    },
-    {
-      "file": "scripts/hooks/lib/tool-source.sh",
-      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
-    },
-    {
-      "file": "scripts/hooks/lib/tool-source.sh",
-      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
-    },
-    {
       "file": "scripts/hooks/lib/tool-store.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
     },
@@ -1442,10 +1430,6 @@
     {
       "file": "scripts/hooks/lib/tool-source.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
-    },
-    {
-      "file": "scripts/hooks/lib/tool-source.sh",
-      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
       "file": "scripts/hooks/lib/tool-store.sh",

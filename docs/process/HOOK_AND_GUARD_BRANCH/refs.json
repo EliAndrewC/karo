@@ -150,8 +150,8 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
-      "file": "scripts/hooks/lib/tool-running.sh",
-      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
       "file": "scripts/hooks/lib/tool-running.sh",
@@ -162,12 +162,8 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "scripts/hooks/lib/tool-source.sh",
-      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
-    },
-    {
-      "file": "scripts/hooks/lib/tool-source.sh",
-      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+      "file": "scripts/hooks/lib/tool-running.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/hooks/lib/tool-source.sh",
@@ -188,6 +184,10 @@
     {
       "file": "scripts/hooks/lib/tool-source.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
       "file": "scripts/land-tooling.sh",
@@ -331,6 +331,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/gates/project-suites.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "scripts/make/project.mk"
     },
     {
@@ -436,6 +440,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3198"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3212"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -555,11 +563,19 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/hooks/lib"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/hooks/lib/tool-refresh.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/hooks/lib/tool-running.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "tests/hooks"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -596,6 +612,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S3198"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S3212"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -968,6 +988,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
       "file": "scripts/land-tooling.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
@@ -1034,6 +1058,10 @@
     {
       "file": "tests/hooks/test-karo-hook.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "tests/hooks/test-karo-hook.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",

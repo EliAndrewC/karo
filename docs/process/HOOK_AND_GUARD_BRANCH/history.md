@@ -171,3 +171,15 @@
 - **Rejected**: a call held until the guards are built: every tree of a project would stand still for a build that may fail.
 - **Rejected**: the whole tree in `source/`: it is kept with each running build, and `tools_outside` names the few files that are read.
 - **Reopens**: a listed guard unanswered past a project's first build, or a build there that cannot read a file of the running build's source.
+
+## A build's scripts are written by git, not `tar`, and an older build's never run the next refresh first (2026-12-30, S3212, `shell_from_develop`)
+
+- **Weighed**: a first attempt at this trouble; S2839 brought it, adding `tests/hooks` and its 49 symbolic links to what is kept. **The cause**: GNU `tar` sets the mode
+  of a link it made, which this container refuses under umask 022, so it ended 2 with every file written: all 9 of develop's builds from e681f39a71 to e42bbdb486
+  ran older scripts, by `~/.cache/l7r-tools/build.log`. The older scripts then ran each refresh too, so no fix of the copying could have reached it.
+- **Taken**: `shell_from_develop`, unchanged: `tools_files` writes a commit's files through an index of its own, for the scripts and the running build's source alike;
+  and where a build keeps an older one's scripts, `tools_lib` takes the switch home's copy first, if it parses.
+- **Rejected**: `tar` under umask 000: every script a hook runs would be writable by all.
+- **Rejected**: `tar`'s exit passed over: a copy cut short would read as whole.
+- **Rejected**: `tests/hooks` kept without its links: `scripts/gates/project-suites.sh` lays them beside another project's suites.
+- **Reopens**: a line of `build.log` that says a build's hooks' shell could not be copied, or a refresh that a broken copy in the switch home stops.

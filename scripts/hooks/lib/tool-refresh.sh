@@ -180,6 +180,19 @@ tools_passes() {
   fi
 }
 
+# tools_files <clone> <sha> <directory> <path>...: <sha>'s files under the <path>s written into <directory>, by git itself through an index of
+# its own. NEVER BY `tar`: under any umask but 000 GNU tar sets the mode of a symbolic link it has made, which this container refuses, and
+# ends 2 with every file written; from S2839's 49 links on, no build kept its own scripts (S3212)
+# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
+tools_files() (
+  clone=$1 sha=$2 to=$3; shift 3; set -o pipefail
+  index=$(mktemp -d) || return 1
+  trap 'rm -rf "${index:?}"' EXIT
+  export GIT_INDEX_FILE=$index/index
+  git -C "$clone" ls-tree -r "$sha" -- "$@" 9>&- | git -C "$clone" update-index --add --index-info 9>&- \
+    && git -C "$clone" checkout-index --all --prefix="$to/" 9>&-
+)
+
 # what of a commit the hooks run
 TOOLS_SHELL=(scripts Makefile tests/hooks research/blocked-domains.json)
 
@@ -197,7 +210,7 @@ tools_shell() {
   git -C "$clone" cat-file -e "$sha:scripts/hooks/karo-kept.sh" 2>/dev/null || return 0
   main=$(git -C "$clone" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); main=${main%/.git}
   while IFS= read -r p; do paths+=("$p"); done < <(git -C "$clone" ls-tree --name-only "$sha" -- "${TOOLS_SHELL[@]}" 2>/dev/null)
-  if ! git -C "$clone" archive "$sha" -- "${paths[@]}" 9>&- | tar -x -C "$to" 9>&-; then TOOLS_SHELL_WHY="could not be copied"
+  if ! tools_files "$clone" "$sha" "$to" "${paths[@]}"; then TOOLS_SHELL_WHY="could not be copied"
   elif tools_shell_passes "$to"; then printf '%s\n' "$main" > "$to/main-checkout"; return 0
   fi
   # the last good build's scripts go on, where they pass beside this one's guard: a wait or a watchdog names them by `good/scripts/`
