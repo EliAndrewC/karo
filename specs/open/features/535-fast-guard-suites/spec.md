@@ -117,3 +117,4 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
 - 2026-12-31, round 1: CHANGES REQUIRED, 4 items (suite run owed at hand-in; listed suite held to time; S3317 stays apart; the figures' window put right), applied.
 - 2026-12-31, round 2: FAITHFUL.
 - 2026-12-31, plan 1, round 1: CHANGES REQUIRED, 4 items (last green runs always kept; a suite's case files owe its run; three tasks name the feature; who first makes the list), applied.
+- 2026-12-31, plan 1, round 2: FAITHFUL. 1 item left (S2050's `waits-on: S3299` field): its file is outside this feature, so the session writes it.
