@@ -1,27 +1,6 @@
 <!-- Part 1 of feature 532-factory-own-project's plan.md, its head's oldest decisions, whole and in order (477 T384); plan.md lists every part -->
 
-### D7 A project's settings are a folder, a file for each kind (T10, T20 to T27, T31, T35; FR-016)
-
-`.settings/project/` in the project's own tree: `names.toml` for its folders, names, words and limits, then a file for each kind of thing it hands
-over. One reader gives them, from the tree the command works in and when it runs, as D2 has it for the lists. A file for each kind lets several
-builders fill them at once. Turned down: one file, which T21 to T27 would all edit.
-
-<!-- plan-archive: T20 to T60 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->
-### D9 Which project is told by the tree, and two kinds of state are kept apart (T12, T31 to T34, T42; FR-021 to FR-026)
-
-- A command run in a tree is for the project whose repository that tree belongs to. Where there is no tree, as in the scheduler, the project comes
-  from the list of projects in `karo`'s settings. A task id without a project means the tree's; across projects it is written with its project.
-- What is one project's (branches, queue, promotion, logs) stays in its own git directory, as now. What is the container's (compile slots, token
-  budget, the running build) stands outside every project, once.
-- The running build is one that `karo`'s own promotion passed. One command moves it, forward or back, and nothing else does.
-- A free builder goes to the project with fewer at work, or to the other where that one has nothing ready (a choice, in the spec's Choices).
-
-Until the move, this repository is the project `karo`, maps included. The move needs the least of this: the path of a project (T42), and
-the running build (T33), which the map project's own small Makefile and hook settings start, since `karo`'s leave with it; T48 to T53 follow it (Q15). Before S2837 a hand-in
-from a tree without `scripts/gates/builder-green.sh` was asked for no green, and that script leaves too, so S2837 made the running build ask for it itself, before the move. `karo` and the maps are then
-worked in turns, as T42's setting says, until T31 works both at once and T32 keeps their promotions apart.
-
-<!-- plan-archive: T14 to T28 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
+<!-- plan-archive: T10 to T42 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
 ### D12 Python is proved by a sample that a command can make again (T13, T35 to T37, T54 to T59; FR-027, FR-028)
 
 The sample's files stand in `tests/sample-project/`, and a command makes its repository in the container, with a bare one as its origin, so a

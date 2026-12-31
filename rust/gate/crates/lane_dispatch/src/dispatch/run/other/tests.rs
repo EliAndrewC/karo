@@ -1,0 +1,343 @@
+// The other project's starts, its command a script that takes one more tree of its pool and says so.
+
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+use karo_lane::pair;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
+
+use super::super::several::{fill, Filled, NO_PICK};
+use super::super::tests::run_list;
+use super::{started, Other};
+use crate::dispatch::builder::SHELL;
+use crate::log;
+
+const NOW: &str = "2026-12-31T05:00:00Z";
+
+struct Two {
+    dir: TempDir,
+    f: PathBuf,
+    o: PathBuf,
+}
+
+fn pool(common: &Path, held: usize) {
+    let trees: Vec<Tree> = (1..=6)
+        .map(|n| Tree {
+            tree: common.with_file_name(format!("b{n}")),
+            feature: if n <= held { "900" } else { "" }.to_owned(),
+            tasks: (n <= held).then(|| format!("T{n}")).into_iter().collect(),
+            since: String::new(),
+        })
+        .collect();
+    builder_pool::write(common, &trees).unwrap();
+}
+
+// The factory with `held.0` builders at work and the other project with `held.1`, `count` allowed for both and no light one.
+fn two(tag: &str, held: (usize, usize), count: usize) -> Two {
+    let dir = TempDir::new(tag);
+    let put = |at: &str, text: &str| {
+        let at = dir.path().join(at);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    let row = |n: &str| {
+        let at = dir.path().join(n);
+        format!(
+            "[projects.{n}]\npath = \"{}\"\nfolder = \"{n}\"\n",
+            at.display()
+        )
+    };
+    let list = format!(
+        "shared = \"/host\"\nfactory = \"f\"\nother = \"o\"\n{}{}",
+        row("f"),
+        row("o")
+    );
+    put("f/.settings/project/projects.toml", &list);
+    put(
+        "f/.settings/switches.toml",
+        &format!("[builders]\nstate = \"{count}\"\n[builders-light]\nstate = \"0\"\n"),
+    );
+    let [f, o] = ["f", "o"].map(|n| dir.path().join(n).join(".git"));
+    for common in [&f, &o] {
+        let home = karo_text::layout::Layout::from_common(common).coordinator();
+        std::fs::create_dir_all(home).unwrap();
+        std::fs::create_dir_all(common).unwrap();
+    }
+    run_list(&f, &["900 T1"], "2026-12-31T04:00:00Z");
+    pool(&f, held.0);
+    // the registry with each number of trees held, which the script puts in place
+    for n in 0..=6 {
+        pool(&o, n);
+        let was = o.join(builder_pool::FILE);
+        std::fs::copy(was, dir.path().join(format!("held-{n}"))).unwrap();
+    }
+    pool(&o, held.1);
+    Two { dir, f, o }
+}
+
+// The factory's records with 4 builders and `count` light ones.
+fn lights(w: &Two, count: usize) {
+    let at = w.dir.path().join("f/.settings/switches.toml");
+    let set = format!("[builders]\nstate = \"4\"\n[builders-light]\nstate = \"{count}\"\n");
+    std::fs::write(at, set).unwrap();
+}
+
+impl Two {
+    // The program run in the shell's place: each run is noted, then `does`.
+    fn script(&self, does: &str) -> String {
+        let at = self.dir.path().join("sh");
+        let text = format!(
+            "#!/bin/sh\necho \"$PWD $2 $LANE_RUN_UNDER_WAY\" >> {}/asked\n{does}\n",
+            self.dir.path().display()
+        );
+        karo_gate_core::write_executable(&at, &text);
+        at.to_string_lossy().into_owned()
+    }
+
+    // The words that take one more tree for the other project.
+    fn takes(&self) -> String {
+        let d = self.dir.path().display();
+        let at = self.o.join(builder_pool::FILE);
+        let at = at.display();
+        format!("n=$(wc -l < {d}/asked); n=$((n + 0)); cp {d}/held-$n {d}/next; mv {d}/next {at}; echo 'run-handout: started 1: no more'")
+    }
+
+    fn asked(&self) -> Vec<String> {
+        let text = std::fs::read_to_string(self.dir.path().join("asked")).unwrap_or_default();
+        text.lines().map(str::to_owned).collect()
+    }
+
+    fn at_work(&self) -> usize {
+        super::at_work_in(&self.o)
+    }
+
+    // One sweep at `now`, the factory's own queue giving what `pick` gives.
+    fn sweep(&self, does: &str, now: &str, pick: super::super::Picker<'_>) -> Filled {
+        let sh = self.script(does);
+        let env = move |k: &str| (k == SHELL).then(|| sh.clone());
+        let pair = pair::of(&self.f);
+        let other = Other::of(&self.f, pair, &env, (now, 60.0), &|| false);
+        assert!(other.is_some());
+        fill(&self.f, &env, (now, 60.0), pick, (9, other))
+    }
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches places left empty while the other project has work, and builders past the one count of both.
+#[test]
+fn a_factory_with_nothing_ready_gives_its_places_to_the_other_project_up_to_the_one_count() {
+    let w = two("other-fills", (2, 0), 4);
+    let got = w.sweep(&w.takes(), NOW, &|_| None);
+    assert_eq!((w.at_work(), got.why.as_str()), (2, NO_PICK));
+    let asked = w.asked();
+    let home = karo_text::layout::Layout::from_common(&w.o).coordinator();
+    assert_eq!(asked.len(), 2);
+    assert!(
+        asked[0].starts_with(&format!("{} make ", home.display()))
+            && asked[0].contains(" run-handout 0")
+    );
+    // what each printed is cleared away
+    let left = std::fs::read_dir(w.f.join(log::DIR)).unwrap();
+    assert!(!left
+        .flatten()
+        .any(|f| f.path().extension().is_some_and(|e| e == "out")));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches the factory filling every place while the other project, with fewer at work, has tasks ready.
+#[test]
+fn a_free_place_goes_first_to_the_project_with_fewer_at_work() {
+    let w = two("other-turn", (2, 0), 6);
+    let seen = Mutex::new(Vec::new());
+    let _ = w.sweep(&w.takes(), NOW, &|_| {
+        seen.lock().unwrap().push(w.at_work());
+        None
+    });
+    // the factory is asked once the two are level, at the tie
+    assert_eq!(seen.lock().unwrap().first(), Some(&2));
+    let level = two("other-tie", (1, 1), 6);
+    let other = Other::of(
+        &level.f,
+        pair::of(&level.f),
+        &|_| Some("sh".to_owned()),
+        (NOW, 60.0),
+        &|| false,
+    );
+    assert!(!other.unwrap().first());
+    // and it is the factory's sweep alone that starts both
+    let pair = pair::of(&level.f);
+    let theirs = Other::of(
+        &level.o,
+        pair,
+        &|_| Some("sh".to_owned()),
+        (NOW, 60.0),
+        &|| false,
+    );
+    assert!(theirs.is_none());
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches the other project's whole queue ranked at every poll, and one with nothing ready holding the factory's own picks.
+#[test]
+fn a_project_with_nothing_ready_is_left_alone_a_while_and_the_factory_picks_on() {
+    let w = two("other-dry", (2, 0), 4);
+    let picks = Mutex::new(0);
+    let pick = |_: &[String]| {
+        *picks.lock().unwrap() += 1;
+        None
+    };
+    let none = "echo 'run-handout: started 0: no pick'";
+    let _ = w.sweep(none, NOW, &pick);
+    let _ = w.sweep(none, "2026-12-31T05:00:30Z", &pick);
+    assert_eq!((w.asked().len(), *picks.lock().unwrap()), (1, 2));
+    let _ = w.sweep(none, "2026-12-31T05:01:01Z", &pick);
+    assert_eq!(w.asked().len(), 2);
+    // a full count asks nothing
+    pool(&w.f, 4);
+    let _ = w.sweep(none, "2026-12-31T05:05:00Z", &pick);
+    assert_eq!(w.asked().len(), 2);
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a running build with no such command, or a broken one, leaving the other project's queue standing with nobody told.
+#[test]
+fn a_command_that_gives_no_answer_is_said_once() {
+    let w = two("other-mute", (1, 0), 4);
+    for now in [NOW, "2026-12-31T05:02:00Z"] {
+        let _ = w.sweep("echo 'make: no rule'; exit 2", now, &|_| None);
+    }
+    let lines = log::read(&w.f);
+    let said: Vec<_> = lines.iter().filter_map(|l| l["line"].as_str()).collect();
+    assert_eq!((w.asked().len(), said.len()), (2, 1));
+    assert!(said[0].contains("other project worked, o") && said[0].contains("make: no rule"));
+    // nor is one whose shell does not start
+    let env = |k: &str| (k == SHELL).then(|| "/nowhere/sh".to_owned());
+    let mut other = Other::of(
+        &w.f,
+        pair::of(&w.f),
+        &env,
+        ("2026-12-31T05:09:00Z", 60.0),
+        &|| false,
+    )
+    .unwrap();
+    assert!(!other.start(0) && other.under_way() == 0);
+    assert_eq!(started("run-handout: started 2: x\nlane: up\n"), Some(2));
+    assert_eq!(
+        [started(""), started("run-handout: started x")],
+        [None, None]
+    );
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches the command answering in words its asker does not read, in a project whose runner starts no builders.
+#[test]
+fn the_command_says_how_many_it_started_and_why_no_more() {
+    let dir = TempDir::new("other-one");
+    let common = dir.path().join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let said = super::one(&common, &|_| None, NOW);
+    assert_eq!(started(&said), Some(0));
+    assert!(said.contains("run-dispatch"), "{said}");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a start that hangs in the other project holding the factory's own starts for good.
+#[test]
+fn a_start_past_its_time_is_ended() {
+    let w = two("other-hung", (1, 0), 4);
+    let sh = w.script("exec sleep 60");
+    let env = |k: &str| (k == SHELL).then(|| sh.clone());
+    let mut other = Other::of(&w.f, pair::of(&w.f), &env, (NOW, 60.0), &|| false).unwrap();
+    let mut start = other.asked(0, false).unwrap();
+    let pid = start.child.id();
+    let past = super::START_S + std::time::Duration::from_secs(1);
+    start.began = start.began.checked_sub(past).unwrap();
+    other.starts.push(start);
+    other.wait();
+    assert!(!Path::new(&format!("/proc/{pid}")).exists() && other.under_way() == 0);
+    // a runner that stops asks for no more
+    let stops = Other::of(
+        &w.f,
+        pair::of(&w.f),
+        &env,
+        ("2026-12-31T05:09:00Z", 60.0),
+        &|| true,
+    );
+    assert!(!stops.unwrap().start(0));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a pause of the factory's pool leaving the other project's builders to start, in the places the factory frees.
+#[test]
+fn a_pause_of_the_factory_s_pool_holds_the_other_project_s_starts() {
+    let w = two("other-paused", (2, 0), 4);
+    let pause = karo_lane::pool_hold::Pause {
+        start: Vec::new(),
+        reason: "the GM stopped the run".to_owned(),
+        utc: NOW.to_owned(),
+        soft_cap: None,
+    };
+    karo_lane::pool_hold::pause_as(&w.f, &pause).unwrap();
+    let sh = w.script(&w.takes());
+    let env = |k: &str| (k == SHELL).then(|| sh.clone());
+    let mut other = Other::of(&w.f, pair::of(&w.f), &env, (NOW, 60.0), &|| false).unwrap();
+    assert!(!other.start(0) && w.asked().is_empty());
+    // lifted, the same place is filled
+    let _ = karo_lane::pool_hold::resume(&w.f);
+    assert!(other.start(0));
+    other.wait();
+    assert_eq!((w.asked().len(), w.at_work()), (1, 1));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches the other project's light tasks left waiting for a Rust place of the factory's while light places stand empty.
+#[test]
+fn a_light_place_is_offered_to_the_other_project_while_every_rust_place_is_full() {
+    let w = two("other-light", (4, 0), 4);
+    lights(&w, 1);
+    let light = Tree {
+        tree: w.dir.path().join("o/.worktrees/light1"),
+        feature: "900".to_owned(),
+        tasks: vec!["T9".to_owned()],
+        since: String::new(),
+    };
+    let next = w.dir.path().join("lit");
+    std::fs::create_dir_all(&next).unwrap();
+    builder_pool::write(&next, &[light]).unwrap();
+    let does = format!(
+        "mv {} {}; echo 'run-handout: started 1: no more'",
+        next.join(builder_pool::FILE).display(),
+        w.o.join(builder_pool::FILE).display()
+    );
+    let _ = w.sweep(&does, NOW, &|_| None);
+    // the one light place is taken, and nothing more asked
+    assert_eq!((w.asked().len(), w.at_work()), (1, 0));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches the other project, asked for a light place and having none ready, passed over when a Rust place frees a moment later.
+#[test]
+fn an_empty_answer_for_a_light_place_leaves_the_next_rust_place_to_be_offered() {
+    let w = two("other-rest", (4, 0), 4);
+    lights(&w, 1);
+    let sh = w.script("echo 'run-handout: started 0: no pick'");
+    let env = |k: &str| (k == SHELL).then(|| sh.clone());
+    // the factory's builders at work, the time, and how often the other project has been asked by then
+    let asks = [
+        (4, "00", 1),
+        (4, "10", 1),
+        (3, "20", 2),
+        (3, "30", 2),
+        (4, "40", 2),
+    ];
+    for (held, secs, asked) in asks {
+        pool(&w.f, held);
+        let now = format!("2026-12-31T05:00:{secs}Z");
+        let mut other =
+            Other::of(&w.f, pair::of(&w.f), &env, (now.as_str(), 60.0), &|| false).unwrap();
+        assert!(!other.start(0));
+        other.wait();
+        assert_eq!(w.asked().len(), asked, "{now}");
+    }
+}

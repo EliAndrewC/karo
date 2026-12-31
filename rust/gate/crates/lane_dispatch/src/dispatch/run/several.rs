@@ -15,6 +15,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use super::other::{self, Other};
 use super::{heads, held_back, next, places, room_for, Env, DISPATCHED};
 use crate::log;
 
@@ -103,19 +104,23 @@ pub fn dispatch_all(
     pick: Picker<'_>,
     most: usize,
 ) -> Vec<Value> {
-    fill(common, env, at, pick, most).made
+    fill(common, env, at, pick, (most, None)).made
 }
 
-// [`dispatch_all`] with why it began no more.
+// [`dispatch_all`] with why it began no more. A place goes to the `other` project worked beside this one, where there is one, when that has
+// fewer builders at work, or where nothing is picked here ([`super::other`]).
 #[must_use]
 pub fn fill(
     common: &Path,
     env: Env<'_>,
     (now, retry_s): (&str, f64),
     pick: Picker<'_>,
-    most: usize,
+    (most, mut other): (usize, Option<Other<'_>>),
 ) -> Filled {
     let mut why = USED_UP;
+    // the starts under way in the project whose scheduler asked for this one
+    let beside = env(other::UNDER_WAY).and_then(|n| n.parse::<usize>().ok());
+    let beside = beside.unwrap_or(0);
     let mut open = 0;
     let Some(run) = karo_lane::pool_hold::run::dispatching(common) else {
         let (made, why) = (Vec::new(), NO_PICK.to_owned());
@@ -137,15 +142,24 @@ pub fn fill(
             if under.refused.is_some() {
                 break;
             }
-            if !room_for(common, env, under.names.len() + 1) {
+            let theirs = other.as_ref().map_or(0, Other::under_way);
+            if !room_for(common, env, under.names.len() + theirs + beside + 1) {
                 why = NO_MEMORY;
                 break;
+            }
+            if let Some(o) = other.as_mut().filter(|o| o.first()) {
+                if o.start(under.names.len()) {
+                    continue;
+                }
             }
             let mut back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
             back.extend(under.names.iter().cloned());
             // counted before the pick, so that a place freed since is not said to be one it found no task for
             open = places::open(common);
             let Some(picked) = pick(&back) else {
+                if other.as_mut().is_some_and(|o| o.start(under.names.len())) {
+                    continue;
+                }
                 why = NO_PICK;
                 break;
             };
@@ -162,6 +176,7 @@ pub fn fill(
         while !under.names.is_empty() {
             ends.iter().take(1).for_each(|end| under.settle(end));
         }
+        other.iter_mut().for_each(Other::wait);
     });
     let why = under.refused.unwrap_or_else(|| why.to_owned());
     Filled {

@@ -75,6 +75,11 @@ restart-override: ## [project] RESTART A RUN-LIST TASK OVER ITS RESTART REVIEW (
 builders-start: ## [project] START BUILDERS ON THE TASKS NAMED, NOW (S2203): each briefed and launched by the runner's own way, with no gap between two starts, and followed to its end by the runner; as many go on at once as memory has room for; the scheduling policy's pick is not asked, REASON= saying why in the lane's log, and every other refusal of a brief stands and is said; ACCOUNT= puts these builders and their resumes on that account, whatever builder-account says   TASKS="standalone S1 S2 531 T03" REASON="<why these, now>" [ACCOUNT=inherit|julie|eli] [KIND=fix|measurement|build-half|closing-half]
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane builders-start
 
+.PHONY: run-handout
+# PROCESS: POOL_TREES_KEPT_BUSY.two_projects_one_scheduler
+run-handout:    ## [project] ONE BUILDER OF THIS PROJECT STARTED (532 T31), as the factory's runner asks it in the other project worked: the first task of its queue that is ready, where the one builder count of both and memory leave a place; it says how many it started and why no more, and starts the project's runner, which reads the builder's end
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane run-handout
+
 run-stop:       ## [project] STOP THE RUNNER'S BUILDER OF A RUN-LIST TASK (feature 494 T49): its task held for REASON until what ON= or UNTIL= names (make pool-hold's hold), its processes ended, the stop logged as the session's (the runner wakes no one for it, never resumes it and counts no attempt to a restart review), and its tree freed where git status lists no change, else left held with the command that frees it; refused, nothing written, where no run-list builder of the task is at work, its hand-in is under way or its tree is no longer its task's   T=<task, or its repair's r<n>> F=<feature> REASON="<why it is stopped>" ON="<conditions>" | UNTIL=<UTC time>
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane run-stop
 

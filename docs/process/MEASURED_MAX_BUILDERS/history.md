@@ -216,3 +216,10 @@
 - **Rejected**: the first quiet stretch alone, 17 minutes: too few runs of most steps.
 - **Reopens**: a step mended since 2026-12-29, or ten hand-ins at a load under 8.
 - **Measurements**: `measurements/2026-12-30/s2564-quiet-processor-time/results.md`.
+
+## One builder count for two projects worked at once (2026-12-31, F532.T31, `count_recorded`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: each project's record gave a count of its own, twice the builders in one container.
+- **Taken**: the factory's record counts for both, each project given what the other's builders at work leave.
+- **Rejected**: a share fixed for each: a place would stand empty while the other project has work ready.
+- **Reopens**: builders of both past the recorded count.

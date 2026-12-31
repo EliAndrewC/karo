@@ -99,7 +99,7 @@ fn start(
     let mut made = Vec::new();
     loop {
         let before = left.borrow().len();
-        let filled = several::fill(common, env, (now, 0.0), &pick, before);
+        let filled = several::fill(common, env, (now, 0.0), &pick, (before, None));
         made.extend(filled.made);
         let after = left.borrow().len();
         if after == 0 || after == before {

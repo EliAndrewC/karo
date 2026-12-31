@@ -64,6 +64,9 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   has room and several at once, promotion's red repairs, stopped tasks (looked for at each pick; one whose brief's runner was killed waits out
   no grace), then the run list, else the ranking, a pass's picks and notices from one ranking. Apart from the picks, once
   a minute, it says the landing and starts a session in each free research place, unfiled work first, then a reply to an issue. A brief refused for its task alone (closed, or refused whatever the time) stops no other start; any other refusal ends the pass.
+- `two_projects_one_scheduler`: where `other` of `.settings/project/projects.toml` names a project, the factory's runner starts the builders
+  of both: a free place goes to the one with fewer at work, the factory at a tie, or to the other where that one has nothing ready. The
+  builder count, the light count, the account and a key's budget are one for both, and a pause of the factory's pool holds both. Repairs of a red promotion stay each project's own.
 - `named_started_together`: `make builders-start TASKS= REASON=` starts builders on the tasks the session names, the runner's own way, with no
   gap between two starts and as many under way as memory has room for; one refused is said and stops no other. The runner then ends and resumes them.
   Each line of the pool's log is written whole, in one call.

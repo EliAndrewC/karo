@@ -195,6 +195,7 @@ fn no_pool_no_free_tree_and_no_task_to_offer_are_not_idle() {
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
 }
 
+mod both;
 mod kept;
 mod lapse;
 mod reads;

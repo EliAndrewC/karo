@@ -71,6 +71,16 @@ pub fn projects(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
         .map(|d| d.join("projects"))
 }
 
+// The launches recorded in the clone of `common`, and in the one beside it where two projects are worked: a key's budget is one for both.
+// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`
+pub(super) fn launches(common: &Path, pair: Option<&karo_lane::pair::Pair>) -> String {
+    let of = |common: &Path| {
+        std::fs::read_to_string(karo_lane_facts::launched::path(common)).unwrap_or_default()
+    };
+    let beside = pair.map_or_else(String::new, |p| of(p.beside(common)));
+    format!("{}\n{beside}", of(common))
+}
+
 // What this month so far was spent by `account`'s builders in the clone of `common`, `month` (`YYYY-MM`) the launches counted; nothing where
 // `projects` is unknown.
 #[must_use]
@@ -79,7 +89,7 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
     let Some(projects) = projects else {
         return spent;
     };
-    let text = std::fs::read_to_string(karo_lane_facts::launched::path(common)).unwrap_or_default();
+    let text = launches(common, karo_lane::pair::of(common).as_ref());
     let cache_file = karo_lane_facts::launched::path(common).with_file_name(CACHE);
     let mut cache: Map<String, Value> = std::fs::read_to_string(&cache_file)
         .ok()

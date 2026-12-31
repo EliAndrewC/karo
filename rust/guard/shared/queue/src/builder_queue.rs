@@ -123,14 +123,38 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
 // the count the clone's sampler stepped to while another container is busy (`karo_lane::builder_auto`), never raised past it; the
 // pool's cap and the sweep's warm trees read [`recorded`] unlowered. It reads the record alone, never the environment: a variable one
 // shell exported ran 15 builders past a recorded 6.
+//
+// WHERE TWO PROJECTS ARE WORKED (`karo_lane::pair`) the count is one for both, the factory's, and what it gives here is the part of it the
+// other project's builders at work leave: each reader sets its own trees against it.
 // PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 // PROCESS: MEASURED_MAX_BUILDERS.filled_to_count
 #[must_use]
 pub fn builders(at: Option<&Path>) -> usize {
-    let stepped = at
-        .and_then(karo_text::layout::common_dir)
-        .and_then(|c| karo_lane::builder_auto::read(&c));
-    karo_lane::builder_auto::within(recorded(at, BUILDERS), stepped)
+    let common = at.and_then(karo_text::layout::common_dir);
+    let pair = common.as_deref().and_then(karo_lane::pair::of);
+    builders_in(at, common.as_deref(), pair.as_ref())
+}
+
+// [`builders`] of the clone of `common` with the pair of projects it is one of given.
+// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`
+fn builders_in(at: Option<&Path>, common: Option<&Path>, pair: Option<&Pair>) -> usize {
+    let settled = |at: Option<&Path>, common: Option<&Path>| {
+        let stepped = common.and_then(karo_lane::builder_auto::read);
+        karo_lane::builder_auto::within(recorded(at, BUILDERS), stepped)
+    };
+    let (Some(common), Some(pair)) = (common, pair) else {
+        return settled(at, common);
+    };
+    let factory = karo_lane_facts::knobs::clone_of(&pair.factory);
+    let beside = at_work_in(pair.beside(common));
+    settled(Some(&factory), Some(&pair.factory)).saturating_sub(beside)
+}
+
+// How many builders are at work in the project of `common`, as its own count reads them ([`at_work`]).
+#[must_use]
+pub fn at_work_in(common: &Path) -> usize {
+    let read = karo_lane::lane_wake::Reading::new(common.to_path_buf());
+    at_work(&read, &karo_text::builder_pool::read(common))
 }
 
 // A pool tree standing idle: the tree (an empty path where the pool would make a new one), the repair that would fill it and its
@@ -183,6 +207,8 @@ pub(crate) fn common_of(clone: &Path) -> PathBuf {
         }
     })
 }
+
+use karo_lane::pair::Pair;
 
 mod idle;
 pub mod light;

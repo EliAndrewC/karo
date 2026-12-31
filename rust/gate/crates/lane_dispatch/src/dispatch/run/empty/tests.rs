@@ -81,7 +81,7 @@ fn a_place_freed_after_the_last_pick_is_not_said_to_have_no_task() {
             pool(&common, 3, after);
             None
         };
-        let filled = fill(&common, &|_| None, (NOW, 60.0), &pick, 1);
+        let filled = fill(&common, &|_| None, (NOW, 60.0), &pick, (1, None));
         assert_eq!((filled.why.as_str(), filled.open), (NO_PICK, 3 - held));
         let made = said(&common, NOW, (&filled.why, filled.open), false).remove(0);
         let why = made["why"].as_str().unwrap().to_owned();
@@ -102,7 +102,7 @@ fn a_sweep_s_fill_says_why_it_began_no_more() {
             back.is_empty()
                 .then(|| ("900 T1".to_owned(), cmd.to_owned()))
         };
-        fill(&common, env, (NOW, 60.0), &pick, most).why
+        fill(&common, env, (NOW, 60.0), &pick, (most, None)).why
     };
     // a start asks for its program first, on its own thread, which then has the described git the held-back heads are read from
     let share = t.sharing();

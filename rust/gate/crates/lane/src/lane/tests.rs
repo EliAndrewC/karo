@@ -615,6 +615,24 @@ fn the_restart_override_and_the_restart_reviews_are_asked_of_the_clone() {
     assert!(r.stderr.starts_with("work-price: "), "{}", r.stderr);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a builder of the other project worked left with no runner to read its end.
+#[test]
+fn a_start_asked_by_the_scheduler_is_answered_and_its_runner_seen_to() {
+    let dir = repo("lane-run-handout");
+    let common = dir.path().join(".git");
+    let r = ask(&["run-handout"], dir.path());
+    let answered = r.stdout.starts_with("run-handout: started 0: ");
+    let held = answered && r.code == 0 && r.stderr.is_empty();
+    assert!(held, "{} {}", r.stdout, r.stderr);
+    let begun = json!({"move": crate::dispatch::run::DISPATCHED, "task": "900 T01", "agent_log": "/nowhere"});
+    log::append(&common, "2026-12-31T05:00:00Z", crate::moves::MOVE, &begun).unwrap();
+    let r = ask(&["run-handout"], dir.path());
+    assert!(r.stdout.starts_with("run-handout: started 0: ") && r.code == 0);
+    // the start of the runner is tried, and here there is no program for it
+    assert!(!r.stderr.is_empty());
+}
+
 // Under the staged tiers the tools follow `develop`, read among the one listing's refs.
 #[test]
 fn the_status_under_the_staged_tiers_reads_develop_s_tip_for_the_tools() {

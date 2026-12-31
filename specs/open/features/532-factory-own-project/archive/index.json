@@ -1,0 +1,22 @@
+{
+  "tasks": {
+    "plan-done.md": {
+      "T21": [
+        "plan-done/001-T21-T71.md"
+      ],
+      "T71": [
+        "plan-done/001-T21-T71.md"
+      ],
+      "T40": [
+        "plan-done/002-T40-T40.md"
+      ]
+    }
+  },
+  "parts": {
+    "plan-done.md": [
+      "plan-done/001-T21-T71.md",
+      "plan-done/002-T40-T40.md"
+    ]
+  },
+  "bound": 20000
+}

@@ -136,7 +136,10 @@ pub fn read_bar(common: &Path) -> Option<u64> {
 // # Errors
 // [`value`]'s: a record that does not read, or a word the setting does not take, is never read as the login.
 pub fn builder_account(common: &Path) -> Result<String, String> {
-    value(&clone_of(common), BUILDER_ACCOUNT)
+    value(
+        &crate::pair::set_in(common, BUILDER_ACCOUNT),
+        BUILDER_ACCOUNT,
+    )
 }
 
 // The record's heavy commands at once ([`RECORD_PLACES`]) in the repository holding `at`; its default as [`embed_places_at`]'s.
@@ -157,7 +160,7 @@ pub fn research_trees(common: &Path) -> usize {
 // [`START_ROOM_MIB_UNREAD`] and [`START_STALL_PCT_UNREAD`].
 #[must_use]
 pub fn start_room(common: &Path) -> (u64, u32) {
-    let read = |name: &str| value(&clone_of(common), name).ok();
+    let read = |name: &str| value(&crate::pair::set_in(common, name), name).ok();
     (
         read(START_ROOM_MIB)
             .and_then(|v| v.parse().ok())
@@ -178,7 +181,7 @@ pub fn runner_dispatches(common: &Path) -> bool {
 }
 
 // The main checkout the running tools serve: a kept build records it in `main-checkout`, beside its programs.
-fn serving() -> Option<PathBuf> {
+pub(crate) fn serving() -> Option<PathBuf> {
     served_by(&std::env::current_exe().ok()?)
 }
 
@@ -203,10 +206,10 @@ fn dispatches_under(common: &Path, factory: Option<&Path>) -> bool {
 }
 
 // Whether the lane's runner briefs and starts the run list's next task itself ([`RUN_DISPATCH`] `runner`); a record that does not
-// read is the session's dispatch, the default.
+// read is the session's dispatch, the default. The other project worked takes the factory's where its record names none.
 #[must_use]
 pub fn run_dispatches(common: &Path) -> bool {
-    value(&clone_of(common), RUN_DISPATCH).is_ok_and(|v| v == "runner")
+    value(&crate::pair::set_in(common, RUN_DISPATCH), RUN_DISPATCH).is_ok_and(|v| v == "runner")
 }
 
 // Whether the lane's runner restarts the coordinating session onto an update ([`SESSION_RESTART`] `on`); a record that does not
@@ -252,11 +255,21 @@ pub fn builders_at(at: &Path) -> Option<usize> {
 
 // The light builders at once ([`BUILDERS_LIGHT`]) in the clone whose git common directory is `common`; its default,
 // `builder_pool::LIGHT`, where the record does not read. The sampler's stepped count does not lower it: a light builder compiles
-// nothing, which is what the sampler steps the Rust count for.
+// nothing, which is what the sampler steps the Rust count for. Where two projects are worked it is one count for both, as the builders' is.
 // PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 #[must_use]
 pub fn lights(common: &Path) -> usize {
-    count(common, BUILDERS_LIGHT, karo_text::builder_pool::LIGHT)
+    lights_in(common, crate::pair::of(common).as_ref())
+}
+
+// [`lights`] with the pair of projects `common` is one of given: the factory's count, less the light trees held in the one beside.
+pub(crate) fn lights_in(common: &Path, pair: Option<&crate::pair::Pair>) -> usize {
+    let held = pair.map_or(0, |p| {
+        let beside = karo_text::builder_pool::read(p.beside(common));
+        beside.iter().filter(|t| t.light() && !t.free()).count()
+    });
+    let set = pair.map_or(common, |p| &p.factory);
+    count(set, BUILDERS_LIGHT, karo_text::builder_pool::LIGHT).saturating_sub(held)
 }
 
 // [`lights`] in the clone holding `at`, any tree of it; the default where `at` is in no git tree.

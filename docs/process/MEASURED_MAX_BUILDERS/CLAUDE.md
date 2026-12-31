@@ -2,6 +2,7 @@ The number of builders at once is a recorded setting, moved on what the machine 
 
 - `count_recorded`: the builder count is the setting `builders`, 4 where none is recorded (a GUESS). Every reader takes it from the
   record; no environment variable stands over it. To change it: `make builders-set N=<count> REASON="<why>"`.
+  Where two projects are worked it is the factory's record, for both (`POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`).
   A count the measurements support is set without asking the GM. A new count is judged on the tasks landed an hour, read by kind of task
   (`SETTING_CHANGED_WITHOUT_TASK.judged_by_kind`; its sheet, `.settings/sheets/builders.md`): a total that holds while compiled tasks
   fall is told as a squeeze. How fast it is raised: `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`. No wait sends a count back, nor a kill by the memory guard: what grew is found and mended, the count kept up.

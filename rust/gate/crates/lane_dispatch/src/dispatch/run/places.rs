@@ -36,6 +36,12 @@ pub(super) fn filled(read: &Reading, trees: &[Tree]) -> usize {
     karo_queue::builder_queue::at_work(read, &without(trees, &due)) + due.len()
 }
 
+// [`filled`] of the project of `common` as its registry stands.
+pub(super) fn at_work(common: &Path) -> usize {
+    let trees = karo_text::builder_pool::read(common);
+    filled(&Reading::new(common.to_path_buf()), &trees)
+}
+
 // How many of the builders' places under `common` stand open now; none in a clone whose pool never made a Rust tree, which has no
 // builder's place, as `fix_room` reads it.
 pub(super) fn open(common: &Path) -> usize {
@@ -45,6 +51,13 @@ pub(super) fn open(common: &Path) -> usize {
     }
     let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     builders.saturating_sub(filled(&Reading::new(common.to_path_buf()), &trees))
+}
+
+// How many of the light builders' places stand open to the project of `common`.
+pub(super) fn lights_open(common: &Path) -> usize {
+    let trees = karo_text::builder_pool::read(common);
+    let held = trees.iter().filter(|t| t.light() && !t.free()).count();
+    karo_lane::tiers::lights(common).saturating_sub(held)
 }
 
 // Whether the first of the stopped builders `rest` has a place at the recorded count, those of `beside` being started

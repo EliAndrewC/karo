@@ -248,6 +248,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("lane end", "lane-end"),
     ("lane run-stop", "run-stop"),
     ("lane builders-start", "builders-start"),
+    ("lane run-handout", "run-handout"),
     ("lane restart-override", "restart-override"),
     ("lane setting-filed", "tiers"),
     ("lane tiers set", "tiers"),

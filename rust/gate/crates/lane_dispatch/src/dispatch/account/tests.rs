@@ -495,3 +495,31 @@ fn of_two_transcripts_after_a_launch_the_first_begun_is_its() {
     let got = spend::transcript(t.path(), "/t", "2026-12-20T10:00:00Z");
     assert_eq!(got, Some(dir.join("early.jsonl")));
 }
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a key's budget given to each of two projects worked, twice what the key may spend.
+#[test]
+fn a_key_s_launches_are_read_in_both_projects_worked() {
+    let dir = karo_os::tempdir::TempDir::new("account-both");
+    let [factory, other] = ["f", "o"].map(|n| dir.path().join(n).join(".git"));
+    for common in [&factory, &other] {
+        let at = karo_lane_facts::launched::path(common);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, common.to_string_lossy().as_bytes()).unwrap();
+    }
+    let pair = karo_lane::pair::Pair {
+        factory: factory.clone(),
+        other: other.clone(),
+        name: "o".to_owned(),
+    };
+    let read = |common, pair| {
+        let text = spend::launches(common, pair);
+        let mut lines: Vec<_> = text.lines().map(std::path::PathBuf::from).collect();
+        lines.sort();
+        lines
+    };
+    let both = vec![factory.clone(), other.clone()];
+    assert_eq!(read(&factory, Some(&pair)), both);
+    assert_eq!(read(&other, Some(&pair)), both);
+    assert_eq!(read(&other, None), [other]);
+}

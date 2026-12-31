@@ -8,7 +8,7 @@
 // ranking, under a stand-in for a list (`karo_lane::pool_hold::run::dispatching`), save a research task, whose session is started in a
 // pages tree by the project's own program ([`crate::project_work`]). "The run list" below is either.
 //
-// WHICH RUNNER: promotion's ([`with_beside_as`]).
+// WHICH RUNNER: promotion's ([`with_beside_as`]). Where two projects are worked it is the factory's, for both ([`other`]).
 // Validation can be held or switched off for days, and starting builders is no part of putting work on main.
 //
 // NONE WITHOUT ROOM IN MEMORY ([`room`]): asked before each start, for it and every start under way beside it, whose builders the
@@ -578,12 +578,27 @@ pub fn handouts_until(
     now: &str,
     stopping: &dyn Fn() -> bool,
 ) -> Vec<Value> {
+    handed(common, env, now, stopping, None).0
+}
+
+// [`handouts_until`] with at most `bound` starts, and why it began no more: a sweep of one start is another project's scheduler's
+// ([`other::one`]), which sees to the next itself.
+fn handed(
+    common: &Path,
+    env: Env<'_>,
+    now: &str,
+    stopping: &dyn Fn() -> bool,
+    bound: Option<usize>,
+) -> (Vec<Value>, String) {
     // develop's shared tools that do not build open one repair, ahead of the picks below; a look that fails is made again next time
     let _ = tools_red::look(common, env, now);
     landing::designation_kept(common, env, now);
     let mut made = super::builder::tier::unheld(common, env);
     if !karo_lane::tiers::run_dispatches(common) {
-        return made;
+        return (
+            made,
+            "its runner starts no builders (run-dispatch)".to_owned(),
+        );
     }
     // the picks and the notices after them read one ranking: each notice that made its own held the next pass back by seconds
     let _one = policy::sweep::Sweep::begin();
@@ -593,7 +608,7 @@ pub fn handouts_until(
     let keyed = soft_cap::passes(common, env);
     if let Some(why) = karo_lane::lane_hold::winding(common) {
         made.extend(empty::said(common, now, (&why, 0), keyed));
-        return made;
+        return (made, why);
     }
     made.extend(room_said(common, env, now));
     let (began, swept) = (karo_os::iso::parse(now).unwrap_or(0.0), Instant::now());
@@ -601,6 +616,10 @@ pub fn handouts_until(
     let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     let most = karo_text::builder_pool::read(common).len().max(builders)
         + karo_lane::tiers::lights(common);
+    let pair = karo_lane::pair::of(common);
+    // a place the other project is to fill is one of the sweep's starts too
+    let theirs = pair.as_ref().map_or(0, |_| builders);
+    let other = other::Other::of(common, pair, env, (now, retry_s), stopping);
     let filled = several::fill(
         common,
         env,
@@ -616,11 +635,11 @@ pub fn handouts_until(
                 // a pick takes up to half a minute, and its brief as long again
                 .filter(|_| !stopping())
         },
-        most,
+        (bound.unwrap_or(most + theirs), other),
     );
     made.extend(filled.made);
     if stopping() {
-        return made;
+        return (made, filled.why);
     }
     // a listed or designated task the brief refuses as built, passed over by the walk, is said once
     made.extend(built::said(common, now, !made.is_empty()));
@@ -636,8 +655,10 @@ pub fn handouts_until(
     // a listed or designated task the ranking sets aside for its size, which no brief of the runner's reaches
     made.extend(sized::said(common, now, !made.is_empty()));
     // and the places still empty, with why the sweep began no more
-    made.extend(empty::said(common, now, (&filled.why, filled.open), keyed));
-    made
+    if bound.is_none() {
+        made.extend(empty::said(common, now, (&filled.why, filled.open), keyed));
+    }
+    (made, filled.why)
 }
 
 // The cgroup [`room`] reads in place of the container's own, named by a test alone.
@@ -765,6 +786,8 @@ pub mod resume;
 pub mod stopped;
 // the pool paused by the runner at the weekly soft cap
 pub mod soft_cap;
+// the other project worked, its builders started by the factory's runner
+pub mod other;
 // develop's shared tools that do not build, one repair opened
 pub mod tools_red;
 // the run list's landing said

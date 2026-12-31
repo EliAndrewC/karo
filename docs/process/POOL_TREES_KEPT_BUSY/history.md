@@ -133,3 +133,13 @@
   the designation taken in: only new ones were asked for.
 - **Measurements**: `measurements/2026-12-31/s3220-bugs-filed/results.md`.
 - **Reopens**: a critical bug filed under a designation and left outside it, or as many critical and major bugs finished as filed over three days.
+
+## Two projects worked at once by the factory's scheduler (2026-12-31, F532.T31, `two_projects_one_scheduler`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: each project's runner knew its own queue and count alone, so two could only be
+  worked in turns.
+- **Taken**: the factory's runner chooses the project for each free place and has the other's builder started by a command run there, since
+  a process reads a project's names and settings once, from its tree.
+- **Rejected**: each runner starting its own under a shared count: neither would know whether the other has work ready.
+- **Rejected**: the other project's queue read inside the factory's runner: it would be read by the factory's names and settings.
+- **Reopens**: builders of both past the one recorded count, or a place empty over 5 minutes (a GUESS) while the other project has work ready.

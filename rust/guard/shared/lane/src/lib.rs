@@ -13,6 +13,7 @@ pub mod lane_log;
 pub mod lane_wake;
 pub mod missed;
 pub mod owed_due;
+pub mod pair;
 pub mod piece;
 pub mod pool_hold;
 pub mod quiet_job;
