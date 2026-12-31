@@ -335,6 +335,10 @@
       "name": "S3356"
     },
     {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3380"
+    },
+    {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/results/2026-12-30T20-34-14Z/commands.txt",
       "name": "specs/closed/standalone-tasks/S3102.md"
     },
