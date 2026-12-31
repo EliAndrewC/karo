@@ -3,7 +3,6 @@
   "summary": "A test costs no more than its proof needs: a unit test of the Rust tooling hands its code values and starts no process",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "S2457", "rule": "slow_test_rewritten", "figures": {"works": {"by_hand": "the session: calls to the C library in one run of lane_tier's tests outside e2e, summed over the lines of shim.c of measurements/2026-12-28/lane-tier-in-memory/ preloaded into the built test program; 1,850,518 before the change and 1,608,987 after on 2026-12-30, above 1,750,000 is a miss", "no_command": "it runs a built test program under a preloaded counter, which no report does"}, "unbroken": {"by_hand": "the session: repairs in <git common dir>/karo-lane/repairs.jsonl since the landing for a change wrongly charged or spared by red/bisect/judged.rs, or for a fault let through because one tree of the git in memory lacked what another wrote, each read; 0 on 2026-12-30, above 0 is a miss", "no_command": "whether a charge was wrong is a judgment", "ongoing": true}, "used": {"by_hand": "the session: tests in rust/gate/crates/lane_tier/src/snapshot/red/bisect/judged/tests.rs, by grep -c '#\\[test\\]'; 9 on 2026-12-30, under 9 is a miss", "no_command": "one grep of one file"}}},
     {
       "kind": "event",
       "case": "over 5 e2e modules past the cap of 5 tests (a GUESS; 2 on 2026-12-25), or a census of the tests' times that finds a tenth of them at 100 ms or more (a GUESS)"
