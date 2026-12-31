@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: TASK_IS_ITS_OWN_FILE.purpose_asked -->"
     },
     {
+      "file": "docs/process/question-lists/types.md",
+      "citation": "A hook or a program that asks for a review, holds one back or reads its verdict is Review too, beside Hook or Check (S2689: missed again). <!-- PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at -->"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -308,6 +312,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/feature-work/part-1.md",
+    "docs/process/question-lists/types.md",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
@@ -464,6 +469,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1711"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1816"
     },
     {
@@ -513,6 +522,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S2665"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2689"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -841,6 +854,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2665"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S2689"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -2817,6 +2834,406 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
       "name": "530 T21"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1643"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1728"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1729"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1736"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1737"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1738"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1740"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1742"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1743"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1744"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1745"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1746"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1748"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1750"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1752"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1753"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1755"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1756"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1757"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1758"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1759"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1760"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1762"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1763"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1764"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1765"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1767"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1769"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1770"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1771"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1772"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1773"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1774"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1775"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1776"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1777"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1778"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1779"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1780"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1781"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1782"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1783"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1784"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1785"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1786"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1787"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1788"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1790"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1791"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1792"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1793"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1794"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1795"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1796"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1797"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1798"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1799"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1991a"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1992a"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S1994a"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2000"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2001"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2002"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2003"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2004"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2006"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2007"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2008"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2009"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2010"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2011"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2012"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2013"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2014"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2015"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2016"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2017"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2118a"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2286a"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2286b"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2288a"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "S2312a"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T100"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T101"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T102"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T103"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T104"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T105"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T106"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T107"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T108"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T109"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "503 T110"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-30-look-1798686323/rows.tsv",
+      "name": "525 T09"
     }
   ],
   "rules": [
@@ -2915,6 +3332,10 @@
     {
       "file": "docs/process/feature-work/part-1.md",
       "rule": "TASK_IS_ITS_OWN_FILE.purpose_asked"
+    },
+    {
+      "file": "docs/process/question-lists/types.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
