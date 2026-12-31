@@ -102,3 +102,15 @@
 - **Rejected**: `fix.md` changed inside this reading: a change to the rule's enforcement is judged by its own figures.
 - **Measurements**: `measurements/2026-12-30/S2697-called-done-under-load/results.md`.
 - **Reopens**: S2305 or S3051 found to have had a reading under load that its report did not name.
+
+## A fix of any size is asked for its reading under the load (2026-12-30, S3178, `load_kept_until_mended`)
+
+- **Weighed**: a further attempt after 530 T20, not enough because a question was missing: it was put on `aim.md`, which a small change is
+  not asked in full, and not on `fix.md`, which the card names. **The cause**: the ask stood on one page, and who mends a fault reads another.
+- **Taken**: FIX THE CAUSE in `docs/instructions/builder/fix.md` asks it of a fix of any size, and so of a promotion fix, which holds to that
+  part; question 9 of `docs/process/hand-edit-checklist.md` asks it of a hand fix, which had no word of it either. A reading that only use can
+  give is filed as a task and the report says so, so that the fix lands and is not called done.
+- **Rejected**: a builder held until the reading is taken: S3051's hooks and S2305's sweep can be read only once they are live.
+- **Rejected**: a forced race counted as a reading under load (S2949): the rule's words stand, and no fault came of it.
+- **Rejected**: a refusal by a tool: none can tell a fault that load brought out from another.
+- **Reopens**: a fix of a fault that load brought out, called done with neither a reading nor a task for one, by a builder who read `fix.md`.

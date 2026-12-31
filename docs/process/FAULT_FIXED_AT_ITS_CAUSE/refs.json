@@ -15,6 +15,10 @@
     },
     {
       "file": "docs/instructions/builder/fix.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why -->"
     },
     {
@@ -32,6 +36,10 @@
     {
       "file": "docs/process/hand-edit-checklist.md",
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
     },
     {
       "file": "docs/process/question-lists/aim.md",
@@ -84,6 +92,10 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "docs/instructions/builder/fix.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "docs/process/hand-edit-checklist.md"
     },
     {
@@ -109,6 +121,10 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "S2697"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "S2949"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
@@ -165,6 +181,22 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "docs/process/question-lists/checks.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "S2305"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "S2697"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "S3051"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "S3178"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
@@ -262,6 +294,10 @@
     },
     {
       "file": "docs/instructions/builder/fix.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why"
     },
     {
@@ -283,6 +319,10 @@
     {
       "file": "docs/process/hand-edit-checklist.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
     },
     {
       "file": "docs/process/question-lists/aim.md",
