@@ -1,5 +1,7 @@
 # Implementation Plan: the guard suites run only when they must, are held to a bar, and are made fast, dearest first
 
+**Price**: 4 to 6 points of the week, a rough guess, told 2026-12-31T16:23Z
+
 **Spec**: [spec.md](spec.md) | **Date**: 2026-12-31
 
 **Estimate**: 4 to 6 points of the week (GUESS; how it was reached is at the end)
