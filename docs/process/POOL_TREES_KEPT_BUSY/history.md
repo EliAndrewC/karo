@@ -178,3 +178,15 @@
   hear nothing. S2605's notice before a place stands empty goes at once as before.
 - **Measurements**: `measurements/2026-12-31/s3310-out-of-work/results.md`.
 - **Reopens**: a goal found unreached by the GM with nothing at work, or more than one wake with no builder started between.
+
+## The check of the goals is asked where the session starts the builders too (2026-12-31, S3320, `out_of_work_checked`)
+
+- **Weighed**: a further attempt after S3310, not enough because a case was left: its line came from the runner's sweep past the point where that
+  sweep turns back at `run-dispatch` = `session`. **The cause**: the ask was made part of starting builders, though the work runs out whoever starts them.
+- **Taken**: the runner, which sweeps at either setting, asks at both by one rule. At `session` it counts no held tree whose builder is gone,
+  since nobody there reads the ends of the runner's own; and a stopped task the session can brief again is work that can start.
+- **Rejected**: the goals named by the Stop hook: it speaks at a turn's end alone, and a session with nothing at work ends no turn; it would also need
+  the once-only memory a second time.
+- **Rejected**: the notices for the GM (`dry_list_said`, `designated_short_said`) at `session` too: they are about the runner's own starts.
+- **Measurements**: `measurements/2026-12-31/s3320-session-asked/twice.sh`.
+- **Reopens**: at `session`, the work run out for over 10 minutes with no `run-out` move, or more than one wake with no builder at work between.

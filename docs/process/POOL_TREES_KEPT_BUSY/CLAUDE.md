@@ -43,7 +43,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `out_of_work_checked`: when no builder is at work, nothing queued can start and promotion is empty, the session itself is woken once, and again
   only after a builder has worked since; and once when some places stand empty with nothing to start, again only after the work ran out whole and all were filled. The line names
   `docs/process/question-lists/out-of-work.md`: each goal the GM set, kept in their words by `make goals`, is held against what was done, and
-  `make goals ANSWER=` writes down what was found. Under a pause, a wind-down or `run-dispatch` at `session` it says nothing.
+  `make goals ANSWER=` writes down what was found. It says so whoever starts the builders (`run-dispatch`), and nothing under a pause or a wind-down.
 - `designated_short_said`: where fewer designated tasks can start than there are builders, the session is woken once a set of names, with the
   tasks that serve the goal and are not taken. Where the check of the goals (`out_of_work_checked`) is owed, it waits for the answer and ends with it;
   else it goes at once. A task done, or come in by itself, makes no new set.

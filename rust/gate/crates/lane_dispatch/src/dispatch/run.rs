@@ -548,7 +548,8 @@ pub fn ends_until(
 }
 
 // The handouts ([`with_beside`]'s second thread) at `now`. First, whatever `run-dispatch` says, the correctness tier's repairs that
-// memory held back are briefed (`super::builder::tier::unheld`), ahead of any pick. Then, where that knob is `runner`,
+// memory held back are briefed (`super::builder::tier::unheld`), ahead of any pick. At `session` the work run out is then said
+// ([`spent::by_session`]), and no more. Where that knob is `runner`,
 // the listed tasks are dispatched ([`dispatch_all`]). One whose builder's end is not read yet ([`open`]) is left to the [`ends`], which
 // may brief it again. The [`tells`] are made first, as a test asks them one after the other.
 #[must_use]
@@ -595,6 +596,12 @@ fn handed(
     landing::designation_kept(common, env, now);
     let mut made = super::builder::tier::unheld(common, env);
     if !karo_lane::tiers::run_dispatches(common) {
+        // the work runs out whoever starts the builders, and the session is asked of the GM's goals then
+        made.extend(spent::by_session(
+            common,
+            now,
+            soft_cap::passes(common, env),
+        ));
         return (
             made,
             "its runner starts no builders (run-dispatch)".to_owned(),

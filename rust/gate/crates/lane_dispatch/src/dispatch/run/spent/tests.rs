@@ -32,6 +32,7 @@ fn world(tag: &str) -> (Stand, PathBuf) {
     git(t.path(), &["commit", "-qm", "tasks"]);
     git(t.path(), &["branch", "-f", "staging"]);
     set(t.path(), BUILDER_COUNT, "2", BY).unwrap();
+    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     pool(&t, &common, 0);
     hold(&common);
     (t, common)
@@ -142,7 +143,6 @@ fn a_pause_a_promotion_or_a_sweep_that_did_not_look_says_nothing() {
 #[test]
 fn the_gm_hears_that_work_runs_short_once_the_goals_are_checked() {
     let (t, common) = world("s3310-held");
-    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     designate(&common, &["451 T1"], "d1");
     let short = || moves_named(&common, super::super::short::SHORT).len();
     let _ = handouts(&common, &|_| None, NOW);
@@ -172,7 +172,6 @@ fn the_gm_hears_that_work_runs_short_once_the_goals_are_checked() {
 #[test]
 fn a_sweep_of_one_start_asks_for_the_check_its_notice_waits_for() {
     let (t, common) = world("s3310-bound");
-    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     designate(&common, &["451 T1"], "d1");
     let one = |now: &str| {
         let _ = super::super::other::one(&common, &|_| None, now);
@@ -225,10 +224,65 @@ fn a_notice_waits_for_a_check_that_is_owed_and_for_no_other() {
     // a task of two places can start, and none was ever asked
     let (t, common) = world("s3310-one");
     pool_hold::clear_all(&common, "a test").unwrap();
-    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     designate(&common, &["451 T1"], "d1");
     assert_eq!(stands(&t, &common), Check::Free);
     let _ = handouts(&common, &|_| None, NOW);
     let short = moves_named(&common, super::super::short::SHORT).len();
     assert_eq!((moves_named(&common, OUT).len(), short), (0, 1));
+}
+
+// Would catch the goals unasked for where the session starts the builders itself, the line said while it has a stopped task to brief
+// again, and a builder the runner started before the setting moved, its end read by nobody, taken for one at work for good.
+// Asserts POOL_TREES_KEPT_BUSY.out_of_work_checked.
+#[test]
+fn the_session_that_starts_the_builders_is_asked_too() {
+    let (t, common) = world("s3320-session");
+    set(t.path(), RUN_DISPATCH, "session", BY).unwrap();
+    let one_task = |n: usize| {
+        pool(&t, &common, n);
+        let mut trees = builder_pool::read(&common);
+        for tree in trees.iter_mut().filter(|t| !t.free()) {
+            tree.feature = "451".to_owned();
+            tree.tasks = vec!["T1".to_owned()];
+        }
+        builder_pool::write(&common, &trees).unwrap();
+    };
+    let outs = || {
+        let _ = handouts(&common, &|_| None, NOW);
+        moves_named(&common, OUT).len()
+    };
+    // a wind-down, and a task that can start, are no end of the work
+    let hold_all = karo_lane::lane_hold::Hold {
+        utc: NOW.to_owned(),
+        reason: "a test".to_owned(),
+        who: "the GM".to_owned(),
+        wind_down: true,
+    };
+    karo_lane::lane_hold::write(&common, &hold_all).unwrap();
+    assert_eq!(outs(), 0);
+    karo_lane::lane_hold::remove(&common).unwrap();
+    pool_hold::clear_all(&common, "a test").unwrap();
+    assert_eq!(outs(), 0);
+    // its builder stopped short: the task is the session's to brief again
+    one_task(1);
+    let tree = t.path().join("b1");
+    let brief = json!({"utc": "2026-12-31T04:00:00Z", "event": "brief", "tree": tree, "hand": true, "kind": "fix"});
+    let log_at = common.join(karo_text::names::POOL_LOG);
+    std::fs::write(&log_at, format!("{brief}\n")).unwrap();
+    assert_eq!(outs(), 0);
+    // on hold it is no one's, and a start of the runner's with no end read is no builder
+    hold(&common);
+    let begun =
+        json!({"move": super::DISPATCHED, "task": "451 T1", "agent_log": "x", "builder": tree});
+    log::append(&common, NOW, moves::MOVE, &begun).unwrap();
+    assert_eq!((outs(), outs()), (1, 1));
+    let told = take_unread(&common);
+    let told = told.iter().filter(|l| l.starts_with(OPENS));
+    let told: Vec<_> = told.collect();
+    assert!(told.len() == 1 && told[0].contains(goals::PAGE), "{told:?}");
+    // told anew only once a builder has worked since
+    std::fs::write(&log_at, "").unwrap();
+    assert_eq!((outs(), outs()), (2, 2));
+    one_task(0);
+    assert_eq!((outs(), outs()), (3, 3));
 }

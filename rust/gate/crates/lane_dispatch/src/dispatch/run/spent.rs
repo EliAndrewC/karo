@@ -9,14 +9,20 @@
 // [`PART`] is said once, and again only after the work ran out whole and every place was filled since ([`NONE`]): said after each filling, it
 // would have woken the session 12 times from 04:52Z to 15:25Z on 2026-12-31. A promotion alone is no new work, and changes nothing kept.
 //
+// WHOEVER STARTS THE BUILDERS: the runner sweeps at either setting of `run-dispatch`, and at `session` it only asks ([`by_session`]). There
+// nobody reads the ends of the builders it started before the setting moved, and no sweep briefs a stopped task again. So a held tree
+// with no builder in it counts for nothing ([`manned`]), and a stopped task the session can brief again is work that can start.
+//
 // The notices that work runs short ([`super::short`], [`super::dry`]) are for the GM. While a check is owed they wait for its answer, and end
 // with it; where none is, as while a task can start or every place is filled, they go at once ([`check`]).
 
 use std::path::Path;
+use std::time::SystemTime;
 
 use karo_gate_task_brief::pool_hold::goals::{self, PAGE};
 use karo_lane::lane_wake::Reading;
 use karo_queue::builder_queue::{builders, policy};
+use karo_queue::handout::idle::stopped;
 use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
@@ -73,6 +79,7 @@ pub(super) fn said(
         || (!busy && promoting(common))
         || !crate::offer::rust_room(common, &trees)
         || dry::startable(&policy::kept::ranked(&clone, &read), &clone, common, 0) > 0
+        || unbriefed(common)
     {
         return Vec::new();
     }
@@ -90,6 +97,37 @@ pub(super) fn said(
     let line = format!("{OPENS}{how}. Hold each goal the GM set against what was done, by {PAGE} (make goals prints what a program can tell); make goals ANSWER= writes down what you found and prints what to tell the GM. Said once");
     let owed = json!({"why": WHY, "line": line});
     super::said(common, now, &owed, &json!({"move": OUT, "at": at}))
+}
+
+// [`said`] where the session starts the builders, `keyed` as there; nothing while the lane is wound down.
+pub(super) fn by_session(common: &Path, now: &str, keyed: bool) -> Vec<Value> {
+    if karo_lane::lane_hold::winding(common).is_some() {
+        return Vec::new();
+    }
+    let _one = policy::sweep::Sweep::begin();
+    let trees = karo_text::builder_pool::read(common);
+    // a pool that never made a Rust tree has no builder's place, as [`places::open`] reads it
+    if trees.iter().all(Tree::light) {
+        return Vec::new();
+    }
+    let (_, filled) = at_work(common, &trees, &[]);
+    let of = builders(Some(&crate::git::pool_tree(common)));
+    said(common, now, (NO_PICK, of.saturating_sub(filled)), keyed)
+}
+
+// The trees of `trees` less the held ones with no builder in them.
+fn manned(common: &Path, trees: &[Tree]) -> Vec<Tree> {
+    let left = stopped::empty(common, &crate::dispatch::proc(), SystemTime::now());
+    let gone = |t: &&Tree| left.iter().any(|s| s.tree.tree == t.tree);
+    trees.iter().filter(|t| !gone(t)).cloned().collect()
+}
+
+// Whether a stopped task waits for the session to brief it again; the runner's own are counted as at work.
+fn unbriefed(common: &Path) -> bool {
+    !karo_lane::tiers::run_dispatches(common)
+        && stopped::stopped(common, &crate::dispatch::proc(), SystemTime::now())
+            .iter()
+            .any(|s| !s.over())
 }
 
 // Whether promotion has something: a hand-in waiting, a batch open or a repair owed.
@@ -145,12 +183,18 @@ pub(super) fn check(common: &Path, clone: &Path, r: &policy::Ranking) -> Check {
 }
 
 // Whether a builder is at work, and how many of the builders' places are filled; one just started, its tree not yet read as worked, is at
-// work by the log `lines`.
+// work by the log `lines`. Where the session starts them, the trees alone tell it ([`manned`]).
 fn at_work(common: &Path, trees: &[Tree], lines: &[Value]) -> (bool, usize) {
-    let filled = places::filled(&Reading::new(common.to_path_buf()), trees);
-    let light = trees.iter().any(|t| t.light() && !t.free());
+    let read = Reading::new(common.to_path_buf());
+    let light = |trees: &[Tree]| trees.iter().any(|t| t.light() && !t.free());
+    if !karo_lane::tiers::run_dispatches(common) {
+        let trees = manned(common, trees);
+        let filled = karo_queue::builder_queue::at_work(&read, &trees);
+        return (filled > 0 || light(&trees), filled);
+    }
+    let filled = places::filled(&read, trees);
     (
-        filled > 0 || light || !super::open(lines).is_empty(),
+        filled > 0 || light(trees) || !super::open(lines).is_empty(),
         filled,
     )
 }
