@@ -226,10 +226,6 @@
       "name": "scripts/git-hooks/pre-commit"
     },
     {
-      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
-      "name": "S3103"
-    },
-    {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
       "name": "docs/process/audits/format-check-kept.md"
     },
