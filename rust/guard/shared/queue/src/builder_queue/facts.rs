@@ -185,7 +185,7 @@ impl Reads {
                 .iter()
                 .flat_map(|(_, f)| [format!("{f}/{index}"), format!("{f}/{done}")]),
         );
-        let mut read = karo_records::features::spec_dir::blobs(clone, STAGING, &rels);
+        let mut read = karo_records::features::spec_dir::blobs(clone, *STAGING, &rels);
         let names: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
         let own_texts = karo_records::features::spec_dir::handed(&mut read, &names);
         let first = |f: &str, rel: &str| read.get(&format!("{f}/{rel}")).cloned().flatten();
@@ -197,7 +197,7 @@ impl Reads {
                     .map(move |p| format!("{f}/{p}"))
             })
             .collect();
-        let more = karo_records::features::spec_dir::blobs(clone, STAGING, &parts);
+        let more = karo_records::features::spec_dir::blobs(clone, *STAGING, &parts);
         let mut features: Vec<&str> = asked
             .iter()
             .filter_map(|(_, r)| r.split('/').next())
@@ -209,7 +209,7 @@ impl Reads {
                 features.push(f);
             }
         }
-        let files = task_view::of_names(clone, STAGING, &features);
+        let files = task_view::of_names(clone, *STAGING, &features);
         let files: BTreeMap<&str, _> = features.into_iter().zip(files).collect();
         let mut texts = self.texts.borrow_mut();
         for ((at, rel), text) in asked.iter().zip(own_texts) {
@@ -267,7 +267,7 @@ impl Reads {
                 return;
             }
             let rels: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
-            let mut read = karo_records::features::spec_dir::blobs(clone, STAGING, &rels);
+            let mut read = karo_records::features::spec_dir::blobs(clone, *STAGING, &rels);
             let own = karo_records::features::spec_dir::handed(&mut read, &rels);
             let texts = own.into_iter().map(Option::unwrap_or_default);
             let ats = asked.iter().map(|(at, _)| at.clone());
@@ -367,7 +367,8 @@ pub(super) fn ticked_in(text: &str) -> BTreeSet<String> {
 }
 
 // Where the queue reads a feature's `tasks.md` and `plan.md`: where the brief reads a task's line.
-pub const STAGING: &str = karo_text::names::STAGING;
+pub static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_text::names::STAGING);
 
 // THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` - as [`STAGING`] holds it,
 // where the coordinator files (`make file-staged`) and the brief reads; the clone's own file in a repository with no `staging`.
@@ -390,7 +391,7 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
     }
     let feature = karo_records::features::spec_dir::name(dir);
     let rel = format!("{feature}/{name}");
-    let text = karo_records::features::spec_dir::blobs(clone, STAGING, &[rel])
+    let text = karo_records::features::spec_dir::blobs(clone, *STAGING, &[rel])
         .into_values()
         .find_map(|t| t)
         .unwrap_or_default();
@@ -404,7 +405,11 @@ pub fn task_files(dir: &Path) -> Vec<karo_records::features::task_file::Listed> 
     if !karo_os::work_base::tiered(clone) {
         return task_view::of_dir(dir);
     }
-    task_view::of_named(clone, STAGING, &karo_records::features::spec_dir::name(dir))
+    task_view::of_named(
+        clone,
+        *STAGING,
+        &karo_records::features::spec_dir::name(dir),
+    )
 }
 
 // THE QUEUE'S READING OF A FEATURE'S ARCHIVED TASKS: `tasks-done.md` of `dir`, its parts too, from where [`spec_text`] reads
@@ -420,7 +425,7 @@ pub fn done_text(dir: &Path) -> String {
     }
     karo_records::features::tasks::done_text_at(
         clone,
-        STAGING,
+        *STAGING,
         &karo_records::features::spec_dir::name(dir),
     )
 }
@@ -454,7 +459,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
             format!("{feature}/{name}")
         })
         .collect();
-    let read = karo_records::features::spec_dir::blobs(clone, STAGING, &rels);
+    let read = karo_records::features::spec_dir::blobs(clone, *STAGING, &rels);
     // tasks.md read with the tasks that are files
     let texts: Vec<String> = rels
         .iter()
@@ -464,7 +469,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         return texts;
     }
     let features: Vec<&str> = rels.iter().filter_map(|r| r.split('/').next()).collect();
-    let files = task_view::of_names(clone, STAGING, &features);
+    let files = task_view::of_names(clone, *STAGING, &features);
     texts
         .into_iter()
         .zip(files)

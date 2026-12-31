@@ -91,7 +91,7 @@ pub fn named(file: &str) -> bool {
         || file.ends_with("/tests/rolls.py")
         // the list of the guards a project hands over: a line taken out turns one off
         || file.ends_with("/.settings/project/guards.toml")
-        || ["switches.toml", "work-budget.json"]
+        || ["switches.toml", karo_project::text("{checks.stage-times}.json")]
             .iter()
             .any(|name| karo_text::settings_dir::is_file(file, name))
         || budgets(file);

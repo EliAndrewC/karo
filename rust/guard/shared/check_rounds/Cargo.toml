@@ -24,6 +24,7 @@ readers = [
 name = "karo_check_rounds"
 
 [dependencies]
+karo_project = { path = "../project" }
 karo_text = { path = "../text" }
 karo_os = { path = "../os" }
 karo_base = { path = "../base" }

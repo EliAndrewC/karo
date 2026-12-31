@@ -18,17 +18,19 @@ use karo_text::pyjson::falsy;
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // The checks whose subject is a question page or a pop-up, and so freeze it while they run.
-pub const PAGE_CHECKS: &[&str] = &[
-    "quote-check",
-    "record-format",
-    "source-reader",
-    "intro-check",
-    "record-style",
-    "translation-check",
-    "modal-form",
-    "modal-research",
-    "modal-depiction",
-];
+pub static PAGE_CHECKS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        karo_project::text("{checks.quotes}"),
+        karo_project::text("{checks.page-form}"),
+        karo_project::text("{checks.sources-read}"),
+        karo_project::text("{checks.page-openings}"),
+        karo_project::text("{checks.page-prose}"),
+        karo_project::text("{checks.translations}"),
+        karo_project::text("{checks.panel-form}"),
+        karo_project::text("{checks.panel-facts}"),
+        karo_project::text("{checks.panel-pictures}"),
+    ]
+});
 // What the guard on a round says where its search finds an old value still standing: `make spec-cycle` tells that refusal from any other by it.
 pub const STALE: &str = "still carries the OLD value";
 // Rounds a check may have on one subject before the round arbiter rules. The count follows its unit whatever feature is active, or the
@@ -59,7 +61,13 @@ pub fn wave_waits(state: &str, reply: bool, t: f64, now: f64) -> bool {
     (state == "pending" || (state == "returned" && !reply)) && now - t < WAVE_WAIT_S
 }
 // The checks that one `modal-research` dispatch answers.
-const RESEARCH_UNITS: [&str; 3] = ["modal-accuracy", "modal-references", "modal-gaps"];
+static RESEARCH_UNITS: karo_project::Kept<[&str; 3]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{checks.panel-truth}"),
+        karo_project::text("{checks.panel-sources}"),
+        karo_project::text("{checks.panel-gaps}"),
+    ]
+});
 // How much of a dropped block's words a later block must carry to be that block back.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 const SIMILAR: f64 = 0.6;
@@ -71,13 +79,23 @@ fn re(pattern: &str) -> Regex {
 static UNIT: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^unit: (\S+?):(\S.*?) \S+$"));
 static UNIT_FP: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^unit: (\S+?:\S.*?) (\S+)$"));
 static Q: LazyLock<Regex> = LazyLock::new(|| re(r"^\b(\d{4})(?:[.#-]|$)"));
-static PAGE: LazyLock<Regex> = LazyLock::new(|| re(r"research/questions/(\d{4})-[^/]*\.html$"));
-static NOTES_PAGE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"research/questions/(\d{4})-[^/]*\.notes\.html$"));
+static PAGE: LazyLock<Regex> = LazyLock::new(|| {
+    re(karo_project::pattern(
+        r"{folders.facts}/questions/(\d{4})-[^/]*\.html$",
+    ))
+});
+static NOTES_PAGE: LazyLock<Regex> = LazyLock::new(|| {
+    re(karo_project::pattern(
+        r"{folders.facts}/questions/(\d{4})-[^/]*\.notes\.html$",
+    ))
+});
 static NOTES: LazyLock<Regex> =
     LazyLock::new(|| re(r"ONLY the notes (.+?) and the blocks that carry them"));
-static MODAL: LazyLock<Regex> =
-    LazyLock::new(|| re(r"interactive/assets/modals/((?:sheet|hamlet|choice)/[^/]+)\.md$"));
+static MODAL: LazyLock<Regex> = LazyLock::new(|| {
+    re(karo_project::pattern(
+        r"{folders.panels}/((?:sheet|hamlet|choice)/[^/]+)\.md$",
+    ))
+});
 static SOURCE_BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^# Check bundle - source \S+"));
 static UNIT_NOTE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^unit: [\w-]+:\d{4}(?:\.drawing)?#(\S+) \S+$"));
@@ -87,9 +105,9 @@ static UNIT_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^unit: "));
 static SENTENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<=[.!?])\s+"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[a-z0-9]+"));
 static GEN: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"\.(svg|json|jsonl|png|webp)$|^specs/|^dev/(run-log|perf-log|bypass-log|idle-log)/|^pool/.*\.notes\.md$",
-    )
+    re(karo_project::pattern(
+        r"\.(svg|json|jsonl|png|webp)$|^specs/|^dev/(run-log|perf-log|bypass-log|idle-log)/|^{folders.made}/.*\.notes\.md$",
+    ))
 });
 static SAFE_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"[^A-Za-z0-9_-]"));
 
@@ -689,7 +707,10 @@ pub fn dispatch(state: &mut Value, ask: &Dispatch) -> String {
     row.insert("notes".to_owned(), json!(notes.iter().collect::<Vec<_>>()));
     row.insert(
         "prewrite".to_owned(),
-        json!(ask.check == "source-reader" && !UNIT_LINE.is_match(ask.text).unwrap_or(false)),
+        json!(
+            ask.check == karo_project::text("{checks.sources-read}")
+                && !UNIT_LINE.is_match(ask.text).unwrap_or(false)
+        ),
     );
     map_mut(state, "dispatches").insert(ask.tid.to_owned(), Value::Object(row));
     String::new()
@@ -931,7 +952,7 @@ pub fn returned(state: &mut Value, agent_id: &str, reply_text: &str, keep: Optio
 fn answer_names(check: &str) -> Vec<String> {
     let mut names = vec![check.to_owned()];
     if RESEARCH_UNITS.contains(&check) {
-        names.push("modal-research".to_owned());
+        names.push(karo_project::text("{checks.panel-facts}").to_owned());
     }
     names
 }

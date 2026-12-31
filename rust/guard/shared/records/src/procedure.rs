@@ -229,12 +229,14 @@ pub const FEATURE_RECORD_DIRS: &[&str] = &[
 // A conversion's own records outside its feature, each written by the checks a builder passes before its hand-in: the process claims
 // triage's index and the blocks file its save writes beside it, then the research claims triage's index and the pages it
 // judged at. [`process_records`] adds the project's own.
-const PROCESS_RECORDS: &[&str] = &[
-    "docs/process/claims-index.json",
-    "docs/process/claims-blocks.json",
-    "docs/generated/claims-index.json",
-    "docs/generated/claims-pages.json",
-];
+static PROCESS_RECORDS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        "docs/process/claims-index.json",
+        "docs/process/claims-blocks.json",
+        karo_project::text("{files.claims-index}"),
+        karo_project::text("{files.claims-pages}"),
+    ]
+});
 
 // [`PROCESS_RECORDS`], and those that the project's settings name: the procedure sections' words that the triage judged at, and the triages it
 // skipped.

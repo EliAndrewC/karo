@@ -14,7 +14,9 @@ const BEFORE: usize = 2;
 
 pattern!(
     SUMMARY,
-    r"^[*`#\s]*(process-format|process-drift|impl-drift|quote-check|record-format|record-style|source-applicability|source-reader|translation-check|intro-check|modal-form|modal-research|modal-depiction): (.+)$"
+    karo_project::pattern(
+        r"^[*`#\s]*(process-format|process-drift|{checks.code-agrees}|{checks.quotes}|{checks.page-form}|{checks.page-prose}|{checks.sources-fit}|{checks.sources-read}|{checks.translations}|{checks.page-openings}|{checks.panel-form}|{checks.panel-facts}|{checks.panel-pictures}): (.+)$"
+    )
 );
 // the counts lines that `translation-check`, `intro-check` and `record-style` are told to open with, which name no check; each is taken
 // with its first label, so that no line of prose reads as one. The match stands for the check's name

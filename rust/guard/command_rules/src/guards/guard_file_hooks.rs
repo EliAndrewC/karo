@@ -72,7 +72,7 @@ fn git_out(path: &str, arg: &str) -> String {
 // The work budgets: a guard file `make guard-edit` refuses and a Read is not told of, since the budget targets are its
 // only writers.
 fn budget(path: &str) -> bool {
-    karo_text::settings_dir::is_file(path, "work-budget.json")
+    karo_text::settings_dir::is_file(path, karo_project::text("{checks.stage-times}.json"))
         || karo_paths::guard_files::budgets(path)
 }
 

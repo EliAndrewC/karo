@@ -70,21 +70,24 @@ static GUARD_FILE: karo_project::Kept<String> = karo_project::Kept::new(|| {
     });
     let own: String = own.chain(table).collect();
     format!(
-        r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.toml|work-budget\.json)|\.settings/project/guards\.toml|crates/trials/work-budget\.json|rust/guard/(?:[a-z_]+/){{0,2}}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){{0,2}}Cargo\.toml|(?<![\w-])karo-(?:guard|kept)\.sh|(?<![\w.-])karo-hook(?![\w.-]){own})"
+        r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.toml|{stage_times}\.json)|\.settings/project/guards\.toml|crates/trials/{stage_times}\.json|rust/guard/(?:[a-z_]+/){{0,2}}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){{0,2}}Cargo\.toml|(?<![\w-])karo-(?:guard|kept)\.sh|(?<![\w.-])karo-hook(?![\w.-]){own})",
+        stage_times = karo_project::pattern("{checks.stage-times}")
     )
 });
 // The names a command must hold before its writes are resolved: each guard file's last part alone, so that a write after a `cd` into
 // its directory (`cd .settings && cat > switches.toml`) still names it.
-const GUARD_NAMES: &[&str] = &[
-    "Makefile",
-    ".mk",
-    "-hooks.sh",
-    "settings.json",
-    "rolls.py",
-    "switches.toml",
-    "work-budget.json",
-    "guards.toml",
-];
+static GUARD_NAMES: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        "Makefile",
+        ".mk",
+        "-hooks.sh",
+        "settings.json",
+        "rolls.py",
+        "switches.toml",
+        karo_project::text("{checks.stage-times}.json"),
+        "guards.toml",
+    ]
+});
 // What else makes a command worth walking: the guards' own sources, whose names are directories, a manifest and three scripts, not
 // suffixes. A write is never cleared by one of these names, as it can be by one of `GUARD_NAMES`: a `.rs` file overrules a pattern only
 // where the walk placed it in scratch, and only for its own statement. `karo-hook` is the launcher's whole name, distinct enough to
@@ -574,7 +577,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         }
         "bare-cargo" => refuse(&verdict, "cargo run outside make.", "make static (clippy, rustfmt --check) | make format FILE=<path> or make format CRATE=<dir> (rustfmt, that file or crate alone) | make rust-test (cargo test)"),
         "bare-rustfmt" => refuse(&verdict, "rustfmt run outside make: it rewrites a file's `mod` children too.", "make format FILE=<path> (that file alone) | make format CRATE=<dir> (one crate) | make static (rustfmt --check)"),
-        "bare-binary" => refuse(&verdict, "a Rust binary run directly rather than through make.", "make hooks-test (the guards) | make hamlet SPEC=pool/hamlets/<name>/<name>.spec.json | make cohort"),
+        "bare-binary" => refuse(&verdict, "a Rust binary run directly rather than through make.", karo_project::text("make hooks-test (the guards) | make hamlet SPEC={folders.made}/hamlets/<name>/<name>.spec.json | make cohort")),
         "foreign-makefile" => refuse(&verdict, "a make given a makefile (`-f`) or a recipe (`--eval`) on its command line. This project's targets are in its own Makefile.", "make <target>   (from the repository root)"),
         "engine-entry-point" => match wrapped(cmd, &makefile_for(given, &ctx.tree)) {
             Ok(fixed) => {
@@ -593,7 +596,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {
             fire("blocked", &verdict);
-            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command. Either:\n  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool or the same git command\n  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>   (a trailing comment, not inside the text written)\nThe Makefile and scripts/make/ take the first alone. rust/gate/crates/trials/work-budget.json takes the comment alone, and never for a figure: `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`)"))]
+            vec![Answer::Refuse(String::from(karo_project::text("BLOCKED: a GUARD FILE written from a shell command. Either:\n  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool or the same git command\n  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>   (a trailing comment, not inside the text written)\nThe Makefile and scripts/make/ take the first alone. {files.budget-table} takes the comment alone, and never for a figure: `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`)")))]
         }
         _ => Vec::new(),
     }

@@ -10,7 +10,7 @@ use crate::testkit::git;
 fn committed(clone: &Path, subject: &str) {
     git(clone, &["add", "-A"]);
     git(clone, &["commit", "-q", "-m", subject]);
-    git(clone, &["update-ref", facts::STAGING, "HEAD"]);
+    git(clone, &["update-ref", *facts::STAGING, "HEAD"]);
 }
 
 // The feature `name` of `clone` moved to the closed folder, the index still at the open one.
@@ -111,7 +111,7 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
     assert_eq!(answers(&clone), today, "staging alone");
     let absent = super::super::run::staged_dir(&clone, "469").unwrap();
     assert_eq!(absent, clone.join("specs/closed/features/469-done"));
-    git(&clone, &["checkout", "-q", "--detach", facts::STAGING]);
+    git(&clone, &["checkout", "-q", "--detach", *facts::STAGING]);
     assert!(!clone.join("specs/open/features/469-done").exists());
     assert_eq!(answers(&clone), today, "both");
 }

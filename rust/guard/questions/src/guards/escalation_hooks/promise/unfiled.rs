@@ -128,7 +128,7 @@ fn commits(tree: &Path, agents: &[Agent]) -> Vec<String> {
         "--right-only",
         "--name-only",
         "--format=%x00%h %s",
-        "refs/heads/staging...HEAD",
+        karo_project::text("refs/heads/{branches.staging}...HEAD"),
     ];
     if !kept.is_empty() {
         args.push(&but);
@@ -181,7 +181,7 @@ fn new_files(tree: &Path, agents: &[Agent]) -> Vec<String> {
 // ancestry, and no filing held a directory back ([`KEPT`]), the line naming the uncommitted files that stop its checkout and the
 // command that files them; none where no file stops it (the next filing moves it) or every one is a running agent's own.
 fn left_behind(tree: &Path, agents: &[Agent]) -> Option<(String, String)> {
-    let staging = "refs/heads/staging";
+    let staging = karo_project::text("refs/heads/{branches.staging}");
     let ask = |args: &[&str]| git_stdout(tree, args);
     if !ask(&["rev-parse", "--verify", "-q", KEPT]).is_empty()
         || ask(&["rev-parse", "--verify", "-q", staging]).is_empty()

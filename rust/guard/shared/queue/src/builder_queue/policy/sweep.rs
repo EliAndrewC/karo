@@ -77,7 +77,7 @@ impl Asked {
         let lines = [
             "for-each-ref",
             "--format=%(refname) %(objectname)",
-            crate::builder_queue::facts::STAGING,
+            *crate::builder_queue::facts::STAGING,
             crate::builder_queue::staging_start::DEVELOP,
         ];
         Self {

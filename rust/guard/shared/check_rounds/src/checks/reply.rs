@@ -193,10 +193,17 @@ pub fn unread_edits(reply: &str) -> Vec<String> {
 // The checks whose every finding is one of form or wording, never of fact: modal-form's replacement only rewords, by its contract;
 // record-format's VOCABULARY, SESSION NOTE and HISTORY are how a reader meets the words; record-style is presentation; intro-check is a
 // question's opening.
-pub const WORDING_CHECKS: [&str; 4] =
-    ["modal-form", "record-format", "record-style", "intro-check"];
+pub static WORDING_CHECKS: karo_project::Kept<[&str; 4]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{checks.panel-form}"),
+        karo_project::text("{checks.page-form}"),
+        karo_project::text("{checks.page-prose}"),
+        karo_project::text("{checks.page-openings}"),
+    ]
+});
 // (check, category) of the other checks' wording findings: modal-depiction's LINKS fixes a pointer to a drawing page and states no fact.
-const WORDING_CATEGORIES: [(&str, &str); 1] = [("modal-depiction", "LINKS")];
+static WORDING_CATEGORIES: karo_project::Kept<[(&str, &str); 1]> =
+    karo_project::Kept::new(|| [(karo_project::text("{checks.panel-pictures}"), "LINKS")]);
 
 // Whether an EDIT of `check`, of `category`, fixes a fact, and so may owe a round again with what depends on it, rather than wording,
 // which is applied once and owes nothing. A category that no table names, or none given, is factual, so a mislabel never skips a review.

@@ -447,7 +447,7 @@ pub fn refusal(r: &Rewind) -> String {
 // The route to `staging` that needs no hand move, `make file-staged`. Every refusal naming staging gives it, the first one a session
 // meets (`tiers::refusal`) too.
 pub(super) fn filing(b: &str) -> &'static str {
-    if b == "staging" {
+    if b == karo_project::text("{branches.staging}") {
         "\n\nTo put the clone's commits on staging, commit them there and run make file-staged."
     } else {
         ""

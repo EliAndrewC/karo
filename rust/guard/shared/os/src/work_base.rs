@@ -15,7 +15,8 @@ use crate::tool::command;
 use karo_text::names::STAGING;
 
 // What the correctness tier has passed: what every tree starts from.
-pub const DEVELOP: &str = "refs/heads/develop";
+pub static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 // Main as last fetched.
 // NAMES MAIN: the helper
 pub const MAIN: &str = "origin/main";
@@ -36,8 +37,8 @@ fn stands(dir: &Path, name: &str) -> bool {
 // The branch work in `dir`'s repository is compared with.
 #[must_use]
 pub fn of(dir: &Path) -> &'static str {
-    if stands(dir, DEVELOP) {
-        DEVELOP
+    if stands(dir, *DEVELOP) {
+        *DEVELOP
     } else {
         MAIN
     }

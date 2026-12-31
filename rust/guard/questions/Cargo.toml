@@ -12,6 +12,7 @@ publish = false
 name = "karo_guard_questions"
 
 [dependencies]
+karo_project = { path = "../shared/project" }
 karo_guard_run_state = { path = "../run_state" }
 karo_text = { path = "../shared/text" }
 karo_os = { path = "../shared/os" }

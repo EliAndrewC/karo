@@ -14,6 +14,7 @@ publish = false
 name = "karo_base"
 
 [dependencies]
+karo_project = { path = "../project" }
 karo_text = { path = "../text" }
 karo_os = { path = "../os" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)

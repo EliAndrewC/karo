@@ -22,54 +22,62 @@ pub const PAGE: &str = "docs/process/question-lists/types.md";
 //
 // A common word ("lane", "deleted") counts in the line's first 200 characters alone, where the work is named: past them such words were
 // wrong more often than right.
-const SIGNS: &[(&str, &str)] = &[
-    (
-        "Hook",
-        r"rust/guard/(?:\w+/)*src/guards/|(?<!tests/)(?<!scripts/)(?<!karo-)hooks?\b(?!-test)|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
-    ),
-    (
-        "Lane",
-        r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|map-data/|rust/(?:phases|building_maps|mode_a|parked)|\bordinary lane|\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b)).{0,200}\blanes?\b)",
-    ),
-    (
-        "Task handling",
-        r"rust/gate/crates/(?:task|pool|archive)|make (?:task-add|task-tag|tick|prioritize|queue-add)\b|pool-(?:run|hold)|builder-(?:queue|pool|brief|tree|next|count)|speckit|plan-done|tasks-done|run-dispatch|\brun list|\bscheduling\b|\bpool tree",
-    ),
-    (
-        "Check",
-        r"rust/gate/crates/(?:checks|rustc)|builder-checks|crate-checks|make (?:quick|static)\b|tests?::|clippy|opt-level|md-size|\bcoverage\b|\blints?\b|\bflaky\b|\bintermittent\b|\btest binar",
-    ),
-    (
-        "Review",
-        r"\.claude/(?:agents|workflows)/|rust/gate/crates/(?:review|arbiter|plan)|spec-(?:cycle|amend|fidelity)|escalation-check|\bplan review",
-    ),
-    (
-        "Rule text",
-        r"docs/process/(?![A-Z]|audits/)|CLAUDE\.md|scripts/container/|process-format|\[kind: docs|(?s:\A(?!.*(?:\b(?:research|search)[ -]pass|\bsearch(?:es)? the (?:web|internet)\b)).*(?:(?<![\w/])research/(?:questions|sources)/|briefs/c\d))",
-    ),
-    (
-        "Research",
-        r"\b(?:research|search)[ -]pass|\bsearch(?:es)? the (?:web|internet)\b",
-    ),
-    (
-        "Map",
-        r"rust/(?:phases|building_maps|mode_a)|building-programs|impl-drift|\[kind: \w+/map\]",
-    ),
-    (
-        "Measurement",
-        r"\[measure(?:ment)?\]|\[kind: measurement|rust/gate/crates/measure|task-(?:time|progress)|after-measurement|\bMEASURED\b|\bmeasure (?:where|it|how|what|the)\b",
-    ),
-    ("Speed-up", r"\[perf\]|\[kind: speed|min/day"),
-    // a figure alone ("past 300,000 tokens") is mostly a limit's
-    (
-        "Token-efficiency",
-        r"\btoken[ -]efficien|\b(?:fewer|less|weighted) tokens\b|\d(?:k| ?M)(?: weighted)? tokens\b|\btokens a (?:builder|day|landing|turn|wake)\b|\bprompt[ -]cache\b",
-    ),
-    (
-        "Move",
-        r"\b(?:old|new) (?:layout|shape)\b|(?s:\A.{0,200}(?<!not )\b(?:split|moved (?:to|into|out)|renamed?|deleted|inventory)\b)",
-    ),
-];
+static SIGNS: karo_project::Kept<Vec<(&str, &str)>> = karo_project::Kept::new(|| {
+    vec![
+        (
+            "Hook",
+            r"rust/guard/(?:\w+/)*src/guards/|(?<!tests/)(?<!scripts/)(?<!karo-)hooks?\b(?!-test)|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
+        ),
+        (
+            "Lane",
+            karo_project::pattern(
+                r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|{folders.data}/|rust/(?:phases|building_maps|mode_a|parked)|\bordinary lane|\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b)).{0,200}\blanes?\b)",
+            ),
+        ),
+        (
+            "Task handling",
+            r"rust/gate/crates/(?:task|pool|archive)|make (?:task-add|task-tag|tick|prioritize|queue-add)\b|pool-(?:run|hold)|builder-(?:queue|pool|brief|tree|next|count)|speckit|plan-done|tasks-done|run-dispatch|\brun list|\bscheduling\b|\bpool tree",
+        ),
+        (
+            "Check",
+            r"rust/gate/crates/(?:checks|rustc)|builder-checks|crate-checks|make (?:quick|static)\b|tests?::|clippy|opt-level|md-size|\bcoverage\b|\blints?\b|\bflaky\b|\bintermittent\b|\btest binar",
+        ),
+        (
+            "Review",
+            r"\.claude/(?:agents|workflows)/|rust/gate/crates/(?:review|arbiter|plan)|spec-(?:cycle|amend|fidelity)|escalation-check|\bplan review",
+        ),
+        (
+            "Rule text",
+            karo_project::pattern(
+                r"docs/process/(?![A-Z]|audits/)|CLAUDE\.md|scripts/container/|process-format|\[kind: docs|(?s:\A(?!.*(?:\b(?:research|search)[ -]pass|\bsearch(?:es)? the (?:web|internet)\b)).*(?:(?<![\w/]){folders.facts}/(?:questions|sources)/|briefs/c\d))",
+            ),
+        ),
+        (
+            "Research",
+            r"\b(?:research|search)[ -]pass|\bsearch(?:es)? the (?:web|internet)\b",
+        ),
+        (
+            "Map",
+            karo_project::pattern(
+                r"rust/(?:phases|building_maps|mode_a)|{checks.drawn-programs}|{checks.code-agrees}|\[kind: \w+/map\]",
+            ),
+        ),
+        (
+            "Measurement",
+            r"\[measure(?:ment)?\]|\[kind: measurement|rust/gate/crates/measure|task-(?:time|progress)|after-measurement|\bMEASURED\b|\bmeasure (?:where|it|how|what|the)\b",
+        ),
+        ("Speed-up", r"\[perf\]|\[kind: speed|min/day"),
+        // a figure alone ("past 300,000 tokens") is mostly a limit's
+        (
+            "Token-efficiency",
+            r"\btoken[ -]efficien|\b(?:fewer|less|weighted) tokens\b|\d(?:k| ?M)(?: weighted)? tokens\b|\btokens a (?:builder|day|landing|turn|wake)\b|\bprompt[ -]cache\b",
+        ),
+        (
+            "Move",
+            r"\b(?:old|new) (?:layout|shape)\b|(?s:\A.{0,200}(?<!not )\b(?:split|moved (?:to|into|out)|renamed?|deleted|inventory)\b)",
+        ),
+    ]
+});
 
 static READ: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| {
     SIGNS

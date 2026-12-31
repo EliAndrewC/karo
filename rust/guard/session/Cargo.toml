@@ -21,6 +21,7 @@ readers = [
 name = "karo_guard_session"
 
 [dependencies]
+karo_project = { path = "../shared/project" }
 karo_text = { path = "../shared/text" }
 karo_os = { path = "../shared/os" }
 karo_base = { path = "../shared/base" }

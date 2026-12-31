@@ -25,39 +25,41 @@ pub const MEASURED_HEADING: &str = "## Review checks, measured (feature 294 on)"
 const DELETED: [&str; 2] = ["entry-drift", "perf-audit"];
 // The checks a row may name: each agent whose every return owes a row in this ledger.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged
-pub const CHECKS: &[&str] = &[
-    "building-review",
-    "escalation-check",
-    "fix-check",
-    "glyph-check",
-    "impl-drift",
-    "intro-check",
-    // a changed guard message's fidelity and brevity
-    "message-check",
-    "modal-depiction",
-    "modal-form",
-    "modal-research",
-    // the plan section of one task
-    "plan-review",
-    // a process citation judged against its decision, impl-drift's twin, so a close-out's drift dispatch owes its row
-    "process-drift",
-    // a process ident of the new layout against the standards of `docs/process/process-format.md`, each finding a row
-    "process-format",
-    "quote-check",
-    "record-format",
-    "record-style",
-    // a process rule judged apart from the plan's review
-    "rule-check",
-    "settlement-review",
-    "size-audit",
-    "source-applicability",
-    "source-filter",
-    "source-reader",
-    "spec-fidelity",
-    "spec-fidelity-verify",
-    "translation-check",
-    "work-budget",
-];
+pub static CHECKS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        karo_project::text("{checks.drawing}"),
+        "escalation-check",
+        "fix-check",
+        karo_project::text("{checks.symbols}"),
+        karo_project::text("{checks.code-agrees}"),
+        karo_project::text("{checks.page-openings}"),
+        // a changed guard message's fidelity and brevity
+        "message-check",
+        karo_project::text("{checks.panel-pictures}"),
+        karo_project::text("{checks.panel-form}"),
+        karo_project::text("{checks.panel-facts}"),
+        // the plan section of one task
+        "plan-review",
+        // a process citation judged against its decision, impl-drift's twin, so a close-out's drift dispatch owes its row
+        "process-drift",
+        // a process ident of the new layout against the standards of `docs/process/process-format.md`, each finding a row
+        "process-format",
+        karo_project::text("{checks.quotes}"),
+        karo_project::text("{checks.page-form}"),
+        karo_project::text("{checks.page-prose}"),
+        // a process rule judged apart from the plan's review
+        "rule-check",
+        karo_project::text("{checks.large-drawing}"),
+        karo_project::text("{checks.sizes}"),
+        karo_project::text("{checks.sources-fit}"),
+        karo_project::text("{checks.sources-first}"),
+        karo_project::text("{checks.sources-read}"),
+        "spec-fidelity",
+        "spec-fidelity-verify",
+        karo_project::text("{checks.translations}"),
+        karo_project::text("{checks.stage-times}"),
+    ]
+});
 // A finding's class, in the sorted order the refusal lists them.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete
 const CLASSES: [&str; 4] = ["geometric", "judgment", "nothing", "paperwork"];

@@ -14,8 +14,10 @@ use karo_os::plan_text::{built_here, task_sections};
 use karo_os::tool::ask;
 use karo_records::features::tasks::{line_id, ticked_ids, TextsAt};
 
-const DEVELOP: &str = "refs/heads/develop";
-const STAGING: &str = "refs/heads/staging";
+static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 // Where a feature's plan sections stand: plan.md and its parts, and the archived ones.
 const PLANS: [&str; 4] = [
     "plan.md",
@@ -35,7 +37,7 @@ pub(super) fn lines(clone: &Path) -> Vec<String> {
         .map(karo_records::features::spec_dir::pathspecs)
         .concat();
     let mut grep = vec!["grep", "-F", "-l", "-e", "Built here: T"];
-    grep.extend(["-e", "Built here**: T", DEVELOP, "--"]);
+    grep.extend(["-e", "Built here**: T", *DEVELOP, "--"]);
     grep.extend(plans.iter().map(String::as_str));
     let found = git(clone, &grep);
     // the files by feature key: `refs/heads/develop:F496/plan.md` is 496's
@@ -47,7 +49,7 @@ pub(super) fn lines(clone: &Path) -> Vec<String> {
         files.entry(key).or_default().push(at);
     }
     let keys: Vec<&str> = files.keys().copied().collect();
-    let (mut develop, mut staging) = (TextsAt::new(clone, DEVELOP), TextsAt::new(clone, STAGING));
+    let (mut develop, mut staging) = (TextsAt::new(clone, *DEVELOP), TextsAt::new(clone, *STAGING));
     develop.prefetch(&keys);
     let mut out = BTreeSet::new();
     for (key, files) in &files {

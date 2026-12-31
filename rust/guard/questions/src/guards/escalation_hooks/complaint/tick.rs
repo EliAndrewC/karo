@@ -44,7 +44,11 @@ fn ticked(clone: &Path, task: &str) -> bool {
             .unwrap_or_default()
     };
     spec_dir::matching(clone, feature).iter().any(|home| {
-        let files = task_view::of_named(clone, "develop", &spec_dir::name(home));
+        let files = task_view::of_named(
+            clone,
+            karo_project::text("{branches.develop}"),
+            &spec_dir::name(home),
+        );
         task_view::holding(&files, id).is_some_and(|t| !t.open)
     })
 }

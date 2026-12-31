@@ -250,7 +250,8 @@ fn a_held_section_is_refused_before_a_write_and_written_back_after_one() {
 }
 
 // A check that the check state counts, whatever the project.
-const CHECK: &str = karo_check_rounds::checks::arbiter::REVIEW_CHECKS[0];
+static CHECK: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_check_rounds::checks::arbiter::REVIEW_CHECKS[0]);
 
 // An Agent call of `sub` in `root`, its bundle the tree's `MANIFEST.md`.
 fn sent(root: &std::path::Path, sub: &str) -> Event {
@@ -283,7 +284,7 @@ fn a_dispatch_is_counted_here_and_one_refused_before_is_not() {
         decide: refuses,
     };
     let go = |guards: &[Guard], sub: &str| karo_hooks::protocol::run(&mut sent(&root, sub), guards);
-    let refused = go(&[before, GUARD], CHECK);
+    let refused = go(&[before, GUARD], *CHECK);
     assert_eq!((refused.code, refused.stderr.as_str()), (2, "not owed"));
     assert!(row().is_null(), "{}", row());
     // an agent that is no check, and another tool's call, leave no row
@@ -291,11 +292,11 @@ fn a_dispatch_is_counted_here_and_one_refused_before_is_not() {
     let bash = json!({"cwd": root, "tool_name": "Bash", "tool_input": {"command": "ls"}});
     assert!(run("PreToolUse", &bash).is_empty());
     assert!(row().is_null(), "{}", row());
-    let kept = run("PreToolUse", &sent(&root, CHECK).input);
+    let kept = run("PreToolUse", &sent(&root, *CHECK).input);
     assert!(matches!(&kept[..], [Answer::OnPass(_)]), "{kept:?}");
     assert!(row().is_object() && row()["passed"].is_null());
     // the same call put again, as by a project's program of an older build that puts it too, is one row and no refusal
-    assert_eq!(go(&[GUARD], CHECK).code, 0);
+    assert_eq!(go(&[GUARD], *CHECK).code, 0);
     assert_eq!(row()["passed"], json!(true));
 }
 
@@ -312,7 +313,7 @@ fn a_dispatch_the_check_state_holds_is_refused() {
     )
     .unwrap();
     std::fs::write(root.join("MANIFEST.md"), "what the check reads\n").unwrap();
-    let got = run("PreToolUse", &sent(&root, CHECK).input);
+    let got = run("PreToolUse", &sent(&root, *CHECK).input);
     let held_2 = matches!(&got[..], [Answer::Refuse(t)] if t.starts_with("BLOCKED: ") && t.contains("cascade@1"));
     assert!(held_2, "{got:?}");
 }

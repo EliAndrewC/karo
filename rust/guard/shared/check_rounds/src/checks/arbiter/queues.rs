@@ -28,8 +28,10 @@ impl Queues {
 
     // Read from the common git directory `common` and `proc` (`/proc`).
     fn read(common: &Path, proc: &Path) -> Self {
-        let index =
-            std::fs::read_to_string(common.join("page-sessions/index.txt")).unwrap_or_default();
+        let index = std::fs::read_to_string(
+            common.join(karo_project::text("{folders.reading-runs}/index.txt")),
+        )
+        .unwrap_or_default();
         let mut out = Vec::new();
         for at in std::fs::read_dir(common.join("worktrees"))
             .into_iter()

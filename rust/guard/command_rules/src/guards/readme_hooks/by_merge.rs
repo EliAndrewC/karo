@@ -19,14 +19,16 @@ use super::named;
 
 // The branches that integrate the project's work, here and as each remote has them.
 // NAMES MAIN: reads main beside staging or develop
-const INTEGRATION: [&str; 6] = [
-    "refs/heads/main",
-    "refs/heads/develop",
-    "refs/heads/staging",
-    "refs/remotes/*/main",
-    "refs/remotes/*/develop",
-    "refs/remotes/*/staging",
-];
+static INTEGRATION: karo_project::Kept<[&str; 6]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("refs/heads/{branches.main}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+        karo_project::text("refs/heads/{branches.staging}"),
+        karo_project::text("refs/remotes/*/{branches.main}"),
+        karo_project::text("refs/remotes/*/{branches.develop}"),
+        karo_project::text("refs/remotes/*/{branches.staging}"),
+    ]
+});
 // The options of a merge, a pull and a pick whose value is the next word. A `-s` is a merge's strategy and a pick's bare sign-off.
 const VALUED: [&str; 9] = [
     "-m",

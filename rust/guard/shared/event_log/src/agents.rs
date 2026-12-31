@@ -60,7 +60,8 @@ static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
 #[must_use]
 pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
     let index = std::fs::read_to_string(
-        karo_text::layout::common_git_dir(root).join("page-sessions/index.txt"),
+        karo_text::layout::common_git_dir(root)
+            .join(karo_project::text("{folders.reading-runs}/index.txt")),
     )
     .ok()?;
     index.lines().rev().find_map(|l| {

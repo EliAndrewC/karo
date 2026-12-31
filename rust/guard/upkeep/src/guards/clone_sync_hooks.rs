@@ -51,8 +51,10 @@ const BEHIND_TEST_TARGETS: &[&str] = &[
 
 static ENGINE_PATH: LazyLock<Regex> = LazyLock::new(|| {
     // a pool map's spec (`.spec.json`, `.compound.json`) or its hand-drawn sheet (`.svg`), and no frozen map
-    karo_text::regex::build(r"^(map-data/.*\.py|pool/(?!legacy/).*\.(json|svg))$")
-        .unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(karo_project::pattern(
+        r"^({folders.data}/.*\.py|{folders.made}/(?!legacy/).*\.(json|svg))$",
+    ))
+    .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // What one decision reads: the event, the session, the main checkout, and the tree whose launcher it asks.
@@ -197,7 +199,15 @@ fn behind_main(cx: &Ctx, clone: &Path) -> Option<String> {
     {
         return None;
     }
-    let refd = git(&cx.main, &["rev-parse", "--verify", "-q", "origin/main"]);
+    let refd = git(
+        &cx.main,
+        &[
+            "rev-parse",
+            "--verify",
+            "-q",
+            karo_project::text("origin/{branches.main}"),
+        ],
+    );
     if !refd.ok()
         || refd.out.is_empty()
         || git(clone, &["merge-base", "--is-ancestor", &refd.out, "HEAD"]).ok()
@@ -362,10 +372,24 @@ fn behind(cx: &Ctx, clone: &Path, base: Option<(&'static str, String)>) -> Vec<A
     let holds = |tip: &str| git(clone, &["merge-base", "--is-ancestor", tip, "HEAD"]).ok();
     let m = cx.main.display();
     if b == "main"
-        && git(&cx.main, &["rev-parse", "--verify", "-q", "origin/main"]).ok()
+        && git(
+            &cx.main,
+            &[
+                "rev-parse",
+                "--verify",
+                "-q",
+                karo_project::text("origin/{branches.main}"),
+            ],
+        )
+        .ok()
         && !git(
             &cx.main,
-            &["merge-base", "--is-ancestor", &tip, "origin/main"],
+            &[
+                "merge-base",
+                "--is-ancestor",
+                &tip,
+                karo_project::text("origin/{branches.main}"),
+            ],
         )
         .ok()
     {
@@ -378,7 +402,7 @@ That is a STRAY COMMIT in main's tree, almost always a bare `cd /karo` that leak
 'Name the tree in the command').\n\
 It belongs to whoever made it. Do NOT reset it unless it is yours. Find that session \
 (ListAgents / SendMessage); the recovery that loses nothing is: format-patch or copy the content into THAT session's clone and commit it \
-there, check `git -C {m} status --porcelain` for untracked files a reset would destroy, then `git -C {m} reset --hard origin/main`."
+there, check `git -C {m} status --porcelain` for untracked files a reset would destroy, then `git -C {m} reset --hard origin/{main}`.", main = karo_project::text("{branches.main}")
         ))];
     }
     let c = clone.display();
@@ -431,9 +455,10 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
     // `--verify -q`: on a branch with no commit a bare `rev-parse HEAD` prints `HEAD` itself, and the check below would never fire
     let holds = |tip: &str| git(clone, &["merge-base", "--is-ancestor", tip, "HEAD"]).ok();
     if registry {
-        let develop = "refs/heads/develop";
+        let develop = karo_project::text("refs/heads/{branches.develop}");
         let tip = git(&cx.main, &["rev-parse", "--verify", "-q", develop]).out;
-        return (!tip.is_empty() && !holds(&tip)).then_some(("develop", tip));
+        return (!tip.is_empty() && !holds(&tip))
+            .then_some((karo_project::text("{branches.develop}"), tip));
     }
     // a detached main checkout still stands at `develop`, where the staged tiers put it: main is then what GitHub's was last read as,
     // and the tree's sync-in puts the checkout back on its branch
@@ -441,7 +466,7 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
     // (its HEAD read as a file, which starts no git on every edit)
     let at = std::fs::read_to_string(cx.main.join(".git/HEAD")).unwrap_or_default();
     let detached = !at.is_empty() && !at.starts_with("ref:");
-    let main = ["HEAD", "origin/main"][usize::from(detached)];
+    let main = ["HEAD", karo_project::text("origin/{branches.main}")][usize::from(detached)];
     let head = git(&cx.main, &["rev-parse", "--verify", "-q", main]).out;
     // a clone's own store may lack main's commit, which reads as behind
     (!head.is_empty() && !holds(&head)).then_some(("main", head))

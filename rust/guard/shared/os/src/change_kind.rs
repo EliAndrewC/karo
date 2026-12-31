@@ -101,7 +101,9 @@ pub const DOMAINS: [(&str, &[&str]); 2] = [
 ];
 
 // The form a refusal names.
-pub const FORM: &str = "KIND=<kind>/<domain>, the kind one of structural (changes a rule many parts rely on), mechanism (a new tool, check or record), local (a local fix), speed (the same outcome, faster) or docs (a measurement, a record or docs), the domain tooling (docs/process/tooling-checklist.md) or map (the map engine: docs/process/approach-checklist.md), which picks the checklist with no default - e.g. KIND=local/tooling";
+pub static FORM: karo_project::Kept<&str> = karo_project::Kept::new(|| {
+    karo_project::text("KIND=<kind>/<domain>, the kind one of structural (changes a rule many parts rely on), mechanism (a new tool, check or record), local (a local fix), speed (the same outcome, faster) or docs (a measurement, a record or docs), the domain tooling (docs/process/tooling-checklist.md) or map (the map engine: {files.approach-questions}), which picks the checklist with no default - e.g. KIND=local/tooling")
+});
 
 // A line's kind and domain, as written.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -124,7 +126,13 @@ impl Tag {
 //
 // A form naming no kind or no domain of the lists, with [`FORM`].
 pub fn parse(given: &str) -> Result<Tag, String> {
-    let refused = || format!("`{}` names no kind and domain: give {FORM}", given.trim());
+    let refused = || {
+        format!(
+            "`{}` names no kind and domain: give {FORM}",
+            given.trim(),
+            FORM = *FORM
+        )
+    };
     let (k, d) = given.split_once('/').ok_or_else(refused)?;
     let norm = |w: &str| {
         w.trim()

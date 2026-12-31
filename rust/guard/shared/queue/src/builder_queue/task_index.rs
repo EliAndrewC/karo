@@ -134,7 +134,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
 // `staging`'s commit and its feature directories' tree ids by name, read by one `rev-parse` and one `ls-tree`: `None` where
 // either fails.
 pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
-    let commit = karo_os::ref_tips::id(clone, super::facts::STAGING)?;
+    let commit = karo_os::ref_tips::id(clone, *super::facts::STAGING)?;
     // the folders of features under `specs/open/` and `specs/closed/` are listed beside the spec root: git names what stands in them, not
     // the folders themselves
     let homes = karo_records::features::spec_dir::folders();

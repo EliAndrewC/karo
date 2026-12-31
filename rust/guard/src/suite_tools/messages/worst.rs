@@ -91,8 +91,12 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
     let triggers = many(|i| {
         format!("reversal:/karo/.clones/karo-backlog/rust/guard/command_rules/src/guards/context_cap_hooks/case_{i:02}.rs")
     });
-    let files =
-        many(|i| format!("map-data/interactive/assets/modals/sheet/writing-rooms-{i:02}.md"));
+    let files = many(|i| {
+        format!(
+            "{data}/interactive/assets/modals/sheet/writing-rooms-{i:02}.md",
+            data = karo_project::text("{folders.data}")
+        )
+    });
     vec![
         {
             let (m, _) = message(

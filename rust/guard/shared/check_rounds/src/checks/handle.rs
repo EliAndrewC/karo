@@ -32,7 +32,9 @@ pub use verb::write_refusal;
 // Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` and the review checks count toward the
 // cascade alone.
 pub fn is_check_kind(check: &str) -> bool {
-    PAGE_CHECKS.contains(&check) || arbiter::REVIEW_CHECKS.contains(&check) || check == "impl-drift"
+    PAGE_CHECKS.contains(&check)
+        || arbiter::REVIEW_CHECKS.contains(&check)
+        || check == karo_project::text("{checks.code-agrees}")
 }
 
 const MANIFEST_REASON_TOKENS: [&str; 2] = ["FREEZE_OK", "ARBITER_OK"];
@@ -643,7 +645,13 @@ fn cascade_check(times: &dyn Fn(f64) -> Vec<f64>, root: &Path, t: f64) {
     }
 }
 
-const POPUP_AGENTS: [&str; 3] = ["modal-form", "modal-depiction", "modal-research"];
+static POPUP_AGENTS: karo_project::Kept<[&str; 3]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{checks.panel-form}"),
+        karo_project::text("{checks.panel-pictures}"),
+        karo_project::text("{checks.panel-facts}"),
+    ]
+});
 const BATCHES: &str = "modal-batches.json";
 const BATCHES_FRESH_S: f64 = 7200.0;
 

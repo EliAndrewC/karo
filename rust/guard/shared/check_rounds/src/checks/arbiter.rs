@@ -24,13 +24,15 @@ const CASCADE_MIN: u64 = 10;
 // The map and building review checks. No page is theirs to freeze: they count toward the cascade, whose threshold was measured with them
 // among the checks, and its trip holds them.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
-pub const REVIEW_CHECKS: [&str; 5] = [
-    "glyph-check",
-    "settlement-review",
-    "fix-check",
-    "building-review",
-    "size-audit",
-];
+pub static REVIEW_CHECKS: karo_project::Kept<[&str; 5]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{checks.symbols}"),
+        karo_project::text("{checks.large-drawing}"),
+        "fix-check",
+        karo_project::text("{checks.drawing}"),
+        karo_project::text("{checks.sizes}"),
+    ]
+});
 
 fn re(pattern: &str) -> Regex {
     karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))

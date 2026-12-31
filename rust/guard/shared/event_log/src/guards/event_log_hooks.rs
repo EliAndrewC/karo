@@ -62,18 +62,20 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const RECORD_CHECKS: &[&str] = &[
-    "quote-check",
-    "record-format",
-    "source-applicability",
-    "source-reader",
-    "record-style",
-    "translation-check",
-    "intro-check",
-    "modal-form",
-    "modal-research",
-    "modal-depiction",
-];
+static RECORD_CHECKS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        karo_project::text("{checks.quotes}"),
+        karo_project::text("{checks.page-form}"),
+        karo_project::text("{checks.sources-fit}"),
+        karo_project::text("{checks.sources-read}"),
+        karo_project::text("{checks.page-prose}"),
+        karo_project::text("{checks.translations}"),
+        karo_project::text("{checks.page-openings}"),
+        karo_project::text("{checks.panel-form}"),
+        karo_project::text("{checks.panel-facts}"),
+        karo_project::text("{checks.panel-pictures}"),
+    ]
+});
 const EDIT_TOOLS: [&str; 4] = ["Edit", "Write", "NotebookEdit", "MultiEdit"];
 
 fn re(pattern: &str) -> Regex {
@@ -276,9 +278,12 @@ pub fn make_target(command: &str) -> String {
 // What kind of subagent this is, for the line's `cat`.
 #[must_use]
 pub fn agent_category(agent_type: &str, prompt: &str) -> &'static str {
-    if agent_type == "impl-drift" || prompt.contains("claims-triage") {
+    if agent_type == karo_project::text("{checks.code-agrees}") || prompt.contains("claims-triage")
+    {
         "claims check"
-    } else if RECORD_CHECKS.contains(&agent_type) || prompt.contains("modal-triage") {
+    } else if RECORD_CHECKS.contains(&agent_type)
+        || prompt.contains(karo_project::text("{checks.panel-choice}"))
+    {
         "record check"
     } else if REVIEW_CHECKS.contains(&agent_type) {
         "review check"
@@ -451,7 +456,7 @@ pub fn line(payload: &Value, t: &str) -> Map<String, Value> {
 // Whether an agent's type is one whose check rounds are capped: the record checks, the claims check and the review checks.
 #[must_use]
 pub fn round_capped(agent_type: &str) -> bool {
-    agent_type == "impl-drift"
+    agent_type == karo_project::text("{checks.code-agrees}")
         || RECORD_CHECKS.contains(&agent_type)
         || REVIEW_CHECKS.contains(&agent_type)
 }

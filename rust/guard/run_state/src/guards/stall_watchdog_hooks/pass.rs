@@ -335,7 +335,7 @@ fn cmdlines(p: &Paths) -> Vec<Vec<String>> {
 // Is `sid` a session of a page-session queue whose live runner is in a current usage-limit retry wait?
 // PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`
 pub(crate) fn in_retry_wait(p: &Paths, clone: &str, sid: &str, now: f64) -> bool {
-    let runs = listed(&Path::new(clone).join(".git/page-sessions"));
+    let runs = listed(&Path::new(clone).join(karo_project::text(".git/{folders.reading-runs}")));
     runs.iter()
         .filter(|f| {
             f.file_name()
@@ -666,8 +666,10 @@ fn mark(p: &Paths, target: &str, name: &str, idle: u64, bell: bool) -> bool {
 // PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`
 pub(crate) fn resume_command(entry: &Value, clone: &str) -> String {
     let sid = text(entry, "sessionId");
-    let index = std::fs::read_to_string(Path::new(clone).join(".git/page-sessions/index.txt"))
-        .unwrap_or_default();
+    let index = std::fs::read_to_string(
+        Path::new(clone).join(karo_project::text(".git/{folders.reading-runs}/index.txt")),
+    )
+    .unwrap_or_default();
     let prefix = format!("{sid} ");
     let brief = index
         .lines()
@@ -679,7 +681,10 @@ pub(crate) fn resume_command(entry: &Value, clone: &str) -> String {
             .unwrap_or(clone);
         return format!("cd {cwd} && claude --resume {sid}");
     }
-    format!("make page-session BRIEF=\"resume:{sid}:{brief}\"")
+    format!(
+        "make {reading_run} BRIEF=\"resume:{sid}:{brief}\"",
+        reading_run = karo_project::text("{checks.reading-run}")
+    )
 }
 
 // The stall's tab, bell and nudge, and the record of them: the log line.

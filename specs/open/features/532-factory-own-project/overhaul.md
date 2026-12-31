@@ -40,6 +40,11 @@ its 13,306 tests pass. About 7 minutes for the script and 5 to 7 for the compile
 No fault changed the plan, so none was a case for a talk. For the batches (T49 to T52): most of what the script changes is branches; a batch that would only change words may be closed as not needed (the GM,
 2026-12-29, 3:15 PM ET), so fewer than four may do.
 
+**The first batch** (T49, 2026-12-31), the guards' packages but `lane`, `queue`, `lane_facts` and `tree_walk` of `guard/shared` (T52's): 162 lines changed in 42 files and 157 names left in 56 files
+(`make split-names`, its own count; `git diff --stat` after the format: 50 files, 418 added, 265 removed). `shared/queue` and `task_add` changed too, where a use followed its constant. About 10 minutes, the script 73 s of them;
+11,310 tokens out, 101,199 written to the cache and 1.36 million read from it, to the end of the checks (the builder's transcript). The changed crates' tests pass, and `core`'s and `task_brief`'s. No fault of the script met.
+Left, for T53: 61 no row names, 43 task-id lookups, 28 in a file of data, 15 constants a check looks for in the file's text, 5 lists inside a list, 3 matched in a pattern, 2 constants used in a pattern.
+
 **Trouble met.** The first run's: `move-steps-first-run.md`. The second's: `move-steps.md`, "What would have stopped the move"; all of it is in the steps now.
 
 **The talk about the price**, 2026-12-29: the GM had been told 3 to 5% of a week, and it was passed. At 13:36Z they wrote: "I'm disappointed we reached this much usage without being done. I guess our

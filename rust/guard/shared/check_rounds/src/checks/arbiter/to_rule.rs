@@ -11,7 +11,8 @@ use karo_text::names::{LANE_DIR, LANE_LOG, STAGING};
 use super::{ask_number, common_dir, owed, plan_tree, record_round, task_id, text, Env, Queues};
 use super::{PLAN_ROUND, TASK};
 
-const DEVELOP: &str = "refs/heads/develop";
+static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 
 // Each such trigger with its row, in the owed file's order. Left out, as another's to rule or as nobody's:
 //
@@ -95,7 +96,7 @@ fn passed(root: &Path, trigger: &str) -> bool {
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .find(|v| text(v, "trigger") == trigger && !text(v, "stuck").is_empty());
     stuck.is_some_and(|v| {
-        let args = ["merge-base", "--is-ancestor", text(&v, "stuck"), DEVELOP];
+        let args = ["merge-base", "--is-ancestor", text(&v, "stuck"), *DEVELOP];
         karo_os::tool::ask(root, "git", &args, "").ok()
     })
 }

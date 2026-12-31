@@ -12,6 +12,7 @@ publish = false
 name = "karo_held_git"
 
 [dependencies]
+karo_project = { path = "../project" }
 # the patterns of `grep -E` and of a log's `--grep`, the engine the tools read theirs by
 fancy-regex = { workspace = true }
 # where it gives its answers

@@ -79,7 +79,7 @@ fn new_cause(state: &Value, root: &Path, unit: &str, batch: &str) -> bool {
 
 // Whether `subject` itself moved upstream between batches `from` and `to`, other than by this tree's own work.
 fn moved_upstream(root: &Path, subject: &str, from: &str, to: &str) -> bool {
-    if work_base::of(root) == work_base::DEVELOP {
+    if work_base::of(root) == *work_base::DEVELOP {
         moved_on_develop(root, subject, from, to)
     } else {
         moved_on_main(root, subject, from, to)
@@ -198,7 +198,7 @@ pub(super) fn record_store(root: &Path, given: Option<&str>) -> std::path::PathB
     }
     let common = git_stdout(root, &["rev-parse", "--git-common-dir"]);
     let path = Path::new(if common.is_empty() { ".git" } else { &common });
-    root.join(path).join("record-checks")
+    root.join(path).join(karo_project::text("{checks.pages}"))
 }
 
 // `slug` percent-encoded, as the answer records' files are named: every byte but an ASCII letter or digit, `_`, `.`, `-` and `~`.

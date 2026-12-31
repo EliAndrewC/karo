@@ -27,7 +27,7 @@ pub(super) fn written(title: &str, env: Env) -> Result<String, Reply> {
         let folded = env("TASK_FOLD_INTO").is_some_and(|w| !strip(&w).is_empty());
         return match of(title).filter(|_| carried(title)) {
             Some(Err(why)) => refuse(format!("the title's kind tag: {why}")),
-            None if !folded => refuse(format!("a task carries the kind of change it makes, which make pre-review-figures counts the follow-ups it shakes out by (477 T343, the GM 2026-12-10): give {FORM}")),
+            None if !folded => refuse(format!("a task carries the kind of change it makes, which make pre-review-figures counts the follow-ups it shakes out by (477 T343, the GM 2026-12-10): give {FORM}", FORM = *FORM)),
             _ => Ok(title.to_owned()),
         };
     }

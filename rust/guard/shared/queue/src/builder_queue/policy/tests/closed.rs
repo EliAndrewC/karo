@@ -110,7 +110,7 @@ fn only_a_box_filed_after_the_close_is_named() {
     // staging holds (9135 and T7 are uncommitted)
     crate::testkit::git(
         &clone,
-        &["update-ref", crate::builder_queue::facts::STAGING, "HEAD"],
+        &["update-ref", *crate::builder_queue::facts::STAGING, "HEAD"],
     );
     let r = ranked(&clone, "");
     let staged: Vec<String> = policy_closed::passed(&clone, &r)
@@ -130,7 +130,7 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     let staging = || {
         crate::testkit::git(
             &clone,
-            &["update-ref", crate::builder_queue::facts::STAGING, "HEAD"],
+            &["update-ref", *crate::builder_queue::facts::STAGING, "HEAD"],
         );
     };
     feature(
@@ -173,7 +173,7 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     // no `staging` at all: no spec is read there, so no feature reads closed and nothing is named
     crate::testkit::git(
         &clone,
-        &["update-ref", "-d", crate::builder_queue::facts::STAGING],
+        &["update-ref", "-d", *crate::builder_queue::facts::STAGING],
     );
     let (no_staging, _) = read();
     assert!(no_staging.is_empty(), "{no_staging:?}");

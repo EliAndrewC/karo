@@ -9,7 +9,8 @@ use std::path::Path;
 
 use karo_check_rounds::checks::git_stdout;
 
-const STAGING: &str = "refs/heads/staging";
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // The lines `sha` added and took out of `path`, read from its zero-context diff (`git show -U0`), each hunk's lines alone.
 fn changed(tree: &Path, sha: &str, path: &str) -> (Vec<String>, Vec<String>) {
@@ -45,7 +46,7 @@ fn blob(tree: &Path, rev: &str, path: &str) -> String {
 
 // Whether `staging` holds `path`'s change by `sha` (the module's doc).
 fn path_held(tree: &Path, sha: &str, path: &str) -> bool {
-    let (mine, theirs) = (blob(tree, sha, path), blob(tree, STAGING, path));
+    let (mine, theirs) = (blob(tree, sha, path), blob(tree, *STAGING, path));
     let same = mine == theirs;
     if same || mine.is_empty() || theirs.is_empty() {
         return same;

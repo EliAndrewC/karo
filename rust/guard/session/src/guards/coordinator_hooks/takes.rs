@@ -16,7 +16,12 @@ use std::path::Path;
 use karo_tree_walk::tree::written::{discards, written};
 
 // The integration branches whose tip the coordinator's tree takes by the tools' routes.
-const TIPS: [&str; 2] = ["staging", "develop"];
+static TIPS: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{branches.staging}"),
+        karo_project::text("{branches.develop}"),
+    ]
+});
 
 // Whether every revision of a merge, `ops`, names an integration branch; false for none.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.tip_takes`

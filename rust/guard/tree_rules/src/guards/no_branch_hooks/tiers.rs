@@ -38,7 +38,12 @@ pub struct Hit {
     pub command: String,
 }
 
-pub(super) const BRANCHES: [&str; 2] = ["staging", "develop"];
+pub(super) static BRANCHES: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{branches.staging}"),
+        karo_project::text("{branches.develop}"),
+    ]
+});
 
 // The branch `word` names, if it names `staging` or `develop` (bare, `heads/` or `refs/heads/`, a push's `+` dropped).
 pub(super) fn branch(word: &str) -> Option<&'static str> {

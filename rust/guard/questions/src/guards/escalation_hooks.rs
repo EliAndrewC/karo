@@ -50,7 +50,13 @@ pub const GUARD: Guard = Guard {
 
 // The agents whose findings reach the GM: a short, stated roster, so a new reviewer is a deliberate addition.
 // PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
-const REVIEW_AGENTS: [&str; 3] = ["settlement-review", "building-review", "size-audit"];
+static REVIEW_AGENTS: karo_project::Kept<[&str; 3]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{checks.large-drawing}"),
+        karo_project::text("{checks.drawing}"),
+        karo_project::text("{checks.sizes}"),
+    ]
+});
 const FILTER: &str = "escalation-check";
 
 const TOLD_AT_DISPATCH: &str = "A review is running, so its findings will need the escalation-check filter before any of them reach the GM: dispatch `escalation-check` with your DRAFT writeup as the prompt, and it returns keep/cut/rewrite per item with the norms it could not verify. The GM asked for this after three findings reached them that no project norm supported (2026-09-12). If you will relay nothing, say so with ESCALATION_OK=\"<reason: 2+ words, 8+ characters>\".";
@@ -898,7 +904,7 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
             }
             if arg(0) == "arm" {
                 let agent = if arg(2).is_empty() {
-                    "settlement-review"
+                    karo_project::text("{checks.large-drawing}")
                 } else {
                     arg(2)
                 };
