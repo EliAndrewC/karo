@@ -113,7 +113,9 @@ declare -A AT=()
 # NEVER A BARE `wait` HERE (S2781): a TERM that lands as `wait -n` reaps a step leaves bash holding that step as running, and a bare
 # `wait` in the trap then prints `not a child of this shell` without end (22.9 GB on 2026-12-29); `wait <pid>` asks once a step.
 kill_steps() { local p; for p in "${!AT[@]}"; do kill -TERM "$p" 2>/dev/null; done; }
-stop() { trap '' TERM INT; local p; kill_steps; for p in "${!AT[@]}"; do wait "$p" 2>/dev/null; done; rm -rf "$W"; exit 143; }
+# waited for before their folder goes: one still writing there put its own error into the run's last lines (r804, 2026-12-31)
+ended() { local p; for p in "${!AT[@]}"; do wait "$p" 2>/dev/null; done; }
+stop() { trap '' TERM INT; kill_steps; ended; rm -rf "$W"; exit 143; }
 trap stop TERM INT
 trap 'rm -rf "$W"' EXIT
 
@@ -131,7 +133,7 @@ while [ "${#AT[@]}" -gt 0 ]; do
   # no listed step named: the loop could end by nothing else, so the run ends red (S2781)
   if [ -z "${done_pid:-}" ] || [ -z "${AT[$done_pid]:-}" ]; then
     printf 'static FAILED: wait -n named no finished step, %s of %s still listed\n' "${#AT[@]}" "${#LABELS[@]}"
-    kill_steps; record refused; exit 1
+    kill_steps; ended; record refused; exit 1
   fi
   i=${AT[$done_pid]}; unset "AT[$done_pid]"
   read -r rc tenths < "$W/$i.rc" 2>/dev/null || { rc=1; tenths=0; }
