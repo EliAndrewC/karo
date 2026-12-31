@@ -31,12 +31,14 @@ pub const GONE: &str = "priority-gone";
 pub const FILE: &str = "priority-gone.json";
 
 // The refs a box may stand on before `staging` has it: the task branches, the hand-ins waiting, and the work kept from a freed tree.
-const REFS: [&str; 4] = [
-    "refs/heads/task",
-    "refs/karo/hand-in",
-    "refs/karo/hand-in-work",
-    "refs/karo/keep",
-];
+static REFS: karo_project::Kept<[&str; 4]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("refs/heads/{branches.task}"),
+        "refs/karo/hand-in",
+        "refs/karo/hand-in-work",
+        "refs/karo/keep",
+    ]
+});
 
 // What became of a listed name.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -217,7 +219,7 @@ pub fn fate(common: &Path, name: &str) -> Fate {
 
 // What `staging` says of `name`, looked up as `word`; none where it holds no box of it.
 fn on_staging(clone: &Path, name: &str, word: &str) -> Option<Fate> {
-    match lookup::task(At::Rev(clone, STAGING), word) {
+    match lookup::task(At::Rev(clone, *STAGING), word) {
         Ok(t) if !t.open => Some(Fate::Closed),
         Ok(t) => {
             let key = t
@@ -239,7 +241,7 @@ fn on_staging(clone: &Path, name: &str, word: &str) -> Option<Fate> {
 // where git cannot say.
 fn on_refs(clone: &Path, key: &str, id: &str) -> bool {
     let mut list = vec!["for-each-ref", "--format=%(refname)"];
-    list.extend(REFS);
+    list.extend(*REFS);
     let Some(refs) = git(clone, &list) else {
         return true;
     };

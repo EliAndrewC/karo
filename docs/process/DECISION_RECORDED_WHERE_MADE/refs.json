@@ -199,6 +199,10 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs"
     },
     {

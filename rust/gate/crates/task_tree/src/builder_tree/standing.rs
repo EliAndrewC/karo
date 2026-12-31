@@ -299,11 +299,25 @@ pub(super) fn lane_start(p: &Pool, env: &Env) -> Reply {
         note(p, env, "remake", tree, builder_pool::LANE);
         said = format!("builder-tree lane: the lane's tree {tree_text} was gone from disk: made again there, its build cache kept\n{}", super::credentials::note(&p.common, tree));
     }
-    let fetched = git(tree, &["fetch", "-q", "origin", "main"]).0 == Some(0);
+    let fetched = git(
+        tree,
+        &[
+            "fetch",
+            "-q",
+            "origin",
+            karo_project::text("{branches.main}"),
+        ],
+    )
+    .0 == Some(0);
     let target = text(
         &git(
             tree,
-            &["rev-parse", "-q", "--verify", "refs/remotes/origin/main"],
+            &[
+                "rev-parse",
+                "-q",
+                "--verify",
+                karo_project::text("refs/remotes/origin/{branches.main}"),
+            ],
         )
         .1,
     );
@@ -317,12 +331,12 @@ pub(super) fn lane_start(p: &Pool, env: &Env) -> Reply {
         .iter()
         .all(|a| git(tree, a).0 == Some(0));
     if !moved {
-        return refused(format!("builder-tree lane: the lane's tree {} could not be brought to origin/main (the fetch, the reset, the clean or the checkout failed: git -C {} status says where it stands)\n", tree.display(), tree.display()));
+        return refused(format!("builder-tree lane: the lane's tree {} could not be brought to origin/{main} (the fetch, the reset, the clean or the checkout failed: git -C {} status says where it stands)\n", tree.display(), tree.display(), main = karo_project::text("{branches.main}")));
     }
     note(p, env, "lane", tree, &target);
     reply(
         format!("{}\n", tree.display()),
-        format!("{said}builder-tree lane: {} is at origin/main ({}), whatever it held gone - it is the lane's, nobody's work lives there\n", tree.display(), target.get(..10).unwrap_or(&target)),
+        format!("{said}builder-tree lane: {} is at origin/{main} ({}), whatever it held gone - it is the lane's, nobody's work lives there\n", tree.display(), target.get(..10).unwrap_or(&target), main = karo_project::text("{branches.main}")),
         0,
     )
 }

@@ -22,7 +22,7 @@ fn a_make_in_the_tree_drops_the_caller_s_words_and_takes_the_critical_slot() {
         .collect();
     let set = [
         (ATTEMPT, "lane-1-1"),
-        ("LINT_OWN", branches::MAIN),
+        ("LINT_OWN", *branches::MAIN),
         (karo_gate_core::delta_base::VAR, ""),
         (karo_gate_rustc_base::BUILD_CRITICAL, "1"),
     ];

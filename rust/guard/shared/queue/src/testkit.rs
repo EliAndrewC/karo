@@ -28,7 +28,7 @@ pub fn branch_asks<T>(read: impl FnOnce() -> T) -> (T, Vec<String>) {
     let answers = std::rc::Rc::new(move |cmd: &std::process::Command, _: &str| {
         let args: Vec<_> = cmd.get_args().map(|a| a.to_string_lossy()).collect();
         let branch = |a: &str| {
-            [karo_text::names::STAGING, "refs/heads/develop"]
+            [*karo_text::names::STAGING, "refs/heads/develop"]
                 .iter()
                 .any(|b| a.starts_with(b))
                 || a.ends_with("^{tree}")

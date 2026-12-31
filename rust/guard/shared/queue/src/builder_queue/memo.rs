@@ -141,10 +141,10 @@ mod tests {
         let commit = ["commit", "-q", "--allow-empty", "-m", "more"];
         let moved = || {
             git(&[&who[..], &commit[..]].concat());
-            git(&["update-ref", karo_text::names::STAGING, "HEAD"]);
+            git(&["update-ref", *karo_text::names::STAGING, "HEAD"]);
             git(&["rev-parse", "HEAD"]).trim().to_owned()
         };
-        let tip = || karo_os::ref_tips::id(&clone, karo_text::names::STAGING).unwrap();
+        let tip = || karo_os::ref_tips::id(&clone, *karo_text::names::STAGING).unwrap();
         let first = moved();
         let walk = Scope::begin();
         assert_eq!(tip(), first);

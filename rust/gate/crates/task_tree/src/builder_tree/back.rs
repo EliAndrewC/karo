@@ -108,7 +108,7 @@ pub fn unchanged(
     now: &str,
 ) -> Result<bool, String> {
     let held = |t: &Tree| t.tree == tree && t.feature == feature && t.tasks == tasks;
-    let base = git(tree, &["merge-base", STAGING, "HEAD"]);
+    let base = git(tree, &["merge-base", *STAGING, "HEAD"]);
     let as_handed = base.0 == Some(0) && clean(tree, &super::text(&base.1));
     if !as_handed || !builder_pool::read_all(common).iter().any(held) {
         return Ok(false);
@@ -133,7 +133,7 @@ pub(super) fn stepped(p: &Pool, held: &Tree, env: &Env) -> Result<(), String> {
     if tree.is_dir() {
         // one that could not be filed is on the lane's log, and is kept with the work
         finds::of(p, held, env);
-        let (code, base) = git(tree, &["merge-base", STAGING, "HEAD"]);
+        let (code, base) = git(tree, &["merge-base", *STAGING, "HEAD"]);
         if code == Some(0) {
             since = super::text(&base);
         }

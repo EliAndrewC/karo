@@ -502,18 +502,19 @@ fn check_says(root: &Path, check: &str) -> R<String> {
 // The file a trigger's subject lives in: a research question's page, a pop-up's write-up, a reversal's file.
 fn where_(root: &Path, trigger: &str) -> String {
     if let Some(m) = caps(&Q_PAGE, trigger) {
-        let mut pages: Vec<PathBuf> = std::fs::read_dir(root.join("research").join("questions"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path())
-            .filter(|p| {
-                let n = name(p);
-                n.starts_with(&format!("{}-", m[1]))
-                    && Path::new(&n).extension().is_some_and(|e| e == "html")
-                    && n.matches('.').count() == 1
-            })
-            .collect();
+        let mut pages: Vec<PathBuf> =
+            std::fs::read_dir(root.join(karo_project::text("{folders.facts}/questions")))
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|e| e.path())
+                .filter(|p| {
+                    let n = name(p);
+                    n.starts_with(&format!("{}-", m[1]))
+                        && Path::new(&n).extension().is_some_and(|e| e == "html")
+                        && n.matches('.').count() == 1
+                })
+                .collect();
         pages.sort();
         return pages
             .first()
@@ -522,9 +523,10 @@ fn where_(root: &Path, trigger: &str) -> String {
     }
     if let Some(m) = caps(&MODAL, trigger) {
         return format!(
-            "{data}/interactive/assets/modals/{}.md",
+            "{data}/{panels}/{}.md",
             m[1],
-            data = karo_project::text("{folders.data}")
+            data = karo_project::text("{folders.data}"),
+            panels = karo_project::text("{folders.panels}")
         );
     }
     trigger

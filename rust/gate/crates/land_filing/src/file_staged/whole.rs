@@ -149,7 +149,10 @@ impl Change {
                     || self.unnamed(tree, to)?
                     || gone(Moved::ByNumber(&edited), &["docs/process"])?
             }
-            Row::Attributions => gone(Moved::ByPath, &["research", "rust", "docs"])?,
+            Row::Attributions => gone(
+                Moved::ByPath,
+                &[karo_project::text("{folders.facts}"), "rust", "docs"],
+            )?,
             Row::Money => self.passed_over_lost,
             Row::Register => has(&|p| {
                 p.starts_with("docs/process/audits/")

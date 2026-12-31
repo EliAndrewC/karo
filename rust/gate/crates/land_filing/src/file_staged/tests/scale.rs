@@ -21,8 +21,8 @@ fn a_filing_that_leaves_a_source_file_past_the_line_bar_is_refused_and_one_at_th
     put(&w.root, "rust/older.rs", &lines("// older", 1_200));
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "an older long file"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    let tip = w.rev(STAGING);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
+    let tip = w.rev(*STAGING);
     put(&w.root, TOOL, &lines("// tool", 1_032));
     let said = w.filed_answered("a hand fix", &[TOOL]);
     assert_eq!(said.code, 1, "{}", said.stdout);
@@ -34,11 +34,11 @@ fn a_filing_that_leaves_a_source_file_past_the_line_bar_is_refused_and_one_at_th
         assert!(said.stderr.contains(part), "{part}\n{}", said.stderr);
     }
     assert!(!said.stderr.contains("older.rs"), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     put(&w.root, TOOL, &lines("// tool", 1_000));
     let said = w.filed_answered("split", &[TOOL]);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_ne!(w.rev(STAGING), tip);
+    assert_ne!(w.rev(*STAGING), tip);
 }
 
 // Two sides that each grow a file within the bar and pass it only together: the merged file is judged, not the clone's.
@@ -54,9 +54,9 @@ fn a_file_past_the_bar_only_once_merged_with_staging_s_is_refused() {
     let grown = format!("{}{}", "// theirs\n".repeat(60), lines("// tool", 900));
     put(&w.root, TOOL, &grown);
     git(&w.root, &["commit", "-qam", "theirs"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     git(&w.root, &["reset", "-q", "--hard", &base]);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     // the clone adds 60 at the foot
     let mine = format!("{}{}", lines("// tool", 900), "// mine\n".repeat(60));
     put(&w.root, TOOL, &mine);
@@ -67,5 +67,5 @@ fn a_file_past_the_bar_only_once_merged_with_staging_s_is_refused() {
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
 }

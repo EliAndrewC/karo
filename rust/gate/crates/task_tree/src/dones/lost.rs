@@ -37,7 +37,7 @@ pub(super) fn kept_again(p: &Pool, tasks: &[String], feature: &str) -> String {
     let stands = |r: &str| git(&p.clone, &["rev-parse", "-q", "--verify", r]).0;
     if stands(&branch)
         || stands(&format!("{}{done}", super::REFS))
-        || ["HEAD", super::whole::STAGING]
+        || ["HEAD", *super::whole::STAGING]
             .iter()
             .any(|rev| held_by(&p.clone, rev, std::slice::from_ref(&h.commit)).contains(&h.commit))
     {

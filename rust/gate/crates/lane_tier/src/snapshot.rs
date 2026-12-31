@@ -230,7 +230,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
             format!("{name} names no commit - make tiers-init makes the tiers' branches")
         })
     };
-    let (s, d) = (tip(STAGING)?, tip(DEVELOP)?);
+    let (s, d) = (tip(*STAGING)?, tip(*DEVELOP)?);
     if s == d {
         *seen = None;
         return Ok(false);
@@ -313,7 +313,7 @@ fn conflict(t: &Tier, main: &str, files: &[String], repair: &str) -> Result<(), 
 
 // `staging`'s tip as it is to be taken ([`copies::synced`]) and `develop`'s.
 fn tips(tree: &Path) -> Result<(String, String), String> {
-    let (s, d) = (tip_of(tree, STAGING)?, tip_of(tree, DEVELOP)?);
+    let (s, d) = (tip_of(tree, *STAGING)?, tip_of(tree, *DEVELOP)?);
     Ok((copies::synced(tree, &d, s)?, d))
 }
 
@@ -401,7 +401,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<()
 
 // `develop`'s tip in `tree`, or `d` where it names none.
 fn develop_now(tree: &Path, d: &str) -> Result<String, String> {
-    Ok(branches::tip(tree, DEVELOP)?.unwrap_or_else(|| d.to_owned()))
+    Ok(branches::tip(tree, *DEVELOP)?.unwrap_or_else(|| d.to_owned()))
 }
 
 // A JSON list of strings, read.

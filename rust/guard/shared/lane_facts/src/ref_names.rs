@@ -4,7 +4,8 @@
 use karo_text::names::DONE_REFS;
 
 // Where a handout's task branch is kept: `refs/heads/task/<feature>-<T1>[+<T2>...]`.
-pub const TASK_BRANCHES: &str = "refs/heads/task/";
+pub static TASK_BRANCHES: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.task}/"));
 
 // The done-ref names `<feature>-<task>` the ref `refname` (its full name) stands for: a done ref's one, a task branch's each, in
 // its order; a ref under neither prefix, or a branch whose first segment names no feature and task, none. An empty segment is
@@ -14,7 +15,7 @@ pub fn names(refname: &str) -> Vec<String> {
     if let Some(name) = refname.strip_prefix(DONE_REFS) {
         return vec![name.to_owned()];
     }
-    let Some(branch) = refname.strip_prefix(TASK_BRANCHES) else {
+    let Some(branch) = refname.strip_prefix(*TASK_BRANCHES) else {
         return Vec::new();
     };
     let mut segments = branch.split('+').filter(|s| !s.is_empty());

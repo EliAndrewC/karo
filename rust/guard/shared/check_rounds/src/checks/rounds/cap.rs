@@ -118,7 +118,9 @@ fn moved_on_main(root: &Path, subject: &str, from: &str, to: &str) -> bool {
     let common = git_stdout(root, &["rev-parse", "--git-common-dir"]);
     let log = root
         .join(if common.is_empty() { ".git" } else { &common })
-        .join("logs/refs/remotes/origin/main");
+        .join(karo_project::text(
+            "logs/refs/remotes/origin/{branches.main}",
+        ));
     let moves: Vec<(String, String, bool)> = std::fs::read_to_string(log)
         .unwrap_or_default()
         .lines()

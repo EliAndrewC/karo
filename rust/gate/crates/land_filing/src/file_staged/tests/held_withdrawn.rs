@@ -9,7 +9,7 @@ use super::{holds_task, with_task, World, FAITHFUL_SPEC, UNSET};
 
 // Whether `staging`'s tip holds `rel`.
 fn on_staging(w: &World, rel: &str) -> bool {
-    git(&w.root, &["ls-tree", "--name-only", STAGING, "--", rel]).trim() == rel
+    git(&w.root, &["ls-tree", "--name-only", *STAGING, "--", rel]).trim() == rel
 }
 
 // Asserts FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt.
@@ -27,7 +27,7 @@ fn a_feature_withdrawn_with_no_task_is_filed_on_the_gm_s_words_alone() {
     with_task(&w.root, "T10");
     let said = file(&w.root, "file it", &super::own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(holds_task(&w.root, STAGING, "T10"));
+    assert!(holds_task(&w.root, *STAGING, "T10"));
     assert!(!on_staging(&w, &format!("{DIR}/spec.md")));
     let line = "file-staged: held back, not filed: specs/closed/features/459-m (it may not close: 459-m is withdrawn and its request.md quotes no words of the GM's";
     assert!(said.stdout.contains(line), "{}", said.stdout);

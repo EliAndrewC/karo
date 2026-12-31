@@ -174,7 +174,7 @@ impl Land {
             // `make static` lints only the crates whose own files changed since main. Linting a crate also lints the workspace
             // crates it builds on, so one error in a changed crate would be reported again by every crate that depends on it. The
             // cost: a lint that a dependency's change raises in a dependent's unchanged code goes unlinted here
-            .env("LINT_OWN", super::branches::MAIN)
+            .env("LINT_OWN", *super::branches::MAIN)
             .process_group(0);
         if let Some(given) = karo_os::spawn::answered(&cmd, "") {
             return Ok(super::code_of(given.status));

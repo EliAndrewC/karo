@@ -156,6 +156,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs::a_row_s_command_holds_the_project_s_branch_and_the_clone", "why": "how a row of the push is written as a command, wherever its code stands"},
     {"tests": "rust/gate/crates/measure/src/measure.rs::the_door_says_how_to_use_it_and_the_helpers_hold", "why": "which word opens which report, wherever its code stands"},
     {
       "tests": "rust/gate/crates/core/src/record.rs::a_digest_keeps_its_form_and_its_parts_apart",

@@ -179,7 +179,7 @@ fn read(l: &Lane, id: &str, d: &str, tree: &Path, r: &Redden) -> Result<Desc, St
     if check.is_none() {
         return Ok(Desc::default());
     }
-    let tip = branches::tip(tree, STAGING)?;
+    let tip = branches::tip(tree, *STAGING)?;
     let back = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     Ok(described(&log::read(l.common), (id, d), check, tip, back))
 }

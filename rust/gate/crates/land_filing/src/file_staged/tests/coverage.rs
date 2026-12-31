@@ -18,7 +18,7 @@ fn row(id: &str, source: &str) -> String {
 // A clone with a `staging` of its own.
 fn world(tag: &str) -> World {
     let w = World::new(tag, UNSET);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     w
 }
 
@@ -36,11 +36,11 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
-        git(&w.root, &["rev-parse", STAGING]),
+        git(&w.root, &["rev-parse", *STAGING]),
         git(&w.root, &["rev-parse", "HEAD"])
     );
     // a note appended with no id, and a row whose source the filing does not hold
-    let tip = git(&w.root, &["rev-parse", STAGING]);
+    let tip = git(&w.root, &["rev-parse", *STAGING]);
     put(&w.root, NOTES, &format!("{WHOLE}\n## His second message\n\n<!-- SOURCE: GM NOTES -->\n> more\n<!-- END SOURCE -->\n"));
     put(
         &w.root,
@@ -68,7 +68,7 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
         err.contains("RN-002's source docs/unfiled.md does not exist"),
         "{err}"
     );
-    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+    assert_eq!(git(&w.root, &["rev-parse", *STAGING]), tip);
     // the ratchet against staging's tip: RN-001 taken out of the notes and of the ledger
     put(&w.root, NOTES, "# Notes\n");
     put(&w.root, LEDGER, "\n");
@@ -93,7 +93,7 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
-        git(&w.root, &["rev-parse", STAGING]),
+        git(&w.root, &["rev-parse", *STAGING]),
         git(&w.root, &["rev-parse", "HEAD"])
     );
 }
@@ -115,7 +115,7 @@ fn a_filing_of_a_part_of_the_notes_is_checked() {
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let tip = git(&w.root, &["rev-parse", STAGING]);
+    let tip = git(&w.root, &["rev-parse", *STAGING]);
     put(&w.root, part, &format!("{WHOLE}\n## His second message\n\n<!-- SOURCE: GM NOTES -->\n> more\n<!-- END SOURCE -->\n"));
     let said = file(&w.root, "484: a note in a part", &[], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
@@ -125,7 +125,7 @@ fn a_filing_of_a_part_of_the_notes_is_checked() {
         "{}",
         said.stderr
     );
-    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+    assert_eq!(git(&w.root, &["rev-parse", *STAGING]), tip);
 }
 
 // A note whose pointer reaches a feature directory the filing holds back (a request.md whose spec is unreviewed): the notes and the ledger
@@ -163,8 +163,13 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let on = |rel: &str| git(&w.root, &["show", &format!("{STAGING}:{rel}")]);
-    assert!(super::holds_task(&w.root, STAGING, "T10"));
+    let on = |rel: &str| {
+        git(
+            &w.root,
+            &["show", &format!("{STAGING}:{rel}", STAGING = *STAGING)],
+        )
+    };
+    assert!(super::holds_task(&w.root, *STAGING, "T10"));
     assert!(!on(NOTES).contains("RN-002"), "{}", on(NOTES));
     assert!(!on(LEDGER).contains("RN-002"), "{}", on(LEDGER));
     assert!(
@@ -212,7 +217,7 @@ fn the_commit_with_the_notes_held_back_is_judged_again() {
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let tip = git(&w.root, &["rev-parse", STAGING]);
+    let tip = git(&w.root, &["rev-parse", *STAGING]);
     // the old file removed, RN-001's words written in, and RN-002 pointing into a held directory
     let request = "specs/open/features/490-p/request.md";
     put(
@@ -235,13 +240,13 @@ fn the_commit_with_the_notes_held_back_is_judged_again() {
         "{}",
         said.stderr
     );
-    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+    assert_eq!(git(&w.root, &["rev-parse", *STAGING]), tip);
     // the old file back: the directory, the note and nothing else - nothing new filed
     put(&w.root, old, words);
     let said = file(&w.root, "485: the old file back", &[old.to_owned()], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("nothing new"), "{}", said.stdout);
-    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+    assert_eq!(git(&w.root, &["rev-parse", *STAGING]), tip);
 }
 
 // A notes part the filing changes is merged with itself by the carry's rule, note by note, and must come out as it went in: one holding an
@@ -266,7 +271,7 @@ fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
         None,
     );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    let tip = git(&w.root, &["rev-parse", STAGING]);
+    let tip = git(&w.root, &["rev-parse", *STAGING]);
     put(&w.root, PART, &format!("{whole}{}", note("001")));
     let said = file(&w.root, "501: RN-001 twice", &[], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
@@ -275,7 +280,7 @@ fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
         "{}",
         said.stderr
     );
-    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+    assert_eq!(git(&w.root, &["rev-parse", *STAGING]), tip);
 }
 
 // The notes unchanged, a file one of them points at is edited: the quoted words gone from it stop the filing, and words that were gone
@@ -309,11 +314,11 @@ fn edited_out(tag: &str, pointer: &str) {
     let new = [NOTES.to_owned(), LEDGER.to_owned(), request.to_owned()];
     let said = file(&w.root, "479: the notes", &new, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let tip = git(&w.root, &["rev-parse", STAGING]);
+    let tip = git(&w.root, &["rev-parse", *STAGING]);
     put(&w.root, request, &format!("{words}\nA line more.\n"));
     let said = file(&w.root, "451: a line more", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let more = git(&w.root, &["rev-parse", STAGING]);
+    let more = git(&w.root, &["rev-parse", *STAGING]);
     assert_ne!(more, tip);
     put(&w.root, request, &words.replace("the old words", "others"));
     let said = file(&w.root, "451: other words", &[], None);
@@ -322,7 +327,7 @@ fn edited_out(tag: &str, pointer: &str) {
         "{}",
         said.stderr
     );
-    assert_eq!(git(&w.root, &["rev-parse", STAGING]), more);
+    assert_eq!(git(&w.root, &["rev-parse", *STAGING]), more);
     // stood before: what brings nothing passes
     let gone = git(&w.root, &["rev-parse", "HEAD"]);
     put(&w.root, request, "# Request\n\n## Words\n\nnone\n");

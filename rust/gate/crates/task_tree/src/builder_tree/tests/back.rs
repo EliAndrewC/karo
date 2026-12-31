@@ -268,7 +268,7 @@ fn lit(tag: &str) -> (Told, PathBuf, Env, PathBuf, String) {
     let start = git(&tree, &["rev-parse", "HEAD"]);
     git(
         &root,
-        &["update-ref", karo_text::names::STAGING, start.as_str()],
+        &["update-ref", *karo_text::names::STAGING, start.as_str()],
     );
     (dir, root, e, tree, start)
 }

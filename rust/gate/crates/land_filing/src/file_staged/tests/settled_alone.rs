@@ -70,7 +70,7 @@ fn world(tag: &str) -> World {
         ],
     );
     git(&w.root, &["commit", "-qm", "an old feature"]);
-    for at in [STAGING, DEVELOP] {
+    for at in [*STAGING, *DEVELOP] {
         git(&w.root, &["update-ref", at, "HEAD"]);
     }
     w
@@ -83,7 +83,7 @@ fn listed(w: &World) -> String {
             "ls-tree",
             "-r",
             "--name-only",
-            STAGING,
+            *STAGING,
             "specs/open/features/451-x/",
         ],
     )
@@ -99,12 +99,12 @@ fn a_filing_of_one_line_a_few_bytes_longer_leaves_an_old_feature_as_it_stands() 
     let back = was_two.replace("(waits: R0)", "once R0 lands:");
     assert!(back.len() > was_two.len());
     put(&w.root, &two, &back);
-    let before = w.rev(STAGING);
+    let before = w.rev(*STAGING);
     let said = file(&w.root, "451 T02's title put back", &own("T02"), None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(!said.stdout.contains("477 T588"), "{}", said.stdout);
     assert_eq!(listed(&w), was);
-    let changed = git(&w.root, &["diff", "--name-only", &before, STAGING]);
+    let changed = git(&w.root, &["diff", "--name-only", &before, *STAGING]);
     assert_eq!(changed, two);
 }
 
@@ -128,7 +128,10 @@ fn a_roll_over_takes_the_rows_of_the_files_it_removes_out_of_the_size_baseline()
         now.contains("specs/open/features/451-x/archive/plan-done/001-"),
         "{now}"
     );
-    let rows = git(&w.root, &["show", &format!("{STAGING}:{BASELINE}")]);
+    let rows = git(
+        &w.root,
+        &["show", &format!("{STAGING}:{BASELINE}", STAGING = *STAGING)],
+    );
     assert_eq!(rows, row("docs/other.md").trim_end());
 }
 
@@ -147,7 +150,7 @@ fn a_feature_s_first_filing_writes_no_review_record() {
         None,
     );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    let held = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    let held = git(&w.root, &["ls-tree", "-r", "--name-only", *STAGING]);
     assert!(
         held.contains("specs/open/features/452-y/tasks/F452.T01.md"),
         "{held}"

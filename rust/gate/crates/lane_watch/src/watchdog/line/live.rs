@@ -271,7 +271,7 @@ fn priorities<'a>(
     let landed: HashSet<String> = ancestry::contained(
         common,
         commits.iter().flatten().copied(),
-        "refs/heads/develop",
+        karo_project::text("refs/heads/{branches.develop}"),
     );
     let mut places = count;
     let mut out = Vec::new();
@@ -340,7 +340,11 @@ pub fn wait(common: &Path, shown: &Shown, name: &str) -> Option<Wait> {
         .filter(|l| l["event"] == "done")
         .and_then(|l| l["commit"].as_str());
     if let Some(commit) = done {
-        let landed = ancestry::contained(common, [commit], "refs/heads/develop");
+        let landed = ancestry::contained(
+            common,
+            [commit],
+            karo_project::text("refs/heads/{branches.develop}"),
+        );
         let out = |l: &Value| l["event"] == "eject" && l["change"] == commit;
         let ejected = || crate::log::read(common).iter().any(out);
         if !landed.contains(commit) {

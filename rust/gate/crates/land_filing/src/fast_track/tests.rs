@@ -35,8 +35,8 @@ fn tiers_in(
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the switch"]);
     git(&root, &["checkout", "-q", "--detach"]);
-    git(&root, &["update-ref", STAGING, "HEAD"]);
-    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    git(&root, &["update-ref", *STAGING, "HEAD"]);
+    git(&root, &["update-ref", *DEVELOP, "HEAD"]);
     // the develop branch layout: the repository is the coordinator's tree the registry names
     super::super::tests::layout::coordinator(&root);
     (dir, root)
@@ -99,7 +99,7 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
 // The filing of `files` on `tip`, `staging` moved to it: what the fast track said.
 fn track(root: &Path, tip: &str, files: &[(&str, &str)]) -> Track {
     let to = on(root, tip, files);
-    git(root, &["update-ref", STAGING, &to]);
+    git(root, &["update-ref", *STAGING, &to]);
     filed(root, tip, &to).unwrap()
 }
 
@@ -108,7 +108,7 @@ fn track(root: &Path, tip: &str, files: &[(&str, &str)]) -> Track {
 #[test]
 fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stand() {
     let (_d, root) = tiers("fast-track-new-files");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let edited = line("T9b");
     let hand_in = [("rust/x.rs", "fn x() {}\n"), (TASKS_MD, edited.as_str())];
     let tip = on(&root, &start, &hand_in);
@@ -123,15 +123,15 @@ fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stan
         &[(S7, seven.as_str())],
         &feature,
     ] {
-        git(&root, &["update-ref", DEVELOP, &start]);
+        git(&root, &["update-ref", *DEVELOP, &start]);
         let said = track(&root, &tip, files);
         assert!(matches!(said, Track::Moved { .. }), "{said:?}");
         let mut want: Vec<String> = files.iter().map(|(p, _)| format!("A\t{p}")).collect();
         want.sort();
-        let got = git(&root, &["diff", "--name-status", &start, DEVELOP]);
+        let got = git(&root, &["diff", "--name-status", &start, *DEVELOP]);
         assert_eq!(got.lines().collect::<Vec<_>>(), want);
-        assert!(holds(&root, DEVELOP, STAGING), "staging holds develop");
-        assert!(holds(&root, &tip, STAGING));
+        assert!(holds(&root, *DEVELOP, *STAGING), "staging holds develop");
+        assert!(holds(&root, &tip, *STAGING));
     }
 }
 
@@ -140,20 +140,25 @@ fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stan
 #[test]
 fn a_new_files_mode_goes_onto_develop_with_it() {
     let (_d, root) = tiers_in(karo_gate_land_base::testkit::repo("fast-track-mode"));
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let tip = on(&root, &start, &[("rust/x.rs", "fn x() {}\n")]);
     put(&root, "specs/open/features/453-z/spec.md", NEW_SPEC);
     karo_gate_core::write_executable(&root.join("specs/open/features/453-z/run.sh"), "echo\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "a feature"]);
     let to = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", STAGING, &to]);
-    git(&root, &["update-ref", DEVELOP, &start]);
+    git(&root, &["update-ref", *STAGING, &to]);
+    git(&root, &["update-ref", *DEVELOP, &start]);
     let said = filed(&root, &tip, &to).unwrap();
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
     let entry = git(
         &root,
-        &["ls-tree", DEVELOP, "--", "specs/open/features/453-z/run.sh"],
+        &[
+            "ls-tree",
+            *DEVELOP,
+            "--",
+            "specs/open/features/453-z/run.sh",
+        ],
     );
     assert!(entry.starts_with("100755 "), "{entry}");
 }
@@ -165,7 +170,7 @@ fn a_new_files_mode_goes_onto_develop_with_it() {
 #[test]
 fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_wrote() {
     let (_d, root) = tiers("fast-track-edits");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let spec = "specs/open/features/451-x/spec.md";
     let long = format!("{}\nThe first.\n\nThe middle.\n\nThe last.\n", task("S7"));
     let old = on(
@@ -173,7 +178,7 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
         &start,
         &[(S7, &long), (spec, "# F\n"), ("specs/task-map.tsv", "a\n")],
     );
-    git(&root, &["update-ref", DEVELOP, &old]);
+    git(&root, &["update-ref", *DEVELOP, &old]);
     let handed = long.replace("The last.", "The last, built.");
     let tip = on(&root, &old, &[(S7, &handed), ("rust/x.rs", "fn x() {}\n")]);
     let filed = handed.replace("kind: local/tooling", "kind: docs/tooling");
@@ -188,7 +193,7 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
     assert!(said.said().contains(
         "files under specs/, records or agents' models and efforts alone, so put onto develop at once"
     ));
-    let got = git(&root, &["diff", "--name-status", &old, DEVELOP]);
+    let got = git(&root, &["diff", "--name-status", &old, *DEVELOP]);
     let mut want = vec![
         format!("M\t{S7}"),
         format!("M\t{spec}"),
@@ -202,10 +207,10 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
     let show = |rev: &str| git(&root, &["show", &format!("{rev}:{S7}")]);
     let laid = long.replace("kind: local/tooling", "kind: docs/tooling");
     assert_eq!(
-        [show(DEVELOP), show(STAGING)],
+        [show(*DEVELOP), show(*STAGING)],
         [laid.trim_end(), filed.trim_end()]
     );
-    assert!(holds(&root, DEVELOP, STAGING), "staging holds develop");
+    assert!(holds(&root, *DEVELOP, *STAGING), "staging holds develop");
 }
 
 // Each edit that would leave `develop` wrong, and each file that is none of `specs/`, beside a new task that would go alone.
@@ -213,13 +218,13 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
 #[test]
 fn a_filing_that_is_not_specs_alone_or_does_not_lay_cleanly_waits_whole_and_says_why() {
     let (_d, root) = tiers("fast-track-more");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let nine = "specs/open/standalone-tasks/S9.md";
     let six = "specs/open/standalone-tasks/S6.md";
     let texts = [task("S9"), task("F451.T10"), task("S6")];
     let [nine_text, ten, six_text] = texts.each_ref().map(String::as_str);
     let d = on(&root, &start, &[(nine, nine_text)]);
-    git(&root, &["update-ref", DEVELOP, &d]);
+    git(&root, &["update-ref", *DEVELOP, &d]);
     // `staging` ahead: a task of its own, another's title changed, a list with a line more
     let ahead = nine_text.replace("title: filed", "title: handed in");
     let list = line("T11");
@@ -258,7 +263,7 @@ fn a_filing_that_is_not_specs_alone_or_does_not_lay_cleanly_waits_whole_and_says
         let said = track(&root, &tip, &[(T10, ten), (path, text)]).said();
         let whole = format!("not put onto develop at once: {want}");
         assert!(said.contains(&whole), "{path}: {said}");
-        assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
+        assert_eq!(git(&root, &["rev-parse", *DEVELOP]), d);
     }
     // a file taken away, its feature standing
     git(&root, &["checkout", "-q", "--detach", &tip]);
@@ -275,7 +280,7 @@ fn a_filing_that_is_not_specs_alone_or_does_not_lay_cleanly_waits_whole_and_says
 #[test]
 fn a_box_added_to_a_list_goes_at_once_and_a_tick_waits() {
     let (_d, root) = tiers("fast-track-list");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
     let said = track(&root, &start, &[(TASKS_MD, &ticked)]).said();
     let ticks = "it ticks 451 T9";
@@ -288,7 +293,7 @@ fn a_box_added_to_a_list_goes_at_once_and_a_tick_waits() {
 #[test]
 fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     let (_d, root) = tiers("fast-track-grounds");
-    let start = git(&root, &["rev-parse", STAGING]);
+    let start = git(&root, &["rev-parse", *STAGING]);
     let waits = |tip: &str, files: &[(&str, &str)], want: &str| {
         let said = track(&root, tip, files).said();
         assert!(said.contains(want), "{want}: {said}");
@@ -304,9 +309,9 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
         &start,
         &[("specs/open/features/451-x/other.md", "x\n")],
     );
-    git(&root, &["update-ref", DEVELOP, &aside]);
+    git(&root, &["update-ref", *DEVELOP, &aside]);
     waits(&start, &[(T10, ten)], "does not hold develop");
-    git(&root, &["update-ref", DEVELOP, &start]);
+    git(&root, &["update-ref", *DEVELOP, &start]);
     // a task of a feature whose own filing waits on staging
     let tip = on(
         &root,
@@ -328,7 +333,7 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     let said = track(&root, &laid, &[(S7, seven)]);
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
     // a path staging took away, which develop still holds
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     git(&root, &["checkout", "-q", "--detach", &d]);
     git(&root, &["rm", "-q", S7]);
     git(&root, &["commit", "-qm", "S7 gone"]);
@@ -344,13 +349,13 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     // an id develop has on a finished line
     let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
     let listed = on(&root, &d, &[(TASKS_MD, &ticked)]);
-    git(&root, &["update-ref", DEVELOP, &listed]);
+    git(&root, &["update-ref", *DEVELOP, &listed]);
     let nine = task("F451.T9");
     let path = "specs/open/features/451-x/tasks/F451.T9.md";
     waits(&listed, &[(path, &nine)], "a second task line on develop: ");
     // with no develop: silent
     let to = on(&root, &d, &[(T10, ten)]);
-    git(&root, &["update-ref", "-d", DEVELOP]);
+    git(&root, &["update-ref", "-d", *DEVELOP]);
     assert_eq!(filed(&root, &d, &to).unwrap(), Track::Silent);
 }
 
@@ -359,26 +364,26 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
 fn the_tier_s_move_takes_a_spec_only_filing_develop_took_meanwhile_and_a_move_by_code_is_the_caller_s(
 ) {
     let (_d, root) = tiers("fast-track-promote");
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     // the tier froze S, a hand-in on staging, over develop d
     let s = on(&root, &d, &[("rust/x.rs", "fn x() {}\n")]);
-    git(&root, &["update-ref", STAGING, &s]);
+    git(&root, &["update-ref", *STAGING, &s]);
     // nothing moved develop: develop goes to S
     assert_eq!(promote(&root, &s, &d, &d).unwrap(), Ok(s.clone()));
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), s);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), s);
     // a filing put a line onto develop while the next snapshot ran
     let s2 = on(&root, &s, &[("rust/y.rs", "fn y() {}\n")]);
-    git(&root, &["update-ref", STAGING, &s2]);
+    git(&root, &["update-ref", *STAGING, &s2]);
     let f = on(&root, &s, &[(TASKS_MD, &line("T10"))]);
-    git(&root, &["update-ref", DEVELOP, &f]);
+    git(&root, &["update-ref", *DEVELOP, &f]);
     let to = promote(&root, &s2, &s, &f).unwrap().unwrap();
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), to);
     assert!(holds(&root, &s2, &to) && holds(&root, &f, &to));
-    assert!(holds(&root, &to, STAGING), "staging holds develop");
+    assert!(holds(&root, &to, *STAGING), "staging holds develop");
     assert!(git(&root, &["show", &format!("{to}:{TASKS_MD}")]).contains("T10 filed"));
     // develop moved by code: the caller's error, naming where it stands
     let c = on(&root, &to, &[("rust/z.rs", "fn z() {}\n")]);
-    git(&root, &["update-ref", DEVELOP, &c]);
+    git(&root, &["update-ref", *DEVELOP, &c]);
     let s3 = on(&root, &to, &[("rust/w.rs", "fn w() {}\n")]);
     assert_eq!(
         promote(&root, &s3, &to, &c).unwrap(),
@@ -391,15 +396,15 @@ fn the_tier_s_move_takes_a_spec_only_filing_develop_took_meanwhile_and_a_move_by
 fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_with_it() {
     // develop d0 took filing f before the snapshot, so base == now == f, and the prefix H1 (over d0) lacks it
     let (_d, root) = tiers("fast-track-promote-before");
-    let d0 = git(&root, &["rev-parse", DEVELOP]);
+    let d0 = git(&root, &["rev-parse", *DEVELOP]);
     let h1 = on(&root, &d0, &[("rust/x.rs", "fn x() {}\n")]);
-    git(&root, &["update-ref", STAGING, &h1]);
+    git(&root, &["update-ref", *STAGING, &h1]);
     let f = on(&root, &d0, &[(TASKS_MD, &line("T10"))]);
-    git(&root, &["update-ref", DEVELOP, &f]);
+    git(&root, &["update-ref", *DEVELOP, &f]);
     let to = promote(&root, &h1, &f, &f).unwrap().unwrap();
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), to);
     assert!(holds(&root, &h1, &to) && holds(&root, &f, &to));
-    assert!(holds(&root, &to, STAGING), "staging holds develop");
+    assert!(holds(&root, &to, *STAGING), "staging holds develop");
     // the next prefix over H1, develop at that merge: a criss-cross whose merge adds the filing alone, so taken too
     let h2 = on(&root, &h1, &[("rust/y.rs", "fn y() {}\n")]);
     let to2 = promote(&root, &h2, &h1, &to).unwrap().unwrap();
@@ -409,7 +414,7 @@ fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_wi
     assert_eq!(promote(&root, &h3, &to2, &to2).unwrap(), Ok(h3.clone()));
     // develop put aside, off the base: the caller's error
     let aside = on(&root, &d0, &[("specs/open/features/451-x/aside.md", "a\n")]);
-    git(&root, &["update-ref", DEVELOP, &aside]);
+    git(&root, &["update-ref", *DEVELOP, &aside]);
     let h4 = on(&root, &h3, &[("rust/w.rs", "fn w() {}\n")]);
     assert_eq!(
         promote(&root, &h4, &h3, &aside).unwrap(),
@@ -417,7 +422,7 @@ fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_wi
     );
     // develop unmoved at code the prefix lacks: what the merge would add is not spec-only, the caller's error
     let code = on(&root, &d0, &[("rust/v.rs", "fn v() {}\n")]);
-    git(&root, &["update-ref", DEVELOP, &code]);
+    git(&root, &["update-ref", *DEVELOP, &code]);
     let h5 = on(&root, &d0, &[("rust/u.rs", "fn u() {}\n")]);
     assert_eq!(
         promote(&root, &h5, &code, &code).unwrap(),
@@ -431,52 +436,52 @@ fn a_git_call_that_fails_is_said_and_a_commit_staging_holds_is_taken_as_it_stand
     let failed = must(&root, &["rev-parse", "--verify", "no-such"]).unwrap_err();
     let said = failed.starts_with("git rev-parse --verify no-such failed: ");
     assert!(said, "{failed}");
-    let tip = git(&root, &["rev-parse", STAGING]);
+    let tip = git(&root, &["rev-parse", *STAGING]);
     assert_eq!(under_staging(&root, &tip, &[]).unwrap(), Ok(tip.clone()));
-    assert_eq!(git(&root, &["rev-parse", STAGING]), tip);
+    assert_eq!(git(&root, &["rev-parse", *STAGING]), tip);
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break, FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
 fn a_filing_whose_swap_is_lost_is_laid_on_the_tip_that_stands_and_waits_where_every_one_is() {
     let (_d, root) = tiers("fast-track-staging");
-    let tip = git(&root, &["rev-parse", STAGING]);
+    let tip = git(&root, &["rev-parse", *STAGING]);
     let ten = task("F451.T10");
     let to = on(&root, &tip, &[(T10, &ten)]);
     // staging moved by a hand-in that wrote the same file otherwise: develop's commit does not merge under it
     let x = on(&root, &tip, &[(T10, "handed in\n")]);
-    git(&root, &["update-ref", STAGING, &x]);
+    git(&root, &["update-ref", *STAGING, &x]);
     let said = filed(&root, &tip, &to).unwrap().said();
     assert!(said.contains(" does not merge with "), "{said}");
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), tip);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), tip);
     // every swap of staging lost to another writer: given up after its tries
-    git(&root, &["update-ref", STAGING, &tip]);
+    git(&root, &["update-ref", *STAGING, &tip]);
     let y = on(&root, &tip, &[("rust/y.rs", "fn y() {}\n")]);
-    held::rival(STAGING, [&tip, &y], usize::MAX);
+    held::rival(*STAGING, [&tip, &y], usize::MAX);
     let said = filed(&root, &tip, &to).unwrap().said();
     held::answered();
     let lost = |of: &str| format!("the swap of {of} was lost {} times running", TAKE_TRIES + 1);
-    assert!(said.contains(&lost(STAGING)), "{said}");
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), tip);
+    assert!(said.contains(&lost(*STAGING)), "{said}");
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), tip);
     // another filing, S7, which staging holds, wins the swap of develop: this one is laid on it
     let seven = on(&root, &tip, &[(S7, &task("S7"))]);
     let both = on(&root, &seven, &[(T10, &ten)]);
-    git(&root, &["update-ref", STAGING, &both]);
-    held::rival(DEVELOP, [&tip, &seven], 1);
+    git(&root, &["update-ref", *STAGING, &both]);
+    held::rival(*DEVELOP, [&tip, &seven], 1);
     let track = filed(&root, &tip, &to).unwrap();
     held::answered();
     let on_it = matches!(&track, Track::Moved { from, .. } if *from == seven);
     assert!(on_it, "{track:?}");
-    let added = git(&root, &["diff", "--name-only", &tip, DEVELOP]);
+    let added = git(&root, &["diff", "--name-only", &tip, *DEVELOP]);
     assert_eq!(added, format!("{T10}\n{S7}"));
-    assert!(holds(&root, DEVELOP, STAGING), "staging holds develop");
+    assert!(holds(&root, *DEVELOP, *STAGING), "staging holds develop");
     // every swap of develop lost: the filing waits
-    git(&root, &["update-ref", DEVELOP, &tip]);
-    git(&root, &["update-ref", STAGING, &both]);
-    held::rival(DEVELOP, [&tip, &seven], usize::MAX);
+    git(&root, &["update-ref", *DEVELOP, &tip]);
+    git(&root, &["update-ref", *STAGING, &both]);
+    held::rival(*DEVELOP, [&tip, &seven], usize::MAX);
     let said = filed(&root, &tip, &to).unwrap().said();
     held::answered();
-    assert!(said.contains(&lost(DEVELOP)), "{said}");
+    assert!(said.contains(&lost(*DEVELOP)), "{said}");
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
@@ -484,7 +489,7 @@ fn a_filing_whose_swap_is_lost_is_laid_on_the_tip_that_stands_and_waits_where_ev
 #[test]
 fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_caller_s_error() {
     let (_d, root) = tiers("fast-track-promote-edges");
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     // each conflict said with its path and where develop stands
     let conflicts = |green: &str, now: &str, path: &str| {
         let got = promote(&root, green, &d, now).unwrap();
@@ -494,7 +499,7 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
     // the snapshot and the filing wrote the same line: no merge
     let green = on(&root, &d, &[("specs/open/features/451-x/a.md", "green\n")]);
     let now = on(&root, &d, &[("specs/open/features/451-x/a.md", "filed\n")]);
-    git(&root, &["update-ref", DEVELOP, &now]);
+    git(&root, &["update-ref", *DEVELOP, &now]);
     conflicts(&green, &now, "specs/open/features/451-x/a.md");
     // the merge made, but staging will not take it
     let green = on(&root, &d, &[("rust/g.rs", "fn g() {}\n")]);
@@ -504,18 +509,18 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
         &d,
         &[("specs/open/features/451-x/b.md", "handed in\n")],
     );
-    git(&root, &["update-ref", DEVELOP, &now]);
-    git(&root, &["update-ref", STAGING, &staged]);
+    git(&root, &["update-ref", *DEVELOP, &now]);
+    git(&root, &["update-ref", *STAGING, &staged]);
     conflicts(&green, &now, "specs/open/features/451-x/b.md");
     // every swap of develop lost to another spec-only filing: given up after its tries, naming where develop stands
-    git(&root, &["update-ref", STAGING, &d]);
+    git(&root, &["update-ref", *STAGING, &d]);
     let filed_p = on(&root, &d, &[("specs/open/features/451-x/p.md", "p\n")]);
     let filed_q = on(&root, &d, &[("specs/open/features/451-x/q.md", "q\n")]);
-    git(&root, &["update-ref", DEVELOP, &filed_p]);
-    held::rival(DEVELOP, [&filed_p, &filed_q], usize::MAX);
+    git(&root, &["update-ref", *DEVELOP, &filed_p]);
+    held::rival(*DEVELOP, [&filed_p, &filed_q], usize::MAX);
     let promoted = promote(&root, &green, &d, &filed_p).unwrap();
     held::answered();
-    let stands = git(&root, &["rev-parse", DEVELOP]);
+    let stands = git(&root, &["rev-parse", *DEVELOP]);
     assert_eq!(promoted, Err(Unmoved::Moved(stands)));
 }
 
@@ -525,20 +530,23 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
 fn a_promotion_merges_a_map_both_sides_added_to_and_stops_on_one_entry_both_changed() {
     let (_d, root) = tiers("fast-track-keyed");
     let map = "specs/task-map.tsv";
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     let d = on(&root, &d, &[(map, "T1\tfix\n")]);
     let green = on(&root, &d, &[(map, "T1\tfix\nT2\tfix\n")]);
     let now = on(&root, &d, &[(map, "T1\tfix\nT3\tfix\n")]);
-    git(&root, &["update-ref", DEVELOP, &now]);
-    git(&root, &["update-ref", STAGING, &d]);
+    git(&root, &["update-ref", *DEVELOP, &now]);
+    git(&root, &["update-ref", *STAGING, &d]);
     promote(&root, &green, &d, &now).unwrap().unwrap();
-    let held = git(&root, &["show", &format!("{DEVELOP}:{map}")]);
+    let held = git(
+        &root,
+        &["show", &format!("{DEVELOP}:{map}", DEVELOP = *DEVELOP)],
+    );
     let mut entries: Vec<&str> = held.lines().collect();
     entries.sort_unstable();
     assert_eq!(entries, ["T1\tfix", "T2\tfix", "T3\tfix"]);
     let green = on(&root, &d, &[(map, "T1\tbuild\n")]);
     let now = on(&root, &d, &[(map, "T1\tmeasure\n")]);
-    git(&root, &["update-ref", DEVELOP, &now]);
+    git(&root, &["update-ref", *DEVELOP, &now]);
     let got = promote(&root, &green, &d, &now).unwrap();
     let why = "specs/task-map.tsv (both sides changed a record differently: T1)";
     let named = matches!(&got, Err(Unmoved::Conflict { why: said, .. }) if said.contains(why));
@@ -550,10 +558,10 @@ fn a_promotion_merges_a_map_both_sides_added_to_and_stops_on_one_entry_both_chan
 #[test]
 fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() {
     let (_d, root) = tiers("fast-track-carried");
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     // staging a hand-in ahead of develop: it takes the tick by a merge
     let s = on(&root, &d, &[("rust/s.rs", "fn s() {}\n")]);
-    git(&root, &["update-ref", STAGING, &s]);
+    git(&root, &["update-ref", *STAGING, &s]);
     let code = on(&root, &d, &[("rust/t.rs", "fn t() {}\n")]);
     let said = carried(&root, &d, &code).unwrap_err();
     let code_said = said.ends_with(" carries rust/t.rs, not spec-only");
@@ -566,15 +574,15 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
         &s,
         &[("specs/open/features/451-x/a.md", "handed in\n")],
     );
-    git(&root, &["update-ref", STAGING, &x]);
+    git(&root, &["update-ref", *STAGING, &x]);
     let said = carried(&root, &d, &clash).unwrap_err();
     let named = said.ends_with(" cleanly: specs/open/features/451-x/a.md (no rule merges it)");
     assert!(named && said.contains(" does not merge with "), "{said}");
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), d);
     // develop moved by another writer as its swap is made
-    git(&root, &["update-ref", STAGING, &s]);
+    git(&root, &["update-ref", *STAGING, &s]);
     let z = on(&root, &d, &[("specs/open/features/451-x/z.md", "z\n")]);
-    held::rival(DEVELOP, [&d, &z], 1);
+    held::rival(*DEVELOP, [&d, &z], 1);
     let said = carried(&root, &d, &tick).unwrap_err();
     held::answered();
     assert_eq!(
@@ -582,10 +590,10 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
         format!("develop was moved meanwhile (to {})", &z[..10])
     );
     // the tick goes: develop on it, staging holding it beside its hand-in
-    git(&root, &["update-ref", DEVELOP, &d]);
+    git(&root, &["update-ref", *DEVELOP, &d]);
     carried(&root, &d, &tick).unwrap();
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), tick);
-    let staging = git(&root, &["rev-parse", STAGING]);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), tick);
+    let staging = git(&root, &["rev-parse", *STAGING]);
     assert!(holds(&root, &tick, &staging) && holds(&root, &s, &staging));
 }
 
@@ -600,7 +608,7 @@ fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
     let section = |id: &str| format!("### {id} (why)\n\n- **Approach**: {id}'s words.\n\n");
     let marker =
         "<!-- plan-archive: T8 to T8 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->\n";
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let d = on(
         &root,
         &start,
@@ -609,7 +617,7 @@ fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
             &format!("# Plan\n\n{}{}", section("T7"), section("T8")),
         )],
     );
-    git(&root, &["update-ref", DEVELOP, &d]);
+    git(&root, &["update-ref", *DEVELOP, &d]);
     // staging: T9's section after T8's
     let s = on(
         &root,
@@ -624,7 +632,7 @@ fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
             ),
         )],
     );
-    git(&root, &["update-ref", STAGING, &s]);
+    git(&root, &["update-ref", *STAGING, &s]);
     // the tick on develop's tip: T8's section archived
     let tick = on(
         &root,
@@ -632,10 +640,13 @@ fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
         &[(plan_md, &format!("# Plan\n\n{}{marker}", section("T7")))],
     );
     carried(&root, &d, &tick).unwrap();
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), tick);
-    let staging = git(&root, &["rev-parse", STAGING]);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), tick);
+    let staging = git(&root, &["rev-parse", *STAGING]);
     assert!(holds(&root, &tick, &staging) && holds(&root, &s, &staging));
-    let plan = git(&root, &["show", &format!("{STAGING}:{plan_md}")]);
+    let plan = git(
+        &root,
+        &["show", &format!("{STAGING}:{plan_md}", STAGING = *STAGING)],
+    );
     let archived = !plan.contains("### T8") && plan.contains(marker.trim_end());
     let kept = plan.contains("### T9 (why)") && plan.contains("### T7 (why)");
     assert!(archived && kept, "{plan}");
@@ -647,7 +658,7 @@ fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
 #[test]
 fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     let (_d, root) = tiers("fast-track-spec-files");
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     let base = on(&root, &d, &[(TASKS_MD, &line("T10"))]);
     // two edits of T10's box
     let ours = on(
@@ -701,9 +712,9 @@ fn the_tier_s_merge_with_a_filing_goes_under_staging_and_a_later_hand_in_s_chang
     let (_d, root) = tiers("fast-track-promote-once");
     let note = "specs/open/features/451-x/note.md";
     let text = |top: &str, end: &str| format!("{top}\n\nb\n\nc\n\nd\n\n{end}\n");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let dev = on(&root, &start, &[(note, &text("a", "z"))]);
-    git(&root, &["update-ref", DEVELOP, &dev]);
+    git(&root, &["update-ref", *DEVELOP, &dev]);
     // the snapshot frozen at a hand-in's change of the top, then a filing's of the end on staging and on develop
     let snap = on(
         &root,
@@ -712,20 +723,23 @@ fn the_tier_s_merge_with_a_filing_goes_under_staging_and_a_later_hand_in_s_chang
     );
     let to = on(&root, &snap, &[(note, &text("a2", "z2"))]);
     let f = on(&root, &dev, &[(note, &text("a", "z2"))]);
-    git(&root, &["update-ref", DEVELOP, &f]);
-    git(&root, &["update-ref", STAGING, &to]);
+    git(&root, &["update-ref", *DEVELOP, &f]);
+    git(&root, &["update-ref", *STAGING, &to]);
     under_staging(&root, &f, &[&to]).unwrap().unwrap();
     // a later hand-in on staging changed the top again
-    let tip = git(&root, &["rev-parse", STAGING]);
+    let tip = git(&root, &["rev-parse", *STAGING]);
     let later = text("a3", "z2");
     let s2 = on(&root, &tip, &[("rust/y.rs", "fn y() {}\n"), (note, &later)]);
-    git(&root, &["update-ref", STAGING, &s2]);
+    git(&root, &["update-ref", *STAGING, &s2]);
     let moved = promote(&root, &snap, &dev, &f).unwrap().unwrap();
     let develop = git(&root, &["show", &format!("{moved}:{note}")]);
     assert_eq!(develop, text("a2", "z2").trim_end());
-    let staging = git(&root, &["show", &format!("{STAGING}:{note}")]);
+    let staging = git(
+        &root,
+        &["show", &format!("{STAGING}:{note}", STAGING = *STAGING)],
+    );
     assert_eq!(staging, later.trim_end());
-    assert!(holds(&root, &moved, STAGING), "staging holds develop");
+    assert!(holds(&root, &moved, *STAGING), "staging holds develop");
 }
 
 mod agent_tier;

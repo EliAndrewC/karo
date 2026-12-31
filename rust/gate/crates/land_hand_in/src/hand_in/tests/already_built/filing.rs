@@ -75,7 +75,7 @@ fn a_filing_the_door_holds_back_stays_in_the_tree() {
 fn a_filing_the_door_refuses_stays_in_the_tree_uncommitted() {
     let (_dir, root, tree) = world("built-filed-no-door");
     let head = git(&tree, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "-d", branches::STAGING]);
+    git(&root, &["update-ref", "-d", *branches::STAGING]);
     tasks(&tree, HOME, &["T03 found"]);
     let said = ran(&tree, "c");
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));

@@ -55,7 +55,8 @@ fn a_carry_back_whose_swap_is_lost_every_time_is_given_up() {
     unseam();
     let said = format!(
         "the swap of {STAGING} was lost 3 times running while {} was carried back",
-        &l[..10]
+        &l[..10],
+        STAGING = *STAGING
     );
     assert_eq!(got, Err(said));
 }

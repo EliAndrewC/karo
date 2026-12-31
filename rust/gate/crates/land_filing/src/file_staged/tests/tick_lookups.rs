@@ -24,7 +24,7 @@ fn looking(tag: &str, knob: &str, reported: bool) -> World {
     }
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "451: T12 filed"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     w
 }
 
@@ -43,9 +43,17 @@ fn a_tick_that_leaves_only_lookups_files_them_as_standalone_in_its_commit() {
     );
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    let all = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING, "specs"]);
+    let all = git(
+        &w.root,
+        &["ls-tree", "-r", "--name-only", *STAGING, "specs"],
+    );
     assert!(!all.contains(LOOKUP), "{all}");
-    let of = |path: &str| git(&w.root, &["show", &format!("{STAGING}:{path}")]);
+    let of = |path: &str| {
+        git(
+            &w.root,
+            &["show", &format!("{STAGING}:{path}", STAGING = *STAGING)],
+        )
+    };
     let moved = of("specs/open/standalone-tasks/S2.md");
     assert!(moved.contains("moved-from: F451.T12"), "{moved}");
     let map = of("specs/task-map.tsv");
@@ -66,8 +74,8 @@ fn a_refused_tick_writes_nothing() {
     put(&w.root, "specs/open/features/452-y/spec.md", carries);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "452: a measurement carried"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    let (head, was) = (w.rev("HEAD"), w.rev(STAGING));
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
+    let (head, was) = (w.rev("HEAD"), w.rev(*STAGING));
     let clean = git(&w.root, &["status", "--porcelain"]);
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
@@ -77,7 +85,7 @@ fn a_refused_tick_writes_nothing() {
         said.stderr
     );
     assert_eq!(git(&w.root, &["status", "--porcelain"]), clean);
-    assert_eq!((w.rev("HEAD"), w.rev(STAGING)), (head, was));
+    assert_eq!((w.rev("HEAD"), w.rev(*STAGING)), (head, was));
 }
 
 // The hand tick of a feature's last task writes the report its close asks for, and the tick's own commit takes it to `staging`; one that
@@ -89,7 +97,10 @@ fn a_last_tick_writes_the_report_and_files_it() {
     let w = looking("tick-report", UNSET, false);
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    let all = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING, "specs"]);
+    let all = git(
+        &w.root,
+        &["ls-tree", "-r", "--name-only", *STAGING, "specs"],
+    );
     assert!(
         all.contains("specs/closed/features/451-x/report.md"),
         "{all}"
@@ -97,7 +108,7 @@ fn a_last_tick_writes_the_report_and_files_it() {
     // a directory where the report's parts are named
     let w = looking("tick-report-refused", UNSET, false);
     std::fs::create_dir_all(w.root.join("specs/open/features/451-x/report.md")).unwrap();
-    let was = w.rev(STAGING);
+    let was = w.rev(*STAGING);
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     assert!(
@@ -106,5 +117,5 @@ fn a_last_tick_writes_the_report_and_files_it() {
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), was);
+    assert_eq!(w.rev(*STAGING), was);
 }

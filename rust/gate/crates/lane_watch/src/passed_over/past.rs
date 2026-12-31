@@ -17,7 +17,8 @@ pub trait Asks {
 }
 
 // The branch the tasks are filed on.
-pub const STAGING: &str = "refs/heads/staging";
+pub static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // `key` and `id` as one name, the id's leading zeros dropped: `502 T8`, `standalone S12`.
 pub fn name(key: &str, id: &str) -> String {
@@ -147,7 +148,7 @@ pub struct Past {
 // A commit's id from `git rev-list -1 --before`: the last on `staging` by then.
 fn tip(asks: &dyn Asks, by: &str) -> Option<String> {
     let before = format!("--before={by}");
-    let said = asks.git(&["rev-list", "--first-parent", "-1", &before, STAGING])?;
+    let said = asks.git(&["rev-list", "--first-parent", "-1", &before, *STAGING])?;
     Some(said.trim().to_owned()).filter(|c| !c.is_empty())
 }
 

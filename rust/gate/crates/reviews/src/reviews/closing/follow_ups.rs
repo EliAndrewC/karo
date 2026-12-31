@@ -36,7 +36,7 @@ use karo_records::features::{moved, task_file};
 // NAMES MAIN: reads main beside staging or develop
 pub static REFS: karo_project::Kept<[&str; 4]> = karo_project::Kept::new(|| {
     [
-        "main",
+        karo_project::text("{branches.main}"),
         karo_project::text("origin/{branches.main}"),
         karo_project::text("refs/heads/{branches.staging}"),
         karo_project::text("refs/heads/{branches.develop}"),

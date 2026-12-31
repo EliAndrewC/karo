@@ -384,7 +384,7 @@ fn open_task(tree: &Path, (krate, name): &Test) -> Option<String> {
 
 // The open standalone task on `staging` whose header holds the line `header`.
 pub(super) fn open_with(tree: &Path, header: &str) -> Option<String> {
-    open_at(tree, STAGING, header)
+    open_at(tree, *STAGING, header)
 }
 
 // The same in the commit or branch `rev`.
@@ -480,7 +480,7 @@ fn swept(common: &Path) {
     let tree = Layout::from_common(common).coordinator();
     let dir = home(Kind::Standalone);
     let within = format!("{dir}/");
-    let Some(open) = git(&tree, &["ls-tree", "--name-only", STAGING, &within]) else {
+    let Some(open) = git(&tree, &["ls-tree", "--name-only", *STAGING, &within]) else {
         return;
     };
     let open: Vec<&str> = open.lines().map(id_of).collect();

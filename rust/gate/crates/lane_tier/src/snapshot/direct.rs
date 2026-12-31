@@ -358,7 +358,7 @@ fn none_applies(main: &str, picks: &[&log::HandIn], known: &[String]) -> String 
         "none of {} blocking change(s) applies to {MAIN} ({}) without the change(s) develop holds ahead of it; tried now: {}",
         picks.len(),
         short(main),
-        tried.join(", ")
+        tried.join(", "), MAIN = *MAIN
     )
 }
 
@@ -461,7 +461,7 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
             karo_project::text("{branches.main}"),
         ],
     );
-    let main = branches::tip(tree, MAIN)?.unwrap_or_default();
+    let main = branches::tip(tree, *MAIN)?.unwrap_or_default();
     let ancestor = |a: &str, b: &str| git(tree, &["merge-base", "--is-ancestor", a, b]).0;
     if !main.is_empty() && ancestor(to, &main) {
         return Ok(false);
@@ -482,7 +482,10 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
     };
     // what main took: `develop`'s tip, or a pick of its blocking changes
     let pushed = if main.is_empty() {
-        Err(format!("{MAIN} names no commit - nothing to fast-forward"))
+        Err(format!(
+            "{MAIN} names no commit - nothing to fast-forward",
+            MAIN = *MAIN
+        ))
     } else if left.is_empty() && ancestor(&main, to) {
         audited(tree, &main, to).and_then(|()| push(to))
     } else {

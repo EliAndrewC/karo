@@ -56,10 +56,14 @@ fn pattern(text: &str) -> Regex {
 // Whether `path` is text left as written whole.
 // PROCESS: FEATURE_NAMED_BY_NUMBER.left_as_written
 fn exempt_path(path: &str) -> bool {
+    // the project's log of its sources, a row written once
+    if path == karo_project::text("{files.attempts-log}") {
+        return true;
+    }
     static LEFT: LazyLock<Regex> = LazyLock::new(|| {
         pattern(concat!(
             // historical records, and what a command wrote
-            r"^docs/(?:records|generated)/|^docs/process/(?:.*/)?(?:history\.md$|measurements/)|(?:^|/)fixtures/|^research/source-attempts\.jsonl$",
+            r"^docs/(?:records|generated)/|^docs/process/(?:.*/)?(?:history\.md$|measurements/)|(?:^|/)fixtures/",
             // a feature's or the standalone tasks' measurements, a run's own files written once
             "|^specs",
             r"/(?:[^/]+/)*?measurements/\d{4}-\d{2}-\d{2}/",

@@ -79,7 +79,7 @@ fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
         git(&w.root, &["log", "-1", "--format=%s"]),
         "the ledger row"
     );
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     let under = |c: &str| {
         let at = ["merge-base", "--is-ancestor", c, &tip];
         crate::held::asked(&w.root, &at).status.success()
@@ -117,7 +117,8 @@ fn a_lost_swap_with_a_commit_made_in_the_scratch_tree_stops_the_filing() {
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(
         said.stderr.contains(&format!(
-            "the swap of {STAGING} was lost and the clone's HEAD moved under the filing"
+            "the swap of {STAGING} was lost and the clone's HEAD moved under the filing",
+            STAGING = *STAGING
         )),
         "{}",
         said.stderr
@@ -154,7 +155,7 @@ fn a_filing_s_scratch_tree_stands_and_its_build_directory_goes() {
     let said = super::super::file(&w.root, "451: T11 filed", &super::own("T11"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!aside.join("docs/left.md").exists());
-    let files = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    let files = git(&w.root, &["ls-tree", "-r", "--name-only", *STAGING]);
     assert!(!files.contains("docs/left.md"), "{files}");
     let trees = git(&w.root, &["worktree", "list"]);
     assert_eq!(

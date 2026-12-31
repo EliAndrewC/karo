@@ -363,6 +363,13 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Catches a refusal that sends a project with nothing to draw to a target it lacks.
+#[test]
+fn a_target_that_draws_is_named_only_where_the_project_has_one() {
+    assert!(super::by_make(true).contains("make hamlet SPEC=pool/"));
+    assert!(!super::by_make(false).contains("hamlet"));
+}
+
 #[test]
 fn each_refusal_names_what_to_run() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.

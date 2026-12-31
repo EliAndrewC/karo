@@ -121,7 +121,7 @@ fn steps(f: &Fix, ask: &Ask) -> Result<String, No> {
     let read = asked(f, ask)?;
     let began = (f.now)();
     let attempt = attempt(f.common, &read.sha)?;
-    let aside = standing(f.cwd, DEVELOP)?;
+    let aside = standing(f.cwd, *DEVELOP)?;
     let on = tested(f, &read, aside.at(), &attempt)?;
     let (moved, resumed) = paused(f, &read, aside.at(), &on)?;
     let minutes = (((f.now)() - began) / 6.0).round() / 10.0;
@@ -201,7 +201,7 @@ fn asked(f: &Fix, ask: &Ask) -> Result<Read, No> {
         .ok_or_else(|| format!("{change} names no commit"))?
         .trim()
         .to_owned();
-    if !holds(f, &sha, &tip(f, STAGING)?) {
+    if !holds(f, &sha, &tip(f, *STAGING)?) {
         return Err(No(1, format!("{} is not on staging - hand it in first (make builder-done), then put its commit there on develop", short(&sha))));
     }
     if karo_lane::lane_log::ejected(&sha, &log::read(f.common)) {
@@ -213,7 +213,7 @@ fn asked(f: &Fix, ask: &Ask) -> Result<Read, No> {
             ),
         ));
     }
-    let develop = tip(f, DEVELOP)?;
+    let develop = tip(f, *DEVELOP)?;
     let copied = karo_gate_task_base::held::held_by(f.cwd, &develop, std::slice::from_ref(&sha));
     if holds(f, &sha, &develop) || !copied.is_empty() {
         return Err(No(
@@ -280,7 +280,7 @@ fn tested(f: &Fix, read: &Read, aside: &Path, attempt: &Path) -> Result<(String,
         .chain(own.cloned())
         .collect();
     for _ in 0..TRIES {
-        let d = tip(f, DEVELOP)?;
+        let d = tip(f, *DEVELOP)?;
         let c = picked(aside, &read.sha, &d)?;
         let exit = |t: &str| run_held(f.common, t, attempt, &|| (f.make)(aside, t, attempt));
         let red = targets.iter().find(|t| exit(t) != 0);
@@ -295,7 +295,7 @@ fn tested(f: &Fix, read: &Read, aside: &Path, attempt: &Path) -> Result<(String,
                 ),
             ));
         }
-        if fast_track::documents_alone(f.cwd, &d, &tip(f, DEVELOP)?)? {
+        if fast_track::documents_alone(f.cwd, &d, &tip(f, *DEVELOP)?)? {
             return Ok((d, c));
         }
     }
@@ -329,7 +329,7 @@ fn paused(
 fn put(f: &Fix, read: &Read, aside: &Path, on: &(String, String)) -> Result<Moved, String> {
     let sha = read.sha.as_str();
     for _ in 0..TRIES {
-        let from = tip(f, DEVELOP)?;
+        let from = tip(f, *DEVELOP)?;
         if !fast_track::documents_alone(f.cwd, &on.0, &from)? {
             return Err(format!(
                 "develop took other code ({}) as promotion stopped - nothing moved; run it again",

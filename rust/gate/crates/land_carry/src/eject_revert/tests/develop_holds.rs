@@ -15,7 +15,7 @@ fn a_change_develop_holds_is_fixed_on_top_of_staging_never_reverted() {
     // the hand-in was promoted, so `develop` stands at it; a later hand-in follows on staging; and the red is placed on the first
     let w = World::new("eject-develop-holds", &[("rust/c.rs", "fn c() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
-    git(&w.root, &["update-ref", DEVELOP, &c]);
+    git(&w.root, &["update-ref", *DEVELOP, &c]);
     w.on_staging("451 T3: l", &[("rust/l.rs", "fn l() {}\n")]);
     let tip = w.staging();
     let got = eject(&w.tree, NOW, &w.ejection(&c));
@@ -48,7 +48,7 @@ fn a_change_develop_holds_is_fixed_on_top_of_staging_never_reverted() {
 fn a_change_develop_lacks_is_reverted_on_staging_as_before() {
     let w = World::new("eject-develop-lacks", &[("rust/c.rs", "fn c() {}\n")]);
     let base = w.staging();
-    git(&w.root, &["update-ref", DEVELOP, &base]);
+    git(&w.root, &["update-ref", *DEVELOP, &base]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
     let got = eject(&w.tree, NOW, &w.ejection(&c)).unwrap();
     assert!(matches!(got, Ejected::Reverted { .. }), "{got:?}");
@@ -64,12 +64,12 @@ fn an_eject_on_develop_itself_still_reverts_there() {
     // on develop, which holds its change by definition, a red is reverted
     let w = World::new("eject-on-develop", &[("rust/c.rs", "fn c() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
-    git(&w.root, &["update-ref", DEVELOP, &c]);
+    git(&w.root, &["update-ref", *DEVELOP, &c]);
     let mut e = w.ejection(&c);
     e.branch = DEVELOP.to_owned();
     let got = eject(&w.tree, NOW, &e).unwrap();
     assert!(matches!(got, Ejected::Reverted { .. }), "{got:?}");
-    let tip = git(&w.root, &["rev-parse", DEVELOP]);
+    let tip = git(&w.root, &["rev-parse", *DEVELOP]);
     assert_eq!(w.at(&tip, "rust/c.rs").as_deref(), Some("fn c() {}\n"));
 }
 
@@ -79,7 +79,7 @@ fn a_change_develop_holds_that_the_tripwire_holds_is_held_for_the_round_arbiter_
     // a fix on top keeps the hold: no repair is filed, and the eject line names the trigger
     let w = World::new("eject-develop-holds-held", &[("rust/c.rs", "fn c() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
-    git(&w.root, &["update-ref", DEVELOP, &c]);
+    git(&w.root, &["update-ref", *DEVELOP, &c]);
     let tip = w.staging();
     let mut e = w.ejection(&c);
     e.hold = Some("ask:lane-451-T2".to_owned());

@@ -16,7 +16,7 @@ use super::super::{Ended, STAGING};
 fn world(tag: &str) -> (karo_os::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     commit(dir.path(), "rust/a.rs", "a\n");
-    git(dir.path(), &["update-ref", STAGING, "HEAD"]);
+    git(dir.path(), &["update-ref", *STAGING, "HEAD"]);
     commit(dir.path(), "rust/fix.rs", "the fix-up's lines\n");
     let commit = git(dir.path(), &["rev-parse", "HEAD"]);
     let fix = Ended {
@@ -55,17 +55,17 @@ fn a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
         serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
     ];
     let mends = ["rust/fix.rs".to_owned()].into();
-    let was = git(p, &["rev-parse", STAGING]);
+    let was = git(p, &["rev-parse", *STAGING]);
     let said = super::super::keeping(p, |at| {
         super::super::outside_carry(&common, at, &fix, "lane-13", &mends)
     });
     let only = "mends only the ejected change's files";
     assert!(said.contains(only), "{said}");
     assert_eq!(git(p, &["rev-parse", kept]), fix.commit);
-    assert_eq!(git(p, &["rev-parse", STAGING]), was);
+    assert_eq!(git(p, &["rev-parse", *STAGING]), was);
 
     let said = super::super::carried(&common, &lines, "lane-13", "ask:lane-13");
-    let tip = git(p, &["rev-parse", STAGING]);
+    let tip = git(p, &["rev-parse", *STAGING]);
     let to = format!("carried onto staging as {}", &tip[..10]);
     assert!(said.contains(&to), "{said}");
     let text = git(p, &["show", &format!("{tip}:rust/fix.rs")]);
@@ -86,7 +86,7 @@ fn a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
     });
     let but = "but for the ejected change's files";
     assert!(said.contains(but), "{said}");
-    let held = git(p, &["ls-tree", "--name-only", "-r", STAGING]);
+    let held = git(p, &["ls-tree", "--name-only", "-r", *STAGING]);
     assert!(held.contains("rust/other.rs") && !held.contains("rust/mine.rs"));
     assert_eq!(git(p, &["rev-parse", kept]), two.commit);
 
@@ -115,7 +115,7 @@ fn a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
 fn a_fix_up_that_could_not_be_kept_is_said_with_the_command_that_keeps_it() {
     let (dir, fix) = world("lane-end-unkept");
     let p: &Path = dir.path();
-    git(p, &["update-ref", "refs/karo/fixup-ended", STAGING]);
+    git(p, &["update-ref", "refs/karo/fixup-ended", *STAGING]);
     let dropped = [
         serde_json::json!({"event": "fixup", "batch": "lane-14", "repair": "r35", "n": 1}),
         serde_json::json!({"event": "fixed", "batch": "lane-14", "commit": fix.commit, "code": 2}),
@@ -141,8 +141,8 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
     let (dir, fix) = world("lane-end-outside");
     let p: &Path = dir.path();
     let common = p.join(".git");
-    let base = git(p, &["rev-parse", STAGING]);
-    git(p, &["update-ref", "-d", STAGING]);
+    let base = git(p, &["rev-parse", *STAGING]);
+    git(p, &["update-ref", "-d", *STAGING]);
     let lines = [
         serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
         serde_json::json!({"event": "eject", "batch": "lane-13", "change": base}),
@@ -156,7 +156,7 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
     assert!(said.contains(words), "{said}");
     assert_eq!(git(p, &["rev-parse", kept]), fix.commit);
 
-    git(p, &["update-ref", STAGING, &fix.commit]);
+    git(p, &["update-ref", *STAGING, &fix.commit]);
     let said = super::super::carried(&common, &lines, "lane-13", "ask:lane-13");
     let on = "; its fix-up r34 (";
     let standing = ") is on staging already, merged there by its hand-in (497 T48): no carry owed";
@@ -182,7 +182,7 @@ fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
     commit(p, "m.txt", &ten(&[(9, "9 staging")]));
     git(p, &["rm", "-q", "gone.txt"]);
     git(p, &["commit", "-qm", "gone"]);
-    git(p, &["update-ref", STAGING, "HEAD"]);
+    git(p, &["update-ref", *STAGING, "HEAD"]);
     // the fix-up on the batch: lines 1 and 9 of m.txt, gone.txt, the ejected x.txt and a new ejected y.txt
     git(p, &["checkout", "-q", "--detach", &base]);
     std::fs::write(p.join("m.txt"), ten(&[(1, "1 mended"), (9, "9 mended")])).unwrap();
@@ -221,7 +221,7 @@ fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
         "its carry onto staging stops in conflict on gone.txt, m.txt"
     );
     let to = super::super::put(p, &fix, &delta, true, "lane-9", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    assert_eq!(git(p, &["rev-parse", *STAGING]), to);
     assert_eq!(
         git(p, &["show", &format!("{to}:m.txt")]) + "\n",
         ten(&[(1, "1 mended"), (9, "9 staging")])
@@ -284,7 +284,7 @@ fn crate_carry(tag: &str, conflict: bool) -> (karo_os::tempdir::TempDir, Ended) 
     } else {
         commit(p, "notes.txt", "n\n");
     }
-    git(p, &["update-ref", STAGING, "HEAD"]);
+    git(p, &["update-ref", *STAGING, "HEAD"]);
     git(p, &["checkout", "-q", "--detach", &base]);
     commit(
         p,
@@ -311,19 +311,19 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     let red = compiling(1);
     let (dir, fix) = crate_carry("lane-end-carry-red", true);
     let p: &Path = dir.path();
-    let tip = git(p, &["rev-parse", STAGING]);
+    let tip = git(p, &["rev-parse", *STAGING]);
     let why = super::super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap_err();
     assert_eq!(
         why,
         "its carry onto staging, taken hunk by hunk, does not compile (make rust-compiles CRATE=\"rust/c\")"
     );
-    assert_eq!(git(p, &["rev-parse", STAGING]), tip);
+    assert_eq!(git(p, &["rev-parse", *STAGING]), tip);
     assert_eq!(red.borrow().len(), 4);
     let checked = compiling(0);
     let (dir, fix) = crate_carry("lane-end-carry-green", true);
     let p: &Path = dir.path();
     let to = super::super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    assert_eq!(git(p, &["rev-parse", *STAGING]), to);
     // checked once, its line booked to the lane's tree
     let booked = p.to_string_lossy();
     assert_eq!(
@@ -340,7 +340,7 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     let (dir, fix) = crate_carry("lane-end-carry-whole", false);
     let p: &Path = dir.path();
     let to = super::super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    assert_eq!(git(p, &["rev-parse", *STAGING]), to);
     assert!(whole.borrow().is_empty());
 }
 
@@ -379,7 +379,7 @@ fn tasks_world(
         put(p, "rust/b.rs", "b staging\n");
     }
     commit(p, TASKS, ours);
-    git(p, &["update-ref", STAGING, "HEAD"]);
+    git(p, &["update-ref", *STAGING, "HEAD"]);
     git(p, &["checkout", "-q", "--detach", &base]);
     put(p, "rust/b.rs", "b mended\n");
     commit(p, TASKS, theirs);
@@ -406,7 +406,7 @@ fn a_tasks_md_conflict_is_carried_as_the_union() {
     let p: &Path = dir.path();
     let quiet = || ();
     let to = super::super::put(p, &fix, &fix.commit, false, "lane-174", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    assert_eq!(git(p, &["rev-parse", *STAGING]), to);
     let want = ours + "- [ ] T5 filed by the fix-up\n      research: rendering\n";
     assert_eq!(git(p, &["show", &format!("{to}:{TASKS}")]) + "\n", want);
     assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
@@ -429,7 +429,7 @@ fn a_fix_up_cut_before_the_features_moved_is_carried_into_the_new_layout() {
     git(p, &["checkout", "-q", "--detach", &base]);
     git(p, &["rm", "-qr", "specs"]);
     commit(p, "specs/open/features/498-a/spec.md", "# S\n");
-    git(p, &["update-ref", STAGING, "HEAD"]);
+    git(p, &["update-ref", *STAGING, "HEAD"]);
     let put = super::super::onto::put;
     let new = put(p, &fix, &fix.commit, false, "lane-13", "landed", &|| ()).unwrap();
     let specs = git(p, &["ls-tree", "-r", "--name-only", &new, "specs/"]);

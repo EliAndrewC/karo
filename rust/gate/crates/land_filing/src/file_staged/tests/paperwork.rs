@@ -23,7 +23,7 @@ pub(super) fn tree(w: &World, name: &str, mark: bool) -> PathBuf {
             "-q",
             "--detach",
             &at.to_string_lossy(),
-            STAGING,
+            *STAGING,
         ],
     );
     if mark {
@@ -44,12 +44,12 @@ fn a_paperwork_tree_files_its_commits_onto_staging() {
     git(&paper, &["commit", "-qm", "481's amendment"]);
     let said = file_committed(&paper, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(holds_task(&w.root, STAGING, "T10"));
+    assert!(holds_task(&w.root, *STAGING, "T10"));
     // and its uncommitted filing, committed and filed as MSG= files the coordinator's
     with_task(&paper, "T11");
     let said = file(&paper, "file T11", &own("T11"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(holds_task(&w.root, STAGING, "T11"));
+    assert!(holds_task(&w.root, *STAGING, "T11"));
 }
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.

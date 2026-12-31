@@ -102,3 +102,13 @@ fn a_title_s_own_tag_stands_among_its_leading_ones() {
         assert!(!super::carried(none), "{none}");
     }
 }
+
+// Catches a refusal that names a page of questions on maps in a project that has none.
+#[test]
+fn the_domain_of_maps_is_told_only_where_the_project_has_their_page() {
+    let page = "map (the map engine: docs/process/approach-checklist.md)";
+    assert!(super::form(true).contains(page));
+    let without = super::form(false);
+    assert!(!without.contains("map"), "{without}");
+    assert!(!without.contains("no-name-given"), "{without}");
+}

@@ -19,7 +19,8 @@ pub static DEVELOP: karo_project::Kept<&str> =
     karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 // Main as last fetched.
 // NAMES MAIN: the helper
-pub const MAIN: &str = "origin/main";
+pub static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("origin/{branches.main}"));
 
 // `git <args>`'s one line in the repository `dir` is in, or its git common directory; empty where it failed.
 fn line(dir: &Path, args: &[&str]) -> String {
@@ -40,7 +41,7 @@ pub fn of(dir: &Path) -> &'static str {
     if stands(dir, *DEVELOP) {
         *DEVELOP
     } else {
-        MAIN
+        *MAIN
     }
 }
 
@@ -49,8 +50,8 @@ pub fn of(dir: &Path) -> &'static str {
 // is no `staging`.
 #[must_use]
 pub fn handed_in(dir: &Path) -> &'static str {
-    if stands(dir, STAGING) {
-        STAGING
+    if stands(dir, *STAGING) {
+        *STAGING
     } else {
         of(dir)
     }
@@ -61,7 +62,7 @@ pub fn handed_in(dir: &Path) -> &'static str {
 // plain checkout) reads its own files where a clone of the tiers reads `staging`'s.
 #[must_use]
 pub fn tiered(dir: &Path) -> bool {
-    stands(dir, STAGING)
+    stands(dir, *STAGING)
 }
 
 // HEAD's merge base with [`of`]'s branch: where the work in `dir` began. Empty where there is none.

@@ -157,7 +157,7 @@ pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(
     };
     let main = git(
         coordinator,
-        &["rev-parse", "-q", "--verify", branches::MAIN],
+        &["rev-parse", "-q", "--verify", *branches::MAIN],
     )
     .1;
     let files = || {
@@ -220,7 +220,7 @@ fn stalled(
     let ends = [
         ("snapshot", d),
         ("main", main),
-        ("closes", CLOSES_ON_DEVELOP),
+        ("closes", *CLOSES_ON_DEVELOP),
     ];
     let repair = repairs::file_with(l.common, &utc, &entry, &ends)?;
     let minutes = (stood / 60.0).round();

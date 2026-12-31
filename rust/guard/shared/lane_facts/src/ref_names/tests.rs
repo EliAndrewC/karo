@@ -40,12 +40,27 @@ fn branch_of_and_names_round_trip() {
 fn names_of_a_done_ref_and_of_no_hand_in_ref() {
     assert_eq!(names(&format!("{DONE_REFS}451-T5")), ["451-T5"]);
     assert!(names("refs/heads/main").is_empty());
-    assert!(names(&format!("{TASK_BRANCHES}T5")).is_empty());
-    assert!(names(&format!("{TASK_BRANCHES}-T5")).is_empty());
-    assert!(names(&format!("{TASK_BRANCHES}451-")).is_empty());
-    assert!(names(TASK_BRANCHES).is_empty());
+    assert!(names(&format!(
+        "{TASK_BRANCHES}T5",
+        TASK_BRANCHES = *TASK_BRANCHES
+    ))
+    .is_empty());
+    assert!(names(&format!(
+        "{TASK_BRANCHES}-T5",
+        TASK_BRANCHES = *TASK_BRANCHES
+    ))
+    .is_empty());
+    assert!(names(&format!(
+        "{TASK_BRANCHES}451-",
+        TASK_BRANCHES = *TASK_BRANCHES
+    ))
+    .is_empty());
+    assert!(names(*TASK_BRANCHES).is_empty());
     assert_eq!(
-        names(&format!("{TASK_BRANCHES}451-T5++T6")),
+        names(&format!(
+            "{TASK_BRANCHES}451-T5++T6",
+            TASK_BRANCHES = *TASK_BRANCHES
+        )),
         ["451-T5", "451-T6"]
     );
 }

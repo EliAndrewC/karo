@@ -32,9 +32,9 @@ fn settled(w: &World) -> (PathBuf, String) {
 fn stops(w: &World, shelf: &Path, [tip, head]: [&str; 2]) {
     let said = file_own(shelf);
     assert_eq!(said.code, 1, "{}", said.stdout);
-    let on = format!("the replay onto {STAGING} stops on {C}");
+    let on = format!("the replay onto {STAGING} stops on {C}", STAGING = *STAGING);
     assert!(said.stderr.contains(&on), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     assert_eq!(git(shelf, &["rev-parse", "HEAD"]), head);
 }
 
@@ -50,7 +50,7 @@ fn a_conflict_the_tree_s_own_merge_settled_files_though_staging_moved_since() {
     let how = "the replay stops on what the shelf tree's own merge of staging settled";
     assert!(said.stdout.contains(how), "{}", said.stdout);
     // both sides' changes, `staging`'s own line kept first, and the tree on it
-    let filed = w.rev(STAGING);
+    let filed = w.rev(*STAGING);
     assert_eq!(w.rev(&format!("{filed}^1")), tip);
     assert_eq!(w.rev(&format!("{filed}^2")), merge);
     let text = |p: &str| git(&w.root, &["show", &format!("{filed}:{p}")]) + "\n";
@@ -95,11 +95,11 @@ fn a_tree_holding_a_commit_of_develop_s_that_staging_lacks_stops() {
     let (shelf, merge) = settled(&w);
     let theirs = commit_on(
         &w.tool,
-        STAGING,
+        *STAGING,
         &[("docs/develop.md", "develop's\n")],
         "develop's own",
     );
-    git(&w.root, &["update-ref", DEVELOP, &theirs]);
+    git(&w.root, &["update-ref", *DEVELOP, &theirs]);
     let head = merged_on(&shelf, &merge, &theirs, &[], "develop merged in");
     let tip = w.hand_in(&[("rust/later.rs", "fn l() {}\n")]);
     stops(&w, &shelf, [&tip, &head]);

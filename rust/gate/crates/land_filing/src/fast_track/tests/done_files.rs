@@ -19,7 +19,7 @@ fn plan(ids: &[&str]) -> String {
 #[test]
 fn both_sides_sections_are_kept_and_an_edited_one_stops_the_merge() {
     let (_d, root) = tiers("done-files");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let base = on(&root, &start, &[(DONE, &plan(&["T1", "T15"]))]);
     let theirs = on(&root, &base, &[(DONE, &plan(&["T1", "T15", "T9"]))]);
     let merged = |text: &str| {

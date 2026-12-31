@@ -17,7 +17,7 @@ fn a_merge_stopped_on_an_archive_path_names_the_archive_route_not_a_hand_merge()
     put(&w.root, PART, "a\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the archive"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     let held = w.hand_in(&[(PART, "b\n")]);
     put(&w.root, PART, "c\n");
     let said = file(&w.root, "the clone's archive", &[PART.to_owned()], None);
@@ -26,7 +26,7 @@ fn a_merge_stopped_on_an_archive_path_names_the_archive_route_not_a_hand_merge()
     let route = "merge --abort, then make archive-split F=451 there (it writes the parts and index.json whole)";
     assert!(said.stderr.contains(route), "{}", said.stderr);
     assert!(!said.stderr.contains("merge it by hand"), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), held);
+    assert_eq!(w.rev(*STAGING), held);
 }
 
 #[test]

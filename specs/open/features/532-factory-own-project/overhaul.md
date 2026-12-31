@@ -58,3 +58,7 @@ A batch runs `check tree-scans` with its own build before its hand-in. Points of
 
 **The last batch** (T52, 2026-12-31), over the packages of T18, T26, T27 and T60 (`make split-names`, on 4f5e9233538): 396 lines changed in 119 files, 244 names left in 107 files. By hand: one line the
 script wrote that did not compile (`task_add/twice.rs`), 12 `NAMES MAIN:` marks, and the check names and `folders.made` in `karo`'s own `names.toml`, without which three scans of the tree were red.
+
+**The lines left by hand** (T53, 2026-12-31): the names script run twice more over the whole tree, 1,104 and 81 lines, for the branches held in constants; then by hand the map folders and packages that code acts on, and the last places that
+make or match a task's branch. Branches written out in Rust that runs: 106 before, 20 after, and the bare words in 8 more files, which the count does not see and the plan review found. Two messages told a project with no maps of a file it has not. Left: shell and make files (S3253),
+and the map project's lists of agents and commands in Rust (S3254). Points of the week: not measured.

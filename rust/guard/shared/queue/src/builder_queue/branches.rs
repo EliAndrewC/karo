@@ -3,7 +3,9 @@
 
 // The ref a hand-in is read against: the clone's origin/main as last fetched.
 // NAMES MAIN: the name the queue reads beside develop
-pub const MAIN: &str = "refs/remotes/origin/main";
+pub static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 // The branch the correctness tier moves to `staging`'s snapshot, merging in any spec-only filing put onto it meanwhile. The tier ticks
 // no box: each hand-in carries its own tick. The lane lands its batch on main.
-pub const DEVELOP: &str = "refs/heads/develop";
+pub static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));

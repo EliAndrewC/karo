@@ -125,7 +125,7 @@ fn a_task_staging_alone_holds_is_read_there() {
     git(&["init", "-q"]);
     git(&["add", "-A"]);
     git(&["commit", "-qm", "filed onto staging"]);
-    git(&["update-ref", super::STAGING, "HEAD"]);
+    git(&["update-ref", *super::STAGING, "HEAD"]);
     std::fs::remove_dir_all(&spec).unwrap();
     let lights = Lights::at(dir.path(), &dir.join(".git"), 1);
     assert!(lights.takes("497", &ids(&["T1"])));

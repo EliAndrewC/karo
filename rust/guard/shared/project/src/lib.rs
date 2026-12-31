@@ -27,7 +27,7 @@ pub mod settings;
 pub mod testkit;
 // The tools' own texts with a name of the project in them.
 mod text;
-pub use text::{is_key, pattern, text};
+pub use text::{gives, is_key, pattern, text};
 
 // The file, from the tree's top.
 pub const FILE: &str = ".settings/project/names.toml";

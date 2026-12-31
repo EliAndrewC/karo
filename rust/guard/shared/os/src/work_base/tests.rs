@@ -16,14 +16,14 @@ fn work_is_compared_with_develop_and_with_main_only_where_there_is_no_develop() 
     };
     let main = commit();
     git(&["update-ref", "refs/remotes/origin/main", &main]);
-    assert_eq!((of(at), handed_in(at)), (MAIN, MAIN));
+    assert_eq!((of(at), handed_in(at)), (*MAIN, *MAIN));
     let develop = commit();
     assert_eq!(merge_base(at), main);
     git(&["update-ref", *DEVELOP, &develop]);
     commit();
     assert_eq!((of(at), handed_in(at)), (*DEVELOP, *DEVELOP));
     assert_eq!(merge_base(at), develop);
-    git(&["update-ref", STAGING, "HEAD"]);
-    assert_eq!((of(at), handed_in(at)), (*DEVELOP, STAGING));
-    assert_eq!((word(*DEVELOP), word(MAIN)), ("develop", "origin/main"));
+    git(&["update-ref", *STAGING, "HEAD"]);
+    assert_eq!((of(at), handed_in(at)), (*DEVELOP, *STAGING));
+    assert_eq!((word(*DEVELOP), word(*MAIN)), ("develop", "origin/main"));
 }

@@ -40,8 +40,8 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         &since,
         &until,
         "--ignore-missing",
-        "develop",
-        "staging",
+        karo_project::text("{branches.develop}"),
+        karo_project::text("{branches.staging}"),
         "--",
     ]);
     // the `tasks.md` and the task files of every feature, open or closed, and the standalone tasks' files

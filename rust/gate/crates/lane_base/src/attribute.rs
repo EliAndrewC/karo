@@ -705,14 +705,16 @@ const REPORT: (&str, &str) = (
 const REPORT_END: &str = "(FR-009)";
 // The claims refusal that a check's filing answers (`rust/gate/crates/land_run/src/claims_wait.rs`, `claims_cure`): a check owed,
 // none in flight.
-const CLAIMS_OWED: &str = "claims-gate.sh: a claim is owed a check and none is in flight - ";
+static CLAIMS_OWED: karo_project::Kept<&str> = karo_project::Kept::new(|| {
+    karo_project::text("{files.claims-script}: a claim is owed a check and none is in flight - ")
+});
 
 // Whether a first-pass row is cleared by a record the session files and never by a change to the code: `make feature-report`, for
 // a closing tick whose every reason is the missing report, or `make claims-checked`, for a claim owed its check with none in
 // flight. A fresh builder handed such a row could only hand in the same commit again. A closing tick that owes anything else as
 // well is no filing. A knob: another row joins it once a filing alone is shown to clear it.
 fn filing(text: &str) -> bool {
-    if text.starts_with(CLAIMS_OWED) {
+    if text.starts_with(*CLAIMS_OWED) {
         return true;
     }
     let Some((_, reasons)) = text.split_once(CLOSING) else {

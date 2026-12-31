@@ -21,7 +21,7 @@ use super::{Ground, Source, Work};
 // nothing where there is no `develop`.
 pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) {
     // no develop: the handout refuses on its own (`builder_tree/base.rs`), so nothing is held back here for it
-    if karo_os::ref_tips::id(g.clone, DEVELOP).is_none() {
+    if karo_os::ref_tips::id(g.clone, *DEVELOP).is_none() {
         return;
     }
     let mut keys: Vec<&str> = out
@@ -31,7 +31,7 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
         .collect();
     keys.sort_unstable();
     keys.dedup();
-    let mut develop = karo_records::features::tasks::TextsAt::new(g.clone, DEVELOP);
+    let mut develop = karo_records::features::tasks::TextsAt::new(g.clone, *DEVELOP);
     develop.prefetch(&keys);
     let staged = Staged::read(g.clone);
     let tools = ToolWaits::new(g.clone, &super::super::common_of(g.clone));
@@ -100,8 +100,8 @@ fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
 #[must_use]
 pub fn known(clone: &Path) -> BTreeSet<String> {
     let mut known = here(clone);
-    known.extend(targets_at(clone, DEVELOP));
-    known.extend(targets_at(clone, STAGING));
+    known.extend(targets_at(clone, *DEVELOP));
+    known.extend(targets_at(clone, *STAGING));
     known
 }
 
@@ -121,12 +121,12 @@ impl Staged {
     // The targets as `clone`'s refs stand.
     #[must_use]
     pub fn read(clone: &Path) -> Self {
-        let mut only = targets_at(clone, STAGING);
+        let mut only = targets_at(clone, *STAGING);
         if only.is_empty() {
             return Self::default();
         }
         let here = here(clone);
-        let develop = targets_at(clone, DEVELOP);
+        let develop = targets_at(clone, *DEVELOP);
         only.retain(|t| !here.contains(t) && !develop.contains(t));
         Self { only }
     }
@@ -159,7 +159,11 @@ impl Staged {
     pub fn named(&self, clone: &Path, line: &str) -> Option<String> {
         let t =
             karo_lane_facts::builder_brief::named_targets(line).find(|t| self.only.contains(*t))?;
-        let range = format!("{DEVELOP}..{STAGING}");
+        let range = format!(
+            "{DEVELOP}..{STAGING}",
+            STAGING = *STAGING,
+            DEVELOP = *DEVELOP
+        );
         let added = format!("^{t}:");
         let log = git_ok(
             clone,
@@ -198,18 +202,22 @@ impl Staged {
 #[must_use]
 pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     const TAIL: &str = "it waits for the correctness tier to promote staging (468 T186)";
-    let on_staging = karo_records::features::tasks::all_text_at(clone, STAGING, key);
+    let on_staging = karo_records::features::tasks::all_text_at(clone, *STAGING, key);
     if task_line(&on_staging, task).is_none() {
         return "its line is not yet on develop, where its tree would start, nor on staging - it waits for its filing or hand-in to reach staging, then for the correctness tier to promote staging (468 T186)".to_owned();
     }
     let dir = super::dir_of(clone, key)
         .and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .unwrap_or_default();
-    let range = format!("{DEVELOP}..{STAGING}");
+    let range = format!(
+        "{DEVELOP}..{STAGING}",
+        STAGING = *STAGING,
+        DEVELOP = *DEVELOP
+    );
     let added = format!("^- \\[.\\] {task} ");
     let mut args = vec!["log", "--format=%H%x09%s"];
     // a task that is a file of its own was added by the commit that added the file, wherever its feature stood then
-    let own = karo_records::features::task_view::of_named(clone, STAGING, &dir);
+    let own = karo_records::features::task_view::of_named(clone, *STAGING, &dir);
     let file = karo_records::features::task_view::holding(&own, task).map(|f| f.path.as_str());
     let in_dir = format!("/{dir}/");
     let rel = file.and_then(|f| f.split_once(&in_dir));

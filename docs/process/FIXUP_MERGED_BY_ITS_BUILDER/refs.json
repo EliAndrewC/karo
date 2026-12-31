@@ -49,6 +49,7 @@
     "rust/gate/crates/lane_flow/src/flow/tests/fixup_merge.rs",
     "rust/gate/crates/lane_tier/src/promotion_fix/staging.rs",
     "rust/gate/crates/lane_tier/src/promotion_fix/staging/tests.rs",
+    "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
     "rust/gate/crates/task_base/src/carried.rs",
     "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
@@ -842,6 +843,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/promotion_fix/staging/tests.rs",
+      "rule": "FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
       "rule": "FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back"
     },
     {

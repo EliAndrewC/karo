@@ -26,7 +26,7 @@ fn three(root: &Path, tasks: &str) -> (String, String) {
         &["commit", "-q", "--allow-empty", "-m", "develop's own"],
     );
     let develop = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", DEVELOP, &develop]);
+    git(root, &["update-ref", *DEVELOP, &develop]);
     git(root, &["checkout", "-q", "--detach", &start]);
     let staging = filed(root, &start, tasks);
     (develop, staging)
@@ -41,7 +41,7 @@ fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-q", "-m", "filed"]);
     let sha = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", STAGING, &sha]);
+    git(root, &["update-ref", *STAGING, &sha]);
     git(root, &["checkout", "-q", "--detach", &head]);
     sha
 }
@@ -49,10 +49,10 @@ fn filed(root: &Path, parent: &str, tasks: &str) -> String {
 // A commit of `subject` on `staging`'s tip, `staging` moved onto it, the clone's HEAD put back: its sha.
 fn on_staging(root: &Path, subject: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["checkout", "-q", "--detach", STAGING]);
+    git(root, &["checkout", "-q", "--detach", *STAGING]);
     git(root, &["commit", "-q", "--allow-empty", "-m", subject]);
     let sha = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", STAGING, &sha]);
+    git(root, &["update-ref", *STAGING, &sha]);
     git(root, &["checkout", "-q", "--detach", &head]);
     sha
 }
@@ -158,7 +158,7 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
             &on_staging(&root, subject),
             &format!("- [ ] T01 after T07, try {i}\n"),
         );
-        tip = git(&root, &["rev-parse", STAGING]);
+        tip = git(&root, &["rev-parse", *STAGING]);
         assert_eq!(at(), None, "{subject}");
     }
     // a done ref staging holds and develop lacks, whatever its subject; one develop holds too: none
@@ -194,7 +194,7 @@ fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
     assert_eq!(at(), None);
     let done = on_staging(&root, "8001 T622: the wait cut");
     assert_eq!(at(), says(&done));
-    git(&root, &["update-ref", STAGING, &staging]);
+    git(&root, &["update-ref", *STAGING, &staging]);
     let bare = on_staging(&root, "a subject naming no task");
     assert_eq!(at(), None);
     git(&root, &["update-ref", "refs/karo/done/8001-T622", &bare]);
@@ -272,9 +272,9 @@ fn a_task_whose_own_build_half_only_staging_holds_starts_at_staging_s_tip() {
     assert_eq!(start("T01"), says("T01", &both));
     assert_eq!(start("T02"), says("T02", &both));
     // develop holding it: none
-    git(&root, &["update-ref", DEVELOP, &both]);
+    git(&root, &["update-ref", *DEVELOP, &both]);
     assert_eq!(start("T01"), None);
-    git(&root, &["update-ref", DEVELOP, &develop]);
+    git(&root, &["update-ref", *DEVELOP, &develop]);
     // a standalone task's, whose hand-in names no feature
     let lone = on_staging(&root, "S7: the build half");
     assert_eq!(
@@ -306,9 +306,9 @@ fn a_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_staging_s_ti
         ))
     );
     // develop holding it: none
-    git(&root, &["update-ref", DEVELOP, &done]);
+    git(&root, &["update-ref", *DEVELOP, &done]);
     assert_eq!(at(), None);
-    git(&root, &["update-ref", DEVELOP, &develop]);
+    git(&root, &["update-ref", *DEVELOP, &develop]);
     // a wait on no task, or on itself: none
     assert_eq!(staging_start_waiting(&root, "9001", &tasks, "GM"), None);
     assert_eq!(staging_start_waiting(&root, "9001", &tasks, "T11"), None);
@@ -333,8 +333,8 @@ fn a_prioritized_task_starts_at_staging_and_one_not_among_the_first_does_not() {
     assert!(first, "{why}");
     assert_eq!(start("T02"), None);
     // `develop` takes the filing: the list alone is no reason any more, a commit the line names still is
-    let staging = git(&root, &["rev-parse", STAGING]);
-    git(&root, &["update-ref", DEVELOP, &staging]);
+    let staging = git(&root, &["rev-parse", *STAGING]);
+    git(&root, &["update-ref", *DEVELOP, &staging]);
     assert_eq!(start("T01"), None);
     let code = on_staging(&root, "9001 T09: code");
     let line = format!("- [ ] T01 after {}\n- [ ] T02 plain\n", &code[..10]);

@@ -30,7 +30,7 @@ fn world(tag: &str, knob: &str, report: bool) -> World {
     }
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "451 open"]);
-    for branch in [STAGING, DEVELOP] {
+    for branch in [*STAGING, *DEVELOP] {
         git(&w.root, &["update-ref", branch, "HEAD"]);
     }
     w
@@ -49,11 +49,14 @@ fn filed(w: &World) -> String {
 fn stands(w: &World, home: &str) {
     let all = git(
         &w.root,
-        &["ls-tree", "-r", "--name-only", STAGING, "specs/"],
+        &["ls-tree", "-r", "--name-only", *STAGING, "specs/"],
     );
     assert!(all.lines().all(|l| l.starts_with(home)), "{all}");
     assert!(all.contains(&format!("{home}/spec.md")), "{all}");
-    let rows = git(&w.root, &["show", &format!("{STAGING}:{BASELINE}")]);
+    let rows = git(
+        &w.root,
+        &["show", &format!("{STAGING}:{BASELINE}", STAGING = *STAGING)],
+    );
     assert_eq!(rows.trim(), row(home).trim());
 }
 
@@ -65,7 +68,7 @@ fn a_last_tick_filed_closes_the_feature_and_a_task_filed_on_it_opens_it_again() 
     let moved = "451-x is closed, so moved to specs/closed/features/";
     assert!(said.contains(moved), "{said}");
     stands(&w, CLOSED);
-    let subject = git(&w.root, &["log", "-1", "--format=%s", STAGING]);
+    let subject = git(&w.root, &["log", "-1", "--format=%s", *STAGING]);
     assert!(subject.contains(moved), "{subject}");
     // the clone is on it, and a task filed there goes back with the feature
     tasks(&w.root, CLOSED, &["T3 three"]);
@@ -79,12 +82,12 @@ fn a_last_tick_filed_closes_the_feature_and_a_task_filed_on_it_opens_it_again() 
 fn a_status_line_that_closes_moves_the_feature_and_waits_for_the_promotion() {
     let knob = UNSET;
     let w = world("file-staged-shelf-status", knob, true);
-    let was = w.rev(DEVELOP);
+    let was = w.rev(*DEVELOP);
     let spec = FAITHFUL_SPEC.replace("**Status**: Draft", "**Status**: Withdrawn - no need");
     put(&w.root, &format!("{OPEN}/spec.md"), &spec);
     let said = filed(&w);
     stands(&w, CLOSED);
-    assert_eq!(w.rev(DEVELOP), was);
+    assert_eq!(w.rev(*DEVELOP), was);
     let waits = "to specs/closed/features/451-x: rust/gate/crates/checks/md-size-baseline.jsonl names a file of it there";
     assert!(said.contains(waits), "{said}");
 }
@@ -97,5 +100,5 @@ fn a_closing_held_back_leaves_the_feature_where_it_stood_once() {
     let said = filed(&w);
     assert!(said.contains("held back"), "{said}");
     stands(&w, OPEN);
-    assert!(super::holds_task(&w.root, STAGING, "T2"));
+    assert!(super::holds_task(&w.root, *STAGING, "T2"));
 }

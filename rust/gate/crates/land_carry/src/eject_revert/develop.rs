@@ -15,10 +15,10 @@ pub(super) fn develop_holds(
     tree: &Path,
     e: &Ejection,
 ) -> Result<Option<(&'static str, Vec<String>)>, String> {
-    if e.branch == branches::DEVELOP {
+    if e.branch == *branches::DEVELOP {
         return Ok(None);
     }
-    let Some(d) = branches::tip(tree, branches::DEVELOP)? else {
+    let Some(d) = branches::tip(tree, *branches::DEVELOP)? else {
         return Ok(None);
     };
     if git(tree, &["merge-base", "--is-ancestor", &e.change, &d])?.0 != 0 {

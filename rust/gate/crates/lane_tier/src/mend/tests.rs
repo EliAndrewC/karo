@@ -37,8 +37,8 @@ impl World {
         let start = commit(&root, "a");
         let tool = commit(&root, "rust/gate/list.json");
         let page = commit(&root, "docs/page.md");
-        git(&root, &["update-ref", DEVELOP, &start]);
-        git(&root, &["update-ref", STAGING, &page]);
+        git(&root, &["update-ref", *DEVELOP, &start]);
+        git(&root, &["update-ref", *STAGING, &page]);
         let common = root.join(".git");
         let red =
             json!({"id": "check-7", "code": 2, "red": ["builder-steps"], "attempt": "/x.log"});

@@ -12,7 +12,7 @@ pub(super) fn with_a_foreign_draft(tag: &str) -> World {
     put(&w.root, SPEC_MD, &format!("{FAITHFUL_SPEC}- the spec\n"));
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the spec"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(&w.root, SPEC_MD, DRAFT);
     w
 }
@@ -49,7 +49,7 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
     the_draft_stands(&w);
     // the draft alone: no MSG owed, nothing to file, the notice still said
     let said = file(&w.root, "", &[], None);
@@ -67,7 +67,7 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
     assert_eq!(w.rev("staging^"), handed);
     assert!(w.root.join("rust/handed.rs").exists());
     the_draft_stands(&w);
@@ -77,7 +77,7 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     let said = w.filed_answered("the clone's code", &["rust/lib.rs"]);
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(said.stderr.contains("rust/lib.rs"), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), held);
+    assert_eq!(w.rev(*STAGING), held);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s"]),
         "the clone's code"
@@ -86,7 +86,7 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     // named in FILES, the draft is filed
     git(
         &w.root,
-        &["merge", "-q", "--no-edit", "-X", "theirs", STAGING],
+        &["merge", "-q", "--no-edit", "-X", "theirs", *STAGING],
     );
     let said = file(&w.root, "346: the spec", &[SPEC_MD.to_owned()], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -108,7 +108,7 @@ fn a_filing_takes_a_changed_standalone_task_s_file() {
     put(&w.root, TASK, "# S5\n");
     git(&w.root, &["add", TASK]);
     git(&w.root, &["commit", "-qm", "S5 filed", "--", TASK]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(&w.root, TASK, "# S5\n\n- **Approach**: its cause\n");
     let said = file(&w.root, "S5: its approach", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -155,10 +155,10 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
         "451: T10 filed"
     );
     assert_eq!(
-        git(&w.root, &["log", "-1", "--format=%s", STAGING]),
+        git(&w.root, &["log", "-1", "--format=%s", *STAGING]),
         "451: T10 filed"
     );
-    assert_ne!(w.rev(STAGING), w.rev("HEAD"));
+    assert_ne!(w.rev(*STAGING), w.rev("HEAD"));
     the_draft_stands(&w);
     // the filing leaves its standing scratch tree alone beside the world's own two
     let trees = git(&w.root, &["worktree", "list"]);
@@ -197,7 +197,7 @@ fn a_filing_leaves_a_changed_plan_and_names_it() {
     put(&w.root, PLAN_MD, PLAN);
     git(&w.root, &["add", PLAN_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(
         &w.root,
         PLAN_MD,
@@ -258,7 +258,7 @@ fn a_filing_takes_a_feature_s_report_and_its_parts_new_changed_or_removed() {
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
         format!("{REPORT_MD}\nspecs/open/features/451-x/report/a-1.md\nspecs/open/features/451-x/report/a-2.md\n{}", task_file(HOME, "T10"))
     );
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
     the_draft_stands(&w);
     assert!(w
         .root

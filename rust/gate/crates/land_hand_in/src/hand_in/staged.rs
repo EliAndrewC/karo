@@ -63,8 +63,8 @@ pub const WORD: &str = "staged";
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
 // The hand-in base: `staging`'s tip. A `staging` that does not exist is the refusal to say, nothing done.
 pub fn base(tree: &std::path::Path) -> Result<Result<String, Reply>, String> {
-    Ok(branches::tip(tree, STAGING)?.ok_or_else(|| {
-        said(format!("hand-in: refused - nothing done: {STAGING} does not exist - make tiers-init in the clone makes it, then run this again\n"), 2)
+    Ok(branches::tip(tree, *STAGING)?.ok_or_else(|| {
+        said(format!("hand-in: refused - nothing done: {STAGING} does not exist - make tiers-init in the clone makes it, then run this again\n", STAGING = *STAGING), 2)
     }))
 }
 
@@ -79,7 +79,7 @@ pub fn stopped(f: &Found, applied: &Result<Applied, String>) {
 // `staging` moved to the commit `sha` from the base it stands on; the tip that stands, where the swap was lost.
 pub fn moved(hand: &Hand, sha: &str) -> Result<Option<String>, String> {
     between();
-    match branches::advance(&hand.tree, STAGING, sha, &hand.base)? {
+    match branches::advance(&hand.tree, *STAGING, sha, &hand.base)? {
         Swap::Moved => Ok(None),
         Swap::Lost(tip) => Ok(Some(tip)),
     }
@@ -101,7 +101,7 @@ fn left(hand: &Hand) -> Result<(), String> {
 pub fn refused(hand: &mut Hand, sha: &str, why: &str) -> Result<Reply, String> {
     sha.clone_into(&mut hand.sha);
     left(hand)?;
-    Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} could not be moved: {why}\nthe work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", hand.tree.display(), short(&hand.base), hand.key, super::rerun(hand)), 1))
+    Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} could not be moved: {why}\nthe work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", hand.tree.display(), short(&hand.base), hand.key, super::rerun(hand), STAGING = *STAGING), 1))
 }
 
 // A lost swap carried: the commit `sha` (parent the old base) applied onto `tip` uncommitted, and on to the commit and the swap
@@ -111,7 +111,7 @@ pub fn carried(hand: &mut Hand, sha: &str, tip: String, first: FirstPass) -> Res
     sha.clone_into(&mut hand.sha);
     if hand.tries == HAND_IN_TRIES {
         left(hand)?;
-        return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", HAND_IN_TRIES + 1, short(&tip), hand.tree.display(), short(&hand.base), hand.key, super::rerun(hand)), 1));
+        return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", HAND_IN_TRIES + 1, short(&tip), hand.tree.display(), short(&hand.base), hand.key, super::rerun(hand), STAGING = *STAGING), 1));
     }
     hand.tries += 1;
     hand.base = tip;
@@ -139,9 +139,10 @@ pub fn carried(hand: &mut Hand, sha: &str, tip: String, first: FirstPass) -> Res
 // What the kept line adds: `staging` moved, and how many lost swaps were carried first.
 pub(super) fn said_moved(tries: usize) -> String {
     match tries {
-        0 => format!(", {STAGING} moved to it"),
+        0 => format!(", {STAGING} moved to it", STAGING = *STAGING),
         n => format!(
-            ", {STAGING} moved to it (carried onto its new tip {n} time(s) after a lost swap)"
+            ", {STAGING} moved to it (carried onto its new tip {n} time(s) after a lost swap)",
+            STAGING = *STAGING
         ),
     }
 }

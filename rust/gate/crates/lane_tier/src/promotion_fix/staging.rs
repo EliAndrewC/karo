@@ -79,8 +79,11 @@ fn taking(tree: &Path, taken: &str) -> Result<End, String> {
         way_on: "",
     };
     for _ in 0..TAKE_TRIES {
-        let Some(tip) = branches::tip(tree, STAGING)? else {
-            return Ok(End::Not(format!("{STAGING} does not exist")));
+        let Some(tip) = branches::tip(tree, *STAGING)? else {
+            return Ok(End::Not(format!(
+                "{STAGING} does not exist",
+                STAGING = *STAGING
+            )));
         };
         if holds(tree, &tip, taken)? {
             return Ok(End::Held);
@@ -99,7 +102,7 @@ fn taking(tree: &Path, taken: &str) -> Result<End, String> {
                 }
             }
         };
-        if branches::advance(tree, STAGING, &to, &tip)? == Swap::Moved {
+        if branches::advance(tree, *STAGING, &to, &tip)? == Swap::Moved {
             return Ok(End::Held);
         }
     }
@@ -117,11 +120,11 @@ fn resolved(fix: &Found, tree: &Path, taken: String) -> Result<Result<String, St
         if holds(tree, &head, &taken)? {
             return Ok(Ok(head));
         }
-        if holds(tree, &taken, &head)? || holds(tree, STAGING, &head)? {
+        if holds(tree, &taken, &head)? || holds(tree, *STAGING, &head)? {
             return Ok(Ok(taken));
         }
     }
-    if !holds(tree, STAGING, &head)? {
+    if !holds(tree, *STAGING, &head)? {
         let at = tree.display();
         return Ok(Err(format!("{at}'s HEAD {} is a commit made by hand that lacks {}, which staging is owed. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {}", short(&head), short(&taken), command(fix))));
     }

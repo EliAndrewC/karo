@@ -47,7 +47,7 @@ pub fn cli(tree: &Path, words: &[String]) -> Reply {
     if verdict != "adopt" && verdict != "refuse" {
         return reply(2, "VERDICT is adopt or refuse");
     }
-    let theirs = git_show(tree, STAGING, PATH).unwrap_or_default();
+    let theirs = git_show(tree, *STAGING, PATH).unwrap_or_default();
     let own = || std::fs::read_to_string(tree.join(PATH)).unwrap_or_default();
     let key = if key.is_empty() {
         // the reader read the row that stands in the caller's tree
@@ -60,7 +60,7 @@ pub fn cli(tree: &Path, words: &[String]) -> Reply {
     };
     match filed(tree, (step, &key), (verdict, by)) {
         Ok(said) if verdict == "refuse" => {
-            let now = git_show(tree, STAGING, PATH).unwrap_or_default();
+            let now = git_show(tree, *STAGING, PATH).unwrap_or_default();
             reply(0, &(said + &removal::placed(tree, &now, step, &utc_now())))
         }
         Ok(said) => reply(0, &said),
@@ -89,7 +89,7 @@ fn filed(
     (step, key): (&str, &str),
     (verdict, by): (&str, &str),
 ) -> Result<String, String> {
-    let scratch = scratch_tree::standing(tree, STAGING)?;
+    let scratch = scratch_tree::standing(tree, *STAGING)?;
     let at = scratch.at();
     let list = at.join(PATH);
     let text = std::fs::read_to_string(&list).unwrap_or_default();

@@ -56,12 +56,12 @@ fn world(tag: &str) -> (World, String) {
     put(&w.root, &at(1), &first);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the ledger"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     (w, first)
 }
 
 fn size_check(w: &World, base: &str) {
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     let asked = ["md-size", "--base", base].map(str::to_owned);
     let said = karo_gate_checks::checks::cli(&asked, &w.root);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
@@ -82,8 +82,8 @@ fn two_trees_rows_for_one_part_roll_over_and_a_third_filing_passes() {
         "{}",
         said.stdout
     );
-    assert_eq!(held(&w, STAGING).len(), 22);
-    let second = w.rev(STAGING);
+    assert_eq!(held(&w, *STAGING).len(), 22);
+    let second = w.rev(*STAGING);
     // the third: one more row on each part
     for n in [1, 2] {
         let text = std::fs::read_to_string(w.root.join(at(n))).unwrap();
@@ -96,7 +96,7 @@ fn two_trees_rows_for_one_part_roll_over_and_a_third_filing_passes() {
     }
     let said = file(&w.root, "a third filing", &[], None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert_eq!(held(&w, STAGING).len(), 24);
+    assert_eq!(held(&w, *STAGING).len(), 24);
     size_check(&w, &second);
 }
 
@@ -114,7 +114,7 @@ fn a_clone_that_started_the_next_part_takes_the_rolled_rows_into_it() {
     );
     let said = file(&w.root, "the clone's rows", &[], None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert_eq!(held(&w, STAGING).len(), 24);
+    assert_eq!(held(&w, *STAGING).len(), 24);
 }
 
 // A pull's merge in the clone, whose driver writes one path alone, left the part past the bar: the filing's one writer rolls it over.
@@ -135,12 +135,12 @@ fn a_part_a_pull_left_past_the_bar_is_rolled_over_by_the_one_writer() {
         "{}",
         said.stdout
     );
-    let subject = git(&w.root, &["log", "-1", "--format=%s", STAGING]);
+    let subject = git(&w.root, &["log", "-1", "--format=%s", *STAGING]);
     assert!(
         subject.contains("the review ledger archived and rolled over"),
         "{subject}"
     );
-    assert_eq!(held(&w, STAGING).len(), 22);
+    assert_eq!(held(&w, *STAGING).len(), 22);
 }
 
 // A shelf tree and `staging` that each started the same part, `staging` merged into the tree twice as it grew: the part stands past twice
@@ -158,7 +158,7 @@ fn a_shelf_tree_s_rows_in_a_part_past_twice_the_bar_go_to_staging_s_newest_part(
     let ours = commit_on(&shelf, &started, &[(&at(2), &part(2, &own))], "its rows");
     w.hand_in(&[(at(2).as_str(), &part(2, &rows("s", 16)))]);
     let once = part(2, &(own.clone() + &rows("s", 16)));
-    let first = merged_on(&shelf, &ours, STAGING, &[(&at(2), &once)], "staging taken");
+    let first = merged_on(&shelf, &ours, *STAGING, &[(&at(2), &once)], "staging taken");
     let mine = own + &rows("q", 16);
     let theirs = part(2, &rows("s", 16));
     w.hand_in(&[(at(3).as_str(), &part(3, &rows("n", 10)))]);
@@ -167,7 +167,7 @@ fn a_shelf_tree_s_rows_in_a_part_past_twice_the_bar_go_to_staging_s_newest_part(
     merged_on(
         &shelf,
         &first,
-        STAGING,
+        *STAGING,
         &[(&at(2), &twice)],
         "staging again",
     );
@@ -180,10 +180,15 @@ fn a_shelf_tree_s_rows_in_a_part_past_twice_the_bar_go_to_staging_s_newest_part(
     let said = file_own_at(&shelf, Some(&between));
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(raced.get());
-    assert_eq!(held(&w, STAGING).len(), 14 + 12 + 16 + 16 + 12);
-    let filed = |n: u32| git(&w.root, &["show", &format!("{STAGING}:{}", at(n))]) + "\n";
+    assert_eq!(held(&w, *STAGING).len(), 14 + 12 + 16 + 16 + 12);
+    let filed = |n: u32| {
+        git(
+            &w.root,
+            &["show", &format!("{STAGING}:{}", at(n), STAGING = *STAGING)],
+        ) + "\n"
+    };
     let stays = theirs.lines().all(|l| filed(2).contains(l));
     assert!(stays && filed(3).contains(&rows("n", 12)), "{}", filed(2));
     assert!(filed(4).starts_with(&head("2026-12", 4)));
-    assert_eq!(git(&shelf, &["rev-parse", "HEAD"]), w.rev(STAGING));
+    assert_eq!(git(&shelf, &["rev-parse", "HEAD"]), w.rev(*STAGING));
 }

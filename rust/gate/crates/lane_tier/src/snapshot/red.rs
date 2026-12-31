@@ -40,7 +40,7 @@ pub(super) fn taken_out_after(chain: &[String], lane: &[Value], last: usize) -> 
             .iter()
             .position(|c| log::names(c, sha.as_str().unwrap_or_default()))
     };
-    let on = |l: &&Value| l["event"] == "revert" && l["branch"] == STAGING;
+    let on = |l: &&Value| l["event"] == "revert" && l["branch"] == *STAGING;
     lane.iter()
         .filter(on)
         .filter_map(|l| Some((at(&l["reverted"])?, at(&l["to"])?)))

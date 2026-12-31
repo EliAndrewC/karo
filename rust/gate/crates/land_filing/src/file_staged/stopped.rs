@@ -18,7 +18,7 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
                 "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing would put a task id on a second task line (spec-lint's 'task id ... is taken', which the landing gate refuses): {} - fix the line in the clone (merge {STAGING} by hand first where the second line came with it: git -C {c} merge --no-edit {STAGING}), then make file-staged MSG=\"<subject>\" again\n",
                 short(head),
                 ids.join("; "),
-                c = tree.display()
+                c = tree.display(), STAGING = *STAGING
             ),
             1,
         ),
@@ -30,7 +30,7 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
                 found.iter().fold(String::new(), |mut s, f| {
                     let _ = writeln!(s, "  {f}");
                     s
-                })
+                }), STAGING = *STAGING
             ),
             1,
         ),
@@ -39,7 +39,7 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
             format!(
                 "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing adds what no audit entry names, and make land would refuse it with the whole batch (494 T50):\n{}\nThe session may make this edit itself: in an entry the work belongs to (docs/process/audits/<slug>.md, or docs/process/process-decisions.md or one of its parts), the measurement's path with its decision, or the mechanism's `covers:` line - the Edit tool, at most 6 lines and 1200 bytes a side. Then: make file-staged MSG=\"<subject>\" FILES=\"<the entry>\". A new entry file is a builder's.\n",
                 short(head),
-                found.join("\n")
+                found.join("\n"), STAGING = *STAGING
             ),
             1,
         ),
@@ -48,7 +48,7 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
             format!(
                 "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing leaves a source file past the 1,000-line bar, and the promotion would refuse it with every task beside it:\n{}\nSplit it in a commit of the clone (a builder does it where the split is more than a hand edit), then make file-staged MSG=\"<subject>\" again\n",
                 short(head),
-                found.join("\n")
+                found.join("\n"), STAGING = *STAGING
             ),
             1,
         ),
@@ -57,7 +57,7 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
             format!(
                 "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: a check of the whole tree would refuse every batch after the filing:\n{}\nPut back in the clone what each line names, or do as it says, then make file-staged MSG=\"<subject>\" again\n",
                 short(head),
-                found.join("\n")
+                found.join("\n"), STAGING = *STAGING
             ),
             1,
         ),
@@ -67,7 +67,7 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
                 "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the replay onto {STAGING} stops on {} - {}\n",
                 short(head),
                 lines(&stops.join("\n")).join("; "),
-                archive_stop::route(stops, tree)
+                archive_stop::route(stops, tree), STAGING = *STAGING
             ),
             1,
         ),

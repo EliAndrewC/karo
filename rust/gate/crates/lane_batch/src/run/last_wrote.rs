@@ -38,7 +38,7 @@ pub fn narrowed(tree: &Path, reds: &[Red], changes: &[Change], shas: &[&str]) ->
         )
         .1;
         let sha = sha.trim().to_owned();
-        let held = ["merge-base", "--is-ancestor", &sha, DEVELOP];
+        let held = ["merge-base", "--is-ancestor", &sha, *DEVELOP];
         let on_develop = !sha.is_empty() && git(tree, &held).0 == Some(0);
         (sha, on_develop)
     })

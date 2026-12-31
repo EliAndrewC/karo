@@ -108,7 +108,8 @@ pub(super) fn moot_ticked(
         Onto::Moved(sha, ticks) => Ticked {
             said: format!(
                 "; {ticks} ticked, committed as {} and {STAGING} moved to it",
-                sha.get(..10).unwrap_or(&sha)
+                sha.get(..10).unwrap_or(&sha),
+                STAGING = *STAGING
             ),
             owed: NOTHING_OWED.to_owned(),
             refusal: String::new(),
@@ -123,11 +124,15 @@ pub(super) fn moot_ticked(
         },
         Onto::Lost => Ticked::quiet(format!(
             "the swap of {STAGING} was lost {} times running, make tick owes {names}",
-            HAND_IN_TRIES + 1
+            HAND_IN_TRIES + 1,
+            STAGING = *STAGING
         )),
         Onto::Base(refusal) => Ticked {
             said: String::new(),
-            owed: format!("{STAGING} could not be read (below), make tick owes {names}"),
+            owed: format!(
+                "{STAGING} could not be read (below), make tick owes {names}",
+                STAGING = *STAGING
+            ),
             refusal: refusal.stderr,
             unclosed: String::new(),
         },

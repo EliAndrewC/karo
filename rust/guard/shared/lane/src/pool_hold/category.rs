@@ -233,7 +233,7 @@ pub fn clear(common: &Path, names: &[String]) -> Result<Vec<String>, String> {
 pub fn open_tasks(common: &Path) -> Vec<OpenWork> {
     let clone = knobs::clone_of(common);
     // asked once for all the readers of the holds in one ranking
-    let Some(commit) = karo_os::ref_tips::id(&clone, STAGING) else {
+    let Some(commit) = karo_os::ref_tips::id(&clone, *STAGING) else {
         return open_work::open_work(At::Tree(&clone)).unwrap_or_default();
     };
     let file = common.join(KEPT);

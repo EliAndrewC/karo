@@ -26,10 +26,10 @@ fn table(effort: &str) -> String {
 fn world(root: &Path) -> String {
     let start = on(
         root,
-        STAGING,
+        *STAGING,
         &[(A, &file("high", "Judge it.")), (TABLE, &table("high"))],
     );
-    for r in [STAGING, DEVELOP] {
+    for r in [*STAGING, *DEVELOP] {
         git(root, &["update-ref", r, &start]);
     }
     start
@@ -49,10 +49,10 @@ fn a_tier_goes_at_once_without_the_words_staging_is_ahead_by() {
         "{said:?}"
     );
     let there = |rev: &str, p: &str| git(&root, &["show", &format!("{rev}:{p}")]);
-    assert_eq!(there(DEVELOP, A), file("low", "Judge it.").trim_end());
-    assert_eq!(there(DEVELOP, TABLE), table("low").trim_end());
-    assert_eq!(there(STAGING, A), file("low", "Judge it well.").trim_end());
-    assert!(documents_alone(&root, &start, DEVELOP).unwrap());
+    assert_eq!(there(*DEVELOP, A), file("low", "Judge it.").trim_end());
+    assert_eq!(there(*DEVELOP, TABLE), table("low").trim_end());
+    assert_eq!(there(*STAGING, A), file("low", "Judge it well.").trim_end());
+    assert!(documents_alone(&root, &start, *DEVELOP).unwrap());
 }
 
 // Each change of an agent that is more than its tier, and a tier that its row does not say: `develop` stays. Would catch an agent's
@@ -83,7 +83,7 @@ fn any_other_word_of_an_agent_or_a_tier_its_row_lacks_waits() {
     ] {
         let said = track(&root, &start, &[(path, text)]).said();
         assert!(said.contains(&want), "{path}: {said}");
-        assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);
+        assert_eq!(git(&root, &["rev-parse", *DEVELOP]), start);
     }
 }
 
@@ -108,14 +108,14 @@ fn a_green_snapshot_is_promoted_over_a_tier_set_meanwhile() {
         &set.each_ref().map(|(p, t)| (*p, t.as_str())),
     );
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
-    let now = git(&root, &["rev-parse", DEVELOP]);
+    let now = git(&root, &["rev-parse", *DEVELOP]);
     let to = promote(&root, &green, &start, &now).unwrap().unwrap();
     assert_eq!(
         git(&root, &["show", &format!("{to}:{A}")]),
         set[0].1.trim_end()
     );
     let other = on(&root, &start, &[(A, &file("high", "Other words."))]);
-    git(&root, &["update-ref", DEVELOP, &other]);
+    git(&root, &["update-ref", *DEVELOP, &other]);
     let said = promote(&root, &green, &start, &other).unwrap();
     assert_eq!(said, Err(Unmoved::Moved(other)));
 }

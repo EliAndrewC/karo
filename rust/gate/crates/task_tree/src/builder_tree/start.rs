@@ -35,7 +35,8 @@ pub struct Start {
 pub(super) const BATCH: &str = "refs/karo/batch/";
 
 // `staging`'s branch.
-pub const STAGING: &str = "refs/heads/staging";
+pub static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
 // Why a handout of `tasks` starts at `staging`'s tip (the module's doc): the rule the ranking asks too, a brief's `WAITS=` read

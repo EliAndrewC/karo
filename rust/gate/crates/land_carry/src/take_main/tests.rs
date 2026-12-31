@@ -17,11 +17,11 @@ use crate::held::repo;
 use karo_gate_land_base::testkit::TASKS;
 
 // What the taking of main names in a failure: `origin/main` onto `staging`.
-const TAKEN: Sides = Sides {
-    taken: MAIN,
+static TAKEN: karo_project::Kept<Sides> = karo_project::Kept::new(|| Sides {
+    taken: *MAIN,
     onto: "staging",
     way_on: "",
-};
+});
 
 const NOW: &str = "2026-11-28T21:00:00Z";
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
@@ -50,7 +50,7 @@ impl World {
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-q", "--allow-empty", "-m", "the world"]);
         git(&root, &["update-ref", MAIN_REF, "HEAD"]);
-        git(&root, &["update-ref", STAGING, "HEAD"]);
+        git(&root, &["update-ref", *STAGING, "HEAD"]);
         let tree = dir.join("tool");
         git(
             &root,
@@ -72,9 +72,9 @@ impl World {
 
     // A hand-in's stand-in: a commit of `files` on `staging`'s tip, made in the tool's tree, `staging` moved to it: its sha.
     fn on_staging(&self, files: &[(&str, &str)]) -> String {
-        git(&self.tree, &["checkout", "-q", "--detach", STAGING]);
+        git(&self.tree, &["checkout", "-q", "--detach", *STAGING]);
         commit(&self.tree, files);
-        git(&self.tree, &["update-ref", STAGING, "HEAD"]);
+        git(&self.tree, &["update-ref", *STAGING, "HEAD"]);
         self.staging()
     }
 
@@ -83,7 +83,7 @@ impl World {
     }
 
     fn staging(&self) -> String {
-        git(&self.root, &["rev-parse", STAGING])
+        git(&self.root, &["rev-parse", *STAGING])
     }
 
     fn head(&self) -> String {
@@ -117,7 +117,7 @@ impl World {
                 "another hand-in",
             ],
         );
-        git(&self.root, &["update-ref", STAGING, &new, &old]);
+        git(&self.root, &["update-ref", *STAGING, &new, &old]);
         new
     }
 }
@@ -354,7 +354,7 @@ fn a_tree_that_is_not_clean_or_a_missing_ref_is_refused_with_nothing_done() {
     assert_eq!(w.staging(), old);
     git(&w.tree, &["checkout", "-q", "--", "."]);
     // no staging: the command that makes it
-    git(&w.root, &["update-ref", "-d", STAGING]);
+    git(&w.root, &["update-ref", "-d", *STAGING]);
     assert_eq!(
         take_main(&w.tree, NOW),
         Err("refs/heads/staging does not exist - run `make tiers-init`".to_owned())
@@ -387,7 +387,7 @@ fn the_carrys_verified_end_holds_under_a_merge() {
         Ok((1, vec!["rust/filed.rs".to_owned()]))
     );
     assert_eq!(
-        verified(&w.tree, &main, &old, Some(&Vec::new()), TAKEN),
+        verified(&w.tree, &main, &old, Some(&Vec::new()), *TAKEN),
         Ok(vec![
             "HEAD does not hold origin/main's rust/filed.rs".to_owned()
         ])
@@ -395,7 +395,7 @@ fn the_carrys_verified_end_holds_under_a_merge() {
     // a merge left uncommitted, asked against another tip: every other thing the end asks
     git(&w.tree, &["checkout", "-q", "--detach", &old]);
     git(&w.tree, &["merge", "-q", "--no-commit", "--no-ff", &main]);
-    let every = verified(&w.tree, &main, &main, Some(&Vec::new()), TAKEN).unwrap();
+    let every = verified(&w.tree, &main, &main, Some(&Vec::new()), *TAKEN).unwrap();
     assert!(every[0].contains("merge"), "{every:?}");
     assert_eq!(
         every[every.len() - 3..],

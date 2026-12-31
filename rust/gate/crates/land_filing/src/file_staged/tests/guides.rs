@@ -41,7 +41,7 @@ fn a_filing_rolls_a_crate_index_it_commits_past_the_bar_over_by_topic() {
     put(&w.root, INDEX, &index_of(4));
     git(&w.root, &["add", "--", INDEX]);
     git(&w.root, &["commit", "-qm", "the index"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(&w.root, INDEX, &index_of(24));
     let said = file(&w.root, "451: the rows", &[INDEX.to_owned()], None);
     w.answered();
@@ -56,7 +56,7 @@ fn a_filing_rolls_a_crate_index_it_commits_past_the_bar_over_by_topic() {
         shown.starts_with(&format!("{INDEX}\nrust/gate/crates/demo/guide/01-")),
         "{shown}"
     );
-    assert!(size_at(&w, STAGING, INDEX) <= 20_000);
+    assert!(size_at(&w, *STAGING, INDEX) <= 20_000);
     the_draft_stands(&w);
 }
 
@@ -88,10 +88,10 @@ fn a_crate_index_a_commit_carried_past_the_bar_rolls_over_in_a_commit_of_its_own
             said.stdout
         );
         assert_eq!(
-            git(&w.root, &["log", "-1", "--format=%s", STAGING]),
+            git(&w.root, &["log", "-1", "--format=%s", *STAGING]),
             "demo: CLAUDE.md rolled over by topic at the md-size bar (make file-staged, 477 T463)"
         );
-        assert!(size_at(&w, STAGING, INDEX) <= 20_000);
+        assert!(size_at(&w, *STAGING, INDEX) <= 20_000);
         the_draft_stands(&w);
     }
     // an uncommitted edit: left as it stands, md-size refusing the filing
@@ -102,11 +102,11 @@ fn a_crate_index_a_commit_carried_past_the_bar_rolls_over_in_a_commit_of_its_own
     w.answered();
     let edit = index_of(25);
     put(&w.root, INDEX, &edit);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     let said = super::super::file_committed(&w.root, None);
     assert_eq!(said.code, 1, "{}{}", said.stdout, said.stderr);
     assert!(said.stderr.contains(INDEX), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     assert_eq!(std::fs::read_to_string(w.root.join(INDEX)).unwrap(), edit);
     assert!(!w.root.join("rust/gate/crates/demo/guide").exists());
 }

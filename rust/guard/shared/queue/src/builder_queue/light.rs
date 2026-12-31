@@ -162,7 +162,7 @@ impl Lights {
 // The tasks of feature `key` as `staging` holds them, where a filing lands first, else as the coordinator's tree `clone` does.
 #[must_use]
 pub fn text(clone: &Path, key: &str) -> String {
-    let staged = karo_records::features::tasks::all_text_at(clone, STAGING, key);
+    let staged = karo_records::features::tasks::all_text_at(clone, *STAGING, key);
     if !staged.is_empty() {
         return staged;
     }

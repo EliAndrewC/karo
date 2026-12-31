@@ -562,7 +562,7 @@ fn done_refs(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
             "--points-at",
             sha,
             DONE_REFS,
-            TASK_BRANCHES,
+            *TASK_BRANCHES,
         ],
     )?))
 }

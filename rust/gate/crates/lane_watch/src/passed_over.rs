@@ -87,7 +87,10 @@ fn known(
     past: &Past,
     moved: &BTreeMap<String, String>,
 ) -> BTreeMap<String, Known> {
-    let steps = format!("{STAGING}:rust/gate/crates/checks/builder-steps.json");
+    let steps = format!(
+        "{STAGING}:rust/gate/crates/checks/builder-steps.json",
+        STAGING = *STAGING
+    );
     let rows = worth::rows(&asks.git(&["show", &steps]).unwrap_or_default());
     // each task's id as a file is named by it
     let file = |name: &str| {
@@ -103,7 +106,8 @@ fn known(
         .keys()
         .map(|n| (n, file(moved.get(n).unwrap_or(n))))
         .collect();
-    let dirs = ["open", "closed"].map(|d| format!("{STAGING}:specs/{d}/standalone-tasks"));
+    let dirs = ["open", "closed"]
+        .map(|d| format!("{STAGING}:specs/{d}/standalone-tasks", STAGING = *STAGING));
     let names: String = ids
         .iter()
         .flat_map(|(_, id)| dirs.iter().map(move |d| format!("{d}/{id}.md\n")))
@@ -222,7 +226,7 @@ fn filed(asks: &dyn Asks, past: &Past, names: &[&String]) -> BTreeMap<String, f6
         "--diff-filter=A",
         "--name-only",
         "--format=C %ct",
-        STAGING,
+        *STAGING,
         "--",
     ];
     args.extend(of.keys());
@@ -366,7 +370,10 @@ fn cli_in(common: &Path, asked: (&str, &str), now: &str, asks: &dyn Asks) -> Rep
     let Some(past) = Past::read(asks, s.since, s.until) else {
         return refused(format!("staging could not be read from {} on", s.since));
     };
-    let map = asks.git(&["show", &format!("{STAGING}:specs/task-map.tsv")]);
+    let map = asks.git(&[
+        "show",
+        &format!("{STAGING}:specs/task-map.tsv", STAGING = *STAGING),
+    ]);
     let moved = starts::moves(&map.unwrap_or_default());
     let starts = Starts::read(&text, &moved);
     let ground = Ground {

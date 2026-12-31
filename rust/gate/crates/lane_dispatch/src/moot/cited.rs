@@ -51,7 +51,7 @@ pub(super) fn find(common: &Path, r: &Repair, filed: &str) -> Option<Cited> {
     let coordinator = karo_text::layout::Layout::from_common(common).coordinator();
     let roots = roots(common, &coordinator);
     let since = format!("--since={filed}");
-    for (base, on) in [(*MAIN, *ON_MAIN), (STAGING, *ON_STAGING)] {
+    for (base, on) in [(*MAIN, *ON_MAIN), (*STAGING, *ON_STAGING)] {
         let log = git(common, &["log", &since, "--format=%H%x1f%B%x1e", base]).unwrap_or_default();
         for entry in log.split('\x1e') {
             let Some((sha, message)) = entry.trim().split_once('\x1f') else {

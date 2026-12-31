@@ -105,8 +105,8 @@ pub(super) fn mended(
     let [open, closed] = [Folder::Open, Folder::Closed].map(|f| format!("/{}/", f.name()));
     let dir = home(Kind::Standalone).replace(&open, &closed);
     let header = format!("again: {krate} {name}");
-    let found = git(tree, &["grep", "-F", &header, STAGING, "--", &dir])?;
-    let span = format!("{}..{STAGING}", batch.d);
+    let found = git(tree, &["grep", "-F", &header, *STAGING, "--", &dir])?;
+    let span = format!("{}..{STAGING}", batch.d, STAGING = *STAGING);
     let mut paths = whole_header(&found, &header);
     paths.find_map(|path| {
         let text = git(tree, &["show", path])?;

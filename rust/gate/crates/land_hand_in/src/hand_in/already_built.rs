@@ -181,15 +181,19 @@ fn withdrawn(f: &Found, evidence: &str, close: &Close) -> Result<Reply, String> 
         }
         let moved = if last {
             let report = if wrote { "written" } else { "kept" };
-            format!(", {STAGING} moved to it; ticked, the feature's last box, its report {report}")
+            format!(
+                ", {STAGING} moved to it; ticked, the feature's last box, its report {report}",
+                STAGING = *STAGING
+            )
         } else if !ticks.is_empty() {
             let ids: Vec<&str> = ticks.iter().map(|b| b.task.as_str()).collect();
             format!(
                 ", {STAGING} moved to it; {} ticked, its plan section kept",
-                ids.join(" ")
+                ids.join(" "),
+                STAGING = *STAGING
             )
         } else {
-            format!(", {STAGING} moved to it")
+            format!(", {STAGING} moved to it", STAGING = *STAGING)
         };
         // a lookup a builder has keeps the feature open, which is said; the move's own words are its commit's
         let stays = went.filter(|s| s.contains(" stays open: "));
@@ -208,7 +212,7 @@ fn withdrawn(f: &Found, evidence: &str, close: &Close) -> Result<Reply, String> 
             done
         }
         Onto::Refused(refusal) => said(refusal, 2),
-        Onto::Nothing => f.stood(evidence, STAGING),
+        Onto::Nothing => f.stood(evidence, *STAGING),
         Onto::Lost => lost(),
         Onto::Base(refusal) => refusal,
     })
@@ -230,7 +234,7 @@ pub(super) enum Onto {
 
 // A STOPPED SWAP's reply: nothing done, the tree held.
 fn lost() -> Reply {
-    said(format!("builder-done: STOPPED - nothing done: the swap of {STAGING} was lost {} times running; the tree is back at its HEAD and still held - run it again\n", HAND_IN_TRIES + 1), 1)
+    said(format!("builder-done: STOPPED - nothing done: the swap of {STAGING} was lost {} times running; the tree is back at its HEAD and still held - run it again\n", HAND_IN_TRIES + 1, STAGING = *STAGING), 1)
 }
 
 // What [`onto_staging`] asks at the tip: the commit's message and what the reply says of the move, none where nothing is to be
@@ -283,7 +287,7 @@ fn written(f: &Found, write: &Write) -> Result<Onto, String> {
         let sha = must(tree, &["rev-parse", "HEAD"])?;
         staged::between();
         // refused where git's lock on the ref is held past the wait
-        if let Swap::Moved = branches::advance(tree, STAGING, &sha, &tip)? {
+        if let Swap::Moved = branches::advance(tree, *STAGING, &sha, &tip)? {
             return Ok(Onto::Moved(sha, moved));
         }
     }
@@ -295,7 +299,12 @@ pub(super) fn stopped(came: &Result<Onto, String>) -> String {
     let why = match came {
         Err(why) | Ok(Onto::Refused(why)) => why,
         Ok(Onto::Base(refusal)) => &refusal.stderr,
-        Ok(Onto::Lost) => return format!("the swap of {STAGING} was lost every time"),
+        Ok(Onto::Lost) => {
+            return format!(
+                "the swap of {STAGING} was lost every time",
+                STAGING = *STAGING
+            )
+        }
         Ok(_) => "nothing was left to write",
     };
     why.trim_end().to_owned()
@@ -391,7 +400,7 @@ fn carried(f: &Found, tree: &Path) -> Result<Option<(String, bool)>, String> {
             "--not",
             &at.base,
             "--ignore-missing",
-            STAGING,
+            *STAGING,
         ],
     )?;
     let n = count.trim();

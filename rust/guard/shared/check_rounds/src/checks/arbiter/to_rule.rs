@@ -29,7 +29,7 @@ static DEVELOP: karo_project::Kept<&str> =
 #[must_use]
 pub fn to_rule(root: &Path, env: Env) -> Vec<(String, Value)> {
     let queues = Queues::of(root, env);
-    let mut staging = TextsAt::new(root, STAGING);
+    let mut staging = TextsAt::new(root, *STAGING);
     owed(root)
         .into_iter()
         .filter(|(_, v)| text(v, "kind") != "reversal" || text(v, "by").is_empty())

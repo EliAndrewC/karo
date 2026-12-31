@@ -26,7 +26,7 @@ const DECISIONS: &str = "docs/process/process-decisions";
 // The refusal of the filing of `head` from `tree`, none where every fix made by hand that `staging` lacks has its answers.
 // PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit
 pub(super) fn refusal(tree: &Path, head: &str) -> Result<Option<Reply>, String> {
-    let own = replay::own(tree, head, STAGING)?;
+    let own = replay::own(tree, head, *STAGING)?;
     // with no commit named, `git log` would read HEAD
     if own.is_empty() {
         return Ok(None);
@@ -48,7 +48,7 @@ pub(super) fn refusal(tree: &Path, head: &str) -> Result<Option<Reply>, String> 
     let why = format!(
         "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: no answers to docs/process/hand-edit-checklist.md are kept for what was changed by hand in:\n{}\nRead each against the questions and write its answers, then for each: make hand-fix COMMIT=<commit> ANSWERS=<file>. Then: make file-staged COMMITTED=1\n",
         short(head),
-        each.join("\n")
+        each.join("\n"), STAGING = *STAGING
     );
     Ok(Some(said(String::new(), why, 1)))
 }

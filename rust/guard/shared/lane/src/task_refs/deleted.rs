@@ -20,7 +20,7 @@ use karo_lane_facts::ref_names::{names, TASK_BRANCHES};
 //
 // A git that did not start, or that failed reading who stands on the branch: then nothing is deleted.
 pub fn delete(dir: &Path, refname: &str, sha: &str) -> Result<bool, String> {
-    if refname.starts_with(TASK_BRANCHES) && (stood_on(dir, refname)? || held(dir, refname)) {
+    if refname.starts_with(*TASK_BRANCHES) && (stood_on(dir, refname)? || held(dir, refname)) {
         return Ok(false);
     }
     Ok(git(dir, &["update-ref", "-d", refname, sha])?

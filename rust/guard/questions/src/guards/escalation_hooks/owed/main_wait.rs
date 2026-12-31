@@ -25,16 +25,17 @@ const MET: &str = "turned_met";
 const UNREAD: &str = "unread";
 
 // Main named as a branch: `origin/main`, or main where something lands, not the main session or tree, nor a file `main.rs`.
+// NAMES MAIN: finds a wait on it
 static NAMED: Lazy = Lazy::new(
-    |t| t.contains("main"),
+    |t| t.contains(karo_project::text("{branches.main}")),
     || {
-        re(concat!(
-            r"\borigin/main\b(?![\w/-])",
-            r"|\b(?:on|onto|to|in|into|reach(?:es|ed)?|moves?|moved|updates?|updated|push(?:es|ed)?) main\b",
+        re(karo_project::pattern(concat!(
+            r"\borigin/{branches.main}\b(?![\w/-])",
+            r"|\b(?:on|onto|to|in|into|reach(?:es|ed)?|moves?|moved|updates?|updated|push(?:es|ed)?) {branches.main}\b",
             r"(?![\w/-]|\.\w| (?:session|thread|tree))",
-            r"|\bmain (?:holds|has|gets|takes|contains|moves|advances|catches up)\b",
-            r"|\bmain (?:is|was) (?:updated|pushed|moved|advanced)\b"
-        ))
+            r"|\b{branches.main} (?:holds|has|gets|takes|contains|moves|advances|catches up)\b",
+            r"|\b{branches.main} (?:is|was) (?:updated|pushed|moved|advanced)\b"
+        )))
     },
 );
 

@@ -15,7 +15,7 @@ const OPEN: &str = "specs/open/features/451-x/tasks/F451.T2.md";
 
 // Moves `staging` by a hand-in of `files` made in the clone's own tree, so that the ejection's tree is left as it stands.
 fn moved_by(w: &World, files: &[(&str, &str)]) -> String {
-    git(&w.root, &["checkout", "-q", "--detach", super::STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *super::STAGING]);
     for (rel, text) in files {
         if text.is_empty() {
             std::fs::remove_file(w.root.join(rel)).unwrap();
@@ -25,7 +25,7 @@ fn moved_by(w: &World, files: &[(&str, &str)]) -> String {
     }
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "another hand-in"]);
-    git(&w.root, &["update-ref", super::STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *super::STAGING, "HEAD"]);
     w.staging()
 }
 

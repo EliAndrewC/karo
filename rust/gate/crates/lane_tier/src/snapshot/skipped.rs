@@ -88,7 +88,7 @@ pub(super) fn ask(t: &Tier) -> Result<(), String> {
                     .as_str()
                     .is_some_and(|b| !b.is_empty() && holds(t, to, b))
         };
-        if holds(t, to, DEVELOP) && own[i..].iter().any(built) {
+        if holds(t, to, *DEVELOP) && own[i..].iter().any(built) {
             run(
                 t,
                 &Fix {
@@ -251,7 +251,7 @@ fn reverted(tree: &Path, to: &str) -> Result<bool, String> {
 // Why it stands, or None where it is out, an earlier pass's revert included.
 fn off_develop(t: &Tier, to: &str) -> Result<Option<String>, String> {
     for _ in 0..TRIES {
-        let d = super::tip_of(t.common, DEVELOP)?;
+        let d = super::tip_of(t.common, *DEVELOP)?;
         let tree = (t.tree)(&d)?;
         match reverted(&tree, to) {
             Ok(true) => {}
@@ -259,7 +259,7 @@ fn off_develop(t: &Tier, to: &str) -> Result<Option<String>, String> {
             Err(why) => return Ok(Some(why)),
         }
         let back = super::tip_of(&tree, "HEAD")?;
-        let staging = super::tip_of(&tree, STAGING)?;
+        let staging = super::tip_of(&tree, *STAGING)?;
         match fast_track::put(&tree, &d, &staging, &back) {
             Ok((Swap::Moved, _)) => {
                 (t.refresh)(t.common);

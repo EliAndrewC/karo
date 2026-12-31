@@ -17,7 +17,11 @@ use super::{at_tip, holds_task, own, with_task, World, TASKS_MD, UNSET};
 fn merges_since(w: &World, since: &str) -> String {
     git(
         &w.root,
-        &["rev-list", "--merges", &format!("{since}..{STAGING}")],
+        &[
+            "rev-list",
+            "--merges",
+            &format!("{since}..{STAGING}", STAGING = *STAGING),
+        ],
     )
 }
 
@@ -26,7 +30,7 @@ fn merges_since(w: &World, since: &str) -> String {
 #[test]
 fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() {
     let w = World::new("file-staged-replay", UNSET);
-    let start = w.rev(STAGING);
+    let start = w.rev(*STAGING);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, "docs/records/a.md", "a\n");
     git(&w.root, &["add", "-A"]);
@@ -41,7 +45,7 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
     );
     // no merge on staging: the clone's two commits laid on the hand-in, in order, with their own subjects
     assert_eq!(merges_since(&w, &start), "");
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     assert_eq!(w.rev(&format!("{tip}~2")), handed);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s", &tip]),
@@ -51,7 +55,7 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
         git(&w.root, &["log", "-1", "--format=%s", &format!("{tip}^")]),
         "the clone's first"
     );
-    assert!(holds_task(&w.root, STAGING, "T10"));
+    assert!(holds_task(&w.root, *STAGING, "T10"));
     // the clone moved onto the tip, the hand-in's file with it
     assert_eq!(w.rev("HEAD"), tip);
     assert!(w.root.join("rust/handed.rs").exists());
@@ -68,10 +72,10 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(merges_since(&w, &start), "");
-    assert_eq!(w.rev(&format!("{STAGING}^")), second);
-    assert_eq!(w.rev("HEAD"), w.rev(STAGING));
+    assert_eq!(w.rev(&format!("{STAGING}^", STAGING = *STAGING)), second);
+    assert_eq!(w.rev("HEAD"), w.rev(*STAGING));
     assert_eq!(
-        git(&w.root, &["merge-base", "--all", "HEAD", STAGING])
+        git(&w.root, &["merge-base", "--all", "HEAD", *STAGING])
             .lines()
             .count(),
         1
@@ -101,7 +105,7 @@ fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(&format!("{STAGING}^")), handed);
+    assert_eq!(w.rev(&format!("{STAGING}^", STAGING = *STAGING)), handed);
     assert_eq!(at_tip(&w, "docs/records/y.md"), "y");
 }
 
@@ -121,7 +125,7 @@ fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
         said.stdout
     );
     // replayed: staging the clone's commit laid on the hand-in, no merge, and the clone moved onto it
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     assert_eq!(w.rev(&format!("{tip}^")), handed);
     assert_eq!(
         git(&w.root, &["rev-list", "--count", "--merges", &tip]),
@@ -166,7 +170,7 @@ const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 fn filed_beside(tag: &str, base: &[&str], tip: &[&str], plan: &[&str]) -> (World, String) {
     let w = World::new(tag, UNSET);
     w.hand_in(&[(TASKS_MD, &boxes(base)), (PLAN_MD, &stubs(&["T12"]))]);
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     let mut mine = base.to_vec();
     mine.push("T16");
     put(&w.root, TASKS_MD, &boxes(&mine));
@@ -192,7 +196,7 @@ fn a_task_filing_the_tip_holds_by_id_and_words_is_not_replayed_again() {
         &tip,
         &["T12", "T16"],
     );
-    let before = w.rev(STAGING);
+    let before = w.rev(*STAGING);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
@@ -201,7 +205,7 @@ fn a_task_filing_the_tip_holds_by_id_and_words_is_not_replayed_again() {
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(STAGING), before);
+    assert_eq!(w.rev(*STAGING), before);
     assert_eq!(at_tip(&w, TASKS_MD), boxes(&tip).trim_end());
     assert_eq!(w.rev("HEAD"), before);
 }
@@ -219,13 +223,13 @@ fn a_filing_the_tip_does_not_hold_whole_is_not_held() {
         &["T12", "T16"],
         &["T12", "T16"],
     );
-    assert!(filing_held(&w.root, &sha, &w.rev(STAGING)).unwrap());
+    assert!(filing_held(&w.root, &sha, &w.rev(*STAGING)).unwrap());
     // its stub not on the tip
     let (w, sha) = filed_beside("file-staged-held-plan", &base, &["T12", "T16"], &["T12"]);
-    assert!(!filing_held(&w.root, &sha, &w.rev(STAGING)).unwrap());
+    assert!(!filing_held(&w.root, &sha, &w.rev(*STAGING)).unwrap());
     // its box not on the tip
     let (w, sha) = filed_beside("file-staged-held-box", &base, &["T12"], &["T12", "T16"]);
-    assert!(!filing_held(&w.root, &sha, &w.rev(STAGING)).unwrap());
+    assert!(!filing_held(&w.root, &sha, &w.rev(*STAGING)).unwrap());
     // a box it removes still on the tip: T13 dropped beside T16 filed
     let (w, _) = filed_beside(
         "file-staged-held-gone",
@@ -235,11 +239,11 @@ fn a_filing_the_tip_does_not_hold_whole_is_not_held() {
     );
     put(&w.root, TASKS_MD, &boxes(&["T12", "T14", "T16"]));
     git(&w.root, &["commit", "-qam", "T13 dropped"]);
-    assert!(!filing_held(&w.root, &w.rev("HEAD"), &w.rev(STAGING)).unwrap());
+    assert!(!filing_held(&w.root, &w.rev("HEAD"), &w.rev(*STAGING)).unwrap());
     // a plan alone, no box: not a filing
     put(&w.root, PLAN_MD, &stubs(&["T12"]));
     git(&w.root, &["commit", "-qam", "a stub dropped"]);
-    assert!(!filing_held(&w.root, &w.rev("HEAD"), &w.rev(STAGING)).unwrap());
+    assert!(!filing_held(&w.root, &w.rev("HEAD"), &w.rev(*STAGING)).unwrap());
 }
 
 // The held tree's door (`file_from`) never moves the clone: a "nothing to file" there says the clone was left where it stands.

@@ -50,7 +50,7 @@ fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
 #[test]
 fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
     let w = World::new("file-staged-back", UNSET);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     put(
         &w.root,
         "specs/open/features/482-new/request.md",
@@ -95,7 +95,7 @@ fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
 fn a_copy_of_its_own_file_that_cannot_be_removed_is_said() {
     use std::os::unix::fs::PermissionsExt;
     let w = World::new("file-staged-back-stuck", UNSET);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     put(
         &w.root,
         "specs/open/features/482-new/request.md",

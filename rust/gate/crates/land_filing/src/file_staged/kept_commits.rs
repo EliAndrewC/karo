@@ -31,7 +31,7 @@ pub(super) fn filing(tree: &Path, made: bool, between: Option<&dyn Fn()>) -> Res
                 continue;
             }
             // the one commit the clone had to file is what stopped: alone it would stop again
-            if replay::own(tree, &head, STAGING)? == [sha.as_str()] {
+            if replay::own(tree, &head, *STAGING)? == [sha.as_str()] {
                 continue;
             }
         }
@@ -44,7 +44,7 @@ pub(super) fn filing(tree: &Path, made: bool, between: Option<&dyn Fn()>) -> Res
                         reply.stdout,
                         "file-staged: a tool's commit {} ({subject}) filed alone onto {STAGING}, now {}",
                         short(&sha),
-                        short(&at)
+                        short(&at), STAGING = *STAGING
                     );
                 }
             }
@@ -53,7 +53,7 @@ pub(super) fn filing(tree: &Path, made: bool, between: Option<&dyn Fn()>) -> Res
                     reply.stderr,
                     "file-staged: a tool's commit {} ({subject}) is NOT on {STAGING}: {why} - kept, and tried again by the next make file-staged; not wanted: git update-ref -d {}{sha}",
                     short(&sha),
-                    clone_kept::PREFIX
+                    clone_kept::PREFIX, STAGING = *STAGING
                 );
             }
         }
@@ -73,7 +73,7 @@ fn left(tree: &Path, head: &str, reply: &mut Reply) -> Result<(), String> {
     let mut standing = Vec::new();
     for sha in clone_kept::under(tree, clone_kept::LEFT) {
         let on_head = git(tree, &["merge-base", "--is-ancestor", &sha, head])?.0 == 0;
-        let held = !replay::own(tree, &sha, STAGING)?.contains(&sha);
+        let held = !replay::own(tree, &sha, *STAGING)?.contains(&sha);
         if held || (on_head && reply.code == 0) {
             clone_kept::drop_ref(tree, clone_kept::LEFT, &sha);
         } else if !on_head {
@@ -95,14 +95,14 @@ fn left(tree: &Path, head: &str, reply: &mut Reply) -> Result<(), String> {
     let _ = writeln!(
         reply.stderr,
         "file-staged: {n} commit(s) a checkout left that {STAGING} lacks, kept under {at} and NOT filed: {}{more} - wanted: git cherry-pick <id>, then make file-staged COMMITTED=1; not wanted: git update-ref -d {at}<id>",
-        standing.join("; ")
+        standing.join("; "), STAGING = *STAGING
     );
     Ok(())
 }
 
 // The commit `sha` alone brought onto `staging`: the new tip, none where `staging` holds its change already; or why it stops.
 fn alone(tree: &Path, sha: &str) -> Result<Result<Option<String>, String>, String> {
-    let tip = must(tree, &["rev-parse", STAGING])?;
+    let tip = must(tree, &["rev-parse", *STAGING])?;
     if filing_held(tree, sha, &tip)? {
         return Ok(Ok(None));
     }
@@ -118,7 +118,7 @@ fn alone(tree: &Path, sha: &str) -> Result<Result<Option<String>, String>, Strin
     }
     Ok(match filed_aside(tree, &at, None, Door::Clone)?.0 {
         Err(stop) => Err(stop.said().join("; ")),
-        Ok(d) if d.held.is_empty() => Ok(branches::tip(tree, STAGING)?),
+        Ok(d) if d.held.is_empty() => Ok(branches::tip(tree, *STAGING)?),
         Ok(d) => Err(format!("held back, {}", Held::said_all(&d.held))),
     })
 }

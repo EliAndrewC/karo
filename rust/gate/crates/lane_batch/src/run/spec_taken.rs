@@ -218,7 +218,7 @@ fn read(l: &Lane, id: &str, tree: &Path, (d, parts): (&str, &[String])) -> Resul
     let name = super::snapshot_base::ref_of(id);
     let at = git(l.common, &["rev-parse", "-q", "--verify", &name]).1;
     let head = git(tree, &["rev-parse", "HEAD"]).1;
-    let staging = branches::tip(tree, STAGING)?.unwrap_or_default();
+    let staging = branches::tip(tree, *STAGING)?.unwrap_or_default();
     let holds = git(tree, &["merge-base", "--is-ancestor", d, &staging]).0 == Some(0);
     let part = |p: &String| Part {
         name: p.clone(),

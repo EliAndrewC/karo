@@ -93,8 +93,9 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
     });
     let files = many(|i| {
         format!(
-            "{data}/interactive/assets/modals/sheet/writing-rooms-{i:02}.md",
-            data = karo_project::text("{folders.data}")
+            "{data}/{panels}/sheet/writing-rooms-{i:02}.md",
+            data = karo_project::text("{folders.data}"),
+            panels = karo_project::text("{folders.panels}")
         )
     });
     vec![

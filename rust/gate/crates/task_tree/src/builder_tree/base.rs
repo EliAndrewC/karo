@@ -23,13 +23,14 @@ use super::start::{Start, STAGING};
 use super::{git, lock, refused, text, Env, Pool};
 
 // `develop`'s branch, which the correctness tier alone moves.
-pub const DEVELOP: &str = "refs/heads/develop";
+pub static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 
 // The tip of `develop` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]).
 pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
     tip_of(
-        tip_read(p, DEVELOP),
-        DEVELOP,
+        tip_read(p, *DEVELOP),
+        *DEVELOP,
         &p.clone,
         "a builder's tree starts at develop and ",
     )
@@ -37,7 +38,7 @@ pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
 
 // The tip of `staging` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]).
 pub(super) fn staging_tip(p: &Pool) -> Result<String, String> {
-    tip_of(tip_read(p, STAGING), STAGING, &p.clone, "")
+    tip_of(tip_read(p, *STAGING), *STAGING, &p.clone, "")
 }
 
 // `git rev-parse -q --verify <name>^{commit}` in the clone, its start retried.
@@ -189,9 +190,9 @@ pub(super) fn based(
                 said,
                 sha,
                 if staging.is_some() {
-                    "staging"
+                    karo_project::text("{branches.staging}")
                 } else {
-                    "develop"
+                    karo_project::text("{branches.develop}")
                 },
             ),
             Err(why) => {

@@ -69,7 +69,10 @@ fn a_swap_lost_on_every_try_gives_up_naming_the_tries() {
             assert_eq!(next(&c, &done), Step::Do(Call::Tip));
         }
     }
-    let gave_up = format!("{STAGING} moved under each of {TRIES} swaps");
+    let gave_up = format!(
+        "{STAGING} moved under each of {TRIES} swaps",
+        STAGING = *STAGING
+    );
     assert_eq!(next(&c, &done), Step::End(Err(gave_up)));
 }
 
@@ -80,7 +83,7 @@ fn no_staging_and_a_commit_git_refuses_are_said() {
     let none = [Outcome::Tip(Ok(None))];
     assert_eq!(
         next(&c, &none),
-        Step::End(Err(format!("{STAGING} does not exist")))
+        Step::End(Err(format!("{STAGING} does not exist", STAGING = *STAGING)))
     );
     let unread = [Outcome::Tip(Err("git failed".to_owned()))];
     assert_eq!(next(&c, &unread), Step::End(Err("git failed".to_owned())));

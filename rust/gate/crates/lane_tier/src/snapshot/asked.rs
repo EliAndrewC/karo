@@ -533,7 +533,7 @@ fn built(common: &Path, second: &Second, cache: &Path) -> Result<(), String> {
     let began = Instant::now();
     let none = ["none::none".to_owned()];
     for c in &crates {
-        let of = (karo_gate_land_base::branches::DEVELOP, attempt.as_path());
+        let of = (*karo_gate_land_base::branches::DEVELOP, attempt.as_path());
         in_second(common, second, of, &|tree, run| {
             ask(tree, (c, &none), &attempt, run)
         })?;

@@ -117,7 +117,7 @@ fn run(tree: &Path, own: &Own, between: Option<&dyn Fn()>) -> Result<Reply, Stri
 // where nothing moved.
 pub(super) fn synced(tree: &Path) -> Result<String, String> {
     let (Some(tip), head) = (
-        branches::tip(tree, STAGING)?,
+        branches::tip(tree, *STAGING)?,
         must(tree, &["rev-parse", "HEAD"])?,
     ) else {
         return Ok(String::new());
@@ -128,7 +128,8 @@ pub(super) fn synced(tree: &Path) -> Result<String, String> {
     Ok(match moved(tree, &head, &tip, false)? {
         None => format!(
             "file-staged: the clone synced to {STAGING}'s tip {} for the next queue\n",
-            short(&tip)
+            short(&tip),
+            STAGING = *STAGING
         ),
         Some(note) => note,
     })

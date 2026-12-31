@@ -276,7 +276,9 @@ pub struct Started {
 pub fn base_ref(feature: &str, tasks: &[String]) -> String {
     let tasks: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let branch = crate::names::branch_of(feature, &tasks);
-    let name = branch.trim_start_matches("task/").replace('+', "-");
+    let name = branch
+        .trim_start_matches(karo_project::text("{branches.task}/"))
+        .replace('+', "-");
     format!("refs/karo/base/{name}")
 }
 

@@ -209,7 +209,7 @@ fn dropped(
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.held_commit_skipped
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
 pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option<Reply>, String> {
-    let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
+    let tip = branches::tip(tree, *STAGING)?.unwrap_or_default();
     if git(tree, &["merge-base", "--is-ancestor", &tip, from])?.0 == 0
         || !own(tree, from, &tip)?.is_empty()
     {
@@ -219,19 +219,20 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
         moved_plain(tree, from, &tip)?.unwrap_or_else(|| {
             format!(
                 "file-staged: the clone moved onto {STAGING}'s {} (477 T619)\n",
-                short(&tip)
+                short(&tip),
+                STAGING = *STAGING
             )
         })
     } else {
         format!(
             "file-staged: the clone left where it stands, not moved onto {STAGING}'s {} - this door moves it only from its own HEAD (477 T619)\n",
-            short(&tip)
+            short(&tip), STAGING = *STAGING
         )
     };
     Ok(Some(said(
         format!(
             "file-staged: nothing to file - {STAGING} already holds every change of the clone's {} (replayed there, 477 T591)\n{placed}",
-            short(from)
+            short(from), STAGING = *STAGING
         ),
         String::new(),
         0,
@@ -266,6 +267,6 @@ pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<St
         short(head),
         short(to),
         lines(&out).join(" | "),
-        tree.display(),
+        tree.display(), STAGING = *STAGING
     )))
 }

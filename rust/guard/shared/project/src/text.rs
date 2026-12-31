@@ -30,6 +30,12 @@ pub fn pattern(form: &'static str) -> &'static str {
     kept(&KEPT, form, |form| filled(given(), form, plain))
 }
 
+// Whether the project names `key`, a table and a key of it: for a text that says a name only where there is one.
+#[must_use]
+pub fn gives(key: &str) -> bool {
+    given().name(key).is_some()
+}
+
 // Where the tests' names stand, above the packages.
 const IN_TESTS: &str = "names-in-tests.toml";
 

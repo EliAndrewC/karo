@@ -87,7 +87,7 @@ fn owed(aside: &Path, [tip, to]: [&str; 2], f: &str, changed: &str, sizes: &Size
     grown
         || recorded
         || anew(ticked(aside, tip, f).unwrap_or_default())
-        || ticked(aside, DEVELOP, f).is_some_and(anew)
+        || ticked(aside, *DEVELOP, f).is_some_and(anew)
 }
 
 // The ids of feature `f`'s ticked boxes in its open tasks at `rev`, none where `rev` holds no tasks.md of it.
@@ -215,7 +215,8 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
         at,
         format!(
             "file-staged: on the commit {STAGING} took, after its merge (477 T588): {}\n",
-            said.join("; ")
+            said.join("; "),
+            STAGING = *STAGING
         ),
     ))
 }

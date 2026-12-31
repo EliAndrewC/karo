@@ -9,6 +9,7 @@
 "refs/heads/main" = "refs/heads/{branches.main}"
 "refs/heads/task/" = "refs/heads/{branches.task}/"
 "refs/remotes/origin/main" = "refs/remotes/origin/{branches.main}"
+"logs/refs/remotes/origin/main" = "logs/refs/remotes/origin/{branches.main}"
 "refs/remotes/*/staging" = "refs/remotes/*/{branches.staging}"
 "refs/remotes/*/develop" = "refs/remotes/*/{branches.develop}"
 "refs/remotes/*/main" = "refs/remotes/*/{branches.main}"

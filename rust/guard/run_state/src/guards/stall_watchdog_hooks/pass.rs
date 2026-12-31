@@ -294,14 +294,19 @@ pub(crate) fn unfinished(p: &Paths, clone: &str) -> String {
     }
     let head = git(clone, &["rev-parse", "HEAD"]).out;
     let mirror = p.mirror.to_string_lossy();
-    let branch = match karo_os::work_base::handed_in(&p.mirror) {
-        karo_os::work_base::MAIN => "main",
-        tiers => tiers,
+    // NAMES MAIN: reports what is not on it, in a repository with no tiers
+    let main = karo_project::text("{branches.main}");
+    let tiers = karo_os::work_base::handed_in(&p.mirror);
+    let branch = if tiers == *karo_os::work_base::MAIN {
+        main
+    } else {
+        tiers
     };
     if !head.is_empty() && !git(&mirror, &["merge-base", "--is-ancestor", &head, branch]).ok() {
-        what.push(match branch {
-            "main" => "commits not on main",
-            _ => "commits not handed in",
+        what.push(if branch == main {
+            "commits not on main"
+        } else {
+            "commits not handed in"
         });
     }
     let procs = crate::guards::finished_run_hooks::runs::Procs {

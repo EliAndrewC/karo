@@ -12,7 +12,12 @@ use std::process::Command;
 use karo_lane::clone_refused::{tip, MAIN};
 
 // The branches `origin/main` must hold for the lane to be drained: the hand-ins' and the correctness tier's.
-const BRANCHES: [&str; 2] = ["refs/heads/staging", "refs/heads/develop"];
+static BRANCHES: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("refs/heads/{branches.staging}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+    ]
+});
 
 // Whether `origin/main` (`main`) holds commit `c` under `common`.
 fn holds(common: &Path, c: &str, main: &str) -> bool {
@@ -78,7 +83,8 @@ impl Seen {
         self.told = Some(main.clone());
         let short = main.get(..10).unwrap_or(&main);
         Some(format!(
-            "lane: the lane is idle - staging and develop landed on origin/main ({short}), no batch open or hand-in waiting, no builder or repair in flight, and make builder-next offers nothing; the next wake is the next work landed"
+            // NAMES MAIN: reports that the lane has landed all of it there
+            "lane: the lane is idle - staging and develop landed on origin/{main} ({short}), no batch open or hand-in waiting, no builder or repair in flight, and make builder-next offers nothing; the next wake is the next work landed", main = karo_project::text("{branches.main}")
         ))
     }
 }

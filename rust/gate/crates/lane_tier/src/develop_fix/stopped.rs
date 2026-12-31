@@ -38,7 +38,11 @@ fn ran_red(l: &Value, id: &str) -> bool {
 
 // Whether the oldest change `develop` lacks, and the last move of `develop`, are both [`STILL_S`] old.
 fn still(f: &Fix, own: &[Value]) -> bool {
-    let range = format!("{DEVELOP}..{STAGING}");
+    let range = format!(
+        "{DEVELOP}..{STAGING}",
+        STAGING = *STAGING,
+        DEVELOP = *DEVELOP
+    );
     let times = git(f.cwd, &["log", "--first-parent", "--format=%ct", &range]).unwrap_or_default();
     let waits = times.lines().filter_map(|t| t.parse::<f64>().ok());
     let moved = own.iter().rfind(|l| l["event"] == "moved");

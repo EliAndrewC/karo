@@ -147,7 +147,9 @@ impl Walk {
             Outcome::Tip(Err(why)) | Outcome::Built(Err(why)) | Outcome::Swapped(Err(why)) => {
                 Step::End(Err(why.clone()))
             }
-            Outcome::Tip(Ok(None)) => Step::End(Err(format!("{STAGING} does not exist"))),
+            Outcome::Tip(Ok(None)) => {
+                Step::End(Err(format!("{STAGING} does not exist", STAGING = *STAGING)))
+            }
             Outcome::Tip(Ok(Some(tip))) => {
                 self.tip.clone_from(tip);
                 Step::Do(Call::Narrow { tip: tip.clone() })
@@ -183,7 +185,10 @@ impl Walk {
             Outcome::Swapped(Ok(Swap::Moved)) => Step::End(Ok(self.new.clone())),
             Outcome::Swapped(Ok(Swap::Lost(_))) => {
                 self.lost += 1;
-                let gave_up = format!("{STAGING} moved under each of {TRIES} swaps");
+                let gave_up = format!(
+                    "{STAGING} moved under each of {TRIES} swaps",
+                    STAGING = *STAGING
+                );
                 if self.lost < TRIES {
                     Step::Do(Call::Tip)
                 } else {
@@ -260,7 +265,7 @@ pub(super) fn merged(out: &str) -> (String, Vec<Stop>) {
 // The actor: makes `call` in `clone` and returns its outcome. It decides nothing.
 fn act(clone: &Path, carry: &Carry, call: Call, between: &dyn Fn()) -> Outcome {
     match call {
-        Call::Tip => Outcome::Tip(branches::tip(clone, STAGING)),
+        Call::Tip => Outcome::Tip(branches::tip(clone, *STAGING)),
         Call::Narrow { tip } => {
             // a delta cut before the features moved is laid as the tip has them
             match relaid::onto(clone, carry.delta, &tip) {
@@ -287,7 +292,7 @@ fn act(clone: &Path, carry: &Carry, call: Call, between: &dyn Fn()) -> Outcome {
         }
         Call::Swap { new, tip } => {
             between();
-            Outcome::Swapped(branches::advance(clone, STAGING, &new, &tip))
+            Outcome::Swapped(branches::advance(clone, *STAGING, &new, &tip))
         }
     }
 }

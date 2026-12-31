@@ -29,9 +29,11 @@ use karo_text::names::STANDALONE;
 use karo_text::py_text::{is_standalone, is_task};
 
 // `staging`'s branch.
-pub const STAGING: &str = "refs/heads/staging";
+pub static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 // `develop`'s branch.
-pub const DEVELOP: &str = "refs/heads/develop";
+pub static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 
 // The line of `task` in a feature's tasks text `all`: its box's line, whatever its mark.
 #[must_use]
@@ -80,10 +82,10 @@ pub fn staging_start_waiting(
     tasks: &[String],
     waits: &str,
 ) -> Option<String> {
-    karo_os::ref_tips::id(clone, STAGING)?;
+    karo_os::ref_tips::id(clone, *STAGING)?;
     tasks.iter().find_map(|t| {
         let (f, id) = karo_text::names::own(key, t);
-        let all = karo_records::features::tasks::all_text_at(clone, STAGING, f);
+        let all = karo_records::features::tasks::all_text_at(clone, *STAGING, f);
         let line = task_line(&all, id)?;
         if line.contains("[blocking]") {
             return Some(format!("{t}'s line is [blocking]"));
@@ -117,7 +119,7 @@ pub fn staging_start_waiting(
 // (`policy::unpromoted`).
 fn first_unfiled(clone: &Path, key: &str, id: &str) -> bool {
     karo_lane::pool_hold::first::holds(&super::common_of(clone), key, id) && {
-        let on = karo_records::features::tasks::all_text_at(clone, DEVELOP, key);
+        let on = karo_records::features::tasks::all_text_at(clone, *DEVELOP, key);
         task_line(&on, id).is_none()
     }
 }
@@ -131,7 +133,11 @@ fn own_part(clone: &Path, key: &str, id: &str) -> Option<String> {
 
 // The commits `staging` holds and `develop` lacks, newest first, each `<sha>\t<subject>`; empty where git cannot say.
 fn staging_log(clone: &Path) -> String {
-    let range = format!("{DEVELOP}..{STAGING}");
+    let range = format!(
+        "{DEVELOP}..{STAGING}",
+        STAGING = *STAGING,
+        DEVELOP = *DEVELOP
+    );
     git_ok(clone, &["log", "--format=%H%x09%s", &range]).unwrap_or_default()
 }
 
@@ -224,7 +230,7 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
                     .split_once('-')
                     .is_some_and(|(rf, rt)| now(clone, rf, rt) == at)
             })
-            .find(|r| holds(clone, &r.commit, STAGING) && !holds(clone, &r.commit, DEVELOP));
+            .find(|r| holds(clone, &r.commit, *STAGING) && !holds(clone, &r.commit, *DEVELOP));
         let found = held.map_or_else(|| handed_in(clone, &log, &at), |r| Some(r.commit.clone()));
         found.map(|sha| (format!("{f} {t}"), short(&sha)))
     })
@@ -245,7 +251,7 @@ fn staging_only(clone: &Path, line: &str) -> Option<String> {
             let at = format!("{w}^{{commit}}");
             git_ok(clone, &["rev-parse", "-q", "--verify", &at])
                 .map(|s| s.trim().to_owned())
-                .is_some_and(|sha| holds(clone, &sha, STAGING) && !holds(clone, &sha, DEVELOP))
+                .is_some_and(|sha| holds(clone, &sha, *STAGING) && !holds(clone, &sha, *DEVELOP))
         })
         .map(str::to_owned)
 }

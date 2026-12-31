@@ -37,7 +37,7 @@ fn lane_listed(open: &BTreeMap<&str, Vec<&Done>>, on: &str) -> String {
     }
     let mut out = format!(
         "builder-trees: commits done and not yet on {on}, waiting on the lane (make builder-done kept each under {REFS} or {TASK_BRANCHES}; make lane for where each stands): {}\n",
-        open.len()
+        open.len(), TASK_BRANCHES = *TASK_BRANCHES
     );
     for (sha, kept) in open {
         let names = names_of(kept);

@@ -13,10 +13,10 @@ const FIX: &str = "scripts/fix.sh";
 #[test]
 fn a_hand_fix_is_filed_only_with_its_answers_and_they_follow_it() {
     let w = World::new("file-staged-hand-fix", UNSET);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     put(&w.root, FIX, "true\n");
     let said = file(&w.root, "a fix by hand", &[FIX.to_owned()], None);
-    assert_eq!((said.code, w.rev(STAGING)), (1, tip.clone()));
+    assert_eq!((said.code, w.rev(*STAGING)), (1, tip.clone()));
     let head = w.rev("HEAD");
     for part in [
         &*format!("  {} a fix by hand\n", &head[..10]),
@@ -25,13 +25,13 @@ fn a_hand_fix_is_filed_only_with_its_answers_and_they_follow_it() {
         assert!(said.stderr.contains(part), "{}", said.stderr);
     }
     assert_eq!(file_committed(&w.root, None).code, 1);
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     w.answered();
     // a hand-in moves staging meanwhile, so the fix is replayed under a new id
     w.hand_in(&[("docs/other.md", "another's\n")]);
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let filed = w.rev(STAGING);
+    let filed = w.rev(*STAGING);
     assert_ne!(filed, head);
     let kept = |id: &str| w.root.join(format!(".git/karo-hand-fixes/{id}.json"));
     assert!(kept(&filed).is_file() && !kept(&head).exists());

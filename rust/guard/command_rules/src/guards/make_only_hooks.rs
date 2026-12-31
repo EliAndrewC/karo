@@ -510,6 +510,15 @@ fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {
     vec![Answer::Rewrite(updated), Answer::Notice(context)]
 }
 
+// What runs our programs by `make`: the drawing's own targets are told only in a project that has them.
+fn by_make(draws: bool) -> &'static str {
+    if draws {
+        karo_project::text("make hooks-test (the guards) | make hamlet SPEC={folders.made}/hamlets/<name>/<name>.spec.json | make cohort")
+    } else {
+        "make hooks-test (the guards) | the target that runs it (`make help` lists them)"
+    }
+}
+
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
 const MAKEFILE_COMMENT: &str = "BLOCKED: a shell write of the Makefile or a scripts/make/ file, which no GUARD_EDIT_OK comment passes.\n\nRun this instead:  make guard-edit FILE=<that file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool, or the same git command; run the rest of the command, if any, without that write.";
 
@@ -577,7 +586,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         }
         "bare-cargo" => refuse(&verdict, "cargo run outside make.", "make static (clippy, rustfmt --check) | make format FILE=<path> or make format CRATE=<dir> (rustfmt, that file or crate alone) | make rust-test (cargo test)"),
         "bare-rustfmt" => refuse(&verdict, "rustfmt run outside make: it rewrites a file's `mod` children too.", "make format FILE=<path> (that file alone) | make format CRATE=<dir> (one crate) | make static (rustfmt --check)"),
-        "bare-binary" => refuse(&verdict, "a Rust binary run directly rather than through make.", karo_project::text("make hooks-test (the guards) | make hamlet SPEC={folders.made}/hamlets/<name>/<name>.spec.json | make cohort")),
+        "bare-binary" => refuse(&verdict, "a Rust binary run directly rather than through make.", by_make(karo_project::gives("packages.phases"))),
         "foreign-makefile" => refuse(&verdict, "a make given a makefile (`-f`) or a recipe (`--eval`) on its command line. This project's targets are in its own Makefile.", "make <target>   (from the repository root)"),
         "engine-entry-point" => match wrapped(cmd, &makefile_for(given, &ctx.tree)) {
             Ok(fixed) => {

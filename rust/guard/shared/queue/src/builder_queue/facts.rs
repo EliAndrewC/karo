@@ -368,7 +368,7 @@ pub(super) fn ticked_in(text: &str) -> BTreeSet<String> {
 
 // Where the queue reads a feature's `tasks.md` and `plan.md`: where the brief reads a task's line.
 pub static STAGING: karo_project::Kept<&str> =
-    karo_project::Kept::new(|| karo_text::names::STAGING);
+    karo_project::Kept::new(|| *karo_text::names::STAGING);
 
 // THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` - as [`STAGING`] holds it,
 // where the coordinator files (`make file-staged`) and the brief reads; the clone's own file in a repository with no `staging`.

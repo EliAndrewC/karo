@@ -93,7 +93,7 @@ pub(super) fn check(p: &Pool, which: &Which, commit: &str, env: &Env) -> Reply {
         let _ = writeln!(said, "builder-tree {role}: {what} {} was gone from disk: made again there, its build cache kept", tree.display());
     }
     let wanted = if commit.is_empty() {
-        "refs/heads/staging"
+        karo_project::text("refs/heads/{branches.staging}")
     } else {
         commit
     };

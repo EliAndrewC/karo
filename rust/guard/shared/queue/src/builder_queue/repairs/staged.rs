@@ -45,18 +45,21 @@ pub use karo_lane::repair_type::{
 use karo_text::names::STAGING;
 
 // The branch a `with` entry's revert must be on before it is ready.
-const DEVELOP: &str = "refs/heads/develop";
+static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 // Where the clone last fetched main: a `hold` entry whose held change is on it has landed. A clone without it reads the change as not
 // landed.
 // NAMES MAIN: whether a change a validation held landed
-const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
+static ORIGIN_MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 // The `closes` value of the entry the lane files for a stalled taking of main (`snapshot/stalled.rs`). Its ends are `snapshot` and
 // `main` as an unmerged snapshot's are, but `staging` holds both already when it is filed, so it is closed once `develop` holds that main.
-pub const CLOSES_ON_DEVELOP: &str = "develop";
+pub static CLOSES_ON_DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("{branches.develop}"));
 
 // Whether `e` is closed by `develop` holding its main ([`CLOSES_ON_DEVELOP`]).
 fn on_develop(e: &Value) -> bool {
-    e["closes"] == CLOSES_ON_DEVELOP
+    e["closes"] == *CLOSES_ON_DEVELOP
 }
 
 // Whether `sha` is an ancestor of (or is) `branch` in `common`'s repository; a name git cannot read is not.
@@ -132,7 +135,7 @@ pub(super) fn asks(
         out.extend(
             super::strings(&e["ejected"])
                 .into_iter()
-                .map(|c| (ORIGIN_MAIN, c)),
+                .map(|c| (*ORIGIN_MAIN, c)),
         );
     }
     if is_main(e) {
@@ -142,12 +145,12 @@ pub(super) fn asks(
                 l["event"] == "take-main" && l["repair"] == id && l.get("conflict").is_some()
             })
             .filter_map(|l| l["main"].as_str());
-        out.extend(took.take(1).map(|m| (STAGING, m.to_owned())));
+        out.extend(took.take(1).map(|m| (*STAGING, m.to_owned())));
         if let Some((d, m)) = unmerged_ends(e) {
             if on_develop(e) {
-                out.push((DEVELOP, m));
+                out.push((*DEVELOP, m));
             } else {
-                out.extend([(STAGING, d), (STAGING, m)]);
+                out.extend([(*STAGING, d), (*STAGING, m)]);
             }
         }
     }
@@ -176,7 +179,7 @@ pub(super) fn hold_open(
         return None;
     }
     let changes = super::strings(&e["ejected"]);
-    if changes.iter().any(|c| known.holds(c, ORIGIN_MAIN)) {
+    if changes.iter().any(|c| known.holds(c, *ORIGIN_MAIN)) {
         return None;
     }
     let feature = e["feature"].as_str().unwrap_or_default();
@@ -224,16 +227,16 @@ pub(super) fn main_open(
         .and_then(|l| l["main"].as_str())
         .unwrap_or_default()
         .to_owned();
-    if took.is_some() && known.holds(&main, STAGING) {
+    let on_staging = |c: &str| known.holds(c, *STAGING);
+    let on_dev = |c: &str| known.holds(c, *DEVELOP);
+    if took.is_some() && on_staging(&main) {
         return None;
     }
     // a snapshot that did not merge clean is closed once `staging` holds both ends; a stalled taking, whose ends `staging` holds from the
     // start, once `develop` holds its main
     let (snapshot, main) = match unmerged_ends(e) {
-        Some((_, m)) if on_develop(e) && known.holds(&m, DEVELOP) => return None,
-        Some((d, m)) if !on_develop(e) && known.holds(&d, STAGING) && known.holds(&m, STAGING) => {
-            return None
-        }
+        Some((_, m)) if on_develop(e) && on_dev(&m) => return None,
+        Some((d, m)) if !on_develop(e) && on_staging(&d) && on_staging(&m) => return None,
         Some((d, m)) => (d, m),
         None => (String::new(), main),
     };
@@ -331,7 +334,7 @@ pub(super) fn revert_of(r: &Repair, lane: &[Value]) -> String {
 
 // The commit [`waits`] asks of `develop` for `r`, where it asks one.
 pub(super) fn waits_ask(r: &Repair) -> Option<(&'static str, String)> {
-    (r.why == "with").then(|| (DEVELOP, r.revert.clone()))
+    (r.why == "with").then(|| (*DEVELOP, r.revert.clone()))
 }
 
 // Why the open entry `r` is not ready yet, in one of two cases:
@@ -351,7 +354,7 @@ pub(super) fn waits(known: &Ancestry, r: &Repair, open: &[Repair]) -> Option<Str
             t.id
         ));
     }
-    if r.why != "with" || known.holds(&r.revert, DEVELOP) {
+    if r.why != "with" || known.holds(&r.revert, *DEVELOP) {
         return None;
     }
     let named = if r.revert.is_empty() {
@@ -390,7 +393,7 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
     };
     // staging's commit and its tree are asked once for all the repairs of a reading, and each merge is made onto that same commit
-    let staging = karo_os::ref_tips::pinned(common, STAGING);
+    let staging = karo_os::ref_tips::pinned(common, *STAGING);
     let tree = karo_os::ref_tips::id(common, &format!("{staging}^{{tree}}"))?;
     for c in &r.changes {
         if deletions_only(common, c) {

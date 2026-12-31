@@ -42,7 +42,7 @@ pub fn written(tree: &Path, home: &str) -> String {
 // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back
 pub fn file_rows(scratch: &Path, head: &str) -> Result<Option<String>, String> {
     must(scratch, &["checkout", "-q", "--detach", head])?;
-    refreshed(scratch, STAGING, "by the landing's filing")?;
+    refreshed(scratch, *STAGING, "by the landing's filing")?;
     let head = must(scratch, &["rev-parse", "HEAD"])?;
     let (done, _) = super::filed_aside(scratch, &head, None, super::Door::Clone)?;
     Ok(match done {

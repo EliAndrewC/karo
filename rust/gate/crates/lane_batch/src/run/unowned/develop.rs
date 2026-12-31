@@ -128,7 +128,7 @@ pub fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some(wait) = state(b).filter(|x| x["state"] != ANSWERED) else {
         return Ok(false);
     };
-    let tip = branches::tip(&l.coordinator_tree(), DEVELOP)?.unwrap_or_default();
+    let tip = branches::tip(&l.coordinator_tree(), *DEVELOP)?.unwrap_or_default();
     let ask = |rows: &[String], set: &[HandIn]| brought(l, &b.id, &tip, rows, set);
     polled(l, b, wait, &tip, &ask)
 }

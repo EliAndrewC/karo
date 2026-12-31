@@ -20,7 +20,7 @@ fn part(section: &str) -> String {
 fn a_section_one_side_archived_and_the_other_edited_is_archived_by_the_merge_tree_its_edit_in_the_part(
 ) {
     let (_d, root) = tiers("fast-track-archived-section");
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     let two = "### T2 (b)\n\ntwo\n\n";
     let three = "### T3 (c)\n\nthree\n";
     // T2 reopened: an older copy archived before, on both sides
@@ -65,7 +65,7 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_by_the_merge_tre
 #[test]
 fn a_part_holding_the_archived_heading_twice_is_said_with_the_plan_s_path() {
     let (_d, root) = tiers("fast-track-archived-twice");
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     let base = on(&root, &d, &[(PLAN, &format!("{HEAD}### T2 (b)\n\ntwo\n"))]);
     let ours = on(
         &root,

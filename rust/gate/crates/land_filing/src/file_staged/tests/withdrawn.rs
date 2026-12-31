@@ -22,7 +22,7 @@ fn world(tag: &str) -> World {
     );
     git(&w.root, &["add", "specs/open/standalone-tasks"]);
     git(&w.root, &["commit", "-qm", "S5 and S6 filed"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     w
 }
 
@@ -56,7 +56,7 @@ fn a_deleted_path_files_names_is_filed_once() {
         let said = file(&w.root, "S5: its file gone", &[(*named).to_owned()], None);
         assert_eq!(said.code, 0, "{named}: {}", said.stderr);
         assert_eq!(changed(&w), format!("D\t{OPEN}"));
-        assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+        assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
         assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
     }
 }
@@ -75,7 +75,7 @@ fn a_withdrawn_standalone_task_s_move_is_filed() {
         let said = file(&w.root, "S5 withdrawn: a duplicate", named, None);
         assert_eq!(said.code, 0, "{}", said.stderr);
         assert_eq!(changed(&w), format!("A\t{CLOSED}\nD\t{OPEN}"));
-        assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+        assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
         assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
     }
 }
@@ -90,7 +90,7 @@ fn a_feature_s_withdrawn_task_s_move_is_filed() {
     let open = task_file(HOME, "T10");
     git(&w.root, &["add", &open]);
     git(&w.root, &["commit", "-qm", "451: T10 filed"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     withdraw(&w, "451", "T10");
     let said = file(&w.root, "451: T10 withdrawn", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);

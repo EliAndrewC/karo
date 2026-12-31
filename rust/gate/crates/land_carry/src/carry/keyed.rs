@@ -72,7 +72,9 @@ fn kind(path: &str) -> Option<Kind> {
             Some(Kind::Object)
         }
         karo_text::logs_dir::GUARD_MESSAGES => Some(Kind::Rows { heading: true }),
-        "research/assets/glossary-variants.txt" => Some(Kind::Rows { heading: false }),
+        _ if path == karo_project::text("{folders.facts}/assets/glossary-variants.txt") => {
+            Some(Kind::Rows { heading: false })
+        }
         STEPS => Some(Kind::Steps),
         GIT_STARTS => Some(Kind::Modules),
         "rust/Cargo.lock" => Some(Kind::Packages),

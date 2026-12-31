@@ -89,7 +89,7 @@ impl<'a> Landings<'a> {
             clone,
             open: OnceCell::new(),
             pool: OnceCell::new(),
-            develop: RefCell::new(TextsAt::new(clone, DEVELOP)),
+            develop: RefCell::new(TextsAt::new(clone, *DEVELOP)),
         }
     }
 
@@ -120,7 +120,7 @@ impl<'a> Landings<'a> {
         let answers = karo_lane::lane_log::answers(self.pool.get_or_init(read));
         let last = answers.get(id).and_then(|commits| commits.last());
         last.is_none_or(|c| {
-            let asked = ["merge-base", "--is-ancestor", c, DEVELOP];
+            let asked = ["merge-base", "--is-ancestor", c, *DEVELOP];
             crate::builder_queue::facts::git_ok(self.clone, &asked).is_some()
         })
     }

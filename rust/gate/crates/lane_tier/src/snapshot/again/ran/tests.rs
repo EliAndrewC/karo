@@ -56,7 +56,7 @@ fn a_mend_answers_a_run_only_where_git_says_the_run_lacks_it() {
     let before = at("a.txt", "a\n");
     let task = "---\nagain: rust/c t::held\n---\n";
     let mend = at("specs/closed/standalone-tasks/S9.md", task);
-    git(&root, &["update-ref", STAGING, &mend]);
+    git(&root, &["update-ref", *STAGING, &mend]);
     let batch = Batch {
         id: "check-1",
         s: &mend,

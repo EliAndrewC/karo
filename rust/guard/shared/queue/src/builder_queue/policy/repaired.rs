@@ -26,7 +26,7 @@ pub(super) fn held_back(out: &mut Vec<super::Work>, g: &super::Ground, passed: &
     let by = answers(g.reads.pool());
     let commits = |r: &str| by.get(r).cloned().unwrap_or_default();
     let asked: Vec<&str> = ejected.values().flat_map(|r| commits(r)).collect();
-    let revs = [STAGING, DEVELOP, MAIN];
+    let revs = [*STAGING, *DEVELOP, *MAIN];
     let held = held_by_each(g.clone, &revs.map(|r| (r, asked.clone())));
     let on = |rev: usize, c: &str| held[rev].contains(c);
     let waits = |name: &String| {

@@ -132,25 +132,30 @@ fn promoted(lines: &[serde_json::Value]) -> Option<f64> {
 pub fn branches(common: &Path, lines: &[serde_json::Value]) -> (Option<Branch>, Option<Branch>) {
     // a hold that stopped promotion on purpose starts the clock again where it ends
     let took = promoted(lines).map(|at| at.max(rested(common).unwrap_or(at)));
-    let (at, behind) = moved(common, "refs/heads/develop", "refs/heads/staging", took);
+    let (at, behind) = moved(
+        common,
+        karo_project::text("refs/heads/{branches.develop}"),
+        karo_project::text("refs/heads/{branches.staging}"),
+        took,
+    );
     let develop = Branch {
         kind: DEVELOP,
-        name: "develop",
-        over: "staging",
+        name: karo_project::text("{branches.develop}"),
+        over: karo_project::text("{branches.staging}"),
         moved: at,
         behind,
     };
     let main = (!karo_lane::validation::off(common)).then(|| {
         let (at, behind) = moved(
             common,
-            "refs/remotes/origin/main",
-            "refs/heads/develop",
+            karo_project::text("refs/remotes/origin/{branches.main}"),
+            karo_project::text("refs/heads/{branches.develop}"),
             None,
         );
         Branch {
             kind: MAIN,
-            name: "origin/main",
-            over: "develop",
+            name: karo_project::text("origin/{branches.main}"),
+            over: karo_project::text("{branches.develop}"),
             moved: at,
             behind,
         }

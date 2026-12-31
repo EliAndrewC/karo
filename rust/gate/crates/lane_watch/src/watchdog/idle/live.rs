@@ -21,7 +21,12 @@ pub fn staged(common: &Path) -> Option<Staged> {
     let (_, changes) = crate::waiting::ahead(common)?;
     let (oldest, tip) = (changes.first()?, changes.last()?);
     let waits: std::collections::HashSet<&str> = changes.iter().map(|c| c.sha.as_str()).collect();
-    let since = arrived(common, "refs/heads/staging", &waits).unwrap_or(oldest.at);
+    let since = arrived(
+        common,
+        karo_project::text("refs/heads/{branches.staging}"),
+        &waits,
+    )
+    .unwrap_or(oldest.at);
     let subject: String = oldest.subject.chars().take(60).collect();
     Some(Staged {
         tip: tip.sha.clone(),

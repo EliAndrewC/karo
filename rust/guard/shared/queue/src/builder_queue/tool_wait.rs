@@ -142,7 +142,7 @@ impl ToolWaits {
     fn handed(&self) -> &[Handed] {
         self.handed.get_or_init(|| {
             let lacks = format!("^{}", built(&self.clone));
-            let mut args = vec!["log", "--format=%H%x09%s", STAGING, DEVELOP, &lacks, "--"];
+            let mut args = vec!["log", "--format=%H%x09%s", *STAGING, *DEVELOP, &lacks, "--"];
             args.extend(TOOLS);
             git_ok(&self.clone, &args)
                 .unwrap_or_default()

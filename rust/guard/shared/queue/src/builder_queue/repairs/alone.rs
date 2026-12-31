@@ -24,7 +24,8 @@ pub use karo_lane::repair_type::ALONE_WHYS as WHYS;
 
 // Where the clone last fetched main: a snapshot on it has landed.
 // NAMES MAIN: whether a validation's snapshot landed
-const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
+static ORIGIN_MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 
 // The `batch` line of the alone batch `batch` in the lane's log `lane`; none where it formed otherwise.
 fn formed(lane: &[Value], batch: &str) -> Option<String> {
@@ -55,7 +56,7 @@ pub(super) fn open(
     }
     let batch = e["batch"].as_str().unwrap_or_default();
     let snapshot = formed(lane, batch)?;
-    if known.holds(&snapshot, ORIGIN_MAIN) {
+    if known.holds(&snapshot, *ORIGIN_MAIN) {
         return None;
     }
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
@@ -76,5 +77,5 @@ pub(super) fn open(
 // The commit [`open`] asks of `origin/main` for the alone entry `e`, where it asks one: the caller asks all of them in one read
 // ([`Ancestry`]).
 pub(super) fn ask(e: &Value, lane: &[Value]) -> Option<(&'static str, String)> {
-    formed(lane, e["batch"].as_str().unwrap_or_default()).map(|s| (ORIGIN_MAIN, s))
+    formed(lane, e["batch"].as_str().unwrap_or_default()).map(|s| (*ORIGIN_MAIN, s))
 }

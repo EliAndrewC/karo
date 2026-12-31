@@ -71,7 +71,8 @@ use serde_json::{json, Value};
 static MAIN: karo_project::Kept<&str> =
     karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 // Where the staged setting's hand-ins land: a change put back there is on its way to main.
-const STAGING: &str = karo_gate_land_base::branches::STAGING;
+static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| *karo_gate_land_base::branches::STAGING);
 // The two bases as a reader names them, in a refusal and a moot line's `on`.
 // NAMES MAIN: reads main beside staging or develop
 static ON_MAIN: karo_project::Kept<&str> =
@@ -342,9 +343,9 @@ fn on_base(dir: &Path, sha: &str, base: &str, name: &str) -> Result<Value, Strin
 // on each.
 fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
     let main = on_base(dir, sha, *MAIN, *ON_MAIN);
-    let has_staging = git(dir, &["rev-parse", "-q", "--verify", STAGING]).is_some();
+    let has_staging = git(dir, &["rev-parse", "-q", "--verify", *STAGING]).is_some();
     match main {
-        Err(m) if has_staging => on_base(dir, sha, STAGING, *ON_STAGING).map_err(|s| {
+        Err(m) if has_staging => on_base(dir, sha, *STAGING, *ON_STAGING).map_err(|s| {
             format!(
                 "{m}; on {ON_STAGING}: {}",
                 s.split_once(": ").map_or(s.as_str(), |(_, w)| w),
@@ -688,7 +689,7 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
 // it filed its own repair.
 fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
     let one = [sha.to_owned()];
-    [(STAGING, *ON_STAGING), (*MAIN, *ON_MAIN)]
+    [(*STAGING, *ON_STAGING), (*MAIN, *ON_MAIN)]
         .into_iter()
         .find_map(|(rev, name)| {
             let copy = karo_gate_task_base::carried::copies(dir, rev, &one)

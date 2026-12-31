@@ -138,7 +138,7 @@ fn end(
 // `develop` unreadable.
 pub fn past(l: &Lane, d: &str) -> Result<Option<String>, String> {
     let holds = |t: &str| git(l.common, &["merge-base", "--is-ancestor", d, t]).0 == Some(0);
-    let tip = branches::tip(&l.coordinator_tree(), DEVELOP)?;
+    let tip = branches::tip(&l.coordinator_tree(), *DEVELOP)?;
     Ok(moved(tip, d, &holds))
 }
 

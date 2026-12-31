@@ -58,26 +58,28 @@ pub const HELD_SECS: u64 = 60;
 // The common directory's files the ranking reads. A fix's pending row is in none of them: it is read at staging and develop,
 // which the print's refs hold.
 // NAMES MAIN: reads main beside staging or develop
-pub const COMMON: &[&str] = &[
-    "builder-pool.json",
-    "builder-pool.log",
-    "pool-clone-refused.json",
-    "pool-hold.json",
-    karo_lane::pool_hold::category::FILE,
-    karo_lane::pool_hold::designated::FILE,
-    super::forms::FILE,
-    super::labels::FILE,
-    "pool-priority.json", // a priority set or ended ranks afresh
-    "sched-pass.json",
-    "set-downs.jsonl",
-    "task-starts.jsonl",
-    "karo-lane/lane.jsonl",
-    "karo-lane/repairs.jsonl",
-    "karo-lane/hold.json",
-    "karo-lane/findings.jsonl",
-    "logs/refs/remotes/origin/main",
-    "worktrees", // a paperwork tree made or dropped (`closing`)
-];
+pub static COMMON: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        "builder-pool.json",
+        "builder-pool.log",
+        "pool-clone-refused.json",
+        "pool-hold.json",
+        karo_lane::pool_hold::category::FILE,
+        karo_lane::pool_hold::designated::FILE,
+        super::forms::FILE,
+        super::labels::FILE,
+        "pool-priority.json", // a priority set or ended ranks afresh
+        "sched-pass.json",
+        "set-downs.jsonl",
+        "task-starts.jsonl",
+        "karo-lane/lane.jsonl",
+        "karo-lane/repairs.jsonl",
+        "karo-lane/hold.json",
+        "karo-lane/findings.jsonl",
+        karo_project::text("logs/refs/remotes/origin/{branches.main}"),
+        "worktrees", // a paperwork tree made or dropped (`closing`)
+    ]
+});
 
 // The clone's directories read whole, one level down.
 pub const FLAT: [&str; 2] = [".settings", "docs/process/reviewer-notes"];

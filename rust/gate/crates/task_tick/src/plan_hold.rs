@@ -22,9 +22,15 @@ use crate::tick::text::lstrip;
 use crate::tick::Raise;
 
 // `rust/` is there for the rebuilt phases' crates.
-static ENGINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w/.-])(?:map-data|pool|rust)/"));
+static ENGINE: LazyLock<Regex> = LazyLock::new(|| {
+    re(karo_project::pattern(
+        r"(?<![\w/.-])(?:{folders.data}|{folders.made}|rust)/",
+    ))
+});
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?<![\w/.-])(?:scripts|tests|research|docs|specs|dev|\.claude)/|\bMakefile\b")
+    re(karo_project::pattern(
+        r"(?<![\w/.-])(?:scripts|tests|{folders.facts}|docs|specs|dev|\.claude)/|\bMakefile\b",
+    ))
 });
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[A-Za-z_][A-Za-z0-9_]*"));
 static PHYSICAL: LazyLock<Regex> =

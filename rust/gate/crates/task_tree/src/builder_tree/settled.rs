@@ -76,9 +76,9 @@ fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
 fn unfiled(p: &Pool) -> Option<String> {
     let (rc, _) = git(
         &p.clone,
-        &["rev-parse", "-q", "--verify", super::start::STAGING],
+        &["rev-parse", "-q", "--verify", *super::start::STAGING],
     );
-    (rc != Some(0)).then(|| format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-parse refs/heads/staging failed), and a hand-in lands on staging: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()))
+    (rc != Some(0)).then(|| format!("builder-tree: refused - no tree handed out: refs/heads/{staging} cannot be read in {} (git rev-parse refs/heads/{staging} failed), and a hand-in lands on staging: make tiers-init in the clone, then make builder-tree again\n", p.clone.display(), staging = karo_project::text("{branches.staging}")))
 }
 
 // What a `develop` handout's filing of the clone's HEAD onto `staging` (`filing.rs`) may carry: Ok with the count of the clone's
@@ -150,8 +150,8 @@ fn own(p: &Pool) -> Option<Vec<Own>> {
             "rev-list",
             "--no-merges",
             "HEAD",
-            "^refs/heads/staging",
-            "^refs/remotes/origin/main",
+            karo_project::text("^refs/heads/{branches.staging}"),
+            karo_project::text("^refs/remotes/origin/{branches.main}"),
         ],
     );
     let listed = (rc == Some(0)).then(|| text(&out));
@@ -201,7 +201,7 @@ fn lacks(p: &Pool, sha: &str, code: Vec<String>, renames: &Renames) -> Option<Ve
         "--no-renames",
         "--name-only",
         "-z",
-        "refs/heads/staging",
+        karo_project::text("refs/heads/{branches.staging}"),
         sha,
         "--",
     ];
@@ -244,7 +244,7 @@ fn same_at_tips(p: &Pool, path: &str) -> bool {
         );
         (code == Some(0)).then(|| String::from_utf8_lossy(&out).trim().to_owned())
     };
-    blob("HEAD") == blob("refs/heads/staging")
+    blob("HEAD") == blob(karo_project::text("refs/heads/{branches.staging}"))
 }
 
 // Whether `refs/heads/staging`'s history of `path` ever held the blob commit `sha` has there.
@@ -258,7 +258,7 @@ fn held_blob(p: &Pool, sha: &str, path: &str) -> bool {
             "--raw",
             "--no-abbrev",
             "--format=",
-            "refs/heads/staging",
+            karo_project::text("refs/heads/{branches.staging}"),
             "--",
             path,
         ],
@@ -293,7 +293,16 @@ fn holds_lines(p: &Pool, sha: &str, path: &str, renames: &Renames) -> bool {
         return false;
     }
     let now = staged_name(p, path, renames);
-    let (shown, copy) = git(&p.clone, &["show", &format!("refs/heads/staging:{now}")]);
+    let (shown, copy) = git(
+        &p.clone,
+        &[
+            "show",
+            &format!(
+                "refs/heads/{staging}:{now}",
+                staging = karo_project::text("{branches.staging}")
+            ),
+        ],
+    );
     let copy = String::from_utf8_lossy(&copy).into_owned();
     let on_staging: std::collections::HashSet<&str> = copy.lines().collect();
     // The longest line first where each is a search of the whole tip, some seconds: of a file `staging` lacks, the longest is the one
@@ -320,7 +329,14 @@ fn holds_lines(p: &Pool, sha: &str, path: &str, renames: &Renames) -> bool {
 fn anywhere(p: &Pool, line: &str) -> bool {
     let (found, hits) = git(
         &p.clone,
-        &["grep", "-h", "-F", "-e", line, "refs/heads/staging"],
+        &[
+            "grep",
+            "-h",
+            "-F",
+            "-e",
+            line,
+            karo_project::text("refs/heads/{branches.staging}"),
+        ],
     );
     found == Some(0)
         && String::from_utf8_lossy(&hits)
@@ -343,7 +359,7 @@ fn renamed(p: &Pool) -> Vec<(String, String)> {
             "--name-status",
             "--reverse",
             "--format=",
-            "refs/heads/staging",
+            karo_project::text("refs/heads/{branches.staging}"),
         ],
     );
     String::from_utf8_lossy(&raw)
@@ -362,7 +378,14 @@ fn renamed(p: &Pool) -> Vec<(String, String)> {
 fn staged_name(p: &Pool, path: &str, renames: &Renames) -> String {
     let (held, _) = git(
         &p.clone,
-        &["cat-file", "-e", &format!("refs/heads/staging:{path}")],
+        &[
+            "cat-file",
+            "-e",
+            &format!(
+                "refs/heads/{staging}:{path}",
+                staging = karo_project::text("{branches.staging}")
+            ),
+        ],
     );
     if held == Some(0) {
         return path.to_owned();
@@ -377,7 +400,14 @@ fn staged_name(p: &Pool, path: &str, renames: &Renames) -> String {
     let staged = |n: &str| {
         git(
             &p.clone,
-            &["cat-file", "-e", &format!("refs/heads/staging:{n}")],
+            &[
+                "cat-file",
+                "-e",
+                &format!(
+                    "refs/heads/{staging}:{n}",
+                    staging = karo_project::text("{branches.staging}")
+                ),
+            ],
         )
         .0 == Some(0)
     };

@@ -42,5 +42,5 @@ fn a_pick_that_refuses_to_start_stops_the_filing_with_staging_unmoved() {
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), handed);
+    assert_eq!(w.rev(*STAGING), handed);
 }

@@ -58,8 +58,10 @@ gated!(
 // `refs/heads/`); a `task/` directory inside a path does not match. `karo_lane_facts::ref_names::names` reads the tasks from each
 gated!(
     HAND_IN_REF,
-    |t| t.contains("refs/karo/done/") || t.contains("task/"),
-    r"\brefs/karo/done/(\d+[\w-]*)|(?:\brefs/heads/|(?<![\w/.-]))task/(\d+[\w+-]*)"
+    |t| t.contains("refs/karo/done/") || t.contains(karo_project::text("{branches.task}/")),
+    karo_project::pattern(
+        r"\brefs/karo/done/(\d+[\w-]*)|(?:\brefs/heads/|(?<![\w/.-])){branches.task}/(\d+[\w+-]*)"
+    )
 );
 pattern!(A_TASK, r"^[ST]\d+[a-z]?$");
 
@@ -76,7 +78,7 @@ fn hand_in_tasks(command: &str) -> Vec<String> {
             }
             (None, branch) => karo_lane_facts::ref_names::names(&format!(
                 "{}{}",
-                karo_lane_facts::ref_names::TASK_BRANCHES,
+                *karo_lane_facts::ref_names::TASK_BRANCHES,
                 branch.map_or("", |m| m.as_str())
             )),
         })

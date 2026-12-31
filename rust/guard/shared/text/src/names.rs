@@ -18,7 +18,8 @@ pub const LANE_LOG: &str = "lane.jsonl";
 // The tag of a measurement's task, which `builder_brief::measurement` reads as it does `[measure]`.
 pub const MEASUREMENT_TAG: &str = "[measurement]";
 // The branch that a hand-in lands on. The correctness tier promotes it to `develop`.
-pub const STAGING: &str = "refs/heads/staging";
+pub static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // Whether `exe`, a command line's first word or a process's `comm`, names a program of the gate: `karo-gate`, or an area's own
 // `karo-gate-<area>`, which a tree whose tools differ from the kept build runs for that area's verbs. A reader of a process table
@@ -114,9 +115,13 @@ pub fn branch_of(feature: &str, tasks: &[&str]) -> String {
         })
         .collect();
     if segments.is_empty() {
-        format!("task/{feature}-")
+        format!("{}/{feature}-", karo_project::text("{branches.task}"))
     } else {
-        format!("task/{}", segments.join("+"))
+        format!(
+            "{}/{}",
+            karo_project::text("{branches.task}"),
+            segments.join("+")
+        )
     }
 }
 

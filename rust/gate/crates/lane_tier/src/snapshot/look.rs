@@ -50,11 +50,15 @@ pub(super) fn put_off(t: &Files, event: &str) -> bool {
 // A file or a line of the log that could not be written.
 pub(super) fn filed(t: &Files) -> Result<(), String> {
     let tree = Layout::from_common(t.common).coordinator();
-    let kept = git(&tree, &["show", &format!("{STAGING}:{KEPT}")]).unwrap_or_default();
+    let kept = git(
+        &tree,
+        &["show", &format!("{STAGING}:{KEPT}", STAGING = *STAGING)],
+    )
+    .unwrap_or_default();
     let Some(since) = base(&kept) else {
         return Ok(());
     };
-    let new = added(&|args| git(&tree, args), &since, STAGING).len();
+    let new = added(&|args| git(&tree, args), &since, *STAGING).len();
     if new < setting(&tree, EVERY) || open_with(&tree, HEADER).is_some() || put_off(t, EVENT) {
         return Ok(());
     }

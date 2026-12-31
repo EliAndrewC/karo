@@ -22,8 +22,8 @@ fn new_task(w: &World, id: &str) -> [String; 1] {
 // `staging` ahead of `develop`, as it stands while its snapshot is red.
 fn ahead(tag: &str) -> (World, String) {
     let w = World::new(tag, UNSET);
-    git(&w.root, &["update-ref", DEVELOP, STAGING]);
-    let d = w.rev(DEVELOP);
+    git(&w.root, &["update-ref", *DEVELOP, *STAGING]);
+    let d = w.rev(*DEVELOP);
     w.hand_in(&[("rust/red.rs", "fn red() { panic!() }\n")]);
     (w, d)
 }
@@ -43,21 +43,21 @@ fn a_new_task_is_on_develop_at_once_while_staging_stands_ahead_and_red() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     // offered at once: develop, where the task's tree starts, holds its line
     let out = said.stdout;
-    let on = task_line(&all_text_at(&w.root, DEVELOP, "451"), "T10");
+    let on = task_line(&all_text_at(&w.root, *DEVELOP, "451"), "T10");
     assert!(on.is_some(), "{out}");
     assert!(out.contains("put onto develop at once"), "{out}");
     // develop took the filing alone, on its old tip: not the hand-in's code
-    assert_eq!(w.rev(&format!("{DEVELOP}^")), d);
+    assert_eq!(w.rev(&format!("{DEVELOP}^", DEVELOP = *DEVELOP)), d);
     assert!(git(
         &w.root,
-        &["ls-tree", "--name-only", DEVELOP, "--", "rust/red.rs"]
+        &["ls-tree", "--name-only", *DEVELOP, "--", "rust/red.rs"]
     )
     .is_empty());
     // staging holds develop, the hand-in, the line and the clone's commit replayed; the clone moved onto it
-    assert!(holds(&w, DEVELOP, STAGING));
-    assert!(task_line(&all_text_at(&w.root, STAGING, "451"), "T10").is_some());
+    assert!(holds(&w, *DEVELOP, *STAGING));
+    assert!(task_line(&all_text_at(&w.root, *STAGING, "451"), "T10").is_some());
     assert!(w.root.join("rust/red.rs").exists());
-    assert_eq!(w.rev("HEAD"), w.rev(STAGING));
+    assert_eq!(w.rev("HEAD"), w.rev(*STAGING));
     assert!(git(&w.root, &["log", "-3", "--format=%s"]).contains("451: T10 filed"));
     // a second filing goes the same way, onto develop's new tip
     let own = new_task(&w, "T11");
@@ -65,10 +65,10 @@ fn a_new_task_is_on_develop_at_once_while_staging_stands_ahead_and_red() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let (out, on) = (
         said.stdout,
-        task_line(&all_text_at(&w.root, DEVELOP, "451"), "T11"),
+        task_line(&all_text_at(&w.root, *DEVELOP, "451"), "T11"),
     );
     assert!(on.is_some(), "{out}");
-    assert!(holds(&w, DEVELOP, STAGING));
+    assert!(holds(&w, *DEVELOP, *STAGING));
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
@@ -80,7 +80,7 @@ fn a_filing_carrying_code_waits_for_the_promotion() {
     let files = ["rust/lib.rs", "specs/open/features/451-x/tasks/F451.T10.md"];
     let said = w.filed_answered("451: T10 filed with code", &files);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(w.rev(DEVELOP), d);
+    assert_eq!(w.rev(*DEVELOP), d);
     let out = said.stdout;
     let waits = out.contains("not put onto develop at once: it carries rust/lib.rs");
     assert!(waits, "{out}");

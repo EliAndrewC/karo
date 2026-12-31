@@ -17,7 +17,7 @@ fn picked(w: &World, sha: &str) -> String {
 fn change(w: &World, subject: &str, files: &[(&str, &str)]) -> String {
     w.on_staging(files);
     git(&w.tree, &["commit", "-q", "--amend", "-m", subject]);
-    git(&w.tree, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["update-ref", *STAGING, "HEAD"]);
     w.staging()
 }
 
@@ -77,7 +77,7 @@ fn mains_own_commits_among_the_copies_are_merged() {
     ] {
         assert_eq!(w.text(rel), text, "{rel}");
     }
-    let held = git(&w.root, &["merge-base", "--is-ancestor", &main, STAGING]);
+    let held = git(&w.root, &["merge-base", "--is-ancestor", &main, *STAGING]);
     assert_eq!(held, "");
 }
 
@@ -104,7 +104,7 @@ fn ejected(w: &World, two: &str, revert: Option<&str>) {
     let eject = json!({"change": two, "repair": "r9", "why": "red"});
     write::append(&common, NOW, "eject", &eject).unwrap();
     if let Some(to) = revert {
-        let line = json!({"branch": STAGING, "reverted": two, "to": to, "with": []});
+        let line = json!({"branch": *STAGING, "reverted": two, "to": to, "with": []});
         write::append(&common, NOW, "revert", &line).unwrap();
     }
 }
@@ -153,7 +153,7 @@ fn a_change_ejected_with_nothing_reverted_is_still_a_copy() {
 fn a_merge_onto_a_commit_takes_the_copies_too() {
     let (w, _, copy) = relaid("take-main-copy-base");
     let old = w.staging();
-    let based = super::super::base::merge_onto(&w.tree, "origin/main", STAGING).unwrap();
+    let based = super::super::base::merge_onto(&w.tree, "origin/main", *STAGING).unwrap();
     assert!(
         matches!(&based, super::super::base::Based::Merged { resolved, .. } if resolved[0].contains(&copy[..10])),
         "{based:?}"

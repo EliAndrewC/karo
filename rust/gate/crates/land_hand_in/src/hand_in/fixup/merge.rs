@@ -56,8 +56,11 @@ fn subject(owed: &Owed, tip: &str) -> String {
 // The fix-up merged onto `staging`'s tip and `staging` moved there.
 fn made(tree: &Path, owed: &Owed) -> Result<End, String> {
     for _ in 0..TAKE_TRIES {
-        let Some(tip) = branches::tip(tree, STAGING)? else {
-            return Ok(End::Not(format!("{STAGING} does not exist")));
+        let Some(tip) = branches::tip(tree, *STAGING)? else {
+            return Ok(End::Not(format!(
+                "{STAGING} does not exist",
+                STAGING = *STAGING
+            )));
         };
         if holds(tree, owed, &tip)? {
             return Ok(End::Held);
@@ -71,7 +74,7 @@ fn made(tree: &Path, owed: &Owed) -> Result<End, String> {
         match merge_as(tree, &owed.commit, &tip, &subject(owed, &tip), sides)? {
             Ok((to, _)) => {
                 between();
-                if branches::advance(tree, STAGING, &to, &tip)? == Swap::Moved {
+                if branches::advance(tree, *STAGING, &to, &tip)? == Swap::Moved {
                     return Ok(End::Merged(to));
                 }
             }
@@ -128,7 +131,7 @@ fn ended(f: &Found, owed: &Owed, words: &str) -> Result<Reply, String> {
 // The command run again in the tree the merge stopped in (the module's doc, 3).
 pub fn again(f: &Found, owed: &Owed) -> Result<Reply, String> {
     let tree = f.tree();
-    if holds(tree, owed, STAGING)? {
+    if holds(tree, owed, *STAGING)? {
         return ended(f, owed, "staging holds it already");
     }
     let head = must(tree, &["rev-parse", "HEAD"])?;
@@ -173,5 +176,5 @@ pub fn again(f: &Found, owed: &Owed) -> Result<Reply, String> {
 
 // Whether `head` stands on `staging`'s chain.
 fn on_staging(tree: &Path, head: &str) -> Result<bool, String> {
-    Ok(git(tree, &["merge-base", "--is-ancestor", head, STAGING])?.0 == 0)
+    Ok(git(tree, &["merge-base", "--is-ancestor", head, *STAGING])?.0 == 0)
 }

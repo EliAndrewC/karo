@@ -44,7 +44,7 @@ pub fn designated_over(common: &Path) -> Option<Set> {
 // [`kept::HELD_SECS`].
 pub(crate) fn over(common: &Path, clone: &Path, held: bool) -> Option<Set> {
     static SET: Lasting<Option<Set>> = Lasting::new();
-    let refs = [STAGING, DEVELOP];
+    let refs = [*STAGING, *DEVELOP];
     let files = || policy::sweep::files(common).collect::<Vec<_>>();
     let print = || lasting::print(clone, &refs, &files());
     SET.get((clone, held), print, || designated::standing(clone))

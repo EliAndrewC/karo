@@ -41,7 +41,8 @@ pub(crate) const ROLES: &[&str] = &[
 ];
 // Where the trees start and the preconditions are read: the main checkout's remote-tracking `main`.
 // NAMES MAIN: the one-time move to the tiers' layout
-const MAIN: &str = "origin/main";
+static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("origin/{branches.main}"));
 // The task whose tick says the cache sweep keeps the trees the checkout's registry names.
 const H3: &str = "T013";
 const USAGE: &str = "builder-tree: usage: karo-gate builder-tree layout check|move|restore [trees|cutover|park] (make layout-check, layout-move, layout-restore [STEP=<step>]) - STEP is trees, cutover or park (463 D6)\n";
@@ -133,12 +134,12 @@ impl World {
 
     // The feature's directory at `origin/main`, from the root; its path among the open where it stands nowhere.
     fn feature_dir(&self) -> String {
-        karo_records::features::spec_dir::rel_at(&self.checkout, MAIN, FEATURE)
+        karo_records::features::spec_dir::rel_at(&self.checkout, *MAIN, FEATURE)
     }
 
     // A file's text at `origin/main` of the checkout; None where it is not there.
     fn on_main(&self, path: &str) -> Option<String> {
-        self.git(&["show", &format!("{MAIN}:{path}")])
+        self.git(&["show", &format!("{MAIN}:{path}", MAIN = *MAIN)])
     }
 
     // The checkout's worktrees, each path canonical.
@@ -184,15 +185,25 @@ pub(crate) fn grounds(step: Step, w: &World) -> Vec<Ground> {
 
 fn trees_grounds(w: &World) -> Vec<Ground> {
     let mut out = Vec::new();
-    let main = w.git(&["rev-parse", "--verify", "-q", &format!("{MAIN}^{{commit}}")]);
+    let main = w.git(&[
+        "rev-parse",
+        "--verify",
+        "-q",
+        &format!("{MAIN}^{{commit}}", MAIN = *MAIN),
+    ]);
     match &main {
         Some(sha) => out.push(Ground::ok(format!(
             "{MAIN} of {} is {}",
             w.checkout.display(),
-            short(sha.trim())
+            short(sha.trim()),
+            MAIN = *MAIN
         ))),
         None => out.push(Ground::not(
-            format!("{MAIN} names no commit in {}", w.checkout.display()),
+            format!(
+                "{MAIN} names no commit in {}",
+                w.checkout.display(),
+                MAIN = *MAIN
+            ),
             format!(
                 "git -C {} fetch origin (scripts/sync-with-main.sh sync-in mirrors it)",
                 w.checkout.display()
@@ -209,11 +220,15 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
     });
     out.push(if ignored {
         Ground::ok(format!(
-            "{MAIN}'s .gitignore ignores `.worktrees/` (463 T069, unit S1)"
+            "{MAIN}'s .gitignore ignores `.worktrees/` (463 T069, unit S1)",
+            MAIN = *MAIN
         ))
     } else {
         Ground::not(
-            format!("{MAIN}'s .gitignore has no `.worktrees/` line"),
+            format!(
+                "{MAIN}'s .gitignore has no `.worktrees/` line",
+                MAIN = *MAIN
+            ),
             "463 T069 (unit S1) adds it beside the `.clones/` line - land it on main, then fetch"
                 .to_owned(),
         )
@@ -225,10 +240,10 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
             .is_some_and(|t| t.lines().any(|l| l.starts_with(&tick)))
     });
     out.push(if ticked {
-        Ground::ok(format!("463 {H3} (unit H3, the sweep's rule) is ticked on {MAIN}"))
+        Ground::ok(format!("463 {H3} (unit H3, the sweep's rule) is ticked on {MAIN}", MAIN = *MAIN))
     } else {
         Ground::not(
-            format!("463 {H3} (unit H3, the sweep keeping the trees the checkout's registry names) is not ticked on {MAIN}"),
+            format!("463 {H3} (unit H3, the sweep keeping the trees the checkout's registry names) is not ticked on {MAIN}", MAIN = *MAIN),
             "it lands on main first, so the sweep takes no warm cache of step 7's trees before step 8".to_owned(),
         )
     });
@@ -241,10 +256,10 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
         .filter(|r| !record.lines().any(|l| names(l, r) && stated(l)))
         .collect();
     out.push(if missing.is_empty() {
-        Ground::ok(format!("the migration record on {MAIN} states every tree's expected cold builds and disk (D4)"))
+        Ground::ok(format!("the migration record on {MAIN} states every tree's expected cold builds and disk (D4)", MAIN = *MAIN))
     } else {
         Ground::not(
-            format!("the migration record on {MAIN} states no expected cold builds and disk (D4) for {} of the {} trees", missing.len(), ROLES.len()),
+            format!("the migration record on {MAIN} states no expected cold builds and disk (D4) for {} of the {} trees", missing.len(), ROLES.len(), MAIN = *MAIN),
             format!("add to {home}/migration.md, on main, a line a tree naming `.worktrees/<role>` with the word `cold`, its expected cold builds' minutes (`<n> min`) and its cache's disk (`<n> GB`, or another size unit) - missing: {}", missing.join(", ")),
         )
     });
@@ -317,7 +332,7 @@ pub(crate) fn actions(step: Step, w: &World) -> Vec<String> {
 
 fn trees_actions(w: &World) -> Vec<String> {
     let main = w
-        .git(&["rev-parse", "--short=10", MAIN])
+        .git(&["rev-parse", "--short=10", *MAIN])
         .map_or_else(|| "no commit".to_owned(), |s| s.trim().to_owned());
     let trees = w.worktrees();
     let mut out: Vec<String> = ROLES
@@ -332,7 +347,7 @@ fn trees_actions(w: &World) -> Vec<String> {
                     at.display(),
                     w.checkout.display(),
                     at.display(),
-                    builder_pool::cache(&w.cache, &at).display()
+                    builder_pool::cache(&w.cache, &at).display(), MAIN = *MAIN
                 )
             }
         })
@@ -527,17 +542,22 @@ fn hand_ins(w: &World) -> String {
         *kinds.entry(kind.to_owned()).or_default() += 1;
     }
     let counted: Vec<String> = kinds.iter().map(|(k, n)| format!("{k} {n}")).collect();
-    let branches: Vec<String> = ["staging", "develop", "main"]
-        .iter()
-        .map(|b| {
-            let tip = git_in(
-                &w.common,
-                &["rev-parse", "--verify", "-q", &format!("refs/heads/{b}")],
-            )
-            .map_or_else(|| "none".to_owned(), |s| short(s.trim()).to_owned());
-            format!("{b} {tip}")
-        })
-        .collect();
+    let branches: Vec<String> = [
+        karo_project::text("{branches.staging}"),
+        karo_project::text("{branches.develop}"),
+        // NAMES MAIN: tells where each branch stands
+        karo_project::text("{branches.main}"),
+    ]
+    .iter()
+    .map(|b| {
+        let tip = git_in(
+            &w.common,
+            &["rev-parse", "--verify", "-q", &format!("refs/heads/{b}")],
+        )
+        .map_or_else(|| "none".to_owned(), |s| short(s.trim()).to_owned());
+        format!("{b} {tip}")
+    })
+    .collect();
     format!(
         "4 the hand-ins in flight: refs/karo {}; {}",
         if counted.is_empty() {

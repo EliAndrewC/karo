@@ -86,7 +86,7 @@ pub(super) fn holds_one(clone: &Path, tree: &Tree, names: &[String]) -> bool {
 // so it is no done commit; read as one, the hand-in would ask for a carry of the commit the tree was handed out at.
 fn at_base(d: &Done, bases: &[String]) -> bool {
     d.refname
-        .starts_with(karo_lane_facts::ref_names::TASK_BRANCHES)
+        .starts_with(*karo_lane_facts::ref_names::TASK_BRANCHES)
         && bases.contains(&d.sha)
 }
 

@@ -38,9 +38,9 @@ static CHECKOUT: LazyLock<Regex> =
     LazyLock::new(|| compiled(&format!(r"{}(?!/\.git/)", any_tree())));
 // A dispatch recorded before 2026-12-25 names the map data under `karo/`.
 static MIRROR: LazyLock<Regex> = LazyLock::new(|| {
-    compiled(
-        r"(?<![\w.-])/karo(?=/(?:\.claude|specs|scripts|docs|research|karo|map-data|pool|tests|dev)\b)",
-    )
+    compiled(karo_project::pattern(
+        r"(?<![\w.-])/karo(?=/(?:\.claude|specs|scripts|docs|{folders.facts}|karo|{folders.data}|{folders.made}|tests|dev)\b)",
+    ))
 });
 // Every root in a dispatch that the case's own clone stands in for: a session clone, a worktree, and the main checkout where its git
 // directory follows.

@@ -45,7 +45,7 @@ fn a_refused_step_s_task_goes_ahead_of_every_speed_up() {
     files.push((PATH.to_owned(), list.clone()));
     let files: Vec<(&str, &str)> = files.iter().map(|(f, t)| (&**f, &**t)).collect();
     w.hand_in(&files);
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     let common = karo_gate_core::codeid::common_git_dir(&w.root).unwrap();
     // S4 is a speed-up of a step, S5 what the GM called for
     let named_so =

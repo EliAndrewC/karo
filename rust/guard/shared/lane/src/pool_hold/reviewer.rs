@@ -30,7 +30,7 @@ const HELD: &str = "held for";
 pub fn read(clone: &Path) -> Vec<Held> {
     let mut out = Vec::new();
     if karo_os::work_base::tiered(clone) {
-        let staging = karo_text::names::STAGING;
+        let staging = *karo_text::names::STAGING;
         let o = karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")

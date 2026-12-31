@@ -23,7 +23,7 @@ fn a_filing_with_everything_held_keeps_the_place_so_a_filed_spec_changed_on_stag
         git(&w.root, &["commit", "-qm", subject]);
     };
     committed(SPEC, FAITHFUL_SPEC, "479: FAITHFUL");
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     let amended = format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares it.\n");
     let draft = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n";
     committed(SPEC, &amended, "479: amendment 1");
@@ -49,9 +49,12 @@ fn a_filing_with_everything_held_keeps_the_place_so_a_filed_spec_changed_on_stag
     let other = amended.replace("declares it.", "declares its enforcement.");
     hand_in_at(&w.tool, &[(SPEC, &other)]);
     filed();
-    let on_staging = git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]);
+    let on_staging = git(
+        &w.root,
+        &["show", &format!("{STAGING}:{SPEC}", STAGING = *STAGING)],
+    );
     assert_eq!(on_staging, other.trim());
-    let drafts = git(&w.root, &["ls-tree", "--name-only", STAGING, "--", DRAFT]);
+    let drafts = git(&w.root, &["ls-tree", "--name-only", *STAGING, "--", DRAFT]);
     assert_eq!(drafts, "");
     // the clone and its draft untouched
     assert_eq!(w.rev("HEAD"), own);

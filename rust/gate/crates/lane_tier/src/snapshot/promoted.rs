@@ -26,7 +26,7 @@ fn promoted(t: &Tier, tree: &Path, (from, to): (&str, &str)) -> Result<bool, Str
     let hand_ins = log::hand_ins(&log::pool(t.common));
     let on = direct::on_chain(t.common, &chain(tree, from, to), &hand_ins);
     let names: Vec<String> = on.iter().map(|h| h.commit.clone()).collect();
-    let held = match branches::tip(tree, MAIN)? {
+    let held = match branches::tip(tree, *MAIN)? {
         Some(main) => karo_gate_task_base::held::held_by(tree, &main, &names),
         None => std::collections::BTreeSet::new(),
     };
@@ -60,7 +60,7 @@ pub(super) fn said(
         return Ok(());
     }
     // develop where it stands now: a filing may have moved it on since the move
-    let tip = branches::tip(tree, DEVELOP)?;
+    let tip = branches::tip(tree, *DEVELOP)?;
     let tip = tip.as_deref().unwrap_or(to).to_owned();
     line(t.common, EVENT, &json!({"id": id, "develop": tip}))
 }

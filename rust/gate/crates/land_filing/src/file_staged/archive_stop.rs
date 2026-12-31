@@ -27,7 +27,7 @@ pub fn route(stops: &[String], clone: &Path) -> String {
         || {
             format!(
                 "merge it by hand in the clone (git -C {c} merge --no-edit {STAGING}, resolve, git -C {c} commit), then make \
-                 file-staged again (staging takes that merge with its own tip first, 477 T433)"
+                 file-staged again (staging takes that merge with its own tip first, 477 T433)", STAGING = *STAGING
             )
         },
         |f| {

@@ -37,7 +37,7 @@ pub fn named(root: &Path) -> Option<String> {
 #[must_use]
 pub fn against(root: &Path) -> &'static str {
     if env().is_some_and(|g| g.trim().is_empty()) {
-        work_base::MAIN
+        *work_base::MAIN
     } else {
         work_base::of(root)
     }

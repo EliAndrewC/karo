@@ -53,7 +53,10 @@ fn stand(
     wait_s: f64,
     ask: &dyn Fn(&str) -> Result<bool, String>,
 ) -> Result<bool, String> {
-    for name in ["staging", karo_project::text("{branches.develop}")] {
+    for name in [
+        karo_project::text("{branches.staging}"),
+        karo_project::text("{branches.develop}"),
+    ] {
         let r = snapshot_ref(name);
         let last = std::cell::RefCell::new(ask(&r));
         if last.borrow().is_err() {

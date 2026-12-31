@@ -70,7 +70,9 @@ fn theirs(run: &Run) -> bool {
 
 // Whether `run` was for the maps: on the branch of a standalone task whose kind says so, `kind` giving the kind of a task by its id.
 fn for_maps(run: &Run, kind: &dyn Fn(&str) -> String) -> bool {
-    let task = run.branch.strip_prefix("task/standalone-");
+    let task = run
+        .branch
+        .strip_prefix(karo_project::text("{branches.task}/standalone-"));
     task.is_some_and(|t| kind(t).ends_with("/map"))
 }
 

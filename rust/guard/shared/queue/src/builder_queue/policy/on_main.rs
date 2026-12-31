@@ -56,9 +56,9 @@ impl At {
     #[must_use]
     pub fn word(self) -> &'static str {
         match self {
-            At::Main => "origin/main",
-            At::Staging => "staging",
-            At::Develop => "develop",
+            At::Main => karo_project::text("origin/{branches.main}"),
+            At::Staging => karo_project::text("{branches.staging}"),
+            At::Develop => karo_project::text("{branches.develop}"),
         }
     }
 }
@@ -536,7 +536,7 @@ fn known(
         return out;
     }
     let keys: Vec<&str> = asked.into_iter().collect();
-    for rev in [MAIN, STAGING] {
+    for rev in [*MAIN, *STAGING] {
         let mut texts = karo_records::features::tasks::TextsAt::new(clone, rev);
         texts.prefetch(&keys);
         for k in &keys {
@@ -662,9 +662,9 @@ fn placed(
     // the lane's log indexed once, not once a branch
     let index = karo_lane::lane_log::Mentions::new(lane);
     for (place, rev) in [
-        (At::Main, MAIN),
-        (At::Develop, DEVELOP),
-        (At::Staging, STAGING),
+        (At::Main, *MAIN),
+        (At::Develop, *DEVELOP),
+        (At::Staging, *STAGING),
     ] {
         if left.is_empty() {
             break;

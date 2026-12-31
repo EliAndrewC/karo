@@ -120,15 +120,15 @@ pub(super) fn ready(f: &Found) -> Result<Result<Ready, Reply>, String> {
         return Ok(Err(said(why, 2)));
     }
     let head = must(tree, &["rev-parse", "HEAD"])?;
-    let Some(tip) = branches::tip(tree, STAGING)? else {
-        return Ok(Err(said(format!("hand-in: refused - nothing done: {STAGING} does not exist - an integrate repair's commit goes onto it\n"), 2)));
+    let Some(tip) = branches::tip(tree, *STAGING)? else {
+        return Ok(Err(said(format!("hand-in: refused - nothing done: {STAGING} does not exist - an integrate repair's commit goes onto it\n", STAGING = *STAGING), 2)));
     };
     if git(tree, &["merge-base", "--is-ancestor", &head, &tip])?.0 != 0 {
         // the tree's own base as the lane made it, no hand's commit: its work is carried onto the tip
         if handout_base(f, &head)? {
             return Ok(Ok((r, dir, head, Some(tip))));
         }
-        return Ok(Err(said(format!("hand-in: refused - nothing done: an integrate repair's commit is made by this command on {STAGING}'s chain, and {at}'s HEAD {} is not on it ({STAGING} at {}) - a commit made by hand stands there. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {again}\n", short(&head), short(&tip)), 2)));
+        return Ok(Err(said(format!("hand-in: refused - nothing done: an integrate repair's commit is made by this command on {STAGING}'s chain, and {at}'s HEAD {} is not on it ({STAGING} at {}) - a commit made by hand stands there. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {again}\n", short(&head), short(&tip), STAGING = *STAGING), 2)));
     }
     Ok(Ok((r, dir, head, None)))
 }
@@ -195,14 +195,14 @@ pub(super) fn swapped(
         let sha = sha?;
         between();
         let began = karo_os::cpu::began();
-        let swap = branches::advance(tree, STAGING, &sha, &on.0);
+        let swap = branches::advance(tree, *STAGING, &sha, &on.0);
         stepped(f, "swap", began, i32::from(swap != Ok(Swap::Moved)));
         let lost = match swap {
             // a lock held past the wait: the work goes back uncommitted on the HEAD it stood on, and the next run commits it
             Err(why) => {
                 must(tree, &["update-ref", &scratch(f), &sha])?;
                 must(tree, &["reset", "-q", &on.0])?;
-                return Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} could not be moved: {why}\nthe work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", short(&on.0), scratch(f)), 1));
+                return Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} could not be moved: {why}\nthe work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", short(&on.0), scratch(f), STAGING = *STAGING), 1));
             }
             Ok(Swap::Moved) => {
                 let began = karo_os::cpu::began();
@@ -215,9 +215,9 @@ pub(super) fn swapped(
         must(tree, &["update-ref", &scratch(f), &sha])?;
         if on.1 == HAND_IN_TRIES {
             must(tree, &["reset", "-q", &on.0])?;
-            return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", HAND_IN_TRIES + 1, short(&lost), short(&on.0), scratch(f)), 1));
+            return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", HAND_IN_TRIES + 1, short(&lost), short(&on.0), scratch(f), STAGING = *STAGING), 1));
         }
-        let cause = format!("{STAGING} moved meanwhile");
+        let cause = format!("{STAGING} moved meanwhile", STAGING = *STAGING);
         if let Some(refusal) = onto(f, !r.main.is_empty(), (&sha, &on.0), &lost, &cause)? {
             return Ok(refusal);
         }
@@ -270,7 +270,8 @@ fn based(f: &Found, merge: bool, base: &str, tip: &str) -> Result<Option<Reply>,
     let cause = format!(
         "{} stood on its handout base {} (the lane's, off {STAGING}'s chain)",
         tree.display(),
-        short(base)
+        short(base),
+        STAGING = *STAGING
     );
     onto(f, merge, (&sha, base), tip, &cause)
 }
@@ -294,12 +295,12 @@ fn onto(
         Carry::Clean => Ok(None),
         Carry::Stopped(paths) => {
             f.conflicted(&paths);
-            Ok(Some(said(format!("hand-in: STOPPED - nothing committed: {cause}, and the repair's commit carried onto {STAGING}'s tip {} stops in conflict: {} - resolve each by hand and `git -C {at} add -- <path>`, then run it again: {again} (the commit is kept at {})\n", short(tip), paths.join(", "), scratch(f)), 2)))
+            Ok(Some(said(format!("hand-in: STOPPED - nothing committed: {cause}, and the repair's commit carried onto {STAGING}'s tip {} stops in conflict: {} - resolve each by hand and `git -C {at} add -- <path>`, then run it again: {again} (the commit is kept at {})\n", short(tip), paths.join(", "), scratch(f), STAGING = *STAGING), 2)))
         }
         Carry::Back(why) => {
             must(tree, &["checkout", "-q", "-f", "--detach", sha])?;
             must(tree, &["reset", "-q", from])?;
-            Ok(Some(said(format!("hand-in: refused - nothing committed: {cause}, and the repair's commit could not be carried onto {STAGING}'s tip {}: {why}; the work is back in {at} uncommitted on {}; run it again: {again}\n", short(tip), short(from)), 2)))
+            Ok(Some(said(format!("hand-in: refused - nothing committed: {cause}, and the repair's commit could not be carried onto {STAGING}'s tip {}: {why}; the work is back in {at} uncommitted on {}; run it again: {again}\n", short(tip), short(from), STAGING = *STAGING), 2)))
         }
     }
 }
@@ -390,7 +391,7 @@ fn kept(f: &Found, r: &Repair, sha: &str, tries: usize) -> Result<Reply, String>
         0 => String::new(),
         n => format!(" (carried onto its new tip {n} time(s) after a lost swap)"),
     };
-    let mut reply = f.integrated(sha, STAGING);
+    let mut reply = f.integrated(sha, *STAGING);
     let files = lines(&must(
         f.tree(),
         &[
@@ -408,7 +409,7 @@ fn kept(f: &Found, r: &Repair, sha: &str, tries: usize) -> Result<Reply, String>
         r.why,
         short(sha),
         files.len(),
-        reply.stdout
+        reply.stdout, STAGING = *STAGING
     );
     Ok(reply)
 }

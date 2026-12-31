@@ -59,7 +59,7 @@ fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them(
         "{shown}"
     );
     assert_eq!(shown.lines().count(), 3, "{shown}");
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
     let index = git(&w.root, &["cat-file", "-s", &format!("HEAD:{REQUEST_MD}")]);
     assert!(index.parse::<usize>().unwrap() < 20_000, "{index}");
     // the GM's words read back whole from what was filed
@@ -113,13 +113,17 @@ fn a_request_a_commit_carried_past_the_md_size_bar_is_split_in_a_commit_of_its_o
             said.stdout
         );
         assert_eq!(
-            git(&w.root, &["log", "-1", "--format=%s", STAGING]),
+            git(&w.root, &["log", "-1", "--format=%s", *STAGING]),
             "451: request.md rolled over at the md-size bar (make file-staged, 477 T411)"
         );
         assert!(
             git(
                 &w.root,
-                &["cat-file", "-s", &format!("{STAGING}:{REQUEST_MD}")]
+                &[
+                    "cat-file",
+                    "-s",
+                    &format!("{STAGING}:{REQUEST_MD}", STAGING = *STAGING)
+                ]
             )
             .parse::<usize>()
             .unwrap()
@@ -163,17 +167,17 @@ fn a_carried_request_within_the_bar_or_with_an_uncommitted_edit_is_not_rolled_ov
     git(&w.root, &["commit", "-qam", "451: past the bar"]);
     let edit = request_of(3, 9_000) + "## 2026-12-09: more\n";
     put(&w.root, REQUEST_MD, &edit);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     let said = super::super::file_committed(&w.root, None);
     assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
-    let why = format!("file-staged: refused - {STAGING} unmoved: {REQUEST_MD} stands past the 20000-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit");
+    let why = format!("file-staged: refused - {STAGING} unmoved: {REQUEST_MD} stands past the 20000-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit", STAGING = *STAGING);
     assert!(said.stderr.starts_with(&why), "{}", said.stderr);
     assert!(
         said.stderr.contains("make file-staged MSG="),
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     assert_eq!(
         std::fs::read_to_string(w.root.join(REQUEST_MD)).unwrap(),
         edit
@@ -191,7 +195,7 @@ fn a_carried_request_within_the_bar_or_with_an_uncommitted_edit_is_not_rolled_ov
 #[test]
 fn a_filing_whose_commits_grow_a_non_rolling_md_past_the_bar_is_refused_by_md_size() {
     let w = with_a_foreign_draft("file-staged-md-size");
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     // a draft past the bar the session has not committed is no part of the filing
     put(&w.root, "docs/draft.md", &"a draft line\n".repeat(2_000));
     put(
@@ -204,7 +208,7 @@ fn a_filing_whose_commits_grow_a_non_rolling_md_past_the_bar_is_refused_by_md_si
     let head = w.rev("HEAD");
     let said = super::super::file_committed(&w.root, None);
     assert_eq!(said.code, 1, "{}{}", said.stdout, said.stderr);
-    let why = format!("file-staged: refused - nothing filed, {STAGING} unmoved: md-size refused a .md the clone's commits touch");
+    let why = format!("file-staged: refused - nothing filed, {STAGING} unmoved: md-size refused a .md the clone's commits touch", STAGING = *STAGING);
     assert!(said.stderr.starts_with(&why), "{}", said.stderr);
     assert!(
         said.stderr.contains("docs/records/rows.md"),
@@ -212,7 +216,7 @@ fn a_filing_whose_commits_grow_a_non_rolling_md_past_the_bar_is_refused_by_md_si
         said.stderr
     );
     assert!(!said.stderr.contains("docs/draft.md"), "{}", said.stderr);
-    assert_eq!((w.rev(STAGING), w.rev("HEAD")), (tip, head));
+    assert_eq!((w.rev(*STAGING), w.rev("HEAD")), (tip, head));
     // within the bar again: filed
     put(&w.root, "docs/records/rows.md", "a row of the index\n");
     git(&w.root, &["commit", "-qam", "the rows split"]);
@@ -220,7 +224,11 @@ fn a_filing_whose_commits_grow_a_non_rolling_md_past_the_bar_is_refused_by_md_si
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     let filed = git(
         &w.root,
-        &["cat-file", "-s", &format!("{STAGING}:docs/records/rows.md")],
+        &[
+            "cat-file",
+            "-s",
+            &format!("{STAGING}:docs/records/rows.md", STAGING = *STAGING),
+        ],
     );
     assert_eq!(filed, "19");
 }

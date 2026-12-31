@@ -283,14 +283,15 @@ fn behind(common: &Path, proc: &Path, trees: &Path, live: &Live, at: (f64, f64))
 // Why the code of `tree` is behind `develop` at `now`: it is the lane's tree with validation switched off and its launching scripts
 // are not `develop`'s, or `develop` left its HEAD more than `bound` seconds ago. None where neither holds or git cannot say.
 fn why_behind(common: &Path, tree: &Path, (now, bound): (f64, f64)) -> Option<String> {
-    const DEVELOP: &str = "refs/heads/develop";
+    static DEVELOP: karo_project::Kept<&str> =
+        karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
     let lane = || {
         karo_text::builder_pool::read_all(common)
             .iter()
             .any(|t| t.lane() && t.tree == tree)
     };
     let differs = || {
-        let mut args = vec!["diff", "--name-only", "HEAD", DEVELOP, "--"];
+        let mut args = vec!["diff", "--name-only", "HEAD", *DEVELOP, "--"];
         args.extend(LAUNCHES);
         crate::git::git(tree, &args).is_some_and(|o| !o.is_empty())
     };
@@ -300,7 +301,7 @@ fn why_behind(common: &Path, tree: &Path, (now, bound): (f64, f64)) -> Option<St
                 .to_owned(),
         );
     }
-    let range = format!("HEAD..{DEVELOP}");
+    let range = format!("HEAD..{DEVELOP}", DEVELOP = *DEVELOP);
     let args = ["rev-list", "--first-parent", "--timestamp", &range, "--"];
     let lacks = crate::git::git(tree, &args)?;
     // the oldest commit it lacks is when `develop` moved on without it

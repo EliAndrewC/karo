@@ -21,13 +21,13 @@ fn world(lines: &str, made: &[(&str, &str)]) -> (TempDir, PathBuf) {
     super::super::light::record(&clone.join(".git"), 2);
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "the record"]);
-    git(&clone, &["update-ref", DEVELOP, "HEAD"]);
+    git(&clone, &["update-ref", *DEVELOP, "HEAD"]);
     for (subject, file) in made {
         put(&clone.join(file), subject);
         git(&clone, &["add", "-A"]);
         git(&clone, &["commit", "-q", "-m", subject]);
     }
-    git(&clone, &["update-ref", STAGING, "HEAD"]);
+    git(&clone, &["update-ref", *STAGING, "HEAD"]);
     (dir, clone)
 }
 
@@ -47,14 +47,14 @@ fn a_light_task_waits_until_the_build_holds_the_hand_in_it_waited_for() {
         "- [ ] T01 [waits-on: S1522] [kind: docs/tooling] the moves\n",
         &[MOVE],
     );
-    let tip = git(&clone, &["rev-parse", STAGING]);
-    let before = git(&clone, &["rev-parse", DEVELOP]);
+    let tip = git(&clone, &["rev-parse", *STAGING]);
+    let before = git(&clone, &["rev-parse", *DEVELOP]);
     let why = format!("it waits on S1522, whose hand-in {} changed the tools and is not in their shared build yet, the only one a light tree runs; it waits for the promotion of staging and the build of it, and where `make running-build` names an older build, for that to be moved (S1630)", &tip[..10]);
     let held = Some(("T01".to_owned(), why));
     assert_eq!(asked(&clone, &["T01"], ""), held);
     // promoted, its build still the one before
     put(&dir.join("tools/good/commit"), &format!("{before}\n"));
-    git(&clone, &["update-ref", DEVELOP, STAGING]);
+    git(&clone, &["update-ref", *DEVELOP, *STAGING]);
     assert_eq!(asked(&clone, &["T01"], ""), held);
     // built
     put(&dir.join("tools/good/commit"), &format!("{tip}\n"));
@@ -114,7 +114,7 @@ fn a_light_task_naming_a_target_only_staging_holds_waits_wherever_its_tree_start
     put(&clone.join("Makefile"), "lane-eject:\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "477 T146: make lane-eject"]);
-    git(&clone, &["update-ref", STAGING, "HEAD"]);
+    git(&clone, &["update-ref", *STAGING, "HEAD"]);
     std::fs::remove_file(clone.join("Makefile")).unwrap();
     let tasks = ["T01".to_owned()];
     assert!(super::super::staging_start::staging_start(&clone, "461", &tasks).is_some());

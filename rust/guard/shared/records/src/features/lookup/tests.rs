@@ -84,9 +84,9 @@ fn a_branch_is_listed_once_a_reading() {
         &[("specs/open/features/001-a/spec.md", OPEN_SPEC)],
     );
     let git = |words: &[&str]| karo_os::testkit::git::run(&d.to_string_lossy(), words);
-    let mark = || assert!(git(&["update-ref", karo_text::names::STAGING, "HEAD"]).ok());
+    let mark = || assert!(git(&["update-ref", *karo_text::names::STAGING, "HEAD"]).ok());
     let count = || {
-        let at = At::Rev(d.path(), karo_text::names::STAGING);
+        let at = At::Rev(d.path(), *karo_text::names::STAGING);
         features(at, Which::All).unwrap().len()
     };
     mark();

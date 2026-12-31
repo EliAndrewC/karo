@@ -62,7 +62,7 @@ impl World {
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the switch"]);
         git(&root, &["checkout", "-q", "--detach"]);
-        git(&root, &["update-ref", STAGING, "HEAD"]);
+        git(&root, &["update-ref", *STAGING, "HEAD"]);
         let tool = dir.join("tool");
         git(
             &root,
@@ -102,13 +102,13 @@ impl World {
 }
 
 fn hand_in_at(tool: &Path, files: &[(&str, &str)]) -> String {
-    git(tool, &["checkout", "-q", "--detach", STAGING]);
+    git(tool, &["checkout", "-q", "--detach", *STAGING]);
     for (rel, text) in files {
         put(tool, rel, text);
     }
     git(tool, &["add", "-A"]);
     git(tool, &["commit", "-qm", "a hand-in"]);
-    git(tool, &["update-ref", STAGING, "HEAD"]);
+    git(tool, &["update-ref", *STAGING, "HEAD"]);
     git(tool, &["rev-parse", "HEAD"])
 }
 
@@ -208,7 +208,7 @@ fn on_each_ground_nothing_is_done() {
         said.stderr
     );
     // no staging
-    git(&w.root, &["update-ref", "-d", STAGING]);
+    git(&w.root, &["update-ref", "-d", *STAGING]);
     let said = file(&w.root, "file it", &[], None);
     assert!(
         said.stderr
@@ -248,7 +248,7 @@ fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_t
         said.stdout
     );
     assert!(said.stdout.contains("(a fast-forward)"), "{}", said.stdout);
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s"]),
         "451: T10 filed"
@@ -271,7 +271,7 @@ fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_t
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
 }
 
 // Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
@@ -294,28 +294,34 @@ fn a_closed_task_s_open_copy_is_taken_out_of_the_filing_and_another_task_under_i
         "{}",
         said.stdout
     );
-    let held = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING, "specs"]);
+    let held = git(
+        &w.root,
+        &["ls-tree", "-r", "--name-only", *STAGING, "specs"],
+    );
     assert!(held.contains(closed) && !held.contains(copy), "{held}");
 
     let other = "---\nid: S20\ntitle: new work\n---\n";
-    let (kept, told) = super::reclosed::dropped(&w.root, STAGING, STAGING).unwrap();
+    let (kept, told) = super::reclosed::dropped(&w.root, *STAGING, *STAGING).unwrap();
     assert_eq!((kept, told), (STAGING.to_owned(), String::new()));
     put(&w.root, copy, other);
     git(&w.root, &["add", copy]);
     git(&w.root, &["commit", "-qm", "another task"]);
     let head = w.rev("HEAD");
-    let (kept, told) = super::reclosed::dropped(&w.root, STAGING, &head).unwrap();
+    let (kept, told) = super::reclosed::dropped(&w.root, *STAGING, &head).unwrap();
     assert_eq!((kept, told), (head, String::new()));
 }
 
 // A file's text at `staging`'s tip, trimmed: what a filing put there, whatever the clone's own checkout holds.
 fn at_tip(w: &World, rel: &str) -> String {
-    git(&w.root, &["show", &format!("{STAGING}:{rel}")])
+    git(
+        &w.root,
+        &["show", &format!("{STAGING}:{rel}", STAGING = *STAGING)],
+    )
 }
 
 // Whether the clone's HEAD is under `staging`'s tip: filed, the clone moved onto it.
 fn filed_under(w: &World) -> bool {
-    let asked = crate::held::asked(&w.root, &["merge-base", "--is-ancestor", "HEAD", STAGING]);
+    let asked = crate::held::asked(&w.root, &["merge-base", "--is-ancestor", "HEAD", *STAGING]);
     asked.status.success()
 }
 
@@ -355,7 +361,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), held);
+    assert_eq!(w.rev(*STAGING), held);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s"]),
         "the clone's code"
@@ -372,7 +378,7 @@ fn a_tick_meeting_an_edit_of_its_open_task_leaves_it_finished_once() {
     with_task(&w.root, "T10");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "T10 filed"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     let nine = task_file(HOME, "T9");
     let text = std::fs::read_to_string(w.root.join(&nine)).unwrap();
     w.hand_in(&[(&nine, &text.replace("title: filed", "title: filed, edited"))]);
@@ -381,7 +387,7 @@ fn a_tick_meeting_an_edit_of_its_open_task_leaves_it_finished_once() {
     git(&w.root, &["commit", "-qm", "451: T9 ticked"]);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(!holds_task(&w.root, STAGING, "T9"), "{}", said.stdout);
+    assert!(!holds_task(&w.root, *STAGING, "T9"), "{}", said.stdout);
     let finished = at_tip(&w, &format!("{HOME}/tasks/closed/F451.T9.md"));
     assert!(finished.contains("title: filed, edited"), "{finished}");
     assert!(filed_under(&w));
@@ -490,7 +496,7 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
     );
     // the archive's fold of the flat records into the split archive is the one writer's, on the commit staging takes; the clone moved onto
     // staging's tip, its tick commit below it
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"), "{}", said.stdout);
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"), "{}", said.stdout);
     assert!(
         said.stdout
             .contains("after its merge (477 T588): folded the archive"),
@@ -527,7 +533,7 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
             "specs/open/features/451-x/archive-notes.md",
         ],
     );
-    let before = w.rev(STAGING);
+    let before = w.rev(*STAGING);
     let said = file(&w.root, "file it", &[], None);
     assert_eq!(said.code, 2, "{}", said.stdout);
     assert!(
@@ -542,7 +548,7 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
         said.stderr
     );
     assert!(!said.stderr.contains("index.json"), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), before);
+    assert_eq!(w.rev(*STAGING), before);
     // a tick-shaped path outside a feature directory is not the tick's
     git(&w.root, &["reset", "-q"]);
     put(&w.root, "plan-done.md", "x\n");
@@ -601,7 +607,7 @@ fn the_clone_s_head_is_filed_from_a_scratch_tree_beside() {
         (w.rev("HEAD"), left.as_str()),
         (head.clone(), "uncommitted\n")
     );
-    git(&w.root, &["update-ref", "-d", STAGING]);
+    git(&w.root, &["update-ref", "-d", *STAGING]);
     let said = super::file_beside(&w.root, &head);
     assert_eq!(said.code, 1);
     assert!(said.stderr.starts_with("file-staged: "), "{}", said.stderr);
@@ -621,7 +627,7 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
         &w.tool,
         &["update-ref", "refs/remotes/origin/main", &ticked],
     );
-    git(&w.tool, &["update-ref", STAGING, "HEAD~1"]);
+    git(&w.tool, &["update-ref", *STAGING, "HEAD~1"]);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     git(
         &w.root,
@@ -641,7 +647,7 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
     git(&w.tool, &["checkout", "-q", "--", "rust/lib.rs"]);
     let said = file_from(&w.tool, "no-such-commit");
     assert!(said.stderr.contains("names no commit"), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), handed);
+    assert_eq!(w.rev(*STAGING), handed);
     // filed: the session's own commit replayed onto the tip the hand-in moved, from the held tree; main's commit is not the clone's
     let said = file_from(&w.tool, &synced);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -650,9 +656,9 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(&format!("{STAGING}^")), handed);
+    assert_eq!(w.rev(&format!("{STAGING}^", STAGING = *STAGING)), handed);
     assert_eq!(at_tip(&w, "docs/own.md"), "own");
-    let files = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    let files = git(&w.root, &["ls-tree", "-r", "--name-only", *STAGING]);
     assert!(!files.contains("rust/ticked.rs"), "{files}");
     // the clone untouched: its HEAD, and its uncommitted filing
     assert_eq!(w.rev("HEAD"), synced);
@@ -678,21 +684,21 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     let stopped = err.contains("file-staged: STOPPED - refs/heads/staging unmoved");
     let named = err.contains("feature 451: task id T10 is on two task lines");
     assert!(stopped && named, "{err}");
-    assert_eq!(w.rev(STAGING), held);
+    assert_eq!(w.rev(*STAGING), held);
     // the clone's own commit made it alone (a fast-forward): stopped the same way
     let w = World::new("file-staged-taken-ff", UNSET);
     put(&w.root, TASKS_MD, &list("- [x] T9 again\n"));
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     let said = file(&w.root, "451: T9 again", &[], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
     let err = said.stderr;
     assert!(err.contains("task id T9 is on two task lines"), "{err}");
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     // the duplicate removed and filed: a fast-forward
     put(&w.root, TASKS_MD, &list(""));
     let said = file(&w.root, "451: T9's second line removed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
 }
 
 // The filing from a held tree where the clone's commit and a hand-in both changed one code file: stopped, `staging` unmoved, the file
@@ -712,7 +718,7 @@ fn a_filing_from_a_held_tree_that_no_rule_finishes_stops_with_staging_unmoved() 
         err.contains("file-staged: STOPPED - refs/heads/staging unmoved: the clone's")
             && err.contains("rust/lib.rs")
     );
-    assert_eq!(w.rev(STAGING), handed);
+    assert_eq!(w.rev(*STAGING), handed);
     // a staged change in the held tree: not clean
     put(&w.tool, "rust/staged.rs", "fn s() {}\n");
     git(&w.tool, &["add", "rust/staged.rs"]);
@@ -720,7 +726,7 @@ fn a_filing_from_a_held_tree_that_no_rule_finishes_stops_with_staging_unmoved() 
     assert_eq!(said.code, 2);
     assert!(said.stderr.contains("is not clean"));
     git(&w.tool, &["rm", "-qf", "--cached", "rust/staged.rs"]);
-    git(&w.root, &["update-ref", "-d", STAGING]);
+    git(&w.root, &["update-ref", "-d", *STAGING]);
     let said = file_from(&w.tool, &head);
     assert!(said
         .stderr
@@ -780,7 +786,7 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
     let edited = task_file(HOME, "T10");
     let said = super::chosen(&w.root, "", "", &[], "1");
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), made);
+    assert_eq!(w.rev(*STAGING), made);
     assert_eq!(git(&w.root, &["log", "-1", "--format=%s"]), tool_s);
     let left = format!(
         "file-staged: COMMITTED=1 committed nothing - left uncommitted as it stands: {edited}"

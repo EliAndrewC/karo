@@ -36,7 +36,7 @@ fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
     let said = file(&w.root, "451 T37's section", &named, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("477 T588"), "{}", said.stdout);
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
     // one past it: plan.md whole in the clone's commit, rolled over in the commit on it that staging takes
     let whole = plan_of(32..=40);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
@@ -45,13 +45,16 @@ fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains(&format!("after its merge (477 T588): {PLAN_MD} was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/open/features/451-x/plan/01-")), "{}", said.stdout);
     // the clone moved onto staging's tip, its own commit below it
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
     let size = |rev: &str| {
         git(&w.root, &["cat-file", "-s", &format!("{rev}:{PLAN_MD}")])
             .parse::<usize>()
             .unwrap()
     };
-    assert!(size(STAGING) <= MD_BOUND && size(&format!("{STAGING}^")) == whole.len());
+    assert!(
+        size(*STAGING) <= MD_BOUND
+            && size(&format!("{STAGING}^", STAGING = *STAGING)) == whole.len()
+    );
     assert!(w.root.join("specs/open/features/451-x/plan").is_dir());
     the_draft_stands(&w);
 }
@@ -80,7 +83,11 @@ fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_files_it_rolled_o
     );
     let size = git(
         &w.root,
-        &["cat-file", "-s", &format!("{STAGING}:{PLAN_MD}")],
+        &[
+            "cat-file",
+            "-s",
+            &format!("{STAGING}:{PLAN_MD}", STAGING = *STAGING),
+        ],
     );
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
     assert_eq!(std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap(), edit);
@@ -114,7 +121,7 @@ fn rolls(w: &World, alone: &str) {
         &w.root,
         &["commit", "-qm", "the project's lists", "--allow-empty"],
     );
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
 }
 
 // A rolling file of the project's past the md-size bar: the filing has the project's program roll it over - the file it commits, and one a
@@ -147,7 +154,11 @@ fn a_filing_has_the_project_roll_its_file_past_the_bar_over_into_its_parts() {
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
     let part = |n: usize| {
         let part = BACKFILL_MD.replace(".md", &format!("/{n}.md"));
-        git(&w.root, &["show", &format!("{STAGING}:{part}")]).len()
+        git(
+            &w.root,
+            &["show", &format!("{STAGING}:{part}", STAGING = *STAGING)],
+        )
+        .len()
     };
     assert!(part(44) > MD_BOUND / 2);
     // a commit of the clone carrying it past the bar again: rolled over in a commit of its own before the filing
@@ -189,12 +200,12 @@ fn a_carried_backfill_past_the_bar_with_an_uncommitted_edit_refuses_the_msg_fili
     let edit = whole + backfill_of(41).lines().last().unwrap() + "\n";
     put(&w.root, BACKFILL_MD, &edit);
     with_task(&w.root, "T02");
-    let tip = git(&w.root, &["rev-parse", STAGING]);
+    let tip = git(&w.root, &["rev-parse", *STAGING]);
     let said = file(&w.root, "451 T02 filed", &own("T02"), None);
     assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
-    let why = format!("file-staged: refused - {STAGING} unmoved: {BACKFILL_MD} stands past the 20000-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit");
+    let why = format!("file-staged: refused - {STAGING} unmoved: {BACKFILL_MD} stands past the 20000-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit", STAGING = *STAGING);
     assert!(said.stderr.starts_with(&why), "{}", said.stderr);
-    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+    assert_eq!(git(&w.root, &["rev-parse", *STAGING]), tip);
     assert_eq!(
         std::fs::read_to_string(w.root.join(BACKFILL_MD)).unwrap(),
         edit

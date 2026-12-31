@@ -45,7 +45,7 @@ fn shelf_named(w: &World, role: &str) -> PathBuf {
             "-q",
             "--detach",
             &shelf.to_string_lossy(),
-            STAGING,
+            *STAGING,
         ],
     );
     shelf
@@ -68,10 +68,11 @@ fn the_shelf_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
     // the binary's arm, run by the page-session runner in the tree
     let said = super::super::cli("--file-own", &shelf);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), made);
+    assert_eq!(w.rev(*STAGING), made);
     assert!(
         said.stdout.contains(&format!(
-            "1 commit(s) of the shelf tree filed onto {STAGING}"
+            "1 commit(s) of the shelf tree filed onto {STAGING}",
+            STAGING = *STAGING
         )),
         "{}",
         said.stdout
@@ -87,7 +88,7 @@ fn the_shelf_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
         "{}",
         said.stdout
     );
-    assert_eq!(git(&shelf, &["rev-parse", "HEAD"]), w.rev(STAGING));
+    assert_eq!(git(&shelf, &["rev-parse", "HEAD"]), w.rev(*STAGING));
     assert!(shelf.join("docs/a.md").is_file());
 }
 
@@ -106,7 +107,7 @@ fn two_queues_trees_are_each_filed_by_their_own_end() {
         let said = file_own(tree);
         assert_eq!(said.code, 0, "{}", said.stderr);
     }
-    assert_eq!(git(&two, &["rev-parse", "HEAD"]), w.rev(STAGING));
+    assert_eq!(git(&two, &["rev-parse", "HEAD"]), w.rev(*STAGING));
     assert!(two.join(OWN).is_file());
 }
 
@@ -123,7 +124,7 @@ fn a_queue_that_committed_nothing_still_syncs_the_tree_to_staging_s_tip() {
     git(&shelf, &["commit", "-qm", "b"]);
     git(
         &w.root,
-        &["update-ref", STAGING, &git(&shelf, &["rev-parse", "HEAD"])],
+        &["update-ref", *STAGING, &git(&shelf, &["rev-parse", "HEAD"])],
     );
     let tip = {
         let _ = tip;
@@ -134,8 +135,10 @@ fn a_queue_that_committed_nothing_still_syncs_the_tree_to_staging_s_tip() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
     assert!(
-        said.stdout
-            .contains(&format!("the shelf tree synced to {STAGING}'s tip")),
+        said.stdout.contains(&format!(
+            "the shelf tree synced to {STAGING}'s tip",
+            STAGING = *STAGING
+        )),
         "{}",
         said.stdout
     );
@@ -157,7 +160,7 @@ fn only_the_shelf_tree_files_by_its_door_and_the_hand_door_refuses_it() {
     let w = World::new("file-own-doors", UNSET);
     let shelf = shelf_tree(&w);
     own_commit(&shelf, "<p>one</p>\n");
-    let before = w.rev(STAGING);
+    let before = w.rev(*STAGING);
     // a builder's tree, or the coordinator's, is not the shelf tree: its refusal names the clone, the door it files by, whole - the pages
     // tree's rewrite of the filing's words never reaches it
     for tree in [&w.tool, &w.root] {
@@ -184,7 +187,7 @@ fn only_the_shelf_tree_files_by_its_door_and_the_hand_door_refuses_it() {
             said.stderr
         );
     }
-    assert_eq!(w.rev(STAGING), before);
+    assert_eq!(w.rev(*STAGING), before);
     assert_eq!(file_own(&w.dir.join("nowhere")).code, 1);
 }
 
@@ -202,7 +205,8 @@ fn a_sync_stopped_by_a_session_s_untracked_file_says_so_and_leaves_the_tree() {
     assert!(
         said.stdout.contains(&format!(
             "the shelf tree left at its commit {}, which {STAGING} holds",
-            &head[..10]
+            &head[..10],
+            STAGING = *STAGING
         )),
         "{}",
         said.stdout
@@ -219,7 +223,7 @@ fn a_sync_stopped_by_a_session_s_untracked_file_says_so_and_leaves_the_tree() {
 fn a_tree_with_no_staging_branch_is_not_synced() {
     let w = World::new("file-own-no-staging", UNSET);
     let shelf = shelf_tree(&w);
-    git(&w.root, &["update-ref", "-d", STAGING]);
+    git(&w.root, &["update-ref", "-d", *STAGING]);
     assert_eq!(synced(&shelf), Ok(String::new()));
 }
 
@@ -237,7 +241,7 @@ fn a_filing_its_merge_stops_is_not_synced() {
     let said = file_own(&shelf);
     assert_ne!(said.code, 0, "{}", said.stdout);
     assert!(!said.stdout.contains("synced"), "{}", said.stdout);
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     assert_eq!(git(&shelf, &["rev-parse", "HEAD"]), head);
 }
 
@@ -305,7 +309,7 @@ fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_ru
         &[(TASKS_MD, &at("- [ ] T22 f\n- [ ] T23 g\n")), (BRIEF, STUB)],
         "T23 filed, C8's brief",
     );
-    git(&w.root, &["update-ref", STAGING, &tip]);
+    git(&w.root, &["update-ref", *STAGING, &tip]);
     let own = merged_on(
         &shelf,
         &c,
@@ -317,8 +321,13 @@ fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_ru
     commit_on(&shelf, &own, &[(BRIEF, &appended)], "C8's checks");
     let said = file_own(&shelf);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert_eq!(git(&shelf, &["rev-parse", "HEAD"]), w.rev(STAGING));
-    let filed = |rel: &str| git(&w.root, &["show", &format!("{STAGING}:{rel}")]) + "\n";
+    assert_eq!(git(&shelf, &["rev-parse", "HEAD"]), w.rev(*STAGING));
+    let filed = |rel: &str| {
+        git(
+            &w.root,
+            &["show", &format!("{STAGING}:{rel}", STAGING = *STAGING)],
+        ) + "\n"
+    };
     assert_eq!(filed(TASKS_MD), at("- [ ] T22 f\n- [ ] T23 g\n"));
     assert_eq!(filed(BRIEF), appended);
     assert!(
@@ -470,7 +479,7 @@ fn a_tree_the_project_holds_or_does_not_answer_for_is_not_filed() {
     let w = World::new("file-own-held-now", UNSET);
     let shelf = shelf_tree(&w);
     own_commit(&shelf, "<p>one</p>\n");
-    let before = w.rev(STAGING);
+    let before = w.rev(*STAGING);
     let held = w.root.join(".git/held");
     std::fs::write(&held, "").unwrap();
     let said = file_own(&shelf);
@@ -499,5 +508,5 @@ fn a_tree_the_project_holds_or_does_not_answer_for_is_not_filed() {
     assert_eq!(said.code, 2, "{}", said.stdout);
     let open = "unfinished work in the shelf tree";
     assert!(said.stderr.contains(open), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), before);
+    assert_eq!(w.rev(*STAGING), before);
 }

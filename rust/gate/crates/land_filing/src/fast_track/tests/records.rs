@@ -20,8 +20,8 @@ fn a_filing_of_records_goes_at_once_and_one_that_conflicts_waits() {
         (LEDGER, "| one |\n"),
         (SWITCHES, "a = 1\n"),
     ];
-    let start = on(&root, STAGING, &stood);
-    for r in [STAGING, DEVELOP] {
+    let start = on(&root, *STAGING, &stood);
+    for r in [*STAGING, *DEVELOP] {
         git(&root, &["update-ref", r, &start]);
     }
     let tip = on(&root, &start, &[("rust/x.rs", "fn x() {}\n")]);
@@ -36,16 +36,19 @@ fn a_filing_of_records_goes_at_once_and_one_that_conflicts_waits() {
         "{said:?}"
     );
     for (path, text) in rows {
-        let there = git(&root, &["show", &format!("{DEVELOP}:{path}")]);
+        let there = git(
+            &root,
+            &["show", &format!("{DEVELOP}:{path}", DEVELOP = *DEVELOP)],
+        );
         assert_eq!(there, text.trim_end());
     }
-    assert_eq!(git(&root, &["ls-tree", DEVELOP, "rust/x.rs"]), "");
-    assert!(records_alone(&root, &start, DEVELOP).unwrap());
-    assert!(!records_alone(&root, DEVELOP, STAGING).unwrap());
+    assert_eq!(git(&root, &["ls-tree", *DEVELOP, "rust/x.rs"]), "");
+    assert!(records_alone(&root, &start, *DEVELOP).unwrap());
+    assert!(!records_alone(&root, *DEVELOP, *STAGING).unwrap());
     // `staging` ahead by a row of a hand-in's: the next row there does not merge, and waits
     let ahead = on(
         &root,
-        STAGING,
+        *STAGING,
         &[(LOOKS, "{\"n\":1}\n{\"n\":2}\n{\"n\":3}\n")],
     );
     let more = "{\"n\":1}\n{\"n\":2}\n{\"n\":3}\n{\"n\":4}\n";
@@ -61,14 +64,14 @@ fn a_filing_of_records_goes_at_once_and_one_that_conflicts_waits() {
 #[test]
 fn a_record_of_a_decision_develop_lacks_waits_for_it() {
     let (_d, root) = tiers("fast-track-records-new");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let tip = on(&root, &start, &[(IDENT, "{}\n")]);
     let said = track(&root, &tip, &[(LOOKS, "{\"n\":1}\n")]).said();
     assert!(
         said.contains(&format!("develop holds no {IDENT} for {LOOKS}")),
         "{said}"
     );
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), start);
 }
 
 // The correctness tier may move `develop` over a filing before its own door does. Would catch the filing then said to wait.
@@ -76,9 +79,9 @@ fn a_record_of_a_decision_develop_lacks_waits_for_it() {
 #[test]
 fn a_filing_the_tier_took_first_is_said_to_be_there() {
     let (_d, root) = tiers("fast-track-records-taken");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let to = on(&root, &start, &[(LEDGER, "| one |\n")]);
-    for r in [STAGING, DEVELOP] {
+    for r in [*STAGING, *DEVELOP] {
         git(&root, &["update-ref", r, &to]);
     }
     let said = filed(&root, &start, &to).unwrap();

@@ -31,7 +31,7 @@ fn files_already_committed_are_said_and_the_clone_s_head_is_filed() {
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(STAGING), head);
+    assert_eq!(w.rev(*STAGING), head);
     assert_eq!(w.rev("HEAD"), head);
     // again, staging holding it: nothing to file, the paths said, no MSG= asked
     let said = file(&w.root, "", &[NEW_MD.to_owned()], None);
@@ -86,7 +86,7 @@ fn a_deletion_already_committed_is_said_and_the_clone_s_head_is_filed() {
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(STAGING), head);
+    assert_eq!(w.rev(*STAGING), head);
     // a named path that never existed still goes to git add, which says why
     let said = file(
         &w.root,
@@ -121,7 +121,10 @@ fn a_held_home_s_done_row_is_committed_with_the_filing() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(git(&w.root, &["status", "--porcelain", "--", LOG]), "");
     assert_eq!(
-        git(&w.root, &["show", &format!("{STAGING}:{LOG}")]),
+        git(
+            &w.root,
+            &["show", &format!("{STAGING}:{LOG}", STAGING = *STAGING)]
+        ),
         format!("{OPEN}{DONE}").trim_end()
     );
     // a ruling's own line beside a done row is no landing's: left and named

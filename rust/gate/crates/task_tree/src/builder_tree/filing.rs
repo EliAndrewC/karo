@@ -123,6 +123,6 @@ fn unfiled_head(p: &Pool) -> Option<String> {
     // one expression, since the clone's HEAD always resolves where a tree is handed out: a branch for a HEAD that does not would be one no
     // test could reach
     let head = Some(text(&out)).filter(|h| code == Some(0) && !h.is_empty())?;
-    let (code, _) = git(&p.clone, &["merge-base", "--is-ancestor", &head, STAGING]);
+    let (code, _) = git(&p.clone, &["merge-base", "--is-ancestor", &head, *STAGING]);
     (code == Some(1)).then_some(head)
 }

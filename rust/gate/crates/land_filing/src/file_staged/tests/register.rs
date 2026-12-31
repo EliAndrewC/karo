@@ -30,7 +30,7 @@ fn logged_apart(root: &Path) -> bool {
 #[test]
 fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_files() {
     let w = World::new("file-staged-register", UNSET);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     put(&w.root, FIGURES, "48.2 min\n");
     let said = file(&w.root, "the trials", &[FIGURES.to_owned()], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
@@ -43,7 +43,7 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
     ] {
         assert!(said.stderr.contains(part), "{part}\n{}", said.stderr);
     }
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     assert!(logged_apart(&w.root));
     // the held tree's door, which a handout files the clone's commit by, refuses the same
     let said = super::file_from(&w.tool, &w.rev("HEAD"));
@@ -53,7 +53,7 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
     // the entry written: the next filing takes the figures with it
     put(
         &w.root,
@@ -63,7 +63,10 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
     let said = file(&w.root, "the trials' entry", &[ENTRY.to_owned()], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
-        git(&w.root, &["show", &format!("{STAGING}:{FIGURES}")]),
+        git(
+            &w.root,
+            &["show", &format!("{STAGING}:{FIGURES}", STAGING = *STAGING)]
+        ),
         "48.2 min"
     );
 }
@@ -73,14 +76,14 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
 #[test]
 fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
     let w = World::new("file-staged-register-agent", UNSET);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     let agent = ".claude/agents/new-check.md";
     put(&w.root, agent, "---\nname: new-check\n---\n");
     let said = w.filed_answered("an agent", &[agent]);
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(said.stderr.contains("covers: "), "{}", said.stderr);
     assert!(said.stderr.contains("new-check"), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
 }
 
 // The entry another's work left malformed on `staging` stops no filing that leaves it as it was, whose reply tells of it; one that edits
@@ -92,7 +95,7 @@ fn an_older_entrys_fault_is_told_to_a_filing_and_refuses_the_one_that_edits_it()
     put(&w.root, ENTRY, "---\nkind: adopted\n---\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "a malformed entry"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     let fault = format!("{ENTRY}: `title:` is missing or empty");
     with_task(&w.root, "T10");
     let said = file(&w.root, "451: T10 filed", &own("T10"), None);
@@ -103,10 +106,10 @@ fn an_older_entrys_fault_is_told_to_a_filing_and_refuses_the_one_that_edits_it()
     assert_eq!(said.code, 0, "{}", said.stderr);
     let told = format!("audit-register: told, not refused - {fault}");
     assert!(said.stdout.contains(&told), "{}", said.stdout);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     put(&w.root, ENTRY, "---\nkind: declined\n---\n");
     let said = file(&w.root, "the entry", &[ENTRY.to_owned()], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(said.stderr.contains(&fault), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(w.rev(*STAGING), tip);
 }

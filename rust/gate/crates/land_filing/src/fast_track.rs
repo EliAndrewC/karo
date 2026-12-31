@@ -98,7 +98,7 @@ fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, 
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone
 fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String, String>, String> {
     for _ in 0..=TAKE_TRIES {
-        let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
+        let tip = branches::tip(tree, *STAGING)?.unwrap_or_default();
         if holds(tree, c, &tip)? {
             return Ok(Ok(tip));
         }
@@ -118,7 +118,8 @@ fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String
                 return Ok(Err(format!(
                     "{STAGING} {} does not merge with {} cleanly: {why}",
                     short(&tip),
-                    short(c)
+                    short(c),
+                    STAGING = *STAGING
                 )))
             }
         };
@@ -128,13 +129,14 @@ fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String
             short(&tip)
         );
         let m = commit(tree, &of, &[&tip, c], &msg)?;
-        if branches::advance(tree, STAGING, &m, &tip)? == Swap::Moved {
+        if branches::advance(tree, *STAGING, &m, &tip)? == Swap::Moved {
             return Ok(Ok(m));
         }
     }
     Ok(Err(format!(
         "the swap of {STAGING} was lost {} times running",
-        TAKE_TRIES + 1
+        TAKE_TRIES + 1,
+        STAGING = *STAGING
     )))
 }
 
@@ -160,11 +162,11 @@ impl Track {
     pub fn said(&self) -> String {
         match self {
             Self::Silent => String::new(),
-            Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)\n"),
+            Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)\n", STAGING = *STAGING),
             Self::Moved { from, to, held, .. } => {
                 let mut said = format!("file-staged: files under specs/, records or agents' models and efforts alone, so put onto develop at once, {} -> {}: a new task in it is offered now\n", short(from), short(to));
                 for why in held {
-                    let _ = writeln!(said, "file-staged: not put onto develop with them: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)");
+                    let _ = writeln!(said, "file-staged: not put onto develop with them: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)", STAGING = *STAGING);
                 }
                 said
             }
@@ -206,7 +208,7 @@ enum What {
 
 fn track(tree: &Path, what: What, tip: &str, to: &str) -> Result<Track, String> {
     for _ in 0..=TAKE_TRIES {
-        let Some(d) = branches::tip(tree, DEVELOP)? else {
+        let Some(d) = branches::tip(tree, *DEVELOP)? else {
             return Ok(Track::Silent);
         };
         if let Some(track) = tried(tree, what, [tip, &d, to])? {
@@ -215,7 +217,8 @@ fn track(tree: &Path, what: What, tip: &str, to: &str) -> Result<Track, String> 
     }
     Ok(Track::Waits(format!(
         "the swap of {DEVELOP} was lost {} times running",
-        TAKE_TRIES + 1
+        TAKE_TRIES + 1,
+        DEVELOP = *DEVELOP
     )))
 }
 
@@ -223,12 +226,13 @@ fn track(tree: &Path, what: What, tip: &str, to: &str) -> Result<Track, String> 
 fn tried(tree: &Path, what: What, [tip, d, to]: [&str; 3]) -> Result<Option<Track>, String> {
     let waits = |why: String| Ok(Some(Track::Waits(why)));
     // read after `develop`: another filing moves `staging` first, so what stands now holds the `develop` it moved
-    let now = branches::tip(tree, STAGING)?.unwrap_or_default();
+    let now = branches::tip(tree, *STAGING)?.unwrap_or_default();
     if !holds(tree, d, &now)? {
         return waits(format!(
             "{STAGING} {} does not hold develop {}",
             short(&now),
-            short(d)
+            short(d),
+            STAGING = *STAGING
         ));
     }
     // the correctness tier moves `develop` over records alone, and may have taken this filing with them
@@ -271,7 +275,7 @@ fn tried(tree: &Path, what: What, [tip, d, to]: [&str; 3]) -> Result<Option<Trac
         Ok(s) => s,
         Err(why) => return waits(why),
     };
-    let moved = branches::advance(tree, DEVELOP, &f, d)? == Swap::Moved;
+    let moved = branches::advance(tree, *DEVELOP, &f, d)? == Swap::Moved;
     Ok(moved.then(|| Track::Moved {
         from: d.to_owned(),
         to: f,
@@ -317,7 +321,7 @@ pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
         return Err(format!("{} carries {p}, not spec-only", short(c)));
     }
     under_staging(tree, c, &[])??;
-    match branches::advance(tree, DEVELOP, c, d)? {
+    match branches::advance(tree, *DEVELOP, c, d)? {
         Swap::Moved => Ok(()),
         Swap::Lost(stands) => Err(format!(
             "develop was moved meanwhile (to {})",
@@ -354,7 +358,7 @@ pub fn documents_alone(tree: &Path, from: &str, to: &str) -> Result<bool, String
 // A git call that fails, or `staging` that does not take `c`.
 pub fn put(tree: &Path, d: &str, fix: &str, c: &str) -> Result<(Swap, String), String> {
     let staging = under_staging(tree, c, &[d, fix])??;
-    Ok((branches::advance(tree, DEVELOP, c, d)?, staging))
+    Ok((branches::advance(tree, *DEVELOP, c, d)?, staging))
 }
 
 // Why [`promote`] left `develop` where it stands.
@@ -408,7 +412,7 @@ pub fn promote(
             }
             m
         };
-        match branches::advance(tree, DEVELOP, &to, &now)? {
+        match branches::advance(tree, *DEVELOP, &to, &now)? {
             Swap::Moved => return Ok(Ok(to)),
             Swap::Lost(stands) => now = stands,
         }

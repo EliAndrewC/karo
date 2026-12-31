@@ -51,9 +51,9 @@ fn a_setting_given_one_value_twice_stops_no_filing_of_the_clone() {
 fn a_kept_commit_of_a_setting_staging_holds_since_is_let_go() {
     let (first, second) = (set("a", "2026-12-26T15:27Z"), set("b", "2026-12-26T15:28Z"));
     let w = twice("set-twice-kept", &first, &second);
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
-    let was = w.rev(STAGING);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
+    let was = w.rev(*STAGING);
     let said = file_committed(&w.root, None);
     assert_eq!((said.code, &*said.stderr), (0, ""));
-    assert_eq!((w.rev(STAGING), every(&w.root)), (was, vec![]));
+    assert_eq!((w.rev(*STAGING), every(&w.root)), (was, vec![]));
 }

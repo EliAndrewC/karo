@@ -19,12 +19,15 @@ use karo_gate_core::Reply;
 use super::unfinished::git;
 
 // Where builders hand in and main is taken.
-pub const STAGING: &str = "refs/heads/staging";
+pub static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 // What the correctness tier ran green, and the filings that change documents alone.
-pub const DEVELOP: &str = "refs/heads/develop";
+pub static DEVELOP: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.develop}"));
 // Main as last fetched.
 // NAMES MAIN: the name validation and tiers-init read
-pub const MAIN: &str = "origin/main";
+pub static MAIN: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("origin/{branches.main}"));
 // The old value that makes `git update-ref` a creation: it fails where the ref exists.
 const NONE: &str = "0000000000000000000000000000000000000000";
 
@@ -122,16 +125,22 @@ pub fn init(root: &Path) -> Result<String, String> {
             out.trim()
         ));
     }
-    let main = tip(root, MAIN)?.ok_or_else(|| format!("{MAIN} names no commit after the fetch"))?;
+    let main = tip(root, *MAIN)?
+        .ok_or_else(|| format!("{MAIN} names no commit after the fetch", MAIN = *MAIN))?;
     let mut said = String::new();
-    for name in [STAGING, DEVELOP] {
+    for name in [*STAGING, *DEVELOP] {
         if tip(root, name)?.is_none() {
             // a creation by the swap: of two inits racing, one makes the ref and the other is refused, and run again finds it standing
             let (rc, out) = git(root, &["update-ref", name, &main, NONE])?;
             if rc != 0 {
                 return Err(format!("git update-ref {name} failed: {}", out.trim()));
             }
-            let _ = writeln!(said, "tiers-init: {name} made at {MAIN} {}", short(&main));
+            let _ = writeln!(
+                said,
+                "tiers-init: {name} made at {MAIN} {}",
+                short(&main),
+                MAIN = *MAIN
+            );
             continue;
         }
         let at = tip(root, name)?.unwrap_or_default();

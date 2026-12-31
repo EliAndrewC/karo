@@ -230,7 +230,7 @@ struct At<'a> {
 
 // Whether `staging` holds the fix-up `fix`: its commit is an ancestor of `staging`.
 fn on_staging(clone: &Path, fix: &Ended) -> bool {
-    let args = ["merge-base", "--is-ancestor", fix.commit.as_str(), STAGING];
+    let args = ["merge-base", "--is-ancestor", fix.commit.as_str(), *STAGING];
     git(clone, &args).0 == Some(0)
 }
 

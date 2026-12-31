@@ -93,7 +93,7 @@ impl Order {
         let mut marked = named::filed(&p.common, named::FILED_FIRST);
         marked.extend(named::read(&p.common).into_iter().map(|n| n.name));
         let off = named::filed(&p.common, named::PUT_OFF);
-        let steps = git_show(&p.clone, karo_text::names::STAGING, STEPS).unwrap_or_default();
+        let steps = git_show(&p.clone, *karo_text::names::STAGING, STEPS).unwrap_or_default();
         let removals = removals(&steps);
         let split = |n: &String| {
             let (key, id) = n.split_once(' ')?;

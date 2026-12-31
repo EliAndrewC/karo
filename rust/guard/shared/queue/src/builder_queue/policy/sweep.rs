@@ -78,7 +78,7 @@ impl Asked {
             "for-each-ref",
             "--format=%(refname) %(objectname)",
             *crate::builder_queue::facts::STAGING,
-            crate::builder_queue::staging_start::DEVELOP,
+            *crate::builder_queue::staging_start::DEVELOP,
         ];
         Self {
             head: git_ok(clone, &["rev-parse", "HEAD"]),

@@ -38,7 +38,7 @@ pub fn file_from(tree: &Path, sha: &str) -> Reply {
 // (`builder_tree/filing.rs`), which takes neither the builder's tree nor the clone's (`karo-gate land --file-beside <sha>`).
 #[must_use]
 pub fn file_beside(clone: &Path, sha: &str) -> Reply {
-    match karo_gate_land_base::scratch_tree::standing(clone, STAGING) {
+    match karo_gate_land_base::scratch_tree::standing(clone, *STAGING) {
         Ok(tree) => file_from(tree.at(), sha),
         Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
     }
@@ -57,20 +57,22 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             open.join("; ")
         )));
     }
-    if branches::tip(tree, STAGING)?.is_none() {
+    if branches::tip(tree, *STAGING)?.is_none() {
         return Ok(refused(&format!(
-            "{STAGING} does not exist - make tiers-init makes it"
+            "{STAGING} does not exist - make tiers-init makes it",
+            STAGING = *STAGING
         )));
     }
     let Some(head) = branches::tip(tree, sha)? else {
         return Ok(refused(&format!("{sha} names no commit")));
     };
     let before = must(tree, &["rev-parse", "HEAD"])?;
-    if git(tree, &["merge-base", "--is-ancestor", &head, STAGING])?.0 == 0 {
+    if git(tree, &["merge-base", "--is-ancestor", &head, *STAGING])?.0 == 0 {
         return Ok(said(
             format!(
                 "file-staged: nothing to file - {STAGING} already holds the clone's {}\n",
-                short(&head)
+                short(&head),
+                STAGING = *STAGING
             ),
             String::new(),
             0,
@@ -107,7 +109,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
                     short(&d.to),
                     d.how,
                     held,
-                    d.track.said(), main = karo_project::text("{branches.main}")
+                    d.track.said(), main = karo_project::text("{branches.main}"), STAGING = *STAGING
                 ),
                 unkept,
                 i32::from(lost),
@@ -118,7 +120,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             format!(
                 "file-staged: STOPPED - {STAGING} unmoved: the clone's {} replayed onto {STAGING} stops on {} - file it from the clone: make file-staged\n",
                 short(&head),
-                lines(&stop.said().join("\n")).join("; ")
+                lines(&stop.said().join("\n")).join("; "), STAGING = *STAGING
             ),
             1,
         ),

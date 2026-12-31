@@ -55,7 +55,10 @@ fn read_lists_a_done_ref_and_a_two_task_branch_as_three_names() {
         commit: commit.to_owned(),
         name: name.to_owned(),
     };
-    let branch = format!("{TASK_BRANCHES}463-T148+T149");
+    let branch = format!(
+        "{TASK_BRANCHES}463-T148+T149",
+        TASK_BRANCHES = *TASK_BRANCHES
+    );
     assert_eq!(
         got,
         // git's order, by the full name: `refs/heads/` before `refs/karo/`

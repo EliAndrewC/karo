@@ -80,7 +80,7 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
     assert!(!w.root.join("rust/handed.rs").exists());
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
     // staging holds the filing's own commit replayed on the hand-in, never the other agent's commit, which the next filing takes
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s", &tip]),
         "451: T10 filed"
@@ -102,7 +102,7 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
         "{}",
         said.stdout
     );
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s", &tip]),
         "483: the spec-cycle's commit"
@@ -189,12 +189,12 @@ fn a_clone_holding_staging_off_its_first_parent_line_is_filed_by_a_merge_keeping
     with_task(&w.root, "T10");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the clone's own"]);
-    git(&w.root, &["merge", "-q", "--no-edit", STAGING]);
+    git(&w.root, &["merge", "-q", "--no-edit", *STAGING]);
     let head = w.rev("HEAD");
     assert_eq!(w.rev("HEAD^2"), handed);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let tip = w.rev(STAGING);
+    let tip = w.rev(*STAGING);
     assert_eq!(w.rev(&format!("{tip}^1")), handed, "{}", said.stdout);
     assert_eq!(w.rev(&format!("{tip}^2")), head);
     assert_eq!(w.rev(&format!("{tip}^{{tree}}")), w.rev("HEAD^{tree}"));
@@ -204,12 +204,12 @@ fn a_clone_holding_staging_off_its_first_parent_line_is_filed_by_a_merge_keeping
         said.stdout
     );
     // a clone whose first-parent line holds the tip is still a fast-forward
-    let filed = w.rev(STAGING);
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    let filed = w.rev(*STAGING);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     put(&w.root, "docs/records/later.md", "later\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "later"]);
     let said = file(&w.root, "", &[], None);
     assert!(said.stdout.contains("(a fast-forward)"), "{}", said.stdout);
-    assert_eq!(w.rev(&format!("{STAGING}^1")), filed);
+    assert_eq!(w.rev(&format!("{STAGING}^1", STAGING = *STAGING)), filed);
 }

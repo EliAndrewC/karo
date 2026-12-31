@@ -90,7 +90,7 @@ fn show(root: &Path, tree: &str, rel: &str) -> String {
 #[test]
 fn two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule() {
     let (_d, root) = tiers("fast-track-archive-index");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let one = ("tasks-done/001-T2-T2.md", "T2");
     let base = commit(&root, &start, &archive(&[one], "the note, one part\n"));
     let ours = commit(
@@ -139,7 +139,7 @@ fn two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule() {
 #[test]
 fn a_note_alone_in_conflict_is_written_again_from_the_index() {
     let (_d, root) = tiers("fast-track-archive-note");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let one = ("tasks-done/001-T2-T2.md", "T2");
     let two = [one, ("tasks-done/002-T8-T8.md", "T8")];
     let base = commit(&root, &start, &archive(&[one], "the note\n"));
@@ -165,7 +165,7 @@ fn both(
     serde_json::Value,
 ) {
     let (d, root) = tiers(tag);
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let one: (&str, &[&str]) = ("tasks-done/001-T2-T2.md", &["T2"]);
     let base = commit(&root, &start, &holding(&[one], "the note\n", ""));
     let side = |parts: &[(&str, &[&str])], by: &str| {
@@ -253,7 +253,7 @@ fn a_part_holding_a_twice_archived_task_and_another_keeps_the_other_renumbered()
 #[test]
 fn a_twice_archived_task_in_a_part_not_renamed_is_cut_in_place() {
     let (_d, root) = tiers("fast-track-archive-fold-in-place");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let one: (&str, &[&str]) = ("tasks-done/001-T2-T2.md", &["T2"]);
     let base = commit(&root, &start, &holding(&[one], "the note\n", ""));
     let ours = commit(
@@ -359,7 +359,7 @@ fn a_part_of_one_name_holding_another_task_splits_it_out() {
 #[test]
 fn a_part_of_one_name_alone_in_conflict_keeps_the_tick_s_copy() {
     let (_d, root) = tiers("fast-track-archive-same-alone");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let one: (&str, &[&str]) = ("tasks-done/001-T2-T2.md", &["T2"]);
     let two = [one, ("tasks-done/002-T5-T5.md", &["T5"][..])];
     let base = commit(&root, &start, &holding(&[one], "the note\n", ""));
@@ -380,7 +380,7 @@ fn a_part_of_one_name_alone_in_conflict_keeps_the_tick_s_copy() {
 #[test]
 fn an_archive_index_the_rule_cannot_merge_is_said_with_its_path() {
     let (_d, root) = tiers("fast-track-archive-left");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let one = ("tasks-done/001-T2-T2.md", "T2");
     let base = commit(&root, &start, &archive(&[one], "the note\n"));
     let merged = |a: &str, b: &str| {
@@ -441,7 +441,7 @@ fn an_archive_index_the_rule_cannot_merge_is_said_with_its_path() {
 #[test]
 fn a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_staging_s_tree_kept() {
     let (_d, root) = tiers("fast-track-archive-held-both");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let one = ("tasks-done/001-T2-T2.md", "T2");
     let (two, filed) = (
         ("tasks-done/002-T8-T8.md", "T8"),
@@ -461,18 +461,18 @@ fn a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_stagi
         &took,
         &archive(&[one, filed, third, last], "staging's\n"),
     );
-    git(&root, &["update-ref", DEVELOP, &now]);
-    git(&root, &["update-ref", STAGING, &staging]);
+    git(&root, &["update-ref", *DEVELOP, &now]);
+    git(&root, &["update-ref", *STAGING, &staging]);
     let promoted = super::super::promote(&root, &green, &base, &now).unwrap();
     assert!(promoted.is_ok(), "{promoted:?}");
     let to = promoted.unwrap_or_default();
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), to);
     for held in [&green, &now] {
         assert!(super::holds(&root, held, &to));
     }
-    assert!(super::holds(&root, &to, STAGING), "staging holds develop");
+    assert!(super::holds(&root, &to, *STAGING), "staging holds develop");
     let tree = |at: &str| git(&root, &["rev-parse", &format!("{at}^{{tree}}")]);
-    assert_eq!(tree(STAGING), tree(&staging));
+    assert_eq!(tree(*STAGING), tree(&staging));
 }
 
 // Both sides renumbered the base's part, each to its own number. The real git follows the renames: the old name conflicts with neither
@@ -483,7 +483,7 @@ fn a_part_both_sides_renumbered_apart_keeps_the_copy_of_the_commit_taken_in() {
     let (_d, root) = super::tiers_in(karo_gate_land_base::testkit::repo(
         "fast-track-renumbered-apart",
     ));
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let old = "tasks-done/001-T2-T2.md";
     let base = commit(&root, &start, &archive(&[(old, "T2")], "the note\n"));
     // the base's part under the number `n`, the old name gone

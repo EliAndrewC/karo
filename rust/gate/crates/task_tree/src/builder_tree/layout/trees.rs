@@ -146,7 +146,7 @@ pub fn r#move(p: &Pool, word: &str, env: &Env) -> Reply {
         return refusal;
     }
     let main = w
-        .git(&["rev-parse", MAIN])
+        .git(&["rev-parse", *MAIN])
         .map(|s| s.trim().to_owned())
         .unwrap_or_default();
     let common = common_of(&w);
@@ -161,7 +161,7 @@ pub fn r#move(p: &Pool, word: &str, env: &Env) -> Reply {
             "layout-move: made {}, detached at {MAIN} ({}); its build cache {} is cold until step 7 warms it",
             at.display(),
             super::short(&main),
-            builder_pool::cache(&env.cache, at).display()
+            builder_pool::cache(&env.cache, at).display(), MAIN = *MAIN
         );
     }
     for at in &left {

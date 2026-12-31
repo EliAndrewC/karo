@@ -26,19 +26,19 @@ fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
 fn staged(root: &Path) {
     git(root, &["fetch", "-q", "origin"]);
     let main = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", STAGING, &main]);
+    git(root, &["update-ref", *STAGING, &main]);
     crate::testkit::coordinator(root);
 }
 
 // `n` commits on the clone's `main`, `staging` moved to the last by the swap: its tip.
 fn ahead(root: &Path, n: usize) -> String {
-    let old = git(root, &["rev-parse", STAGING]);
+    let old = git(root, &["rev-parse", *STAGING]);
     for i in 0..n {
         put(root, "rust/lib.rs", &format!("// {old} {i}\nfn a() {{}}\n"));
         git(root, &["commit", "-qam", &format!("c{i}")]);
     }
     let new = git(root, &["rev-parse", "HEAD"]);
-    assert_eq!(advance(root, STAGING, &new, &old), Ok(Swap::Moved));
+    assert_eq!(advance(root, *STAGING, &new, &old), Ok(Swap::Moved));
     new
 }
 
@@ -87,7 +87,7 @@ fn no_push_under_the_bound_one_past_it_and_none_again_until_another_bound_s_wort
     // main holds staging: nothing to back up
     assert_eq!(due(&root, "staging", t + 10 * STAGE_BACKUP_S), Ok(None));
     let tip = ahead(&root, 1);
-    assert_eq!(due(&root, STAGING, t + 10), Ok(None), "under the bound");
+    assert_eq!(due(&root, *STAGING, t + 10), Ok(None), "under the bound");
     assert_eq!(push(&root, "staging", t + 10, "u0"), Ok(Pushed::NotDue));
     assert_eq!(origin_has(&origin), None);
     let late = t + STAGE_BACKUP_S + 10;
@@ -289,12 +289,12 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_karo_gate() {
     let start = |_: &Path, b: &str| started.borrow_mut().push(b.to_owned());
     ahead(&root, 1);
     let t = now_s();
-    assert_eq!(after_swap_with(&root, STAGING, t, &start), None);
+    assert_eq!(after_swap_with(&root, *STAGING, t, &start), None);
     assert!(started.borrow().is_empty());
-    assert!(after_swap_with(&root, STAGING, t + STAGE_BACKUP_S, &start).is_some());
+    assert!(after_swap_with(&root, *STAGING, t + STAGE_BACKUP_S, &start).is_some());
     assert_eq!(*started.borrow(), ["staging"]);
     // the live form from a test binary starts nothing
-    after_swap(&root, STAGING);
+    after_swap(&root, *STAGING);
     // a stand-in karo-gate is started detached with the branch
     let bin = dir.join("bin");
     std::fs::create_dir_all(&bin).unwrap();

@@ -13,18 +13,19 @@ use super::{re, Ctx};
 
 // A loop, from its keyword to its `done`, that names main to git: `origin/main`, `origin main` or a ref's path anywhere in it, main as a word
 // of any git command (`git log main`, `git show main:<file>`), or of the pipe behind a git command that lists branches.
+// NAMES MAIN: refuses a loop that waits on it
 static LOOP_ON_MAIN: Lazy = Lazy::new(
-    |t| t.contains("main") && t.contains("done"),
+    |t| t.contains(karo_project::text("{branches.main}")) && t.contains("done"),
     || {
-        re(concat!(
+        re(karo_project::pattern(concat!(
             r#"(?s)(?:^|[;&|(\s"'])(?:while|until|for)\s(?:(?!\bdone\b).)*?"#,
-            r"(?:\borigin[/ ]main|\brefs/heads/main",
-            r#"|\bgit\s(?:(?!\bdone\b)(?:[^;&|\n]|>&))*?(?:[\s"'^]|\.\.)main"#,
+            r"(?:\borigin[/ ]{branches.main}|\brefs/heads/{branches.main}",
+            r#"|\bgit\s(?:(?!\bdone\b)(?:[^;&|\n]|>&))*?(?:[\s"'^]|\.\.){branches.main}"#,
             r"|\bgit\s(?:-\S+ (?:[^-\s]\S* )?)*(?:branch|for-each-ref|show-ref|ls-remote|name-rev)\b",
-            r#"(?:(?!\bdone\b)(?:[^;&|\n]|>&|\|(?!\|)))*?[\s"'^]main)"#,
+            r#"(?:(?!\bdone\b)(?:[^;&|\n]|>&|\|(?!\|)))*?[\s"'^]{branches.main})"#,
             r"\b(?![\w/-]|\.\w| (?:session|thread|tree))",
             r"(?:(?!\bdone\b).)*\bdone\b"
-        ))
+        )))
     },
 );
 

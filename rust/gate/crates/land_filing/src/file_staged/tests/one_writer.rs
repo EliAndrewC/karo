@@ -47,7 +47,7 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
     git(&w.root, &["add", "--", HOME]);
     git(&w.root, &["reset", "-q", "--", SPEC_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     // a hand-in moves staging meanwhile, so the filing replays
     w.hand_in(&[("docs/a-hand-in.md", "a hand-in's own file\n")]);
     let whole = plan_of(32..=40);
@@ -66,14 +66,14 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
         said.stdout
     );
     assert!(
-        said.stdout.contains(&format!("file-staged: on the commit {STAGING} took, after its merge (477 T588): archived the plan sections of T01 to plan-done.md; specs/open/features/451-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): ")),
+        said.stdout.contains(&format!("file-staged: on the commit {STAGING} took, after its merge (477 T588): archived the plan sections of T01 to plan-done.md; specs/open/features/451-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): ", STAGING = *STAGING)),
         "{}",
         said.stdout
     );
     // the clone's commit, replayed onto the hand-in, as it wrote it: no part, nothing archived; the one writer's commit on it is the one
     // staging takes, and the clone is moved onto that
-    let own = format!("{}^", w.rev(STAGING));
-    assert_eq!(w.rev("HEAD"), w.rev(STAGING));
+    let own = format!("{}^", w.rev(*STAGING));
+    assert_eq!(w.rev("HEAD"), w.rev(*STAGING));
     assert_eq!(at(&w, &own, PLAN_MD), whole);
     assert!(at(&w, &own, TASKS_MD).starts_with("- [x] T01 done\n"));
     let parts = git(
@@ -86,7 +86,7 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
     );
     assert!(w.root.join("specs/open/features/451-x/plan").is_dir());
     // staging's: rolled over and archived, the clone's commit below it
-    let plan = at(&w, STAGING, PLAN_MD);
+    let plan = at(&w, *STAGING, PLAN_MD);
     assert!(
         plan.len() <= MD_BOUND && !plan.contains("### T01 ("),
         "{plan}"
@@ -97,7 +97,7 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
             "ls-tree",
             "-r",
             "--name-only",
-            STAGING,
+            *STAGING,
             "specs/open/features/451-x/",
         ],
     );
@@ -105,15 +105,15 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
         listed.contains("specs/open/features/451-x/plan/01-"),
         "{listed}"
     );
-    assert!(at(&w, STAGING, "specs/open/features/451-x/plan-done.md")
+    assert!(at(&w, *STAGING, "specs/open/features/451-x/plan-done.md")
         .contains("### T01 (a finished section)"));
     // the ticked line stays in tasks.md: only the plan's sections are archived
-    assert!(at(&w, STAGING, TASKS_MD).contains("- [x] T01 done"));
+    assert!(at(&w, *STAGING, TASKS_MD).contains("- [x] T01 done"));
     assert!(!listed.contains("tasks-done"), "{listed}");
-    assert!(at(&w, STAGING, "docs/a-hand-in.md").contains("a hand-in"));
+    assert!(at(&w, *STAGING, "docs/a-hand-in.md").contains("a hand-in"));
     let below = super::super::super::unfinished::git(
         &w.root,
-        &["merge-base", "--is-ancestor", "HEAD", STAGING],
+        &["merge-base", "--is-ancestor", "HEAD", *STAGING],
     )
     .unwrap()
     .0;
@@ -135,13 +135,13 @@ fn the_filing_rolls_a_decision_s_history_over_on_the_commit_staging_takes() {
     git(&w.root, &["add", "--", HISTORY]);
     git(&w.root, &["reset", "-q", "--", SPEC_MD]);
     git(&w.root, &["commit", "-qm", "the history"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(&w.root, HISTORY, &entries(7));
     let said = file(&w.root, "six entries", &[HISTORY.to_owned()], None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     let line = "docs/process/A_B/history.md was past the 20000-byte md-size bar, so it rolled over: its oldest entries moved whole into docs/process/A_B/history/01.md";
     assert!(said.stdout.contains(line), "{}", said.stdout);
-    let part = at(&w, STAGING, "docs/process/A_B/history/01.md");
+    let part = at(&w, *STAGING, "docs/process/A_B/history/01.md");
     assert!(part.starts_with("## Entry 1\n"), "{part}");
-    assert!(at(&w, STAGING, HISTORY).starts_with("## Entry 5\n"));
+    assert!(at(&w, *STAGING, HISTORY).starts_with("## Entry 5\n"));
 }

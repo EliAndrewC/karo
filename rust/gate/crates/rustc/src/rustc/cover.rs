@@ -110,7 +110,15 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
 // directory again, which is right if the joined build proves no faster than the separate ones, moves a crate's verdict, or takes too
 // much memory.
 pub(super) const JOINED: &str = "KARO_COVER_JOINED";
-const JOINED_DEFAULT: &str = "browser embed gate guard building_maps";
+static JOINED_DEFAULT: karo_project::Kept<String> = karo_project::Kept::new(|| {
+    let theirs = [
+        "{packages.browser}",
+        "{packages.likeness}",
+        "{packages.drawing}",
+    ];
+    let theirs = theirs.map(|p| karo_project::text(p).trim_start_matches("rust/"));
+    format!("gate guard {}", theirs.join(" "))
+});
 
 // The directory a crate's coverage build is kept in (a test shares one over its copies of a fixture): one a family of crates
 // (`family`), so the gate's crates build their shared dependencies once - one for every family `KARO_COVER_JOINED` names ([`JOINED`]).
@@ -118,7 +126,7 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
     let family = family(manifest);
     let name = family.file_name().unwrap_or_default().to_string_lossy();
     let joined = world.root.opt(JOINED);
-    let joined = joined.as_deref().unwrap_or(JOINED_DEFAULT);
+    let joined = joined.as_deref().unwrap_or(&JOINED_DEFAULT);
     let dir = if joined.split_whitespace().any(|f| f == name) {
         "joined"
     } else {

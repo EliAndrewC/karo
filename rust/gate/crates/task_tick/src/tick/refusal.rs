@@ -287,7 +287,9 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
         return None;
     }
     let (_, branch) = git(root, &["symbolic-ref", "-q", "--short", "HEAD"]);
-    (strip(&String::from_utf8_lossy(&branch)) == "main").then(|| format!(
+    // NAMES MAIN: refuses a tick made on it
+    let main = karo_project::text("{branches.main}");
+    (strip(&String::from_utf8_lossy(&branch)) == main).then(|| format!(
         "tick: refused - {} has main checked out: under the tiers a tick reaches main only by a landing, and \
          staging by make file-staged - stand the clone at staging's tip (git -C {} checkout --detach refs/heads/{staging}), tick there, \
          then make file-staged MSG=\"<subject>\"",
@@ -299,7 +301,7 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
 // Does `f` differ from what has landed: from the branch landed work stands on (`karo_os::work_base`) and from main, where `make
 // land-tooling` puts it (`git diff --quiet` exits nonzero)?
 fn unlanded(root: &Path, f: &str) -> bool {
-    [karo_os::work_base::of(root), karo_os::work_base::MAIN]
+    [karo_os::work_base::of(root), *karo_os::work_base::MAIN]
         .iter()
         .all(|branch| git(root, &["diff", "--quiet", branch, "--", f]).0 != Some(0))
 }

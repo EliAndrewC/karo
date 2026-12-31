@@ -15,6 +15,7 @@ readers = ["builder_tree::tests::close_out::make_procedure_take_s_recipe_frees_a
 testkit = ["dep:karo_git_seam"]
 
 [dependencies]
+karo_project = { path = "../../../guard/shared/project" }
 fancy-regex = { workspace = true }
 karo_gate_core = { path = "../core" }
 karo_gate_review_ledger = { path = "../review_ledger" }

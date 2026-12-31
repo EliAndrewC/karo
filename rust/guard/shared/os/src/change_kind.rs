@@ -101,9 +101,18 @@ pub const DOMAINS: [(&str, &[&str]); 2] = [
 ];
 
 // The form a refusal names.
-pub static FORM: karo_project::Kept<&str> = karo_project::Kept::new(|| {
-    karo_project::text("KIND=<kind>/<domain>, the kind one of structural (changes a rule many parts rely on), mechanism (a new tool, check or record), local (a local fix), speed (the same outcome, faster) or docs (a measurement, a record or docs), the domain tooling (docs/process/tooling-checklist.md) or map (the map engine: {files.approach-questions}), which picks the checklist with no default - e.g. KIND=local/tooling")
-});
+pub static FORM: karo_project::Kept<String> =
+    karo_project::Kept::new(|| form(karo_project::gives("files.approach-questions")));
+
+// [`FORM`], the domain of maps told only in a project that has the page of their questions.
+fn form(maps: bool) -> String {
+    let maps = if maps {
+        karo_project::text(" or map (the map engine: {files.approach-questions})")
+    } else {
+        ""
+    };
+    format!("KIND=<kind>/<domain>, the kind one of structural (changes a rule many parts rely on), mechanism (a new tool, check or record), local (a local fix), speed (the same outcome, faster) or docs (a measurement, a record or docs), the domain tooling (docs/process/tooling-checklist.md){maps}, which picks the checklist with no default - e.g. KIND=local/tooling")
+}
 
 // A line's kind and domain, as written.
 #[derive(Debug, Clone, Copy, PartialEq)]

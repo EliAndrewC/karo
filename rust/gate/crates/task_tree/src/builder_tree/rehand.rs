@@ -25,7 +25,12 @@ use super::{
 
 // The starts that only a take with no `at` records (`base.rs`): `develop`'s tip, or `staging`'s in its place. `origin` is left
 // out, because a take at a ref records it too.
-const PLAIN: [&str; 2] = ["develop", "staging"];
+static PLAIN: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{branches.develop}"),
+        karo_project::text("{branches.staging}"),
+    ]
+});
 
 // PROCESS: REPAIR_TREE_AT_ITS_REF.plain_hold_handed_out_again
 // For a take of `tasks` of `feature` at `at` (a repair's; a batch's fix-up's is [`merging`]): what its release of a plain hold of those tasks
@@ -93,9 +98,12 @@ pub(super) fn taken_up(
         && at.is_some_and(|a| !a.starts_with(start::BATCH))
         && keep.is_none_or(|k| k.starts_with(super::keep::PICK))
         && (grow::cut::at_work(&t.tree)
-            || ["refs/heads/staging", "refs/heads/develop"]
-                .into_iter()
-                .any(held))
+            || [
+                karo_project::text("refs/heads/{branches.staging}"),
+                karo_project::text("refs/heads/{branches.develop}"),
+            ]
+            .into_iter()
+            .any(held))
         && (run_held::works_here(&p.common, &env.proc, &t.tree)
             || idle::left::left_by_run_list(&p.common, &env.proc, t))
 }

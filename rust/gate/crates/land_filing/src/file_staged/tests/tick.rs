@@ -16,7 +16,7 @@ fn world(tag: &str, knob: &str) -> World {
     tasks(&w.root, HOME, &["T10 ten", "T11 eleven"]);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "451: its tasks filed"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     w
 }
 
@@ -40,13 +40,13 @@ fn open(tree: &Path, task: &str) -> bool {
 #[test]
 fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     let w = world("tick-filed", UNSET);
-    let (was, main) = (w.rev(STAGING), w.rev("main"));
+    let (was, main) = (w.rev(*STAGING), w.rev("main"));
     // a tracked change not the tick's is left as it stands and named
     put(&w.root, "rust/lib.rs", "fn b() {}\n");
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     // the clone stands on staging's tip, the tick's own commit
-    let own = w.rev(STAGING);
+    let own = w.rev(*STAGING);
     assert_eq!(w.rev("HEAD"), own);
     assert_eq!(w.rev(&format!("{own}^")), was);
     let subject = git(&w.root, &["log", "-1", "--format=%s", &own]);
@@ -83,7 +83,7 @@ fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in() {
         since: String::new(),
     });
     karo_text::builder_pool::write(&common, &trees).unwrap();
-    git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.tool, &["checkout", "-q", "--detach", *STAGING]);
     let said = tick(&w.tool, "T9");
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(said.stderr.contains("is a builder's pool tree, and a builder's tick is its hand-in's (486 T03, plan D2): make builder-done T=T9 F=451 MSG="), "{}", said.stderr);
@@ -94,7 +94,7 @@ fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in() {
 #[test]
 fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
     let w = world("tick-forms", UNSET);
-    let (head, was) = (w.rev("HEAD"), w.rev(STAGING));
+    let (head, was) = (w.rev("HEAD"), w.rev(*STAGING));
     // --resolve, the process's environment read
     let said = cli(&words(&["--resolve", "451"]), &w.root);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -118,7 +118,7 @@ fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(said.stderr.starts_with("tick: refused - nothing ticked, as make file-staged would file nothing: unfinished work in the clone"), "{}", said.stderr);
     assert!(open(&w.root, "T9"));
-    assert_eq!((w.rev("HEAD"), w.rev(STAGING)), (head, was));
+    assert_eq!((w.rev("HEAD"), w.rev(*STAGING)), (head, was));
     // a tree in no repository: git's own word, said
     let nowhere = w.dir.join("nowhere");
     std::fs::create_dir_all(&nowhere).unwrap();
@@ -147,7 +147,7 @@ fn a_tick_is_filed_alone_past_another_commit_s_stop() {
         .contains("the tick itself is filed onto staging");
     assert!(own, "{}", said.stderr);
     // the roll-over's own commit may stand above it
-    let subjects = git(&w.root, &["log", "-3", "--format=%s", STAGING]);
+    let subjects = git(&w.root, &["log", "-3", "--format=%s", *STAGING]);
     assert!(subjects.contains("451 T9 ticked"), "{subjects}");
 }
 
@@ -156,16 +156,16 @@ fn a_tick_is_filed_alone_past_another_commit_s_stop() {
 fn a_tick_that_stops_itself_stays_committed_and_says_how_to_file_it() {
     let w = world("tick-stops", UNSET);
     // staging has dropped the file the tick writes: no rule lays the tick there
-    git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.tool, &["checkout", "-q", "--detach", *STAGING]);
     git(&w.tool, &["rm", "-q", &task_file(HOME, "T9")]);
     git(&w.tool, &["commit", "-q", "-m", "the tasks dropped"]);
-    git(&w.tool, &["update-ref", STAGING, "HEAD"]);
-    let was = w.rev(STAGING);
+    git(&w.tool, &["update-ref", *STAGING, "HEAD"]);
+    let was = w.rev(*STAGING);
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 1, "{}\n{}", said.stdout, said.stderr);
     let how = "make file-staged COMMITTED=1 files it once the stop above is answered";
     assert!(said.stderr.contains(how), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), was);
+    assert_eq!(w.rev(*STAGING), was);
     let subject = git(&w.root, &["log", "-1", "--format=%s"]);
     assert!(subject.starts_with("451 T9 ticked"), "{subject}");
 }
@@ -176,7 +176,7 @@ fn a_tick_that_stops_itself_stays_committed_and_says_how_to_file_it() {
 #[test]
 fn a_tick_that_writes_nothing_commits_and_files_nothing() {
     let w = world("tick-nothing", UNSET);
-    let (head, was) = (w.rev("HEAD"), w.rev(STAGING));
+    let (head, was) = (w.rev("HEAD"), w.rev(*STAGING));
     let none = tick_with(&words(&["999", "T9", "x"]), &w.root, &|_| None);
     assert_eq!(none.code, 2, "{}", none.stderr);
     let said = cli(
@@ -191,7 +191,7 @@ fn a_tick_that_writes_nothing_commits_and_files_nothing() {
     );
     let said = tick_with(&words(&["--archive", "451"]), &w.root, &|_| None);
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
-    assert_eq!((w.rev("HEAD"), w.rev(STAGING)), (head, was));
+    assert_eq!((w.rev("HEAD"), w.rev(*STAGING)), (head, was));
 }
 
 // A standalone task has no feature directory of lists: its tick's commit moves its own file and nothing else, though the session holds
@@ -211,19 +211,19 @@ fn a_standalone_task_s_tick_is_filed_with_its_own_file_alone() {
     git(&w.root, &["commit", "-qm", "standalone tasks filed"]);
     // their own reviews stand
     karo_gate_core::ci::fixtures::plan_clear(&w.root, "specs/open/standalone-tasks", &["S7", "S8"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(&w.root, &open("S9"), &(file("S9") + "edited\n"));
     put(&w.root, "rust/new.rs", "fn n() {}\n");
     let env = |k: &str| (k == "TICK_NOTE").then(|| "seen to work".to_owned());
     for id in ["S7", "S8"] {
-        let was = w.rev(STAGING);
+        let was = w.rev(*STAGING);
         let said = tick_with(
             &words(&["standalone", id, "--note-from-env"]),
             &w.root,
             &env,
         );
         assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-        let own = w.rev(STAGING);
+        let own = w.rev(*STAGING);
         assert_eq!(w.rev("HEAD"), own);
         assert_eq!(w.rev(&format!("{own}^")), was);
         let args = ["show", "--no-renames", "--name-only", "--format=%s", &own];

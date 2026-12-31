@@ -214,7 +214,7 @@ enum Tool {
     InProcess(fn(&Path) -> Reply),
 }
 
-// A row of the push: its name, what runs it, its arguments (`{root}` is the clone), the refusal, whether it is a self-test, and
+// A row of the push: its name, what runs it, its arguments (`{root}` is the clone, `{branches.main}` a name of the project's), the refusal, whether it is a self-test, and
 // what must hold for it to run: a path the clone has, `delta:<check>` for a change that holds a file that check reads, or empty for
 // always.
 struct Row(
@@ -266,7 +266,7 @@ const CHECKS: &[Row] = &[
     // PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first
     Row("gate-stamp selftest", Tool::Gate, &["stamp", "--selftest"], "gate-stamp selftest failed - the guard itself is broken; fix rust/gate/crates/tree/src/stamp.rs before pushing", true, ""),
     // PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
-    Row("gate-stamp", Tool::Gate, &["stamp", "--check", "origin/main"], "push refused by the green-gate guard (above)", false, ""),
+    Row("gate-stamp", Tool::Gate, &["stamp", "--check", "origin/{branches.main}"], "push refused by the green-gate guard (above)", false, ""),
     // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
     // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
     Row("closing", Tool::Gate, &["close-check", "--push"], "REFUSED: a feature this push closes owes what closing owes (feature 375) - the reasons above; a case that is genuinely exempt: CLOSE_OK=\"<reason>\" (recorded)", false, ""),
@@ -363,7 +363,7 @@ fn row_command(tools: &Tools, row: &Row, root: &Path) -> Command {
     let args: Vec<String> = row
         .2
         .iter()
-        .map(|a| a.replace("{root}", &root_text))
+        .map(|&a| karo_project::text(a).replace("{root}", &root_text))
         .collect();
     let mut command = karo_os::kept_build::start(&tools.tree);
     command.args(&args).current_dir(root);

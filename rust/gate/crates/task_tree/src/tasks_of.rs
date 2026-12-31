@@ -7,7 +7,8 @@ use karo_queue::builder_queue::repairs::staged::MAIN_KEY;
 use karo_records::features::tasks;
 
 // `staging`'s ref.
-pub const STAGING: &str = "refs/heads/staging";
+pub static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 
 // The line of `task` in a feature's tasks, open or archived.
 pub fn task_line(all: &str, task: &str) -> Option<String> {
@@ -53,7 +54,7 @@ pub fn spec_of(
         .to_string_lossy()
         .into_owned();
     if staged {
-        return Ok((name, tasks::all_text_at(clone, STAGING, key)));
+        return Ok((name, tasks::all_text_at(clone, *STAGING, key)));
     }
     Ok((name, tasks::all_text(&dir).unwrap_or_default()))
 }

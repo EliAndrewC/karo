@@ -136,7 +136,7 @@ impl<'a> Reader<'a> {
     ) -> Vec<(String, Option<(String, String)>)> {
         let mut fixes = self.open_fixes(key);
         if staged && !fixes.is_empty() {
-            if let Some((_, rows)) = rows_at(self.common, key, STAGING) {
+            if let Some((_, rows)) = rows_at(self.common, key, *STAGING) {
                 let there = karo_check_rounds::checks::arbiter::open_fixes_in(&rows);
                 fixes.retain(|(t, _)| there.iter().any(|(x, _)| x == t));
             }
@@ -246,7 +246,7 @@ impl<'a> Reader<'a> {
         self.pending
             .entry(key.to_owned())
             .or_insert_with(|| {
-                [STAGING, DEVELOP]
+                [*STAGING, *DEVELOP]
                     .iter()
                     .filter_map(|at| rows_at(common, key, at))
                     .flat_map(|(_, rows)| {
@@ -290,7 +290,7 @@ impl<'a> Reader<'a> {
         self.landed
             .entry(key.to_owned())
             .or_insert_with(|| {
-                [DEVELOP, STAGING]
+                [*DEVELOP, *STAGING]
                     .iter()
                     .filter_map(|at| rows_at(common, key, at))
                     .flat_map(|(dir, rows)| carriers(&dir, &rows))

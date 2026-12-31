@@ -27,7 +27,7 @@ fn world(tag: &str, bare: bool) -> World {
 
 // `files` committed on `staging`'s tip with the decision's list written for them, as a hand-in commits it.
 fn listed(w: &World, subject: &str, files: &[(&str, &str)]) -> String {
-    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.tree, &["checkout", "-q", "--detach", *STAGING]);
     for (rel, text) in files {
         put(&w.tree, rel, text);
     }

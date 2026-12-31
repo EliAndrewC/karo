@@ -9,13 +9,15 @@ use std::path::Path;
 use super::{files_under, re, read, rel};
 
 // The directories whose `.md` files are checked, at every depth: the guidance and process pages, and the pool's notes.
-const TREES: &[&str] = &[
-    "docs",
-    karo_text::settings_dir::NEW,
-    karo_text::logs_dir::DIR,
-    "map-data",
-    "pool",
-];
+static TREES: karo_project::Kept<[&str; 5]> = karo_project::Kept::new(|| {
+    [
+        "docs",
+        karo_text::settings_dir::NEW,
+        karo_text::logs_dir::DIR,
+        karo_project::text("{folders.data}"),
+        karo_project::text("{folders.made}"),
+    ]
+});
 
 // A markdown link's target: what stands between `](` and the next `)`.
 const LINK: &str = r"\]\(([^)]*)\)";

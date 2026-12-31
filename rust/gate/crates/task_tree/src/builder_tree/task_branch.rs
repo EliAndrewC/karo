@@ -56,7 +56,7 @@ fn of_fixup(common: &Path, at: &str) -> Option<String> {
         .into_iter()
         .find(|r| r.at == at)
         .map_or_else(|| batch.replace('/', "-"), |r| r.id);
-    Some(format!("task/{id}"))
+    Some(format!("{}/{id}", karo_project::text("{branches.task}")))
 }
 
 // Detaches `tree` where it stands, its work kept, where its HEAD names a task branch, and returns that branch's full name for
@@ -70,7 +70,7 @@ pub(super) fn detached(tree: &Path) -> Option<String> {
     let on = head
         .trim()
         .strip_prefix("ref: ")
-        .filter(|r| r.starts_with(karo_lane_facts::ref_names::TASK_BRANCHES))?
+        .filter(|r| r.starts_with(*karo_lane_facts::ref_names::TASK_BRANCHES))?
         .to_owned();
     // HEAD alone is moved, off the branch and onto the commit it stands at: a checkout would look at every file to change none
     let at = text(&git(tree, &["rev-parse", "HEAD"]).1);

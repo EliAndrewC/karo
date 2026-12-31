@@ -83,7 +83,7 @@ fn waited(f: &Found, waits: &str) -> Result<Reply, String> {
     let from = work_base(f.common(), tree).unwrap_or_else(|| "HEAD".to_owned());
     let since = must(tree, &["merge-base", &from, "HEAD"])?;
     let (work, freed) = f.freed_to_wait(&since).map_err(|why| {
-        format!("STOPPED - the wait on {on} stands on {STAGING}, but the work could not be kept: {why}\nthe tree is still held with its work; run this again")
+        format!("STOPPED - the wait on {on} stands on {STAGING}, but the work could not be kept: {why}\nthe tree is still held with its work; run this again", STAGING = *STAGING)
     })?;
     // a stopped hand-in's scratch refs and files go with it: its work is in the kept commit
     kept_work::spent(f);
@@ -108,29 +108,40 @@ fn waited(f: &Found, waits: &str) -> Result<Reply, String> {
 fn written(f: &Found, waits: &str) -> Result<Result<(String, String), Reply>, String> {
     let tree = f.tree();
     for _ in 0..=HAND_IN_TRIES {
-        let Some(tip) = branches::tip(tree, STAGING)? else {
-            return Ok(Err(refused(&format!("{STAGING} does not exist"))));
+        let Some(tip) = branches::tip(tree, *STAGING)? else {
+            return Ok(Err(refused(&format!(
+                "{STAGING} does not exist",
+                STAGING = *STAGING
+            ))));
         };
         let w = match f.waits_on(waits, &tip) {
             Ok(w) => w,
             Err(why) => return Ok(Err(refused(&why))),
         };
         if w.files.is_empty() {
-            let said = format!("as {} on {STAGING} already said", w.said);
+            let said = format!(
+                "as {} on {STAGING} already said",
+                w.said,
+                STAGING = *STAGING
+            );
             return Ok(Ok((w.on, said)));
         }
         let sha = committed(tree, &tip, &w.files, &f.message())?;
         staged::between();
-        match branches::advance(tree, STAGING, &sha, &tip)? {
+        match branches::advance(tree, *STAGING, &sha, &tip)? {
             Swap::Moved => {
                 let short = sha.get(..10).unwrap_or(&sha);
-                let said = format!("written in {} as {short}, {STAGING} moved to it", w.said);
+                let said = format!(
+                    "written in {} as {short}, {STAGING} moved to it",
+                    w.said,
+                    STAGING = *STAGING
+                );
                 return Ok(Ok((w.on, said)));
             }
             Swap::Lost(_) => {}
         }
     }
-    Ok(Err(said(format!("builder-done: STOPPED - nothing done: the swap of {STAGING} was lost {} times running; the tree is still held with its work - run it again\n", HAND_IN_TRIES + 1), 1)))
+    Ok(Err(said(format!("builder-done: STOPPED - nothing done: the swap of {STAGING} was lost {} times running; the tree is still held with its work - run it again\n", HAND_IN_TRIES + 1, STAGING = *STAGING), 1)))
 }
 
 // The commit on `tip` that sets each of `files`, a path and its text, made without the tree's index, its files or its HEAD.

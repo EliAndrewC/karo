@@ -39,15 +39,15 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_its_edit_carried
     let (_dir, _root, tree) = world("base-archived");
     let base = commit_to(
         &tree,
-        DEVELOP,
+        *DEVELOP,
         &[(PLAN, &format!("# Plan\n\n{T1}{STUB}{T3}"))],
-        DEVELOP,
+        *DEVELOP,
     );
     git(&tree, &["update-ref", MAIN_REF, &base]);
     // develop: T2 filled and archived at its tick (its marker on T1's tail); T3 edited
     let develop = commit_to(
         &tree,
-        DEVELOP,
+        *DEVELOP,
         &[
             (
                 PLAN,
@@ -58,7 +58,7 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_its_edit_carried
             ),
             (DEV_PART, &part(FILLED)),
         ],
-        DEVELOP,
+        *DEVELOP,
     );
     // main: T2 filled the same way and its Approach amended since; T3 archived at main's own tick
     let amended = FILLED.replace("1. goal\n", "1. goal\n2. amended\n");
@@ -75,8 +75,8 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_its_edit_carried
         MAIN_REF,
     );
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let Ok(Based::Merged { resolved, .. }) = merged(&tree, DEVELOP) else {
-        panic!("{:?}", merged(&tree, DEVELOP));
+    let Ok(Based::Merged { resolved, .. }) = merged(&tree, *DEVELOP) else {
+        panic!("{:?}", merged(&tree, *DEVELOP));
     };
     assert!(resolved.iter().any(|r| r.starts_with(PLAN)), "{resolved:?}");
     // both archived sections out of the open plan, and `develop`'s marker kept, since a plan's markers are those of the side merged

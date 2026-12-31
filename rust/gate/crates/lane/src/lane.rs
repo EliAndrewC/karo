@@ -508,7 +508,7 @@ impl Reading {
         };
         let tips = Tips(asks.refs(&[
             REFS,
-            TASK_BRANCHES,
+            *TASK_BRANCHES,
             &tools,
             karo_project::text("refs/heads/{branches.develop}"),
             karo_project::text("refs/heads/{branches.staging}"),

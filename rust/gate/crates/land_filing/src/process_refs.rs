@@ -95,7 +95,7 @@ fn copy_in(aside: &Path, tree: &Path, rel: &str) -> Result<(), String> {
 // [`refreshed`] against `staging` in the clone `tree`, then `steps` - the by-ref filing of its HEAD - with the refreshed files' line first
 // in their reply.
 pub fn filed(tree: &Path, steps: impl FnOnce() -> Result<Reply, String>) -> Result<Reply, String> {
-    let refs = refreshed(tree, super::branches::STAGING, "by make file-staged")?;
+    let refs = refreshed(tree, *super::branches::STAGING, "by make file-staged")?;
     let mut reply = steps()?;
     if let Some(subject) = refs {
         let said = format!("file-staged: {subject}, committed on the clone's HEAD\n");
@@ -113,7 +113,7 @@ pub fn handed(tree: &Path, filing: &str) -> Result<(String, Option<String>), Str
     must(tree, &["checkout", "-q", "--detach", filing])?;
     let Some(subject) = refreshed(
         tree,
-        super::branches::STAGING,
+        *super::branches::STAGING,
         "by the develop handout's filing",
     )?
     else {

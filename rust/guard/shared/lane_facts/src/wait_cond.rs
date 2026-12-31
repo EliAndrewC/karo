@@ -55,7 +55,8 @@ impl Cond {
             Self::Landed { .. } | Self::Batch(_) => true,
             Self::Ref { name, .. } => {
                 let branch = name.split(['~', '^', '@']).next().unwrap_or_default();
-                branch.rsplit('/').next() == Some("main")
+                // NAMES MAIN: asks whether a wait is on it
+                branch.rsplit('/').next() == Some(karo_project::text("{branches.main}"))
             }
         }
     }

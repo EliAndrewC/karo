@@ -274,7 +274,7 @@ fn main_waits(common: &Path, d: &str, main: &str) -> Option<String> {
 fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> {
     let main = git(
         coordinator,
-        &["rev-parse", "-q", "--verify", branches::MAIN],
+        &["rev-parse", "-q", "--verify", *branches::MAIN],
     )
     .1;
     let main = main.trim();
@@ -282,7 +282,7 @@ fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> 
         let args = ["merge-tree", "--write-tree", "--no-messages", d, main];
         git(coordinator, &args).0 == Some(0)
     };
-    let staged = || holds(coordinator, branches::STAGING, main);
+    let staged = || holds(coordinator, *branches::STAGING, main);
     let held = main.is_empty() || holds(coordinator, d, main);
     // the reason is said, or the runner would stand still with nothing in the log to explain it
     in_flight(held, clean, staged, || taking(common)).then(|| format!("a taking of origin/{main} {} is in flight: develop {} does not hold it and does not merge clean with it - the batch forms once the correctness tier moves develop past it (468 T136, T150)", short(main), short(d), main = karo_project::text("{branches.main}")))
@@ -360,7 +360,7 @@ pub(super) fn step(
 ) -> Result<bool, String> {
     red::hand_ins_built_on(l.common)?;
     let coordinator = l.coordinator_tree();
-    let Some(d) = branches::tip(&coordinator, DEVELOP)? else {
+    let Some(d) = branches::tip(&coordinator, *DEVELOP)? else {
         return Ok(no_tip(hand_ins, asked));
     };
     let read = log::read(l.common);

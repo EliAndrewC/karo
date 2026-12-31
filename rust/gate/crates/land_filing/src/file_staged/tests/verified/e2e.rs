@@ -17,7 +17,7 @@ fn raced(tag: &str, hook: &str) -> (World, String, String) {
     put(&w.root, LEDGER, "# Ledger\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the ledger"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(
         &w.root,
         "specs/open/features/481-new/request.md",
@@ -75,7 +75,7 @@ fn an_unverified_replay_s_end_files_nothing_and_leaves_the_clone_as_it_stands() 
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), handed);
+    assert_eq!(w.rev(*STAGING), handed);
     assert_eq!(w.rev("HEAD"), head);
     let ledger = std::fs::read_to_string(w.root.join(LEDGER)).unwrap();
     assert_eq!(ledger, "# Ledger\n");
@@ -98,7 +98,7 @@ fn a_commit_made_on_the_replay_under_the_filing_files_nothing() {
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), handed);
+    assert_eq!(w.rev(*STAGING), handed);
     assert_eq!(w.rev("HEAD"), head);
 }
 
@@ -121,11 +121,11 @@ fn a_replay_that_lost_a_file_is_never_filed_and_the_next_filing_files_it() {
         "{}",
         said.stderr
     );
-    assert_eq!(w.rev(STAGING), handed);
+    assert_eq!(w.rev(*STAGING), handed);
     assert_eq!(w.rev("HEAD"), head);
     git(&w.root, &["config", "--unset", "core.hooksPath"]);
     let again = file_committed(&w.root, None);
     assert_eq!(again.code, 0, "{}", again.stderr);
-    let files = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    let files = git(&w.root, &["ls-tree", "-r", "--name-only", *STAGING]);
     assert!(files.lines().any(|f| f == "rust/filed.rs"), "{files}");
 }

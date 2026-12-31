@@ -30,7 +30,7 @@ fn world(tag: &str) -> (Told, PathBuf) {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let tip = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", STAGING, &tip]);
+    git(root, &["update-ref", *STAGING, &tip]);
     let common = root.join(".git");
     std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
     (dir, common)

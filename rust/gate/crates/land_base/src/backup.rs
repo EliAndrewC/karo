@@ -56,7 +56,12 @@ pub const LOCK: &str = "backup-push.lock";
 pub const LOCK_WAIT_S: f64 = 1.0;
 
 // The two branches by their short names, as `karo-gate backup-push` takes them.
-const BRANCHES: [&str; 2] = ["staging", "develop"];
+static BRANCHES: karo_project::Kept<[&str; 2]> = karo_project::Kept::new(|| {
+    [
+        karo_project::text("{branches.staging}"),
+        karo_project::text("{branches.develop}"),
+    ]
+});
 // git's askpass helper, the tree's own or the running build's, answering from `GITHUB_TOKEN` (`sync-with-main.sh`'s).
 const ASKPASS: &str = "scripts/git-askpass-token.sh";
 // The credential store the container's helper reads in a git directory (`builder_tree::credentials`'s file).
@@ -149,12 +154,12 @@ pub fn due(root: &Path, name: &str, now: u64) -> Result<Option<String>, String> 
 fn due_as(root: &Path, name: &str, now: u64, wait: Option<f64>) -> Result<Option<String>, String> {
     let branch = short_name(name);
     let full = format!("refs/heads/{branch}");
-    let (Some(at), Some(_)) = (tip(root, &full)?, tip(root, MAIN)?) else {
+    let (Some(at), Some(_)) = (tip(root, &full)?, tip(root, *MAIN)?) else {
         return Ok(None);
     };
     // one commit past the count bound settles it whatever the rest are, and `staging` stands thousands ahead of main
     let most = format!("-n{}", STAGE_BACKUP_COMMITS + 1);
-    let ahead = format!("{MAIN}..{full}");
+    let ahead = format!("{MAIN}..{full}", MAIN = *MAIN);
     let (rc, out) = git(root, &["log", &most, "--format=%ct", &ahead])?;
     if rc != 0 {
         return Ok(None);

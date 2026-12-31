@@ -37,6 +37,7 @@ translations = "translation-check"
 stage-times = "work-budget"
 
 [files]
+attempts-log = "research/source-attempts.jsonl"
 budget-table = "rust/gate/crates/trials/work-budget.json"
 claims-index = "docs/generated/claims-index.json"
 claims-pages = "docs/generated/claims-pages.json"

@@ -67,14 +67,14 @@ fn closed_since(tree: &Path, header: &str, since: u64) -> Option<String> {
             "log",
             "--diff-filter=A",
             "--format=%ct",
-            STAGING,
+            *STAGING,
             "--",
             &path,
         ];
         let added = git(tree, &log).unwrap_or_default();
         added.lines().filter_map(|l| l.parse::<u64>().ok()).min()
     };
-    let mut all = with_header(tree, STAGING, &closed, header).into_iter();
+    let mut all = with_header(tree, *STAGING, &closed, header).into_iter();
     all.find(|id| filed(id).is_some_and(|at| at >= since))
 }
 
@@ -111,8 +111,8 @@ fn named(tree: &Path, hook: &str) -> Option<String> {
         return None;
     }
     let dir = home(Kind::Standalone);
-    let found = git(tree, &["grep", "-F", "-e", hook, STAGING, "--", &dir])?;
-    let open = format!("{STAGING}:");
+    let found = git(tree, &["grep", "-F", "-e", hook, *STAGING, "--", &dir])?;
+    let open = format!("{STAGING}:", STAGING = *STAGING);
     let speed = |path: &str| {
         let text = git(tree, &["show", &format!("{open}{path}")]).unwrap_or_default();
         let mut head = text.lines().skip(1).take_while(|l| *l != "---");

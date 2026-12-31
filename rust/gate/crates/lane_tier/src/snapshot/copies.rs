@@ -47,7 +47,7 @@ pub(super) fn synced_by(
             break;
         };
         between();
-        match advance(tree, STAGING, &to, &s)? {
+        match advance(tree, *STAGING, &to, &s)? {
             Swap::Moved => return Ok(to),
             Swap::Lost(stands) => s = stands,
         }

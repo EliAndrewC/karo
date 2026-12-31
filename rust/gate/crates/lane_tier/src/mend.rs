@@ -99,7 +99,7 @@ fn mended(cwd: &Path, change: &str) -> Result<String, String> {
     let sha = git(cwd, &["rev-parse", "--verify", "-q", &commit])
         .ok_or_else(|| format!("{change} names no commit"))?;
     let sha = sha.trim().to_owned();
-    if git(cwd, &["merge-base", "--is-ancestor", &sha, STAGING]).is_none() {
+    if git(cwd, &["merge-base", "--is-ancestor", &sha, *STAGING]).is_none() {
         return Err(format!("{} is not on staging, so no batch can hold it: hand it in or file it first, then name its commit there", short(&sha)));
     }
     Ok(sha)
@@ -131,7 +131,7 @@ fn red_run<'a>(log: &'a [Value], id: &str) -> Option<&'a Value> {
 
 // The questions beside what is known of each, for the mend `commit` of `batches`.
 fn asked(cwd: &Path, log: &[Value], commit: &str, batches: &[String]) -> Result<String, String> {
-    let develop = branches::tip(cwd, DEVELOP)?.unwrap_or_default();
+    let develop = branches::tip(cwd, *DEVELOP)?.unwrap_or_default();
     let reds: Vec<String> = batches
         .iter()
         .filter_map(|b| red_run(log, b))

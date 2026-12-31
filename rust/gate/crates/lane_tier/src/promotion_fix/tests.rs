@@ -41,7 +41,7 @@ impl World {
         put(&root, SPEC, "# Y\n\n**Status**: Open\n");
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the start"]);
-        git(&root, &["update-ref", DEVELOP, "main"]);
+        git(&root, &["update-ref", *DEVELOP, "main"]);
         git(&root, &["update-ref", "refs/remotes/origin/main", "main"]);
         let common = root.join(".git");
         let tree = dir.join("b1");
@@ -51,11 +51,11 @@ impl World {
             common,
             tree,
         };
-        w.on(DEVELOP, STAGING, &[("w.rs", "red\n")]);
+        w.on(*DEVELOP, *STAGING, &[("w.rs", "red\n")]);
         let at = w.tree.to_string_lossy().into_owned();
         git(
             &w.root,
-            &["worktree", "add", "-q", "--detach", &at, STAGING],
+            &["worktree", "add", "-q", "--detach", &at, *STAGING],
         );
         w.entry(WHY_PROMOTION);
         w.hold("r9");
@@ -84,7 +84,7 @@ impl World {
     }
 
     fn develop_takes(&self, rel: &str, text: &str) -> String {
-        self.on(DEVELOP, DEVELOP, &[(rel, text)])
+        self.on(*DEVELOP, *DEVELOP, &[(rel, text)])
     }
 
     // The entry r9 filed, its `why`.
@@ -154,7 +154,7 @@ impl World {
     fn stopped(&self, r: &Reply, (code, words): (i32, &str), d: &str) {
         assert_eq!(r.code, code, "{}{}", r.stdout, r.stderr);
         assert!(r.stderr.contains(words), "{}", r.stderr);
-        assert_eq!(self.tip(DEVELOP), d);
+        assert_eq!(self.tip(*DEVELOP), d);
         assert!(lines(&self.common).is_empty());
     }
 }
@@ -168,21 +168,22 @@ fn rounds(rounds: usize) -> Vec<String> {
 }
 
 // Would catch a fixed tree sent through a second promotion, a move no reader of the lane's log sees, and one made twice.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn a_green_tree_is_committed_and_develop_moved_to_it_once_with_no_snapshot() {
     let w = World::new("promotion-fix");
-    let (before, staging) = (w.tip(DEVELOP), w.tip(STAGING));
+    let (before, staging) = (w.tip(*DEVELOP), w.tip(*STAGING));
     put(&w.tree, "w.rs", "mended\n");
     // a lint red is told and holds nothing, as at a promotion
     let lint = |t: &str| i32::from(t == "lint-changed");
     let (r, did) = w.run(&w.tree, ("the red mended\n\nwhat was wrong", ""), &lint);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(did, rounds(1));
-    let to = w.tip(DEVELOP);
-    assert_eq!(w.holds(DEVELOP, "w.rs"), "mended");
+    let to = w.tip(*DEVELOP);
+    assert_eq!(w.holds(*DEVELOP, "w.rs"), "mended");
     assert_eq!(git(&w.root, &["rev-parse", &format!("{to}^")]), staging);
     // fails with: staging holds it, with nothing more to promote
-    assert_eq!(w.tip(STAGING), to);
+    assert_eq!(w.tip(*STAGING), to);
     let said = git(&w.root, &["log", "-1", "--format=%B", &to]);
     let held = said.starts_with("the red mended\n\nwhat was wrong");
     assert!(held, "{said}");
@@ -201,14 +202,14 @@ fn a_green_tree_is_committed_and_develop_moved_to_it_once_with_no_snapshot() {
     drop(own);
     let (r, did) = w.green();
     // the repair is answered and the tree free, so the command is refused there
-    assert_eq!((r.code, did.len(), w.tip(DEVELOP)), (2, 0, to));
+    assert_eq!((r.code, did.len(), w.tip(*DEVELOP)), (2, 0, to));
 }
 
 // Would catch a red let through, a red named alone where two stand, and a tree whose committed work a second run refuses.
 #[test]
 fn a_red_moves_nothing_and_names_every_red_and_the_next_run_goes_on_from_it() {
     let w = World::new("promotion-fix-red");
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     put(&w.tree, "w.rs", "half\n");
     let (r, did) = w.run(&w.tree, ("half", ""), &|_| 2);
     w.stopped(
@@ -221,14 +222,14 @@ fn a_red_moves_nothing_and_names_every_red_and_the_next_run_goes_on_from_it() {
     // nothing changed since: the commit made is the one checked
     let at = git(&w.tree, &["rev-parse", "HEAD"]);
     let (r, _) = w.green();
-    assert_eq!((r.code, w.tip(DEVELOP)), (0, at));
+    assert_eq!((r.code, w.tip(*DEVELOP)), (0, at));
 }
 
 // Would catch a tree that carries onto `develop` what a promotion is held for.
 #[test]
 fn a_doubled_task_id_and_a_closing_feature_are_refused_with_every_check_green() {
     let w = World::new("promotion-fix-held");
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     let task = "---\nid: F448.T126\ntitle: b\ntype: Lane\n---\n\nWhy.\n";
     put(
         &w.tree,
@@ -265,14 +266,20 @@ fn documents_develop_took_are_merged_unchecked_and_code_is_checked_again() {
     let filed = w.develop_takes(FILED, "filed\n");
     let (r, did) = w.green();
     assert_eq!((r.code, did), (0, rounds(1)), "{}", r.stderr);
-    assert_eq!(git(&w.root, &["rev-parse", &format!("{DEVELOP}^2")]), filed);
-    assert_eq!(w.holds(DEVELOP, FILED), "filed");
+    assert_eq!(
+        git(
+            &w.root,
+            &["rev-parse", &format!("{DEVELOP}^2", DEVELOP = *DEVELOP)]
+        ),
+        filed
+    );
+    assert_eq!(w.holds(*DEVELOP, FILED), "filed");
     let w = World::new("promotion-fix-code");
     w.develop_takes("c.rs", "code\n");
     let (r, did) = w.green();
     assert_eq!((r.code, did), (0, rounds(2)), "{}", r.stderr);
     assert_eq!(
-        (w.holds(DEVELOP, "c.rs"), w.holds(DEVELOP, "w.rs")),
+        (w.holds(*DEVELOP, "c.rs"), w.holds(*DEVELOP, "w.rs")),
         ("code".into(), "red".into())
     );
 }
@@ -297,51 +304,58 @@ fn a_conflict_with_develop_is_left_in_the_tree_and_its_resolution_checked() {
     git(&w.tree, &["add", "a.rs"]);
     let (r, did) = w.green();
     assert_eq!((r.code, did), (0, rounds(1)), "{}", r.stderr);
-    assert_eq!(git(&w.root, &["rev-parse", &format!("{DEVELOP}^2")]), d);
-    assert_eq!(w.holds(DEVELOP, "a.rs"), "one\nmine and theirs\nthree");
+    assert_eq!(
+        git(
+            &w.root,
+            &["rev-parse", &format!("{DEVELOP}^2", DEVELOP = *DEVELOP)]
+        ),
+        d
+    );
+    assert_eq!(w.holds(*DEVELOP, "a.rs"), "one\nmine and theirs\nthree");
 }
 
 // Would catch the last step never asked, or the checks and the move made a second time for its conflict.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn a_conflict_on_the_way_back_into_staging_is_finished_by_the_same_command_with_no_check() {
     let w = World::new("promotion-fix-back");
     put(&w.tree, "w.rs", "mended\n");
-    w.on(STAGING, STAGING, &[("w.rs", "newer\n")]);
+    w.on(*STAGING, *STAGING, &[("w.rs", "newer\n")]);
     let (r, did) = w.green();
     assert_eq!((r.code, did), (4, rounds(1)), "{}", r.stderr);
     assert!(r.stdout.contains("develop is moved to"), "{}", r.stdout);
-    let to = w.tip(DEVELOP);
-    assert_eq!(w.holds(DEVELOP, "w.rs"), "mended");
+    let to = w.tip(*DEVELOP);
+    assert_eq!(w.holds(*DEVELOP, "w.rs"), "mended");
     put(&w.tree, "w.rs", "mended and newer\n");
     git(&w.tree, &["add", "w.rs"]);
     let (r, did) = w.green();
     assert_eq!((r.code, did.len()), (0, 0), "{}", r.stderr);
-    assert_eq!(w.tip(DEVELOP), to);
-    assert_eq!(w.holds(STAGING, "w.rs"), "mended and newer");
+    assert_eq!(w.tip(*DEVELOP), to);
+    assert_eq!(w.holds(*STAGING, "w.rs"), "mended and newer");
 }
 
 // Would catch a filing that wins the swap undone by the move, and a command that never ends beside a busy `develop`.
 #[test]
 fn a_lost_swap_is_made_again_over_what_won_it_and_given_up_after_the_tries() {
     let w = World::new("promotion-fix-swap");
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     let filed = w.develop_takes(FILED, "filed\n");
-    git(&w.root, &["update-ref", DEVELOP, &d]);
-    rival(DEVELOP, [&d, &filed], 1);
+    git(&w.root, &["update-ref", *DEVELOP, &d]);
+    rival(*DEVELOP, [&d, &filed], 1);
     let (r, did) = w.green();
     karo_os::spawn::answering(None);
     assert_eq!((r.code, did), (0, rounds(1)), "{}", r.stderr);
     assert_eq!(
-        (w.holds(DEVELOP, FILED), w.holds(DEVELOP, "w.rs")),
+        (w.holds(*DEVELOP, FILED), w.holds(*DEVELOP, "w.rs")),
         ("filed".into(), "red".into())
     );
     // `develop` goes between two filings for as long as it is asked
     let w = World::new("promotion-fix-swaps");
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     let one = w.develop_takes(FILED, "one\n");
-    git(&w.root, &["update-ref", DEVELOP, &d]);
+    git(&w.root, &["update-ref", *DEVELOP, &d]);
     let other = w.develop_takes("specs/open/features/9-x/more.md", "other\n");
-    rival(DEVELOP, [&one, &other], usize::MAX);
+    rival(*DEVELOP, [&one, &other], usize::MAX);
     let (r, did) = w.green();
     karo_os::spawn::answering(None);
     assert_eq!((r.code, did.len()), (1, ALL.len()), "{}", r.stderr);
@@ -353,7 +367,7 @@ fn a_lost_swap_is_made_again_over_what_won_it_and_given_up_after_the_tries() {
 #[test]
 fn any_other_tree_is_refused_and_so_is_a_run_with_no_words() {
     let w = World::new("promotion-fix-other");
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     let none = |r: &(Reply, Vec<String>), words: &str| {
         w.stopped(&r.0, (2, words), &d);
         assert!(r.1.is_empty(), "{:?}", r.1);
@@ -385,7 +399,7 @@ fn any_other_tree_is_refused_and_so_is_a_run_with_no_words() {
 #[test]
 fn an_edit_of_a_guard_file_owes_its_reason_and_a_revert_in_progress_is_committed() {
     let w = World::new("promotion-fix-guard");
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     let hook = "Makefile";
     put(&w.tree, hook, "all: ;\n");
     let (r, _) = w.green();
@@ -397,7 +411,7 @@ fn an_edit_of_a_guard_file_owes_its_reason_and_a_revert_in_progress_is_committed
     std::fs::write(dir.join("REVERT_HEAD"), format!("{d}\n")).unwrap();
     let (r, _) = w.run(&w.tree, ("m", "a hook the mend needs"), &|_| 0);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let said = git(&w.root, &["log", "-1", "--format=%B", DEVELOP]);
+    let said = git(&w.root, &["log", "-1", "--format=%B", *DEVELOP]);
     let held = said.contains("GUARD_EDIT_OK: a hook the mend needs");
     assert!(held, "{said}");
     assert!(!dir.join("REVERT_HEAD").exists());
@@ -406,7 +420,7 @@ fn an_edit_of_a_guard_file_owes_its_reason_and_a_revert_in_progress_is_committed
 #[test]
 fn a_branch_that_is_not_there_is_named() {
     let w = World::new("promotion-fix-refs");
-    git(&w.root, &["update-ref", "-d", DEVELOP]);
+    git(&w.root, &["update-ref", "-d", *DEVELOP]);
     let (r, _) = w.green();
     assert_eq!(r.code, 1);
     assert!(r.stderr.contains("names no commit"), "{}", r.stderr);
@@ -431,7 +445,7 @@ fn a_repair_s_check_asks_nothing_of_a_newer_staging() {
 #[test]
 fn a_command_killed_after_the_swap_is_finished_by_the_next_run_with_no_check() {
     let w = World::new("promotion-fix-killed");
-    let (d, to) = (w.tip(DEVELOP), w.tip(STAGING));
+    let (d, to) = (w.tip(*DEVELOP), w.tip(*STAGING));
     let dir = PathBuf::from(git(&w.tree, &["rev-parse", "--absolute-git-dir"]));
     let kept = |repair: &str| {
         let run = json!({"id": "check-7", "repair": repair, "snapshot": to, "from": d, "code": 0, "minutes": 2.0,
@@ -444,7 +458,7 @@ fn a_command_killed_after_the_swap_is_finished_by_the_next_run_with_no_check() {
     w.stopped(&r, (1, "red in "), &d);
     assert_eq!(did, ALL);
     // killed after it; a filing has moved `develop` on since
-    git(&w.root, &["update-ref", DEVELOP, &to]);
+    git(&w.root, &["update-ref", *DEVELOP, &to]);
     w.develop_takes(FILED, "filed\n");
     let (r, did) = w.green();
     assert_eq!((r.code, did), (0, rounds(0)), "{}", r.stderr);
@@ -457,7 +471,7 @@ fn a_command_killed_after_the_swap_is_finished_by_the_next_run_with_no_check() {
     // another repair's is not this one's move
     let w = World::new("promotion-fix-killed-other");
     let dir = PathBuf::from(git(&w.tree, &["rev-parse", "--absolute-git-dir"]));
-    let run = json!({"repair": "r8", "snapshot": w.tip(DEVELOP)});
+    let run = json!({"repair": "r8", "snapshot": w.tip(*DEVELOP)});
     std::fs::write(dir.join(super::MOVE), run.to_string()).unwrap();
     let (r, did) = w.green();
     assert_eq!((r.code, did), (0, rounds(1)), "{}", r.stderr);
@@ -468,8 +482,8 @@ fn a_command_killed_after_the_swap_is_finished_by_the_next_run_with_no_check() {
 #[test]
 fn an_eject_still_reverting_what_develop_holds_is_refused_with_every_check_green() {
     let w = World::new("promotion-fix-reverts");
-    let handed = w.on(STAGING, STAGING, &[("f.rs", "fixed\n")]);
-    git(&w.root, &["update-ref", DEVELOP, &handed]);
+    let handed = w.on(*STAGING, *STAGING, &[("f.rs", "fixed\n")]);
+    git(&w.root, &["update-ref", *DEVELOP, &handed]);
     git(&w.tree, &["checkout", "-q", "--detach", &handed]);
     git(&w.tree, &["rm", "-q", "f.rs"]);
     let short = &handed[..10];
@@ -482,7 +496,7 @@ fn an_eject_still_reverting_what_develop_holds_is_refused_with_every_check_green
     // put back as `develop` has it, the way on the decision names
     put(&w.tree, "f.rs", "fixed\n");
     let (r, _) = w.green();
-    assert_eq!((r.code, w.holds(DEVELOP, "f.rs")), (0, "fixed".into()));
+    assert_eq!((r.code, w.holds(*DEVELOP, "f.rs")), (0, "fixed".into()));
 }
 
 // Would catch a changed refusal put onto `develop` with its decision unanswered, a refusal that names the wrong command, and the
@@ -491,7 +505,7 @@ fn an_eject_still_reverting_what_develop_holds_is_refused_with_every_check_green
 #[test]
 fn a_changed_refusal_is_committed_only_with_its_decision_answered_for() {
     let w = World::new("promotion-fix-rule");
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     put(
         &w.tree,
         "docs/process/NEW_RULE/CLAUDE.md",
@@ -533,7 +547,7 @@ fn a_merge_is_asked_what_neither_parent_holds() {
         "PROCESS"
     );
     let side = w.on(
-        DEVELOP,
+        *DEVELOP,
         "refs/heads/other",
         &[rule, why, ("rust/gate/theirs.rs", &theirs)],
     );
@@ -543,7 +557,7 @@ fn a_merge_is_asked_what_neither_parent_holds() {
         "rust/gate/ours.rs",
         &theirs.replace("fn g", "fn ours").replace("(2)", "(3)"),
     );
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     let (r, _) = w.green();
     w.stopped(&r, (2, "rust/gate/ours.rs:3 (`ours`)"), &d);
     assert!(!r.stderr.contains("theirs.rs"), "{}", r.stderr);

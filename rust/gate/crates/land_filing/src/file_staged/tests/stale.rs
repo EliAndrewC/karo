@@ -17,7 +17,7 @@ fn world(tag: &str) -> World {
     put(&w.root, NOTE, TASK);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the first note"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(&w.root, NOTE, &noted());
     put(&w.root, NEW, &TASK.replace("S5", "S6"));
     git(&w.root, &["add", "-A"]);
@@ -46,7 +46,7 @@ fn an_index_left_at_an_earlier_commit_s_copy_stops_no_filing() {
     index_left_behind(&w);
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev(*STAGING), w.rev("HEAD"));
     assert_eq!(std::fs::read_to_string(w.root.join(NOTE)).unwrap(), noted());
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }

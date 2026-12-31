@@ -800,3 +800,17 @@ fn a_row_of_the_project_s_own_work_is_owed_where_the_project_lists_it() {
     list("checks", "entry-headings = 3\n");
     assert_eq!(owed().len(), 5);
 }
+
+// Would catch the stamp asked of a branch named by the form in the table, which git has not, so that every push is refused.
+#[test]
+fn a_row_s_command_holds_the_project_s_branch_and_the_clone() {
+    let root = Path::new("/c");
+    let said = |name: &str| {
+        let row = CHECKS.iter().find(|r| r.0 == name).unwrap();
+        let command = super::row_command(&tools(root, false), row, root);
+        let args = command.get_args().map(|a| a.to_string_lossy().into_owned());
+        args.collect::<Vec<_>>().join(" ")
+    };
+    assert!(said("gate-stamp").ends_with("stamp --check origin/main"));
+    assert!(said("file-scale").ends_with("check file-scale /c"));
+}

@@ -36,7 +36,7 @@ fn clean(tree: &Path) -> bool {
     let on =
         |branch: &str| git(tree, &["merge-base", "--is-ancestor", "HEAD", branch]).0 == Some(0);
     let (code, changed) = git(tree, &["status", "--porcelain"]);
-    code == Some(0) && changed.is_empty() && (on(STAGING) || on(DEVELOP))
+    code == Some(0) && changed.is_empty() && (on(*STAGING) || on(*DEVELOP))
 }
 
 // The trees of `trees` this rule drops, the longest idle first (the module's doc).

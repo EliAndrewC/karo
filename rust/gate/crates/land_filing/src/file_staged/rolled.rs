@@ -228,7 +228,7 @@ impl Roll {
 // A file with an uncommitted edit is the session's and is left as it stands. Where the copy its commits carry is past the bar, the filing
 // is refused (the inner error), since it would file that copy whole.
 pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
-    let range = format!("{}...HEAD", super::super::branches::STAGING);
+    let range = format!("{}...HEAD", *super::super::branches::STAGING);
     let changed = super::must(tree, &["diff", "--name-only", "--no-renames", &range])?;
     // asked once for the whole of `specs/`, and of a feature's own files only where something there is uncommitted
     let clean = super::must(tree, &["status", "--porcelain", "--", "specs"])?.is_empty();
@@ -258,7 +258,7 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
                 // past the bar it cannot be rolled over under the edit, and filed it would stand whole on `staging`: refused
                 let (_, bytes) = git(tree, &["cat-file", "-s", &format!("HEAD:{at}")])?;
                 if bytes.trim().parse::<usize>().unwrap_or(0) > archive::MD_BOUND {
-                    return Ok(Err(format!("refused - {} unmoved: {at} stands past the {}-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit, so it cannot be rolled over here (477 T411) - commit the edit by make file-staged MSG=\"<subject>\", which rolls it over with it, or set the edit aside, then run it again", super::super::branches::STAGING, archive::MD_BOUND)));
+                    return Ok(Err(format!("refused - {} unmoved: {at} stands past the {}-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit, so it cannot be rolled over here (477 T411) - commit the edit by make file-staged MSG=\"<subject>\", which rolls it over with it, or set the edit aside, then run it again", *super::super::branches::STAGING, archive::MD_BOUND)));
                 }
                 continue;
             }

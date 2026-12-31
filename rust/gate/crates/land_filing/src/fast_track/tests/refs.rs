@@ -41,7 +41,7 @@ fn ident(root: &Path) -> String {
         (WHY, why.as_str()),
     ];
     let at = listed(root, "HEAD", &files, &[]);
-    for r in [STAGING, DEVELOP] {
+    for r in [*STAGING, *DEVELOP] {
         git(root, &["update-ref", r, &at]);
     }
     at
@@ -63,12 +63,12 @@ fn develop_s_list_is_written_from_its_own_tree_for_a_file_added() {
     let cites = [(CITER, "// HELD_RULE\n")];
     let tip = listed(&root, &start, &cites, &[]);
     let to = listed(&root, &tip, &[(SAID, "his words\n")], &[]);
-    git(&root, &["update-ref", STAGING, &to]);
+    git(&root, &["update-ref", *STAGING, &to]);
     let track = filed(&root, &tip, &to).unwrap();
     assert!(matches!(track, Track::Moved { .. }), "{track:?}");
-    let held = stands(&root, DEVELOP);
+    let held = stands(&root, *DEVELOP);
     assert!(held.contains(SAID) && !held.contains(CITER), "{held}");
-    let held = stands(&root, STAGING);
+    let held = stands(&root, *STAGING);
     assert!(held.contains(SAID) && held.contains(CITER), "{held}");
 }
 
@@ -81,13 +81,13 @@ fn a_promotion_over_a_filing_that_moved_develop_s_list_writes_the_merged_tree_s(
     let both = format!("His words: {SAID}.\n\nAnd {CITER}.\n");
     let green = listed(&root, &start, &[(CITER, "fn x() {}\n"), (WHY, &both)], &[]);
     let f = listed(&root, &start, &[(SAID, "his words\n")], &[]);
-    git(&root, &["update-ref", STAGING, &green]);
-    git(&root, &["update-ref", DEVELOP, &f]);
+    git(&root, &["update-ref", *STAGING, &green]);
+    git(&root, &["update-ref", *DEVELOP, &f]);
     let to = promote(&root, &green, &start, &f).unwrap().unwrap();
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), to);
     let held = stands(&root, &to);
     assert!(held.contains(SAID) && held.contains(CITER), "{held}");
-    assert_eq!(stands(&root, STAGING), held);
+    assert_eq!(stands(&root, *STAGING), held);
 }
 
 #[test]
@@ -118,7 +118,7 @@ fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
     put(&root, "specs/open/features/451-x/spec.md", spec);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the ident"]);
-    for r in [STAGING, DEVELOP] {
+    for r in [*STAGING, *DEVELOP] {
         git(&root, &["update-ref", r, "HEAD"]);
     }
     let text = task("F451.T10").replace("filed", "HELD_RULE fix round 1 of T9");
@@ -131,21 +131,27 @@ fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
         "{out}"
     );
     assert!(out.contains("put onto develop at once"), "{out}");
-    let tasks = git(&root, &["show", &format!("{DEVELOP}:{said_in}")]);
+    let tasks = git(
+        &root,
+        &["show", &format!("{DEVELOP}:{said_in}", DEVELOP = *DEVELOP)],
+    );
     assert!(tasks.contains("HELD_RULE fix round"), "{tasks}");
     // staging holds the refs the filing wrote, and develop those written from its own tree
-    let on_staging = git(&root, &["show", &format!("{STAGING}:{REFS}")]);
+    let on_staging = git(
+        &root,
+        &["show", &format!("{STAGING}:{REFS}", STAGING = *STAGING)],
+    );
     assert!(on_staging.contains(said_in), "{on_staging}");
-    assert!(stands(&root, DEVELOP).contains(said_in));
+    assert!(stands(&root, *DEVELOP).contains(said_in));
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
 fn the_refs_left_on_staging_never_stop_the_lay_and_code_beside_them_still_waits() {
     let (_d, root) = tiers("fast-track-refs-left");
-    let start = git(&root, &["rev-parse", STAGING]);
+    let start = git(&root, &["rev-parse", *STAGING]);
     let d = on(&root, &start, &[(REFS, "{\"at\": \"develop\"}\n")]);
-    git(&root, &["update-ref", DEVELOP, &d]);
+    git(&root, &["update-ref", *DEVELOP, &d]);
     // a hand-in on staging regenerated the ident's refs, and the filing regenerates them again: a conflict, were they laid
     let hand_in = [
         ("rust/x.rs", "fn x() {}\n"),
@@ -158,20 +164,20 @@ fn the_refs_left_on_staging_never_stop_the_lay_and_code_beside_them_still_waits(
     ];
     let filing = filing.each_ref().map(|(p, t)| (*p, t.as_str()));
     let to = on(&root, &tip, &filing);
-    git(&root, &["update-ref", STAGING, &to]);
+    git(&root, &["update-ref", *STAGING, &to]);
     let track = filed(&root, &tip, &to).unwrap();
     assert!(matches!(track, Track::Moved { .. }), "{track:?}");
     let at = |r: &str, p: &str| git(&root, &["show", &format!("{r}:{p}")]);
-    assert!(at(DEVELOP, SAID).contains("filed"));
-    assert_eq!(at(DEVELOP, REFS), "{\"at\": \"develop\"}");
-    assert_eq!(at(STAGING, REFS), "{\"at\": \"filing\"}");
+    assert!(at(*DEVELOP, SAID).contains("filed"));
+    assert_eq!(at(*DEVELOP, REFS), "{\"at\": \"develop\"}");
+    assert_eq!(at(*STAGING, REFS), "{\"at\": \"filing\"}");
     // an ident's own text, and a file of another name or depth, is no regenerated refs: the filing waits, naming it
     for other in [
         "docs/process/HELD_RULE/why.md",
         "docs/process/HELD_RULE/more/refs.json",
         "docs/process/refs.json",
     ] {
-        let tip = git(&root, &["rev-parse", STAGING]);
+        let tip = git(&root, &["rev-parse", *STAGING]);
         let files = [(REFS, "{}\n"), (other, "x\n")];
         let to = on(&root, &tip, &files);
         let said = filed(&root, &tip, &to).unwrap().said();
@@ -181,7 +187,7 @@ fn the_refs_left_on_staging_never_stop_the_lay_and_code_beside_them_still_waits(
         );
     }
     // the refs alone: nothing for develop to take
-    let tip = git(&root, &["rev-parse", STAGING]);
+    let tip = git(&root, &["rev-parse", *STAGING]);
     let to = on(&root, &tip, &[(REFS, "{\"at\": \"again\"}\n")]);
     assert_eq!(filed(&root, &tip, &to).unwrap(), Track::Silent);
 }

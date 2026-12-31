@@ -30,7 +30,8 @@ use super::build_on::holds_one;
 use super::{dones, held_by, Done};
 
 // The branch a staged hand-in moves: the land crate's `branches::STAGING`, which this crate cannot name because land builds on it.
-pub(super) const STAGING: &str = "refs/heads/staging";
+pub(super) static STAGING: karo_project::Kept<&str> =
+    karo_project::Kept::new(|| karo_project::text("refs/heads/{branches.staging}"));
 // The kind a build half's brief names.
 pub const BUILD_HALF: &str = "build-half";
 
@@ -130,7 +131,7 @@ fn ended(common: Option<&Path>, id: &str) -> Option<String> {
 // leaves out. Empty where there are none, or where `staging` does not exist.
 #[must_use]
 pub fn off_staging(clone: &Path) -> String {
-    let at = super::git(clone, &["rev-parse", "-q", "--verify", STAGING]).1;
+    let at = super::git(clone, &["rev-parse", "-q", "--verify", *STAGING]).1;
     if at.trim().is_empty() {
         return String::new();
     }
@@ -146,15 +147,22 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
         Err(why) => return format!("builder-done: {why}\n"),
     };
     let shas: Vec<String> = all.iter().map(|d| d.sha.clone()).collect();
-    let mut held = held_by(clone, STAGING, &shas);
-    held.extend(held_by(clone, "origin/main", &shas));
+    let mut held = held_by(clone, *STAGING, &shas);
+    held.extend(held_by(
+        clone,
+        karo_project::text("origin/{branches.main}"),
+        &shas,
+    ));
     // a fix-up that the lane's end carried under a subject of its own is held by that copy
     let rest: Vec<String> = shas
         .iter()
         .filter(|s| !held.contains(*s))
         .cloned()
         .collect();
-    for rev in [STAGING, "refs/remotes/origin/main"] {
+    for rev in [
+        *STAGING,
+        karo_project::text("refs/remotes/origin/{branches.main}"),
+    ] {
         held.extend(karo_gate_task_base::carried::copies(clone, rev, &rest).into_keys());
     }
     // one line a ref: `dones` gives one `Done` for each task a task branch stands for
@@ -223,7 +231,10 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
 
 // The check's first line, for `n` refs.
 fn head(n: usize) -> String {
-    format!("builder-done: {n} done commit(s) {STAGING} does not hold:\n")
+    format!(
+        "builder-done: {n} done commit(s) {STAGING} does not hold:\n",
+        STAGING = *STAGING
+    )
 }
 
 // The first task the ref `d` stands for (`all`'s under its name) whose box is open on `staging`, as `<feature> <task>`; none where
@@ -249,14 +260,20 @@ fn kept_for(
 
 // The open tasks of the feature `f` as `staging` holds them; empty where it holds no such feature.
 fn open_of(clone: &Path, f: &str) -> String {
-    let Some(home) = karo_gate_task_base::feature_path_at(clone, STAGING, f) else {
+    let Some(home) = karo_gate_task_base::feature_path_at(clone, *STAGING, f) else {
         return String::new();
     };
     let show = |rel: &str| {
-        let (ok, text, _) = super::git(clone, &["show", &format!("{STAGING}:{home}/{rel}")]);
+        let (ok, text, _) = super::git(
+            clone,
+            &[
+                "show",
+                &format!("{STAGING}:{home}/{rel}", STAGING = *STAGING),
+            ],
+        );
         ok.then_some(text)
     };
-    karo_records::features::task_view::open_tasks_at(&show, clone, STAGING, &home)
+    karo_records::features::task_view::open_tasks_at(&show, clone, *STAGING, &home)
 }
 
 // Every commit that the refs asked of reach and neither `staging` nor `origin/main` does, each with its parents, by one question of git for
@@ -269,7 +286,10 @@ impl Ahead {
         let mut args = vec!["rev-list", "--parents"];
         args.extend(off.iter().map(|d| d.sha.as_str()));
         args.push("--not");
-        for rev in [STAGING, "refs/remotes/origin/main"] {
+        for rev in [
+            *STAGING,
+            karo_project::text("refs/remotes/origin/{branches.main}"),
+        ] {
             if super::git(clone, &["rev-parse", "-q", "--verify", rev]).0 {
                 args.push(rev);
             }

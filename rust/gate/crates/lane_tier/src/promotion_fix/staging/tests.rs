@@ -46,12 +46,12 @@ impl World {
     fn new(tag: &str) -> Self {
         let (dir, root) = held::repo(tag);
         let base = git(&root, &["rev-parse", "HEAD"]);
-        git(&root, &["update-ref", STAGING, &base]);
+        git(&root, &["update-ref", *STAGING, &base]);
         let tree = dir.join("r1");
         let at = tree.to_string_lossy();
         git(&root, &["worktree", "add", "-q", "--detach", &at]);
         let fix = commit(&tree, &[(LIB, FIXED)]);
-        git(&root, &["update-ref", DEVELOP, &fix]);
+        git(&root, &["update-ref", *DEVELOP, &fix]);
         let common = root.join(".git");
         let holder = builder_pool::Tree {
             tree: tree.clone(),
@@ -86,9 +86,9 @@ impl World {
 
     // `files` handed in on `staging` meanwhile: its tip.
     fn hand_in(&self, files: &[(&str, &str)]) -> String {
-        git(&self.root, &["checkout", "-q", "--detach", STAGING]);
+        git(&self.root, &["checkout", "-q", "--detach", *STAGING]);
         let to = commit(&self.root, files);
-        git(&self.root, &["update-ref", STAGING, &to]);
+        git(&self.root, &["update-ref", *STAGING, &to]);
         to
     }
 
@@ -107,11 +107,14 @@ impl World {
     }
 
     fn parents(&self) -> String {
-        git(&self.root, &["log", "-1", "--format=%P", STAGING])
+        git(&self.root, &["log", "-1", "--format=%P", *STAGING])
     }
 
     fn staged(&self, file: &str) -> String {
-        git(&self.root, &["show", &format!("{STAGING}:{file}")])
+        git(
+            &self.root,
+            &["show", &format!("{STAGING}:{file}", STAGING = *STAGING)],
+        )
     }
 
     // The commits of the log's `done` lines, each of which answers r1.
@@ -151,10 +154,10 @@ impl World {
     fn answered(&self, said: &Reply) {
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
         assert!(!self.open());
-        assert_eq!(self.tip(DEVELOP), self.fix);
+        assert_eq!(self.tip(*DEVELOP), self.fix);
         git(
             &self.root,
-            &["merge-base", "--is-ancestor", DEVELOP, STAGING],
+            &["merge-base", "--is-ancestor", *DEVELOP, *STAGING],
         );
     }
 
@@ -168,7 +171,7 @@ impl World {
         has(&said.stderr, LIB);
         has(&said.stderr, "make promotion-fix MSG='the red mended'");
         assert!(w.open());
-        assert_eq!(w.tip(STAGING), tip);
+        assert_eq!(w.tip(*STAGING), tip);
         (w, tip)
     }
 
@@ -186,7 +189,7 @@ fn where_nothing_landed_meanwhile_staging_is_moved_to_develop_itself() {
     let w = World::new("promotion-fix-even");
     let said = w.run();
     w.answered(&said);
-    assert_eq!(w.tip(STAGING), w.fix);
+    assert_eq!(w.tip(*STAGING), w.fix);
     assert_eq!(w.done(), [w.fix.as_str()]);
     has(&said.stdout, "promotion-fix: staging holds develop's ");
     has(&said.stdout, "develop stands there and staging holds it");
@@ -219,8 +222,8 @@ fn a_conflict_is_the_builder_s_and_the_same_command_ends_it() {
     w.answered(&w.run());
     assert_eq!(w.parents(), format!("{tip} {}", w.fix));
     assert_eq!(w.staged(LIB), "fn meanwhile() {}\nfn fixed() {}");
-    assert_eq!(w.done(), [w.tip(STAGING), w.fix.clone()]);
-    let subject = git(&w.root, &["log", "-1", "--format=%s", STAGING]);
+    assert_eq!(w.done(), [w.tip(*STAGING), w.fix.clone()]);
+    let subject = git(&w.root, &["log", "-1", "--format=%s", *STAGING]);
     has(&subject, "take develop: the fixed promotion ");
     has(&subject, ", its conflict resolved");
 }
@@ -266,6 +269,7 @@ fn a_resolution_is_merged_onto_what_landed_while_it_was_made() {
 }
 
 // Catches an aborted merge read as resolved with the fix left out, and a commit made by hand dropped by the merge made again.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn a_merge_undone_by_hand_is_made_again_and_a_commit_without_the_fix_is_refused() {
     let (w, tip) = World::stopped("promotion-fix-undone");
@@ -279,7 +283,7 @@ fn a_merge_undone_by_hand_is_made_again_and_a_commit_without_the_fix_is_refused(
     has(&said.stderr, "then run it again: make promotion-fix MSG=");
     assert!(w.open());
     assert_eq!(
-        [w.tip(STAGING), git(&w.tree, &["rev-parse", "HEAD"])],
+        [w.tip(*STAGING), git(&w.tree, &["rev-parse", "HEAD"])],
         [tip, own]
     );
 }
@@ -302,7 +306,7 @@ fn edits_with_no_merge_in_progress_are_refused_and_never_committed_as_the_merge(
     );
     has(&said.stderr, "Then run it again: make promotion-fix MSG=");
     assert!(w.open());
-    assert_eq!(w.tip(STAGING), tip);
+    assert_eq!(w.tip(*STAGING), tip);
     git(&w.tree, &["reset", "-q", "--hard"]);
     assert_eq!(w.run().code, OWED);
     w.resolve("fn both() {}\n");
@@ -322,13 +326,14 @@ fn a_run_cut_once_staging_holds_the_resolution_still_says_it() {
     w.resolve("fn both() {}\n");
     git(&w.tree, &["commit", "-qm", "resolved"]);
     let made = git(&w.tree, &["rev-parse", "HEAD"]);
-    git(&w.root, &["update-ref", STAGING, &made]);
+    git(&w.root, &["update-ref", *STAGING, &made]);
     std::fs::write(w.mark(), format!("r1 {} {made}\n", w.fix)).unwrap();
     w.answered(&w.run());
     assert_eq!(w.done(), [made, w.fix.clone()]);
 }
 
 // Catches a resolution of a guard's file taken with no reason, and one refused with a command that is not this one's.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn a_resolution_that_changes_a_guard_file_owes_its_reason_to_this_command() {
     let (w, _) = World::stopped("promotion-fix-guard");
@@ -343,41 +348,43 @@ fn a_resolution_that_changes_a_guard_file_owes_its_reason_to_this_command() {
     assert!(w.open());
     let fix = w.found("the guard's merge resolved");
     w.answered(&merged(&fix, &w.tree, &w.fix).unwrap());
-    let body = git(&w.root, &["log", "-1", "--format=%B", STAGING]);
+    let body = git(&w.root, &["log", "-1", "--format=%B", *STAGING]);
     has(&body, "GUARD_EDIT_OK: the guard's merge resolved");
 }
 
 // Catches a lost swap taken for the end, and a repair closed where `staging` could not be moved.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn a_lost_swap_is_made_again_and_one_lost_each_time_leaves_the_step_to_the_same_command() {
     let w = World::new("promotion-fix-swap");
     let one = w.hand_in(&[("docs/b.md", "one\n")]);
     let two = w.hand_in(&[("docs/c.md", "two\n")]);
-    git(&w.root, &["update-ref", STAGING, &one]);
-    held::rival(STAGING, [&one, &two], TAKE_TRIES);
+    git(&w.root, &["update-ref", *STAGING, &one]);
+    held::rival(*STAGING, [&one, &two], TAKE_TRIES);
     let said = w.run();
     held::answered();
     assert_eq!(said.code, 1);
     has(&said.stderr, "staging moved under each of ");
     has(&said.stderr, "run the same command again");
     assert!(w.open());
-    held::rival(STAGING, [&one, &two], 1);
+    held::rival(*STAGING, [&one, &two], 1);
     let said = w.run();
     held::answered();
     w.answered(&said);
 }
 
 // Catches a failed step told as done, or as nothing done where `develop` has moved.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
 #[test]
 fn a_staging_that_cannot_be_taken_into_leaves_the_repair_open() {
     let w = World::new("promotion-fix-none");
-    git(&w.root, &["update-ref", "-d", STAGING]);
+    git(&w.root, &["update-ref", "-d", *STAGING]);
     let said = w.run();
     assert_eq!(said.code, 1);
     has(&said.stderr, "refs/heads/staging does not exist");
     has(&said.stderr, "develop holds the fixed promotion");
     assert!(w.open());
-    git(&w.root, &["update-ref", STAGING, &w.base]);
+    git(&w.root, &["update-ref", *STAGING, &w.base]);
     w.answered(&w.run());
 }
 

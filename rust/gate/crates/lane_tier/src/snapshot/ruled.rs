@@ -67,9 +67,9 @@ pub(super) fn kept(
         let cut = log
             .iter()
             .find(|l| l["event"] == "snapshot" && l["id"] == id.as_str());
-        let snapshot = cut.and_then(|l| l["snapshot"].as_str()).unwrap_or(STAGING);
+        let snapshot = cut.and_then(|l| l["snapshot"].as_str()).unwrap_or(*STAGING);
         let open = |rev: &str| open_at(&tree, rev, &one.header()).is_some();
-        if !open(STAGING) && !open(snapshot) {
+        if !open(*STAGING) && !open(snapshot) {
             at(t.common, one.keep(t.common))?;
         }
     }
@@ -84,7 +84,7 @@ pub(super) fn steps(t: &Files, nth: usize) -> Result<(), String> {
     kept(t, nth, &STEPS, &|name, id, records| {
         let whole = records.iter().any(|r| r["ended"].is_string());
         Filing {
-            benefit: saving(t.common, STAGING, name, whole),
+            benefit: saving(t.common, *STAGING, name, whole),
             ..step(name, id, records)
         }
     })

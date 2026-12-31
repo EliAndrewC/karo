@@ -56,7 +56,12 @@ pub(crate) const PRE: &str = ".pre-463";
 // the lane crate builds on it): held while the tier's runner lives, so a snapshot may be in flight.
 const TIER_LOCK: &str = "check.lock";
 // The branches carried beside `refs/karo`.
-const BRANCHES: &[&str] = &["refs/heads/staging", "refs/heads/develop"];
+static BRANCHES: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
+    vec![
+        karo_project::text("refs/heads/{branches.staging}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+    ]
+});
 
 // How an entry of the clone's git directory is carried.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -71,100 +76,102 @@ pub(crate) enum Rule {
 // per-tree records ([`tree_records`]) are appended in [`entries`]. Where each goes is never this list's word but [`Layout::home_of`]'s
 // for the layout it moves into ([`Cut::home`]). `layout-pause`, the marker of the handouts' pause, is moved in so handouts from the new
 // registry stay paused, and `make layout-unpause` in the coordinator's tree ends the pause and says its minutes.
-const ENTRIES: &[(&str, Rule)] = &[
-    ("karo-lane", Rule::MoveIn),
-    // append-only, written on both sides - merged
-    ("karo-events", Rule::Merge),
-    ("tool-usage.jsonl", Rule::Merge),
-    // append-only, the clone's live and the checkout's no longer written - merged, the clone's rows appended
-    ("check-passes.jsonl", Rule::Merge),
-    ("check-replies", Rule::Merge),
-    ("karo-said", Rule::Merge),
-    // append-only, the clone's only - moved in
-    ("builder-pool.log", Rule::MoveIn),
-    ("builder-pool-built.jsonl", Rule::MoveIn),
-    ("karo-events-dispatches", Rule::MoveIn),
-    ("karo-handoffs", Rule::MoveIn),
-    ("karo-hooks-failed", Rule::MoveIn),
-    ("karo-owed.jsonl", Rule::MoveIn),
-    ("karo-promises.jsonl", Rule::MoveIn),
-    ("karo-records", Rule::MoveIn),
-    ("karo-reports", Rule::MoveIn),
-    ("sync-done.log", Rule::MoveIn),
-    ("task-starts.jsonl", Rule::MoveIn),
-    ("tooling-state.log", Rule::MoveIn),
-    ("dropped-dispatches.jsonl", Rule::MoveIn),
-    ("karo-guard-permits.jsonl", Rule::MoveIn),
-    ("land-cohort.log", Rule::MoveIn),
-    ("land-fresh.log", Rule::MoveIn),
-    ("land-tooling-steps.jsonl", Rule::MoveIn),
-    ("land-tooling.jsonl", Rule::MoveIn),
-    ("land-tooling.log", Rule::MoveIn),
-    ("set-downs.jsonl", Rule::MoveIn),
-    ("tool-build.log", Rule::MoveIn),
-    ("verify-gate.log", Rule::MoveIn),
-    // state, written by the clone, with a namesake - moved in, the checkout's renamed `<name>.pre-463`
-    ("arbiter-owed.json", Rule::MoveIn),
-    ("checkpoint-admitted", Rule::MoveIn),
-    ("checks-open.json", Rule::MoveIn),
-    ("escalation-state.json", Rule::MoveIn),
-    ("gate-green-hooks", Rule::MoveIn),
-    ("hooks-test", Rule::MoveIn),
-    ("karo-agent-prompts", Rule::MoveIn),
-    ("pairing-state.json", Rule::MoveIn),
-    ("semantic-id-cache-2.json", Rule::MoveIn),
-    ("finished-run.seen", Rule::MoveIn),
-    ("gate-phases", Rule::MoveIn),
-    ("gate-stats-start.json", Rule::MoveIn),
-    ("pairing-key", Rule::MoveIn),
-    // state, the clone's only - moved in
-    ("arbiter-fix-landing.json", Rule::MoveIn),
-    ("claims-in-flight", Rule::MoveIn),
-    ("feature-clock.json", Rule::MoveIn),
-    ("gate-green-browser", Rule::MoveIn),
-    ("gate-green-karo", Rule::MoveIn),
-    ("gate-green-page", Rule::MoveIn),
-    ("glyph-clock.json", Rule::MoveIn),
-    ("idle-listed", Rule::MoveIn),
-    ("karo-builders-auto.json", Rule::MoveIn),
-    ("karo-census", Rule::MoveIn),
-    ("karo-coordinator-permit.json", Rule::MoveIn),
-    ("karo-lists", Rule::MoveIn),
-    ("push-gates", Rule::MoveIn),
-    ("review-round", Rule::MoveIn),
-    ("review-rounds.json", Rule::MoveIn),
-    ("review-snapshot", Rule::MoveIn),
-    ("rust-checks", Rule::MoveIn),
-    ("sync-with-main.stamp", Rule::MoveIn),
-    ("task-ids.txt", Rule::MoveIn),
-    ("task-marks", Rule::MoveIn),
-    ("tooling-state.git", Rule::MoveIn),
-    ("work-budget-review", Rule::MoveIn),
-    ("approach-owed.json", Rule::MoveIn),
-    ("claims-page-blobs.json", Rule::MoveIn),
-    ("closing-checks", Rule::MoveIn),
-    ("gate-baseline", Rule::MoveIn),
-    ("gate-failures", Rule::MoveIn),
-    ("gate-preflight-red", Rule::MoveIn),
-    ("gate-tree.json", Rule::MoveIn),
-    ("last-gate", Rule::MoveIn),
-    ("last-run-record", Rule::MoveIn),
-    ("modal-batches.json", Rule::MoveIn),
-    ("page-sessions", Rule::MoveIn),
-    ("plan-index", Rule::MoveIn),
-    ("plan-seen", Rule::MoveIn),
-    ("quote-verbatim", Rule::MoveIn),
-    ("record-checks", Rule::MoveIn),
-    ("review-dispositions", Rule::MoveIn),
-    ("review-trees", Rule::MoveIn),
-    ("review-verdicts", Rule::MoveIn),
-    ("rust-tests", Rule::MoveIn),
-    ("layout-pause", Rule::MoveIn),
-    // the spec-cycle agent's replies (`.claude/agents/spec-cycle.md`; a cycle in flight reads them back) and `static-run.sh`'s kept
-    // failure logs, each the clone's only - moved in
-    ("karo-spec-cycle", Rule::MoveIn),
-    ("karo-static-failed", Rule::MoveIn),
-];
+static ENTRIES: karo_project::Kept<Vec<(&str, Rule)>> = karo_project::Kept::new(|| {
+    vec![
+        ("karo-lane", Rule::MoveIn),
+        // append-only, written on both sides - merged
+        ("karo-events", Rule::Merge),
+        ("tool-usage.jsonl", Rule::Merge),
+        // append-only, the clone's live and the checkout's no longer written - merged, the clone's rows appended
+        ("check-passes.jsonl", Rule::Merge),
+        ("check-replies", Rule::Merge),
+        ("karo-said", Rule::Merge),
+        // append-only, the clone's only - moved in
+        ("builder-pool.log", Rule::MoveIn),
+        ("builder-pool-built.jsonl", Rule::MoveIn),
+        ("karo-events-dispatches", Rule::MoveIn),
+        ("karo-handoffs", Rule::MoveIn),
+        ("karo-hooks-failed", Rule::MoveIn),
+        ("karo-owed.jsonl", Rule::MoveIn),
+        ("karo-promises.jsonl", Rule::MoveIn),
+        ("karo-records", Rule::MoveIn),
+        ("karo-reports", Rule::MoveIn),
+        ("sync-done.log", Rule::MoveIn),
+        ("task-starts.jsonl", Rule::MoveIn),
+        ("tooling-state.log", Rule::MoveIn),
+        ("dropped-dispatches.jsonl", Rule::MoveIn),
+        ("karo-guard-permits.jsonl", Rule::MoveIn),
+        ("land-cohort.log", Rule::MoveIn),
+        ("land-fresh.log", Rule::MoveIn),
+        ("land-tooling-steps.jsonl", Rule::MoveIn),
+        ("land-tooling.jsonl", Rule::MoveIn),
+        ("land-tooling.log", Rule::MoveIn),
+        ("set-downs.jsonl", Rule::MoveIn),
+        ("tool-build.log", Rule::MoveIn),
+        ("verify-gate.log", Rule::MoveIn),
+        // state, written by the clone, with a namesake - moved in, the checkout's renamed `<name>.pre-463`
+        ("arbiter-owed.json", Rule::MoveIn),
+        ("checkpoint-admitted", Rule::MoveIn),
+        ("checks-open.json", Rule::MoveIn),
+        ("escalation-state.json", Rule::MoveIn),
+        ("gate-green-hooks", Rule::MoveIn),
+        ("hooks-test", Rule::MoveIn),
+        ("karo-agent-prompts", Rule::MoveIn),
+        ("pairing-state.json", Rule::MoveIn),
+        ("semantic-id-cache-2.json", Rule::MoveIn),
+        ("finished-run.seen", Rule::MoveIn),
+        ("gate-phases", Rule::MoveIn),
+        ("gate-stats-start.json", Rule::MoveIn),
+        ("pairing-key", Rule::MoveIn),
+        // state, the clone's only - moved in
+        ("arbiter-fix-landing.json", Rule::MoveIn),
+        ("claims-in-flight", Rule::MoveIn),
+        ("feature-clock.json", Rule::MoveIn),
+        ("gate-green-browser", Rule::MoveIn),
+        ("gate-green-karo", Rule::MoveIn),
+        ("gate-green-page", Rule::MoveIn),
+        ("glyph-clock.json", Rule::MoveIn),
+        ("idle-listed", Rule::MoveIn),
+        ("karo-builders-auto.json", Rule::MoveIn),
+        ("karo-census", Rule::MoveIn),
+        ("karo-coordinator-permit.json", Rule::MoveIn),
+        ("karo-lists", Rule::MoveIn),
+        ("push-gates", Rule::MoveIn),
+        ("review-round", Rule::MoveIn),
+        ("review-rounds.json", Rule::MoveIn),
+        ("review-snapshot", Rule::MoveIn),
+        ("rust-checks", Rule::MoveIn),
+        ("sync-with-main.stamp", Rule::MoveIn),
+        ("task-ids.txt", Rule::MoveIn),
+        ("task-marks", Rule::MoveIn),
+        ("tooling-state.git", Rule::MoveIn),
+        ("work-budget-review", Rule::MoveIn),
+        ("approach-owed.json", Rule::MoveIn),
+        ("claims-page-blobs.json", Rule::MoveIn),
+        ("closing-checks", Rule::MoveIn),
+        ("gate-baseline", Rule::MoveIn),
+        ("gate-failures", Rule::MoveIn),
+        ("gate-preflight-red", Rule::MoveIn),
+        ("gate-tree.json", Rule::MoveIn),
+        ("last-gate", Rule::MoveIn),
+        ("last-run-record", Rule::MoveIn),
+        ("modal-batches.json", Rule::MoveIn),
+        (karo_project::text("{folders.reading-runs}"), Rule::MoveIn),
+        ("plan-index", Rule::MoveIn),
+        ("plan-seen", Rule::MoveIn),
+        (karo_project::text("{checks.quotes-exact}"), Rule::MoveIn),
+        (karo_project::text("{checks.pages}"), Rule::MoveIn),
+        ("review-dispositions", Rule::MoveIn),
+        ("review-trees", Rule::MoveIn),
+        ("review-verdicts", Rule::MoveIn),
+        ("rust-tests", Rule::MoveIn),
+        ("layout-pause", Rule::MoveIn),
+        // the spec-cycle agent's replies (`.claude/agents/spec-cycle.md`; a cycle in flight reads them back) and `static-run.sh`'s kept
+        // failure logs, each the clone's only - moved in
+        ("karo-spec-cycle", Rule::MoveIn),
+        ("karo-static-failed", Rule::MoveIn),
+    ]
+});
 
 // Every entry the move carries, in order: [`ENTRIES`], then each of [`tree_records`], moved in to [`Layout::home_of`]'s answer.
 pub fn entries() -> Vec<(&'static str, Rule)> {
@@ -208,7 +215,7 @@ fn carried(w: &World) -> Vec<(String, String)> {
         "--format=%(refname) %(objectname)",
         "refs/karo",
     ];
-    args.extend(BRANCHES);
+    args.extend(&**BRANCHES);
     git_in(&w.common, &args)
         .unwrap_or_default()
         .lines()

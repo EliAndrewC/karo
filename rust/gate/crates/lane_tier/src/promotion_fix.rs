@@ -113,7 +113,7 @@ fn steps(t: &Tier, cwd: &Path, words: Words) -> Result<Reply, No> {
     let since = untested::since(&lines(t.common));
     let mut green = checked(&fix, since.as_deref())?;
     for _ in 0..TRIES {
-        let d = tip(tree, DEVELOP)?;
+        let d = tip(tree, *DEVELOP)?;
         if brought_code(&fix, &d)? {
             green = checked(&fix, since.as_deref())?;
             continue;
@@ -124,7 +124,7 @@ fn steps(t: &Tier, cwd: &Path, words: Words) -> Result<Reply, No> {
         let run = ran(&fix, &green, (&d, &to), minutes);
         let under_way = git_dir(tree)?.join(MOVE);
         at(&under_way, std::fs::write(&under_way, run.to_string()))?;
-        if branches::advance(tree, DEVELOP, &to, &d)? == Swap::Moved {
+        if branches::advance(tree, *DEVELOP, &to, &d)? == Swap::Moved {
             written(&fix, &run)?;
             let mut reply = staging::merged(&fix.found, tree, &to)?;
             let moved = format!(
@@ -358,7 +358,7 @@ fn cut_short(fix: &Fix) -> Result<(), String> {
     let run: Value = serde_json::from_str(&text).unwrap_or_default();
     let to = run["snapshot"].as_str().unwrap_or_default();
     if run["repair"] != fix.repair.as_str()
-        || git(tree, &["merge-base", "--is-ancestor", to, DEVELOP])?.0 != 0
+        || git(tree, &["merge-base", "--is-ancestor", to, *DEVELOP])?.0 != 0
     {
         return Ok(());
     }

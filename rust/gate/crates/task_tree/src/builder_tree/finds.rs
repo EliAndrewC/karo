@@ -73,7 +73,7 @@ fn new_tasks(t: &Tree) -> Vec<String> {
     let held = text(
         &git(
             &t.tree,
-            &["ls-tree", "-r", "--name-only", STAGING, "--", "specs"],
+            &["ls-tree", "-r", "--name-only", *STAGING, "--", "specs"],
         )
         .1,
     );
@@ -123,7 +123,7 @@ fn committed(tree: &Path, paths: &[String], holder: &str) -> Result<String, Stri
     let ids: Vec<&str> = paths.iter().filter_map(|path| id(path)).collect();
     let message = format!("{} filed by the builder of {holder}, whose tree was released with nothing handed in (S2973)", ids.join(", "));
     // the tip read once: a commit of the older tree on a newer tip would undo what landed between
-    let tip = run(&["rev-parse", STAGING])?;
+    let tip = run(&["rev-parse", *STAGING])?;
     let made = run(&["read-tree", &tip])
         .and_then(|_| run(&add))
         .and_then(|_| run(&["write-tree"]))

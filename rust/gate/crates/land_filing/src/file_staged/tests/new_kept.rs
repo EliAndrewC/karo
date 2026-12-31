@@ -57,12 +57,12 @@ fn a_setting_named_by_its_old_path_is_filed_once_its_folder_has_moved() {
     settings_moved(&w.root);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the folder moved"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     put(&w.root, "docs/settings/knob.json", "1\n");
     let said = w.filed_answered("a knob", &["docs/settings/knob.json"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
-        git(&w.root, &["show", "--format=", "--name-only", STAGING]),
+        git(&w.root, &["show", "--format=", "--name-only", *STAGING]),
         ".settings/knob.json"
     );
 }

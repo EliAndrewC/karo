@@ -241,9 +241,10 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
             open.join("; ")
         )));
     }
-    if branches::tip(tree, STAGING)?.is_none() {
+    if branches::tip(tree, *STAGING)?.is_none() {
         return Ok(Some(format!(
-            "{STAGING} does not exist - make tiers-init makes it"
+            "{STAGING} does not exist - make tiers-init makes it",
+            STAGING = *STAGING
         )));
     }
     Ok(None)
@@ -361,7 +362,7 @@ pub(super) fn refused_on_develop(tree: &Path, from: &str, to: &str) -> Result<Re
 // Steps 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between the
 // commit and the swap. The tip `staging` now holds and how it got there, or what stops.
 fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, String> {
-    let mut tip = branches::tip(tree, STAGING)?.unwrap_or_default();
+    let mut tip = branches::tip(tree, *STAGING)?.unwrap_or_default();
     let first = tip.clone();
     for _ in 0..=TAKE_TRIES {
         steps::step("laying the clone's commits on staging's tip");
@@ -436,7 +437,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         if let Some(seam) = between {
             seam();
         }
-        match branches::advance(tree, STAGING, &to, &tip)? {
+        match branches::advance(tree, *STAGING, &to, &tip)? {
             Swap::Moved => {
                 // a filing of files under specs/ alone is put onto develop at once, staging taking it
                 steps::step("laying it onto develop too");
@@ -471,7 +472,8 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 if let Some(note) = onto(tree, &merged, head)? {
                     return Err(format!(
                         "the swap of {STAGING} was lost and {}",
-                        note.trim_start_matches("file-staged: ").trim_end()
+                        note.trim_start_matches("file-staged: ").trim_end(),
+                        STAGING = *STAGING
                     ));
                 }
                 tip = stands;
@@ -482,7 +484,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         "the swap of {STAGING} was lost {} times running (it stands at {}) - the clone's commit {} stands at its HEAD, unfiled; run make file-staged again",
         TAKE_TRIES + 1,
         short(&tip),
-        short(head)
+        short(head), STAGING = *STAGING
     ))
 }
 
@@ -644,7 +646,14 @@ fn filing(
     door: Door,
 ) -> Result<Reply, String> {
     let head = must(tree, &["rev-parse", "HEAD"])?;
-    let unfiled = must(tree, &["rev-list", "--count", &format!("{STAGING}..HEAD")])?;
+    let unfiled = must(
+        tree,
+        &[
+            "rev-list",
+            "--count",
+            &format!("{STAGING}..HEAD", STAGING = *STAGING),
+        ],
+    )?;
     if unfiled == "0" {
         if door == Door::Clone {
             kept_ref::set(tree, None)?;
@@ -652,7 +661,8 @@ fn filing(
         return Ok(said(
             format!(
                 "file-staged: nothing to file - {STAGING} already holds the clone's HEAD {}\n",
-                short(&head)
+                short(&head),
+                STAGING = *STAGING
             ),
             String::new(),
             0,
@@ -706,7 +716,7 @@ fn filing(
                 d.told,
                 d.held_said(),
                 note.unwrap_or_default(),
-                d.track.said()
+                d.track.said(), STAGING = *STAGING
             ),
             String::new(),
             0,

@@ -93,7 +93,7 @@ fn many_held_tasks_ask_git_no_more_than_a_few() {
     git(&["add", "-A"]);
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     git(&[&who[..], &["commit", "-q", "-m", "tasks"]].concat());
-    git(&["update-ref", karo_text::names::STAGING, "HEAD"]);
+    git(&["update-ref", *karo_text::names::STAGING, "HEAD"]);
     let lines: Vec<Value> = (1..=8)
         .map(|n| {
             let name = format!("standalone S{n}");

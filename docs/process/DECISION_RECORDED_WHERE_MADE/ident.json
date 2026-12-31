@@ -36,6 +36,10 @@
     {
       "tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
       "why": "the order in which removed refusals are listed"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
+      "why": "which tree `make promotion-fix` takes, what it checks and when it moves `develop`: no rule of this decision, but for the tests that name one"
     }
   ]
 }

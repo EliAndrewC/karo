@@ -50,7 +50,7 @@ pub fn read(dir: &Path) -> Result<Vec<TaskRef>, String> {
             "for-each-ref",
             CHECKED_OUT_FORMAT,
             DONE_REFS,
-            TASK_BRANCHES,
+            *TASK_BRANCHES,
         ])),
         dir,
     )
@@ -61,14 +61,14 @@ fn read_of(ran: std::io::Result<std::process::Output>, dir: &Path) -> Result<Vec
     let o = ran.map_err(|e| {
         format!(
             "the hand-in refs ({DONE_REFS}, {TASK_BRANCHES}) could not be read in {}: git did not start ({e}) - run it again",
-            dir.display()
+            dir.display(), TASK_BRANCHES = *TASK_BRANCHES
         )
     })?;
     if !o.status.success() {
         return Err(format!(
             "the hand-in refs ({DONE_REFS}, {TASK_BRANCHES}) could not be read in {}: git failed ({})",
             dir.display(),
-            String::from_utf8_lossy(&o.stderr).trim()
+            String::from_utf8_lossy(&o.stderr).trim(), TASK_BRANCHES = *TASK_BRANCHES
         ));
     }
     Ok(String::from_utf8_lossy(&o.stdout)

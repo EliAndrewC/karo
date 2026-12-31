@@ -49,22 +49,22 @@ impl Drop for Told {
 fn a_ref_is_asked_once_a_reading_and_afresh_in_the_next() {
     let git = Told::at("one");
     let at = Path::new("/no-such-repository");
-    let tip = || id(at, STAGING).unwrap();
+    let tip = || id(at, *STAGING).unwrap();
     assert_eq!((tip(), tip(), git.asks()), ("one".into(), "one".into(), 2));
     let outer = Reading::begin();
     assert_eq!((tip(), tip(), git.asks()), ("one".into(), "one".into(), 3));
     git.moved("two");
-    let both = (tip(), now(at, STAGING).unwrap());
+    let both = (tip(), now(at, *STAGING).unwrap());
     assert_eq!(both, ("one".into(), "two".into()));
-    assert_eq!(pinned(at, STAGING), "one");
+    assert_eq!(pinned(at, *STAGING), "one");
     let inner = Reading::begin();
     assert_eq!((tip(), tip(), git.asks()), ("two".into(), "two".into(), 5));
     drop(inner);
     assert_eq!((tip(), git.asks()), ("one".into(), 5));
     drop(outer);
     assert_eq!((tip(), git.asks()), ("two".into(), 6));
-    let named = (pinned(at, STAGING), git.asks());
-    assert_eq!(named, (STAGING.into(), 6), "no reading, nothing asked");
+    let named = (pinned(at, *STAGING), git.asks());
+    assert_eq!(named, ((*STAGING).into(), 6), "no reading, nothing asked");
 }
 
 // Would catch: a ref not there yet answered as missing for the whole reading, and a name each tree reads its own way kept.
@@ -74,13 +74,13 @@ fn a_ref_that_is_not_there_and_a_name_of_one_tree_are_asked_again() {
     let at = Path::new("/no-such-repository");
     let _reading = Reading::begin();
     assert_eq!(
-        (id(at, STAGING), id(at, STAGING), git.asks()),
+        (id(at, *STAGING), id(at, *STAGING), git.asks()),
         (None, None, 2)
     );
     git.moved("one");
-    assert_eq!(id(at, STAGING).as_deref(), Some("one"));
+    assert_eq!(id(at, *STAGING).as_deref(), Some("one"));
     git.moved("two");
-    assert_eq!(id(at, STAGING).as_deref(), Some("one"));
+    assert_eq!(id(at, *STAGING).as_deref(), Some("one"));
     assert_eq!(id(at, "HEAD").as_deref(), Some("two"));
     let specs = format!("{}:specs", "a1".repeat(20));
     assert_eq!(id(at, &specs).as_deref(), Some("two"));
@@ -103,7 +103,7 @@ fn the_trees_of_a_repository_share_an_answer_and_two_repositories_do_not() {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
     let git = Told::at("one");
     let _reading = Reading::begin();
-    let tip = |at: &Path| id(at, STAGING).unwrap();
+    let tip = |at: &Path| id(at, *STAGING).unwrap();
     let all = [tip(&one), tip(&one.join(".git")), tip(&tree)];
     assert_eq!((all, git.asks()), (["one"; 3].map(str::to_owned), 1));
     git.moved("two");

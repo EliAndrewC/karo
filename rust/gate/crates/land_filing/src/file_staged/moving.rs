@@ -89,7 +89,10 @@ pub(super) fn moved(
     let (holds, then) = if kept_back {
         (String::new(), short(to))
     } else {
-        (format!(", which {STAGING} holds"), STAGING.to_owned())
+        (
+            format!(", which {STAGING} holds", STAGING = *STAGING),
+            STAGING.to_owned(),
+        )
     };
     Ok(Some(format!(
         "file-staged: the clone left at its commit {}{holds}: its checkout of {} stops on another agent's uncommitted work ({}) - once that is committed: git -C {} checkout --detach {then}\n",

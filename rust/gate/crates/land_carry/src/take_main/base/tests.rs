@@ -22,7 +22,7 @@ fn merged(tree: &Path, onto: &str) -> Result<Based, String> {
 
 // The merge commit `origin/main` onto `develop` makes in `tree` and what the rules resolved; none where no merge is made.
 fn made(tree: &Path) -> Option<(String, Vec<String>)> {
-    match merged(tree, DEVELOP) {
+    match merged(tree, *DEVELOP) {
         Ok(Based::Merged { base, resolved }) => Some((base, resolved)),
         _ => None,
     }
@@ -33,7 +33,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     git(&root, &["commit", "-q", "--allow-empty", "-m", "the world"]);
     git(&root, &["update-ref", MAIN_REF, "HEAD"]);
-    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    git(&root, &["update-ref", *DEVELOP, "HEAD"]);
     let tree = dir.join("tool");
     git(
         &root,
@@ -64,17 +64,22 @@ fn with_line(line: &str) -> String {
 #[test]
 fn a_develop_that_holds_main_is_the_base_itself_and_nothing_is_made() {
     let (_dir, root, tree) = world("base-held");
-    let develop = commit_to(&tree, DEVELOP, &[("rust/ran.rs", "fn ran() {}\n")], DEVELOP);
+    let develop = commit_to(
+        &tree,
+        *DEVELOP,
+        &[("rust/ran.rs", "fn ran() {}\n")],
+        *DEVELOP,
+    );
     git(&tree, &["checkout", "-q", "--detach", MAIN_REF]);
     assert_eq!(
-        merged(&tree, DEVELOP),
+        merged(&tree, *DEVELOP),
         Ok(Based::Held {
             base: develop.clone()
         })
     );
     assert_eq!(made(&tree), None);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), develop);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), develop);
 }
 
 #[test]
@@ -82,12 +87,12 @@ fn main_ahead_is_merged_onto_develop_by_the_carrys_rules_and_no_branch_moves() {
     let (_dir, root, tree) = world("base-merged");
     let develop = commit_to(
         &tree,
-        DEVELOP,
+        *DEVELOP,
         &[
             (TASKS_MD, &with_line("T7")),
             ("rust/ran.rs", "fn ran() {}\n"),
         ],
-        DEVELOP,
+        *DEVELOP,
     );
     let main = commit_to(&tree, MAIN_REF, &[(TASKS_MD, &with_line("T8"))], MAIN_REF);
     git(&tree, &["checkout", "-q", "--detach", &develop]);
@@ -97,7 +102,7 @@ fn main_ahead_is_merged_onto_develop_by_the_carrys_rules_and_no_branch_moves() {
         git(&root, &["rev-list", "--parents", "-n1", &base]),
         format!("{base} {develop} {main}")
     );
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), develop);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), develop);
     assert_eq!(git(&root, &["rev-parse", MAIN_REF]), main);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
     assert_eq!(resolved, [format!("{TASKS_MD} (both sides' list lines)")]);
@@ -112,9 +117,9 @@ fn a_conflict_is_aborted_nothing_filed_and_a_dirty_tree_or_a_missing_ref_refused
     let (_dir, root, tree) = world("base-conflict");
     let develop = commit_to(
         &tree,
-        DEVELOP,
+        *DEVELOP,
         &[("rust/lib.rs", "fn a() { ran() }\n")],
-        DEVELOP,
+        *DEVELOP,
     );
     commit_to(
         &tree,
@@ -123,7 +128,7 @@ fn a_conflict_is_aborted_nothing_filed_and_a_dirty_tree_or_a_missing_ref_refused
         MAIN_REF,
     );
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let stopped = merged(&tree, DEVELOP);
+    let stopped = merged(&tree, *DEVELOP);
     let names = |f: &[String]| f.len() == 1 && f[0].starts_with("rust/lib.rs");
     assert!(matches!(&stopped, Ok(Based::Conflict { files }) if names(files)));
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
@@ -135,14 +140,19 @@ fn a_conflict_is_aborted_nothing_filed_and_a_dirty_tree_or_a_missing_ref_refused
         Err("refs/heads/nowhere names no commit".to_owned())
     );
     put(&tree, "rust/lib.rs", "changed\n");
-    let dirty = merged(&tree, DEVELOP).unwrap_err();
+    let dirty = merged(&tree, *DEVELOP).unwrap_err();
     assert!(dirty.contains("is not clean"), "{dirty}");
 }
 
 #[test]
 fn a_clean_merge_names_nothing_resolved_and_a_missing_main_or_a_refused_checkout_is_refused() {
     let (_dir, root, tree) = world("base-clean");
-    let develop = commit_to(&tree, DEVELOP, &[("rust/ran.rs", "fn ran() {}\n")], DEVELOP);
+    let develop = commit_to(
+        &tree,
+        *DEVELOP,
+        &[("rust/ran.rs", "fn ran() {}\n")],
+        *DEVELOP,
+    );
     commit_to(
         &tree,
         MAIN_REF,
@@ -153,17 +163,17 @@ fn a_clean_merge_names_nothing_resolved_and_a_missing_main_or_a_refused_checkout
     let (base, resolved) = made(&tree).unwrap();
     assert!(resolved.is_empty(), "{resolved:?}");
     // develop holds main once it stands at that merge: a checkout git refuses is said with its words
-    git(&root, &["update-ref", DEVELOP, &base]);
+    git(&root, &["update-ref", *DEVELOP, &base]);
     let lock = root.join(".git/worktrees/tool/index.lock");
     std::fs::write(&lock, "").unwrap();
-    let why = merged(&tree, DEVELOP).unwrap_err();
+    let why = merged(&tree, *DEVELOP).unwrap_err();
     let opens = format!("git checkout --detach {} failed in ", &base[..10]);
     let said = why.starts_with(&opens) && why.contains("index.lock");
     assert!(said, "{why}");
     std::fs::remove_file(&lock).unwrap();
     git(&root, &["update-ref", "-d", MAIN_REF]);
     assert_eq!(
-        merged(&tree, DEVELOP),
+        merged(&tree, *DEVELOP),
         Err(format!("{MAIN_REF} names no commit"))
     );
 }
@@ -195,9 +205,9 @@ fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
 #[test]
 fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part_renumbered() {
     let (_dir, root, tree) = world("base-archive");
-    let at = ticked(&tree, DEVELOP, &["T1", "T2"], DEVELOP);
+    let at = ticked(&tree, *DEVELOP, &["T1", "T2"], *DEVELOP);
     git(&root, &["update-ref", MAIN_REF, &at]);
-    let develop = ticked(&tree, DEVELOP, &["T92"], DEVELOP);
+    let develop = ticked(&tree, *DEVELOP, &["T92"], *DEVELOP);
     ticked(&tree, MAIN_REF, &["T240", "T193"], MAIN_REF);
     git(&tree, &["checkout", "-q", "--detach", &develop]);
     let (_, resolved) = made(&tree).unwrap();

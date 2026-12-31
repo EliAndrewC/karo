@@ -134,7 +134,7 @@ fn refs_of(dir: &Path) -> Vec<(String, String)> {
         "--format=%(refname) %(objectname)",
         "refs/karo",
     ];
-    args.extend(BRANCHES);
+    args.extend(&**BRANCHES);
     git_in(dir, &args)
         .unwrap_or_default()
         .lines()
@@ -447,7 +447,7 @@ pub(super) const KEPT: &str = "refs/kept/coordinator";
 fn keep_coordinator(w: &World, b: &Back, done: &mut Vec<String>) -> Result<(), String> {
     let reached = |head: &str| {
         let mut args = vec!["for-each-ref", "--count=1", "--contains", head, "refs/karo"];
-        args.extend(BRANCHES);
+        args.extend(&**BRANCHES);
         !git_in(&w.checkout, &args)
             .unwrap_or_default()
             .trim()

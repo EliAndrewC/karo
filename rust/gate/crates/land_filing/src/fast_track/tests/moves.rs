@@ -59,7 +59,7 @@ fn commit(
         git(root, &["mv", from, into]);
     }
     git(root, &["commit", "-qm", subject]);
-    git(root, &["update-ref", STAGING, "HEAD"]);
+    git(root, &["update-ref", *STAGING, "HEAD"]);
     git(root, &["rev-parse", "HEAD"])
 }
 
@@ -70,10 +70,10 @@ fn under(root: &Path, rev: &str, dir: &str) -> String {
 
 // Asserts that `develop` has the feature `name` in `into` alone, each file as `staging` has it.
 fn stands(root: &Path, name: &str, [from, into]: [&str; 2]) {
-    assert_eq!(under(root, DEVELOP, from), "", "{name}");
-    let there = under(root, DEVELOP, into);
+    assert_eq!(under(root, *DEVELOP, from), "", "{name}");
+    let there = under(root, *DEVELOP, into);
     assert!(!there.is_empty(), "{name}");
-    assert_eq!(there, under(root, STAGING, into), "{name}");
+    assert_eq!(there, under(root, *STAGING, into), "{name}");
 }
 
 // [`filed`], and how many times it laid the filing on `develop` to judge it.
@@ -96,7 +96,7 @@ fn filed_in(root: &Path, tip: &str, to: &str) -> (Track, usize) {
 #[test]
 fn a_close_goes_at_once_with_the_earlier_commits_of_its_folder_and_so_does_a_reopening() {
     let (_d, root) = laid("fast-track-close");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let (home, shut) = (open("460-a"), closed("460-a"));
     let (new, old) = (format!("{home}/report.md"), format!("{home}/notes.md"));
     let ledger = ".tooling/logs/review-ledger/2026-12.md";
@@ -126,15 +126,15 @@ fn a_close_goes_at_once_with_the_earlier_commits_of_its_folder_and_so_does_a_reo
     stands(&root, "460-a", [&home, &shut]);
     let changed = git(
         &root,
-        &["diff", "--no-renames", "--name-only", &start, DEVELOP],
+        &["diff", "--no-renames", "--name-only", &start, *DEVELOP],
     );
     assert!(
         changed.lines().all(|p| p.contains("/features/460-a/")),
         "{changed}"
     );
     // `staging` holds `develop`, and lost nothing by taking it
-    assert_eq!(git(&root, &["diff", "--name-only", &to, STAGING]), "");
-    let tip = git(&root, &["rev-parse", STAGING]);
+    assert_eq!(git(&root, &["diff", "--name-only", &to, *STAGING]), "");
+    let tip = git(&root, &["rev-parse", *STAGING]);
     let to = commit(&root, &tip, "460 open again", &[], &[[&shut, &home]]);
     let said = filed(&root, &tip, &to).unwrap();
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
@@ -146,7 +146,7 @@ fn a_close_goes_at_once_with_the_earlier_commits_of_its_folder_and_so_does_a_reo
 #[test]
 fn a_close_whose_folder_a_commit_with_code_changed_waits_alone_and_the_commit_is_named() {
     let (_d, root) = laid("fast-track-close-code");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let [a, b] = ["460-a", "461-b"].map(|n| [open(n), closed(n)]);
     let note = format!("{}/notes.md", a[0]);
     let hand_in = commit(
@@ -170,20 +170,20 @@ fn a_close_whose_folder_a_commit_with_code_changed_waits_alone_and_the_commit_is
     );
     assert!(said.said().contains(&why), "{}", said.said());
     stands(&root, "461-b", both[1]);
-    assert!(!under(&root, DEVELOP, "specs/open/standalone-tasks").is_empty());
-    assert_eq!(under(&root, DEVELOP, &a[0]), under(&root, &start, &a[0]));
-    assert_eq!(under(&root, DEVELOP, &a[1]), "");
+    assert!(!under(&root, *DEVELOP, "specs/open/standalone-tasks").is_empty());
+    assert_eq!(under(&root, *DEVELOP, &a[0]), under(&root, &start, &a[0]));
+    assert_eq!(under(&root, *DEVELOP, &a[1]), "");
     // the same close filed alone waits, and develop stands
-    git(&root, &["update-ref", DEVELOP, &start]);
+    git(&root, &["update-ref", *DEVELOP, &start]);
     let to = commit(&root, &tip, "460 closed", &[], &both[..1]);
     let said = filed(&root, &tip, &to).unwrap().said();
     assert!(
         said.contains("not put onto develop at once: the move of"),
         "{said}"
     );
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), start);
     // the hand-in promoted, the close filed after it goes
-    git(&root, &["update-ref", DEVELOP, &hand_in]);
+    git(&root, &["update-ref", *DEVELOP, &hand_in]);
     let said = filed(&root, &tip, &to).unwrap();
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
     stands(&root, "460-a", both[0]);
@@ -194,7 +194,7 @@ fn a_close_whose_folder_a_commit_with_code_changed_waits_alone_and_the_commit_is
 #[test]
 fn a_close_goes_though_the_rest_of_its_filing_waits() {
     let (_d, root) = laid("fast-track-close-rest");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let plan = format!("{}/plan.md", open(X));
     let note = format!("{}/notes.md", open("461-b"));
     let tip = commit(&root, &start, "a hand-in", &[(&note, "two\n")], &[]);
@@ -208,7 +208,7 @@ fn a_close_goes_though_the_rest_of_its_filing_waits() {
             "do not merge with develop's copies cleanly",
         ),
     ] {
-        git(&root, &["update-ref", DEVELOP, &start]);
+        git(&root, &["update-ref", *DEVELOP, &start]);
         let one = commit(&root, &tip, "the rest", &[(path, text)], &[]);
         let to = commit(&root, &one, "460 closed", &[], &[homes]);
         let said = filed(&root, &tip, &to).unwrap();
@@ -217,7 +217,7 @@ fn a_close_goes_though_the_rest_of_its_filing_waits() {
             "{said:?}"
         );
         stands(&root, "460-a", homes);
-        assert_eq!(under(&root, DEVELOP, &plan), under(&root, &start, &plan));
+        assert_eq!(under(&root, *DEVELOP, &plan), under(&root, &start, &plan));
     }
 }
 
@@ -226,7 +226,7 @@ fn a_close_goes_though_the_rest_of_its_filing_waits() {
 #[test]
 fn a_move_waits_where_develop_lacks_the_feature_or_changed_it_meanwhile() {
     let (_d, root) = laid("fast-track-close-grounds");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let spec = format!("{}/spec.md", open("462-c"));
     let tip = commit(&root, &start, "462", &[(&spec, "# Feature\n")], &[]);
     let to = commit(
@@ -243,7 +243,7 @@ fn a_move_waits_where_develop_lacks_the_feature_or_changed_it_meanwhile() {
     let to = commit(&root, &start, "460 closed", &[], &[[&homes[0], &homes[1]]]);
     let note = format!("{}/notes.md", homes[0]);
     let newer = commit(&root, &start, "a note", &[(&note, "two\n")], &[]);
-    git(&root, &["update-ref", DEVELOP, &newer]);
+    git(&root, &["update-ref", *DEVELOP, &newer]);
     let said = filed(&root, &start, &to).unwrap().said();
     assert!(
         said.contains(&format!(
@@ -259,13 +259,13 @@ fn a_move_waits_where_develop_lacks_the_feature_or_changed_it_meanwhile() {
 #[test]
 fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
     let (_d, root) = laid("fast-track-close-refused");
-    let before = git(&root, &["rev-parse", DEVELOP]);
+    let before = git(&root, &["rev-parse", *DEVELOP]);
     // T9 of 451 and of 461 on a finished line, on both branches
     let lists = [X, "461-b"].map(|n| format!("{}/tasks.md", open(n)));
     let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
     let done = lists.each_ref().map(|l| (l.as_str(), ticked.as_str()));
     let start = commit(&root, &before, "T9 done", &done, &[]);
-    git(&root, &["update-ref", DEVELOP, &start]);
+    git(&root, &["update-ref", *DEVELOP, &start]);
     let [a, x] = ["460-a", X].map(|n| [open(n), closed(n)]);
     let [a, x] = [
         [a[0].as_str(), a[1].as_str()],
@@ -282,8 +282,8 @@ fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
         "{said:?}"
     );
     stands(&root, "460-a", a);
-    assert_eq!(under(&root, DEVELOP, x[0]), under(&root, &start, x[0]));
-    git(&root, &["update-ref", DEVELOP, &start]);
+    assert_eq!(under(&root, *DEVELOP, x[0]), under(&root, &start, x[0]));
+    git(&root, &["update-ref", *DEVELOP, &start]);
     let to = commit(&root, &start, "both closed", &[(&twice, &nine)], &[a, x]);
     let (said, lays) = filed_in(&root, &start, &to);
     // together, each by itself, and the one that stands not laid again
@@ -293,9 +293,9 @@ fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
         "{said:?}"
     );
     stands(&root, "460-a", a);
-    assert_eq!(under(&root, DEVELOP, x[0]), under(&root, &start, x[0]));
+    assert_eq!(under(&root, *DEVELOP, x[0]), under(&root, &start, x[0]));
     // both parts refused: nothing goes, each said
-    git(&root, &["update-ref", DEVELOP, &start]);
+    git(&root, &["update-ref", *DEVELOP, &start]);
     let other = format!("{}/tasks/F461.T9.md", open("461-b"));
     let other_nine = task("F461.T9");
     let to = commit(
@@ -310,7 +310,7 @@ fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
         matches!(&said, Track::Waits(why) if why.matches(second).count() == 2),
         "{said:?}"
     );
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), start);
 }
 
 // Two of three closes that the first pass refuses by name, and the rest of the filing: both wait, each with its own why, and what is left
@@ -319,7 +319,7 @@ fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
 #[test]
 fn the_closes_a_refusal_names_wait_together_and_the_others_are_laid_once_more() {
     let (_d, root) = laid("fast-track-close-named");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let homes = ["460-a", X, "461-b"].map(|n| [open(n), closed(n)]);
     let [a, x, b] = [&homes[0], &homes[1], &homes[2]].map(|[o, c]| [o.as_str(), c.as_str()]);
     // two features left with no spec
@@ -341,19 +341,23 @@ fn the_closes_a_refusal_names_wait_together_and_the_others_are_laid_once_more() 
         );
         assert!(why.contains(&format!("{into} (no spec.md yet")), "{why}");
         assert_eq!(why.matches("no spec.md yet").count(), 1, "{why}");
-        assert_eq!(under(&root, DEVELOP, from), under(&root, &start, from));
+        assert_eq!(under(&root, *DEVELOP, from), under(&root, &start, from));
     }
     stands(&root, X, x);
-    assert!(!git(&root, &["show", &format!("{DEVELOP}:{S7}")]).is_empty());
+    assert!(!git(
+        &root,
+        &["show", &format!("{DEVELOP}:{S7}", DEVELOP = *DEVELOP)]
+    )
+    .is_empty());
     // nothing left once those named are set aside
-    git(&root, &["update-ref", DEVELOP, &start]);
+    git(&root, &["update-ref", *DEVELOP, &start]);
     let to = commit(&root, &gone, "two closed", &[], &[a, b]);
     let (said, lays) = filed_in(&root, &start, &to);
     assert!(
         matches!(&said, Track::Waits(why) if why.matches("no spec.md yet").count() == 2),
         "{said:?}"
     );
-    assert_eq!((lays, git(&root, &["rev-parse", DEVELOP])), (1, start));
+    assert_eq!((lays, git(&root, &["rev-parse", *DEVELOP])), (1, start));
 }
 
 // A snapshot taken before a close, which holds the earlier commits that the close carried onto `develop` while it ran. Git reads those as
@@ -362,7 +366,7 @@ fn the_closes_a_refusal_names_wait_together_and_the_others_are_laid_once_more() 
 #[test]
 fn a_green_snapshot_from_before_a_close_is_promoted_over_it() {
     let (_d, root) = laid("fast-track-close-promoted");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let homes = [open("460-a"), closed("460-a")];
     let (report, note) = (
         format!("{}/report.md", homes[0]),
@@ -387,15 +391,18 @@ fn a_green_snapshot_from_before_a_close_is_promoted_over_it() {
         filed(&root, &green, &to).unwrap(),
         Track::Moved { .. }
     ));
-    let now = git(&root, &["rev-parse", DEVELOP]);
+    let now = git(&root, &["rev-parse", *DEVELOP]);
     let moved = promote(&root, &green, &start, &now).unwrap().unwrap();
-    assert_eq!(git(&root, &["rev-parse", DEVELOP]), moved);
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), moved);
     stands(&root, "460-a", [&homes[0], &homes[1]]);
     assert_eq!(
-        git(&root, &["show", &format!("{DEVELOP}:rust/x.rs")]),
+        git(
+            &root,
+            &["show", &format!("{DEVELOP}:rust/x.rs", DEVELOP = *DEVELOP)]
+        ),
         "fn x() {}"
     );
-    assert_eq!(git(&root, &["diff", "--name-only", DEVELOP, STAGING]), "");
+    assert_eq!(git(&root, &["diff", "--name-only", *DEVELOP, *STAGING]), "");
 }
 
 // A feature closed with one task of its own left, which the closing commit files as a standalone task: `develop` has the task in one place at
@@ -404,7 +411,7 @@ fn a_green_snapshot_from_before_a_close_is_promoted_over_it() {
 #[test]
 fn a_hand_in_with_no_code_that_closes_a_feature_puts_it_on_develop_with_the_task_it_leaves() {
     let (_d, root) = laid("fast-track-close-handed");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let start = git(&root, &["rev-parse", *DEVELOP]);
     let homes = [open("460-a"), closed("460-a")];
     let homes = [homes[0].as_str(), homes[1].as_str()];
     let seven = task("S7");
@@ -423,7 +430,7 @@ fn a_hand_in_with_no_code_that_closes_a_feature_puts_it_on_develop_with_the_task
     stands(&root, "460-a", homes);
     let changed = git(
         &root,
-        &["diff", "--no-renames", "--name-only", &start, DEVELOP],
+        &["diff", "--no-renames", "--name-only", &start, *DEVELOP],
     );
     let others: Vec<&str> = changed
         .lines()
@@ -431,7 +438,7 @@ fn a_hand_in_with_no_code_that_closes_a_feature_puts_it_on_develop_with_the_task
         .collect();
     assert_eq!(others, [S7]);
     // the task changed since by a commit with code: the close would put that commit's words there, so it waits
-    git(&root, &["update-ref", DEVELOP, &start]);
+    git(&root, &["update-ref", *DEVELOP, &start]);
     let words = seven.replace("Why.", "Half built.");
     let built = commit(
         &root,
@@ -476,7 +483,7 @@ fn a_move_waits_where_the_size_baseline_names_a_file_of_it() {
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "a row"]);
         let start = git(&root, &["rev-parse", "HEAD"]);
-        git(&root, &["update-ref", DEVELOP, &start]);
+        git(&root, &["update-ref", *DEVELOP, &start]);
         let to = commit(&root, &start, "460 closed", &[], &[[&homes[0], &homes[1]]]);
         let said = filed(&root, &start, &to).unwrap().said();
         assert!(said.contains("names a file of it there"), "{said}");

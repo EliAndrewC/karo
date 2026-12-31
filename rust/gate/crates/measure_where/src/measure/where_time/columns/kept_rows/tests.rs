@@ -278,7 +278,7 @@ fn every_definition_that_decides_a_row_is_stamped() {
         "fn first_group(",
         "fn text_of(",
         "pub fn names(refname: &str)",
-        "pub const TASK_BRANCHES",
+        "TASK_BRANCHES: ",
         "pub const DONE_REFS",
     ] {
         let mut held = SOURCES.iter().skip(1).filter(|s| s.contains(decides));

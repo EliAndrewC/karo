@@ -333,7 +333,7 @@ pub fn feature(clone: &Path, key: &str) -> Option<Vec<(String, String)>> {
 // The directory under `clone` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where
 // `staging` holds none.
 pub(super) fn staged_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> {
-    karo_records::features::spec_dir::all_at(clone, STAGING)
+    karo_records::features::spec_dir::all_at(clone, *STAGING)
         .iter()
         .map(|n| clone.join(n))
         .find(|d| super::super::key_of(d) == key)

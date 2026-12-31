@@ -106,7 +106,7 @@ pub fn moot_by(
     if handed_at <= ejected.as_str() {
         return refuse(format!("repair-moot: {} ({detail}) was handed in at {handed_at}, not after {id}'s change was ejected at {ejected} - it cannot have carried out a ruling on it\n", short(commit)), 1);
     }
-    let Some((copy, on)) = [(*MAIN, *ON_MAIN), (STAGING, *ON_STAGING)]
+    let Some((copy, on)) = [(*MAIN, *ON_MAIN), (*STAGING, *ON_STAGING)]
         .into_iter()
         .find_map(|(rev, name)| copy_on(common, commit, rev).map(|c| (c, name)))
     else {

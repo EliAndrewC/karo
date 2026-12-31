@@ -135,7 +135,8 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
     let subject = format!(
         "take main: {MAIN} {} merged into {into} {}",
         short(main),
-        short(old)
+        short(old),
+        MAIN = *MAIN
     );
     merge_as(
         tree,
@@ -143,7 +144,7 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
         old,
         &subject,
         Sides {
-            taken: MAIN,
+            taken: *MAIN,
             onto: into,
             way_on: AGAIN,
         },
@@ -302,7 +303,8 @@ fn filed(
             attempt: format!(
                 "git merge of {MAIN} {} into staging {}, aborted",
                 short(main),
-                short(old)
+                short(old),
+                MAIN = *MAIN
             ),
         },
     )?;
@@ -329,9 +331,14 @@ fn take(tree: &Path, now: &str, between: &dyn Fn()) -> Result<Took, String> {
             [stops, lines(&dirty)].concat().join("; ")
         ));
     }
-    let main = branches::tip(tree, MAIN)?.ok_or_else(|| format!("{MAIN} names no commit"))?;
-    let mut old = branches::tip(tree, STAGING)?
-        .ok_or_else(|| format!("{STAGING} does not exist - run `make tiers-init`"))?;
+    let main = branches::tip(tree, *MAIN)?
+        .ok_or_else(|| format!("{MAIN} names no commit", MAIN = *MAIN))?;
+    let mut old = branches::tip(tree, *STAGING)?.ok_or_else(|| {
+        format!(
+            "{STAGING} does not exist - run `make tiers-init`",
+            STAGING = *STAGING
+        )
+    })?;
     for _ in 0..TAKE_TRIES {
         if git(tree, &["merge-base", "--is-ancestor", &main, &old])?.0 == 0 {
             return Ok(Took::Held);
@@ -349,7 +356,7 @@ fn take(tree: &Path, now: &str, between: &dyn Fn()) -> Result<Took, String> {
                 }
             };
         between();
-        match branches::advance(tree, STAGING, &to, &old)? {
+        match branches::advance(tree, *STAGING, &to, &old)? {
             Swap::Moved => {
                 write::append(&common, now, "take-main", &json!({"main": main, "to": to}))?;
                 return Ok(Took::Merged { main, to, resolved });
@@ -360,7 +367,7 @@ fn take(tree: &Path, now: &str, between: &dyn Fn()) -> Result<Took, String> {
     git(tree, &["checkout", "-q", "--detach", &old])?;
     Err(format!(
         "the swap of {STAGING} was lost {TAKE_TRIES} times running - main not taken, staging stands at {}",
-        short(&old)
+        short(&old), STAGING = *STAGING
     ))
 }
 
@@ -380,7 +387,7 @@ pub fn take_main(tree: &Path, now: &str) -> Result<Took, String> {
 pub fn cli(tree: &Path, now: &str) -> Reply {
     let (stdout, stderr, code) = match take_main(tree, now) {
         Ok(Took::Held) => (
-            format!("take-main: staging already holds {MAIN} - nothing to take\n"),
+            format!("take-main: staging already holds {MAIN} - nothing to take\n", MAIN = *MAIN),
             String::new(),
             0,
         ),
@@ -394,7 +401,7 @@ pub fn cli(tree: &Path, now: &str) -> Reply {
                 format!(
                     "take-main: {MAIN} {} merged into staging as {} - verified{both}\n",
                     short(&main),
-                    short(&to)
+                    short(&to), MAIN = *MAIN
                 ),
                 String::new(),
                 0,
@@ -409,7 +416,7 @@ pub fn cli(tree: &Path, now: &str) -> Reply {
             format!(
                 "take-main: {MAIN} {} NOT taken - the merge stops in {} - aborted, staging not moved, repair {repair} filed (integrate, why main)\n",
                 short(&main),
-                files.join(", ")
+                files.join(", "), MAIN = *MAIN
             ),
             3,
         ),

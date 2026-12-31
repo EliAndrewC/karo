@@ -51,13 +51,13 @@ fn handed(tag: &str) -> (World, String) {
 
 #[test]
 fn an_eject_of_a_hand_in_carrying_its_own_tick_unticks_it_in_the_revert() {
-    for branch in [STAGING, DEVELOP] {
+    for branch in [*STAGING, *DEVELOP] {
         let (w, change) = handed(&format!(
             "eject-inside-{}",
             branch.rsplit('/').next().unwrap()
         ));
-        if branch == DEVELOP {
-            git(&w.root, &["update-ref", DEVELOP, STAGING]);
+        if branch == *DEVELOP {
+            git(&w.root, &["update-ref", *DEVELOP, *STAGING]);
         }
         let tip = git(&w.root, &["rev-parse", branch]);
         let mut e = w.ejection(&change);
@@ -96,9 +96,9 @@ fn an_eject_of_a_hand_in_carrying_its_own_tick_unticks_it_in_the_revert() {
             serde_json::json!(["ask:t2-fix"]),
             "{branch}"
         );
-        if branch == DEVELOP {
+        if branch == *DEVELOP {
             assert_eq!(
-                git(&w.root, &["rev-parse", STAGING]),
+                git(&w.root, &["rev-parse", *STAGING]),
                 tip,
                 "staging untouched"
             );

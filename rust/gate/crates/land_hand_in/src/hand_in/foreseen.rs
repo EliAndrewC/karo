@@ -120,7 +120,8 @@ fn met(cwd: &Path, steps: &Steps) -> Result<Option<Met>, String> {
     let Some(hold) = builder_pool::read(&common).into_iter().find(held) else {
         return Ok(None);
     };
-    let tip = branches::tip(&top, STAGING)?.ok_or(format!("{STAGING} does not exist"))?;
+    let tip = branches::tip(&top, *STAGING)?
+        .ok_or(format!("{STAGING} does not exist", STAGING = *STAGING))?;
     let head = must(&top, &["rev-parse", "HEAD"])?;
     // asked last, and once, where it can be: it reads the pool's log and every task's ref
     let args = [hold.tasks.join(","), hold.feature.clone()];

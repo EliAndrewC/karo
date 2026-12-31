@@ -248,7 +248,7 @@ fn done_refs_git_could_not_read_stop_the_landing() {
     let why = said.unwrap_err();
     let head = format!(
         "land: the done commits (refs/karo/done/, {}) could not be read in /r155",
-        karo_lane_facts::ref_names::TASK_BRANCHES
+        *karo_lane_facts::ref_names::TASK_BRANCHES
     );
     assert!(
         why.starts_with(&head)

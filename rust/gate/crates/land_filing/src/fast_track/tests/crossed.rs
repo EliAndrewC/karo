@@ -40,7 +40,7 @@ fn merge(root: &std::path::Path, a: &str, b: &str, files: &[(&str, &str)]) -> St
 #[test]
 fn a_criss_cross_s_section_unchanged_at_a_real_base_or_in_the_other_side_s_part_is_not_changed() {
     let (_d, root) = tiers("fast-track-crossed");
-    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = git(&root, &["rev-parse", *DEVELOP]);
     let start = on(&root, &d, &[(PLAN, &plan(&["T7", "T8"]))]);
     // two commits that each append a section: their merge conflicts, so the virtual base holds the conflict
     let a = on(&root, &start, &[(PLAN, &plan(&["T7", "T8", "T9"]))]);

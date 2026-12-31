@@ -13,7 +13,7 @@ use super::must;
 // `make builder-checks` asks the same of a builder's.
 // PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 pub(super) fn md_sized(aside: &Path, head: &str) -> Result<Option<String>, String> {
-    let Some(base) = branches::tip(aside, STAGING)?
+    let Some(base) = branches::tip(aside, *STAGING)?
         .map(|tip| must(aside, &["merge-base", &tip, head]))
         .transpose()?
     else {
@@ -23,7 +23,7 @@ pub(super) fn md_sized(aside: &Path, head: &str) -> Result<Option<String>, Strin
         &["md-size", "--base", &base, "--filing"].map(str::to_owned),
         aside,
     );
-    Ok((said.code != 0).then(|| format!("refused - nothing filed, {STAGING} unmoved: md-size refused a .md the clone's commits touch, as the lane's gate would (477 T411) - bring each within the bar as its line says (split it by topic into parts its index names, or roll it over by its tool) in a commit of the clone, then run make file-staged again:\n{}", (said.stdout + &said.stderr).trim_end())))
+    Ok((said.code != 0).then(|| format!("refused - nothing filed, {STAGING} unmoved: md-size refused a .md the clone's commits touch, as the lane's gate would (477 T411) - bring each within the bar as its line says (split it by topic into parts its index names, or roll it over by its tool) in a commit of the clone, then run make file-staged again:\n{}", (said.stdout + &said.stderr).trim_end(), STAGING = *STAGING)))
 }
 
 #[cfg(test)]

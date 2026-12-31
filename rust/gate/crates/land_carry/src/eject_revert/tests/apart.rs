@@ -43,7 +43,7 @@ fn world(tag: &str) -> World {
 
 // `files` as a hand-in on `staging`'s tip, the decision's list written with them.
 fn listed(w: &World, subject: &str, files: &[(&str, &str)]) -> String {
-    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.tree, &["checkout", "-q", "--detach", *STAGING]);
     for (rel, text) in files {
         put(&w.tree, rel, text);
     }
@@ -222,7 +222,7 @@ fn a_change_taken_out_alone_keeps_what_stood_uncommitted() {
         ],
     );
     for record in [true, false] {
-        git(&w.tree, &["checkout", "-q", "-f", "--detach", STAGING]);
+        git(&w.tree, &["checkout", "-q", "-f", "--detach", *STAGING]);
         put(&w.tree, "rust/before.rs", "stands\n");
         git(&w.tree, &["add", "-A"]);
         assert_eq!(alone(&w.tree, &c, record), Ok(true));

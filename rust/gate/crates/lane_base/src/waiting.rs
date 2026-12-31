@@ -18,7 +18,12 @@ pub fn waiting_on(common: &Path) -> Vec<HandIn> {
     if waiting.is_empty() {
         return Vec::new();
     }
-    let on_main = log::landed_on(common, "origin/main", waiting, r.lane());
+    let on_main = log::landed_on(
+        common,
+        karo_project::text("origin/{branches.main}"),
+        waiting,
+        r.lane(),
+    );
     waiting
         .iter()
         .filter(|h| !on_main.contains(&h.commit))
@@ -39,9 +44,14 @@ pub struct Change {
 pub fn ahead(common: &Path) -> Option<(String, Vec<Change>)> {
     let develop = git(
         common,
-        &["rev-parse", "-q", "--verify", "refs/heads/develop^{commit}"],
+        &[
+            "rev-parse",
+            "-q",
+            "--verify",
+            karo_project::text("refs/heads/{branches.develop}^{commit}"),
+        ],
     )?;
-    let range = "refs/heads/develop..refs/heads/staging";
+    let range = karo_project::text("refs/heads/{branches.develop}..refs/heads/{branches.staging}");
     let chain = git(
         common,
         &[

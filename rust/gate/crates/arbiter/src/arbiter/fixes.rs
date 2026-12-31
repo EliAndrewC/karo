@@ -109,7 +109,7 @@ fn landed_as_here(root: &Path, path: &str) -> bool {
     };
     let here = held("HEAD");
     here.is_some()
-        && [work_base::of(root), work_base::MAIN]
+        && [work_base::of(root), *work_base::MAIN]
             .map(held)
             .contains(&here)
 }

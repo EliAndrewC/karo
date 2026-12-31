@@ -51,17 +51,17 @@ fn a_tool_s_commit_is_filed_alone_where_the_clone_s_other_commit_stops_the_filin
 fn a_tool_s_commit_the_clone_was_checked_out_off_is_filed_by_the_next_filing() {
     let w = World::new("kept-orphan", UNSET);
     by_tool(&w, ROWS, "{}\n");
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("filed alone"), "{}", said.stdout);
     assert_eq!(at_tip(&w, ROWS), "{}");
     assert!(every(&w.root).is_empty());
     // the same change on staging by another commit
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     by_tool(&w, "specs/open/features/451-x/other.jsonl", "{}\n");
     w.hand_in(&[("specs/open/features/451-x/other.jsonl", "{}\n")]);
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     let said = file_committed(&w.root, None);
     assert!(!said.stdout.contains("filed alone"), "{}", said.stdout);
     assert!(every(&w.root).is_empty());
@@ -75,7 +75,7 @@ fn a_tool_s_commit_the_filing_takes_along_is_let_go() {
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("filed alone"), "{}", said.stdout);
-    assert_eq!(w.rev(STAGING), sha);
+    assert_eq!(w.rev(*STAGING), sha);
     assert!(every(&w.root).is_empty());
 }
 
@@ -91,7 +91,7 @@ fn a_tool_s_commit_that_stops_alone_stays_kept_and_is_named() {
     assert!(said.stderr.contains("STOPPED"), "{}", said.stderr);
     assert!(!said.stderr.contains("a tool's commit"), "{}", said.stderr);
     assert_eq!(every(&w.root), [sha.as_str()]);
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     let said = file_committed(&w.root, None);
     let drop = format!("git update-ref -d refs/karo/unfiled/{sha}");
     assert!(said.stderr.contains(&drop), "{}", said.stderr);
@@ -106,11 +106,11 @@ fn a_tool_s_commit_held_back_alone_stays_kept() {
     let w = World::new("kept-held", UNSET);
     let spec = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n";
     let sha = by_tool(&w, "specs/open/features/452-y/spec.md", spec);
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
-    let was = w.rev(STAGING);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
+    let was = w.rev(*STAGING);
     let said = file_committed(&w.root, None);
     assert!(said.stderr.contains("held back"), "{}", said.stderr);
-    assert_eq!((w.rev(STAGING), every(&w.root)), (was, vec![sha]));
+    assert_eq!((w.rev(*STAGING), every(&w.root)), (was, vec![sha]));
 }
 
 // A commit by hand that a checkout took the clone off, kept as `scripts/git-hooks/post-checkout` keeps it, `n` telling it from others.
@@ -120,7 +120,7 @@ fn left_by_hand(w: &World, n: usize) -> String {
     git(&w.root, &["commit", "-qm", &format!("left {n}")]);
     let sha = w.rev("HEAD");
     git(&w.root, &["update-ref", &format!("{LEFT}{sha}"), &sha]);
-    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     sha
 }
 
@@ -129,10 +129,10 @@ fn left_by_hand(w: &World, n: usize) -> String {
 #[test]
 fn a_commit_a_checkout_left_is_named_by_each_filing_until_staging_holds_it() {
     let w = World::new("left-named", UNSET);
-    let was = w.rev(STAGING);
+    let was = w.rev(*STAGING);
     let first = left_by_hand(&w, 0);
     let said = file_committed(&w.root, None);
-    assert_eq!((said.code, w.rev(STAGING)), (0, was));
+    assert_eq!((said.code, w.rev(*STAGING)), (0, was));
     let named = format!("1 commit(s) a checkout left that refs/heads/staging lacks, kept under refs/karo/left/ and NOT filed: {first} (left 0) - wanted:");
     assert!(said.stderr.contains(&named), "{}", said.stderr);
     for n in 1..4 {

@@ -34,7 +34,8 @@ fn to_main(word: &str) -> bool {
         .next()
         .unwrap_or(word)
         .trim_start_matches('+');
-    dest == "main" || dest == karo_project::text("refs/heads/{branches.main}")
+    dest == karo_project::text("{branches.main}")
+        || dest == karo_project::text("refs/heads/{branches.main}")
 }
 
 // `place` as the shell would stand there from `dir` ("" where `dir` is unknown and `place` relative).

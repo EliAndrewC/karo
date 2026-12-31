@@ -46,7 +46,7 @@ impl World {
         }
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-q", "--allow-empty", "-m", "the world"]);
-        git(&root, &["update-ref", STAGING, "HEAD"]);
+        git(&root, &["update-ref", *STAGING, "HEAD"]);
         let tree = dir.join("tool");
         git(
             &root,
@@ -57,7 +57,7 @@ impl World {
 
     // Commits `files` on `staging`'s tip as a hand-in would, and returns the sha.
     fn on_staging(&self, subject: &str, files: &[(&str, &str)]) -> String {
-        git(&self.tree, &["checkout", "-q", "--detach", STAGING]);
+        git(&self.tree, &["checkout", "-q", "--detach", *STAGING]);
         for (rel, text) in files {
             if text.is_empty() {
                 std::fs::remove_file(self.tree.join(rel)).unwrap();
@@ -67,12 +67,12 @@ impl World {
         }
         git(&self.tree, &["add", "-A"]);
         git(&self.tree, &["commit", "-qm", subject]);
-        git(&self.tree, &["update-ref", STAGING, "HEAD"]);
+        git(&self.tree, &["update-ref", *STAGING, "HEAD"]);
         self.staging()
     }
 
     fn staging(&self) -> String {
-        git(&self.root, &["rev-parse", STAGING])
+        git(&self.root, &["rev-parse", *STAGING])
     }
 
     // `path` as `rev` holds it, or None where `rev` lacks it.
@@ -109,7 +109,7 @@ impl World {
                 "another hand-in",
             ],
         );
-        git(&self.root, &["update-ref", STAGING, &new, &old]);
+        git(&self.root, &["update-ref", *STAGING, &new, &old]);
         new
     }
 
@@ -442,12 +442,12 @@ fn a_revert_no_later_hand_in_explains_is_an_integrate_entry() {
     git(&w.root, &["commit", "-qam", "main's own"]);
     let side = git(&w.root, &["rev-parse", "HEAD"]);
     git(&w.root, &["checkout", "-q", "main"]);
-    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.tree, &["checkout", "-q", "--detach", *STAGING]);
     git(
         &w.tree,
         &["merge", "-q", "--no-ff", "-m", "take main", &side],
     );
-    git(&w.tree, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["update-ref", *STAGING, "HEAD"]);
     let tip = w.staging();
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     let stops = vec![format!(
@@ -480,10 +480,10 @@ fn a_held_change_whose_revert_cannot_be_made_is_held_for_the_round_arbiter_with_
     git(&w.root, &["checkout", "-q", "-b", "side", &c]);
     put(&w.root, "rust/m.rs", "fn m() { 9 }\n");
     git(&w.root, &["commit", "-qam", "main's own"]);
-    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.tree, &["checkout", "-q", "--detach", *STAGING]);
     let merge = ["merge", "-q", "--no-ff", "-m", "take main", "side"];
     git(&w.tree, &merge);
-    git(&w.tree, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["update-ref", *STAGING, "HEAD"]);
     let tip = w.staging();
     let mut e = w.ejection(&c);
     e.hold = Some("ask:lane-451-T2".to_owned());
@@ -651,7 +651,7 @@ fn a_later_hand_in_whose_own_revert_stops_on_a_merge_is_a_revert_that_cannot_be_
         &w.tree,
         &["merge", "-q", "--no-ff", "-m", "take main", &side],
     );
-    git(&w.tree, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["update-ref", *STAGING, "HEAD"]);
     let tip = w.staging();
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     let stops = vec![format!(
@@ -759,7 +759,7 @@ fn a_revert_that_stops_on_many_paths_names_the_first_and_where_the_rest_are() {
         &c[..10],
         stops[0],
         stops[1],
-        file.display()
+        file.display(), STAGING = *STAGING
     );
     assert_eq!(attempt, want);
     assert_eq!(

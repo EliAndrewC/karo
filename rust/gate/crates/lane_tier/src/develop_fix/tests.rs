@@ -53,8 +53,8 @@ impl World {
         git(&root, &["commit", "-qm", "the start"]);
         let waiting = on(&root, "HEAD", &[("w.rs", "waits\n")], "a change that waits");
         let fix = on(&root, &waiting, &[("a.rs", "steady\n")], "the fix");
-        git(&root, &["update-ref", DEVELOP, "main"]);
-        git(&root, &["update-ref", STAGING, &fix]);
+        git(&root, &["update-ref", *DEVELOP, "main"]);
+        git(&root, &["update-ref", *STAGING, &fix]);
         let common = root.join(".git");
         for (id, code) in [("check-7", 2), ("check-8", 0)] {
             line(
@@ -84,8 +84,8 @@ impl World {
 
     // `develop` moved by a commit of `file` on its tip, taken by `staging` too: a promotion's or a filing's move meanwhile.
     fn develop_takes(&self, file: &str) -> String {
-        let to = on(&self.root, DEVELOP, &[(file, "meanwhile\n")], file);
-        git(&self.root, &["update-ref", DEVELOP, &to]);
+        let to = on(&self.root, *DEVELOP, &[(file, "meanwhile\n")], file);
+        git(&self.root, &["update-ref", *DEVELOP, &to]);
         to
     }
 
@@ -164,7 +164,7 @@ impl World {
         assert_eq!(reply.code, code, "{}{}", reply.stdout, reply.stderr);
         assert!(reply.stderr.contains(words), "{}", reply.stderr);
         assert!(!lines(&self.common).iter().any(|l| l["event"] == EVENT));
-        assert!(!self.holds(DEVELOP, "a.rs").contains("steady"));
+        assert!(!self.holds(*DEVELOP, "a.rs").contains("steady"));
     }
 }
 
@@ -178,7 +178,7 @@ fn afresh() -> String {
 #[test]
 fn the_fix_alone_reaches_develop_after_its_tests_and_staging_holds_it() {
     let w = World::new("develop-fix");
-    let before = (w.tip(DEVELOP), w.tip(STAGING));
+    let before = (w.tip(*DEVELOP), w.tip(*STAGING));
     // the tests run on develop with the fix and without the change that waits
     let alone = |tree: &Path, _: &str| {
         assert_eq!(
@@ -200,13 +200,13 @@ fn the_fix_alone_reaches_develop_after_its_tests_and_staging_holds_it() {
         "refresh",
     ];
     assert_eq!(did, order);
-    let (develop, staging) = (w.tip(DEVELOP), w.tip(STAGING));
-    assert_eq!(w.tip(&format!("{DEVELOP}^")), before.0);
-    let files = git(&w.root, &["ls-tree", "--name-only", DEVELOP]);
+    let (develop, staging) = (w.tip(*DEVELOP), w.tip(*STAGING));
+    assert_eq!(w.tip(&format!("{DEVELOP}^", DEVELOP = *DEVELOP)), before.0);
+    let files = git(&w.root, &["ls-tree", "--name-only", *DEVELOP]);
     assert_eq!(files, "a.rs", "the change that waits is not on develop");
     // staging holds develop, its own files as they were
-    assert_eq!(w.tip(&format!("{STAGING}^1")), before.1);
-    assert_eq!(w.tip(&format!("{STAGING}^2")), develop);
+    assert_eq!(w.tip(&format!("{STAGING}^1", STAGING = *STAGING)), before.1);
+    assert_eq!(w.tip(&format!("{STAGING}^2", STAGING = *STAGING)), develop);
     git(&w.root, &["diff", "--quiet", &before.1, &staging]);
     let all = lines(&w.common);
     let put = all.iter().find(|l| l["event"] == EVENT).unwrap();
@@ -325,7 +325,7 @@ fn an_ask_the_command_is_not_for_is_refused_before_anything_runs() {
     let (r, did) = w.run(&w.ask());
     w.refused(&r, 1, "was ejected");
     assert!(did.is_empty(), "{did:?}");
-    git(&w.root, &["update-ref", "-d", STAGING]);
+    git(&w.root, &["update-ref", "-d", *STAGING]);
     let (r, _) = w.run(&w.ask());
     w.refused(&r, 1, "names no commit");
 }
@@ -334,12 +334,12 @@ fn an_ask_the_command_is_not_for_is_refused_before_anything_runs() {
 #[test]
 fn a_red_check_moves_nothing_and_leaves_promotion_running() {
     let w = World::new("develop-fix-red");
-    let staging = w.tip(STAGING);
+    let staging = w.tip(*STAGING);
     let red = |_: &Path, target: &str| i32::from(target == "rust-changed");
     let (r, did) = w.run_with(&w.ask(), &red, &|| Ok(true));
     w.refused(&r, 1, "is red in make rust-changed");
     assert_eq!(did, [afresh().as_str(), "rust-changed"]);
-    assert_eq!(w.tip(STAGING), staging);
+    assert_eq!(w.tip(*STAGING), staging);
 }
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red.
@@ -386,7 +386,7 @@ fn a_fix_built_on_a_change_that_waits_or_that_changes_nothing_is_refused() {
         &[("c.rs", "same\n")],
         "develop has these words",
     );
-    git(&w.root, &["update-ref", STAGING, &same]);
+    git(&w.root, &["update-ref", *STAGING, &same]);
     let (r, did) = w.run(&Ask {
         change: later,
         ..w.ask()
@@ -394,15 +394,15 @@ fn a_fix_built_on_a_change_that_waits_or_that_changes_nothing_is_refused() {
     w.refused(&r, 1, "does not apply to develop");
     let to = on(
         &w.root,
-        DEVELOP,
+        *DEVELOP,
         &[("c.rs", "same\n")],
         "the same by another commit",
     );
-    git(&w.root, &["update-ref", DEVELOP, &to]);
+    git(&w.root, &["update-ref", *DEVELOP, &to]);
     // staging holds what develop holds
     git(&w.root, &["checkout", "-q", "--detach", &same]);
     git(&w.root, &["merge", "-q", "-m", "develop taken", &to]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.root, &["update-ref", *STAGING, "HEAD"]);
     let (r, again) = w.run(&Ask {
         change: same,
         ..w.ask()
@@ -438,11 +438,11 @@ fn code_develop_took_during_the_tests_has_them_run_again_and_a_filing_does_not()
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(did.iter().filter(|d| **d == afresh()).count(), 2);
     for (r, file, is) in [
-        (DEVELOP, "a.rs", "steady"),
-        (DEVELOP, "code.rs", "meanwhile"),
-        (DEVELOP, "specs/open/features/9-x/tasks.md", "meanwhile"),
-        (STAGING, "specs/open/features/9-x/tasks.md", "meanwhile"),
-        (STAGING, "w.rs", "waits"),
+        (*DEVELOP, "a.rs", "steady"),
+        (*DEVELOP, "code.rs", "meanwhile"),
+        (*DEVELOP, "specs/open/features/9-x/tasks.md", "meanwhile"),
+        (*STAGING, "specs/open/features/9-x/tasks.md", "meanwhile"),
+        (*STAGING, "w.rs", "waits"),
     ] {
         assert_eq!(w.holds(r, file), is, "{r} {file}");
     }
@@ -477,7 +477,7 @@ fn promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran() 
     w.refused(&r, 1, "it did not stop");
     assert_eq!(did.last().unwrap(), "pause");
     // every swap lost to another writer
-    let d = w.tip(DEVELOP);
+    let d = w.tip(*DEVELOP);
     let filed = on(
         &w.root,
         &d,
@@ -490,19 +490,19 @@ fn promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran() 
         &[("specs/open/features/9-x/b.md", "b\n")],
         "another",
     );
-    rival(DEVELOP, [&filed, &other], usize::MAX);
+    rival(*DEVELOP, [&filed, &other], usize::MAX);
     let (r, _) = w.run(&w.ask());
     karo_os::spawn::answering(None);
     w.refused(&r, 1, "was lost 3 times running");
     // none ran, so none is started; the one swap lost is made again
-    git(&w.root, &["update-ref", DEVELOP, &d]);
-    rival(DEVELOP, [&d, &filed], 1);
+    git(&w.root, &["update-ref", *DEVELOP, &d]);
+    rival(*DEVELOP, [&d, &filed], 1);
     let (r, did) = w.run_with(&w.ask(), &|_, _| 0, &|| Ok(false));
     karo_os::spawn::answering(None);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.contains("is left so"), "{}", r.stdout);
     assert_eq!(did.last().unwrap(), "refresh");
-    assert_eq!(w.holds(DEVELOP, "specs/open/features/9-x/a.md"), "a");
+    assert_eq!(w.holds(*DEVELOP, "specs/open/features/9-x/a.md"), "a");
 }
 
 #[test]
@@ -525,7 +525,7 @@ fn the_one_broken_check_is_left_out_named_and_owed() {
     let all = lines(&w.common);
     let of = |e: &str| all.iter().find(|l| l["event"] == e).unwrap();
     let debt = of(skipped::EVENT);
-    let develop = w.tip(DEVELOP);
+    let develop = w.tip(*DEVELOP);
     for (field, is) in [
         ("state", "owed"),
         ("check", "builder-steps"),

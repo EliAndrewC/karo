@@ -43,7 +43,7 @@ fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing()
     );
     assert_eq!(w.rev("HEAD"), own_commit);
     assert_eq!(
-        git(&w.root, &["log", "-1", "--format=%s", STAGING]),
+        git(&w.root, &["log", "-1", "--format=%s", *STAGING]),
         "an agent's own T10"
     );
     assert_eq!(

@@ -116,3 +116,11 @@ fn a_broken_file_of_the_tests_names_is_said() {
     let told = dir.path().to_path_buf().into_os_string();
     in_tests(Names::default(), Some(dir.path()), Some(&told));
 }
+
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+// Catches a text that names a thing the project does not have.
+#[test]
+fn a_name_not_given_is_told_apart() {
+    assert!(super::gives("folders.data"));
+    assert!(!super::gives("folders.nowhere"));
+}

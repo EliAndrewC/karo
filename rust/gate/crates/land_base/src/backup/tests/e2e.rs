@@ -49,7 +49,7 @@ fn a_failing_origin_writes_one_line_holds_nothing_and_is_that_bound_s_push() {
     // and it holds no swap: staging still moves
     let words = ["commit-tree", "HEAD^{tree}", "-p", &tip, "-m", "next"];
     let next = git(&root, &words);
-    assert_eq!(advance(&root, STAGING, &next, &tip), Ok(Swap::Moved));
+    assert_eq!(advance(&root, *STAGING, &next, &tip), Ok(Swap::Moved));
 }
 
 #[test]
@@ -79,7 +79,7 @@ fn a_branch_whose_history_git_cannot_read_is_never_due() {
     std::io::Write::write_all(&mut child.stdin.take().unwrap(), body.as_bytes()).unwrap();
     let out = child.wait_with_output().unwrap();
     let odd = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-    git(&root, &["update-ref", STAGING, &odd]);
+    git(&root, &["update-ref", *STAGING, &odd]);
     assert_eq!(
         due(&root, "staging", now_s() + 2 * STAGE_BACKUP_S),
         Ok(None)

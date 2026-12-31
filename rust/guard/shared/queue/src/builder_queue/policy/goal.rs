@@ -116,7 +116,7 @@ pub fn found(clone: &Path, goal: &str) -> Vec<Serving> {
     let mut out = Vec::new();
     let staged = karo_os::work_base::tiered(clone);
     let at = if staged {
-        At::Rev(clone, STAGING)
+        At::Rev(clone, *STAGING)
     } else {
         At::Tree(clone)
     };
@@ -127,7 +127,7 @@ pub fn found(clone: &Path, goal: &str) -> Vec<Serving> {
     let keyed: Vec<String> = dirs.iter().map(|d| spec_dir::name(d)).collect();
     let names: Vec<&str> = keyed.iter().map(String::as_str).collect();
     let files = if staged {
-        task_view::of_names(clone, STAGING, &names)
+        task_view::of_names(clone, *STAGING, &names)
     } else {
         dirs.iter().map(|d| task_view::of_dir(d)).collect()
     };
