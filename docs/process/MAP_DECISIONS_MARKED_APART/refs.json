@@ -166,6 +166,10 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     }
@@ -258,6 +262,7 @@
     "rust/guard/shared/text/src/layout/tests.rs",
     "rust/guard/tree_rules/src/guards/checks_hooks.rs",
     "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
+    "scripts/make/gate.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/sync-with-main-cases.land.sh",
     "tests/hooks/test-make-only-hooks.sh",
@@ -351,6 +356,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S3293"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S3295"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1178,6 +1187,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "scripts/make/gate.mk"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "specs/closed"
     },
     {
@@ -1207,6 +1220,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "S3293"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "S3295"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -2144,6 +2161,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "scripts/make/gate.mk",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

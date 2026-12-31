@@ -1,5 +1,5 @@
 // The real `make page-check`, run with a stub gate script that records each call's words: the page's stamp is written only after the page's
-// tests ran green, and names the content they ran on.
+// tests ran green, and names the content they ran on. The crates tested are those of the project's `page-check-crates`.
 
 use std::path::Path;
 
@@ -41,6 +41,15 @@ mod e2e {
         let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
         karo_text::makefile::copy(&tree, root);
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+        std::fs::create_dir_all(root.join("scripts/hooks/lib")).unwrap();
+        let engines = "scripts/hooks/lib/engines.sh";
+        std::fs::copy(tree.join(engines), root.join(engines)).unwrap();
+        std::fs::create_dir_all(root.join(".settings/project")).unwrap();
+        let listed = |crates: &str| {
+            let text = format!("[lists]\npage-check-crates = [{crates}]\n");
+            std::fs::write(root.join(".settings/project/names.toml"), text).unwrap();
+        };
+        listed(r#""rust/shop/page", "rust/shop/till""#);
         let stub = format!(
             "#!/bin/sh\necho \"$*\" >> '{}'\nif [ -n \"$STUB_RED\" ]; then case \"$*\" in \"$STUB_RED\"*) exit 1;; esac; fi\n[ \"$1 $2\" != 'stamp --key' ] || echo the-key\n",
             root.join("seen").display()
@@ -48,18 +57,28 @@ mod e2e {
         write_executable(&root.join("scripts/gates/karo-gate.sh"), &stub);
         let calls = [
             "stamp --key page",
-            "rust test --crate rust/building_maps",
+            "rust test --crate rust/shop/page",
+            "rust test --crate rust/shop/till",
             "stamp --write page the-key",
         ]
         .map(str::to_owned);
         assert_eq!(made(root, &["page-check"], ""), (Some(0), calls.to_vec()));
         // no key, or red tests: nothing after it runs
-        for (n, red) in ["stamp --key", "rust test"].into_iter().enumerate() {
+        let reds = [
+            "stamp --key",
+            "rust test",
+            "rust test --crate rust/shop/till",
+        ];
+        for (n, red) in reds.into_iter().enumerate() {
             let stopped = (Some(2), calls[..=n].to_vec());
             assert_eq!(made(root, &["page-check"], red), stopped);
         }
         // a dry run asks nothing and stamps nothing
         let dry = made(root, &["-n", "page-check"], "");
         assert_eq!(dry, (Some(0), vec![]));
+        // no crate named: nothing is tested, so nothing is stamped
+        listed("");
+        let stopped = (Some(2), calls[..1].to_vec());
+        assert_eq!(made(root, &["page-check"], ""), stopped);
     }
 }

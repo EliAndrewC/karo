@@ -99,6 +99,8 @@ run-through-make-asks = [
 panel-kinds = ["sheet", "hamlet", "choice"]
 # The paths that the page check's stamp is kept over, each a git pathspec.
 page-stamp-paths = ["map-data/interactive/assets/*"]
+# The crates whose tests `make page-check` runs before it writes that stamp.
+page-check-crates = ["rust/building_maps"]
 # The files that a carry merges where two changes meet in one: by their keys, a path in the data folder, and by their rows, one in that of the facts.
 merged-data-objects = ["interactive/assets/glossary.json"]
 merged-facts-rows = ["assets/glossary-variants.txt"]

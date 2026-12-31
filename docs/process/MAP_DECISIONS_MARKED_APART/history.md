@@ -99,3 +99,11 @@
 - **Taken**: `unsided` reads the project's `run-through-make` rows, as `unlisted` did; without it `check make-lists` refused the verbs whose rows moved.
 - **Rejected**: `gate.mk`'s building-programs and glossary steps moved: each already asks whether the project has it (`HAS_PROGRAMS`, `WHERE_LISTED`).
 - **Reopens**: a landing of the map project that fails on one of these lists, 1 at a look.
+
+## The crates that `make page-check` tests are a list of the project's names (2026-12-31, S3295, `marked_stay_behind`)
+
+- **Weighed**: a further attempt after S3292, not enough because other: it moved the stamp's paths, `page-stamp-paths`, and left the recipe's crate in `gate.mk`.
+  **The cause**: the one F532.T24 names: the tools were written for one project, so they name its things as if they were always there.
+- **Taken**: `page-check-crates` of `names.toml`, read by `project_list`, so a project that gives none has the tools' own, as S3254 took it; no crate named writes no stamp.
+- **Rejected**: the step left out by `WHERE_LISTED`: `page-check` would pass with nothing tested and no stamp, and the push would still ask for one.
+- **Reopens**: a `make page-check` of the map project that stops for want of the list, 1 at a look.

@@ -115,13 +115,16 @@ RUNSTATS = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure runstats
 COMMIT_RUN_RECORD = :
 
 # PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
-# THE PAGE'S TESTS, THEN ITS STAMP (S1389): the tests that read map-data/interactive/assets/ are all in rust/building_maps, whose kept green
-# an asset edit unkeys. The key is taken first, so an asset edited while they run is not stamped. While the map work is off the crate is left
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+# THE PAGE'S TESTS, THEN ITS STAMP (S1389): the tests that read what the stamp is kept over are those of the project's `page-check-crates`,
+# read from its names (S3295); a project that gives none is read the tools' own, and no crate named stamps nothing. Their kept green is
+# unkeyed by an edit of those files. The key is taken first, so a file edited while they run is not stamped. A crate held off is left
 # out and the run says so, as in make done (HELD_CODE_LEFT_UNCHECKED.held_code_left_out). The gate is called with no nested make: make runs
 # a line that names one even under -n, and a dry run would write the stamp.
-page-check:     ## [tests] what an asset edit owes at push: run the page's tests (rust/building_maps) and, only where they are green, write the `page` stamp
+page-check:     ## [tests] what an asset edit owes at push: run the page's tests (the project's `page-check-crates`) and, only where they are green, write the `page` stamp
 	@gate="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; ran=$$("$$gate" stamp --key page) || exit 1; \
-	"$$gate" rust test --crate rust/building_maps || { printf 'page-check: the page tests did not pass (above), so no page stamp is written\n  fix: mend what they name, then make page-check again\n' >&2; exit 1; }; \
+	crates=$$(bash -c '. "$$1/scripts/hooks/lib/engines.sh" && project_list "$$2" page-check-crates && echo "$${PROJECT_LIST[*]}"' lists "$(TOOLS_AT)" "$(CURDIR)") && [ -n "$$crates" ] || { echo 'page-check: no crate was read from page-check-crates of .settings/project/names.toml, so no page stamp is written' >&2; exit 1; }; \
+	for crate in $$crates; do "$$gate" rust test --crate "$$crate" || { printf 'page-check: the page tests did not pass (above), so no page stamp is written\n  fix: mend what they name, then make page-check again\n' >&2; exit 1; }; done; \
 	"$$gate" stamp --write page "$$ran"
 
 # THE SHARED DIFFERENTIAL RUNNER (feature 449 T161; the GM 2026-11-16 and 2026-11-11): every port's comparison runs here, not through a
