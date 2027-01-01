@@ -225,7 +225,11 @@ SHARED=${BIN##*/} GATE_AREA= TAG=
 # writer in one call; the program is told of no file, so every exec of a tool goes by here: handed on, the tests a builder's checks run
 # wrote 800 of the 1,194 readings of the tree logged as the checks' own (S2286)
 started() {
-  [ -z "${KARO_STEP_SPANS:-}" ] || printf 'tool-start:%s:%s:0:%s\n' "$BEGAN" "${EPOCHREALTIME/,/.}" "$SHARED" >> "$KARO_STEP_SPANS"
+  if [ -n "${KARO_STEP_SPANS:-}" ]; then
+    CPU_SAID=
+    . "$HERE/../hooks/lib/cpu-spent.sh" && cpu_said 0
+    printf 'tool-start:%s:%s:0:%s%s\n' "$BEGAN" "${EPOCHREALTIME/,/.}" "$SHARED" "${CPU_SAID:+:$CPU_SAID}" >> "$KARO_STEP_SPANS"
+  fi
   unset KARO_STEP_SPANS
 }
 # THE BUILD THERE IS, HANDED ON (S2225): `KARO_GATE_AS_BUILT=<path>` names what an earlier print-fresh call answered for this tree, and this

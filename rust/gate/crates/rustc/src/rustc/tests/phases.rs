@@ -420,6 +420,7 @@ fn a_file_format_writes_one_line_a_run_from_the_program_s_start() {
             }
         });
         assert_eq!(lines[0]["t0"], began.stdout.as_str());
+        assert!(lines[0]["cpu"].is_f64(), "{lines:?}");
         steps(&lines)
     };
     let one = [(

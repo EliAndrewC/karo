@@ -56,10 +56,14 @@ if [ -n "$scratch" ]; then
     export GIT_OBJECT_DIRECTORY=$scratch/objects GIT_ALTERNATE_OBJECT_DIRECTORIES=$objects
   fi
 fi
+CPU_US= CPU_SAID=
+. "$here/../hooks/lib/cpu-spent.sh" && cpu_spent
+used=$CPU_US
 began=${EPOCHREALTIME/,/.}
 said=$(KARO_STEP_SPANS='' KARO_MEETS_STEPS="$steps" KARO_GATE_AS_BUILT=1 KARO_GATE_NO_BUILD=1 timeout "$LIMIT" "$ask" meets-staging "${1:-}" 2>&1)
 rc=$?
-[ -z "${KARO_STEP_SPANS:-}" ] || printf 'meets-staging:%s:%s:%s\n' "$began" "${EPOCHREALTIME/,/.}" "$rc" >> "$KARO_STEP_SPANS"
+[ -z "$used" ] || cpu_said "$used"
+[ -z "${KARO_STEP_SPANS:-}" ] || printf 'meets-staging:%s:%s:%s%s\n' "$began" "${EPOCHREALTIME/,/.}" "$rc" "${CPU_SAID:+::$CPU_SAID}" >> "$KARO_STEP_SPANS"
 case $rc in
   0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
   124)

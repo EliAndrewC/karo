@@ -1,6 +1,6 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use super::{add, middle, read, size, BESIDE, DIR, KEEP, RECORD, SIZES};
+use super::{add, middle, read, size, BARE, BESIDE, COUNTS, DIR, KEEP, RECORD, SIZES};
 
 // 2026-12-09T06:33:18Z
 // PROCESS: NONE
@@ -43,7 +43,7 @@ fn runs_are_counted_in_their_place_and_read_back() {
     add(
         d.path(),
         "PreToolUse",
-        &[("a-hooks", 0.02), ("b-hooks", 0.02)],
+        &[("a-hooks", 0.02, 0.01), ("b-hooks", 0.02, 0.01)],
         at(),
     );
     let file = d.join(DIR).join("2026-12-09T06:30:00Z.0");
@@ -53,8 +53,13 @@ fn runs_are_counted_in_their_place_and_read_back() {
     cut.extend(b"PreToolUse b");
     std::fs::write(&file, cut).unwrap();
     // past a byte's 255
-    add(d.path(), "PreToolUse", &vec![("b-hooks", 0.02); 299], at());
-    add(d.path(), "PostToolUse", &[("b-hooks", 0.06)], at());
+    add(
+        d.path(),
+        "PreToolUse",
+        &vec![("b-hooks", 0.02, 0.01); 299],
+        at(),
+    );
+    add(d.path(), "PostToolUse", &[("b-hooks", 0.06, 0.01)], at());
     std::fs::write(d.join(DIR).join("other"), "").unwrap();
     assert_eq!(
         told(d.path()),
@@ -75,7 +80,7 @@ fn runs_are_counted_in_their_place_and_read_back() {
 #[test]
 fn a_held_file_is_passed_over_and_an_old_one_removed() {
     let d = crate::tempdir::TempDir::new("guard-times-held");
-    let run = |now| add(d.path(), "PreToolUse", &[("a-hooks", 0.02)], now);
+    let run = |now| add(d.path(), "PreToolUse", &[("a-hooks", 0.02, 0.01)], now);
     run(at() - KEEP - Duration::from_secs(600));
     run(at() - KEEP);
     run(at());
@@ -106,6 +111,41 @@ fn a_held_file_is_passed_over_and_an_old_one_removed() {
     drop((one, rest));
     // a file where the directory should be
     std::fs::write(d.join("plain"), "").unwrap();
-    add(&d.join("plain"), "PreToolUse", &[("a-hooks", 0.02)], at());
+    add(
+        &d.join("plain"),
+        "PreToolUse",
+        &[("a-hooks", 0.02, 0.01)],
+        at(),
+    );
     assert_eq!(read(&d.join("plain"), (0.0, 1e12)), []);
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a guard's processor seconds lost or given to another, and a file of an older guard passed over, misread or kept for good.
+#[test]
+fn a_guard_s_processor_seconds_are_kept_by_their_record() {
+    let d = crate::tempdir::TempDir::new("guard-times-cpu");
+    let run = |timings: &[_]| add(d.path(), "PreToolUse", timings, at());
+    run(&[("a-hooks", 0.02, 0.019), ("b-hooks", 0.02, 0.001)]);
+    run(&[("a-hooks", 0.06, 0.055)]);
+    let told = |guard: &str| {
+        let all = read(d.path(), (0.0, 1e12)).into_iter();
+        let its = all.filter(|c| c.guard == guard);
+        its.map(|c| c.cpu).sum::<Option<f64>>()
+    };
+    assert!((told("a-hooks").unwrap() - 0.074).abs() < 1e-9);
+    assert!((told("b-hooks").unwrap() - 0.001).abs() < 1e-9);
+    let (name, file) = ("2026-12-09T06:30:00Z.0", d.join(BARE));
+    std::fs::create_dir_all(&file).unwrap();
+    let all = std::fs::read(d.join(DIR).join(name)).unwrap();
+    std::fs::write(file.join(name), all[..COUNTS].repeat(2)).unwrap();
+    let all = read(d.path(), (0.0, 1e12));
+    assert_eq!(all.iter().filter(|c| c.cpu.is_none()).count(), 4);
+    add(
+        d.path(),
+        "Stop",
+        &[],
+        at() + KEEP + Duration::from_secs(600),
+    );
+    assert!(!file.join(name).exists());
 }

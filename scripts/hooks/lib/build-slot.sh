@@ -194,6 +194,7 @@ build_slot_ended() {
 build_slot_take() {
   local _BUILD_SLOT_WAITS=
   _build_slot_take "$@"
+  cpu_spent; BUILD_SLOT_CPU=$CPU_US  # what this shell had used as its build began
   [ -z "$_BUILD_SLOT_WAITS" ] || printf '%s\n' "${EPOCHREALTIME/[.,]/}" 2>/dev/null >> "$_BUILD_SLOT_WAITS"
   return 0
 }
@@ -533,6 +534,7 @@ build_slot_writer() {
 # `make task-time` books the nested span compile and the holder's step only the rest, and never counts it loose beside its holder.
 # WHY (461 T219): T207 wrote none here, so 461 T218's land test, which rebuilt the tree's karo-gate inside `make rust-test` (136 s, 15
 # rustc, 3.61 GiB, T214's census 2026-11-30), was booked as that test step and never showed as tool-build.
+# WHAT IT USED (S3638): the processor seconds of this shell and its programs since the take, where there was one (`cpu-spent.sh`).
 # AN OWNER (470 T74): <feature> [<task>] as the sixth and seventh words file the lines there (`--feature`, `--task`) - a SHARED build's,
 # whose root's feature.json names whichever feature started last; a tree's own build passes none and is filed by the writer's chain.
 # WHY IT WAS TOLD WIDE (497 T46): BUILD_SLOT_WHY, where the build's telling left one, as the lines' `wide` field; a gate binary built
@@ -550,7 +552,8 @@ build_slot_phase() {
   [ -n "$owner" ] && nested+=(--feature "$owner")
   [ -n "$owner" ] && [ -n "$task" ] && nested+=(--task "$task")
   [ -n "$BUILD_SLOT_T0" ] && spans+=("slot-wait:$BUILD_SLOT_T0:${BUILD_SLOT_T1:-$BUILD_SLOT_T0}:$([ "$BUILD_SLOT_KIND" = none ] && echo 1 || echo 0)")
-  spans+=("$step:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name")
+  cpu_said "${BUILD_SLOT_CPU:-}"
+  spans+=("$step:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name${CPU_SAID:+:$CPU_SAID}")
   local wide=() built=()
   [ -n "${BUILD_SLOT_WHY:-}" ] && wide=(--wide "$BUILD_SLOT_WHY")
   [ -n "${BUILD_SLOT_CARGO_JSON:-}" ] && built=(--cargo-json "$BUILD_SLOT_CARGO_JSON")
@@ -640,6 +643,9 @@ _build_slot_class() {
     *) printf 'check' ;;
   esac
 }
+
+# a copy that lacks it says no processor seconds
+. "${BASH_SOURCE[0]%/*}/cpu-spent.sh" 2> /dev/null || { cpu_spent() { CPU_US=; }; cpu_said() { CPU_SAID=; }; }
 
 # (the last command, so a copy that lacks the file fails the launcher's `.` as a missing library does)
 . "${BASH_SOURCE[0]%/*}/build-slot-pool.sh"

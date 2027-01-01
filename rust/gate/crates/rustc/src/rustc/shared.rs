@@ -557,7 +557,7 @@ impl Cache {
         let server = Server {
             dir: held.path().to_owned(),
             held: Some(held),
-            began: made.unwrap_or_else(|_| SystemTime::now()),
+            began: karo_os::cpu::began_at(made.unwrap_or_else(|_| SystemTime::now())),
         };
         let ran = cache_servers::started(&self.proc, &self.exe, &self.settings(&server), SOCKET);
         if ran.code == 0 {

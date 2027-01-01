@@ -596,7 +596,7 @@ fn carried_by(
         return Ok(0);
     }
     let before = git(root, &["rev-parse", "HEAD"])?.1.trim().to_owned();
-    let (began, owner) = (std::time::SystemTime::now(), overlap::owner(root, &sha)?);
+    let (began, owner) = (karo_os::cpu::began(), overlap::owner(root, &sha)?);
     // each carry-over's line on the event log, its conflicted files by class ([`overlap`])
     let logged = |code: i32, conflicted: &[String]| -> Result<i32, String> {
         overlap::carried(

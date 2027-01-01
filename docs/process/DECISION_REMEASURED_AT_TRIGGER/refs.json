@@ -178,6 +178,14 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/how_sure.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
@@ -191,6 +199,10 @@
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/steps.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
@@ -268,6 +280,18 @@
     {
       "file": "rust/guard/shared/lane_facts/src/machine_load/ran.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/os/src/cpu.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/os/src/guard_times.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "scripts/hooks/lib/cpu-spent.sh",
+      "citation": "# PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
       "file": "scripts/make/process.mk",
@@ -351,6 +375,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
+    "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/top_tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
@@ -384,17 +409,25 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
     "rust/gate/crates/process_review/src/run/page.rs",
     "rust/gate/crates/process_review/src/run/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/step_times/src/steps/page.rs",
+    "rust/gate/crates/step_times/src/steps/read.rs",
     "rust/gate/crates/step_times/src/steps/tests/cap_tests.rs",
+    "rust/gate/crates/step_times/src/steps/tests/read_tests.rs",
     "rust/gate/crates/trials/src/measure/how_sure.rs",
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/steps.rs",
     "rust/guard/shared/lane_facts/src/machine_load.rs",
     "rust/guard/shared/lane_facts/src/machine_load/processor.rs",
     "rust/guard/shared/lane_facts/src/machine_load/processor/tests.rs",
     "rust/guard/shared/lane_facts/src/machine_load/ran.rs",
     "rust/guard/shared/lane_facts/src/machine_load/tests.rs",
+    "rust/guard/shared/os/src/cpu.rs",
+    "rust/guard/shared/os/src/guard_times.rs",
+    "rust/guard/shared/os/src/guard_times/tests.rs",
+    "scripts/hooks/lib/cpu-spent.sh",
     "scripts/make/process.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],
@@ -422,6 +455,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "scripts/hooks/lib/cpu-spent.sh"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -470,6 +507,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3622"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3638"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -1170,6 +1211,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3610"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3638"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -3832,6 +3877,18 @@
       "name": "S3607"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3638-steps-with-no-processor-time/results.md",
+      "name": "S3638"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3638-steps-with-no-processor-time/results.md",
+      "name": "S3670"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3638-steps-with-no-processor-time/unlogged.py",
+      "name": "S3638"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/CLAUDE.md",
       "name": "S850"
     },
@@ -4598,6 +4655,10 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/top_tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
@@ -4778,7 +4839,19 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/gate/crates/step_times/src/steps/tests/cap_tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests/read_tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
@@ -4795,6 +4868,10 @@
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/steps.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
@@ -4815,6 +4892,22 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/machine_load/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/os/src/cpu.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/os/src/guard_times.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/os/src/guard_times/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "scripts/hooks/lib/cpu-spent.sh",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {

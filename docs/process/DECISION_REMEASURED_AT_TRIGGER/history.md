@@ -76,3 +76,15 @@
 - **Rejected**: a question of the daily review: the GM's bars need more runs of a sort of work than a day brings.
 - **Measurements**: `docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md`.
 - **Reopens**: two looks running whose count moves no review.
+
+## Every step that computes says its processor seconds, a command's whole run and a guard among them (2027-01-01, S3638, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3607, not enough because left by plan: it takes the speed out only of a step told as computing, and 41 of its 115
+  steps told nothing. **The cause**: a step that begins before the program that tells of it, or in a shell, had nobody to read its processor time at its start.
+- **Taken**: a start above the program counts what each process between has spent till then (`karo_os::cpu::began_by`), and a shell reads its own `/proc` entry
+  (`scripts/hooks/lib/cpu-spent.sh`), no program started.
+- **Taken**: the guards' counts keep the processor seconds too, in a folder of their own, since guards of older trees write the shorter record still.
+- **Rejected**: `measure event-log phase`'s `--cpu` for the shell's spans: a list by place, it needs a figure for every span before one that has it; the word stands on its own span.
+- **Rejected**: the seconds of a wait for a build slot: the process's count holds what a build beside it used.
+- **Measurements**: `measurements/2027-01-01/s3638-steps-with-no-processor-time/results.md`.
+- **Reopens**: ten steps or more with runs enough and none logged, or a run that says more seconds than the machine's cores have.

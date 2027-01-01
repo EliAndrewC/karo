@@ -261,14 +261,15 @@ pub fn counted_rows(
     set: &Settings,
 ) -> Vec<Row> {
     let low = |c: &Counted| capped((c.from, c.from + f64::from(SLOT_S) - 1.0), load);
-    let mut slots: BTreeMap<i64, Option<f64>> = BTreeMap::new();
-    let mut by: BTreeMap<(i64, &str, &str), Vec<(&Counted, Option<f64>)>> = BTreeMap::new();
+    // by slot, the slowdown of a guard that computes and that of one that waits or does not say
+    let mut slots: BTreeMap<i64, [Option<f64>; 2]> = BTreeMap::new();
+    let mut by: BTreeMap<(i64, &str, &str), Vec<(&Counted, [Option<f64>; 2])>> = BTreeMap::new();
     for c in counted {
         let met = slots
             .entry(machine_load::minute(c.from))
             .or_insert_with(|| {
                 let span = (c.from, c.from + f64::from(SLOT_S) - 1.0);
-                slowdown(span, load, Kind::Unknown)
+                [Kind::Computes, Kind::Waits].map(|kind| slowdown(span, load, kind))
             });
         by.entry((number(c.from), &c.guard, &c.event))
             .or_default()
@@ -277,6 +278,23 @@ pub fn counted_rows(
     let runs = |c: &Counted| usize::try_from(c.runs).unwrap_or(usize::MAX);
     let rows = by.into_iter().map(|((day, guard, event), of)| {
         let step = format!("hook:{guard}:{event}");
+        let kind = Kind::of(of.iter().filter_map(|(c, [_, waits])| {
+            let n = f64::from(c.runs);
+            Some((c.cpu? * n, c.secs * n / (*waits)?))
+        }));
+        let met = |[computes, waits]: [Option<f64>; 2]| {
+            if kind == Kind::Computes {
+                computes
+            } else {
+                waits
+            }
+        };
+        let of: Vec<(&Counted, Option<f64>)> =
+            of.into_iter().map(|(c, both)| (c, met(both))).collect();
+        let cpu = of
+            .iter()
+            .filter_map(|(c, _)| Some(c.cpu? * f64::from(c.runs)));
+        let cpu = cpu.reduce(|a, b| a + b);
         let clean = of.iter().filter_map(|(c, met)| {
             let met = met.filter(|m| *m <= set.trusted)?;
             Some((*c, c.secs / met))
@@ -306,6 +324,7 @@ pub fn counted_rows(
             total: round(of.iter().map(|(c, _)| c.secs * f64::from(c.runs)).sum()),
             median: median.map(fine),
             p90: at_part_of_runs(&mut secs, 0.9).map(fine),
+            cpu: cpu.map(round),
             longest: fine(of.iter().map(|(c, _)| c.secs).fold(0.0, f64::max)),
             load: at_part_of_runs(&mut loads.collect::<Vec<_>>(), 0.5).map(round),
             waited: 1.0,
@@ -319,8 +338,7 @@ pub fn counted_rows(
                     .map(|(c, _)| runs(c))
                     .sum(),
             ),
-            // the guards count no processor seconds
-            kind: Some(Kind::Unknown),
+            kind: Some(kind),
             slowest: clean
                 .iter()
                 .take(NAMED)

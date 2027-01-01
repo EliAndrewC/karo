@@ -28,6 +28,7 @@ set -euo pipefail
 CAP=20000  # PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 began=${EPOCHREALTIME/,/.}
 KEEP=50  # PROCESS: GUESS - the greens a tree's record holds, the oldest dropped
+HERE=${BASH_SOURCE[0]%/*}
 top=$(git rev-parse --show-toplevel)
 dir=$(git rev-parse --absolute-git-dir)
 
@@ -40,7 +41,11 @@ tree() (
   git -C "$top" add -A -- . ':(exclude).scratch' ':(exclude,glob)*.out'
   git -C "$top" write-tree
   # its own time, for the caller's one call of the event log's writer
-  [ -z "${KARO_STEP_SPANS:-}" ] || printf 'green-tree:%s:%s:0\n' "$began" "${EPOCHREALTIME/,/.}" >> "$KARO_STEP_SPANS"
+  [ -n "${KARO_STEP_SPANS:-}" ] || return 0
+  CPU_US='' CPU_SAID=''
+  # the script's own, and this subshell's
+  . "$HERE/../hooks/lib/cpu-spent.sh" && cpu_spent $$ && [ -n "$CPU_US" ] && cpu_said "-$CPU_US"
+  printf 'green-tree:%s:%s:0%s\n' "$began" "${EPOCHREALTIME/,/.}" "${CPU_SAID:+::$CPU_SAID}" >> "$KARO_STEP_SPANS"
 )
 
 keep() {

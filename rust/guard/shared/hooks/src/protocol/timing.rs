@@ -111,23 +111,24 @@ fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
     out
 }
 
-// Appends one row for each guard of `timings` (its name and seconds) that `event` keeps ([`kept`]) for `session`, in the guard
+// Appends one row for each guard of `timings` (its name, its seconds and, of a guard, those of the processor) that `event` keeps ([`kept`]) for `session`, in the guard
 // log's directory.
 pub fn record(
     (event, tool): (&str, &str),
     session: &karo_os::session::Session,
-    timings: &[(&str, f64)],
+    timings: &[(&str, f64, f64)],
 ) {
     // a test's rows go to the crate's shared test log where the test names none, never to a session's
     karo_os::log::quiet();
     let (dir, now) = (karo_os::log::dir(), SystemTime::now());
     // a part lies inside its guard's time
-    let guards = timings.iter().filter(|(name, _)| !name.contains('/'));
-    let guards: Vec<(&str, f64)> = guards.copied().collect();
+    let guards = timings.iter().filter(|(name, ..)| !name.contains('/'));
+    let guards: Vec<(&str, f64, f64)> = guards.copied().collect();
     if !STOPS.contains(&event) && !guards.is_empty() {
         karo_os::guard_times::add(&dir, event, &guards, now);
     }
-    let timings = kept(event, timings);
+    let timings: Vec<(&str, f64)> = timings.iter().map(|(n, took, _)| (*n, *took)).collect();
+    let timings = kept(event, &timings);
     if !timings.is_empty() {
         write_rows(&dir, &rows((event, tool), session, &timings, now));
     }

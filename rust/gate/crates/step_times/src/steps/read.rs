@@ -276,7 +276,7 @@ fn once(lines: Vec<(String, Run)>) -> Vec<Run> {
     runs
 }
 
-// `run`, lines of a followed run, put to those had of it.
+// `run`, lines of a followed run, put to those had of it. It computed what those of its lines say that tell.
 fn longer(runs: &mut BTreeMap<Arc<str>, Run>, run: Run) {
     let Some(whole) = runs.get_mut(&run.id) else {
         runs.insert(Arc::clone(&run.id), run);
@@ -287,6 +287,10 @@ fn longer(runs: &mut BTreeMap<Arc<str>, Run>, run: Run) {
         (whole.to, whole.red) = (run.to, run.red);
     }
     whole.secs = whole.to - whole.from;
+    whole.cpu = [whole.cpu, run.cpu]
+        .into_iter()
+        .flatten()
+        .reduce(|a, b| a + b);
     most(&mut whole.of, &run.of);
 }
 
@@ -429,7 +433,7 @@ impl<'a> Reader<'a> {
                 own,
                 &run,
                 &format!("{make} {} {}", v.text("sid"), v.text("clone")),
-                make,
+                (make, v.has("nested")),
             );
         }
         // after the followed run was told of its parts: building the tool that does a work is none of it
@@ -491,8 +495,9 @@ impl<'a> Reader<'a> {
     }
 
     // The line `run` of the step `own` put to its followed run. The lines before and after a run name none: were they
-    // one run of their own, it would last as long as the session's work.
-    fn follow(&mut self, own: &str, run: &Run, of: &str, make: &str) {
+    // one run of their own, it would last as long as the session's work. The processor seconds of a `nested` one are in those of the step about it.
+    // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+    fn follow(&mut self, own: &str, run: &Run, of: &str, (make, nested): (&str, bool)) {
         if run.id.is_empty() {
             let (before, after) = &self.set.events.about;
             let is = if own == before {
@@ -509,7 +514,7 @@ impl<'a> Reader<'a> {
         let runs = self.followed.entry(of.to_owned()).or_default();
         let part = Run {
             step,
-            cpu: None,
+            cpu: run.cpu.filter(|_| !nested),
             secs: run.to - run.from,
             ..run.clone()
         };

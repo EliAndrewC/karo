@@ -44,6 +44,27 @@ pub fn began(proc: &Path, pid: u32) -> Option<SystemTime> {
     SystemTime::now().checked_sub(ago)
 }
 
+// The process that started `pid`.
+#[must_use]
+pub fn above(proc: &Path, pid: u32) -> Option<u32> {
+    let stat = std::fs::read_to_string(proc.join(pid.to_string()).join("stat")).ok()?;
+    // the fields after the command's `)`: the state, then the parent
+    let fields = stat.rsplit_once(')')?.1;
+    fields.split_whitespace().nth(1)?.parse().ok()
+}
+
+// The start of `first`, `own` or a process above it, as that of a step which `own` tells of: each process between them, `first` with them, waits for the
+// next one, and what they have spent of the processor till now is the step's.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+#[must_use]
+pub fn began_above(proc: &Path, own: u32, first: u32) -> Option<SystemTime> {
+    let from = began(proc, first)?;
+    let next = |at: &u32| above(proc, *at).filter(|_| *at != first);
+    let those: Vec<u32> = std::iter::successors(Some(own), next).skip(1).collect();
+    karo_os::cpu::began_by(proc, &those, from);
+    Some(from)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -97,5 +118,29 @@ mod tests {
         let ago = began(&dir, 7).unwrap().elapsed().unwrap().as_secs_f64();
         assert!((10.0..70.0).contains(&ago), "{ago}");
         assert_eq!(began(&dir, 8), None);
+    }
+
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+    // Would catch a command's whole run without the processor seconds of the make and the shell that led to it, or with those of what stands above its make.
+    #[test]
+    fn a_command_is_told_what_all_of_it_computed() {
+        let dir = karo_os::tempdir::TempDir::new("event-log-above");
+        std::fs::write(dir.join("uptime"), "100.50 9.0\n").unwrap();
+        for (pid, ticks) in [(9, 900_000), (10, 30_000), (11, 20_000), (12, 0)] {
+            let up = pid - 1;
+            let line =
+                format!("{pid} (make) S {up} 0 0 0 0 0 0 0 0 0 {ticks} 0 0 0 20 0 1 0 90{pid:02}");
+            std::fs::create_dir_all(dir.join(pid.to_string())).unwrap();
+            std::fs::write(dir.join(pid.to_string()).join("stat"), line).unwrap();
+        }
+        let told = |own, first| {
+            let from = began_above(&dir, own, first)?;
+            karo_os::cpu::since(from)
+        };
+        let whole = told(12, 10).unwrap();
+        assert!((500.0..600.0).contains(&whole), "{whole}");
+        // the program is the make's own start: nothing stands between
+        assert!(told(12, 12).unwrap() < 100.0);
+        assert_eq!(told(12, 4), None);
     }
 }

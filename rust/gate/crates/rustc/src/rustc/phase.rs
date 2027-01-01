@@ -35,8 +35,8 @@
 //
 // WHAT A STEP USED: the line of a step that ran programs - `build`, `check`, `cover-build`, `cover-run`, `test`, a joined call's
 // `lint-joined` - says their processor seconds, `cpu` (`spent.rs`), so that a slow one is told from a waiting one. A `lint` line has none,
-// since its passes may have run on other threads, nor has `format`, whose line for a builder's checks is one a run and spans the program
-// from its start (`fmtfile.rs`). `shared-build` says its server's own.
+// since its passes may have run on other threads. A step of [`ALONE`], which has the program to itself, says what the whole process used.
+// `shared-build` says its server's own.
 //
 // WHICH CRATES, AND WHY EACH: the same lines carry `units` (`rustc_base`'s `why.rs`), a red build's too.
 //
@@ -175,6 +175,17 @@ pub(super) fn step_of(cmd: &str) -> Option<&'static str> {
     }
 }
 
+// The steps that no other step runs beside, or whose own work is a reading of files: what the process used in them is theirs (`karo_os::cpu`).
+// A wait is none: a build on another thread would make it a step that computes.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+const ALONE: [&str; 5] = [
+    "format",
+    super::lint::fix::STEP,
+    super::fill::STEP,
+    super::given_back::STEP,
+    super::kept::alone::STEP,
+];
+
 // The make target whose steps that compile nothing are timed (`asked`): every builder pays for them on every run.
 const TIMED: &str = "builder-checks";
 
@@ -200,7 +211,8 @@ pub(super) fn asked_under(
     let said = go(root);
     if goal == Some(TIMED) && said.code != 2 {
         let span = (began, SystemTime::now());
-        let row = phase_row("rust", step, span, said.code, TIMED, root);
+        let mut row = phase_row("rust", step, span, said.code, TIMED, root);
+        row.extend(karo_os::cpu::since(began).map(|s| ("cpu".to_owned(), json!(s))));
         let _ = append_row_with(root, None, row, root.reader());
     }
     said
@@ -407,7 +419,14 @@ pub(super) fn wrote_with(
         &world.root,
     );
     row.extend(fields);
+    alone(step, began, &mut row);
     put(world, step, row);
+}
+
+// A step of [`ALONE`] told what the process used since it `began`.
+fn alone(step: &str, began: SystemTime, row: &mut serde_json::Map<String, Value>) {
+    let cpu = karo_os::cpu::since(began).filter(|_| ALONE.contains(&step));
+    row.extend(cpu.map(|s| ("cpu".to_owned(), json!(s))));
 }
 
 fn write<P: AsRef<Path>>(
@@ -464,5 +483,6 @@ fn write<P: AsRef<Path>>(
     if let Some(cpu) = spent::since(began) {
         row.insert("cpu".into(), json!(cpu));
     }
+    alone(step, began, &mut row);
     put(world, step, row);
 }

@@ -90,6 +90,7 @@ fn a_clean_carry_writes_its_line_with_no_conflict() {
     let got = lines(&root);
     assert_eq!(got.len(), 1, "{got:?}");
     let l = &got[0];
+    assert!(l["cpu"].is_f64(), "{l}");
     assert_eq!(
         (&l["ev"], &l["step"], &l["form"], &l["outcome"], &l["code"]),
         (

@@ -33,6 +33,8 @@
 // - `--crates "<dir> ..."` becomes `crates`, the list of the crates a build was of, as the lines of a test and a lint have it: `make step-times` holds a
 //   run to its estimate times as many.
 // - `--cpu <s>[,<s>]...` becomes `cpu`, the processor seconds each span used, one for each span in its order, the last ones left out where nobody measured theirs (`scripts/gates/last-run.sh`).
+// - A span whose log is the word `cpu=<s>` has no kept log: the word is its processor seconds (`scripts/hooks/lib/cpu-spent.sh`). It stands there
+//   and not in an option, since a gate built before it refuses an option it does not know, with every line of the call.
 // - `--cases <dir>` becomes `slowest` on the line of each span whose name has a file `<name>.cases` there, a line `<seconds><tab><case>` each:
 //   the slowest cases of a guard suite, as `tests/hooks/hookrun.sh` leaves them, in the form of a test run's `slowest`.
 // - `--line <first kind>,<last kind>,<since>,<left>` goes on the `slot-wait` lines alone, as the fields of the line for a compiler token the build
@@ -51,6 +53,10 @@ use crate::Reply;
 
 // What a call that cannot be read is answered with.
 pub const USAGE: &str = "usage: karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--crates <dirs>] [--line <line>] [--cpu <s>[,<s>]...] [--cases <dir>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
+
+// What opens the word of a span's processor seconds, in the place of its log.
+// PROCESS: NONE - a word between the shell's writer and this one
+const CPU: &str = "cpu=";
 
 // A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
@@ -157,6 +163,8 @@ fn write_rows(
     for (i, (step, t0, t1, code, name, log)) in std::mem::take(&mut w.spans).into_iter().enumerate()
     {
         let mut row = phase_row(&src, &step, (t0, t1), code, &make, root);
+        let said = log.strip_prefix(CPU).map(|s| cpu_of(Some(s), 1));
+        let log = if said.is_some() { String::new() } else { log };
         let slowest = w.cases.as_ref().map(|dir| slowest(Path::new(dir), &name));
         if let Some(slowest) = slowest.filter(|s| !s.is_empty()) {
             row.insert("slowest".into(), Value::Array(slowest));
@@ -177,7 +185,8 @@ fn write_rows(
         if !w.findings.is_empty() {
             row.insert("findings".into(), Value::Array(w.findings.clone()));
         }
-        if let Some(s) = cpu.get(i) {
+        let said = said.flatten().unwrap_or_default();
+        if let Some(s) = cpu.get(i).or(said.first()) {
             row.insert("cpu".into(), Value::from(*s));
         }
         if step == "slot-wait" {

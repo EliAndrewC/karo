@@ -25,7 +25,9 @@ pub(super) fn part(f: &Found, name: &str, span: (SystemTime, SystemTime)) {
 pub(super) fn make_read(f: &Found, began: SystemTime) {
     let (proc, own) = (Path::new("/proc"), std::process::id());
     let first = karo_base::make::outermost(proc, own).unwrap_or(own);
-    if let Some(made) = karo_event_log::guards::event_log_hooks::steps::began(proc, first) {
+    if let Some(made) =
+        karo_event_log::guards::event_log_hooks::steps::began_above(proc, own, first)
+    {
         part(f, "found:make", (made.min(began), began));
     }
 }

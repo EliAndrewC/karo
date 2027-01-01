@@ -583,3 +583,39 @@ fn a_killed_step_is_marked_cut_and_a_red_one_is_not() {
     let cut: Vec<bool> = got.iter().map(|l| l["cut"] == true).collect();
     assert_eq!(cut, [true, false]);
 }
+
+// Catches a shell's step whose processor seconds are lost, misread or kept as the path of a log, in each shell that asks: bash's launchers and
+// a recipe's. Also a start from another shell, or one never read, told as a figure.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn a_shell_s_span_says_what_its_step_computed() {
+    let lib = karo_gate_tree::top().join("scripts/hooks/lib/cpu-spent.sh");
+    let script = "set -u; . \"$1\"; cpu_spent; from=$CPU_US
+        sh -c 'i=0; while [ $i -lt 60000 ]; do i=$((i+1)); done'
+        cpu_said \"$from\"; echo \"$CPU_SAID\"
+        cpu_said; echo \"none:$CPU_SAID\"; cpu_said 99999999999; echo \"none:$CPU_SAID\"";
+    for shell in ["bash", "dash"] {
+        let d = crate::checks::scratch("measure-phase-door-shell");
+        std::fs::create_dir_all(d.join(".git")).unwrap();
+        let mut asked = std::process::Command::new(shell);
+        let asked = asked.args(["-c", script, shell]).arg(&lib);
+        let out = karo_os::spawn::output(asked).unwrap();
+        let said = String::from_utf8_lossy(&out.stdout).into_owned();
+        let Some((word, none)) = said.split_once('\n') else {
+            panic!("{out:?}");
+        };
+        assert_eq!(none, "none:\nnone:\n", "{shell}");
+        let env = Rooted::with(".", &[]);
+        let (root, span) = (
+            d.display().to_string(),
+            format!("suite:1:9:0:a-suite:{word}"),
+        );
+        let asked = ["--root", &root, "--src", "x", &span, "b:1:2:0::cpu=x"];
+        assert_eq!(super::cli(&args(&asked), env.reader()).code, 0);
+        let all = lines(&d);
+        let of = |step: &str| all.iter().find(|l| l["step"] == step).unwrap();
+        let cpu = of("suite")["cpu"].as_f64().unwrap();
+        assert!(cpu > 0.01 && cpu < 60.0, "{shell} {word}");
+        assert!(all.iter().all(|l| l["log"].is_null()) && of("b")["cpu"].is_null());
+    }
+}

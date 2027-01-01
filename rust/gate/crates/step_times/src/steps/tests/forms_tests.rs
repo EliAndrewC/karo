@@ -166,7 +166,7 @@ fn every_guard_with_no_estimate_is_asked_for_first_and_once() {
         r#"[{"step": "hook:gate-hooks", "size": "under 0.1 s", "per": "a call"}]"#,
     );
     let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(begins(DAY - 1));
-    let all = [("bell-hooks", 0.001), ("gate-hooks", 0.001)];
+    let all = [("bell-hooks", 0.001, 0.0), ("gate-hooks", 0.001, 0.0)];
     for event in ["PreToolUse", "PostToolUse"] {
         karo_os::guard_times::add(&w.at("hooks"), event, &all, at);
     }

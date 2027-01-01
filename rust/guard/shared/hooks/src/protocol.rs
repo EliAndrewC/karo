@@ -172,7 +172,7 @@ fn heard(event: &mut Event, guards: &[Guard], part_of: &str) -> Heard {
     let timed = timing::timed();
     let mut timings = Vec::new();
     for guard in takers {
-        let began = std::time::Instant::now();
+        let (began, spent) = (std::time::Instant::now(), karo_os::cpu::used());
         // parts timed outside a run, as by a decision called alone, are thrown away here so that they are not taken for this
         // guard's
         let _ = timing::parts();
@@ -182,11 +182,12 @@ fn heard(event: &mut Event, guards: &[Guard], part_of: &str) -> Heard {
             timings.push((
                 format!("{part_of}{}", guard.name),
                 began.elapsed().as_secs_f64(),
+                karo_os::cpu::used() - spent,
             ));
             timings.extend(
                 parts
                     .into_iter()
-                    .map(|(p, took)| (format!("{part_of}{}/{p}", guard.name), took)),
+                    .map(|(p, took)| (format!("{part_of}{}/{p}", guard.name), took, 0.0)),
             );
         }
         for answer in answers {
@@ -210,9 +211,9 @@ fn heard(event: &mut Event, guards: &[Guard], part_of: &str) -> Heard {
             }
         }
     }
-    let timings: Vec<(&str, f64)> = timings
+    let timings: Vec<(&str, f64, f64)> = timings
         .iter()
-        .map(|(n, took)| (n.as_str(), *took))
+        .map(|(n, took, cpu)| (n.as_str(), *took, *cpu))
         .collect();
     let tool = event.input["tool_name"].as_str().unwrap_or_default();
     timing::record((&event.name, tool), &session, &timings);

@@ -61,7 +61,8 @@ pub(super) fn by_name(args: &[OsString], go: impl FnOnce() -> Reply) -> Reply {
         let Some(make) = asked_by(proc, own) else {
             return go();
         };
-        let began = karo_base::make::outermost(proc, own).and_then(|p| steps::began(proc, p));
+        let began = karo_base::make::outermost(proc, own);
+        let began = began.and_then(|p| steps::began_above(proc, own, p));
         let root = Rooted::process(karo_gate_tree::top());
         return run_of(&root, &make, began.unwrap_or_else(SystemTime::now), go);
     };
@@ -83,10 +84,7 @@ fn asked_by(proc: &Path, own: u32) -> Option<String> {
 // The highest process above `own`, `make` at most, with nothing between them but shells and those that `ours` takes.
 fn climbed(proc: &Path, own: u32, make: u32, ours: impl Fn(&Path) -> bool) -> u32 {
     let up = |at: u32| -> Option<u32> {
-        let stat = std::fs::read_to_string(proc.join(at.to_string()).join("stat")).ok()?;
-        // the fields after the command's `)`: the state, then the parent
-        let fields = stat.rsplit_once(')')?.1;
-        let up = fields.split_whitespace().nth(1)?.parse().ok()?;
+        let up = steps::above(proc, at)?;
         let dir = proc.join(u32::to_string(&up));
         let comm = std::fs::read_to_string(dir.join("comm")).ok()?;
         (SHELLS.contains(&comm.trim()) || ours(&dir)).then_some(up)
@@ -131,7 +129,8 @@ fn run_of(root: &Rooted, make: &str, began: SystemTime, go: impl FnOnce() -> Rep
 
 fn under(root: &Rooted, proc: &Path, name: &str, go: impl FnOnce() -> Reply) -> Reply {
     let own = std::process::id();
-    let began = steps::began(proc, asked_from(proc, own, name)).unwrap_or_else(SystemTime::now);
+    let began = steps::began_above(proc, own, asked_from(proc, own, name));
+    let began = began.unwrap_or_else(SystemTime::now);
     let make = karo_base::make::outermost_goal(proc, own).unwrap_or_default();
     let write = steps::writer(root, "gate", &make, serde_json::Map::new());
     let first = format!("{name}:start");
@@ -186,6 +185,7 @@ mod tests {
         });
         assert_eq!(done.code, 2);
         let rows = written(&events);
+        assert!(rows.iter().all(|r| r["cpu"].is_f64()), "{rows:?}");
         let told: Vec<_> = rows
             .iter()
             .map(|r| (r["step"].as_str().unwrap(), r["code"].as_i64().unwrap()))

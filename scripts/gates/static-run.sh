@@ -101,7 +101,10 @@ if [ -n "$COMMON" ] && [ -d "$COMMON/karo-static-failed" ]; then
   ls "$COMMON/karo-static-failed" | grep -E '^[0-9]{8}T[0-9.]+Z-.+\.log$' | sort | head -n "-$KEEP" \
     | while IFS= read -r f; do rm -f "$COMMON/karo-static-failed/$f"; done
 fi
-# step <i>'s Phase line (the header's EACH STEP'S OWN LINE): <rc> <t0> <t1> its outcome and span, its log $W/<i>.log
+CPU_SAID=
+. "$HERE/scripts/hooks/lib/cpu-spent.sh" 2> /dev/null || cpu_said() { :; }
+# step <i>'s Phase line (the header's EACH STEP'S OWN LINE): <rc> <t0> <t1> its outcome and span, its log $W/<i>.log; CPU_SAID, its processor
+# seconds, for one that keeps no log
 said() {
   local i=$1 rc=$2 t0=$3 t1=$4 kept="" name f args=()
   name=${LABELS[$i]//:/-}
@@ -113,7 +116,7 @@ said() {
     fi
     while IFS= read -r f; do args+=(--finding "$f"); done < <(sed -e 's/\x1b\[[0-9;]*m//g' "$W/$i.log" | grep -v '^[[:space:]]*$' | head -n "$FINDINGS" | cut -c1-300)
   fi
-  "$G" measure event-log phase --root "$ROOT" --src static "${args[@]}" "static:$t0:$t1:$rc:$name:$kept" >/dev/null 2>&1 || true
+  "$G" measure event-log phase --root "$ROOT" --src static "${args[@]}" "static:$t0:$t1:$rc:$name:${kept:-$CPU_SAID}" >/dev/null 2>&1 || true
 }
 W=$(mktemp -d "${TMPDIR:-/tmp}/static-run.XXXXXX") || exit 2
 declare -A AT=()
@@ -128,7 +131,7 @@ trap 'rm -rf "$W"' EXIT
 
 T0=$(date +%s%N)
 for i in "${!LABELS[@]}"; do
-  ( cd "$ROOT" && s=$(date +%s%N); eval "${CMDS[$i]}" > "$W/$i.log" 2>&1 </dev/null; rc=$?; e=$(date +%s%N)
+  ( cd "$ROOT" && s=$(date +%s%N); eval "${CMDS[$i]}" > "$W/$i.log" 2>&1 </dev/null; rc=$?; e=$(date +%s%N); cpu_said 0
     printf '%s %s\n' "$rc" "$(( (e - s) / 100000000 ))" > "$W/$i.rc"
     said "$i" "$rc" "${s:0:-9}.${s: -9}" "${e:0:-9}.${e: -9}"; exit "$rc" ) &
   AT[$!]=$i

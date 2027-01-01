@@ -162,6 +162,7 @@ pub fn carried(
 ) -> Result<(), String> {
     let make = run_target(Path::new("/proc"), std::process::id());
     let mut row = phase_row(SRC, CARRY, (began, SystemTime::now()), code, &make, root);
+    row.extend(karo_os::cpu::since(began).map(|s| ("cpu".to_owned(), json!(s))));
     let outcome = match (conflicted.is_empty(), code) {
         (true, _) => "clean",
         (false, 0) => "resolved",

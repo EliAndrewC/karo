@@ -148,3 +148,34 @@ fn the_speed_excuses_a_step_that_computes_alone() {
     w.says(&["TEXT=1"]);
     assert_eq!(w.kept()[0].kind, Some(Kind::Computes));
 }
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a guard that computes told as of unknown kind with a slow processor's time in it, one that waits put right by the speed, and a guard of an
+// older tree, whose counts say no processor seconds, told as either.
+#[test]
+fn a_guard_s_kind_is_told_by_what_it_computed() {
+    let w = World::new("steps-kind-guards");
+    w.capped(|_, _| 17.5);
+    let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(begins(DAY - 1));
+    let all = [("bell-hooks", 0.02, 0.019), ("door-hooks", 0.02, 0.001)];
+    karo_os::guard_times::add(&w.at("hooks"), "PreToolUse", &all, at);
+    let name = "2026-03-01T00:00:00Z.0";
+    let new = std::fs::read(w.at("hooks/guard-seconds").join(name)).unwrap();
+    std::fs::create_dir_all(w.at("hooks/guard-times")).unwrap();
+    // the first record without the eight bytes at its end, and under another name
+    let mut old = new[..new.len() / 2 - 8].to_vec();
+    old[..21].copy_from_slice(b"PreToolUse aged-hooks");
+    std::fs::write(w.at("hooks/guard-times").join(name), old).unwrap();
+    w.says(&["TEXT=1"]);
+    let kept = w.kept();
+    let of = |guard: &str| {
+        let step = format!("hook:{guard}:PreToolUse");
+        let row = kept.iter().find(|r| r.step == step).unwrap();
+        (row.kind.unwrap(), row.median.unwrap(), row.cpu)
+    };
+    let (kind, secs, cpu) = of("bell-hooks");
+    assert!(kind == Kind::Computes && secs < 0.016, "{secs}");
+    assert_eq!(cpu, Some(0.019));
+    assert_eq!(of("door-hooks"), (Kind::Waits, 0.02113, Some(0.001)));
+    assert_eq!(of("aged-hooks"), (Kind::Unknown, 0.02113, None));
+}

@@ -301,7 +301,9 @@ fn a_command_of_several_programs_is_counted_once() {
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch the lines about a followed run, which name none, taken for one run as long as the session's day: on 2026-12-28 that made 283
-// slow runs of the checks, the longest of 1,228 s, that nobody had waited for (F537.T02).
+// slow runs of the checks, the longest of 1,228 s, that nobody had waited for (F537.T02). Also a followed run told as of unknown kind though its steps say
+// what they computed, or given a nested one's seconds twice.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
 #[test]
 fn a_followed_run_is_as_long_as_the_lines_about_it_say() {
     let mut w = World::unsampled("steps-about");
@@ -312,6 +314,10 @@ fn a_followed_run_is_as_long_as_the_lines_about_it_say() {
             "t0": moment(begins(day) + from), "t1": moment(begins(day) + to), "t": moment(begins(day) + to)});
         if let Some(run) = run {
             v["run"] = run.into();
+            v["cpu"] = (to - from).into();
+        }
+        if step == "peel" {
+            v["nested"] = true.into();
         }
         w.events.push(v.to_string());
     };
@@ -324,6 +330,7 @@ fn a_followed_run_is_as_long_as_the_lines_about_it_say() {
     line("peek", None, 3601.0, 3602.0);
     line("bake", Some(2), 3602.0, 3604.0);
     line("cool", Some(2), 3604.0, 3608.0);
+    line("peel", Some(2), 3605.0, 3606.0);
     line("light", None, 3600.0, 3601.0);
     line("clean", None, 3608.0, 3609.0);
     // a call of another session that began no run at all
@@ -334,6 +341,7 @@ fn a_followed_run_is_as_long_as_the_lines_about_it_say() {
     let kept = w.kept();
     let oven = of(&kept, "make:oven");
     assert_eq!((oven.runs, oven.median, oven.longest), (2, Some(7.0), 9.0));
+    assert_eq!(oven.cpu, Some(9.0));
     // a slow line that names no run is found by its end alone
     let light = of(&kept, "oven:light");
     assert_eq!(
@@ -367,7 +375,7 @@ fn a_guard_grown_slower_on_tool_calls_is_flagged_from_its_counted_times() {
     let ran = |at: f64, event: &str, of: &[(usize, f64)]| {
         let all = of
             .iter()
-            .flat_map(|(n, secs)| vec![("bell-hooks", *secs); *n]);
+            .flat_map(|(n, secs)| vec![("bell-hooks", *secs, 0.0); *n]);
         let all: Vec<_> = all.collect();
         let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(at);
         karo_os::guard_times::add(&w.at("hooks"), event, &all, at);
@@ -433,8 +441,8 @@ fn a_guard_grown_slower_on_tool_calls_is_flagged_from_its_counted_times() {
 fn a_guard_slow_on_a_tenth_of_its_calls_is_flagged() {
     let w = World::new("steps-counted-tail");
     let ran = |guard: &str, slow: usize| {
-        let mut all = vec![(guard, 0.005); 270];
-        all.resize(270 + slow, (guard, 0.5));
+        let mut all = vec![(guard, 0.005, 0.0); 270];
+        all.resize(270 + slow, (guard, 0.5, 0.0));
         let at = std::time::Duration::from_secs_f64(begins(DAY - 1));
         karo_os::guard_times::add(
             &w.at("hooks"),
@@ -578,8 +586,8 @@ fn a_guard_s_call_within_its_estimate_is_not_slow() {
         r#"[{"step": "hook:bell-hooks", "size": "about 1 s", "per": "a call"}]"#,
     );
     for (day, slow) in [(DAY - 2, 1.5), (DAY - 1, 3.0)] {
-        let mut all = vec![("bell-hooks", 0.005); 270];
-        all.resize(300, ("bell-hooks", slow));
+        let mut all = vec![("bell-hooks", 0.005, 0.0); 270];
+        all.resize(300, ("bell-hooks", slow, 0.0));
         let at = std::time::Duration::from_secs_f64(begins(day));
         karo_os::guard_times::add(
             &w.at("hooks"),

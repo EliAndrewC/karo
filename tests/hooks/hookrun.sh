@@ -636,6 +636,8 @@ unshare --map-user="$u" --map-group="$g" -U -- sh -c '"'"': > "$0"; exec "$@"'"'
 rc=$?
 [ ! -e "$left" ] || left_in "$at" > "$left"
 exit $rc')
+. "$HERE/../../scripts/hooks/lib/cpu-spent.sh" 2> /dev/null || { cpu_spent() { CPU_US=; }; cpu_said() { CPU_SAID=; }; }
+cpu_spent; USED=$CPU_US
 # the suite runs in the background in a session of its own (setsid, so its process group is its own and the bound's kill reaches every
 # process of it), a watchdog beside it; `wait` returns when the suite ends, or when the watchdog has killed it
 suite_bound "$GITDIR" "$ID"; bound_why "$GITDIR" "$ID" "$BOUND"
@@ -664,7 +666,7 @@ TIMED_OUT=""
   done
   printf '%s' "$((waited / 1000000))" > "$WORK/$ID.timedout"; kill_tree "$SUITE_PID" ) < /dev/null > /dev/null 2>&1 &
 WATCH=$!
-wait "$SUITE_PID"; rc=$?
+wait "$SUITE_PID"; rc=$?; cpu_said "$USED"
 # a watchdog that fired is left to finish its kill (at most the grace and two ps calls); one that did not is stopped, its trap ending its sleep
 if [ -e "$WORK/$ID.timedout" ]; then wait "$WATCH" 2>/dev/null; else kill -TERM "$WATCH" 2>/dev/null; wait "$WATCH" 2>/dev/null; fi
 SUITE_PID=""
@@ -690,9 +692,9 @@ fi
 # feature 383 amendment 3 (plan D27): each suite's seconds beside it, so hooks-test can say which suites ran and what each cost
 t1=${EPOCHREALTIME/,/.}
 took=$((${t1/./} - ${t0/./})); secs "$took"; printf '%s' "$S" > "$WORK/$ID.s"
-# feature 451 T153: the suite's span and exit beside it, `<t0> <t1> <rc>`, which `make hooks-test` hands to the one Phase writer in ONE
+# feature 451 T153: the suite's span and exit beside it, `<t0> <t1> <rc> [cpu=<processor seconds>]`, which `make hooks-test` hands to the one Phase writer in ONE
 # call after the fan-out (`karo-gate measure event-log phase`), so each suite's minutes reach `make where-time` as hook suites and feed the task time breakdown (`make task-time`, 451 T243)
-printf '%s %s %s\n' "$t0" "$t1" "$rc" > "$WORK/$ID.span"
+printf '%s %s %s %s\n' "$t0" "$t1" "$rc" "$CPU_SAID" > "$WORK/$ID.span"
 # PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
 # its three slowest cases beside it, `<seconds><tab><case>`, for the same call: a case's time runs from the verdict before it to its own, so what
 # was set up for it counts; a suite dealt into parts has timed its own (parts.sh). A run of Rust tests begins at cargo's word, after its compile.

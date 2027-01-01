@@ -5,6 +5,9 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+[package.metadata.karo]
+reads = ["scripts/hooks/lib/cpu-spent.sh"]
+
 [dependencies]
 karo_project = { path = "../../../guard/shared/project" }
 fancy-regex = { workspace = true }
