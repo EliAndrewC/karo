@@ -1,8 +1,11 @@
-// `make test-times CRATE=<dir>`: times every test of a crate by itself and lists those that take a tenth of a second or longer, with the
-// crate's declared end-to-end tests marked as such.
+// `make test-times CRATE=<dir>`: lists the tests of a crate that take a tenth of a second or longer, with the crate's declared
+// end-to-end tests marked as such.
 //
-// Every test is meant to run under that bar, except a crate's one end-to-end test against the real command. Each is measured the same
-// way: alone (`--exact`), best of three, with a fresh `TMPDIR` for each run and the machine's load taken out (`lone.rs`). This reports and never refuses on
+// Every test is meant to run under that bar, except a crate's one end-to-end test against the real command. The tests are first run once
+// all together, which times each beside the others, as `new_slow.rs` screens them. Only those at the bar or over it there, those it gave no
+// time for, and the `SHOWN` slowest under it are timed again: alone (`--exact`), best of up to three, with a fresh `TMPDIR` for each run
+// and the machine's load taken out (`lone.rs`). NOT SEEN: a test that is fast only because another in the same process did its one-time
+// set-up first. This reports and never refuses on
 // a time, because time is never a gate here. It exits 0 whatever it measured, 1 where a crate's tests did not build, and 2 on a
 // malformed command line.
 
@@ -15,23 +18,27 @@ use karo_gate_comments::comment_form;
 use karo_os::tempdir::TempDir;
 
 use super::kept::test_targets;
-use super::lone::{Timer, Took};
+use super::lone::{self, Timer, Took};
 use super::run::TESTS;
 use super::side::cargo_s;
-use super::{cargo_in, crates, own, run_in, rust_sources, tests_tmp, Ran, World};
+use super::{alive, cargo_in, crates, own, run_in, rust_sources, tests_tmp, Ran, World};
 use crate::Reply;
 
 // The bar, in seconds: a test that takes this long or longer is listed as over it.
 pub(super) const BAR: f64 = 0.1;
+// How many of the slowest tests under the bar are listed.
+// PROCESS: NONE - a length of the report
+const SHOWN: usize = 3;
 // The words that open the comment declaring a test to be its crate's one end-to-end test, in any comment form.
 pub(super) const END_TO_END: &str = "FR-008's one end-to-end test (ask:449-T167-realtree):";
 
-// One test's time: its name, the best of its runs, the machine's load in it, whether its last run passed.
+// One test's time: its name, the best of its runs, the machine's load in it, whether its last run passed, and whether it ran alone.
 struct Timed {
     name: String,
     best: f64,
     load: String,
     passed: bool,
+    alone: bool,
 }
 
 // The names of the functions the crate's sources declare end-to-end: the first `fn` after each marker line.
@@ -55,20 +62,45 @@ fn end_to_end(dir: &Path) -> BTreeSet<String> {
     out
 }
 
-// Each test of one binary, timed alone `runs` times (`lone.rs`), the least kept, each run with a fresh `TMPDIR`, on a tmpfs where the runs wrap,
+// What the run of all says of each test it names: its time there (none for one it gave none), and whether it passed. An ignored test
+// is not in it, and is marked so.
+enum Together {
+    Ran(Option<f64>, bool),
+    Ignored,
+}
+
+fn together(stdout: &str) -> BTreeMap<String, Together> {
+    let (_, lines) = alive::split(stdout);
+    let times: BTreeMap<&str, f64> = lone::tests(&lines).map(|(t, n)| (n, t)).collect();
+    let said = lines.iter().filter_map(|l| {
+        let (name, rest) = l.strip_prefix("test ")?.split_once(" ... ")?;
+        let name = name.strip_suffix(" - should panic").unwrap_or(name);
+        let found = if rest.starts_with("ignored") {
+            Together::Ignored
+        } else {
+            Together::Ran(times.get(name).copied(), !rest.starts_with("FAILED"))
+        };
+        Some((name.to_owned(), found))
+    });
+    said.collect()
+}
+
+// Each test of one binary but the ignored: all run once together, then those near the bar timed alone up to `runs` times
+// (`lone.rs`), the least kept, and no more once one is under the bar. Each run has a fresh `TMPDIR`, on a tmpfs where the runs wrap,
 // as every test runner here gives (`tmpfs.rs`), and that directory removed however the run ended.
 fn time_binary(
     world: &World,
     dir: &Path,
     exe: &str,
     env: &BTreeMap<String, String>,
-    runs: usize,
+    (bar, runs): (f64, usize),
 ) -> Vec<Timed> {
     let listed = run_in(Some(dir), exe, &own(&["--list", "--format", "terse"]), env);
-    let names = listed
+    let names: Vec<&str> = listed
         .stdout
         .lines()
-        .filter_map(|l| l.strip_suffix(": test"));
+        .filter_map(|l| l.strip_suffix(": test"))
+        .collect();
     let alone = |words: &[String], _: Option<Duration>| {
         let tmp = TempDir::new("test-times");
         let mut env = env.clone();
@@ -78,29 +110,57 @@ fn time_binary(
         let _ = super::tmpfs::left(&at);
         ran
     };
+    let all = together(&alone(&own(&alive::TIMES), None).stdout);
+    let first = |name: &str| match all.get(name) {
+        Some(Together::Ran(took, _)) => *took,
+        _ => None,
+    };
+    let mut under: Vec<(f64, &str)> = names
+        .iter()
+        .filter_map(|n| Some((first(n).filter(|t| *t < bar)?, *n)))
+        .collect();
+    under.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let slowest: BTreeSet<&str> = under.iter().take(SHOWN).map(|(_, n)| *n).collect();
     let mut timer = Timer::new(&*world.beat);
-    let one = |name: &str| {
-        let mut about = 0.0;
-        let took = (0..runs.max(1)).map(|_| {
+    let mut one = |name: &str| {
+        if let Some(Together::Ran(Some(took), passed)) = all.get(name) {
+            if *took < bar && !slowest.contains(name) {
+                return Timed {
+                    name: name.to_owned(),
+                    best: *took,
+                    load: "beside the others".to_owned(),
+                    passed: *passed,
+                    alone: false,
+                };
+            }
+        }
+        let mut about = first(name).unwrap_or(0.0);
+        let mut least: Option<Took> = None;
+        let mut passed = false;
+        for _ in 0..runs.max(1) {
             let took = timer.run((name, about), None, &alone);
-            about = took.map_or(about, |t| t.seconds);
-            took
-        });
-        let took: Vec<Option<Took>> = took.collect();
-        let least = took.iter().flatten();
-        let least = least.min_by(|a, b| a.calm().total_cmp(&b.calm()));
+            passed = took.is_some_and(|t| t.passed);
+            let Some(took) = took else { continue };
+            about = took.seconds;
+            least = least.filter(|l| l.calm() <= took.calm()).or(Some(took));
+            if took.calm() < bar {
+                break;
+            }
+        }
         Timed {
             name: name.to_owned(),
-            best: least.map_or(0.0, Took::calm),
-            load: least.map_or("no time given".to_owned(), Took::load),
-            passed: took.last().copied().flatten().is_some_and(|t| t.passed),
+            best: least.map_or(0.0, |t| t.calm()),
+            load: least.map_or("no time given".to_owned(), |t| t.load()),
+            passed,
+            alone: true,
         }
     };
-    names.map(one).collect()
+    let run = |n: &&&str| !matches!(all.get(**n), Some(Together::Ignored));
+    names.iter().filter(run).map(|n| one(n)).collect()
 }
 
 // One crate: its tests built, listed and timed, the build's failure as a `Ran`.
-fn time_crate(world: &World, manifest: &Path, runs: usize) -> Result<Vec<Timed>, Ran> {
+fn time_crate(world: &World, manifest: &Path, how: (f64, usize)) -> Result<Vec<Timed>, Ran> {
     let args = [
         "test",
         "--no-run",
@@ -117,7 +177,7 @@ fn time_crate(world: &World, manifest: &Path, runs: usize) -> Result<Vec<Timed>,
     let env = cargo_s(world, manifest, &told.path().join("git"));
     let timed = test_targets(&built.stdout)
         .iter()
-        .flat_map(|exe| time_binary(world, dir, exe, &env, runs))
+        .flat_map(|exe| time_binary(world, dir, exe, &env, how))
         .collect();
     Ok(timed)
 }
@@ -142,7 +202,7 @@ fn report(
     let over: Vec<&Timed> = timed.iter().filter(|t| t.best >= bar).collect();
     let _ = writeln!(
         out,
-        "test-times: {crate_dir}: {} test(s), each alone (--exact), best of {runs}, a fresh TMPDIR each run, the machine's load taken out; FR-008's bar {bar:.3} s",
+        "test-times: {crate_dir}: {} test(s), run once together; those near the bar then alone (--exact), best of up to {runs}, a fresh TMPDIR each run, the machine's load taken out; FR-008's bar {bar:.3} s",
         timed.len()
     );
     for t in &over {
@@ -153,7 +213,7 @@ fn report(
         };
         let _ = writeln!(out, "  OVER {:.3} s  {} ({}){mark}", t.best, t.name, t.load);
     }
-    for t in timed.iter().filter(|t| t.best < bar).take(3) {
+    for t in timed.iter().filter(|t| t.alone && t.best < bar).take(SHOWN) {
         let _ = writeln!(out, "       {:.3} s  {} ({})", t.best, t.name, t.load);
     }
     for t in timed.iter().filter(|t| !t.passed) {
@@ -178,14 +238,14 @@ pub(super) fn test_times(world: &World, named: &[String], bar: f64, runs: usize)
     if named.is_empty() {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: make test-times CRATE=<crate dir> (karo-gate rust test-times --crate DIR...): each test of the crate timed alone, best of three\n".to_owned(),
+            stderr: "usage: make test-times CRATE=<crate dir> (karo-gate rust test-times --crate DIR...): the tests of the crate near the bar timed alone, best of three\n".to_owned(),
             code: 2,
         };
     }
     let (mut stdout, mut stderr, mut code) = (String::new(), String::new(), 0);
     for manifest in crates(&world.root, named) {
         let crate_dir = shown(&world.root, &manifest);
-        match time_crate(world, &manifest, runs) {
+        match time_crate(world, &manifest, (bar, runs)) {
             Ok(timed) => {
                 let e2e = end_to_end(manifest.parent().unwrap_or(Path::new(".")));
                 report(&mut stdout, &crate_dir, timed, &e2e, (bar, runs));
