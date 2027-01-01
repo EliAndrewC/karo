@@ -860,6 +860,8 @@ fn a_manifest_declares_what_its_tests_read_and_an_undeclared_reader_is_refused()
         "fn f() { let _ = env!(\"CARGO_MANIFEST_DIR\"); }\n",
     )
     .unwrap();
+    // a crate with no counters is read for no counting run, so the refused one has them
+    std::fs::write(&b, "[package]\n[features]\ncounters = []\n").unwrap();
     let both = [a.clone(), b.clone()];
     assert_eq!(undeclared(&both), [&b]);
     let world = world_with(&root, "exit 0");

@@ -63,7 +63,7 @@ type Tested<'a> = (Built<'a>, Option<Built<'a>>);
 // side by side.
 pub(super) fn tests_side_by_side(
     world: &World,
-    asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    asked: &[(&PathBuf, (Verdict, bool))],
     keeping: Keeping,
 ) -> BTreeMap<PathBuf, Ran> {
     tests_beside(world, keeping, asked.len(), |start| start(asked)).1
@@ -75,12 +75,12 @@ pub(super) fn tests_beside<T>(
     world: &World,
     keeping: Keeping,
     count: usize,
-    go: impl FnOnce(&dyn Fn(&[(&PathBuf, Option<(Verdict, bool)>)])) -> T,
+    go: impl FnOnce(&dyn Fn(&[(&PathBuf, (Verdict, bool))])) -> T,
 ) -> (T, BTreeMap<PathBuf, Ran>) {
     beside(world, keeping, count, |start| {
         go(&|asked| {
             for (manifest, ask) in asked {
-                if let Some((verdict, false)) = ask {
+                if let (verdict, false) = ask {
                     if !verdict.exes.is_empty() {
                         start(Job {
                             manifest: (*manifest).clone(),

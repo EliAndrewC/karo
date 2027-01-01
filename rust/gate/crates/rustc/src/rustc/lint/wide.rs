@@ -73,13 +73,13 @@ type Crate = (Option<SystemTime>, Vec<Option<(Ran, phase::Compiled)>>);
 // written and its green kept. Every crate's first pass is queued before any crate's second.
 pub(in crate::rustc) fn linted_side_by_side(
     world: &World,
-    asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    asked: &[(&PathBuf, (Verdict, bool))],
     (width, inputs): (usize, Option<&Kept>),
 ) -> BTreeMap<PathBuf, Ran> {
     let (owed, verdicts): (Vec<&PathBuf>, Vec<&Verdict>) = asked
         .iter()
         .filter_map(|(m, ask)| match ask {
-            Some((verdict, false)) if !verdict.red_stands => Some((*m, verdict)),
+            (verdict, false) if !verdict.red_stands => Some((*m, verdict)),
             _ => None,
         })
         .unzip();

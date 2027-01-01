@@ -294,10 +294,34 @@ fn a_test_run_is_kept_and_an_unchanged_binary_runs_no_test() {
     // counting build to run
     let counted = answer(&world, "test-counters", &[], false);
     assert!(counted.stdout.contains("test-counters unchanged on rust/b"));
-    assert!(counted.stdout.contains(
-        "test-counters passes over rust/a - no counters feature, so its counting build is its default one"
-    ));
+    // the crate with none is counted as passed over, never as clean, and answered as not run
+    assert!(counted
+        .stdout
+        .contains("test-counters passes over 1 crate(s) with no counters feature"));
+    assert!(
+        counted
+            .stdout
+            .contains("answer: test-counters not-run\trust/a\n"),
+        "{}",
+        counted.stdout
+    );
+    assert!(counted.stdout.contains("test-counters clean on 1 crate(s)"));
     assert_eq!(test_runs(&world), 2);
+}
+
+// A counting run where no crate has a counters feature runs nothing and says so once. It would catch every crate's files read and
+// every crate named again, and "clean on N crate(s)" said of crates that ran nothing.
+#[test]
+fn a_counting_run_with_no_counters_anywhere_reads_and_runs_nothing() {
+    let (root, world) = binary_world();
+    std::fs::write(root.join("rust/b/Cargo.toml"), "[package]\n").unwrap();
+    let counted = answer(&world, "test-counters", &[], false);
+    assert_eq!(counted.code, 0);
+    assert_eq!(
+        counted.stdout,
+        "rust-checks: test-counters passes over 2 crate(s) with no counters feature, whose counting build is their default one\nanswer: test-counters not-run\trust/a\trust/b\nanswer: test-counters done 2\n"
+    );
+    assert!(calls(&world).is_empty(), "{:?}", calls(&world));
 }
 
 // From the same first run as the test above, a binary that moved, a build that fails and a fresh run: a test of its own, since the

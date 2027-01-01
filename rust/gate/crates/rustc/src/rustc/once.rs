@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 
 use super::kept::joined::{self, Owed};
 use super::kept::{Kept, Told, Verdict};
-use super::{across, features, phase, said, shown, stepped, test_built, Asked, Ran, World};
+use super::{across, phase, said, shown, stepped, test_built, Asked, Ran, World};
 
 // How many crates, each told alone, a run builds in turn in the short lane before it joins them (GUESS, a knob). They hold a lane place
 // no longer than a place each would, and a joined build would stand in the common line: four crates of 2 to 4 s each took 170 s joined,
@@ -50,7 +50,7 @@ pub(super) struct Built<'a> {
 }
 
 // One crate's.
-type One = (Option<(Verdict, bool)>, Option<String>, Option<Ran>);
+type One = ((Verdict, bool), Option<String>, Option<Ran>);
 
 // Whether the builds a run owes, each told `alone` or not, are made in turn in the short lane.
 pub(super) fn few_short(alone: &[bool]) -> bool {
@@ -163,19 +163,13 @@ pub(super) fn standing<'a>(world: &World, part: Part<'a, '_>) -> Built<'a> {
 // standing before anything runs. With `compile` a `check` is made here too.
 fn asked(world: &World, part: &Part<'_, '_>, manifest: &Path, compile: bool) -> One {
     let (cmd, inputs) = (part.cmd, part.inputs);
-    // The counting build is run only where there is one. A crate with no `counters` feature builds the same with `--all-features` as
-    // without (the test-only feature some crates have, `testkit`, is on in the test build already), so its counting
-    // build would be its default test build run a second time.
-    if cmd == "test-counters" && !features(manifest).iter().any(|f| f == "counters") {
-        return (None, None, None);
-    }
     let (mut verdict, stands) = Verdict::ask(world, cmd, manifest, inputs);
     if stands {
-        return (Some((verdict, true)), None, None);
+        return ((verdict, true), None, None);
     }
     let line = across::stands(world, cmd, manifest, &shown(world, manifest), inputs);
     if line.is_some() {
-        return (Some((verdict, true)), line, None);
+        return ((verdict, true), line, None);
     }
     let done = if let Some(ran) = verdict.kept_red(world) {
         // its line all the same: the lane names a red crate by it (`lane_base`'s `attribute.rs`)
@@ -198,7 +192,7 @@ fn asked(world: &World, part: &Part<'_, '_>, manifest: &Path, compile: bool) -> 
     } else {
         None
     };
-    (Some((verdict, false)), None, done)
+    ((verdict, false), None, done)
 }
 
 // A red test build asked again, so that its failure reads as cargo's words and not as JSON, in the lane the first was told; none where
@@ -214,14 +208,14 @@ fn rebuilt(world: &World, cmd: &str, manifest: &Path, verdict: &mut Verdict) -> 
 // PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run
 pub(super) fn lints(
     world: &World,
-    asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    asked: &[(&PathBuf, (Verdict, bool))],
     inputs: Option<&Kept>,
 ) -> BTreeMap<PathBuf, Ran> {
     let _place = world.stay.open();
     let mut done = BTreeMap::new();
     for (m, ask) in asked {
-        // one whose kept red stands is answered already
-        if let Some((verdict, false)) = ask.as_ref().filter(|(v, _)| !v.red_stands) {
+        let (verdict, stands) = ask;
+        if !stands && !verdict.red_stands {
             let ran = stepped(world, "lint", m, false, (false, &Told::wide()), inputs);
             // kept before the next crate's starts: a run killed then loses no crate that had passed (S3526)
             said::early(world, ("lint", m), verdict.clone(), inputs, &ran);

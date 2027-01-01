@@ -438,7 +438,7 @@ fn keep_green(
 fn owed_together(
     world: &World,
     cmd: &str,
-    asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    asked: &[(&PathBuf, (Verdict, bool))],
     (inputs, wide): (Option<&Kept>, usize),
 ) -> BTreeMap<PathBuf, Ran> {
     match cmd {
@@ -456,7 +456,7 @@ fn owed_together(
 // The coverage of every crate whose kept result does not stand, run together, each kept by its instrumented binary too.
 fn owed_coverage(
     world: &World,
-    asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    asked: &[(&PathBuf, (Verdict, bool))],
     inputs: Option<&Kept>,
 ) -> BTreeMap<PathBuf, (cover::Missed, String)> {
     let (got, said) = covered_each(world, &owed_of(asked), inputs);
@@ -465,10 +465,10 @@ fn owed_coverage(
 }
 
 // The crates whose kept result does not stand.
-fn owed_of<'a>(asked: &[(&'a PathBuf, Option<(Verdict, bool)>)]) -> Vec<&'a PathBuf> {
+fn owed_of<'a>(asked: &[(&'a PathBuf, (Verdict, bool))]) -> Vec<&'a PathBuf> {
     asked
         .iter()
-        .filter(|(_, a)| a.as_ref().is_some_and(|(_, stands)| !stands))
+        .filter(|(_, a)| !a.1)
         .map(|(m, _)| *m)
         .collect()
 }
@@ -488,14 +488,32 @@ fn test_line(only: &[String], cmd: &str, shown: &str, done: &mut Ran, stdout: &m
     }
 }
 
+// The crates of `found` that this run takes, and the answers of those a counting run leaves out.
+fn counted(world: &World, cmd: &str, found: Vec<PathBuf>) -> (Vec<PathBuf>, Vec<(String, End)>) {
+    let has = |m: &PathBuf| cmd != "test-counters" || features(m).iter().any(|f| f == "counters");
+    let (taken, left): (Vec<PathBuf>, Vec<PathBuf>) = found.into_iter().partition(has);
+    let left = left.iter().map(|m| (shown(world, m), End::NotRun));
+    (taken, left.collect())
+}
+
+// A counting run with no crate to run: what was said, and the answer.
+fn uncounting(mut stdout: String, cmd: &str, ends: &[(String, End)]) -> Reply {
+    stdout.push_str(&answer::told(step(cmd), ends));
+    Reply {
+        stdout,
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
 // `answer_wide` with no lint in a wide slot: the tests' form.
 #[cfg(test)]
 fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) -> Reply {
     answer_wide(world, cmd, named, formatting_check, 0)
 }
 
-// Each crate of a run with its kept result, asked: none where `test-counters` passes over it.
-type Asked<'a> = Vec<(&'a PathBuf, Option<(Verdict, bool)>)>;
+// Each crate of a run with its kept result, asked.
+type Asked<'a> = Vec<(&'a PathBuf, (Verdict, bool))>;
 
 // The refusal of a test run over a crate that declares a read of `specs/`, whose sources read the tree undeclared, or whose readers are not all named.
 fn unread(world: &World, reads: Option<Reads>, found: &[PathBuf]) -> Option<Reply> {
@@ -528,6 +546,20 @@ fn answer_wide(
     }
     if found.is_empty() && world.beside.is_empty() {
         return held_crates::nothing(&stdout, cmd);
+    }
+    // The counting build is run only where there is one. A crate with no `counters` feature builds the same with `--all-features` as
+    // without (a test-only feature such as `testkit` is on in the test build already), so it is left out before any file is read
+    // for it, answered as not run, and a run with no other crate ends here (534 T23).
+    let (found, uncounted_ends) = counted(world, cmd, found);
+    if !uncounted_ends.is_empty() {
+        let _ = writeln!(
+            stdout,
+            "rust-checks: {cmd} passes over {} crate(s) with no counters feature, whose counting build is their default one",
+            uncounted_ends.len()
+        );
+        if found.is_empty() && world.beside.is_empty() {
+            return uncounting(stdout, cmd, &uncounted_ends);
+        }
     }
     let reads = kept_reads(cmd);
     if let Some(refused) = unread(world, reads, &found) {
@@ -570,7 +602,8 @@ fn answer_wide(
             let (left, said) = standing::passed(world, picked.found, &picked.reading, inputs);
             stdout.push_str(&said);
             let stood = all.iter().filter(|m| !left.contains(m));
-            let stood = stood.map(|m| (shown(world, m), End::Passed)).collect();
+            let stood = stood.map(|m| (shown(world, m), End::Passed));
+            let stood = stood.chain(uncounted_ends).collect();
             (left, stood)
         }
         Err(why) => {
@@ -643,14 +676,7 @@ fn finished(
     };
     for (manifest, ask) in std::mem::take(&mut built.asked) {
         let shown = shown(world, manifest);
-        let Some((verdict, stands)) = ask else {
-            let _ = writeln!(
-                said.stdout,
-                "rust-checks: test-counters passes over {shown} - no counters feature, so its counting build is its default one"
-            );
-            said.ends.push((shown, End::NotRun));
-            continue;
-        };
+        let (verdict, stands) = ask;
         let at = (cmd, manifest.as_path(), shown.as_str());
         if let Some(line) = built.across.get(manifest) {
             said.stdout.push_str(line);
