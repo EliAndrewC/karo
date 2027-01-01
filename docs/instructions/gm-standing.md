@@ -8,11 +8,11 @@ rest is the session's account. A direction a rule holds names the rule instead. 
 
 ## Limits
 
-- The usage cap is the GM's: never raise a cap unless they ask. It is 40% since 2026-12-31 ("let's just go ahead and preemptively raise it to 40%"); 30% was set "just to stop us from going absolutely crazy overnight while I'm asleep".
+- The usage cap is the GM's: never raise a cap unless they ask. It is 50% since 2026-12-31 9 PM ET, at their word. Before that 40% ("let's just go ahead and preemptively raise it to 40%"); 30% was set "just to stop us from going absolutely crazy overnight while I'm asleep".
 - Follow-ups of "did not do all it was for" are held: none starts without the GM's go-ahead. "it would be a mistake to just look at all of these tasks and say something like, 'Oh, this is too much…Let's just not do them.' Because then we probably are letting bugs and other bad stuff stand. On the other hand, I feel like just doing them as they are is untenable, so we need to find a better approach."
 - Validation stays off until the GM says (`specs/open/features/534-validation-back-on/request.md`, which holds their decisions on it): "our first real validation needs to be deliberate". After 534 T04, stop and talk over what it found. No `make lane-release` or `make lane-hold` before that talk.
 - Research is off, and never runs on API keys: "I think as a general rule, we should never run research tasks on API keys."
-- Map engine and building-plan drawing tasks are held until the GM says. S1911 waits for their word. Keep the 1,103 library pictures.
+- Map engine and building-plan drawing tasks are held until the GM says. S1911 waits for their word. Keep the 1,103 library pictures. When map work opens, lift F532.T41's hold with it: the first map task that lands shows it.
 - Nothing under `l7r-handoffs/kept/sources/` is deleted; `/diagram/.git/l7r-handoffs/kept/sources/all` is the only copy. No transcript in `~/.claude` is deleted.
 - F534's own talk comes first: "I'm not suggesting that we turn validation back on just yet, because I think we do need to talk more about the efficiency of these checks", and "we need to get things back to a sensible baseline so that we can take kind of up-to-date measurements".
 - While the restricted (designated) scheduler is on: below the soft cap the session adds follow-ups and fixes itself; above it the GM names each.
