@@ -68,11 +68,17 @@ LIB="$ROOT/scripts/hooks/lib"
 till() { local t=$1; shift; KARO_GATE_TARGET="$TMP/target/${t##*/}" KARO_PROJECT_TREE="$t" "$TOOLS/good/scripts/gates/karo-gate.sh" project "rust/shop/${CRATE:-till}" "$@" 2> "$TMP/err" < /dev/null; }
 built() { grep -c . "$CALLS" 2>/dev/null; : > "$CALLS"; }
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
-# the lock itself is waited on, by one process, not looked at 20 times a second (535 T25)
-settle() { flock -w 20 "$PLACE/lock" true 2>/dev/null; }
-running() { "$LIB/tool-running.sh" "$@" > "$TMP/run" 2>&1; sleep 0.3; settle; }
+# THE END OF EVERY BUILD THE SUITE STARTED. A detached build takes its lock some time after the call that started it has returned: on a loaded
+# machine later than the 0.3 s once slept here, so the lock was found free, the build counted and its program not laid yet (r829). Each process
+# of one has the suite's tools in its environment from its fork on, which the suite itself has not. The lock is waited on first, by one process (535 T25)
+settle() {
+  flock -w 20 "$PLACE/lock" true 2>/dev/null
+  for _ in $(seq 100); do env -u KARO_TOOLS_DIR grep -qsF "KARO_TOOLS_DIR=$TOOLS" /proc/[0-9]*/environ || return 0; sleep 0.2; done
+  echo "FAIL  a build the suite started had not ended after 20 s"; FAILED=1
+}
+running() { "$LIB/tool-running.sh" "$@" > "$TMP/run" 2>&1; settle; }
 move() { echo "${2:-fn b() {\}}" >> "$P/$1"; git -C "$P" commit -qam "$1"; }
-check() { bash "$LIB/tool-source.sh" check "$P"; sleep 0.3; settle; }
+check() { bash "$LIB/tool-source.sh" check "$P"; settle; }
 last() { tail -n 1 "$TOOLS/store/asks.log" | cut -f 5,8; }
 : > "$CALLS"
 
@@ -81,7 +87,7 @@ till "$P" x; is "none named: refused" 1 "$?"; has "...saying what names one" "ma
 # (no `settle`: the project has no place yet, so its lock never came free and the wait ran its whole 20 s, 535 T10)
 "$LIB/tool-running.sh" "$S1" > "$TMP/run" 2>&1
 KARO_GATE_HOOK=1 till "$P" x; is "a hook's query is skipped, as any tool's not built" 75 "$?"
-sleep 0.3; settle; is "...and starts its build" 1 "$(built)"
+settle; is "...and starts its build" 1 "$(built)"
 is "...which the next one runs, for the tree it was asked of" "till1 on tools1 for b1: x" "$(KARO_GATE_HOOK=1 till "$P/.worktrees/b1" x)"
 is "it is kept in the project's place, not among the tools' own" "karo-shop-till no" "$(grep -m 1 '^karo-shop-till$' <<< "$(ls "$PLACE")") $([ -e "$TOOLS/side" ] && echo yes || echo no)"
 is "...and in the store, by what it is built from" "built	-" "$(last)"
@@ -105,14 +111,14 @@ echo "3. a build that fails or is overtaken takes nothing away"
 move rust/shop/till/src/main.rs; : > "$BREAKS"; check
 is "it fails: the last kept one goes on" "till3 on tools1 for shop: x" "$(till "$P" x)"
 has "...said" "karo-shop-till of $P's $(git -C "$P" rev-parse --short=10 develop) did not build" "$(cat "$TOOLS/notice")"
-settle; built > /dev/null; till "$P" x > /dev/null; sleep 0.3; settle; is "...and is not tried at each call" 0 "$(built)"
+settle; built > /dev/null; till "$P" x > /dev/null; settle; is "...and is not tried at each call" 0 "$(built)"
 # Catches a change of ours that another project does not compile on, told in a log alone: /diagram compiled nothing for a day before a look saw it (S3095)
 has "...said by the command that names the build, with the build it was tried on" "$P: 1 of its programs did not build at their last try: karo-shop-till on ${S1:0:10}, " "$("$LIB/tool-running.sh")"
-touch -d "2 hours ago" "$PLACE/failed.karo-shop-till"; till "$P" x > /dev/null; sleep 0.3; settle; is "...but an hour on" 1 "$(built)"
+touch -d "2 hours ago" "$PLACE/failed.karo-shop-till"; till "$P" x > /dev/null; settle; is "...but an hour on" 1 "$(built)"
 rm "$BREAKS"; running newest; is "another running build: tried again" "till4 on tools2 for shop: x" "$(till "$P" x)"
 has "...and it builds there: said so" "$P: 0 of its programs did not build at their last try" "$("$LIB/tool-running.sh")"
 built > /dev/null; move rust/shop/till/src/main.rs; : > "$HOLDS"; bash "$LIB/tool-source.sh" check "$P"
-for _ in $(seq 200); do [ -s "$CALLS" ] && break; sleep 0.05; done; "$LIB/tool-running.sh" back > /dev/null 2>&1; : > "$GO"; sleep 0.3; settle; rm -f "$HOLDS" "$GO"
+for _ in $(seq 200); do [ -s "$CALLS" ] && break; sleep 0.05; done; "$LIB/tool-running.sh" back > /dev/null 2>&1; : > "$GO"; settle; rm -f "$HOLDS" "$GO"
 is "the running build moved as it compiled: none of a mixture is kept, and it is built on the new one" "2 till5 on tools1 for shop: x" "$(built) $(till "$P" x)"
 echo "$TOOLS/running/source/rust/other/lib.rs" > "$ALSO"; move rust/shop/till/src/main.rs; check
 is "a source of the running build that the key lacks: run, never stored" "unkept	unkeyed $(cat "$ALSO")" "$(last)"; rm "$ALSO"

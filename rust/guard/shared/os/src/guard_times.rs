@@ -105,6 +105,8 @@ pub fn add(log: &Path, event: &str, timings: &[(&str, f64, f64)], now: SystemTim
         let new = all.is_empty();
         count(&mut all, event, timings);
         let _ = file.rewind().and_then(|()| file.write_all(&all));
+        // not by its closing alone: a child that another thread is starting holds a copy, and the next run then counted in a second file (r829)
+        crate::tool::flock_released(&file);
         if new {
             [DIR, BARE].map(|d| swept(&log.join(d), &slot(now - KEEP)));
         }
