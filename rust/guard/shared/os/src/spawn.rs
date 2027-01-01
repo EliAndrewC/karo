@@ -189,6 +189,19 @@ fn piped(cmd: &mut Command, input: Vec<u8>, stderr: Stdio) -> io::Result<Output>
     if let Some(given) = given(cmd, &String::from_utf8_lossy(&input)) {
         return Ok(given);
     }
+    ran(cmd, input, stderr)
+}
+
+// [`fed`] for a caller that has asked [`given`] itself: the child is started whatever this thread answers.
+//
+// # Errors
+//
+// [`output`]'s.
+pub(crate) fn fed_started(cmd: &mut Command, input: String) -> io::Result<Output> {
+    ran(unquoted(cmd), input.into_bytes(), Stdio::null())
+}
+
+fn ran(cmd: &mut Command, input: Vec<u8>, stderr: Stdio) -> io::Result<Output> {
     cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(stderr);

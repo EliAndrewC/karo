@@ -128,7 +128,7 @@ fn alone(dir: &Path, names: String) -> Option<Vec<u8>> {
     if let Some(kept) = asked.as_ref().and_then(crate::known::kept) {
         return Some(kept.stdout);
     }
-    let done = crate::spawn::fed(&mut cmd, names.clone()).ok()?;
+    let done = crate::spawn::fed_started(&mut cmd, names.clone()).ok()?;
     // an object that was missing may come, and its line names it in the asker's words
     let whole = !done.stdout.windows(9).any(|w| w == b" missing\n");
     let stood = whole && crate::known::of_objects(&cmd, &names) == asked;
