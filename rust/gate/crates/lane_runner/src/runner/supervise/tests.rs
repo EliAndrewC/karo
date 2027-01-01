@@ -373,11 +373,11 @@ fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
     assert_eq!(lane_work(&common), None);
 }
 
-// Asks `f` every 20 ms until it answers, for at most 10 s: its last answer. It waits through `poll::until` so that every line here
+// Asks `f` every 20 ms until it answers, up to the hang bound: its last answer. It waits through `poll::until` so that every line here
 // runs whatever the timing.
 fn wait_for(f: impl Fn() -> Option<u32>) -> Option<u32> {
     let mut got = None;
-    let _ = karo_base::poll::until(Duration::from_secs(10), Duration::from_millis(20), || {
+    let _ = karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(20), || {
         got = f();
         got.is_some()
     });

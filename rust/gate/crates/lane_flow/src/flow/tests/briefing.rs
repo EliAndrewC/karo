@@ -72,11 +72,11 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
     let said = |t: &Path| json!({"t": utc_now(), "ev": "Phase", "tree": t}).to_string() + "\n";
     let busy: String = trees.iter().map(|t| said(&t.tree)).collect();
     put(&w.root, ".git/karo-events/_unassigned.jsonl", &busy);
-    // the brief says it began, waits to be let go (90 s at most), then prints its block; the builder works on until it is ended
+    // the brief says it began, waits to be let go (600 s of sleeps at most), then prints its block; the builder works on until it is ended
     let (began, go) = (w.root.join("began"), w.root.join("go"));
     let (shell, claude) = (w.root.join("shell"), w.root.join("claude"));
     let script = format!(
-        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 1800 ]; do sleep 0.05; i=$((i+1)); done\necho 'BUILDER-BRIEF main {repair} KIND=fix JOBS=1 TREE={}'\n",
+        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 12000 ]; do sleep 0.05; i=$((i+1)); done\necho 'BUILDER-BRIEF main {repair} KIND=fix JOBS=1 TREE={}'\n",
         began.display(),
         go.display(),
         b9.display()

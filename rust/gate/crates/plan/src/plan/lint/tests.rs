@@ -386,7 +386,7 @@ fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
     let (tx, rx) = std::sync::mpsc::channel();
     let _scan = std::thread::spawn(move || tx.send(tasks_without_approach(&at, &plan)));
     let owed = rx
-        .recv_timeout(std::time::Duration::from_secs(20))
+        .recv_timeout(karo_base::poll::HUNG)
         .expect("the scan spun past its bound");
     assert_eq!(owed, Vec::<String>::new());
 }

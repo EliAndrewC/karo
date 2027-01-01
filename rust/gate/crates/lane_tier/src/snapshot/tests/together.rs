@@ -24,7 +24,7 @@ impl Met {
         let mut on = self.on.lock().unwrap();
         *on += 1;
         self.moved.notify_all();
-        let long = Duration::from_secs(60);
+        let long = karo_base::poll::HUNG;
         let (on, _) = self
             .moved
             .wait_timeout_while(on, long, |on| *on < 2)

@@ -51,7 +51,7 @@ fn a_row_is_promoted_while_its_reader_works_and_its_verdict_follows() {
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let (stub, shell, go) = (w.root.join("stub"), w.root.join("shell"), w.root.join("go"));
     let waits = format!(
-        "#!/bin/sh\nn=0\nwhile [ ! -e '{}' ] && [ $n -lt 600 ]; do sleep 0.1; n=$((n+1)); done\necho 'ADOPT one'\n",
+        "#!/bin/sh\nn=0\nwhile [ ! -e '{}' ] && [ $n -lt 6000 ]; do sleep 0.1; n=$((n+1)); done\necho 'ADOPT one'\n",
         go.display()
     );
     karo_gate_core::write_executable(&stub, &waits);
@@ -84,7 +84,7 @@ fn a_row_is_promoted_while_its_reader_works_and_its_verdict_follows() {
     assert!(w.promote_by(&red));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
     std::fs::write(&go, "").unwrap();
-    let until = Instant::now() + Duration::from_secs(20);
+    let until = Instant::now() + karo_base::poll::HUNG;
     while count(JUDGED) == 0 && Instant::now() < until {
         sweep();
         std::thread::sleep(Duration::from_millis(20));

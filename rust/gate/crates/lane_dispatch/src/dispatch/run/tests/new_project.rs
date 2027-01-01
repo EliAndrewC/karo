@@ -94,7 +94,7 @@ fn a_project_just_added_has_its_first_task_picked_and_its_builder_started() {
     );
     let out = made[0]["agent_log"].as_str().unwrap().to_owned();
     let read = || std::fs::read_to_string(&out).unwrap_or_default();
-    for _ in 0..300 {
+    for _ in 0..6000 {
         if read().lines().count() == 2 {
             break;
         }

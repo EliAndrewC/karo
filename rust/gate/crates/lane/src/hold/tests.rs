@@ -26,7 +26,7 @@ pub(super) fn fake_exe(dir: &Path) -> PathBuf {
     let exe = dir.join("fake-karo-gate");
     karo_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n",
+        "#!/bin/sh\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 900\n",
     );
     exe
 }
@@ -199,7 +199,9 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
             .args(["--", &format!("-{pid}")])
             .status()
             .unwrap();
-        crate::locks::within(10.0, || !crate::locks::held(&common))
+        crate::locks::within(karo_base::poll::HUNG.as_secs_f64(), || {
+            !crate::locks::held(&common)
+        })
     });
     assert_eq!(
         said,
@@ -300,7 +302,7 @@ fn a_hold_placed_while_the_start_builds_gets_no_runner() {
     karo_gate_core::write_executable(
         &exe,
         &format!(
-            "#!/bin/sh\nif [ -n \"$KARO_GATE_PRINT_FRESH\" ]; then mkdir -p '{}'; echo '{{\"utc\": \"2026-11-28T19:00:00Z\", \"reason\": \"placed meanwhile\", \"who\": \"w\"}}' > '{}'; exit 0; fi\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n",
+            "#!/bin/sh\nif [ -n \"$KARO_GATE_PRINT_FRESH\" ]; then mkdir -p '{}'; echo '{{\"utc\": \"2026-11-28T19:00:00Z\", \"reason\": \"placed meanwhile\", \"who\": \"w\"}}' > '{}'; exit 0; fi\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 900\n",
             hold_file.parent().unwrap().display(),
             hold_file.display()
         ),

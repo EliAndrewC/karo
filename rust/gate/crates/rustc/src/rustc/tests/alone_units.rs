@@ -203,7 +203,7 @@ fn a_lane_build_starts_on_a_token_no_long_build_takes() {
     });
     let mut rest = Vec::new();
     assert!(until(
-        Duration::from_secs(5),
+        karo_base::poll::HUNG,
         Duration::from_millis(5),
         || {
             rest.extend(wide.take_free());

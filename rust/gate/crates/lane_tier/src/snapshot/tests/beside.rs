@@ -49,7 +49,7 @@ fn a_filing_is_made_while_the_checks_run() {
     let during = || {
         let start = Instant::now();
         before.set(of(&w, "run").len());
-        while of(&w, "owed").is_empty() && start.elapsed() < Duration::from_secs(60) {
+        while of(&w, "owed").is_empty() && start.elapsed() < karo_base::poll::HUNG {
             std::thread::sleep(Duration::from_millis(20));
         }
         after.set(of(&w, "owed").len());

@@ -370,7 +370,7 @@ fn many_files_are_formatted_side_by_side_eight_at_most_and_answered_in_order() {
         now.0 += 1;
         now.1 = now.1.max(now.0);
         came.notify_all();
-        let wait = Duration::from_secs(20);
+        let wait = karo_base::poll::HUNG;
         let (mut now, _) = came.wait_timeout_while(now, wait, |n| n.1 < 2).unwrap();
         now.0 -= 1;
         says(0, "fn f() {}\n")

@@ -262,7 +262,7 @@ fn an_edit_made_while_a_fix_pass_waits_for_its_slot_stands_where_the_fix_is_roll
     let code = std::thread::scope(|s| {
         let call =
             s.spawn(|| dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"])).code);
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         std::fs::write(&lib, "// edited\n").unwrap();
         drop(holder);
         call.join().unwrap()

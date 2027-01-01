@@ -168,7 +168,7 @@ fn past_a_held_lock(w: &World) -> (Reply, String) {
                 let now = std::fs::read_to_string(&head).unwrap_or_default();
                 now != was && now.trim() != base && w.ticked_at(now.trim(), "T01")
             };
-            while !made() && began.elapsed().as_secs() < 60 {
+            while !made() && began.elapsed() < karo_base::poll::HUNG {
                 std::thread::sleep(pause);
             }
             std::thread::sleep(pause * 10);

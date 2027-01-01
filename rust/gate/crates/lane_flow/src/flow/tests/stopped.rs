@@ -118,7 +118,7 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     // ended, its end not read yet: still not briefed twice, its place the next listed task's
     std::fs::write(&end, "").unwrap();
     let gone = || {
-        (0..750).any(|_| {
+        (0..30_000).any(|_| {
             std::thread::sleep(std::time::Duration::from_millis(20));
             !in_flight(&w.common, std::path::Path::new("/proc"))
         })
@@ -225,7 +225,7 @@ fn a_repair_whose_runner_died_before_its_builder_s_start_is_started_again() {
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["task"], format!("main {repair} (repair {repair})"));
     assert_eq!(made[0][BEFORE], 1);
-    let done = (0..750).any(|_| {
+    let done = (0..30_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
         !in_flight(&w.common, std::path::Path::new("/proc"))
     });
@@ -291,7 +291,7 @@ fn a_brief_that_outlived_its_runner_gets_its_builder_in_the_next_runner_s_first_
     assert_eq!(of("task"), ["900 T02", "900 T01"]);
     assert_eq!(of("builder"), [json!(other), json!(w.tree)]);
     assert_eq!(made[1][BEFORE], 1);
-    let done = (0..750).any(|_| {
+    let done = (0..30_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
         !in_flight(&w.common, std::path::Path::new("/proc"))
     });

@@ -20,7 +20,7 @@ use crate::dispatch::PROGRAM;
 fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_at_once() {
     let w = World::new("flow-withdrawn");
     let stub = w.root.join("stub");
-    karo_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
+    karo_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 900\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     let names = vec![("900 T01".to_owned(), None)];
@@ -72,7 +72,7 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
         .any(|t| t.tree == w.tree && t.free()));
     // its marker is in its environment once its program has started, which on a loaded machine it may not have done yet: the shell forked
     // and not yet exec'd still reads as the test's own
-    let started = (0..500).any(|_| {
+    let started = (0..60_000).any(|_| {
         std::thread::sleep(Duration::from_millis(10));
         launched::working(&file, proc, &w.tree).is_some()
     });
@@ -85,7 +85,7 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
     let after = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() + 2;
     let now = karo_os::iso::utc(after);
     let reaped = outlived(&w.common, &now, proc, crate::dispatch::reap::REAP_S);
-    let ended = (0..250).any(|_| {
+    let ended = (0..30_000).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
         launched::working(&file, proc, &w.tree).is_none()
     });

@@ -226,7 +226,7 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     let note = dir.path().join("member");
     let ready = dir.path().join("ready");
     let script = format!(
-        "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.01; done",
+        "trap 'sleep 900 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.01; done",
         note.display(),
         ready.display(),
         karo_base::poll::stands(dir.path())
@@ -237,7 +237,7 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
         .spawn()
         .unwrap();
     let wait = |p: &std::path::Path, whole: bool| {
-        (0..400).any(|_| {
+        (0..120_000).any(|_| {
             std::thread::sleep(std::time::Duration::from_millis(5));
             std::fs::read_to_string(p).is_ok_and(|t| !whole || t.ends_with('\n'))
         })
@@ -255,7 +255,7 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
             .unwrap_or_default()
             .contains(" S ")
     };
-    let ended = (0..400).any(|_| {
+    let ended = (0..120_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(5));
         !alive(member)
     });
@@ -275,7 +275,7 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
     let dir = super::super::tests::fx("long-deaf").dir;
     let note = dir.path().join("member");
     let script = format!(
-        "trap 'exit 143' TERM; (trap '' TERM; exec sleep 30) & echo $! > {}; while {}; do sleep 0.01; done",
+        "trap 'exit 143' TERM; (trap '' TERM; exec sleep 900) & echo $! > {}; while {}; do sleep 0.01; done",
         note.display(),
         karo_base::poll::stands(dir.path())
     );
@@ -290,13 +290,13 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
             .filter(|t| t.ends_with('\n'))
     };
     // one poll a step, written with no branch for a first read that finds the note, which no run would reach
-    let text = (0..400).find_map(|_| {
+    let text = (0..120_000).find_map(|_| {
         std::thread::sleep(std::time::Duration::from_millis(5));
         read()
     });
     let member: u32 = text.unwrap().trim().parse().unwrap();
     // the member's TERM ignored once it has exec'd `sleep`
-    let deaf = (0..400).any(|_| {
+    let deaf = (0..120_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(5));
         std::fs::read_to_string(format!("/proc/{member}/comm")).is_ok_and(|c| c.trim() == "sleep")
     });
@@ -304,7 +304,7 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
     assert!(super::super::stop::kill_group(cohort.id()));
     assert_eq!(cohort.wait().unwrap().code(), Some(143));
     super::end_group(cohort.id(), 3);
-    let gone = (0..400).any(|_| {
+    let gone = (0..120_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(5));
         !std::fs::read_to_string(format!("/proc/{member}/stat"))
             .unwrap_or_default()

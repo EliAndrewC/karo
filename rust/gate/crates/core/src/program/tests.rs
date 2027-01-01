@@ -92,6 +92,6 @@ fn a_process_that_said_it_started_is_real() {
         println!("real {}", real());
         return;
     }
-    let (passed, said) = karo_os::testkit::passes_in_time(NAME, CHILD, 60);
+    let (passed, said) = karo_os::testkit::passes_in_time(NAME, CHILD, 600);
     assert!(passed && said.contains("real true") && !real(), "{said}");
 }

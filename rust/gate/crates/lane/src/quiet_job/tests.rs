@@ -113,7 +113,7 @@ fn a_job_is_started_apart_with_its_record_written_first() {
         r.stdout
     );
     assert!(karo_base::poll::until(
-        std::time::Duration::from_secs(30),
+        karo_base::poll::HUNG,
         std::time::Duration::from_millis(20),
         || noted.exists()
     ));

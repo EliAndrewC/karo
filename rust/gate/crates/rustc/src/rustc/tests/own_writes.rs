@@ -214,7 +214,7 @@ fn a_fix_pass_vouches_for_no_edit_made_in_its_wait() {
             let _told = told(&root);
             dispatch(&world, &args)
         });
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         std::fs::write(root.join("rust/b/src/lib.rs"), "// edited\n").unwrap();
         drop(held);
         assert_eq!(run.join().unwrap().code, 0);

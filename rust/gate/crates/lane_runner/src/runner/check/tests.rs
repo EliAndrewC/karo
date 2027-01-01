@@ -91,7 +91,7 @@ fn fake_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("karo-gate-fake.sh");
     karo_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\nexec 9<>\"$5/karo-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/karo-lane/check.lock\"\nexec sleep 30\n",
+        "#!/bin/sh\nexec 9<>\"$5/karo-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/karo-lane/check.lock\"\nexec sleep 900\n",
     );
     exe
 }
@@ -408,7 +408,7 @@ fn deaf_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("karo-gate-deaf.sh");
     karo_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\ntrap '' TERM\nexec 9<>\"$5/karo-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/karo-lane/check.lock\"\nexec sleep 30\n",
+        "#!/bin/sh\ntrap '' TERM\nexec 9<>\"$5/karo-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/karo-lane/check.lock\"\nexec sleep 900\n",
     );
     exe
 }
@@ -442,7 +442,10 @@ fn a_runner_that_heeds_its_stop_request_is_said_stopped_after_its_snapshot() {
     let asked = std::thread::scope(|s| {
         s.spawn(|| {
             let asked = || stop_path(&w.common).exists();
-            assert!(crate::locks::within(30.0, asked));
+            assert!(crate::locks::within(
+                karo_base::poll::HUNG.as_secs_f64(),
+                asked
+            ));
             crate::probe::release(runner);
         });
         stop(&w.common, false, 30.0)
@@ -480,11 +483,8 @@ fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
         .spawn()
         .unwrap();
     // `spawn` can return before the kernel shows the new program's environment, by which the runner knows its builder (S1873)
-    let (ten, step) = (
-        std::time::Duration::from_secs(10),
-        std::time::Duration::from_millis(5),
-    );
-    assert!(karo_base::poll::until(ten, step, || {
+    let (bound, step) = (karo_base::poll::HUNG, std::time::Duration::from_millis(5));
+    assert!(karo_base::poll::until(bound, step, || {
         karo_lane_facts::agent::lives(Path::new("/proc"), u64::from(builder.id()), "check-7-r1")
     }));
     let owed = json!({"tier": TIER, "id": "check-7", "repair": "r1", "line": "lane: red", MOVED: true, PID: builder.id(), LOG: "out.log", crate::dispatch::builder::FIELD: "/pool/t5"});
@@ -525,7 +525,7 @@ fn a_world_dropped_with_its_runner_alive_leaves_none_behind() {
     let pid = holder(&w.common).unwrap();
     assert!(runs(pid));
     drop(w);
-    let ended = crate::locks::within(WAIT_S, || !runs(pid));
+    let ended = crate::locks::within(karo_base::poll::HUNG.as_secs_f64(), || !runs(pid));
     assert!(ended, "pid {pid} outlived its test");
 }
 
@@ -576,7 +576,7 @@ fn the_second_tree_s_build_is_started_beside_the_runner_and_an_error_is_said() {
             .iter()
             .any(|l| l["event"] == "develop-built" && l["why"].is_string())
     };
-    while !said() && began.elapsed().as_secs() < 20 {
+    while !said() && began.elapsed() < karo_base::poll::HUNG {
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     assert!(said());

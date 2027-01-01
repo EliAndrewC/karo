@@ -93,7 +93,7 @@ fn briefed_after(w: &World, last: &str) -> String {
     let told = || std::fs::read_to_string(&out).unwrap_or_default();
     let want = "`make builder-checks 'CRATE=b a'` ended GREEN (exit 0)";
     assert!(
-        (0..750).any(|_| {
+        (0..30_000).any(|_| {
             std::thread::sleep(std::time::Duration::from_millis(20));
             told().contains(want)
         }),

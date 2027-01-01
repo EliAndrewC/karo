@@ -5,6 +5,12 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
+// The bound of a test's wait that only a hang reaches: a pass ends the wait at once and only a failure sits it out. A shorter one
+// fails a green test on a loaded machine, where a start has taken past 20 s (S3471). A test that waits for a process to end gives
+// that process a longer life of its own than this, or its end unasked would pass the wait.
+// PROCESS: GUESS
+pub const HUNG: Duration = Duration::from_secs(600);
+
 // Whether `done` answered true within `bound`: a look first, then a sleep of `every` before each look again; a zero bound looks
 // once.
 pub fn until(bound: Duration, every: Duration, mut done: impl FnMut() -> bool) -> bool {

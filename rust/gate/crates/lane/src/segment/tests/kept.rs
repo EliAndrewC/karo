@@ -65,9 +65,9 @@ fn ended(dir: &Path) {
     assert!(appears(&dir.join("gone")));
 }
 
-// Whether `mark` stands within 20 s. It asks by `poll::until`, so that every line is covered whatever the timing.
+// Whether `mark` stands within the hang bound. It asks by `poll::until`, so that every line is covered whatever the timing.
 fn appears(mark: &Path) -> bool {
-    karo_base::poll::until(Duration::from_secs(20), Duration::from_millis(20), || {
+    karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(20), || {
         mark.exists()
     })
 }
@@ -115,7 +115,7 @@ fn with_no_line_to_show_the_redraw_waits_for_its_refresh_and_past_stale_shows_no
     let root = dir.path();
     let bin = scratch("lane-segment-kept-none-bin");
     let exe = refresher(bin.path(), root, "made");
-    let long = Duration::from_secs(20);
+    let long = karo_base::poll::HUNG;
     // nothing kept: its refresh's line, where it ends in the wait
     assert_eq!(
         kept::shown(&kept_file(root), root, &exe, Instant::now(), long),
@@ -237,7 +237,7 @@ fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
                 root,
                 &exe,
                 Instant::now(),
-                Duration::from_secs(20)
+                karo_base::poll::HUNG
             ),
             ""
         );

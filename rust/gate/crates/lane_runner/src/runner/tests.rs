@@ -140,7 +140,10 @@ fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
     let ended = std::thread::scope(|s| {
         s.spawn(|| {
             let asked = || stop_path(&common).exists();
-            assert!(crate::locks::within(30.0, asked));
+            assert!(crate::locks::within(
+                karo_base::poll::HUNG.as_secs_f64(),
+                asked
+            ));
             release(runner);
         });
         stop(&common, false, 30.0)
@@ -744,7 +747,7 @@ fn the_runner_runs_the_coordinator_s_wrapper_and_inherits_none_of_the_hand_in_s_
 fn a_word_of_the_caller_s_make_reaches_no_runner() {
     if std::env::var_os("PROCEDURE").is_none() {
         let name = "runner::tests::a_word_of_the_caller_s_make_reaches_no_runner";
-        let (passed, said) = karo_os::testkit::passes_in_time(name, "PROCEDURE", 60);
+        let (passed, said) = karo_os::testkit::passes_in_time(name, "PROCEDURE", 600);
         assert!(passed && said.contains("1 passed"), "{said}");
         return;
     }

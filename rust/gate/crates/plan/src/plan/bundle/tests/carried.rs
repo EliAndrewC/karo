@@ -176,7 +176,7 @@ fn a_decision_past_a_megabyte_of_plan_is_read() {
     let (tx, rx) = std::sync::mpsc::channel();
     let _scan = std::thread::spawn(move || tx.send(paragraphs(&text, &DECISION)));
     let found = rx
-        .recv_timeout(std::time::Duration::from_secs(20))
+        .recv_timeout(karo_base::poll::HUNG)
         .expect("the decisions' scan spun past its bound");
     assert_eq!(
         found.keys().map(String::as_str).collect::<Vec<_>>(),

@@ -18,12 +18,12 @@ fn held(file: &Path) -> bool {
     std::fs::File::open(file).is_ok_and(|f| crate::rustc::slot::ahead::look(&f))
 }
 
-// Whether `held(file)` came to read `want` within 20 s (a bound no load reaches) - said, never asserted here, so a red test first
+// Whether `held(file)` came to read `want` within the hang bound (one no load reaches) - said, never asserted here, so a red test first
 // lets go what its waiter waits on and the scope's join never sits out the waiter's 15-minute ceiling.
 fn came(file: &Path, want: bool) -> bool {
     let began = Instant::now();
     while held(file) != want {
-        if began.elapsed().as_secs() >= 20 {
+        if began.elapsed() >= karo_base::poll::HUNG {
             return false;
         }
         std::thread::sleep(Duration::from_millis(5));

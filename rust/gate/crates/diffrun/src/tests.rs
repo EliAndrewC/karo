@@ -500,13 +500,8 @@ fn a_side_that_outruns_its_timeout_is_stopped_and_named() {
     let slowest = (0..5)
         .map(|_| {
             let t = std::time::Instant::now();
-            crate::run::started(
-                &["true".to_owned()],
-                fx.root(),
-                &env,
-                std::time::Duration::from_secs(60),
-            )
-            .unwrap();
+            crate::run::started(&["true".to_owned()], fx.root(), &env, karo_base::poll::HUNG)
+                .unwrap();
             t.elapsed()
         })
         .max()

@@ -485,9 +485,9 @@ fn a_batch_past_its_limit_is_killed_and_named() {
         tx.send(got.map_err(|e| e.downcast::<String>().map(|s| *s).unwrap_or_default()))
             .unwrap();
     });
-    // not refused within 20 s, it said nothing
+    // not refused within the hang bound, it said nothing
     let said = rx
-        .recv_timeout(Duration::from_secs(20))
+        .recv_timeout(karo_base::poll::HUNG)
         .ok()
         .and_then(Result::err)
         .unwrap_or_default();

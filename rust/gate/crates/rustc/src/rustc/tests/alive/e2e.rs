@@ -28,7 +28,7 @@ const SHORT: &str = "1";
 fn lingering(root: &Path) -> String {
     format!(
         "{}i=0\nset -- \"{dir}\"/*-rust-a-*\n\
-         while [ $i -lt 6000 ] && [ ! -e \"$1\" ]; do sleep 0.01; i=$((i+1)); set -- \"{dir}\"/*-rust-a-*; done\n\
+         while [ $i -lt 60000 ] && [ ! -e \"$1\" ]; do sleep 0.01; i=$((i+1)); set -- \"{dir}\"/*-rust-a-*; done\n\
          kill $s\nwait $s 2>/dev/null\necho 'test result: ok. 1 passed'",
         sleeping("46.3", &gate(root)),
         dir = alive_dir(root).display()

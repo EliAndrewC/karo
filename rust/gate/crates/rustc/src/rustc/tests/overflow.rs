@@ -92,10 +92,10 @@ fn with_the_lane_and_both_wide_slots_held_it_waits_and_takes_whichever_frees_fir
             let mut env = BTreeMap::new();
             let _ = tell.send(around_small(&patient, &a, &args(), &mut env).is_some());
         });
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(done.try_recv().is_err());
         drop(one);
-        assert!(done.recv_timeout(Duration::from_secs(30)).unwrap());
+        assert!(done.recv_timeout(karo_base::poll::HUNG).unwrap());
     });
     assert_eq!(
         since(&root, 0),
@@ -115,10 +115,10 @@ fn with_the_lane_and_both_wide_slots_held_it_waits_and_takes_whichever_frees_fir
             let mut env = BTreeMap::new();
             let _ = tell.send(around_small(&patient, &a, &args(), &mut env).is_some());
         });
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(done.try_recv().is_err());
         drop(lane);
-        assert!(done.recv_timeout(Duration::from_secs(30)).unwrap());
+        assert!(done.recv_timeout(karo_base::poll::HUNG).unwrap());
     });
     assert_eq!(
         since(&root, before),

@@ -55,16 +55,16 @@ fn eight(dir: &Path) -> Vec<File> {
     held
 }
 
-// Polls `done` up to 5 s, a look each 5 ms.
+// Polls `done` up to the hang bound, a look each 5 ms.
 fn until(done: impl FnMut() -> bool) -> bool {
-    karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), done)
+    karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(5), done)
 }
 
 fn first(p: &Pool) -> Option<File> {
     p.take_first(None).0
 }
 
-// A first token, waited for up to 5 s for the same reason as `eight`'s.
+// A first token, waited for up to the hang bound for the same reason as `eight`'s.
 fn first_in_time(p: &Pool) -> Option<File> {
     let mut got = None;
     until(|| {

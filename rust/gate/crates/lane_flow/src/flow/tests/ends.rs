@@ -54,11 +54,11 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
         since: String::new(),
     });
     builder_pool::write(&w.common, &trees).unwrap();
-    // the brief's shell says it began, then waits to be let go (90 s at most), and refuses
+    // the brief's shell says it began, then waits to be let go (600 s of sleeps at most), and refuses
     let (began, go) = (w.root.join("began"), w.root.join("go"));
     let shell = w.root.join("shell");
     let script = format!(
-        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 1800 ]; do sleep 0.05; i=$((i+1)); done\necho refused\nexit 1\n",
+        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 12000 ]; do sleep 0.05; i=$((i+1)); done\necho refused\nexit 1\n",
         began.display(),
         go.display()
     );
@@ -175,7 +175,7 @@ fn a_repair_builder_s_end_is_owed_while_the_batch_s_step_runs() {
     };
     // each runner reads its own while its loop is at a step: promotion's the red promotion's builder, validation's the fix-up's
     let beside = |which: Which, done: &dyn Fn() -> bool| {
-        with_beside_as(&w.common, which, &|_| None, 0.05, || within(60, done))
+        with_beside_as(&w.common, which, &|_| None, 0.05, || within(SILENT_S, done))
     };
     assert!(
         beside(Which::Check, &|| woke(&tier) == 1),
@@ -214,11 +214,11 @@ fn promotion_goes_on_while_its_repair_s_builder_is_briefed() {
         attempt: String::new(),
     };
     let repair = crate::repairs::file_with(&w.common, &now, &entry, &[]).unwrap();
-    // the brief's shell says it began, waits to be let go (90 s at most), and refuses
+    // the brief's shell says it began, waits to be let go (600 s of sleeps at most), and refuses
     let (began, go) = (w.root.join("began"), w.root.join("go"));
     let shell = w.root.join("shell");
     let script = format!(
-        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 1800 ]; do sleep 0.05; i=$((i+1)); done\necho refused\nexit 1\n",
+        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 12000 ]; do sleep 0.05; i=$((i+1)); done\necho refused\nexit 1\n",
         began.display(),
         go.display()
     );
@@ -244,7 +244,7 @@ fn promotion_goes_on_while_its_repair_s_builder_is_briefed() {
         let during = (briefing, owed());
         std::fs::write(&go, "").unwrap();
         // the brief refused: the line is the session's
-        (left, during, within(60, || owed() == [true, false]))
+        (left, during, within(SILENT_S, || owed() == [true, false]))
     });
     assert!(left);
     assert_eq!(during, (true, vec![true]));

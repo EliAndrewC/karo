@@ -190,7 +190,7 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
     let plain = std::thread::scope(|s| {
         s.spawn(move || {
             // the take found neither free
-            let _ = waits.recv_timeout(std::time::Duration::from_secs(5));
+            let _ = waits.recv_timeout(karo_base::poll::HUNG);
             drop(racer);
         });
         around_small(&world, &a, &args, &mut BTreeMap::new())

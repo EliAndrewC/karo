@@ -73,10 +73,10 @@ fn the_call_past_the_count_waits_and_goes_on_when_a_holder_lets_go() {
             let _ = tell.send(take(&patient, "three\n", &mut quiet));
         });
         // the third waits for as long as both are held
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(told.try_recv().is_err(), "it has looked and not come back");
         drop(first);
-        let third = told.recv_timeout(Duration::from_secs(30)).unwrap();
+        let third = told.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(third.hold.is_some(), "the freed slot is the third's");
         assert!(third.waited.is_some(), "and it waited for it");
         // and the slot it took is signed with its name
@@ -328,10 +328,10 @@ fn a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_write
             let got = around(&patient, &args, &mut env);
             let _ = tell.send(got.is_some());
         });
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(told.try_recv().is_err());
         drop(again);
-        assert!(told.recv_timeout(Duration::from_secs(30)).unwrap());
+        assert!(told.recv_timeout(karo_base::poll::HUNG).unwrap());
     });
     let lines = phases(&root);
     assert_eq!(lines.len(), 2, "{lines:?}");
@@ -455,9 +455,9 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
         });
         // until it has signed slot 0 (its thread may not have started; a look at a held slot 1 tells the channel)
         while std::fs::read_to_string(dir.join("slot-0")).unwrap_or_default() != "wide\n" {
-            waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+            waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         }
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(told.try_recv().is_err(), "it waits while one is held");
         // the other slot is the wide taker's already: a one-slot call finds none
         let squeezed = Slots {
@@ -466,7 +466,7 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
         };
         assert!(take(&squeezed, "two\n", &mut quiet).hold.is_none());
         drop(first);
-        let every = told.recv_timeout(Duration::from_secs(30)).unwrap();
+        let every = told.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(every.hold.is_some() && every.waited.is_some());
         let signed: Vec<String> = (0..2)
             .map(|i| std::fs::read_to_string(dir.join(format!("slot-{i}"))).unwrap())
@@ -576,10 +576,10 @@ fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
         s.spawn(|| {
             let _ = tell.send(take(&patient, "check\n", &mut quiet));
         });
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(told.try_recv().is_err(), "a check's take waits behind it");
         drop(ahead);
-        let got = told.recv_timeout(Duration::from_secs(30)).unwrap();
+        let got = told.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(
             got.hold.is_some() && got.waited.is_some(),
             "and takes a slot once it has gone"

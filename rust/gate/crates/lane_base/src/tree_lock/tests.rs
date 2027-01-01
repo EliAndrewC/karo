@@ -37,7 +37,7 @@ fn a_wait_lasts_while_another_holds_it_and_takes_it_when_let_go() {
         locks.lines().any(|l| l.contains("->") && l.contains(&on))
     };
     assert!(karo_base::poll::until(
-        Duration::from_secs(20),
+        karo_base::poll::HUNG,
         Duration::from_millis(2),
         waits
     ));

@@ -36,7 +36,7 @@ fn a_term_to_the_runner_alone_ends_its_group() {
             clippy::zombie_processes,
             reason = "the child stands as make land does under a runner, for the TERM to end with its group; nothing here may wait on it"
         )]
-        let child = Command::new("sleep").arg("60").spawn().unwrap();
+        let child = Command::new("sleep").arg("900").spawn().unwrap();
         std::fs::write(note, child.id().to_string()).unwrap();
         loop {
             std::thread::sleep(Duration::from_secs(1));
@@ -55,7 +55,7 @@ fn a_term_to_the_runner_alone_ends_its_group() {
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    let gate = (0..5000)
+    let gate = (0..300_000)
         .find_map(|_| {
             std::thread::sleep(Duration::from_millis(2));
             std::fs::read_to_string(&note)
@@ -68,13 +68,13 @@ fn a_term_to_the_runner_alone_ends_its_group() {
         .status()
         .unwrap();
     assert!(sent.success());
-    let status = (0..5000)
+    let status = (0..300_000)
         .find_map(|_| {
             std::thread::sleep(Duration::from_millis(2));
             runner.try_wait().unwrap()
         })
         .unwrap();
-    let gone = (0..5000).any(|_| {
+    let gone = (0..300_000).any(|_| {
         std::thread::sleep(Duration::from_millis(2));
         ended(&gate)
     });

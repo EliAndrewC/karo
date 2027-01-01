@@ -42,7 +42,7 @@ fn an_amendment_asked_for_is_run_and_its_end_said_once() {
     );
     let laid = lane(&["spec-cycle"]);
     assert_eq!(laid.code, 0, "{}", laid.stderr);
-    let until = Instant::now() + Duration::from_secs(20);
+    let until = Instant::now() + karo_base::poll::HUNG;
     let mut said = Vec::new();
     while said.is_empty() && Instant::now() < until {
         let made = ends(&w.common, &env, &utc_now(), Path::new("/proc"));

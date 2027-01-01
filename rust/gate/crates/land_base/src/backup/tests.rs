@@ -325,7 +325,7 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_karo_gate() {
         "develop"
     ));
     // slept first, so each line of the wait runs however soon the detached start writes its mark
-    let _ = (0..2500).any(|_| {
+    let _ = (0..300_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(2));
         std::fs::read_to_string(&mark).is_ok_and(|t| t.contains("develop"))
     });

@@ -117,7 +117,7 @@ fn past_the_ceiling_a_call_waits_while_a_live_compile_holds_and_runs_without_onc
         });
         // three looks past the ceiling, and still waiting on the live holder
         for _ in 0..3 {
-            waiting.recv_timeout(Duration::from_secs(10)).unwrap();
+            waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         }
         assert!(
             got.try_recv().is_err(),
@@ -126,7 +126,7 @@ fn past_the_ceiling_a_call_waits_while_a_live_compile_holds_and_runs_without_onc
         std::fs::remove_dir_all(&cargo).unwrap();
         // the holder's compile gone, though its slot is still held: the call runs without one
         assert_eq!(
-            got.recv_timeout(Duration::from_secs(10)).unwrap(),
+            got.recv_timeout(karo_base::poll::HUNG).unwrap(),
             (false, true)
         );
     });

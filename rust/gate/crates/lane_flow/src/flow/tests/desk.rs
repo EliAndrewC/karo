@@ -42,7 +42,7 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_urgent_news_alone_wakes_i
         proc: std::path::Path::new("/proc"),
         start: &|agent, prompt| live(&w.common, &env, agent, prompt),
     };
-    let until = Instant::now() + Duration::from_secs(20);
+    let until = Instant::now() + karo_base::poll::HUNG;
     let mut woke = Vec::new();
     while woke.is_empty() && Instant::now() < until {
         woke = step(&d, karo_gate_lane_base::hold::now(), Vec::new()).unwrap();

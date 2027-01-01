@@ -29,7 +29,7 @@ fn alive(pid: u32) -> bool {
 }
 
 fn within(done: impl FnMut() -> bool) -> bool {
-    until(Duration::from_secs(15), Duration::from_millis(1), done)
+    until(karo_base::poll::HUNG, Duration::from_millis(1), done)
 }
 
 // Real because the gap is the kernel's: the spawn returns before the new program's environment can be read, so an agent read at once

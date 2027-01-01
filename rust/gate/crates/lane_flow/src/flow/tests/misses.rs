@@ -43,7 +43,7 @@ fn a_correction_is_answered_by_the_runner_s_helper_and_wakes_nobody() {
         let lines = log::read(&w.common).to_vec();
         lines.iter().filter(|l| l["move"] == m).count()
     };
-    let until = Instant::now() + Duration::from_secs(20);
+    let until = Instant::now() + karo_base::poll::HUNG;
     while count(CLOSED) == 0 && Instant::now() < until {
         let _ = ends(&w.common, &env, &now, std::path::Path::new("/proc"));
         std::thread::sleep(Duration::from_millis(20));

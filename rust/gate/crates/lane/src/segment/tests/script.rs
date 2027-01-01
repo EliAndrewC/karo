@@ -117,9 +117,9 @@ fn a_kept_line_is_shown_without_asking_the_gate_and_an_older_one_starts_a_refres
     keep(root, r"2 builders \ 3 queued", 60);
     assert!(!refreshed.exists());
     assert_eq!(run(root), shown);
-    let twenty = Duration::from_secs(20);
+    let long = karo_base::poll::HUNG;
     assert!(karo_base::poll::until(
-        twenty,
+        long,
         Duration::from_millis(20),
         || refreshed.exists()
     ));
@@ -148,7 +148,7 @@ fn a_line_past_stale_is_shown_at_once_with_its_age_and_a_refresh_beside_it() {
         keep(root, "ancient", age);
         assert_eq!(run(root), (0, format!("({said} old) ancient\n")));
         assert!(karo_base::poll::until(
-            Duration::from_secs(20),
+            karo_base::poll::HUNG,
             Duration::from_millis(20),
             || refreshed.exists()
         ));

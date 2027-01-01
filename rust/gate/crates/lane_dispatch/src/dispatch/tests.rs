@@ -150,7 +150,7 @@ fn a_prompt_file_that_cannot_be_written_says_why() {
 fn a_word_of_the_caller_s_make_reaches_no_builder() {
     if std::env::var_os("PROCEDURE").is_none() {
         let name = "dispatch::tests::a_word_of_the_caller_s_make_reaches_no_builder";
-        let (passed, said) = karo_os::testkit::passes_in_time(name, "PROCEDURE", 60);
+        let (passed, said) = karo_os::testkit::passes_in_time(name, "PROCEDURE", 600);
         assert!(passed && said.contains("1 passed"), "{said}");
         return;
     }
@@ -159,7 +159,7 @@ fn a_word_of_the_caller_s_make_reaches_no_builder() {
     let script = "echo \"[$PROCEDURE] [$KARO_LANE_AGENT]\"".to_owned();
     let sh = ["sh".to_owned(), "-c".to_owned(), script];
     let s = super::start_in(&common, t.path(), "lane-1", &sh).unwrap();
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    let until = std::time::Instant::now() + karo_base::poll::HUNG;
     let mut read = String::new();
     while !read.ends_with('\n') && std::time::Instant::now() < until {
         std::thread::sleep(std::time::Duration::from_millis(1));

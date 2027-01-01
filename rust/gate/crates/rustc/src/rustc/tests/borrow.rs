@@ -90,9 +90,9 @@ impl Build {
     }
 }
 
-// `f` true within 5 s.
+// `f` true within the hang bound.
 fn soon(f: impl FnMut() -> bool) -> bool {
-    karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(2), f)
+    karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(2), f)
 }
 
 fn wait(poll: u64, say: &dyn Fn(&str)) -> Wait<'_> {

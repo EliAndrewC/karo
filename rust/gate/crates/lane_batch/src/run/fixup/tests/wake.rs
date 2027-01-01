@@ -60,7 +60,7 @@ fn at_lane_dispatch_runner_the_early_line_starts_the_builder_unless_its_head_sta
 fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_starts() {
     let w = dispatching(
         "lane-stream-runner-appended",
-        "#!/bin/sh\necho \"$2\"\nexec sleep 30\n",
+        "#!/bin/sh\necho \"$2\"\nexec sleep 900\n",
     );
     let env = w.env();
     let l = w.lane(&env);
@@ -109,7 +109,7 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
 fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_hand_in_to_name() {
     let w = dispatching(
         "lane-stream-runner-restart",
-        "#!/bin/sh\necho \"$2\"\nexec sleep 30\n",
+        "#!/bin/sh\necho \"$2\"\nexec sleep 900\n",
     );
     let pool = w.pool.clone();
     // the first builder, as the gate's end started it: alive, in the pool tree, the batch's marker on it
@@ -117,7 +117,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
         &w.common,
         &pool,
         "lane-1",
-        &["sleep".to_owned(), "30".to_owned()],
+        &["sleep".to_owned(), "900".to_owned()],
     )
     .unwrap();
     let asked = json!({"batch": "lane-1", "n": 1, "repair": "r1", "base": "b", "ref": "refs/karo/batch/lane-1"});
@@ -161,7 +161,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
     assert_ne!(lines.last().unwrap()["move"], "dispatch");
     assert!(karo_lane::lane_wake::take_unread(&w.common).is_empty());
     // the builder ended with nothing handed in: a later red starts it again in its tree on the entry as it now stands
-    let ended = (0..250).any(|_| {
+    let ended = (0..30_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
         !karo_lane_facts::agent::lives(proc, u64::from(old.pid), "lane-1")
     });

@@ -456,6 +456,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2560"
     },
     {

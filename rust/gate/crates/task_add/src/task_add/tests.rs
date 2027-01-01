@@ -390,7 +390,7 @@ fn the_next_id_is_read_past_a_megabyte() {
         tx.send(next_id(&d))
     });
     let id = rx
-        .recv_timeout(std::time::Duration::from_secs(20))
+        .recv_timeout(karo_base::poll::HUNG)
         .expect("the id's scan spun past its bound");
     assert_eq!(id.unwrap(), "T42");
 }

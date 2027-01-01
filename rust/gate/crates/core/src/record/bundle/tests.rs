@@ -207,13 +207,13 @@ fn a_path_with_no_parent() {
     assert!(copy(Path::new("/no/such"), Path::new(""), Some("")).is_err());
 }
 
-// `f`'s answer, or a failure once it runs past 20 s, so that a search that has turned quadratic, or a scan that repeats an error
+// `f`'s answer, or a failure once it runs past the hang bound, so that a search that has turned quadratic, or a scan that repeats an error
 // for ever, fails its test and does not hang it.
 #[cfg(test)]
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
+    rx.recv_timeout(karo_base::poll::HUNG)
         .expect("the search ran past its bound")
 }
 

@@ -27,7 +27,7 @@ fn wait(poll: u64) -> Wait<'static> {
 // `wait` given up after a minute, so that a test that goes wrong ends.
 fn brief(poll: u64) -> Wait<'static> {
     Wait {
-        ceiling: Duration::from_secs(60),
+        ceiling: karo_base::poll::HUNG,
         ..wait(poll)
     }
 }
@@ -73,7 +73,7 @@ fn the_longest_waiter_takes_the_next_token_however_seldom_it_looks() {
                 tell.send((i, got.is_some())).unwrap();
             });
             assert!(until(
-                Duration::from_secs(60),
+                karo_base::poll::HUNG,
                 Duration::from_millis(1),
                 || standing(&dir).len() == i + 1
             ));
@@ -189,7 +189,7 @@ fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
         .map(|i| pool_at(&dir, i + 1, i).take_free().unwrap())
         .collect();
     let stands = |kind: &str, n: usize| {
-        until(Duration::from_secs(60), Duration::from_millis(1), || {
+        until(karo_base::poll::HUNG, Duration::from_millis(1), || {
             let all = standing(&dir);
             let of = |p: &&PathBuf| p.display().to_string().contains(kind);
             all.len() == n && all.iter().filter(of).count() == n
@@ -252,7 +252,7 @@ fn a_waiter_starts_on_no_token_past_a_lowered_count_and_marks_its_wait_anew() {
     let set = Pool::of(&by_hand, &dir, false).unwrap();
     let set = set.following(&by_hand, false);
     let comes =
-        |look: &dyn Fn() -> bool| until(Duration::from_secs(60), Duration::from_millis(1), look);
+        |look: &dyn Fn() -> bool| until(karo_base::poll::HUNG, Duration::from_millis(1), look);
     std::thread::scope(|s| {
         let waiter = s.spawn(|| long.take_first(Some(&brief(1))).0);
         assert!(comes(&|| standing(&dir).len() == 1));

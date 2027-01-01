@@ -103,7 +103,7 @@ fn the_filing_is_started_beside_the_handout_which_goes_on() {
     // handed out while the filing still stands at its start
     assert!(!mark.exists());
     std::fs::write(mark.with_extension("go"), "").unwrap();
-    let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    let end = std::time::Instant::now() + karo_base::poll::HUNG;
     while !mark.exists() && std::time::Instant::now() < end {
         std::thread::sleep(std::time::Duration::from_millis(20));
     }

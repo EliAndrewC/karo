@@ -293,10 +293,10 @@ fn a_build_told_alone_takes_the_lane_while_both_wide_slots_are_held_and_a_second
         s.spawn(|| {
             let _ = tell.send(told.cargo(&patient, &ARGS, &a).code);
         });
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(done.try_recv().is_err());
         drop(holder);
-        assert_eq!(done.recv_timeout(Duration::from_secs(30)).unwrap(), 0);
+        assert_eq!(done.recv_timeout(karo_base::poll::HUNG).unwrap(), 0);
     });
     assert_eq!(
         since(&root, 4),

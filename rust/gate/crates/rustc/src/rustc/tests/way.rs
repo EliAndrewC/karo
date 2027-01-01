@@ -52,9 +52,9 @@ impl Grown {
         }
     }
 
-    // A look two seconds after the last, `f` true after it; looked again for 5 s, since a child of another test may hold a lock's copy.
+    // A look two seconds after the last, `f` true after it; looked again up to the hang bound, since a child of another test may hold a lock's copy.
     fn until(&mut self, mut f: impl FnMut(&mut Self) -> bool) -> bool {
-        karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(2), || {
+        karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(2), || {
             self.now += Duration::from_secs(2);
             self.broker.look(self.now);
             f(self)
@@ -165,7 +165,7 @@ fn a_joined_build_has_the_way_beside_its_fifo_and_takes_it_away_at_its_end() {
     };
     let mark = fifo.with_extension("yield");
     let laid = || {
-        karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), || {
+        karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(5), || {
             mark.exists()
         })
     };
@@ -211,7 +211,7 @@ fn takes_the_mark(dir: &Path, wrapper: &Path) {
     assert!(mark.exists());
     let mut asked = started(&fifo, "a");
     assert!(karo_base::poll::until(
-        Duration::from_secs(5),
+        karo_base::poll::HUNG,
         Duration::from_millis(2),
         || !mark.exists()
     ));

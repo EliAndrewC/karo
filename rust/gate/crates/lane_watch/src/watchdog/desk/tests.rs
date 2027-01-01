@@ -416,7 +416,7 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
     karo_lane::tiers::set(&tree, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let run = |agent: &str| {
         let sent = live(&common, &env, agent, "sought").unwrap();
-        let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let until = std::time::Instant::now() + karo_base::poll::HUNG;
         let said = || std::fs::read_to_string(&sent.log).unwrap_or_default();
         while !said().contains("sought") && std::time::Instant::now() < until {
             std::thread::sleep(std::time::Duration::from_millis(5));

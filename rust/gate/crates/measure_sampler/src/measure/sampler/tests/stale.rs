@@ -72,7 +72,7 @@ fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     let old = super::super::running(&env).unwrap();
     // its own program, until the exec lands
     let exe = format!("/proc/{old}/exe");
-    assert!(super::within_5_s(
+    assert!(super::came(
         || std::fs::read_link(&exe).is_ok_and(|p| p == copy)
     ));
     // its program still there: one is running
@@ -94,9 +94,7 @@ fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     let new = super::super::running(&env).unwrap();
     assert_ne!(new, old);
     // the old one ended, not left running beside the new; gone, or a zombie until reaped
-    assert!(super::within_5_s(
-        || super::super::began(&env.proc, old).is_none()
-    ));
+    assert!(super::came(|| super::super::began(&env.proc, old).is_none()));
     let log = lines(&env.common.join(super::super::DIR).join("sampler.log"));
     assert!(
         log.iter().any(|l| l.ends_with(&format!(

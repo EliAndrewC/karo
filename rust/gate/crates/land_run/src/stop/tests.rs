@@ -125,7 +125,7 @@ fn a_running_landing_is_sent_term() {
     let dir = scratch("stop-term");
     let root = dir.join("root");
     std::fs::create_dir_all(&root).unwrap();
-    let mut child = Command::new("sleep").arg("30").spawn().unwrap();
+    let mut child = Command::new("sleep").arg("900").spawn().unwrap();
     let proc = dir.join("proc");
     entry(
         &proc,
@@ -207,9 +207,9 @@ fn term_stops_every_held_group_and_a_member_the_first_term_missed() {
     }
 }
 
-// Whether `is` comes true within 10 s (a GUESS cap), asked every 2 ms.
+// Whether `is` comes true within the hang bound (600 s of sleeps), asked every 2 ms.
 fn soon(mut is: impl FnMut() -> bool) -> bool {
-    (0..5000).any(|_| {
+    (0..300_000).any(|_| {
         std::thread::sleep(Duration::from_millis(2));
         is()
     })
@@ -219,13 +219,13 @@ fn soon(mut is: impl FnMut() -> bool) -> bool {
 fn held_groups(dir: &Path) {
     use std::os::unix::process::CommandExt as _;
     let mut sleeper = Command::new("sleep")
-        .arg("30")
+        .arg("900")
         .process_group(0)
         .spawn()
         .unwrap();
     std::fs::write(dir.join("sleeper"), sleeper.id().to_string()).unwrap();
     let script = format!(
-        "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.01; done",
+        "trap 'sleep 900 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.01; done",
         dir.join("member").display(),
         dir.join("ready").display(),
         karo_base::poll::stands(dir)
@@ -254,7 +254,7 @@ fn a_landing_not_ended_in_the_wait_keeps_its_hold() {
     let dir = scratch("stop-slow");
     let root = dir.join("root");
     std::fs::create_dir_all(&root).unwrap();
-    let mut child = Command::new("sleep").arg("30").spawn().unwrap();
+    let mut child = Command::new("sleep").arg("900").spawn().unwrap();
     let proc = dir.join("proc");
     let pid = child.id().to_string();
     entry(&proc, &pid, &["/t/karo-gate", "land"], &root);

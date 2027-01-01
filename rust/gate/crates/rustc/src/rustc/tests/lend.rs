@@ -73,7 +73,7 @@ fn held_as(dir: &Path, name: &str, mode: i32) -> File {
 }
 
 fn soon(f: impl FnMut() -> bool) -> bool {
-    karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(2), f)
+    karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(2), f)
 }
 
 // Catches a long build waiting for minutes with a place idle, one lent as soon as it is seen free, and one lent to a build that has

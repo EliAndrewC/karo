@@ -331,7 +331,7 @@ fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
     assert!(out.contains("work budget: its standing"));
     // the fresh block's `make cohort`, started in the background, logs into the test's directory, so it must have run before that
     // goes
-    let ran = (0..10_000).any(|_| {
+    let ran = (0..600_000).any(|_| {
         std::thread::sleep(Duration::from_millis(1));
         fx.log().contains("make --no-print-directory cohort N=0")
     });

@@ -24,6 +24,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs::a_word_of_the_caller_s_make_reaches_no_builder", "why": "that a builder is started without the words of its starter's make, which no rule of the card states"},
     {
       "tests": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "why": "the CLAUDE.md rule, the prompt cache setting, a tree with no rows and the reading of the files, which share a file with the tier checks; a test that asserts a rule of this card names it"

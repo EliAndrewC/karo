@@ -144,7 +144,7 @@ fn a_wait_looks_soon_at_first_and_no_further_apart_than_its_most() {
 
 #[test]
 fn a_call_is_its_output_or_why_and_a_hang_is_killed_at_its_timeout() {
-    let long = Duration::from_secs(5);
+    let long = karo_base::poll::HUNG;
     assert_eq!(
         call(&words(&["sh", "-c", "echo hi"]), long),
         Ok("hi\n".to_owned())

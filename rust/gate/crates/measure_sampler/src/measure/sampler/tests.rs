@@ -240,13 +240,13 @@ fn the_loop_ends_at_the_size_bound_and_when_the_pid_file_names_another() {
 // A stand-in sampler that names itself as the real one does - its pid and start time into the pid file - and waits.
 fn stand_in(common: &Path) -> Vec<String> {
     let script =
-        "set -- $(sed 's/.*) //' /proc/$$/stat); echo \"$$ ${20}\" > \"$0\"; exec sleep 60";
+        "set -- $(sed 's/.*) //' /proc/$$/stat); echo \"$$ ${20}\" > \"$0\"; exec sleep 900";
     words(&["sh", "-c", script, &common.join(PID).to_string_lossy()])
 }
 
-// One look every 2 ms, for 5 s at most; no branch a quick ending leaves unreached.
-pub(super) fn within_5_s(mut so: impl FnMut() -> bool) -> bool {
-    (0..2_500).any(|_| {
+// One look every 2 ms, for 600 s of sleeps at most; no branch a quick ending leaves unreached.
+pub(super) fn came(mut so: impl FnMut() -> bool) -> bool {
+    (0..300_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(2));
         so()
     })
@@ -287,7 +287,7 @@ fn a_second_start_says_one_is_running_and_a_stop_ends_it() {
         .starts_with(&format!("sampler: stopped (pid {pid})")));
     assert!(!env.common.join(PID).exists());
     // the process itself is ended: gone, or a zombie until this test's process reaps it
-    assert!(within_5_s(|| began(&env.proc, pid).is_none()));
+    assert!(came(|| began(&env.proc, pid).is_none()));
     assert_eq!(
         verb(&words(&["stop"]), &env).stderr,
         "sampler: none is running\n"

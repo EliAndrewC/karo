@@ -104,7 +104,7 @@ fn a_call_waits_for_its_tree_s_target_lock_holding_no_slot() {
             "cargo starts only once the lock is free"
         );
         let_go(lock);
-        assert_eq!(told.recv_timeout(Duration::from_secs(30)).unwrap(), 0);
+        assert_eq!(told.recv_timeout(karo_base::poll::HUNG).unwrap(), 0);
     });
     assert_eq!(calls(&world).len(), 1, "{:?}", calls(&world));
 }
@@ -135,10 +135,10 @@ fn a_small_lane_call_waits_for_the_target_lock_first() {
         s.spawn(|| {
             let _ = tell.send(around_small(&world, &a, &args, &mut env).is_some());
         });
-        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
         assert!(told.try_recv().is_err(), "it waits while the lock is held");
         let_go(lock);
-        assert!(told.recv_timeout(Duration::from_secs(30)).unwrap());
+        assert!(told.recv_timeout(karo_base::poll::HUNG).unwrap());
     });
 }
 
@@ -260,7 +260,7 @@ fn the_lock_is_the_profile_s_build_directory_s() {
 fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
     // (looked at until so: a child another test forks may hold a copy of a lock just let go, as `let_go` says)
     let soon =
-        |so: &mut dyn FnMut() -> bool| until(Duration::from_secs(5), Duration::from_millis(1), so);
+        |so: &mut dyn FnMut() -> bool| until(karo_base::poll::HUNG, Duration::from_millis(1), so);
     for by_turn in [false, true] {
         let dir = scratch(&format!("target-lock-token-{by_turn}"));
         let target = scratch(&format!("target-lock-token-target-{by_turn}"));
@@ -280,7 +280,7 @@ fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
             let cargo = (!by_turn).then(|| held_lock(&target, "debug"));
             let_go(busy);
             // it is in the directory's wait, the token given back and its place in line with it
-            waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+            waiting.recv_timeout(karo_base::poll::HUNG).unwrap();
             let mut other = None;
             assert!(soon(&mut || {
                 other = pool.take_first(None).0;

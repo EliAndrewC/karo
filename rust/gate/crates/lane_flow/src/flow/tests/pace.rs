@@ -58,7 +58,7 @@ fn looked(tag: &str, past: &str) {
     };
     let made = |m: &str| log::read(&w.common).iter().any(|l| l["move"] == m);
     // the row is written by a program let go, so the sweeps go on until it is there
-    for _ in 0..400 {
+    for _ in 0..24_000 {
         let _ = ends(&w.common, &env, &now, std::path::Path::new("/proc"));
         if made(CLOSED) {
             break;

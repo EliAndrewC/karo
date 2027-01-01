@@ -713,7 +713,7 @@ fn a_status_under_the_pool_s_settings_never_writes_back_an_index_it_read_before_
     git(&root, &["commit", "-qm", "one"]);
     // the filter says it has begun, then waits: the status has read the index by then, and writes it once let go
     let (b, g) = (begun.display(), go.display());
-    let slow = format!("sh -c ': > {b}; n=0; while [ ! -e {g} ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done; cat'");
+    let slow = format!("sh -c ': > {b}; n=0; while [ ! -e {g} ] && [ $n -lt 12000 ]; do sleep 0.05; n=$((n+1)); done; cat'");
     git(&root, &["config", "filter.slow.clean", &slow]);
     let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
     let file = std::fs::File::options()
@@ -731,7 +731,7 @@ fn a_status_under_the_pool_s_settings_never_writes_back_an_index_it_read_before_
                 .env("GIT_OPTIONAL_LOCKS", "1"),
         )
     });
-    let by = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    let by = std::time::Instant::now() + karo_base::poll::HUNG;
     while !begun.exists() && std::time::Instant::now() < by {
         std::thread::sleep(std::time::Duration::from_millis(10));
     }

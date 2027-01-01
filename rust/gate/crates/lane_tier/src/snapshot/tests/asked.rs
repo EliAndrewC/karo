@@ -82,10 +82,10 @@ fn phase(w: &World, tree: &Path) {
     std::fs::write(dir.join("_unassigned.jsonl"), format!("{l}\n")).unwrap();
 }
 
-// Whether the log holds a row of `event` before twenty seconds are out.
+// Whether the log holds a row of `event` before the hang bound is out.
 fn comes(w: &World, event: &str) -> bool {
     let began = Instant::now();
-    while began.elapsed() < Duration::from_secs(20) {
+    while began.elapsed() < karo_base::poll::HUNG {
         if !of(w, event).is_empty() {
             return true;
         }

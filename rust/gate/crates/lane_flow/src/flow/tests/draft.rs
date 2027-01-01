@@ -27,7 +27,7 @@ fn a_builder_s_draft_report_ends_nothing_until_its_hand_in() {
     let pid = builder.id();
     let proc = Path::new("/proc");
     let lives = karo_base::poll::until(
-        std::time::Duration::from_secs(15),
+        karo_base::poll::HUNG,
         std::time::Duration::from_millis(10),
         || agent::lives(proc, u64::from(pid), mark),
     );

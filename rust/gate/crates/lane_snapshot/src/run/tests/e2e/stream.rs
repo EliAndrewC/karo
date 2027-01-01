@@ -14,13 +14,13 @@ const NAME: &str = "refs/karo/batch/lane-1";
 const TOOL: &str = "rust/gate/crates/x";
 
 // The gate's stand-in: where the common directory holds `stream-red` and the tree no `fixed.txt` (the file the fix-up adds), the
-// red's Phase line written to the feature's event log as a check writes its own, then the gate goes on "running" - up to 10 s -
+// red's Phase line written to the feature's event log as a check writes its own, then the gate goes on "running" - up to 600 s -
 // until the lane's log holds batch `lane.jsonl`'s `fixup` line of this run (`seen` says whether it did, `early` or `late`); then,
 // where `stream-out` stands, that printed as the gate's output and the gate running on until an `appended` wake; red. It asks git
 // nothing, so that it runs as a child over a git in memory too.
 fn paced_gate(common: &std::path::Path) -> String {
     let until = |what: &str| {
-        format!("i=0; while [ $$i -lt 100 ] && ! tail -n +$$n \"$$c/karo-lane/lane.jsonl\" | grep -q '{what}'; do sleep 0.1; i=$$((i+1)); done; ")
+        format!("i=0; while [ $$i -lt 6000 ] && ! tail -n +$$n \"$$c/karo-lane/lane.jsonl\" | grep -q '{what}'; do sleep 0.1; i=$$((i+1)); done; ")
     };
     [
         &format!("\t@c={}; ", common.display()),
@@ -28,7 +28,7 @@ fn paced_gate(common: &std::path::Path) -> String {
         "mkdir -p \"$$c/karo-events\"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; ",
         "sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" \"$$c/stream-red\" >> \"$$c/karo-events/$$SPECIFY_FEATURE.jsonl\"; ",
         &until("\"event\":\"fixup\""),
-        "if [ $$i -lt 100 ]; then echo early; else echo late; fi > \"$$c/seen\"; ",
+        "if [ $$i -lt 6000 ]; then echo early; else echo late; fi > \"$$c/seen\"; ",
         "if [ -f \"$$c/stream-out\" ]; then cat \"$$c/stream-out\"; ",
         &until("\"appended\""),
         "fi; exit 1; fi\n",
@@ -101,7 +101,7 @@ fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
     let make = w.dir.path().join("bin").join("make");
     std::fs::create_dir_all(make.parent().unwrap()).unwrap();
     std::os::unix::fs::symlink("/bin/sh", &make).unwrap();
-    let holder = r#"echo "{\"pid\": $$, \"t\": 0}" > "$1.tmp" && mv "$1.tmp" "$1"; i=0; while ! grep -q '"event":"gate-wait"' "$2" 2>/dev/null && [ $i -lt 600 ]; do sleep 0.1; i=$((i+1)); done"#;
+    let holder = r#"echo "{\"pid\": $$, \"t\": 0}" > "$1.tmp" && mv "$1.tmp" "$1"; i=0; while ! grep -q '"event":"gate-wait"' "$2" 2>/dev/null && [ $i -lt 6000 ]; do sleep 0.1; i=$((i+1)); done"#;
     let gate = std::process::Command::new(&make)
         .args(["-c", holder, "done"])
         .arg(lock)
@@ -120,7 +120,7 @@ fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
             .is_some_and(|v| v["pid"] == pid)
     };
     assert!(
-        karo_gate_lane_base::locks::within(60.0, read),
+        karo_gate_lane_base::locks::within(karo_base::poll::HUNG.as_secs_f64(), read),
         "the stand-in gate never named itself in {}",
         lock.display()
     );

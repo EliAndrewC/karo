@@ -21,7 +21,7 @@ fn a_cut_hand_in_whose_test_is_gone_ends_and_leaves_no_process() {
     assert!(karo_base::poll::named(&at));
     drop(w);
     assert!(karo_base::poll::until(
-        Duration::from_secs(30),
+        karo_base::poll::HUNG,
         Duration::from_millis(50),
         || !karo_base::poll::named(&at)
     ));
@@ -73,7 +73,7 @@ impl Asked {
     fn cut(&self, script: &Path) -> bool {
         let mut call = self.call(script).process_group(0).spawn().unwrap();
         let began =
-            karo_base::poll::until(Duration::from_secs(30), Duration::from_millis(20), || {
+            karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(20), || {
                 self.side.join("began").exists()
             });
         assert!(send(Target::Group(call.id()), SIGKILL));

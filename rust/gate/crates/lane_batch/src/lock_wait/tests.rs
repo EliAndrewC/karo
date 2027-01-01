@@ -28,10 +28,10 @@ fn ended(mut c: Child) {
 // The lock `file` held by a `flock` of its own, its command under it: a `cat` that ends as its input is let go, which `wait` does.
 fn held(file: &str) -> Child {
     let c = flock(&["-x", file, "cat"], Stdio::piped());
-    assert!(crate::locks::within(20.0, || holds(
-        c.id(),
-        Path::new(file)
-    )));
+    assert!(crate::locks::within(
+        karo_base::poll::HUNG.as_secs_f64(),
+        || holds(c.id(), Path::new(file))
+    ));
     c
 }
 
@@ -60,13 +60,19 @@ fn a_wait_past_two_minutes_names_the_lock_and_its_holder_once_and_its_end_is_sai
     let mut by = held(name);
     // as the shell asks it, and as the gate does: the lock's file on a descriptor
     let shell = flock(&["-E", "75", "-w", "30", name, "true"], Stdio::null());
-    assert!(crate::locks::within(20.0, || waiting(&lock)));
+    assert!(crate::locks::within(
+        karo_base::poll::HUNG.as_secs_f64(),
+        || waiting(&lock)
+    ));
     let mut waits = Waits::default();
     assert_eq!(lines(&mut waits, &lock, 0.0), []);
     assert_eq!(lines(&mut waits, &lock, 119.0), []);
     ended(shell);
     let own = flock(&["-x", "0"], std::fs::File::open(&lock).unwrap().into());
-    assert!(crate::locks::within(20.0, || waiting(&lock)));
+    assert!(crate::locks::within(
+        karo_base::poll::HUNG.as_secs_f64(),
+        || waiting(&lock)
+    ));
 
     let said = lines(&mut waits, &lock, 125.0);
     let who = format!("flock -x {name} cat");
@@ -94,11 +100,14 @@ fn a_wait_under_an_agent_is_not_the_runner_s() {
         let by = held(name);
         let mut shell = Command::new("bash")
             .arg0(program)
-            .args(["-c", "flock -w 30 \"$0\" true; true", name])
+            .args(["-c", "flock -w 600 \"$0\" true; true", name])
             .stdin(Stdio::null())
             .spawn()
             .unwrap();
-        assert!(crate::locks::within(20.0, || waiting(&lock)));
+        assert!(crate::locks::within(
+            karo_base::poll::HUNG.as_secs_f64(),
+            || waiting(&lock)
+        ));
         let mut waits = Waits::default();
         assert_eq!(lines(&mut waits, &lock, 0.0), []);
         // the wait is last seen at this look, so 120 s of it are reached here
