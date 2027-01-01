@@ -1175,6 +1175,10 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S3369"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
       "name": "532 T69"
     },
     {
