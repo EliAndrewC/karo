@@ -130,15 +130,14 @@ fn alone(dir: &Path, names: String) -> Option<Vec<u8>> {
         return given.status.success().then_some(given.stdout);
     }
     let asked = crate::known::of_objects(&cmd, &names);
-    if let Some(kept) = asked.as_ref().and_then(crate::known::kept) {
+    let before = |asked| crate::known::kept(asked, &names);
+    if let Some(kept) = asked.as_ref().and_then(before) {
         return Some(kept.stdout);
     }
     let done = crate::spawn::fed_started(&mut cmd, names.clone()).ok()?;
-    // an object that was missing may come, and its line names it in the asker's words
-    let whole = !done.stdout.windows(9).any(|w| w == b" missing\n");
-    let stood = whole && crate::known::of_objects(&cmd, &names) == asked;
+    let stood = crate::known::of_objects(&cmd, &names) == asked;
     if let Some(asked) = asked.filter(|_| stood) {
-        crate::known::keep(asked, &done);
+        crate::known::keep(asked, &names, &done);
     }
     done.status.success().then_some(done.stdout)
 }

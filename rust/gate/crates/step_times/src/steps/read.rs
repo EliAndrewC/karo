@@ -18,6 +18,7 @@ use karo_os::iso::{parse, utc};
 use karo_text::names::{lane_dir, LANE_LOG, STOP_TIMING};
 use serde_json::Value;
 
+use super::day::count;
 use super::line::{peek, Line};
 use super::settings::{fits, Settings};
 
@@ -41,8 +42,8 @@ pub struct Run {
     pub cpu: Option<f64>,
     // what finds it again in its log
     pub id: Rc<str>,
-    // the amounts it was of, by the words an estimate names them with
-    pub of: Vec<(Rc<str>, usize)>,
+    // how many it was of each of the settings' amounts, one at the least
+    pub of: Vec<(Rc<str>, f64)>,
     pub fields: Vec<(Rc<str>, Rc<str>)>,
 }
 
@@ -178,7 +179,7 @@ pub fn stamp(at: f64) -> String {
 }
 
 // Each amount of `more` put into `of`, the larger of the two where both name it.
-pub(super) fn most(of: &mut Vec<(Rc<str>, usize)>, more: &[(Rc<str>, usize)]) {
+pub(super) fn most(of: &mut Vec<(Rc<str>, f64)>, more: &[(Rc<str>, f64)]) {
     for (word, n) in more {
         match of.iter_mut().find(|(w, _)| w == word) {
             Some((_, had)) => *had = (*had).max(*n),
@@ -408,8 +409,11 @@ impl Reader<'_> {
     fn run(&mut self, step: &str, v: &Line, (from, to): (f64, f64), waited: bool) -> Run {
         let set = self.set;
         let amounts = set.events.amounts.iter();
-        let amounts = amounts.filter_map(|(word, field)| Some((word, v.length(field)?)));
-        let of = amounts.map(|(word, n)| (self.words.of(word), n)).collect();
+        let amounts = amounts.filter_map(|(word, (field, holds))| {
+            let n = count(v.length(field)?) / holds;
+            Some((self.words.of(word), n.max(1.0)))
+        });
+        let of = amounts.collect();
         let fields = set.events.in_common.iter();
         let fields = fields.filter_map(|f| Some((f, v.said(f)?)));
         let fields = fields.map(|(f, said)| (self.words.of(f), self.words.of(&said)));

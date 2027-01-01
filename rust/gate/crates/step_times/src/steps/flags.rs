@@ -90,7 +90,9 @@ struct Judged {
 // The time of `row` that its estimate is held to.
 #[must_use]
 pub fn of_one(row: &Row, estimate: Option<&Estimate>) -> Option<f64> {
-    let per = estimate.and_then(|e| row.per.get(&e.per)).copied();
+    let per = estimate
+        .and_then(|e| row.per.get(e.amount.as_ref()?))
+        .copied();
     per.or(row.median)
 }
 

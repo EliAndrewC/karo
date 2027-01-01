@@ -274,6 +274,10 @@
       "name": "specs/task-map.tsv"
     },
     {
+      "file": "docs/process/FEATURE_TASK_CAP/measurements/looks.jsonl",
+      "name": "S3440"
+    },
+    {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/results/2026-12-25T05-32-40Z/commands.txt",
       "name": "specs/task-map.tsv"
     }

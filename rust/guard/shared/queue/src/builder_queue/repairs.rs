@@ -394,7 +394,7 @@ fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Val
 // threads ask them several times a poll.
 #[must_use]
 pub fn open(common: &Path) -> Vec<Repair> {
-    open_as(common, karo_lane::lane_log::tail::on())
+    open_as(common, super::lasting::held())
 }
 
 // The open repair of a red promotion under `common`, which promotion waits for whatever `staging`'s tip is: the one reading of it, by the

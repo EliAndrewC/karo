@@ -62,9 +62,10 @@ fn prepare_takes_all_the_recorded_run_read() {
     let claude = top.join("claude");
     crate::write_executable(
         &claude,
-        "#!/bin/sh\necho \"$KARO_GATE_AS_BUILT ${PATH%%:*} $*\"\n",
+        "#!/bin/sh\necho \"$KARO_GATE_AS_BUILT ${PATH%%:*} $CARGO_BUILD_RUSTC_WRAPPER $*\"\n",
     );
     t.claude = claude.display().to_string();
+    put(&t.clone, "scripts/gates/rustc-placed.sh", "");
     let bundle = top.join("bundle");
     put(
         &bundle,
@@ -140,6 +141,8 @@ fn prepare_takes_all_the_recorded_run_read() {
     // Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
     let placed = t.clone.join(karo_lane_facts::placed_cargo::DIR);
     assert!(said.contains(&placed.display().to_string()), "{said}");
+    let wrapper = t.clone.join("scripts/gates/rustc-placed.sh");
+    assert!(said.contains(&wrapper.display().to_string()), "{said}");
     // prepared again: the change and the gate stand as they were
     assert_eq!(prepare(&t, &tr, &out, &[]).code, 0);
 }

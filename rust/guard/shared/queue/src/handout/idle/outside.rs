@@ -35,7 +35,7 @@ pub fn trees(common: &Path, proc: &Path) -> Vec<PathBuf> {
 pub fn designated_over(common: &Path) -> Option<Set> {
     karo_lane::pool_hold::designated::read(common)?;
     let clone = Layout::from_common(common).coordinator();
-    over(common, &clone, karo_lane::lane_log::tail::on())
+    over(common, &clone, lasting::held())
 }
 
 // The set over `clone`, whose git common directory is `common`; kept where `held`, by the lane's runner, which asks this of its stopped trees
@@ -56,8 +56,7 @@ pub fn vacant(g: &Ground, all: Option<&Set>) -> Vec<PathBuf> {
     if all.is_none() {
         return Vec::new();
     }
-    let now = u64::try_from(crate::builder_queue::readings::now()).unwrap_or_default();
-    kept::lapses_at(now + AGAIN_S);
+    kept::lapses_at(karo_os::iso::now_secs() + AGAIN_S);
     left(
         &crate::builder_queue::common_of(g.clone),
         Path::new(PROC),
@@ -114,6 +113,10 @@ pub fn of_repair(common: &Path, root: &Path) -> bool {
 
 // `out` less the trees whose task is not started again while the designation stands.
 pub fn kept_in(common: &Path, out: &mut Vec<Stopped>) {
+    // no tree of them may be outside: the set, seconds to make once a branch moved, is not asked for
+    if out.iter().all(|s| !s.brief["repair"].is_null()) {
+        return;
+    }
     if let Some(all) = designated_over(common) {
         out.retain(|s| !is(&all, s));
     }
