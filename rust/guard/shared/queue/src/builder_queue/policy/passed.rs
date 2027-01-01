@@ -156,15 +156,20 @@ fn ticked(clone: &std::path::Path, reads: &super::super::Reads, name: &str) -> b
     let Some(dir) = super::dir_of(clone, key) else {
         return false;
     };
-    // tasks-done.md is read where tasks.md is (`staging`'s where the clone has it), as [`facts_in`] reads them
-    let open = reads.spec(&dir, karo_records::features::tasks::OPEN);
-    let text = open + "\n" + &reads.done(&dir);
-    text.lines().map(str::trim_start).any(|l| {
-        l.strip_prefix("- [x] ")
-            .or_else(|| l.strip_prefix("- [X] "))
-            .and_then(|l| l.split_whitespace().next())
-            == Some(task)
-    })
+    // gathered once a ranking: each hold and pass of a feature asks, and the standalone tasks' text is thousands of lines
+    let done = crate::builder_queue::memo::kept("ticked boxes", &dir, || {
+        // tasks-done.md is read where tasks.md is (`staging`'s where the clone has it), as [`facts_in`] reads them
+        let open = reads.spec(&dir, karo_records::features::tasks::OPEN);
+        let text = open + "\n" + &reads.done(&dir);
+        let boxes = text.lines().map(str::trim_start).filter_map(|l| {
+            l.strip_prefix("- [x] ")
+                .or_else(|| l.strip_prefix("- [X] "))
+                .and_then(|l| l.split_whitespace().next())
+                .map(str::to_owned)
+        });
+        std::rc::Rc::new(boxes.collect::<std::collections::HashSet<String>>())
+    });
+    done.contains(task)
 }
 
 // The most tasks [`summary`] names under one reason before it counts the rest (a CONVENTION: a line a reader takes in at once).

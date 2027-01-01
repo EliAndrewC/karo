@@ -6,6 +6,10 @@
 //   nothing kept, so it is as fresh as git's answer ([`told`]).
 // - WHAT COMMITS HOLD, a question of whole ids alone: its answer cannot change, so the first one is kept ([`question`]). One that names a
 //   ref is kept as of the commit the ref stands at, which is read at every ask, and only where it stood there still once git had answered.
+// - WHAT THE INDEX HOLDS, and no file of the work tree (`write-tree`, `diff --cached`, `ls-files`): kept as of the sum git writes at the
+//   index's end, read at every ask ([`staged`], S3450).
+//
+// A path that a commit lacks is such an answer too. Git says it in the asker's words, so it is given to the same words alone ([`keep`]).
 //
 // Whatever is not plainly one of these, or not plainly settled by the files, is left to git and its words: another option, a name that could
 // be read two ways, a repository told by the environment, refs kept in another form.
@@ -13,7 +17,9 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::io::ErrorKind;
+use std::ffi::OsStr;
+use std::fs::File;
+use std::io::{ErrorKind, Read as _, Seek as _, SeekFrom};
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
@@ -78,7 +84,13 @@ pub(crate) fn told(cmd: &Command) -> Option<Output> {
     }
     let (options, names): (Vec<&str>, Vec<&str>) = words.iter().partition(|w| w.starts_with('-'));
     let [name] = names[..] else {
-        return names.is_empty().then(|| places(&dir, &options)).flatten();
+        if names.is_empty() {
+            return places(&dir, &options);
+        }
+        let refs = Refs::of(&dir).filter(|_| options.is_empty())?;
+        let ids = names.iter().map(|name| refs.id(name).flatten());
+        let ids = ids.collect::<Option<Vec<_>>>()?;
+        return Some(said(0, ids.join("\n") + "\n"));
     };
     let one = |o: &&str| matches!(*o, "--verify" | "-q" | "--quiet");
     if !options.iter().all(one) {
@@ -271,27 +283,32 @@ thread_local! {
     static KEPT: RefCell<HashMap<Question, Output>> = RefCell::default();
 }
 
-// `word` with each whole ref in it, or `HEAD`, as the id it stands at: alone, before what is asked of it (`:<path>`, `^{tree}`), or at either
-// end of `<from>..<to>`. Any other word as it is.
+// `word` with each whole ref in it, `HEAD` or `origin/<branch>`, as the id it stands at: alone, before what is asked of it (`:<path>`,
+// `^{tree}`), or at either end of `<from>..<to>` or `<from>...<to>`. A short name is one before a `:` alone, since elsewhere it may be a path.
+// Any other word as it is.
 fn pinned(refs: &mut Option<Option<Refs>>, dir: &Path, word: &str) -> String {
     let mut one = |w: &str| {
         let (name, of) = w.split_at(w.find([':', '^']).unwrap_or(w.len()));
-        let named = name == "HEAD" || name.starts_with("refs/");
+        let whole = name == "HEAD" || name.starts_with("refs/") || name.starts_with("origin/");
+        let named = whole || of.starts_with(':') && !whole_id(name);
         let refs = named.then(|| refs.get_or_insert_with(|| Refs::of(dir)).as_ref());
         let id = refs.flatten().and_then(|r| r.id(name)).flatten();
         id.map_or_else(|| w.to_owned(), |id| format!("{id}{of}"))
     };
     match word.split_once("..") {
         // past a `:` the dots are a path's
-        Some((from, to)) if !from.contains(':') => format!("{}..{}", one(from), one(to)),
+        Some((from, to)) if !from.contains(':') => {
+            let to = to.strip_prefix('.').map_or((to, ""), |to| (to, "."));
+            format!("{}..{}{}", one(from), to.1, one(to.0))
+        }
         _ => one(word),
     }
 }
 
 // `cmd` as a question of what commits hold, none where its answer could change: every name in it is a whole id (`<id>:<path>`,
-// `<id>^{tree}`, `<id>..<id>`) or a ref put as one ([`pinned`]), and it reads neither the index nor the work tree.
+// `<id>^{tree}`, `<id>..<id>`) or a ref put as one ([`pinned`]), and it reads no file of the work tree, and the index only as [`staged`] says.
 pub(crate) fn question(cmd: &Command) -> Option<Question> {
-    const ASKED: [&str; 7] = [
+    const ASKED: [&str; 11] = [
         "ls-tree",
         "merge-base",
         "diff",
@@ -299,6 +316,10 @@ pub(crate) fn question(cmd: &Command) -> Option<Question> {
         "rev-list",
         "show",
         "rev-parse",
+        "log",
+        "cat-file",
+        "write-tree",
+        "ls-files",
     ];
     let (dir, words) = asked(cmd)?;
     if !ASKED.contains(words.first()?) || told_elsewhere(cmd) {
@@ -317,7 +338,58 @@ pub(crate) fn question(cmd: &Command) -> Option<Question> {
             }
         })
         .collect();
-    holds(&words).then_some((dir, words))
+    if holds(&words) {
+        return Some((dir, words));
+    }
+    let words = staged(cmd, Refs::of(&dir)?, words)?;
+    Some((dir, words))
+}
+
+// `words`, where they ask only what the index and a commit hold, with the index's sum behind them, and the commit git reads beside it where
+// they name none.
+fn staged(cmd: &Command, refs: Refs, mut words: Vec<String>) -> Option<Vec<String>> {
+    let end = words.iter().position(|w| w == "--").unwrap_or(words.len());
+    let (options, names): (Vec<&str>, Vec<&str>) = words[1..end]
+        .iter()
+        .map(String::as_str)
+        .partition(|w| w.starts_with('-'));
+    let only = |known: &[&str]| options.iter().all(|o| known.contains(o));
+    match words[0].as_str() {
+        "write-tree" if words.len() == 1 => {}
+        "ls-files" if names.is_empty() && only(&["-z", "--cached"]) => {}
+        "diff" if options.contains(&"--cached") => {
+            let told = ["-z", "--cached", "--name-only", "--name-status"];
+            let told = [&told[..], &["--no-renames", "--diff-filter=ACMR"]].concat();
+            // a whole patch is written as the work tree's attributes say
+            let named = options.iter().any(|o| o.starts_with("--name-"));
+            if !named || !only(&told) || names.len() > 1 || !names.iter().all(|n| whole_id(n)) {
+                return None;
+            }
+            if names.is_empty() {
+                words.push(refs.id("HEAD")??);
+            }
+        }
+        _ => return None,
+    }
+    words.push(index_sum(cmd, &refs)?);
+    Some(words)
+}
+
+// The sum of all the index holds, its last bytes, of the index `cmd` reads. None where there is none, where git was told to write no sum, or
+// where the index is named from a directory.
+fn index_sum(cmd: &Command, refs: &Refs) -> Option<String> {
+    let named = OsStr::new("GIT_INDEX_FILE");
+    let own = cmd.get_envs().find(|(k, _)| *k == named);
+    let at = match own {
+        Some((_, at)) => at.map(OsStr::to_owned),
+        None => std::env::var_os(named),
+    };
+    let at = at.map_or_else(|| refs.own.join("index"), PathBuf::from);
+    let mut index = File::open(Some(at).filter(|at| at.is_absolute())?).ok()?;
+    let mut sum = [0; 20];
+    index.seek(SeekFrom::End(-20)).ok()?;
+    index.read_exact(&mut sum).ok()?;
+    (sum != [0; 20]).then(|| format!("{sum:?}"))
 }
 
 // The question `git cat-file --batch`, as `cmd`, is asked for the objects `names`, a line each, where each is named by an id or a ref put as one.
@@ -343,18 +415,23 @@ fn holds(words: &[String]) -> bool {
     let mut names = rest[..names_end].iter().filter(|w| !w.starts_with('-'));
     let id = |w: &str| w.get(..40).is_some_and(whole_id);
     let alone = |w: &&str| whole_id(w);
+    // the ends of `<from>..<to>` and of `<from>...<to>`
+    let parts = |w: &str| -> Vec<String> {
+        let ends = w.split("..").map(|w| w.trim_start_matches('.').to_owned());
+        ends.collect()
+    };
     match *sub {
         // the paths after the tree are no names
         "ls-tree" => names.next().is_some_and(|w| id(w)),
         "merge-base" => names.clone().count() == 2 && names.all(alone),
         "diff" | "diff-tree" => {
-            let ids: Vec<&str> = names.flat_map(|w| w.split("..")).collect();
+            let ids: Vec<String> = names.flat_map(|w| parts(w)).collect();
             let two = ids.len() == 2 || *sub == "diff-tree" && ids.len() == 1;
             let index = ["--cached", "--staged", "--stdin", "--no-index"];
-            two && ids.iter().all(alone) && !rest.iter().any(|w| index.contains(w))
+            two && ids.iter().all(|w| whole_id(w)) && !rest.iter().any(|w| index.contains(w))
         }
         "rev-list" => {
-            let ids: Vec<&str> = names.flat_map(|w| w.split("..")).collect();
+            let ids: Vec<String> = names.flat_map(|w| parts(w)).collect();
             let only = |w: &&str| {
                 let known = [
                     "--count",
@@ -369,25 +446,109 @@ fn holds(words: &[String]) -> bool {
                 && ids.iter().all(|w| whole_id(w.trim_start_matches('^')))
                 && rest[..names_end].iter().all(only)
         }
-        "show" => rest.len() == 1 && id(rest[0]) && rest[0][40..].starts_with(':'),
+        "show" if rest.len() == 1 => id(rest[0]) && rest[0][40..].starts_with(':'),
+        "log" | "show" => {
+            let ids: Vec<String> = names.flat_map(|w| parts(w)).collect();
+            let all = !ids.is_empty() && ids.iter().all(|w| whole_id(w.trim_start_matches('^')));
+            let silent = *sub == "log" || rest.contains(&"-s");
+            let options = rest[..names_end].iter().filter(|w| w.starts_with('-'));
+            all && silent
+                && options.clone().any(|o| format_settled(o))
+                && options.clone().all(|o| shown(o))
+        }
+        "cat-file" => rest.len() == 2 && id(rest[1]) && !rest[0].starts_with("--"),
         "rev-parse" => {
-            let name = names.next().copied().unwrap_or_default();
             let of = |w: &str| w.starts_with(':') || w == "^{tree}" || w == "^{commit}";
-            names.next().is_none() && id(name) && of(&name[40..])
+            names.clone().count() > 0 && names.all(|w| id(w) && of(&w[40..]))
         }
         _ => false,
     }
 }
 
-// The answer kept for `asked`.
-pub(crate) fn kept(asked: &Question) -> Option<Output> {
-    KEPT.with_borrow(|k| k.get(asked).cloned())
+// Whether `option` of a `git log` prints what the commits hold in a form that they alone settle: no short id, no ref's name, no time told
+// from now.
+fn format_settled(option: &str) -> bool {
+    const PLACES: [&str; 14] = [
+        "H", "T", "P", "B", "s", "b", "n", "x", "an", "ae", "at", "aI", "ct", "cI",
+    ];
+    option.strip_prefix("--format=%").is_some_and(|f| {
+        f.split('%')
+            .all(|of| PLACES.iter().any(|place| of.starts_with(place)))
+    })
 }
 
-// `answer` kept for `asked` where git gave one: it exited 0, or said that one commit is no ancestor of another.
-pub(crate) fn keep(asked: Question, answer: &Output) {
-    let no = asked.1[0] == "merge-base" && answer.status.code() == Some(1);
-    let given = (answer.status.success() || no) && answer.stderr.is_empty();
+// Whether `option` leaves what a `git log` of whole ids prints to those ids.
+fn shown(option: &str) -> bool {
+    const KNOWN: [&str; 7] = [
+        "--no-walk",
+        "--no-walk=unsorted",
+        "--ignore-missing",
+        "--first-parent",
+        "--no-merges",
+        "--name-only",
+        "-s",
+    ];
+    let count = option.trim_start_matches("-n").trim_start_matches('-');
+    let counted = !count.is_empty() && count.bytes().all(|b| b.is_ascii_digit());
+    KNOWN.contains(&option) || counted || format_settled(option)
+}
+
+// `asked` where its answer repeats the asker's own words, `wording`.
+fn worded(asked: &Question, wording: &str) -> Question {
+    let mut asked = asked.clone();
+    asked.1.extend(["asked as".to_owned(), wording.to_owned()]);
+    asked
+}
+
+// The words of `cmd` as its asker wrote them.
+pub(crate) fn wording(cmd: &Command) -> String {
+    let words = cmd.get_args().map(OsStr::to_string_lossy);
+    words.collect::<Vec<_>>().join(" ")
+}
+
+// The answer kept for `asked`, asked in the words `wording`.
+pub(crate) fn kept(asked: &Question, wording: &str) -> Option<Output> {
+    KEPT.with_borrow(|k| {
+        let any = k.get(asked);
+        any.or_else(|| k.get(&worded(asked, wording))).cloned()
+    })
+}
+
+// Whether `answer` says of a commit that is there that it holds no such path. Where a file lies there on disk git says so in other words,
+// and that refusal is not kept; one kept is still a refusal once such a file is written.
+fn lacks(answer: &Output) -> bool {
+    let err = String::from_utf8_lossy(&answer.stderr);
+    let refused = answer.status.code() == Some(128) && answer.stdout.is_empty();
+    refused && err.starts_with("fatal: path '") && err.contains("' does not exist in '")
+}
+
+// `answer` kept for `asked` where git gave one: it exited 0, said that one commit is no ancestor of another, or that a path is not in a
+// commit ([`lacks`]), which is kept for `wording` alone.
+pub(crate) fn keep(asked: Question, wording: &str, answer: &Output) {
+    let out = String::from_utf8_lossy(&answer.stdout);
+    let missing: Vec<&str> = out.lines().filter(|l| l.ends_with(" missing")).collect();
+    let batch = asked.1.len() == 1 && !missing.is_empty();
+    // `--batch` says the same of a path that is not there and of a commit that is not, which may come: a ref's stands, an id's may not. So may one
+    // that `--ignore-missing` passed over
+    let to_come = batch && missing.iter().any(|l| l.get(..40).is_some_and(whole_id));
+    let passed = asked.1.iter().any(|w| w == "--ignore-missing")
+        && asked
+            .1
+            .iter()
+            .any(|w| whole_id(w) && !out.lines().any(|l| l.starts_with(w.as_str())));
+    let (lacks, no) = (
+        lacks(answer),
+        asked.1[0] == "merge-base" && answer.status.code() == Some(1),
+    );
+    let given = lacks || (answer.status.success() || no) && answer.stderr.is_empty();
+    if to_come || passed {
+        return;
+    }
+    let asked = if lacks || batch {
+        worded(&asked, wording)
+    } else {
+        asked
+    };
     let asks: usize = asked.1.iter().map(String::len).sum();
     if !given || asks + answer.stdout.len() > LONGEST {
         return;

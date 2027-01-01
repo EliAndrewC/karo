@@ -131,3 +131,57 @@ fn the_holds_are_read_once_a_scope_until_the_log_grows() {
     std::fs::write(&log, line("499 T1") + &line("499 T2")).unwrap();
     assert_eq!(held(), 2);
 }
+
+// Would catch: the runner asking git of every hold at each pick, or a hold kept past a new line, a branch that moved or its own end.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn the_runner_keeps_the_holds_until_the_log_a_branch_or_the_time_moves() {
+    lasting::RUNNER.set(true);
+    let clone = karo_os::testkit::clone_at("early-runner");
+    let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let home = clone.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let file = |title: &str| {
+        let text = format!("---\nid: S1\ntitle: {title}\ntype: Lane\ntouches: none\n---\n");
+        std::fs::write(home.join("S1.md"), text).unwrap();
+        git(&["add", "-A"]);
+        git(&[&who[..], &["commit", "-q", "-m", "task"]].concat());
+        git(&["update-ref", *karo_text::names::STAGING, "HEAD"]);
+    };
+    file("a task");
+    git(&["update-ref", *DEVELOP, "HEAD"]);
+    let common = clone.join(".git");
+    let log = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let mv = |task: &str, more: Value| {
+        let mut m = json!({"event": "move", "move": EARLY, "utc": AT, "task": task});
+        let more = more.as_object().unwrap().clone();
+        m.as_object_mut().unwrap().extend(more);
+        let was = std::fs::read_to_string(&log).unwrap_or_default();
+        std::fs::write(&log, format!("{was}{m}\n")).unwrap();
+    };
+    let held = |now: f64| -> Vec<String> {
+        let held = standing(&common, &clone, now).into_iter();
+        held.map(|e| e.name).collect()
+    };
+    // one that names nothing, off when its task is edited, and one until a time
+    mv(
+        "standalone S1",
+        json!({"reads": reads(&clone, "standalone S1")}),
+    );
+    assert_eq!(held(at(AT)), ["standalone S1"]);
+    let before = karo_os::spawn::SPAWNED.get();
+    assert_eq!(held(at(AT)), ["standalone S1"]);
+    assert_eq!(karo_os::spawn::SPAWNED.get(), before);
+    mv("499 T2", json!({"until": "2026-12-21T02:15:00Z"}));
+    assert_eq!(held(at(AT)).len(), 2);
+    assert_eq!(held(at("2026-12-21T02:15:00Z")), ["standalone S1"]);
+    file("another task");
+    assert_eq!(held(at(AT)), ["499 T2"]);
+    // the bound's own second, within a minute already kept
+    let end = at(AT) + EARLY_S;
+    mv("499 T3", json!({"utc": "2026-12-21T02:12:30Z"}));
+    assert_eq!(held(end + 10.0), ["499 T3"]);
+    assert!(held(end + 30.0).is_empty());
+}

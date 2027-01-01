@@ -73,7 +73,7 @@ fn time_binary(
         let tmp = TempDir::new("test-times");
         let mut env = env.clone();
         let at = world.tmpfs.dir(&tmp);
-        tests_tmp(&mut env, &at);
+        tests_tmp(&world.root, &mut env, &at);
         let ran = run_in(Some(dir), exe, words, &env);
         let _ = super::tmpfs::left(&at);
         ran
