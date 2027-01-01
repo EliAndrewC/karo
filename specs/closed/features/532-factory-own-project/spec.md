@@ -4,6 +4,8 @@
 
 **Status**: Draft
 
+Closed on the GM's words of 2026-12-31 (request.md): the proof with the sample project (SC-005, SC-011, SC-012, SC-015) and the check on a map task landed after the move (SC-006, SC-013) go on as two standalone tasks, which `specs/task-map.tsv` names under F532.T37 and F532.T41.
+
 **Affects**: tooling
 
 **Shape**: Overhaul

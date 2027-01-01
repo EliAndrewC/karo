@@ -125,6 +125,8 @@ those of 10 ms or more as in D1. A test whose ratio is over 3 is taken again lat
 | T04 A changed test is held too, and the list only shrinks | FR-001, FR-002 and FR-004 for changed tests; FR-015, FR-016; the rest of SC-001 and SC-004 | a listed test made slower is refused, and one no slower is named; a row added is refused | T02, T03 |
 | T05 Thirty days on: the count, and the list timed again | FR-015, FR-018; SC-005 | the share of tests added since that take 100 ms or more, beside the 9 in 100 before, told to the GM where it is over 2 in 100; the list's growth | T02, T04; not before its date |
 
+Moved out 2026-12-31 on the GM's word: T05 is now standalone S3453, and SC-005 rests on it.
+
 - T02 and T03 can be built side by side.
 - T05 is filed for 2027-02-03, on the GUESS that T02 lands by 2027-01-04. T02's hand-in sets it to thirty days after the landing if that is another day.
 - T05 counts with S1638's `new-tests.sh` at a load near 28, one reading of each test. The heavier review is not built, whatever it finds: it is put to the GM.

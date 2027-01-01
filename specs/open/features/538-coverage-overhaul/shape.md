@@ -1,6 +1,6 @@
 # 538-coverage-overhaul: Overhaul
 
-**Phase**: reference change
+**Phase**: trials
 **Trial**: T01
 **The GM's go**:
 
@@ -37,6 +37,8 @@ Worked out on 2026-12-31, before the next trial, by `step-estimate`: `measuremen
 | hand-in | 3 | the message and the calls 2, the commit and the queue 0.5 |
 | the piece | 80 to 83, 1.4 minutes | the sum, none of them side by side |
 
+T01, written before it starts: about 1.6 minutes. Its crate `rust/guard/builders` takes 14.7 s alone under coverage (`still-owed/times.tsv`), where the table has 1.1 s for all tests.
+
 ### 538 Questions: Overhaul, design (docs/process/question-lists/overhaul.md)
 
 How to answer: docs/process/question-lists/answering.md. Asked: 1, 2.
@@ -55,7 +57,23 @@ How to answer: docs/process/question-lists/answering.md. Asked: 1, 2.
 How to answer: docs/process/question-lists/answering.md. Asked: 3, 4.
 
 3. **Has the GM seen one finished example and said yes to it?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: Not asked here: a coverage run says whether a piece is right, so its form needs no yes (`plan.md`, on question 4; spec.md). The example is S3324,
+     271 lines in 17 crates, and T15's run over every crate on 2026-12-31 is the check that ran after it.
 4. **Have the tools been run over every remaining piece at once?**
    - **Answer**: Yes, on 2026-12-31 by T15: coverage over every crate, `measurements/2026-12-31/still-owed/results.md`. 2,924 lines are owed in 61 crates, each in a
      piece; five red tests or builds stood in its way, four of them mended there and one filed; three crates of pieces are slow, each with a task.
+
+### 538 Questions: Overhaul, trials (docs/process/question-lists/overhaul.md)
+
+How to answer: docs/process/question-lists/answering.md. Asked: 5, 6, 7, 8, 9.
+
+5. **Did the trials run the way the rollout will?**
+   - **Answer**: <one or two sentences naming what you saw>
+6. **Was each fault fixed at its cause, and was the fix working before the next trial?**
+   - **Answer**: <one or two sentences naming what you saw>
+7. **Are the trials getting cheaper and their faults milder?**
+   - **Answer**: <one or two sentences naming what you saw>
+8. **Has the stopping rule been met, and has the GM said go?**
+   - **Answer**: <one or two sentences naming what you saw>
+9. **What will stop the rollout, and how much would then be redone?**
+   - **Answer**: <one or two sentences naming what you saw>

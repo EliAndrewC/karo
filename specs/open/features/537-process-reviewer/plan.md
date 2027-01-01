@@ -62,6 +62,8 @@ beside it and cite its rules by the time they hand in. T11 adds the rule for D8,
 | T08 The look back after 30 days | FR-005, FR-014; SC-005 | the share of filed tasks that helped, what they cost and saved, told to the GM | T05; not before its date |
 | T11 The changes that did not work out, a fourth report and checklist; compiles against lines asked of tasks | FR-018 to FR-021; SC-008 | the report on our own last three days, its checklist answered by the agent, five lines (GUESS) checked by hand | T01 |
 
+Moved out 2026-12-31 on the GM's word: T08 is now standalone S3452, and SC-005 rests on it.
+
 - T01 to T04 start at once, side by side: no two write the same file. T02 tests on estimates of its own making in D1's form, T01 on a page of its own making.
 - T04 lands first, being pages alone; T01 to T03 take its rule names from it.
 - T05 waits for no report: `make ttt` stands, S3355 and S3347 only better it, and promotion's part is skipped until S3354.
