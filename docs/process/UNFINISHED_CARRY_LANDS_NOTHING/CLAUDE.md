@@ -19,7 +19,7 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   `plan-done.md`, by section; dated sections both sides added to a `request.md`;
   the make page and a `refs.json`, regenerated; a `.jsonl`, by record; whole lines or blocks both sides added at one place; a decision's
   history, by entry, over its file and its rolled-over parts; findings both added to a page of `docs/process/audits/`; rows both added to a
-  table that lists code; notes folded into a task's file beside its filled section; the `waits-on:` and `touches:` of a task's file, each as a set, what either side took out gone; names both added to a Makefile's list of them; the targets in a row of `scripts/make/CLAUDE.md`, as a set; the names a Rust source imports and the modules it has, as a set,
+  table that lists code; notes folded into a task's file beside its filled section; the `waits-on:` and `touches:` of a task's file, each as a set, what either side took out gone, and the rest of it as `task_file_by_id` says; names both added to a Makefile's list of them; the targets in a row of `scripts/make/CLAUDE.md`, as a set; the names a Rust source imports and the modules it has, as a set,
   and whole items both added to it at one place; a page's checks brief, where one side's text opens with the other's; the reviewer's notes, by
   item; and an `ident.json`, each of its lists by entry and a look by figure. A passage of any
   other file that both sides changed stops, prose as code, though their words do not meet.
@@ -39,7 +39,9 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   `MOVED="<file>=<the file it moved to>"`, `REVERTED="<the base's revert>"` or `RULED="<the round arbiter's trigger>"`. A name that
   does not hold is refused.
 - `task_file_by_id`: a change of a task's file goes into the file that holds that task on the new base, open or closed, never into one like it.
-  Where both changed one line, or the base has the task nowhere, the carry stops at that task's file.
+  Where both changed one line, or the base has the task nowhere, the carry stops at that task's file. A hand-in, a filing and the taking of
+  main keep both sides' changes of different fields of its header; what one side wrote above the plan section and the other in it; and
+  a whole paragraph that one side only added beside one the other changed. One field set to two values stops, as do two paragraphs added at one place.
 - `others_files_said`: a hand-in names each file under `specs/` it changes that is not its own task's or feature's, but one it adds. Read
   each; report one you did not edit.
 - `archived_section_wins`: where one side of a merge archived a plan section and the other edited it, the section leaves the open plan

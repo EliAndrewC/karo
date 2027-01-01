@@ -146,3 +146,17 @@
 - **Rejected**: make files: their 9 stops are recipes and help text that both sides rewrote.
 - **Measurements**: `measurements/2027-01-01/s3561-declared/results.md`.
 - **Reopens**: a merged source lacks a name one side declared, holds one twice, or does not compile for it.
+
+## A task's file is merged by who writes which part of it (2027-01-01, S2579, `task_file_by_id`)
+
+- **Weighed**: a further attempt after S1548, not enough because a case was left: it chose the right file, and the conflict there stayed. Its look read 9
+  stops against 5; 24 by 2027-01-01, none in the wrong file. S1280 and S2764 took the folded-in notes and the `waits-on:` line, 12 of them. **The cause**: a
+  filing writes into a task's file while its builder fills the plan section there, and git asks for an unchanged line between the two, where only a blank one stands.
+- **Taken**: `task_file_by_id` keeps both sides' header fields, what stands above the plan section and the section, and a whole paragraph one side only added.
+  7 of the 12 left are settled. An added paragraph is left out only where the other side put in the same one; a passage partly put in by both stops.
+- **Rejected**: a copy told by the merged text alone: a line that stood there before counted as one, and the new one was lost (found by the plan review).
+- **Rejected**: an added paragraph kept in any prose: S1587 stops those, and elsewhere nobody files into a page that another is writing.
+- **Rejected**: no filing into a file whose task is being built: the GM's words on it have to reach the builder.
+- **Rejected**: two shapes, one stop each, where nobody had to choose: S3591. The other 3 are a choice.
+- **Measurements**: `measurements/2027-01-01/s2579-task-files/results.md`.
+- **Reopens**: a merged task's file lacks a line one side wrote, or says one thing twice.

@@ -1,4 +1,4 @@
-// The lists of a task file's header, merged as sets.
+// A task file's header, merged by field and its lists as sets.
 
 use super::laid;
 
@@ -40,38 +40,61 @@ fn each_side_s_additions_are_kept_and_its_removals_taken_out() {
     );
 }
 
-// Catches a list laid at two places, which the text merge would keep both of.
-// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+// Catches a field laid at two places, which the text merge would keep both of, and one side's own setting lost beside another's.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.task_file_by_id.
 #[test]
-fn a_list_stands_at_one_place_on_every_side_and_the_other_fields_as_they_were() {
+fn a_field_one_side_changed_is_that_sides_and_stands_at_one_place() {
+    let all = |fields: &str| Some(vec![task(fields); 3]);
     assert_eq!(
         merged(
             "type: a\n",
             "type: b\nwaits-on: T1\n",
             "waits-on: T2\ntype: a\n"
         ),
-        Some(vec![
-            task("type: a\nwaits-on: T1 T2\n"),
-            task("type: b\nwaits-on: T1 T2\n"),
-            task("type: a\nwaits-on: T1 T2\n"),
-        ])
+        all("type: b\nwaits-on: T1 T2\n")
+    );
+    // S3065: closed on one side, labeled on the other
+    assert_eq!(
+        merged(
+            "type: a\n",
+            "type: a\nverify: DONE.\n",
+            "type: a\nlabels: none\n"
+        ),
+        all("type: a\nverify: DONE.\nlabels: none\n")
+    );
+    // a field one side took out is gone, and one both took out too
+    assert_eq!(
+        merged(
+            "type: a\nold: 1\nkind: k\n",
+            "type: a\nkind: k\n",
+            "type: b\n"
+        ),
+        all("type: b\n")
     );
 }
 
-// Catches a file rewritten though its lists need no merge, or one whose header no rule can read.
+// Catches one side's word taken over the other's where both set one field (S2133's `labels`).
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.task_file_by_id.
+#[test]
+fn a_field_both_changed_stays_as_each_side_has_it() {
+    assert_eq!(
+        merged("type: a\n", "type: b\nkind: k\n", "type: c\n"),
+        Some(vec![
+            task("type: a\nkind: k\n"),
+            task("type: b\nkind: k\n"),
+            task("type: c\nkind: k\n"),
+        ])
+    );
+    assert_eq!(merged("", "labels: none\n", "labels: lane\n"), None);
+}
+
+// Catches a header rewritten that no rule can read, or a field given twice with one of its values lost.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
 #[test]
-fn sides_with_one_list_or_a_header_that_does_not_read_are_left() {
-    assert_eq!(
-        merged(
-            "waits-on: T1\n",
-            "type: b\nwaits-on: T1\n",
-            "waits-on: T1\n"
-        ),
-        None
-    );
+fn a_header_that_does_not_read_is_left() {
     assert_eq!(
         laid(&[String::new(), task(""), task("waits-on: T1\n")]),
         None
     );
+    assert_eq!(merged("", "type: a\n", "kind: k\nkind: l\n"), None);
 }

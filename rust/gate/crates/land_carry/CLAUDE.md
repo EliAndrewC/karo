@@ -37,7 +37,7 @@ And its rules by file:
 | the process reviewer's notes | `notes.rs` |
 | a `.jsonl` file | `records.rs` |
 | a decision's `history.md` or `history/<nn>.md` | `history.rs` |
-| a task's own file, a note folded in beside its plan section | `noted.rs` |
+| a task's own file | `id_lists.rs` for its header, `noted.rs` for notes and added paragraphs beside its plan section |
 | prose, a comment or a help line | `words.rs` |
 | lines both sides added at one place, a row of `scripts/make/CLAUDE.md` | `added.rs` |
 | a Rust source: its imports, modules and whole added items | `declared.rs`, over `added.rs` |

@@ -41,8 +41,8 @@
 //   gained since the base never added again; any other, and the ledger where that rule does not apply, by git's own union.
 // - a part of the process reviewer's notes, by item ([`notes`]).
 // - a decision's history, its file and its rolled-over parts, by entry ([`history`]).
-// - a task's own file, where a note folded in met its filled plan section ([`noted`]).
-// - a task's own file, the lists `waits-on:` and `touches:` of its header, by entry ([`id_lists`]).
+// - a task's own file, its header by field, the lists `waits-on:` and `touches:` by entry ([`id_lists`]); and where notes or paragraphs
+//   one side added met what the other wrote, as in its filled plan section ([`noted`]).
 // - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its lists by whole entry, each as a set, the rest as text. The
 //   ident's `refs.json` is regenerated after it, conflicted or not.
 // - the process claims' index and the decision blocks beside it, `docs/process/claims-index.json` and `claims-blocks.json`
@@ -419,7 +419,7 @@ fn ruled(
                 return Ok((text, id_lists::LISTS));
             }
         }
-        if let Some(text) = noted::merged(&merge_file(root, &files)?) {
+        if let Some(text) = noted::merged(&merge_file(root, &files)?, sides) {
             return Ok((text, noted::NOTES));
         }
     }

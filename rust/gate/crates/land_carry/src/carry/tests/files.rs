@@ -704,7 +704,7 @@ fn the_waits_both_sides_gave_a_task_are_kept_beside_its_other_fields_and_notes()
         ],
     );
     assert_eq!(code, 0, "{out}{err}");
-    has(&out, "the lists of its header by entry");
+    has(&out, "its header by field");
     assert_eq!(read(&root, one), task("S4, S5, S6", "b", "", "x"));
     assert_eq!(read(&root, two), task("S3 S4 S5", "a", noted, "filled"));
 }

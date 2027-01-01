@@ -1,13 +1,17 @@
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
-// The lists in the header of a task's own file, `waits-on:` and `touches:`: each is one line of words, so two sides that each added a
-// word changed one line, which git's text merge stops on. Such a list is a set: each side's additions are kept, and what either took out
-// is gone. The merged list is laid on all three sides before the text merge, at one place, so that the sides differ in the rest alone and
-// a neighboring field that one side changed is settled by git.
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.task_file_by_id
+// The header of a task's own file, merged by field: each field is one line under a name of its own, so two sides that each set another
+// field have said nothing of each other's, though git's text merge stops on lines side by side. A field one side changed is that side's.
+// `waits-on:` and `touches:` are lists of words: each side's additions are kept, and what either took out is gone. What is merged is laid
+// on all three sides before the text merge, at one place, so that the sides differ in the rest alone. Any other field that both sides
+// changed is left as each has it, and the text merge stops on it.
+
+use std::collections::BTreeSet;
 
 use karo_records::features::task_file::{split, written, TOUCHES};
 
 // The rule's name, as the carry's last line gives it.
-pub const LISTS: &str = "the lists of its header by entry";
+pub const LISTS: &str = "its header by field";
 
 const FIELDS: [&str; 2] = ["waits-on", TOUCHES];
 
@@ -31,28 +35,50 @@ fn union(base: &str, ours: &str, theirs: &str) -> String {
     all.join(if style.contains(',') { ", " } else { " " })
 }
 
-// The three sides of a task's file - base, ours, theirs - with each list of [`FIELDS`] they differ in merged and laid on all of them;
-// `None` where they differ in none, or a header does not read.
+// One field merged from its value in the base, ours and theirs, "" where a side lacks it; `None` where both changed it and it is no list.
+fn field(key: &str, [base, ours, theirs]: [&str; 3]) -> Option<String> {
+    if ours == theirs || theirs == base {
+        Some(ours.to_owned())
+    } else if ours == base {
+        Some(theirs.to_owned())
+    } else {
+        FIELDS.contains(&key).then(|| union(base, ours, theirs))
+    }
+}
+
+// The three sides of a task's file - base, ours, theirs - with each field they differ in merged and laid on all of them; `None` where
+// no field they differ in can be, or a header does not read or gives a field twice.
 pub fn laid(sides: &[String]) -> Option<Vec<String>> {
     let mut parts = Vec::new();
     for side in sides {
-        parts.push(split(side).ok()?);
+        let (fields, rest) = split(side).ok()?;
+        let names: BTreeSet<&str> = fields.iter().map(|f| f.0).collect();
+        if names.len() < fields.len() {
+            return None;
+        }
+        parts.push((fields, rest));
+    }
+    let mut keys: Vec<&str> = Vec::new();
+    for (key, _) in parts[1].0.iter().chain(&parts[2].0).chain(&parts[0].0) {
+        if !keys.contains(key) {
+            keys.push(key);
+        }
     }
     let mut merged = Vec::new();
-    for key in FIELDS {
-        let of: Vec<&str> = parts
-            .iter()
-            .map(|(fields, _)| fields.iter().find(|(k, _)| *k == key).map_or("", |f| f.1))
-            .collect();
+    for key in keys {
+        let of = [0, 1, 2].map(|n: usize| {
+            let found = parts[n].0.iter().find(|(k, _)| *k == key);
+            found.map_or("", |f| f.1)
+        });
         if of[0] != of[1] || of[0] != of[2] {
-            merged.push((key, union(of[0], of[1], of[2])));
+            merged.extend(field(key, of).map(|value| (key, value)));
         }
     }
     if merged.is_empty() {
         return None;
     }
-    // each list stands after the field it follows in ours, else in theirs, on every side that has that field
-    for (key, list) in &merged {
+    // each field stands after the field it follows in ours, else in theirs, on every side that has that field
+    for (key, value) in &merged {
         let after = [1, 2].into_iter().find_map(|n: usize| {
             let fields = &parts[n].0;
             let at = fields.iter().position(|(k, _)| k == key)?;
@@ -62,7 +88,7 @@ pub fn laid(sides: &[String]) -> Option<Vec<String>> {
             fields.retain(|(k, _)| k != key);
             let before = fields.iter().position(|(k, _)| Some(*k) == after);
             let at = before.map_or(fields.len(), |n| n + 1);
-            fields.insert(at, (*key, list.as_str()));
+            fields.insert(at, (*key, value.as_str()));
         }
     }
     let texts = parts.iter();

@@ -1,0 +1,52 @@
+// scratch, never handed in: each task's file of the stops merged by the carry's rule, its text written out beside its three sides
+#[test]
+fn replay() {
+    let root = std::path::PathBuf::from("/karo/.worktrees/b8");
+    let cases = std::fs::read_to_string("/tmp/standalone-s2579-stops.tsv").unwrap();
+    let out = std::path::PathBuf::from("/tmp/standalone-s2579-merged");
+    std::fs::create_dir_all(&out).unwrap();
+    let mut said = String::new();
+    for row in cases.lines() {
+        let f: Vec<&str> = row.split('\t').collect();
+        let (c, b) = (f[2], f[3]);
+        for path in f[4].split(' ').filter(|p| super::noted::is_task(p)) {
+            let sides = [format!("{c}^"), b.to_owned(), c.to_owned()]
+                .map(|rev| super::git(&root, &["show", &format!("{rev}:{path}")]).unwrap());
+            if sides.iter().any(|s| s.0 != 0) { said += &format!("{}\t{path}\tnot on all sides\n", f[1]); continue; }
+            let sides = sides.map(|s| s.1);
+            let got = super::ruled(&root, &out, path, (c, false), &sides);
+            let Ok((text, rule)) = got else { said += &format!("{}\t{path}\tSTOP {}\n", f[1], got.unwrap_err()); continue };
+            let all: Vec<&str> = text.lines().collect();
+            let count = |t: &str, l: &str| t.lines().filter(|m| *m == l).count();
+            // counted, as one of two like lines may be the one lost; a line both sides added is owed once
+            let mut lost = Vec::new();
+            for l in sides[1..].iter().flat_map(|s| s.lines()).filter(|l| !l.trim().is_empty()) {
+                let [was, o, t] = [0, 1, 2].map(|n| count(&sides[n], l) as i64);
+                let (o, t) = (o - was, t - was);
+                let owed = was + if o.min(t) > 0 { o.max(t) } else { o + t };
+                if o.max(t) > 0 && (count(&text, l) as i64) < owed { lost.push(l.chars().take(40).collect::<String>()); }
+            }
+            let twice = all.iter().filter(|l| !l.trim().is_empty() && count(&text, l) > count(&sides[1], l).max(count(&sides[2], l))).count();
+            said += &format!("{}\t{path}\t{rule}\tlost {lost:?} twice {twice}\n", f[1]);
+            std::fs::write(out.join(format!("{}-{}", f[1], path.rsplit('/').next().unwrap())), text).unwrap();
+        }
+    }
+    std::fs::write("/tmp/standalone-s2579-texts.tsv", said).unwrap();
+}
+
+// ...and each stop asked whole of `carry/foresee.rs`, which applies nothing
+#[test]
+fn whole() {
+    let root = std::path::PathBuf::from("/karo/.worktrees/b8");
+    let cases = std::fs::read_to_string("/tmp/standalone-s2579-stops.tsv").unwrap();
+    let mut out = String::new();
+    for row in cases.lines() {
+        let f: Vec<&str> = row.split('\t').collect();
+        match super::foresee::stops(&root, f[2], f[3]) {
+            Ok(v) if v.is_empty() => out += &format!("{}\t{}\tCLEAN\n", f[0], f[1]),
+            Ok(v) => for p in v { out += &format!("{}\t{}\t{}\n", f[0], f[1], p.replace('\n', " ")); },
+            Err(e) => out += &format!("{}\t{}\tERR {}\n", f[0], f[1], e.replace('\n', " ")),
+        }
+    }
+    std::fs::write("/tmp/standalone-s2579-replay.tsv", out).unwrap();
+}
