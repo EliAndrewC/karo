@@ -6,7 +6,7 @@ use karo_gate_plan::plan::questions::CHANGE;
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{blocks, report, spoken, tasks, End, JUDGED, UNCALLED};
+use super::{blocks, report, spoken, tasks, took, End, JUDGED, UNCALLED};
 
 fn put(root: &Path, at: &str, text: &str) {
     let to = root.join(at);
@@ -177,6 +177,18 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     ] {
         assert!(got.contains(want), "{want}\n{got}");
     }
+}
+
+// Would catch a bundle's task of another feature kept under its line's feature too, where its tokens are not found.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted.
+#[test]
+fn a_bundles_tokens_are_kept_by_each_tasks_own_name() {
+    let dir = TempDir::new("process-changes-bundle");
+    let bundle =
+        line("T5", None, 7, None).replace("\"T5\"", "\"T5\",\"490:T94\",\"standalone:S3\"");
+    put(dir.path(), "karo-events/usage/usage.jsonl", &bundle);
+    let named: Vec<String> = took(dir.path()).into_keys().collect();
+    assert_eq!(named, ["490 T94", "S3", "main T5"]);
 }
 
 // Would catch no further attempt with its cases listed told as none tried again, which a look would read as a figure within its line.

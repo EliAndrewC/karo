@@ -20,6 +20,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::super::super::events::fixed;
+use super::super::super::shared::ended::repair;
 use super::super::super::shared::iso_of;
 use super::super::sources::HOUR;
 use super::super::{secs, utc_of};
@@ -41,8 +42,6 @@ const A_TASK: f64 = 329.0;
 // How long before the stretch a task's commits are looked for.
 // PROCESS: GUESS (a day, as `make pace` looks back)
 pub(super) const BACK_S: f64 = 24.0 * HOUR;
-// The feature that the log's lines give a repair of `main`.
-const MAIN: &str = "main";
 
 // A task: its feature and its ids.
 pub(super) type Key = (String, Vec<String>);
@@ -107,13 +106,15 @@ impl Worked {
         while start < hi {
             let mut did = Did::default();
             let within = |at: f64| at > start && at <= start + HOUR;
-            for ((_, (feature, ids)), own) in
+            for ((_, (feature, ids), finished), own) in
                 tasks.iter().zip(&commits).filter(|(t, _)| within(t.0))
             {
-                did.tasks += 1;
+                did.tasks += finished;
                 if let Some(own) = own {
-                    out.known += 1;
-                    out.documents += usize::from(own.iter().all(|c| c.1 == 0));
+                    out.known += finished;
+                    if own.iter().all(|c| c.1 == 0) {
+                        out.documents += finished;
+                    }
                     let new = own.iter().filter(|c| seen.insert(c.0.as_str()));
                     did.lines += new.map(|c| c.1).sum::<usize>();
                 } else {
@@ -151,17 +152,15 @@ pub(super) fn count(n: usize) -> f64 {
     i64::try_from(n).map_or(0.0, float)
 }
 
-// The tasks of the hours `span`, each with when it was finished, and how many repairs were left out.
-pub(super) fn tasks_in(rows: &[Row], span: (f64, f64)) -> (Vec<(f64, Key)>, usize) {
-    let every = named(rows, span).into_iter().map(|(at, (feature, ids))| {
+// The hand-ins of the hours `span`, each with when it was and how many tasks it finished, and how many repairs were left out.
+pub(super) fn tasks_in(rows: &[Row], span: (f64, f64)) -> (Vec<(f64, Key, usize)>, usize) {
+    let every = named(rows, span).into_iter();
+    let (repairs, tasks): (Vec<_>, Vec<_>) = every.partition(|(_, (f, ids), _)| repair(f, ids));
+    let apart = tasks.into_iter().map(|(at, (feature, ids), finished)| {
         let ids: Vec<String> = ids.split(',').map(str::to_owned).collect();
-        (at, (feature, ids))
+        (at, (feature, ids), finished)
     });
-    // a batch's fix-up names each task with its feature
-    let repair =
-        |(feature, ids): &Key| feature.as_str() == MAIN || ids.iter().all(|t| t.contains(':'));
-    let (repairs, tasks): (Vec<_>, Vec<_>) = every.partition(|(_, key)| repair(key));
-    (tasks, repairs.len())
+    (apart.collect(), repairs.len())
 }
 
 // Both paces, the lesser marked, and that one.

@@ -72,6 +72,28 @@ fn a_task_s_tokens_are_its_last_line_and_what_came_after() {
     assert_eq!(tokens(&d.join("none"), morning), None);
 }
 
+// Would catch a withdrawn task counted, a bundle counted as one task, its work counted again by the line of one of its tasks, and a
+// repair's line taken for its tasks.
+#[test]
+fn a_withdrawn_task_is_none_and_a_bundles_tasks_are_each_one() {
+    let d = karo_os::testkit::dir("compare-tokens-ends");
+    let line = |feature: &str, tasks: &str, total: u64| {
+        format!("{{\"utc\":\"2026-12-28T01:00:09Z\",\"feature\":\"{feature}\",\"tasks\":[{tasks}],\"tokens\":{{\"total\":{total}}}}}\n")
+    };
+    let text = line("497", "\"T26\"", 200)
+        + &line("497", "\"T26\",\"490:T49\"", 300)
+        + &line("497", "\"T27\"", 7000)
+        + &line("497", "\"497:T26\",\"490:T49\"", 60);
+    let at = d.join("karo-events/usage");
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("usage.jsonl"), text).unwrap();
+    let pool =
+        "{\"utc\":\"2026-12-28T01:00:00Z\",\"event\":\"withdrawn\",\"detail\":\"497 T27\"}\n";
+    std::fs::write(d.join(karo_text::names::POOL_LOG), pool).unwrap();
+    // T26 and T49 took 300, the repair 60
+    assert_eq!(tokens(&d, (0.0, 1e11)), Some(120.0));
+}
+
 #[test]
 fn the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side() {
     let a = Figures {

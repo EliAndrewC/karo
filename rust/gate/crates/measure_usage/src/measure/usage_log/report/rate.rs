@@ -21,6 +21,9 @@
 // UNKNOWN IS NEVER 0: with no reading in the stretch, or the last one [`OLD_S`] before its end, there is no `NUMBER` line and the exit is 1. Nor
 // is there one over an hour whose work's tokens are not seen ([`super::seen`]): its points may be another account's, not read. An account with
 // no reading in the stretch is named as not read.
+//
+// A TASK FINISHED, here and in the other three, is one that was done: a withdrawn one is none ([`done_alone`]), and each task of a bundle is
+// one, once.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -30,6 +33,7 @@ use karo_gate_core::record::args::{parse_with, Spec};
 
 use super::super::super::events::{fixed, ts};
 use super::super::super::reply;
+use super::super::super::shared::ended::{repair, tasks_of, Ends};
 use super::super::super::shared::iso_of;
 use super::super::sources::{hour_of, BUILDERS, HOUR};
 use super::super::{log, secs, utc_of, UNKNOWN};
@@ -184,20 +188,46 @@ pub(super) fn courses(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<Course<'_>> {
 
 // When each task of the stretch was finished.
 pub(super) fn finished(rows: &[Row], span: (f64, f64)) -> Vec<f64> {
-    named(rows, span).into_iter().map(|(at, _)| at).collect()
+    let each = named(rows, span).into_iter();
+    each.flat_map(|(at, _, tasks)| vec![at; tasks]).collect()
 }
 
-// Each task of the stretch, its feature and its ids joined by commas, and when it was finished: by its first line in the whole log, since a
-// line is written again as its figures come and a task counts in one stretch alone.
-pub(super) fn named(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<(f64, (String, String))> {
+// Each hand-in of the stretch: when it was, its feature and its ids joined by commas, and how many tasks it finished. A task is finished by
+// the first line in the whole log that names it, since a line is written again as its figures come and a task counts in one stretch alone; a
+// line that finished none is left out. A repair counts as one.
+pub(super) fn named(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<(f64, (String, String), usize)> {
     let own = rows.iter().filter(|r| !r.contains_key("after"));
     let lines = own.filter_map(|r| Some((ts(text(r, "utc")).ok()?, key_of(r)?)));
     let mut lines: Vec<_> = lines.collect();
     lines.sort_by(|a, b| a.0.total_cmp(&b.0));
     let mut seen = BTreeSet::new();
-    lines.retain(|(_, key)| seen.insert(key.clone()));
-    lines.retain(|(at, _)| *at > lo && *at <= hi);
-    lines
+    let mut out = Vec::new();
+    for (at, (feature, tasks)) in lines {
+        let each = if repair(&feature, &tasks) {
+            vec![(feature.clone(), tasks.clone())]
+        } else {
+            tasks_of(&feature, &tasks)
+        };
+        let new = each.into_iter().filter(|t| seen.insert(t.clone())).count();
+        if new > 0 && at > lo && at <= hi {
+            out.push((at, (feature, tasks), new));
+        }
+    }
+    out
+}
+
+// The log's `rows` with no task on the line of a withdrawn one, which keeps its reading of the week.
+fn done_alone(common: &Path, mut rows: Vec<Row>) -> Vec<Row> {
+    let ends = Ends::read(common);
+    for row in &mut rows {
+        let (at, key) = (ts(text(row, "utc")), key_of(row));
+        if let (Ok(at), Some((feature, tasks))) = (at, key) {
+            if ends.withdrawn((&feature, &tasks), at) {
+                row.remove("tasks");
+            }
+        }
+    }
+    rows
 }
 
 // The weighted tokens of the hour's line `row`: the builders', and all others'; added to `all`.
@@ -484,7 +514,8 @@ fn run(
             "SINCE={lo} is not before UNTIL={hi}, or that is still to come"
         ));
     }
-    Ok(render(&common, &log(&common), (lo, hi)))
+    let rows = done_alone(&common, log(&common));
+    Ok(render(&common, &rows, (lo, hi)))
 }
 
 // The command `name` over the stretch its `args` name, `--since <utc> [--until <utc>] [--root <tree>]`: exit 1 where `render` gives no

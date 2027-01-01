@@ -19,6 +19,7 @@ use serde_json::Value;
 
 use super::super::events::fixed;
 use super::super::reply;
+use super::super::shared::ended::{repair, tasks_of, Ends};
 use super::book::Cell;
 use super::cross::{self, Cross};
 use super::{iso_of, m, pct, since_of, Sides};
@@ -48,31 +49,55 @@ pub struct Figures {
 }
 
 // The tokens a task, of the tasks whose last line in the usage log falls in `window`. A line holds its task's tokens up to then, so the last
-// one holds the ones before it; what came after a hand-in is lines of its own (`after`), added where its task is counted.
+// one holds the ones before it; what came after a hand-in is lines of its own (`after`), added where its task is counted. A withdrawn
+// one is none of them. Each task of a bundle is one, and of two lines that name a task in common, which hold the same work, the larger counts. A
+// repair counts as one.
 #[must_use]
 pub fn tokens(common: &Path, window: (f64, f64)) -> Option<f64> {
     let text = std::fs::read_to_string(common.join("karo-events/usage/usage.jsonl")).ok()?;
-    let mut tasks: BTreeMap<String, f64> = BTreeMap::new();
+    let ends = Ends::read(common);
+    // by the feature and the tasks joined by commas, as the line names them
+    let mut held: BTreeMap<(String, String), f64> = BTreeMap::new();
     let lines = text.lines().filter(|l| l.contains("\"tasks\""));
     for v in lines.filter_map(|l| serde_json::from_str::<Value>(l).ok()) {
         let at = v["utc"].as_str().and_then(karo_os::iso::parse);
-        let in_window = at.is_some_and(|t| window.0 <= t && t < window.1);
-        let Some(total) = v["tokens"]["total"].as_f64().filter(|_| in_window) else {
+        let at = at.filter(|t| window.0 <= *t && *t < window.1);
+        let (Some(at), Some(total)) = (at, v["tokens"]["total"].as_f64()) else {
             continue;
         };
-        let task = format!("{} {}", v["feature"], v["tasks"]);
-        if v["after"].is_null() {
-            tasks.insert(task, total);
-        } else if let Some(had) = tasks.get_mut(&task) {
-            *had += total;
+        let feature = v["feature"].as_str().unwrap_or_default().to_owned();
+        let ids = v["tasks"].as_array().into_iter().flatten();
+        let ids: Vec<&str> = ids.filter_map(Value::as_str).collect();
+        let line = (feature, ids.join(","));
+        if !v["after"].is_null() {
+            if let Some(had) = held.get_mut(&line) {
+                *had += total;
+            }
+        } else if !ends.withdrawn((&line.0, &line.1), at) {
+            held.insert(line, total);
         }
+    }
+    let mut held: Vec<_> = held.into_iter().collect();
+    held.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let (mut tasks, mut repairs, mut sum) = (BTreeSet::new(), 0, 0.0);
+    for ((feature, ids), total) in held {
+        if repair(&feature, &ids) {
+            repairs += 1;
+            sum += total;
+            continue;
+        }
+        let own = tasks_of(&feature, &ids);
+        if !own.iter().any(|t| tasks.contains(t)) {
+            sum += total;
+        }
+        tasks.extend(own);
     }
     #[expect(
         clippy::cast_precision_loss,
         reason = "a count of tasks, far under 2^52"
     )]
-    let n = tasks.len() as f64;
-    (n > 0.0).then(|| tasks.values().sum::<f64>() / n)
+    let n = (tasks.len() + repairs) as f64;
+    (n > 0.0).then(|| sum / n)
 }
 
 impl Figures {

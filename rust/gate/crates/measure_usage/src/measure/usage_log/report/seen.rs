@@ -7,7 +7,7 @@
 //
 // AN HOUR FAILS WHERE:
 // - a task finished in it changed lines of code or tests, and its builders' tokens are under [`least`] for as many, or their transcripts were
-//   not found. A task that was found built already, or changed documents alone, changed no line and is never one;
+//   not found. A task that changed documents alone changed no line and is never one, and a withdrawn one is not asked of;
 // - the builders' tokens in the hours that its tasks were built in are under what those tasks' own lines say, of which they are a
 //   part: the hours' lines do not hold them;
 // - a session ran in it with another configuration folder, and its use is not all seen ([`super::super::folders`]).
@@ -182,10 +182,13 @@ fn elsewhere(common: &Path, rows: &[Row], (lo, hi): (f64, f64)) -> Vec<(f64, Str
 // Why what was spent in the stretch is not all seen, `changed` finding the tasks' commits; none where nothing says so.
 fn unseen(common: &Path, rows: &[Row], changed: Changed, span: (f64, f64)) -> Option<String> {
     let took = spent(rows);
-    let tasks = tasks_in(rows, span).0.into_iter().filter_map(|(at, key)| {
-        let own = took.get(&(key.0.clone(), key.1.join(",")))?;
-        Some((at, key, *own))
-    });
+    let tasks = tasks_in(rows, span)
+        .0
+        .into_iter()
+        .filter_map(|(at, key, _)| {
+            let own = took.get(&(key.0.clone(), key.1.join(",")))?;
+            Some((at, key, *own))
+        });
     let tasks: Vec<(f64, Key, Spent)> = tasks.collect();
     let of = |since: &str, keys: &[Key]| changed(common, since, keys);
     let mut all = match too_few(&tasks, &of, span.0) {

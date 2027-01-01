@@ -142,16 +142,23 @@ fn documents_alone_are_a_task_of_no_lines_and_a_repair_is_none() {
         task(3, "main", "r7"),
         task(3, "464", "464:T1"),
     ]);
-    let lines: &[(&str, &[(&str, usize)])] =
-        &[("S1", &[]), ("S2", &[("a", 30)]), ("S3", &[("b", 50)])];
+    // two more that change documents alone, handed in as one
+    log.push(task(4, "standalone", "S4"));
+    log[13]["tasks"] = json!(["S4", "490:T9"]);
+    let lines: &[(&str, &[(&str, usize)])] = &[
+        ("S1", &[]),
+        ("S2", &[("a", 30)]),
+        ("S3", &[("b", 50)]),
+        ("S4", &[]),
+    ];
     log[0]["sources"]["builders"]["claude-new"] = json!({"turns": 1, "fresh": 0});
     let (out, why) = over(8, &log, lines);
     assert_eq!(why, None);
     assert!(
-        out.contains("3 finished in 8 hours") && out.contains("1 of the tasks changed no line")
+        out.contains("5 finished in 8 hours") && out.contains("3 of the tasks changed no line")
     );
     let held =
-        out.contains("are found changed 27 lines each on average. Left out as no tasks: 2 repairs");
+        out.contains("are found changed 16 lines each on average. Left out as no tasks: 2 repairs");
     assert!(held, "{out}");
     assert!(out.contains("No price is known for claude-new"), "{out}");
 }

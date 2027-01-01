@@ -235,10 +235,12 @@ fn took(common: &Path) -> BTreeMap<String, Took> {
             .flatten()
             .filter_map(Value::as_str)
         {
-            let name = if task.starts_with('S') {
-                task.to_owned()
+            // a bundle names another feature's task as `<feature>:<id>`
+            let (of, id) = task.split_once(':').unwrap_or((feature, task));
+            let name = if id.starts_with('S') {
+                id.to_owned()
             } else {
-                format!("{feature} {task}")
+                format!("{of} {id}")
             };
             match out.get_mut(&name).filter(|_| !row["after"].is_null()) {
                 Some(was) => *was = (was.0 + all, was.1.map(|b| b + block.unwrap_or(0.0))),

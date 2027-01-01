@@ -138,8 +138,11 @@ fn a_finished_task_counts_once_however_often_its_line_was_written() {
         task(8000, "S1"),
         with(task(7000, "S2"), "after", json!(utc(NOW - 16_000))),
         task(100, "S3"),
+        // a bundle of S3 again and two others, one of another feature, which has its own line later
+        with(task(90, ""), "tasks", json!(["S3", "S4", "490:T9"])),
+        with(task(80, "T9"), "feature", json!("490")),
     ];
-    assert_eq!(number(4, &log), "NUMBER 0.00 WORK 2");
+    assert_eq!(number(4, &log), "NUMBER 0.00 WORK 4");
 }
 
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
@@ -227,11 +230,18 @@ fn an_account_with_no_reading_in_the_stretch_is_told_as_not_read() {
 fn the_command_reads_the_repositorys_log_and_says_what_it_lacks() {
     let dir = TempDir::new("week-usage");
     let root = dir.join("repo");
-    let log = [at(9000, "Eli", RUNNING, 10), at(60, "Eli", RUNNING, 12)];
-    let log = log.map(|r| r.to_string()).join("\n");
-    put(&root.join(".git").join(FILE), &log);
     put(&root.join(".git/HEAD"), "ref: refs/heads/main\n");
     std::fs::create_dir_all(dir.join("none")).unwrap();
+    // one task done, and one withdrawn, whose line holds the last reading
+    let read = with(at(60, "Eli", RUNNING, 12), "feature", json!("standalone"));
+    let log = [at(9000, "Eli", RUNNING, 10), task(70, "S1")];
+    let log = log.into_iter().chain([with(read, "tasks", json!(["S2"]))]);
+    let log: Vec<String> = log.map(|r| r.to_string()).collect();
+    put(&root.join(".git").join(FILE), &log.join("\n"));
+    let end = |event: &str, id: &str, ago: u64| json!({"utc": utc(NOW - ago), "event": event, "detail": format!("standalone {id}")});
+    let pool = [end("done", "S1", 71), end("withdrawn", "S2", 61)];
+    let pool = pool.map(|r| r.to_string()).join("\n");
+    put(&root.join(".git").join(karo_text::names::POOL_LOG), &pool);
     let ask = |at: &str, args: &[&str]| {
         let root = dir.join(at).display().to_string();
         let args = ["--root", &root].into_iter().chain(args.iter().copied());
@@ -239,7 +249,7 @@ fn the_command_reads_the_repositorys_log_and_says_what_it_lacks() {
     };
     let (hour, two, late) = (utc(NOW - 3600), utc(NOW - 7200), utc(NOW + 1));
     let got = ask("repo", &["--since", &two]);
-    assert!(got.code == 0 && got.stdout.ends_with("NUMBER 1.00 WORK 0\n"));
+    assert!(got.code == 0 && got.stdout.ends_with("NUMBER 1.00 WORK 1\n"));
     let cases: &[(&str, &[&str], i32, &str)] = &[
         (
             "repo",
