@@ -250,3 +250,46 @@ fn a_listed_task_is_put_on_the_gm_s_list_and_told_once_waking_nobody() {
     assert_eq!((told(), of(&w, "owed").len()), (None, 0));
     assert!(waiting(&w.common).iter().any(|f| f.key == "n"));
 }
+
+// A task's file of `head` lines, filled to the 20,000-byte bar.
+fn full(head: &str) -> String {
+    format!("---\n{head}\n---\n\n{}\n", "x".repeat(19_900))
+}
+
+// S2266 stood at 19,583 bytes and refused its next note, as it would each one after. Would catch a note put into a full task, later ones
+// not going into the newest task of the mark (`S0` stands before `S1` by name), and a finding its task holds filed again, as S2266's
+// was a second time.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+// SLOW: six batches of the runner over a real repository
+#[test]
+fn a_full_task_takes_no_note_and_a_finding_already_held_is_not_filed_again() {
+    let w = World::new("watched-full");
+    let filer = filer(&w);
+    batch(&w, 50.0, "rust/c/z.rs", "");
+    let old = full("watch: slow-hook a-hooks");
+    on_staging(&w.root, &format!("{TASKS}/S0.md"), Some(&old));
+    slow(&w, "a-hooks", "3 of 9");
+    batch(&w, 100.0, "rust/c/a.rs", "");
+    assert_eq!(filer.told(0, "TASK_FOLD_INTO"), None);
+    slow(&w, "a-hooks", "8 of 20");
+    batch(&w, 200.0, "rust/c/b.rs", "");
+    assert_eq!(filer.told(1, "TASK_FOLD_INTO").unwrap(), "S1");
+    // `S1`'s own text holds the first; `S0` holds the next as a note, marked late
+    slow(&w, "a-hooks", "3 of 9");
+    batch(&w, 300.0, "rust/c/c.rs", "");
+    let noted = format!("{old}      folded in: 5 of 7 [late: a builder]\n");
+    on_staging(&w.root, &format!("{TASKS}/S0.md"), Some(&noted));
+    slow(&w, "a-hooks", "5 of 7");
+    batch(&w, 400.0, "rust/c/d.rs", "");
+    // filed by hand in other words, under the commit it opens with
+    let by_hand =
+        format!("{noted}      folded in: [kind: local/tooling] 1175cc9b7cb6 (said shorter)\n");
+    on_staging(&w.root, &format!("{TASKS}/S0.md"), Some(&by_hand));
+    slow(
+        &w,
+        "a-hooks",
+        "1175cc9b7cb6 (S2168: each guard), unreviewed",
+    );
+    batch(&w, 500.0, "rust/c/e.rs", "");
+    assert_eq!((filer.count(), waiting(&w.common)), (2, Vec::new()));
+}

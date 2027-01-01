@@ -6,6 +6,10 @@
 // filed for by hand, and closed before that try, is filed no more: a closed task of its header, filed since the finding was first kept,
 // settles it, with a `watch-settled` line in the lane's log. An older closed task settles nothing: the finding is a new one.
 //
+// A note that would take its task's file past the bar is filed as a task of its own with the same mark, and later ones go into the newest
+// of that mark. A finding that a task of its mark already holds, word for word or by the commit it opens with, is not filed again: a
+// filing said to have failed, or one made by hand in other words, leaves the finding waiting here.
+//
 // A task whose filing says so (`listed`) goes on the GM's list and is named once in the next answer to them; its failed filing writes no `owed` line,
 // which would wake the session, and is named in that answer too, once a day. A failed note into a task named by its id writes none either and is told to nobody: it is
 // tried again, and its figure stands in the look's own row.
@@ -17,13 +21,14 @@ use karo_lane::pool_hold::designated;
 use karo_lane_facts::shown;
 use karo_lane_facts::watch_filing::{self, Filing as Found};
 use karo_records::features::lookup::{home, Kind};
+use karo_records::features::task_view::FOLDED;
 use karo_text::layout::Layout;
 use karo_text::names::STANDALONE;
 
 use serde_json::json;
 use std::path::Path;
 
-use super::again::{id_of, open_with, with_header, Filing};
+use super::again::{fits, id_of, open_with, task_on_staging, with_header, Filing};
 use super::beside::Files;
 use super::look::{put_off, unfiled, unfiled_quietly};
 use crate::git::git;
@@ -53,6 +58,15 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
             found.done(t.common);
             continue;
         };
+        if let Some(id) = holder(&tree, &found, open.as_deref()) {
+            if found.listed {
+                listed(t.common, &id, None)?;
+            }
+            found.done(t.common);
+            continue;
+        }
+        // one named by its id goes into no other
+        let open = open.filter(|id| !found.into.is_empty() || fits(&tree, id, &found.note));
         // a note that finds the task by its mark meets one the GM was told of
         let fresh = open.is_none() || !found.into.is_empty();
         let filing = match open {
@@ -102,8 +116,32 @@ pub(super) fn listed(common: &Path, id: &str, title: Option<&str>) -> Result<(),
 
 // Whether the standalone task `id` stands open on `staging`.
 fn is_open(tree: &Path, id: &str) -> bool {
-    let at = format!("{}:{}/{id}.md", *STAGING, home(Kind::Standalone));
-    git(tree, &["show", &at]).is_some()
+    task_on_staging(tree, id).is_some()
+}
+
+// The open task, of `open` and those of `found`'s mark, that holds its finding already: as a note, or as the text of a task of its own.
+fn holder(tree: &Path, found: &Found, open: Option<&str>) -> Option<String> {
+    if found.note.is_empty() {
+        return None;
+    }
+    let late = format!("{} [late:", found.note);
+    let own = format!("{}.", found.note);
+    let commit = commit_of(&found.note);
+    let holds = |line: &str| {
+        // a note's line, past its opening and a mark such as `[kind: ...]`, or a line of a task's own text
+        let said = line.strip_prefix(FOLDED).unwrap_or(line);
+        let marked = said.strip_prefix('[').and_then(|l| l.split_once("] "));
+        let said = marked.map_or(said, |(_, said)| said);
+        said == found.note
+            || said == own
+            || said.starts_with(&late)
+            || commit.is_some_and(|c| commit_of(said) == Some(c))
+    };
+    let dir = home(Kind::Standalone);
+    let mut ids = with_header(tree, *STAGING, &dir, &found.header());
+    ids.extend(open.map(str::to_owned));
+    ids.into_iter()
+        .find(|id| task_on_staging(tree, id).is_some_and(|text| text.lines().any(holds)))
 }
 
 // A closed standalone task on `staging` whose header holds the line `header`, filed at `since` or later, in seconds since 1970: by the
@@ -126,6 +164,12 @@ fn closed_since(tree: &Path, header: &str, since: u64) -> Option<String> {
     };
     let mut all = with_header(tree, *STAGING, &closed, header).into_iter();
     all.find(|id| filed(id).is_some_and(|at| at >= since))
+}
+
+// The commit `words` open with, by which the note of a change is told from every other: ten hex digits or more.
+fn commit_of(words: &str) -> Option<&str> {
+    let first = words.split(' ').next()?;
+    (first.len() >= 10 && first.bytes().all(|b| b.is_ascii_hexdigit())).then_some(first)
 }
 
 // The filing of `found` as a note in the open task `id`.

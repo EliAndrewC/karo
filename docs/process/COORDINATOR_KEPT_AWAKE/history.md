@@ -94,3 +94,14 @@
 - **Rejected**: telling builders not to ask: 537 T27 and 535 T35 asked it on 2027-01-01 with the hand-in's tick already made.
 - **Measurements**: `measurements/2027-01-01/s3512-report-ticks/results.md`.
 - **Reopens**: a wake for a refused tick of a handed-in task, or a task left open that no one ticked.
+
+## A finding whose task is full is filed as a new task, and one a task already holds is not filed again (2027-01-01, S2316, `filing_wakes_nobody`)
+
+- **Weighed**: a further attempt after S1828 and S1419, not enough because a plain bug: `open_with` took the first task of a mark whatever its size, and
+  a filing kept after it was said to fail was made again. **The cause**: `make task-add` finds the bar only once the note is committed, and the
+  runner never asked whether the task held the finding. Seen in S2266 and S2315 on 2026-12-28.
+- **Taken**: `fits` measures the file on `staging` before a note, `open_at` takes the newest task of a mark, `holder` drops a finding a task of its mark holds, word for word or by the commit it opens with. A failed test's note (`again.rs`) is measured too.
+- **Rejected**: filing anew on the refusal: the note is committed by then, and the last line of the refusal does not say why.
+- **Rejected**: retiring a full task's `watch:` line, as done by hand: an edit of a second file for what the newest id already says.
+- **Measurements**: `measurements/2027-01-01/s2316-full-task/results.md`.
+- **Reopens**: a note refused for the 20,000-byte bar again, or one task file holding a note twice.

@@ -126,6 +126,10 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/again.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
@@ -1388,6 +1392,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1419"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1509"
     },
     {
@@ -1400,11 +1408,27 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1828"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1832"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1844"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2266"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2315"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2316"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2692,6 +2716,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2316"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2441"
     },
     {
@@ -2897,6 +2925,22 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-31/s3432-idle-over-repair/results.md",
       "name": "533 T04"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s2316-full-task/results.md",
+      "name": "specs/open/standalone-tasks/S2316.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s2316-full-task/results.md",
+      "name": "S2266"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s2316-full-task/results.md",
+      "name": "S2315"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s2316-full-task/results.md",
+      "name": "S2316"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s2510-overload-lines/results.md",

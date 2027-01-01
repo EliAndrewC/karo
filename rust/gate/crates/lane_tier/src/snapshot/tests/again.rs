@@ -453,3 +453,20 @@ fn a_filing_holds_no_rows_of_the_log() {
     again::report(&files, 1).unwrap();
     assert_eq!(*gone.borrow(), [true]);
 }
+
+// Would catch a note about a failed test put into a task whose file it would take past the bar.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+// SLOW: two batches of the runner over a real repository
+#[test]
+fn a_full_task_of_a_test_is_followed_by_a_new_one() {
+    let w = World::new("again-full");
+    let filer = filer(&w);
+    w.hand_in("seed.txt");
+    let full = format!("---\nagain: rust/c t::held\n---\n{}\n", "x".repeat(19_900));
+    on_staging(&w.root, &format!("{TASKS}/S0.md"), Some(&full));
+    let text = said(&w, &["t::held"], &[]);
+    batch(&w, 0.0, "a1.txt", &text);
+    batch(&w, DAY, "a2.txt", "");
+    assert_eq!(filer.told(0, "TASK_FOLD_INTO"), None);
+    assert_eq!(filer.count(), 1);
+}

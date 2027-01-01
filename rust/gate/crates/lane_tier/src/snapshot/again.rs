@@ -21,6 +21,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::program::answering;
+use karo_gate_core::split_doc::BAR;
 use karo_gate_land_base::branches::{short, STAGING};
 use karo_os::tool::{ask, Said};
 use karo_records::features::lookup::{home, Kind};
@@ -337,12 +338,15 @@ fn filing(
             cases.join("; "),
             if commits.is_empty() { "none" } else { &commits }
         );
-        env.extend([("TASK_TITLE", title), ("TASK_FOLD_INTO", into.clone())]);
-        return Ok(Filing {
-            args: vec!["task-add".to_owned()],
-            env,
-            into: Some(into),
-        });
+        // a task of its own where the open one is full
+        if fits(&tree, &into, &title) {
+            env.extend([("TASK_TITLE", title), ("TASK_FOLD_INTO", into.clone())]);
+            return Ok(Filing {
+                args: vec!["task-add".to_owned()],
+                env,
+                into: Some(into),
+            });
+        }
     }
     let text = text(batch.id, test, cases, (held, &changes));
     at(section, std::fs::write(section, text))?;
@@ -398,11 +402,29 @@ pub(super) fn open_with(tree: &Path, header: &str) -> Option<String> {
     open_at(tree, *STAGING, header)
 }
 
-// The same in the commit or branch `rev`.
+// The same in the commit or branch `rev`. Of several, the newest: an earlier one of the mark stands full, its later notes filed anew.
 pub(super) fn open_at(tree: &Path, rev: &str, header: &str) -> Option<String> {
     with_header(tree, rev, &home(Kind::Standalone), header)
         .into_iter()
-        .next()
+        .max_by_key(|id| id.trim_start_matches('S').parse::<u64>().ok())
+}
+
+// The text of the open standalone task `id` on `staging`; none where it is not open.
+pub(super) fn task_on_staging(tree: &Path, id: &str) -> Option<String> {
+    let at = format!("{}:{}/{id}.md", *STAGING, home(Kind::Standalone));
+    git(tree, &["show", &at])
+}
+
+// A note's bytes in a task's file beyond its words: its opening, its line's end, and the mark of one whose task has a builder at work.
+// PROCESS: GUESS - 200 bytes, over what the opening, the line end and a late mark come to
+const AROUND: usize = 200;
+
+// Whether `note` goes into the open task `id` and leaves its file within the bar. `make task-add` finds that a file has passed it only
+// once the note is committed, and each later note of the mark would fail as that one did.
+// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
+pub(super) fn fits(tree: &Path, id: &str, note: &str) -> bool {
+    let held = task_on_staging(tree, id).map_or(0, |text| text.len());
+    held + note.len() + AROUND <= BAR
 }
 
 // The tasks under `dir` in `rev` whose header holds the line `header`.
