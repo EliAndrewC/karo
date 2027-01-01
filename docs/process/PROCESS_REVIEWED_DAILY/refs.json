@@ -724,10 +724,6 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
-      "name": "537 T19"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T20"
     },
     {
@@ -3193,6 +3189,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",
       "name": "537 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",
+      "name": "537 T19"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",
