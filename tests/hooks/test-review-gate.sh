@@ -71,7 +71,7 @@ case " $* " in
 esac
 SH
 LAUNCHER="$(cd "$HERE/../../scripts/gates" && pwd)/karo-gate.sh"
-mkdir -p "$T/project/scripts/gates" "$T/project/scripts/hooks"; cp "$GATE" "$HERE/../../scripts/gates/work-range.sh" "$T/project/scripts/gates/"
+mkdir -p "$T/programs" "$T/project/scripts/gates" "$T/project/scripts/hooks"; cp "$GATE" "$HERE/../../scripts/gates/work-range.sh" "$T/project/scripts/gates/"
 # (the library copied, not linked: its log writer asks the launcher two folders up, which by a link is the real one)
 cp -r "$HERE/../../scripts/hooks/lib" "$T/project/scripts/hooks/lib"
 # (and the names its settings give, for a tree that gives none)
@@ -82,7 +82,15 @@ cat > "$T/project/scripts/gates/karo-gate.sh" <<SH
   "reviews owed" | "reviews deferred") shift; exec sh "$STAND_IN" "\$@" ;;
   "cohort port" | "pool drawn-from") exec sh "$STAND_IN" "\$@" ;;
 esac
-exec "$LAUNCHER" "\$@"
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# each word's first ask starts the real launcher; then the launcher is asked once which program answers that word, and it is asked itself (535 T10)
+at="$T/programs/\$1"
+if [ ! -s "\$at" ]; then
+  mkdir "\$at.first" 2>/dev/null && exec "$LAUNCHER" "\$@"
+  KARO_GATE_PRINT_FRESH=1 "$LAUNCHER" "\$1" < /dev/null > "\$at.\$\$" 2>/dev/null && mv "\$at.\$\$" "\$at"
+fi
+read -r program 2>/dev/null < "\$at"; [ -x "\$program" ] || exec "$LAUNCHER" "\$@"
+export KARO_GATE_TREE="${LAUNCHER%/scripts/gates/*}"; exec "\$program" "\$@"
 SH
 chmod +x "$T/project/scripts/gates/karo-gate.sh"
 GATE="$T/project/scripts/gates/review-gate.sh"
@@ -286,7 +294,7 @@ answer owed "$(owed $UNIT hamlet NEEDS-WORK stale c3)"
 check "...and once the sheet changes after the ruling, it is refused" r1 blocked
 # S1819 - the owed units are asked once, whatever their number, and no program is started for each: asked again for each unit, 39 asks
 # took 65 s of a 169 s run
-asks() { ( cd "$(tree "$1")" && bash -x "$GATE" main..HEAD 2>&1 ) | grep -cE "^\++ [^ ]*karo-gate\.sh ($2)"; }
+asks() { ( cd "$(tree "$1")" && env -u BASH_XTRACEFD PS4='+ ' bash -x "$GATE" main..HEAD 2>&1 ) | grep -cE "^\++ [^ ]*karo-gate\.sh ($2)"; }
 mkrepo r6; mapped; answer owed "$(owed $UNIT; owed glyph-check--pond--m)"
 has "two units owed with no record: each refused, the list asked once for both" r6 '[ "$(grep -c "has no verdict record" <<<"$(said r6)")" = 2 ] && [ "$(asks r6 "reviews owed .*--verdicts")" = 1 ]'
 answer owed "$(owed $UNIT hamlet PASS k; owed glyph-check--pond--m hamlet PASS k)"

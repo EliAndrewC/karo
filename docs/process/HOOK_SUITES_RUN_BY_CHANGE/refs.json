@@ -59,6 +59,10 @@
     },
     {
       "file": "scripts/gates/project-suites.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/gates/project-suites.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
@@ -171,14 +175,18 @@
     "scripts/make/hooks.mk",
     "tests/hooks/expected-rates.tsv",
     "tests/hooks/expected-suites.sh",
+    "tests/hooks/guard-shim.sh",
     "tests/hooks/hookrun.sh",
     "tests/hooks/karo-gate-fakes.sh",
+    "tests/hooks/seen.sh",
+    "tests/hooks/test-karo-gate.13.sh",
     "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.6.sh",
     "tests/hooks/test-karo-guard.sh",
     "tests/hooks/test-parts.1.sh",
     "tests/hooks/test-parts.2.sh",
-    "tests/hooks/test-parts.3.sh"
+    "tests/hooks/test-parts.3.sh",
+    "tests/hooks/test-review-gate.sh"
   ],
   "names": [
     {
@@ -271,6 +279,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T11"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T18"
     },
     {
@@ -280,6 +292,14 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T25"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
@@ -532,6 +552,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T10"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -2198,6 +2222,134 @@
       "name": "535 T09"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/band/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/split/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/unedited/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/programs.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/underway/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/ended.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/tracked.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "scripts/hooks/lib/tool-store.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "S1549"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "S1591"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "449 T247"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "451 T63"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/look.py",
+      "name": "535 T10"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T10"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T11"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T18"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T20"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T25"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t17-unnamed-make/results.md",
       "name": "tests/hooks/makefile.sh"
     },
@@ -2525,6 +2677,10 @@
     },
     {
       "file": "scripts/gates/project-suites.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/gates/project-suites.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
@@ -2580,6 +2736,10 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "tests/hooks/guard-shim.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "tests/hooks/hookrun.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
     },
@@ -2601,6 +2761,14 @@
     },
     {
       "file": "tests/hooks/karo-gate-fakes.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/seen.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.13.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
@@ -2658,6 +2826,10 @@
     {
       "file": "tests/hooks/test-parts.3.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.unread_variable_refused"
+    },
+    {
+      "file": "tests/hooks/test-review-gate.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     }
   ]
 }

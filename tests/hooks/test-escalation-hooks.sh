@@ -75,6 +75,8 @@ grep -q "process narrative" "$HOOK_ERR" && ok "...and what the filter is for" ||
 stop_call; rc=$?
 [ "$rc" -eq 0 ] && ok "ONCE per armed review, never a loop" || no "stop refused twice for one review" "(rc=$rc)"
 
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T10)
+
 echo "3. the filter DISARMS it"
 # Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 agent escalation-check "here is my draft writeup" >/dev/null

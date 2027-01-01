@@ -65,6 +65,8 @@ check "...and says it is NOT still running" yes "$(has "$OUT" 'NOT still running
 check "...and names the result" yes "$(has "$OUT" failed)"
 check "...and gives the age in hours" yes "$(has "$OUT" '4 h')"
 
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T10)
+
 echo "3. surfaced ONCE - a session is not nagged about a run it has been told about"
 # Asserts FINISHED_RUN_REPORTED.told_once.
 check "the same run is not surfaced again" "" "$(say prompt)"

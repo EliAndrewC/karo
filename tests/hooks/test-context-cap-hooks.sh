@@ -62,6 +62,8 @@ seen OUT -qF "$H" && seen OUT -q 'Stop, and reply with that path' && ok "...nami
 run builder Edit "$(jq -nc --arg f "$C/x.rs" '{file_path: $f, old_string: "a", new_string: "b"}')"
 [ "$RC" -eq 2 ] && ok "an Edit past the cap is refused" || no "the Edit passed" "(rc=$RC)"
 
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T10)
+
 echo "2. its handoff's Write passes, alone and through the whole chain; another file does not"
 # Asserts BUILDER_CONTEXT_CAP.handoff_exit.
 WRITE=$(jq -nc --arg f "$H" '{file_path: $f, content: "done: T12 red; left: the green"}')
@@ -200,14 +202,11 @@ echo "10. the wrap-up band (451 T417): from the cap to 340000 the stop point's s
 # Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
 HB="$N/.git/karo-handoffs/T05-build.md"
 BRIEFED="$CODE"$'\nEND at a handoff, '"$HB"$', by about 200k.'
-for tokens in 300001 340000; do
+# At the ceiling alone: that the band begins one token past the cap is a_builder_in_its_wrap_up_band_finishes_its_stop_point's (535 T10)
+for tokens in 340000; do
   brief "$BRIEFED" "$tokens"
-  for cmd in "cd $C && export SPECIFY_FEATURE=451-x && make decide F=451 T=T05" 'make plan-delta F=451' \
-      'make task-add F=451 TITLE="found: a gap; see T05"' 'make task-withdraw F=451 T=T9 WHY="a duplicate"' \
-      'make plan-verdict F=451 FILE=/tmp/v.json' 'make builder-checks CRATE="rust/guard" 2>&1 | tail -20' 'git -C /t status --short' 'git diff' \
-      'timeout 170 make wait-reply FORM=plan-review OUTPUT=/tmp/a.output REPLY=/tmp/r.md' \
-      'make dispatch-dropped TYPE=impl-drift BUNDLE=/tmp/b/MANIFEST.md WHY="the round was folded"' \
-      "cut -d' ' -f1 /tmp/a.log | sort -u | wc -l" 'cat /t/a; echo done; ls /t' "sed -n '1,5p' /t/a" "awk '{print \$1}' /t/a"; do
+  # one that passes; the others are rows of each_stop_point_step_is_let_through and a_program_that_only_reads_passes_and_one_that_writes_is_refused (535 T10)
+  for cmd in "cd $C && export SPECIFY_FEATURE=451-x && make decide F=451 T=T05"; do
     run builder Bash "$(bash_in "$cmd")"
     [ "$RC" -eq 0 ] && ok "at $tokens: $cmd passes" || no "at $tokens: $cmd refused" "(rc=$RC: $OUT)"
   done
@@ -217,9 +216,8 @@ for tokens in 300001 340000; do
   done
   run builder Agent "$(agent_in spec-fidelity 'MODE 4: PLAN REVIEW of 2 changed block(s) of feature 451')"
   [ "$RC" -eq 0 ] && ok "at $tokens: the plan review's dispatch passes" || no "at $tokens: the plan review refused" "(rc=$RC: $OUT)"
-  # a builder runs no claims command (516 T19)
-  for cmd in 'make quick' 'make claims-triage' 'make claims-owed' 'make land F=451 T=T05' 'cargo build' 'make decide F=451 T=T05 && rm -rf x' 'xargs "make decide"' 'git commit -m x' \
-      "sed -i 's/a/b/' $C/x.rs" "awk '{ print > \"$C/x.rs\" }' /t/a" 'sort -o /t/a.rs /t/a.rs'; do
+  # one that is refused, and its words; the others are rows of every_other_kind_is_refused_naming_it and of the test of the programs that only read
+  for cmd in 'make quick'; do
     run builder Bash "$(bash_in "$cmd")"
     [ "$RC" -eq 2 ] && seen OUT -q "up to 340000 it only finishes its stop point" && seen OUT -q 'Still allowed: make decide, plan-delta' && seen OUT -qF "$HB" \
       && ok "at $tokens: $cmd refused, naming the band, what is left and the handoff" || no "at $tokens: $cmd" "(rc=$RC: $OUT)"

@@ -106,3 +106,15 @@
 - **Rejected**: the sums kept in the file: a count raised by hand would leave the old sum beside it.
 - **Measurements**: `measurements/2026-12-31/535-t21-expected/results.md`.
 - **Reopens**: a suite said to be past its bar turns out, read by hand, to need the time it takes; or a new suite lands with no expected time.
+
+## A guard's suite starts the launcher for its first cases and the guard itself for the rest (2026-12-31, 535 T10, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T09, not enough because left by plan (a step of a job cut into steps): it made a start of the launcher cheaper and left one at every case. **The cause**: a start is 0.29
+  processor seconds where the guard is 0.007, and the four guard suites of the first group make some 60 to 150 of them; in the others a wait that runs out, a process for each file, a build no case asks.
+- **Taken**: `guard_named`: the launcher asked once which program runs, after a suite's first cases, which stay real starts of it. `test-review-gate.sh` does so for each word it asks.
+  Nine suites went from 291 processor seconds to 200, and `cases.tsv` decides every group of cases of the ten for F535.T11. Of the 200, 151 are in five suites whose cases mostly stay: starts of the gate's
+  launcher (F535.T20), the review gate's asks (F535.T18) and what F535.T25 takes.
+- **Rejected**: the shim keeping the answer for every suite unasked: a suite that tests the launcher, or moves its target, would test another program than it says, and forty suites would change unread. They are F535.T24's.
+- **Rejected**: fewer builds in `karo-gate.20`: its refreshes are what it tests.
+- **Measurements**: `measurements/2026-12-31/535-t10-first-group/results.md`.
+- **Reopens**: a fault of the launcher, or of a guard under it, gets past the first cases of a suite that calls `guard_named`; or the ten suites' middle green runs add up to more than 870 s (a GUESS).

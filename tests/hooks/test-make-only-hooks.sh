@@ -59,6 +59,7 @@ echo "1. IT FIRES - every row of the threat model (FR-015)"
 check "tier 1: a cohort run bare"              blocked "python3 -m l7r.diagram.tools.cohort_audit --count 48"
 check "tier 1: the generator run bare"         blocked "python3 -m l7r.diagram.hamletgen --batch 24"
 check "tier 1: a pool sweep run bare"          blocked "python3 -m l7r.diagram.pipeline.regen pool/hamlets/inashiro/inashiro.gen.py"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T10)
 check "tier 1: a bare cargo test (feature 444)" blocked "cargo test --manifest-path rust/phases/Cargo.toml"   # GUARD_EDIT_OK: feature 444 T17 - the bare-cargo rule's cases
 check "tier 1: a bare cargo clippy, by path"   blocked "~/.cargo/bin/cargo clippy --all-targets"
 check "...and beside a commented guard edit (527 T75)" blocked "sed -i 's/a/b/' scripts/hooks/gate-hooks.sh # GUARD_EDIT_OK: it fired on correct work
@@ -119,11 +120,7 @@ pytest-cov
 EOF"
 
 # GUARD_EDIT_OK: feature 449 T213 - PYTEST IS NO LONGER THE GUARD'S: its targets left with it, so a run has nothing to be routed to
-# and the bare-pytest branch went (and with it T214's defect, a pytest MENTION in a quoted `python3 -c` program refused as a run)
-check "a bare pytest"                          ok      "python3 -m pytest -n auto"
-check "a pipe into pytest"                     ok      'cat x | pytest -q'
-check "a pytest word in a quoted -c program"   ok      "python3 -I -c 'print(\"pytest\")'"
-check "grep -c with pytest in its pattern"     ok      'grep -c "a|pytest" notes.txt'
+# and the bare-pytest branch went; its four cases are a_pytest_command_or_mention_is_left_alone's, in make_only_hooks/tests.rs (535 T10)
 # GUARD_EDIT_OK: feature 449 T028 - FR-005: a replacement's binary goes through make too
 names_a_target "the guards' binary run directly" "$HOME/.cache/l7r-cargo-target/x/release/karo-guard --only a PreToolUse"
 names_a_target "the hamlet binary run directly"  "target/release/hamlet pool/hamlets/x/x.spec.json"
@@ -519,9 +516,8 @@ dead_make_names() {   # dead_make_names ROOT: "file:line: make NAME" for each na
     if (substr(s, i + 1) ~ /=/) next; n = split(substr(s, 1, i - 1), w, /[ \t]+/); for (j = 1; j <= n; j++) if (w[j] != "") print w[j] }' <(makefile_text "$r") | sort -u)
   rl+=$'\n'$(jq -r '.targets[]' "$r/.settings/split/elsewhere.json" 2>/dev/null)
   {
-    ( cd "$r" && find rust/guard/src rust/gate/crates -name '*.rs' ! -name tests.rs ! -name '*_tests.rs' ! -path '*/tests/*' ! -path '*/target/*' | sort ) | while read -r f; do
-      awk -v F="$f" '/^[ \t]*#\[cfg\(test\)\]/ { exit } /^[ \t]*\/\// { next } { print F ":" NR ": " $0 }' "$r/$f"
-    done
+    ( cd "$r" && find rust/guard/src rust/gate/crates -name '*.rs' ! -name tests.rs ! -name '*_tests.rs' ! -path '*/tests/*' ! -path '*/target/*' | sort \
+      | xargs awk 'FNR == 1 { off = 0 } /^[ \t]*#\[cfg\(test\)\]/ { off = 1 } off || /^[ \t]*\/\// { next } { print FILENAME ":" FNR ": " $0 }' )
     ( cd "$r" && ls .claude/agents/*.md ) | while read -r f; do
       grep -qE '^description: DORMANT' <<< "$(head -3 "$r/$f")" && continue
       grep -nEiv '(left with|retired|gone|deleted|dormant|removed|went with|no longer|has no rule|does not exist)' "$r/$f" | sed "s|^|$f:|"
@@ -529,7 +525,7 @@ dead_make_names() {   # dead_make_names ROOT: "file:line: make NAME" for each na
   } | grep -oE "^[^:]+:[0-9]+:|([\`\"']|run:? |then |try )make( +(-[A-Za-z-]+|[A-Z_]+=[^ ]*))* +[a-z][a-z0-9-]*([^a-z0-9*<-]|$)" \
     | awk '/^[^ ]+:[0-9]+:$/ { loc = $0; next } { n = split($0, w, " "); t = w[n]; sub(/[^a-z0-9-]+$/, "", t); print loc " make " t }' \
     | grep -vE ' make (the|other|target|sure|it|this|that|them|each|one|any|no|up)$' \
-    | while read -r loc m t; do grep -qxF -- "$t" <<<"$rl" || echo "$loc make $t"; done
+    | awk 'NR == FNR { rule[$0]; next } !($3 in rule) { print $1 " make " $3 }' <(printf '%s\n' "$rl") -
 }
 dead=$(dead_make_names "$HERE/../..")
 [ -z "$dead" ] && { echo "  ok      every make NAME a guard or gate message or an agent file tells the reader to run has a rule"; PASS=$((PASS+1)); } \

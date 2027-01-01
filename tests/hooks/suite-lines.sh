@@ -14,6 +14,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [ "$#" -ge 2 ] || { echo "usage: suite-lines.sh <out dir> <guard or shard>...   (make suite-lines SUITE=\"<guard> ...\" [OUT=<dir>])" >&2; exit 2; }
 mkdir -p "$1" && OUT=$(cd "$1" && pwd) || exit 2
 shift
+unset SUITE; export -n OUT  # the make that runs this hands its own variables on, and a suite that starts a make there ran that SUITE= (535 T10)
 
 # sums <trace> <prefix>: the three tables of one trace
 sums() {
