@@ -29,6 +29,9 @@ fn a_bundle_is_marked_under_its_first_task_with_every_member_logged() {
         && first.contains("make decide F=9001 T=T01,T02,T03");
     let lands = first.contains("make land F=9001 T=T01,T02,T03");
     assert!(opens && names && lands, "{first}");
+    // would catch the start naming a command that make does not have
+    let checks = first.contains("check it once (make static, in the background)");
+    assert!(checks && !first.contains("closing-checks"), "{first}");
     let mark = std::fs::read_to_string(
         karo_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root)
             .unwrap(),

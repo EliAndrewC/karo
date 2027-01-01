@@ -148,7 +148,7 @@ pub fn start(
     let refs: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let top = mark(&common, &d, &name, &refs)?;
     let shown = refs.join(", ");
-    let _ = writeln!(out, "task-start: {name} {shown} is the active bundle (451 T141) - one plan section, `### {shown} (bundle)` and `### {shown} Approach (checklist part A)`, each item answered per task where they differ; decide it once (make decide F={number} T={list}), close it once (make closing-checks T={list} F={number}), land it once (make land F={number} T={list})");
+    let _ = writeln!(out, "task-start: {name} {shown} is the active bundle (451 T141) - one plan section, `### {shown} (bundle)` and `### {shown} Approach (checklist part A)`, each item answered per task where they differ; decide it once (make decide F={number} T={list}), check it once (make static, in the background), land it once (make land F={number} T={list})");
     Ok(super::told(
         crate::project::ask(&top, "started", &name, &asked)?,
         out,

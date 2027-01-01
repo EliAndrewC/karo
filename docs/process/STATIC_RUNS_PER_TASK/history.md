@@ -145,11 +145,13 @@
 
 - **Weighed**: a further attempt after S3374, not enough because left by plan (a step of a job cut into steps): it brought the card to the
   code and left the guard to this task, so `static_runs_hooks.rs` still counted `make closing-checks` and three messages told their reader
-  to run it. **The cause**: the command was removed without the guard that named it.
+  to run it. **The cause**: nothing looks for what names a command when it is removed
+  (449 T213 met the same in another guard); left standing here, S3548's to mend.
 - **Taken**: the count, the refusal, `CLOSING_BARE_OK`, the launch line and the event log's `own_t` mark go. The refusals and the notice
   of `closing_order_told` name `make static`, whose start now silences the notice as the closing run's did; a builder is told `make
   builder-checks` alone, since its brief leaves `make static` to the landing tier.
 - **Taken**: this overturns what the close-out kept for 527 T40 and 527 T41, whose bare and chained closing runs can no longer happen.
+- **Taken**: `make task-start` of a bundle told its starter to close it with the same command, and says `make static` now.
 - **Rejected**: a refusal that says the command is gone: make says so itself, at once.
 - **Rejected**: telling the main session of `make hooks-test` too: the landing's gate runs it, and the notice asks for one check.
 - **Reopens**: one command that runs the closing step's checks together is made again.
