@@ -50,6 +50,10 @@
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load -->"
     },
     {
+      "file": "docs/process/question-lists/expected-times.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load -->"
+    },
+    {
       "file": "docs/process/tooling-checklist.md",
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at -->"
     },
@@ -346,6 +350,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2166"
     },
     {
@@ -447,6 +455,14 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3520"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3609"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3610"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
@@ -1011,6 +1027,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3520"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3609"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",

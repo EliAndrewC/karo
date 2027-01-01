@@ -103,3 +103,13 @@
 - **Rejected**: S3486's line between two caps dropped now that the speed counts: half of a speed's effect or more may stay in a time.
 - **Measurements**: `measurements/2027-01-01/s3520-speed-in-the-factor/results.md`.
 - **Reopens**: the looks' script finding hours further off with the speed than without, or a quarter of real doublings excused.
+
+## The page of expected times says at what power cap and speed each of its rates holds (2027-01-01, S3609, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3520, not enough because a case was left: it took the speed out of a run's time, and `expected-times.md`,
+  which the expected times come from, said no speed. **The cause**: a time depends on how fast the processor runs, and a rate was written without it.
+- **Taken**: one table on `expected-times.md`, and a sentence to the `step-estimate` agent: estimates at 25 W, about 1.35 GHz; the timed rows of
+  `expected-rates.tsv` at the 17.5 W, 0.55 GHz they were taken at.
+- **Rejected**: a field on each row of `.settings/step-estimates.json`: no row was timed, so 350 rows would repeat one sentence.
+- **Rejected**: the suite rates scaled by the speed here: S2330 found half of a speed's effect or more may stay in a time, so they are timed again (S3610).
+- **Reopens**: a daily look that calls a step slow whose time was taken under a lower cap.

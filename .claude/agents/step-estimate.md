@@ -19,6 +19,8 @@ Your prompt holds the checklist (`docs/process/question-lists/expected-times.md`
 have no tools, and that is the point: think of an efficient way to accomplish it, not of how we may have done it. The names are only labels. Where
 a name seems to tell you how the step works, or that it is a heavy one, pass over that.
 
+Give processor work as it takes at a 25 W power cap, about 1.35 GHz; the disk, the network and a model's answer do not move with that speed.
+
 Go through the checklist's questions for each step. Do not make sizes agree with each other: a part may well take as long as its whole.
 
 ## Your reply

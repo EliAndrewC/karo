@@ -59,6 +59,20 @@ test the same kind of thing; another, shown those lines and the names of the kin
    - **SETTLED BY**: each suite starts what it is the suite of at least once for real, as it is started in use, so that the decisions asked inside are known to be the ones used. That one start stands under "once" of its
      first group, unless a case of the suite starts it already.
 
+## The processor speed that each rate holds at
+
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load -->
+A rate of processor work holds at one speed and power cap. Seconds for the disk or the network, a model's answer and a wait that somebody set do not move with it.
+
+| rates | cap and speed they hold at |
+|---|---|
+| the upper ends of the six sizes (GUESSES), each row of `.settings/step-estimates.json` and the rates inside its `reason` | 25 W, about 1.35 GHz. No row was timed: an agent reasoned each, and this is the speed it is held to |
+| `shell`, `git`, `copy`, `program`, `make` of `tests/hooks/expected-rates.tsv`, so the part of a suite's sum made of them | 17.5 W, 0.55 GHz, load 92 on 22 cores: timed 2027-01-01T03:42Z (`make sampler-report` for 03:40 to 03:45Z). Not 25 W |
+| `decision`, `launcher` of that table (GUESSES) | 25 W, about 1.35 GHz |
+| `wait` of that table (a GUESS) | any: it does not move |
+
+`bar-times` and `bar-over` are no rates. A suite's sum adds rows of two speeds: at 25 W its timed part may take under half of what it says.
+
 ## When a logged time is set beside an estimate
 
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load -->
