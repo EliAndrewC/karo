@@ -76,3 +76,16 @@ fn a_draft_s_faults_are_named() {
     assert_eq!(got.len(), 2, "{got:?}");
     assert!(faults("t", "{% if %}", &samples)[0].contains("syntax error"));
 }
+
+// Catches a name within a field that is not there, which a report prints nothing for.
+// Asserts REPORT_TO_GM_READS_ALONE.reworded_without_build.
+#[test]
+fn a_hole_is_told_by_its_sample() {
+    let text = "{% set words = {1: \"x\"} %}y {{ words[n] }}";
+    let samples = [json!({"n": 1}), json!({"n": 0})];
+    assert_eq!(faults("t", text, &samples), [""; 0]);
+    let got = holes("t", text, &samples);
+    assert_eq!(got[0], None);
+    assert!(got[1].as_ref().is_some_and(|w| w.contains("undefined")));
+    assert_eq!(holes("t", "{% if %}", &samples), [None; 0]);
+}

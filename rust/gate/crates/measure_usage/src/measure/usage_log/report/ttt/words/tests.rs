@@ -82,10 +82,65 @@ fn what_is_wrong_with_a_file_is_said() {
         format!("{at}words.toml: the program asks for no [steps2] `x`")
     );
     assert_eq!(got[3], format!("{at}report.jinja: no field `macine`"));
-    let held = got[4].starts_with(&format!("{at}page.jinja: syntax error"));
+    assert!(got[4].starts_with(&format!("{at}report.jinja: undefined")));
+    let held = got[5].starts_with(&format!("{at}page.jinja: syntax error"));
     assert!(held, "{got:?}");
     lay(&dir, WORDS, "no = ");
-    assert_eq!(check(&tree).len(), 3);
+    // what one cause and a key that is not there meet
+    let offered =
+        "{% if account and account.causes[0].why in [\"offered\", \"\"] %}{{ account.gone }}{% endif %}";
+    lay(&dir, REPORT, &format!("{{{{ done }}}}{offered}"));
+    let got = check(&tree);
+    assert_eq!(got.len(), 3);
+    let want = format!("{at}report.jinja: the cause of an empty place `offered` has no words: ");
+    assert!(got[1].starts_with(&want), "{got:?}");
+}
+
+// Catches a cause, or another key of the account, that the program tells and the file has no words for: the page then gives way to the built-in file on
+// the day it occurs, or has a hole (S3582: `offered` stood in the built-in file alone).
+// Asserts REPORT_TO_GM_READS_ALONE.reworded_without_build.
+// SLOW: it fills a template once for each of the 26 keys, all of which must be tried for the four to be told from them
+#[test]
+fn a_key_with_no_words_is_named() {
+    let words = |[first, last]: [&str; 2], gone: &[&str]| {
+        let all = [Why::KEYS, Came::KEYS, On::KEYS, Apart::KEYS];
+        let all = all.concat().into_iter().filter(|k| !gone.contains(k));
+        let all: Vec<String> = all.map(|k| format!("\"{k}\": [1]")).collect();
+        let asks = "{% set a = account %}{{ w[a.causes[0].why][0] }}{{ w[a.rows[0].why] }}{{ w[a.work[0].came] }}{{ w[a.kept.each[0].on] }}{{ w[a.told.apart[0].what] }}";
+        let text = format!(
+            "{{% set w = {{{}}} %}}{first}{asks}\n{last}",
+            all.join(", ")
+        );
+        unsaid(&text, Vec::new())
+    };
+    let got = words(["", ""], &["offered", "repair", "until", "no_builder"]);
+    let got: Vec<&str> = got.iter().filter_map(|f| f.split(" has").next()).collect();
+    let want = [
+        "the cause of an empty place `offered`",
+        "what came of work, `repair`",
+        "what a task waits for, `until`",
+        "time not counted, `no_builder`",
+    ];
+    assert_eq!(got, want);
+    // a name that is not there ahead of them, and a table with no word at all, are said once
+    let ahead = words(["{{ account.nosuch }}", ""], &["offered"]);
+    assert!(ahead.len() == 1 && ahead[0].starts_with("undefined"));
+    let none = words(["", ""], On::KEYS);
+    assert!(none.len() == 1 && none[0].starts_with("undefined"));
+    // such a name behind them is no fault of the keys that have words
+    let behind = words(["", "{{ account.nosuch }}"], &["offered", "gm"]);
+    let named = behind.iter().filter(|f| f.contains("has no words"));
+    assert_eq!((named.count(), behind.len()), (2, 3), "{behind:?}");
+}
+
+// Catches a change of the program, or of its built-in files, that the files of this repository did not follow. A rewording of them runs no test: `make ttt CHECK=1`.
+// Asserts REPORT_TO_GM_READS_ALONE.reworded_without_build.
+// SLOW: it fills the whole page's own template once for each of its 26 keys, which is what it shows
+#[test]
+fn the_files_of_this_repository_have_no_fault() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    assert!(root.join(REPORT.at).is_file());
+    assert_eq!(check(&root), [""; 0]);
 }
 
 // Found by the plan review of S3355. Catches a task that `STEP=` no longer finds once the heading of a task is worded another way.

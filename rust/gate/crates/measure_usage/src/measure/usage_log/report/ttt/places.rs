@@ -46,67 +46,67 @@ const BY_DAY_S: f64 = 48.0 * 3600.0;
 // PROCESS: GUESS
 const NAMED: usize = 8;
 
-// What came of a builder's work.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Came {
-    Finished,
-    HandedIn,
-    Unfinished,
-    Repair,
-    Withdrawn,
+// An enum of what `report.jinja` has words for, each with its key there. `KEYS` holds every one, so that the check of the file misses no new one (S3582).
+macro_rules! keyed {
+    ($name:ident { $($one:ident = $key:literal,)+ }) => {
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+        pub enum $name {
+            $($one,)+
+        }
+
+        impl $name {
+            pub const KEYS: &[&str] = &[$($key,)+];
+
+            const fn key(self) -> &'static str {
+                match self {
+                    $(Self::$one => $key,)+
+                }
+            }
+        }
+    };
 }
 
-impl Came {
-    // Its key in `report.jinja`, which has its words.
-    fn key(self) -> &'static str {
-        match self {
-            Self::Finished => "finished",
-            Self::HandedIn => "handed_in",
-            Self::Unfinished => "unfinished",
-            Self::Repair => "repair",
-            Self::Withdrawn => "withdrawn",
-        }
-    }
-}
+// What came of a builder's work.
+keyed! { Came {
+    Finished = "finished",
+    HandedIn = "handed_in",
+    Unfinished = "unfinished",
+    Repair = "repair",
+    Withdrawn = "withdrawn",
+} }
 
 // Why a place stood empty.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Why {
-    Between,
-    Nothing,
-    Waits,
-    Overlaps,
-    Memory,
-    Paused,
-    Gm,
-    Held,
-    Refused,
-    Offered,
-    Untold,
-    Silent,
-    Other,
-}
+keyed! { Why {
+    Between = "between",
+    Nothing = "nothing",
+    Waits = "waits",
+    Overlaps = "overlaps",
+    Memory = "memory",
+    Paused = "paused",
+    Gm = "gm",
+    Held = "held",
+    Refused = "refused",
+    Offered = "offered",
+    Untold = "untold",
+    Silent = "silent",
+    Other = "other",
+} }
 
-impl Why {
-    // Its key in `report.jinja`, which has its words.
-    fn key(self) -> &'static str {
-        match self {
-            Self::Between => "between",
-            Self::Nothing => "nothing",
-            Self::Waits => "waits",
-            Self::Overlaps => "overlaps",
-            Self::Memory => "memory",
-            Self::Paused => "paused",
-            Self::Gm => "gm",
-            Self::Held => "held",
-            Self::Refused => "refused",
-            Self::Offered => "offered",
-            Self::Untold => "untold",
-            Self::Silent => "silent",
-            Self::Other => "other",
-        }
-    }
-}
+// What a stopped task waits for.
+keyed! { On {
+    After = "after",
+    Until = "until",
+    Said = "why",
+    Unsaid = "unsaid",
+} }
+
+// Where the time of the page's tasks is that the account does not count.
+keyed! { Apart {
+    Past = "past",
+    Light = "light",
+    Before = "before",
+    NoBuilder = "no_builder",
+} }
 
 // Tasks, each by its feature's number and its id as the page's own reading has them.
 pub type Ids = BTreeSet<(String, String)>;
@@ -228,8 +228,8 @@ struct Hour {
 struct Kept {
     task: String,
     secs: f64,
-    // the key in `report.jinja` of what it waits for, and the name of that
-    on: (&'static str, String),
+    // what it waits for, and the name of that
+    on: (On, String),
 }
 
 // The time of a window's builders, in seconds of one builder's place.
@@ -386,10 +386,10 @@ fn kept(stays: &[Stay], pool: &Pool, lane: &[(f64, Value)], (lo, hi): (f64, f64)
         });
         let said = said.next_back().map_or(&Value::Null, |l| &l.1);
         let on = match (text(said, "after"), text(said, "until"), text(said, "why")) {
-            ("", "", "") => ("unsaid", String::new()),
-            ("", "", why) => ("why", why.replace('`', "")),
-            ("", until, _) => ("until", until.to_owned()),
-            (after, _, _) => ("after", called(after)),
+            ("", "", "") => (On::Unsaid, String::new()),
+            ("", "", why) => (On::Said, why.replace('`', "")),
+            ("", until, _) => (On::Until, until.to_owned()),
+            (after, _, _) => (On::After, called(after)),
         };
         out.push(Kept {
             task: called(detail),
@@ -643,7 +643,7 @@ impl Account {
         let named = named.map(|(path, secs)| json!({"took": minutes(**secs), "path": path}));
         let kept = self.kept.iter().take(NAMED);
         let kept = kept.map(
-            |k| json!({"took": minutes(k.secs), "task": k.task, "on": k.on.0, "what": k.on.1}),
+            |k| json!({"took": minutes(k.secs), "task": k.task, "on": k.on.0.key(), "what": k.on.1}),
         );
         let rows = self.hours.iter().map(|h| {
             let empty = added(h.empty.values());
@@ -679,13 +679,13 @@ impl Account {
         let [at, past, light, before] = sum;
         let none = page - added(sum.iter());
         let each = [
-            ("past", past),
-            ("light", light),
-            ("before", before),
-            ("no_builder", none),
+            (Apart::Past, past),
+            (Apart::Light, light),
+            (Apart::Before, before),
+            (Apart::NoBuilder, none),
         ];
         let each = each.iter().filter(|(_, secs)| secs.abs() > OFF * page);
-        let each = each.map(|(what, secs)| json!({"what": what, "took": minutes(*secs)}));
+        let each = each.map(|(what, secs)| json!({"what": what.key(), "took": minutes(*secs)}));
         json!({"took": minutes(page), "counted": minutes(at), "apart": each.collect::<Value>()})
     }
 }

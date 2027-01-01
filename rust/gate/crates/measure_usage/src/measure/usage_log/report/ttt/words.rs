@@ -16,8 +16,9 @@ use std::sync::LazyLock;
 use karo_text::settings_file::entries;
 use serde_json::{json, Value};
 
+use super::places::{Apart, Came, On, Why};
 use super::whole;
-use crate::measure::template::{faults, fill, File};
+use crate::measure::template::{faults, fill, holes, File};
 
 const WORDS: File = File {
     at: ".settings/ttt/words.toml",
@@ -241,7 +242,7 @@ pub fn check(root: &Path) -> Vec<String> {
             let bare = sample("");
             let bare = bare.as_object().into_iter().flatten();
             samples.push(bare.map(|(k, v)| (k.clone(), nothing(v))).collect());
-            faults("report.jinja", text, &samples)
+            unsaid(text, faults("report.jinja", text, &samples))
         }),
         (PAGE, |text| {
             faults("page.jinja", text, &[json!({"body": "x"})])
@@ -249,6 +250,45 @@ pub fn check(root: &Path) -> Vec<String> {
     ] {
         if let Ok(text) = std::fs::read_to_string(root.join(file.at)) {
             out.extend(judge(&text).iter().map(|f| format!("{}: {f}", file.at)));
+        }
+    }
+    out
+}
+
+// `out`, with each key of the account that the template `text` has no words for, named: a page meets most of them on some days only.
+fn unsaid(text: &str, mut out: Vec<String>) -> Vec<String> {
+    let causes = &["/causes/0/why", "/rows/0/why"][..];
+    let keys = [
+        ("the cause of an empty place", Why::KEYS, causes),
+        ("what came of work,", Came::KEYS, &["/work/0/came"]),
+        ("what a task waits for,", On::KEYS, &["/kept/each/0/on"]),
+        ("time not counted,", Apart::KEYS, &["/told/apart/0/what"]),
+    ];
+    let full = sample("");
+    for (what, keys, places) in keys {
+        // the last is a key that no table has: what it meets is what one with no words does
+        let samples = keys.iter().chain(&[""]).map(|key| {
+            let mut data = full.clone();
+            for place in places {
+                if let Some(at) = data["account"].pointer_mut(place) {
+                    *at = json!(key);
+                }
+            }
+            data
+        });
+        let met = holes("report.jinja", text, &samples.collect::<Vec<_>>());
+        for (key, hole) in keys.iter().zip(&met) {
+            let Some(why) = hole else { continue };
+            // another, or one that every key meets, is the file's own, said once: it may hide a key's behind it
+            let lacks = met.last() == Some(hole) && met.iter().any(|m| m != hole);
+            let said = if lacks {
+                format!("{what} `{key}` has no words: {why}")
+            } else {
+                why.clone()
+            };
+            if !out.contains(&said) {
+                out.push(said);
+            }
         }
     }
     out

@@ -324,13 +324,14 @@ fn a_silent_builder_is_at_work_yet_and_one_past_the_count_takes_no_place() {
 
 // What stood kept and could not be told whole: the rest is summed, never dropped; a sum that fails is said.
 // Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+// SLOW: it makes an account from logs and fills the page's own template with it
 #[test]
 fn what_is_past_the_names_is_summed_and_a_sum_that_fails_is_said() {
     let mut a = known().account(120, &[]).unwrap();
     let kept = |n: usize| Kept {
         task: format!("S{n}"),
         secs: 60.0,
-        on: ("after", "S9".to_owned()),
+        on: (On::After, "S9".to_owned()),
     };
     a.kept = (0..10).map(kept).collect();
     a.files = (0..10).map(|n| (format!("f{n}"), 60.0)).collect();

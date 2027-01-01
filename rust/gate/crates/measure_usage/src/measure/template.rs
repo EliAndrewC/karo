@@ -11,7 +11,7 @@
 
 use std::path::{Path, PathBuf};
 
-use minijinja::{AutoEscape, Environment, Template};
+use minijinja::{AutoEscape, Environment, Template, UndefinedBehavior};
 use serde_json::Value;
 
 // The folder of the kept files, in the repository's common directory.
@@ -154,6 +154,19 @@ pub fn faults(name: &str, text: &str, samples: &[Value]) -> Vec<String> {
         }
     }
     out
+}
+
+// What the template `text`, named `name`, meets as it is filled with each of `samples`, where a name not there that it would print is an error too:
+// a report prints nothing in its place. Of a text that does not read, nothing: [`faults`] says why.
+#[must_use]
+pub fn holes(name: &str, text: &str, samples: &[Value]) -> Vec<Option<String>> {
+    let (mut env, source) = (environment(), source(text));
+    env.set_undefined_behavior(UndefinedBehavior::SemiStrict);
+    let template = env.template_from_named_str(name, &source).ok();
+    let each = template
+        .iter()
+        .flat_map(|t| samples.iter().map(|s| filled(t, s).err()));
+    each.collect()
 }
 
 #[cfg(test)]
