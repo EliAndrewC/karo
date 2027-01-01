@@ -229,10 +229,6 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
-      "name": "S3539"
-    },
-    {
-      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
       "name": "533 T09"
     },
     {
@@ -254,6 +250,10 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/looks.jsonl",
       "name": "S2249"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/looks.jsonl",
+      "name": "S3539"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/looks.jsonl",
