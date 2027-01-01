@@ -600,6 +600,14 @@ fn answer_wide(
             ..refused
         };
     }
+    let escaped = if cmd == "cover" {
+        match cover::tries::begin(world, &found, &cover::tries::escape()) {
+            Ok(escaped) => escaped,
+            Err(held) => return held,
+        }
+    } else {
+        false
+    };
     let tests = Part {
         cmd,
         found: &found,
@@ -622,6 +630,11 @@ fn answer_wide(
             (built, each.next())
         });
     let mut reply = finished(world, tests, &mut built, formatting_check, (stdout, stood));
+    if cmd == "cover" {
+        reply
+            .stderr
+            .push_str(&cover::tries::ran(world, &found, escaped));
+    }
     if cmd == "test" && reply.code == 0 {
         reply.stdout.push_str(&fill::filled(world));
     }
@@ -675,6 +688,9 @@ fn finished(
     }
     let counts = (part.found.len() - said.left, said.bad);
     let ends = said.ends;
+    if cmd == "test" {
+        cover::tries::passed(world, &ends);
+    }
     let mut reply = summed(world, cmd, counts, said.stdout, said.stderr);
     reply.stdout.push_str(&answer::told(step(cmd), &ends));
     reply

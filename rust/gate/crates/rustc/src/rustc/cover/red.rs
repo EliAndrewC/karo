@@ -13,6 +13,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::super::{alive, tail, Ran};
+use super::Missed;
 
 // The step of a crate's coverage run that went red: its build, its tests, its report, or - both green - what the tests left behind
 // (`leak_checked`'s pin).
@@ -37,13 +38,83 @@ pub(super) fn cut_profiles(stderr: &str) -> Vec<String> {
         .collect()
 }
 
+// PROCESS: GUESS
+// The most lines of one failing test's output that are shown, its first and its last. The kept file holds all of it.
+const BLOCK: usize = 30;
+
 // The tests a red run names: libtest's `---- <test> stdout ----` line, one a failing test.
-fn failing(stdout: &str) -> Vec<String> {
+pub(super) fn failing(stdout: &str) -> Vec<String> {
     stdout
         .lines()
         .filter_map(|l| l.strip_prefix("---- ")?.strip_suffix(" stdout ----"))
         .map(str::to_owned)
         .collect()
+}
+
+// Each failing test's own output: libtest's block under `---- <test> stdout ----`, its panic message and values.
+fn blocks(stdout: &str) -> String {
+    let mut all = String::new();
+    let mut lines = stdout.lines().peekable();
+    while let Some(line) = lines.next() {
+        if !(line.starts_with("---- ") && line.ends_with(" stdout ----")) {
+            continue;
+        }
+        let mut block = Vec::new();
+        while let Some(next) = lines.next_if(|l| {
+            !l.starts_with("---- ") && *l != "failures:" && !l.starts_with("test result:")
+        }) {
+            if !next.is_empty() && !next.starts_with("note: run with `RUST_BACKTRACE") {
+                block.push(next);
+            }
+        }
+        let cut = block.len().saturating_sub(BLOCK);
+        if cut > 0 {
+            block.splice(
+                BLOCK / 2..BLOCK / 2 + cut,
+                ["... (lines left out: see the whole output)"],
+            );
+        }
+        let _ = writeln!(all, "{line}\n{}", block.join("\n"));
+    }
+    all
+}
+
+// A failed build's words with its warnings left out, each to its blank line, so that every error is in the reply.
+fn compiler_errors(stderr: &str) -> String {
+    let mut all = String::new();
+    let mut warning = false;
+    for line in stderr.lines() {
+        if line.starts_with("warning") {
+            warning = true;
+        } else if line.starts_with("error") || line.starts_with("rust-checks:") {
+            warning = false;
+        } else if warning && line.is_empty() {
+            warning = false;
+            continue;
+        }
+        if !warning {
+            let _ = writeln!(all, "{line}");
+        }
+    }
+    all
+}
+
+// The lines a run with failing tests did not reach, worded apart from a verdict's `lines no test reaches`, which the lane reads.
+pub(super) fn unreached(missed: &Missed) -> String {
+    if missed.is_empty() {
+        return "  every line of its own files was reached, in this run with failing tests\n"
+            .to_owned();
+    }
+    let mut said = "  lines this run WITH FAILING TESTS did not reach (a failing test reaches less, so fewer may be left once all pass):\n".to_owned();
+    for (path, lines) in missed {
+        let lines: Vec<String> = lines.iter().map(u32::to_string).collect();
+        let _ = writeln!(
+            said,
+            "  {path} - lines not reached in a run with failing tests: {}",
+            lines.join(", ")
+        );
+    }
+    said
 }
 
 // The first [`NAMED`] names, the rest counted.
@@ -97,21 +168,24 @@ pub(super) fn said(step: Step, (name, dir): (&str, &str), done: &Ran, kept: &Pat
     let mut said = match step {
         Step::Build => format!(
             "rust-checks: the coverage BUILD failed on {name} - no test ran and no line is judged; fix what the compiler names, \
-             then ask again:\n{out}{err}"
+             then ask again:\n{out}{}",
+            compiler_errors(&done.stderr)
         ),
         Step::Tests => {
             let failing = failing(&done.stdout);
-            let which = if failing.is_empty() {
-                "and names no failing test (a run killed at its ceiling, or one that crashed) - read its last output below, fix \
-                 that"
-                    .to_owned()
+            if failing.is_empty() {
+                format!(
+                    "rust-checks: the coverage run's TESTS failed on {name} and names no failing test (a run killed at its ceiling, \
+                     or one that crashed) - read its last output below, fix that, then ask again:\n{out}{err}"
+                )
             } else {
                 format!(
-                    "- failing: {} - fix what fails there (`make rust-test CRATE={dir} ONLY=<test>` runs one alone)",
-                    some(&failing)
+                    "rust-checks: the coverage run's TESTS failed on {name} - failing: {} - fix what fails there (`make rust-test \
+                     CRATE={dir} ONLY=<test>` runs one alone), then ask again:\n{}",
+                    failing.join(", "),
+                    blocks(&done.stdout)
                 )
-            };
-            format!("rust-checks: the coverage run's TESTS failed on {name} {which}, then ask again:\n{out}{err}")
+            }
         }
         Step::Report => format!(
             "rust-checks: the coverage REPORT failed on {name} - every test passed; `cargo llvm-cov report` itself failed, so no \

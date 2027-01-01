@@ -129,3 +129,15 @@
 - **Rejected**: a parser of our own for the symbols: `rustc_demangle` is the compiler's own reading of them.
 - **Measurements**: `measurements/2027-01-01/s3395-generics/results.md`.
 - **Reopens**: a function a test of its crate runs still listed for its types, or a closure or method nothing ran passed over.
+
+## One coverage run tells failing tests and unreached lines together, and a repeat that can tell nothing new is refused (2027-01-01, 538 T27, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T22, not enough because nothing enforced the rule: `docs/process/filling-coverage.md` told
+  trial 3's builder the order and F538.T02 took 19 runs all the same. **The cause**: the command skipped the report of a crate whose
+  tests failed, cut what they printed, and left the order to the reader.
+- **Taken**: a red test run is reported over the profiles it wrote, every failing test is shown with its output, and in a held tree a
+  run that follows one with failing tests, with nothing but their files changed and none passed since, is refused with their
+  `make rust-test` line (`cover/tries.rs`), which `COVER_OK` passes.
+- **Rejected**: saying so and running: the words were already there, and trial 3's builder had read them.
+- **Measurements**: `measurements/2027-01-01/538-t27-runs/results.md`.
+- **Reopens**: a piece of coverage work takes more than 5 coverage runs, or a refusal is escaped for a run that told something new.

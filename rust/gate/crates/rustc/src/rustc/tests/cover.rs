@@ -8,6 +8,7 @@ use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with
 
 mod e2e;
 mod past;
+mod tries;
 
 // Coverage instruments the workspace's crates only: the coverage flags leave RUSTFLAGS, the rest stays for every crate, and a
 // wrapper cargo calls for the workspace's crates alone adds them; written once, and left be while its text is the same; no RUSTFLAGS,
@@ -388,9 +389,12 @@ fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed(
     fail("---- x::one stdout ----\nthread 'x::one' panicked at a/src/lib.rs:3:5:\n---- y::two stdout ----\n");
     let done = check(&world, "cover", &a, false);
     let out = std::fs::read_to_string(&at).unwrap();
+    let head = format!("rust-checks: the coverage run's TESTS failed on a - failing: x::one, y::two - fix what fails there (`make rust-test CRATE=rust/a ONLY=<test>` runs one alone), then ask again:\n{out}{line}");
     assert_eq!(
         done.stderr,
-        format!("rust-checks: the coverage run's TESTS failed on a - failing: x::one, y::two - fix what fails there (`make rust-test CRATE=rust/a ONLY=<test>` runs one alone), then ask again:\n{out}{line}")
+        format!(
+            "{head}  every line of its own files was reached, in this run with failing tests\n"
+        )
     );
     assert!(
         out.contains("thread 'x::one' panicked at a/src/lib.rs:3:5:\n") && out.ends_with("boom\n")
@@ -399,9 +403,10 @@ fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed(
     let done = check(&world, "cover", &a, false);
     assert_eq!(
         done.stderr,
-        format!("rust-checks: the coverage run's TESTS failed on a and names no failing test (a run killed at its ceiling, or one that crashed) - read its last output below, fix that, then ask again:\nboom\n{line}")
+        format!("rust-checks: the coverage run's TESTS failed on a and names no failing test (a run killed at its ceiling, or one that crashed) - read its last output below, fix that, then ask again:\nboom\n{line}  every line of its own files was reached, in this run with failing tests\n")
     );
-    assert_eq!(count(&world, "llvm-cov report"), 0);
+    // red tests are reported too, over the profiles they wrote
+    assert_eq!(count(&world, "llvm-cov report"), 2);
 
     let broke = world_of(&root, |c| {
         if c.words[1] == "--no-run" {

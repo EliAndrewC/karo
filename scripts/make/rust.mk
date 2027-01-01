@@ -53,7 +53,7 @@ under-load:      ## [tests] run CMD in COPIES copies at once, each LOOPS times, 
 # strict lint) runs first, then the tests, then coverage, and the first red ends it. Before them all, with no compile, the functions too
 # long of a held tree (`rust fn-length --held`, 497 T37): a fix-up's, split by its steps and not trimmed to just under the bar.
 # PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender
-crate-checks:    ## [static] a task's crate-scoped checks while iterating - in a held tree first the functions refused as too long, with no compile (rust fn-length --held, 497 T37), then `make lint-fix`'s step (clippy's machine fixes, the format, the strict lint), then test, then cover, each over every crate CRATE= names, stopping at the first red - the edit loop in place of a third make static (451 FR-007, T170; the order 468 T230)   CRATE="<dir> ..."
+crate-checks:    ## [static] a task's crate-scoped checks while iterating - in a held tree first the functions refused as too long, with no compile (rust fn-length --held, 497 T37), then `make lint-fix`'s step (clippy's machine fixes, the format, the strict lint), then test, then cover, each over every crate CRATE= names, stopping at the first red, but that a red test step runs cover too, so that one reply holds the failures and the lines (538 T27) - the edit loop in place of a third make static (451 FR-007, T170; the order 468 T230)   CRATE="<dir> ..."
 	@if [ -z "$(CRATE)" ]; then printf 'make crate-checks: CRATE="<crate dir> ..." is required - e.g. make crate-checks CRATE="rust/guard rust/guard/shared/base"\n' >&2; exit 2; fi
 	@"$(TOOLS_AT)/scripts/gates/meets-staging.sh" compile; [ $$? -ne 3 ]
 	@g="$(TOOLS_AT)/scripts/gates/karo-gate.sh"; \
@@ -61,15 +61,17 @@ crate-checks:    ## [static] a task's crate-scoped checks while iterating - in a
 	"$$g" rust fn-length --held || exit 1; \
 	"$$g" rust lint --fix $(foreach c,$(CRATE),--crate "$(c)") || exit 1; \
 	held=$$("$$green" tree) || exit 1; \
-	for step in "test --cover-next" cover; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || exit 1; done; \
+	c='$(foreach c,$(CRATE),--crate "$(c)")'; \
+	eval "\"\$$g\" rust test --cover-next $$c" || { eval "\"\$$g\" rust cover $$c"; $(CITED_AHEAD); exit 1; }; \
+	eval "\"\$$g\" rust cover $$c"; rc=$$?; $(CITED_AHEAD); [ $$rc -eq 0 ] || exit 1; \
 	: "the crates' green kept for the hand-in of a fix-up or a repair, which confirms it (516 T01)"; \
 	"$$green" record "$$held" --tests $(CRATE) || [ $$? -eq 3 ]
 
 # THE LANE'S RE-CHECK ON STAGING'S TIP (465 T20): lane-55 filed repair r96 for a lint red staging's tip had already mended; the lane's
 # runner now runs the red's one step over its crates there, once, before it owes a repair or an eject for it.
-rust-recheck:    ## [project] the landing lane's re-check of a snapshot batch's red on staging's tip (465 T20): ONE step - lint, format --check, test or cover (465 T22: a cover-build or cover-run red, the crates' coverage) - over the crates CRATE= names, one run, red if it is; run by the lane's runner in its tree, not by hand   STEP=lint|format|test|cover CRATE="<dir> ..."
+rust-recheck:    ## [project] the landing lane's re-check of a snapshot batch's red on staging's tip (465 T20): ONE step - lint, format --check, test or cover (465 T22: a cover-build or cover-run red, the crates' coverage) - over the crates CRATE= names, one run, red if it is; run by the lane's runner in its tree, not by hand; STEP=cover is refused where a held tree's last run failed tests not passed since (538 T27)   STEP=lint|format|test|cover CRATE="<dir> ..." [COVER_OK="<reason>"]
 	@if [ -z "$(CRATE)" ] || [ -z "$(filter lint format test cover,$(STEP))" ]; then printf 'make rust-recheck: STEP=lint|format|test|cover and CRATE="<crate dir> ..." are required - e.g. make rust-recheck STEP=lint CRATE="rust/gate/crates/lane"\n' >&2; exit 2; fi
-	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust $(if $(filter format,$(STEP)),format --check,$(STEP)) $(foreach c,$(CRATE),--crate "$(c)")
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust $(if $(filter format,$(STEP)),format --check,$(STEP)) $(foreach c,$(CRATE),--crate "$(c)"); rc=$$?; $(if $(filter cover,$(STEP)),$(CITED_AHEAD);) exit $$rc
 
 # THE LANE'S COMPILE CHECK OF A FIX-UP TAKEN HUNK BY HUNK (468 T124): lane-127's cut repicked fix-up r181 in part (its signature's hunks
 # rode, the `let` lines binding their value did not), the candidate did not build and the red was filed on main as integrate r182.

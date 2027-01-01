@@ -23,7 +23,7 @@ a seam) is listed with why in `untested_by_design` of the `ident.json` of each d
 2. **Read everything first**: the functions that hold the lines, and the tests beside them, for all your crates, in one or two rounds of calls.
 3. **Write the tests for all the lines of all the crates.** No run for each line or each file.
 4. **Run coverage, and no ordinary test run before it**: `timeout 170 make rust-recheck STEP=cover CRATE="<crates>"`. It compiles and runs every test of
-   those crates itself, and tells each crate's compile errors and red tests. `make rust-test` first would compile and run the same tests twice: 11 of
+   those crates itself, and tells each crate's compile errors, every failing test with its output, and the lines no test reached. `make rust-test` first would compile and run the same tests twice: 11 of
    trial 2's 78 minutes (F538.T22). A single red test is mended with `make rust-test CRATE=<dir> ONLY="<module::path>"`, where its crate has few users.
    **The lowest crate goes first.** `make crate-users CRATE="<all your crates>"` says how many crates are built on each: `karo_os` has 88 of 89, and each
    edit of it builds anew every one of them that you then run.
@@ -68,4 +68,6 @@ stops at the first red (468 T230), and takes the greens you have; asked before t
 - **Starting a cut run again in other words, or after an edit.** A run that outlives its call goes on: the very same command follows it to its end. Any edit
   of the code makes the next ask a new run, so finish editing first.
 - **`KARO_GATE_OWN_BUILD=1`**, unless your change is to the gate's own program. It builds the tool again after each edit of a crate the tool is made from.
-- **A line taken for missing where the crate is red.** A crate that fails to compile or has a failing test gives no list: mend that first.
+- **A second run to read a failure.** The first reply holds each failing test's output and, beside it, the lines not reached. Only a crate that
+  fails to compile gives no list. Where tests failed and nothing but their files changed, coverage is not run again until `make rust-test` passes
+  them (`COVER_OK="<reason>"` runs it).

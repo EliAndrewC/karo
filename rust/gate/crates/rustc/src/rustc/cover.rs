@@ -17,6 +17,7 @@ use super::{
 
 mod past;
 mod red;
+pub(super) mod tries;
 pub(super) use past::{errors, WORDS as PAST_RED};
 use red::Step;
 
@@ -319,6 +320,8 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
     ] {
         env.insert(k.to_owned(), v);
     }
+    // a report of an earlier run is never read as this one's
+    let _ = std::fs::remove_file(lcov);
     let began = Instant::now();
     // watched as a crate's test run is: recorded past its bound, killed and red past its ceiling (`alive.rs`); its record is in
     // `alive/`, the `cover-run` line names none, and its `SLOW` line goes on with the report's stderr, the output of a run green here
@@ -326,10 +329,6 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
     let exe = job.exe.display().to_string();
     let (tests, _) = run_seen(Some(dir), &exe, &own(&["-q"]), &env, Some(&bound));
     said.push_str(&took(&format!("tests {tag}"), began));
-    if tests.code != 0 {
-        remove(&view);
-        return (tests, Step::Tests);
-    }
     for k in ["CARGO_TARGET_DIR", "CARGO_LLVM_COV_TARGET_DIR"] {
         env.insert(k.to_owned(), view.display().to_string());
     }
@@ -344,9 +343,13 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
     ]
     .concat();
     let mut done = run_in(Some(&world.root), &world.cargo, &report, &env);
-    done.stderr.insert_str(0, &alive::slow_lines(&tests.stderr));
     said.push_str(&took(&format!("report {tag}"), began));
     remove(&view);
+    // a red test run is reported too, over the profiles it wrote, so that its lines are told beside its failures (538 T27)
+    if tests.code != 0 {
+        return (tests, Step::Tests);
+    }
+    done.stderr.insert_str(0, &alive::slow_lines(&tests.stderr));
     (done, Step::Report)
 }
 
@@ -573,16 +576,29 @@ fn missed(
 ) -> (Missed, String) {
     let parent = manifest.parent().unwrap_or(Path::new("."));
     let kept = cover_dir(world, manifest).join(format!("red-{}.log", kept_as(manifest)));
-    let text = std::fs::read_to_string(lcov);
-    let (Ok(text), 0) = (text, done.code) else {
+    let text = std::fs::read_to_string(lcov).ok();
+    let Some(text) = text.as_deref().filter(|_| done.code == 0) else {
         let step = if done.code == 0 { Step::Report } else { step };
         red::keep(&kept, Some(done));
+        tries::mark(world, manifest, step == Step::Tests, &done.stdout);
         let names = (&*tag(manifest), &*shown(world, manifest));
-        let why = red::said(step, names, done, &kept);
+        let mut why = red::said(step, names, done, &kept);
+        if let Some(text) = text.as_deref().filter(|_| step == Step::Tests) {
+            why.push_str(&red::unreached(&own_missed(world, manifest, text)));
+        }
         let nothing = BTreeMap::from([(parent.display().to_string(), vec![0])]);
         return (nothing, why);
     };
     red::keep(&kept, None);
+    (
+        own_missed(world, manifest, text),
+        alive::slow_lines(&done.stderr),
+    )
+}
+
+// The lines of the report `text` that no test reaches in the crate's own files.
+fn own_missed(world: &World, manifest: &Path, text: &str) -> Missed {
+    let parent = manifest.parent().unwrap_or(Path::new("."));
     let canon_dir = |p: &Path| format!("{}/", canon(p).display());
     let mine = canon_dir(parent);
     // a crate nested in this one's directory (the gate's `crates/*` under the binary's) owns its own lines, for its own tests to reach
@@ -592,12 +608,11 @@ fn missed(
         .map(canon_dir)
         .filter(|d| d != &mine && d.starts_with(&mine))
         .collect();
-    let missed = lcov_missed(&text)
+    lcov_missed(text)
         .into_iter()
         .filter(|(p, _)| {
             let at = canon(Path::new(p)).display().to_string();
             at.starts_with(&mine) && !nested.iter().any(|n| at.starts_with(n.as_str()))
         })
-        .collect();
-    (missed, alive::slow_lines(&done.stderr))
+        .collect()
 }
