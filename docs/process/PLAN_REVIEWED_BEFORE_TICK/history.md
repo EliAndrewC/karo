@@ -197,3 +197,10 @@
 - **Taken**: a block no section holds is read from `plan.md`; a review of such blocks alone is settled by `make plan-delta` as "the plan".
 - **Rejected**: settling another task's block with this one's: its mend is that task's to say.
 - **Reopens**: a mended review sent again, or a finding with a harm cleared by this.
+
+## A judged block since removed from the plan holds no mend back (2027-01-01, 534 T17, `harm_earns_a_round`)
+
+- **Weighed**: a further attempt after 534 T15, not enough because a case was left: `reviewed` in `mended.rs` found no text for a removed block and settled nothing. **The cause**: every block of the judged row was taken to be in the plan still.
+- **Taken**: a key `plan.md` no longer holds is passed over, both in the blocks read and in telling a review of the plan's own blocks alone; another task's block still stops it.
+- **Rejected**: a mend asked of the removed block: it has no text to clear.
+- **Reopens**: a mended review sent again, or a finding with a harm cleared by this.

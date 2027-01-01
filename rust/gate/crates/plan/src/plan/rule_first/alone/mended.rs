@@ -226,12 +226,19 @@ fn reviewed(
         let all = r["blocks"].as_array().into_iter().flatten();
         all.filter_map(Value::as_str).map(str::to_owned).collect()
     };
-    let plans = of_the_plan(&once::text(&spec_dir.join("plan.md")));
-    // the plan's own: a review of its blocks alone, one of them still BLOCKED
+    let plan = once::text(&spec_dir.join("plan.md"));
+    let plans = of_the_plan(&plan);
+    // a block since removed from the plan has no text left to judge, and holds no other block's mend back
+    let held: BTreeSet<String> = blocks(&plan).into_iter().map(|(k, ..)| k).collect();
+    // the plan's own: a review of its blocks alone, one of those it still holds BLOCKED
     let blocked = |k: &String| record["blocks"][k]["verdict"] == "BLOCKED";
     let alone = |r: &Value| {
         let all = keys(r);
-        r["tasks"].is_null() && all.iter().all(|k| plans.contains_key(k)) && all.iter().any(blocked)
+        let own_alone = all
+            .iter()
+            .all(|k| plans.contains_key(k) || !held.contains(k));
+        let open = all.iter().any(|k| plans.contains_key(k) && blocked(k));
+        r["tasks"].is_null() && own_alone && open
     };
     let touches = |r: &&Value| match task {
         PLAN => alone(r),
@@ -260,7 +267,7 @@ fn reviewed(
         return Some((with_more(entry), was, section.to_owned(), to));
     }
     let (mut was, mut now, mut named) = (String::new(), String::new(), json!({}));
-    for key in keys(row) {
+    for key in keys(row).into_iter().filter(|k| held.contains(k)) {
         // a block of the section, or of the plan's own; another task's is a reviewer's
         let mine = own.iter().find(|(k, ..)| *k == key);
         let body = mine.map(|(_, b, _)| b).or_else(|| plans.get(&key))?;

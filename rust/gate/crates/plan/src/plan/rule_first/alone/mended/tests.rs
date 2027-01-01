@@ -373,3 +373,17 @@ fn a_review_of_the_plan_s_own_blocks_is_settled_by_plan_delta() {
     let kept = review_record::value(&dir).unwrap();
     assert_eq!(kept["blocks"]["## Summary"]["verdict"], "CLEAR");
 }
+
+// Would catch a second review sent where a judged block was since removed from the plan, the others mended.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
+#[test]
+fn a_review_that_judged_a_removed_block_is_settled() {
+    let (_root, dir) = world();
+    plan_files(&dir, summed("a", "\n## Extra\n\ngone soon.\n"));
+    blocks_judged(&dir, &|k| k == "## Summary" || k == "## Extra", "");
+    plan_files(&dir, summed("a", "\n**Mended.** D1: Extra is removed\n"));
+    let done = settle_plan(&dir, super::PLAN, "").unwrap();
+    assert!(done.unwrap().contains("the plan is CLEAR"));
+    let kept = review_record::value(&dir).unwrap();
+    assert_eq!(kept["blocks"]["## Summary"]["verdict"], "CLEAR");
+}
