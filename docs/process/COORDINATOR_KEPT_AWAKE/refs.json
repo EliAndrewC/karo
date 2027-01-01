@@ -2573,10 +2573,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "S3139"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S3432"
     },
     {
@@ -3138,6 +3134,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "name": "S3434"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "S3485"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",

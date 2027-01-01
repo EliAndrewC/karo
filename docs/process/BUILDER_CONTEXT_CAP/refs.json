@@ -655,10 +655,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "S3143"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "S3144"
     },
     {
@@ -676,14 +672,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "S3154"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "533 T04"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "533 T10"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements.jsonl",

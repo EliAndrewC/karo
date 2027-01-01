@@ -278,10 +278,6 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
-      "name": "S3141"
-    },
-    {
-      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
       "name": "S3151"
     },
     {

@@ -228,10 +228,6 @@
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs"
     },
     {
-      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
-      "name": "533 T09"
-    },
-    {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/CLAUDE.md",
       "name": "docs/process/process-decisions.md"
     },
