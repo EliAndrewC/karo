@@ -3,25 +3,18 @@
 use serde_json::{json, Value};
 
 use super::ruled_tasks;
-use karo_records::features::moved::MAP;
 
 // What `trigger`, its row in feature 490 given `more`, is about.
 fn about(trigger: &str, more: &Value) -> Vec<String> {
-    let root = karo_os::tempdir::TempDir::new("ruled-tasks");
-    let map = root.path().join(MAP);
-    std::fs::create_dir_all(map.parent().unwrap()).unwrap();
-    std::fs::write(
-        &map,
-        "485 T24\t490 T7\t2026-12-18\n485 T9\t495 T1\t2026-12-18\n",
-    )
-    .unwrap();
+    let map = "485 T24\t490 T7\t2026-12-18\n485 T9\t495 T1\t2026-12-18\n";
+    let moves = karo_records::features::moved::parse(map).unwrap();
     let mut row = json!({"trigger": trigger, "fix": "open", "tooling_fix": "x"});
     for (k, v) in more.as_object().into_iter().flatten() {
         row[k] = v.clone();
     }
     let done = json!({"fix_of": "ask:other", "status": "done"});
     let rows = format!("{row}\nnot json\n{done}\n");
-    ruled_tasks(root.path(), "490", &rows, trigger)
+    ruled_tasks(&moves, "490", &rows, trigger)
 }
 
 #[test]

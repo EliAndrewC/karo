@@ -13,7 +13,8 @@
     {
       "kind": "event",
       "case": "of the last 50 task hand-ins on develop, any that completes its task and does not tick it in its own commit, or any tick commit of the promotion's or main's own in their span (0 of 50 measured 2026-12-15); or make tick commits past 5 in that span (10%, a GUESS)"
-    }
+    },
+    {"kind": "looks", "task": "S3555", "rule": "waits_read_develop", "figures": {"works": {"clock": false, "by_hand": "the session: over the 7 days before the look, in each project worked, work the pick passed over as waiting on a round arbiter's tooling fix while a builder held, or make prioritize named, that fix's task open on its staging, the ruling's own task left out; line: above 0", "no_command": "what was passed over at a pick is joined to the builders' trees of that time by no command", "above": 0, "before": 0}, "unbroken": {"clock": false, "by_hand": "the session: over the same days, hand-ins whose tick was refused for a round arbiter's tooling fix open at their handout; line: above 0", "no_command": "as the first", "above": 0, "before": 0}, "used": {"clock": false, "by_hand": "the session: over the same days, round arbiter's tooling fixes that were open on staging while a builder held their task; line: below 1", "no_command": "as the first", "below": 1, "before": 0}}}
   ],
   "enforcement": [
     {

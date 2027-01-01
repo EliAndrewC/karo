@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use karo_os::tempdir::TempDir;
+use karo_records::features::lookup::At;
 use karo_text::builder_pool::{self, Tree};
 
 use super::{concerns, uncited, worked, Fix, Named};
@@ -14,7 +15,7 @@ const ROWS: &str = "{\"trigger\": \"ask:t92-row\", \"fix\": \"open\", \"tooling_
 
 fn fix(root: &Path) -> Fix<'_> {
     Fix {
-        root,
+        at: At::Tree(root),
         home: "490",
         rows: ROWS,
         trigger: "ask:t92-row",
@@ -159,4 +160,34 @@ fn a_fix_whose_task_became_a_standalone_one_is_worked_where_a_builder_holds_it()
     assert!(!worked(fix(root), root, Some(&pending)));
     builder(root, "standalone", "S7");
     assert!(worked(fix(root), root, Some(&pending)));
+}
+
+// Catches a fix asked for at a revision read from the files of the tree, which a later commit left without its task.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn a_fix_asked_at_a_revision_is_read_there_and_not_in_the_tree() {
+    let dir = world();
+    let root = dir.path();
+    let git = |words: &[&str]| {
+        let mut cmd = std::process::Command::new("git");
+        cmd.arg("-C").arg(root).args(words);
+        let out = karo_os::spawn::output(&mut cmd).unwrap();
+        assert!(out.status.success(), "{words:?}");
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["config", "user.email", "t@t"]);
+    git(&["config", "user.name", "t"]);
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "the fix filed"]);
+    std::fs::remove_dir_all(root.join("specs")).unwrap();
+    builder(root, "495", "T21");
+    let there = Fix {
+        at: At::Rev(root, "main"),
+        ..fix(root)
+    };
+    assert!(worked(there, root, None) && !worked(fix(root), root, None));
+    assert!(concerns(there, &["T93".to_owned()]));
+    assert!(!concerns(there, &["T94".to_owned()]));
+    assert_eq!(uncited(there, None), None);
+    assert!(uncited(fix(root), None).is_some());
 }

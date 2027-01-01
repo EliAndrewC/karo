@@ -230,3 +230,42 @@ fn a_tree_that_stands_behind_reads_staging_s_crates_targets_and_headings() {
         assert_eq!(open[0].tasks, "901 T1");
     });
 }
+
+// Would catch a tooling fix filed since on `staging` not seen as worked, its feature's other work held back for it; and, the fix worked,
+// the ruling's own task, moved since, handed out to be refused at its tick.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_tree_that_stands_behind_sees_a_fix_on_staging_worked() {
+    use karo_text::builder_pool::{self, Tree};
+    let (_dir, clone) = world("behind-fix", "");
+    answered(&clone);
+    commit(&clone, &BOTH);
+    let old = git(&clone, &["rev-parse", "HEAD"]);
+    let add = |rel: &str, text: &str| put(&clone.join(rel), text);
+    let fix = "---\nid: S7\ntitle: the fix (ask:t30-stuck)\ntype: Lane\n---\n\nWhy.\n";
+    add("specs/open/standalone-tasks/S7.md", fix);
+    add("specs/task-map.tsv", "470 T30\t461 T21\t2026-12-31\n");
+    let row = r#"{"trigger": "ask:t30-stuck", "fix": "open", "tooling_fix": "x", "moved_from": {"feature": "470-old"}}"#;
+    let rulings = "specs/open/features/461-landing-lane/rulings/t30.jsonl";
+    add(rulings, &format!("{row}\n"));
+    commit(&clone, &BOTH);
+    let common = clone.join(".git");
+    from(&clone, &old, || {
+        let waits = |task: &str| {
+            let mut aside = crate::builder_queue::repairs::Aside::new(&common);
+            let why = aside.waits("461", &[task.to_owned()], None, true);
+            why.is_some_and(|w| w.contains("ask:t30-stuck"))
+        };
+        assert!(waits("T76"));
+        let held = Tree {
+            tree: std::path::PathBuf::from("/nonexistent/b1"),
+            feature: "standalone".to_owned(),
+            tasks: vec!["S7".to_owned()],
+            since: String::new(),
+        };
+        builder_pool::write(&common, &[held]).unwrap();
+        assert!(!waits("T76"));
+        assert!(waits("T21"));
+    });
+}

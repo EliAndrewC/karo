@@ -1,0 +1,4 @@
+# S3555: what is read at a revision is asked of a real repository, as the case is a tree left behind a branch. Milliseconds: one reading, 2027-01-01, load 25 to 30.
+test	status	ms	why
+builder_queue::policy::tests::behind::a_tree_that_stands_behind_sees_a_fix_on_staging_worked	kept	22	real git: a tree at an old commit while staging holds the fix, its ruling and the map of moved tasks
+fix_task::tests::a_fix_asked_at_a_revision_is_read_there_and_not_in_the_tree	kept	23	real git: the tasks read from a revision, the files of the tree gone

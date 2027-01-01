@@ -30,6 +30,7 @@ use serde_json::Value;
 
 use super::{staged, Repair, FIXUP};
 use crate::builder_queue::branches::DEVELOP;
+use crate::builder_queue::facts;
 use crate::builder_queue::lasting::{self, Lasting};
 use karo_lane::fix_task::{self, Fix};
 use karo_lane::pool_hold::{self, Held};
@@ -182,7 +183,9 @@ impl<'a> Reader<'a> {
     }
 
     // Whether the fix of `trigger` refuses no tick of `tasks`: its task is being worked - a builder's tree holds it, or it is
-    // prioritized - and none of them is the ruling's own ([`karo_lane::fix_task`], the tick's own reading).
+    // prioritized - and none of them is the ruling's own ([`karo_lane::fix_task`], the tick's own reading),
+    // as [`facts::newest`] holds its tasks.
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
     // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
     fn spared(
         &mut self,
@@ -194,7 +197,7 @@ impl<'a> Reader<'a> {
         let common = self.common;
         let root = karo_text::layout::Layout::from_common(common).coordinator();
         let fix = Fix {
-            root: &root,
+            at: facts::newest(&root),
             home: key,
             rows: self.rows.get(key).map_or("", String::as_str),
             trigger,

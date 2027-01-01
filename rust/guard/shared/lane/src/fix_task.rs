@@ -12,22 +12,24 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::Arc;
 
 use karo_check_rounds::checks::arbiter::{cited, ruled_tasks};
-use karo_records::features::moved::resolve;
-use karo_records::features::rulings::homes;
-use karo_records::features::spec_dir::matching;
-use karo_records::features::tasks::{id_key, line_id, open_text};
+use karo_records::features::lookup::{self, At, Feature, Which};
+use karo_records::features::moved::{self, resolve_by, Move};
+use karo_records::features::tasks::{all_text_at, id_key, line_id, open_text};
+use karo_text::names::STANDALONE;
 
 use crate::pool_hold::run;
 
 // A task: its feature's key and its id.
 pub type Named = (String, String);
 
-// A fix open in a feature: the tree whose files are read, the feature's number, its rulings' rows and the ruling's trigger.
+// A fix open in a feature: where the tasks are read (a tick's own tree, or the revision a pick goes by), the feature's number, its rulings'
+// rows and the ruling's trigger.
 #[derive(Clone, Copy)]
 pub struct Fix<'a> {
-    pub root: &'a Path,
+    pub at: At<'a>,
     pub home: &'a str,
     pub rows: &'a str,
     pub trigger: &'a str,
@@ -40,37 +42,45 @@ impl Fix<'_> {
     }
 }
 
-// Feature `feature`'s open task lines in `root`'s tree, by [`id_key`].
-fn open_lines(root: &Path, feature: &str) -> BTreeMap<String, String> {
-    match matching(root, feature).as_slice() {
-        [one] => lines_in(one),
-        _ => BTreeMap::new(),
-    }
+// Feature `feature`'s open task lines as `at` holds them, by [`id_key`]; none where it names no one feature.
+fn open_lines(at: At, feature: &str) -> BTreeMap<String, String> {
+    lookup::feature(at, feature).map_or_else(|_| BTreeMap::new(), |f| lines_of(at, &f))
 }
 
-// The open task lines of the feature directory `d`, by [`id_key`].
-fn lines_in(d: &Path) -> BTreeMap<String, String> {
-    open_text(d)
-        .unwrap_or_default()
-        .lines()
+// The open task lines of the feature `f`, by [`id_key`].
+fn lines_of(at: At, f: &Feature) -> BTreeMap<String, String> {
+    let text = match at {
+        At::Tree(root) => open_text(&root.join(&f.path)).unwrap_or_default(),
+        At::Rev(dir, rev) => all_text_at(dir, rev, &f.name),
+    };
+    text.lines()
         .filter(|l| l.starts_with("- [ ] "))
         .filter_map(|l| Some((id_key(line_id(l)?), l.to_owned())))
         .collect()
 }
 
-// A task as the map of moved tasks under `root` places it now, `feature` its number or its directory's name.
-fn now(root: &Path, feature: &str, id: &str) -> Named {
-    let (f, t) = resolve(root, feature.split('-').next().unwrap_or_default(), id);
+// The map of moved tasks that goes with the tasks read at `at`: the tree's own, or beside a revision's tasks the project's newest.
+// PROCESS: TASK_TICK_BRANCH.waits_read_develop
+fn moves(at: At) -> Arc<Vec<Move>> {
+    match at {
+        At::Tree(root) => moved::moves(root),
+        At::Rev(dir, _) => moved::newest(dir),
+    }
+}
+
+// A task as `moves` places it now, `feature` its number or its directory's name.
+fn now(moves: &[Move], feature: &str, id: &str) -> Named {
+    let (f, t) = resolve_by(moves, feature.split('-').next().unwrap_or_default(), id);
     (f, id_key(&t))
 }
 
 // The tasks the builders' trees hold and the prioritized ones.
-fn in_hand(root: &Path, common: &Path) -> Vec<Named> {
+fn in_hand(moves: &[Move], common: &Path) -> Vec<Named> {
     let mut out: Vec<Named> = Vec::new();
     for t in karo_text::builder_pool::read(common) {
         for held in &t.tasks {
             let (f, id) = karo_text::names::own(&t.feature, held);
-            out.push(now(root, f, id));
+            out.push(now(moves, f, id));
         }
     }
     let mut first = run::read(common).map(|r| r.priority).unwrap_or_default();
@@ -79,7 +89,7 @@ fn in_hand(root: &Path, common: &Path) -> Vec<Named> {
         first
             .iter()
             .filter_map(|n| n.split_once(' '))
-            .map(|(f, id)| now(root, f, id)),
+            .map(|(f, id)| now(moves, f, id)),
     );
     out
 }
@@ -88,12 +98,13 @@ fn in_hand(root: &Path, common: &Path) -> Vec<Named> {
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
 #[must_use]
 pub fn worked(fix: Fix, common: &Path, pending: Option<&Named>) -> bool {
-    let pending = pending.map(|(f, id)| now(fix.root, f, id));
+    let moves = moves(fix.at);
+    let pending = pending.map(|(f, id)| now(&moves, f, id));
     let mut read: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
-    in_hand(fix.root, common).into_iter().any(|task| {
+    in_hand(&moves, common).into_iter().any(|task| {
         let lines = read
             .entry(task.0.clone())
-            .or_insert_with(|| open_lines(fix.root, &task.0));
+            .or_insert_with(|| open_lines(fix.at, &task.0));
         lines
             .get(&task.1)
             .is_some_and(|line| pending.as_ref() == Some(&task) || fix.cited_by(line))
@@ -104,8 +115,8 @@ pub fn worked(fix: Fix, common: &Path, pending: Option<&Named>) -> bool {
 // fix's so that its hand-in carries the fix it was filed to make.
 #[must_use]
 pub fn concerns(fix: Fix, ticks: &[String]) -> bool {
-    let ruled = ruled_tasks(fix.root, fix.home, fix.rows, fix.trigger);
-    let lines = open_lines(fix.root, fix.home);
+    let ruled = ruled_tasks(&moves(fix.at), fix.home, fix.rows, fix.trigger);
+    let lines = open_lines(fix.at, fix.home);
     ticks
         .iter()
         .map(|t| id_key(t))
@@ -122,13 +133,16 @@ pub fn uncited(fix: Fix, pending: Option<&Named>) -> Option<String> {
     if !fix.cited_by(&citation) {
         return None;
     }
-    let named = pending.map(|(f, id)| now(fix.root, f, id));
-    if named.is_some_and(|(f, id)| open_lines(fix.root, &f).contains_key(&id)) {
+    let named = pending.map(|(f, id)| now(&moves(fix.at), f, id));
+    if named.is_some_and(|(f, id)| open_lines(fix.at, &f).contains_key(&id)) {
         return None;
     }
-    let found = homes(fix.root)
+    // the standalone tasks' home last, which no listing of the features holds
+    let mut homes = lookup::features(fix.at, Which::All).unwrap_or_default();
+    homes.extend(lookup::feature(fix.at, STANDALONE));
+    let found = homes
         .iter()
-        .any(|d| lines_in(d).values().any(|line| fix.cited_by(line)));
+        .any(|f| lines_of(fix.at, f).values().any(|line| fix.cited_by(line)));
     (!found).then_some(citation)
 }
 

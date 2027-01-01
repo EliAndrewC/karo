@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 
 use karo_gate_core::spec_dir;
 use karo_lane::fix_task::{self, Fix};
+use karo_records::features::lookup::At;
 use karo_records::features::marks::same_tree;
 use serde_json::Value;
 
@@ -170,7 +171,7 @@ fn with_fix<T>(
     let rows = karo_records::features::rulings::text(d);
     let home = name(d);
     let fix = Fix {
-        root,
+        at: At::Tree(root),
         home: home.split('-').next().unwrap_or_default(),
         rows: &rows,
         trigger,

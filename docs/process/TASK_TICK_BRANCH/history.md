@@ -95,3 +95,12 @@
 - **Rejected**: the runner moving the tree, for S3353's reason.
 - **Reopens**: a switch read at another value than `staging` has held for 10 minutes, the tree holding no change of its own to it; or a hook
   seen to ask git for a switch at each call.
+
+## Whether a tooling fix is being worked, and the tasks it concerns, is read by the pick on `staging` (2027-01-01, S3555, `waits_read_develop`)
+
+- **Weighed**: a further attempt after S3359, not enough because a case was left: its search named this reading and filed it. **The cause**: `karo_lane::fix_task` took a tree to read, which is right for
+  the tick in a builder's own tree, and the pick gave it the coordinator's, which a project no session works in leaves behind.
+- **Taken**: the caller says where to read (`lookup::At`): the tick its tree, the pick `staging`, with the project's newest map of moved tasks beside it, as the pick reads its other tasks.
+- **Rejected**: `staging` for the tick too: a hand-in's tick is judged on the tree it is applied in.
+- **Rejected**: a second reading in the queue: the two would come to disagree, and the pick would offer work whose tick is refused.
+- **Reopens**: work held back for a tooling fix that a builder holds on `staging`, or handed out and refused at its tick for one.
