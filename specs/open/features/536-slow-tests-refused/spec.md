@@ -51,7 +51,7 @@ A test timed beside others on a busy machine read up to 8.0 times too long (the 
   A lone run past ten times (GUESS) the raised upper bar, and for a listed test also past twice its row's raised time, is stopped there and not
   repeated. For a signed test it is ten times its own bar (FR-012), raised too, where that is longer.
 - **FR-008**: The machine's load is taken out of the lone time too, since other builders' work goes on beside it. A fixed piece of work, whose time on a calm machine is
-  recorded, is timed just before and just after each lone run. Where it runs slower than its calm time, both bars rise by the same ratio, the larger of the two.
+  recorded, is timed just before and just after each lone run. Where it runs slower than its calm time, both bars, and a signed test's own bar (FR-012), rise by the same ratio, the larger of the two.
 - **FR-009**: Where that ratio is over 3 (GUESS), a test is refused only if its lone time is over twice (GUESS) its bar as raised by the ratio. Where
   the ratio cannot be had, only if it is over ten times (GUESS) its bar. Any other is named with its time, recorded, and counted by Point 5.
 - **FR-010**: What the check adds to a builder's run is measured and weighed under `BUILDER_STEP_WEIGHED` before it can turn a run red.
@@ -134,3 +134,5 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 - 2026-12-31, round 3: FAITHFUL, 2 mended (whom Point 1 holds said; load choice spares listed tests).
 - 2026-12-31, the plan, round 1: CHANGES REQUIRED, 4 items (S1638's standing refusal kept; rows added by T05 alone; listed test's rule in D1; FR-014's "first" dropped), applied.
 - 2026-12-31, the plan, round 2: FAITHFUL.
+- 2027-01-01, the checklist's seventh line, round 1: FAITHFUL, 4 mended (T08's row in the task table; T08 in the Summary; T08 outside the price; a signed
+  test's bar rises too).
