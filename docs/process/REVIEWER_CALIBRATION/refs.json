@@ -147,6 +147,7 @@
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -3275,6 +3276,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/02.md",
       "rule": "REVIEWER_CALIBRATION.one_ident"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",
+      "rule": "REVIEWER_CALIBRATION.step_judged_by_numbers"
     },
     {
       "file": "docs/process/claims-index.json",

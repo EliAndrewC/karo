@@ -5,6 +5,7 @@
     {"name": "BUNDLE_ITEMS", "value": 8, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/review_ledger/src/reviews/coverage.rs:BUNDLE_ITEMS"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3667", "rule": "coverage_judged_when_asked", "minor": "document: 21 marks judged and 10 set again; no rule, tool or wording changes, so nothing it could move is left to look at"},
     {"kind": "looks", "task": "S3650", "rule": "coverage_judged_when_asked", "minor": "document: the reasons of four notes; no tool changes"},
     {"kind": "looks", "task": "S3649", "rule": "coverage_judged_when_asked", "minor": "document: the reasons of five notes; no tool changes"},
     {"kind": "looks", "task": "S2661", "rule": "pointer_names_the_note", "past_cases": "caught 43 of 43, stopped 0 of 1719", "figures": {"works": {"target": "note-marks", "figure": "one half missing: ([0-9.]+)", "above": 5, "before": 43, "clock": false}, "unbroken": {"target": "note-marks", "figure": "note-marks: ([0-9.]+) notes", "below": 264, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/unended.py ARGS={start}", "figure": "MARKED ([0-9.]+)", "below": 1, "clock": false}}},

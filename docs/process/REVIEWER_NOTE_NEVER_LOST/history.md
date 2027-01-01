@@ -105,3 +105,14 @@
 - **Rejected**: asking the GM: what is declined is the session's text. Their own words in RN-090 ask that the reviewer look at it, which V3 does.
 - **Measurements**: `measurements/2027-01-01/s3651-three-notes/results.md`.
 - **Reopens**: `note-mark-check` ruling one of the three `PARTIAL` or `MISSED` on the same words, shown what S3652 settles.
+
+## The 21 notes that only their marker had judged are read by another (2027-01-01, S3667, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3539, S3649, S3650 and S3651, not enough because left by plan: they marked the notes and left the judging to others. **The cause**: nobody had to ask for the second
+  reader; S3652 has the marker ask for it in the same work.
+- **Taken**: nine marks name the record that settles their parts, then all 21 were judged: 19 `CAPTURED`, 2 `PARTIAL`. None came back for a part that a record it named had settled.
+- **Taken**: RN-206's rest counted from S3426's replies: of 11 plans passed before, the standard of `letter_alone_narrows` had 2 refused, each in one run of two. `CAPTURED` with that page named.
+- **Taken**: RN-086 is `partly` on S2250, which is to ask a small change for its line on a new guard.
+- **Rejected**: new review runs for RN-206: the replies were on file, and the GM asked that the reviews not be made costlier.
+- **Measurements**: `measurements/2027-01-01/s3667-notes-judged/results.md`.
+- **Reopens**: a run of the agent on the same marks that differs on more than 2 notes in 10 (a GUESS).

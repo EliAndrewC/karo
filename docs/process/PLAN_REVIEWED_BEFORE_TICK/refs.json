@@ -62,6 +62,10 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows -->"
+    },
+    {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
     },
@@ -496,6 +500,7 @@
     "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -4829,6 +4834,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/why.md",
