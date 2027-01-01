@@ -419,14 +419,18 @@ if [ "$TOOLS_WHICH" = kept ]; then
     elif [ -n "${KARO_GATE_NO_BUILD:-}" ]; then echo "karo-gate: not built, and KARO_GATE_NO_BUILD builds none" >&2; exit 1
     else tools_kept_wait "$SHARED" && use_kept || { tools_no_compile "$TREE" "$SHARED"; exit 1; }; fi
   fi
+  # a run's first ask names the build by its own folder, which no later refresh rewrites, and the run's calls are handed it
+  # (`make hooks-test`). AHEAD OF `tools_left`, which asks what the build that runs knows: a refresh that ended inside check-5229 was asked
+  # in its place, knew `sync-plan`, and the older one handed on ran the sync suite red (r833)
+  if [ -z "$match" ] && [ "$ask" != tools ] && [ "$TOOLS_BIN" != "$BIN" ]; then
+    case ${KARO_GATE_FRESH:-} in "$TOOLS"/good*/"$SHARED") [ ! -x "$KARO_GATE_FRESH" ] || TOOLS_BIN=$KARO_GATE_FRESH ;; esac
+  fi
   # a command that copy does not know, in promotion's check tree, where nothing compiles: left to validation, no red
   [ -n "$HOOK$match${KARO_GATE_PRINT_FRESH:-}" ] || ! tools_left "$TREE" "$SHARED" "$@" || exit 0
   # GUARD_EDIT_OK: F532.T86 - a typed call of a verb the kept program lacks waits for the build that has it; no refusal changed
   [ -z "$FOLDER" ] || [ -n "$HOOK${KARO_GATE_PRINT_FRESH:-}${KARO_GATE_NO_BUILD:-}" ] || tools_side_verb "$TREE" "$SHARED" "$@"
   if [ -z "$match" ] && [ "$ask" != tools ] && [ "$TOOLS_BIN" != "$BIN" ]; then
-    # a run's first ask names the build by its own folder, which no later refresh rewrites, and the run's calls are handed it
-    # (`make hooks-test`), writing the tree's sources as the read recorder's c-tree lines
-    case ${KARO_GATE_FRESH:-} in "$TOOLS"/good*/"$SHARED") [ ! -x "$KARO_GATE_FRESH" ] || TOOLS_BIN=$KARO_GATE_FRESH ;; esac
+    # a run's calls write the tree's sources as the read recorder's c-tree lines
     tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
     [ -z "${KARO_GATE_PRINT_FRESH:-}" ] || [ ! -x "$TOOLS/good.$sha/$SHARED" ] || TOOLS_BIN=$TOOLS/good.$sha/$SHARED
     # said once a suite for each build and tree: every start wrote the same lines again

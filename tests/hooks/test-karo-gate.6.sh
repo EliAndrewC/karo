@@ -409,7 +409,7 @@ btree() { tree "$@"; git -C "$L" checkout -q -B task/489-T66; }   # a builder's 
 shared_edit() { echo "${1:-b}" > "$L/rust/guard/shared/lib.rs"; }
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 said() { KARO_GATE_TARGET="$TMP/b1-target" "$L/scripts/gates/karo-gate.sh" "$@" 2>&1 >/dev/null; }
-develop v30 rust/gate/crates/core/lib.rs v30; laid; dev30=$LAID
+dev25=$(git -C "$C" rev-parse develop); develop v30 rust/gate/crates/core/lib.rs v30; laid; dev30=$LAID
 btree; shared_edit
 line="karo-gate: karo-rust is develop's kept build, ${dev30:0:10}, without this tree's edits of the crates it builds on (the checks it runs compile them) (489 T66)"
 both rust handed
@@ -478,6 +478,10 @@ left() { printf "karo-gate.sh: not run in promotion: '%s' - develop's kept %s, %
 is "a command only the snapshot has: left to validation" "$(left recount karo-rust '"recount"') rc 0 0" "$(KARO_GATE_KEPT_SAID=1 both rust recount; echo "$LINE$OUT rc $RC $(owns)")"
 is "a flag only the snapshot has: the same" '"--fast"' "$(tools_unknown "$L" "$dev30" karo-rust y --fast=2 && echo "$TOOLS_WORD")"
 is "a check only the snapshot has, by an unbuilt recipe" "$(left "check new-check" karo-gate '"new-check"')" "$(KARO_GATE_TOOLS=1 KARO_GATE_STALE_OK=1 said check new-check)"
+# Would catch the newest build asked what it knows where a run's older one is what runs: a refresh ended inside check-5229, and the sync
+# suite ran red on a gate without `sync-plan` (r833)
+is "...a run handed an older build than the newest: that one is asked" "karo-gate.sh: not run in promotion: 'check new-check' - develop's kept karo-gate, ${dev25:0:10}, has no \"new-check\"; left to validation" \
+  "$(KARO_GATE_FRESH="$TOOLS/good.$dev25/karo-gate" said check new-check)"
 # r777: a merge driver runs with git's GIT_DIR, the repository merging, which has no commit of develop's. Would catch a command the kept
 # build has read there as one it lacks, the driver then not run and its file merged as text
 W="$TMP/words"; mkdir -p "$W/rust/gate/crates/rustc/src"; echo '"recount"' > "$W/rust/gate/crates/rustc/src/words.rs"

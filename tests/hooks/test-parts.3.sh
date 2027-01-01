@@ -251,9 +251,11 @@ stamped "$A" state-sync.sh; stamped "$B" state-sync.sh
 # feature 451 T414: A RED SUITE'S LOG OUTLIVES THE RUN, in the COMMON git directory (a linked tree's failure under the main tree's .git),
 # named by the run's FAIL line and handed to the event line's writer; the run's green suites keep none. The gate's launcher here records
 # what it is asked, so the Phase call's spans are read as they left the recipe.
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/gate-calls"\nexit 0\n' "$D" > "$B/scripts/gates/karo-gate.sh"
+printf '#!/bin/sh\n[ -z "$KARO_GATE_PRINT_FRESH" ] || echo "${KARO_GATE_FRESH:-none}" >> "%s/handed"\nprintf "%%s\\n" "$*" >> "%s/gate-calls"\nexit 0\n' "$D" "$D" > "$B/scripts/gates/karo-gate.sh"
 printf '#!/bin/sh\necho "case 7: the state-sync case FAILED"\nexit 1\n' > "$B/tests/hooks/test-fx-hooks.sh"
-out=$(mk "$B" hooks-test)
+out=$(unset KARO_GATE_FRESH_ALL; export KARO_GATE_FRESH="$D/the-runners-build"; mk "$B" hooks-test)
+# would catch the suites run on the build the lane's runner was started with, older than today's (r833: it had no `sync-plan`)
+check "the run asks which gate is fresh, and takes none its caller was started with" '[ "$(cat "$D/handed")" = none ] || { cat "$D/handed"; false; }'
 kept=$(printf '%s\n' "$out" | sed 's/\x1b\[[0-9;]*m//g' | sed -n 's/^HOOK TESTS FAILED: fx-hooks\.sh (whole log kept: \(.*\))$/\1/p')
 check "the FAIL line names the kept log, in the common git directory" 'case $kept in "$A/.git/karo-hooks-failed/"*-fx-hooks.sh-p*.log) true ;; *) echo "$out"; false ;; esac'
 check "the kept log holds the suite's whole log" '[ -f "$kept" ] && grep -q "case 7: the state-sync case FAILED" "$kept"'
