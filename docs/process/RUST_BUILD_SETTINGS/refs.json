@@ -1829,6 +1829,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "rust/guard/src/suite_tools/suites.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
       "name": "S1572"
     },
     {
@@ -1922,6 +1926,14 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
       "name": "S3357"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "S3368"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "S3407"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
