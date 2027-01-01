@@ -209,6 +209,10 @@
       "name": "S2812"
     },
     {
+      "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",
+      "name": "S3446"
+    },
+    {
       "file": "docs/process/README_WRITTEN_BY_GM/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
     }
