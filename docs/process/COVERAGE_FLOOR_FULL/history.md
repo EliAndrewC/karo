@@ -173,3 +173,16 @@
   (`lines_of`, `locked`, `answered`), or the variable is read by `karo_text::env::opt`, which a test can leave unset (`ledger_hooks.rs`).
 - **Rejected**: the lines that came after the list tested here too: they are filed as F538.T31, so that this piece ends.
 - **Reopens**: the next validation lists more than 10 lines of these five crates that neither F538.T31 nor a later task holds.
+
+## A coverage task's named tests run on the coverage build, and its lowest crate is held to go first (2027-01-01, 538 T33, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T22, not enough because nothing enforced the rule: trial 4 (F538.T08) ran `records` and `measure`, then
+  edited `project` under both. And after F538.T27, not enough because a case was left: the `make rust-test` it sends a builder to built
+  63 crates a second time, 622 processor seconds. **The cause**: the coverage run and the test run each keep a folder of their own, and the order
+  between crates was told and not held.
+- **Taken**: after a coverage run of the same hold, `make rust-test ONLY=` builds and runs in the coverage folder (`cover/part.rs`). In a task marked
+  `coverage: yes`, a crate built on another of its crates is refused until that one is clean as it stands (`cover/order.rs`).
+- **Taken**: nothing for the kept folder, which compiled only what had changed: a new dependency of `karo_lane_facts` had given 15 crates new units.
+- **Rejected**: every test run in the coverage folder: instrumented tests are slower, and each tree would build a second set.
+- **Measurements**: `measurements/2027-01-01/538-t33-once/results.md`.
+- **Reopens**: a task's `make rust-test` compiles in the ordinary folder what its coverage run had compiled, or `COVER_OK` passes the order more than twice a task.

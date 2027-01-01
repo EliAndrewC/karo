@@ -1272,6 +1272,7 @@ dependencies = [
  "karo_lane_facts",
  "karo_os",
  "karo_project",
+ "karo_records",
  "karo_text",
  "rustc-demangle",
  "serde_json",

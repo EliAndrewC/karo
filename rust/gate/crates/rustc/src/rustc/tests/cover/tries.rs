@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+use super::super::super::cover::part::{serves, tested};
 use super::super::super::cover::tries::{begin, files_of, passed};
 use super::super::fakes::{self, lcov_cargo, world_of};
 use super::super::{answer, calls, two_crates, World};
@@ -167,4 +168,96 @@ fn a_narrower_repeat_is_held_too() {
     let narrow = cover(&world);
     assert!(narrow.stderr.contains("cover not run"), "{}", narrow.stderr);
     assert!(begin(&world, std::slice::from_ref(&a), "").is_err());
+}
+
+// Where a coverage run of this hold took the crate, its named tests run on a build in the coverage folder and free the next coverage
+// run; before one, and for a whole run, the ordinary folder is built. It would catch a second set of builds for a failing test.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+// SLOW: it goes through a whole coverage run and two test runs over files, the one way that shows where each was built.
+#[test]
+fn a_coverage_task_s_named_tests_run_in_the_coverage_folder() {
+    let (_root, mut world, a) = failing_world();
+    let crates = std::slice::from_ref(&a);
+    let named = ["rust/a".to_owned()];
+    let lib = a.with_file_name("src").join("lib.rs");
+    std::fs::write(lib, "#[cfg(test)]\nmod tests;\n").unwrap();
+    world.make = "rust-test".to_owned();
+    world.only = vec!["tests::one".to_owned()];
+    assert!(!serves(&world, "test", crates));
+    world.only.clear();
+    cover(&world);
+    assert!(!serves(&world, "test", crates) && !serves(&world, "cover", crates));
+    world.only = vec!["tests::one".to_owned()];
+    assert!(serves(&world, "test", crates));
+
+    let was = calls(&world).len();
+    let red = answer(&world, "test", &named, false);
+    let said = format!("{}{}", red.stdout, red.stderr);
+    assert!(
+        red.code == 1 && said.contains("tests::one stdout"),
+        "{said}"
+    );
+    std::fs::remove_file(world.target.join("failtest")).unwrap();
+    std::fs::write(a.with_file_name("src").join("tests.rs"), "// mended\n").unwrap();
+    answer(&world, "test", &named, false);
+    let built: Vec<String> = calls(&world).split_off(was);
+    let builds = built.iter().filter(|c| c.starts_with("test --no-run"));
+    assert!(
+        builds.clone().count() == 2 && builds.clone().all(|c| c.contains("--lib")),
+        "{built:?}"
+    );
+    let ran = std::fs::read_to_string(world.target.join("ran-in")).unwrap();
+    assert!(
+        ran.contains("/dev/null") && ran.contains("tests::one"),
+        "{ran}"
+    );
+}
+
+// A crate that does not compile for coverage answers its named tests with the compiler's words. It would catch a red build read as a pass.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn a_named_test_whose_crate_does_not_compile_is_red_with_its_error() {
+    let (root, a, _) = two_crates();
+    held(&root);
+    let mut world = world_of(&root, |c| {
+        if c.opens("test --no-run") {
+            return fakes::errs(1, "error[E1]: one\n");
+        }
+        fakes::says(0, "")
+    });
+    world.only = vec!["tests::one".to_owned()];
+    let ran = tested(&world, std::slice::from_ref(&a));
+    assert!(ran[&a].code == 1 && ran[&a].stderr.contains("error[E1]: one"));
+}
+
+// In a coverage task a crate waits for the one it is built on to run clean, and waits again once that one is edited; the escape passes
+// it, and a task of another kind has no order. It would catch a low crate taken last, which builds the others twice.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+// SLOW: the order is read from a task's file, the crates' manifests and a coverage run's record, each on the disk.
+#[test]
+fn a_coverage_task_takes_its_lowest_crate_first() {
+    let (root, a, b) = two_crates();
+    held(&root);
+    std::fs::write(&b, "[package]\n[dependencies]\na = { path = \"../a\" }\n").unwrap();
+    let world = world_of(&root, lcov_cargo);
+    let tasks = root.join("specs/open/features/538-x/tasks");
+    std::fs::create_dir_all(&tasks).unwrap();
+    let file = |mark: &str| {
+        let text = format!("---\nid: F538.T27\ntitle: t\ndescription: piece: rust/a (9), rust/b (1).\ntype: Check\n{mark}---\n\ntext\n");
+        std::fs::write(tasks.join("F538.T27.md"), text).unwrap();
+    };
+    let both = [a.clone(), b.clone()];
+    file("");
+    assert!(matches!(begin(&world, &both, ""), Ok(false)));
+    file("coverage: yes\n");
+    let held = begin(&world, &both, "").unwrap_err().stderr;
+    assert!(held.contains("STEP=cover CRATE=\"rust/a\"\n"), "{held}");
+    assert!(matches!(begin(&world, &both, "a reason"), Ok(true)));
+
+    std::fs::write(world.target.join("lcov"), "").unwrap();
+    let low = cover(&world);
+    assert_eq!(low.code, 0, "{}", low.stderr);
+    assert!(matches!(begin(&world, &both, ""), Ok(false)));
+    std::fs::write(a.with_file_name("src").join("lib.rs"), "// edited\n").unwrap();
+    assert!(begin(&world, std::slice::from_ref(&b), "").is_err());
 }

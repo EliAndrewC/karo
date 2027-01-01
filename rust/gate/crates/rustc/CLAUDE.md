@@ -22,6 +22,7 @@
 | `rustc/fn_length.rs`, `fn_length/split.rs`, `assertline.rs`, `dead.rs` | a function refused as too long; an assert line no passing test reaches; a `pub fn` nothing calls |
 | `rustc/fmtfile.rs` | `make format FILE=` or `CRATE=` |
 | `rustc/cover.rs`, `cover/past.rs`, `cover/red.rs` | the coverage run, its builds past a crate that does not compile, and which step of it failed |
+| `rustc/cover/tries.rs`, `cover/order.rs`, `cover/part.rs` | a held tree's coverage runs: a repeat or a crate out of its order refused, and a task's named tests run on the coverage build |
 | `rustc/names.rs` | a generic function listed as unrun though a build of it for one type ran: which symbols are one function |
 | `rustc/slot.rs`, `slot/` | how many compilers run at once and what waits for what (`slot/policy.rs`, `slot/pool.rs`); why: `docs/process/audits/build-slot.md` |
 | `rustc/nice.rs`, `runlock.rs`, `target_lock.rs` | which build gets the processor first; one run at a time in a build directory; a wait on cargo's own lock |

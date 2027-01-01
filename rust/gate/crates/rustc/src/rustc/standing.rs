@@ -44,6 +44,7 @@ pub(super) fn passed(
             exes,
             readers: declared_readers(m),
             standing: true,
+            timed: true,
             verdict: None,
         })
         .collect();

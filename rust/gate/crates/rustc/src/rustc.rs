@@ -616,10 +616,12 @@ fn answer_wide(
     } else {
         false
     };
+    // a coverage task's named tests run in the coverage folder, which holds their build (`cover/part.rs`): no key is asked
+    let served = cover::part::serves(world, cmd, &found);
     let tests = Part {
         cmd,
         found: &found,
-        inputs,
+        inputs: inputs.filter(|_| !served),
     };
     let compiled = compiles.as_ref().map(|k| Part {
         cmd: "check",
@@ -633,15 +635,19 @@ fn answer_wide(
             let parts: Vec<Part> = std::iter::once(tests).chain(compiled).collect();
             let mut each = once::built(world, &parts, None).into_iter();
             let mut built = each.next().unwrap_or_default();
-            let ran = owed_together(world, cmd, &built.asked, (inputs, wide));
+            let ran = if served {
+                cover::part::tested(world, &found)
+            } else {
+                owed_together(world, cmd, &built.asked, (inputs, wide))
+            };
             built.done.extend(ran);
             (built, each.next())
         });
+    let clean = clean_of(&built);
     let mut reply = finished(world, tests, &mut built, formatting_check, (stdout, stood));
     if cmd == "cover" {
-        reply
-            .stderr
-            .push_str(&cover::tries::ran(world, &found, escaped));
+        let said = cover::tries::ran(world, &found, escaped, &clean);
+        reply.stderr.push_str(&said);
     }
     if cmd == "test" && reply.code == 0 {
         reply.stdout.push_str(&fill::filled(world));
@@ -653,6 +659,14 @@ fn answer_wide(
         reply.code = reply.code.max(compiled.code);
     }
     reply
+}
+
+// The crates of a part whose kept result stands or whose run was green.
+fn clean_of(built: &Built<'_>) -> Vec<PathBuf> {
+    let green = |m: &PathBuf| built.done.get(m).is_some_and(|ran| ran.code == 0);
+    let asked = built.asked.iter();
+    let clean = asked.filter(|(m, (_, stands))| *stands || green(m));
+    clean.map(|(m, _)| (*m).clone()).collect()
 }
 
 // A part of a run once its builds and the tests run together are done (`built`): each crate's line, what is still to run a crate at a

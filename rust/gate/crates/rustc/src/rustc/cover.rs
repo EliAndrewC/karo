@@ -16,6 +16,8 @@ use super::{
     stale, tests_tmp, Ran, World,
 };
 
+mod order;
+pub(super) mod part;
 mod past;
 mod red;
 pub(super) mod tries;

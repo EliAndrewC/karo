@@ -16,7 +16,7 @@ use karo_project::answer::End;
 use karo_text::layout::log_path_in;
 use serde_json::{json, Value};
 
-use super::{cover_dir, kept_as, red};
+use super::{cover_dir, kept_as, order, red};
 use crate::rustc::{crates, shown, World};
 use crate::Reply;
 
@@ -45,6 +45,8 @@ struct State {
     failing: BTreeMap<String, Left>,
     // the crates of every run of this hold
     runs: Vec<Vec<String>>,
+    // each crate whose last run was clean, with its own files as they stood
+    clean: BTreeMap<String, BTreeMap<String, u64>>,
 }
 
 // Whose the tree is: its feature, tasks and handout time; none for a tree no builder holds.
@@ -82,6 +84,7 @@ fn state(world: &World, hold: &str) -> State {
             state.failing.insert(dir.clone(), left);
         }
         state.runs = serde_json::from_value(v["runs"].clone()).unwrap_or_default();
+        state.clean = serde_json::from_value(v["clean"].clone()).unwrap_or_default();
     }
     state
 }
@@ -97,7 +100,8 @@ fn save(world: &World, state: &State) {
             )
         })
         .collect();
-    let v = json!({"hold": state.hold, "failing": failing, "runs": state.runs});
+    let v =
+        json!({"hold": state.hold, "failing": failing, "runs": state.runs, "clean": state.clean});
     let _ = std::fs::create_dir_all(&world.target);
     let _ = std::fs::write(at(world), v.to_string());
 }
@@ -134,12 +138,20 @@ fn hashed(path: &Path, root: &Path, into: &mut BTreeMap<String, u64>) {
     }
 }
 
+// The manifest and source files of the crate at `dir`.
+fn files_in(world: &World, dir: &str) -> BTreeMap<String, u64> {
+    let mut all = BTreeMap::new();
+    let dir = world.root.join(dir);
+    hashed(&dir.join("src"), &world.root, &mut all);
+    hashed(&dir.join("Cargo.toml"), &world.root, &mut all);
+    all
+}
+
 // Each manifest and source file of every crate of the tree, so that a mend in a crate another is built on is seen.
 fn files(world: &World) -> BTreeMap<String, u64> {
     let mut all = BTreeMap::new();
     for manifest in crates(&world.root, &[]) {
-        hashed(&manifest.with_file_name("src"), &world.root, &mut all);
-        hashed(&manifest, &world.root, &mut all);
+        all.append(&mut files_in(world, &shown(world, &manifest)));
     }
     all
 }
@@ -229,9 +241,11 @@ pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Re
     let mut escaped = false;
     if let Some(hold) = hold(&world.root).filter(|_| !world.no_reuse) {
         let asked = dirs(world, crates);
-        let held = held_back(world, &state(world, &hold), &asked);
+        let was = state(world, &hold);
+        let given = ok.split_whitespace().count() >= 2;
+        let held = held_back(world, &was, &asked);
         if !held.is_empty() {
-            escaped = ok.split_whitespace().count() >= 2;
+            escaped = given;
             if !escaped {
                 logged(world, &hold, &asked, &held, (true, false));
                 return Err(Reply {
@@ -246,6 +260,22 @@ pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Re
                 });
             }
         }
+        let clean = |dir: &str| {
+            was.clean
+                .get(dir)
+                .is_some_and(|f| *f == files_in(world, dir))
+        };
+        if let Some(stderr) = order::refused(world, &hold, &asked, &clean) {
+            escaped = given;
+            if !escaped {
+                logged(world, &hold, &asked, &BTreeMap::new(), (true, false));
+                return Err(Reply {
+                    stdout: String::new(),
+                    stderr,
+                    code: 1,
+                });
+            }
+        }
     }
     for manifest in crates {
         let _ = std::fs::remove_file(marker(world, manifest));
@@ -253,8 +283,24 @@ pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Re
     Ok(escaped)
 }
 
-// After a coverage run: its state kept, its line logged, and what it says of the order of the work.
-pub(in crate::rustc) fn ran(world: &World, crates: &[PathBuf], escaped: bool) -> String {
+// Whether a coverage run of the tree's present hold took every one of `crates`, in one run or several.
+pub(in crate::rustc) fn covered(world: &World, crates: &[PathBuf]) -> bool {
+    let Some(hold) = hold(&world.root) else {
+        return false;
+    };
+    let runs = state(world, &hold).runs;
+    let took = |dir: &String| runs.iter().any(|r| r.contains(dir));
+    dirs(world, crates).iter().all(took)
+}
+
+// After a coverage run that left the crates `clean` of those it took: its state kept, its line logged, and what it says of the order of
+// the work.
+pub(in crate::rustc) fn ran(
+    world: &World,
+    crates: &[PathBuf],
+    escaped: bool,
+    clean: &[PathBuf],
+) -> String {
     let asked = dirs(world, crates);
     let mut failing = BTreeMap::new();
     let mut other = false;
@@ -284,6 +330,11 @@ pub(in crate::rustc) fn ran(world: &World, crates: &[PathBuf], escaped: bool) ->
     let mut now = state(world, &hold);
     now.runs.push(asked.clone());
     now.failing.retain(|dir, _| !asked.contains(dir));
+    now.clean.retain(|dir, _| !asked.contains(dir));
+    for dir in dirs(world, clean) {
+        let as_ran = files_in(world, &dir);
+        now.clean.insert(dir, as_ran);
+    }
     if !other && !failing.is_empty() {
         let sources = files(world);
         for (dir, names) in failing {
