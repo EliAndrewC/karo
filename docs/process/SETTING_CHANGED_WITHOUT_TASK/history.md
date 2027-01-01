@@ -186,3 +186,15 @@
 - **Rejected**: the processor's use parted between compiles, tests and hooks at each trial (RN-252): `make step-times` lists the steps by what they take, each day.
 - **Measurements**: `measurements/2027-01-01/s3622-limits-lowered/results.md`.
 - **Reopens**: a trial whose answer turned on something the sheet does not name.
+
+## An open trial that nobody's decision opened is closed by hand, with its reason (2027-01-01, S3725, `trial_looked_at`)
+
+- **Weighed**: a first attempt at this trouble: 529 T11 ends a trial unjudged only where its setting is set again, which opens another. On 2027-01-01 an unfinished hook test set
+  `builders` to 4 in the real tree, and the restore six minutes later opened a trial of 4 to 8 that nobody had asked. **The cause**: a set is the only event that closes a trial
+  early, and every set is taken for a decision.
+- **Taken**: `make trials SET= VOID=<utc of its set> WHY=`: the trial is named by the time of its set, so that none opened meanwhile is closed in its place, and it stands in the list with its reason.
+- **Taken**: a look asks again, before it writes, whether its trial is still open, since it takes minutes.
+- **Rejected**: a word on the set that opens no trial: a stray test does not say that it is one, and a restore known by its words would be a guess.
+- **Rejected**: the trial taken out of the log: the value did move, and the looks of other settings have to see it.
+- **Measurements**: `measurements/2027-01-01/standalone-s3725-nobodys-move/results.md`.
+- **Reopens**: a trial closed so whose set was somebody's decision, or whose figures were unwelcome.

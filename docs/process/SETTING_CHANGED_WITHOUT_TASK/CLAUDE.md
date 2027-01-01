@@ -40,6 +40,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   `compiler-places` also names the next value, up, down or as it is, by what builders waited for a place, and is always told (`make place-waits`). At `builders` and
   `compiler-places` it also tells how long one fixed compile takes on each side, reckoned from the sampler's lines (`make fixed-compile`): that explains and judges nothing. A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
+  One that a test, a mistake or a restore opened is closed with no look by `make trials SET= VOID=<utc of its set> WHY=`, and listed with its reason.
 - `view_from_the_page`: before the session tells the GM that a setting should or should not move, or offers a trial of one, it reads the setting's page
   under `.settings/sheets/` and asks `make settled SET=<setting>`, both within 12 hours (GUESS); a set of it by `make tiers` stands for both. A
   message with neither wakes the session some seconds after the turn's end with the page and the command, and is not held back; two models read it.

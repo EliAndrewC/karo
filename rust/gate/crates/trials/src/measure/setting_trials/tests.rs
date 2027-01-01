@@ -23,6 +23,7 @@ mod behind;
 mod fixed;
 mod next;
 mod settled;
+mod void;
 
 const RECORD: &str = karo_text::settings_file::SWITCHES;
 const LIST: &str = ".settings/knobs.json";

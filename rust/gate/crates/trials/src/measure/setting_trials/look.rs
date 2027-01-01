@@ -494,6 +494,11 @@ pub fn look(place: &Place, now: f64) -> (String, String) {
             }
             Ok(json!({"trial": set["trial"], "setting": set["setting"], "from": set["from"], "to": set["to"], "set": set["utc"], "looked": stamp(now), "first": set["first"], "word": "NOT JUDGED", "why": why}))
         });
+        // the look takes minutes, and the trial may have been closed in them: by hand, or by a second set
+        if record::closed(&record::rows(&place.common), set).is_some() {
+            let _ = writeln!(out, "{}: closed while it was looked at", said(set));
+            continue;
+        }
         let done = line.and_then(|line| {
             in_the_repository(place, &line)?;
             let mut last = line.clone();

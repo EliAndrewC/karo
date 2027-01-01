@@ -3,7 +3,7 @@
 // - `began`, run by every command that sets a setting: opens its trial ([`opened`]).
 // - `figures`, started by it apart: the sheet's commands over the hours before.
 // - `look`, started by the lane's runner once the span has passed (`dispatch/run/trials.rs` of the lane's dispatch crate): the trial judged.
-// - `answer`, `stood` and `list`, by whoever sets a value; `waits` (`make place-waits`), the next value by any hours ([`next`]);
+// - `answer`, `stood`, `void` and `list`, by whoever sets a value; `waits` (`make place-waits`), the next value by any hours ([`next`]);
 //   `fixed` (`make fixed-compile`), how long one fixed compile takes in them ([`fixed`]).
 // - `settled` (`make settled`) and `moved`: which answers of earlier trials still stand ([`settled`]).
 
@@ -34,7 +34,7 @@ mod tests;
 use record::{append, look_at, said, text};
 use sheet::Sheet;
 
-const USAGE: &str = "usage: make trials [SET=<setting>]\n   or: make trials SET=<setting> CHANGE=<setting> IS=<spoils|goes-on> WHY=\"<reason>\"   (what a change of another setting does to a running trial)\n   or: make trials SET=<setting> FIRST=\"<compiled|documentation|research> ...\"   (the kinds put first)\n   or: make trials STOOD=\"<from>..<to>\" WHY=\"<what stood still>\"   (hours left out of every trial whose sheet leaves out those that stood still)\n   or: make place-waits BEFORE=<from>..<to> AFTER=<from>..<to>   (whether compiler-places goes up, down or stays, by what builders waited)\n   or: make fixed-compile BEFORE=<from>..<to> AFTER=<from>..<to>   (how long one fixed compile takes in each, and the work a minute can carry)";
+const USAGE: &str = "usage: make trials [SET=<setting>]\n   or: make trials SET=<setting> CHANGE=<setting> IS=<spoils|goes-on> WHY=\"<reason>\"   (what a change of another setting does to a running trial)\n   or: make trials SET=<setting> FIRST=\"<compiled|documentation|research> ...\"   (the kinds put first)\n   or: make trials STOOD=\"<from>..<to>\" WHY=\"<what stood still>\"   (hours left out of every trial whose sheet leaves out those that stood still)\n   or: make trials SET=<setting> VOID=<utc of its set> WHY=\"<reason>\"   (an open trial that a test, a mistake or a restore opened, closed with no look)\n   or: make place-waits BEFORE=<from>..<to> AFTER=<from>..<to>   (whether compiler-places goes up, down or stays, by what builders waited)\n   or: make fixed-compile BEFORE=<from>..<to> AFTER=<from>..<to>   (how long one fixed compile takes in each, and the work a minute can carry)";
 
 // What a sheet's command may take: 1.5 GB of address space, and ten minutes. GUESSES: `make measure-compare`, the largest, took
 // 279 MB with its children, and up to 257 s, over a look's own hours on 2026-12-26; its build of three days before took 2.2 GB and ran
@@ -149,6 +149,24 @@ fn stood_still(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
     Ok(format!("{from} to {to} is left out of the trials whose sheets leave out hours stood still, and their looks are put off by as much\n"))
 }
 
+// An open trial closed by hand, never judged, no other opened: one that a test, a mistake or a restore opened, and nobody's decision. It is
+// named by the time of its set, so that none opened meanwhile is closed in its place.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
+fn void(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
+    let why = p.text("--why", "").trim();
+    if why.is_empty() {
+        return Err("VOID= needs WHY=, what opened the trial that was no decision".to_owned());
+    }
+    let trial = format!("{}@{}", p.text("--set", ""), p.text("--void", ""));
+    let rows = record::rows(&place.common);
+    let set = record::open(&rows)
+        .find(|s| s["trial"] == *trial)
+        .ok_or_else(|| format!("no trial {trial} is open: make trials lists them, each with the time of its set, which VOID= takes"))?;
+    let row = json!({"event": "look", "trial": trial, "utc": super::how_sure::stamp(now), "word": "NOT JUDGED", "why": why, "void": true});
+    append(&record::log(&place.common), &row)?;
+    Ok(format!("The trial of {}, set {}, is closed with no look, not judged: {why}. The value of the setting stands.\n", said(set), text(set, "utc")))
+}
+
 // Whether the count of compiler places goes up, down or stays, by the hours of `--before` and `--after`.
 fn waits(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
     let of = |flag: &str| super::how_sure::period(p.text(flag, ""), now);
@@ -213,6 +231,20 @@ fn weighed(lines: &[Value]) -> String {
     let asked_fixed = of(&|l| l["asks_fixed"] == true && l["word"] != "NOT JUDGED");
     let fixed = of(&|l| l["fixed_compile"].is_object() && l["word"] != "NOT JUDGED");
     format!("\nPRICE AND REDS READ {read} NOT ASKED {lacks} NO FIGURES {bare}: where they were not asked, the word says nothing of them.\nNEXT NAMED {named} NEXT MISSING {}: looks at a sheet that names a next value; {moves} of them said up or down.\nFIXED COMPILE TOLD {fixed} FIXED COMPILE MISSING {}: looks at a sheet that asks how long one fixed compile takes.\n", asked.saturating_sub(named), asked_fixed.saturating_sub(fixed))
+}
+
+// The trials of `sets` closed by hand, each with its reason, and their count.
+fn voided<'a>(rows: &[Value], sets: impl Iterator<Item = &'a Value>) -> String {
+    let (mut each, mut count) = (String::new(), 0);
+    for s in sets {
+        let Some(closed) = record::closed(rows, s).filter(|r| r["void"] == true) else {
+            continue;
+        };
+        count += 1;
+        let (set, utc, why) = (text(s, "utc"), text(closed, "utc"), text(closed, "why"));
+        let _ = writeln!(each, "- {}, set {set}, closed {utc}: {why}", said(s));
+    }
+    format!("\nCLOSED BY HAND {count}, with no look, for a test, a mistake or a restore opened them (VOID=):\n{each}")
 }
 
 // The trials, of `setting` alone where one is named: those running, those looked at, and those ended with no look.
@@ -300,11 +332,11 @@ fn list(place: &Place, setting: &str, now: f64) -> String {
     let again = record::sets(&rows)
         .filter(|s| {
             wanted(s)
-                && rows.iter().any(|r| {
-                    r["event"] == "look" && r["trial"] == s["trial"] && r["setting"].is_null()
-                })
+                && record::closed(&rows, s)
+                    .is_some_and(|r| r["setting"].is_null() && r["void"].is_null())
         })
         .count();
+    out += &voided(&rows, record::sets(&rows).filter(|s| wanted(s)));
     let _ = writeln!(out, "\nEnded with no look, since their setting was set again within the span: {again}. A trial by turns is one of those: ask make how-sure, with the periods of each side.\nCANNOT TELL is no \"no difference\": of a limit on how much runs at once the higher value stays. Trials of before the tool are on the sheets.");
     out
 }
@@ -326,12 +358,12 @@ fn figures_before(place: &Place, p: &Parsed) -> Result<String, String> {
     Ok(format!("{}: the figures of before are kept\n", said(set)))
 }
 
-// `karo-gate measure trials [began|figures|look|answer] [--set S] [--at UTC] [--change S] [--is W] [--why W] [--first K]`, at `now`.
+// `karo-gate measure trials [began|figures|look|answer|void] [--set S] [--at UTC] [--change S] [--is W] [--why W] [--first K]`, at `now`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
     let specs = [
         "--set", "--at", "--change", "--is", "--why", "--first", "--to", "--ask", "--stood",
-        "--before", "--after",
+        "--before", "--after", "--void",
     ]
     .map(Spec::value);
     let (step, rest) = match args.split_first() {
@@ -354,6 +386,7 @@ pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
         "list" => one(Ok(list(place, p.text("--set", ""), now))),
         "answer" => one(answered(place, &p, now)),
         "stood" => one(stood_still(place, &p, now)),
+        "void" => one(void(place, &p, now)),
         "waits" => one(waits(place, &p, now)),
         "fixed" => one(fixed_compile(place, &p, now)),
         "began" => several(opened::began(

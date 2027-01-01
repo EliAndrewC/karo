@@ -130,6 +130,10 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/conditions.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
     },
@@ -332,6 +336,7 @@
     "rust/gate/crates/trials/src/measure/setting_trials/tests/fixed.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/next.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/settled.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/tests/void.rs",
     "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
     "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
@@ -487,6 +492,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S3622"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S3725"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -778,6 +787,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S3725"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "470 T118"
     },
     {
@@ -1003,6 +1016,14 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md",
       "name": "S3664"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3725-nobodys-move/looks.py",
+      "name": ".tooling/logs/setting-trials.jsonl"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3725-nobodys-move/results.md",
+      "name": "S3725"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
@@ -1489,6 +1510,10 @@
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/tests/settled.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/tests/void.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",

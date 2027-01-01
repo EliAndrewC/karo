@@ -1,6 +1,6 @@
 // The trials' log, `karo-lane/trials.jsonl` in the clone's git directory, a line an event: `set`, a setting was set and its trial opened;
 // `answer`, what a change of another setting does to a trial; `first`, the kinds put first, said after the set; `look`, the trial closed,
-// judged or not; `later`, a look put off by the hours that stood still; `stood`, such hours given by hand ([`super::stood`]). A trial is named by its setting and the time of its set. What the looks showed is kept in the repository too ([`kept`]).
+// judged or not, with `void` where it was closed by hand; `later`, a look put off by the hours that stood still; `stood`, such hours given by hand ([`super::stood`]). A trial is named by its setting and the time of its set. What the looks showed is kept in the repository too ([`kept`]).
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -85,11 +85,13 @@ pub fn sets(rows: &[Value]) -> impl Iterator<Item = &Value> {
 
 // The trials not looked at yet.
 pub fn open(rows: &[Value]) -> impl Iterator<Item = &Value> {
-    sets(rows).filter(|s| {
-        !rows
-            .iter()
-            .any(|r| is(r, "look") && r["trial"] == s["trial"])
-    })
+    sets(rows).filter(|s| closed(rows, s).is_none())
+}
+
+// The line that closed the trial of `set`, none while it is open.
+pub fn closed<'a>(rows: &'a [Value], set: &Value) -> Option<&'a Value> {
+    rows.iter()
+        .find(|r| is(r, "look") && r["trial"] == set["trial"])
 }
 
 // A trial in words: `builders 8 to 12`.

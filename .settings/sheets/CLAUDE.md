@@ -53,6 +53,8 @@ The look keeps the figures of a trial it judges. A trial by turns, or one judged
 Every command that sets a setting opens a trial of the value (`FIRST="<compiled|documentation|research>"` says which kinds are put first for
 now), starts this page's commands over the hours before, and prints each trial running on another setting with the command that answers for
 it. The lane's runner takes the look after the hours named, and tells the session only of a loss or of a squeeze that nobody asked for.
+A trial that a test, a mistake or a restore opened judges nobody's decision: `make trials SET=<setting> VOID=<utc of its set> WHY="<what opened it>"`
+closes it with no look, and `make trials` lists it with the reason. Never for a trial whose figures are unwelcome.
 
 ## Hours stood still
 
