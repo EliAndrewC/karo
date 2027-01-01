@@ -7,7 +7,7 @@
 ## Summary
 
 **What the goal can do without**: a mark or command for trials (a line in `shape.md` names the one that runs), an edit of `make task-move`, and a task for each trial, since a trial is one of the
-pieces. **What a script does in one task**: one coverage run over all the crates still owed, before the next trial (T02). **An overhaul**: the method is reviewed here once, tried on real pieces one
+pieces. **What a script does in one task**: one coverage run over all the crates still owed, before the next trial (T15). **An overhaul**: the method is reviewed here once, tried on real pieces one
 at a time, and shown to the GM at the stop because they asked for that.
 
 Up to seventeen tasks move in (one already with a builder stays where it is) and three are new. No map or generator is touched, so there is no single-artifact target and no performance bookend.
@@ -20,7 +20,7 @@ Up to seventeen tasks move in (one already with a builder stays where it is) and
 
 ## Decisions
 
-### D1 One reading of the feature's phase holds the pieces and ends the trials (T01; FR-001, FR-010, FR-011, FR-013)
+### D1 One reading of the feature's phase holds the pieces and ends the trials (T14; FR-001, FR-010, FR-011, FR-013)
 
 `shape.md` is already the record of a feature's phase, and a task's `shape` field already names the phase it belongs to. Both are used; no new file, command or setting is made.
 
@@ -35,7 +35,7 @@ Up to seventeen tasks move in (one already with a builder stays where it is) and
 - **Turned down**: `make pool-hold ON=` with a new condition. `CLEAR=1` lifts such a hold, and so does a tree taken for the task, which is how pieces can go out by mistake.
 - **Other readers of the phase**: `make task-add` (writes the field) and the closing check stay as they are.
 
-### D2 The holds through the move (S3381 to S3393, T01; FR-001, FR-012)
+### D2 The holds through the move (S3381 to S3393, T14; FR-001, FR-012)
 
 **Figures.** measured 2026-12-31 (the task files counted, and `make pool-hold`)
 
@@ -45,7 +45,7 @@ The coordinating session moves the tasks. `make task-move` already carries a tas
 2. Each piece is moved with `make task-move T=<id> TO=538`.
 3. After: `make pool-hold` lists 13 names under 538. One that is missing is held again by `ON=session` in the same turn, before anything else is moved.
 
-`make task-move` writes no `shape` field, so T01 writes `shape: Overhaul, rollout` and that phase's question into the 13 files. The session lifts the `ON=session` holds of pieces only when T01 is in force, or for the one
+`make task-move` writes no `shape` field, so T14 writes `shape: Overhaul, rollout` and that phase's question into the 13 files. The session lifts the `ON=session` holds of pieces only when T14 is in force, or for the one
 piece that is the trial. The date in the descriptions is left: it ends on 2027-01-01 and holds nothing after.
 
 ### D3 How the expected times are worked out (FR-004, FR-005)
@@ -87,12 +87,12 @@ The counts of files, tests and lines a test are GUESSES. The GM's five and ten m
   one piece after another, since the folder is one.
 - **Which piece**: next, one of about 206 lines with ordinary logic. S3324's lines were mostly shared test fixtures, which are cheaper. A later trial takes the kind not yet tried.
 - **What is written**: the session adds the line to the table in `shape.md`, reads the steps from `make ttt`, and writes what the checklists missed or `nothing missed`. A checklist's own text is mended in the same turn.
-- **Table**: trial, piece, lines, crates, model and effort, tokens, expected minutes, minutes, faults that count, causes (task ids). T01's gate reads the last line's minutes, expected minutes and causes. S3324 is its first line, with S3400, S3408, S3409 and S3410 as causes.
+- **Table**: trial, piece, lines, crates, model and effort, tokens, expected minutes, minutes, faults that count, causes (task ids). T14's gate reads the last line's minutes, expected minutes and causes. S3324 is its first line, with S3400, S3408, S3409 and S3410 as causes.
 - **Faults**, for the design gate's question 2. *Procedure*: a step, tool or instruction made the builder wait, repeat or go wrong. *General*: every piece would meet it. *The piece's own*: a line that is dead, wrong or
   hard to reach. The first two count, and time lost to them counts as a wrong result does.
 - **When the session may think the rollout ready**: the last trial shows no fault of the first two kinds, and D1's gate would refuse nothing but the missing go.
 
-### D5 The page is where a builder of a red validation already looks (T02; FR-015 to FR-017)
+### D5 The page is where a builder of a red validation already looks (T15; FR-015 to FR-017)
 
 `docs/process/filling-coverage.md` takes over the general part of the pieces' "How to run it", and the paragraph `COVERAGE GAPS` of `docs/instructions/builder/fixup.md`, which then points to it. The pieces name the page in
 place of their own copy, so that a trial's mend is made once. F534's plan names it in the row on handling a failure. No common instruction for builders mentions it.
@@ -104,7 +104,7 @@ place of their own copy, so that a trial's mend is made once. F534's plan names 
 - **Pieces and gain**: 13, 2,686 lines in 56 crates. Validation then finds no line of the list untested.
 - **Cost**: the price at the end. It is worked out again after each trial.
 - **The count**: 20 tasks and what the trials file. The reach of one piece is known, so the count is not doubled; the mends between trials are the unknown (GUESS: 3).
-- **The longest chain**: S3409 or S3408, then T02, the trials with their mends, the stop, the pieces left, T03.
+- **The longest chain**: S3409 or S3408, then T15, the trials with their mends, the stop, the pieces left, T16.
 - **Restarts planned**: none.
 
 ## Tasks
@@ -115,21 +115,21 @@ place of their own copy, so that a trial's mend is made once. F534's plan names 
 | S3408 One folder is kept ready for coverage builds | FR-002 | the second coverage task there compiles only what changed | - |
 | S3409 One compile error no longer builds every crate by itself | FR-002 | the failing crate is named at once, the rest built together | - |
 | S3410 The time report counts coverage builds and shows clock time | FR-002, FR-007 | S3324's totals agree with its log | - |
-| T01 The phase holds the pieces, and the gate refuses after a bad trial | FR-001, FR-011 to FR-013 | a piece is refused by `make builder-brief`, also after 2027-01-01T15:00Z; the gate refuses S3324's line; `overhaul.md` questions 6 to 8 and the two rules say so | the 13 moved |
-| T02 The page on filling coverage, and one coverage run over all the crates still owed | FR-015 to FR-017 | the page stands and is named by the pieces, `fixup.md` and F534; the list of lines is fresh, and any other crate as slow as `lane_flow` was is named | S3400, S3408, S3409 |
-| Trials: one piece at a time | FR-004 to FR-009, FR-014 | a line in the table for each, and its steps beside the expected times | S3400, S3408 to S3410, T02, D3's times |
-| **STOP** | FR-010 | the GM has seen the latest trial and said go | a trial that D4 calls ready; T01 in force |
+| T14 The phase holds the pieces, and the gate refuses after a bad trial | FR-001, FR-011 to FR-013 | a piece is refused by `make builder-brief`, also after 2027-01-01T15:00Z; the gate refuses S3324's line; `overhaul.md` questions 6 to 8 and the two rules say so | the 13 moved |
+| T15 The page on filling coverage, and one coverage run over all the crates still owed | FR-015 to FR-017 | the page stands and is named by the pieces, `fixup.md` and F534; the list of lines is fresh, and any other crate as slow as `lane_flow` was is named | S3400, S3408, S3409 |
+| Trials: one piece at a time | FR-004 to FR-009, FR-014 | a line in the table for each, and its steps beside the expected times | S3400, S3408 to S3410, T15, D3's times |
+| **STOP** | FR-010 | the GM has seen the latest trial and said go | a trial that D4 calls ready; T14 in force |
 | The pieces left of S3381 to S3393 | FR-001 | each crate's lines are tested | the go |
-| T03 The last coverage run, and the minutes of every piece | SC-008 | none of the listed lines is untested; each piece's minutes beside 101 and the expected time | the pieces |
+| T16 The last coverage run, and the minutes of every piece | SC-008 | none of the listed lines is untested; each piece's minutes beside 101 and the expected time | the pieces |
 
-- **Side by side**: S3400, S3408, S3409, S3410 and T01. S3408 and T01 may both touch how tasks are handed out; where they do, T01 goes second.
+- **Side by side**: S3400, S3408, S3409, S3410 and T14. S3408 and T14 may both touch how tasks are handed out; where they do, T14 goes second.
 - **Also side by side**: D3's estimate, which needs no code.
-- T01 does not hold up the trials, since the `ON=session` holds stand until it is in force. It holds up the stop.
-- T02's run answers question 4 of `overhaul.md`. S3324 answers question 3: a coverage run says that a piece is right.
-- Each crate that T02's run names as slow gets a task, landed before any trial or rollout piece that holds that crate is handed out; the piece waits on it.
-- T01 and T02 are for Opus; T03 is a plain measurement.
+- T14 does not hold up the trials, since the `ON=session` holds stand until it is in force. It holds up the stop.
+- T15's run answers question 4 of `overhaul.md`. S3324 answers question 3: a coverage run says that a piece is right.
+- Each crate that T15's run names as slow gets a task, landed before any trial or rollout piece that holds that crate is handed out; the piece waits on it.
+- T14 and T15 are for Opus; T16 is a plain measurement.
 
-**Mended.** T02 slow crates: a line under the table gives each crate so named a task, landed before any piece that holds it. No decision changed.
+**Mended.** T15 slow crates: a line under the table gives each crate so named a task, landed before any piece that holds it. No decision changed.
 
 ## The price
 
@@ -139,12 +139,12 @@ token weighs 0.145 by price on Opus and 0.072 on Sonnet, the session and the rev
 | what | model | tokens, millions | by price, millions |
 |---|---|---|---|
 | S3400, S3408, S3409, S3410 | Opus | 4 of 12 = 48 | 7.0 |
-| T01, T02 | Opus | 16 and 5 = 21 | 3.0 |
+| T14, T15 | Opus | 16 and 5 = 21 | 3.0 |
 | 3 trials | Sonnet | 3 of 15 = 45 | 3.2 |
 | 3 mends between trials | Opus | 3 of 10 = 30 | 4.4 |
 | up to the stop | | 144 | 17.6 |
 | the 10 pieces left | Sonnet | 10 of 15 = 150 | 10.8 |
-| T03 | Sonnet | 3 | 0.2 |
+| T16 | Sonnet | 3 | 0.2 |
 | all | | 297 | 28.6 |
 
 - **Up to the stop**: 17.6 x 1.44 = 25.3 M, about 2.5 points.
