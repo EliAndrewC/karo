@@ -1149,10 +1149,6 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": ".settings/split/excepted.json"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "docs/process"
     },
     {
@@ -1214,10 +1210,6 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "S2919"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
