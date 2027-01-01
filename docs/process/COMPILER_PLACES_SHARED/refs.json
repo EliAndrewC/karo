@@ -437,6 +437,7 @@
     "tests/hooks/test-karo-gate.12.sh",
     "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.18.sh",
+    "tests/hooks/test-karo-gate.25.sh",
     "tests/hooks/test-karo-gate.4.sh",
     "tests/hooks/test-karo-gate.5.sh"
   ],
@@ -4268,6 +4269,14 @@
       "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
     },
     {
+      "file": "tests/hooks/test-karo-gate.25.sh",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.25.sh",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
       "file": "tests/hooks/test-karo-gate.4.sh",
       "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
     },
@@ -4282,10 +4291,6 @@
     {
       "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.critical_first"
-    },
-    {
-      "file": "tests/hooks/test-karo-gate.5.sh",
-      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
     },
     {
       "file": "tests/hooks/test-karo-gate.5.sh",

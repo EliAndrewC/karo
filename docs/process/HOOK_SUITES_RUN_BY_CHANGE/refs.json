@@ -150,8 +150,8 @@
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
     "tests/hooks/hookrun.sh",
+    "tests/hooks/karo-gate-fakes.sh",
     "tests/hooks/test-karo-gate.17.sh",
-    "tests/hooks/test-karo-gate.5.sh",
     "tests/hooks/test-karo-gate.6.sh",
     "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-parts.3.sh"
@@ -2244,12 +2244,12 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
-      "file": "tests/hooks/test-karo-gate.17.sh",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+      "file": "tests/hooks/karo-gate-fakes.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
-      "file": "tests/hooks/test-karo-gate.5.sh",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+      "file": "tests/hooks/test-karo-gate.17.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
     },
     {
       "file": "tests/hooks/test-karo-gate.6.sh",
