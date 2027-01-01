@@ -97,7 +97,7 @@ fn soon(f: impl FnMut() -> bool) -> bool {
 
 fn wait(poll: u64, say: &dyn Fn(&str)) -> Wait<'_> {
     Wait {
-        ceiling: Duration::from_secs(10),
+        ceiling: karo_base::poll::HUNG,
         notice: Duration::from_secs(60),
         poll: Duration::from_millis(poll),
         say,

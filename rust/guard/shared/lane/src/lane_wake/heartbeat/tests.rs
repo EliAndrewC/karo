@@ -404,9 +404,9 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
         .unwrap();
     let pid = child.id();
     let proc = Path::new("/proc");
-    // up to 5 s, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
+    // up to the hang bound, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
     let ms = std::time::Duration::from_millis;
-    let _ = karo_base::poll::until(ms(5_000), ms(5), || {
+    let _ = karo_base::poll::until(karo_base::poll::HUNG, ms(5), || {
         karo_lane_facts::agent::lives(proc, u64::from(pid), "lane-469")
     });
     let home = t.path().join("home");

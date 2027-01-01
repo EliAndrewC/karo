@@ -46,7 +46,7 @@ fn a_look_by_night_packs_the_loose_objects_and_the_next_look_starts_none() {
     };
     let began = SystemTime::now();
     while !packed() {
-        assert!(began.elapsed().unwrap() < Duration::from_secs(60));
+        assert!(began.elapsed().unwrap() < karo_base::poll::HUNG);
         std::thread::sleep(Duration::from_millis(20));
     }
     let stamp = std::fs::File::open(common.join("karo-lane").join(STARTED)).unwrap();

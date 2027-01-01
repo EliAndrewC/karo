@@ -589,9 +589,9 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
         tree: tree.clone(),
     };
     let prompt = format!("{}\nWork in {} only.\n", m.line(), tree.display());
-    // until the child has started its program, `/proc` may not show the marker in its environment: wait up to 5 s
+    // until the child has started its program, `/proc` may not show the marker in its environment: wait up to the hang bound
     let ms = std::time::Duration::from_millis;
-    let _ = karo_base::poll::until(ms(5_000), ms(5), || {
+    let _ = karo_base::poll::until(karo_base::poll::HUNG, ms(5), || {
         karo_lane_facts::agent::lives(Path::new("/proc"), u64::from(pid), mark)
     });
     let got = verdict(&call("builder", &prompt), &pool);

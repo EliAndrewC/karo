@@ -163,7 +163,7 @@ fn at_staged_the_check_runner_s_threads_start_a_builder_while_its_step_runs() {
         wind_down: false,
     };
     karo_lane::lane_hold::write(&p.w.common, &hold).unwrap();
-    assert!(p.beside(Which::Check, 60, || p.moved(DISPATCHED).len() == 2));
+    assert!(p.beside(Which::Check, 600, || p.moved(DISPATCHED).len() == 2));
     // one builder a task, though both trees read as free all the while and the sweep ran on
     assert_eq!(p.moved(DISPATCHED), ["900 T01", "900 T02"]);
     p.handouts();
@@ -351,7 +351,7 @@ fn a_pass_starts_builders_and_leaves_the_landing_to_a_thread_of_its_own() {
     let _ = handouts_until(&p.w.common, &|k: &str| p.env(k), &utc_now(), &|| false);
     assert_eq!(p.moved(DISPATCHED), ["900 T01"]);
     assert!(!said());
-    assert!(p.beside(Which::Check, 60, said));
+    assert!(p.beside(Which::Check, 600, said));
 }
 
 // Catches a runner that fills every free tree before it can go on as its new build, promotion waiting the while.
@@ -416,7 +416,7 @@ fn at_staged_validation_s_runner_starts_none_and_still_restarts_its_fix_up() {
     ]);
     assert!(!p.beside(Which::Check, 1, woke));
     p.trees(&[("", ""), ("", "")]);
-    assert!(p.beside(Which::Lane, 60, woke));
+    assert!(p.beside(Which::Lane, 600, woke));
     assert!(!p.beside(Which::Lane, 1, || !p.moved(DISPATCHED).is_empty()));
 }
 

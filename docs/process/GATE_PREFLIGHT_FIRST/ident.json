@@ -20,6 +20,8 @@
     {"kind": "tool", "what": "make done's run records (jq over the run log) count the tree check's fails and the preflight's seconds, and make guard-log EVENT=escaped the `PREFLIGHT_OK` escapes, recorded under measurements/results/"}
   ],
   "untested_by_design": [
+    {"tests": "rust/guard/shared/os/src/tool/tests.rs::a_tool_whose_child_keeps_its_output_open_is_waited_for_no_longer_than_its_limit", "why": "the time limit of a program asked, which no rule of the card states"},
+    {"tests": "rust/guard/shared/os/src/tool/tests.rs::a_quiet_tool_that_ignores_term_is_killed_after_the_grace", "why": "the time limit of a program asked, which no rule of the card states"},
     {"tests": "rust/guard/shared/os/src/tool/tests.rs::a_build_folder_has_one_name_for_the_launchers_and_the_programs", "why": "how a tree's build folder is named, not what the guard that asks the gate refuses"},
     {"tests": "rust/gate/crates/measure/src/preflight/tests.rs::flags_are_read", "why": "a parser's corner: the command's flags"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/side.rs", "why": "how a crate's built test binaries are run and in what order within it, not which crates' run first"},

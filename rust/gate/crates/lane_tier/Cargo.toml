@@ -42,6 +42,7 @@ karo_gate_task_brief = { path = "../task_brief" }
 karo_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
+karo_os = { path = "../../../guard/shared/os", features = ["testkit"] }
 karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 karo_gate_task_base = { path = "../task_base", features = ["testkit"] }

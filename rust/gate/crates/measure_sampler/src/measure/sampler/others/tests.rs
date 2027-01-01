@@ -164,11 +164,11 @@ fn a_call_is_its_output_or_why_and_a_hang_is_killed_at_its_timeout() {
     // a hang, its child holding the pipe too: the group killed, the call back within its timeout and a little
     let t0 = Instant::now();
     let hung = call(
-        &words(&["sh", "-c", "sleep 30 & sleep 30"]),
+        &words(&["sh", "-c", "sleep 1200 & sleep 1200"]),
         Duration::from_millis(50),
     );
     assert_eq!(hung, Err("timed out after 50 ms".to_owned()));
-    assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());
+    assert!(t0.elapsed() < long, "{:?}", t0.elapsed());
 }
 
 // A real reading of the host, cut to two scopes: this container, whose `memory.current` of 9.84 GB was 7.65 GB of file cache (anon

@@ -524,13 +524,10 @@ fn a_command_that_opens_with_its_assignment_writes_through_it() {
     assert_eq!(w.procs().runner_of(&log).as_deref(), Some("62 writes it"));
 }
 
-// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test
+// `f`'s answer, or a failure once it has spent 20 s of CPU: a quadratic search, or a scan over an error it repeats, must fail the test
 // rather than hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
+    karo_os::testkit::cpu_within(std::time::Duration::from_secs(20), f)
 }
 
 // A polling loop after a line of many `until` words. A pattern that tries every one of them to its line's end takes seconds on 100

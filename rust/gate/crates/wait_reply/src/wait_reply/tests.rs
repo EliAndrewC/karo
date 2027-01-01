@@ -317,16 +317,27 @@ fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
         out.display().to_string(),
         reply.display().to_string(),
     ];
+    // this thread's time on a CPU and queued for one, which load stretches: what is left of the wall time it slept or blocked
+    let busy = || {
+        let stat = std::fs::read_to_string("/proc/thread-self/schedstat").unwrap();
+        let ns = stat
+            .split_whitespace()
+            .take(2)
+            .map(|f| f.parse::<u64>().unwrap());
+        Duration::from_nanos(ns.sum())
+    };
     for closing in [
         "**Verdict: CLEAR.** The one changed block of feature 477's plan, T352, makes 9 decisions.",
         "Recorded.\n\nBLOCKED - D3 narrows FR-002",
         "## Verdict: `CLEAR`",
     ] {
         std::fs::write(&out, transcript(closing)).unwrap();
-        let at = std::time::Instant::now();
+        let (at, ran) = (std::time::Instant::now(), busy());
         let done = cli(&args);
+        let slept = at.elapsed().saturating_sub(busy() - ran);
         assert_eq!(done.code, 0, "{closing}: {}{}", done.stdout, done.stderr);
-        let quick = at.elapsed() < Duration::from_secs(2);
+        // no step slept before the verdict was read
+        let quick = slept < super::STEP;
         assert!(quick, "{closing}");
         // what the builder writes before its next `make decide`, which was refused to say it
         let told = done.stdout.contains("`**Mended.** <the finding's name");

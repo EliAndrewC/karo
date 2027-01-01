@@ -19,7 +19,7 @@ use crate::tier::{lines, TIER};
 
 mod e2e;
 
-const WAIT_S: f64 = 3.0;
+const WAIT_S: f64 = 600.0;
 
 // `make lane`'s lines of the tier, each branch's tip read from the test's own clone.
 fn status(common: &Path) -> String {

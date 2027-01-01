@@ -199,7 +199,9 @@ fn a_long_log_is_read_in_one_pass() {
             ]
         })
         .collect();
-    let began = std::time::Instant::now();
-    assert_eq!(since(&own), None);
-    assert!(began.elapsed().as_secs_f64() < 4.0);
+    let bound = std::time::Duration::from_secs(4);
+    assert_eq!(
+        karo_os::testkit::cpu_within(bound, move || since(&own)),
+        None
+    );
 }

@@ -32,10 +32,26 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
         .stdout(std::process::Stdio::piped())
         .spawn()
         .unwrap();
-    let deadline = Instant::now() + Duration::from_secs(30);
+    // the wall time bounds only a hang, which spends none
+    let deadline = Instant::now() + Duration::from_secs(600);
+    // bounded on the CPU time of the child, every thread's, in the 100 ticks a second of its `stat`, which load does not stretch
+    let stat = format!("/proc/{}/stat", child.id());
+    let ticks = || {
+        let stat = std::fs::read_to_string(&stat).unwrap_or_default();
+        let fields = stat
+            .rsplit(')')
+            .next()
+            .unwrap_or_default()
+            .split_whitespace();
+        fields
+            .skip(11)
+            .take(2)
+            .filter_map(|f| f.parse::<u64>().ok())
+            .sum::<u64>()
+    };
     let done = loop {
         let status = child.try_wait().unwrap();
-        if status.is_some() || Instant::now() > deadline {
+        if status.is_some() || ticks() > 30 * 100 || Instant::now() > deadline {
             break status;
         }
         std::thread::sleep(Duration::from_millis(20));
@@ -44,7 +60,7 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
     let out = child.wait_with_output().unwrap();
     let said = String::from_utf8_lossy(&out.stdout);
     let answered = done.is_some_and(|s| s.success());
-    assert!(answered, "the read did not answer in 30 s: {said}");
+    assert!(answered, "the read did not answer in 30 s of CPU: {said}");
     assert!(said.contains("T113 read []"), "{said}");
 }
 

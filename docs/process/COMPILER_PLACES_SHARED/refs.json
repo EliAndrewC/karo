@@ -437,6 +437,7 @@
     "rust/gate/crates/rustc/src/rustc/target_lock.rs",
     "rust/gate/crates/rustc/src/rustc/tests/alone.rs",
     "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
     "rust/gate/crates/rustc/src/rustc/tests/cover/past.rs",
     "rust/gate/crates/rustc/src/rustc/tests/critical.rs",
     "rust/gate/crates/rustc/src/rustc/tests/critical_repair.rs",
@@ -4171,6 +4172,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
       "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/cover/past.rs",

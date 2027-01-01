@@ -57,8 +57,8 @@ fn server(proc: &Path, beside: &Path, dir: &Path) -> Child {
     std::os::unix::fs::symlink(Path::new("/proc").join(&pid), proc.join(&pid)).unwrap();
     // `spawn` can return before the kernel shows the new program's environment, by which a server is known (S2410)
     let environ = proc.join(&pid).join("environ");
-    let (ten, step) = (Duration::from_secs(10), Duration::from_millis(5));
-    assert!(karo_base::poll::until(ten, step, || {
+    let (bound, step) = (karo_base::poll::HUNG, Duration::from_millis(5));
+    assert!(karo_base::poll::until(bound, step, || {
         std::fs::read(&environ).is_ok_and(|told| !told.is_empty())
     }));
     child

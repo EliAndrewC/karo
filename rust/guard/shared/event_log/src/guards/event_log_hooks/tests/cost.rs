@@ -104,7 +104,8 @@ fn a_stop_waits_only_for_a_reply_not_yet_on_disk() {
         agent_cost_within(&mut out, &p, wait);
         (out["tok"]["out"].clone(), start.elapsed())
     };
-    let long = Duration::from_secs(30);
+    // its third is past any load's delay
+    let long = karo_base::poll::HUNG * 3;
     let (out, took) = cost(
         "ondisk",
         &[

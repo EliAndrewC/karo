@@ -24,7 +24,7 @@ fn cargo(c: &fakes::Call) -> Ran {
         let ran = || {
             std::fs::read_to_string(&calls).is_ok_and(|t| t.lines().any(|l| l.starts_with(&exe)))
         };
-        let (most, look) = (Duration::from_secs(10), Duration::from_millis(1));
+        let (most, look) = (karo_base::poll::HUNG, Duration::from_millis(1));
         if !karo_base::poll::until(most, look, ran) {
             return fakes::errs(101, "the tests wait for this build\n");
         }

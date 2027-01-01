@@ -569,12 +569,9 @@ fn the_escape_needs_a_reason() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// `f`'s answer, or a failure once it runs past 20 s: a quadratic search must fail the test rather than hang it.
+// `f`'s answer, or a failure once it has spent 20 s of CPU: a quadratic search must fail the test rather than hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
+    karo_os::testkit::cpu_within(std::time::Duration::from_secs(20), f)
 }
 
 // A `git commit` or a `make tick` after many `git` or `make` words. A pattern that tried every trigger to its segment's

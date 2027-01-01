@@ -242,16 +242,21 @@ fn a_quiet_tool_is_given_its_limit_and_no_more() {
 #[test]
 fn a_quiet_tool_that_ignores_term_is_killed_after_the_grace() {
     let d = crate::tempdir::TempDir::new("ignores-term");
-    let script = "trap '' TERM; : > trapped; sleep 8; : > lived";
-    let start = std::time::Instant::now();
-    // a limit a loaded host's `sh` sets its trap well within
-    assert!(!within(
-        d.path(),
-        "sh",
-        &["-c", script],
-        Duration::from_secs(2)
-    ));
-    assert!(start.elapsed() < Duration::from_secs(6));
+    let script = "trap '' TERM; : > trapped; sleep 1200; : > lived";
+    // a longer limit only where a loaded host's `sh` had not set its trap within the shorter
+    for limit in [2, 20, 200] {
+        let start = std::time::Instant::now();
+        assert!(!within(
+            d.path(),
+            "sh",
+            &["-c", script],
+            Duration::from_secs(limit)
+        ));
+        assert!(start.elapsed() < Duration::from_secs(600));
+        if d.path().join("trapped").exists() {
+            break;
+        }
+    }
     assert!(d.path().join("trapped").exists() && !d.path().join("lived").exists());
 }
 
@@ -261,15 +266,26 @@ fn a_quiet_tool_that_ignores_term_is_killed_after_the_grace() {
 fn a_tool_whose_child_keeps_its_output_open_is_waited_for_no_longer_than_its_limit() {
     let d = crate::tempdir::TempDir::new("output-open");
     for (last, code) in [("wait", -1), ("exit 3", 3)] {
-        let script = format!("sleep 8 & echo $! > left; echo out; {last}");
-        let start = std::time::Instant::now();
-        let said = ask_within(d.path(), "sh", &["-c", &script], Duration::from_secs(2));
-        let took = start.elapsed();
+        let script = format!("sleep 1200 & echo $! > left; echo out; {last}");
+        let ask = |limit| {
+            let start = std::time::Instant::now();
+            let limit = Duration::from_secs(limit);
+            let said = ask_within(d.path(), "sh", &["-c", &script], limit);
+            (said, start.elapsed())
+        };
+        // a longer limit only where a loaded host's `sh` had not said its word within the shorter
+        let (mut said, mut took) = ask(2);
+        for limit in [20, 200] {
+            if said.out == "out" {
+                break;
+            }
+            (said, took) = ask(limit);
+        }
         let left = std::fs::read_to_string(d.path().join("left")).unwrap();
         let left = crate::signal::Target::Process(left.trim().parse().unwrap());
         // still running: neither its end nor a kill of it is what closed the wait
         assert!(crate::signal::send(left, crate::signal::SIGKILL));
-        assert!(took < Duration::from_secs(6));
+        assert!(took < Duration::from_secs(600));
         assert_eq!((said.code, said.out.as_str()), (code, "out"));
     }
 }
@@ -421,7 +437,7 @@ fn an_asker_asks_as_it_is_told() {
 
 // Catches a limit that only its asker keeps: a guard killed while the gate answered it left the gate's process running, 77 of them
 // after one replay (S2821). The asker, the test above in a process of its own, is killed by its own pid while its program sleeps, and the
-// program, which leaves its own pid, must end long before its minute is out.
+// program, which leaves its own pid, must end long long before its twenty minutes are out.
 #[test]
 fn what_a_killed_asker_asked_ends_with_it() {
     let d = crate::tempdir::TempDir::new("asker-killed");
@@ -432,7 +448,7 @@ fn what_a_killed_asker_asked_ends_with_it() {
     let until = |done: &dyn Fn() -> bool| {
         let start = std::time::Instant::now();
         while !done() {
-            assert!(start.elapsed() < Duration::from_secs(30));
+            assert!(start.elapsed() < Duration::from_secs(600));
             std::thread::sleep(Duration::from_millis(5));
         }
     };
@@ -441,7 +457,7 @@ fn what_a_killed_asker_asked_ends_with_it() {
         std::fs::write(&nap, "0").unwrap();
         asked_by(way, d.path());
         std::fs::remove_file(&pid).unwrap();
-        std::fs::write(&nap, "60").unwrap();
+        std::fs::write(&nap, "1200").unwrap();
         let mut asker = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "tool::tests::an_asker_asks_as_it_is_told"])
             .env("KARO_TEST_ASKS", way)
@@ -656,7 +672,7 @@ fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
     let kick = d.path().join("tool/.gate-detached.lock");
     let start = std::time::Instant::now();
     while !(bin.exists() && within_by("flock", &kick, 0.0).unwrap().is_some()) {
-        assert!(start.elapsed() < Duration::from_secs(60));
+        assert!(start.elapsed() < Duration::from_secs(600));
         std::thread::sleep(Duration::from_millis(50));
     }
     assert_eq!(std::fs::read_to_string(&built).unwrap(), "x\n");

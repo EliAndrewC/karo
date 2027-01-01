@@ -27,8 +27,8 @@ impl Child {
         let waiter = std::thread::spawn(move || {
             let _ = child.wait();
         });
-        // up to 5 s, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
-        let _ = karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), || {
+        // up to the hang bound, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
+        let _ = karo_base::poll::until(karo_base::poll::HUNG, Duration::from_millis(5), || {
             karo_lane_facts::agent::lives(Path::new("/proc"), u64::from(pid), mark)
         });
         Self(pid, Some(waiter))
@@ -231,10 +231,9 @@ fn the_ended_dispatches_of_a_long_log_are_told_in_one_pass() {
     let mut lines: Vec<Value> = (0..4_000).map(|n| row("run-dispatch", n)).collect();
     lines.extend((0..40_000).map(|_| json!({"event": "run"})));
     lines.extend((1..4_000).map(|n| row("run-ended", n)));
-    let began = std::time::Instant::now();
-    let left = builders(&lines, &[]);
+    // a pass takes well under a second; a search for each takes minutes
+    let bound = std::time::Duration::from_secs(15);
+    let left = karo_os::testkit::cpu_within(bound, move || builders(&lines, &[]));
     assert_eq!(left.len(), 1);
     assert_eq!(left[0].agent_log, "/a/0.log");
-    // a pass takes well under a second; a search for each takes minutes
-    assert!(began.elapsed() < Duration::from_secs(15));
 }

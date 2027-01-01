@@ -296,7 +296,7 @@ fn a_slow_owed_report_is_told_by_a_later_commit() {
     std::fs::write(format!("{at}/go"), "").unwrap();
     let start = std::time::Instant::now();
     while std::fs::read_to_string(&kept).unwrap().is_empty()
-        && start.elapsed() < Duration::from_secs(60)
+        && start.elapsed() < karo_base::poll::HUNG
     {
         std::thread::sleep(Duration::from_millis(20));
     }

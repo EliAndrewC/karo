@@ -393,7 +393,7 @@ fn the_other_project_s_runner_starts_its_own_builders_while_the_factory_s_cannot
 #[test]
 fn a_start_that_hangs_over_there_keeps_no_stop_of_the_factory_s_runner_waiting() {
     let w = two("other-stop", (1, 0), 4);
-    let sh = w.script("exec sleep 20");
+    let sh = w.script("exec sleep 1200");
     let env = |k: &str| (k == SHELL).then(|| sh.clone());
     // the stop is asked once the start is under way
     let looks = std::cell::Cell::new(0);
@@ -403,7 +403,7 @@ fn a_start_that_hangs_over_there_keeps_no_stop_of_the_factory_s_runner_waiting()
     assert!(!other.start(0) && other.under_way() == 1);
     let pid = other.starts[0].child.id();
     other.wait();
-    assert!(began.elapsed().as_secs() < 15 && other.under_way() == 0);
+    assert!(began.elapsed() < karo_base::poll::HUNG && other.under_way() == 0);
     // it goes on, in a group of its own, and leaves no file behind
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).unwrap();
     let group = stat.rsplit_once(") ").unwrap().1.split(' ').nth(2);

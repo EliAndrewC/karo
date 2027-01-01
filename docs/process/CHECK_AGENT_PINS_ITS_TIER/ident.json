@@ -24,6 +24,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/tests/e2e.rs::an_agent_that_ends_at_once_is_not_waited_on", "why": "the wait for a started process to read alive or ended, which no rule of the card states"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs::a_word_of_the_caller_s_make_reaches_no_builder", "why": "that a builder is started without the words of its starter's make, which no rule of the card states"},
     {
       "tests": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",

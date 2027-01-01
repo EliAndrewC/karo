@@ -269,7 +269,7 @@ fn start_with(
     let mut child = command.spawn().map_err(unstarted)?;
     let pid = child.id();
     std::thread::spawn(move || child.wait());
-    settle(&proc(), pid, batch);
+    settle(&proc(), pid, batch, SETTLE);
     Ok(Sent { pid, log: file })
 }
 
@@ -305,12 +305,12 @@ pub fn outputs(out: &str) -> String {
 // The longest [`start_in`] waits for its agent to read as started ([`settle`]), a GUESS knob: far past the measured gap.
 const SETTLE: std::time::Duration = std::time::Duration::from_secs(2);
 
-// Waits, at most [`SETTLE`], until the process `pid` just started for `batch` reads alive in `proc` ([`karo_lane_facts::agent::lives`]) or ended
+// Waits, at most `most` ([`SETTLE`]), until the process `pid` just started for `batch` reads alive in `proc` ([`karo_lane_facts::agent::lives`]) or ended
 // (gone, or a zombie). The spawn returns once the kernel has swapped in the new program's memory, before it records where that
 // program's environment lies, so for a moment `environ` reads empty and a live agent would be taken for an ended one and
 // restarted.
-fn settle(proc: &Path, pid: u32, batch: &str) {
-    let deadline = std::time::Instant::now() + SETTLE;
+fn settle(proc: &Path, pid: u32, batch: &str, most: std::time::Duration) {
+    let deadline = std::time::Instant::now() + most;
     let ended = || {
         let stat =
             std::fs::read_to_string(proc.join(pid.to_string()).join("stat")).unwrap_or_default();

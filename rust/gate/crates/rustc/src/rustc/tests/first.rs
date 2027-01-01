@@ -25,10 +25,10 @@ fn prioritized(dir: &Path) -> Pool {
     }
 }
 
-// Whether `p` takes a first token. It waits up to 10 s, ended by the take: a mark just let go can stand on in the copy another test's
+// Whether `p` takes a first token. It waits up to the hang bound, ended by the take: a mark just let go can stand on in the copy another test's
 // child has until its exec, past 50 ms on a busy host (check-3815).
 fn starts(p: &Pool) -> bool {
-    within(p, 10_000)
+    within(p, 600_000)
 }
 
 // Whether `p` is kept waiting: no first token within a moment.

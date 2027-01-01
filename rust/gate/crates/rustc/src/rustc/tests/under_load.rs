@@ -15,7 +15,7 @@ use crate::rustc::under_load::warden::{load, sentinel};
 use crate::rustc::under_load::{entry, parse, Knobs, STEP};
 
 // A ceiling no green run comes near, for a loaded machine, on which a tight bound reads red.
-const CEILING: Duration = Duration::from_secs(30);
+const CEILING: Duration = karo_base::poll::HUNG;
 
 fn knobs(root: &Path) -> Knobs {
     let proc_root = root.join("proc");
@@ -316,7 +316,7 @@ fn the_bound_ends_every_copy_and_burner_and_counts_them_cut_not_red() {
     let (caller, _w) = pipe();
     let began = Instant::now();
     // the bound falls once each copy has set its trap, and the grace outlasts any host's delay in running it
-    let cmd = "trap 'echo termed; exit 7' TERM; echo set; sleep 30 & wait";
+    let cmd = "trap 'echo termed; exit 7' TERM; echo set; sleep 1230 & wait";
     let reply = entry(
         &world,
         &words(cmd, "2", "5", "0.05", "2"),
@@ -361,7 +361,7 @@ fn a_copy_deaf_to_term_is_killed_after_the_grace() {
     let began = Instant::now();
     let reply = entry(
         &world,
-        &words("trap '' TERM; echo set; sleep 30", "1", "1", "0.05", "0"),
+        &words("trap '' TERM; echo set; sleep 1230", "1", "1", "0.05", "0"),
         &k,
         true,
         caller,
@@ -395,7 +395,7 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     });
     let reply = entry(
         &world,
-        &words("echo set; exec sleep 30", "2", "2", "1", "1"),
+        &words("echo set; exec sleep 1230", "2", "2", "1", "1"),
         &knobs(&root),
         true,
         caller,
@@ -435,7 +435,7 @@ fn the_sentinel_alone_kills_its_group_at_its_bound() {
     let mut orphan = {
         use std::os::unix::process::CommandExt as _;
         Command::new("sleep")
-            .arg("30")
+            .arg("1230")
             .process_group(i32::try_from(group).unwrap())
             .spawn()
             .unwrap()

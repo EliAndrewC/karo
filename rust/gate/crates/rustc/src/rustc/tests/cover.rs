@@ -521,6 +521,7 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
 // A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT: a group of `KARO_COVER_WIDE_CRATES` crates or more runs in one wide slot, as any
 // build - every counted wide slot only under `KARO_COVER_EVERY_SLOT=1` - joined to the token pool (`slot/pool.rs`), with no `-j`
 // in its words, which a joined cargo ignores; a smaller group holds one joined too; `0` turns the count knob off.
+// Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
 #[test]
 fn a_workspace_coverage_build_holds_one_wide_slot_joined_to_the_pool() {
     use super::super::cover::{EVERY_SLOT, WIDE_CRATES};
@@ -535,7 +536,7 @@ fn a_workspace_coverage_build_holds_one_wide_slot_joined_to_the_pool() {
         .map(|i| super::scratch(&format!("rustc-cover-wide-{i}")))
         .collect();
     let with = |dir: &std::path::Path, held: &'static [usize], vars: &[(&str, &str)]| {
-        // the fake cargo notes, at the coverage build, which slots stand free: one look at a slot this case holds, and up to 5 s for one it
+        // the fake cargo notes, at the coverage build, which slots stand free: one look at a slot this case holds, and up to the hang bound for one it
         // leaves, which may read held a moment while another thread's child starts
         let at = dir.to_path_buf();
         let cargo = move |c: &Call| {
@@ -546,7 +547,7 @@ fn a_workspace_coverage_build_holds_one_wide_slot_joined_to_the_pool() {
                 let mut open = std::fs::File::options();
                 let file = open.create(true).append(true);
                 let file = file.open(at.join(format!("slot-{slot}"))).unwrap();
-                let secs = if held.contains(&slot) { 0 } else { 5 };
+                let secs = if held.contains(&slot) { 0 } else { 600 };
                 let (most, step) = (Duration::from_secs(secs), Duration::from_millis(1));
                 if karo_base::poll::until(most, step, || asked(&file, LOCK_EX | LOCK_NB).unwrap()) {
                     fakes::noted(c.beside, "free", &format!("free-{slot}"));

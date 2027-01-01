@@ -299,7 +299,7 @@ fn a_joined_ejection_rides_a_builder_handing_in() {
 }
 
 // A restart waits for the builder it stopped to end - read alive at first, then a zombie - and returns once it has, long before
-// its bound.
+// the bound it is handed.
 #[test]
 fn a_restart_waits_for_the_stopped_builder_to_end() {
     let t = TempDir::new("t201-ended");
@@ -314,10 +314,11 @@ fn a_restart_waits_for_the_stopped_builder_to_end() {
         std::fs::write(stat, "4242 (claude) Z 1 4242 0").unwrap();
     });
     let t0 = std::time::Instant::now();
-    super::ended(&t.path().join("proc"), &live);
+    let hung = u64::try_from(karo_base::poll::HUNG.as_millis()).unwrap();
+    super::ended(&t.path().join("proc"), &live, hung);
     dies.join().unwrap();
     assert!(t0.elapsed() >= Duration::from_millis(10));
-    assert!(t0.elapsed() < Duration::from_millis(super::ENDED_MS));
+    assert!(t0.elapsed() < karo_base::poll::HUNG);
 }
 
 // Repair r1's builder started at `runner` (the knob set) on a stub that lingers as a `claude -p` held by a Stop hook's waiter

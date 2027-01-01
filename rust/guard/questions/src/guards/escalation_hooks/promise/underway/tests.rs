@@ -272,7 +272,11 @@ fn a_quiet_job_at_work_is_work_under_way() {
     // a process just started can show an empty command line for a moment, which a loaded host makes long enough to read
     let secs = std::time::Duration::from_secs;
     let up = || karo_lane::quiet_job::running(&d.join(".git"), std::path::Path::new("/proc"));
-    assert!(karo_base::poll::until(secs(20), secs(1) / 100, up));
+    assert!(karo_base::poll::until(
+        karo_base::poll::HUNG,
+        secs(1) / 100,
+        up
+    ));
     assert!(stop(&d, SAID, &json!([])).is_empty());
     drop(job.stdin.take());
     job.wait().unwrap();

@@ -470,10 +470,9 @@ fn the_nesting_scan_closes_where_bash_closes() {
         assert_eq!(nested_spans(text), want, "{text}");
     }
     let long = "\"$(".repeat(20_000);
-    let started = std::time::Instant::now();
-    let spans = nested_spans(&long);
+    let bound = std::time::Duration::from_secs(2);
+    let spans = karo_os::testkit::cpu_within(bound, move || nested_spans(&long));
     assert_eq!(spans.len(), 10_000);
-    assert!(started.elapsed().as_secs() < 2, "{:?}", started.elapsed());
     let deep = format!("\"{}{}\"", "$(".repeat(100), ")".repeat(100));
     assert_eq!(nested_spans(&deep), [(0, deep.len() - 1)]);
 }

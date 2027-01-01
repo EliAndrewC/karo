@@ -56,7 +56,7 @@ fn hold(common: &Path, name: &str) -> std::fs::File {
 
 // The stand-ins started, once `n` have written their line (they run detached).
 fn started(w: &World, n: usize) -> String {
-    let until = Instant::now() + Duration::from_secs(10);
+    let until = Instant::now() + karo_base::poll::HUNG;
     loop {
         let text = std::fs::read_to_string(&w.ran).unwrap_or_default();
         if text.lines().count() >= n || Instant::now() > until {
@@ -164,7 +164,7 @@ fn one_that_cannot_be_started_says_so_and_an_unwritten_line_is_said_again() {
     karo_text::env::set("KARO_GATE_STARTED", kept.join("karo-gate"));
     assert!(super::start(&w.p, &w.common));
     let since = std::time::Instant::now();
-    while !told.exists() && since.elapsed() < std::time::Duration::from_secs(30) {
+    while !told.exists() && since.elapsed() < karo_base::poll::HUNG {
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     let tree = karo_text::layout::Layout::from_common(&w.common).coordinator();

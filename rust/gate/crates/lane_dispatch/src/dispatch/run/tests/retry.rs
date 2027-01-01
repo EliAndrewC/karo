@@ -147,7 +147,7 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     // its sweep reads the ended builder within a poll, while the work runs; the work's own end returned once the thread stops
     let read = super::super::with_beside(&common, crate::supervised::Which::Check, 0.05, || {
         use std::time::Duration;
-        let (bound, every) = (Duration::from_secs(60), Duration::from_millis(2));
+        let (bound, every) = (karo_base::poll::HUNG, Duration::from_millis(2));
         karo_base::poll::until(bound, every, || {
             !moves_named(&common, super::super::ENDED).is_empty()
         })

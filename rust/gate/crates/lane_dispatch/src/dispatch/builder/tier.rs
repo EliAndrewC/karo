@@ -238,7 +238,7 @@ fn owe_in(
         // one at work is stopped, then started again below in its tree on the entry as it now stands
         Join::Restart(running, pids) => {
             super::stop(&pids);
-            ended(proc, &running);
+            ended(proc, &running, ENDED_MS);
             let said = |k: &str| running[k].as_str().unwrap_or_default().to_owned();
             line = format!(
                 "{line} - the runner's builder of repair {repair}, briefed before this join, was stopped and restarted in its tree {} on the entry as it now stands (468 T201): the tree's uncommitted edits are its earlier run's work, carried on, not undone; hand in each task on its own, `make builder-done T=<that task>` (468 T202) - each hand-in commits the whole tree, so set the other tasks' changes aside first; the earlier line: {}",
@@ -534,8 +534,8 @@ fn joined(common: &Path, proc: &Path, repair: &str) -> Join {
 }
 
 // The stopped builder of `live` (its `owed` line) awaited, at most [`ENDED_MS`]: its restart's brief reads and moves its tree.
-fn ended(proc: &Path, live: &Value) {
-    for _ in 0..ENDED_MS / 20 {
+fn ended(proc: &Path, live: &Value, most_ms: u64) {
+    for _ in 0..most_ms / 20 {
         if !alive(proc, live) {
             return;
         }

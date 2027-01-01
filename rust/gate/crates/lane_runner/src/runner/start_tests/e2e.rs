@@ -8,19 +8,14 @@ use serde_json::json;
 
 use crate::runner::{holder, runner_exe, start, stop, work_cli};
 
-// The start's wait in these tests. It has to hold the slowest honest spawn on a loaded machine (0.75 s at the most over some 400
-// starts). A lock seen ends the wait at once, so a long wait costs a green run nothing.
+// The start's wait in these tests, the hang bound. A lock seen ends the wait at once, so a long wait costs a green run nothing.
 // PROCESS: NONE
-const WAIT_S: f64 = 3.0;
+const WAIT_S: f64 = 600.0;
 
 // Stops the runner a start may have left, whatever the start said: one that a start gave up on may still come up afterward.
 fn reap(common: &Path) {
-    for _ in 0..150 {
-        if holder(common).is_some() {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    let every = Duration::from_millis(20);
+    let _ = karo_base::poll::until(karo_base::poll::HUNG, every, || holder(common).is_some());
     let _ = stop(common, true, 5.0);
 }
 
@@ -31,7 +26,7 @@ const BUILDS_FROM_RUST: &str = "#!/bin/sh\n\
     t=\"$(cd \"$(dirname \"$0\")/../..\" && pwd)\"\n\
     grep -rqs '^<<<<<<<' \"$t/rust\" && { echo 'error: this file contains an unclosed delimiter' >&2; exit 1; }\n\
     [ -n \"$KARO_GATE_PRINT_FRESH\" ] && { echo \"$0\"; exit 0; }\n\
-    exec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n";
+    exec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 1200\n";
 
 // The main checkout, its bare `origin`, and beside the coordinator's tree the lane's tree, in the pool's registry and at
 // `origin/main`. `origin/main` and a hand-in's commit (the sha returned) each changed `rust/x.rs` in another way, so that commit,
@@ -265,8 +260,8 @@ const STAMPED: &str = "#!/bin/sh\n\
     c=$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\n\
     [ -e \"$c/build-fails\" ] && { echo 'error[E0425]: cannot find value `x`' >&2; exit 1; }\n\
     [ -n \"$KARO_GATE_PRINT_FRESH\" ] && { echo \"$c/tool\"; exit 0; }\n\
-    [ -n \"$KARO_LANE_LOCK_FD\" ] && { echo \"$KARO_LANE_LOCK_FD\" > \"$c/handed-down\"; exec sleep 30; }\n\
-    exec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n";
+    [ -n \"$KARO_LANE_LOCK_FD\" ] && { echo \"$KARO_LANE_LOCK_FD\" > \"$c/handed-down\"; exec sleep 1200; }\n\
+    exec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 1200\n";
 
 // The stopped world with no pick in progress, and [`STAMPED`] the launcher of `origin/main` and of the lane's tree.
 fn stamped_world(tag: &str) -> Stopped {
@@ -360,9 +355,9 @@ fn a_runner_whose_tree_s_tool_moved_goes_on_as_the_tree_s_build_same_pid_lock_ke
         .stderr(std::process::Stdio::null())
         .spawn()
         .unwrap();
-    // Waits, at most 30 s, for the launcher's own mark: the process is the tree's runner then. The sleep comes before each look so
+    // Waits, at most the hang bound, for the launcher's own mark: the process is the tree's runner then. The sleep comes before each look so
     // that it always runs.
-    let _ = (0..1500).find(|_| {
+    let _ = (0..30_000).find(|_| {
         std::thread::sleep(Duration::from_millis(20));
         w.common.join("handed-down").exists()
     });

@@ -53,7 +53,7 @@ fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_t
     let swept = || {
         let began = SystemTime::now();
         while !t.join("said").exists() {
-            assert!(began.elapsed().unwrap() < Duration::from_secs(60));
+            assert!(began.elapsed().unwrap() < karo_base::poll::HUNG);
             std::thread::sleep(Duration::from_millis(20));
         }
         let said = std::fs::read_to_string(t.join("said")).unwrap();

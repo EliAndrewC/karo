@@ -14,7 +14,7 @@ use super::{holder, lock_path, stand, start_by, verified};
 use crate::locks::LAUNCHER;
 use crate::runner::stand_in::{answer, ok, Answered, Up};
 
-const WAIT_S: f64 = 3.0;
+const WAIT_S: f64 = 600.0;
 
 // A git common directory whose `git` says that both tiers' branches stand, and a launcher whose build exits with `code`. Each build
 // notes in `built` whether another could then take the lane's tree.

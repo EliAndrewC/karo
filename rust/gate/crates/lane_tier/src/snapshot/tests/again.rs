@@ -343,10 +343,10 @@ fn a_test_that_failed_again_has_a_row_and_no_task() {
 fn a_filing_past_its_limit_is_ended_with_what_it_started() {
     let dir = karo_os::tempdir::TempDir::new("again-limit");
     let start = Instant::now();
-    let words = ["sh", "-c", "sleep 60 & echo begun; wait"];
+    let words = ["sh", "-c", "sleep 1200 & echo begun; wait"];
     let said = again::within(&dir, "0.5", &words);
     assert_eq!((said.code, said.out.as_str()), (124, "begun"));
-    assert!(start.elapsed() < Duration::from_secs(30));
+    assert!(start.elapsed() < karo_base::poll::HUNG);
 }
 
 // Would catch a test that failed twice and passed at last reported nowhere, as a failure, or without what tells the machine is the cause.

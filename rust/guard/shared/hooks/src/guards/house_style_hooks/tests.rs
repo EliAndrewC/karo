@@ -449,40 +449,13 @@ fn a_json_value_is_americanized_its_keys_as_written() {
     );
 }
 
-// The CPU time past which a search fails its test, in nanoseconds of its own thread's: 30 s, a CONVENTION and a knob. It is about
+// The CPU time of its own thread's past which a search fails its test: 30 s, a CONVENTION and a knob. It is about
 // ten times what the spelling scan took on the host's slowest core, and four times its worst with 88 copies running at once.
-const CPU_BOUND_NS: u64 = 30_000_000_000;
+const CPU_BOUND: std::time::Duration = std::time::Duration::from_secs(30);
 
-// `f`'s answer, or a failure once the thread running it has spent [`CPU_BOUND_NS`] on the CPU, so that a quadratic search, or a
-// scan over an error it repeats, fails the test rather than hangs it. The bound is that thread's own CPU time, the first field of
-// its `/proc/<pid>/task/<tid>/schedstat`, and never the wall time: a busy host stretches the wall time and not the work, and a
-// bound on it would fail good work.
+// `f`'s answer, or a failure once the thread running it has spent [`CPU_BOUND`] on a CPU ([`karo_os::testkit::cpu_within`]).
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    use std::sync::mpsc::{channel, RecvTimeoutError::Timeout};
-    let (at, its_stat) = channel();
-    let (tx, rx) = channel();
-    let _run = std::thread::spawn(move || {
-        let me = std::fs::read_link("/proc/thread-self");
-        let _ = at.send(me.map(|t| std::path::Path::new("/proc").join(t).join("schedstat")));
-        tx.send(f())
-    });
-    let stat = its_stat.recv().expect("it starts").expect("a Linux /proc");
-    loop {
-        match rx.recv_timeout(std::time::Duration::from_millis(100)) {
-            Ok(answer) => return answer,
-            Err(e) => assert_eq!(e, Timeout, "the search panicked"),
-        }
-        // A thread that sent its answer and ended since has no file: 0, and the next receive takes the answer.
-        // no closure here: one that runs only while the file stands is a line no test reaches when the thread has ended
-        let stat_text = std::fs::read_to_string(&stat).unwrap_or_default();
-        let ns: u64 = stat_text
-            .split_whitespace()
-            .next()
-            .unwrap_or("0")
-            .parse()
-            .unwrap_or(0);
-        assert!(ns < CPU_BOUND_NS, "ran past its CPU bound: {ns} ns");
-    }
+    karo_os::testkit::cpu_within(CPU_BOUND, f)
 }
 
 // A heredoc body this guard leaves unblanked, since no line ends it. It holds

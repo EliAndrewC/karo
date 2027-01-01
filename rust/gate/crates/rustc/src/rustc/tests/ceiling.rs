@@ -85,7 +85,7 @@ fn a_built_binary_past_its_ceiling_is_killed_and_read_red_naming_what_still_ran(
     let began = Instant::now();
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
     let took = began.elapsed();
-    assert!(took < Duration::from_secs(15), "{took:?}");
+    assert!(took < karo_base::poll::HUNG, "{took:?}");
     assert_ne!(done.code, 0, "{}", done.stdout);
     let err = &done.stderr;
     let said = "ran past its ceiling of 0.02 s (KARO_RUST_CEILING_MS) and was killed";
@@ -105,7 +105,7 @@ fn the_coverage_run_s_binary_past_its_ceiling_is_killed_and_its_crate_failed() {
     let began = Instant::now();
     let (got, _) = uncovered_each(&world, &[&a]);
     let took = began.elapsed();
-    assert!(took < Duration::from_secs(15), "{took:?}");
+    assert!(took < karo_base::poll::HUNG, "{took:?}");
     let dir = root.join("rust/a").display().to_string();
     assert_eq!(got[&a], BTreeMap::from([(dir, vec![0])]));
     assert!(sleeper_gone("900.72"));

@@ -54,13 +54,13 @@ fn world(tag: &str) -> (karo_os::tempdir::Held<PathBuf>, Config) {
     (root.hold(clone), c)
 }
 
-// Waits, at most 30 s, until the timer that the state file `sf` names has ended. An arming starts a real detached process, and one
+// Waits, at most the hang bound, until the timer that the state file `sf` names has ended. An arming starts a real detached process, and one
 // still running at a test's end reads as a process the tests left. It is this process's own child and nobody reaps it, so its
 // pid stays its own: a zombie has ended. Asked before a prompt disarms, which removes the file.
 fn timer_ended(sf: &Path) {
     let pid = state_of(sf, "timer_pid");
     assert!(!pid.is_empty(), "{} names no timer", sf.display());
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    let until = std::time::Instant::now() + karo_base::poll::HUNG;
     let runs = || {
         std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|stat| {
             let state = stat.rsplit(')').next().unwrap_or_default().trim_start();

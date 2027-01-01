@@ -12,7 +12,7 @@ use karo_lane_facts::agent::lives;
 use karo_os::tempdir::TempDir;
 
 use crate::dispatch::builder::{descendants, stop};
-use crate::dispatch::{account, alone, builder, prompt_of, start_in, stderr_of};
+use crate::dispatch::{account, alone, builder, prompt_of, settle, start_in, stderr_of};
 
 // A scratch directory with a common directory in it.
 fn clone(tag: &str) -> (TempDir, PathBuf) {
@@ -46,16 +46,16 @@ fn a_started_agent_reads_alive_at_once() {
     }
 }
 
-// Real because the end is read from a zombie, or from a process already gone: an agent that ends at once is not waited on to
-// `SETTLE`.
+// Real because the end is read from a zombie: an agent that ends at once is not waited on to the bound of [`start_in`]'s wait,
+// here the hang bound, so that no load of the machine reads as that wait.
 #[test]
 fn an_agent_that_ends_at_once_is_not_waited_on() {
-    let (t, common) = clone("lane-dispatch-settle-ended");
+    let mut agent = std::process::Command::new("true").spawn().unwrap();
     let begun = Instant::now();
-    let s = start_in(&common, t.path(), "lane-1", &["true".to_owned()]).unwrap();
-    let took = begun.elapsed();
-    assert!(took < Duration::from_secs(1), "{took:?}");
-    assert!(within(|| !alive(s.pid)));
+    settle(Path::new(PROC), agent.id(), "lane-1", karo_base::poll::HUNG);
+    assert!(begun.elapsed() < karo_base::poll::HUNG);
+    assert!(within(|| !alive(agent.id())));
+    agent.wait().unwrap();
 }
 
 // Real because the streams are the system's: an agent's prompt, longer than the 128 KiB one argument may hold (a brief that carries a

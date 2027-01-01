@@ -135,9 +135,9 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
         cli(&s)
     });
     let proc = Path::new("/proc");
-    // `poll::until`, not a `while` of the test's own, whose body would go unreached whenever the watchdog was already up. A
-    // minute, and a gate that lives until the rule has judged: on a loaded machine neither five seconds nor three were enough.
-    let _ = karo_base::poll::until(FIVE_S * 12, TEN_MS, || {
+    // `poll::until`, not a `while` of the test's own, whose body would go unreached whenever the watchdog was already up. The
+    // hang bound, and a gate that lives until the rule has judged: on a loaded machine neither five seconds nor three were enough.
+    let _ = karo_base::poll::until(karo_base::poll::HUNG, TEN_MS, || {
         process(proc, &coord, &starts_watchdog).is_some()
     });
     let said = judge_lane(
@@ -202,13 +202,22 @@ fn the_turn_end_reads_a_live_starter_at_once() {
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("cmdline"), "make\0watchdog\0").unwrap();
     std::os::unix::fs::symlink(&coord, at.join("cwd")).unwrap();
-    let began = Instant::now();
+    // the time this thread slept or blocked: its wall time less its time on a CPU and queued for one, which load stretches
+    let busy = || {
+        let stat = std::fs::read_to_string("/proc/thread-self/schedstat").unwrap();
+        let ns = stat
+            .split_whitespace()
+            .take(2)
+            .map(|f| f.parse::<u64>().unwrap());
+        Duration::from_nanos(ns.sum())
+    };
+    let (began, ran) = (Instant::now(), busy());
     let said = judge_lane(
         &json!({"hook_event_name": "Stop", "last_assistant_message": "The batch runs."}),
         Some(&coord),
         &proc,
     );
-    let took = began.elapsed();
+    let slept = began.elapsed().saturating_sub(busy() - ran);
     assert_eq!(said, Lane::Quiet);
-    assert!(took < Duration::from_secs(1), "{took:?}");
+    assert!(slept < Duration::from_secs(1), "{slept:?}");
 }

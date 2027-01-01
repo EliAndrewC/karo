@@ -811,12 +811,9 @@ fn the_idle_check_s_table_is_the_real_one() {
         .arg(&length)
         .spawn()
         .unwrap();
-    let (ten, step) = (
-        std::time::Duration::from_secs(10),
-        std::time::Duration::from_millis(5),
-    );
+    let (bound, step) = (karo_base::poll::HUNG, std::time::Duration::from_millis(5));
     let mut found = Vec::new();
-    let _ = karo_base::poll::until(ten, step, || {
+    let _ = karo_base::poll::until(bound, step, || {
         found = super::idle_procs().running(&length);
         found.contains(&child.id())
     });
