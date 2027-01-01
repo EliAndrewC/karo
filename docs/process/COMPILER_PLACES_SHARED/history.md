@@ -191,3 +191,16 @@
   times a pool of its own, which a place would spoil, and cargo lets that variable stand over ours.
 - **Measurements**: `measurements/2027-01-01/standalone-s3489-wrapper/wrapper.py`: the compiles that took a place so, none before it.
 - **Reopens**: a scratch build seen outside the places whose cargo was given no `RUSTC_WRAPPER`.
+
+## The sampler reads a cached build's pool from its cargo (2027-01-01, S3488, `every_cargo_joins`)
+
+- **Weighed**: a further attempt after 499 T53, which had the sampler name who compiles outside the places, not enough because a plain bug: it
+  named 19 of the project's own builds in the day before, each in the pool. **The cause**: sccache takes `CARGO_MAKEFLAGS` from the compiler it starts,
+  and the sampler asked the compiler alone. Tried by hand with a compiler that notes its environment: `MAKEFLAGS` came through, `CARGO_MAKEFLAGS` did not.
+  The wrapper's `UNKEYED`, which the task blamed, does not name it.
+- **Taken**: a rustc that names no jobserver is read by the nearest cargo above it, by the variables that cargo itself reads, the first set alone.
+- **Rejected**: the rustc's own `MAKEFLAGS`: a cargo with a pool of its own, started under one of ours, hands that on and would pass as in the pool.
+- **Rejected**: every build in the project's own target directories passed over: a stray in one would never be named.
+- **Measurements**: `measurements/2027-01-01/standalone-s3488-cached-builds/named.py`: 19 such builds; with the other strays taken off, no row had more than
+  11 compilers at 10 places (the ninth place's one over), so they held their places.
+- **Reopens**: a project build of two or more compilers named with no jobserver, or rows two past the count that name no build.
