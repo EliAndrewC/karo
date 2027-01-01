@@ -277,14 +277,6 @@
       "name": "tests/hooks/test-wake-calls-hooks.sh"
     },
     {
-      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
-      "name": "S3151"
-    },
-    {
-      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
-      "name": "S3156"
-    },
-    {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/2026-12-30/s3141-joined-turns/found.py",
       "name": "S3141"
     },

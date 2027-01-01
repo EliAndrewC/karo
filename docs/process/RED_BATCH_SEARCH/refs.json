@@ -267,18 +267,6 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "docs/instructions"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane/src/segment/stuck.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "rust/gate/crates/lane/src/segment/tests.rs"
     },
     {
@@ -344,18 +332,6 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "533 T06"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "533 T07"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "533 T13"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "533 T14"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/back.py",
