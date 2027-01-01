@@ -48,7 +48,8 @@ The GM: "making it so that our mechanical checks kind of detect when these kinds
 bar of about 20 seconds is a guess that gates nothing (`HOOK_SUITES_RUN_BY_CHANGE.long_suite_split`), and a hung suite is ended only after 1200
 seconds (`tests/hooks/hookrun.sh`).
 
-- **FR-007**: A suite has a bar in seconds: 20 (GUESS). It is weighed on the event log's suite runs before the check is switched on: how many suites
+- **FR-007**: A suite has a bar in seconds: 5 (GUESS), for a suite run alone with the machine's load taken out. Its sum: a suite keeps a few real runs, say 20 starts of the gate
+  program at 0.15 s (3 s) and 20 copies of a small scratch repository at 0.05 s (1 s), so 4 s. It is weighed on the event log's suite runs before the check is switched on: how many suites
   it names, and how often it would name one only because the machine was busy.
 - **FR-008**: A change that touches a suite, or the guard's own sources that it tests, is not handed in without the builder's own run of that
   suite, green and within its bar on the content handed in. A suite past its bar is red there, as a failing one is. The message names the
@@ -88,7 +89,7 @@ Times are the middle of a suite's green runs in the event log, over at least 10 
 before-figures of SC-001 and SC-002 are of the window "Why" names. A before and an after are compared at a like load on the machine.
 
 - **SC-001** (FR-001, FR-003): each of the six is at or under the bar, or on the named list with its reason.
-- **SC-002** (FR-002): the same holds of every other suite, and the suites' total time in a promotion is given before and after.
+- **SC-002** (FR-002): the same holds of every other suite, and the suites' total time in a promotion is given before and after. A suite whose task the ceiling of 9 points leaves undone stays on the list at its own time, and is named to the GM.
 - **SC-003** (FR-004, FR-005, FR-006): for each suite changed, the map from old cases to new tests has no gap; a fault put into the guard on purpose
   turns a test red; the new unit tests each keep to `slow_test_rewritten`.
 - **SC-004** (FR-007 to FR-010): a suite slowed past its bar on purpose is refused in a builder's run; a change that slows a suite past
@@ -105,7 +106,10 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
 
 ## Choices
 
-- The bar is 20 seconds because that guess stands already; the GM gave no figure for a suite.
+- The bar is 5 seconds, by the sum in FR-007. It was 20, a guess that stood already, until the GM on 2026-12-31: "Why is it a 20-second limit?!  That's soooo many seconds!" They gave no other
+  figure; their next message, after the session's account of the 5 seconds, begins "Sounds good".
+- The whole feature may cost 9 points of the week, counted from its start: "consider yourself pre-authorized to go as high as 9 points of usage on the suite speedup" (the GM, 2026-12-31). Past that
+  nothing of it is handed out before they have spoken. So the suites still to be done are ordered by the seconds saved at promotion for each point, and what 9 points do not reach is worth least.
 - A slow suite is refused at the builder's stage: the run is owed at the hand-in, and promotion refuses nothing for a suite's time. The GM's "mechanically enforced at the builder level" is of unit tests, taken here for suites too.
 - The named list with a reason follows his "if there isn't a tagged explanation for why it's so slow", also said of unit tests.
 - "Within two minutes" for a hang is S3299's, not his. A suite that is itself slow may have a longer bound until Point 1 reaches it.
