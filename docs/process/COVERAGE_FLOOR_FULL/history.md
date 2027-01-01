@@ -172,3 +172,14 @@
 - **Rejected**: `make crate-checks` without its test step: a batch's fix-up gets its quick red there, and a crate with a `tests/` folder needs it.
 - **Rejected**: coverage over every crate built on a low one: validation runs them all.
 - **Reopens**: the next trial's minutes show an ordinary run that a coverage run repeats, or a low crate's users built anew more than once.
+
+## A piece of coverage work files what the coverage page lacks and does not edit the page (2027-01-01, 538 T24, `own_lines_own_tests`)
+
+- **Weighed**: a first attempt at this trouble: `docs/process/filling-coverage.md` (T15 of 538) asked its reader to mend it, and F538.T01
+  did, which made its hand-in that of a change to our process. **The cause**: the page carries a `PROCESS:` line, so any edit of it owes
+  what a process change owes.
+- **Taken**: the page asks for a task by `make task-add` instead. The run's other two refusals are already told by `make builder-checks`
+  since S3518 (`the_hand_ins_own_questions_are_asked_ahead`), which landed after that run.
+- **Rejected**: a line in the builder's report: it wakes the coordinating session or is read by no one.
+- **Measurements**: `measurements/2027-01-01/538-t24-page/results.md`.
+- **Reopens**: a coverage piece whose commit edits the page.

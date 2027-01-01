@@ -8,7 +8,8 @@
     {
       "kind": "event",
       "case": "changes reaching main by the direct route above 20 of the last 200 (10%, a GUESS; 6 of 204 measured 2026-12-22); or code that is no test found marked out of the coverage build"
-    }
+    },
+    {"kind": "looks", "task": "F538.T24", "rule": "own_lines_own_tests", "figures": {"works": {"target": "look-script SCRIPT=docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t24-page/pieces.py ARGS={start}", "figure": "pieces that edited the page ([0-9]+)", "above": 0, "before": 1, "clock": false}, "unbroken": {"by_hand": "the waits or mistakes the transcripts of the coverage pieces finished since F538.T24 landed show that stand neither on docs/process/filling-coverage.md nor in a task naming it; above 0 is a miss", "no_command": "a wait or a mistake is found by reading a transcript", "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t24-page/pieces.py ARGS={start}", "figure": "pieces landed ([0-9]+)", "below": 1, "before": 1, "clock": false}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "make static's rust cover step (scripts/gates/static-run.sh, rust/gate/crates/rustc/src/rustc/cover.rs), run by make done and the landing gate"},

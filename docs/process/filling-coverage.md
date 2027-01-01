@@ -5,7 +5,9 @@ Load this file when: your task is to test lines that no test runs, or you mend a
 <!-- PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests, COVERAGE_FLOOR_FULL.nothing_marked_out -->
 Validation wants each line of a crate run by that crate's own tests. The work is mostly reading and writing, and the machine's part should be two
 or three short runs. The first such task took 101 minutes for 271 lines, 83 of them spent waiting on commands (S3324, 2026-12-31): each rule here is
-a wait it met, or a mistake it made. Mend this page when a run shows a new one.
+a wait it met, or a mistake it made. A new one your run shows is filed (`make task-add`), naming this page, and
+the page is not edited with your tests: an edit of it turns a piece of coverage work into a change to our process, which the hand-in asks much
+more of (538 T24).
 
 ## The order of the work
 
