@@ -396,7 +396,7 @@ fn shown(world: &World, manifest: &Path) -> String {
 }
 
 // A green result kept. Only a check's is: `make format` rewrites the files its key was read from. A coverage pass keeps the crate's
-// tests' green too, where those are all its `cargo test` runs.
+// tests' green too, where those are all its `cargo test` runs and the builder's change writes none of them (`new_slow::owed`).
 fn keep_green(
     world: &World,
     cmd: &str,
@@ -413,7 +413,9 @@ fn keep_green(
         return verdict.keep_part(world, manifest, inputs);
     }
     verdict.keep();
-    if let Some(k) = inputs.filter(|_| cmd == "cover" && unit_tests_only(manifest)) {
+    let answers =
+        || unit_tests_only(manifest) && !new_slow::owed(&world.root, &shown(world, manifest));
+    if let Some(k) = inputs.filter(|_| cmd == "cover" && answers()) {
         Verdict::keep_tests(world, manifest, k);
     }
 }

@@ -18,6 +18,8 @@
 //
 // WHAT IT TAKES is the log's line `slow-alone`, inside the `test` line's own span.
 //
+// A COVERAGE RUN KEEPS NO TESTS' GREEN where the change writes a test of the crate (`owed`), so that the builder's next plain run times it.
+//
 // NOT SEEN: a run through `cargo test` (`FRESH=1`, which gives no times), and a reason taken out again above a test whose program it leaves the same.
 // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 
@@ -32,7 +34,7 @@ use serde_json::{json, Value};
 
 use super::git_starts::BUILDERS;
 use super::lone::{self, Alone, Timer, Took, FAR, RUNS};
-use super::{alive, phase, shown, World};
+use super::{alive, phase, shown, start, World};
 use excuse::Excuse;
 use whose::{Ours, Whose};
 
@@ -71,6 +73,14 @@ pub(super) fn kept(root: &Path) -> BTreeSet<String> {
             .collect()
     };
     texts.flat_map(names).collect()
+}
+
+// Whether a builder's tree still owes the crate `krate` a plain run of its tests, so that no clean coverage run answers for them: coverage holds no
+// test to a bar, and `make builder-checks` runs none of a crate whose green is kept, so a test written in a piece of coverage work was timed by nothing.
+// Only a held tree asks: promotion refuses nothing here, and its delta is the whole batch's.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+pub(super) fn owed(root: &Path, krate: &str) -> bool {
+    start::own_start(root).is_some() && whose::wrote_tests(root, krate)
 }
 
 // A test timed alone: its least time, the bars that every run of it surely was past, those that every run's time alone was, and whether every run was past

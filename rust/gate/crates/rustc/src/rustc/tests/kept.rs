@@ -439,6 +439,28 @@ fn a_coverage_pass_keeps_the_tests_of_a_crate_with_unit_tests_alone() {
     );
 }
 
+// A builder's tree that writes a test keeps no tests' green from coverage, which times no test: the plain run after it is what does. A crate whose
+// tests the change leaves alone keeps its green. It would catch a new slow test of coverage work that nothing ever timed.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_coverage_pass_keeps_no_green_of_a_crate_whose_test_the_held_tree_wrote() {
+    let (root, _, _) = kept_crates();
+    fakes::commit(&root, "as it stands");
+    let head = fakes::git(&root, &["rev-parse", "HEAD"]);
+    let pool = serde_json::json!({"trees": [{"tree": std::fs::canonicalize(&*root).unwrap(), "tasks": ["T1"], "start": "staging", "base": head}]});
+    let file = root.join(".git").join(karo_text::builder_pool::FILE);
+    std::fs::write(file, pool.to_string()).unwrap();
+    let lib = root.join("rust/a/src/lib.rs");
+    let text = std::fs::read_to_string(&lib).unwrap();
+    std::fs::write(&lib, format!("{text}#[test]\nfn new() {{}}\n")).unwrap();
+    let world = fakes::world_of(&std::fs::canonicalize(&*root).unwrap(), fakes::lcov_cargo);
+    std::fs::write(world.target.join("lcov"), "").unwrap();
+    assert_eq!(answer(&world, "cover", &[], false).code, 0);
+    let tests = answer(&world, "test", &[], false).stdout;
+    assert!(!tests.contains("test unchanged on rust/a"), "{tests}");
+    assert!(tests.contains("test unchanged on rust/b"), "{tests}");
+}
+
 // THE COVERED RUN ALONE: a crate with a binary that holds no test - the guard, the gate's binary, the engines - has its whole
 // `cargo test` in the coverage run, so a failing test is caught there, by the crate's name, and a green pass answers for the
 // crate's plain tests: `make rust-test` after it stands on it, building and running nothing, where it would else build and run the

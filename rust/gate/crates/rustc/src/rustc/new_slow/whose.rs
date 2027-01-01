@@ -76,6 +76,39 @@ fn changed(root: &Path) -> Sides {
     all
 }
 
+// A function's lines, its name's among them, their indentation left out.
+fn written(lines: &[&str], f: &fn_length::Fun) -> String {
+    let of = lines[f.span.0..=f.span.1].iter();
+    of.filter(|l| !l.is_empty())
+        .copied()
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+// The lines of each test of `text`.
+fn tests(text: &str) -> Vec<String> {
+    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+    let all = fn_length::every(text).into_iter().map(|(f, _)| f);
+    all.filter(|f| f.above.iter().any(|i| lines[*i] == "#[test]"))
+        .map(|f| written(&lines, &f))
+        .collect()
+}
+
+// Whether the tree's change writes or alters a unit test of the crate at `krate`: one whose lines the changed files now hold more often than they did.
+pub(super) fn wrote_tests(root: &Path, krate: &str) -> bool {
+    let src = format!("{krate}/src/");
+    let sides = changed(root);
+    let of = |side: usize, under: &str| {
+        let files = sides.iter().filter(|(file, _)| file.starts_with(under));
+        files
+            .flat_map(|(_, texts)| tests(&texts[side]))
+            .collect::<Vec<_>>()
+    };
+    let (was, now) = (of(0, ""), of(1, ""));
+    let times = |all: &[String], one: &str| all.iter().filter(|t| *t == one).count();
+    of(1, &src).iter().any(|t| times(&now, t) > times(&was, t))
+}
+
 // The functions of `text` that `names` holds.
 fn own(text: &str, names: &BTreeSet<&str>) -> Vec<Own> {
     // reading a file's functions costs far more than looking for a name in it
@@ -84,13 +117,9 @@ fn own(text: &str, names: &BTreeSet<&str>) -> Vec<Own> {
     }
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
     let all = fn_length::every(text).into_iter().map(|(f, _)| f);
-    let written = |f: &fn_length::Fun| {
-        let of = lines[f.span.0..=f.span.1].iter();
-        of.filter(|l| !l.is_empty()).copied().collect::<Vec<_>>()
-    };
     all.filter(|f| names.contains(f.name.as_str()))
         .map(|f| Own {
-            lines: written(&f).join("\n"),
+            lines: written(&lines, &f),
             above: f.above.iter().rev().map(|i| lines[*i].to_owned()).collect(),
             name: f.name,
         })
