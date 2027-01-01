@@ -472,6 +472,10 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
+      "name": "S3372"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
       "name": "S3401"
     },
     {
