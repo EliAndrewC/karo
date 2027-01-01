@@ -80,6 +80,22 @@
       "name": "534 T06"
     },
     {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/looks.jsonl",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/looks.jsonl",
+      "name": "rust/gate/crates/task_add/src"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/looks.jsonl",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/looks.jsonl",
+      "name": "534 T06"
+    },
+    {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/results/2026-12-25T08-11-10Z/commands.txt",
       "name": ".claude/agents"
     },
