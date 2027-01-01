@@ -127,13 +127,14 @@ pub fn page_of(common: &Path, utc: &str) -> PathBuf {
 }
 
 // The figures of the whole look, which no task has.
-const WHOLE: [&str; 7] = [
+const WHOLE: [&str; 8] = [
     turns::NAME,
     refusals::NAME,
     refusals::REPEATS,
     promotion::COMPILE,
     promotion::WAIT,
     slower::NAME,
+    slower::SUITES,
     refused::NAME,
 ];
 
@@ -148,6 +149,8 @@ pub fn whole(row: &Value, name: &str) -> Option<f64> {
         row["refusals"]["rate"].as_f64()
     } else if name == slower::NAME {
         row["tests"]["slower"].as_f64()
+    } else if name == slower::SUITES {
+        row["suites"]["slower"].as_f64()
     } else if name == refused::NAME {
         row["refused"]["old"].as_f64()
     } else {
@@ -253,6 +256,7 @@ fn look(
     let (promoted, gone) =
         promotion::read(&place.common, (&read, &closings), (since, now), &mut spent);
     let tests = slower::read(&place.common, (since, now));
+    let suites = slower::read_suites(&place.common, (since, now));
     let totals = totals(&tasks, limits);
     let worked = read.iter().any(|l| l.from >= since && l.in_pool());
     let walk = walk::read(&place.common, settings, walked, looks);
@@ -283,7 +287,7 @@ fn look(
     let lacks = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n);
     let lacks = lacks.chain(gone).chain(unlisted);
     let lacks: Vec<&str> = lacks.collect();
-    let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "lacks": lacks});
+    let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "suites": suites, "lacks": lacks});
     let steps = read.iter().chain(&beside);
     row["load"] = json!(busy::beside(
         &place.common,

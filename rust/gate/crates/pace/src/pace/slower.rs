@@ -5,6 +5,9 @@
 // The fastest, because a slow test is slow in every run and a busy machine is not. What slowed all crates alike is the machine's: each time is
 // first divided by the look's load, the median over the crates of what they took against their week. A crate that stays slow becomes its own week's
 // median after some days, so the task that mends it is filed at the first looks or not at all.
+//
+// A HOOK SUITE is judged by the same rule, by the green times `tests/hooks/hookrun.sh` keeps of each suite's job
+// (`<git dir>/hooks-test/<job>.green`, a line `<seconds> <epoch>`), with its own floor and runs and a load of its own.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
@@ -15,6 +18,13 @@ use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 pub const NAME: &str = "crates-tests-slower";
+pub const SUITES: &str = "hook-suites-slower";
+// The floor and the week's runs of a suite: most take under a crate's floor (median 12 s over 102 jobs, 2026-12-31), and one whose
+// sources did not change is not run, so it has fewer runs than a crate.
+// PROCESS: GUESS
+const SUITE_FLOOR_S: f64 = 30.0;
+// PROCESS: GUESS
+const SUITE_RUNS: usize = 5;
 // The logs of promotion's runs, in the lane's directory (`lane_base`'s `ask::ATTEMPTS`, a crate this one does not stand on).
 const LOGS: &str = "attempts";
 // The time before the look that a crate is held against, as the task asked.
@@ -29,11 +39,11 @@ const FLOOR_S: f64 = 60.0;
 const RUNS: usize = 10;
 // PROCESS: GUESS
 const CRATES: usize = 5;
-// The crates not past it that a row keeps, the slowest first.
+// The crates or suites not past it that a row keeps, the slowest first.
 // PROCESS: NONE - how much a page prints
 const KEPT: usize = 10;
 
-// A crate's runs: the seconds of those in the look's hours and of those in the week before, and the slowest tests its last slow run named.
+// The runs of a crate or a suite: the seconds of those in the look's hours and of those in the week before, and the slowest tests its last slow run named.
 #[derive(Default)]
 struct Runs {
     now: Vec<f64>,
@@ -99,51 +109,108 @@ fn runs(common: &Path, (since, now): (f64, f64)) -> BTreeMap<String, Runs> {
     all
 }
 
+// The green runs of each hook suite's job in the look's hours and the week before them. A line with no time of day says nothing.
+fn suite_runs(common: &Path, (since, now): (f64, f64)) -> BTreeMap<String, Runs> {
+    let mut all: BTreeMap<String, Runs> = BTreeMap::new();
+    let kept = std::fs::read_dir(common.join("hooks-test"));
+    for path in kept.into_iter().flatten().flatten().map(|f| f.path()) {
+        let name = path.file_name().and_then(|n| n.to_str());
+        let Some(job) = name.and_then(|n| n.strip_suffix(".green")) else {
+            continue;
+        };
+        for l in std::fs::read_to_string(&path).unwrap_or_default().lines() {
+            let mut words = l.split(' ').map(str::parse::<f64>);
+            let (Some(Ok(secs)), Some(Ok(at))) = (words.next(), words.next()) else {
+                continue;
+            };
+            if at >= since - WEEK_S && at < now {
+                let of = all.entry(job.to_owned()).or_default();
+                if at < since {
+                    &mut of.week
+                } else {
+                    &mut of.now
+                }
+                .push(secs);
+            }
+        }
+    }
+    all
+}
+
 // What promotion's test runs from `since` to `now` took against their week: how many crates are slower, the load, and the crates, those past it
 // first. A null where no whole run of a crate was read.
 #[must_use]
 pub fn read(common: &Path, hours: (f64, f64)) -> Value {
-    let all = runs(common, hours);
+    judged(&runs(common, hours), "crate", (FLOOR_S, RUNS))
+}
+
+// The same of the hook suites, over their green runs.
+#[must_use]
+pub fn read_suites(common: &Path, hours: (f64, f64)) -> Value {
+    judged(
+        &suite_runs(common, hours),
+        "suite",
+        (SUITE_FLOOR_S, SUITE_RUNS),
+    )
+}
+
+// `all` against its week, each entry named under `what`, with the floor and the week's runs that judge one.
+fn judged(all: &BTreeMap<String, Runs>, what: &str, (floor, runs): (f64, usize)) -> Value {
     if all.values().all(|r| r.now.is_empty()) {
         return Value::Null;
     }
     let both = all.iter().filter_map(|(name, r)| {
-        let week = median(&r.week).filter(|_| r.week.len() >= RUNS)?;
+        let week = median(&r.week).filter(|_| r.week.len() >= runs)?;
         let fastest = r.now.iter().copied().reduce(f64::min)?;
         Some((name, r, fastest, week))
     });
     let both: Vec<_> = both.collect();
-    // a crate of a second or less says more of chance than of the machine
+    // one of a second or less says more of chance than of the machine
     let timed = both.iter().filter(|(_, _, _, week)| *week >= 1.0);
     let ratios: Vec<f64> = timed
         .filter_map(|(_, r, _, week)| Some(median(&r.now)? / week))
         .collect();
     let load = median(&ratios).filter(|_| ratios.len() >= CRATES);
     let load = load.unwrap_or(1.0).max(1.0);
-    let is = |fastest: f64, week: f64| fastest / load >= FLOOR_S && fastest / load > TIMES * week;
+    let is = |fastest: f64, week: f64| fastest / load >= floor && fastest / load > TIMES * week;
     let (mut past, mut rest): (Vec<_>, Vec<_>) = both.into_iter().partition(|c| is(c.2, c.3));
     let n = past.len();
     for of in [&mut past, &mut rest] {
         of.sort_by(|a, b| b.2.total_cmp(&a.2));
     }
     let kept = past.into_iter().chain(rest.into_iter().take(KEPT));
-    let crates: Vec<Value> = kept
-        .map(|(name, r, fastest, week)| json!({"crate": name, "s": fastest, "week_s": week, "runs": r.now.len(), "slowest": r.slowest}))
+    let each: Vec<Value> = kept
+        .map(|(name, r, fastest, week)| json!({what: name, "s": fastest, "week_s": week, "runs": r.now.len(), "slowest": r.slowest}))
         .collect();
-    json!({"slower": n, "load": load, "crates": crates})
+    json!({"slower": n, "load": load, format!("{what}s"): each})
 }
 
-// The part of the page on it: each crate's time beside its week's, those past it with their slowest tests.
+// The part of the page on the crates: each one's time beside its week's, those past it with their slowest tests.
 #[must_use]
 pub fn page(tests: &Value) -> String {
+    listed(tests, "crate", |name, slowest| match slowest {
+        "" => format!(". SLOWER; its tests by time: make test-times CRATE={name}"),
+        tests => format!(". SLOWER; its slowest tests: {tests}"),
+    })
+}
+
+// The part of the page on the hook suites.
+#[must_use]
+pub fn suites_page(suites: &Value) -> String {
+    listed(suites, "suite", |name, _| {
+        format!(". SLOWER; its times: <git dir>/hooks-test/{name}.green")
+    })
+}
+
+fn listed(tests: &Value, what: &str, past_it: impl Fn(&str, &str) -> String) -> String {
     let secs = |v: &Value| v.as_f64().unwrap_or_default();
     let past = tests["slower"].as_u64().unwrap_or_default();
     let mut out = format!(
-        "\nThe machine's load, taken out before a crate is judged: {:.2} times its week.\n\n",
+        "\nThe machine's load, taken out before a {what} is judged: {:.2} times its week.\n\n",
         secs(&tests["load"])
     );
-    for (n, c) in (0u64..).zip(tests["crates"].as_array().into_iter().flatten()) {
-        let name = c["crate"].as_str().unwrap_or_default();
+    for (n, c) in (0u64..).zip(tests[format!("{what}s")].as_array().into_iter().flatten()) {
+        let name = c[what].as_str().unwrap_or_default();
         out += &format!(
             "- {name}: {:.1} s, the fastest of {} runs; {:.1} s at the median of its week",
             secs(&c["s"]),
@@ -151,10 +218,7 @@ pub fn page(tests: &Value) -> String {
             secs(&c["week_s"])
         );
         if n < past {
-            out += &match c["slowest"].as_str().unwrap_or_default() {
-                "" => format!(". SLOWER; its tests by time: make test-times CRATE={name}"),
-                tests => format!(". SLOWER; its slowest tests: {tests}"),
-            };
+            out += &past_it(name, c["slowest"].as_str().unwrap_or_default());
         }
         out.push('\n');
     }

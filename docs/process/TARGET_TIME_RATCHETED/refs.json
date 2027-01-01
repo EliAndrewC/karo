@@ -488,7 +488,8 @@
     "rust/guard/shared/lane_facts/src/watch_filing.rs",
     "scripts/make/gate.mk",
     "scripts/make/measure.mk",
-    "scripts/make/tasks.mk"
+    "scripts/make/tasks.mk",
+    "tests/hooks/hookrun.sh"
   ],
   "names": [
     {
@@ -501,63 +502,15 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": ".settings/project/names.toml"
+      "name": "S968"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "tests/hooks"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S899"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S1839"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S1864"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S1927"
+      "name": "S2050"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2077"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2120"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2122"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2196"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2277"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2304"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2361"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2448"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2475"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -569,67 +522,11 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2787"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2789"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2889"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2917"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2939"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2947"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2988"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S3011"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S3059"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S3065"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S3106"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S3112"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S3116"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S3155"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3240"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S3337"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1120,6 +1017,126 @@
       "name": "501 T34"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S899"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S1864"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S1927"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2077"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2120"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2122"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2196"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2361"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2448"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2475"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2787"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2789"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2889"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2917"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2939"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S2988"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3011"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3059"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3065"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3106"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3112"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3116"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3155"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3337"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/06.md",
+      "name": "S3464"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": ".claude/agents/pace-look.md"
     },
@@ -1162,6 +1179,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S2038"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S2050"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
@@ -2199,6 +2220,10 @@
     },
     {
       "file": "scripts/make/tasks.mk",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     }
   ]

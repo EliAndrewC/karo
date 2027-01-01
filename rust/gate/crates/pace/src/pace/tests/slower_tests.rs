@@ -114,3 +114,40 @@ fn a_busy_machine_and_one_slow_run_name_no_crate() {
     assert_eq!(read(&[("young", 900.0)], &[])["slower"], 0);
     assert_eq!(read(&[], &[]), Value::Null);
 }
+
+// Catches a suite grown slow that no figure says (S2050): the one doubled suite is named alone. Runs with no time of day, runs over a week
+// old, a file that is no record, a small suite's doubling and one with too few runs in its week count for nothing.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_hook_suite_whose_time_doubled_is_named_alone() {
+    let w = World::new("pace-slower-suites");
+    w.says("");
+    let kept = |job: &str, week: &[f64], now: &[f64]| {
+        let at = |utc: &str, s: &f64| format!("{s:.1} {:.0}\n", time(utc));
+        let mut text = "900.0\n".to_owned() + &at("2026-12-01T00:00:00Z", &900.0);
+        text.extend(week.iter().map(|s| at("2026-12-18T10:00:00Z", s)));
+        text.extend(now.iter().map(|s| at("2026-12-20T07:00:00Z", s)));
+        w.file(&format!(".git/hooks-test/{job}"), &text);
+    };
+    kept("a.sh.green", &[40.0; 5], &[90.0, 95.0]);
+    kept("b.sh.green", &[40.0; 5], &[41.0]);
+    kept("small.sh.green", &[5.0; 5], &[20.0]);
+    kept("young.sh.green", &[40.0; 4], &[900.0]);
+    kept("a.sh.s", &[40.0; 5], &[900.0]);
+    let look = w.look("2026-12-20T08:00:00Z");
+    assert_eq!(look["past"], json!({slower::SUITES: 0}));
+    assert!(line(&look).contains("hook-suites-slower 1.0 (past its limit)"));
+    let page = w.page("2026-12-20T08:00:00Z");
+    for has in [
+        "- a.sh: 90.0 s, the fastest of 2 runs; 40.0 s at the median of its week. SLOWER; its times: <git dir>/hooks-test/a.sh.green\n",
+        "- b.sh: 41.0 s, the fastest of 1 runs; 40.0 s at the median of its week\n",
+    ] {
+        assert!(page.contains(has), "{page}");
+    }
+    assert!(!page.contains("young.sh"));
+    let row = json!({"suites": {"slower": 1}, "mends": {"S1": {"figure": slower::SUITES, "before": 1.0, "after": 1.0}}});
+    assert_eq!(mends::of(&row, slower::SUITES), Some((1.0, 1.0)));
+    assert!(mends::said(&row, "S1").contains("1.0 a look up to its landing"));
+    let none = (time("2027-06-01T00:00:00Z"), time("2027-06-01T04:00:00Z"));
+    assert_eq!(slower::read_suites(&w.place.common, none), Value::Null);
+}

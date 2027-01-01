@@ -32,7 +32,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   builds of a change of 1 to 10 code lines compiled, by why: its own crates' tests, those crates, the crates above them, those the base moved, and libraries nothing used. So is, of the day before, how long `develop` took no code while a change waited, over an hour each time, and what the snapshots were red in. The reader asks of each figure whether it still measures the right thing.
   Promotion is held in the same look by the changes it carried, never by the length of a run: its compile minutes a change with Rust in it, and
   how long a change waits from `staging` to `develop`, with the tasks landed an hour beside them. So
-  are the crates whose tests take over twice their week's time, the machine's load taken out, by the logs of promotion's own runs. A
+  are the crates whose tests take over twice their week's time, the machine's load taken out, by the logs of promotion's own runs, and the hook suites whose green runs do, by the times each keeps. A
   figure past its limit goes to one reader, whose answer is a note in an open task, a new task put first, or a landing taken out by one. One left unanswered is asked of again at the next look, and filed where two looks running had no answer to it. A Speed-up names the figure it is to lower as
   it is filed (`FIGURE=`, or `none:` and why); a day of looks after it closed, that reader is told where the figure has not fallen, and files it anew.
 - `steps_walked`: the same look takes one task, the median by its minutes at work, and sets its every step beside what the step should take, the

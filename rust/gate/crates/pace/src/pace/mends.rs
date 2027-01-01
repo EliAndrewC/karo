@@ -53,6 +53,9 @@ pub fn of(row: &Value, figure: &str) -> Option<(f64, f64)> {
     if figure == slower::NAME {
         return Some((row["tests"]["slower"].as_f64()?, 1.0));
     }
+    if figure == slower::SUITES {
+        return Some((row["suites"]["slower"].as_f64()?, 1.0));
+    }
     if figure == refused::NAME {
         return Some((row["refused"]["old"].as_f64()?, 1.0));
     }
@@ -199,7 +202,7 @@ pub fn said(row: &Value, task: &str) -> String {
         "for ten messages of the GM's"
     } else if promotion::over(figure).is_some() {
         "a change"
-    } else if figure == slower::NAME || figure == refused::NAME {
+    } else if [slower::NAME, slower::SUITES, refused::NAME].contains(&figure) {
         "a look"
     } else {
         "a task"

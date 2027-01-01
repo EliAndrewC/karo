@@ -122,6 +122,13 @@
     "reason": "a change meets a run half done and then has its own, and a run takes 3.3 minutes at the median (measured 2026-12-26, 480 runs, S1957); three times that lets a red run and the search after it pass (a GUESS)"
   },
   {
+    "name": "hook-suites-slower",
+    "says": "Hook suites' jobs whose green time, the fastest in these hours and with the machine's load taken out, is over twice its median of the week before and 30 seconds or more",
+    "needs": "none",
+    "limit": 0,
+    "reason": "no suite needs double in a week. The bars are those of crates-tests-slower with a floor of 30 s and 5 runs in the week (GUESSES): most suites take under a minute, median 12 s over 102 jobs (measured 2026-12-31, the kept green times)"
+  },
+  {
     "name": "crates-tests-slower",
     "says": "Crates whose whole tests, in the fastest of promotion's runs of these hours and with the machine's load taken out, took over twice their median of the week before and 60 seconds or more",
     "needs": "none",

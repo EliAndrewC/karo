@@ -192,6 +192,7 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
         refusals::REPEATS => refusals::page_of_repeats(row),
         promotion::COMPILE | promotion::WAIT => of_promotion(seen, name, before),
         slower::NAME => slower::page(&row["tests"]),
+        slower::SUITES => slower::suites_page(&row["suites"]),
         refused::NAME => {
             let files = closed_files(common);
             refused::page(&row["refused"], |id| is_closed(&files, id))
@@ -212,7 +213,7 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
         promotion::COMPILE | promotion::WAIT => "A change",
         EACH => "A task, over those that have it",
         n if minutes::sized(n) => "A task, over those of that size",
-        slower::NAME | refused::NAME => "A look",
+        slower::NAME | slower::SUITES | refused::NAME => "A look",
         _ => "A task, over all that finished",
     };
     let was = if was.is_empty() {

@@ -356,6 +356,12 @@ srun() { env -u HOOKS_SHIM -u HOOKS_SUITE_TIMEOUT_S HOOKS_SUITE_FLOOR_S=1 TMPDIR
 printf '#!/bin/sh\nsleep 0.2\n' > "$O/s.sh"; chmod +x "$O/s.sh"
 for _ in $(seq 21); do echo 0.0; done > "$O/g/hooks-test/s.green"; srun
 check "a green run's time is kept, the last 20" '[ "$(wc -l < "$O/g/hooks-test/s.green")" = 20 ] && [ "$(tail -n 1 "$O/g/hooks-test/s.green")" != 0.0 ]'
+# S2050. Catches a week's run dropped past the 20th (no suite run often would have a week to be held against), one older than it kept
+# for ever, a kept run with no time of day, and the bound read from more than the last 20
+{ echo "900.0 1"; for _ in $(seq 25); do echo "0.0 $EPOCHSECONDS"; done; } > "$O/g/hooks-test/s.green"; srun
+check "every run of the week is kept, with its time of day, and an older one past the last 20 is not" '[ "$(wc -l < "$O/g/hooks-test/s.green")" = 26 ] && ! grep -q "^900" "$O/g/hooks-test/s.green" && grep -qE "^[0-9]+\.[0-9] [0-9]{10}$" <(tail -n 1 "$O/g/hooks-test/s.green")'
+{ echo "600.0 $EPOCHSECONDS"; for _ in $(seq 20); do echo "40.0 $EPOCHSECONDS"; done; } > "$O/g/hooks-test/a.green"
+check "the bound reads the seconds of the last 20 alone" '[ "$(own a)" = 200 ]'
 cp "$O/g/hooks-test/s.green" "$O/kept"
 printf '#!/bin/sh\nexit 1\n' > "$O/s.sh"; srun
 check "a red run's time is not kept" 'cmp -s "$O/kept" "$O/g/hooks-test/s.green"'

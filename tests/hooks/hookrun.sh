@@ -189,17 +189,26 @@ suite_bound() { # [<gitdir> <job>]: BOUND
   if [ -z "$b" ]; then
     b=1200
     if [ -n "${1:-}" ] && [ -s "$f" ]; then   # in tenths of a second, as keep_green writes them
-      while read -r v; do [[ $v =~ ^[0-9]+\.[0-9]$ ]] || continue; v=$((10#${v/./})); [ "$v" -le "$m" ] || m=$v; done < "$f"
+      local -a t=(); mapfile -t t < "$f"; [ "${#t[@]}" -le 20 ] || t=("${t[@]: -20}")
+      for v in "${t[@]}"; do v=${v%% *}; [[ $v =~ ^[0-9]+\.[0-9]$ ]] || continue; v=$((10#${v/./})); [ "$v" -le "$m" ] || m=$v; done
       m=$(((5 * m + 9) / 10)); [ "$m" -ge "$floor" ] || m=$floor; [ "$m" -ge "$b" ] || b=$m
     fi
   fi
   BOUND=$b
 }
-# the green run's seconds, its waits for a compiler place taken off as the bound takes them off; the last 20 are kept
+# the green run's seconds, its waits for a compiler place taken off as the bound takes them off, and when it ended (`<seconds> <epoch>`).
+# Kept: the last 20, which the bound reads, and every run of the last 8 days (GUESS), which `make pace` holds a suite's time against its
+# week by (S2050)
+# PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 keep_green() { # <gitdir> <job> <seconds>
-  local f=$1/hooks-test/$2.green; local -a t=()
+  local f=$1/hooks-test/$2.green l i since=$((EPOCHSECONDS - 691200)); local -a t=() k=()
   [ ! -f "$f" ] || mapfile -t t < "$f"
-  t+=("$3"); [ "${#t[@]}" -le 20 ] || t=("${t[@]: -20}"); made "${f%/*}" && printf '%s\n' "${t[@]}" > "$f.$$.part" && mv -f "$f.$$.part" "$f"
+  t+=("$3 $EPOCHSECONDS")
+  for i in "${!t[@]}"; do
+    l=${t[i]}
+    if [ $((${#t[@]} - i)) -le 20 ] || { [[ $l == *' '* ]] && [ "${l#* }" -ge "$since" ]; }; then k+=("$l"); fi
+  done
+  made "${f%/*}" && printf '%s\n' "${k[@]}" > "$f.$$.part" && mv -f "$f.$$.part" "$f"
 }
 # what set a job's bound, for its TIMEOUT line
 bound_why() { # <gitdir> <job> <bound>: BOUND_WHY

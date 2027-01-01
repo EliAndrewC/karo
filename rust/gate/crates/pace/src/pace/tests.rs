@@ -75,6 +75,7 @@ const LIMITS: &[(&str, f64)] = &[
     (COMPILE, 1.4),
     (TO_DEVELOP, 15.0),
     (slower::NAME, 0.0),
+    (slower::SUITES, 0.0),
     (refused::NAME, 0.0),
 ];
 
