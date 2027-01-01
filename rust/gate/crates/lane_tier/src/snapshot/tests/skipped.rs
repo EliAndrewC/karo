@@ -62,6 +62,7 @@ impl Put {
             checks: &[],
             tree: &tree,
             make: &make,
+            together: None,
             push: &no_push,
             mirror: &no_mirror,
             refresh: &refreshed,

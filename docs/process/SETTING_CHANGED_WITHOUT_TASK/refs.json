@@ -229,7 +229,7 @@
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
-    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
@@ -986,7 +986,7 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {

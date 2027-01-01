@@ -9,8 +9,8 @@ checks crate's `derived_quick.rs`.
   among them, prints all their reds together, and on any red ends there, before a test or a compile. A step that must follow another says
   why at the head of the recipe. No escape: mend each red, run it again.
   The test run only reads the tree beside them: it takes no lock and no build slot until they are green.
-- `promotion_cheap_first`: promotion asks the runner's own questions of a batch, then its checks that compile nothing, then the rest, each
-  kind the shortest first by its last 20 runs (GUESS), an order nobody lists. A check that can compile, or that cannot be read, is never a quick one.
+- `promotion_cheap_first`: promotion asks the runner's own questions of a batch, then its checks that compile nothing, the
+  shortest first by its last 20 runs (GUESS), an order nobody lists, then the rest, all at once (the setting `check-tier-together`; off: in that order). A check that can compile, or that cannot be read, is never a quick one.
   A question that finds something ends the run. A quick check that fails is asked of `develop` at once, and ends the run unless `develop` fails alike.
   A prefix of the search that fails one is asked only what the batch was red in, by those crates and suites alone.
   Of its tests, those of a crate with nothing to compile start before the first build. One that fails stops no build.

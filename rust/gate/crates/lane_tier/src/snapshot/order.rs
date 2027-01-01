@@ -52,7 +52,7 @@ pub(crate) fn of(t: &Tier, tree: &Path, checks: &[String]) -> Order {
 }
 
 // The check a target asks, its first word: `rust-changed RUST_OWN=<sha>` is a run of `rust-changed`.
-fn name(target: &str) -> &str {
+pub(super) fn name(target: &str) -> &str {
     target.split_whitespace().next().unwrap_or_default()
 }
 

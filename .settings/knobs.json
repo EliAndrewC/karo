@@ -6,6 +6,13 @@
     "why": "the changed crates' tests and the changed hooks' own suites, the GM's rulings (`docs/process/CHECK_RUN_AT_LATEST_STAGE`, `correctness_at_promotion`); no lint, whose place is validation; a `lint-changed` set here is reported and ejects no change (`REPORTED` in `rust/gate/crates/lane_tier/src/snapshot.rs`)",
     "place": "general"
   },
+  "check-tier-together": {
+    "takes": ["on", "off"],
+    "default": "on",
+    "sets": "whether promotion starts its checks that can compile, the changed crates' tests and the changed hooks' suites, together (on), or one after the other (off); a red promotion's repair (make promotion-fix) runs them so too",
+    "why": "In the 28 hours to 2027-01-01 promotion ran them for 850 minutes one after the other, and the longer of each pair took 621 (537 T09). Off where the looks at it find no shorter promotions, or suites that fail for lack of room.",
+    "place": "general"
+  },
   "check-tier-wait-s": {
     "takes": "seconds",
     "default": "0",

@@ -273,6 +273,35 @@ fn a_check_stands_where_it_ran_and_not_where_its_line_was_written() {
     assert_eq!(parts, want);
 }
 
+// Would catch checks that began at once laid one after another, which puts the steps of one under the other and tells of time nobody waited.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn checks_that_ran_together_are_laid_as_one_as_long_as_the_longest() {
+    let checks = json!([
+        {"target": "quick", "minutes": 0.5, "code": 0},
+        {"target": "rust-changed", "minutes": 1.0, "code": 0, "together": true},
+        {"target": "hooks-changed", "minutes": 3.0, "code": 2, "together": true}]);
+    let log = [
+        json!({"utc": "2026-12-31T01:00:00Z", "event": "snapshot", "id": "check-9"}),
+        json!({"utc": "2026-12-31T01:04:00Z", "event": "run", "id": "check-9", "setup_minutes": 0.5, "code": 2, "checks": checks}),
+    ];
+    let p = &read::promotions(&log.map(|l| l.to_string()).join("\n"))[0];
+    let laid: Vec<_> = p.runs[0]
+        .checks
+        .iter()
+        .map(|c| {
+            (
+                c.name.as_str(),
+                c.span.0 - p.from,
+                c.span.1 - p.from,
+                c.code,
+            )
+        })
+        .collect();
+    let both = "hooks-changed and rust-changed";
+    assert_eq!(laid, [("quick", 30.0, 60.0, 0), (both, 60.0, 240.0, 2)]);
+}
+
 // Would catch a check of `develop`, run in another tree at the same time, told as the promotion's own.
 // Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
 #[test]

@@ -25,7 +25,7 @@
 //    Every target's output goes to the attempt's one file (`karo-lane/attempts/check-<n>.log`). The goal `check-tier` does
 //    nothing; it stands first because `karo_base::make::outermost_goal` reads a run's first goal, so the checks' Phase lines carry
 //    `make=check-tier` and their time is counted as the tier's. The quick checks run first, all of them, in an order read from the
-//    lane's log (`order.rs`), then the ones that can compile, all of them too, so that the `run` line names each red target. A
+//    lane's log (`order.rs`), then the ones that can compile, all of them too and at once (`together.rs`), so that the `run` line names each red target. A
 //    quick check that fails ends the run (`early.rs`).
 //
 // 3a. Before the checks, the snapshot is asked (`questions.rs`) whether it puts a task id on a second task line that `develop` did not have
@@ -104,6 +104,7 @@ mod rest;
 mod reverts;
 mod ruled;
 pub mod skipped;
+pub(crate) mod together;
 pub(crate) mod untested;
 mod watched;
 mod whole;
@@ -141,6 +142,9 @@ pub struct Tier<'a> {
     pub tree: &'a dyn Fn(&str) -> Result<PathBuf, String>,
     // One check run: `make ... check-tier <target>` in the tree, its output appended to the attempt file; its exit.
     pub make: &'a dyn Fn(&Path, &str, &Path) -> i32,
+    // `make` as a thread beside the runner's calls it, for the checks that run at once (`together.rs`); none: they run in turn, as the knob
+    // `check-tier-together` says.
+    pub together: Option<&'a (dyn Fn(&Path, &str, &Path) -> i32 + Sync)>,
     // The direct route's push of a commit to main (`direct.rs`): [`direct::push`] in production.
     pub push: &'a dyn Fn(&Path, &str) -> Result<(), String>,
     // The mirror refreshed after a direct push: [`direct::mirror`] in production.
@@ -505,11 +509,16 @@ pub(crate) fn timed_by(
 // `target` run by the tier's `make`, the runner's memory given back first: it waits minutes here and, unlike the lane's runner, has
 // no sweep that reads the logs meanwhile, so the rows it keeps parsed are dropped and their pages returned.
 pub(crate) fn waited(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> i32 {
-    karo_lane::lane_log::tail::release(t.common);
-    karo_os::arena::settle();
+    given_back(t.common);
     unrefused(t.common, target, attempt, &|| {
         (t.make)(tree, target, attempt)
     })
+}
+
+// The rows kept parsed of `common`'s lane log dropped, and their pages returned.
+fn given_back(common: &Path) {
+    karo_lane::lane_log::tail::release(common);
+    karo_os::arena::settle();
 }
 
 // The minutes from `began` to the tier's clock now, to the hundredth.

@@ -120,3 +120,11 @@
 - **Rejected**: the crates of these two scripts tested by the run itself: one red seen (r774), where some 30 task commits a week change either script.
 - **Reopens**: a promotion red on a test of a crate the builder's run was given and did not pick; or a second red for a change to either script
   whose builder ran none of the tests its head names.
+
+## Promotion's checks that can compile start at once, after the quick ones (2027-01-01, 537 T09, `promotion_cheap_first`)
+
+- **Weighed**: a first attempt at this trouble: the shortest-first order of the long checks made each wait for the one before. **The cause**: the
+  order was written for the quick ones, whose red spares the rest; a long one's red spares nothing.
+- **Taken**: the quick ones keep their order and their place. The reasons, the figures and what was turned down:
+  `CHECK_RUN_AT_LATEST_STAGE`, its entry of the same day.
+- **Reopens**: what reopens that entry.

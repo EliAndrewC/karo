@@ -28,6 +28,7 @@ fn step_timed(w: &World, secs: &[(&str, f64)], run: &dyn Fn(&Path, &str, &Path) 
         checks: &checks,
         tree: &t,
         make: &make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,

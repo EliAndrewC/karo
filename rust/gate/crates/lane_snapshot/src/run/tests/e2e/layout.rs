@@ -101,6 +101,7 @@ fn checked(w: &World, red_file: &str) -> bool {
         checks: &checks,
         tree: &t,
         make: &make,
+        together: None,
         push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},

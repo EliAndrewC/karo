@@ -140,6 +140,7 @@ impl World {
                 did.borrow_mut().push(target.to_owned());
                 code(target)
             },
+            together: None,
             push: &|_, _| Err("nothing blocking is here".to_owned()),
             mirror: &|_| Ok(()),
             refresh: &|_| did.borrow_mut().push("refresh".to_owned()),
@@ -203,6 +204,36 @@ fn a_green_tree_is_committed_and_develop_moved_to_it_once_with_no_snapshot() {
     let (r, did) = w.green();
     // the repair is answered and the tree free, so the command is refused there
     assert_eq!((r.code, did.len(), w.tip(*DEVELOP)), (2, 0, to));
+}
+
+// Would catch a repair's checks still run in turn where promotion's run at once, and a red of one of them lost.
+#[test]
+fn a_repair_s_long_checks_run_at_once_too() {
+    let w = World::new("promotion-fix-together");
+    let d = w.tip(*DEVELOP);
+    put(&w.tree, "w.rs", "half\n");
+    let checks = ["rust-changed", "hooks-changed"].map(str::to_owned);
+    let both = std::sync::Barrier::new(2);
+    let make = |_: &Path, target: &str, _: &Path| {
+        both.wait();
+        i32::from(target == "hooks-changed")
+    };
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &|_| Err("the tier's tree is the runner's".to_owned()),
+        make: &|_, target, _| panic!("{target} was run by itself"),
+        together: Some(&make),
+        push: &|_, _| Ok(()),
+        mirror: &|_| Ok(()),
+        refresh: &|_| {},
+        env: &|_| None,
+        second: None,
+    };
+    let r = promotion_fix(&tier, &w.tree, Words::plain("half", ""));
+    w.stopped(&r, (1, "red in make hooks-changed - "), &d);
 }
 
 // Would catch a red let through, a red named alone where two stand, and a tree whose committed work a second run refuses.

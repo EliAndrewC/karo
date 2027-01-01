@@ -2,7 +2,7 @@
 //
 // Memguard, or any KILL, ends the runner's pid alone, and the `make` it had started runs on in the tier's tree. The next runner would
 // move that tree under it, and its own check would be refused by the leftover's lock (`karo_gate_rustc`'s `runlock.rs`). So each check
-// the runner starts is recorded in [`RECORD`] while it runs ([`recorded`]), and the record is gone when the check has ended. A record
+// the runner starts is recorded in a file of its own ([`RECORD`]) while it runs ([`recorded`]), and the record is gone when the check has ended. A record
 // that stands before the tree is brought is a dead runner's: what is left of that check is ended first ([`ended`]).
 //
 // A check refused all the same, by a run nothing here started, has judged nothing. It is asked again once that run is gone ([`asked`]),
@@ -22,8 +22,8 @@ use super::{line, run_make, untested};
 use crate::dispatch::builder::descendants;
 use crate::log;
 
-// The running check's record in the lane's directory.
-const RECORD: &str = "check-running.json";
+// What the name of a running check's record opens with in the lane's directory: one a check, since two can run at once (`together.rs`).
+const RECORD: &str = "check-running";
 // How long a leftover has to end after a TERM, and again after a KILL.
 // PROCESS: GUESS - ten seconds; a make and its cargo end within one of a TERM
 const GRACE: Duration = Duration::from_secs(10);
@@ -58,14 +58,28 @@ fn seen(pid: u32) -> Option<Proc> {
     })
 }
 
-fn record(common: &Path) -> PathBuf {
-    common.join(log::DIR).join(RECORD)
+fn record(common: &Path, target: &str) -> PathBuf {
+    let of = super::order::name(target);
+    common.join(log::DIR).join(format!("{RECORD}-{of}.json"))
+}
+
+// The records that stand, in the order of their names.
+fn records(common: &Path) -> Vec<PathBuf> {
+    let all = std::fs::read_dir(common.join(log::DIR));
+    let ours = |p: &PathBuf| {
+        let name = p.file_name().unwrap_or_default().to_string_lossy();
+        name.starts_with(RECORD)
+    };
+    let all = all.into_iter().flatten().flatten().map(|e| e.path());
+    let mut all: Vec<PathBuf> = all.filter(ours).collect();
+    all.sort();
+    all
 }
 
 // The production check run ([`super::make`]), recorded while it runs.
 #[must_use]
 pub fn recorded(common: &Path, tree: &Path, target: &str, attempt: &Path) -> i32 {
-    let path = record(common);
+    let path = record(common, target);
     let code = run_make(tree, target, attempt, &|pid| {
         if let Some(p) = seen(pid) {
             let said = json!({"pid": pid, "start": p.start, "group": p.group, "tree": tree, "target": target});
@@ -113,13 +127,12 @@ pub(super) fn ended(common: &Path) -> Result<(), String> {
 
 // [`ended`] by `signals` in turn, each given `grace`.
 pub(super) fn ended_by(common: &Path, signals: &[i32], grace: Duration) -> Result<(), String> {
-    let path = record(common);
-    let Ok(text) = std::fs::read_to_string(&path) else {
-        return Ok(());
-    };
-    let said: Value = serde_json::from_str(&text).unwrap_or_default();
-    end(common, "leftover", &said, (signals, grace))?;
-    let _ = std::fs::remove_file(&path);
+    for path in records(common) {
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        let said: Value = serde_json::from_str(&text).unwrap_or_default();
+        end(common, "leftover", &said, (signals, grace))?;
+        let _ = std::fs::remove_file(&path);
+    }
     Ok(())
 }
 

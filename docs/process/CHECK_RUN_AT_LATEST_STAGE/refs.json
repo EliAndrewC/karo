@@ -86,6 +86,10 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/together.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
@@ -240,6 +244,8 @@
     "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/loose.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/together.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/together.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
     "rust/gate/crates/rustc/src/rustc/changed.rs",
     "rust/gate/crates/rustc/src/rustc/changed/callers.rs",
@@ -295,23 +301,11 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "docs/process/audits/builder-dependents-tests.md"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "docs/process/audits/declined-document-readers-at-builder-checks.md"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S862"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1260"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1577"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -323,31 +317,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1777"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1808"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1831"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1933"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1977"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1991"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2032"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -363,31 +333,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2230"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2256"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2274"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2320"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S2357"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2473"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2484"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -423,27 +369,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "462 T629"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "477 T576"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "485 T58"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "491 T30"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "496 T35"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "501 T01"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -452,10 +378,6 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "516 T03"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "525 T02"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -476,6 +398,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "535 T02"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "537 T09"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
@@ -558,6 +484,118 @@
       "name": "528 T96"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "docs/process/audits/builder-dependents-tests.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "docs/process/audits/declined-document-readers-at-builder-checks.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1577"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1686"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1777"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1808"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1831"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1933"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1977"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S1991"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S2032"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S2092"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S2230"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S2473"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "S2484"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "462 T629"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "477 T576"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "485 T58"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "496 T35"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "501 T01"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
+      "name": "525 T02"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": ".settings/switches.toml"
     },
@@ -632,6 +670,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "532 T88"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "537 T09"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/phases.sh",
@@ -1242,6 +1284,10 @@
       "name": "S3315"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/f537-t09-together/results.md",
+      "name": "537 T09"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
@@ -1586,6 +1632,14 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/together.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/together.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",

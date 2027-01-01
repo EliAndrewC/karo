@@ -46,6 +46,11 @@ pub(crate) fn words(target: &str, since: Option<&str>) -> String {
     }
 }
 
+// Whether `target` is the check of the crates' own tests, whose words are read while it runs (`asked.rs`).
+pub(super) fn tests(target: &str) -> bool {
+    super::order::name(target) == OWN
+}
+
 // The entries of a `run` line's checks.
 fn checks(run: &Value) -> impl Iterator<Item = &Value> {
     run["checks"].as_array().into_iter().flatten()

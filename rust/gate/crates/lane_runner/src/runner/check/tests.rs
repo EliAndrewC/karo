@@ -544,6 +544,23 @@ fn the_builders_steps_are_asked_after_the_knob_s_checks() {
     assert_eq!(knobs(&w.common).unwrap().1, [STEPS, "rust-test"]);
 }
 
+// Would catch a switch that is set and does nothing: the checks run together unless the record says `off`.
+#[test]
+fn the_long_checks_run_together_unless_the_record_says_off() {
+    let w = world("check-together", true);
+    let home = karo_text::layout::Layout::from_common(&w.common).switch_home();
+    assert!(super::together(&w.common));
+    for (state, on) in [("off", false), ("on", true), ("soon", true)] {
+        let row = r#""check-tier-together": {"takes": ["on", "off"], "default": "on"}"#;
+        let list = home.join(".settings/knobs.json");
+        std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+        std::fs::write(&list, format!("{{{row}}}")).unwrap();
+        let set = format!(r#"{{"check-tier-together": {{"state": "{state}"}}}}"#);
+        karo_os::testkit::knobs::write(&home, &set);
+        assert_eq!(super::together(&w.common), on, "{state}");
+    }
+}
+
 // Would catch a runner that never builds the second tree, or one with no place for its build that stops.
 #[test]
 fn the_second_tree_s_build_is_started_beside_the_runner_and_an_error_is_said() {

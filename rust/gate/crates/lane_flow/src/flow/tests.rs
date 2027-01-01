@@ -357,6 +357,7 @@ impl World {
             checks,
             tree: &tree,
             make: &make,
+            together: None,
             push: &|_: &Path, _: &str| Err("the flow test pushes nothing to main".to_owned()),
             mirror: &|_: &Path| Ok(()),
             refresh: &|_: &Path| {},

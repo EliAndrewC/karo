@@ -65,6 +65,7 @@ pub(super) fn tier<'a>(
         checks,
         tree,
         make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,

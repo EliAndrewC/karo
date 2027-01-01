@@ -11,8 +11,9 @@ use serde_json::json;
 use super::super::leftover::{ended, ended_by, recorded};
 use super::*;
 
-fn record(w: &World) -> PathBuf {
-    w.common.join("karo-lane/check-running.json")
+fn record(w: &World, target: &str) -> PathBuf {
+    w.common
+        .join(format!("karo-lane/check-running-{target}.json"))
 }
 
 // Whether the process runs: gone and a zombie are both no.
@@ -38,6 +39,7 @@ fn stepped(
         checks: &checks,
         tree: &brings,
         make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
@@ -61,7 +63,7 @@ fn a_check_left_running_by_a_killed_runner_is_ended_before_the_tree_is_brought()
     std::thread::scope(|s| {
         let left = s.spawn(|| recorded(&w.common, &w.root, "long", &attempt));
         let child = || std::fs::read_to_string(w.root.join("child")).unwrap_or_default();
-        while !(record(&w).is_file() && child().ends_with('\n')) {
+        while !(record(&w, "long").is_file() && child().ends_with('\n')) {
             std::thread::sleep(Duration::from_millis(5));
         }
         let child: u32 = child().trim().parse().unwrap();
@@ -74,7 +76,7 @@ fn a_check_left_running_by_a_killed_runner_is_ended_before_the_tree_is_brought()
     let said = of(&w, "leftover").remove(0);
     assert_eq!(said["target"], "long");
     assert!(said["pids"].as_array().unwrap().len() >= 2, "{said}");
-    assert!(!record(&w).exists());
+    assert!(!record(&w, "long").exists());
 }
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red.
@@ -84,14 +86,14 @@ fn a_check_is_recorded_while_it_runs_and_not_after() {
     std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     std::fs::write(
         w.root.join("Makefile"),
-        "check-tier:\n\t@:\nshow:\n\t@until cat .git/karo-lane/check-running.json 2>/dev/null | grep '}'; do sleep 0.01; done\n",
+        "check-tier:\n\t@:\nshow:\n\t@until cat .git/karo-lane/check-running-show.json 2>/dev/null | grep '}'; do sleep 0.01; done\n",
     )
     .unwrap();
     let attempt = w.root.join("attempt.log");
     assert_eq!(recorded(&w.common, &w.root, "show", &attempt), 0);
     let shown = std::fs::read_to_string(&attempt).unwrap();
     assert!(shown.contains("\"target\":\"show\""), "{shown}");
-    assert!(!record(&w).exists());
+    assert!(!record(&w, "show").exists());
     // nothing recorded, nothing said
     assert_eq!(ended(&w.common), Ok(()));
     assert!(of(&w, "leftover").is_empty());
@@ -116,24 +118,39 @@ fn what_a_dead_make_left_in_the_runner_s_group_is_ended_where_it_stands_in_the_t
     let (apart, elsewhere) = stray(Path::new("/"));
     let recorded = |group: u32| {
         let said = json!({"pid": group, "start": 1, "group": group, "tree": w.root, "target": "rust-changed"});
-        std::fs::write(record(&w), said.to_string()).unwrap();
+        std::fs::write(record(&w, "rust-changed"), said.to_string()).unwrap();
     };
     // a group whose processes stand outside the check's tree is not the check's
     recorded(elsewhere);
     assert_eq!(ended(&w.common), Ok(()));
     let stood = runs(apart);
     send(Target::Process(apart), SIGKILL);
-    assert!(stood && !record(&w).exists());
+    assert!(stood && !record(&w, "rust-changed").exists());
     // one that outlives its signals stops the step, and the record stands for the next start
     recorded(group);
     let no = ended_by(&w.common, &[SIGTERM], Duration::ZERO).unwrap_err();
     assert!(no.contains(&format!("pid {pid}) did not end")), "{no}");
-    assert!(runs(pid) && record(&w).exists());
+    assert!(runs(pid) && record(&w, "rust-changed").exists());
     assert_eq!(
         ended_by(&w.common, &[SIGKILL], Duration::from_secs(60)),
         Ok(())
     );
-    assert!(!runs(pid) && !record(&w).exists());
+    assert!(!runs(pid) && !record(&w, "rust-changed").exists());
+}
+
+// Would catch one of two records left standing, by which a dead runner's second check stays in the tree.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red.
+#[test]
+fn each_of_two_checks_left_running_is_ended() {
+    let w = World::new("leftover-two");
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
+    for target in ["hooks-changed", "rust-changed"] {
+        // a check whose processes are gone
+        let said = json!({"pid": u32::MAX, "start": 1, "tree": w.root, "target": target});
+        std::fs::write(record(&w, target), said.to_string()).unwrap();
+    }
+    assert_eq!(ended(&w.common), Ok(()));
+    assert!(!record(&w, "hooks-changed").exists() && !record(&w, "rust-changed").exists());
 }
 
 // The refusal `rustc/runlock.rs` prints, naming the run `pid`.

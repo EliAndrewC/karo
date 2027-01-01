@@ -112,6 +112,7 @@ pub(super) fn batch(w: &World, now: f64, file: &str, text: &str) {
         checks: &checks,
         tree: &tree,
         make: &make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,

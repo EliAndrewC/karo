@@ -21,6 +21,7 @@ fn poll(w: &World, (wait_s, now): (f64, f64), passes: &Cell<usize>, held: &mut H
         checks: &checks,
         tree: &t,
         make: &make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,

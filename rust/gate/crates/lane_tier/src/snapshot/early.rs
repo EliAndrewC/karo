@@ -1,4 +1,4 @@
-// A snapshot's checks run (step 3): the quick ones first (`order.rs`), all of them, and the ones that can compile after them.
+// A snapshot's checks run (step 3): the quick ones first (`order.rs`), all of them, and the ones that can compile after them, at once (`together.rs`).
 //
 // A quick check that fails is said at once, in a `failed` line, and the run ends once the quick ones are done, before anything compiles:
 // the snapshot cannot be promoted, and the one builder it is given to (`whole.rs`) runs the rest.
@@ -12,7 +12,7 @@ use karo_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use super::asked::{self, Answer};
-use super::{line, minutes_since, order, timed, untested, Tier, REPORTED};
+use super::{line, minutes_since, order, timed, together, untested, Tier, REPORTED};
 
 // A snapshot about to be checked.
 pub(super) struct At<'a> {
@@ -59,10 +59,8 @@ impl Ran {
         }
     }
 
-    // Runs `target` on the snapshot and keeps what it came to: its exit where it is red, a reported check's left out.
-    fn run(&mut self, t: &Tier, at: &At, target: &str) -> Option<i32> {
-        let words = untested::words(target, at.since);
-        let (exit, said) = timed(t, at.tree, &words, at.attempt);
+    // Keeps what `target` came to on the snapshot: its exit where it is red, a reported check's left out.
+    fn keep(&mut self, target: &str, (exit, said): (i32, Value)) -> Option<i32> {
         self.checks.push(said);
         if exit == 0 {
             return None;
@@ -93,9 +91,11 @@ fn judged(checks: &[String]) -> Vec<String> {
 // PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first
 pub(super) fn checks(t: &Tier, at: &At) -> Result<Ran, String> {
     let order = order::of(t, at.tree, t.checks);
+    let words = |target: &String| untested::words(target, at.since);
     let mut ran = Ran::default();
     for target in &order.quick {
-        if let Some(code) = ran.run(t, at, target) {
+        let came = timed(t, at.tree, &words(target), at.attempt);
+        if let Some(code) = ran.keep(target, came) {
             line(
                 t.common,
                 "failed",
@@ -110,8 +110,10 @@ pub(super) fn checks(t: &Tier, at: &At) -> Result<Ran, String> {
         return Ok(ran);
     }
     let run = || {
-        for target in &order.slow {
-            ran.run(t, at, target);
+        let slow: Vec<String> = order.slow.iter().map(words).collect();
+        let came = together::run(t, at.tree, &slow, at.attempt);
+        for (target, came) in order.slow.iter().zip(came) {
+            ran.keep(target, came);
         }
         (now_stamp(SystemTime::now()), (t.now)())
     };

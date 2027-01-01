@@ -7,7 +7,7 @@ The correctness tier: a snapshot of `staging` checked, and `develop` moved to it
 |---|---|---|
 | `lane_tier` | `develop` does not move, or a red promotion waits for its builder | `Cargo.toml` |
 |  | `snapshot.rs`: the step, from the snapshot to the move; `snapshot/first.rs` a blocking hand-in put first; `rest.rs` a poll skipped where nothing moved |  |
-|  | `snapshot/order.rs`: which checks go first, and which can compile; `early.rs` a quick one's failure told, and the run it ends; `questions.rs` what the runner asks before any check |  |
+|  | `snapshot/order.rs`: which checks go first, and which can compile; `together.rs` those started at once; `early.rs` a quick one's failure told, and the run it ends; `questions.rs` what the runner asks before any check |  |
 |  | `develop_fix.rs`: `make develop-fix`, a fix of what stops promotion put onto `develop` at once; `develop_fix/stopped.rs`: what the log must show first; `snapshot/skipped.rs`: the check it skipped, run after |  |
 |  | `promotion_fix.rs`: `make promotion-fix`, a red promotion mended whole in one tree, checked there and put onto `develop` |  |
 |  | `promotion_fix/staging.rs`: the last step of `make promotion-fix`, `develop` taken back into `staging` and its conflict left to the builder |  |

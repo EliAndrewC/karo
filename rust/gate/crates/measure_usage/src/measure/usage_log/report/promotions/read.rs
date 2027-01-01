@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::super::super::super::events::ts;
 use super::super::super::phases::{each, TAIL};
@@ -82,18 +82,33 @@ pub fn texts(v: &Value) -> Vec<String> {
     v.as_array().into_iter().flatten().map(text).collect()
 }
 
-// A `run` line of the promotion taken at `from`, written at `at`. It holds how long each check took and not when: they ran one after another. The
+// The checks `beside` each other as one; none where there is none.
+fn at_once(beside: &[&Value]) -> Option<Value> {
+    let mut names: Vec<String> = beside.iter().map(|c| text(&c["target"])).collect();
+    names.sort();
+    let minutes = beside.iter().filter_map(|c| c["minutes"].as_f64());
+    let red = beside.iter().filter_map(|c| c["code"].as_i64());
+    let code = red.fold(0, |all, c| if all == 0 { c } else { all });
+    (!names.is_empty()).then(|| json!({"target": names.join(" and "), "minutes": minutes.fold(0.0, f64::max), "code": code}))
+}
+
+// A `run` line of the promotion taken at `from`, written at `at`. It holds how long each check took and not when: they ran one after another, but
+// for those marked `together`, which began at once: these are one check here, named by all of them and as long as the longest. The
 // runner's line says how long after the promotion was taken the first began; a repair's was written as the last ended.
 fn run(r: &Value, (from, at): (Option<f64>, f64)) -> Run {
+    let each = r["checks"].as_array().into_iter().flatten();
+    let (beside, mut own): (Vec<&Value>, Vec<&Value>) = each.partition(|c| c["together"] == true);
+    let one = at_once(&beside);
+    own.extend(&one);
     let took = |c: &Value| c["minutes"].as_f64().unwrap_or(0.0) * 60.0;
-    let all: f64 = r["checks"].as_array().into_iter().flatten().map(took).sum();
+    let all: f64 = own.iter().map(|c| took(c)).sum();
     let began = r["setup_minutes"]
         .as_f64()
         .zip(from)
         .map(|(m, from)| from + m * 60.0);
     let mut end = began.map_or(at, |b| at.min(b + all));
     let mut checks = Vec::new();
-    for c in r["checks"].as_array().into_iter().flatten().rev() {
+    for c in own.into_iter().rev() {
         let from = end - took(c);
         checks.push(Check {
             name: text(&c["target"]),

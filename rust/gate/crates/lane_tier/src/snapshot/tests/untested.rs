@@ -30,6 +30,7 @@ fn stepped(w: &World, run: &dyn Fn(&Path, &str) -> (i32, &'static str)) -> Vec<S
         checks: &checks,
         tree: &tree,
         make: &make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,

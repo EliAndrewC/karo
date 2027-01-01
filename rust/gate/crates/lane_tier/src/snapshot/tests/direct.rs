@@ -117,6 +117,7 @@ pub(super) fn stepped(
         checks: &checks,
         tree: &t,
         make: &m,
+        together: None,
         push,
         mirror,
         refresh: &|_: &Path| {},

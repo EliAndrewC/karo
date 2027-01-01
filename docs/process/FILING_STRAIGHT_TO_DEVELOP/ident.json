@@ -21,6 +21,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs::a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error", "why": "what stops a step before any check, not what this decision rules"},
     {"tests": "rust/gate/crates/land_filing/src/fast_track/tests.rs", "why": "a git call that fails, the direct route's tick, and how two copies of a spec file, an archive part or a list are merged on a tree, the carry's rules, which no rule of this card states"},
     {"tests": "rust/gate/crates/land_filing/src/fast_track/tests/", "why": "how two copies of a spec file, an archive part or a list are merged on a tree, the carry's rules, which no rule of this card states"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs::an_attempt_file_that_cannot_be_made_is_the_step_s_error", "why": "an attempt's file that cannot be made is the step's error, which no rule of the card states"},

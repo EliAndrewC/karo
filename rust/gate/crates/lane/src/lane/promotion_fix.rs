@@ -24,6 +24,7 @@ pub(super) fn cli(common: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String
         checks: &checks,
         tree: &no_tree,
         make: &snapshot::make_fix,
+        together: check::together(common).then_some(&snapshot::make_fix),
         push: &snapshot::direct::push,
         mirror: &snapshot::direct::mirror,
         refresh: &snapshot::tools,

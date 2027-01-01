@@ -284,6 +284,10 @@
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests.rs"
+    },
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/develop_held.rs"
     },
     {

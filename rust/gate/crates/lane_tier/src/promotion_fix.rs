@@ -35,7 +35,9 @@ use karo_text::builder_pool;
 use serde_json::{json, Value};
 
 use crate::log;
-use crate::snapshot::{after_move, chain, order, questions, timed, untested, Tier, REPORTED};
+use crate::snapshot::{
+    after_move, chain, order, questions, timed, together, untested, Tier, REPORTED,
+};
 use crate::tier::{at, line, lines};
 
 // The exit where `develop`'s merge stops in conflict, left in the tree.
@@ -260,7 +262,7 @@ fn unanswered(f: &Found, tip: Option<&str>) -> Result<(), No> {
     Err(No(2, format!("refused - nothing committed, the work left in {} uncommitted; answer it, then run it again:\n  {why}\n  {USAGE}", f.tree().display())))
 }
 
-// Step 3: every check of promotion's run in the tree, the quick ones first.
+// Step 3: every check of promotion's run in the tree, the quick ones first and the long ones at once.
 fn checked(fix: &Fix, since: Option<&str>) -> Result<Green, No> {
     let (t, tree) = (fix.t, fix.found.tree());
     let order = order::of(t, tree, t.checks);
@@ -269,8 +271,15 @@ fn checked(fix: &Fix, since: Option<&str>) -> Result<Green, No> {
         reported: Vec::new(),
     };
     let mut red = Vec::new();
-    for target in order.quick.iter().chain(&order.slow) {
-        let (exit, said) = timed(t, tree, &untested::words(target, since), &fix.attempt);
+    let words = |targets: &[String]| -> Vec<String> {
+        let each = targets.iter().map(|c| untested::words(c, since));
+        each.collect()
+    };
+    let quick = words(&order.quick);
+    let quick = quick.iter().map(|c| timed(t, tree, c, &fix.attempt));
+    let mut came: Vec<_> = quick.collect();
+    came.extend(together::run(t, tree, &words(&order.slow), &fix.attempt));
+    for (target, (exit, said)) in order.quick.iter().chain(&order.slow).zip(came) {
         green.checks.push(said);
         if exit != 0 && REPORTED.contains(&target.as_str()) {
             green.reported.push(target.clone());

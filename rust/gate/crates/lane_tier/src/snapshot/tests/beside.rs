@@ -29,6 +29,7 @@ fn poll(w: &World, during: &dyn Fn()) -> Result<bool, String> {
         checks: &checks,
         tree: &tree,
         make: &make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,

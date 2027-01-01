@@ -130,6 +130,7 @@ fn a_develop_moved_meanwhile_is_left_where_it_stands() {
         checks: &[],
         tree: &|c: &str| brought(&w.common, c),
         make: &|_: &Path, _: &str, _: &Path| 0,
+        together: None,
         push: &|_: &Path, _: &str| Ok(()),
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},

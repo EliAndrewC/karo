@@ -361,6 +361,14 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
     Ok((wait, checks))
 }
 
+// Whether promotion's checks that can compile are started together, the knob `check-tier-together`; a record that does not read is `on`, the
+// default.
+#[must_use]
+pub fn together(common: &Path) -> bool {
+    use karo_lane_facts::knobs::{clone_of, value};
+    !value(&clone_of(common), "check-tier-together").is_ok_and(|v| v == "off")
+}
+
 // `karo-gate lane --work --tier check <common>`: the tier's detached runner. It takes its lock, or leaves at once where another won
 // the race.
 #[must_use]
@@ -495,18 +503,19 @@ fn one_step(
     rest: &mut snapshot::Rest,
 ) -> Result<bool, String> {
     let tree = |commit: &str| snapshot::tree(common, commit);
-    let make = |tree: &Path, target: &str, attempt: &Path| {
-        snapshot::recorded(common, tree, target, attempt)
-    };
     let second_tree = |commit: &str| snapshot::second_tree(common, commit);
     let (wait_s, checks) = knobs(common)?;
+    let recorded = |tree: &Path, target: &str, attempt: &Path| {
+        snapshot::recorded(common, tree, target, attempt)
+    };
     let t = snapshot::Tier {
         common,
         now,
         wait_s,
         checks: &checks,
         tree: &tree,
-        make: &make,
+        make: &recorded,
+        together: together(common).then_some(&recorded),
         push: &snapshot::direct::push,
         mirror: &snapshot::direct::mirror,
         refresh: &snapshot::tools,

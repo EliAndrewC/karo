@@ -282,6 +282,7 @@ fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>)
         checks: &checks,
         tree: &t,
         make: &make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
@@ -409,6 +410,7 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
         checks: &checks,
         tree: &refused,
         make: &make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
@@ -584,6 +586,7 @@ fn tried(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> Result<bool, String>
         checks: &checks,
         tree: &t,
         make: &make,
+        together: None,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
@@ -639,6 +642,7 @@ mod ruled;
 mod skipped;
 mod taken;
 mod timed;
+mod together;
 mod untested;
 mod watched;
 mod whole;
