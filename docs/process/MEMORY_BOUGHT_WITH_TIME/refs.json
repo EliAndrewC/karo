@@ -167,6 +167,10 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "S3580"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "463 T104"
     },
     {
@@ -292,6 +296,14 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3569-settled-rows/results.md",
       "name": "S3570"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3580-kept-growth/results.md",
+      "name": "S3570"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3580-kept-growth/results.md",
+      "name": "S3580"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/looks.jsonl",

@@ -135,3 +135,15 @@
 - **Rejected**: the stores emptied between batches: a ranking is made every 30 s, so each would read and parse them all again.
 - **Measurements**: `measurements/2027-01-01/s3469-ranking-copies/results.md`.
 - **Reopens**: as S1003's: S3570's reading, or memguard ends a runner.
+
+## The runner lets go of more kinds of old line (2027-01-01, S3580)
+
+- **Weighed**: a further attempt after S3569, not enough because a case was left: several kinds of line that no runner asks for once old were not on its
+  lists, and the lines kept from before the cut still grew by 4.3 MB a day.
+- **Taken**: past the cut, green re-checks go as green runs do, `hand-in-conflict`, `priority` and `memory-refused` go whole, a hold's `builder-ended` and
+  `hand-release` go with it, and of `promoted` and `run-places` the last alone stays; `test-again` goes past eight days (`AGAIN_S`), since its writer looks back
+  seven. 94.4 MB to 86.7, and about 1.1 MB a day less growth.
+- **Rejected**: the old hand-ins, 0.69 MB a day, the largest part left: whether one is superseded or on `main` is asked of them all.
+- **Rejected**: old batches, landed lines and runs of no tier: they no longer grow.
+- **Measurements**: `measurements/2027-01-01/s3580-kept-growth/results.md`.
+- **Reopens**: S3570 reads a runner at more than 100 MB two hours after its start (a GUESS), or a reader asks a line that is gone.

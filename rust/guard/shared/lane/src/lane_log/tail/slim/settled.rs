@@ -8,6 +8,8 @@
 // - a batch's other `owed` lines: the batch ended, and nothing of the cut's days names it.
 // - a tree's `take`, `release` and `brief` lines: the tree was taken again. A hold briefed for a repair or as a build half stays whole up to
 //   the next hold's brief, as the hand-ins' kinds and a repair's last sign are read line by line; so does a brief of a task held off.
+//   The end of a hold's builder and its release by hand go with it (S3580).
+// - a line of a kind whose last one alone is asked for ([`LAST_ALONE`]): a later one of its kind (S3580).
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -20,15 +22,44 @@ const HELD_OFF: &str = "run-early";
 const OF_TASKS: [&str; 3] = ["run-dispatch", "run-ended", "run-refused"];
 // The pool's events that start a hold, and with them those that go with one.
 const HOLDS: [&str; 3] = ["take", "make", "adopt"];
-const OF_HOLDS: [&str; 5] = ["take", "make", "adopt", "release", "brief"];
+const OF_HOLDS: [&str; 7] = [
+    "take",
+    "make",
+    "adopt",
+    "release",
+    "brief",
+    "builder-ended",
+    "hand-release",
+];
+// The lane's events and moves of which a runner asks for the last alone: a promotion, and why builders' places stand empty.
+const LAST_ALONE: [&str; 2] = ["promoted", "run-places"];
 // What the lines asked of hold: the pool's that take a tree, and the lane's that name a task, a repair or a batch.
 const TAKINGS: [&str; 3] = ["\"take\"", "\"make\"", "\"adopt\""];
-const NAMED: [&str; 3] = ["\"move\"", "\"owed\"", "\"batch\""];
+const NAMED: [&str; 4] = ["\"move\"", "\"owed\"", "\"batch\"", "\"promoted\""];
 // The pool's events that nothing of a runner reads, whatever their age.
-const UNREAD: [&str; 4] = ["lane", "prewarm", "prewarm-idle", "count-refused"];
+// The reports that count them (`tier_counts`, `memheld`) read the
+// file in processes of their own.
+const UNREAD: [&str; 7] = [
+    "lane",
+    "prewarm",
+    "prewarm-idle",
+    "count-refused",
+    "hand-in-conflict",
+    "priority",
+    "memory-refused",
+];
 
 fn text<'a>(v: &'a Value, field: &str) -> &'a str {
     v[field].as_str().unwrap_or_default()
+}
+
+// Which of [`LAST_ALONE`] `v` is.
+fn last_alone(v: &Value) -> Option<&'static str> {
+    let word = match text(v, "event") {
+        "move" => text(v, "move"),
+        event => event,
+    };
+    LAST_ALONE.into_iter().find(|k| *k == word)
 }
 
 // The batch and the repair that `v` names.
@@ -50,6 +81,8 @@ pub(super) struct Settled {
     batches: HashMap<String, (String, bool)>,
     // When each tree was last taken, and the trees whose kept hold is being passed, as the log is read on.
     taken: HashMap<String, String>,
+    // When the last line of each of [`LAST_ALONE`] was written.
+    alone: HashMap<&'static str, String>,
     kept: HashSet<String>,
 }
 
@@ -72,6 +105,9 @@ impl Settled {
     // One line, every later one seen before it.
     fn see(&mut self, v: &Value) {
         let (event, utc) = (text(v, "event"), text(v, "utc"));
+        if let Some(kind) = last_alone(v) {
+            self.alone.entry(kind).or_insert_with(|| utc.to_owned());
+        }
         if HOLDS.contains(&event) && v["grown"] != true {
             let tree = text(v, "tree").to_owned();
             self.taken.entry(tree).or_insert_with(|| utc.to_owned());
@@ -104,6 +140,9 @@ impl Settled {
     // Whether `v`, a line from before the log's cut `before`, goes. Asked of the log's lines in order.
     pub(super) fn goes(&mut self, v: &Value, before: &str) -> bool {
         let (event, utc) = (text(v, "event"), text(v, "utc"));
+        if let Some(kind) = last_alone(v) {
+            return self.alone.get(kind).is_some_and(|last| utc < &**last);
+        }
         let task = text(v, "task");
         let last = self.tasks.get(task).filter(|(closed, _)| *closed);
         let last = last.filter(|_| !self.names_held_off(task));

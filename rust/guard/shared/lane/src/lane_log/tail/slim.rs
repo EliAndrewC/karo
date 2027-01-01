@@ -26,9 +26,15 @@ pub(super) const LISTS: [(&str, &str, &str); 4] = [
 // PROCESS: GUESS
 const OLD_S: f64 = 3.0 * 86_400.0;
 
+// Promotion's line of a test run again alone, and how long before the cut it must be to be old: five days, so eight before the log's last line, since the
+// writer of such a line asks whether the same test was reported in the seven before (`SOON_S` of `lane_tier`'s `snapshot/again.rs`).
+const AGAIN: &str = "test-again";
+// PROCESS: GUESS - the day past those seven
+const AGAIN_S: f64 = 5.0 * 86_400.0;
+
 // The events of promotion's tier of which an old line is left out, and those of any tier, which no reader of the kept rows asks for.
-const OF_CHECKS: [&str; 8] = [
-    "run", "snapshot", "moved", "kept", "rebuilt", "rebuild", "start", "stop",
+const OF_CHECKS: [&str; 9] = [
+    "run", "recheck", "snapshot", "moved", "kept", "rebuilt", "rebuild", "start", "stop",
 ];
 const OF_ANY: [&str; 2] = ["knob", "backup-push"];
 
@@ -54,6 +60,7 @@ pub(super) fn lists(v: &mut Value) -> Vec<(&'static str, Vec<String>)> {
 // What is left out of a kept log read from its start: the lines from before `before` that a finished check or something settled wrote.
 pub(super) struct Cut {
     before: String,
+    again_before: String,
     settled: settled::Settled,
 }
 
@@ -64,8 +71,10 @@ impl Cut {
         if !pool && !file.ends_with(karo_text::names::LANE_LOG) {
             return None;
         }
+        let before = if pool { pool_cut(file) } else { cut(file) }?;
         Some(Self {
-            before: if pool { pool_cut(file) } else { cut(file) }?,
+            again_before: margin_before(&before, AGAIN_S),
+            before,
             settled: settled::Settled::of(file, pool),
         })
     }
@@ -73,6 +82,9 @@ impl Cut {
     // Whether the log's line `v` is left out. Asked of its lines in order.
     pub(super) fn out(&mut self, v: &Value) -> bool {
         let past = v["utc"].as_str().is_some_and(|u| u < &*self.before);
+        if v["event"] == AGAIN {
+            return v["utc"].as_str().is_some_and(|u| u < &*self.again_before);
+        }
         past && (old(v, &self.before) || self.settled.goes(v, &self.before))
     }
 }
@@ -87,12 +99,12 @@ fn pool_cut(file: &Path) -> Option<String> {
     };
     let log = File::open(file).ok()?;
     karo_base::transcript::backward::lines_of(log, 1 << 16, u64::MAX, &mut look).ok()?;
-    Some(margin_before(&last?))
+    Some(margin_before(&last?, OLD_S))
 }
 
-// The time [`OLD_S`] before `utc`.
-fn margin_before(utc: &str) -> String {
-    let at = (karo_os::iso::epoch(utc) - OLD_S).max(0.0);
+// The time `seconds` before `utc`.
+fn margin_before(utc: &str, seconds: f64) -> String {
+    let at = (karo_os::iso::epoch(utc) - seconds).max(0.0);
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -124,17 +136,17 @@ fn cut(file: &Path) -> Option<String> {
     };
     let log = File::open(file).ok()?;
     karo_base::transcript::backward::lines_of(log, 1 << 16, u64::MAX, &mut look).ok()?;
-    let margin = margin_before(&last?);
+    let margin = margin_before(&last?, OLD_S);
     from.map(|f| f.min(margin))
 }
 
-// Whether `v` is a line of a finished check from before `cut`. A red run stays, and a move of `develop` that names a repair: what answers a
+// Whether `v` is a line of a finished check from before `cut`. A red run or re-check stays, and a move of `develop` that names a repair: what answers a
 // repair is read from them for as long as it is open.
 fn old(v: &Value, cut: &str) -> bool {
     let event = v["event"].as_str().unwrap_or_default();
     let of_checks = v["tier"] == "check"
         && OF_CHECKS.contains(&event)
-        && (event != "run" || v["code"] == 0)
+        && (!["run", "recheck"].contains(&event) || v["code"] == 0)
         && v["repair"].is_null();
     (of_checks || OF_ANY.contains(&event)) && v["utc"].as_str().is_some_and(|u| u < cut)
 }

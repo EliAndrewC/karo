@@ -173,6 +173,44 @@ fn a_hold_goes_once_its_tree_is_taken_again() {
     assert_eq!(pool(&hold("1 T2"), &[grown], &[]), hold("1 T2"));
 }
 
+// Would catch: the end of a hold's builder or its release by hand kept after the tree is taken again, or gone while the hold or a repair's stands.
+#[test]
+fn a_builders_end_goes_with_its_hold() {
+    let hold = [
+        of("take", "1 T1"),
+        of("brief", "1 T1"),
+        of("builder-ended", "1 T1"),
+        of("hand-release", "1 T1"),
+    ];
+    assert_eq!(pool(&hold, &[of("take", "1 T2")], &[]), [Value::Null; 0]);
+    assert_eq!(pool(&hold, &[json!({"event": "pin"})], &[]), hold);
+    let mut repair = hold.clone();
+    repair[1]["repair"] = json!("r1");
+    assert_eq!(pool(&repair, &[of("take", "1 T2")], &[]), repair[1..]);
+}
+
+// Would catch: every promotion and every word of empty places kept for good, or the last of either gone, which a runner asks for.
+#[test]
+fn the_last_of_a_kind_stays() {
+    let promoted = |id: &str| json!({"event": "promoted", "tier": "check", "id": id});
+    let places = |n: u32| json!({"event": "move", "move": "run-places", "empty": n});
+    let old = [
+        promoted("check-1"),
+        places(1),
+        places(2),
+        promoted("check-2"),
+    ];
+    assert_eq!(lane(&old, &[]), old[2..]);
+    assert_eq!(lane(&old, &[places(3)]), old[3..]);
+}
+
+// Would catch: the events that only reports count kept in a runner's rows.
+#[test]
+fn what_only_reports_read_goes() {
+    let old = ["hand-in-conflict", "priority", "memory-refused"].map(|e| of(e, "1 T1"));
+    assert_eq!(pool(&old, &[of("pin", "")], &[]), [Value::Null; 0]);
+}
+
 // Would catch: a repair's or a build half's brief gone, or the lines that end its hold, so that a later hand-in reads as its; and a brief gone
 // of a task held off.
 #[test]

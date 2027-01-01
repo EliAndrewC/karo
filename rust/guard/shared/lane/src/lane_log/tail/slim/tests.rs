@@ -53,14 +53,16 @@ fn a_list_of_more_than_words_stays() {
 }
 
 // Would catch: a runner's rows holding every finished check of the log's history, or lacking a red run, a repair's move, a hand-in's
-// line or a recent check's; and a process that keeps no log given fewer lines than the log has.
+// line, a recent check's or a test reported again in the last week; and a process that keeps no log given fewer lines than the log has.
 #[test]
 fn a_runner_leaves_out_the_old_lines_of_finished_checks() {
     let stays = [
         check(1, "run", &json!({"code": 2})),
+        check(1, "recheck", &json!({"code": 2})),
         check(1, "moved", &json!({"repair": "r1"})),
         check(1, "owed", &json!({})),
         json!({"utc": "2026-12-01T00:00:00Z", "event": "start"}),
+        check(14, "test-again", &json!({})),
         check(20, "snapshot", &json!({})),
         check(20, "run", &json!({"code": 0})),
         check(20, "moved", &json!({})),
@@ -68,6 +70,8 @@ fn a_runner_leaves_out_the_old_lines_of_finished_checks() {
     ];
     let mut lines = vec![
         check(1, "run", &json!({"code": 0})),
+        check(1, "recheck", &json!({"code": 0})),
+        check(12, "test-again", &json!({})),
         check(1, "snapshot", &json!({})),
         check(1, "moved", &json!({})),
         json!({"utc": "2026-12-01T00:00:00Z", "event": "knob"}),
