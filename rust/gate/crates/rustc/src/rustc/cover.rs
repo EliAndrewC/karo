@@ -8,11 +8,12 @@ use std::sync::LazyLock;
 use std::time::Instant;
 
 use fancy_regex::Regex;
+use karo_gate_comments::unreached;
 
 use super::kept::{Covered, Kept};
 use super::{
-    alive, crates, family, lcov_missed, leak_checked, own, re, run_in, run_seen, shown, stale,
-    tests_tmp, Ran, World,
+    alive, crates, family, lcov_missed, lcov_read, leak_checked, own, re, run_in, run_seen, shown,
+    stale, tests_tmp, Ran, World,
 };
 
 mod past;
@@ -434,6 +435,7 @@ pub(super) fn covered_each(
                 }
                 if let Some(missed) = covered.red(world) {
                     let why = format!("rust-checks: cover of {} is still red - the same test binary and inputs left these lines unreached, so no test runs (KARO_RUST_FRESH=1 runs them)\n", tag(&manifest));
+                    let why = why + &told(&missed, "");
                     skipped.insert(manifest, (missed, why));
                     continue;
                 }
@@ -584,16 +586,35 @@ fn missed(
         let names = (&*tag(manifest), &*shown(world, manifest));
         let mut why = red::said(step, names, done, &kept);
         if let Some(text) = text.as_deref().filter(|_| step == Step::Tests) {
-            why.push_str(&red::unreached(&own_missed(world, manifest, text)));
+            let left = own_missed(world, manifest, text);
+            why.push_str(&red::unreached(&left));
+            why.push_str(&told(&left, text));
         }
         let nothing = BTreeMap::from([(parent.display().to_string(), vec![0])]);
         return (nothing, why);
     };
     red::keep(&kept, None);
-    (
-        own_missed(world, manifest, text),
-        alive::slow_lines(&done.stderr),
-    )
+    let left = own_missed(world, manifest, text);
+    let why = alive::slow_lines(&done.stderr) + &told(&left, text);
+    (left, why)
+}
+
+// What stands at each of `missed`'s lines, by file; the report `text`, empty where there is none, tells a closure never called.
+pub(super) fn told(missed: &Missed, text: &str) -> String {
+    let never = lcov_read(text).1;
+    let mut out = String::new();
+    for (path, lines) in missed {
+        let Ok(src) = std::fs::read_to_string(path) else {
+            continue;
+        };
+        let none = std::collections::BTreeSet::new();
+        let at = never.get(path).unwrap_or(&none);
+        let entries = unreached::annotate(&src, lines, at);
+        if !entries.is_empty() {
+            let _ = write!(out, "{}{path}\n{entries}", unreached::MARK);
+        }
+    }
+    out
 }
 
 // The lines of the report `text` that no test reaches in the crate's own files.

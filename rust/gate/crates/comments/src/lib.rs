@@ -5,6 +5,7 @@
 pub mod comment_form;
 pub mod ident_scope;
 pub mod test_files;
+pub mod unreached;
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]

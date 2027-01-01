@@ -164,6 +164,11 @@ fn own(words: &[&str]) -> Vec<String> {
 // closure never called counts though its line runs, as it does in llvm-cov's own `--fail-under-lines` summary. A generic function
 // is listed only where no build of it ran (`names.rs`).
 fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
+    lcov_read(text).0
+}
+
+// [`lcov_missed`], and each file's lines that ran themselves while a closure or function opening on them was never called.
+fn lcov_read(text: &str) -> (cover::Missed, BTreeMap<String, BTreeSet<u32>>) {
     let mut lines: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
     let mut calls: BTreeMap<(String, u32, String), u64> = BTreeMap::new();
     let mut path = String::new();
@@ -190,15 +195,17 @@ fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
             }
         }
     }
+    let mut never: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
     for ((p, at, _), n) in &calls {
-        if *n == 0 {
-            lines.entry(p.clone()).or_default().insert(*at);
+        if *n == 0 && lines.entry(p.clone()).or_default().insert(*at) {
+            never.entry(p.clone()).or_default().insert(*at);
         }
     }
-    lines
+    let lines = lines
         .into_iter()
         .map(|(p, v)| (p, v.into_iter().collect()))
-        .collect()
+        .collect();
+    (lines, never)
 }
 
 fn tail(text: &str) -> &str {

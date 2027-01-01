@@ -722,3 +722,21 @@ fn unreached_lines_stand_red_until_the_binary_moves() {
 fn write_lcov_clean(world: &World) {
     std::fs::write(world.target.join("lcov"), "").unwrap();
 }
+
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+// Catches a red that names numbers alone, or calls a closure never called a line not run.
+#[test]
+fn a_red_says_what_stands_at_each_line_and_which_closure_was_never_called() {
+    let dir = scratch("cover-told");
+    let file = dir.join("a.rs");
+    std::fs::write(&file, "fn f() {\n    v.map(|x| x);\n    left();\n}\n").unwrap();
+    let path = file.display().to_string();
+    let report =
+        format!("SF:{path}\nFN:2,closure\nFNDA:0,closure\nDA:2,1\nDA:3,0\nend_of_record\n");
+    let missed = std::collections::BTreeMap::from([(path.clone(), vec![2, 3])]);
+    let got = super::super::cover::told(&missed, &report);
+    assert_eq!(
+        got,
+        format!("  ~ {path}\n  ~ in f:\n  ~ 2 [closure never called] v.map(|x| x);\n  ~ 3 [not run] left();\n")
+    );
+}

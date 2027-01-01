@@ -46,6 +46,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.documents_tell_floor"
     },
     {
+      "file": "rust/gate/crates/comments/src/unreached.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named"
     },
@@ -132,6 +136,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/coverage_list.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/tree/src/stamp.rs",
@@ -238,6 +246,8 @@
     "rust/gate/crates/checks/src/checks/coverage_marks.rs",
     "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
     "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
+    "rust/gate/crates/comments/src/unreached.rs",
+    "rust/gate/crates/comments/src/unreached/tests.rs",
     "rust/gate/crates/core/src/program/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
@@ -277,6 +287,8 @@
     "rust/gate/crates/rustc_base/src/tests.rs",
     "rust/gate/crates/rustc_base/src/tests/reads.rs",
     "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/coverage_list.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/coverage_list.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
     "rust/gate/crates/tree/src/stamp.rs",
@@ -414,6 +426,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T27"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T28"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -1052,6 +1068,10 @@
       "name": "538 T27"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T28"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -1114,6 +1134,18 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t27-runs/results.md",
       "name": "538 T27"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t28-list/results.md",
+      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/still-owed/owed.txt"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t28-list/results.md",
+      "name": "538 T03"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t28-list/results.md",
+      "name": "538 T28"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/s1066-uncounted/results.md",
@@ -1350,6 +1382,14 @@
       "rule": "COVERAGE_FLOOR_FULL.documents_tell_floor"
     },
     {
+      "file": "rust/gate/crates/comments/src/unreached.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/unreached/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/core/src/program/tests.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -1466,6 +1506,10 @@
       "rule": "COVERAGE_FLOOR_FULL.cut_profile_rerun"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/cover/tries.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -1532,6 +1576,14 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/coverage_list.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/coverage_list.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",

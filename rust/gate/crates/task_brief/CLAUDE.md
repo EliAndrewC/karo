@@ -21,7 +21,7 @@ In `src/builder_brief/`:
 - What refuses a brief: `departure.rs` (not the policy's pick), `built.rs` (its line names evidence it is built), `waits.rs` (ticked, unlined or
   not yet on `develop`), `alive.rs` (its tree's builder still at work).
 - `offered.rs`: which of the ranking a brief would take. The brief, `make builder-next` and the lane's watchdog share it.
-- The block's lines: `checks_line.rs`, `tools.rs` (a measurement's), `procedure.rs` (a task's `[procedure: ...]`, its three
+- The block's lines: `coverage_list.rs` (a coverage task's unreached lines, carried to today), `checks_line.rs`, `tools.rs` (a measurement's), `procedure.rs` (a task's `[procedure: ...]`, its three
   parts), `handoffs.rs`, `arbiter.rs` (a ruling's tooling fix).
 - A lane repair: `repair_of.rs`, `by_repair.rs`, `repair_lines.rs`, `traced.rs`.
 

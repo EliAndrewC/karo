@@ -401,7 +401,7 @@ fn what_one_pass_fixes_is_a_file_no_test_reaches_a_lint_and_a_format() {
         phase("cover-run", 1, a, b, "/lane", &["rust/x"]),
         phase("test", 101, a, b, "/lane", &["rust/format"]),
     ];
-    let out = "rust/x/a.rs - lines no test reaches: 3\nHOOK TESTS FAILED: agent-model-hooks.sh\nEvery refusal:\n  T1: tick: refused\n";
+    let out = "rust/x/a.rs - lines no test reaches: 3\n  ~ 7 [not run] \"b.rs - lines no test reaches: 9\"\nHOOK TESTS FAILED: agent-model-hooks.sh\nEvery refusal:\n  T1: tick: refused\n";
     let r = reds(&events, SPAN, &at("/lane"), out);
     let got: Vec<(&str, bool)> = r.iter().map(|x| (x.unit.as_str(), x.one_pass())).collect();
     assert_eq!(

@@ -43,7 +43,7 @@ use crate::tasks_of::feature_dir;
 const RULES: &str = "karo-task-rules";
 
 // `git -C tree <args>`'s output, "" where it fails: what did not stand at a commit is no text there.
-fn git(tree: &Path, args: &[&str]) -> String {
+pub(super) fn git(tree: &Path, args: &[&str]) -> String {
     let (ok, out) = crate::git(tree, args);
     let out = if ok == Some(0) { out } else { Vec::new() };
     String::from_utf8_lossy(&out).into_owned()

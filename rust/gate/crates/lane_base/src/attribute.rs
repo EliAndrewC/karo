@@ -569,6 +569,10 @@ fn stamp_units(text: &str, add: &mut impl FnMut(Red)) {
 // The units that one line of the output names by itself: a file with lines no test reaches, a failing test's file, a guard
 // message, a red suite.
 fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red)) {
+    // an annotation of unreached lines quotes code, which may hold any unit's words (`karo_gate_comments::unreached`)
+    if line.trim_start().starts_with("~ ") {
+        return;
+    }
     if let Some((path, _)) = line.split_once(UNREACHED) {
         let file = under(path.trim(), roots);
         add(Red {

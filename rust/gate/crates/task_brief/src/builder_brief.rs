@@ -433,6 +433,9 @@ fn block(
     }
     // a measurement starts from the measure subcommands and the earlier records' scripts for its question
     out.push_str(tools);
+    if a.kind != "measurement" && fixing.is_none() {
+        out.push_str(&coverage_list::line(tree, common, key, a.task));
+    }
     // The SHAPE line is the criterion a builder picks its work's shape by, not a rule: without it a builder may run its checks
     // after each of many like edits, several times the cost of one batched run. A measurement changes no source, and a repair's
     // shape is its REPAIR line's, so neither has one. In its place:
@@ -912,6 +915,7 @@ mod arbiter;
 mod by_repair;
 // the first tier's CHECKS line
 mod checks_line;
+mod coverage_list;
 // the build half's handoff, a conversion's source notes and what an earlier builder left
 mod handoffs;
 // the work a brief will take, the offer's and the departure test's one reading

@@ -141,3 +141,15 @@
 - **Rejected**: saying so and running: the words were already there, and trial 3's builder had read them.
 - **Measurements**: `measurements/2027-01-01/538-t27-runs/results.md`.
 - **Reopens**: a piece of coverage work takes more than 5 coverage runs, or a refusal is escaped for a run that told something new.
+
+## A coverage task's brief and a red tell each unreached line with its code, its function and what did not run (2027-01-01, F538.T28, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T26 and F538.T27, not enough because left by plan (a step of a job cut into steps): the page told
+  how to find moved numbers by hand, and the run after it still renewed them. **The cause**: a list holds numbers alone, of an older commit.
+- **Taken**: `karo_gate_comments::unreached` annotates the lines. A red says them under `  ~ ` lines, which the lane reads no unit from, and
+  tells a closure never called from llvm-cov's report. A `coverage: yes` task's brief carries its list by `git diff` from the commit the
+  list says it was read at (a file the list's own commit mended: from that commit) and names the file.
+- **Rejected**: a coverage run by the runner before each brief: minutes for each, where a diff takes none to speak of.
+- **Rejected**: the lines in the brief's block: it is held near 2,000 characters.
+- **Measurements**: `measurements/2027-01-01/538-t28-list/results.md`.
+- **Reopens**: a coverage piece whose first coverage run only renews its numbers, or a listed line whose code is not what was unreached.

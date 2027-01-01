@@ -616,6 +616,7 @@ mod arbiter;
 // a task whose line names its standing evidence of being built
 mod built;
 mod cap;
+mod coverage_list;
 mod crate_checks;
 mod departs;
 mod develop;

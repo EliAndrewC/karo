@@ -120,13 +120,15 @@ mod e2e {
             format!("rust test --cover-next {crates}"),
             format!("rust cover {crates}"),
         ];
-        // every step green: each once, in order
-        assert_eq!(checks(root, ""), (Some(0), all.to_vec()));
+        // every step green: each once, in order, then the question the coverage step ends on
+        let mut covered = all.to_vec();
+        covered.push(format!("check process-idents --ahead {}", root.display()));
+        assert_eq!(checks(root, ""), (Some(0), covered.clone()));
         // a lint or format red the fixes leave: no test or coverage run
         assert_eq!(checks(root, "lint"), (Some(2), all[..2].to_vec()));
-        // a test red: no coverage build
-        assert_eq!(checks(root, "test"), (Some(2), all[..3].to_vec()));
-        assert_eq!(checks(root, "rust cover"), (Some(2), all.to_vec()));
+        // a test red: the coverage run all the same, which tells the unreached lines beside the failing tests
+        assert_eq!(checks(root, "test"), (Some(2), covered.clone()));
+        assert_eq!(checks(root, "rust cover"), (Some(2), covered));
         // a function still too long: nothing compiled
         // Asserts FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender.
         assert_eq!(checks(root, "fn-length"), (Some(2), all[..1].to_vec()));

@@ -21,7 +21,8 @@ FIX-UPS ALREADY ON STAGING FIRST (477 T599): a `HEAD START` line naming a fix-up
 `staging` and your batch lacks is taken first (`git cherry-pick -n`), then the red is run again BEFORE you fix anything: fix only what
 still stands.
 
-COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log). Read
+COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log), and
+a coverage run says under its `  ~ ` lines what stands at each: its function, its code, a closure or a line not run. Read
 `docs/process/filling-coverage.md` and work by it: it says how the tests are written and in what order the commands run.
 
 That hand-in tests nothing (516 T01): it confirms the green your `make crate-checks` kept over the crates your code changed, and asks
