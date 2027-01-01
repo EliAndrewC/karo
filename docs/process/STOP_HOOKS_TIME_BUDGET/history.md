@@ -106,3 +106,12 @@
 - **Rejected**: the GM's one second as the bar of a `Stop` here: it is their limit under `stop_under_a_second` and stays there, unchanged.
 - **Measurements**: `measurements/2027-01-01/s3470-own-times/results.md`: 8 filings in three days, one of them a prompt's, where 3 s gives 6.
 - **Reopens**: more than 6 slow hooks filed in a day, or a hook the GM calls slow that was past its bar and not filed.
+
+## No share of kept starts is printed where no start was recorded in the two hours (2027-01-01, S3593, `other_hook_asked_why`)
+
+- **Weighed**: a further attempt after S2376, not enough because a case was left: `kept-share.sh` had no bound where the log had not grown.
+  **The cause**: the share is inferred from a file that the guard rewrites only as `task-starts.jsonl` grows, and none had since 2026-12-26.
+- **Taken**: `kept-share.sh` prints `KEPT not read` with the last start's time. Under `other_hook_asked_why`, with no rule changed.
+- **Rejected**: the figure and `own_starts.rs` removed: `make task-start` still writes starts for feature work, and the kept rows still save a read.
+- **Rejected**: starts recorded again for headless builders here: many readers, each with its own answer, filed as S3719.
+- **Reopens**: a share printed while the log did not grow in the window, or S3719 ending starts altogether, which takes the figure out.

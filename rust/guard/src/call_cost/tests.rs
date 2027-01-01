@@ -72,6 +72,11 @@ fn the_kept_share_reads_what_the_guards_write() {
     let said = printed(&mut script(text, &clone));
     assert!(said.contains(" of 1 calls answered"), "{said}");
     assert!(said.contains("last written 20"), "{said}");
+    // three hours on, with no start recorded since: the same kept file is no evidence, and no share is printed (S3593)
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(3 * 3600);
+    let later = later.duration_since(std::time::UNIX_EPOCH).unwrap();
+    let said = printed(script(text, &clone).env("NOW", later.as_secs().to_string()));
+    assert!(said.starts_with("KEPT not read: no task start"), "{said}");
 }
 
 // Would catch the count of instructions asked of a guard under a name that develop's tools do not keep, or one left to write in the

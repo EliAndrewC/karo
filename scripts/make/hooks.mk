@@ -54,7 +54,7 @@ context-ok:     ## [project] let one builder past the context cap for an hour, a
 
 # PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
 # PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said
-call-cost:      ## [project] what the shipped guard spends on one ordinary tool call, in millions of instructions, counted by callgrind so that load does not move it; and KEPT, the share of the last two hours' calls that read no task start again (S2299)   [GUARD=<another built guard>]
+call-cost:      ## [project] what the shipped guard spends on one ordinary tool call, in millions of instructions, counted by callgrind so that load does not move it; and KEPT, the share of the last two hours' calls that read no task start again (S2299), not read where none was recorded in them   [GUARD=<another built guard>]
 	@d="$$(git rev-parse --show-toplevel)/docs/process/STOP_HOOKS_TIME_BUDGET/measurements"; bash "$$d/kept-share.sh" && bash "$$d/call-instructions.sh" $(GUARD)
 
 guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY-MM-DD EVENT=blocked|rewrote|escaped|reminded|passed FULL=1; COUNT=<rule> [OF=<rule>] only counts a rule's, for each 100 of another's
