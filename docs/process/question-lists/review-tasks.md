@@ -7,7 +7,7 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
 
 The report is the text of `make ttt` with `FULL=1`, then THE FIGURES WITH A LIMIT, by `make pace JUDGE=review-tasks`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
-the page has under `tasks`. Then answer these nine, each with the number it rests on, or the step.
+the page has under `tasks`. Then answer these ten, each with the number it rests on, or the step.
 
 - **T1. Do several of the numbered lines, or of the steps that the page only names, have one thing in common?** The same step under several make goals, the same tool, the same day it began.
   - `WRONG` where three or more do and no open task is named beside them: name what they share. The one cause is worth more than the lines.
@@ -36,6 +36,11 @@ the page has under `tasks`. Then answer these nine, each with the number it rest
   say so, and name the longest row of the table of all tasks that is a wait or a compile.
   - `WRONG` where one cause left places empty for over a tenth of the minutes in all: name it, both figures and the hours it fell in, also where the report says that the log gives no reason. It was 3450 of
     8640 min on 2026-12-31, and 36 of 5939 the day after. `FINE` where the report says that the GM or the week's limit had stopped the work.
+- **T10. Has something ordinarily cheap come to use many tokens?** Tokens over turns, for each told task, and in the table of all tasks the middle of `tokens, millions` over the middle of `turns`. A turn reads again all
+  that was read before it, so a large record or a long answer shows here, however few the turns. Each row of that table is ranked by itself, so its share is a rough one.
+  - `WRONG` where a told task is over 200,000 tokens a turn, or the middle of all over 160,000: give both numbers, and the steps that read the most by their words. The told tasks had 79,000 to 213,000 in the two
+    reports kept from 2026-12-31 and 2027-01-01, and the middle 126,000 and 129,000.
+  - **From**: RN-020, S3655. Answers RN-020.
 
 **Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): crates compiled again for nothing, compiles that answered no edit, checks that came back red, turns of the model, waits
 for a command of the builder's own. Seen in passing, they are no finding.

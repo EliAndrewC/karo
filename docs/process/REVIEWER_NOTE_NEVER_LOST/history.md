@@ -141,3 +141,13 @@
 - **Rejected**: a set number of rulings a note: what is left after it would have to be dropped, though the pages that answer the rest still say so.
 - **Measurements**: `measurements/2027-01-01/s3652-who-judges/results.md`.
 - **Reopens**: of the next 20 notes sent with their record named, more than 5 `PARTIAL` for a part that record settles (a GUESS); or a mark ruled `CAPTURED` on a record's word alone that the GM finds unmet.
+
+## The six notes on what the daily review notices unasked are each answered, adopted or declined (2027-01-01, S3655, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3621 and S3637, not enough because left by plan: S3637 judged the marks and left these parts to this task. **The cause**: S3621's record was not named in the marks, so the
+  agent was not shown what it declined; and three parts had been answered by nobody.
+- **Taken**: of 13 parts, 6 answered already, 2 adopted (RN-020, question T10 of `review-tasks.md`; RN-245, on S3681), 5 declined. Each mark names the record.
+- **Taken**: the agent then ruled four `CAPTURED` and RN-070 `PARTIAL`, for a part new to it: a small change that makes a hook is not asked which decision it asks for. That is on S2250.
+- **Rejected**: asking the GM: what is declined is the session's text, and where the GM's own words ask, the part is answered or adopted.
+- **Measurements**: `measurements/2027-01-01/s3655-six-notes/results.md`.
+- **Reopens**: `note-mark-check` ruling RN-001, RN-020, RN-021 or RN-044 `PARTIAL` or `MISSED` on the same words.

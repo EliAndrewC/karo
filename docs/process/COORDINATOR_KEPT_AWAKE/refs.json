@@ -1085,8 +1085,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c4.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c7.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
-    "docs/process/PROCESS_REVIEWED_DAILY/history.md",
     "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+    "docs/process/PROCESS_REVIEWED_DAILY/history/04.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/RED_BATCH_SEARCH/history.md",
     "docs/process/RED_BATCH_SEARCH/refs.json",
@@ -3611,7 +3611,7 @@
       "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
     },
     {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/04.md",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {

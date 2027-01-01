@@ -34,6 +34,7 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s2661-missing-halves/told.txt",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3539-five-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3655-six-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
