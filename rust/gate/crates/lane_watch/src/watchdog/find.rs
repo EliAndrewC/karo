@@ -17,6 +17,7 @@
 // What `make lane-wait` writes and wakes on is no finding here: the watch steps that wait itself, and its lines are a wake of
 // kind [`LANE`].
 
+use karo_lane::session_shells;
 use std::path::{Path, PathBuf};
 
 use karo_lane::deliberate::Tier;
@@ -217,7 +218,14 @@ impl Live<'_> {
             clippy::cast_sign_loss,
             reason = "epoch seconds"
         )]
-        karo_lane::owed_due::held_open(self.common, now as u64, &|| working(self.transcript))
+        let running = karo_lane::owed_due::Running {
+            briefs: &|| working(self.transcript),
+            shells: &|| {
+                let sid = session_shells::session_of(self.transcript);
+                session_shells::shells(&session_shells::proc(), sid)
+            },
+        };
+        karo_lane::owed_due::held_open(self.common, now as u64, running)
     }
 
     // The finding of the work `picks` that a free tree is offered at `now` ([`super::pick::finding`]), the runner given `bound`

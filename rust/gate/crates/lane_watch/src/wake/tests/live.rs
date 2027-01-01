@@ -38,6 +38,7 @@ pub(super) fn run_live_at(
         offer: None,
         drained: None,
         briefs: &Vec::new,
+        shells: &Vec::new,
         promotion: None,
         quiet: None,
     };

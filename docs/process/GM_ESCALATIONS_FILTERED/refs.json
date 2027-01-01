@@ -522,10 +522,6 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/carried.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
-    },
-    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/unasked.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
@@ -556,6 +552,10 @@
     {
       "file": "rust/guard/shared/lane/src/owed_due/news.rs",
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/session_shells.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
       "file": "rust/guard/shared/lane/src/stop_pass.rs",
@@ -831,6 +831,7 @@
     "rust/guard/shared/lane/src/owed_due.rs",
     "rust/guard/shared/lane/src/owed_due/news.rs",
     "rust/guard/shared/lane/src/owed_due/tests.rs",
+    "rust/guard/shared/lane/src/session_shells.rs",
     "rust/guard/shared/lane/src/stop_pass.rs",
     "rust/guard/shared/lane_facts/src/at_work/tests.rs",
     "rust/guard/shared/lane_facts/src/shown.rs",
@@ -3215,6 +3216,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/owed_due/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/session_shells.rs",
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {

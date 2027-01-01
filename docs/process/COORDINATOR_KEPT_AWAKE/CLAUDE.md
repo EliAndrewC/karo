@@ -31,8 +31,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   job sent again in the foreground is refused too. A turn the GM opened or wrote in refuses none. No escape: the refusal says when the next is
   free; it refuses none with `run-dispatch` at `session`, where no helper starts.
 - `reminder_taken_on`: an owed item come due wakes nobody, and no Stop or prompt names it, while work that names it runs: the brief of an
-  agent of the session's, or an ask its desk has or holds, with its number (`#<id>`, `ID=<id>`), or a quiet job's script with that, or with `owed-done` and the task its words
-  open with. The work's end ends that, and so do three hours (GUESS) of its run. A `make lane-wait` run by
+  agent of the session's, or an ask its desk has or holds, with its number (`#<id>`, `ID=<id>`), or a script that a quiet job or a background shell of the session's runs, with that, or with
+  `owed-done` and the task its words open with. The work's end ends that, and so do three hours (GUESS) of its run. A `make lane-wait` run by
   hand does not see the agents.
 - `decline_said`: a runner's step that forms no batch while hand-ins wait writes why, once a state, and wakes the session once that
   state has stood 15 minutes (GUESS). No escape.

@@ -102,6 +102,7 @@ fn run_on(
         offer: None,
         drained: None,
         briefs: &Vec::new,
+        shells: &Vec::new,
         promotion: None,
         quiet: None,
     };
@@ -391,6 +392,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         offer: None,
         drained: None,
         briefs: &Vec::new,
+        shells: &Vec::new,
         promotion: None,
         quiet: None,
     };

@@ -120,13 +120,21 @@ pub fn due_open(common: &Path, now: u64) -> Vec<(usize, String)> {
 
 const PROC: &str = "/proc";
 
-// [`due_open`] less the items that work now running takes on ([`drop_worked_on`]), the session's running agents known by their `briefs`: what
+// The work of the session's that a wake reads: its running agents' `briefs` and what its own shells run
+// ([`crate::session_shells::shells`]).
+#[derive(Clone, Copy)]
+pub struct Running<'a> {
+    pub briefs: &'a dyn Fn() -> Vec<String>,
+    pub shells: &'a dyn Fn() -> Vec<String>,
+}
+
+// [`due_open`] less the items that work now running takes on ([`drop_worked_on`]): what
 // a waiting `make lane-wait` or watchdog wakes the session for.
 #[must_use]
-pub fn due_idle(common: &Path, now: u64, briefs: &dyn Fn() -> Vec<String>) -> Vec<(usize, String)> {
+pub fn due_idle(common: &Path, now: u64, running: Running) -> Vec<(usize, String)> {
     let mut out = waking(common);
     out.retain(|(_, r)| due(r, now));
-    drop_worked_on(common, &mut out, briefs);
+    drop_worked_on(common, &mut out, running);
     out.into_iter().map(|(id, r)| (id, said(id, &r))).collect()
 }
 
@@ -205,15 +213,11 @@ fn task_of(note: &str) -> Option<&str> {
 }
 
 // Leaves out of `items`, each an id and its row, those that running work takes on ([`AtWork`]), read only where there is one.
-fn drop_worked_on(
-    common: &Path,
-    items: &mut Vec<(usize, Value)>,
-    briefs: &dyn Fn() -> Vec<String>,
-) {
+fn drop_worked_on(common: &Path, items: &mut Vec<(usize, Value)>, running: Running) {
     if items.is_empty() {
         return;
     }
-    let at_work = AtWork::of(common, briefs());
+    let at_work = AtWork::of(common, (running.briefs)()).beside((running.shells)());
     items.retain(|(id, r)| !at_work.takes(*id, field(r, "note")));
 }
 
@@ -259,11 +263,7 @@ pub fn due_or_held(common: &Path, row: &Value, now: u64) -> Option<String> {
 // session on. `make lane-wait`'s own step asks the dates alone ([`due_idle`]), the condition being the watchdog's to read:
 // `make owe` waits on nothing itself. An item that running work takes on is left out ([`drop_worked_on`]).
 #[must_use]
-pub fn held_open(
-    common: &Path,
-    now: u64,
-    briefs: &dyn Fn() -> Vec<String>,
-) -> Vec<(usize, String)> {
+pub fn held_open(common: &Path, now: u64, running: Running) -> Vec<(usize, String)> {
     let mut evidence = std::collections::BTreeMap::new();
     let mut due_now: Vec<(usize, Value)> = waking(common)
         .into_iter()
@@ -272,7 +272,7 @@ pub fn held_open(
             why.map(|w| evidence.insert(*id, w)).is_some()
         })
         .collect();
-    drop_worked_on(common, &mut due_now, briefs);
+    drop_worked_on(common, &mut due_now, running);
     due_now
         .into_iter()
         .map(|(id, r)| match evidence[&id].as_str() {

@@ -144,3 +144,13 @@
 - **Rejected**: a mark of the withdrawn in the usage log: its lines up to today would stay without one. The reports that read it are S3532.
 - **Measurements**: `measurements/2027-01-01/s3485-closed-once/results.md`: 13 of 13 days counted too many, 2026-12-20 by 180 of 336.
 - **Reopens**: a day whose count is not that of the distinct tasks with a `done` line.
+
+## The wake and the prompt line read the session's own shells as work at hand, as the Stop does (2027-01-01, S3601, `reminder_taken_on`)
+
+- **Weighed**: a further attempt after S1832 and S3596, not enough because a case was left: `owed::remind` alone was given the shells, so
+  `due_idle`, `held_open`, `Reads::made` and the watchdog guard's `ended` said an item its own script was closing. Read in the code, not
+  seen happen. **The cause**: each caller of `AtWork` puts together what counts as work at hand.
+- **Taken**: one reading, `karo_lane::session_shells`; `due_idle` and `held_open` take a `Running` that each caller must fill with the
+  shells too. A shell that has run past `quiet_job::KEEPS` holds nothing, as all work on an item.
+- **Rejected**: a bound on the wake alone: the Stop's reading would differ from the wake's again, as `owed_due.rs` shows they did.
+- **Reopens**: a wake, Stop or prompt line over an item that a background shell of the session's was closing.

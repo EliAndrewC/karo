@@ -73,6 +73,7 @@ fn waiting<T>(
         offer: None,
         drained: None,
         briefs,
+        shells: &Vec::new,
         promotion: None,
         quiet: None,
     };

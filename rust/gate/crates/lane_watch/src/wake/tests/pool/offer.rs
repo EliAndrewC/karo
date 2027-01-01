@@ -50,6 +50,7 @@ fn run(
         }),
         drained: None,
         briefs: &Vec::new,
+        shells: &Vec::new,
         promotion: None,
         quiet: None,
     };

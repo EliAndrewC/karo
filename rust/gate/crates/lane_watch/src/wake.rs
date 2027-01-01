@@ -43,6 +43,7 @@ use karo_gate_core::Reply;
 use karo_lane::lane_hold::Hold;
 use karo_lane::lane_wake::{heartbeat, INFO};
 use karo_lane::owed_due;
+use karo_lane::session_shells;
 use serde_json::json;
 
 use crate::lines::{STOPPED, UNPARKED};
@@ -117,6 +118,8 @@ pub struct Wait<'a> {
     pub drained: Option<&'a dyn Fn() -> Option<String>>,
     // The briefs of the session's agents at work, whose owed items are left to them (`karo_lane::owed_due::due_idle`).
     pub briefs: &'a dyn Fn() -> Vec<String>,
+    // What the session's own shells run, whose owed items are left to them too.
+    pub shells: &'a dyn Fn() -> Vec<String>,
     // The repairs no builder holds ([`promotion`]); none in a test that does not ask it.
     pub promotion: Option<promotion::Watch<'a>>,
     // Set where the runner works a run list on its own ([`quiet::on`]): the wait then ends only for what the session owes, the list's
@@ -464,7 +467,11 @@ fn outside(
     seen: &mut offer::Seen,
     drain: &mut drained::Seen,
 ) -> Vec<String> {
-    let mut lines: Vec<String> = owed_due::due_idle(w.common, secs((w.now)()), w.briefs)
+    let running = owed_due::Running {
+        briefs: w.briefs,
+        shells: w.shells,
+    };
+    let mut lines: Vec<String> = owed_due::due_idle(w.common, secs((w.now)()), running)
         .into_iter()
         .filter(|(_, item)| owed.insert(item.clone()))
         .map(|(id, item)| due_line(id, &item))
@@ -636,6 +643,8 @@ pub fn live<R>(
     let idle_lane = || drained::idle(common, reads.pick);
     let working = || quiet::alive(common, reads.builds);
     let unvalidated = || quiet::unvalidated(common);
+    let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
+    let shells = || session_shells::shells(&session_shells::proc(), &sid);
     let w = Wait {
         common,
         poll_s,
@@ -656,6 +665,7 @@ pub fn live<R>(
         }),
         drained: Some(&idle_lane),
         briefs: reads.briefs,
+        shells: &shells,
         promotion: Some(promotion::Watch {
             unheld_s,
             unheld: reads.unheld,

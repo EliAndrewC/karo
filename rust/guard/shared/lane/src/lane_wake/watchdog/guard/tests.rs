@@ -46,6 +46,7 @@ fn guard(
         },
         active: &|| active,
         live: &|| clock.get() < till,
+        shells: &Vec::new,
     })?;
     Some((clock.get(), line))
 }
@@ -154,6 +155,10 @@ fn a_stop_on_the_gm_s_word_stands_till_the_scheduler_is_on_or_work_waits() {
     let (at, line) = guard(&common, (next, 9e9), None, QUIET).unwrap();
     assert!((at - next - 60.0).abs() < 0.1, "{at}");
     assert!(line.contains("and an owed item is due: #1 ask the GM"));
+    // but not one that a shell of the session's is closing
+    let closing = || vec!["make owed-done ID=1".to_owned()];
+    let ends = super::ended(&common, next, &closing).unwrap_or_default();
+    assert!(!ends.contains("owed item"), "{ends}");
     // the scheduler on again is said at the next look, not at the next asking of the lane
     std::fs::remove_file(common.join(crate::owed_due::FILE)).unwrap();
     stop(next + 9000.0, true);

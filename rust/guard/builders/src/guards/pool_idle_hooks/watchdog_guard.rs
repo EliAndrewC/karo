@@ -17,6 +17,7 @@ use super::common_of;
 use karo_base::state::field;
 use karo_hooks::protocol::Reply;
 use karo_lane::lane_wake::watchdog::guard;
+use karo_lane::session_shells;
 use karo_lane_facts::agent;
 use karo_lane_facts::session_proc;
 
@@ -51,6 +52,7 @@ pub fn cli(stdin: &str) -> Reply {
         sleep: &|s| std::thread::sleep(Duration::from_secs_f64(s.max(0.0))),
         active: &|| written(field(&input, "transcript_path")),
         live: &|| session.is_none_or(|pid| Path::new(proc).join(pid.to_string()).is_dir()),
+        shells: &|| session_shells::shells(Path::new(proc), field(&input, "session_id")),
     });
     said.map_or_else(
         || answer(None, ""),

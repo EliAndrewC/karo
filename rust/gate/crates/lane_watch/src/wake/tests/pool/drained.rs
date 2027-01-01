@@ -77,6 +77,7 @@ fn run(common: &Path, at_sleep: &dyn Fn(usize)) -> (Vec<String>, usize) {
         }),
         drained: Some(&idle),
         briefs: &Vec::new,
+        shells: &Vec::new,
         promotion: None,
         quiet: None,
     };

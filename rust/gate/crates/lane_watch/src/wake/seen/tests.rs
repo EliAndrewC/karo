@@ -223,6 +223,7 @@ fn a_poll_on_a_long_log_reads_what_was_added_and_keeps_little() {
         offer: None,
         drained: None,
         briefs: &Vec::new,
+        shells: &Vec::new,
         promotion: None,
         quiet: None,
     };

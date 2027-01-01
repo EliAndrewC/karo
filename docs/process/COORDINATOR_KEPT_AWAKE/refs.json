@@ -811,6 +811,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.reminder_taken_on`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`"
     },
     {
@@ -880,6 +884,10 @@
     {
       "file": "rust/guard/shared/lane/src/respawn.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/session_shells.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.reminder_taken_on`"
     },
     {
       "file": "rust/guard/shared/lane/src/stop_pass.rs",
@@ -1297,6 +1305,8 @@
     "rust/guard/shared/lane/src/quiet_job/untold/tests.rs",
     "rust/guard/shared/lane/src/respawn.rs",
     "rust/guard/shared/lane/src/respawn/tests.rs",
+    "rust/guard/shared/lane/src/session_shells.rs",
+    "rust/guard/shared/lane/src/session_shells/tests.rs",
     "rust/guard/shared/lane/src/stop_pass.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
@@ -1346,6 +1356,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1817"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1832"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1454,6 +1468,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3532"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3596"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3601"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2590,6 +2612,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S3522"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3601"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md",
@@ -4559,6 +4585,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.reminder_taken_on"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_guarded"
     },
     {
@@ -4656,6 +4686,14 @@
     {
       "file": "rust/guard/shared/lane/src/respawn/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.restart_on_update"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/session_shells.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.reminder_taken_on"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/session_shells/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.reminder_taken_on"
     },
     {
       "file": "rust/guard/shared/lane/src/stop_pass.rs",

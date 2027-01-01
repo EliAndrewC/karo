@@ -26,7 +26,7 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
   list. It passes where a background job or agent, a hand session it started or a task filed that turn carries the work. Already done:
   `make stop-pass RULE=owed WHY=`, the reason under 100 characters (GUESS). An item past its date holds one Stop, an hour (GUESS) or more after it was written, and another only once its words or
   time change; every prompt's lines name it, however many are due, until `make owed-done ID=`; no escape. None is held while an agent, a
-  quiet job or a shell of the session's that names or closes it runs. A filing put off is held too: file it in that turn, since `make owe` refuses it
+  quiet job or a shell of the session's that names or closes it runs (three hours at most, GUESS). A filing put off is held too: file it in that turn, since `make owe` refuses it
   (`COORDINATOR_KEPT_AWAKE.wait_for_conditions`).
 - `gm_news_kept`: a helper's `GM:` line (`COORDINATOR_KEPT_AWAKE.desk_answers_first`) is written on the owed list by the runner and wakes nobody;
   `GM NOW:`, for work that stands still, is written there and then wakes the session. News on a matter already there, by half (GUESS) of the

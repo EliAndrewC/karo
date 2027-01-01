@@ -75,7 +75,7 @@ fn the_held_items_by_date_or_by_a_condition_that_holds() {
         (1, "#1 a (when: 1970-01-01T00:10)".to_owned()),
         (2, b.to_owned()),
     ];
-    assert_eq!(super::held_open(t.path(), 600, &Vec::new), want);
+    assert_eq!(super::held_open(t.path(), 600, with(&Vec::new)), want);
     // the lane-wait's own step asks the dates alone
     assert_eq!(due_open(t.path(), 600), want[..1]);
 }
@@ -131,10 +131,10 @@ fn an_agent_s_item_waits_for_it() {
     std::fs::write(t.path().join(FILE), [row("a"), row("b")].join("\n") + "\n").unwrap();
     let briefs = || vec!["(#1) gather".to_owned()];
     let left = vec![(2, "#2 b (when: 1970-01-01T00:10)".to_owned())];
-    assert_eq!(super::held_open(t.path(), 700, &briefs), left);
-    assert_eq!(super::due_idle(t.path(), 700, &briefs), left);
+    assert_eq!(super::held_open(t.path(), 700, with(&briefs)), left);
+    assert_eq!(super::due_idle(t.path(), 700, with(&briefs)), left);
     assert_eq!(due_open(t.path(), 700).len(), 2);
-    assert!(super::due_idle(t.path(), 1, &|| unreachable!()).is_empty());
+    assert!(super::due_idle(t.path(), 1, with(&|| unreachable!())).is_empty());
 }
 
 // Would catch an item said to the session while a helper of its desk works on it or it waits there for one, as #587 was on 2026-12-26: three
@@ -147,7 +147,7 @@ fn an_item_on_the_desk_is_not_said_to_the_session() {
     std::fs::write(t.path().join(FILE), row + "\n").unwrap();
     let desk = karo_text::names::lane_dir(t.path()).join(super::DESK);
     std::fs::create_dir_all(&desk).unwrap();
-    let said = || super::held_open(t.path(), 700, &Vec::new).len();
+    let said = || super::held_open(t.path(), 700, with(&Vec::new)).len();
     for (file, text, left) in [
         ("1.run", r#"{"pid": 7, "asks": "owed: #1 a is due"}"#, 0),
         ("1.ask", "owed: #1 a is due", 0),
@@ -183,8 +183,8 @@ fn news_for_the_gm_stands_on_the_list_once_and_wakes_nobody_again() {
     let want = json!({"utc": "1970-01-01T00:01:40Z", "at": 100, "note": "news for the GM: it is live", "when": "1970-01-01T00:01:40Z", "state": "open", "reminded": 0, "gm": "it is live"});
     assert!(first == want && due(&first, 100));
     assert!(due_open(&d, 9_999).is_empty());
-    assert!(due_idle(&d, 9_999, &Vec::new).is_empty());
-    assert!(held_open(&d, 9_999, &Vec::new).is_empty());
+    assert!(due_idle(&d, 9_999, with(&Vec::new)).is_empty());
+    assert!(held_open(&d, 9_999, with(&Vec::new)).is_empty());
     let nowhere = d.join("none");
     assert!(news::keep(&nowhere, 1, "x", true)
         .unwrap_err()
@@ -281,8 +281,8 @@ fn an_item_that_waits_on_main_is_listed_with_its_reason_wherever_it_wakes() {
     let want = "#1 a (when: 1970-01-01T00:10; waits on main: the push is awaited)";
     let want = vec![(1, want.to_owned())];
     assert_eq!(due_open(t.path(), 600), want);
-    assert_eq!(due_idle(t.path(), 600, &Vec::new), want);
-    assert_eq!(held_open(t.path(), 600, &Vec::new), want);
+    assert_eq!(due_idle(t.path(), 600, with(&Vec::new)), want);
+    assert_eq!(held_open(t.path(), 600, with(&Vec::new)), want);
 }
 
 // Would catch an item held at every turn's end, one held before the hash was kept held once more, or a new word or time passed over.
@@ -303,4 +303,30 @@ fn an_item_is_held_once_till_its_words_or_time_change() {
     assert!(held_already(
         &json!({"note": "a", "when": "x", "reminded": 5})
     ));
+}
+
+// The wake's reading with `briefs` and no shells.
+fn with(briefs: &dyn Fn() -> Vec<String>) -> super::Running<'_> {
+    super::Running {
+        briefs,
+        shells: &Vec::new,
+    }
+}
+
+// Would catch a wake, by either reader, over an item that a script of the session's own shells is closing.
+// Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
+#[test]
+fn an_item_a_shell_of_the_sessions_closes_is_not_said() {
+    let t = TempDir::new("owed-due-shell");
+    let row = json!({"note": "a", "when": "1970-01-01T00:10", "state": "open"}).to_string();
+    std::fs::write(t.path().join(FILE), row + "\n").unwrap();
+    for (script, left) in [("make owed-done ID=1", 0), ("make owed-done ID=12", 1)] {
+        let shells = || vec![script.to_owned()];
+        let running = || super::Running {
+            briefs: &Vec::new,
+            shells: &shells,
+        };
+        assert_eq!(super::due_idle(t.path(), 700, running()).len(), left);
+        assert_eq!(super::held_open(t.path(), 700, running()).len(), left);
+    }
 }

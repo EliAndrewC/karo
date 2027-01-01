@@ -9,7 +9,7 @@
 // `super::promises`), since each answers one line and not every line. An escape written into each message instead said nothing: on
 // 2026-12-24 all 620 final messages counted carried it, and 24 deferred anything.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde_json::Value;
 
@@ -17,16 +17,8 @@ use super::underway::watches;
 use karo_base::make;
 use karo_base::state::field;
 use karo_hooks::protocol::Event;
-
-// The variable a session's processes carry its id in.
-const SESSION: &str = "CLAUDE_CODE_SESSION_ID";
-
-// Where the processes are read: a test's own table, else `/proc`.
-pub(super) fn proc() -> PathBuf {
-    PathBuf::from(
-        karo_text::env::opt(karo_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned()),
-    )
-}
+use karo_lane::session_shells::{commands, of_session, program};
+pub(super) use karo_lane::session_shells::{proc, shells};
 
 // What of the session's runs will take its work up again, in a few words for the log; none where nothing does.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
@@ -44,53 +36,6 @@ pub(super) fn by(event: &Event) -> Option<String> {
     }
     let sid = field(&event.input, "session_id");
     hand_session(&proc(), sid).map(|pid| format!("hand session, pid {pid}"))
-}
-
-// The files of each process under `proc`: its directory, and its command line's words.
-fn commands(proc: &Path) -> impl Iterator<Item = (PathBuf, Vec<String>)> {
-    std::fs::read_dir(proc)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|e| {
-            let argv = std::fs::read(e.path().join("cmdline")).ok()?;
-            let words = String::from_utf8_lossy(&argv);
-            let words: Vec<String> = words.split('\0').map(str::to_owned).collect();
-            Some((e.path(), words))
-        })
-}
-
-fn program(words: &[String]) -> &str {
-    let first = words.first().map_or("", String::as_str);
-    first.rsplit('/').next().unwrap_or_default()
-}
-
-// Whether the process at `at` carries the session `sid`.
-fn of_session(at: &Path, sid: &str) -> bool {
-    let mark = format!("{SESSION}={sid}");
-    let env = std::fs::read(at.join("environ")).unwrap_or_default();
-    env.split(|b| *b == 0).any(|v| v == mark.as_bytes())
-}
-
-// What the session's own shells now run under `proc`, each its command line and the text of each script it names. A job that is to wake the
-// session is no quiet job, so the lane keeps nothing of it, and a Stop was refused over #945 while the script that closes it ran
-// (2027-01-01T02:25Z). The process is read and not the Stop's list, whose command may name the script by a variable.
-// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
-pub(super) fn shells(proc: &Path, sid: &str) -> Vec<String> {
-    let of_shell = |w: &[String]| ["bash", "sh"].contains(&program(w));
-    let mine =
-        commands(proc).filter(|(at, w)| !sid.is_empty() && of_shell(w) && of_session(at, sid));
-    mine.flat_map(|(_, words)| {
-        let named = words
-            .iter()
-            .filter(|w| w.starts_with('/') && w.ends_with(".sh"));
-        let mut texts: Vec<String> = named
-            .filter_map(|w| std::fs::read_to_string(w).ok())
-            .collect();
-        texts.push(words.join(" "));
-        texts
-    })
-    .collect()
 }
 
 // A headless `claude` that the session `sid` started; none for a payload with no session.

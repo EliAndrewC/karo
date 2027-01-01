@@ -184,12 +184,18 @@ pub fn why(common: &Path, up: Option<f64>) -> (Why, Option<f64>) {
 }
 
 // What ends, at `now`, a stop made on the GM's word whose time is past: the scheduler on again, an owed item come due, or work that has
-// stood still short of `develop` for the heartbeat's bound (promotion that moves needs nobody). None, and it stands.
-fn ended(common: &Path, now: f64) -> Option<String> {
+// stood still short of `develop` for the heartbeat's bound (promotion that moves needs nobody). None, and it stands. An item that running
+// work takes on, what the session's `shells` run with it, is not due for this.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.reminder_taken_on`
+fn ended(common: &Path, now: f64, shells: &dyn Fn() -> Vec<String>) -> Option<String> {
     if crate::tiers::run_dispatches(common) {
         return Some("the scheduler is on again".to_owned());
     }
-    if let Some((_, item)) = crate::owed_due::due_open(common, whole(now)).first() {
+    let running = crate::owed_due::Running {
+        briefs: &Vec::new,
+        shells,
+    };
+    if let Some((_, item)) = crate::owed_due::due_idle(common, whole(now), running).first() {
         return Some(format!("an owed item is due: {item}"));
     }
     let stall = heartbeat::stall(common, now, heartbeat::bound())?;
@@ -303,6 +309,8 @@ pub struct Guard<'a> {
     pub active: &'a dyn Fn() -> Option<f64>,
     // Whether the session still runs: a guard that outlived it would hold the lock from the next one's.
     pub live: &'a dyn Fn() -> bool,
+    // What the session's own shells run, whose owed items are left to them ([`crate::session_shells::shells`]).
+    pub shells: &'a dyn Fn() -> Vec<String>,
 }
 
 // Keeps the line `line` said at `now` in the guard's log, `more` beside it. One that cannot be written is still said, and said again
@@ -372,7 +380,7 @@ pub fn watch(g: &Guard) -> Option<String> {
                 continue;
             }
             asked = now;
-            let Some(ends) = ended(g.common, now) else {
+            let Some(ends) = ended(g.common, now, g.shells) else {
                 continue;
             };
             end = format!(", and {ends}");

@@ -82,6 +82,7 @@ fn run(
         offer: None,
         drained,
         briefs: &Vec::new,
+        shells: &Vec::new,
         promotion: None,
         quiet: Some(Quiet {
             alive: &alive,

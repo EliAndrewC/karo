@@ -19,6 +19,7 @@
 // PROCESS: STOP_HOOKS_TIME_BUDGET.prompt_reads_after
 // PROCESS: STOP_HOOKS_TIME_BUDGET.stop_reads_kept
 
+use karo_lane::session_shells;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -67,7 +68,9 @@ impl Reads {
         }
         main_wait::settle(clone, &turned, &held);
         if !taken.is_empty() {
-            let work = AtWork::of(&common, running(transcript));
+            let sid = session_shells::session_of(Some(Path::new(transcript)));
+            let shells = session_shells::shells(&session_shells::proc(), sid);
+            let work = AtWork::of(&common, running(transcript)).beside(shells);
             taken.retain(|(id, row)| work.takes(*id, field(row, "note")));
         }
         let rule = karo_check_rounds::checks::arbiter::to_rule(clone, &karo_text::env::opt);
