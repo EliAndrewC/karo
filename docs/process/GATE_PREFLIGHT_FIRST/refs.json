@@ -692,23 +692,11 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "rust/guard/builders"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/guard/command_rules/src/guards/gate_write_hooks.rs"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/guard/shared/os/src/tool/tests.rs"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "scripts/gates/builder-green.sh"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "scripts/gates/last-run.sh"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -721,10 +709,6 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2608"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
-      "name": "S3024"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
