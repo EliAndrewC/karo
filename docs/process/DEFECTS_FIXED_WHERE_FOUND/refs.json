@@ -210,7 +210,15 @@
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",
+      "name": "S3335"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",
       "name": "532 T34"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",
+      "name": "532 T37"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/why.md",
