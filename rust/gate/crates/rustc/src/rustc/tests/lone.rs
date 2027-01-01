@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use super::*;
 use crate::rustc::alive::{Bound, ENDED};
-use crate::rustc::lone::{beat, load, machine, Timer, Took, KNOWN, MOST};
+use crate::rustc::lone::{beat, load, machine, Timer, Took, APART, KNOWN, MOST};
 use crate::rustc::run::run_seen;
 use crate::rustc::spent::noted;
 
@@ -27,11 +27,13 @@ fn the_least_loop_is_learned_over_runs_lowered_and_learned_anew() {
         let met = load((&at, key), (first, day * DAY), 1, &turn);
         met.map(|l| l.ratio)
     };
+    let apart = APART / DAY;
     for run in 0..KNOWN / 50 - 1 {
-        assert_eq!(now("cpu", true, 1.0, 2.0), None, "run {run}");
-        assert_eq!((turns.get(), now("cpu", false, 1.0, 4.0)), (51, None));
+        let day = (0..run).fold(1.0, |d, _| d + apart);
+        assert_eq!(now("cpu", true, day, 2.0), None, "run {run}");
+        assert_eq!((turns.get(), now("cpu", false, day, 4.0)), (51, None));
     }
-    assert_eq!(now("cpu", true, 1.0, 3.0), Some(1.5));
+    assert_eq!(now("cpu", true, 1.0 + 3.0 * apart, 3.0), Some(1.5));
     assert_eq!((now("cpu", true, 2.0, 1.0), turns.get()), (Some(1.0), 1));
     assert_eq!(now("cpu", false, 2.0, 5.0), Some(5.0));
     assert_eq!(now("another", false, 2.0, 5.0), None);
@@ -49,6 +51,40 @@ fn the_least_loop_is_learned_over_runs_lowered_and_learned_anew() {
         slower: 1.5,
     };
     assert_eq!(load((&at, "cpu"), (false, DAY), 3, &turn), Some(both));
+}
+
+// Catches a least learned wholly in one stretch of load: batches that follow each other at once, one taken just before its time, a time of the last batch lost when a
+// loop lowers the least between two, and a row kept before batches had a time, which stays known with its 200 loops and else learns on.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+#[test]
+fn the_batches_of_loops_are_taken_far_apart() {
+    let dir = scratch("calm-apart");
+    let at = dir.join("calm.json");
+    let now = |first: bool, seconds: f64, took: f64| {
+        let turns = Cell::new(0);
+        let turn = || {
+            turns.set(turns.get() + 1);
+            (took, took)
+        };
+        let met = load((&at, "cpu"), (first, seconds), 1, &turn);
+        (turns.get(), met.map(|l| l.slower))
+    };
+    assert_eq!(now(true, DAY, 3.0), (51, None));
+    for run in 1..9 {
+        assert_eq!(now(true, DAY + 60.0 * f64::from(run), 3.0), (1, None));
+    }
+    assert_eq!(now(false, DAY + 600.0, 2.0), (1, None));
+    assert_eq!(now(true, DAY + APART - 1.0, 3.0), (1, None));
+    assert_eq!(now(true, DAY + APART, 3.0), (51, None));
+    let old = |loops: usize| {
+        let row =
+            format!("{{\"cpu\":{{\"since\":0.0,\"least\":1.0,\"cpu\":1.0,\"loops\":{loops}}}}}");
+        std::fs::write(&at, row).unwrap();
+    };
+    old(KNOWN);
+    assert_eq!(now(true, DAY, 2.0), (1, Some(2.0)));
+    old(KNOWN - 50);
+    assert_eq!(now(true, DAY, 2.0), (51, Some(2.0)));
 }
 
 // Catches a machine whose name is not read, and a beat that keeps nothing or answers from one run.

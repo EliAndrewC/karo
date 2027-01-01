@@ -1,3 +1,13 @@
+## The loops that learn the machine's least time come from moments hours apart (2027-01-01, F536.T07, 536 T07, `slow_new_test_named`)
+
+- **Weighed**: a further attempt after F536.T01, not enough because a case was left: its 200 loops could all be taken in one stretch of load, and gave 17.9 and 14.1 ms where the machine can do 11.8. Before it S1638 read times beside other work. **The
+  cause**: a time on a shared machine is taken for the program's own, for the loop as for the test.
+- **Taken**: a batch of 50 loops only where the last is six hours old (`APART` in `lone.rs`), so there is no ratio before the fourth, 18 hours on, and until then a test must be ten times past its bar. A row with its 200 loops stands till its 30 days are up.
+- **Rejected**: more loops at once: of 22 batches within 13 minutes one came near the lowest. A margin on the floor, which lets slow tests by on a calm machine too.
+- **Taken**: what stays open is filed. Four batches may be too few, and only the loops beside tests in those hours make up for it: F536.T09 reads a learning of 18 hours.
+- **Measurements**: `measurements/2027-01-01/f536-t07-spread-batches/results.md`.
+- **Reopens**: a row learned in batches whose processor least is over 1.1 times the lowest known.
+
 ## What the index holds and what a commit lacks are asked of git once too (2027-01-01, S3450, `cheaper_form_sought`)
 
 - **Weighed**: a further attempt after S3425, not enough because a case was left: nobody had said which of its 34,779 starts bring a new answer. A trace of every start with its answer says 30,602 of 34,647 do, or change the repository. **The cause**: each caller asks git by itself, and the one place they all pass knew only some forms of question.

@@ -11,7 +11,9 @@
 //
 // THE LEAST TIME IS LEARNED, not written down: each loop that beats it takes its place, in one file for every tree of the repository, by the
 // processor's name and the build of this program. No reading of a few loops can be trusted for it: at a load of 28 the least of 50 in a row was
-// 21.8 ms where the machine can do 14.1. So the first runs each add `LEARN` loops, and until `KNOWN` are in there is no ratio.
+// 21.8 ms where the machine can do 14.1. So some runs each add a batch of `LEARN` loops, and until `KNOWN` are in there is no ratio. The batches are taken `APART`
+// from each other: four runs can follow in minutes, and 200 loops of one busy stretch gave a least of 17.9 ms of processor time where the machine can do 11.8.
+// The loops beside tests in the hours between count toward the least as well. Full speed comes in rare, short bursts on a machine held to its power: of 22 batches one came near the lowest.
 //
 // EACH LOOP STARTS `STARTS` PROGRAMS TOO, `true`: at a load of 70 a fast test that starts three was told as one of 43 ms beside loops that only reckoned,
 // since each start waits its turn anew. With one in a loop, a fast test that starts four was still told for sure as 25 and 31 ms in 2 runs of 22 at a load of 45 to 63.
@@ -68,11 +70,14 @@ const STARTS: u32 = if cfg!(test) { 0 } else { 4 };
 const LONG: f64 = 0.015;
 // PROCESS: GUESS
 pub(super) const MOST: usize = 10;
-// How many loops a run adds while the least time is being learned, and how many it takes. GUESSES.
+// How many loops a batch has while the least time is being learned, and how many it takes in all. GUESSES.
 // PROCESS: GUESS
 const LEARN: usize = 50;
 // PROCESS: GUESS
 pub(super) const KNOWN: usize = 200;
+// The seconds from one batch to the next, so that they meet the load of moments far apart: 6 hours. A GUESS.
+// PROCESS: GUESS
+pub(super) const APART: f64 = 6.0 * 3_600.0;
 // The days after which it is learned anew, so that a machine or a compiler since made slower is not taken for a busy one. A GUESS.
 // PROCESS: GUESS
 const STANDS: f64 = 30.0;
@@ -133,7 +138,7 @@ pub(super) fn beat(root: &Path) -> Beat {
 }
 
 // The load that `count` turns met, by the least kept in the file `at` for the machine and build `key`, the least learned further first where too few loops
-// are in and this is the run's `first`. What cannot be written is learned by a later run.
+// are in, this is the run's `first` and the last batch is `APART` old. What cannot be written is learned by a later run.
 pub(super) fn load(
     (at, key): (&Path, &str),
     (first, now): (bool, f64),
@@ -151,17 +156,22 @@ pub(super) fn load(
     )]
     let kept =
         stood.and_then(|since| Some((since, (of("least")?, of("cpu")?), of("loops")? as usize)));
+    let mut batch = kept.and_then(|_| of("batch"));
     let (since, mut least, mut loops) = kept.unwrap_or((now, (f64::INFINITY, f64::INFINITY), 0));
     let less = |a: (f64, f64), b: (f64, f64)| (a.0.min(b.0), a.1.min(b.1));
     let (was, before) = (least, loops);
-    if loops < KNOWN && first {
+    let due = batch.is_none_or(|last| now - last >= APART);
+    if loops < KNOWN && first && due {
         least = (0..LEARN).map(|_| turn()).fold(least, less);
         loops += LEARN;
+        batch = Some(now);
     }
     let took: Vec<(f64, f64)> = (0..count).map(|_| turn()).collect();
     least = took.iter().copied().fold(least, less);
     if least != was || loops > before {
-        let row = json!({"since": since, "least": least.0, "cpu": least.1, "loops": loops});
+        let (clock, cpu) = least;
+        let row =
+            json!({"since": since, "least": clock, "cpu": cpu, "loops": loops, "batch": batch});
         all.insert(key.to_owned(), row);
         let new = at.with_extension(format!("new-{}", std::process::id()));
         let _ = std::fs::create_dir_all(at.parent().unwrap_or(Path::new(".")));

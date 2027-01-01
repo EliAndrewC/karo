@@ -454,6 +454,18 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T01"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T07"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T09"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "538 T18"
     },
     {
@@ -1003,6 +1015,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "536 T01"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "536 T07"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -3039,6 +3055,18 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/S2500-hand-in-starts/results.md",
       "name": "S2927"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t07-spread-batches/learned.py",
+      "name": "rust/gate/crates/rustc/src/rustc/lone.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t07-spread-batches/results.md",
+      "name": "536 T07"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t07-spread-batches/results.md",
+      "name": "536 T09"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f538-t17-lane-snapshot/results.md",
