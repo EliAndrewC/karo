@@ -82,7 +82,7 @@ pub fn in_file(
 // where T<n> had a builder in flight when it was filed (a pool tree held it, or its hand-in waited on its landing). That builder took its
 // tree, and read its plan section, before the note was there, so its hand-in may not hold it: the tick of T<n> keeps each such note open as
 // a box of its own ([`late`]) rather than archive it with T<n>, unbuilt.
-pub const LATE: &str = " [late: ";
+pub use karo_records::features::task_view::LATE;
 
 // One late note under a box: where its line starts, the line, its finding and who held the task when it was filed (the mark's words).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

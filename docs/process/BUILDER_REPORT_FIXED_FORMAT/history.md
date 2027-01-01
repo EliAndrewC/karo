@@ -153,3 +153,13 @@
   and the hand-in would carry the file a second time; the finds filed at the next handout, which may come hours later or never.
 - **Rejected**: a near title refused too: only a reader can tell two titles of one find.
 - **Reopens**: a report that names a filed task which `staging` lacks, or a release that files what its builder had not meant to file.
+
+## A release files a find that shares the held task's number in another feature, and a note under an existing task (2027-01-01, S3463, `unbuilt_named`)
+
+- **Weighed**: a further attempt after S2973, not enough because a case was left: `new_tasks` in `builder_tree/finds.rs` compared bare
+  ids and read new files alone. **The cause**: a find was told by its id without its feature, and `make task-add FOLD_INTO=` files
+  into a file that is already there.
+- **Taken**: a held task is told by feature and id. A note's new lines are laid onto `staging`'s copy of the file and taken out of the
+  tree's; one whose task is not open there stays and is said on the lane's log, as `a_note_under_a_task_closed_since_stays_and_is_said` holds.
+- **Rejected**: the tree's whole file committed: it would undo what `staging` got since, as a note of another's.
+- **Reopens**: a find of a third kind left in a released tree.

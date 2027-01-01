@@ -379,6 +379,9 @@ pub fn set_field(path: &Path, key: &str, value: &str) -> Result<(), String> {
     std::fs::write(path, text).map_err(|e| said(e.to_string()))
 }
 
+// What opens a late note's mark, after its finding (`karo_gate_plan::plan::folded`, which says what it is for).
+pub const LATE: &str = " [late: ";
+
 // The folded notes a task's `text` opens with, and the rest. A plan review judges the rest alone, so a note filed after it owes no new
 // one, as under a box.
 #[must_use]

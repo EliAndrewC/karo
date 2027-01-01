@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::ci::fixtures::{git, put};
+use karo_records::features::task_view::FOLDED;
 use karo_text::builder_pool::Tree;
 
 use crate::builder_tree::back::{stepped, turned_back, waiting};
@@ -183,4 +184,165 @@ fn a_filed_find_leaves_no_folder_that_git_still_lists() {
     finds::of(&pool(&root).unwrap(), &t, &e);
     assert_eq!(staged(&root, FOUND), FOUND);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
+}
+
+// Would catch: a find taken for the held task's own file by its bare number, another feature's T01 left in the tree and never said.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn another_feature_s_task_of_the_held_number_is_a_find() {
+    let (_dir, root, b1, e) = held("pool-finds-number", FILING);
+    let other = "specs/open/features/600-y/tasks/F600.T01.md";
+    put(&b1, other, "a find\n");
+    let freed = run(&words(&["release", "T01", "9001"]), &root, &e);
+    assert_eq!(freed.code, 0, "{}", freed.stderr);
+    assert_eq!(staged(&root, other), other);
+}
+
+const NOTED: &str = "specs/open/standalone-tasks/S5.md";
+
+fn task(notes: &[&str], body: &str) -> String {
+    let notes: String = notes.iter().map(|n| format!("{FOLDED}{n}\n")).collect();
+    let gap = if notes.is_empty() { "" } else { "\n" };
+    format!("---\nid: S5\ntitle: a task\n---\n\n{notes}{gap}{body}")
+}
+
+// `path` committed with `text` on `staging`'s tip, the checkout left at it.
+fn on_staging(root: &Path, path: &str, text: &str) {
+    put(root, path, text);
+    git(root, &["add", "--", path]);
+    git(root, &["commit", "-qm", "on staging"]);
+    git(root, &["update-ref", STAGING, "HEAD"]);
+}
+
+// A [`held`] clone whose tree has S5 as it was handed out, `staging` since given a note of another's.
+fn noted(tag: &str) -> (Told, PathBuf, PathBuf, Env) {
+    let (dir, root, b1, e) = held(tag, FILING);
+    on_staging(&root, NOTED, &task(&["old"], "the text\n"));
+    git(&b1, &["reset", "-q", "--hard", STAGING]);
+    on_staging(&root, NOTED, &task(&["old", "landed since"], "the text\n"));
+    (dir, root, b1, e)
+}
+
+// A note filed from a tree whose S5 has the text `body`: `staging`'s file gets the note alone, the tree's keeps the builder's other edit.
+fn filed_note(tag: &str, body: &str) {
+    let (_dir, root, b1, e) = noted(tag);
+    put(&b1, NOTED, &task(&["old", "found here"], body));
+    let freed = run(&words(&["release", "T01", "9001"]), &root, &e);
+    assert_eq!(freed.code, 0, "{}", freed.stderr);
+    assert!(freed.stdout.contains(NOTED), "{}", freed.stdout);
+    let there = git(&root, &["show", &format!("{STAGING}:{NOTED}")]);
+    let want = task(&["old", "landed since", "found here"], "the text\n");
+    assert_eq!(there.trim_end(), want.trim_end());
+    let left = std::fs::read_to_string(b1.join(NOTED)).unwrap();
+    assert_eq!(left, task(&["old"], body));
+}
+
+// Would catch: a note written under an existing task with FOLD_INTO= left in the tree, or `staging`'s later note undone by the tree's
+// whole file.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_note_folded_into_an_existing_task_is_filed_onto_staging_s_file() {
+    filed_note("pool-finds-note", "the text\n");
+}
+
+// Would catch: the builder's other edit of a noted file filed with the note, or lost with it.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_noted_file_s_other_edit_stays_in_the_tree() {
+    filed_note("pool-finds-note-edited", "the text, edited\n");
+}
+
+// Would catch: a run cut after its filing and run again adding the note twice, or leaving it in the tree.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_note_that_staging_already_has_is_filed_once() {
+    let (_dir, root, b1, e) = noted("pool-finds-note-again");
+    put(&b1, NOTED, &task(&["old", "landed since"], "the text\n"));
+    let tip = git(&root, &["rev-parse", STAGING]);
+    let t = pool_of(&root).into_iter().find(|t| t.tree == b1).unwrap();
+    let (_, err) = finds::of(&pool(&root).unwrap(), &t, &e);
+    assert_eq!(err, "");
+    assert_eq!(git(&root, &["rev-parse", STAGING]), tip);
+    let left = std::fs::read_to_string(b1.join(NOTED)).unwrap();
+    assert_eq!(left, task(&["old"], "the text\n"));
+}
+
+// Would catch: a note under a task that `staging` has closed since dropped with no line said, or its file made open again.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_note_under_a_task_closed_since_stays_and_is_said() {
+    let (_dir, root, b1, e) = noted("pool-finds-note-closed");
+    git(&root, &["rm", "-q", "--", NOTED]);
+    git(&root, &["commit", "-qm", "closed"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let note = task(&["old", "found here"], "the text\n");
+    put(&b1, NOTED, &note);
+    let t = pool_of(&root).into_iter().find(|t| t.tree == b1).unwrap();
+    let (out, err) = finds::of(&pool(&root).unwrap(), &t, &e);
+    assert_eq!(out, "");
+    assert!(err.contains("is NOT on staging"), "{err}");
+    assert_eq!(staged(&root, NOTED), "");
+    assert_eq!(std::fs::read_to_string(b1.join(NOTED)).unwrap(), note);
+}
+
+// Would catch: a note lost, or `staging`'s file overwritten, where that copy's header cannot be read.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_note_for_a_file_staging_cannot_read_stays_and_is_said() {
+    let (_dir, root, b1, e) = noted("pool-finds-note-unread");
+    on_staging(&root, NOTED, "no header\n");
+    put(&b1, NOTED, &task(&["old", "found here"], "the text\n"));
+    let t = pool_of(&root).into_iter().find(|t| t.tree == b1).unwrap();
+    let (out, err) = finds::of(&pool(&root).unwrap(), &t, &e);
+    assert_eq!(out, "");
+    assert!(err.contains("is NOT on staging"), "{err}");
+}
+
+// Would catch: a late mark cut in the tree by a refused hand-in read as a new note, and `staging`'s marked one doubled.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_note_whose_late_mark_the_tree_cut_is_no_new_note() {
+    let (_dir, root, b1, e) = held("pool-finds-note-late", FILING);
+    on_staging(
+        &root,
+        NOTED,
+        &task(&["old [late: b2 held S5]"], "the text\n"),
+    );
+    git(&b1, &["reset", "-q", "--hard", STAGING]);
+    put(&b1, NOTED, &task(&["old"], "the text\n"));
+    let tip = git(&root, &["rev-parse", STAGING]);
+    let t = pool_of(&root).into_iter().find(|t| t.tree == b1).unwrap();
+    let (out, err) = finds::of(&pool(&root).unwrap(), &t, &e);
+    assert_eq!((out.as_str(), err.as_str()), ("", ""));
+    assert_eq!(git(&root, &["rev-parse", STAGING]), tip);
+}
+
+// Would catch: a builder's note on a file that a stopped merge has staged too skipped, or the merge's own note filed with it.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+#[test]
+fn a_note_on_a_file_a_stopped_merge_staged_is_filed() {
+    let (_dir, root, b1, e) = noted("pool-finds-note-merge");
+    let merged = task(&["old", "of the other branch"], "the text\n");
+    put(&b1, NOTED, &merged);
+    git(&b1, &["add", NOTED]);
+    let owed = Owed {
+        repair: "r1".to_owned(),
+        batch: "lane-1".to_owned(),
+        commit: "abc123".to_owned(),
+    };
+    mark(&b1, &owed).unwrap();
+    put(
+        &b1,
+        NOTED,
+        &task(&["old", "of the other branch", "found here"], "the text\n"),
+    );
+    let t = pool_of(&root).into_iter().find(|t| t.tree == b1).unwrap();
+    let (_, err) = finds::of(&pool(&root).unwrap(), &t, &e);
+    assert_eq!(err, "");
+    let there = git(&root, &["show", &format!("{STAGING}:{NOTED}")]);
+    assert!(
+        there.contains("found here") && !there.contains("of the other branch"),
+        "{there}"
+    );
+    assert_eq!(std::fs::read_to_string(b1.join(NOTED)).unwrap(), merged);
 }
