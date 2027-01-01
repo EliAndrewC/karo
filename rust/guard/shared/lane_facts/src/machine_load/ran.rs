@@ -3,6 +3,7 @@
 // ran, 0.7% for the hours after).
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 
+use std::borrow::Cow;
 use std::fs::File;
 use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
 use std::path::Path;
@@ -26,6 +27,18 @@ const AFTER_S: f64 = 12.0 * 3600.0;
 // the checks (`check`, `static`). A command's own run (`gate`) and a hand-in's end are not among them: those hold waits.
 const DOING: [&str; 4] = ["rust", "hooks", "check", "static"];
 
+// How much of a line says what it is of: its fields stand first, and its tail may be long.
+// PROCESS: GUESS
+const HEAD: usize = 400;
+
+// The opening of `line` as text. Good text is passed by many letters at a time; `from_utf8_lossy` walks each byte, and the 1.8 million openings of
+// one report were 13% of its instructions (S3575).
+#[must_use]
+pub fn head(line: &[u8]) -> Cow<'_, str> {
+    let head = &line[..line.len().min(HEAD)];
+    std::str::from_utf8(head).map_or_else(|_| String::from_utf8_lossy(head), Cow::Borrowed)
+}
+
 // Where in `log` to begin, so that no line written at `day` or later is missed: a log is written in order of time, so what stands before a
 // stretch of older lines is older still. The whole stretch is asked, since one old line may be put in late.
 pub fn start(log: &mut File, day: &str) -> std::io::Result<u64> {
@@ -35,7 +48,7 @@ pub fn start(log: &mut File, day: &str) -> std::io::Result<u64> {
         log.seek(SeekFrom::Start(at))?;
         let mut bytes = Vec::new();
         log.by_ref().take(PROBE).read_to_end(&mut bytes)?;
-        let text = String::from_utf8_lossy(&bytes);
+        let text = karo_text::lossy::owned(bytes);
         // the first line is cut
         let whole = text.lines().skip(1);
         let mut times = whole.filter_map(|l| Some(l.split_once("\"t\":\"")?.1));
@@ -83,7 +96,7 @@ fn one(log: &mut File, from: u64, until: f64, see: &mut dyn FnMut(&[u8])) -> std
     while younger < PROBE && lines.read_until(b'\n', &mut line)? > 0 {
         at += line.len() as u64;
         see(&line);
-        let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
+        let head = head(&line);
         younger = match head.split_once("\"t\":\"") {
             Some((_, t)) if t <= last.as_str() => 0,
             _ => younger + line.len() as u64,
@@ -123,9 +136,9 @@ pub(super) fn within(spans: &[(f64, f64)], at: f64) -> bool {
     begun > 0 && at < spans[begun - 1].1
 }
 
-// The span of a line of a step, told by its text: the fields stand first, and a line's tail may be long.
+// The span of a line of a step, told by its text.
 fn step(line: &[u8]) -> Option<(f64, f64)> {
-    let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
+    let head = head(line);
     let word = |key: &str| head.split_once(key)?.1.split('"').next();
     if !DOING.contains(&word("\"src\":\"")?) {
         return None;

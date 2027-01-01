@@ -90,7 +90,7 @@ fn ended(path: &Path) -> Option<f64> {
         file.seek(SeekFrom::Start(from)).ok()?;
         let mut held = Vec::new();
         file.read_to_end(&mut held).ok()?;
-        let held = String::from_utf8_lossy(&held);
+        let held = karo_text::lossy::owned(held);
         // the first line of them may be cut, and then does not parse
         let lines = held.lines().rev().map(serde_json::from_str::<Value>);
         let mut times = lines.filter_map(|l| iso::parse(l.ok()?["timestamp"].as_str()?));

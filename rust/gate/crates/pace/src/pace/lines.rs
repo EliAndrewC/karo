@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use karo_lane_facts::machine_load::ran::stretch;
+use karo_lane_facts::machine_load::ran::{head, stretch};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -296,15 +296,17 @@ const BY_NAME: &str = "rust-test";
 // Whether `line` may be one that a figure is read from, begun at `day` or later, told by its text: one of [`STEPS`], any other step of
 // `make builder-checks` but the word on a slot, which is said beside the wait itself, or a hand-in's end; with `cover`, [`COVER`] too.
 fn wanted(line: &[u8], (day, cover): (&str, bool)) -> bool {
-    // the fields stand first, and a line's tail may be long
-    let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
+    let head = head(line);
     let after = |key: &str| head.split_once(key).map(|(_, rest)| rest);
     let word = |key: &str| after(key).and_then(|r| r.split('"').next());
-    let (step, src) = (word("\"step\":\""), word("\"src\":\""));
-    let built =
-        src == Some("rust") && step.is_some_and(|s| STEPS.contains(&s) || cover && s == COVER);
-    let checks = word("\"make\":\"") == Some(CHECKS) && step.is_some_and(|s| s != "slot-tell");
-    let hand_in = (src, step) == (Some(HAND_IN), Some("end"));
+    // no more is looked for in a line that names no step
+    let Some(step) = word("\"step\":\"") else {
+        return false;
+    };
+    let src = word("\"src\":\"");
+    let built = src == Some("rust") && (STEPS.contains(&step) || cover && step == COVER);
+    let checks = word("\"make\":\"") == Some(CHECKS) && step != "slot-tell";
+    let hand_in = (src, step) == (Some(HAND_IN), "end");
     (built || checks || hand_in)
         && after("\"t0\":\"").is_some_and(|r| r >= day.trim_end_matches('Z'))
 }

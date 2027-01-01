@@ -330,3 +330,16 @@ fn two_spans_at_two_power_caps_are_not_compared() {
     assert_eq!(cap(360.0, 361.0), None);
     assert!(cap(17.0, 20.0).is_some_and(|w| w > 18.0 && w < 25.0));
 }
+
+// Would catch a line's opening told otherwise than the standard reading tells it: cut inside a letter of several bytes, or holding bytes that
+// are no text; and a tail read with it.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn a_line_s_opening_reads_as_the_standard_reading_reads_it() {
+    let cut = format!("{}\u{5c71}tail", "x".repeat(399));
+    for line in [&b"{\"t\":\"2026\"}"[..], b"a\xffb", b"", cut.as_bytes()] {
+        let opening = &line[..line.len().min(400)];
+        assert_eq!(super::ran::head(line), String::from_utf8_lossy(opening));
+    }
+    assert!(!super::ran::head(cut.as_bytes()).contains("tail"));
+}

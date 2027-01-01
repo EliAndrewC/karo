@@ -133,7 +133,7 @@ pub fn each_of(common: &Path, spans: &[(f64, f64)], see: &mut dyn FnMut(&str)) {
         let mut text = Vec::new();
         // a log that cannot be opened, or read on, gives what was read of it
         let _ = stretches(&file, spans, &mut |l| text.extend_from_slice(l));
-        see(&String::from_utf8_lossy(&text));
+        see(&karo_text::lossy::owned(text));
     }
 }
 

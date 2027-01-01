@@ -26,7 +26,7 @@ use super::finished::Done;
 use super::lines::{logs, Line};
 use super::settings::Settings;
 use super::{minutes, page};
-use karo_lane_facts::machine_load::ran::start;
+use karo_lane_facts::machine_load::ran::{head, start};
 
 // How many times above what it should take a step is asked of.
 // PROCESS: TARGET_TIME_RATCHETED.steps_walked
@@ -111,8 +111,7 @@ fn lines(at: &Path, of: &Walked<'_>) -> std::io::Result<Vec<Value>> {
     let mut out = Vec::new();
     for line in BufReader::with_capacity(1 << 20, file).split(b'\n') {
         let line = line?;
-        // what a line is of stands first in it, and its tail may be long
-        let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
+        let head = head(&line);
         let read = ["\"Phase\"", "\"PostToolUse", "\"BgEnd\""];
         if !read.iter().any(|e| head.contains(e)) {
             continue;

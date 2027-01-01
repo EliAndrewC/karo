@@ -369,7 +369,7 @@ impl<'a> Reader<'a> {
 
     fn event(&mut self, line: &[u8], day: &str) {
         // what a line is of stands first in it, and its tail may be long
-        let head = String::from_utf8_lossy(&line[..line.len().min(600)]);
+        let head = karo_text::lossy::text(&line[..line.len().min(600)]);
         let ev = peek(&head, "ev").unwrap_or_default();
         let call = ev.starts_with("PostToolUse") || ev == "BgEnd";
         if !(ev == "Phase" || call && head.contains("\"make"))
