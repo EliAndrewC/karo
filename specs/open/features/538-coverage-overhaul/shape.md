@@ -1,7 +1,7 @@
 # 538-coverage-overhaul: Overhaul
 
 **Phase**: trials
-**Trial**: T09
+**Trial**: T10
 **The GM's go**: 2027-01-01, "do one trial at a time in sequence, where between trials, you fix up anything that seems to be wrong, and then after there's nothing left, you can proceed at that point with rolling out the whole remainder of the coverage tasks"
 **Ready to roll out**:
 
@@ -58,6 +58,11 @@ written, so the 42 s of computing double: about 2.6 minutes. Not in it: waits fo
 F538.T38 was weighed before this trial and does not hold it: it leaves new tests of a coverage piece untimed, and makes no builder wait, repeat or go wrong. It stays open.
 
 T09's figures: about 20:01Z to 21:19Z on 2027-01-01, two builders in b2 (the first ended at its context cap); about 0.82 GHz at 19.8 W, other builders beside it. Its own path was 69.6 minutes (`make task-time F=538`): compiling 30.6, the model's turns 11.9, tests 10.2, waiting for a compiler place 8.0, the checks' own steps 4.9. 12 coverage runs and 17 coverage builds, where one was expected. The two big general causes: the first coverage build of a crate compiled dependencies that b2 held no unit of (`land_hand_in` 562 s for 24 crates, `lane_runner` 294 s; T41); `make builder-checks` then built the ordinary profile (173 and 193 s) and ran tests again, 10.7 minutes in 6 calls, 2 runs red for rule citations and missing `// SLOW:` reasons (T42). T33's mend held: a named test run after coverage built one unit. Not mended: the first builder's context cap, which T08 met too.
+
+T10, written before it starts (trial 6, 2027-01-01, 22:40Z): about 1.8 minutes for 204 lines in 5 crates. Start 5 s, reading 8, writing 52 (7,200 tokens), one coverage build 10 (GUESS), its tests
+27 (`lane_snapshot` alone, the others beside it; `still-owed/times.tsv`), checks 6, hand-in 3. At 0.65 GHz, as when written, the 43 s of computing double: about 2.6 minutes. The three
+checks: crates built on those edited, from the `Cargo.toml` files: `lane_facts` 69, `lane` 63, `rustc_base` 23, `lane_base` 10, `lane_snapshot` 7, so the 10 s holds only where the lowest
+goes first; one run. Not in it: waits for a place. Chosen for having much built on it, as a validation's fix-up may.
 
 **What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
 the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
