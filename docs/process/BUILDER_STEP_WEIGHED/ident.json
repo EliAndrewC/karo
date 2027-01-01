@@ -86,7 +86,6 @@
         }
       }
     },
-    {"kind": "looks", "task": "S3214", "rule": "row_judged", "figures": {"works": {"by_hand": "titles ending in ... among the open tasks whose header opens watch: builders-step, under specs/open/standalone-tasks", "no_command": "no command lists the titles a program filed", "clock": false}, "unbroken": {"by_hand": "owed lines of karo-lane logs saying a builders step could not be filed for its title form", "no_command": "no command counts filings by what refused them", "clock": false}, "used": {"by_hand": "tasks filed with a header watch: builders-step since this landed", "no_command": "no command counts them", "clock": false}}},
     {"kind": "looks", "task": "S3422", "rule": "row_judged", "figures": {"works": {"target": "builder-steps-cost DAY=told", "figure": "UNNAMED ([0-9]+)", "above": 0, "before": 10, "clock": false}, "unbroken": {"target": "builder-steps-cost DAY=told", "figure": "RUNNING ([0-9]+)", "above": 1, "before": 0, "clock": false}, "used": {"target": "builder-steps-cost DAY=told", "figure": "TOLD ([0-9]+)", "below": 5, "before": 4, "clock": false}}}
   ],
   "enforcement": [
