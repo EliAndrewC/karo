@@ -133,6 +133,8 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CONTAINER_KILL_REFUSED/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",
@@ -426,6 +428,10 @@
     {
       "file": "docs/process/CONTAINER_KILL_REFUSED/refs.json",
       "rule": "GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+      "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",

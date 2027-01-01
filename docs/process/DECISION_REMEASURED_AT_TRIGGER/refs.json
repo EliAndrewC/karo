@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at -->"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at -->"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed -->"
     },
@@ -181,6 +185,7 @@
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
@@ -191,6 +196,7 @@
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
@@ -493,6 +499,22 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3427"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3444"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3445"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3446"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3447"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -929,6 +951,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3341"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3427"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -3481,6 +3507,30 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3342-blind-replay/results.md",
       "name": "532 T30"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+      "name": "S3051"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+      "name": "S3427"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+      "name": "S3444"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+      "name": "S3445"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+      "name": "S3446"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-31/s3427-standing/results.md",
+      "name": "S3447"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/CLAUDE.md",

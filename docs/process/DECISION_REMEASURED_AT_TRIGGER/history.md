@@ -177,3 +177,16 @@
   Answers RN-136 with `standing_things_looked_at`. Answers RN-160 with `standing_things_looked_at`. Answers RN-222 with `standing_things_looked_at`. Answers RN-241 with `standing_things_looked_at`.
   Answers RN-242 with `standing_things_looked_at`. S3427 adds the hooks, reviews and duties.
 - **Reopens**: the look due 2027-01-27 is not made.
+
+## The look at what stands takes in the hooks, the reviews and the duties (2026-12-31, S3427, `standing_things_looked_at`)
+
+- **Weighed**: a further attempt after S2166, not enough because a case was left: its lists held no hook, review or duty asked what comes of it for what it costs.
+  **The cause**: our question lists are asked of new work alone.
+- **Taken**: a ninth kind, in `standing_things_looked_at`. The first time, the whole list of hooks and reviews was read and the three
+  worst hooks were filed: the README guard to become one check at the commit and the hand-in (S3446), the refusal of the session's ninth command in a row
+  (`COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over`) to come out (S3444), and the look after a script to be left out in builders' trees (S3447). Each needs Rust, and
+  this was built in a tree that compiles none. No note of the process reviewer's is answered by it: those the task names are in S3445.
+- **Rejected**: a look of its own for hooks and reviews: the same reader goes over the same settings on the same day.
+- **Rejected**: setting `coordinator-by-hand` to 0 now: the GM asked for that rule to be held by a tool, so its end is weighed and told them, not switched.
+- **Measurements**: `measurements/2026-12-31/s3427-standing/results.md`.
+- **Reopens**: none of the three worst landed by the look due 2027-01-27; or a hook found by hand to cost more than it gives that `hooks.py` had shown.
