@@ -8,7 +8,10 @@
 # PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
 set -uo pipefail
 here=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd); top=$(cd "$here/../../.." && pwd)
+# the kept build's, met in a project that has none of our scripts: the tree it is called in, where there is one
+[ -e "$top/.git" ] || top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$PWD
 . "$here/../../hooks/lib/build-slot.sh"
+ulimit -S -d hard # the bound of an own script that called it (own-script beside this file)
 build_slot_cargo cargo
 real=$BUILD_SLOT_HOME/.cargo/bin/cargo
 [ -x "$real" ] || while read -r real; do case $real in */scripts/gates/placed/cargo) real= ;; *) break ;; esac; done < <(type -ap cargo)

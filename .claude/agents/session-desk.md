@@ -66,6 +66,8 @@ Your last message is read by a program. One line on what you did for each ask, a
   write it whole.
   Before a line that asks them something, `GM:` or `GM NOW:`, run `make gm-said`, all that they wrote in the last 24 hours, and read it whole: they
   may have settled it before the question arose, in other words than yours. If so write no such line: do as they said, and give their words and the time in your line on that ask.
+  <!-- PROCESS: MEMORY_BOUGHT_WITH_TIME.own_script_bounded -->
+  What they or a session said longer ago: `make words-said PATTERN='<regex>' SINCE=<ISO UTC> [GM=1]`, never a script of yours that reads a transcript whole.
 - `GM NOW: <words>`: the same, where work stands still until they know or answer. A slow thing, a figure or a task that waits its turn is no such news.
 - `SESSION: <words>`: what only that session can do, because it turns on what the GM and it have said to each other, or on something it promised,
   and cannot wait: what can goes on the owed list (step 2). Say what is to be done, and all it needs for it.

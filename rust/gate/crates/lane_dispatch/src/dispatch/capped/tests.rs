@@ -5,25 +5,35 @@ use std::process::Command;
 
 use super::{path, DIR};
 
-// Catches a light builder whose scripts can fill the container.
+// A tree named `name` that holds the folder of the placed programs.
+fn tree_of_ours(t: &karo_os::tempdir::TempDir, name: &str) -> std::path::PathBuf {
+    let tree = t.path().join(".worktrees").join(name);
+    let placed = tree.join("scripts/gates/placed");
+    std::fs::create_dir_all(&placed).unwrap();
+    std::fs::write(placed.join("cargo"), "").unwrap();
+    tree
+}
+
+// Catches a light builder whose searches can fill the container.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_light_tree_s_builder_finds_the_capped_programs_first_and_a_rust_tree_s_its_own() {
     let t = karo_os::tempdir::TempDir::new("capped");
     let common = t.path().join(".git");
-    let light = Path::new("/w/.worktrees/light2");
+    let (pool, light) = (&tree_of_ours(&t, "b2"), &tree_of_ours(&t, "light2"));
     // Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
-    let got = path(&common, Path::new("/w/.worktrees/b2"), Some("/a".into()));
-    assert_eq!(got, Ok("/w/.worktrees/b2/scripts/gates/placed:/a".into()));
+    let got = path(&common, pool, Some("/a".into())).unwrap();
+    let placed = |tree: &Path| tree.join("scripts/gates/placed").display().to_string();
+    assert_eq!(got, format!("{}:/a", placed(pool)).as_str());
     let dir = karo_text::names::lane_dir(&common).join(DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("python3"), "").unwrap();
     let got = path(&common, light, Some("/a:/b".into())).unwrap();
+    // Asserts MEMORY_BOUGHT_WITH_TIME.own_script_bounded.
+    assert!(!dir.join("python3").exists());
     assert_eq!(
         got,
-        format!(
-            "{}:/w/.worktrees/light2/scripts/gates/placed:/a:/b",
-            dir.display()
-        )
-        .as_str()
+        format!("{}:{}:/a:/b", dir.display(), placed(light)).as_str()
     );
     let got = path(&common, light, None).unwrap();
     assert!(got
@@ -39,11 +49,6 @@ fn a_light_tree_s_builder_finds_the_capped_programs_first_and_a_rust_tree_s_its_
     // the bound reaches the program it runs
     let limits = grep("Max address space", Path::new("/proc/self/limits"));
     assert!(limits.contains("1073741824"), "{limits}");
-    for script in ["python", "python3"] {
-        let text = std::fs::read_to_string(dir.join(script)).unwrap();
-        let runs = "ulimit -v 2621440\nexec /usr/bin/python3 ";
-        assert!(text.contains(runs), "{text}");
-    }
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

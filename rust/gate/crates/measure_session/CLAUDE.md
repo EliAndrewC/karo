@@ -12,6 +12,7 @@ Paths are under `src/`.
 | `measure/tool_yield.rs`, `fix_yield.rs`, `review_yield.rs` | whether a tool, a fix or a review check changes anything |
 | `measure/turn_time.rs`, `wave_report.rs`, `hook_output.rs` | time a turn by context size; a wave's cost; the bytes hooks add to a transcript |
 | `measure/bash_calls.rs` | `make bash-calls`: the distinct Bash commands of a span that match a pattern, from an index of the transcripts |
+| `measure/words_said.rs` | `make words-said`: what the GM and the sessions said of a pattern, the transcripts read a line at a time |
 | `measure/builder_context.rs` | `make builder-context`: the builders past the context cap by read bar, model and tree, and what is read after each refusal |
 | `measure/builder_turns.rs` | `make builder-turns`: a fix builder's turns by phase, and the calls our own guards refused |
 | `measure/standard_change.rs`, `standard_change/` | `make standard-change`: the standard 4-line change as filed, and each step's seconds of its runs |

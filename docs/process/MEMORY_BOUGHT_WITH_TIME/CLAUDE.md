@@ -14,7 +14,11 @@ Where many sessions share one machine, renders, tests, record commands and searc
   start and each minute.
 - `waiting_gives_memory_back`: a tool of ours gives its freed memory back to the machine before it waits on a compiler, a place, a model's answer
   or its own next look, and as it starts another program, where it holds 32 MiB or more and 16 MiB or more is there to give (each a GUESS).
+- `own_script_bounded`: a python or node program that an agent starts by its name may hold 1 GiB of data (a GUESS). Past it the program fails
+  alone and the agent is told how to read by lines. It holds for builders, helpers, reviewers, replays and a session started by hand.
+  Compilers and our own tools are not under it, also where such a script starts them. What was said in the sessions' transcripts is searched
+  by `make words-said`, by lines. A saved counting script that `make look-script` runs may hold 4 GiB (a GUESS).
 - `undoing_put_to_gm`: a trade is not undone to win the time back until the GM has seen what memory it would cost, from the table in this
   decision's `why.md`.
 
-No tool refuses a wider setting, so there is no escape; the comment at each setting says that it is deliberate.
+No tool refuses a wider setting, so there is no escape, and `KARO_OWN_SCRIPT_MIB=<n>` is a saved script's own bound; the comment at each setting says that it is deliberate.

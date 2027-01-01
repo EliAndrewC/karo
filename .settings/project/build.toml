@@ -24,7 +24,7 @@ other = [
   "tests/sample-project/",
   ".md", ".json", ".jsonl", ".toml", ".txt", ".tsv", ".lock", ".pin", ".log", ".jinja", ".jq", ".gitignore", ".gitattributes",
   # the makefiles, scripts and hooks, which `make static` and the guards' suites check
-  ".sh", ".mk", "Makefile", "cargo", "commit-msg", "karo-hook", "make", "own-wakeup-guard", "post-checkout", "pre-commit", "statusline-segment",
+  ".sh", ".mk", "Makefile", "cargo", "commit-msg", "karo-hook", "make", "node", "own-script", "own-wakeup-guard", "python", "python3", "post-checkout", "pre-commit", "statusline-segment",
   # the workflows' scripts and a test's C library, checked by the tests that run them
   ".js", ".c",
   # the sides of a merge that the landing's tests take up

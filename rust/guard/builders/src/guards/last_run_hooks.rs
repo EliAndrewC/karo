@@ -279,7 +279,7 @@ fn said(text: &str) -> Option<String> {
     })
 }
 
-mod red;
+pub(in crate::guards) mod red;
 
 #[cfg(test)]
 mod tests;

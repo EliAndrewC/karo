@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# python3 | python | node <word>... - the machine's own program of the name this file is called by (its links beside it), held to 1 GiB of data, so
+# that a script an agent wrote for itself fails alone, with an error its writer reads, before it fills the memory all containers share. Its folder
+# stands ahead on the PATH of each agent the lane starts, of a replay's runs (`karo_lane_facts::placed_cargo`) and of a session started by
+# hand (scripts/hooks/karo-hook), and what those agents start has it from them: reviewers too, which have no hooks of ours in a replay.
+# WHY (S3504): on 2027-01-01 a helper's python held whole transcripts, 4.0 GB, and memguard ended it with every container at a standstill.
+# THE BOUND IS A SOFT ONE OF DATA, not of address space, which node reserves by the GiB and a mapped file takes too. What the script starts has it
+# as well: our launchers and the placed cargo lift it again (`ulimit -S -d hard`), so no compiler and no tool of ours is under it.
+# KARO_OWN_SCRIPT_MIB=<n>: another bound, for a saved script that is known to need it (`make look-script`).
+# PROCESS: MEMORY_BOUGHT_WITH_TIME.own_script_bounded
+name=${0##*/} real=
+# `python` is the python3 of a machine that has no program of that name
+while read -r at; do case $at in */scripts/gates/placed/*) ;; *) real=$at; break ;; esac; done < <(type -ap "$name"; [ "$name" != python ] || type -ap python3)
+[ -n "$real" ] || { echo "$name: none on this machine but $0, which runs it" >&2; exit 127; }
+# PROCESS: GUESS
+ulimit -S -d $((${KARO_OWN_SCRIPT_MIB:-1024} * 1024))
+exec "$real" "$@"

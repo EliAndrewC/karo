@@ -15,6 +15,11 @@ tool-yield:     ## [project] every tool measured: how often it runs, how often i
 bash-calls:     ## [project] the distinct Bash commands of a span that match a pattern, in the transcripts of this project's sessions and agents, the newest first: how often each was called, and its newest call's time, transcript, seconds and result (one past 2,000 characters keeps its two ends); from an index that reads only what the transcripts gained since the last run, its rows kept 14 days; OUT= writes every one whole, a JSON line each (S2471)   PATTERN='<regex>' SINCE=<ISO UTC> [UNTIL=<ISO UTC>] [TOP=20] [OUT=<file>]
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure bash-calls --index "$$(git rev-parse --path-format=absolute --git-common-dir)/karo-cache/bash-calls" --pattern "$$PATTERN" $(if $(SINCE),--since "$(SINCE)") $(if $(UNTIL),--until "$(UNTIL)") $(if $(TOP),--top "$(TOP)") $(if $(OUT),--out "$(OUT)")
 
+# PROCESS: MEMORY_BOUGHT_WITH_TIME.own_script_bounded
+.PHONY: words-said
+words-said:     ## [project] what the GM, the sessions and their agents said of a pattern in a span, in this project's transcripts, the newest first: each text's time, who wrote it, its transcript and line, and the words about the match; GM=1 the GM's alone; read a line at a time, where a script that reads a transcript whole fills the memory (S3504)   PATTERN='<regex>' SINCE=<ISO UTC> [UNTIL=<ISO UTC>] [GM=1] [TOP=20]
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure words-said --pattern "$$PATTERN" $(if $(SINCE),--since "$(SINCE)") $(if $(UNTIL),--until "$(UNTIL)") $(if $(GM),--gm) $(if $(TOP),--top "$(TOP)")
+
 # PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
 .PHONY: builder-context
 builder-context:  ## [project] what the bar on a builder's reads does, over the builders started in a window: the share past 300,000 tokens of context by the bar in force, model and tree, and what is read of the same files in the 5 calls after a refusal (S1508)   SINCE=<ISO UTC> [UNTIL=<ISO UTC>]

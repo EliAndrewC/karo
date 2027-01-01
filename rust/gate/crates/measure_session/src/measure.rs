@@ -17,6 +17,7 @@ pub mod stepback_bundle;
 pub mod tool_yield;
 pub mod turn_time;
 pub mod wave_report;
+pub mod words_said;
 
 pub use karo_gate_measure_where::measure::{events, shared};
 pub use karo_gate_tree::measure::*;

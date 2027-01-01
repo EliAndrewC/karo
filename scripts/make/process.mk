@@ -50,7 +50,7 @@ process-looks: ## [project] the looks at process changes that are due, taken (52
 
 # PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
 look-script: ## [project] a counting script saved in a decision's or a feature's measurements/, run so that a figure of a `looks` trigger can name it as its command (S3199): it prints its number after fixed words, and writes nothing   SCRIPT=<path from the root, .py or .sh> [ARGS="<its words, {start} and {now} filled in by the look>"]
-	@case "$(SCRIPT)" in *..*) false ;; docs/process/*/measurements/*.py|specs/*/measurements/*.py) exec python3 -I "$(SCRIPT)" $(ARGS) ;; docs/process/*/measurements/*.sh|specs/*/measurements/*.sh) exec bash "$(SCRIPT)" $(ARGS) ;; *) false ;; esac || { echo 'look-script: usage: make look-script SCRIPT=<a .py or .sh under a measurements/ folder> [ARGS="..."]; or the script failed' >&2; exit 2; }
+	@case "$(SCRIPT)" in *..*) false ;; docs/process/*/measurements/*.py|specs/*/measurements/*.py) exec env KARO_OWN_SCRIPT_MIB=4096 python3 -I "$(SCRIPT)" $(ARGS) ;; docs/process/*/measurements/*.sh|specs/*/measurements/*.sh) exec bash "$(SCRIPT)" $(ARGS) ;; *) false ;; esac || { echo 'look-script: usage: make look-script SCRIPT=<a .py or .sh under a measurements/ folder> [ARGS="..."]; or the script failed' >&2; exit 2; }
 
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
 past-cases: ## [project] whether the changes that add or change a process rule say how many past cases they would have caught (S2302): of those landed since that was asked, how many give neither counts nor `none on record`, the percent refused for it twice, how many give counts, and what question 8 found of the GM's words (S3120), then a row a change; COUNT=1 prints the figures alone   [COUNT=1]

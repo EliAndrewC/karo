@@ -21,6 +21,8 @@
 # long a call waits for its build; set, it is the wait whoever calls), KARO_GUARD_STALE_SECS (how long a HOOK's call waits beside a good
 # binary, 462 T573), KARO_GUARD_DETACHED_SECS (the detached build's own ceiling).
 set -uo pipefail
+# a script of an agent's own that started this has a bound on its data, and our tools are not under it (scripts/gates/placed/own-script)
+ulimit -S -d hard
 EVENT=${1:-}
 # the hook's mark (462 T573, at `build` below) is read here and goes no further: the guard binary and what it starts - a watchdog, the
 # idle tests' suites - are no hook's call, and a suite that inherited it would run the old binary beside a guard just edited

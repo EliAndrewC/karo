@@ -12,6 +12,7 @@
 # PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
 f=${CARGO_MAKEFLAGS##*fifo:} f=${f%% *} p=${f##*/jobserver-}
 # a question of cargo's, which compiles nothing; a build that holds its place; and one on the pool's own jobserver, its maker alive
+ulimit -S -d hard # the bound of an own script whose cargo this serves (placed/own-script)
 [ -n "${CARGO_CRATE_NAME:-}" ] && [ -z "${KARO_BUILD_SLOT_HELD:-}" ] || exec "$@"
 case $f in */.cache/karo-build-slots/jobserver-*) [ -d "/proc/${p%%-*}" ] && exec "$@" ;; esac
 

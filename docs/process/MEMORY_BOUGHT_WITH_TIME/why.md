@@ -31,6 +31,12 @@ that takes the last of the memory stops them all.
   of megabytes that the compiler needs. No length makes a wait count: each place in the code that waits so asks, and the two sizes decide.
   A look costs time at each start of a program, so a small tool, a guard's hook among them, is
   left alone, and so is a gain too small to tell from the kernel's own error in the count.
+- **`own_script_bounded`: an agent's own script may read whole transcripts at once**, as the one of 2027-01-01 did: the largest are over 500 MB, and
+  several times that as python's objects. The guard on memory ends the largest process only once every container stands still. In eight days 79 such scripts passed
+  1 GiB, ten a day, and the largest held 4.1 GiB (`measurements/2027-01-01/s3504-own-scripts/results.md`).
+  - The bound is of data, not of address space: node reserves address space by the GiB, and a file that is mapped takes it and no memory.
+  - It is a soft limit, which what the script starts inherits, so our launchers lift it before anything else. A compiler under it would fail.
+  - A program called by its full path has no bound. That is no way round anybody is told of, and nothing watches for it.
 - **`undoing_put_to_gm`: a cap on how many run at once looks like an oversight** to a session asked for speed. It binds the trades in
   the table, not every change that uses memory; no source gives a reason for stopping there. The counts of `record_takes_turns` and
   `search_model_one`, and the memory given back, are not in the table.

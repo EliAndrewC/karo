@@ -9,8 +9,11 @@
 // It carries the lane's word the same way ([`repair`]): a repair filed for the builder's own task while it works
 // (`karo_lane_facts::repair_note`), which it would otherwise learn of only when its hand-in is refused. And
 // the word that busy loops of its own were ended ([`loops`]).
+//
+// Any session and any agent is told the way out where a script of its own met its bound ([`own_script`]).
 
 mod loops;
+mod own_script;
 mod repair;
 
 use std::path::{Path, PathBuf};
@@ -36,14 +39,14 @@ pub const GUARD: Guard = Guard {
 
 // PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call
 pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let Some((common, holder)) = held(&event.input) else {
-        return Vec::new();
-    };
-    let said = [
-        (warning(&common, &holder), "tree-past-cap"),
-        (repair::noted(&common, &holder), "repair-filed"),
-        (loops::ended(&common, &holder), "busy-loops"),
-    ];
+    let mut said = vec![(own_script::bounded(&event.input), "own-script-bound")];
+    if let Some((common, holder)) = held(&event.input) {
+        said.extend([
+            (warning(&common, &holder), "tree-past-cap"),
+            (repair::noted(&common, &holder), "repair-filed"),
+            (loops::ended(&common, &holder), "busy-loops"),
+        ]);
+    }
     let mut out = Vec::new();
     for (text, rule) in said {
         let Some(text) = text else { continue };

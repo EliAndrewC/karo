@@ -4,6 +4,8 @@
 # cannot build its tool must not pass, and a make recipe waits on the build, where a hook could not.
 BEGAN=${EPOCHREALTIME/,/.}
 set -uo pipefail
+# a script of an agent's own that started this has a bound on its data, and our tools are not under it (scripts/gates/placed/own-script)
+ulimit -S -d hard
 # THE LAYOUT COMMAND RUNS THROUGH THIS WRAPPER (feature 463 T070): `karo-gate.sh layout <name>` is how every script asks where the
 # repository's trees are (plan D2), so nothing here before the exec - nor a library it sources (`tool-source.sh`, `lld-path.sh`,
 # `build-slot.sh`) - may ask it: each ask runs this wrapper again, which asks again (a scratch copy so edited ran 1,885 wrappers in

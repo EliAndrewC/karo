@@ -88,3 +88,18 @@
   push's lock. None of 3,000 then read as held.
 - **Rejected**: the test loosened to allow more looks: the wait on a place no one holds is real, a second at each look.
 - **Reopens**: a place no command holds is read as held.
+
+## A script an agent writes for itself is held to 1 GiB (2027-01-01, S3504, `own_script_bounded`)
+
+- **Weighed**: a further attempt after S1119, not enough because a case was left: its 2.5 GiB bound reached the light builders alone
+  (`rust/gate/crates/lane_dispatch/src/dispatch/capped.rs`), and the helper of 2027-01-01T06:09Z was none. **The cause**: nothing such a
+  script runs under has a limit of its own, and that one kept whole transcripts in memory.
+- **Taken**: `scripts/gates/placed/own-script`, in the folder that stands first on the `PATH` of every session the lane starts and of a replay's runs, and
+  `scripts/hooks/karo-hook` puts it there for a session started by hand. In a project without our scripts it is the kept build's folder. A notice names the way by lines (`own_script.rs`), and `make words-said`
+  is that way for what was said, which no target searched.
+- **Rejected**: a guard that refuses a command by its text: whether a script reads a file whole is not to be seen there, and a replay has no guard.
+- **Rejected**: the notice printed by the wrapper: it would have to stand between the script and its error stream, and the last lines
+  could be lost when the call ends.
+- **Rejected**: 2.5 GiB for all: two such scripts at once are half of the memory that all containers share.
+- **Measurements**: `measurements/2027-01-01/s3504-own-scripts/results.md`.
+- **Reopens**: memguard ends an agent's own python or node again, or agents are told of the bound more than three times a day in one tree.

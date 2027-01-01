@@ -83,6 +83,12 @@ if [ "${1:-}" = setup ]; then
   exec bash "$s" --ensure
 fi
 export KARO_GUARD_HOOK=1
+# A SESSION STARTED BY HAND finds the placed programs first too, and so do the agents it starts: the harness reads this file before each of its
+# commands. What is asked is which python3 is found, since a PATH may name a folder that is not there. One the lane started has them already.
+# PROCESS: MEMORY_BOUGHT_WITH_TIME.own_script_bounded
+if [ "${1:-}" = SessionStart ] && [ -n "${CLAUDE_ENV_FILE:-}" ] && [ -d "$d/../gates/placed" ]; then
+  echo "case \$(command -v python3) in */scripts/gates/placed/*) ;; *) export PATH=\"${d%/hooks}/gates/placed:\$PATH\" ;; esac" >> "$CLAUDE_ENV_FILE"
+fi
 case ${1:-} in
   # Idle: the Stop's background idle check (451 T183), an asyncRewake entry - its exit 2 wakes an idle session
   # PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says

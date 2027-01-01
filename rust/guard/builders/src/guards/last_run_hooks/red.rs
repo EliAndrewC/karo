@@ -42,7 +42,7 @@ pub(super) fn run_again(lines: &str) -> Vec<&str> {
 }
 
 // All that the call itself gave the builder: its two streams, or the error of a call that failed.
-pub(super) fn printed(input: &Value) -> String {
+pub(in crate::guards) fn printed(input: &Value) -> String {
     let given = [
         "/tool_response/stdout",
         "/tool_response/stderr",

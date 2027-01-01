@@ -81,6 +81,10 @@
     "scripts/gates/any-tree.mk",
     "scripts/gates/last-run/make",
     "scripts/gates/placed/cargo",
+    "scripts/gates/placed/node",
+    "scripts/gates/placed/own-script",
+    "scripts/gates/placed/python",
+    "scripts/gates/placed/python3",
     "scripts/hooks/karo-hook",
     "scripts/statusline-segment"
   ],

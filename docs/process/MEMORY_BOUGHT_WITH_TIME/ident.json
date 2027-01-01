@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "Where many sessions share one machine, renders, tests, record commands and searches give up time to use less memory",
   "triggers": [
+    {"kind": "looks", "task": "S3504", "rule": "own_script_bounded", "past_cases": "caught 3 of 3, stopped 77 of 239", "figures": {"works": {"target": "look-script SCRIPT=docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3504-own-scripts/count.py ARGS='{start} past'", "figure": "SCRIPTS PAST THE BOUND A DAY ([0-9.]+)", "above": 1, "before": 8.6, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3504-own-scripts/count.py ARGS='{start} stuck'", "figure": "TREES TOLD MORE THAN 3 TIMES A DAY ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3504-own-scripts/count.py ARGS='{start} told'", "figure": "TOLD OF THE BOUND ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
     {
       "kind": "event",
       "case": "a render or a gate stopped for want of memory, or the memory limit changed"
@@ -20,6 +21,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/measure_session/src/measure/words_said/tests.rs::a_long_text_is_cut_to_the_words_about_the_match", "why": "how much of a text is shown, which no rule of the card states"},
+    {"tests": "rust/gate/crates/measure_session/src/measure/words_said/tests.rs::a_question_that_cannot_be_answered_is_refused_and_an_unreadable_transcript_passed_over", "why": "the words of the search's refusals, which no rule of the card states"},
     {"tests": "rust/gate/crates/places/src/tests.rs::a_call_whose_places_cannot_be_opened_is_said_and_goes_without_one", "why": "what a call does where the places cannot be opened, which no rule of the card states"},
     {"tests": "rust/gate/crates/places/src/tests.rs::a_command_off_the_list_holds_nothing_and_the_environment_is_this_process_s", "why": "which environment the holder reads; which commands take a place is asserted by its neighbors"},
     {
