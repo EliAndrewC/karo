@@ -138,12 +138,12 @@ check? Then propose the change instead.
   done, say so, call neither side the better or the longer, and do not rest the decision on it. Only where that would be costly to undo,
   one other agent is asked: what else could explain this difference?
 - **What happened**: minutes that held up the next task were set against minutes that held up nothing. A good change was nearly
-  dropped. Two more, in messages, are on the page of past cases.
+  dropped. Two more are on the page of past cases.
 - **It would have caught**: all three.
 - **From**: rows 2 and 72 of `make question-misses` (S3173); RN-008, RN-013, RN-016, RN-036, RN-037, RN-040, RN-048, RN-075, RN-076,
   RN-080, RN-106, RN-110, RN-145, RN-147, RN-148, RN-150, RN-152, RN-153, RN-159, RN-165; reversed: check-tier-checks,
   likeness-test-bands. Answers RN-008. Answers RN-013. Answers RN-016. Answers RN-036. Answers RN-037. Answers RN-040. Answers RN-041.
-  Answers RN-075. Answers RN-080. Answers RN-145. Answers RN-165.
+  Answers RN-075. Answers RN-080. Answers RN-145. Answers RN-159. Answers RN-165.
 
 ## 7. Is every number measured, or is one a guess?
 

@@ -600,6 +600,73 @@ fn a_pointer_in_a_part_of_a_history_counts_as_its_decisions() {
     assert!(got.contains("one half missing: 1\n"), "{got}");
 }
 
+// It would catch a new mark that drops what the one before it rested on with nobody told, as the marks of RN-012, RN-134 and RN-179 did from
+// 2026-12-28 to 2027-01-01: the pages left alone are named as the mark is set, one by one or from a file, and only those of its own note.
+// Asserts REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note.
+#[test]
+fn a_mark_that_drops_a_page_of_the_one_before_is_told_as_it_is_set() {
+    let d = world("marks-dropped");
+    let list = "docs/process/question-lists/checks.md";
+    let history = "docs/process/SOME_RULE/history.md";
+    put(&d, list, "## 5. Does it?\n- **From**: Answers RN-001.\n");
+    put(&d, history, "Answers RN-003 with `the_rule`.\n");
+    let both = "--note|RN-001|--state|full|--by|t|--evidence|checks.md#5 SOME_RULE.the_rule";
+    let got = mark(&d, both).stdout;
+    assert!(got.contains("one half is missing (told, nothing is refused)"));
+    assert!(got.contains(&format!("\n  RN-001 (full) is not named in {history}\n")));
+    assert!(!got.contains("RN-003"), "{got}");
+    put(&d, history, "Answers RN-001 with `the_rule`.\n");
+    assert!(!mark(&d, both).stdout.contains("one half"));
+    let got = mark(&d, "--note|RN-001|--state|waits|--on|S1|--why|more|--by|t");
+    assert_eq!(got.code, 0);
+    for page in [list, history] {
+        let want = format!("\n  {page} says it answers RN-001, whose mark (waits) does not");
+        assert!(got.stdout.contains(&want), "{got:?}");
+    }
+    let batch = d.join("batch.jsonl");
+    std::fs::write(&batch, line("RN-002", 1, PARTLY)).unwrap();
+    let got = mark(&d, &format!("--take|{}", batch.display())).stdout;
+    assert!(got.ends_with(&format!("\n  RN-002 (partly) is not named in {list}\n")));
+    assert!(!got.contains("RN-001"), "{got}");
+}
+
+// It would catch a rule, a question or a file taken away under a note with nobody told, as the eight rules were that RN-030 and ten more
+// rested on. What stands, what moved, what the change does not touch and a note that no longer claims an answer are not named.
+// Asserts REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note.
+#[test]
+fn a_note_that_rests_on_what_a_change_takes_away_is_named() {
+    let d = world("marks-undercut");
+    let on = "SOME_RULE.the_rule checks.md#5 docs/process/question-lists/checks.md#5 rust/tool.rs SOME_RULE";
+    mark(
+        &d,
+        &format!("--note|RN-001|--state|full|--by|t|--evidence|{on}"),
+    );
+    mark(&d, "--note|RN-002|--state|overtaken|--by-note|RN-001|--quote|no more|--by|t|--evidence|SOME_RULE.the_rule");
+    mark(
+        &d,
+        "--note|RN-003|--state|partly|--left|half|--by|t|--evidence|checks.md#5",
+    );
+    let card = "docs/process/SOME_RULE/CLAUDE.md";
+    let list = "docs/process/question-lists/checks.md";
+    let told = |changed: &str| show::undercut(&d, &d.join(".git"), changed);
+    let all = format!("M\t{card}\nM\t{list}\nR100\trust/tool.rs\trust/new.rs\n");
+    assert!(told(&all).is_empty());
+    put(&d, card, "The decision\n\n- `another`: it holds.\n");
+    put(&d, list, "## 6. Does it?\n");
+    assert!(told("M\trust/other.rs\n").is_empty());
+    assert_eq!(
+        told(&format!("M\t{card}\n")),
+        ["RN-001 rests on SOME_RULE.the_rule"]
+    );
+    let asked = [
+        "RN-001 rests on checks.md#5",
+        "RN-001 rests on docs/process/question-lists/checks.md#5",
+        "RN-003 rests on checks.md#5",
+    ];
+    assert_eq!(told(&format!("M\t{list}\n")), asked);
+    assert_eq!(told("D\trust/tool.rs\n"), ["RN-001 rests on rust/tool.rs"]);
+}
+
 // Asserts REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store.
 #[test]
 fn a_ruling_counts_for_the_mark_it_judged_and_a_note_shows_its_history() {

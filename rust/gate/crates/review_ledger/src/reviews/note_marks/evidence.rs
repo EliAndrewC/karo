@@ -118,6 +118,17 @@ pub fn find(root: &Path, word: &str) -> Result<Evidence, String> {
     })
 }
 
+// The page whose words alone say whether `word` is found: a decision's card, or the list of a question; none for a file or a commit.
+pub(super) fn card_or_list(word: &str) -> Option<String> {
+    let ident = word.split_once('.').map_or(word, |(ident, _)| ident);
+    if ident_form(ident) {
+        return Some(format!("{PROCESS}/{ident}/CLAUDE.md"));
+    }
+    let (list, _) = word.split_once('#')?;
+    let list = list.strip_prefix(LISTS).unwrap_or(list);
+    Some(format!("{LISTS}/{}", list.trim_start_matches('/')))
+}
+
 // A file as evidence: one of the lists is that list.
 fn file(path: String) -> Evidence {
     match path.strip_prefix(LISTS).map(|l| l.trim_start_matches('/')) {

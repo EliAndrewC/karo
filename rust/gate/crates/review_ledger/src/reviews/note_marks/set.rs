@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 
 use super::super::{gitdir, reply};
-use super::{evidence, form, text, Store};
+use super::{evidence, form, show, text, Store};
 use crate::Reply;
 
 // The options that are fields of a mark, each `--<name>` with `-` for `_`.
@@ -241,22 +241,26 @@ fn run(root: &Path, common: &Path, given: &BTreeMap<String, String>) -> Result<S
         };
         let named: BTreeSet<&str> = split(files).into_iter().collect();
         let files: Vec<_> = named.into_iter().map(read).collect();
-        return super::add(common, |store| {
+        let (set, mut said) = super::add(common, |store| {
             let now = crate::record::repo::utc_now();
             let against = form::Against {
                 notes: &notes,
                 now: &now,
                 find: &find,
             };
-            Ok(taken(store, &files, &against))
-        });
+            let (marks, said) = taken(store, &files, &against);
+            let set: BTreeSet<String> = marks.iter().map(|m| text(m, "note").to_owned()).collect();
+            Ok((marks, (set, said)))
+        })?;
+        said.out += &show::left_alone(root, &set, &Store::read(common));
+        return Ok(said);
     }
     let by = given
         .get("by")
         .cloned()
         .or_else(|| holder(common, root))
         .ok_or("no task holds this tree - say who sets the mark: BY=<task or session>")?;
-    super::add(common, |store| {
+    let (set, mut said) = super::add(common, |store| {
         let now = crate::record::repo::utc_now();
         let mark = if let Some(note) = given.get("undo") {
             let why = given.get("why").filter(|w| !w.trim().is_empty());
@@ -281,14 +285,15 @@ fn run(root: &Path, common: &Path, given: &BTreeMap<String, String>) -> Result<S
             text(&mark, "note"),
             text(&mark, "state")
         );
-        Ok((
-            vec![mark],
-            Said {
-                out,
-                refused: String::new(),
-            },
-        ))
-    })
+        let set = BTreeSet::from([text(&mark, "note").to_owned()]);
+        let said = Said {
+            out,
+            refused: String::new(),
+        };
+        Ok((vec![mark], (set, said)))
+    })?;
+    said.out += &show::left_alone(root, &set, &Store::read(common));
+    Ok(said)
 }
 
 // `note-mark ...`, in the gate's tree.

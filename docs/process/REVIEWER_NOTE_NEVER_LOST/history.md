@@ -215,3 +215,18 @@
 - **Rejected**: a task for each note: most of what was left was the wording of a proof.
 - **Measurements**: `measurements/2026-12-31/s3370-notes-ended/results.md`.
 - **Reopens**: a fault or a wish of the GM's that a dropped note named, met again; or S3429 finds more than 5 of the 45 notes marked as met to be not met (a GUESS).
+
+## Whoever parts a mark from its pointer is told at once (2027-01-01, S2661, `pointer_names_the_note`)
+
+- **Weighed**: a further attempt after 530 T14, T16, T17, T21, T26 and S2171, not enough because nothing enforced the rule: each put the list right once, and
+  it grew from 0 lines on 2026-12-27 to 43 on 2027-01-01. **The cause**: the two halves are written by different hands at different times, and nothing told
+  either of them. A new mark replaces the whole of the one before, so its pages are lost unless named again; and who takes a rule away does
+  not know that a note rests on it. S2197 even wrote the new pointers for RN-030, RN-034 and RN-066, and set no mark.
+- **Taken**: `make note-mark` names each missing half of the notes it marks, and `make builder-checks` each note that rests on a rule, a question or a
+  file the work takes away, beside what else the hand-in will ask.
+- **Taken**: the 43 lines mended: 24 notes marked again, each against the rules as they stand, and the pointer written on six pages.
+- **Rejected**: the evidence of the mark before carried over by itself: a page may be left out on purpose, and a wrong one would never go.
+- **Rejected**: a refusal: a note is a record, and no work of a builder's should wait for it.
+- **Rejected**: a list that no longer names a note that waits or is overtaken: ten of the 43 would have gone unseen, and their pages with them.
+- **Measurements**: `measurements/2027-01-01/s2661-missing-halves/results.md`.
+- **Reopens**: more than 5 lines of missing halves at a look (a GUESS), or a rule taken away under a note by a hand that neither command told.

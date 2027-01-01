@@ -1,0 +1,30 @@
+TOLD 1ff96c8ce0e RN-030 rests on named_expedite of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-033 rests on gate_owed_after of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-034 rests on named_expedite of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-034 rests on own_tests_first of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-035 rests on named_expedite of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-035 rests on develop_for_chance_red of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-057 rests on develop_for_chance_red of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-066 rests on broken_gate_gone_round of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-109 rests on own_tests_first of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-109 rests on gate_owed_after of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 1ff96c8ce0e RN-162 rests on named_expedite of EXPEDITE_BYPASSES_FULL_GATE
+TOLD 4c0b6d7cc57 RN-231 rests on first_tasks_noted of QUESTIONS_ANSWERED_IN_PROPORTION
+TOLD d96f2db62bb RN-126 rests on research.md#3
+TOLD d96f2db62bb RN-207 rests on docs/process/approach-checklist.md
+TOLD d96f2db62bb RN-234 rests on no_mode_letters of MAP_KINDS_NAMED_IN_WORDS
+TOLD d96f2db62bb RN-263 rests on CLAUDE.md
+TOLD 2bdf8bf72d6 RN-158 rests on docs/process/reviews/escalation-check-promise.md
+TOLD cf990643bbe RN-078 rests on later_joins of EJECTED_COMMITS_ONE_REPAIR
+TOLD cf990643bbe RN-078 rests on open_whether_running of EJECTED_COMMITS_ONE_REPAIR
+TOLD cf990643bbe RN-079 rests on later_joins of EJECTED_COMMITS_ONE_REPAIR
+TOLD cf990643bbe RN-079 rests on task_by_task of EJECTED_COMMITS_ONE_REPAIR
+TOLD cf990643bbe RN-114 rests on later_joins of EJECTED_COMMITS_ONE_REPAIR
+TOLD cf990643bbe RN-114 rests on task_by_task of EJECTED_COMMITS_ONE_REPAIR
+TOLD 6a82b332be5 RN-157 rests on rust/gate/crates/reviews/src/reviews/tier_review.rs
+TOLD 6a82b332be5 RN-157 rests on rust/gate/crates/measure/src/measure/tier_findings.rs
+TOLD 6a82b332be5 RN-160 rests on set_to_builder of BUILDER_PRE_REVIEW
+TOLD 6a82b332be5 RN-174 rests on rust/gate/crates/reviews/src/reviews/tier_review.rs
+TOLD 6a82b332be5 RN-174 rests on rust/gate/crates/measure/src/measure/tier_findings.rs
+TOLD 9cd00581c21 RN-189 rests on docs/process/procedures/process-decision-conversion.md
+1726 commits took a file away or changed a card; TOLD 29

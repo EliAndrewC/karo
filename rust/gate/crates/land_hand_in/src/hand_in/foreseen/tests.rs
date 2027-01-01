@@ -470,3 +470,31 @@ fn the_hand_ins_own_questions_are_asked_ahead() {
     has(&told.stderr, "changes a guard file");
     assert!(!told.stderr.contains("refused - nothing done"));
 }
+
+// Would catch a builder who takes away a rule that answers a note of the GM's and is not told: the note and the command that marks it
+// again are named, nothing is refused, and a card whose rule stands says nothing.
+// Asserts REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note.
+#[test]
+fn a_rule_taken_from_under_a_note_is_told_ahead() {
+    let card = "docs/process/SOME_RULE/CLAUDE.md";
+    let (_dir, root, tree) = pool("foreseen-notes");
+    on_staging(
+        &root,
+        "the base",
+        &[(card, "A rule\n\n- `the_rule`: it holds.\n")],
+    );
+    handed_out(&root, &tree);
+    let mark = r#"{"note": "RN-001", "state": "full", "evidence": ["SOME_RULE.the_rule"], "by": "t", "utc": "2026-12-25T20:36:12Z"}"#;
+    put(
+        &root,
+        ".git/karo-note-marks/marks.jsonl",
+        &format!("{mark}\n"),
+    );
+    put(&tree, card, "A rule\n\n- `the_rule`: it holds yet.\n");
+    assert!(!ask(&tree, "asks").stderr.contains("RN-001"));
+    put(&tree, card, "A rule\n\n- `another`: it holds.\n");
+    let told = ask(&tree, "asks");
+    assert_eq!(told.code, 0);
+    has(&told.stderr, "a note of the GM's rests on");
+    has(&told.stderr, "  RN-001 rests on SOME_RULE.the_rule\n");
+}

@@ -6,6 +6,7 @@
 use std::path::Path;
 
 use karo_gate_core::Reply;
+use karo_gate_review_ledger::reviews::note_marks::show::undercut as undercut_by;
 use karo_gate_task_brief::builder_done::{self, Found, Words};
 use karo_gate_task_tick::tick::{foreseen, spec_dir};
 use karo_text::builder_pool;
@@ -16,6 +17,7 @@ use super::CONFLICT;
 const RED: &str = "what make builder-done would refuse as the tree stands - mend each:\n";
 const TOLD: &str =
     "what make builder-done will ask beside the checks - answer it before you hand in:\n";
+const NOTES: &str = "the work takes away what a note of the GM's rests on: find what answers the note now, and say so by make note-mark NOTE=<note> STATE=<state> EVIDENCE=\"<what it still rests on, and the new>\" before you hand in:\n";
 const GUARD: &str =
     "the work changes a guard file: give make builder-done GUARD=\"<what the edit does, and why it is right>\"\n";
 
@@ -59,6 +61,17 @@ pub(in super::super) fn tick(f: &Found, tree: &Path) -> Vec<String> {
     all
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note
+// The notes that rest on what `tree`'s work takes away; "" where there are none, or git does not say what the work changes.
+fn undercut(f: &Found, tree: &Path) -> String {
+    let changed = must(tree, &["diff", "--name-status", "-M", "HEAD"]).unwrap_or_default();
+    let notes = undercut_by(tree, f.common(), &changed);
+    if notes.is_empty() {
+        return String::new();
+    }
+    format!("{NOTES}  {}\n", notes.join("\n  "))
+}
+
 // The tree of the hand-in at `cwd`; none where no builder holds it.
 fn held(cwd: &Path) -> Result<Option<Found>, String> {
     let top = karo_gate_task_base::place::repo_root(cwd);
@@ -92,6 +105,7 @@ pub(super) fn cli(cwd: &Path) -> Reply {
     let owed = missed_by::refused(&f, &tree);
     told.extend(owed.map(|why| why.replace("hand-in: refused - nothing done: ", "")));
     told.extend(tick(&f, &tree));
+    told.extend(Some(undercut(&f, &tree)).filter(|n| !n.is_empty()));
     let mut out = String::new();
     if !red.is_empty() {
         out = format!("{RED}{}", red.concat());

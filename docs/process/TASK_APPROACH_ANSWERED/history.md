@@ -123,7 +123,7 @@
   remedy of the session's own and none of those said what else was weighed; 2 more left the choice open. None had a guess as its target. Of
   all 582 lines, the 13 that hold the word "guess" were read too: one, S1589, measures against a guessed figure, and calls it one.
 - **Taken**: `line_remedy_weighed`, asked by item 3 of the tooling checklist and by the plan's reviewer in `.claude/agents/spec-fidelity.md`.
-  Answers RN-186 with `line_remedy_weighed`.
+  Answers RN-186 with `line_remedy_weighed`. Answers RN-207 with `line_remedy_weighed`.
 - **Rejected**: a review at the filing: about half of all filings would wait for one, before anybody has read the code, and most of those remedies
   are small mends. A change under the setting `small-change-lines` keeps its freedom from a plan review, so there the builder alone is asked.
 - **Rejected**: a guessed figure barred from a task's target until a source or a measurement backs it (RN-207): one line in 582 would be

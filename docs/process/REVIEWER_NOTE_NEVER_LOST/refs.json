@@ -54,6 +54,10 @@
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.asked_at_filing"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
     },
@@ -118,6 +122,14 @@
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     },
     {
+      "file": "rust/gate/crates/review_ledger/src/reviews/note_marks/show.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/note_marks/show.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
       "file": "scripts/make/reviews.mk",
       "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
@@ -136,6 +148,7 @@
     "Makefile",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
@@ -147,6 +160,7 @@
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/FEATURE_TASK_CAP/refs.json",
@@ -163,6 +177,7 @@
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
@@ -187,6 +202,8 @@
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
@@ -227,6 +244,14 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "S2171"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "S2197"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "S2661"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -343,6 +368,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "rust/gate/crates/review_ledger/src/reviews/coverage/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S2661"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
@@ -475,6 +504,26 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/unended.py",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s2661-missing-halves/replay.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s2661-missing-halves/replay.py",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s2661-missing-halves/results.md",
+      "name": "S2197"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s2661-missing-halves/results.md",
+      "name": "S2661"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s2661-missing-halves/results.md",
+      "name": "S3537"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
@@ -653,6 +702,14 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage.rs",
