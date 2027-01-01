@@ -1,6 +1,6 @@
 # 538-coverage-overhaul: Overhaul
 
-**Phase**: design
+**Phase**: reference change
 **Trial**:
 **The GM's go**:
 
@@ -36,6 +36,19 @@ Worked out on 2026-12-31, before the next trial, by `step-estimate`: `measuremen
 How to answer: docs/process/question-lists/answering.md. Asked: 1, 2.
 
 1. **Should it be done to all of them, and what will it cost?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: All 13 pieces (F538.T01 to T13): 2,686 lines in 56 crates, after which validation finds no line of the list untested. The cost is 4 to 6 points, a
+     guess told to the GM on 2026-12-31 (23:34Z) and worked out again after each trial: about 2.5 up to the stop. The count is 20 tasks and about 3 mends between trials; the longest chain
+     is S3400, T15, the trials with their mends, the GM's go, the pieces one after another in the one kept folder, T16; no restart is planned (`plan.md`, "The design gate").
 2. **What counts as a fault, and when do the trials stop?**
+   - **Answer**: Procedure: a step, tool or instruction made the builder wait, repeat or go wrong. General: every piece would meet it. The piece's own: a line that is dead, wrong or hard to reach.
+     The first two count, and time lost counts as a wrong result does. The trials may stop when the last one shows neither and every cause is closed; the GM is then shown it and says go or not (`plan.md` D4, from their
+     `request.md`).
+
+### 538 Questions: Overhaul, reference change (docs/process/question-lists/overhaul.md)
+
+How to answer: docs/process/question-lists/answering.md. Asked: 3, 4.
+
+3. **Has the GM seen one finished example and said yes to it?**
+   - **Answer**: <one or two sentences naming what you saw>
+4. **Have the tools been run over every remaining piece at once?**
    - **Answer**: <one or two sentences naming what you saw>
