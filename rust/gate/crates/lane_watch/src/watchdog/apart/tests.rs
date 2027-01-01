@@ -185,6 +185,8 @@ fn a_heartbeat_due_is_answered_with_its_fields() {
     let git = |args: &[&str]| {
         let mut c = Command::new("git");
         c.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
+        // dated long past: a commit made now is dated its whole second, and one read within the ceiling of it has not waited
+        c.env("GIT_COMMITTER_DATE", "@1000000000 +0000");
         let done = karo_os::spawn::output(c.args(args).current_dir(t.path())).unwrap();
         assert!(done.status.success(), "{args:?}: {done:?}");
     };
