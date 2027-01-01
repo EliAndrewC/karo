@@ -31,4 +31,3 @@ A part of [spec.md](../spec.md).
 - 2026-12-29, round 1 of T40's section and the move's order: FAITHFUL, 9 mended (clean trees before step 12; main checkout's place; SC-013's exception;
   way back after step 12; which sessions end; `overhaul.md`'s lines; uncommitted work; names after the move; waits of T31, T36, T41).
 - 2026-12-29, its round 2: FAITHFUL on 145a130958, 1 mended (Tasks table's waits match files).
-- 2026-12-30, round 1, shape line: FAITHFUL on 97ffceedc8d.

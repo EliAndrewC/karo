@@ -206,4 +206,6 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 
 ## Review history
 
-Every round: [spec/02-first-review-rounds.md](spec/02-first-review-rounds.md).
+Every round before the last: [spec/02-first-review-rounds.md](spec/02-first-review-rounds.md).
+
+- 2026-12-30, round 1, shape line: FAITHFUL on 97ffceedc8d.
