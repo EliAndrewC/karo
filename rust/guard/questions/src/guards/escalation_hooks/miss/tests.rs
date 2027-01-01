@@ -77,6 +77,8 @@ fn filing(code: i32, out: &'static str) -> Rc<RefCell<Vec<String>>> {
     let seen = titles.clone();
     testkit::program("make", move |_, args| {
         assert_eq!(args[..2], ["task-add", "FORM=file"]);
+        // a filing with no origin is refused
+        assert!(args.contains(&"ORIGIN=new"), "{args:?}");
         seen.borrow_mut().push(args[args.len() - 2..].join(" "));
         testkit::says(code, out)
     });
@@ -339,6 +341,24 @@ fn a_row_left_two_days_files_one_task() {
     assert!(page.contains("\nThe helper did not finish: it ran past its bound. "));
     assert!(page.contains("\n#1, #3 stood unanswered for 2 days: S90 is filed"));
     assert!(page.contains("  - task=S90\n"), "{page}");
+}
+
+// Catches a refusal told by its end, which is the command to run again and holds no reason.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+#[test]
+fn a_refused_filing_is_told_by_its_reason() {
+    let d = world();
+    let command = "x".repeat(2_000);
+    let out = format!("task-add: refused, nothing written - say where the task comes from\nRun it again with each '<...>' filled in:\nmake task-add {command}\nmake: *** Error 2");
+    let _titles = filing(2, out.leak());
+    assert!(hear(&d, WRONG, "none"));
+    aged(&d, 1, 3 * DAY);
+    let page = closed(&d, "2026-01-01T00:00:00Z", "");
+    let held = page.contains(
+        "stay open: task-add: refused, nothing written - say where the task comes from\n",
+    );
+    assert!(held, "{page}");
+    assert!(!page.contains("Run it again"), "{page}");
 }
 
 // Catches rows taken for filed where the lane declined, and a close that says nothing of a time, a record or a page it could not use.

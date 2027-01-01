@@ -104,3 +104,10 @@
 - **Measurements**: read 2027-01-01 over the 3,690 tasks since 2026-12-12 whose commits are found: of 476 stretches of 24 hours the lowest had 0.71, of 476 of 6 hours 0.59.
   Cut to the reader's 17%, none of 5 hours or more passes; cut to half, 147 of the 476 of 24 hours do.
 - **Reopens**: a way found to lower the figure with the week used up as fast, an honest stretch refused with no saving to name, or a saving recorded that was none.
+
+## The filing at a question's second miss gives its origin, and a refusal is told by its reason (2027-01-01, S2763, `correction_names_question`)
+
+- **Weighed**: a further attempt after S3111, not enough because nothing enforced the rule: no test holds the program's filing to what `make task-add` asks, and `ORIGIN=`, asked later, refused it. **The cause**: a field newly asked of a filing does not reach the programs that file.
+- **Taken**: `ORIGIN=new` on the filing, as the labels' look gives, and the refusal kept from its opening; S3713 holds the missing test.
+- **Rejected**: a longer tail: the command to run again grows with the filing's words and pushes the reason out again.
+- **Reopens**: the filing refused again for a field newly asked.

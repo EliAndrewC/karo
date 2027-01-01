@@ -46,6 +46,9 @@ const READ_CHARS: usize = 3_000;
 // How much of the GM's words a row keeps where the read's copy of them is not exact.
 // PROCESS: GUESS
 const KEPT_CHARS: usize = 300;
+// How much of a filing's refusal is kept, from where it opens: several reasons at once stand there, one a line.
+// PROCESS: GUESS
+const REFUSAL_CHARS: usize = 900;
 // How far back a correction may be the same one said again, in seconds.
 // PROCESS: GUESS
 const DAY: u64 = 86_400;
@@ -261,6 +264,7 @@ fn file_task(
         "KIND=docs/tooling",
         "PRIORITY=no",
         "RESEARCH=rendering",
+        "ORIGIN=new",
         "FIGURES=none: the rows are read, not counted",
         &format!("POPULATION={population}"),
         "BEFORE=nothing waits for it",
@@ -273,8 +277,22 @@ fn file_task(
     let words = said.out.split(|c: char| !c.is_ascii_alphanumeric());
     match words.into_iter().find(|w| is_standalone(w)) {
         Some(id) if said.ok() => Ok(id.to_owned()),
-        _ => Err(tail(&format!("{}\n{}", said.out, said.err), KEPT_CHARS)),
+        _ => Err(refusal(&format!("{}\n{}", said.out, said.err))),
     }
+}
+
+// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
+// Why a filing was refused: `make task-add` opens with its reasons and ends with the command to run again, long enough to push
+// them out of a tail. Words with no refusal of its own among them keep their end.
+fn refusal(said: &str) -> String {
+    let Some(at) = said.find("task-add: ") else {
+        return tail(said, KEPT_CHARS);
+    };
+    let why = said[at..]
+        .split("\nRun it again")
+        .next()
+        .unwrap_or_default();
+    why.trim_end().chars().take(REFUSAL_CHARS).collect()
 }
 
 // `make question-miss`: row `id` answered, and the helper told where its question is now due a rewording.
