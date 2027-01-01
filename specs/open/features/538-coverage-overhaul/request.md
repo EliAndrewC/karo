@@ -30,3 +30,9 @@ The GM's words this feature comes from.
 ## The GM, 2027-01-01, about 9:55 AM ET (verbatim): what is to be closed on their return
 
 > I would hope that by the time I get back, we would have closed out 535, 536, 537, and 538.
+
+## The GM, 2027-01-01, about 10:30 AM ET (verbatim): one or two coverage runs, not twelve
+
+> I don't like the idea of us having this massive procedural inefficiency that is going to bite us when we do validation and have validation fix-up tasks filling in coverage. So are there procedural changes we could make to the builders that we give this kind of task to, and their checklists and their instructions and prompts and tooling and whatever else to make it so that they try to fill in all of the gaps in one go? And then even if they need to run the compiler multiple times, because maybe there's a gap that's unaccounted for, we don't run it 12 times when really we should only need to run it once or twice.
+
+The session's reading, not their words: the trials' measure is the number of coverage runs; the time of this rollout matters little to them.
