@@ -72,3 +72,12 @@
 - **Rejected**: a page told by its headings: a promotion report has a heading and a list of steps too.
 - **Rejected**: the names of the other reports read from the folder: its pages go after 7 days, and an older ask would be judged otherwise then.
 - **Reopens**: a line of `make ttt-shown` that is of another report, or the GM asking for a report by a name that `ANOTHER` lacks.
+
+## The short lists say a gap as the page does, without when it began (2027-01-01, S3509, `ttt_told_one_way`)
+
+- **Weighed**: a further attempt after S3124, not enough because a case was left: it gave each gap's row its start time as a key and took that off in `Stretch::shown`, which the
+  page alone asks. **The cause**: `under` in `ttt/short.rs` reads the same rows by words of its own and did not ask `story::is_gap`. A hand-in with gaps of 6 s and 3 s said
+  "6s: unaccounted for@2.000", and the second was told nowhere.
+- **Taken**: `under` says the plain words for such a row, so the gaps of one step are one line with their seconds added: "9s: unaccounted for".
+- **Rejected**: the start time left out of the row's key: the page counts the gaps and gives a long one a bullet of its own by it.
+- **Reopens**: a line of `make ttt LISTS=1` that holds `unaccounted for@`.

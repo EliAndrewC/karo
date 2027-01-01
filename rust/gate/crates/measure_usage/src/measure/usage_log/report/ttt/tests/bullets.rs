@@ -253,6 +253,48 @@ fn each_step_is_a_bullet_however_short() {
     );
 }
 
+// Catches a gap that nothing tells shown in the short lists with when it began behind its words (S3509), and two gaps of one step told as two
+// lines, or as none where each alone is too short for one.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_gaps_of_a_hand_in_are_one_line_without_when_they_began() {
+    let step = |a: f64, b: f64, step: &str| Step {
+        span: (a, b),
+        step: step.to_owned(),
+        make: "builder-done".to_owned(),
+        ..Step::default()
+    };
+    // nothing logged from 2 to 8 and from 10 to 13
+    let steps = [
+        step(0.0, 2.0, "format"),
+        step(8.0, 10.0, "unwired"),
+        step(13.0, 20.0, "base"),
+    ];
+    let agent = Agent {
+        head: Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn {
+            to: 20.0,
+            ..Turn::default()
+        }],
+        calls: vec![at(0.0, 20.0, "Bash", "make builder-done T=S1 F=standalone")],
+    };
+    let steps: Vec<&Step> = steps.iter().collect();
+    let told = story::stretches(&agent, &steps, &[], (&Scripts::new(), &Helps::new()));
+    let rows = told[0].rows.keys().filter(|r| story::is_gap(r));
+    assert_eq!(rows.count(), 2);
+    let answers = Answers::new();
+    let part = parts::Teller::new(true, &answers).steps(&told[0]).remove(0);
+    assert_eq!(part.kind, calls::Kind::HandIn);
+    let under = short::parts(&part, "20s");
+    let want = [
+        "- 9s: unaccounted for",
+        "- 7s: applying the change to the newest staging code",
+    ];
+    assert_eq!(under, want);
+}
+
 // THE FAULT OF 2026-12-30 (S3083): S3017's second bullet said "the report and the final message" before its first version.
 // Catches work before the change told as the final message, and an agent beside a step told by its turns.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.

@@ -20,7 +20,7 @@ use super::calls::{self, each_made, short, Kind, Scripts};
 use super::names::Helps;
 use super::parts::{Part, Teller};
 use super::script::{self, brief as titled};
-use super::story::{turns, Answers, Rows};
+use super::story::{is_gap, turns, Answers, Rows};
 use super::told::alone;
 use super::why::{both, cut, glance, why};
 use super::words::{held, is, pair, put, said, Files};
@@ -138,6 +138,8 @@ fn under(row: &str) -> Option<String> {
     match () {
         () if is("commands", "read", row) => return Some(said("screen", "reading").to_owned()),
         () if is("model", "looking", row) => return Some(said("screen", "looking").to_owned()),
+        // without when it began, so that the gaps of one step are one line
+        () if is_gap(row) => return Some(said("commands", "unknown").to_owned()),
         // a step of its own, whose title says it whole
         () if script::tells(row) => return None,
         () => {}
