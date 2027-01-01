@@ -10,7 +10,7 @@
 
 Five tasks, one after another, each of use by itself. S1638 names a slow new test after a green run of its crate, and refuses one from 500 ms at
 `make builder-checks` (observed 2026-12-31, method: its code read in its builder's tree, not yet handed in). T01 makes its timing fair, and T02 makes it refuse from the GM's two bars. T03 lists today's slow tests, and T04 holds a changed test and the list to that list. T05 counts, thirty
-days on. Today's slow tests are made fast elsewhere: `lane_tier`'s by S3073, and those of the last three days by a task that S1638 files.
+days on. T07, added the same day, comes before T02: it mends how T01's loop learns its least time. Today's slow tests are made fast elsewhere: `lane_tier`'s by S3073, and those of the last three days by a task that S1638 files.
 
 No map or generator is touched, so there is no single-artifact target and no performance bookend.
 
@@ -49,6 +49,8 @@ is named only (FR-016).
 - The loop shows a busy processor, not a slow start of a program. So the tests that T01 tries at a load of 50 or more include some that read files and start
   programs; if one of them would be refused, the fixed work is given a program's start too.
 - `make test-times` times a test alone already, best of three, with no regard to load. It takes this timer, so that there is one.
+- The loop's least time is learned from four batches of loops, each 6 hours (GUESS) or more after the last, so that they do not all meet one load (T07). Until the
+  fourth, the table's last row holds.
 - Turned down: the machine's load average as the ratio, which says nothing of the moment the test ran.
 
 ### D2 New or changed is read from the test's own lines (T01, T02, T04; FR-004)
@@ -120,7 +122,8 @@ those of 10 ms or more as in D1. A test whose ratio is over 3 is taken again lat
 | task | requirements | what will be seen when it is done | after |
 |---|---|---|---|
 | T01 A slow new or changed test is timed fairly; red from 500 ms alone, as S1638 left it | FR-004, FR-006 to FR-009; the measuring of FR-010 | 20 runs at a load of 50 or more name no test that takes half the lower bar or less; the time added to a run is on a results page | S1638 |
-| T02 A slow new test is refused, unless tagged or signed | FR-001 to FR-003, FR-005, FR-010 to FR-013; SC-001 to SC-003 for new tests | SC-001's new tests, tried at `make builder-checks`: refused, refused with a tag alone at the upper bar, passed when signed; the step's row with its verdict | T01 |
+| T07 The loop's least time is learned from moments apart | FR-008, FR-009 | a least learned while builders work, within 1.1 times (GUESS) of the lowest known | T01 |
+| T02 A slow new test is refused, unless tagged or signed | FR-001 to FR-003, FR-005, FR-010 to FR-013; SC-001 to SC-003 for new tests | SC-001's new tests, tried at `make builder-checks`: refused, refused with a tag alone at the upper bar, passed when signed; the step's row with its verdict | T01, T07 |
 | T03 Today's slow tests are listed | FR-014; SC-004's list | the file, and its two counts printed by one command | T01 |
 | T04 A changed test is held too, and the list only shrinks | FR-001, FR-002 and FR-004 for changed tests; FR-015, FR-016; the rest of SC-001 and SC-004 | a listed test made slower is refused, and one no slower is named; a row added is refused | T02, T03 |
 | T05 Thirty days on: the count, and the list timed again | FR-015, FR-018; SC-005 | the share of tests added since that take 100 ms or more, beside the 9 in 100 before, told to the GM where it is over 2 in 100; the list's growth | T02, T04; not before its date |
@@ -144,6 +147,7 @@ All GUESSES, reckoned from the usage log (`make task-time-turns-and-tokens SINCE
 | T05 | Sonnet, as a plain measurement | 8 |
 
 - Tooling tasks of the same kind (`mechanism`) took mostly 11 to 17 M each in those two days, a few 24 to 41 M. T01 and T02 are put at the upper end, T05 below it.
+- T07 was added later and is not in the sums here: some 8 M (GUESS), the session's model.
 - Together 66 M. By price, tokens weigh 0.143 of their count: 9.4 M. The session's part and the subagents' bring that to 1.64 times: 15.5 M. T05 on Sonnet costs
   about half as much a token, which takes off under 1 M.
 - **About 1 point of the week** (GUESS): 15 repairs of 2026-12-31 took 27.6 M tokens and about 0.4 points, by the coordinating session's figures, not measured again here,
