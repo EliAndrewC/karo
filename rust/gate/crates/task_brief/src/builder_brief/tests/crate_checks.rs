@@ -1,7 +1,8 @@
 // THE FIX-UP'S CHECKS IN THE ORDER THAT FAILS FASTEST: a run that goes red after its coverage has to do the coverage again, and in
 // the fix-ups measured what sent one round again was rustfmt, clippy or a new test, not coverage. So the real Makefile's recipe
-// runs `make lint-fix`'s step (clippy's machine fixes, the format, the strict lint) first, then the tests, then coverage, stopping
-// at the first red. Run here with a stub gate script.
+// runs `make lint-fix`'s step (clippy's machine fixes, the format, the strict lint) first, then the tests, then coverage. A red
+// lint ends it; a red test run is followed by coverage all the same, so that one reply holds the failures and the unreached
+// lines (538 T27). Run here with a stub gate script.
 
 use std::path::Path;
 
@@ -108,7 +109,7 @@ mod e2e {
     }
 
     #[test]
-    fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_first_red() {
+    fn crate_checks_lints_then_tests_then_covers_though_a_test_is_red() {
         let dir = with_makefile("crate-checks-order");
         let root = dir.path();
         let crates = "--crate rust/a --crate rust/b";
@@ -119,16 +120,16 @@ mod e2e {
             // the coverage step behind it runs every test of a crate this one leaves to it
             format!("rust test --cover-next {crates}"),
             format!("rust cover {crates}"),
+            // the tests that state no rule, named once coverage has run, red or green
+            format!("check process-idents --ahead {}", root.display()),
         ];
-        // every step green: each once, in order, then the question the coverage step ends on
-        let mut covered = all.to_vec();
-        covered.push(format!("check process-idents --ahead {}", root.display()));
-        assert_eq!(checks(root, ""), (Some(0), covered.clone()));
+        // every step green: each once, in order
+        assert_eq!(checks(root, ""), (Some(0), all.to_vec()));
         // a lint or format red the fixes leave: no test or coverage run
         assert_eq!(checks(root, "lint"), (Some(2), all[..2].to_vec()));
-        // a test red: the coverage run all the same, which tells the unreached lines beside the failing tests
-        assert_eq!(checks(root, "test"), (Some(2), covered.clone()));
-        assert_eq!(checks(root, "rust cover"), (Some(2), covered));
+        // a test red: coverage runs too, and the whole is still red
+        assert_eq!(checks(root, "rust test"), (Some(2), all.to_vec()));
+        assert_eq!(checks(root, "rust cover"), (Some(2), all.to_vec()));
         // a function still too long: nothing compiled
         // Asserts FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender.
         assert_eq!(checks(root, "fn-length"), (Some(2), all[..1].to_vec()));
