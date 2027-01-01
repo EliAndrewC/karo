@@ -530,7 +530,22 @@ fn is_tag(key: &str) -> bool {
 // # Errors
 // The file unreadable or its header with it, `closed/` that cannot be written, or git that cannot stage the move.
 pub fn close(d: &Path, file: &Listed, fields: &[(&str, &str)]) -> Result<(), String> {
+    // a finished file standing is the task's record (a copy put back among the open ones is older): the copy alone goes
+    // PROCESS: FILING_REPLAYED_NEVER_MERGED.end_verified
+    if closed_record(d, file).is_some() {
+        let (open, _) = folders(d);
+        let at = open.join(file.path.rsplit('/').next().unwrap_or_default());
+        std::fs::remove_file(d.join(&at)).map_err(|e| format!("{}: {e}", file.path))?;
+        return super::archive::stage_paths(d, &[&at.to_string_lossy()]);
+    }
     moved(d, file, folders(d), fields)
+}
+
+// Where the finished file of `file`'s name stands in `d`'s `closed/`, none where none does.
+#[must_use]
+pub fn closed_record(d: &Path, file: &Listed) -> Option<PathBuf> {
+    let name = file.path.rsplit('/').next().unwrap_or_default();
+    Some(d.join(folders(d).1).join(name)).filter(|p| p.is_file())
 }
 
 // The file `file` of `d`, closed as withdrawn, moved back among the open ones with no `withdrawn` field, staged as [`close`] stages its

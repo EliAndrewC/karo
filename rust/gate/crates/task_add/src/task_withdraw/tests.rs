@@ -788,3 +788,35 @@ fn a_worked_task_is_withdrawn_by_the_commit_on_develop_that_built_it() {
     let kept = karo_records::features::archive::plan_parts::full(&d) + &text;
     assert!(kept.contains("filled"), "{kept}");
 }
+
+// A feature task's open copy beside its finished file, which no list leaves out (a standalone one's is left off, S2977). Would catch
+// that copy moved over the finished file (S2903's loss), left open, or a filled one refused or read as a decision to be ticked.
+// Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
+#[test]
+fn an_open_copy_beside_a_finished_file_is_removed_and_the_record_kept() {
+    let dir = repo("withdraw-copy");
+    let root = root_of(&dir);
+    let events = dir.join("events");
+    let env = env_of(&[("KARO_EVENTS_DIR", &events.to_string_lossy())]);
+    let own = "---\nid: F9001.T10\ntitle: a copy\ntype: Lane\n---\n";
+    let (open, closed) = (
+        "specs/open/features/9001-x/tasks/F9001.T10.md",
+        "specs/open/features/9001-x/tasks/closed/F9001.T10.md",
+    );
+    let record = format!("{own}\nthe record\n");
+    let filled = stub("T10", false).replace("<what changes, where", "<the well moves, where");
+    put(&root, closed, &record);
+    put(&root, open, &format!("{own}\n{filled}"));
+    let tasks = ["T10".to_owned()];
+    let built = super::built(&root, "9001", &tasks, WHY).unwrap();
+    assert!(!built[0].decided);
+    let said = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains("its finished file kept"),
+        "{}",
+        said.stdout
+    );
+    assert!(!root.join(open).exists());
+    assert_eq!(std::fs::read_to_string(root.join(closed)).unwrap(), record);
+}

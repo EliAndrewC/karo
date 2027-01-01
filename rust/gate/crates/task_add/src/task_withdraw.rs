@@ -250,6 +250,13 @@ pub fn already_ticked(cwd: &Path, feature: &str, task: &str) -> bool {
     })
 }
 
+// Whether the open file of `task` in `d` has a finished file standing beside it.
+fn recorded(d: &Path, task: &str) -> bool {
+    let files = task_view::of_dir(d);
+    let open = task_view::holding(&files, task).filter(|f| f.open);
+    open.is_some_and(|f| task_view::closed_record(d, f).is_some())
+}
+
 // Why `task` is not withdrawn, or none.
 fn refusal(read: &Read, task: &str) -> Option<String> {
     let Read { name, number, .. } = read;
@@ -288,6 +295,10 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
     });
     if let Some(tree) = pooled {
         return Some(format!("{task} is held by a builder's pool tree ({}, held for {} since {}): its builder may be working it - free the tree first: make builder-tree-release T={task} F={number}", tree.tree.display(), tree.holder(), tree.since));
+    }
+    // a finished file standing is the record: only the open copy goes, so what is asked of work to close is not asked
+    if recorded(&read.dir, task) {
+        return None;
     }
     if let Err(why) = carried(read, task) {
         return Some(why);
@@ -481,11 +492,12 @@ fn withdraw(
                 break;
             }
         }
-        let _ = writeln!(
-            out,
-            "task-withdraw: {name} {t} ticked `Withdrawn {date}: {why}` in {}{said}",
-            rel(&held)
-        );
+        let done = if task_view::closed_record(&d, file).is_some() {
+            "open copy removed, its finished file kept, from".to_owned()
+        } else {
+            format!("ticked `Withdrawn {date}: {why}` in")
+        };
+        let _ = writeln!(out, "task-withdraw: {name} {t} {done} {}{said}", rel(&held));
         if !holders.contains(&held) {
             holders.push(held);
         }
@@ -601,7 +613,7 @@ pub fn built(own: &Path, feature: &str, tasks: &[String], why: &str) -> Result<V
         Built {
             task: t.clone(),
             why: naming(why, &own_code.unwrap_or_default()),
-            decided: coded && (reviewed(&read, t) || filled(&read, t)),
+            decided: coded && !recorded(&d, t) && (reviewed(&read, t) || filled(&read, t)),
         }
     };
     Ok(tasks.iter().map(one).collect())

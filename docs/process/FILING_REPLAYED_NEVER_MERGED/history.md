@@ -119,3 +119,13 @@
   in the unfiled Stop rule's walk with its kept ref.
 - **Rejected**: leaving it to `old_copy_gives_way`: it files the whole tree as one commit and settles no stop with another conflict.
 - **Reopens**: a filing that lays a commit whose patch `staging` holds.
+
+## A finished task file is never written over by an open copy of it (2027-01-01, S2979, `end_verified`)
+
+- **Weighed**: a further attempt after S2977, not enough because a case was left: its `in_order` leaves off standalone copies only, so a
+  feature task's copy could still be moved over its finished file, and S2903's record lost before it landed (d019d781ac) stayed lost.
+  **The cause**: `task_view::close` wrote the destination without asking whether a file stood there.
+- **Taken**: `close` drops the open copy alone where `closed_record` finds a file, every closer passing through it; S2903's record restored.
+- **Rejected**: a check in `already_built.rs` alone: a tick, a withdrawal and a move close through the same function.
+- **Measurements**: `measurements/closed-records.sh`.
+- **Reopens**: a finished task file rewritten by a close.

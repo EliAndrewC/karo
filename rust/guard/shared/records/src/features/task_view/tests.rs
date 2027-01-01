@@ -216,6 +216,17 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
     reopen_withdrawn(&d, holding(&of_dir(&d), "S2").unwrap()).unwrap();
     assert_eq!(ids(&of_dir(&d), false), ["S1"]);
     close(&d, holding(&of_dir(&d), "S2").unwrap(), &[]).unwrap();
+    // a copy still open beside its finished file goes alone, the finished one as it was
+    let record = t.path().join("specs/closed/standalone-tasks/S1.md");
+    let was = std::fs::read_to_string(&record).unwrap();
+    close(
+        &d,
+        holding(&of_dir(&d), "S1").unwrap(),
+        &[(VERIFY, "DONE. again")],
+    )
+    .unwrap();
+    assert!(!d.join("S1.md").exists());
+    assert_eq!(std::fs::read_to_string(&record).unwrap(), was);
     assert_eq!(
         super::super::archive::fold(&d, true).unwrap(),
         Vec::<String>::new()
