@@ -533,3 +533,26 @@ fn a_question_is_weighed_by_the_largest_line_it_names() {
     // T2 names no line: it stands as the middle of the others
     assert_eq!(crate::run::wrong(&of), ["T1", "3", "T2", "1", "T3"]);
 }
+
+// Catches a report read before what it counts is caught up, one lost where the catching up failed, and `make process-review`, which keeps
+// nothing, asking a model.
+// Asserts PROCESS_REVIEWED_DAILY.bugs_against_fixes.
+#[test]
+fn a_report_is_caught_up_before_it_is_read_and_read_where_that_failed() {
+    let w = World::new("review-before");
+    w.set(&json!({"reports": [
+        {"name": "bugs", "holds": "bugs:", "checklist": "lists/tasks.md", "before": ["origins"], "commands": ["counted"], "nothing": ""}]}));
+    w.prints("steps", "");
+    w.prints("counted", "the count\n");
+    w.with(|p| cli(&["show".to_owned()], p));
+    assert!(!w.asked.borrow().contains(&"origins".to_owned()));
+    w.asked.borrow_mut().clear();
+    w.begin(NOW);
+    let asked = w.asked.borrow().clone();
+    let at = |words: &str| asked.iter().position(|a| a == words).unwrap();
+    assert!(at("origins") < at("counted"));
+    let first = rows(&w.dir.path().join("git")).remove(0);
+    let lacks = first["reports"][0]["lacks"].to_string();
+    let held = lacks.contains("make origins failed, so this is read without it");
+    assert!(held, "{lacks}");
+}

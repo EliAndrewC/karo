@@ -52,6 +52,7 @@
       "holds": "bugs:",
       "first": true,
       "checklist": "docs/process/question-lists/review-bugs.md",
+      "before": ["bug-origins WITHIN=1200"],
       "commands": ["task-origins"],
       "nothing": ""
     },

@@ -70,6 +70,10 @@
       "citation": "# PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3634-caught-up/look.sh",
+      "citation": "# PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
       "file": "docs/process/question-lists/expected-times.md",
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
     },
@@ -124,6 +128,10 @@
     {
       "file": "rust/gate/crates/pace/src/pace/page.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes"
     },
     {
       "file": "rust/gate/crates/process_review/src/run.rs",
@@ -465,6 +473,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "S3634"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S3651"
     },
     {
@@ -802,6 +814,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "S3633"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "S3634"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -3887,6 +3903,10 @@
     },
     {
       "file": "rust/gate/crates/process_review/src/run.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run.rs",
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
@@ -3948,6 +3968,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/start.rs",
       "rule": "PROCESS_REVIEWED_DAILY.start_load_read_monthly"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/tests.rs",

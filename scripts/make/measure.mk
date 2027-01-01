@@ -1,8 +1,8 @@
 # The measurements: time, tokens, builds, builders.
 
 # PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled
-bug-origins:    ## [project] which commit brought each bug that was mended, caught up from where the last run stopped and kept as a small file a mend under karo-bug-origins/<day>/ of the shared git directory; run it when the data is wanted, never at a filing or a mend (529 T14)   [SINCE=<YYYY-MM-DD>, the first time]
-	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure bug-origins $(if $(SINCE),--since "$(SINCE)",)
+bug-origins:    ## [project] which commit brought each bug that was mended, caught up from where the last run stopped and kept as a small file a mend under karo-bug-origins/<day>/ of the shared git directory; run it when the data is wanted, never at a filing or a mend (529 T14)   [SINCE=<YYYY-MM-DD>, the first time; WITHIN=<seconds> stops it there, what it read being kept]
+	@$(if $(WITHIN),timeout "$(WITHIN)") "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure bug-origins $(if $(SINCE),--since "$(SINCE)",)
 
 # PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart
 .PHONY: task-origins

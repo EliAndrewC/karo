@@ -133,3 +133,13 @@
 - **Rejected**: the sum of the shares of the lines a question names: `C2` to `C4` outranked steps that lose over 3000 s a day in the run of 2027-01-01.
 - **Rejected**: one agent for all findings: the limit could not stop it, and nothing would be left to carry.
 - **Reopens**: a run shows `DROPPED` over 0; or askings of one cause file two tasks for it.
+
+## The daily review catches up the causes of bugs before it asks for their count, and reads the report where that fails (2027-01-01, S3634, `bugs_against_fixes`)
+
+- **Weighed**: a first attempt at this trouble: the report of 2027-01-01 read causes up to 2026-12-28 only. The entry of 2027-01-01 (F537.T25) rejected `make bug-origins` run by the review. **The cause**: `.settings/process-review.json` named `task-origins` alone, which counts what `bug-origins` kept.
+- **Taken**: a report's `before` commands are run ahead of it by a kept run, and `bugs` names `bug-origins`. A failure is a line of what the report lacks, so F537.T25's reason against, that one failed read loses the report, no longer holds.
+- **Taken**: the review gives it 1200 s (`WITHIN=`, a GUESS under the 1800 s `REVIEW_S`): a catch-up of 4.4 days was not done in 107 minutes, two slow `git blame` reads left.
+- **Rejected**: no bound: the runner would call the run broken off.
+- **Rejected**: `bug-origins` listed with the report's own commands: its failure would lose the report, and its words would stand in the report's text.
+- **Rejected**: `task-origins` catching up itself: it is also run by hand, and would then ask a model unasked.
+- **Reopens**: a first row of a run over 1500 s, `read up to` more than 2 days old, or `make bug-origins failed` on two pages running.

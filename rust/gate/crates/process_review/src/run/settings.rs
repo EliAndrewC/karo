@@ -9,12 +9,13 @@ pub const FILE: &str = ".settings/process-review.json";
 pub struct Settings(Value);
 
 // One report: its name, how the names of the steps it holds begin ("" for all that no other holds), its checklist, the make commands that
-// print it, the words by which it says that nothing ran, whether its text numbers lines of its own to be answered, and whether what its questions find goes
+// print it, those run before them for what they bring up to date, the words by which it says that nothing ran, whether its text numbers lines of its own to be answered, and whether what its questions find goes
 // before all else, as does a report that comes round only once in a long while, or one whose findings lose no time and would stand behind every slow step.
 pub struct Report {
     pub name: String,
     pub holds: String,
     pub checklist: String,
+    pub before: Vec<String>,
     pub commands: Vec<String>,
     pub nothing: String,
     pub lines: bool,
@@ -77,14 +78,17 @@ impl Settings {
         let rows = self.0["reports"].as_array().into_iter().flatten();
         rows.map(|r| {
             let text = |k: &str| r[k].as_str().unwrap_or_default().to_owned();
-            let commands = r["commands"].as_array().into_iter().flatten();
+            let listed = |k: &str| {
+                let rows = r[k].as_array().into_iter().flatten();
+                let words = rows.filter_map(|c| c.as_str().map(str::to_owned));
+                words.collect::<Vec<String>>()
+            };
             Report {
                 name: text("name"),
                 holds: text("holds"),
                 checklist: text("checklist"),
-                commands: commands
-                    .filter_map(|c| c.as_str().map(str::to_owned))
-                    .collect(),
+                before: listed("before"),
+                commands: listed("commands"),
                 nothing: text("nothing"),
                 lines: r["lines"] == true,
                 first: r["first"] == true,

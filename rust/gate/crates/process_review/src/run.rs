@@ -154,6 +154,20 @@ fn printed(
     Ok((text, lacks))
 }
 
+// What `report` needs brought up to date before it is read, and the lines that say which of it failed: the report is read all the same,
+// older than it could be. Only a run that is kept does it, since it may ask a model and write what it learns.
+// PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes
+fn caught_up(place: &Place<'_>, report: &settings::Report) -> Vec<String> {
+    let failed = |command: &String| {
+        let asked: Vec<&str> = command.split_whitespace().collect();
+        let why = (place.make)(&asked).err()?;
+        Some(format!(
+            "make {command} failed, so this is read without it: {why}"
+        ))
+    };
+    report.before.iter().filter_map(failed).collect()
+}
+
 // The first row of the run `now`, over the hours since `from`: its reports, `kept` as files or not, what stands out numbered, the steps with no
 // estimate and what became of the tasks filed before.
 fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool) -> Value {
@@ -175,13 +189,19 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             skipped.push(format!("{}: it has no checklist yet", r.name));
             continue;
         };
-        let (text, lacks) = match printed(place, r, (from, now)) {
+        let behind = if kept {
+            caught_up(place, r)
+        } else {
+            Vec::new()
+        };
+        let (text, mut lacks) = match printed(place, r, (from, now)) {
             Ok(told) => told,
             Err(why) => {
                 skipped.push(format!("{}: {why}", r.name));
                 continue;
             }
         };
+        lacks.extend(behind);
         let file = place.of_run(now, &format!("-{}.txt", r.name));
         if kept && std::fs::write(&file, &text).is_err() {
             skipped.push(format!("{}: its text could not be written", r.name));
