@@ -352,10 +352,6 @@
       "name": "S2889"
     },
     {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "S3233"
-    },
-    {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-11-30/461-t214-tools-share/results.md",
       "name": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-29/461-t207-tool-slots/t207-split.py"
     },

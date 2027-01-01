@@ -1221,10 +1221,6 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "specs/closed"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "specs/open/features"
     },
     {
@@ -1234,14 +1230,6 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "S3091"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "S3270"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "S3273"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1645,6 +1633,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "scripts/make/gate.mk"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "scripts/make/measure.mk"
     },
     {
@@ -1749,7 +1741,15 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "S3292"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "S3293"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "S3295"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",

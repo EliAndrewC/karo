@@ -329,10 +329,6 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
-      "name": ".settings/project/push.toml"
-    },
-    {
-      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/checks/src/checks/audit_register.rs"
     },
     {
@@ -366,14 +362,6 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs"
-    },
-    {
-      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
-      "name": "S3267"
-    },
-    {
-      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
-      "name": "S3272"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/CLAUDE.md",
