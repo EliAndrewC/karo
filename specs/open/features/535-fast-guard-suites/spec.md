@@ -35,7 +35,7 @@ The GM: "speed up the shell strips, starting with those six"; and of what makes 
 - **FR-001**: The six come first: `sync-with-main` (148 s by its middle run), `karo-gate.5` (142), `karo-gate.6` (120), `parts.3` (87),
   `land-tooling` (79) and `karo-guard` (74). S3276, on two of them, comes into this feature.
 - **FR-002**: Then the rest, by what each costs promotion: its usual time multiplied by how often promotion runs it, dearest first. The order is
-  worked out again after the six, from the event log.
+  worked out again after the six, from the event log, by the seconds saved at promotion for each point of the week, since the feature stops at 9 points.
 - **FR-003**: Each suite is timed step by step before anything in it is changed, and its largest cause is taken out first.
 - **FR-004**: What a suite decides is tested on values in Rust. At least one real run stays in the shell, to show that the guard is wired in and answers.
 - **FR-005**: No check is lost. Each case taken out of a suite is mapped to the test that now holds what it proved.
@@ -122,3 +122,4 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
 - 2026-12-31, round 2: FAITHFUL.
 - 2026-12-31, plan 1, round 1: CHANGES REQUIRED, 4 items (last green runs always kept; a suite's case files owe its run; three tasks name the feature; who first makes the list), applied.
 - 2026-12-31, plan 1, round 2: FAITHFUL. 1 item left (S2050's `waits-on: S3299` field): its file is outside this feature, so the session writes it.
+- 2026-12-31, the new bar, round 1: CHANGES REQUIRED, 4 items (S3407 names the new bar; FR-002 orders by worth; T09 files new task A; T14 not the last group), applied.
