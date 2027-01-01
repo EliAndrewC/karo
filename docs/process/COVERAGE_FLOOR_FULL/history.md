@@ -134,3 +134,12 @@
   link or a spawn fails went to a plain function a test calls (`put_back`, `read_back`, `wrote`, `cloned`, `started`).
 - **Rejected**: the closure of `eject_twice` in `lane_snapshot`'s `red.rs`, added since the list, tested here too: it is filed, so that this piece ends.
 - **Reopens**: the next validation lists more than 10 lines of these five crates that no later task brought in.
+
+## The one closure of `eject_twice` that no test reached is run by a test of a task pinned twice (2027-01-01, 538 T43, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T10, not enough because a case was left: the `ask` closure of `eject_twice` was added after that
+  piece's list was read. **The cause**: a list holds the lines of one commit, and code landing after it brings its own.
+- **Taken**: `a_task_pinned_before_is_asked_of_the_round_arbiter` hands a task in twice, with an earlier `eject` line, and reads the
+  round arbiter's ask on the owed line.
+- **Rejected**: lifting the closure to a named function: a test of the whole ejection reaches it, in a world that was already there.
+- **Reopens**: `red.rs` of `lane_snapshot` is listed for these lines again.

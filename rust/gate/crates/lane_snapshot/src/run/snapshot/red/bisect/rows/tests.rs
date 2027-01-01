@@ -300,3 +300,20 @@ fn a_text_that_names_no_change_places_none() {
     let w = refusing("lane-rows-nameless");
     placed(&w, &[], "nothing here");
 }
+
+// A change whose task an earlier batch's red pinned is held for the round arbiter, whose ask is run in the lane's tree. Catches an
+// ejection that loses the ask or asks it by another subject or files. The world's tree has no `arbiter-ask` target.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn a_task_pinned_before_is_asked_of_the_round_arbiter() {
+    let w = refusing("lane-rows-pinned");
+    let before = w.change("T02", &[("a.txt", "1\n")]);
+    let pin = json!({"batch": "lane-0", "change": before.commit, "why": "red", "attempt": "/a/lane-0-1.log"});
+    karo_lane::lane_log::write::append(&w.common, "2026-12-01T00:00:00Z", "eject", &pin).unwrap();
+    let of = [w.change("T02", &[("f/t2.md", "more\n"), ("rule.txt", "1\n")])];
+    assert_eq!(placed(&w, &of, &row(ROW)).gone, [of[0].commit.clone()]);
+    let said = w.each("owed", "line")[0].to_string();
+    let asked = "the round arbiter is owed ask:lane-461-T02 - make arbiter-ask SUBJECT=lane-461-T02 FILES=\\\"/a/lane-0-1.log ";
+    assert!(said.contains(asked), "{said}");
+}

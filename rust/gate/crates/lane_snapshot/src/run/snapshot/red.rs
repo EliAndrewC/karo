@@ -160,6 +160,7 @@ fn record_files(names: &str, rows: &[String]) -> Vec<String> {
 // The ejection of `h`: its repair filed by `eject_revert::eject`, which reverts nothing of a change `develop` holds, as it holds
 // every landing batch's; and the change held out of the candidate ([`held_out`]). `spent` says that an earlier ejection of the same
 // reading dropped the fix-up already.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
 #[expect(
     clippy::too_many_arguments,
     reason = "an ejection reads the batch, its tree, the change, its why, units, attempt and record rows, and whether the fix-up is already dropped (review f193), each its caller's own"

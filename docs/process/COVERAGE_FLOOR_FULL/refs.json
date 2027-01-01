@@ -58,6 +58,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -286,6 +290,8 @@
     "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
@@ -424,6 +430,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T42"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T43"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -1206,6 +1216,10 @@
       "name": "538 T42"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T43"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -1622,6 +1636,14 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
       "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
