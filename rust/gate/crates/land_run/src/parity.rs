@@ -5,18 +5,17 @@
 //
 // The in-progress rule asks each directory what the push asks it, through the same readers: `open-features --holding` (the
 // landing's in-process `holding`; an error is read as held, as the push does), then `open-features --closed-by-status`
-// (`karo_records::features::closed_by_status`; an error is read as not closed), the pointer read by `json-field`
-// (`karo_gate_core::logs::json_field`) and found by `find` (`karo_records::features::lookup::pointed`). Only the loop over the directories is a copy of the shell's. The landed features are left
+// (`karo_records::features::closed_by_status`; an error is read as not closed), and the pointer as the push's own question
+// does (`karo_gate_cohort::sync_plan`). Only the loop over the directories is a second one. The landed features are left
 // to `hold`, which asks them with the landing's ready ruling. The push lets one feature in progress through where the delta holds
 // that feature's own `specs/` directory alone; this rule refuses it without asking for that case.
 //
-// The unrelated-history question is a second copy of the shell's git questions, in the shell's words, with the main checkout
-// (the shell's `$MAIN`) named by the layout resolver. The shell function also serves `sync_in`, which runs no Rust before it, and
-// one function both could call would have to be a new command of the gate.
+// The unrelated-history question asks git what the shell asks it, in the shell's words, with the main checkout (the shell's `$MAIN`) named
+// by the layout resolver. Which commits the rewrite replaced is one function for both (`sync_plan::replaced`).
 
-use std::collections::HashSet;
 use std::path::Path;
 
+use karo_gate_cohort::sync_plan::{pointer, replaced};
 use karo_text::py_text::strip;
 
 use super::{name_of, rel_of, Land};
@@ -105,14 +104,8 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
         if code > 1 {
             return Err(format!("could not read main's rewrite records: {rows}"));
         }
-        let replaced: HashSet<&str> = rows
-            .lines()
-            .filter_map(|l| l.trim_start().split_once(' '))
-            .filter(|(old, new)| old != new)
-            .map(|(old, _)| old)
-            .collect();
-        let held = ours.lines().filter(|c| replaced.contains(c));
-        Ok(held.map(str::to_owned).collect())
+        let held = replaced(&rows, &ours);
+        Ok(held.into_iter().map(str::to_owned).collect())
     }
 
     // The push's in-progress rule over every other spec directory the delta touches and the feature pointer: one refusal for each
@@ -128,7 +121,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
             // the feature's directory, open or closed, or the standalone tasks' home
             .filter_map(|n| karo_records::features::lookup::holder_of(n))
             .collect();
-        dirs.push(self.pointer());
+        dirs.extend(pointer(&self.root));
         dirs.sort();
         dirs.dedup();
         let number = name_of(d);
@@ -152,21 +145,5 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
             out.push(format!("{rel} has a task IN PROGRESS and the push lands no feature in progress (feature 133): it holds {said} - land its task with its own make land, or move this landing's change to another clone; feature {number}'s landing waits"));
         }
         Ok(out)
-    }
-
-    // `.tooling/feature.json`'s `feature_directory`, '' for none - as the push reads it: its `json-field`, then its
-    // `find`, so a pointer kept from before its feature's directory moved is read where the feature stands now.
-    fn pointer(&self) -> String {
-        let file = karo_os::tooling_home::pointer(&self.root);
-        let got = karo_gate_core::logs::json_field(&[
-            file.to_string_lossy().into_owned(),
-            "feature_directory".to_owned(),
-        ]);
-        let dir = strip(&got.stdout);
-        if dir == "-" {
-            String::new()
-        } else {
-            karo_records::features::lookup::pointed(&self.root, dir)
-        }
     }
 }

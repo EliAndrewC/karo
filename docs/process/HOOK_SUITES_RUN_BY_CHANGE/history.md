@@ -1,3 +1,15 @@
+## What the push script decides is a verb of the gate, and the suite keeps the runs that only a run proves (2027-01-01, S3437, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T04 and 535 T18, not enough because left by plan (a step of a job cut into steps): T04 took out the cases a Rust test held already, T18 the launches of a push and not of a sync-in. **The cause**: the choices stood in the
+  shell lines that call git, so a case reached one only by a whole push or sync. every case: 7 found by reading `scripts/sync-with-main.sh` whole for its branches, 7 mended, 0 filed.
+- **Taken**: `karo-gate sync-plan` (`rust/gate/crates/cohort/src/sync_plan.rs`) answers the seven from facts the script hands it: what holds a push, its route and gates, what a stop does with the backup, what a sync-in takes,
+  whether the main checkout moves, what a render's runner does next, and which commits a rewrite replaced. The script keeps git, make, the locks and the order. Its suite's sync-ins, pushes and stops fall from 71 to 48, each run taken out with its holder in `cases.tsv`; a sync-in starts the launcher once, as a push does.
+  Where the gate gives no answer a push and a sync-in stop, a stop still pushes its backup, and the render's runner writes FAILED; a case holds that.
+- **Rejected**: an answer guessed in the shell where a kept build is older than the script: it would be a second copy of each choice.
+- **Rejected**: the merges, their drivers and take-tip moved too: git decides them, and only a run shows it.
+- **Measurements**: `measurements/2027-01-01/s3437-sync-plan/results.md`.
+- **Reopens**: a push or sync-in stops on `did not answer` more than an hour (a GUESS) after this has landed, or a fault gets through the script in a run that `cases.tsv` took out.
+
 ## `deps --check` no longer wants `affects.json` of the sync suite, which reads it no more (2027-01-01, F534.T24, `derivation_tested`)
 
 - **Weighed**: a first attempt at this trouble, a file the check names after its suite stopped reading it; S1368 changed the floors, another trouble. **The cause**:

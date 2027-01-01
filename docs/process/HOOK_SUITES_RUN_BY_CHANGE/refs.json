@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
     },
@@ -208,6 +212,10 @@
     {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     }
   ],
   "named_by": [
@@ -254,6 +262,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/gate/crates/checks/builder-steps.json",
+    "rust/gate/crates/cohort/src/sync_plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/estimate.rs",
@@ -338,6 +347,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "rust/gate/crates/cohort/src/sync_plan.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "scripts/gates/karo-gate.sh"
     },
     {
@@ -387,6 +400,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3317"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3437"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1119,6 +1136,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3407"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3437"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -3965,6 +3986,34 @@
       "name": "S3300"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3437-sync-plan/cases.tsv",
+      "name": "rust/gate/crates/cohort/src/sync_plan/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3437-sync-plan/cases.tsv",
+      "name": "rust/gate/crates/land_base/src/unfinished/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3437-sync-plan/look.py",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3437-sync-plan/look.py",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3437-sync-plan/look.py",
+      "name": "S3437"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3437-sync-plan/results.md",
+      "name": "S3437"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3437-sync-plan/results.md",
+      "name": "535 T18"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3465-passes-kept/look.py",
       "name": "S3465"
     },
@@ -4321,6 +4370,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",

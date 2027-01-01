@@ -16,6 +16,7 @@ const BARE: [(&str, &[&str]); 5] = [
             "github-token",
             "push-gate",
             "push-checks",
+            "sync-plan",
             "lock",
             "own-make",
             "state",

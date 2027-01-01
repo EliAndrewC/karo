@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "citation": "// PROCESS: UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone"
     },
@@ -47,6 +51,8 @@
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/audits/citation-trials/526-T55.md",
     "docs/process/claims-index.json",
+    "rust/gate/crates/cohort/src/sync_plan.rs",
+    "rust/gate/crates/cohort/src/sync_plan/tests.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
@@ -160,6 +166,14 @@
     },
     {
       "file": "docs/process/claims-index.json",
+      "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
       "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
     },
     {

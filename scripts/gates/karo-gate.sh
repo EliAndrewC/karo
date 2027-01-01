@@ -216,7 +216,7 @@ gate_program() {
     task-start|task-unstart|task-withdraw|task-move|task-add|task-tag|set-down|phase-read|open-tasks) GATE_AREA=task ;;
     builder-tree|builder-brief|builder-done|queue|builder-next|own-split) GATE_AREA=task ;;
     pool-hold|feature-rank|labels|pool-pause|pool-resume|pool-run|pool-start|designate|goals|work-mode|prioritize|paperwork-tree|project-add|project-links|project-sample) GATE_AREA=task ;;
-    stamp|delta|ci|cohort|switches|github-token|plan|rust|push-gate|push-checks|lock|own-make|state) GATE_AREA=rest ;;
+    stamp|delta|ci|cohort|switches|github-token|plan|rust|push-gate|push-checks|sync-plan|lock|own-make|state) GATE_AREA=rest ;;
     content-ids|log|escape|json-field|record|registry|arbiter|checks-close|gm-review) GATE_AREA=rest ;;
     open-features|close-check|impl-check|claims|tunables|research-backlog|claim) GATE_AREA=rest ;;
     patch|page-session|brief-load|coord|research-claims|diff-run|pool|make-docs|layout|find|word-origin|dispatch-dropped) GATE_AREA=rest ;;

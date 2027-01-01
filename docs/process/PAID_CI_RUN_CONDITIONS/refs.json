@@ -38,6 +38,14 @@
       "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.merged_engine_green"
     },
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.undecided_refused"
+    },
+    {
       "file": "rust/gate/crates/tree/src/delta.rs",
       "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.engine_listed"
     },
@@ -56,6 +64,10 @@
     {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: PAID_CI_RUN_CONDITIONS.undecided_refused"
     },
     {
       "file": "scripts/sync-with-main.sh",
@@ -87,6 +99,8 @@
     "rust/gate/crates/ci/src/ci/features/tests.rs",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
+    "rust/gate/crates/cohort/src/sync_plan.rs",
+    "rust/gate/crates/cohort/src/sync_plan/tests.rs",
     "rust/gate/crates/tree/src/delta.rs",
     "rust/gate/crates/tree/src/delta/tests.rs",
     "scripts/sync-with-main.sh",
@@ -312,6 +326,22 @@
       "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
     },
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.undecided_refused"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.undecided_refused"
+    },
+    {
       "file": "rust/gate/crates/tree/src/delta.rs",
       "rule": "PAID_CI_RUN_CONDITIONS.engine_listed"
     },
@@ -338,10 +368,6 @@
     {
       "file": "tests/hooks/sync-with-main-cases.land.sh",
       "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
-    },
-    {
-      "file": "tests/hooks/sync-with-main-cases.land.sh",
-      "rule": "PAID_CI_RUN_CONDITIONS.undecided_refused"
     }
   ]
 }

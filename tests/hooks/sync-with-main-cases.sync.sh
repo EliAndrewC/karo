@@ -9,6 +9,7 @@ D=$(topology a)
 # GitHub by another spelling - a local path, never a network URL (469 T10): sync-in fetches origin by name through the shared config
 git -C "$D/main" remote set-url origin "file://$D/github.git"
 SIB="$D/main/.worktrees/sib"; git -C "$D/main" worktree add -q --detach "$SIB" origin/main; mkdir -p "$SIB/.gencache/rolls/abc"; echo '{}' > "$SIB/.gencache/rolls/abc/meta.json"  # 449 T218: a sibling's cache was once copied
+mkdir -p "$D/main/.worktrees/c/.gencache" && echo MINE > "$D/main/.worktrees/c/.gencache/mine.txt"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in from a clean clone, the GM's own origin on the main checkout" 0 $?
 gh=$(rref "$D" main)
@@ -18,7 +19,8 @@ gh=$(rref "$D" main)
 expect_out "synced with GitHub main"
 case "$OUT" in *"left as it is"*) no_ "a run that did not stop spoke of origin: $OUT" ;; *) yes_ ;; esac
 [ "$(git -C "$D/main" config --get-all remote.origin.url)" = "file://$D/github.git" ] && yes_ || no_ "the main checkout's origin was re-pointed: $(git -C "$D/main" config --get-all remote.origin.url)"
-[ ! -e "$D/main/.worktrees/c/.gencache" ] && yes_ || no_ "a sibling's roll cache was copied into the clone"
+[ "$(cd "$D/main/.worktrees/c/.gencache" && find . -type f && cat mine.txt)" = $'./mine.txt\nMINE' ] && yes_ || no_ "a sibling's roll cache was copied into the clone, or its own changed"
+case "$OUT" in *"failed in the clone"*|*"was read from"*) no_ "a sync-in asked for an index the project has none of: $OUT" ;; *) yes_ ;; esac
 }
 
 case_02() {
@@ -33,8 +35,9 @@ OUT=$(export GIT_TRACE="$D/trace" "${who[@]}"; syncmain "$D" sync-in); check "sy
 grep -Eq 'git .*config .*(user\.|receive\.|merge\.plan|claude/gitconfig)|remote get-url' "$D/trace" && no_ "a sync-in asked for a git setting: $(grep -E 'config|get-url' "$D/trace" | head -3)" || yes_
 [ -z "$(git -C "$D/main" config --local --get user.email)$(git -C "$D/main" config --local --get merge.plan.driver)" ] && yes_ || no_ "a sync-in set a git setting"
 case "$OUT" in *"git setting"*) no_ "a sync-in that passed spoke of a git setting: $OUT" ;; *) yes_ ;; esac
-( export "${who[@]}"; cd "$D/main" && echo rogue > rogue && git add -A && git commit -qm rogue )
-OUT=$(syncmain "$D" sync-in); check "a sync-in that stops" 1 $?
+mv "$D/github.git" "$D/gone"
+OUT=$(syncmain "$D" sync-in); check "a sync-in by hand that stops: GitHub cannot be reached" 1 $?
+expect_out "cannot fetch GitHub main"
 expect_out "git setting merge.plan.driver is missing on $D/main - set it: make -C $D/main git-settings"
 expect_out "git setting merge.keyed.driver is missing on $D/main - set it: make -C $D/main git-settings"
 }
@@ -59,22 +62,15 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
 case "$OUT" in *"git clone"*) echo "FAIL  the refusal still names a clone: $OUT"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
 [ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$before" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone merged the unrelated history"; FAIL=$((FAIL+1)); }
 # A REWRITE THAT KEPT MAIN'S EARLY COMMITS (526 T70): the tree left on the old history shares them and has a merge base, so it is told by
-# its commit that the record on GitHub main gives another id. A commit the record gives its own id refuses nothing.
+# its commit that the record on GitHub main gives another id. Which commits those are is sync_plan's, tested on values.
 D=$(topology replaced526); C=$D/main/.worktrees/c
 ( cd "$C" && echo dropped > dropped && git add -A && git commit -qm "the old history" )
 before=$(git -C "$C" rev-parse HEAD)
-record() { # $1 = the new id of the tree's commit
-  ( cd "$D/seed" && mkdir -p .tooling/logs/history-rewrite-301 && printf '    %s %s\n' "$before" "$1" > .tooling/logs/history-rewrite-301/00-ff.md \
-    && git add -A && git commit -qm "the record" && git push -q "$D/github.git" HEAD:main )
-}
-record "$(git -C "$D/seed" rev-parse HEAD)"
-OUT=$(syncmain "$D" sync-in); check "sync-in on a history main's rewrite replaced in part" 1 $?
-expect_out "this tree is on the history that main's rewrite replaced (1 of its commits, the newest $before) - main's history was rewritten"
+( cd "$D/seed" && mkdir -p .tooling/logs/history-rewrite-301 && printf '    %s %s\n' "$before" "$(git rev-parse HEAD)" > .tooling/logs/history-rewrite-301/00-ff.md \
+  && git add -A && git commit -qm "the record" && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" push); check "a push of a history main's rewrite replaced in part" 1 $?
-expect_out "this tree is on the history that main's rewrite replaced (1 of its commits, the newest $before)"
+expect_out "this tree is on the history that main's rewrite replaced (1 of its commits, the newest $before) - main's history was rewritten"
 [ "$(git -C "$C" rev-parse HEAD)" = "$before" ] && yes_ || no_ "the tree merged the history main's rewrite replaced"
-record "$before"
-OUT=$(syncmain "$D" sync-in); check "sync-in of a commit the rewrite kept" 0 $?
 }
 
 case_17() {
@@ -90,8 +86,10 @@ MARK="$D/rendered"
 REL="$D/release"
 printf 'render-sync:\n\t@for i in $$(seq 1 400); do [ -f %s ] && break; sleep 0.05; done; git -C %s rev-parse --short HEAD >> %s\n' "$REL" "$D/main" "$MARK" > "$D/main/Makefile"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main ) && git -C "$D/main" fetch -q origin  # the ref as a push here leaves it
-start=$(date +%s)
+# an earlier failure is reported on the next sync, whose own render takes its place
+echo "FAILED 2026-10-02 exit 2 at abc1234" > "$D/main/.worktrees/.render-sync.status"
 OUT=$(syncmain "$D" sync-in --hook); check "sync-in --hook" 0 $?
+expect_out "last background render-sync FAILED"
 # the render is held until the release: no mark means sync-in returned without it, however loaded the box (a clock's bound - 2 s,
 # then 5 s against a 6 s render - failed under memory pressure on 2026-10-17 though sync-in did not wait)
 [ ! -f "$MARK" ] && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited for the render"; FAIL=$((FAIL+1)); }
@@ -103,11 +101,6 @@ expect_out "render-sync started in the background"
 for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.worktrees/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
 [ "$(wc -l < "$MARK" 2>/dev/null)" = 1 ] && PASS=$((PASS+1)) || { echo "FAIL  expected one background render, got: $(cat "$MARK" 2>/dev/null)"; FAIL=$((FAIL+1)); }
 grep -q '^ok .* at '"$(git -C "$D/main" rev-parse --short HEAD)" "$D/main/.worktrees/.render-sync.status" && PASS=$((PASS+1)) || { echo "FAIL  status: $(cat "$D/main/.worktrees/.render-sync.status" 2>/dev/null)"; FAIL=$((FAIL+1)); }
-# an earlier failure is reported on the next sync
-echo "FAILED 2026-10-02 exit 2 at abc1234" > "$D/main/.worktrees/.render-sync.status"
-OUT=$(syncmain "$D" sync-in --hook); check "sync-in after a failed render" 0 $?
-expect_out "last background render-sync FAILED"
-for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.worktrees/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
 # a busy lock: the mirror is skipped this turn, the clone still merges, and the call returns inside the wait
 ( cd "$D/seed" && echo again > h && git add -A && git commit -qm upstream2 && git push -q "$D/github.git" HEAD:main ) && git -C "$D/main" fetch -q origin  # the ref as a push here leaves it
 # the holder keeps the lock until $LREL exists (60 s at most), so "gave up" is read from the holder still holding when sync-in
@@ -126,11 +119,6 @@ expect_out "mirror lock stayed busy for 1s"
 # GUARD_EDIT_OK: feature 449 T205 - the holder's `sleep` goes with it - killed alone, `flock` left its child holding the lock, and the case below
 # waited out the rest of the 6 s for it (4.9 s of this case's 7.4 s, measured 2026-11-19)
 : > "$LREL"; pkill -P "$HOLDER" 2>/dev/null; kill "$HOLDER" 2>/dev/null; wait "$HOLDER" 2>/dev/null
-# a hand commit in the mirror still stops the hook's path, as it stops the synchronous one
-( cd "$D/main" && echo rogue > rogue && git add -A && git commit -qm "committed in main by hand" )
-OUT=$(syncmain "$D" sync-in --hook); check "a mirror commit -> refused on the hook's run" 1 $?
-expect_out "cannot fast-forward"
-
 }
 
 case_23() {
@@ -153,31 +141,6 @@ grep -qx B "$C/dev/x.md" 2>/dev/null && yes_ || no_ "the clone's edit did not la
 [ "$(cat "$C/dev/new.md" 2>/dev/null)" = new ] && yes_ || no_ "a file the clone added under the old directory did not follow the rename"
 [ ! -e "$C/$OLDP" ] && yes_ || no_ "the old directory was left behind"
 [ -z "$(git -C "$C" status --porcelain)" ] && yes_ || no_ "the merge left the clone dirty: $(git -C "$C" status --porcelain | head -3)"
-}
-
-case_28() {
-# Asserts SYNC_IN_LOCK_BOUNDED.no_lock_at_tip.
-# Asserts SYNC_IN_LOCK_BOUNDED.lock_wait_bounded.
-echo "X. sync-in with the mirror lock held: no lock taken when the mirror is at the tip; the bounded wait when main moved (feature 442)"
-D=$(topology bh)
-# NO CLOCK IN THIS CASE (469 T14): the holder keeps the lock until $LREL exists (120 s at most), so "gave up" is read from the holder
-# still holding when sync-in returns, as case_17's lock check (468 T58 r130). Its wall-clock bounds (12 s, then 10 s, on the whole
-# sync-in) went red under load - lane-96's gate, 2026-12-02, "waited 10s" - while flock -w 1 had given up: the time was sync-in's own
-# git work, and the `sleep 20` holder could let go before the third sync-in on a slow enough host (34 s runs pinned to one busy cpu)
-LREL="$D/lock-release"
-flock "$D/main/.worktrees/.sync.lock" sh -c 'i=0; while [ ! -f "$1" ] && [ $i -lt 2400 ]; do sleep 0.05; i=$((i+1)); done' _ "$LREL" & holder=$!
-lock_held "$D/main/.worktrees/.sync.lock"
-OUT=$(SYNC_LOCK_WAIT=15 syncmain "$D" sync-in); rc=$?
-check "sync-in, the mirror at the tip, the lock held" 0 $rc
-# the "mirror lock stayed busy" line carries "no lock asked": the lock is held throughout, so an ask would give up and say so
-case "$OUT" in *"mirror lock stayed busy"*) echo "FAIL  sync-in asked for the lock with the mirror at the tip"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
-( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-OUT=$(SYNC_LOCK_WAIT=1 syncmain "$D" sync-in); rc=$?
-kill -0 "$holder" 2>/dev/null && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited behind a held lock (bounded at 1 s; it returned only once the holder let go)"; FAIL=$((FAIL+1)); }
-: > "$LREL"; pkill -P "$holder" 2>/dev/null; kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null  # T205: and its child, which outlived the case
-check "sync-in, main moved, the lock held" 0 $rc
-expect_out "mirror lock stayed busy"
-[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone did not merge GitHub main past a busy mirror"; FAIL=$((FAIL+1)); }
 }
 
 case_29() {
@@ -261,6 +224,8 @@ takes "$D"
 printf '| a | clone |\n| s | both |\n' >> "$c/$l" && git -C "$c" commit -qam "clone rows"
 ( cd "$D/seed" && printf '| s | both |\n| b | main |\n' >> $l && git commit -qam "main rows" && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in over both sides' rows" 0 $?
+# a sync-in is no stop: what the clone has not landed is not backed up
+[ -z "$(rref "$D" backup/c)" ] && yes_ || no_ "a sync-in pushed a backup"
 [ "$(grep -c '^| s | both |$' "$c/$l")" = 1 ] && yes_ || no_ "sync-in's pull wrote the shared row twice: $(cat "$c/$l")"
 grep -q '^| a | clone |$' "$c/$l" && grep -q '^| b | main |$' "$c/$l" && yes_ || no_ "sync-in's pull lost a side's row"
 # the push's locked pull: the same again, main moved between the clone's last sync and its push; and a task the clone filed, main withdrew
@@ -287,12 +252,11 @@ echo "35. mirror refreshes the mirror alone from GitHub main (the correctness ti
 D=$(topology mirror)
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
 before=$(git -C "$D/main/.worktrees/c" rev-parse HEAD)
-OUT=$(syncmain "$D" mirror); check "mirror" 0 $?
-[ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "mirror not advanced by mirror"
-[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$before" ] && yes_ || no_ "clone was touched by mirror"
 # the push that moved main starts the render too (494 T45): the tier's direct push runs no `done`, and only the next prompt rendered it
 printf 'render-sync:\n\t@echo drawn >> %s\n' "$D/drawn" > "$D/main/Makefile"
 OUT=$(syncmain "$D" mirror); check "mirror, the checkout holding a Makefile" 0 $?
+[ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "mirror not advanced by mirror"
+[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$before" ] && yes_ || no_ "clone was touched by mirror"
 expect_out "render-sync started in the background"
 for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.worktrees/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
 [ -s "$D/drawn" ] && yes_ || no_ "mirror started no render: $(cat "$D/main/.worktrees/.render-sync.status" 2>/dev/null)"
@@ -327,12 +291,9 @@ OUT=$(cd "$M/.worktrees/b1" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused 
 [ "$(git -C "$M" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "mirror did not advance the main checkout"
 OUT=$(cd "$M" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "the main checkout refused" 1 $?
 expect_out "this is MAIN"
-# a tree outside .worktrees/ (a worktree of the checkout made elsewhere) is refused, the old shape's .clones/ with it
+# a tree outside .worktrees/ (a worktree of the checkout made elsewhere) is refused
 git -C "$M" worktree add -q --detach "$D/elsewhere" origin/main
 OUT=$(cd "$D/elsewhere" && CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "a tree outside .worktrees/ refused" 1 $?
-expect_out "is not a tree under $M/.worktrees/"
-git -C "$M" worktree add -q --detach "$M/.clones/old" origin/main
-OUT=$(cd "$M/.clones/old" && CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "a tree under the old shape's .clones/ refused" 1 $?
 expect_out "is not a tree under $M/.worktrees/"
 }
 
@@ -423,6 +384,7 @@ local c real glog; c="$D/main/.worktrees/c"; glog="$D/gate-calls"
 real=$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh
 cat > "$c/scripts/gates/karo-gate.sh" <<EOF
 #!/usr/bin/env bash
+unset KARO_GATE_NAME_TO   # so that every ask comes by here
 printf '%s %s %s\n' "\${KARO_GATE_STALE_OK:--}" "\${KARO_GATE_NO_BUILD:--}" "\$*" >> "$glog"
 exec "$real" "\$@"
 EOF
@@ -434,7 +396,7 @@ check "the hook's sync-in" 0 $?
 calls=$(grep -c . "$glog" 2>/dev/null)
 [ "${calls:-0}" -ge 3 ] && yes_ || no_ "the hook's sync-in asked the gate fewer than 3 times: $(cat "$glog" 2>/dev/null)"
 grep -v '^1 1 ' "$glog" >/dev/null && no_ "a gate query on the hook's path could build: $(grep -v '^1 1 ' "$glog")" || yes_
-grep -q '^1 1 layout coordinator$' "$glog" && yes_ || no_ "take_develop's layout query was not asked: $(cat "$glog")"
+grep -q '^1 1 sync-plan in ' "$glog" && yes_ || no_ "what the tree takes was not asked: $(cat "$glog")"
 grep -q '^1 1 pool index$' "$glog" && yes_ || no_ "the pool index was not asked: $(cat "$glog")"
 # each step's seconds, beside the trees: a start line, then its end with its seconds
 local steps="$D/main/.worktrees/.sync-in.steps.log"
@@ -444,9 +406,14 @@ done
 grep -Eq ' hook end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "no end line: $(cat "$steps" 2>/dev/null)"
 # by hand the queries are as before: a fresh gate is built where it is stale
 : > "$glog"
-OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in 2>&1)
-check "a sync-in by hand" 0 $?
-grep -q '^- - layout coordinator$' "$glog" && yes_ || no_ "a hand sync-in asked its layout query under the hook's no-build: $(cat "$glog")"
+# and with the mirror at the tip and its lock held, no lock is asked for: an ask would give up after 1 s and say so
+# Asserts SYNC_IN_LOCK_BOUNDED.no_lock_at_tip.
+exec 7>>"$D/main/.worktrees/.sync.lock"; flock 7
+OUT=$(cd "$c" && SYNC_LOCK_WAIT=1 CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in 2>&1 7>&-)
+check "a sync-in by hand, the mirror at the tip and its lock held" 0 $?
+exec 7>&-
+case "$OUT" in *"mirror lock stayed busy"*) no_ "a sync-in asked for the lock with the mirror at the tip" ;; *) yes_ ;; esac
+grep -q '^- - sync-plan in ' "$glog" && yes_ || no_ "a hand sync-in asked what it takes under the hook's no-build: $(cat "$glog")"
 grep -Eq ' hand end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "the hand run's end is not labeled hand: $(cat "$steps" 2>/dev/null)"
 }
 
@@ -474,6 +441,7 @@ takes "$D"
 printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n- [ ] T301 filed\n' > "$c/specs/open/features/461-x/tasks.md"
 cat > "$c/scripts/gates/karo-gate.sh" <<EOF
 #!/usr/bin/env bash
+unset KARO_GATE_NAME_TO   # so that every ask comes by here
 printf '%s %s %s\n' "\${KARO_GATE_STALE_OK:--}" "\${KARO_GATE_NO_BUILD:--}" "\$*" >> "$glog"
 exec "$real" "\$@"
 EOF
@@ -494,19 +462,14 @@ echo "45. under the staged tiers the coordinator's tree takes develop, never Git
 # staging did not hold, and every later make file-staged stopped on it; promotion's integrate brings main, never this sync
 D=$(topology staged-main)
 local M c gh dv; M="$D/main"; c="$M/.worktrees/c"
-( cd "$c" && git commit -q --allow-empty -m staged && git update-ref refs/heads/develop HEAD )
+( cd "$c" && git commit -q --allow-empty -m staged && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
 ( cd "$D/seed" && echo upstream > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-gh=$(git -C "$D/github.git" rev-parse main)
-OUT=$(syncmain "$D" sync-in); check "staged: sync-in with GitHub main ahead" 0 $?
+gh=$(git -C "$D/github.git" rev-parse main) dv=$(git -C "$M" rev-parse refs/heads/develop)
+OUT=$(syncmain "$D" sync-in); check "staged: sync-in with GitHub main and develop ahead" 0 $?
 git -C "$c" merge-base --is-ancestor "$gh" HEAD && no_ "the staged coordinator's tree took GitHub main: $OUT" || yes_
-expect_out "takes develop, never GitHub main"
-follows "$M" || no_ "the mirror did not follow develop"
-# develop still moves it
-( cd "$c" && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
-dv=$(git -C "$M" rev-parse refs/heads/develop)
-OUT=$(syncmain "$D" sync-in); check "staged: sync-in with develop ahead" 0 $?
-expect_out "took develop"
+expect_out "takes develop, never GitHub main"; expect_out "took develop"
 git -C "$c" merge-base --is-ancestor "$dv" HEAD && yes_ || no_ "the staged coordinator's tree did not take develop's tip: $OUT"
+follows "$M" && yes_ || no_ "the mirror did not follow develop"
 # a tree the registry does not name the coordinator's still takes main
 git -C "$M" worktree add -q --detach "$M/.worktrees/b1" "$gh~1"
 OUT=$(cd "$M/.worktrees/b1" && CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "staged: another tree's sync-in" 0 $?
@@ -537,54 +500,45 @@ follows() { # <main checkout>
   return 1
 }
 ended() { local _; for _ in $(seq 1 300); do grep -q "$2" "$1/.worktrees/.render-sync.status" 2>/dev/null && return 0; sleep 0.05; done; return 1; }  # <main checkout> <what its status holds>
-promoted() { ( cd "$1" && git checkout -q --detach refs/heads/develop && echo "$2" > dv && git add dv && git commit -qm "$2" && git update-ref refs/heads/develop HEAD ); }  # <tree> <word>
 
 case_49() {
 # Asserts SYNC_IN_LOCK_BOUNDED.checkout_follows_develop.
 # Asserts SYNC_IN_LOCK_BOUNDED.checkout_moved_clean.
 # Asserts SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops.
 echo "49. under the staged tiers the main checkout follows develop: moved behind a render, never over work in it, back on main with no develop (S1497)"
+# when it is moved, stands or is held, and why, is sync_plan's, tested on values
 D=$(topology follow)
 local M c b s; M="$D/main"; c="$M/.worktrees/c"; s="$M/.worktrees/.render-sync.status"
 # with no develop nothing is moved
 OUT=$(syncmain "$D" follow); check "follow with no develop" 0 $?
 [ ! -e "$s" ] && [ "$(git -C "$M" symbolic-ref HEAD)" = refs/heads/main ] && yes_ || no_ "follow moved a checkout with no develop: $OUT"
-staged_c "$D"
-OUT=$(syncmain "$D" follow); check "follow after a promotion" 0 $?
-follows "$M" && yes_ || no_ "the checkout did not follow develop: $(cat "$s" "$M/.worktrees/.render-sync.log")"
-[ -f "$M/staged" ] && [ -z "$(git -C "$M" status --porcelain --untracked-files=no)" ] && yes_ || no_ "the checkout's files are not develop's"
 # a render holds the lock: the checkout stands until it ends, then moves
-promoted "$c" two; b=$(git -C "$M" rev-parse HEAD)
-rm -f "$s"; flock "$M/.worktrees/.sync.lock" sh -c "until [ -e '$D/release' ]; do sleep 0.02; done" & lock_held "$M/.worktrees/.sync.lock"
+staged_c "$D"; b=$(git -C "$M" rev-parse HEAD)
+flock "$M/.worktrees/.sync.lock" sh -c "until [ -e '$D/release' ]; do sleep 0.02; done" & lock_held "$M/.worktrees/.sync.lock"
 OUT=$(syncmain "$D" follow); check "follow while a render draws returns at once" 0 $?
 sleep 0.5; [ "$(git -C "$M" rev-parse HEAD)" = "$b" ] && yes_ || no_ "the checkout moved under a render"
-: > "$D/release"; follows "$M" && yes_ || no_ "the checkout did not move once the render ended"
-# work in a tracked file, then a git command's index lock: the checkout stands, the status says why, and the next sync tells it
-promoted "$c" three; b=$(git -C "$M" rev-parse HEAD)
+: > "$D/release"; follows "$M" && yes_ || no_ "the checkout did not follow develop once the render ended: $(cat "$s" "$M/.worktrees/.render-sync.log")"
+[ -f "$M/staged" ] && [ -z "$(git -C "$M" status --porcelain --untracked-files=no)" ] && yes_ || no_ "the checkout's files are not develop's"
+# work in a tracked file: the checkout stands, the status says why, and the next of them tells it
+( cd "$c" && echo theirs > fresh && git add fresh && git commit -qm fresh && git update-ref refs/heads/develop HEAD ); b=$(git -C "$M" rev-parse HEAD)
 echo mine > "$M/f"; OUT=$(syncmain "$D" follow)
 ended "$M" '^HELD .*tracked files are changed' && [ "$(git -C "$M" rev-parse HEAD)" = "$b" ] && [ "$(cat "$M/f")" = mine ] && yes_ || no_ "work in the checkout was not left alone: $(cat "$s")"
-git -C "$M" checkout -q -- f; : > "$M/.git/index.lock"
-OUT=$(syncmain "$D" sync-in); check "a sync-in with the checkout held" 0 $?
-expect_out "did not follow develop"
-ended "$M" '^HELD .*index.lock' && yes_ || no_ "a git command at work was not waited out: $(cat "$s")"
-rm -f "$M/.git/index.lock"
 # an untracked file where develop adds one: git refuses, nothing lost
-( cd "$c" && echo theirs > fresh && git add fresh && git commit -qm fresh && git update-ref refs/heads/develop HEAD ); echo mine > "$M/fresh"
-OUT=$(syncmain "$D" follow); ended "$M" '^HELD .*git refused' && [ "$(cat "$M/fresh")" = mine ] && yes_ || no_ "an untracked file was not kept: $(cat "$s")"
-rm -f "$M/fresh"; OUT=$(syncmain "$D" follow); follows "$M" && yes_ || no_ "the checkout did not follow once clear: $(cat "$s")"
+git -C "$M" checkout -q -- f; echo mine > "$M/fresh"
+OUT=$(syncmain "$D" follow); expect_out "did not follow develop"
+ended "$M" '^HELD .*git refused' && [ "$(cat "$M/fresh")" = mine ] && yes_ || no_ "an untracked file was not kept: $(cat "$s")"
+rm -f "$M/fresh"
 # validation lands on main: the checkout stays at develop, the local main follows GitHub's
 ( cd "$D/seed" && echo landed > g && git add -A && git commit -qm landed && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" mirror); check "mirror after a landing on main" 0 $?
 for _ in $(seq 1 300); do [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && break; sleep 0.05; done
 follows "$M" && [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "a landing did not leave the checkout at develop with main followed"
 # a commit made in it by hand stands
-( cd "$M" && echo stray > s && git add s && git commit -qm stray ); b=$(git -C "$M" rev-parse HEAD); promoted "$c" four
-OUT=$(syncmain "$D" follow); ended "$M" '^HELD .*neither develop nor GitHub main' && [ "$(git -C "$M" rev-parse HEAD)" = "$b" ] && yes_ || no_ "a hand commit was moved off: $(cat "$s")"
+( cd "$M" && echo stray > s && git add s && git commit -qm stray )
 OUT=$(syncmain "$D" mirror); check "mirror over a hand commit" 1 $?
 expect_out "which neither develop nor GitHub main holds"
 # the recovery it prints is one the guard of the mirror lets by (S3373)
 expect_out "MAIN_TREE_OK=\"taking out my own stray commit\" git -C $M checkout --detach develop"
-git -C "$M" checkout -q --detach refs/heads/develop
 # develop gone, the checkout detached on what GitHub main holds: it takes its branch main again
 git -C "$M" checkout -q --detach refs/heads/main; git -C "$M" update-ref -d refs/heads/develop
 OUT=$(syncmain "$D" mirror); check "mirror, develop gone" 0 $?
@@ -610,15 +564,11 @@ follows "$M" || no_ "the mirror did not follow develop: $OUT"
 [ "$(git -C "$M" rev-parse refs/heads/main)" = "$pushed" ] && yes_ || no_ "the local main did not follow the origin/main a push here moved: $OUT"
 expect_out "clone synced with develop"
 [ ! -e "$D/asked" ] && yes_ || no_ "a hook's sync-in in the staged coordinator's tree asked GitHub: $(wc -l < "$D/asked") time(s)"
-# a commit made in the mirror by hand is still refused, from the refs at hand
-( cd "$M" && echo stray > s && git add -A && git commit -qm stray )
-OUT=$(hung "$D" "$c" sync-in --hook); check "staged: a hand commit in the mirror is refused" 1 $?
-expect_out "which neither develop nor GitHub main holds"
 }
 
 case_47() {
 # Asserts SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded.
-echo "47. a tree that takes main: its edit hook cuts a fetch that hangs and goes on, a hand run waits (494 T45)"
+echo "47. a tree that takes main: its edit hook cuts a fetch that hangs and goes on (494 T45); a hand run that stops there is case_02"
 D=$(topology hang-main)
 local M c have; M="$D/main"; c="$M/.worktrees/c"
 hangs "$D" 20
@@ -630,28 +580,6 @@ OUT=$(SYNC_FETCH_SECS=2 hung "$D" "$c" sync-in --hook); check "the edit hook's s
 [ "$(grep -c '^sync-with-main: NOTE - GitHub main was not fetched (no answer in 2 s' <<<"$OUT")" = 1 ] && yes_ || no_ "the cut fetch was not said in one line: $OUT"
 git -C "$c" merge-base --is-ancestor "$have" HEAD && yes_ || no_ "the tree did not take the origin/main it had: $OUT"
 [ "$(git -C "$M" rev-parse HEAD)" = "$have" ] && yes_ || no_ "the mirror did not take the origin/main it had: $OUT"
-# by hand the fetch has its full wait, and its failure stops the run
-rm -f "$D/asked" "$D/ended"; hangs "$D" 2
-OUT=$(SYNC_FETCH_SECS=1 hung "$D" "$c" sync-in); check "a hand sync-in, the remote failing after 2 s" 1 $?
-[ -e "$D/ended" ] && yes_ || no_ "a hand run's fetch was cut"
-expect_out "cannot fetch GitHub main"
-}
-
-case_48() {
-# Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
-echo "48. a push to GitHub from elsewhere, is met by the landing's own fetch (494 T45)"
-D=$(topology elsewhere)
-local M c l gh; M="$D/main"; c="$M/.worktrees/c"; l="$M/.worktrees/lane"
-staged_c "$D"
-( cd "$D/seed" && echo elsewhere > g && git add -A && git commit -qm elsewhere && git push -q "$D/github.git" HEAD:main )
-gh=$(git -C "$D/github.git" rev-parse main)
-[ "$(git -C "$M" rev-parse refs/remotes/origin/main)" != "$gh" ] && yes_ || no_ "the fixture's origin/main already holds the push"
-git -C "$M" worktree add -q --detach "$l" origin/main
-( cd "$l" && echo landed > note.md && git add -A && git commit -qm "landed" )
-OUT=$(cd "$l" && CI_ROUTE=DIRECT CI_MERGE=false CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" done 2>&1); check "the landing's push over it" 0 $?
-git -C "$D/github.git" merge-base --is-ancestor "$gh" main && git -C "$D/github.git" cat-file -e main:note.md && yes_ || no_ "GitHub main does not hold both pushes: $OUT"
-for _ in $(seq 1 300); do [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && break; sleep 0.05; done
-follows "$M" && [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the landing did not leave the mirror at develop with main followed"
 }
 
 case_51() {

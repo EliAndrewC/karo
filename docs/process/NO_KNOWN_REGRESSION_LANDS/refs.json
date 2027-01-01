@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->"
     },
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
     }
@@ -39,6 +43,7 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/work-habits.md",
+    "rust/gate/crates/cohort/src/sync_plan.rs",
     "scripts/sync-with-main.sh"
   ],
   "names": [
@@ -103,6 +108,10 @@
     {
       "file": "docs/process/work-habits.md",
       "rule": "NO_KNOWN_REGRESSION_LANDS.regression_asked"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
     },
     {
       "file": "scripts/sync-with-main.sh",

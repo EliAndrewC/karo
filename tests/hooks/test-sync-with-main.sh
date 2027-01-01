@@ -144,12 +144,16 @@ source "$HERE/sync-with-main-cases.sync.sh"  # the sync-in: the mirror, the merg
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_05 case_11 case_11d case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_25 case_27 case_27b case_28 case_29 case_30 case_32 case_33 case_34 case_35 case_38 case_39 case_40 case_43 case_44 case_45 case_46 case_47 case_48 case_49 case_50 case_51)
-declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_05]=2 [case_11]=3 [case_11d]=26 [case_16]=5 [case_17]=14 [case_18]=2 [case_19]=6 [case_20]=2 [case_21]=12 [case_22]=11 [case_23]=3 [case_25]=14 [case_27]=6 [case_27b]=5 [case_28]=4 [case_29]=1 [case_30]=1 [case_32]=2 [case_33]=9 [case_34]=16 [case_35]=2 [case_38]=5 [case_39]=1 [case_40]=3 [case_43]=4 [case_44]=5 [case_45]=5 [case_46]=1 [case_47]=7 [case_48]=3 [case_49]=4 [case_50]=3 [case_51]=4)  # seconds, each case alone, by `make suite-lines` (2026-12-31, load about 50, 535 T04)
+CASES=(case_01 case_02 case_05 case_11 case_11d case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_25 case_27 case_27b case_29 case_30 case_32 case_33 case_34 case_35 case_38 case_39 case_40 case_43 case_44 case_45 case_46 case_47 case_49 case_50 case_51 case_52)
+declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_05]=2 [case_11]=3 [case_11d]=26 [case_16]=5 [case_17]=14 [case_18]=2 [case_19]=6 [case_20]=2 [case_21]=12 [case_22]=11 [case_23]=3 [case_25]=14 [case_27]=6 [case_27b]=5 [case_29]=1 [case_30]=1 [case_32]=2 [case_33]=9 [case_34]=16 [case_35]=2 [case_38]=5 [case_39]=1 [case_40]=3 [case_43]=4 [case_44]=5 [case_45]=5 [case_46]=1 [case_47]=7 [case_49]=4 [case_50]=3 [case_51]=4 [case_52]=3)  # seconds, each case alone, by `make suite-lines` (2026-12-31, load about 50, 535 T04)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES
 SYNC_PARTS=${SYNC_PARTS:-8}  # 8, not 4: with the measured weights and case_11 split, 36.2 -> 17.9 s (6 parts: 24.3 s), 2026-10-17 at load 8
+# PROMOTION RUNS THIS ON DEVELOP'S KEPT GATE, which has no sync-plan till the change that brought it has landed (S3437): the launcher's line is
+# said and nothing is tested, and nothing is kept as green for it either
+said=$(cd "$HERE/../.." && scripts/gates/karo-gate.sh sync-plan next 2>&1 </dev/null)
+case $said in "karo-gate.sh: not run in promotion: 'sync-plan "*) printf '%s\n' "$said"; exit 0 ;; esac
 name_fresh_gate "take-tip's land --merge-archive"
 # the template every topology copies (T106), in the suite's own $T: each part reassigns T, so the path is fixed here, before them
 TEMPLATE=$T/.template; template_build "$TEMPLATE"

@@ -14,6 +14,14 @@
       "citation": "<!-- PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only -->"
     },
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only"
+    },
+    {
       "file": "rust/gate/crates/land_base/src/backup.rs",
       "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing"
     },
@@ -132,6 +140,8 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
+    "rust/gate/crates/cohort/src/sync_plan.rs",
+    "rust/gate/crates/cohort/src/sync_plan/tests.rs",
     "rust/gate/crates/land_base/src/backup.rs",
     "rust/gate/crates/land_base/src/backup/tests.rs",
     "rust/gate/crates/land_base/src/backup/tests/e2e.rs",
@@ -289,6 +299,22 @@
     },
     {
       "file": "docs/process/worktrees/part-3.md",
+      "rule": "UNLANDED_WORK_BACKED_UP.fast_forward_only"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.fast_forward_only"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
       "rule": "UNLANDED_WORK_BACKED_UP.fast_forward_only"
     },
     {

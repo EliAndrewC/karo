@@ -8,7 +8,7 @@ pub use karo_gate_arbiter::{arbiter, checks_door};
 pub use karo_gate_author as author;
 pub use karo_gate_checks::checks;
 pub use karo_gate_ci::ci;
-pub use karo_gate_cohort::{close_check, make_docs, open_features, push};
+pub use karo_gate_cohort::{close_check, make_docs, open_features, push, sync_plan};
 pub use karo_gate_core::{codeid, logs, word_origin, Reply};
 pub use karo_gate_places as places;
 pub use karo_gate_plan::plan;
@@ -42,6 +42,7 @@ pub const VERBS: &[&str] = &[
     "rust",
     "push-gate",
     "push-checks",
+    "sync-plan",
     "lock",
     "own-make",
     "state",
@@ -113,6 +114,12 @@ fn arm_tree(verb: &str) -> Option<Arm> {
                 cache_off(std::env::var("KARO_CACHE_OFF").ok().as_deref()),
                 places::held_in_push,
             )
+        },
+        // what a push, a stop or a sync of `scripts/sync-with-main.sh` is to do
+        "sync-plan" => |a| {
+            sync_plan::cli(a, &mut std::io::stdin(), &top(), &|name| {
+                std::env::var(name).unwrap_or_default()
+            })
         },
         "lock" => |a| lock::cli(a, Path::new("/proc")),
         "own-make" => |a| lock::own_make_cli(a, Path::new("/proc")),

@@ -56,7 +56,7 @@ SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/karo-gate.sh"
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # GUARD_EDIT_OK: 535 T18 - a push asks its questions of the program that its first ask named, and each keeps its refusal
 . "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/gate-ask.sh"
-case "${1:-}" in push|done) gate_asks_open; trap gate_asks_close EXIT ;; esac
+case "${1:-}" in sync-in|push|done|backup|render-sync-runner) gate_asks_open; trap gate_asks_close EXIT ;; esac
 gate() { gate_ask "$TS/gates/karo-gate.sh" "$@"; }
 # PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
 # A HOOK'S RUN BUILDS NO GATE (477 T184, T189; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is loosened):
@@ -76,7 +76,8 @@ SYNC_T0=${EPOCHREALTIME//[.,]/}; STEP=""; STEP_T0=$SYNC_T0; STEPS_LOG=""
 secs() { printf '%d.%03d' $(($1 / 1000000)) $(($1 / 1000 % 1000)); }
 step_line() {
   [ -n "$STEPS_LOG" ] || return 0
-  printf '%s %s pid=%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" "$ROOT" "$$" "${HOOK_RUN:+hook}${RUN_BY}" "$1" >> "$STEPS_LOG" 2>/dev/null || :
+  local at=${EPOCHREALTIME/,/.}
+  TZ=UTC0 printf '%(%Y-%m-%dT%H:%M:%S)T.%sZ %s pid=%s %s %s\n' "${at%.*}" "${at: -6:3}" "$ROOT" "$$" "${HOOK_RUN:+hook}${RUN_BY}" "$1" >> "$STEPS_LOG" 2>/dev/null || :
 }
 step() {
   local now=${EPOCHREALTIME//[.,]/}
@@ -88,6 +89,21 @@ steps_end() { step; step_line "end exit=$1 $(secs $((${EPOCHREALTIME//[.,]/} - S
 if [ -n "${CLONE_MAIN:-}" ]; then MAIN=$CLONE_MAIN
 else MAIN=$(cd "$ROOT" && built_only gate_ask "$SYNC_GATE" layout main-checkout </dev/null) && [ -n "$MAIN" ] \
   || die "the layout resolver did not answer for $ROOT (scripts/gates/karo-gate.sh layout main-checkout, above)"; fi
+# WHAT THIS SCRIPT DECIDES IS ANSWERED BY `karo-gate sync-plan` (S3437; rust/gate/crates/cohort/src/sync_plan.rs), from facts asked here of git
+# and make, and a test calls each choice on values alone; what is left here carries the answers out.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# ask_plan <question> [<name>=<value>]...: PLAN, the answer, a word a line. Its exit is the gate's: 1 where a push is refused, which it has said,
+# and 2 for an answer of nothing too. A lock the caller holds (8, 9) is not handed on, for a build the launcher leaves running would keep it
+PLAN=()
+ask_plan() {
+  local out rc=0
+  out=$(cd "$ROOT" && built_only gate_ask "$SYNC_GATE" sync-plan "$@" 8>&- 9>&-) || rc=$?
+  mapfile -t PLAN <<< "$out"
+  [ "$rc" != 0 ] || [ -n "$out" ] || rc=2
+  return "$rc"
+}
+no_plan() { die "karo-gate sync-plan did not answer $1 (above), and it is not guessed: nothing was moved. A gate older than this script does not know the question; once its build has been made, run this again"; }
+is_in() { ! git merge-base --is-ancestor "$1" "$2" 2>/dev/null || echo yes; }   # <commit> <ref>: `yes` where <ref> holds <commit>
 # THE LOCK AND THE RENDER RUNNER'S FILES LIE BESIDE THE TREES, under `<main>/.worktrees/` (476 T56: moved from the old shape's
 # `<main>/.clones/`, this script their last reader; the host's files moved once as it landed, while no render-sync ran)
 LOCK=$MAIN/.worktrees/.sync.lock   # keep this NAME: it is the cross-session lock convention in CLAUDE.md - renaming it stops serializing against sessions still on the old name (renamed ONCE, 2026-08-28, from the "ritual" name the GM retired; a clone syncs in every turn, so the window was minutes)
@@ -218,20 +234,21 @@ It belongs to whoever made it - do NOT move the mirror off it unless it is yours
 # the way). The local branch main, which the checkout then no longer holds, goes on following GitHub's, by fast-forward alone.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_moved_clean
 mirror_follow() {
-  local out
+  local stray dirty lock="" out
   MIRROR_HELD=
   mirror_at_develop || return 0
   exec 8>>"$LOCK"; flock 8
-  if ! out=$(mirror_stray 2>&1); then
-    if [ "$(git -C "$MAIN" rev-parse HEAD)" != "$TOOLS_WANT" ]; then
-      out=$(git -C "$MAIN" --no-optional-locks status --porcelain --untracked-files=no 2>&1 | head -3)
-      if [ -n "$out" ]; then MIRROR_HELD="its tracked files are changed: $(backup_last "$out")"
-      elif [ -e "$(git -C "$MAIN" rev-parse --absolute-git-dir)/index.lock" ]; then MIRROR_HELD="a git command is at work in it (index.lock)"
-      elif out=$(git -C "$MAIN" checkout -q --detach "$TOOLS_WANT" 2>&1 8>&-); then :
-      else MIRROR_HELD="git refused the move: $(backup_last "$out")"; fi
-    fi
-    git -C "$MAIN" fetch -q . refs/remotes/origin/$BRANCH_MAIN:refs/heads/$BRANCH_MAIN 2>/dev/null 8>&- || :
-  else MIRROR_HELD=$(printf '%s\n' "$out" | head -1); fi
+  stray=$(mirror_stray 2>&1) || stray=
+  dirty=$(git -C "$MAIN" --no-optional-locks status --porcelain --untracked-files=no 2>&1 | head -3) || :
+  [ -z "$dirty" ] || dirty=$(backup_last "$dirty")
+  [ ! -e "$(git -C "$MAIN" rev-parse --absolute-git-dir)/index.lock" ] || lock=yes
+  if ! ask_plan follow stray="$stray" at="$(git -C "$MAIN" rev-parse HEAD)" want="$TOOLS_WANT" dirty="$dirty" lock="$lock"; then
+    MIRROR_HELD="karo-gate sync-plan did not answer whether it may be moved"
+  elif [ "${PLAN[0]}" = held ]; then MIRROR_HELD=${PLAN[1]}
+  elif [ "${PLAN[0]}" = move ] && ! out=$(git -C "$MAIN" checkout -q --detach "$TOOLS_WANT" 2>&1 8>&-); then
+    MIRROR_HELD="git refused the move: $(backup_last "$out")"
+  fi
+  [ -n "$stray" ] || git -C "$MAIN" fetch -q . refs/remotes/origin/$BRANCH_MAIN:refs/heads/$BRANCH_MAIN 2>/dev/null 8>&- || :
   exec 8>&-
   [ -z "$MIRROR_HELD" ] || echo "sync-with-main: the mirror $MAIN did not follow develop to ${TOOLS_WANT:0:10} - $MIRROR_HELD"
 }
@@ -280,9 +297,9 @@ It belongs to whoever made it - do NOT reset it unless it is yours, because the 
 # origin/main, which every tree shares, is moved by the push itself, and the push refreshes the mirror and starts its render (`done`;
 # `mirror`, the tier's direct push). A push from elsewhere is met by the landing's own fetch.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded
-fetch_main() {
+fetch_main() { # waited | bounded
   local out rc=0 why
-  if [ -z "$HOOK_RUN" ]; then git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"; return 0; fi
+  if [ "$1" = waited ]; then git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"; return 0; fi
   out=$(timeout -k 2 "$SYNC_FETCH_SECS" git fetch -q origin 2>&1) || rc=$?
   [ "$rc" != 0 ] || return 0
   if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then why="no answer in $SYNC_FETCH_SECS s, SYNC_FETCH_SECS"; else why=$(backup_last "$out"); fi
@@ -304,9 +321,10 @@ replaced_commits() {
   [ -n "$ours" ] || return 0
   rows=$(git grep -h -E '^ +[0-9a-f]{40} [0-9a-f]{40}$' origin/$BRANCH_MAIN -- ':(top).tooling/logs/history-rewrite-*') || rc=$?
   [ "$rc" -le 1 ] || return 1   # 1: no record there
-  printf '%s\n' "$rows" "$ours" | awk 'NF == 2 && $1 != $2 { old[$1] = 1 } NF == 1 && $1 in old { n++; if (n == 1) newest = $1 } END { if (n) print n, newest }'
+  [ -n "$rows" ] || return 0
+  ask_plan replaced <<< "$rows"$'\n'"$ours" || return 1
+  [ "${PLAN[0]}" = 0 ] || echo "${PLAN[*]}"
 }
-
 # A CLONE WHOSE HISTORY SHARES NO COMMIT WITH MAIN'S IS REFUSED (feature 301 FR-019; GUARD_EDIT_OK: a new refusal of a
 # state that cannot occur until a history rewrite, nothing loosened). The scrub of 2026-10 rewrote main's history to drop
 # the built record pages; a clone still on the old history would MERGE the two unrelated histories on its next pull and
@@ -334,33 +352,20 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
 }
 
 # THE NEW LAYOUT'S COORDINATOR TREE TRACKS DEVELOP (463 T100): the tools build from develop and its builders start there (464 T62), and the
-# coordinator files onto staging, which develop is promoted from - so after GitHub main the tree takes develop's tip too, and clone-sync
-# judges it stale against develop as well as main (`clone_sync_hooks.rs`, `behind`), never refusing what this sync cannot mend. Only in
+# coordinator files onto staging, which develop is promoted from - so the tree takes develop's tip, and clone-sync
+# judges it stale against develop (`clone_sync_hooks.rs`, `behind`), never refusing what this sync cannot mend. Only in
 # the registry's coordinator tree: another tree takes main alone, and the guard judges it against main alone.
-coordinator_tree() { [ "$(cd "$ROOT" && built_only "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ]; }
-
 # PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop
-# UNDER THE STAGED TIERS THE COORDINATOR'S TREE TAKES NO GITHUB MAIN (477 T452): it files onto staging and takes develop's tip; the
+# UNDER THE STAGED TIERS THAT TREE TAKES NO GITHUB MAIN (477 T452; `sync_plan.rs`, `sync_in`): the
 # correctness tier's promotion brings main in by its integrate. WHY: on 2026-12-13 this sync-in merged GitHub main into the tree
 # (7e997e81f6), giving it an archive staging did not hold, so every later `make file-staged` stopped on 477's archive and the runner's
-# handouts were refused for the tree's unfiled commits until the session moved the tree back onto staging's tip by hand. True where
-# this tree is the registry's coordinator tree and develop exists (`tools_develop`, the tools' own reading); clone-sync judges that tree against develop alone (`clone_sync_hooks.rs`, `staged`).
-staged_coordinator() {
-  # shellcheck source=hooks/lib/tool-source.sh
-  source "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/tool-source.sh"
-  tools_develop "$ROOT"
-  [ -n "$TOOLS_WANT" ] && coordinator_tree
-}
-
-take_develop() {
-  local dev
-  coordinator_tree || return 0
-  dev=$(git rev-parse -q --verify refs/heads/$BRANCH_DEVELOP) || return 0
-  git merge-base --is-ancestor "$dev" HEAD && return 0
+# handouts were refused for the tree's unfiled commits until the session moved the tree back onto staging's tip by hand.
+take_develop() { # <develop's tip>
+  [ -z "$(is_in "$1" HEAD)" ] || return 0
   git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
-    merge --no-edit -q "$dev" \
-    || die "the coordinator's tree did not take develop's tip $(git rev-parse --short "$dev") (above) - resolve or set aside the work named, then sync-in again"
-  echo "sync-with-main: the coordinator's tree took develop's tip $(git rev-parse --short "$dev")"
+    merge --no-edit -q "$1" \
+    || die "the coordinator's tree did not take develop's tip $(git rev-parse --short "$1") (above) - resolve or set aside the work named, then sync-in again"
+  echo "sync-with-main: the coordinator's tree took develop's tip $(git rev-parse --short "$1")"
 }
 
 # THE STALE STUBS DROPPED AFTER EACH MERGE, NOT ONCE AFTER BOTH (S1241): `land --pull-stubs` reads HEAD's own merge against <before>, so
@@ -376,13 +381,15 @@ sync_in() { # [--hook]
   # BOUNDED AND BACKGROUND, AND NO LOCK AT ALL WHEN THE MIRROR IS AT THE TIP (feature 442): a sync-in run by hand took the mirror
   # lock unbounded and rendered in the foreground, and after a landing it waited ~3 min behind that landing's own render-sync
   # (trial 441) - though the push had already brought the mirror to GitHub's tip. A foreground render by hand is `render-sync`.
-  local skipped="" staged=""
+  local skipped="" at_develop="" dev="" fetch mirror from develop
   STEPS_LOG=$MAIN/.worktrees/.sync-in.steps.log
   [ "$(stat -c %s "$STEPS_LOG" 2>/dev/null || echo 0)" -le 4194304 ] || mv -f "$STEPS_LOG" "$STEPS_LOG.1" 2>/dev/null || :
-  trap 'rc=$?; steps_end "$rc"; [ "$rc" = 0 ] || settings_missing' EXIT
+  trap 'rc=$?; steps_end "$rc"; [ "$rc" = 0 ] || settings_missing; gate_asks_close' EXIT
   STEP=setup; step_line "step=setup start"   # from the script's start: the layout queries
-  if staged_coordinator; then staged=1; fi
-  if [ -z "$HOOK_RUN" ] || [ -z "$staged" ]; then step fetch; fetch_main; fi
+  if mirror_at_develop; then at_develop=yes dev=$TOOLS_WANT; fi
+  ask_plan in hook="$HOOK_RUN" develop="$at_develop" </dev/null || no_plan "what this tree takes"
+  fetch=${PLAN[0]} mirror=${PLAN[1]} from=${PLAN[2]} develop=${PLAN[3]}
+  if [ "$fetch" != no ]; then step fetch; fetch_main "$fetch"; fi
   # PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
   refuse_unrelated_history
   step mirror
@@ -390,12 +397,12 @@ sync_in() { # [--hook]
   # PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
   # PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
   # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
-  if mirror_at_develop; then
+  if [ "$mirror" = follows ]; then
     mirror_refresh "" local; render_sync_background  # GitHub was asked above; the runner takes the lock and moves the mirror
   elif [ "$(git -C "$MAIN" rev-parse -q --verify HEAD 2>/dev/null)" = "$(git rev-parse -q --verify origin/$BRANCH_MAIN)" ]; then
     render_sync_background  # the mirror already holds GitHub main: no refresh, no lock to wait on; the render runner (never blocking)
     # is still started, so a render an earlier pass FAILED is retried and its failure reported
-  elif mirror_refresh "$SYNC_LOCK_WAIT" ${HOOK_RUN:+local}; then
+  elif mirror_refresh "$SYNC_LOCK_WAIT" "$mirror"; then
     render_sync_background
   else
     skipped=1
@@ -413,7 +420,7 @@ sync_in() { # [--hook]
   local take owed pre
   pre=$(git rev-parse HEAD)
   take="$(dirname "${BASH_SOURCE[0]}")/take-tip.sh"
-  if [ -n "$staged" ]; then
+  if [ "$from" = none ]; then
     echo "sync-with-main: the staged tiers: the coordinator's tree takes develop, never GitHub main (promotion's integrate brings main)"
   elif owed=$(built_only "$take" --owed origin/$BRANCH_MAIN) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
     [ -n "$owed" ]; then
@@ -426,14 +433,14 @@ sync_in() { # [--hook]
   else
     # PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     # a hook's run merges the ref at hand, never a pull: its fetch would ask GitHub again, with no bound (494 T45)
-    local from=(pull --no-rebase origin "$BRANCH_MAIN"); [ -z "$HOOK_RUN" ] || from=(merge --no-edit origin/$BRANCH_MAIN)
+    [ "$from" = pull ] && from="pull --no-rebase origin $BRANCH_MAIN" || from="merge --no-edit origin/$BRANCH_MAIN"
     git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
-      "${from[@]}" || ( cd "$ROOT" && built_only_env && eval "$MERGE_ARCHIVE" )
+      $from || ( cd "$ROOT" && built_only_env && eval "$MERGE_ARCHIVE" )
   fi
   drop_stubs "$pre"
   step take-develop
   pre=$(git rev-parse HEAD)
-  take_develop
+  [ "$develop" != yes ] || take_develop "$dev"
   drop_stubs "$pre"
   step sync-in-targets
   clone_derived_refresh
@@ -446,7 +453,7 @@ sync_in() { # [--hook]
   step state-restore
   built_only "$(dirname "${BASH_SOURCE[0]}")/state-sync.sh" restore --if-fresh || :
   date > "$(git -C "$ROOT" rev-parse --absolute-git-dir)/sync-with-main.stamp"
-  if [ -n "$staged" ]; then echo "sync-with-main: clone synced with develop (git)"; else echo "sync-with-main: clone synced with GitHub main (git)"; fi
+  if [ "$develop" = yes ]; then echo "sync-with-main: clone synced with develop (git)"; else echo "sync-with-main: clone synced with GitHub main (git)"; fi
 }
 
 # WHAT THE PROJECT DERIVES FOR EACH TREE, `sync-in-targets` of its names (S3273), each run where the tree has the target. THE CLONE GETS ITS
@@ -495,59 +502,19 @@ push_cmd() {
   # A FEATURE IN PROGRESS LANDS NOTHING - ON EITHER ROUTE (feature 133, GM 2026-08-25: *"even though
   # we are literally working on a feature and that feature is not yet done, you still pushed back to
   # main anyway. And that is the kind of thing that I am trying to prevent with this tooling."*).
-  # The active feature is DERIVED, not declared, so it cannot be evaded by not setting the pointer:
-  # any specs/open/features/NNN-*/tasks.md with an open box that (a) our delta touches, or (b) .tooling/feature.json
-  # names, is a feature in progress. While one exists the push is refused - DIRECT or GATED, no flag -
-  # with ONE mechanical exception the GM kept: a delta consisting solely of that feature's own
-  # specs/open/features/NNN-*/ directory (the spec-number claim for concurrent sessions). Nothing else rides along.
-  local active="" pointer="" f
-  # GUARD_EDIT_OK: feature 383 FR-006 - the Python calls from here on stay out of `karo-gate push-checks`, each for one reason: it runs
-  # after the fetch (the checks above precede it) and its answer is a VALUE the shell's own branches read - the feature
-  # pointer, which features are in progress, the performance flag, the remote merge's route -
-  # not a pass or refusal of its own. The escape reads (`karo-gate escape reason-ok`) run only when an escape is set.
-  # GUARD_EDIT_OK: feature 496 T20 - removing an operation: the pointer's old path, which nothing writes any more
-  f="$ROOT/.tooling/feature.json"
-  pointer=$(gate json-field "$f" feature_directory 2>/dev/null </dev/null | sed 's#/*$##' || true); [ "$pointer" = "-" ] && pointer=""
-  # GUARD_EDIT_OK: 498 T05 - the features asked of the one lookup, in either layout: a pointer kept from before its feature moved is
-  # read where it stands now, and a gate that cannot name the delta's features refuses, as the loop below fails closed
-  [ -z "$pointer" ] || pointer=$(gate find --root "$ROOT" "$pointer" 2>/dev/null </dev/null || printf '%s' "$pointer")
-  local touched=""
-  if grep -q '^specs/' <<< "$ours"; then
-    # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
-    # GUARD_EDIT_OK: 498 T35 - the standalone tasks' home is asked as a feature's directory is, though it has no tasks.md
-    touched=$(gate find --holders <<< "$ours") || { printf 'sync-with-main: karo-gate find --holders failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
-  fi
-  for f in $touched "$pointer"; do
-    # feature 330 (FR-002, GUARD_EDIT_OK; plan review round 4): ANY open box still makes a feature in progress - indented,
-    # unread or otherwise, as before - unless its spec's status line CLOSES it (Done, Superseded by, Withdrawn: the
-    # words `karo-gate open-features` states once, Rust since feature 449 T118). The exemption fails closed: an error or no answer
-    # counts as not closed.
-    # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
-    # PROCESS: LANDING_TAKES_FINISHED_WORK.spec_claim_passes
-    # GUARD_EDIT_OK: feature 405 T32 (D4; the GM 2026-10-20: "I do not want each landing to owe a lands open line") - only the
-    # task being worked holds a landing: `karo-gate open-features --holding` names each started task (`make task-start`, a mark per task,
-    # any worktree's - GUARD_EDIT_OK: feature 451 T254) whose edits this delta carries, while it is open and `KARO_LAND_TICKS` (set by
-    # `make land`) does not name it; a task nobody has started holds nothing.
-    if [ -n "$f" ] && [ -n "$(gate open-features --holding "$ROOT/$f" 2>/dev/null || echo fail-closed)" ]; then
-      [ "$(gate open-features --closed-by-status "$ROOT/$f" 2>/dev/null)" = yes ] || active="$active $f"
-    fi
-  done
-  active=$(printf '%s\n' $active | sort -u | tr '\n' ' ' | sed 's/ *$//')
-  # (the closing check - a touched feature that reads closed carries its report - runs in `karo-gate push-checks`, above; feature 383)
-  if [ -n "$active" ]; then
-    local outside
-    outside=$(printf '%s\n' "$ours" | grep -vE "^(${active// /|})/" || true)
-    if [ -n "$outside" ] || [ "$(printf '%s\n' $active | wc -l)" -gt 1 ]; then
-      printf '\n\033[1mREFUSED: feature %s has a task IN PROGRESS - its work lands with the task.\033[0m\n' "$active" >&2
-      for f in $active; do gate open-features --holding "$ROOT/$f" 2>/dev/null | sed "s|^|  $f holds: |" >&2; done  # GUARD_EDIT_OK: feature 375 D18 - name the boxes that hold it
-      printf 'Neither route lands a feature in progress, and there is no flag. The one exception is a push of\n' >&2
-      printf 'that feature'"'"'s own specs/ directory ALONE (the spec-number claim); this delta also touches:\n' >&2
-      printf '%s\n' "$outside" | sed 's/^/  /' >&2
-      printf 'Hand the task in with `make builder-done F=<n> T=<id> MSG="<subject>"` (its commit carries its tick; the lane lands it: it runs what the\nlanding owes and pushes it), or move the unrelated change to another clone. The work stays here - mid-task work is sacred.\n\n' >&2
-      exit 1
-    fi
-    echo "sync-with-main: feature $active is in progress - this push is its specs/ directory alone (the claim), allowed"
-  fi
+  # The features asked after are DERIVED, not declared, so none is evaded by not setting the pointer: each the delta touches and the one
+  # .tooling/feature.json names, in either layout. One is in progress while a task of it somebody started is open and not in KARO_LAND_TICKS
+  # (405 T32, D4), unless its spec's status line closes it; what cannot be read holds. While one exists the push is refused -
+  # DIRECT or GATED, no flag - with ONE exception the GM kept: a delta of that feature's own directory alone (the spec-number claim).
+  # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
+  # PROCESS: LANDING_TAKES_FINISHED_WORK.spec_claim_passes
+  # GUARD_EDIT_OK: S3437 - the choice is the gate's, `sync-plan hold`, tested on values; no refusal is loosened, and no answer pushes nothing
+  local rc=0
+  ask_plan hold <<< "$ours" || rc=$?
+  # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
+  [ "$rc" != 1 ] || exit 1   # the refusal is said
+  [ "$rc" = 0 ] || no_plan "whether a feature in progress holds this push"
+  [ "${PLAN[0]}" != claim ] || echo "${PLAN[1]}"
   # pull+push as ONE locked unit: no other session can slip a push into the gap (CLAUDE.md step 2).
   # HEAD:main, NOT main (GM 2026-07-27): `git push origin main` pushes the local REF NAMED main and
   # ignores what is checked out, so a session on any other branch silently pushed a stale ref and
@@ -618,15 +585,9 @@ push_cmd() {
   # THE SEAMS AND THE ROUTE, DECIDED BEFORE THE GATES (feature 430 T04): the cohort gate is the gated route's, and the gates the
   # route owes run side by side below. The seams and the routes are explained where the route is printed, further down.
   local seams=""; [ -f "$ROOT/Makefile" ] || seams=1
-  local route
-  if [ -n "$seams" ] && [ -n "${CI_ROUTE:-}" ]; then route=$CI_ROUTE
-  elif [ -f "$ROOT/Makefile" ]; then
-    route=$( { cd "$ROOT" && make --no-print-directory ci-status ROUTE=1; } 2>/dev/null | tail -1 || true)
-    # PROCESS: PAID_CI_RUN_CONDITIONS.undecided_refused
-    # AN UNDECIDED ROUTE IS NOT A DIRECT ROUTE. If the dispatcher could not answer, engine code
-    # could be sitting in the delta; falling through to the free push would land it ungated.
-    case "$route" in DIRECT|GATED) ;; *) die "could not decide the route ('make ci-status ROUTE=1' said '${route:-nothing}') - not pushing. Run it by hand to see why." ;; esac
-  else route=DIRECT; fi   # a tree with no karo skill (a fixture) has nothing to gate
+  local route said="" makefile=yes always gated="" unread=""
+  if [ -n "$seams" ]; then makefile=
+  else said=$( { cd "$ROOT" && make --no-print-directory ci-status ROUTE=1; } 2>/dev/null | tail -1 || true); fi
   # the record gate and the claims gate are shell scripts with their own refusals, not Python checks (features 311, 316), and
   # the landing cohort's gate on the gated route (feature 386: a DIRECT delta changes no map). SIDE BY SIDE, EVERY REFUSAL
   # REPORTED (feature 430 T04, D4; the GM 2026-10-26, item 4): one after another they cost their sum - 5.7 s, 2.3 s and 8.8 s
@@ -634,12 +595,18 @@ push_cmd() {
   # GUARD_EDIT_OK: S3273 - the same three gates, their names read from the project's settings; an unread list stops the push
   local gates=() gdir g failed=()
   project_list "$ROOT" push-gates || die "no list push-gates was read from .settings/project/names.toml (absent, or never closed) - not pushing"
-  gates=("${PROJECT_LIST[@]%.sh}")
-# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
-  if [ "$route" = GATED ]; then
-    project_list "$ROOT" gated-route-gates || die "no list gated-route-gates was read from .settings/project/names.toml (absent, or never closed) - not pushing"
-    gates+=("${PROJECT_LIST[@]%.sh}")
-  fi
+  always="${PROJECT_LIST[*]%.sh}"
+  if project_list "$ROOT" gated-route-gates; then gated="${PROJECT_LIST[*]%.sh}"; else unread=1; fi
+  # GUARD_EDIT_OK: S3437 - the route and the gates it owes are the gate's answer, `sync-plan route`, tested on values: an undecided route is
+  # still no direct one, for engine code could be in the delta, and is refused there
+  # PROCESS: PAID_CI_RUN_CONDITIONS.undecided_refused
+  # PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
+  rc=0; ask_plan route makefile="$makefile" asked="${CI_ROUTE:-}" said="$said" always="$always" gated="$gated" </dev/null || rc=$?
+  # PROCESS: PAID_CI_RUN_CONDITIONS.undecided_refused
+  [ "$rc" != 1 ] || exit 1   # the refusal is said
+  [ "$rc" = 0 ] || no_plan "which route this push takes"
+  route=${PLAN[0]} gates=("${PLAN[@]:1}")
+  [ "$route" != GATED ] || [ -z "$unread" ] || die "no list gated-route-gates was read from .settings/project/names.toml (absent, or never closed) - not pushing"
   gdir=$(mktemp -d); GATE_SCRATCH=$gdir   # removed by backup_on_exit too, on an interrupt or a die (feature 449 T101)
   # GUARD_EDIT_OK: S2936 - these are the project's own: its tree's script is asked, and a project that has none owes it nothing
   # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
@@ -769,7 +736,8 @@ render_sync_background() {
   elif grep -q '^FAILED' "$RENDER_STATUS" 2>/dev/null; then
     echo "sync-with-main: WARNING - the last background render-sync FAILED ($(cat "$RENDER_STATUS")), so main's renders may be stale; see $RENDER_LOG"
   fi
-  setsid "$0" render-sync-runner </dev/null >>"$RENDER_LOG" 2>&1 &
+  # the caller's folder of gate answers goes with the caller, so the runner opens its own
+  setsid env -u KARO_GATE_ASKS "$0" render-sync-runner </dev/null >>"$RENDER_LOG" 2>&1 &
   echo "sync-with-main: render-sync started in the background (log: $RENDER_LOG)"
 }
 
@@ -781,19 +749,24 @@ render_sync_runner() {
   exec 9>"$RENDER_RUNNING"
   flock -n 9 || exit 0
   [ "$(stat -c %s "$RENDER_LOG" 2>/dev/null || echo 0)" -gt 1000000 ] && : > "$RENDER_LOG"
-  local tip rc
+  local tip short rc want
   while :; do
     # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
     mirror_follow
-    tip=$(git -C "$MAIN" rev-parse --short HEAD)
-    echo "== $(date -Is) render-sync at $tip"
+    tip=$(git -C "$MAIN" rev-parse HEAD) short=$(git -C "$MAIN" rev-parse --short HEAD)
+    echo "== $(date -Is) render-sync at $short"
     rc=0; render_sync || rc=$?
-    if [ "$rc" != 0 ]; then echo "FAILED $(date -Is) exit $rc at $tip" > "$RENDER_STATUS"; exit "$rc"; fi
-    if [ -n "$MIRROR_HELD" ]; then echo "HELD $(date -Is) at $tip: $MIRROR_HELD" > "$RENDER_STATUS"; return 0; fi
-    ! mirror_at_develop || [ "$(git -C "$MAIN" rev-parse HEAD)" = "$TOOLS_WANT" ] || continue
-    [ "$(git -C "$MAIN" rev-parse --short HEAD)" = "$tip" ] && break
+    want=; ! mirror_at_develop || want=$TOOLS_WANT
+    ask_plan next code="$rc" held="$MIRROR_HELD" want="$want" now="$(git -C "$MAIN" rev-parse HEAD)" tip="$tip" || PLAN=(unanswered)
+    case ${PLAN[0]} in
+      ok) echo "ok $(date -Is) at $short" > "$RENDER_STATUS"; return 0 ;;
+      held) echo "HELD $(date -Is) at $short: $MIRROR_HELD" > "$RENDER_STATUS"; return 0 ;;
+      again) ;;
+      failed) echo "FAILED $(date -Is) exit $rc at $short" > "$RENDER_STATUS"; exit "$rc" ;;
+      # PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
+      *) echo "FAILED $(date -Is) exit $rc at $short: karo-gate sync-plan did not answer what comes after this pass" > "$RENDER_STATUS"; exit 1 ;;
+    esac
   done
-  echo "ok $(date -Is) at $tip" > "$RENDER_STATUS"
 }
 
 # UNLANDED WORK IS BACKED UP TO GITHUB AT EVERY STOP (feature 321, GM 2026-10-04; GUARD_EDIT_OK: a new step after the
@@ -846,7 +819,7 @@ backup_delete() { # <branch> <tip judged contained in origin/main>
 
 # PROCESS: UNLANDED_WORK_BACKED_UP.remote_branch_only
 backup_step() {
-  local name br tip head out b t
+  local name br tip head main out b t
   # PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees
   # land-tooling's worktree (SYNC_BACKUP=off): its work is the clone's own commits, backed up at the clone's stop
   [ "${SYNC_BACKUP:-}" = off ] && return 0
@@ -857,29 +830,28 @@ backup_step() {
   fi
   git rev-parse -q --verify refs/remotes/origin/$BRANCH_MAIN >/dev/null || { echo "sync-with-main: backup NOT checked - origin has no main" >&2; return 0; }
   head=$(git rev-parse HEAD) || return 0
+  main=refs/remotes/origin/$BRANCH_MAIN
   tip=$(git rev-parse -q --verify "refs/remotes/origin/$br" || true)
   # PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
-  if git merge-base --is-ancestor HEAD refs/remotes/origin/$BRANCH_MAIN; then
-    if [ -n "$tip" ] && git merge-base --is-ancestor "$tip" refs/remotes/origin/$BRANCH_MAIN; then backup_delete "$br" "$tip"
-    elif [ -n "$tip" ]; then echo "sync-with-main: $br on GitHub holds commits main lacks - kept (only a branch main contains is deleted)" >&2
-    fi
-  elif [ "$tip" = "$head" ]; then :
-  elif [ -n "$tip" ] && ! git merge-base --is-ancestor "$tip" HEAD; then
-    # PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only
-    echo "sync-with-main: this clone's HEAD is NOT backed up - $br on GitHub holds commits HEAD lacks (a clone rebuilt under this name?); nothing was forced. The command below merges that backup's commits into this clone's HEAD, so they land on main with this clone's work - it is the GM's decision, never run by a session unasked:" >&2
-    echo "  git -C $ROOT fetch origin refs/heads/$br && git -C $ROOT merge --no-edit FETCH_HEAD && git -C $ROOT push origin HEAD:refs/heads/$br" >&2
-  elif out=$(backup_git push -q --no-follow-tags origin "HEAD:refs/heads/$br" 2>&1); then
-    echo "sync-with-main: backed up HEAD $(git rev-parse --short HEAD) to $br on GitHub (deleted once it lands on main)"
-  else
-    echo "sync-with-main: backup NOT pushed to $br: $(backup_last "$out")" >&2
-  fi
+  # PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only
+  # with no answer the work is still saved: the push is a fast-forward or git refuses it
+  ask_plan stop root="$ROOT" branch="$br" head="$head" tip="$tip" landed="$(is_in HEAD "$main")" \
+    tip-landed="${tip:+$(is_in "$tip" "$main")}" tip-behind="${tip:+$(is_in "$tip" HEAD)}" </dev/null || PLAN=(push)
+  case ${PLAN[0]} in
+    delete) backup_delete "$br" "$tip" ;;
+    push)
+      if out=$(backup_git push -q --no-follow-tags origin "HEAD:refs/heads/$br" 2>&1); then
+        echo "sync-with-main: backed up HEAD $(git rev-parse --short HEAD) to $br on GitHub (deleted once it lands on main)"
+      else
+        echo "sync-with-main: backup NOT pushed to $br: $(backup_last "$out")" >&2
+      fi ;;
+  esac
   # PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
   # THE SWEEP (FR-009): every other backup/* whose tip main holds - a clone abandoned after its work landed.
   while read -r b t; do
     b=${b#refs/remotes/origin/}
-    [ "$b" = "$br" ] && continue
-    git merge-base --is-ancestor "$t" refs/remotes/origin/$BRANCH_MAIN 2>/dev/null && backup_delete "$b" "$t"
-  done < <(git for-each-ref --format='%(refname) %(objectname)' refs/remotes/origin/backup/)
+    [ "$b" = "$br" ] || backup_delete "$b" "$t"
+  done < <(git for-each-ref --merged="$main" --format='%(refname) %(objectname)' refs/remotes/origin/backup/)
   return 0
 }
 

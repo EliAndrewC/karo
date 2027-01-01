@@ -231,6 +231,7 @@
     "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
+    "rust/gate/crates/cohort/src/sync_plan/tests.rs",
     "rust/gate/crates/core/src/record.rs",
     "rust/gate/crates/core/src/via_make.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
@@ -2080,6 +2081,10 @@
     },
     {
       "file": "rust/gate/crates/cohort/src/push/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

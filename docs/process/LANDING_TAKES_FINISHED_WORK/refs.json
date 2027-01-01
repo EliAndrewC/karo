@@ -10,6 +10,14 @@
       "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds"
     },
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/held.rs",
       "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
@@ -135,6 +143,8 @@
     "rust/gate/crates/ci/src/ci/features/tests.rs",
     "rust/gate/crates/cohort/src/open_features.rs",
     "rust/gate/crates/cohort/src/open_features/tests.rs",
+    "rust/gate/crates/cohort/src/sync_plan.rs",
+    "rust/gate/crates/cohort/src/sync_plan/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/rows.rs",
@@ -850,6 +860,22 @@
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
     },
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/held.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
@@ -971,7 +997,7 @@
     },
     {
       "file": "tests/hooks/sync-with-main-cases.land.sh",
-      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+      "rule": "LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
     }
   ]
 }

@@ -1,0 +1,33 @@
+taken_out	what_it_proved	held_by	test_or_case	note
+case_11d first push	a push of the feature's own directory, its task started, is let by as the claim	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_push_is_held_by_a_started_task_unless_it_is_that_feature_s_directory_alone	said by a real push in case_11d
+case_11d second push	a started task's feature that the delta does not touch, no pointer naming it, holds nothing	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_push_asks_after_the_features_it_touches_and_the_one_the_pointer_names	
+case_11d third push	the feature that the pointer names is asked after	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_push_asks_after_the_features_it_touches_and_the_one_the_pointer_names	
+case_11d third push	...and its started task holds a docs push	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_push_is_held_by_a_started_task_unless_it_is_that_feature_s_directory_alone	the refusal by a real push: case_11
+case_11d fifth push	a plan reviewed lets the push by	stays	case_05	no plan is owed there; that a reviewed one passes is test-plan-gate.sh's
+case_11d fifth, sixth push	a closing status line lets an open box by, another does not	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_push_asks_after_the_features_it_touches_and_the_one_the_pointer_names	closed or not is read there, what it does is the test above
+case_16 second sync-in	a tree holding a commit the rewrite replaced is refused	stays	case_16	by its push: one function asks for both
+case_16 third sync-in	a commit the rewrite kept refuses nothing	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_commit_is_replaced_where_the_rewrite_gives_it_another_id	
+case_17 second sync-in	an earlier failed render is said	stays	case_17	its first sync-in
+case_17 last sync-in	a hand commit in the main checkout stops a sync-in	stays	case_35	by mirror, which runs the same refresh
+case_19 second stop	a stop with nothing new pushes no backup	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_stop_pushes_the_backup_deletes_it_or_leaves_it	
+case_19 sync-in	a sync-in backs nothing up	stays	case_34	its first sync-in, with work unlanded
+case_22 third stop	a backup already at HEAD is not pushed again	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_stop_pushes_the_backup_deletes_it_or_leaves_it	
+case_25 third push	both escapes with a reason let the push by	stays	case_05	
+case_27 first push	a route nobody knows refuses the push, the seam for it unheard in a real tree	rust/gate/crates/cohort/src/sync_plan/tests.rs	the_route_is_what_make_says_and_only_the_gated_one_owes_the_cohort_s_gate	
+case_27 third push	the DIRECT route does not ask the cohort's gate	rust/gate/crates/cohort/src/sync_plan/tests.rs	the_route_is_what_make_says_and_only_the_gated_one_owes_the_cohort_s_gate	
+case_27 third push	the project's own work budget is asked, told the route	stays	case_27b	
+case_27b sync-in	a tree's own roll cache is left as it is; no index is asked for where the project has none	stays	case_01	
+case_28 first sync-in	no lock is asked for with the main checkout at the tip	stays	case_43	its sync-in by hand
+case_28 second sync-in	a lock that stays busy is given up, and the tree still merges	stays	case_17	by the hook's run, its own wait
+case_35 first mirror	the main checkout is brought to GitHub main, the tree left alone	stays	case_35	one run with the one that starts the render
+case_45 first two sync-ins	the coordinator's tree takes develop and not main	stays	case_45	one sync-in, both ahead
+case_46 second sync-in	a hand commit in the main checkout stops a sync-in under the staged tiers	stays	case_49	by mirror, which runs the same refresh
+case_47 second sync-in	a sync-in by hand waits for its fetch	rust/gate/crates/cohort/src/sync_plan/tests.rs	a_sync_in_takes_develop_in_the_coordinator_s_tree_alone_and_a_hook_waits_for_no_one	
+case_47 second sync-in	...and stops where the fetch fails	stays	case_02	
+case_48	a push that meets a main moved elsewhere takes it and lands	stays	case_34	
+case_48	a push leaves the main checkout at develop, main followed	stays	case_49	by mirror, the same refresh and runner
+case_49 second follow	the checkout follows a promotion	stays	case_49	the same follow as the one behind a render
+case_49 index.lock	a git command at work in the checkout holds it	rust/gate/crates/cohort/src/sync_plan/tests.rs	the_main_checkout_is_moved_only_where_nothing_in_it_would_be_lost	
+case_49 follow over a hand commit	a hand commit holds the checkout	rust/gate/crates/cohort/src/sync_plan/tests.rs	the_main_checkout_is_moved_only_where_nothing_in_it_would_be_lost	the refusal of mirror over it: case_49
+case_32 second push	a stopped cherry-pick is refused with the command that finishes it	rust/gate/crates/land_base/src/unfinished/tests.rs	the_printed_commands_finish_a_stopped_cherry_pick	the push asks one question for every form
+case_38 last sync-in	a tree under the .clones/ of the old shape is refused	stays	case_38	as any tree outside .worktrees/: one arm

@@ -34,6 +34,30 @@
       "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->"
     },
     {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_moved_clean"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/alone.rs",
       "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
     },
@@ -175,6 +199,10 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked"
     },
     {
@@ -213,6 +241,8 @@
     "docs/process/worktrees/part-1.md",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
+    "rust/gate/crates/cohort/src/sync_plan.rs",
+    "rust/gate/crates/cohort/src/sync_plan/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/alone.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/alone/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/filings.rs",
@@ -476,6 +506,54 @@
     {
       "file": "docs/process/worktrees/part-3.md",
       "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.checkout_follows_develop"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.checkout_moved_clean"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.checkout_follows_develop"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.checkout_moved_clean"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/sync_plan/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/alone.rs",

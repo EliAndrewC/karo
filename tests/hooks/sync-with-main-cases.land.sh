@@ -1,21 +1,31 @@
 # sync-with-main-cases.land.sh - the push's cases of test-sync-with-main.sh (its fixture, helpers and runner are there): the routes, a
 # feature in progress, the gates at the push, the landing cohort, the backup branch. Sourced, never run. One case: SYNC_CASES="case_05".
 
+# <topology dir>: in the tree c a review ledger committed, and a check's pass logged that has no row in it
+owes_row() {
+  ( cd "$1/main/.worktrees/c" && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > .tooling/logs/review-ledger/2026-10.md \
+    && echo docs > note.md && git add -A && git commit -qm "a ledger" )
+  printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$(common "$1/main/.worktrees/c")/check-passes.jsonl"
+}
+
 case_05() {
 echo "4. DIRECT route: a docs-only delta pushes straight to GitHub main, no build, mirror follows; an open task nobody has started holds nothing"
 D=$(topology d)
-( cd "$D/main/.worktrees/c" && feature_140 '- [ ] T01 open\n' && echo docs > note.md && git add -A && git commit -qm docs )
+owes_row "$D"; ( cd "$D/main/.worktrees/c" && feature_140 '- [ ] T01 open\n' && git add -A && git commit -qm docs )
 # GUARD_EDIT_OK: S2936 - the landing mark is the map project's program's to end: a clean push asks the project's own, once, after it has landed
 # the fixture's launcher logs each start and names a program that logs each ask (535 T18)
 mkdir "$D/named"; real=$(sed -n 's,^exec "\(.*\)" "$@"$,\1,p' "$D/main/.worktrees/c/scripts/gates/karo-gate.sh")
 printf '#!/bin/sh\necho "$*" >> "%s/owed"; exec "%s" "$@"\n' "$D" "$real" > "$D/named/karo-gate"; chmod +x "$D/named/karo-gate"
 printf '#!/bin/sh\necho "$*" >> "%s/starts"\n[ -z "${KARO_GATE_NAME_TO:-}" ] || printf "%%s\\n" "%s/named/karo-gate" "%s" "" "" > "$KARO_GATE_NAME_TO"; unset KARO_GATE_NAME_TO\nexec "%s/named/karo-gate" "$@"\n' "$D" "$D" "$D/main/.worktrees/c" "$D" > "$D/main/.worktrees/c/scripts/gates/karo-gate.sh"
 ( cd "$D/main/.worktrees/c" && git commit -qam "asks logged" ); stamp_hooks "$D"; rm -f "$D/starts" "$D/owed"
-OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "direct push" 0 $?
+# a pass with no ledger row and a close that owes its report are let by, each with its reason (case_25 refuses them)
+# Asserts FEATURE_CLOSES_WITH_REPORT.push_escape.
+OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CLOSE_OK="its report is carried" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "direct push, both escapes with a reason" 0 $?
+expect_out "ledger-row guard BYPASSED"
 case "$(tail -1 "$D/owed" 2>/dev/null)" in *"--landing-mark off") yes_ ;; *) no_ "a clean push did not end the landing's mark: $(cat "$D/owed" 2>/dev/null)" ;; esac
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
 # Would catch a question of the push that starts the launcher again.
-[ "$(grep -vc '^push-checks' "$D/starts")" = 1 ] && yes_ || no_ "the push's own asks started its launcher more than once: $(cat "$D/starts")"
+[ "$(grep -vcE '^(push-checks|log guard) ' "$D/starts")" = 1 ] && yes_ || no_ "the push's own asks started its launcher more than once: $(cat "$D/starts")"
 [ "$(rref "$D" main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "GitHub main did not receive the direct push"
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(rref "$D" main)" ] && yes_ || no_ "mirror did not follow"
 # the tree is a worktree, its .git a file: the stamp once failed the step after the push there
@@ -38,81 +48,50 @@ case "$OUT" in *"conflict-markers:"*) no_ "the holding rule ran after karo-gate 
 }
 
 case_11d() {
-echo "7d (cont). the spec directory alone, the pointer, the plan gate, and a status line that closes the feature"
-# Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
+echo "7d (cont). a push of the feature's own directory is let by its started task, as the claim, and the plan gate is asked of it all the same"
+# what a push asks after and lets by (the claim, the pointer, a closing status line, a feature it leaves alone) is sync_plan's, tested on values
+# Asserts LANDING_TAKES_FINISHED_WORK.spec_claim_passes.
 D=$(topology fq)
-( cd "$D/main/.worktrees/c" && feature_140 '- [ ] T01 open\n' && git add -A && git commit -qm "the claim" ); start "$D"
-OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the spec directory ALONE (the number claim) is allowed" 0 $?
-expect_out "the claim), allowed"
-# the one push of the suite past a started task whose feature is neither in the delta nor named by the pointer: a push that asked every open feature would be refused here
-( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
-OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: a docs push, a started task's feature outside the delta and no pointer -> lands" 0 $?
-( cd "$D/main/.worktrees/c" && mkdir -p .tooling && echo '{"feature_directory": "specs/open/features/140-x"}' > .tooling/feature.json && echo more > note.md && git add -A && git commit -qm docs2 )
-OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the pointer names a feature with a started task -> refused even for docs" 1 $?
-expect_out "IN PROGRESS"
 # the review-tier line: for a tool built before 534 T02, which promotion runs the suites on: without it such a tool reads develop-to-main and asks no review (534 T05 takes it out)
-( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n' > specs/open/features/140-x/tasks.md && task_files_only specs/open/features/140-x && printf '# report\n' > specs/open/features/140-x/report.md \
-  && printf '[review-tier]\nstate = "builder"\n' > .settings/switches.toml && git add -A && git commit -qm done )
+( cd "$D/main/.worktrees/c" && feature_140 '- [x] T01 done\n- [ ] T02 open\n' \
+  && printf '[review-tier]\nstate = "builder"\n' > .settings/switches.toml && git add .settings && git commit -qm tier && git push -q origin HEAD:main && git add -A && git commit -qm "the claim" ); start "$D" T02
 # GUARD_EDIT_OK: feature 243 - the plan gate is WIRED into the push: refused without the record before it lands with one
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticked tasks with no plan review -> refused (feature 243)" 1 $?
+expect_out "the claim), allowed"
 expect_out "PLAN GATE"
-# feature 330 (FR-002): ONE state rule with `make open-features` - a feature its status line closes is not in progress though a started
-# box is unticked; the same box under a status that closes nothing is refused
-( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [ ] T02 the report [lands-open]\n' > specs/open/features/140-x/tasks.md && task_files_only specs/open/features/140-x \
-  && printf -- '# Feature Specification: x\n\n**Status**: Done (2026-10-08): landed in abc1234; only the report was left unticked\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/open/features/140-x/spec.md \
-  && printf '# plan\n' > specs/open/features/140-x/plan.md && reviewed specs/open/features/140-x && settled && git add -A && git commit -qm "closed by its status line, the plan reviewed" ); start "$D" T02
-OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the plan reviewed, an open box under a closing status line (Done) -> lands" 0 $?
-( cd "$D/main/.worktrees/c" && reopened && printf -- '# Feature Specification: x\n\n**Status**: Implemented, mostly\n' > specs/open/features/140-x/spec.md && echo again > note.md && git add -A && git commit -qm "not closed" )
-OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the same open box under a status that closes nothing -> refused" 1 $?
-expect_out "IN PROGRESS"
 }
 
 case_27() {
-echo "W2. THE PROJECT'S OWN GATES (S2936): each it holds in scripts/gates/ is asked, the cohort's on the GATED route alone; a refusal stops the push, as a route nobody could decide does"
+echo "W2. THE PROJECT'S OWN GATES (S2936): each it holds in scripts/gates/ is asked, the cohort's on the GATED route; a refusal stops the push"
+# which route make's word is, and which gates it owes, is sync_plan's, tested on values
 # Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
-# Asserts PAID_CI_RUN_CONDITIONS.undecided_refused.
-# Asserts PAID_CI_RUN_CONDITIONS.route_by_delta.
 D=$(topology lc)
-# a real-shaped tree (a Makefile: the seams are off), whose gated-check would pass and whose route is what `.route` says
-( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@cat %s/route\ngated-check:\n\t@true\nwork-budget-review:\n\t@echo budget >> %s/asked\n' "$D" "$D" > Makefile \
+# a real-shaped tree (a Makefile: the seams are off), whose gated-check would pass
+( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\ngated-check:\n\t@true\n' > Makefile \
   && for g in entry-gate claims-gate cohort-gate; do printf '#!/bin/sh\necho %s >> %s/asked\n[ %s != cohort-gate ] || { echo "make cohort-landing"; exit 1; }\n' "$g" "$D" "$g" > "scripts/gates/$g.sh"; chmod +x "scripts/gates/$g.sh"; done \
   && echo 'def a(): return 7' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
-# an unknown word is not a free push, and the seam that would say DIRECT is ignored in a real-shaped tree (feature 132)
-echo GATED-LOCAL > "$D/route"
-OUT=$(CI_ROUTE=DIRECT CI_MERGE=true syncmain "$D" push); check "an unknown route refuses the push, CI_ROUTE=DIRECT or not" 1 $?
-expect_out "could not decide the route"; expect_out "said 'GATED-LOCAL'"
-[ ! -e "$D/asked" ] && [ "$(rref "$D" main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "a push with no route landed or asked a gate"
-echo GATED > "$D/route"
-OUT=$(syncmain "$D" push); check "IT FIRES: a gate of the project's refuses -> the gated push is refused" 1 $?
+OUT=$(CI_ROUTE=DIRECT syncmain "$D" push); check "IT FIRES: a gate of the project's refuses -> the gated push is refused, CI_ROUTE=DIRECT or not" 1 $?
 expect_out "make cohort-landing"
 expect_out "refused by cohort-gate"
 [ "$(sort "$D/asked" | paste -sd ' ')" = "claims-gate cohort-gate entry-gate" ] && yes_ || no_ "the project's gates were not each asked once: $(cat "$D/asked")"
 [ "$(rref "$D" main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "a push that a project's gate refused landed"
-echo DIRECT > "$D/route"; rm -f "$D/asked"
-OUT=$(syncmain "$D" push); check "on the DIRECT route the cohort is not asked -> lands" 0 $?
-[ "$(sort "$D/asked" | paste -sd ' ')" = "budget claims-gate entry-gate" ] && yes_ || no_ "the DIRECT route asked: $(cat "$D/asked")"
 }
 
 case_27b() {
-echo "W3. A PROJECT WITH NO GATES, BUDGET OR PICTURES OF ITS OWN (S2936): its GATED push lands nothing while the conditions refuse and lands once they hold; its render says there is nothing to draw"
+echo "W3. A PROJECT WITH NO GATES OR PICTURES OF ITS OWN (S2936): its GATED push asks its work budget, lands nothing while the conditions refuse and lands once they hold; its render says there is nothing to draw"
 # Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
 # Asserts PAID_CI_RUN_CONDITIONS.route_by_delta.
 D=$(topology lr)
-( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\ngated-check:\n\t@test -e %s/holds\n' "$D" > Makefile \
+( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\ngated-check:\n\t@test -e %s/holds\nwork-budget-review:\n\t@echo "budget asked, $(ROUTE)"\n' "$D" > Makefile \
   && echo 'def a(): return 7' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
 gh_before=$(rref "$D" main)
 OUT=$(syncmain "$D" push); check "gated route refused by its conditions -> push fails" 1 $?
-expect_out "route GATED"; expect_out "nothing landed"
+expect_out "route GATED"; expect_out "nothing landed"; expect_out "budget asked, GATED"
 [ "$(rref "$D" main)" = "$gh_before" ] && yes_ || no_ "something landed on GitHub main"
 : > "$D/holds"
 OUT=$(syncmain "$D" push); check "STAYS QUIET: the gated push lands when its conditions hold" 0 $?
 [ "$(rref "$D" main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "clone and GitHub main differ after the gated landing"
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(rref "$D" main)" ] && yes_ || no_ "mirror did not follow the gated landing"
-# 449 T218: a sync-in once filled a tree's roll cache from a sibling's; a tree's own is left as it is
-mkdir -p "$D/main/.worktrees/c/.gencache" && echo MINE > "$D/main/.worktrees/c/.gencache/mine.txt"
-OUT=$(syncmain "$D" sync-in); check "a sync-in" 0 $?
-[ "$(cd "$D/main/.worktrees/c/.gencache" && find . -type f && cat mine.txt)" = $'./mine.txt\nMINE' ] && yes_ || no_ "sync-in changed the tree's own roll cache"
-case "$OUT" in *"failed in the clone"*|*"was read from"*) no_ "a sync-in asked for an index the project has none of: $OUT" ;; *) yes_ ;; esac
 OUT=$(syncmain "$D" render-sync); check "render-sync exits 0" 0 $?
 expect_out "has no target render-sync - nothing to draw"
 }
@@ -127,27 +106,39 @@ OUT=$(SYNC_BACKUP=off syncmain "$D" done); check "a refused done keeps its exit 
 }
 
 case_19() {
-echo "11. a REFUSED stop backs the clone's HEAD up to backup/<clone-name>, and nothing else (feature 321, SC-001, SC-002)"
+echo "11. a REFUSED stop, by done or by push, backs the clone's HEAD up to backup/<clone-name>, and nothing else (feature 321, SC-001, SC-002)"
+# when a stop pushes, deletes or leaves the backup is sync_plan's, tested on values
 # Asserts UNLANDED_WORK_BACKED_UP.backed_up_at_stop.
 # Asserts UNLANDED_WORK_BACKED_UP.remote_branch_only.
 D=$(topology bk)
-git -C "$D/github.git" config core.logAllRefUpdates always
 unlanded "$D"
 OUT=$(syncmain "$D" done); check "a refused done keeps its exit code" 1 $?
 expect_out "uncommitted changes - commit first"; expect_out "backed up HEAD"
 [ "$(rref "$D" backup/c)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "backup/c is not the clone's HEAD"
 [ "$(git -C "$D/main/.worktrees/c" for-each-ref --format='%(refname)' refs/heads)" = "refs/heads/main" ] && yes_ || no_ "the clone has a local branch beside main"
 [ "$(git -C "$D/github.git" for-each-ref --format='%(refname)' | tr '\n' ' ')" = "refs/heads/backup/c refs/heads/main " ] && yes_ || no_ "the remote carries refs beyond main and backup/c: $(git -C "$D/github.git" for-each-ref --format='%(refname)')"
-OUT=$(syncmain "$D" done); check "a second refused done, nothing new" 1 $?
-case "$OUT" in *"backed up HEAD"*) no_ "a second stop with nothing new pushed again" ;; *) yes_ ;; esac
-[ "$(git -C "$D/github.git" reflog show refs/heads/backup/c | wc -l)" = 1 ] && yes_ || no_ "the backup ref moved more than once"
-bk_before=$(rref "$D" backup/c)
-( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
 ( cd "$D/main/.worktrees/c" && echo again > note2.md && git add note2.md && git commit -qm "more work" )
-OUT=$(syncmain "$D" sync-in); check "sync-in after more work" 0 $?
-[ "$(rref "$D" backup/c)" = "$bk_before" ] && yes_ || no_ "sync-in moved the backup"
 OUT=$(syncmain "$D" push); check "push (the stop without the render) is refused too" 1 $?
 [ "$(rref "$D" backup/c)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "push did not back up the new HEAD"
+}
+
+case_52() {
+echo "52. a gate older than the script, which does not know sync-plan: a push and a sync-in stop and say so, a stop still saves the work, and a render is no ok (S3437)"
+# Asserts UNLANDED_WORK_BACKED_UP.backed_up_at_stop.
+# Would catch a choice guessed where the gate gave none.
+D=$(topology older)
+local c=$D/main/.worktrees/c before; before=$(rref "$D" main)
+sed -i '2i [ "$1" != sync-plan ] || { echo "karo-gate: unknown command sync-plan" >\&2; exit 2; }; unset KARO_GATE_NAME_TO' "$c/scripts/gates/karo-gate.sh"
+( cd "$c" && git commit -qam docs ); git -C "$c" update-ref refs/heads/develop HEAD
+older() { ( cd "$c" && CI_ROUTE=DIRECT CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" "$@" 2>&1 ); }
+OUT=$(older push); check "a push with no answer" 1 $?
+expect_out "sync-plan did not answer whether a feature in progress holds this push"; expect_out "backed up HEAD"
+[ "$(rref "$D" main)" = "$before" ] && [ "$(rref "$D" backup/c)" = "$(git -C "$c" rev-parse HEAD)" ] && yes_ || no_ "the push landed, or its work was not saved"
+OUT=$(older sync-in); check "a sync-in with no answer" 1 $?
+expect_out "sync-plan did not answer what this tree takes"
+OUT=$(older render-sync-runner); check "the render runner with no answer" 1 $?
+expect_out "did not follow develop"; expect_out "did not answer whether it may be moved"
+grep -q '^FAILED .*did not answer what comes after' "$D/main/.worktrees/.render-sync.status" && yes_ || no_ "the runner's status: $(cat "$D/main/.worktrees/.render-sync.status")"
 }
 
 case_20() {
@@ -220,31 +211,26 @@ expect_out "deleted backup/c on GitHub"
 [ -n "$(rref "$D" backup/ahead)" ] && yes_ || no_ "the sweep deleted a backup ahead of main"
 # the sweep reaches backup/ names only: the tools' staging and develop backups (461 T145), main holding both, are left standing
 [ -n "$(rref "$D" staging)" ] && [ -n "$(rref "$D" develop)" ] && yes_ || no_ "the sweep deleted origin's staging or develop"
-( cd "$D/main/.worktrees/c" && echo more > note.md && git add -A && git commit -qm more && git push -q origin HEAD:refs/heads/backup/c && echo left > unsaved )
-OUT=$(syncmain "$D" done); check "a stop with the backup already at HEAD" 1 $?
-case "$OUT" in *"backed up HEAD"*) no_ "pushed a backup that was already at HEAD" ;; *) yes_ ;; esac
 }
 
 case_25() {
 echo "17. a check's pass with no row in the review ledger is refused at the push, with the row to add (feature 371)"
 # Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
 D=$(topology lo)
-( cd "$D/main/.worktrees/c" && mkdir -p .settings .tooling/logs/review-ledger && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > .tooling/logs/review-ledger/2026-10.md \
-  && echo docs > note.md && git add -A && git commit -qm "a ledger" )
-printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$(common "$D/main/.worktrees/c")/check-passes.jsonl"
+owes_row "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a logged pass with no row -> refused" 1 $?
 expect_out "| 2026-10-10 | glyph-check | copse | ? |"
 # Asserts FEATURE_CLOSES_WITH_REPORT.push_escape.
 OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CLOSE_OK="exempt" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a CLOSE_OK under the reason floor -> refused, not ignored" 1 $?
 expect_out "CLOSE_OK needs a REASON"
-OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CLOSE_OK="its report is carried" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "both escapes with a reason land" 0 $?
+# that both escapes land with a reason is case_05's push
 }
 
 case_32() {
 echo "Z3. the push refuses an unfinished carry-over with the command that finishes it (451 T292)"
 # Asserts UNFINISHED_CARRY_LANDS_NOTHING.asked_first.
 # red first (2026-11-26): without the check a merge standing with nothing left to stage (MERGE_HEAD, a clean status) was pushed,
-# its merge never concluded; a stopped cherry-pick met only "uncommitted changes - commit first", which names no command
+# its merge never concluded
 D=$(topology uf)
 local c=$D/main/.worktrees/c
 # on a branch of the tree's own: `main` is the main checkout's, which no other worktree may check out
@@ -255,17 +241,9 @@ git -C "$c" merge -q -s ours --no-commit side
 OUT=$(syncmain "$D" push); check "a merge in progress is refused" 1 $?
 expect_out "unfinished: a merge is in progress in"
 expect_out "-c core.editor=true merge --continue"
-git -C "$c" -c core.editor=true merge --continue >/dev/null 2>&1
-# T270's state: a cherry-pick stopped on a conflict, the code staged
-git -C "$c" checkout -qb builder HEAD~1 2>/dev/null && echo theirs > "$c/f" && echo code > "$c/code" && git -C "$c" add -A && git -C "$c" commit -qm builder && git -C "$c" checkout -q work
-echo mine > "$c/f" && git -C "$c" commit -qam mine
-git -C "$c" cherry-pick builder >/dev/null 2>&1
-OUT=$(syncmain "$D" push); check "a stopped cherry-pick is refused" 1 $?
-expect_out "unfinished: a cherry-pick is in progress in"
-expect_out "resolve 1 unmerged path(s) (f)"
-expect_out "-c core.editor=true cherry-pick --continue"
-case "$OUT" in *"uncommitted changes - commit first"*) no_ "the refusal with the command comes first" ;; *) yes_ ;; esac
+# a stopped cherry-pick, the form first met (T270), is refused by the same ask: rust/gate/crates/land_base/src/unfinished/tests.rs
 }
+
 
 case_40() {
 echo "40. a backup push the remote never answers is cut at its bound and changes nothing about the stop (463 T069, r111)"
