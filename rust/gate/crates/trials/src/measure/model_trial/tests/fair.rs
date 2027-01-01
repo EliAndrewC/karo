@@ -26,10 +26,14 @@ fn put(tree: &Path, path: &str, text: &str) {
 fn worked(t: &Trial, section: &str) -> PathBuf {
     let main = t.clone.parent().unwrap().parent().unwrap();
     let tree = role_tree(main, "work");
-    put(&tree, "specs/open/f/S1.md", "---\nid: S1\n---\nstub\n");
+    put(
+        &tree,
+        "specs/open/standalone-tasks/S1.md",
+        "---\nid: S1\n---\nstub\n",
+    );
     commit(&tree, 1_861_920_000, "S1 filed");
-    std::fs::remove_file(tree.join("specs/open/f/S1.md")).unwrap();
-    put(&tree, "specs/closed/f/S1.md", section);
+    std::fs::remove_file(tree.join("specs/open/standalone-tasks/S1.md")).unwrap();
+    put(&tree, "specs/closed/standalone-tasks/S1.md", section);
     put(&tree, "code.rs", "fn made() {}\n");
     put(&tree, ".tooling/logs/ledger.md", "BLOCKED\n");
     put(&tree, "docs/process/X/history.md", "found it\n");
@@ -71,7 +75,7 @@ fn prepare_takes_all_the_recorded_run_read() {
         &bundle,
         "deep/MANIFEST.md",
         &format!(
-            "read /karo/.worktrees/work/code.rs and {}/deep/x",
+            "# Plan review bundle - standalone-tasks, S1-0\n\nread /karo/.worktrees/work/code.rs and {}/deep/x",
             bundle.display()
         ),
     );
@@ -94,18 +98,18 @@ fn prepare_takes_all_the_recorded_run_read() {
     );
     // the section as the bundle holds it, and nothing the commit wrote of the outcome
     assert_eq!(
-        std::fs::read_to_string(tree.join("specs/open/f/S1.md")).unwrap(),
+        std::fs::read_to_string(tree.join("specs/open/standalone-tasks/S1.md")).unwrap(),
         "---\nid: S1\n---\n\n### S1\nas judged\n"
     );
     for told in [
-        "specs/closed/f/S1.md",
+        "specs/closed/standalone-tasks/S1.md",
         ".tooling/logs/ledger.md",
         "docs/process/X/history.md",
     ] {
         assert!(!tree.join(told).exists(), "{told}");
     }
     assert!(
-        got.stdout.contains("left out") && got.stdout.contains("from the bundle: S1"),
+        got.stdout.contains("left out") && got.stdout.contains("in its task's file: S1"),
         "{}",
         got.stdout
     );
@@ -118,7 +122,7 @@ fn prepare_takes_all_the_recorded_run_read() {
     assert_eq!(
         frozen,
         format!(
-            "read {}/code.rs and {}/inputs/deep/x",
+            "# Plan review bundle - standalone-tasks, S1-0\n\nread {}/code.rs and {}/inputs/deep/x",
             tree.display(),
             out.display()
         )
@@ -145,6 +149,163 @@ fn prepare_takes_all_the_recorded_run_read() {
     assert!(said.contains(&wrapper.display().to_string()), "{said}");
     // prepared again: the change and the gate stand as they were
     assert_eq!(prepare(&t, &tr, &out, &[]).code, 0);
+}
+
+// A bundle under `top` that asks for the verdict on `task` of `feature`, its section hashed as `hash`; the prompt that names it.
+fn bundled(top: &Path, feature: &str, task: &str, hash: &str) -> String {
+    let bundle = top.join("bundle");
+    let asks = format!("# Plan review bundle - {feature}, {task}-0\n\nRecord it: the JSON is `{{\"section_sha256\": \"{hash}\", \"decisions\": [...]}}`\n");
+    put(&bundle, "MANIFEST.md", &asks);
+    let shown = format!("<!-- block \"the section of {task}\" sha256 {hash} -->\n### {task}\nno answers, filed as S2\n\n");
+    put(&bundle, "blocks.md", &shown);
+    format!(
+        "judge /karo/.worktrees/work on {}/MANIFEST.md",
+        bundle.display()
+    )
+}
+
+// The hash that the frozen bundle of the case at `out` asks for, and the one the section of `task` has in the case's checkout.
+fn hashes(out: &Path, feature: &str, task: &str) -> (String, String) {
+    let tree = crate::measure::model_trial::case::arm_checkout(out, "");
+    let asks = std::fs::read_to_string(out.join("inputs/bundle/MANIFEST.md")).unwrap();
+    let asked = asks.split("sha256\": \"").nth(1).unwrap()[..64].to_owned();
+    let dir = karo_records::features::lookup::dir_named(&tree, feature).unwrap();
+    let plan = karo_records::features::archive::plan_parts::full(&dir);
+    let section = &karo_os::plan_text::task_sections(&plan)[task];
+    (asked, karo_base::sha256::hex(section.as_bytes()))
+}
+
+// Catches the setup of S3426, where 27 of 28 replays had their verdict refused: the section cut as the bundle shows it, under the hash of the
+// whole one; the change's other specs/ files left out; the settings today's tools read missing, or lent ones shown as part of the change.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.
+#[test]
+fn a_replay_has_the_section_as_hashed_the_change_s_specs_and_the_settings() {
+    let (top, t) = world("mt-hashed");
+    let work = role_tree(t.clone.parent().unwrap().parent().unwrap(), "work");
+    let home = "specs/open/standalone-tasks";
+    for id in ["S1", "S4", "S5"] {
+        put(&work, &format!("{home}/{id}.md"), &format!("---\nid: {id}\ntitle: t\ndescription: d\ntype: Measurement\nkind: local/tooling\n---\n### {id}\nstub\n"));
+    }
+    put(&work, ".settings/knobs.json", "{}\n");
+    commit(&work, 1_861_920_000, "filed");
+    put(&work, &format!("{home}/S1.md"), "---\nid: S1\ntitle: t\ndescription: d\ntype: Measurement\nkind: local/tooling\n---\n### S1\nwhat the review found\n");
+    put(&work, &format!("{home}/S2.md"), "---\nid: S2\ntitle: t\ndescription: d\ntype: Measurement\nkind: local/tooling\n---\nnamed by the section\n");
+    put(&work, &format!("{home}/S3.md"), "---\nid: S3\ntitle: t\ndescription: d\ntype: Measurement\nkind: local/tooling\n---\nof what the review found\n");
+    put(&work, &format!("{home}/S4.md"), "---\nid: S4\ntitle: t\ndescription: d\ntype: Measurement\nkind: local/tooling\n---\n### S4\nreworded\n");
+    std::fs::remove_file(work.join(home).join("S5.md")).unwrap();
+    put(&work, "specs/closed/standalone-tasks/S5.md", "---\nid: S5\ntitle: t\ndescription: d\ntype: Measurement\nkind: local/tooling\n---\nclosed\n");
+    put(&work, "specs/open/features/9-x/rulings/r.md", "ruled\n");
+    put(&work, "specs/open/features/9-x/plan.md", "# plan\n");
+    commit(&work, 1_924_992_000, "S1: done");
+    // the tree the trial runs from is newer: a setting the case lacks, and one it has with other words
+    put(&t.clone, ".settings/project/build.toml", "new\n");
+    put(&t.clone, ".settings/knobs.json", "{\"later\": 1}\n");
+    commit(&t.clone, 1_925_000_000, "newer");
+
+    let whole = "### S1\nwhole, filed as S2\n\n### S1 Questions\n\nits answers\n\n";
+    let hash = karo_base::sha256::hex(whole.as_bytes());
+    let common = karo_text::layout::common_dir(&t.clone).unwrap();
+    put(&common, &format!("plan-seen/{hash}.txt"), whole);
+    let tr = recorded(&top, &bundled(&top, "standalone-tasks", "S1", &hash));
+    let out = top.join("case");
+    let got = prepare(&t, &tr, &out, &[]);
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    let tree = crate::measure::model_trial::case::arm_checkout(&out, "");
+    let read = |path: &str| std::fs::read_to_string(tree.join(path)).unwrap_or_default();
+    assert!(read(&format!("{home}/S1.md")).ends_with(&format!("---\n\n{whole}")));
+    assert_eq!(hashes(&out, "standalone-tasks", "S1"), (hash.clone(), hash));
+    // the change's own specs/ files, but what may tell what the review found
+    assert!(read(&format!("{home}/S2.md")).contains("named by the section"));
+    assert!(read(&format!("{home}/S4.md")).contains("reworded"));
+    assert!(read("specs/closed/standalone-tasks/S5.md").contains("closed"));
+    assert_eq!(read("specs/open/features/9-x/plan.md"), "# plan\n");
+    for told in [
+        &*format!("{home}/S3.md"),
+        &*format!("{home}/S5.md"),
+        "specs/open/features/9-x/rulings/r.md",
+    ] {
+        assert!(!tree.join(told).exists(), "{told}");
+    }
+    // the settings, and git's status of them
+    assert_eq!(
+        (
+            read(".settings/project/build.toml"),
+            read(".settings/knobs.json")
+        ),
+        ("new\n".to_owned(), "{}\n".to_owned())
+    );
+    assert!(got.stdout.contains("the copy lacked: 1"), "{}", got.stdout);
+    assert!(read(".git/info/exclude").ends_with("/.settings/project/build.toml\n"));
+    // prepared again, nothing is laid twice
+    let again = prepare(&t, &tr, &out, &[]);
+    assert!(!again.stdout.contains("lent"), "{}", again.stdout);
+}
+
+// Catches a verdict refused where no text of the hashed section is kept, and a feature's task passed over, its file standing deeper than a
+// standalone one's.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.
+#[test]
+fn a_section_no_text_is_kept_of_is_asked_by_the_hash_it_has() {
+    let (top, t) = world("mt-rehashed");
+    let work = role_tree(t.clone.parent().unwrap().parent().unwrap(), "work");
+    let tasks = "specs/open/features/9-x/tasks";
+    put(
+        &work,
+        "specs/open/features/9-x/plan.md",
+        "# plan\n\n## T02 in the plan\n\nx\n",
+    );
+    put(&work, &format!("{tasks}/F9.T01.md"), "---\nid: F9.T01\ntitle: t\ndescription: d\ntype: Measurement\nkind: local/tooling\n---\n### T01\nstub\n");
+    commit(&work, 1_861_920_000, "filed");
+    let old = "0".repeat(64);
+    for (task, shown) in [("T01", true), ("T02", false)] {
+        let tr = recorded(&top, &bundled(&top, "9-x", task, &old));
+        let out = top.join(task);
+        let got = prepare(&t, &tr, &out, &[]);
+        assert_eq!(
+            got.stdout.contains(&format!("task's file: {task}")),
+            shown,
+            "{}",
+            got.stdout
+        );
+        let (asked, has) = hashes(&out, "9-x", task);
+        assert_eq!(asked, has);
+        assert_ne!(asked, old);
+    }
+}
+
+// Catches a change turned away for a clash under specs/ alone, where its code goes on.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.
+#[test]
+fn a_clash_under_specs_is_left_out_and_the_code_goes_on() {
+    let (top, t) = world("mt-clash");
+    let work = role_tree(t.clone.parent().unwrap().parent().unwrap(), "work");
+    let plan = "specs/open/features/9-x/plan.md";
+    put(&work, plan, "one\n");
+    put(
+        &work,
+        "specs/open/standalone-tasks/S1.md",
+        "---\nid: S1\n---\n### S1\nstub\n",
+    );
+    commit(&work, 1_861_920_000, "filed");
+    put(&work, plan, "two\n");
+    put(&work, "code.rs", "fn made() {}\n");
+    commit(&work, 1_924_992_000, "S1: done");
+    let change = git(&work, &["rev-parse", "HEAD"]);
+    git(&work, &["checkout", "-q", "-b", "later", "HEAD^"]);
+    put(&work, plan, "three\n");
+    commit(&work, 1_925_000_000, "another's");
+    let later = git(&work, &["rev-parse", "HEAD"]);
+    let tr = recorded(&top, &bundled(&top, "standalone-tasks", "S1", ""));
+    let out = top.join("case");
+    let got = prepare(&t, &tr, &out, &["--at", &later, "--change", &change]);
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    let tree = crate::measure::model_trial::case::arm_checkout(&out, "");
+    assert_eq!(std::fs::read_to_string(tree.join(plan)).unwrap(), "three\n");
+    assert!(
+        tree.join("code.rs").is_file() && got.stdout.contains(plan),
+        "{}",
+        got.stdout
+    );
 }
 
 // Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.

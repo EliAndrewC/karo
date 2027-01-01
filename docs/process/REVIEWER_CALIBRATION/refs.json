@@ -124,6 +124,8 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/cases.sh",
+    "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/BUILDER_SCHEDULING_POLICY.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/REVIEWER_CALIBRATION.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",

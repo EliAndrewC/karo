@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named -->"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
@@ -110,6 +114,14 @@
       "citation": "// PROCESS: `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
+      "citation": "// PROCESS: `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
+      "citation": "// PROCESS: `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
@@ -150,6 +162,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
@@ -237,6 +250,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2610"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2614"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -329,6 +346,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S3325"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S3466"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
@@ -497,6 +518,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S3325"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S3466"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -1737,6 +1762,50 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-31/s3284-linked-agents/results.md",
       "name": "S3284"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/cases.sh",
+      "name": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3426-past-faults/scripts/cases.tsv"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/cases.sh",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/cases.sh",
+      "name": "S3426"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/replays.py",
+      "name": "S3466"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
+      "name": "S2888"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
+      "name": "S3068"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
+      "name": "S3426"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
+      "name": "S3462"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
+      "name": "S3466"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
+      "name": "532 T48"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",

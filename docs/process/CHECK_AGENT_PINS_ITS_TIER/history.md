@@ -174,3 +174,15 @@
 - **Rejected**: a setting of its own: the GM asks the same of both, and `session` already ends it.
 - **Rejected**: taking a crate's red `cover-run` line: it is a failed run, a test failing under coverage, not an untested line.
 - **Reopens**: a finding silenced or a test asking less to pass, or a finished repair that costs no less, its second builder counted.
+
+## A replay gets the section as it was hashed, the change's specs/ files and today's settings (2027-01-01, S3466, `downgrade_after_trial`)
+
+- **Weighed**: a further attempt after S2614, not enough because a case was left: it took the section from the frozen bundle, which lacks a task's answers on a process change, and left out all of
+  `specs/` and the settings. 105 of 111 replays had their verdict refused. **The cause**: the copy held another text than the one whose hash its bundle asks for, and today's tools read a tree older than their settings.
+- **Taken**: the section by its hash from `plan-seen/`, where every judged text is kept; the change's `specs/` files, less the judged task's own, rulings, and new tasks its section does not name;
+  the settings files the copy lacks, lent outside its diff. Where the copy's section still hashes otherwise, its bundle asks for that hash.
+- **Rejected**: the new hash alone, with the cut section left: the verdict would be recorded, on a text the first review did not have.
+- **Rejected**: the section from the commit that closed the task: it is written after the review and can name what the review found (S2614).
+- **Rejected**: the tools built at the case's own commit: a compile for each case, and a trial is of today's check.
+- **Measurements**: `measurements/2027-01-01/s3466-replay-setup/results.md`.
+- **Reopens**: a replay refused, or a finding of one that is false, for what its copy holds or lacks.

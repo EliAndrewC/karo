@@ -416,15 +416,25 @@ impl Trial {
             "" => from.and_then(|t| fair::change_after(&t, &commit, &run.started)),
             named => Some(must_git(&self.clone, &["rev-parse", named])?),
         };
-        // a case prepared before has it already
+        let frozen = Self::freeze(&run, out, &tree)?;
+        // a case prepared before has the change, the settings and the sections already
+        let judged = if made {
+            fair::judged_sections(&self.clone, &out.join("inputs"))
+        } else {
+            Vec::new()
+        };
         let applied = change
             .as_deref()
             .filter(|_| made)
-            .map(|c| fair::apply(&tree, &commit, c));
+            .map(|c| fair::apply(&tree, &commit, c, &judged));
+        let lent = if made {
+            fair::lend_settings(&self.clone, &tree)?
+        } else {
+            0
+        };
         let gate = fair::hand_gate(&self.tools, out);
         self.agent_copies(&tree, &run.agent, asked)?;
-        let frozen = Self::freeze(&run, out, &tree)?;
-        let sections = fair::place_sections(&tree, &out.join("inputs"))?;
+        let sections = fair::place_sections(&tree, &judged)?;
         let meta = json!({"agent": run.agent, "recorded": text_path(transcript), "started": run.started, "commit": commit, "model": asked.model, "effort": asked.effort, "change": change,
             "missing": frozen.missing, "stale": frozen.stale, "rebuild": frozen.rebuild, "omitClaudeMd": asked.omit, "as_subagent": asked.as_subagent});
         let writes = [
@@ -473,7 +483,7 @@ impl Trial {
                 if !left.is_empty() {
                     let _ = writeln!(
                         shown,
-                        "  left out, as telling the outcome: {}",
+                        "  left out, as it may tell the outcome: {}",
                         left.join(", ")
                     );
                 }
@@ -488,7 +498,13 @@ impl Trial {
             None => {}
         }
         if !sections.is_empty() {
-            let _ = writeln!(shown, "  the judged section, from the bundle:{sections}");
+            let _ = writeln!(shown, "  the judged section, in its task's file:{sections}");
+        }
+        if lent > 0 {
+            let _ = writeln!(
+                shown,
+                "  settings files lent, which today's tools read and the copy lacked: {lent}"
+            );
         }
         if !gate {
             let _ = writeln!(
