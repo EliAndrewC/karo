@@ -37,6 +37,7 @@ pub mod before;
 mod busy;
 pub mod by_cap;
 pub mod changed;
+pub mod costs;
 pub mod crates;
 pub mod figures;
 pub mod finished;
@@ -258,6 +259,11 @@ fn look(
     let mut spent = figures::Spent::default();
     let mut tasks = Vec::new();
     let mut worked_on = Vec::new();
+    let small = |l: &Limit| l.name == minutes::AT_WORK[0].0;
+    // no four-hourly look is asked of them
+    let small = judge != READER && asked.iter().any(small);
+    let memory = small.then(|| costs::memory(&place.common, since - lines::BACK_S));
+    let mut costs = Vec::new();
     let caps = machine_load::minutes(&place.common, (since - lines::BACK_S, now));
     for d in &done {
         let (commit, files) = d.change(&commits, &closings);
@@ -274,6 +280,9 @@ fn look(
         };
         let of = work.figures(&read, &mut spent);
         let mine: Vec<_> = read.iter().chain(&beside).filter(|l| work.has(l)).collect();
+        if let Some(memory) = memory.as_ref().filter(|_| minutes::small(lines.size())) {
+            costs.push(costs::of(d, lines.size(), &mine, memory));
+        }
         let ran: Vec<(f64, f64)> = mine.iter().map(|l| (l.from, l.to)).collect();
         let cap = machine_load::cap_over(&caps, &ran);
         worked_on.extend(mine);
@@ -337,6 +346,7 @@ fn look(
     let lacks = lacks.chain(gone).chain(unlisted);
     let lacks: Vec<&str> = lacks.collect();
     let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "suites": suites, "lacks": lacks});
+    row["small"] = json!(small.then_some(costs));
     let ran = read.iter().chain(&beside);
     row["load"] = json!(busy::beside(&place.common, (ran, &worked_on), (since, now)));
     row["by_cap"] = by_cap::read(&row, &asked);

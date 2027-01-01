@@ -31,7 +31,7 @@ pub struct Line {
     // what ran: a tool's binary, or the cargo a script called
     pub name: String,
     clone: String,
-    make: Option<String>,
+    pub make: Option<String>,
     // the process that ran it
     pub run: Option<u64>,
     pub task: Option<String>,
@@ -40,6 +40,8 @@ pub struct Line {
     pub code: Option<i64>,
     // the real `git` its tests started, on the `test` line of a run that counted them
     pub git_starts: Option<u64>,
+    // the processor seconds it took, its children's too
+    pub cpu: Option<f64>,
     pub rebuilt: Vec<String>,
     // why it was built: a tool's line holds one reason in words, a build's a list of them
     wide: Value,

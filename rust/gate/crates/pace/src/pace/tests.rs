@@ -27,6 +27,7 @@ mod before_tests;
 mod busy_tests;
 mod causes_tests;
 mod changed_tests;
+mod costs_tests;
 mod held_off_tests;
 mod judge_tests;
 mod judged_tests;
@@ -694,6 +695,7 @@ fn a_commit_is_found_to_be_each_task_s_that_owns_it() {
         tasks: ids.iter().map(|id| (*id).to_owned()).collect(),
         utc: String::new(),
         turns: 0.0,
+        tokens: None,
         of_builders: None,
         clock: None,
     };

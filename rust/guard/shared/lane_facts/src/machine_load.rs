@@ -217,7 +217,7 @@ fn tenths(watts: f64) -> i64 {
 }
 
 // Hands `take` each line of the sampler's files written to since `from`, with its time. Its time alone is parsed: a week holds 60,000 lines of 2 kB.
-fn each_line(common: &Path, from: f64, take: &mut dyn FnMut(f64, &str)) {
+pub fn each_line(common: &Path, from: f64, take: &mut dyn FnMut(f64, &str)) {
     let files = std::fs::read_dir(common.join(DIR)).into_iter().flatten();
     for e in files.flatten() {
         let written = e.metadata().ok().and_then(|m| m.modified().ok());

@@ -17,6 +17,8 @@ pub struct Done {
     pub tasks: Vec<String>,
     pub utc: String,
     pub turns: f64,
+    // of every agent that worked on it, those read from the cache too; none where a row does not say
+    pub tokens: Option<f64>,
     // its builders' turns that filed, asked a review or handed in, and those that followed a refusal or a red: no reviewer's, whose whole work is
     // one. None where a row does not tell whose they were, as none before S1992 did.
     pub of_builders: Option<(f64, f64)>,
@@ -79,6 +81,7 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
             tasks: ids.filter_map(|t| t.as_str().map(str::to_owned)).collect(),
             utc: at.to_owned(),
             turns: r["turns"].as_f64().unwrap_or_default(),
+            tokens: tokens(&r),
             of_builders: of_builders(&r),
             clock: Clock::of(&r),
         };
@@ -93,6 +96,7 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
                 continue;
             }
             d.turns += row.turns;
+            d.tokens = d.tokens.zip(row.tokens).map(|(a, b)| a + b);
             let both = d.of_builders.zip(row.of_builders);
             d.of_builders = both.map(|((p, r), (paper, red))| (p + paper, r + red));
             d.clock = d.clock.take().zip(row.clock).map(|(a, b)| a.plus(&b));
@@ -156,6 +160,7 @@ fn less_the_earlier(common: &Path, log: &str, since: &str, done: &mut [(Done, St
         }
         for r in had {
             d.turns -= r["turns"].as_f64().unwrap_or_default();
+            d.tokens = d.tokens.zip(tokens(r)).map(|(a, b)| a - b);
             d.of_builders = d
                 .of_builders
                 .zip(of_builders(r))
@@ -179,6 +184,10 @@ fn ejected(common: &Path, d: &Done, (from, to): (&str, &str)) -> bool {
         let named = words.next().unwrap_or_default();
         eject && number(feature) == number(&d.feature) && d.tasks.iter().any(|t| holds(named, t))
     })
+}
+
+fn tokens(r: &Value) -> Option<f64> {
+    r["tokens"]["total"].as_f64()
 }
 
 // The parts of the row `r` that a builder worked.

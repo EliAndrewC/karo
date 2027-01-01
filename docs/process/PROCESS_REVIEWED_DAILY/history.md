@@ -69,3 +69,15 @@
 - **Rejected**: the review looking at maps (RN-001): they are a project of their own, whose list for map work asks it of each change.
 - **Measurements**: `../REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3655-six-notes/results.md`: `FINE` on one report, `WRONG` on the other.
 - **Reopens**: T10 called wrong three runs running with nothing owed.
+
+## The daily checklist asks what the day's small changes cost beside their minutes (2027-01-01, S3681, `checklist_read_cheaply`)
+
+- **Weighed**: a further attempt after S3655, not enough because left by plan: it had T8 answer for the minutes and filed the other costs, which needed code. **The cause**: the logs held turns, tokens, processor time and memory,
+  and no report set them beside one small task.
+- **Taken**: `make pace JUDGE=review-tasks` prints a row for each finished task of 1 to 10 code lines (`costs.rs`), and question T11 of `review-tasks.md` judges them. Answers RN-245 with `checklist_read_cheaply`.
+- **Taken**: a cost that no log holds is `unknown`. Disk written is so for every task, and S3684 is to log it.
+- **Taken**: bars of T11 that do not move with the day's own middle, so that a slow creep of them all is seen. They are GUESSES from one day.
+- **Rejected**: limits in `.settings/pace.json`: each is held to every task by the four-hourly look too, and these costs are asked of small ones alone, once a day.
+- **Rejected**: a standing set of small tasks: the GM on 2026-12-28 (S2261) asked for the real ones.
+- **Measurements**: `measurements/2027-01-01/s3681-small-costs/results.md`: `WRONG` on its first day, by tokens at the middle and two tasks of 70 and 97 turns.
+- **Reopens**: T11 called wrong three runs running with nothing owed.

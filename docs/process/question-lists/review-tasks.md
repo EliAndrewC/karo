@@ -7,7 +7,7 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
 
 The report is the text of `make ttt` with `FULL=1`, then THE FIGURES WITH A LIMIT, by `make pace JUDGE=review-tasks`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
-the page has under `tasks`. Then answer these ten, each with the number it rests on, or the step.
+the page has under `tasks`. Then answer these eleven, each with the number it rests on, or the step.
 
 - **T1. Do several of the numbered lines, or of the steps that the page only names, have one thing in common?** The same step under several make goals, the same tool, the same day it began.
   - `WRONG` where three or more do and no open task is named beside them: name what they share. The one cause is worth more than the lines.
@@ -36,11 +36,18 @@ the page has under `tasks`. Then answer these ten, each with the number it rests
   say so, and name the longest row of the table of all tasks that is a wait or a compile.
   - `WRONG` where one cause left places empty for over a tenth of the minutes in all: name it, both figures and the hours it fell in, also where the report says that the log gives no reason. It was 3450 of
     8640 min on 2026-12-31, and 36 of 5939 the day after. `FINE` where the report says that the GM or the week's limit had stopped the work.
-- **T10. Has something ordinarily cheap come to use many tokens?** Tokens over turns, for each told task, and in the table of all tasks the middle of `tokens, millions` over the middle of `turns`. A turn reads again all
+- **T10. Has something ordinarily cheap come to use many tokens?** Tokens over turns, for each told task, and in the table of all tasks the middle of `tokens, millions` over the middle of its row of turns. A turn reads again all
   that was read before it, so a large record or a long answer shows here, however few the turns. Each row of that table is ranked by itself, so its share is a rough one.
   - `WRONG` where a told task is over 200,000 tokens a turn, or the middle of all over 160,000: give both numbers, and the steps that read the most by their words. The told tasks had 79,000 to 213,000 in the two
     reports kept from 2026-12-31 and 2027-01-01, and the middle 126,000 and 129,000.
   - **From**: RN-020, S3655. Answers RN-020.
+- **T11. Has a small change come to cost much beside its minutes?** The table `What each change of 1 to 10 code lines cost`, at the end: its turns, tokens, builds, processor seconds, memory and disk written. T8
+  judges the minutes. These are the day's real small tasks, a standing test of the route: one that is dear shows a procedure to mend, whatever its title.
+  - `WRONG` where the middle is over 25 turns, 1.5 million tokens, 3 builds, 150 processor seconds or 1.5 GiB; or where one task is over 60 turns, 5 million tokens, 8 builds, 600 processor seconds or 4 GiB. Name
+    each cost past its bar, both numbers, and the task. Past a bar with an open task that names the cause: `FINE`, with that task.
+  - A cost that is `unknown` is passed over and named as such, never called `FINE`. `UNTOLD` where the table is missing. With no small task that day: `FINE`, and say so.
+  - The bars are GUESSES, from one day: on 2027-01-01 the middle of 21 tasks was 21 turns, 1.9 million tokens, 2 builds, 78 s and 0.70 GiB, and the eight of fewest turns took 10 to 15 of them and 0.4 to 1.4 million tokens.
+  - **From**: RN-245, S3681. Answers RN-245.
 
 **Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): crates compiled again for nothing, compiles that answered no edit, checks that came back red, turns of the model, waits
 for a command of the builder's own. Seen in passing, they are no finding.

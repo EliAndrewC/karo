@@ -80,6 +80,7 @@ fn found(common: &Path, since: &str, tasks: &[Key]) -> Result<Found, String> {
         tasks: tasks.clone(),
         utc: String::new(),
         turns: 0.0,
+        tokens: None,
         of_builders: None,
         clock: None,
     };
