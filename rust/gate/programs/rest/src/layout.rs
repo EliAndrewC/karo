@@ -9,6 +9,8 @@
 // - `role-tree <role>` - where the tree of a role is made (`land`, `check`, `b<N>`, `pages`), whether or not it exists;
 // - `shape` - the word `clone` or `layout` in place of a path.
 //
+// `kept [<task>]` answers a reader in place of a script, and prints a line a place (the submodule `kept`).
+//
 // A name it does not know, a missing or extra word, or a role that is no single path part, exits 2 with the usage on stderr; a
 // directory in no git tree exits 1 with nothing on stdout.
 
@@ -17,7 +19,9 @@ use std::path::{Path, PathBuf};
 use karo_gate_core::Reply;
 use karo_text::layout::{Layout, Shape};
 
-const USAGE: &str = "usage: karo-gate layout common|main-checkout|coordinator|switch-home|carry-tree|shape|role-tree <role> - one path (shape: clone or layout) for the tree the working directory stands in\n";
+mod kept;
+
+const USAGE: &str = "usage: karo-gate layout common|main-checkout|coordinator|switch-home|carry-tree|shape|role-tree <role>|kept [<task>] - one path (shape: clone or layout; kept: a line each for the tool, the logs and the notes of a task, S<n> or F<n>.T<n>) for the tree the working directory stands in\n";
 
 // What a command line asks: one of the resolver's answers.
 enum Name {
@@ -28,6 +32,7 @@ enum Name {
     CarryTree,
     Shape,
     RoleTree(String),
+    Kept(Option<String>),
 }
 
 // The command line read, or None where it is no form the usage names. A role is one path part: not empty, no `/`, not `.` or `..`.
@@ -40,6 +45,8 @@ fn parse(args: &[String]) -> Option<Name> {
         ["switch-home"] => Name::SwitchHome,
         ["carry-tree"] => Name::CarryTree,
         ["shape"] => Name::Shape,
+        ["kept"] => Name::Kept(None),
+        ["kept", task] => Name::Kept(Some(kept::key(task)?)),
         ["role-tree", role]
             if !role.is_empty() && !role.contains('/') && *role != "." && *role != ".." =>
         {
@@ -58,6 +65,7 @@ fn answer(layout: &Layout, name: &Name) -> String {
         Name::SwitchHome => layout.switch_home(),
         Name::CarryTree => layout.carry_tree(),
         Name::RoleTree(role) => layout.role_tree(role),
+        Name::Kept(task) => return kept::told(layout.common(), task.as_deref(), &kept::Us::here()),
         Name::Shape => {
             return match layout.shape() {
                 Shape::Clone => "clone".to_owned(),

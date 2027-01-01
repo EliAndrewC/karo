@@ -152,3 +152,17 @@ fn the_layout_arm_reaches_the_command() {
     assert_eq!(here.code, 0, "{}", here.stderr);
     assert!(["clone\n", "layout\n"].contains(&here.stdout.as_str()));
 }
+
+// Would catch: `make where` refused, or a word that is no task's id answered.
+#[test]
+fn kept_is_told_for_a_reader_with_a_task_or_without() {
+    let dir = TempDir::new("gate-layout-kept");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    for words in [&["kept"][..], &["kept", "S3"]] {
+        let (out, _, code) = ask(words, &root);
+        assert_eq!(code, 0, "{out}");
+        assert!(out.contains("the tool's program"), "{out}");
+    }
+    assert_eq!(ask(&["kept", "notes"], &root).2, 2);
+}

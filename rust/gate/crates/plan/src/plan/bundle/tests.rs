@@ -9,6 +9,7 @@ use super::super::tests::{git, repo};
 use super::{
     build, delta_prompt, expand_ranges, measured, opens_id, paragraphs, request_sections,
     requirements, spec_amendments, task_prompt, trimmed_request, AIMED, DECISION, IDS, QUALIFIED,
+    WHERE,
 };
 use crate::checks::scratch;
 
@@ -306,6 +307,8 @@ fn a_task_prompt_shows_the_section_s_earlier_text() {
     let tree = std::fs::canonicalize(&root).unwrap().display().to_string();
     let manifest = read(&b, "MANIFEST.md");
     assert!(manifest.contains(&format!("Built from the tree `{tree}`")));
+    // would catch: a reviewer left to search the disk for the tool, a log or a task's notes
+    assert!(manifest.contains("There `make where T=<task>`"));
     assert!(manifest.contains(&format!("make -C {tree} plan-verdict F=999 TASK=T02 FILE=")));
 }
 
@@ -455,7 +458,7 @@ fn the_bundle_is_lean_and_each_block_set_has_its_own_directory() {
         .display()
         .to_string()
         .len();
-    let told = AIMED.len() + super::super::rule_first::alone::mended::ASKED.len();
+    let told = WHERE.len() + AIMED.len() + super::super::rule_first::alone::mended::ASKED.len();
     assert!(size < (SPEC2.len() + PLAN.len() + told + 2000 + 2 * tree) as u64);
     std::fs::write(
         dir.join("plan.md"),

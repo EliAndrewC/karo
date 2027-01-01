@@ -47,8 +47,9 @@ for a feature's task, the accepted spec.
 <!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->
 7. **Try to break what the work rests on.** Of all the section states as fact in its decisions (nothing is lost, no judgment is needed, this is where
    it starts or ends), take the two whose being wrong would do most harm, and look for the case that breaks each: in the code, in a real record,
-   log or transcript, or by a run of the tool. This look may go past what an answer names. A decision restated is not one tested: its `why` says
-   what you opened. Where a case breaks it, that is NOT LEGITIMATE, with its harm.
+   log or transcript, or by a run of the tool. `make where T=<task>`, in the tree the MANIFEST names, prints where the tool's program, the logs,
+   the finished `make ttt` pages and the task's notes stand: never search the disk for one. This look may go past what an answer names. A
+   decision restated is not one tested: its `why` says what you opened. Where a case breaks it, that is NOT LEGITIMATE, with its harm.
 8. **An accepted requirement that the section departs from** is NOT LEGITIMATE until the GM's own words let it go. That the title asks for the
    departure, or that the report will tell of it, lets nothing go.
 
