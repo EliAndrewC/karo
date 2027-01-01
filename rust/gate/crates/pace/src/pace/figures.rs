@@ -17,6 +17,7 @@ use super::finished::Done;
 use super::lines::{Line, Unit};
 use super::minutes;
 use super::small;
+use super::trials;
 use super::usual::Usual;
 
 // The seconds one crate took under one figure: in how many tasks, and cargo's own reasons.
@@ -67,6 +68,8 @@ pub struct Work<'a> {
     pub done: &'a Done,
     // the crates it changed
     pub own: &'a BTreeSet<String>,
+    // the files it changed
+    pub files: &'a [String],
     pub tree: &'a Crates,
     pub before: &'a Before<'a>,
     pub usual: &'a Usual<'a>,
@@ -114,12 +117,15 @@ impl Work<'_> {
             tree: built.as_ref().unwrap_or(self.tree),
             ..*self
         };
-        then.compiled(&mine, &mut of, spent);
+        let tries = trials::of(&mine, self.tree, self.files);
+        of.extend(trials::figures(&mine, &tries));
+        then.compiled((&mine, &tries), &mut of, spent);
         if minutes::small(self.size) {
             of.extend(small::of(&mine, then.tree, self.own));
         }
         let count = |n: usize| f64::from(u32::try_from(n).unwrap_or(u32::MAX));
-        let red = |l: &Line| (l.is("build") || l.is("test")) && l.code != Some(0);
+        let ran = |l: &Line| (l.is("build") || l.is("test")) && !l.in_runs(&tries);
+        let red = |l: &Line| ran(l) && l.code != Some(0);
         let reds = mine.iter().enumerate().filter(|(_, l)| red(l));
         let reds: BTreeSet<Run> = reds.map(|(n, l)| run_of(l, n)).collect();
         of.insert(REDS, count(reds.len()));
@@ -145,8 +151,13 @@ impl Work<'_> {
         l.is("tool-build") && !l.rebuilt.is_empty() && (l.unchanged() || !its)
     }
 
-    // The figures of what `mine` compiled.
-    fn compiled(&self, mine: &[&Line], of: &mut BTreeMap<&'static str, f64>, spent: &mut Spent) {
+    // The figures of what `mine` compiled, the runs `tries` among them being trials.
+    fn compiled(
+        &self,
+        (mine, tries): (&[&Line], &BTreeSet<u64>),
+        of: &mut BTreeMap<&'static str, f64>,
+        spent: &mut Spent,
+    ) {
         let task = self.done.name();
         // the seconds of the crates whose usual time is known, and those that they usually take
         let (mut took, mut usual) = (0.0, 0.0);
@@ -203,7 +214,8 @@ impl Work<'_> {
                     }
                 }
             }
-            if l.compiled().next().is_none() {
+            // nor does a trial use an edit up
+            if l.compiled().next().is_none() || l.in_runs(tries) {
                 continue;
             }
             let run = run_of(l, n);

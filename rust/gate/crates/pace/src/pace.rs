@@ -53,6 +53,7 @@ pub mod small;
 pub mod standing;
 pub mod starts;
 pub mod stood;
+pub mod trials;
 pub mod turns;
 pub mod usual;
 pub mod walk;
@@ -176,6 +177,7 @@ fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     let limited = limits.iter().map(|l| l.name.as_str());
     let told = [figures::NEW_TEXT, figures::COMPILED, minutes::HELD_OFF]
         .into_iter()
+        .chain([trials::RUNS, trials::MINUTES])
         .chain(minutes::TOLD)
         .chain(small::PARTS);
     for name in limited.chain(told) {
@@ -222,6 +224,7 @@ fn look(
         let work = figures::Work {
             done: d,
             own: &own,
+            files: &files,
             tree: &tree,
             before: &before,
             usual: &usual,

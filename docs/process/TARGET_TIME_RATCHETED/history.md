@@ -132,3 +132,14 @@
   cut how often it runs.
 - **Measurements**: `measurements/2027-01-01/s3514-one-pass/results.md`.
 - **Reopens**: the later look's ratio to `md-size` above 125, where it was 163.9 before S3492.
+
+## A builder's own trials are told under a name of their own (2027-01-01, S3457, `finished_tasks_looked_at`)
+
+- **Weighed**: a first attempt at this trouble: 536 T01 stood at 132 builds without an edit and 52 red runs, nearly all of a test file its script
+  wrote anew for each run, and S3439's timing probe at 12 red runs. **The cause**: every build or test line was taken as work on the change.
+- **Taken**: a run by name is a trial where cargo built it for a file that neither the branch nor the task's change holds and `ONLY=` asks for that
+  file's tests, as is each further run of the same words. `trial-runs` and `trial-min` are in every look, and its page names the tasks.
+- **Rejected**: a word that the builder gives its trial: whoever forgets it is told as waste, and no log written so far has it.
+- **Rejected**: every run of a crate that the task did not change: a needless build of one is what the figure is for.
+- **Measurements**: `measurements/2027-01-01/s3457-trials/results.md`.
+- **Reopens**: a look whose reader finds a trial in one of the two figures that edited a file which stands, or a task's work under Trials.

@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::Path;
+use std::sync::Arc;
 
 use super::git;
 use super::lines::Line;
@@ -20,6 +21,8 @@ pub struct Crates {
     tests: BTreeMap<String, BTreeSet<String>>,
     // those with a program of their own, or tests beside their source, which link their library
     programs: BTreeSet<String>,
+    // every file under `rust/`
+    files: Arc<HashSet<String>>,
 }
 
 // Whether the file `path` is part of a program that links its crate's library.
@@ -78,12 +81,9 @@ impl Crates {
             }
         }
         let files = git(common, &["ls-tree", "-r", "--name-only", rev, "--", "rust"])?;
-        let files: Vec<String> = files
-            .lines()
-            .filter(|f| links(f))
-            .map(str::to_owned)
-            .collect();
-        all.programs = all.changed(&files);
+        let linked = files.lines().filter(|f| links(f)).map(str::to_owned);
+        all.programs = all.changed(&linked.collect::<Vec<_>>());
+        all.files = Arc::new(files.lines().map(str::to_owned).collect());
         Ok(all)
     }
 
@@ -134,6 +134,12 @@ impl Crates {
     #[must_use]
     pub fn has_program(&self, name: &str) -> bool {
         self.programs.contains(name)
+    }
+
+    // Whether a file stands at `path`, under `rust/`.
+    #[must_use]
+    pub fn holds(&self, path: &str) -> bool {
+        self.files.contains(path)
     }
 
     // Whether `name` is one of ours: only those have a change of ours to stand on.

@@ -29,7 +29,7 @@
   },
   {
     "name": "builds-without-an-edit",
-    "says": "Runs after the first that compiled something though since the last run no crate the task changed had a new text, however many crates it compiled",
+    "says": "Runs after the first that compiled something though since the last run no crate the task changed had a new text, however many crates it compiled; the runs of a trial, told as trial-runs, left out",
     "needs": "none",
     "limit": 3,
     "reason": "a build answers an edit; three let the base move at hand-in, a second crate's tests and one lost run pass (a GUESS)"
@@ -50,7 +50,7 @@
   },
   {
     "name": "red-runs",
-    "says": "Runs of builds or tests in which something ended red, each once however many crates were red",
+    "says": "Runs of builds or tests in which something ended red, each once however many crates were red; the runs of a trial, told as trial-runs, left out",
     "needs": "one or two",
     "limit": 6,
     "a_file": 0.2,

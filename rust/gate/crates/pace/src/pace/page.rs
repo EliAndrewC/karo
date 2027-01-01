@@ -13,7 +13,7 @@ use super::figures::{Of, Spent, EACH};
 use super::limits::Limit;
 use super::minutes;
 use super::{
-    by_cap, git, mends, promotion, refusals, refused, slower, standing, stood, turns, walk,
+    by_cap, git, mends, promotion, refusals, refused, slower, standing, stood, trials, turns, walk,
 };
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
@@ -271,6 +271,7 @@ pub fn text(
     for l in limits.iter().filter(|l| !row["past"][&l.name].is_null()) {
         out += &figure(common, (row, spent), l, before);
     }
+    out += &trials::part(row);
     out += &stood::part(row);
     out += &walk::part(row);
     for (task, _) in row["mends"].as_object().into_iter().flatten() {

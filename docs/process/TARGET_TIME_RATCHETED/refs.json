@@ -182,6 +182,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at, RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/trials.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/turns.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.turns_counted_in_two"
     },
@@ -430,7 +434,9 @@
     "rust/gate/crates/pace/src/pace/tests/small_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/standing_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/stood_tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/trials_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/walk_tests.rs",
+    "rust/gate/crates/pace/src/pace/trials.rs",
     "rust/gate/crates/pace/src/pace/turns.rs",
     "rust/gate/crates/pace/src/pace/usual.rs",
     "rust/gate/crates/pace/src/pace/walk.rs",
@@ -584,6 +590,14 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3439"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3457"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3464"
     },
     {
@@ -593,6 +607,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3514"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "536 T01"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
@@ -1148,6 +1166,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3457"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S3464"
     },
     {
@@ -1181,6 +1203,30 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",
       "name": "S2475"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3457-trials/results.md",
+      "name": "S3376"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3457-trials/results.md",
+      "name": "S3377"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3457-trials/results.md",
+      "name": "S3439"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3457-trials/results.md",
+      "name": "S3457"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3457-trials/results.md",
+      "name": "S3496"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3457-trials/results.md",
+      "name": "536 T01"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3464-whole-tree/cpu.py",
@@ -1829,12 +1875,20 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/tests/trials_tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/tests/walk_tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests/walk_tests.rs",
       "rule": "TARGET_TIME_RATCHETED.steps_walked"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/trials.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/turns.rs",

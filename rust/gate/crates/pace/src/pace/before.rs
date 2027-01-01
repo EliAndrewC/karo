@@ -36,19 +36,8 @@ pub(super) fn sort(u: &Unit) -> &str {
 
 // Whether `u`, made in `l`, was made again for a file that is no part of its crate.
 pub(super) fn outside(l: &Line, u: &Unit, tree: &Crates) -> bool {
-    let why = u.why.as_deref().and_then(|w| w.strip_prefix("file "));
-    let Some(path) = why.and_then(|p| p.strip_prefix(l.tree())?.strip_prefix('/')) else {
-        return false;
-    };
-    let mut steps = Vec::new();
-    for step in path.split('/') {
-        if step == ".." {
-            steps.pop();
-        } else {
-            steps.push(step);
-        }
-    }
-    !tree.changed(&[steps.join("/")]).contains(&u.name)
+    let made = l.remade_for(u);
+    made.is_some_and(|path| !tree.changed(&[path]).contains(&u.name))
 }
 
 // The crates made again for such a file, by tree, name and kind.

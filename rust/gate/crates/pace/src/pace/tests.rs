@@ -37,6 +37,7 @@ mod small_tests;
 mod standing_tests;
 mod starts_tests;
 mod stood_tests;
+mod trials_tests;
 mod walk_tests;
 use slower_tests::{attempt, tested};
 

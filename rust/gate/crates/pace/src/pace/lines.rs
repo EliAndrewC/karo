@@ -1,6 +1,7 @@
 // THE BUILD LINES of the event logs (`karo-events/*.jsonl`), read once a look: what each build compiled and why, each wait for a place at the
 // compiler, each tool built and each test run.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use karo_lane_facts::machine_load::ran::stretch;
@@ -45,6 +46,8 @@ pub struct Line {
     units: Vec<Unit>,
     // the directories of the crates it was asked for
     crates: Vec<String>,
+    // the tests it was asked for by name, kept of a `make rust-test` alone: the other runs' are long
+    only: Option<String>,
 }
 
 // A crate that a build compiled.
@@ -178,6 +181,38 @@ impl Line {
         self.make.as_deref() == Some("check-tier")
     }
 
+    // Whether it is of one of `runs`.
+    #[must_use]
+    pub fn in_runs(&self, runs: &BTreeSet<u64>) -> bool {
+        self.run.is_some_and(|r| runs.contains(&r))
+    }
+
+    // The crates and the tests that a run of tests by name was asked for.
+    #[must_use]
+    pub fn trial_words(&self) -> Option<(&[String], &str)> {
+        let only = self.only.as_deref().filter(|o| !o.trim().is_empty())?;
+        self.is("test").then_some((&self.crates, only))
+    }
+
+    // The file of its tree that `u` was made again for, where that was the reason. Cargo names one that a crate includes by steps up: `a/../b`.
+    #[must_use]
+    pub fn remade_for(&self, u: &Unit) -> Option<String> {
+        let path = u.why.as_deref()?.strip_prefix("file ")?;
+        let mut steps = Vec::new();
+        for step in path
+            .strip_prefix(self.tree())?
+            .strip_prefix('/')?
+            .split('/')
+        {
+            if step == ".." {
+                steps.pop();
+            } else {
+                steps.push(step);
+            }
+        }
+        Some(steps.join("/"))
+    }
+
     // Whether it was asked for the crate of the directory `krate` alone.
     #[must_use]
     pub fn of_one(&self, krate: &str) -> bool {
@@ -245,6 +280,8 @@ const STEPS: [&str; 5] = ["build", "check", "test", "slot-wait", "tool-build"];
 // The target of a builder's checks, and the source that a hand-in's lines name.
 const CHECKS: &str = "builder-checks";
 const HAND_IN: &str = "hand-in";
+// The target that runs tests by name.
+const BY_NAME: &str = "rust-test";
 
 // Whether `line` may be one that a figure is read from, begun at `day` or later, told by its text: one of [`STEPS`], any other step of
 // `make builder-checks` but the word on a slot, which is said beside the wait itself, or a hand-in's end.
@@ -272,6 +309,9 @@ fn one(at: &Path, (since, until): (f64, f64), out: &mut Vec<Line>) -> std::io::R
         };
         if let (Some(from), Some(to)) = (karo_os::iso::parse(&l.t0), karo_os::iso::parse(&l.t1)) {
             if since <= from && from < until {
+                if l.make.as_deref() != Some(BY_NAME) {
+                    l.only = None;
+                }
                 (l.log, l.from, l.to) = (log.clone().into_owned(), from, to);
                 out.push(l);
             }
