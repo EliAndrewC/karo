@@ -83,7 +83,7 @@ fn lib(root: &Path, krate: &str) -> String {
 
 // Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
-fn a_family_is_fixed_and_linted_by_one_call_a_pass_and_each_crate_s_own_lint_compiles_nothing() {
+fn a_family_is_fixed_by_one_call_a_pass_and_each_crate_is_then_linted_strictly_once() {
     let (root, world, _slots) = shape(|_, c| passes(c));
     let done = fix(&world, &[LAND, LANE, "rust/guard"]);
     assert_eq!(done.code, 0, "{}", done.stderr);
@@ -93,8 +93,6 @@ fn a_family_is_fixed_and_linted_by_one_call_a_pass_and_each_crate_s_own_lint_com
         format!("fix all {both}"),
         "fmt land".to_owned(),
         "fmt lane".to_owned(),
-        format!("strict {both}"),
-        format!("strict all {both}"),
     ];
     let alone = [
         "strict land",
@@ -126,18 +124,13 @@ fn a_family_is_fixed_and_linted_by_one_call_a_pass_and_each_crate_s_own_lint_com
             .cloned()
             .collect::<Vec<_>>()
     };
-    // the family's line, and its crates' own asks told nothing to compile: the guard's two calls alone stood in the lane
+    // the family's line, over its fixes and formats
     let family = of("lint-joined");
     assert_eq!(family.len(), 1);
     assert_eq!(
         (&family[0]["crates"], &family[0]["code"]),
         (&json!([LAND, LANE]), &json!(0))
     );
-    let nothing = of("slot-tell").iter().filter(|l| l["code"] == 2).count();
-    assert_eq!(nothing, 4);
-    assert!(of("slot-small")
-        .iter()
-        .all(|l| l["crates"][0] == "rust/guard"));
     // each crate's green is its own: nothing is asked of clippy again
     let before = asked(&world).len();
     assert_eq!(fix(&world, &[LAND, LANE]).code, 0);
@@ -196,14 +189,16 @@ fn a_joined_format_that_fails_leaves_each_crate_to_its_own_turn() {
     );
 }
 
-// A lint no machine mends: the joined lint says nothing of its own, the red crate alone is named, and its fixes stay.
+// A lint no machine mends: the red crate alone is named, linted once, and its fixes stay. A fix cargo took back is said.
 // Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
-fn a_red_joined_lint_names_the_red_crate_alone_and_keeps_its_fixes() {
+fn a_red_crate_of_a_joined_fix_is_linted_once_and_a_fix_cargo_took_back_is_said() {
     let (root, world, _slots) = shape(|root, c| {
         let named = c.is("", &["pkg-lane"]);
         if named && c.is("", &["--fix"]) {
             std::fs::write(root.join(LANE).join("src/lib.rs"), "// fixed\n").unwrap();
+            let back = "warning: failed to automatically apply fixes suggested by rustc to crate `pkg_land`\n\nafter fixes were automatically applied the compiler reported errors within these files:\n\n  * crates/land/src/lib.rs\n\nThis likely indicates a bug\n";
+            return errs(0, back);
         } else if c.is("", &["-D warnings"]) && (named || c.is("", &["/lane/Cargo.toml"])) {
             return errs(101, "error: too many lines\n");
         }
@@ -224,8 +219,22 @@ fn a_red_joined_lint_names_the_red_crate_alone_and_keeps_its_fixes() {
     assert!(!asked(&world)
         .iter()
         .any(|c| c == "fix land" || c == "fix lane"));
-    // the family's second pass is asked all the same, for the crates that are not red
-    assert!(asked(&world).contains(&"strict all pkg-land+pkg-lane".to_owned()));
+    // one strict lint a crate, none joined, and no setup asked what it calls unused where none was named
+    let strict: Vec<String> = asked(&world)
+        .into_iter()
+        .filter(|c| c.starts_with("strict"))
+        .collect();
+    assert_eq!(
+        strict,
+        [
+            "strict land",
+            "strict all land",
+            "strict lane",
+            "strict all lane"
+        ]
+    );
+    let back = "cargo took back every fix of crate `pkg_land`, as one did not compile (in crates/land/src/lib.rs)";
+    assert_eq!(done.stderr.matches(back).count(), 1, "{}", done.stderr);
     assert!(calls(&world).iter().any(|c| c.contains("--keep-going")));
 }
 
@@ -240,10 +249,7 @@ fn the_third_pass_is_asked_of_the_crate_that_names_itself_alone() {
         .into_iter()
         .filter(|c| c.contains("lib"))
         .collect();
-    assert_eq!(
-        third,
-        ["fix lib pkg-lane", "strict lib pkg-lane", "strict lib lane"]
-    );
+    assert_eq!(third, ["fix lib pkg-lane", "strict lib lane"]);
 }
 
 // Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.

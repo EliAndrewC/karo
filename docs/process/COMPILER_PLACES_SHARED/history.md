@@ -1,125 +1,3 @@
-## 2026-12-31: the lint one crate after another met again, and left for the GM (534 T04)
-
-- **Weighed**: the lint's width, 0 since the trial of 2026-12-06 because coverage was the longer step in 14 of 15 runs. In validation's practice run lint was the
-  longer in all three legs: 1,618 s against 530, 1,046 against 289, 738 against 233.
-- **Taken**: nothing yet. What is mended after the practice run is the GM's to choose (534 FR-013), and three passes at once were no faster in that trial.
-- **Measurements**: `specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md`, with `steps.tsv` beside it.
-- **Reopens**: the talk with the GM, or a lint still the longer step once its 49 red crates are green.
-
-## 2026-12-31: a build that has grown gives places back (S2124)
-
-- **Weighed**: a further attempt after 494 T22, 499 T54, 501 T18, 511 T81, S1716 and S1862, not enough because a case was left: they chose who takes
-  a place that comes free, or how many there are, and none made one come free. Builds waited minutes for a first place at 13 places. Of the 68 waits of 60 s or more on 2026-12-31, 48 stood for half their length
-  or more beside another tree's build of over 60 CPU seconds. In the longest looked at, no common place came free until the end.
-- **Rejected**: more places: 8, 10, 12 and 13 were each tried and the waits stayed, since a wide build grows by the added ones too.
-- **Rejected**: a place no build grows by, as the critical ones: it stands idle whenever nobody waits, and serves one waiter.
-- **Rejected**: the byte returned on cargo's own fifo by the wrapper: cargo, which reads there for its next crate, takes it at once.
-- **Rejected**: critical builds left out: promotion's checks stood beside three of the five longest waits.
-- **Rejected**: the cached builds and the refresh alone, which have a wrapper already: a coverage build took all the places and gave none.
-- **Taken**: `grown_place_given_back`, in the checks' broker and the shell's, by a wrapper every build that only compiles has.
-- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s2124-grown-places/results.md`.
-- **Reopens**: over a day on tools that hold this, more than 15 waits of 60 s beside a wide build (a GUESS), or promotion's builds taking over
-  0.45 s for each CPU second at the median (a GUESS; 0.2 to 0.37 a day before).
-
-## The joined builds placed here (2026-12-25, 528 T34)
-
-- **Weighed**: which decision owns `builds_joined_by_family`: this one, `CHECKS_RERUN_ONLY_WHAT_CHANGED`, or
-  `ONE_RUN_IN_A_TARGET_DIRECTORY`, in whose group the survey had put it.
-- **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it says which crates are asked again, not how those asked are built.
-- **Rejected**: `ONE_RUN_IN_A_TARGET_DIRECTORY`: it keeps two runs apart, and this joins one run's own builds.
-- **Taken**: this ident, by the second question of the checklist: what is joined is weighed against the short builds' lane and the wait for
-  a place, so a change to either weighs it again. No behavior changed.
-- **Reopens**: a joined build found in the code that the rule does not cover.
-
-## 2026-12-25: the shares and the wide slots are settings (499 T83)
-
-- **Weighed**: the critical builds' places, the short builds' and the wide slots as constants beside a count that is a setting, or as settings
-  laid the same way.
-- **Taken**: `critical-places`, `short-places` and `build-wide`, in `critical_first`, `short_builds_apart` and `limit_lowers_places`, each
-  still 2, each in a file beside the tokens as `compiler-places` is. Answers RN-062 with `limit_lowers_places`.
-  Answers RN-208 with `short_builds_apart`.
-- **Rejected**: each build reading the record itself: a tool kept from another tree knows its tokens' directory and no repository.
-- **Reopens**: a share is set that leaves the long builds no place of their own but the last.
-
-## 2026-12-25: a critical build leaves the next one a place (S1716)
-
-- **Weighed**: a batch that stood 258 s behind develop's tool refresh, which had started on place 0 and grown by all the rest. Of a day's 90 waits
-  of promotion's checks, 74 fell beside a refresh, 72.6 of 83.0 minutes.
-- **Rejected**: a third critical place: it takes one more from the ordinary builds all day, for a third critical build seldom there.
-- **Rejected**: the refresh made an ordinary build: promotion and validation wait on it.
-- **Rejected**: the lending of place 1 ended: the GM agreed to it, and it was the refresh that held the rest. Both things said to reopen it were
-  met, though: a batch waited beside a borrower, for at most 45.2 of the day's minutes, and the day's waits rose from 58.7 minutes to 83.0.
-- **Rejected**: the place past the count alone, the refresh growing as before: it is left empty when memory is short.
-- **Taken**: `critical_first`, no build growing by the two places; and `idle_critical_place_lent`, a lent place 1 back before other builds'
-  wants once a critical build stands on place 0; and `extra_short_place`, a critical build's first too, for the batch that finds both held.
-  Answers RN-208 with `extra_short_place`.
-- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1716-critical-places/results.md`. The cost, a refresh on seven places and not
-  eight, is reckoned at 7 minutes a day at most.
-- **Reopens**: a day in which promotion's checks still wait 40 minutes or more for a place (GUESS, half of this day's), looked at on
-  2026-12-27; or refreshes taking a seventh longer.
-
-## 2026-12-25: a critical run's lints keep their place (S1781)
-
-- **Weighed**: validation's lint ended after the coverage beside it in 49 of 74 landing runs of 2026-12-18 to 12-22, and there up to 35% of
-  its seconds, 5,547 of 16,016, went to 368 waits for a place that it had just given back.
-- **Rejected**: one strict clippy call a crate family, as the lint fix makes, which the task line suggested: with one place held for both it
-  took 143 and 164 s where a crate at a time took 115 and 130, and with most crates red 293 against 172 (one run each, on an
-  earlier form of the tried build).
-- **Rejected**: an ordinary run's lints on one place too: they stand in the short builds' lane, two wide, and would keep others out of it.
-- **Taken**: `one_wait_a_run`, over a critical run's lints too. At the most it gives back 18 minutes a day of validation.
-- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`.
-- **Reopens**: over validation's first 20 runs once it is back on (a GUESS), the lint still ending after the coverage by a mean 5 minutes or
-  more (a GUESS; it was 5.4), or promotion's checks waiting longer for a place while a lint holds one.
-
-## 2026-12-26: a waiter reads the count of places again (S1862)
-
-- **Weighed**: a waiting build kept the count it began with and stood in line only with builds of the same count. On 2026-12-24 one begun at 4
-  places waited 2,170 s while the count stood at 8, 5 and 8, and 16 later builds were served first. The count was set 16 times that week.
-- **Rejected**: the count left out of the line's name, all else as it was: a tree's kept tools name it still, so old and new tools would stand
-  in two lines until the last kept tool is replaced.
-- **Rejected**: running builds reading it again too: they wait for no first place, and give back what they hold as they end.
-- **Taken**: `longest_waiter_first`, a waiter's settings read at each look, its ticket moved to the new count's line
-  with its first start kept.
-- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md`.
-- **Reopens**: a waiter passed by a build begun after it under another count, both on tools that hold this.
-
-## 2026-12-26: a started build's wait for a further place is logged (529 T10)
-
-- **Weighed**: the slot-wait minutes as they stand, which are the wait for a first place alone, against the time a running build had no
-  further place to take. A sheet that judges the count of places is to say how long builders are held up on the compiler.
-- **Rejected**: what a build truly waited: cargo does not say when it wants a place, and only an offer it leaves unread shows that it does not.
-- **Taken**: `further_wait_logged`, one line a build in the file of the holds.
-- **Reopens**: the figure read as a wait and a count moved on it, or the line's writing seen to slow a build.
-
-## 2026-12-26: a free slot's last signer is no holder (S1680)
-
-- **Weighed**: a call past the ceiling waits while a holder is a live compile, told by the words in the slot's file. A slot let go keeps its
-  last signer's words, so one that compiled elsewhere kept a call from running without a slot while a build waited ahead.
-- **Rejected**: the words wiped as a slot is let go: a holder that is killed wipes nothing.
-- **Taken**: `slots_hold_nothing_back`, as it stands: the words are read of a held slot alone, by the checks and the shell's tool builds both.
-- **Reopens**: a call that waits past the ceiling with every slot it looks at free.
-
-## 2026-12-27: the lending of place 1 judged again, and kept (S1721)
-
-- **Weighed**: `idle_critical_place_lent` kept or ended, since both things said to reopen it were met before S1716; and whether a wait of
-  promotion's checks should name who holds places 0 and 1 (S130).
-- **Rejected**: the lending ended: promotion's checks waited 0 minutes for a place on 12-26 and on 12-27, against 83.0 in the day before
-  S1716, with place 1 lent 44 times in the last 14 hours of 12-27.
-- **Rejected**: the holders named on the wait's line: there is no wait left to explain.
-- **Taken**: `idle_critical_place_lent`, as it stands.
-- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1721-critical-places-after/results.md`.
-- **Reopens**: a day in which promotion's checks wait 40 minutes or more for a place (GUESS, as S1716's). S130's naming is then wanted first.
-
-## 2026-12-27: the CPU at 15 read, and not settled (S1954)
-
-- **Weighed**: `builders_yield_cpu` kept at 15, or put back to 10.
-- **Rejected**: 10, for now: 7.0 hours at 15 with 12 builders at work cannot tell the two apart. Promotion's compiles moved -1.0% beside the
-  builders', anywhere from -15.7% to +22.0%.
-- **Taken**: `builders_yield_cpu`, as it stands: 15, still on trial.
-- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md`.
-- **Reopens**: S2243's turns of 10 and 15, read by S2245 at about 40 hours each: 10 where the builders' seconds rise by more than
-  promotion's fall.
-
 ## A cheaper compile is seen by a tool, and the event for it goes (2026-12-28, S2518)
 
 - **Weighed**: a further attempt after 530 T13, not enough because nothing enforced the rule: its event waited for whoever landed the change, and no figure was
@@ -204,3 +82,15 @@
 - **Measurements**: `measurements/2027-01-01/standalone-s3488-cached-builds/named.py`: 19 such builds; with the other strays taken off, no row had more than
   11 compilers at 10 places (the ninth place's one over), so they held their places.
 - **Reopens**: a project build of two or more compilers named with no jobserver, or rows two past the count that name no build.
+
+## A lint fix joins its fix passes alone, and each crate is linted strictly once (2027-01-01, 534 T19, `builds_joined_by_family`)
+
+- **Weighed**: a further attempt after 497 T98, not enough because a case was left: it joined the fix, the format and the strict lint to end
+  a slow lint fix over many crates, and a red crate is linted again in its own turn, a failed check never being cached. 23 of the 27
+  joined calls from 2026-12-25 on ended red. **The cause**: the joined strict lint judges no crate, so each crate's own lint must run too.
+- **Taken**: the joined call fixes and formats; each crate's turn runs the one strict lint. The setups are asked about unused imports only
+  where that lint names one.
+- **Rejected**: each crate judged from the joined lint's messages: a crate built on a red one is not checked there at all, and S1781 found
+  one call for a family's strict passes no faster than a crate at a time.
+- **Measurements**: `measurements/2027-01-01/T19-joined-strict/looks.py`: 27 joined calls, 23 red, a median 99.7 s a crate.
+- **Reopens**: a lint fix over mostly green crates taking longer a crate than with the joined strict lint.

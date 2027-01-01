@@ -166,7 +166,7 @@ fn an_import_taken_out_is_followed() {
     followed(
         &root,
         &["lint", "--fix", "--crate", "rust/a"],
-        &format!("case \"$*\" in *--fix*) printf 'use b;\\nfn f() {{}}\\n' > '$LIB';; *format=json-render*) grep -q use '$LIB' && exit 101;; *format=json*) echo '{made}'; echo '{named}';; esac\nexit 0"),
+        &format!("case \"$*\" in *--fix*) printf 'use b;\\nfn f() {{}}\\n' > '$LIB';; *format=json-render*) grep -q use '$LIB' && {{ echo 'error: unused import' >&2; exit 101; }};; *format=json*) echo '{made}'; echo '{named}';; esac\nexit 0"),
     );
     let left = std::fs::read_to_string(root.join("rust/a/src/lib.rs")).unwrap();
     assert_eq!(left, "fn f() {}\n");

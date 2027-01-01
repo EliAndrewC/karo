@@ -1,14 +1,16 @@
-// A FAMILY'S LINT FIX IN ONE CALL A PASS: the crates of a `lint --fix` whose lint does not stand are fixed, formatted and linted
-// strictly by one cargo call a pass and a family (a guard crate and a gate crate never in one: `kept/joined.rs` has why), under one
-// hold of a slot. Each crate's turn after it (`fix.rs`) asks its own strict lint, which compiles nothing where the joined one passed,
-// so a crate is judged and named by its own lint.
+// A FAMILY'S LINT FIX IN ONE CALL A PASS: the crates of a `lint --fix` whose lint does not stand are fixed and formatted by one cargo
+// call a pass and a family (a guard crate and a gate crate never in one: `kept/joined.rs` has why), under one hold of a slot. Each
+// crate's turn after it (`fix.rs`) runs its own strict lint, which is the one that judges and names it.
 //
-// WHY: fixed one crate after another, a call over many crates takes most of an hour. Six crates took 552 s joined, each crate's own
-// strict lint counted, against 935 s in turn (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t98-joined-lint/results.md`).
+// WHY: fixed one crate after another, a call over many crates takes most of an hour. Six crates took 552 s joined, against 935 s in turn
+// (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t98-joined-lint/results.md`).
 //
-// A JOINED FIX THAT FAILS has all it wrote in the family's crates undone (`undo.rs`), any file edited meanwhile left and named, and each is then fixed alone, so the one that broke
-// its build names itself and is rolled back alone. A JOINED STRICT LINT THAT FAILS goes on past the red crate (`--keep-going`), keeps
-// no key and says nothing: each crate's own lint does.
+// NO JOINED STRICT LINT (534 T19): there was one, and every crate it found red was then linted again by itself, since a failed check is
+// never cached. On a batch mostly red that is the lint done twice; one call for a family was no faster than a crate at a time there
+// (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`).
+//
+// A JOINED FIX THAT FAILS has all it wrote in the family's crates undone (`undo.rs`), any file edited meanwhile left and named, and each
+// is then fixed alone, so the one that broke its build names itself and is rolled back alone.
 //
 // A fresh run, one outside a repository and a family with one crate to fix join nothing.
 
@@ -17,13 +19,12 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use super::super::cover::package_name;
-use super::super::kept::joined::keeping;
 use super::super::own_writes::{own, own_in};
 use super::super::{cargo_call, family, phase, run_in, shown, slot};
-use super::super::{Kept, Ran, Reads, Told, Verdict, World};
+use super::super::{Kept, Ran, Reads, Verdict, World};
 use super::fix::{allowed, format_noted, FIX, HELD_BACK};
-use super::undo::{loud, sources, Files, Wrote};
-use super::{passes, ASKED, STRICT};
+use super::passes;
+use super::undo::{loud, sources, taken_back, Files, Wrote};
 
 // The step of a joined call's `Phase` line, which names every crate the call fixed. A crate's own turn is on its `lint-fix` line.
 const STEP: &str = "lint-joined";
@@ -85,10 +86,6 @@ fn together(
         return BTreeMap::new();
     }
     *inputs = Kept::read(world, "lint", Reads::Source, found);
-    let mut code = 0;
-    for (words, of) in asked(members) {
-        code = code.max(strict(world, words, &of, inputs, &mut call).code);
-    }
     phase::wrote(world, STEP, &crates, began, code);
     wrote
 }
@@ -118,6 +115,7 @@ fn machine(
             for ((m, own), before) in wrote.iter_mut().zip(&before) {
                 own.pass(before, &at(m), &ran);
             }
+            taken_back(&ran.stderr, say);
             code = ran.code;
         }
     }
@@ -138,22 +136,6 @@ fn machine(
         code
     });
     (code, wrote)
-}
-
-// One strict pass over the crates `of`, each one's key kept where it passed.
-fn strict(
-    world: &World,
-    words: &[&str],
-    of: &[&Member<'_>],
-    inputs: &Kept,
-    call: &mut Call<'_>,
-) -> Ran {
-    let told = |m: &&Member<'_>| super::told(world, words, m.0, inputs);
-    let tolds: Vec<Told> = of.iter().map(told).collect();
-    let args = [words, &ASKED].concat();
-    keeping(&tolds.iter().collect::<Vec<_>>(), &mut || {
-        call(&args, of, &STRICT)
-    })
 }
 
 // A pass's words and the crates that take it.

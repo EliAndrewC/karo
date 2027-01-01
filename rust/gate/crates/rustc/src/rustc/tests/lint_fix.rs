@@ -128,12 +128,12 @@ fn a_crate_still_red_under_deny_warnings_after_its_fixes_is_red_and_named() {
         "{}",
         done.stderr
     );
-    // its fixes and format ran, then both strict passes, red, and the first asked for unused imports, red too, which ended it; the next crate was fixed and linted whole
+    // its fixes and format ran, then both strict passes, red, naming no unused import, so no setup was asked; the next crate was fixed and linted whole
     let a = asked(&world)
         .into_iter()
         .filter(|c| c.ends_with("@a"))
         .count();
-    assert_eq!(a, 6);
+    assert_eq!(a, 5);
     assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
 }
 
@@ -465,10 +465,10 @@ fn a_crate_still_red_after_its_fix_keeps_no_green() {
     let world = world_of(&root, red_on("clippy", &["json", "/rust/a/"], 101, long));
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world, &fix).code, 1);
-    // two fix passes, the strict lint's two and the first asked for unused imports, each of the last three red
-    assert_eq!(clippies(&world), 5);
+    // two fix passes and the strict lint's two, each of the last two red
+    assert_eq!(clippies(&world), 4);
     assert_eq!(dispatch(&world, &fix).code, 1);
-    assert_eq!(clippies(&world), 10);
+    assert_eq!(clippies(&world), 8);
 }
 
 #[test]

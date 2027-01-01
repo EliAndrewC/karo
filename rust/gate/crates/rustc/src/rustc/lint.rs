@@ -33,7 +33,7 @@
 // (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`). An ordinary run gives its lane place back at
 // each pass, since the lane is two wide and other trees' short builds stand in it.
 //
-// ONE CALL FOR A WHOLE FAMILY, as `lint --fix` makes, was tried there and turned down (the same page): under one held place it was no
+// ONE CALL FOR A WHOLE FAMILY of strict passes was tried there and turned down (the same page): under one held place it was no
 // faster than a crate at a time, and it was slower where most crates are red.
 //
 // VALIDATION'S LINT CAN TAKE ONE WIDE SLOT ([`wide`]): `rust lint --wide`, `make static`'s, runs every owed crate's passes under one

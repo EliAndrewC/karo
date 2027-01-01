@@ -119,3 +119,30 @@ impl Wrote {
         (count, words)
     }
 }
+
+// What cargo writes where a fix it applied did not compile: it then takes back every fix of that crate and still exits 0.
+const TAKEN_BACK: &str =
+    "warning: failed to automatically apply fixes suggested by rustc to crate ";
+
+// Each crate a fix pass's `stderr` says cargo took its fixes back from, told in `say` once, with the files cargo named (534 T19).
+pub(super) fn taken_back(stderr: &str, say: &mut String) {
+    let mut lines = stderr.lines();
+    while let Some(line) = lines.next() {
+        let Some(krate) = line.strip_prefix(TAKEN_BACK) else {
+            continue;
+        };
+        let files: Vec<&str> = lines
+            .by_ref()
+            .map(str::trim)
+            .skip_while(|l| !l.starts_with("* "))
+            .map_while(|l| l.strip_prefix("* "))
+            .collect();
+        let told = format!(
+            "rust-checks: lint --fix: cargo took back every fix of crate {krate}, as one did not compile (in {}), so none of them is made\n",
+            files.join(", ")
+        );
+        if !say.contains(&told) {
+            say.push_str(&told);
+        }
+    }
+}

@@ -13,8 +13,8 @@
 // THE FIX PASSES DENY NO WARNING: under `-D warnings` a lint is an error, and cargo's fix backs out a file whose fixed build still
 // errs. So their exit 0 says nothing of what clippy left, and the strict lint after the format is what does. A call's exit 0 therefore
 // says that its crates lint clean and are formatted, which lets the lane take its commit as the whole fix-up, with no builder. A
-// crate's own passes take the small lane, as any lint pass does (`lint.rs` has the memory it was measured at); a family's joined passes
-// run under one wide slot (`joined.rs`).
+// crate's own passes take the small lane, as any lint pass does (`lint.rs` has the memory it was measured at); a family's joined fix
+// passes run under one wide slot (`joined.rs`).
 //
 // EACH CRATE'S VERDICT ON A PHASE LINE: once a crate's verdict is known the call writes one `Phase` line, step [`STEP`], its span the
 // crate's whole turn, its code the crate's and its `verdict` `clean`, `red` or `kept` ([`verdict`]). `measure fixup-builders` reads it
@@ -29,7 +29,7 @@
 //
 // THE RED CRATES FIRST, A FAMILY A CALL: in the tree of a repair's builder, the crates whose lint the gate found red (`karo_lane`'s
 // `red_lints`) are fixed before the others named. Each of the two groups first has its fixes, format and strict passes made in one
-// cargo call a family and a pass (`joined.rs`); then each crate is judged in its turn.
+// cargo call a family and a pass (`joined.rs`); then each crate is linted strictly and judged in its turn.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -38,7 +38,7 @@ use std::time::SystemTime;
 use super::super::own_writes::own;
 use super::super::run::{cargo_fix, Ran};
 use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
-use super::undo::{loud, sources, Files, Wrote};
+use super::undo::{loud, sources, taken_back, Files, Wrote};
 use crate::Reply;
 use karo_project::answer::{told, End};
 
@@ -232,12 +232,13 @@ fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
 }
 
 // The imports every build setup calls unused, taken out of a crate whose strict lint `ran` is red ([`super::imports`]), and the count of
-// files they went from. Asked of any red, as a lint that stops the first setup hides what the others would say.
+// files they went from. Asked only where `ran` names an unused import (534 T19): every pass of the strict lint runs past a red one, so an
+// import no setup uses is named there, and the asking passes, whose other words after `--` compile the dependencies again, are spared.
 fn imports(world: &World, manifest: &Path, mut ran: Ran) -> (Ran, usize) {
     let at = manifest.parent().unwrap_or(&world.root);
     let mut count = 0;
     for _ in 0..ROUNDS {
-        if ran.code == 0 || broke(&ran) {
+        if ran.code == 0 || broke(&ran) || !ran.stderr.contains("unused import") {
             break;
         }
         // read before the passes, so that a file edited while they compile is told and left
@@ -261,7 +262,7 @@ fn imports(world: &World, manifest: &Path, mut ran: Ran) -> (Ran, usize) {
 // The fix passes, then the format, what each wrote noted in `wrote`: the exit and words of the first that failed, 0 where none did. A
 // pass's files are read once it holds its slot, so an edit made while it waited is what it found. Each write is said to the kept output
 // on its own, never the waits between them (`own_writes.rs`).
-fn machine(world: &World, manifest: &Path, wrote: &mut Wrote) -> (i32, String) {
+fn machine(world: &World, manifest: &Path, wrote: &mut Wrote, say: &mut String) -> (i32, String) {
     let at = manifest.parent().unwrap_or(&world.root);
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
@@ -270,6 +271,7 @@ fn machine(world: &World, manifest: &Path, wrote: &mut Wrote) -> (i32, String) {
         let mut before = Files::new();
         let ran = cargo_fix(world, &all, manifest, &after, &mut || before = sources(at));
         wrote.pass(&before, at, &ran);
+        taken_back(&ran.stderr, say);
         if ran.code != 0 {
             return own(world, || failed(world, &ran, "", true, wrote));
         }
@@ -286,23 +288,24 @@ struct Own {
 
 // One crate's fix: its passes with `--fix`, its format, then its strict lint, and where that is red, the imports no setup uses taken out
 // ([`imports`]) and the sites the call can rewrite rewritten ([`rewrites`]), the strict lint again after each. Returns the exit and words
-// of the first that failed, 0 where none did, and the counts of both; a failure that broke the build undoes what the call wrote ([`failed`]). Where `joined` is given, the
-// family's call has already made the fixes and the format, which `wrote` holds, so only the strict lint is left, and those inputs tell
-// it what that call compiled.
+// of the first that failed, 0 where none did, and the counts of both; a failure that broke the build undoes what the call wrote
+// ([`failed`]). Where `joined`, the family's call has already made the fixes and the format, which `wrote` holds, so only the strict lint
+// is left. A fix cargo took back is told in `say`.
 fn fixed(
     world: &World,
     manifest: &Path,
     mut wrote: Wrote,
-    joined: Option<&Kept>,
+    joined: bool,
+    say: &mut String,
 ) -> (i32, String, Own) {
-    if joined.is_none() {
-        let (code, why) = machine(world, manifest, &mut wrote);
+    if !joined {
+        let (code, why) = machine(world, manifest, &mut wrote, say);
         if code != 0 {
             return (code, why, Own::default());
         }
     }
     // the strict lint says what the fix passes' exit cannot (the file's opening comment)
-    let (ran, _) = super::linted(world, manifest, joined);
+    let (ran, _) = super::linted(world, manifest, None);
     let (ran, imports) = imports(world, manifest, ran);
     let (ran, sites) = rewrites(world, manifest, ran);
     let count = Own { imports, sites };
@@ -403,8 +406,8 @@ fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Ke
         let (code, why, kept) = standing(world, manifest, &before);
         (code, why, kept, Own::default())
     } else {
-        let joined = pre.is_some().then_some(&*inputs);
-        let (code, why, count) = fixed(world, manifest, pre.unwrap_or_default(), joined);
+        let (joined, wrote) = (pre.is_some(), pre.unwrap_or_default());
+        let (code, why, count) = fixed(world, manifest, wrote, joined, &mut out.stderr);
         (code, why, false, count)
     };
     said(world, manifest, began, code, kept);
