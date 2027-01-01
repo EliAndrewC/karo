@@ -119,7 +119,7 @@ impl Two {
         let pair = pair::of(&self.f);
         let other = Other::of(&self.f, pair, &env, (now, 60.0), &|| false);
         assert!(other.is_some());
-        fill(&self.f, &env, (now, 60.0), pick, (9, other))
+        fill(&self.f, &env, (now, 60.0), &|b, _| pick(b), (9, other))
     }
 }
 

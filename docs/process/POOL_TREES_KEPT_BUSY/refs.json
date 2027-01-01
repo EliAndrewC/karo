@@ -110,6 +110,14 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/picked.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/places.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
@@ -676,6 +684,9 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/other.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/other/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/picked.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/places.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/places/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/resume.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
@@ -904,6 +915,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1550"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1751"
     },
     {
@@ -1021,6 +1036,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "538 T10"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "538 T20"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
@@ -2531,6 +2550,10 @@
       "name": "532 T32"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "538 T20"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-11-27/tree-idle/results-2026-12-01.md",
       "name": "451 T394"
     },
@@ -2841,6 +2864,18 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-30/s2725-false-reason/untold.sh",
       "name": "S3310"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/f538-t20-start-beside/results.md",
+      "name": "538 T20"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/f538-t20-start-beside/results.md",
+      "name": "900 T01"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/f538-t20-start-beside/results.md",
+      "name": "900 T02"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3220-bugs-filed/joined.py",
@@ -4211,6 +4246,18 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/other/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/picked.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/places.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/places/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",

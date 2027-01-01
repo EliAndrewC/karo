@@ -167,3 +167,15 @@
 - **Measurements**: `measurements/2026-12-31/s3403-ranked-in/results.md`. Places freed by such hand-ins stood empty no longer than the others, so
   the ranking is a small part of that wait.
 - **Reopens**: a task briefed from a corrected ranking that a whole one would not have offered.
+
+## A start under way has its place by its name, whatever its tree reads as (2026-12-31, 538 T20, `runner_dispatches`)
+
+- **Weighed**: a first attempt at this trouble, beside S1550, whose `Reopens` names a builder started past the count. **The cause**: a stopped
+  task's tree is held before its start, so the sweep's next pick runs beside that start. The pick reads the trees held idle, the processes
+  and the lane's log one after another, and a builder that came in between was idle by the first and at work by the last: counted by neither.
+- **Taken**: the sweep hands each pick its starts under way, and both counts, a new task's and the next stopped one's, take their places by name.
+- **Rejected**: the next pick kept waiting for a stopped task's start: a brief takes half a minute, and the other free places would stand empty.
+- **Rejected**: the three readings put in another order: one process can still come between any two of them.
+- **Rejected**: every name held back counted: a builder that ended unread is among them, and its place is open.
+- **Measurements**: `measurements/2026-12-31/f538-t20-start-beside/results.md`.
+- **Reopens**: a start refused for a live builder in its tree, or a builder past the count beside a stopped task's start.

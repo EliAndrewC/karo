@@ -79,7 +79,7 @@ fn a_place_freed_after_the_last_pick_is_not_said_to_have_no_task() {
     // `held` trees at work as the pick finds nothing, `after` once the sweep says what it left
     let sweep = |held: usize, after: usize| {
         pool(&common, 3, held);
-        let pick = |_: &[String]| {
+        let pick = |_: &[String], _: &[String]| {
             pool(&common, 3, after);
             None
         };
@@ -100,7 +100,7 @@ fn a_place_freed_after_the_last_pick_is_not_said_to_have_no_task() {
 fn a_sweep_s_fill_says_why_it_began_no_more() {
     let (t, common) = repo("s1815-fill");
     let why = |env: &(dyn Fn(&str) -> Option<String> + Sync), cmd: &str, most: usize| {
-        let pick = |back: &[String]| {
+        let pick = |back: &[String], _: &[String]| {
             back.is_empty()
                 .then(|| ("900 T1".to_owned(), cmd.to_owned()))
         };

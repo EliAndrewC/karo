@@ -24,13 +24,13 @@ use crate::log;
 pub const BEFORE: &str = "before";
 
 // The next stopped task under `common` to brief again at `at` (epoch seconds, and how long a refused one is held back) as a pick of the
-// sweep, those of `back` passed over: its name and its brief command. One of `back` that still reads as stopped is being briefed beside
-// this one, so its place is counted as taken. Under the soft cap's pause only a lane repair and a task the GM started are briefed again,
+// sweep, those of `back` passed over: its name and its brief command. Those `under` way are being briefed beside this one, so the place of
+// each is counted as taken. Under the soft cap's pause only a lane repair and a task the GM started are briefed again,
 // as the walk picks them (`crate::offer`); under any other, none.
 // PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`
 pub(super) fn pick(
     common: &Path,
-    back: &[String],
+    (back, under): (&[String], &[String]),
     (now, retry_s): (f64, f64),
     keyed: bool,
 ) -> Option<(String, String)> {
@@ -38,15 +38,14 @@ pub(super) fn pick(
     if pause.as_ref().is_some_and(|z| !z.names_start()) {
         return None;
     }
-    let (beside, mut due): (Vec<_>, Vec<_>) = due_at(common, now, retry_s)
-        .into_iter()
-        .partition(|s| back.contains(&s.name()));
+    let mut due = due_at(common, now, retry_s);
+    due.retain(|s| !back.contains(&s.name()));
     let goes_on = |s: &Stopped| {
         let named = |z: &karo_lane::pool_hold::Pause| z.start.contains(&s.name());
         s.brief["repair"].is_string() || pause.as_ref().is_none_or(named)
     };
     due.retain(goes_on);
-    let first = (0..due.len()).find(|&i| places::has(common, &due[i..], &beside))?;
+    let first = (0..due.len()).find(|&i| places::has(common, &due[i..], under))?;
     Some((due[first].name(), due[first].command()))
 }
 

@@ -212,14 +212,14 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     let held = held.unwrap();
     assert!(free_pick(&common).is_empty());
     assert_eq!(
-        super::free_verdict(&common, &|_| false, false)
+        super::free_verdict(&common, &|_| false, &[], false)
             .map(named)
             .unwrap_or_default(),
         ["451 T3"]
     );
     // A pick the runner holds back is passed over as a refused one is; the only one held, none is named.
     let back = |p: &karo_queue::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
-    assert_eq!(super::free_verdict(&common, &back, false), None);
+    assert_eq!(super::free_verdict(&common, &back, &[], false), None);
     assert!(crate::dispatch::run::pick(&common, &["451 T3".to_owned()], false).is_none());
     assert_eq!(
         crate::dispatch::run::pick(&common, &["451 T9".to_owned()], false).map(|(n, _)| n),

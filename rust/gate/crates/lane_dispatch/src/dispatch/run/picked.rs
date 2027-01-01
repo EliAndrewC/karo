@@ -7,18 +7,35 @@ use super::*;
 // `keyed`, for builders on an API key with budget left, walks past a soft cap's pause (`crate::offer::runner_pause`).
 #[must_use]
 pub fn pick(common: &Path, back: &[String], keyed: bool) -> Option<(String, String)> {
-    pick_as(common, back, keyed, karo_lane::lane_log::tail::on())
+    pick_beside(common, back, &[], keyed)
+}
+
+// [`pick`] with the sweep's starts `under` way beside it, each of which has its place ([`places`]).
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
+pub(super) fn pick_beside(
+    common: &Path,
+    back: &[String],
+    under: &[String],
+    keyed: bool,
+) -> Option<(String, String)> {
+    let kept = karo_lane::lane_log::tail::on();
+    pick_as(common, (back, under), keyed, kept)
 }
 
 // [`pick`], its walk kept where `kept`: the runner, which keeps its logs in memory, keeps its walk so too, and a poll that finds nothing
 // changed walks nothing.
-fn pick_as(common: &Path, back: &[String], keyed: bool, kept: bool) -> Option<(String, String)> {
+fn pick_as(
+    common: &Path,
+    (back, under): (&[String], &[String]),
+    keyed: bool,
+    kept: bool,
+) -> Option<(String, String)> {
     let run = karo_lane::pool_hold::run::dispatching(common)?;
     let held = |p: &karo_queue::handout::Pick| holds(back, p);
-    let walk = || crate::offer::free_verdict(common, &held, keyed);
+    let walk = || crate::offer::free_verdict(common, &held, under, keyed);
     let verdict = if kept {
         let tree = crate::git::pool_tree(common);
-        policy::kept::verdict(&tree, &ground(common, back, keyed), walk)
+        policy::kept::verdict(&tree, &ground(common, (back, under), keyed), walk)
     } else {
         walk()
     };
@@ -28,20 +45,20 @@ fn pick_as(common: &Path, back: &[String], keyed: bool, kept: bool) -> Option<(S
 // The name the runner's kept walk picks, for the offer's tests.
 #[cfg(test)]
 pub(crate) fn pick_kept(common: &Path, back: &[String]) -> Option<String> {
-    pick_as(common, back, false, true).map(|(n, _)| n)
+    pick_as(common, (back, &[]), false, true).map(|(n, _)| n)
 }
 
-// What a walk holding `back` back reads that the ranking's print does not hold (`policy::kept::verdict`): those names, whether the pool
+// What a walk holding `back` back reads that the ranking's print does not hold (`policy::kept::verdict`): those names, the starts `under` way, whether the pool
 // is paused for the runner, the builder count, which a living sampler lowers and raises, which trees stand on disk, and what the
 // processes alive say, the trees held idle and the stopped builders to brief again. All else it reads is a file or a ref of the print.
-fn ground(common: &Path, back: &[String], keyed: bool) -> String {
+fn ground(common: &Path, (back, under): (&[String], &[String]), keyed: bool) -> String {
     let trees = karo_text::builder_pool::read(common);
     let there: Vec<bool> = trees.iter().map(|t| t.tree.is_dir()).collect();
     let idle = karo_queue::handout::idle::held_idle_in(common, &super::super::proc(), &trees);
     let due: Vec<String> = stopped::due(common).iter().map(Stopped::name).collect();
     let paused = crate::offer::runner_pause(common, keyed);
     let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
-    format!("{back:?} {paused:?} {keyed} {builders} {there:?} {idle:?} {due:?}")
+    format!("{back:?} {under:?} {paused:?} {keyed} {builders} {there:?} {idle:?} {due:?}")
 }
 
 // Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own

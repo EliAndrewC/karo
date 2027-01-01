@@ -136,14 +136,21 @@ pub fn free_pick(common: &Path) -> Vec<String> {
 // holds the runner ([`runner_pause`], `keyed` its argument); a weekly soft cap's pause still lets a lane repair through, and the tasks the
 // GM started under it (`karo_lane::pool_hold::start`). Where nothing
 // is ranked, the walk's own verdict says so. Each pick `back` holds back (a run-list task the runner's brief was refused for, in its
-// back-off, `crate::dispatch::run::held_back`) is passed over as a refused one is, so the walk names the next.
+// back-off, `crate::dispatch::run::held_back`) is passed over as a refused one is, so the walk names the next. `under` names the runner's
+// starts under way, whose places are taken (`crate::dispatch::run::places`).
 #[must_use]
 pub fn free_verdict(
     common: &Path,
     back: &dyn Fn(&handout::Pick) -> bool,
+    under: &[String],
     keyed: bool,
 ) -> Option<karo_queue::builder_queue::Verdict> {
-    free_verdict_at(common, back, karo_lane::tiers::lights(common), keyed)
+    verdict_at(
+        common,
+        (back, under),
+        karo_lane::tiers::lights(common),
+        keyed,
+    )
 }
 
 // [`free_verdict`] at a light count of `lights`: a light builder's place is offered whatever the Rust set holds.
@@ -154,7 +161,16 @@ pub fn free_verdict_at(
     lights: usize,
     keyed: bool,
 ) -> Option<karo_queue::builder_queue::Verdict> {
-    let walk = free_walk(common, Some(back), lights, keyed)?;
+    verdict_at(common, (back, &[]), lights, keyed)
+}
+
+fn verdict_at(
+    common: &Path,
+    runner: (&dyn Fn(&handout::Pick) -> bool, &[String]),
+    lights: usize,
+    keyed: bool,
+) -> Option<karo_queue::builder_queue::Verdict> {
+    let walk = free_walk(common, Some(runner), lights, keyed)?;
     // what the pause passes over is no ground: it is nearly the whole ranking, and the runner's own brief asks for none
     if runner_pause(common, keyed).is_some() {
         return Some(walk.verdict);
@@ -165,7 +181,8 @@ pub fn free_verdict_at(
 // [`free_verdict`] over what `back` lets through, with no pick above it named as ground: a brief of a task the GM named is not ranked.
 #[must_use]
 pub fn named_verdict(common: &Path, back: &dyn Fn(&handout::Pick) -> bool) -> Option<Verdict> {
-    free_walk(common, Some(back), karo_lane::tiers::lights(common), false).map(|w| w.verdict)
+    let lights = karo_lane::tiers::lights(common);
+    free_walk(common, Some((back, &[])), lights, false).map(|w| w.verdict)
 }
 
 // The verdict of the runner's `walk`, its pick [`grounded`] below the picks passed over without a handout refusal, if any: those the
@@ -217,11 +234,11 @@ pub fn runner_pause(common: &Path, keyed: bool) -> Option<karo_lane::pool_hold::
     own.or_else(|| karo_lane::pool_hold::mode::by_word(common))
 }
 
-// [`free_verdict`]'s walk (`runner`, the picks it holds back; `keyed`, [`runner_pause`]'s) or [`free_pick`]'s (none). The runner counts
+// [`free_verdict`]'s walk (`runner`, the picks it holds back and its starts under way; `keyed`, [`runner_pause`]'s) or [`free_pick`]'s (none). The runner counts
 // the places it is about to fill again as taken (`crate::dispatch::run::places`).
 fn free_walk(
     common: &Path,
-    runner: Option<&dyn Fn(&handout::Pick) -> bool>,
+    runner: Option<(&dyn Fn(&handout::Pick) -> bool, &[String])>,
     lights: usize,
     keyed: bool,
 ) -> Option<Walk<Option<handout::Refusal>>> {
@@ -238,15 +255,15 @@ fn free_walk(
     }
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let count = |read: &karo_lane::lane_wake::Reading, builders: usize| {
-        if runner.is_some() {
-            return crate::dispatch::run::places::taken(read, &trees, builders);
+        if let Some((_, under)) = runner {
+            return crate::dispatch::run::places::taken(read, &trees, builders, under);
         }
         karo_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
     let starts = |p: &handout::Pick| {
         p.repair || capped.is_none_or(|z| karo_lane::pool_hold::start::starts(z, &p.key, &p.tasks))
     };
-    let back = |p: &handout::Pick| runner.is_some_and(|r| r(p)) || !starts(p);
+    let back = |p: &handout::Pick| runner.is_some_and(|(r, _)| r(p)) || !starts(p);
     let runner = runner.map(|_| &back as &dyn Fn(&handout::Pick) -> bool);
     let walk = walked(common, &held, &count, runner, lights);
     Some(walk).filter(|w| w.refused.is_none())
