@@ -46,6 +46,8 @@ reminds (`GM_ESCALATIONS_FILTERED.correction_names_question`).
   Written on 2026-12-28 (S2497), after the sign-off: the GM has not gone through it.
 - `out-of-work.md` - the four questions for the session when nothing is at work and nothing can start: is each goal of the GM's reached, and what
   frees the rest; no task carries it. Written on 2026-12-31 (S3310): the GM has not gone through it.
+- `overload.md` - the seven questions for whoever answers the watchdog's alarm of an overloaded machine, the first what runs; no task carries it.
+  Written on 2027-01-01 (S2510): the GM has not gone through it.
 - `review-tasks.md`, `review-promotion.md`, `review-changes.md` - the daily checklists for finished tasks, for promotions and for the changes that did not work out, seven questions, five and four, which the agent `process-review` answers
   from a report; no task carries them. Written on 2026-12-31 (F537.T04): the GM has not gone through them.
 - `review-start-load.md` - the monthly checklist for what loads into each main session, four words for each part and four questions; the same agent answers it, no task carries it. Written on

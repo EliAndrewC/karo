@@ -15,7 +15,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   its cause is mended. Kept by hand, by whoever sets the value.
 - `unsure_keeps_higher`: a trial of a value is judged by `make how-sure`, given beforehand the smallest difference that would matter. Its
   word is BETTER, WORSE, THE SAME or CANNOT TELL. CANNOT TELL is never written as no difference, and of a limit on how much runs at once
-  the higher value then stays. The command says both; no tool refuses a verdict given without it.
+  the higher value then stays. That settles a trial that was run and could not tell: it is no reason not to try fewer. The command says both; no tool refuses a verdict given without it.
 - `limit_read_at_each_value`: a limit that a measurement sets (lines, minutes, sizes) is read from each case by its own value, never from
   ranges chosen beforehand: the share under every limit it could be, and at the limit itself, both with error bars. An assumption never
   outweighs a count. Asked by question 8 of `docs/process/question-lists/measurements.md`; no tool refuses a limit set without it.
@@ -44,7 +44,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   A setting with no page of its own has the general one. What the GM proposed or ordered is no view of the session's. No escape: where the models are wrong, do
   nothing and say nothing of it. `make task-add` refuses a title that tries a setting, by its full name, and names neither its page nor `make settled`.
 - `result_stands_while_near`: a trial's answer, or a measurement's that something rests on, is kept with the figures it held under: the settings
-  beside it, the waits for processor, disk and memory, the memory in use, the processors' speed, the minutes of compiling a task. The look keeps them for a
+  beside it, the waits for processor, disk and memory, the memory in use, the processors' speed, the minutes of compiling a task, and whether validation ran, where its sheet names it. The look keeps them for a
   setting's trial; any other answer is added to `.settings/results.json` by whoever took it. `make settled [SET=<setting> TO=<value>]
   [ASK="<words>"]`, asked before a trial, says SETTLED while each is near what it was, OWED AGAIN once one has moved further than that file
   allows, or NEVER TRIED. An answer owed again is not relied on, and is tried again only where another answer would change what is done. A

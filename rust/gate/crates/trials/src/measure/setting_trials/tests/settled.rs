@@ -152,6 +152,91 @@ fn an_answer_that_moved_is_told_once_until_it_is_taken_again() {
     assert_eq!(w.rows().len(), 2);
 }
 
+// Catches the counts found with validation off, by a hold of the lane, still relied on once it runs again; that not told for an answer already
+// told of; told twice; and a hold of minutes taken for it.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near.
+#[test]
+fn an_answer_is_owed_again_once_validation_was_turned() {
+    use super::super::settled::{Kept, Now};
+    let w = still("settled-validation");
+    w.put(
+        ".settings/sheets/general.md",
+        &super::sheet("- `validation`: it fills the machine.\n"),
+    );
+    let of = |taken: &str| -> Kept {
+        let a = json!({"id": "a", "asks": "?", "answer": "no", "taken": taken, "source": "", "decides": "", "setting": "builders", "rests_on": {}});
+        serde_json::from_value(json!({"may_move": far(), "results": [a]})).unwrap()
+    };
+    let hold = (epoch("2026-12-04T06:00:00Z"), false);
+    let release = (epoch("2026-12-20T14:30:00Z"), true);
+    let at = |moves: &[(f64, bool)], taken: &str| {
+        let now = Now {
+            figures: std::collections::BTreeMap::new(),
+            validation: moves.to_vec(),
+            at: epoch(DUE),
+        };
+        let kept = of(taken);
+        let stand = kept.stand(&w.place, &now, &kept.results[0]).unwrap();
+        (now, stand)
+    };
+    // of a date, its whole day counts
+    let (now, stand) = at(&[hold, release], "2026-12-04");
+    assert!(stand.moved.is_empty() && !now.told(&[], "a", &stand));
+    let (now, stand) = at(&[hold, release], "2026-12-05");
+    assert_eq!(stand.moved, ["validation ran 0% of the time, now 75%"]);
+    // told of while it was off, then once it was on
+    let row = |utc: &str| json!({"event": "moved", "utc": utc, "answers": ["a"]});
+    let old = row("2026-12-10T00:00:00Z");
+    assert!(!now.told(std::slice::from_ref(&old), "a", &stand));
+    assert!(now.told(&[old.clone(), row(DUE)], "a", &stand));
+    assert!(!now.told(&[row(DUE)], "b", &stand));
+    // of a time, the hours from then, and a release of minutes; what was told then needs no second telling
+    let minutes = (epoch("2026-12-20T14:50:00Z"), false);
+    let (now, stand) = at(&[hold, release, minutes], "2026-12-04T06:00:00Z");
+    assert!(stand.moved.is_empty() && now.told(&[old], "a", &stand));
+}
+
+// Catches validation taken to run while either of the two things that stop it does.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near.
+#[test]
+fn validation_runs_while_neither_its_setting_nor_a_hold_stops_it() {
+    use super::super::conditions::{ran, validation};
+    let w = still("settled-validation-log");
+    let knob = |to: &str| json!({"event": "knob", "knob": "validation", "to": to});
+    let rows = [
+        knob("off"),
+        json!({"event": "hold"}),
+        knob("on"),
+        json!({"event": "owed", "why": "hold"}),
+        json!({"event": "knob", "knob": "builders", "to": "validation"}),
+        json!({"event": "release"}),
+        json!({"event": "release", "utc": "no time"}),
+    ];
+    let mut all = String::new();
+    for (n, mut row) in rows.into_iter().enumerate() {
+        if row["utc"].is_null() {
+            row["utc"] = json!(format!("1970-01-01T0{}:00:00Z", n + 1));
+        }
+        let _ = writeln!(all, "{row}");
+    }
+    let dir = w.place.common.join("karo-lane");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("lane.jsonl"), all).unwrap();
+    let moves = validation(&w.place.common);
+    assert_eq!(
+        moves,
+        [
+            (3600.0, false),
+            (7200.0, false),
+            (10_800.0, false),
+            (21_600.0, true)
+        ]
+    );
+    let share = |from: f64, to: f64| ran(&moves, (from * 3600.0, to * 3600.0));
+    assert!((share(0.0, 12.0) - 7.0 / 12.0).abs() < 1e-9 && share(2.0, 6.0).abs() < 1e-9);
+    assert!((share(8.0, 9.0) - 1.0).abs() < 1e-9 && (ran(&[], (0.0, 1.0)) - 1.0).abs() < 1e-9);
+}
+
 // Catches a value outside those tried taken for settled, and a trial run with nobody told what is known.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near.
 #[test]

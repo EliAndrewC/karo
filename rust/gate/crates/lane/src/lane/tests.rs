@@ -148,6 +148,14 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
         (slow.code, slow.stderr.as_str()),
         (1, "slow-run: no run in the last day\n")
     );
+    let slept = |k: &str| (k == "DID").then(|| "slept".to_owned());
+    let odd = cli(
+        &words(&["watchdog", "overload"]),
+        dir.path(),
+        std::path::Path::new("x"),
+        &slept,
+    );
+    assert!(odd.stderr.contains("DID=slept is none"), "{}", odd.stderr);
     let turns = ask(&["watchdog", "turns"], dir.path());
     assert!(turns.stdout.contains("tokens read"), "{turns:?}");
     // no SINCE= is given

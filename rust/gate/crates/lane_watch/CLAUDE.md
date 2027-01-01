@@ -24,6 +24,7 @@
 |  | `watchdog/hooks.rs`: a hook slow past 3 seconds in a real share of its runs, with its slowest step |  |
 |  | `watchdog/hooks/runs.rs`: how often each hook ran in the last day, from the event logs |  |
 |  | `watchdog/hooks/stall.rs`: a moment the machine stood still, told by the sampler's pressure: its record and its count |  |
+|  | `watchdog/overload.rs`: an overloaded machine, said once, and `make overload`; `overload/who.rs` who uses it |  |
 |  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `karo_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart`, and a new build taken unasked |  |
 |  | `watchdog/desk.rs`: what goes to a helper in place of waking the session, and what of its report wakes it; `make desk`; `desk/settle.rs` what is asked again before a helper starts |  |
 |  | `watchdog/jobs.rs`: a quiet job that failed, the session's to mend or a helper's, and what the helper did told to the session |  |

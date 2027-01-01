@@ -36,6 +36,17 @@ fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
     );
 }
 
+// Catches `make overload` not reading who uses the machine, or an answer not reaching the log.
+// Asserts COORDINATOR_KEPT_AWAKE.overload_answered.
+#[test]
+fn the_command_says_who_uses_the_machine() {
+    let t = told::dir("lane-watchdog-overload");
+    lane(t.path());
+    let _host = described::host(|_| {});
+    let said = crate::watchdog::overload_cli(t.path(), &|_| None, 0.0);
+    assert!(said.stdout.contains("WHO USES IT"), "{}", said.stdout);
+}
+
 // Each check frees the trees that mend themselves, a `release` line each, whether the session is idle or not, and the watch goes
 // on, waking only at a finding.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.

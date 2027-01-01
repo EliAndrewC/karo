@@ -56,6 +56,9 @@ count it began with.
 
 - `builders`: it sets how many ask for a place. At 8 places the wait was 33 minutes an hour with 8 builders and 138 with 12 (2026-12-25).
 - `builders-light`: at 25 of them the processor stall stood at 52% of the time (2026-12-25), and it is the processor that bounds the places.
+- `validation`: it runs the whole gate beside the builders, many compilers and test processes for hours; what was best with it off may be too many with it
+  on (the GM, 2026-12-31). Turned between a trial's two sides, by its setting or by `make lane-hold`, it spoils it; an answer taken under the other
+  state is OWED AGAIN.
 
 Looked at and left off: `research-trees`, which has no trial that shows it. `critical-places`, `short-places` and `build-wide` share out the
 same places and were never moved in a trial.
