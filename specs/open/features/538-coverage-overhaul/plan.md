@@ -86,7 +86,9 @@ The GM's ruling of 2027-01-01, 10:29 AM ET, changes two bullets of D1 (T01, done
 - **The gate** no longer asks whether the last trial took more than twice its expected minutes. It asks for the line `**Ready to roll out**:` in `shape.md`: a day, the last trial's name, the session's judgment that
   no big general fault is left that would slow the rollout and also later fix-up tasks, and the path of that trial's breakdown. A later trial makes the line stale. T30 built this, for every overhaul.
 - **The go** is given, on that condition, and stands on its line in `shape.md`. Nothing waits for a further word from the GM.
-- **The bound**: the gate sees that the judgment is written and that its evidence is a file, not that it is true.
+- **The bound**: The gate sees that the judgment is written and that its evidence is a file. It does not see whether the judgment is true, whether the file is that trial's breakdown, or whether the steps were
+  read beside what each should take, which FR-010 asks the judgment to say: the session answers for these.
+- Where the trials use up every piece, the `**Trial**:` line names F538.T16, so that the last coverage run still goes out.
 
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2027-01-01 (feature 375 FR-044) -->
 ## The design gate, question 1
@@ -111,6 +113,7 @@ The GM's ruling of 2027-01-01, 10:29 AM ET, changes two bullets of D1 (T01, done
 | T02 The page on filling coverage, and one coverage run over all the crates still owed | FR-015 to FR-017 | the page stands and is named by the pieces, `fixup.md` and F534; the list of lines is fresh, and any other crate as slow as `lane_flow` was is named | S3400, S3408, S3409 |
 | Trials: one piece at a time | FR-004 to FR-009, FR-014 | a line in the table for each, and its steps beside the expected times | S3400, S3408 to S3410, T02, D3's times |
 | T30 The trials end on a written judgment (done) | FR-010, FR-011, FR-013 | the gate refuses with no judgment of the last trial, and passes a slow trial with a good one | T01 |
+| T27, T28, T29 All the gaps are filled in one go | FR-018 | the next trial's coverage runs stand beside trial 3's 19, each past the second with its reason; a validation's fix-up gets the same output | before the next trial |
 | **THE TRIALS END** | FR-010 | the judgment of the last trial stands in `shape.md` with its evidence; no word from the GM is waited for | a trial that D6 lets through; T30 in force |
 | The pieces left of S3381 to S3393 | FR-001 | each crate's lines are tested | the trials' end |
 | T03 The last coverage run, and the minutes of every piece | SC-008 | none of the listed lines is untested; each piece's minutes beside 101 and the expected time | the pieces |

@@ -24,7 +24,7 @@ no escape passes it".
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | S3324 | 271 | 17 | Sonnet, the start and the hand-in on Opus | 27.6 M | 1.4 | 101 | 4 | S3400, S3408, S3409, S3410 |
 | 2 | T01 | 216 | 6 | Sonnet | 12.9 M | 1.6 | 78 | 5 | F538.T22, S1066, F538.T23, F538.T24, S3486 |
-| 3 | T02 | 211 | 4 | Sonnet, Opus at the finish | 15.9 M | 1.7 | 27 | 3 | F538.T26 |
+| 3 | T02 | 211 | 4 | Sonnet, Opus at the finish | 15.9 M | 1.7 | 27 | 3 | F538.T26, F538.T27, F538.T28, F538.T29 |
 
 S3324's figures: `specs/open/standalone-tasks/measurements/2026-12-31/S3324-uncovered/results.md`, its tokens from the plan's price. Its expected minutes are those of a
 piece of 206 lines in 3 crates, below, since none were worked out for its own 271 lines in 17.
@@ -75,8 +75,8 @@ How to answer: docs/process/question-lists/answering.md. Asked: 1, 2.
 
 1. **Should it be done to all of them, and what will it cost?**
    - **Answer**: All 13 pieces (F538.T01 to T13): 2,686 lines in 56 crates, after which validation finds no line of the list untested. The cost is 4 to 6 points, a
-     guess told to the GM on 2026-12-31 (23:34Z) and worked out again after each trial: about 2.5 up to the stop. The count is 20 tasks and about 3 mends between trials; the longest chain
-     is S3400, T15, the trials with their mends, the GM's go, the pieces one after another in the one kept folder, T16; no restart is planned (`plan.md`, "The design gate").
+     guess told to the GM on 2026-12-31 (23:34Z) and worked out again after each trial: about 2.5 up to the trials' end. The count is 20 tasks and about 3 mends between trials; the longest chain
+     is S3400, T15, the trials with their mends, the judgment that ends the trials, the pieces one after another in the one kept folder, T16; no restart is planned (`plan.md`, "The design gate").
 2. **What counts as a fault, and when do the trials stop?**
    - **Answer**: Procedure: a step, tool or instruction made the builder wait, repeat or go wrong. General: every piece would meet it. The piece's own: a line that is dead, wrong or hard to reach.
      The first two count, and time lost counts as a wrong result does. The trials may stop when the session judges in writing that the last one leaves no big general fault that would also slow a validation's fix-up, and every cause is closed; the GM has

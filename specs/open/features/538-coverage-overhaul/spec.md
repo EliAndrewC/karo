@@ -10,7 +10,8 @@
 
 **Approved**: the GM, 2026-12-31, "why don't you file this as an overflow feature and then begin working at, do whatever fixes you need to do before the next trial"
 
-**Input**: `request.md`, the two sections headed "The GM, 2026-12-31", and "The GM, 2027-01-01, 10:29 AM ET (verbatim): the go, and what ends the trials", which governs where the two differ
+**Input**: `request.md`, the two sections headed "The GM, 2026-12-31", and "The GM, 2027-01-01, 10:29 AM ET (verbatim): the go, and what ends the trials", which governs where they differ,
+and "The GM, 2027-01-01, about 10:30 AM ET (verbatim): one or two coverage runs, not twelve"
 
 ## Why
 
@@ -110,6 +111,8 @@ validation fix-up builders when coverage is lacking in the future".
 - **FR-015**: One page says how missing coverage is filled quickly. It is written before the next trial, the trial's builder works by it, and each trial's mends go into it.
 - **FR-016**: What serves only this one-time work (the list of lines, the cut into pieces, the trials) stays in this feature and not on that page.
 - **FR-017**: F534 names the page as what a builder is given who mends a validation that is red for missing coverage. No other builder is sent to it.
+- **FR-018**: The builder's tools, brief and instructions, for a coverage piece and for the mend of a validation red for missing coverage alike, lead it to fill all the gaps in one go, so that one or two
+  coverage runs are the ordinary case. The coverage runs of each such task are counted. This is in force before the next trial. The count is a flag to look at and ends no trial.
 
 ## Success Criteria
 
@@ -123,12 +126,15 @@ validation fix-up builders when coverage is lacking in the future".
 - **SC-006** (FR-010): the judgment on the last trial, with its evidence, and the GM's go are recorded with dates no later than the first rollout piece's start, unless the trials used up every piece.
 - **SC-007** (FR-015 to FR-017): the last trial's builder needed no instruction on filling coverage that the page lacks, and F534 names the page.
 - **SC-008** (spec-wide): after the rollout, a coverage run finds none of the listed lines untested. The minutes of each piece stand beside S3324's 101 and the expected time.
+- **SC-009** (FR-018): the next trial's record gives its number of coverage runs beside trial 3's 19, and the reason for each run past the second; a test on a made-up red shows that a validation's fix-up gets
+  the same output.
 
 ## Choices
 
 Ours, not the GM's words:
 
 - More than twice the expected time, or more than 3 coverage runs (both GUESSES), is a flag to look at and no bar.
+- That a trial may run at any power cap, with the speed and the cap beside its times, is ours: it lets a slow processor be told from a slow procedure.
 - The GM's go is recorded in this feature because they asked to give it. FR-013 does not ask it of every overhaul: "the goal in the long run is for me to not need to look at that".
 - No number of clean trials is set. A small fault of the first two kinds does not by itself keep the trials going once its cause is mended; a big general one does, until a later trial is judged free of any.
 - Question 2 of `overhaul.md` wants the meaning of a fault agreed with the GM. It is not put to them before the next trial: they signed the three kinds with the list, left the trials to the session, and see in `shape.md` how the kinds were applied.
@@ -137,3 +143,4 @@ Ours, not the GM's words:
 ## Review history
 
 - 2026-12-31, round 1: FAITHFUL, 4 mended (the bar named, faults not put to the GM, what the estimator is shown, each step's sum and total).
+- 2027-01-01, round 1 (the ruling of 10:29 AM ET): CHANGES REQUIRED, 5 items (one or two coverage runs; D6's bound; trials using every piece; shape.md's first answer; power cap a choice), applied.
