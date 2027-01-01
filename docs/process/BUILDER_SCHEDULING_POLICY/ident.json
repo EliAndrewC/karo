@@ -66,8 +66,7 @@
     {
       "kind": "event",
       "case": "briefs taken on `SCHED_OK` (the pool log's brief lines) above 10% of the briefs in the span of the last 50 landed tasks (GUESS)"
-    },
-    {"kind": "looks", "task": "S3188", "rule": "perf_by_benefit", "figures": {"works": {"by_hand": "the session: make passed-over over the last day, the bad starts that were a bug with no word of its harm; 29 before S3188, 3 after, above 10 is a miss", "no_command": "its SINCE moves with each look", "clock": false}, "unbroken": {"by_hand": "the session: the seconds make queue takes; 4 before S3188, about 14 after, above 30 is a miss", "no_command": "make queue does not time itself", "clock": true}, "used": {"by_hand": "the session: figures of S2451's trigger read from make queue; 2 on 2026-12-30, below 2 is a miss", "no_command": "a count of one line of ident.json", "clock": false}}}
+    }
   ],
   "enforcement": [
     {
