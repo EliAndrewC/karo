@@ -2,20 +2,23 @@
 // (promotion's runner, the watchdog), as did the move of the old tasks, so text that is no template is not yet work: 86 of the 114
 // standalone tasks that held such text on 2026-12-28 held what they were filed with (S2094). THE ONE QUESTION ([`unworked`]) of every
 // reader that asks whether a task's section is still nobody's work: the withdrawal, `make decide`, the tick and the hand-in (S2576).
+// A session edits the details of a task it filed, so under an unfilled stub the text no longer has to be the filing's (538 T37).
 
 use std::path::Path;
 
 use karo_gate_core::cohort::git;
 use karo_records::features::{lookup, task_file, task_view};
 
+use super::status::unwritten;
 use super::template::without_stub;
 
 // Whether nobody has worked on `task`'s plan section in the feature directory `d`: `plan`, the open plan's text, holds its unfilled stub
-// alone or no section of it, or its own file still says what its filing wrote ([`unchanged`]).
+// alone or no section of it, or nothing written but its details over that stub ([`unwritten`]), or its own file still says what its
+// filing wrote ([`unchanged`]).
 // PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands
 #[must_use]
 pub fn unworked(d: &Path, plan: &str, task: &str) -> bool {
-    without_stub(plan, task).is_ok() || unchanged(d, task)
+    without_stub(plan, task).is_ok() || unwritten(plan).contains(task) || unchanged(d, task)
 }
 
 // Whether the text of `task`'s open file in the feature directory `d` is that of the commit that filed it,

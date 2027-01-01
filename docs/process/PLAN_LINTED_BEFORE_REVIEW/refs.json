@@ -292,7 +292,8 @@
     "rust/gate/crates/plan/src/plan/template.rs",
     "rust/gate/crates/plan/src/plan/tests/decide.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
-    "rust/gate/crates/task_add/src/task_add/tests.rs"
+    "rust/gate/crates/task_add/src/task_add/tests.rs",
+    "rust/gate/crates/task_add/src/task_withdraw/tests.rs"
   ],
   "names": [
     {
@@ -354,6 +355,10 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S3110"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S3566"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -460,6 +465,14 @@
       "name": "529 T05"
     },
     {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "538 T35"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "538 T37"
+    },
+    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history/01.md",
       "name": "385 T84"
     },
@@ -560,6 +573,10 @@
       "name": "S2002"
     },
     {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "538 T37"
+    },
+    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md",
       "name": "451 T289"
     },
@@ -626,6 +643,22 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
       "name": "S2576"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2027-01-01/538-t37-edited-filings/count.sh",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2027-01-01/538-t37-edited-filings/count.sh",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2027-01-01/538-t37-edited-filings/count.sh",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2027-01-01/538-t37-edited-filings/results.md",
+      "name": "538 T37"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
@@ -1028,6 +1061,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.red_exit_routed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_withdraw/tests.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
     }
   ]
 }

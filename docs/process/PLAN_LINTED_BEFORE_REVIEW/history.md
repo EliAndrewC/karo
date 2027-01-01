@@ -174,3 +174,14 @@
 - **Taken**: both lines of the task's own file are read, each quote told at its own line. The details of a feature's task are not: nothing files the
   GM's words there but beside the request, and a standalone task's file is its own request.
 - **Reopens**: a review sent back as NOT-REVIEWABLE for words of his that only a task's details held.
+
+## A task's details edited over its unfilled stub are nobody's work (2027-01-01, 538 T37, `built_here_stands`)
+
+- **Weighed**: a further attempt after S2576, not enough because a case was left: `filed::unworked` held the whole text against the filing
+  commit, and e66275fafd6 edited the details of 538 T35 after its filing. **The cause**: a session that files a task also rewrites what it
+  asks, and the withdrawal took any change of the file's text for work on the section.
+- **Taken**: `status::unwritten`, which the plan gate already asks (S3566), is a third way to be unworked in `filed::unworked`, and the
+  hand-in's `ALSO=` asks the same function.
+- **Rejected**: comparing the section alone with the filing commit: a task filed with no stub has no boundary between finding and section.
+- **Measurements**: `measurements/2027-01-01/538-t37-edited-filings/results.md`.
+- **Reopens**: a task somebody worked on by writing under its details alone, its stub left, withdrawn unread.

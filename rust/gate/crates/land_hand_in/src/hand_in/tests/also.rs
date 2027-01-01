@@ -152,6 +152,16 @@ fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_do
     let found = "### T87 (found by the watchdog)\n\nlook 1 at T1.\n";
     let (_dir, t01) = elsewhere("also-found", false, found);
     assert!(refused(&t01, "902:T87"));
+    // its details edited since it was filed, the section still the stub
+    let (_dir, t01) = elsewhere(
+        "also-edited",
+        false,
+        &format!("**Details.**\n\nas filed\n\n{stub}"),
+    );
+    let file = t01.join("specs/open/features/902-y/tasks/F902.T87.md");
+    let text = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(&file, text.replace("as filed", "as edited")).unwrap();
+    assert!(refused(&t01, "902:T87"));
     let (_dir, t01) = elsewhere("also-closable", true, stub);
     assert!(!refused(&t01, "902:T87"));
 }

@@ -722,3 +722,29 @@ fn a_task_that_says_what_its_filing_wrote_is_withdrawn_and_one_written_in_since_
         "S9"
     ));
 }
+
+// A session edits the details of a task it filed, its section still the stub. Would catch such a task refused as filled in (538 T35), and
+// a section written over the stub passed.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
+#[test]
+fn a_task_whose_details_were_edited_under_its_unfilled_stub_is_withdrawn() {
+    let dir = repo("withdraw-edited-details");
+    let root = root_of(&dir);
+    let events = dir.join("events");
+    let env = env_of(&[("KARO_EVENTS_DIR", &events.to_string_lossy())]);
+    let file = "specs/open/standalone-tasks/S3.md";
+    let head = "---\nid: S3\ntitle: a slow build\ntype: Lane\n---\n\n**Details.**\n\n";
+    let stub = karo_gate_plan::plan::template::stubs("S3")[1].clone();
+    let withdraw = || cli_with(&words(&["standalone", "S3"]), &root, WHY, &env);
+    put(&root, file, &format!("{head}as filed\n\n{stub}"));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S3 filed"]);
+    let filled = stub.replace("<what changes, where", "<the build, where");
+    put(&root, file, &format!("{head}as edited\n\n{filled}"));
+    assert!(withdraw()
+        .stderr
+        .contains("S3's plan section has been filled in"));
+    put(&root, file, &format!("{head}as edited\n\n{stub}"));
+    let said = withdraw();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}

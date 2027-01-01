@@ -91,16 +91,15 @@ fn unworked(f: &Found, inside: &[(String, String, String)], by: &str) -> Option<
     })
 }
 
-// Whether the tick of `task` of `feature` in `tree` would ask its plan section, and that is its unfilled stub or the text its filing wrote.
+// Whether the tick of `task` of `feature` in `tree` would ask its plan section, and nobody has written that ([`filed::unworked`]).
 fn stub_asked(tree: &Path, feature: &str, task: &str) -> bool {
     let Some(dir) = tick::spec_dir(tree, feature) else {
         return false; // the tick says that it holds no box of it
     };
     let text = tasks::all_text(&dir).unwrap_or_default();
+    let plan = plan_parts::full_shared(&dir);
     !tasks::archived(&text, task)
-        && (matches!(
-            without_stub(&plan_parts::full_shared(&dir), task),
-            Ok(Some(_))
-        ) || filed::unchanged(&dir, task))
+        && filed::unworked(&dir, &plan, task)
+        && (without_stub(&plan, task) != Ok(None) || filed::unchanged(&dir, task))
         && !replaces_plan_review(&dir, task)
 }
