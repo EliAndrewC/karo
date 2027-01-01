@@ -96,3 +96,12 @@
 - **Rejected**: every slow run's time kept in the day's line, to be weighed as the page is made: a line would hold hundreds, for a change that settles in three days.
 - **Measurements**: `measurements/2026-12-31/f537-t18-real-work/results.md`: 788 and 674 slow builds became 4 and 13; no flag of another kind changed.
 - **Reopens**: a step is found slow by hand that bears no flag because its estimate is too high; or a tail is flagged for runs that had more work, and not by their amount.
+
+## Only a removal that landed has taken a change out (2026-12-31, F537.T20, `short_changes_asked`)
+
+- **Weighed**: a further attempt after F537.T11, not enough because a plain bug: `Tasks::end` took the word `mended` of a removal's task for its landing. **The cause**: `of_task` gives that word for a task that landed and for one withdrawn because the trouble was mended or already built, and the caller could not tell the two apart.
+- **Taken**: `Tasks::done` asks the task's file itself: closed on both branches and not withdrawn. A removal that was withdrawn is told by its reason, as any other task is.
+- **Taken**: a removal that landed is called taken out also where the rule went with it and a mend of the change is still open; that case read OPEN.
+- **Taken**: a removal withdrawn because its rule is gone still reads as taken out: the change is gone, by another's hand.
+- **Rejected**: an outcome of its own for a withdrawn mend: every other caller treats the two alike, and the report's four words would be five.
+- **Reopens**: `look.py` in `measurements/2026-12-31/f537-t20-removals/` counts a change called taken out whose removal was withdrawn.

@@ -182,8 +182,10 @@ impl Tasks {
             let all = self.marks.get(mark).into_iter().flatten();
             all.map(|t| self.of_task(t, rule, &mut BTreeSet::new()))
         };
-        if let Some(End::Mended(t)) = filed(&removal).find(|e| matches!(e, End::Mended(_))) {
-            return End::Out(t);
+        // a removal that was withdrawn took nothing out, whatever its reason says
+        let mut removals = self.marks.get(&removal).into_iter().flatten();
+        if let Some(t) = removals.find(|t| self.done(t)) {
+            return End::Out(t.clone());
         }
         let all: Vec<End> = filed(mark).chain(filed(&removal)).collect();
         if let Some(open) = all.iter().find(|e| matches!(e, End::Open(_))) {
@@ -193,6 +195,12 @@ impl Tasks {
             return End::Open("its task is being filed".to_owned());
         }
         all.into_iter().max().unwrap_or(End::Alone)
+    }
+
+    // Whether the task `t` landed its work: closed on both branches, and not withdrawn.
+    fn done(&self, t: &str) -> bool {
+        let own = self.all.get(t);
+        own.is_some_and(|o| o.closed && o.withdrawn.is_empty()) && self.landed.contains(t)
     }
 
     // What became of a miss that the task `t` holds. One withdrawn says it in its reason; where that names the task that carries the case, by that one.
