@@ -196,9 +196,18 @@ fn listed(w: &World, (kind, name): (&str, &str), script: &str) {
 
 impl World {
     pub fn new(tag: &str) -> Self {
+        Self::begun(tag, start::write_to)
+    }
+
+    // The world once T01 is handed in ([`World::hand_in`]), for a case that asks nothing of the hand-in itself.
+    pub fn handed(tag: &str) -> Self {
+        Self::begun(tag, start::write_handed_to)
+    }
+
+    fn begun(tag: &str, start: fn(&Path)) -> Self {
         karo_records::features::ask_close_check(close_owed);
         let dir = TempDir::new(tag);
-        start::write_to(dir.path());
+        start(dir.path());
         let root = dir.join("clone");
         let common = root.join(".git");
         let coordinator = karo_gate_core::ci::layout_world::coordinator_of(&root);

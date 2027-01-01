@@ -124,6 +124,9 @@ impl From<std::io::Error> for NoPool {
 
 // The common directory and the top of the tree `cwd` is in, git's start retried (`karo_os::spawn`), or why there are none.
 pub fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
+    if let Some(both) = karo_text::layout::settled_places(cwd) {
+        return Ok(both);
+    }
     let at = karo_gate_core::spawn::output(&mut marks::places_ask(cwd))?;
     marks::places_of(&at).ok_or(NoPool::NotARepo)
 }

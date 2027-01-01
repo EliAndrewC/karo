@@ -128,6 +128,9 @@ pub fn exit_words(code: Option<i32>) -> String {
 //
 // A git that failed otherwise ([`rev_parse`]): what it said.
 pub fn common_text(root: &Path) -> Result<String, String> {
+    if let Some((dir, _)) = karo_text::layout::settled_places(root) {
+        return Ok(dir.to_string_lossy().into_owned());
+    }
     rev_parse(root, &["--path-format=absolute", "--git-common-dir"])
 }
 
@@ -137,6 +140,9 @@ pub fn common_text(root: &Path) -> Result<String, String> {
 //
 // A git that failed otherwise ([`rev_parse`]): what it said.
 pub fn toplevel_or_dot(cwd: &Path) -> Result<PathBuf, String> {
+    if let Some((_, top)) = karo_text::layout::settled_places(cwd) {
+        return Ok(top);
+    }
     let text = rev_parse(cwd, &["--show-toplevel"])?;
     Ok(if text.is_empty() {
         PathBuf::from(".")

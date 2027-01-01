@@ -5,12 +5,11 @@
 use karo_gate_lane_base::log;
 use serde_json::json;
 
-use super::{ask, handed, World};
+use super::{ask, World};
 
 #[test]
 fn make_lane_names_the_holder_of_the_lock_a_runner_waits_on_until_it_has_it() {
-    let w = World::new("flow-lock-wait");
-    handed(&w.hand_in());
+    let w = World::handed("flow-lock-wait");
     let pid = std::process::id();
     let line = |event: &str| {
         let v = json!({"tier": "check", "pid": pid, "lock": "/t/tools/lock", "holder": 7, "who": "tool-source.sh refresh", "seconds": 121.0});

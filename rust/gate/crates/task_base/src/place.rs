@@ -14,6 +14,9 @@ pub type Env<'e> = &'e dyn Fn(&str) -> Option<String>;
 // The repository root: git's answer, or the nearest ancestor holding `specs/`, or `start` itself.
 #[must_use]
 pub fn repo_root(start: &Path) -> PathBuf {
+    if let Some((_, top)) = karo_text::layout::settled_places(start) {
+        return top;
+    }
     let out = karo_gate_core::spawn::output(
         crate::git_command()
             .args(["rev-parse", "--show-toplevel"])

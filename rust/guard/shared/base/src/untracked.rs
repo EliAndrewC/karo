@@ -65,8 +65,27 @@ pub fn read_tree(root: &Path) -> Option<String> {
     let ours = root.join(".git").exists()
         && Path::new(at).canonicalize().ok()? == root.canonicalize().ok()?;
     // one git does not hold would fail each diff, and a caller that reads no answer as no change would pass
-    let held = || git_z(root, &["cat-file", "-e", tree]).is_some();
-    (ours && held()).then(|| tree.to_owned())
+    (ours && holds(root, tree)).then(|| tree.to_owned())
+}
+
+thread_local! {
+    // The last tree git said it holds, with the work tree it was asked in. A run is handed one reading and asks of it many times, and the
+    // id names its content, so git is asked once. One it does not hold is asked again.
+    static FOUND: RefCell<Option<(PathBuf, String)>> = const { RefCell::new(None) };
+}
+
+// Whether the repository of the work tree at `root` holds the object `tree`.
+fn holds(root: &Path, tree: &str) -> bool {
+    let known =
+        |f: &Option<(PathBuf, String)>| f.as_ref().is_some_and(|(r, t)| r == root && t == tree);
+    if FOUND.with_borrow(known) {
+        return true;
+    }
+    let held = git_z(root, &["cat-file", "-e", tree]).is_some();
+    if held {
+        FOUND.set(Some((root.to_path_buf(), tree.to_owned())));
+    }
+    held
 }
 
 // What `git diff` is to compare for the change of the work tree at `root` since `base`: that commit alone, or it and the tree read.

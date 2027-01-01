@@ -26,11 +26,10 @@ fn filing_program(w: &World) {
 // Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
 #[test]
 fn a_crate_with_too_many_tests_on_the_real_git_is_promoted_and_filed_once() {
-    let w = World::new("flow-git-tests");
+    let w = World::handed("flow-git-tests");
     filing_program(&w);
     let line = "rust-checks: GIT TESTS {\"crate\":\"notes\",\"modules\":[[\"m::tests\",6,5]]}\n";
     let run = |_: &Path, _: &str| (0, line.to_owned());
-    handed(&w.hand_in());
     assert!(w.promote_saying(&run));
     for name in ["two", "three"] {
         another(&w, name);
@@ -47,12 +46,11 @@ fn a_crate_with_too_many_tests_on_the_real_git_is_promoted_and_filed_once() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed.
 #[test]
 fn a_builders_step_with_no_verdict_is_promoted_with_all_beside_it_and_filed_once() {
-    let w = World::new("flow-builders-step");
+    let w = World::handed("flow-builders-step");
     filing_program(&w);
     let line =
         "check-builder-steps: TO FILE {\"step\":\"brief\",\"what\":\"no reader has adopted it\"}\n";
     let run = |_: &Path, _: &str| (0, line.to_owned());
-    handed(&w.hand_in());
     another(&w, "two");
     assert!(w.promote_check("builder-steps", &run));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));

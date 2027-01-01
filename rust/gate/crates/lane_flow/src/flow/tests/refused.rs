@@ -7,13 +7,12 @@ use std::path::Path;
 
 use karo_gate_core::ci::fixtures::git;
 
-use super::{handed, World, DEVELOP, WORK};
+use super::{World, DEVELOP, WORK};
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red.
 #[test]
 fn a_check_a_lock_refused_puts_out_nothing_and_the_hand_in_is_promoted() {
-    let w = World::new("flow-refused");
-    handed(&w.hand_in());
+    let w = World::handed("flow-refused");
     let mut holder = std::process::Command::new("sleep")
         .arg("0.3")
         .spawn()

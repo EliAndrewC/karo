@@ -476,3 +476,28 @@ fn a_git_file_naming_a_missing_directory_is_answered_as_named() {
     .unwrap();
     assert_eq!(common_git_dir(t.path()), gone);
 }
+
+// Catches a common directory or a top answered from the files where git would answer otherwise or refuse: a checkout whose settings may
+// say it has no work tree, a directory below a top, a linked tree git no longer knows.
+#[test]
+fn the_common_directory_and_the_top_are_said_only_where_the_files_settle_them() {
+    let t = TempDir::new("layout-settled-places");
+    let (main, tree) = (t.path().join("main"), t.path().join("linked"));
+    let common = main.join(".git");
+    worktree(&common, &tree, "linked");
+    let own = common.join("worktrees/linked/HEAD");
+    let both = |at: &Path| (settled_common_dir(at), settled_places(at));
+    assert_eq!(both(&tree), (None, None));
+    for head in [common.join("HEAD"), own.clone()] {
+        std::fs::write(head, "ref: refs/heads/main\n").unwrap();
+    }
+    let real = common.canonicalize().unwrap();
+    let top = tree.canonicalize().unwrap();
+    assert_eq!(both(&tree), (Some(real.clone()), Some((real.clone(), top))));
+    assert_eq!(both(&main), (Some(real), None));
+    let below = tree.join("docs");
+    std::fs::create_dir_all(&below).unwrap();
+    assert_eq!(both(&below), (None, None));
+    std::fs::remove_file(own).unwrap();
+    assert_eq!(both(&tree), (None, None));
+}

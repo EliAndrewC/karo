@@ -21,6 +21,7 @@
     {"kind": "tool", "what": "measure.sh of the newest run under measurements/results/, run again at staging: the logged passes with no row by day and check, and the uses of LEDGER_ROWS_OK and LEDGER_LINT_OK; an owed pass older than a day is one the rule missed"}
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs::a_linked_tree_s_pass_log_is_found_with_no_git", "why": "how a linked tree's own files say where its repository lies, which no rule of the card is"},
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push's table of checks run side by side and its kept passes; the ledger-owed row's own refusal is asserted in tests/hooks/sync-with-main-cases.land.sh section 17 and ledger_passes/tests.rs"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests.rs", "why": "the landing's first pass, its other checks and records; its ledger refusal is asserted in cheap/tests/hand_in.rs and cheap/tests/push_parity.rs"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs::a_write_that_cannot_run_is_said", "why": "plumbing: the words said of a write that failed, which refuses nothing"},

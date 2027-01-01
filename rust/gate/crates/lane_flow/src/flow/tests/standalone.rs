@@ -525,8 +525,7 @@ fn a_standalone_task_is_handed_in_over_another_s_review() {
 fn a_started_standalone_task_holds_another_s_landing_that_touches_their_home() {
     // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     const HOME: &str = "specs/open/standalone-tasks";
-    let w = World::new("flow-standalone-held");
-    handed(&w.hand_in());
+    let w = World::handed("flow-standalone-held");
     let (_, tip) = handed_in(&w);
     // S3 filed onto `staging`
     let filing = w.root.parent().unwrap().join("filing");

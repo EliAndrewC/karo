@@ -9,7 +9,7 @@ use karo_gate_core::ci::fixtures::{git, put};
 use karo_gate_core::Reply;
 use karo_gate_task_add::task_add::wrote::{Moved, Wrote};
 
-use super::{handed, World, DEVELOP, STAGING, WORK};
+use super::{World, DEVELOP, STAGING, WORK};
 
 pub(super) const TASK: &str = "specs/open/standalone-tasks/S5.md";
 
@@ -69,7 +69,7 @@ pub(super) fn another(w: &World, name: &str) -> String {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
-    let w = World::new("flow-again");
+    let w = World::handed("flow-again");
     let gate = w.root.parent().unwrap().join("gate.sh");
     karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
     karo_os::testkit::program("timeout", move |c, words| {
@@ -77,7 +77,6 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
         karo_os::testkit::says(said.code, &said.stdout)
     });
     let run = |_: &Path, _: &str| (0, SAID.to_owned());
-    handed(&w.hand_in());
     assert!(w.promote_saying(&run));
     // the batch promoted, and the task on `staging`
     git(&w.root, &["show", &format!("{DEVELOP}:{WORK}")]);
@@ -112,14 +111,13 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_test_mended_on_staging_since_its_run_is_not_filed_again() {
-    let w = World::new("flow-again-mended");
+    let w = World::handed("flow-again-mended");
     let gate = w.root.parent().unwrap().join("gate.sh");
     karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
     karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
         karo_os::testkit::says(said.code, &said.stdout)
     });
-    handed(&w.hand_in());
     assert!(w.promote_saying(&|_, _| (0, SAID.to_owned())));
     another(&w, "two");
     let mend = std::cell::RefCell::new(String::new());

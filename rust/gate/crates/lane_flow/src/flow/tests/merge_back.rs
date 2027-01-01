@@ -9,8 +9,7 @@ use super::{handed, World, DEVELOP, STAGING};
 
 #[test]
 fn main_merged_back_leaves_one_line_a_task_and_the_taken_ids_check_passes() {
-    let w = World::new("flow-merge-back");
-    handed(&w.hand_in());
+    let w = World::handed("flow-merge-back");
     assert!(w.promote());
     w.file_tasks(&|tree| super::retitled(tree, "the flow's second task, amended"));
     let said = w.land();

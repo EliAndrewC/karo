@@ -11,7 +11,8 @@ use karo_os::tempdir::TempDir;
 use karo_text::builder_pool;
 
 use super::{
-    reviewed, ruled, DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TASKS_MD, TOOL,
+    handed, reviewed, ruled, World, DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS,
+    TASKS_MD, TOOL,
 };
 
 // One file or, holding none, one directory of the made start, by its path there.
@@ -29,15 +30,32 @@ struct Start {
 // The start written into `to`, an empty directory.
 pub(super) fn write_to(to: &Path) {
     static MADE: OnceLock<Start> = OnceLock::new();
-    let start = MADE.get_or_init(|| {
-        let dir = made();
-        let mut pieces = Vec::new();
-        read(dir.path(), dir.path(), &mut pieces);
-        Start {
-            home: text_of(dir.path()),
-            pieces,
-        }
+    write(MADE.get_or_init(|| kept(made().path())), to);
+}
+
+// The start with T01's hand-in on `staging`, written into `to`: the real hand-in, some 170 git starts, run once for all the cases that
+// only begin there.
+pub(super) fn write_handed_to(to: &Path) {
+    static HANDED: OnceLock<Start> = OnceLock::new();
+    let start = HANDED.get_or_init(|| {
+        let w = World::new("flow-start-handed");
+        handed(&w.hand_in());
+        kept(w.root.parent().unwrap())
     });
+    write(start, to);
+}
+
+// All that stands under `dir`, in memory.
+fn kept(dir: &Path) -> Start {
+    let mut pieces = Vec::new();
+    read(dir, dir, &mut pieces);
+    Start {
+        home: text_of(dir),
+        pieces,
+    }
+}
+
+fn write(start: &Start, to: &Path) {
     let here = text_of(to);
     for piece in &start.pieces {
         let at = to.join(&piece.at);
@@ -84,6 +102,8 @@ fn made() -> TempDir {
     git(&root, &["init", "-q", "-b", "main", "--template="]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
+    // git's own housekeeping, a program more after each commit, which no step of the lane reads
+    git(&root, &["config", "maintenance.auto", "false"]);
     put(&root, &format!("{SPEC}/tasks.md"), TASKS_MD);
     karo_gate_core::ci::fixtures::tasks(&root, SPEC, &TASKS);
     ruled(&root, SPEC, &TASKS);

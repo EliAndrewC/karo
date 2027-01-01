@@ -13,9 +13,8 @@ use crate::run::bare::fake;
 // check in flight away.
 #[test]
 fn a_promotion_adds_no_change_of_its_own_outlives_validation_s_stop_and_passes_the_wait_on() {
-    let w = World::new("flow-promotion");
+    let w = World::handed("flow-promotion");
     let waits = || ask(&["status"], &w.root).stdout;
-    handed(&w.hand_in());
     let hand_in = w.tip(STAGING);
     let said = waits();
     assert!(said.contains(", 1 waiting (1 for promotion)\n"), "{said}");
@@ -108,8 +107,7 @@ fn the_builder_of_main_s_conflict_is_on_the_critical_path_once_validation_stands
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
-    let w = World::new("flow-promotion-repeated-stub");
-    handed(&w.hand_in());
+    let w = World::handed("flow-promotion-repeated-stub");
     let path = format!("{SPEC}/plan.md");
     let stub = "\n### T02 (<why>)\n\n- fill me\n";
     let planned = |on: &str, more: &str| {
@@ -292,9 +290,8 @@ fn a_hand_in_that_closes_another_feature_with_no_report_is_held_at_the_promotion
 // same, the session is owed one line, and the next promotion tests from where `develop` stood before it.
 #[test]
 fn a_hand_in_promoted_with_its_tests_left_is_tested_by_the_next_promotion() {
-    let w = World::new("flow-promotion-untested");
+    let w = World::handed("flow-promotion-untested");
     let before = w.tip(DEVELOP);
-    handed(&w.hand_in());
     let left = "karo-gate.sh: not run in promotion: 'rust test --own develop' - develop's kept karo-rust has no \"--own\"\n";
     w.promote_check("rust-changed", &|_, _| (0, left.to_owned()));
     let first = w.tip(DEVELOP);

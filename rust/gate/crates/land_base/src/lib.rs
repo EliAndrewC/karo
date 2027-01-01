@@ -64,8 +64,7 @@ pub fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
 // The git common directory of `tree`'s clone, where the lane's log and its repairs stand. Read from the
 // tree's `.git` where that settles it, else asked of git.
 pub fn common_dir(tree: &Path) -> Result<PathBuf, String> {
-    let settled = karo_text::layout::settled_git_dir(tree);
-    if let Some(dir) = settled.and_then(|_| karo_text::layout::common_dir(tree)) {
+    if let Some(dir) = karo_text::layout::settled_common_dir(tree) {
         return Ok(dir);
     }
     let (rc, out) = git(

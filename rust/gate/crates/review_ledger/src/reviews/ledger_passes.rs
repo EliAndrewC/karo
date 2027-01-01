@@ -129,6 +129,9 @@ impl Env {
 
     // The common git directory as git gives it for the working directory; "" where git says nothing.
     fn common_dir(&self) -> String {
+        if let Some(dir) = karo_text::layout::settled_common_dir(&self.cwd) {
+            return dir.to_string_lossy().into_owned();
+        }
         let mut ask = Command::new("git");
         ask.args(["rev-parse", "--git-common-dir"])
             .current_dir(&self.cwd);

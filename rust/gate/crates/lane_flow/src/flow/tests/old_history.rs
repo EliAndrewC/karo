@@ -4,13 +4,12 @@
 
 use karo_gate_core::ci::fixtures::{git, put};
 
-use super::{handed, World, DEVELOP};
+use super::{World, DEVELOP};
 
 #[test]
 fn a_develop_holding_a_commit_main_s_rewrite_replaced_is_not_landed() {
     // Asserts UNRELATED_HISTORY_REFUSED.unrelated_tree_refused.
-    let w = World::new("flow-old-history");
-    handed(&w.hand_in());
+    let w = World::handed("flow-old-history");
     assert!(w.promote());
     let lane = w.lane();
     let commit = |on: &str, file: &str, text: &str| {

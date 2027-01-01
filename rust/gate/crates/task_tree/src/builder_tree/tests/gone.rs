@@ -45,3 +45,25 @@ fn a_clone_whose_git_fails_reads_as_switches_unread() {
     assert!(unread, "{}", e.knobs);
     assert!(!e.staged);
 }
+
+// Catches git started to say where a linked tree lies, which its own files say, and a wrong directory read from them.
+#[test]
+fn a_linked_tree_s_places_are_read_with_no_git() {
+    let dir = karo_os::tempdir::TempDir::new("pool-linked-places");
+    let root = dir.path().canonicalize().unwrap();
+    let (common, tree) = (root.join("main/.git"), root.join("linked"));
+    let own = common.join("worktrees/linked");
+    for at in [&own, &tree] {
+        std::fs::create_dir_all(at).unwrap();
+    }
+    for at in [&common, &own] {
+        std::fs::write(at.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+    }
+    std::fs::write(own.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
+    let asked = || karo_os::spawn::SPAWNED.with(std::cell::Cell::get);
+    let before = asked();
+    let places = crate::builder_tree::places(&tree).ok();
+    assert_eq!(places, Some((common, tree)));
+    assert_eq!(asked(), before);
+}

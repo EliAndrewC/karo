@@ -3,8 +3,8 @@
 use std::path::Path;
 
 use super::{
-    files, git_z, given, held, lines, listed, moved, own, read_tree, scans, since, taken, under,
-    with_tracked,
+    files, git_z, given, held, holds, lines, listed, moved, own, read_tree, scans, since, taken,
+    under, with_tracked,
 };
 use karo_os::tempdir::TempDir;
 
@@ -269,4 +269,21 @@ fn a_link_out_of_the_tree_is_none_of_its_own_files() {
     let out = ["out.md", "out-by-steps.md", "out-folder", "out-gone.md"];
     let all = kept.iter().chain(&out).map(|p| (*p).to_owned()).collect();
     assert_eq!(own(&root, all), kept);
+}
+
+// Catches git asked again of a tree it said it holds, and its answer for one tree or work tree taken for another's.
+#[test]
+fn git_is_asked_once_whether_it_holds_the_tree_read() {
+    let root = held_tree("untracked-held-once");
+    let at = root.path();
+    git_z(at, &["add", "-A"]).unwrap();
+    let id = git_z(at, &["write-tree"]).unwrap().concat();
+    let id = id.trim();
+    let started = karo_os::testkit::git::asked;
+    assert!(holds(at, id));
+    let before = started();
+    assert!(holds(at, id));
+    assert_eq!(started(), before);
+    assert!(!holds(at, &"0".repeat(40)));
+    assert!(!holds(held_tree("untracked-held-elsewhere").path(), id));
 }

@@ -103,12 +103,8 @@ pub(super) fn spent(root: &Path, sha: &str) -> Result<String, String> {
     }
     let clone = karo_text::layout::Layout::of(root).map(|l| l.carry_tree());
     // no carry into the coordinator's tree will come for a fix-up whose batch has ended, so this one closes it
-    let common = git(
-        root,
-        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    )?
-    .1;
-    if let Some((id, batch)) = super::super::ended_fixup::of_commit(Path::new(common.trim()), sha) {
+    let common = karo_gate_land_base::common_dir(root)?;
+    if let Some((id, batch)) = super::super::ended_fixup::of_commit(&common, sha) {
         let parked = super::super::folded::park(root, sha, &batch);
         if !parked.is_empty() {
             return Ok(format!(

@@ -162,6 +162,7 @@
   ],
   "untested_by_design": [
     {"tests": "rust/guard/shared/text/src/layout/tests.rs::a_git_file_naming_a_missing_directory_is_answered_as_named", "why": "how a .git file is read, wherever its code stands"},
+    {"tests": "rust/guard/shared/text/src/layout/tests.rs::the_common_directory_and_the_top_are_said_only_where_the_files_settle_them", "why": "how a .git file is read, wherever its code stands"},
     {"tests": "rust/guard/shared/text/src/layout/tests.rs::a_test_binary_serves_no_checkout", "why": "which checkout a program serves, wherever its code stands"},
     {"tests": "rust/gate/crates/core/src/record.rs::a_thread_that_is_handed_the_repositories_reads_them", "why": "how a test's threads share a repository held in memory, wherever its code stands"},
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs::a_tool_that_cannot_start_refuses", "why": "that a row whose tool cannot start is red, wherever its code stands"},

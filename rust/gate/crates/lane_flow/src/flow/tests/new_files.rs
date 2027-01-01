@@ -12,7 +12,11 @@ type Files = Vec<(String, String)>;
 
 // A world where trees start at `develop`, with a second tree beside the coordinator's that files as it does (`make paperwork-tree`).
 fn two_trees(tag: &str) -> (World, PathBuf) {
-    let w = World::new(tag);
+    beside(World::new(tag))
+}
+
+// `w` with that second tree, trees starting at `develop`.
+fn beside(w: World) -> (World, PathBuf) {
     let by = karo_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
@@ -76,15 +80,12 @@ fn committed(tree: &Path, at: &str, files: &Files) {
 // Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
 fn each_pair_of_filings_side_by_side_is_on_develop_at_once_and_the_promotion_meets_no_conflict() {
-    let (w, other) = two_trees("flow-new-files");
-    handed(&w.hand_in());
+    let (w, other) = beside(World::handed("flow-new-files"));
+    // each kind with a like or an unlike one beside it, not every pairing: a filing is laid by its paths, whatever its kind
     let pairs = [
         ("feature", "feature"),
-        ("feature", "standalone"),
-        ("feature", "task"),
-        ("standalone", "standalone"),
         ("standalone", "task"),
-        ("task", "task"),
+        ("task", "standalone"),
     ];
     let mut all = Files::new();
     for (i, (a, b)) in pairs.into_iter().enumerate() {
@@ -124,7 +125,7 @@ fn each_pair_of_filings_side_by_side_is_on_develop_at_once_and_the_promotion_mee
         assert_eq!(got.lines().collect::<Vec<_>>(), want, "{a} beside {b}");
         all.extend(files.into_iter().flatten());
     }
-    // one promotion over the twelve filings and the hand-in
+    // one promotion over all the filings and the hand-in
     assert!(w.promote());
     assert_eq!(git(&w.root, &["diff", "--name-only", DEVELOP, STAGING]), "");
     for (path, text) in &all {

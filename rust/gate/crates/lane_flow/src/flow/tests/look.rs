@@ -5,7 +5,7 @@
 use karo_gate_core::ci::fixtures::{git, put};
 
 use super::again::{file, TASK};
-use super::{handed, World, DEVELOP, STAGING, WORK};
+use super::{World, DEVELOP, STAGING, WORK};
 
 const KEPT: &str = "docs/process/TASK_IS_ITS_OWN_FILE/measurements.jsonl";
 const ROW: &str =
@@ -24,7 +24,7 @@ fn on_staging(w: &World, path: &str, text: &str) {
 // Asserts TASK_IS_ITS_OWN_FILE.labels_looked_at.
 #[test]
 fn a_look_that_is_due_is_filed_onto_staging_once() {
-    let w = World::new("flow-look");
+    let w = World::handed("flow-look");
     let gate = w.root.parent().unwrap().join("gate.sh");
     karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
     karo_os::testkit::program("timeout", move |c, words| {
@@ -36,7 +36,6 @@ fn a_look_that_is_due_is_filed_onto_staging_once() {
     let kept = std::fs::read_to_string(&record).unwrap_or_default();
     let row = "[filing-look-every]\nstate = \"1\"\n";
     karo_os::testkit::knobs::write(&w.coordinator, &(kept + row));
-    handed(&w.hand_in());
     let base = w.tip(STAGING);
     let look = format!("{{\"command\":\"make filing-labels\",\"base\":\"{base}\"}}\n");
     on_staging(&w, KEPT, &look);

@@ -306,6 +306,21 @@ pub fn settled_git_dir(tree: &Path) -> Option<PathBuf> {
     dir.join("HEAD").exists().then_some(dir)
 }
 
+// The common directory of the tree whose top is `tree`, as `git rev-parse --path-format=absolute --git-common-dir` prints it, where the
+// files alone settle it ([`settled_git_dir`]). None is left to git and its words.
+#[must_use]
+pub fn settled_common_dir(tree: &Path) -> Option<PathBuf> {
+    settled_git_dir(tree).and_then(|_| common_dir(tree))
+}
+
+// The common directory and the top of `tree`, as `git rev-parse` prints them, where the files alone settle that it is a linked worktree's
+// top. A checkout whose `.git` is a directory is left to git, which refuses one whose settings it cannot read or that has no work tree.
+#[must_use]
+pub fn settled_places(tree: &Path) -> Option<(PathBuf, PathBuf)> {
+    named_by(&tree.join(".git"))?;
+    settled_common_dir(tree).zip(tree.canonicalize().ok())
+}
+
 // The git directory a worktree's `.git` FILE names (`gitdir:`), joined onto the file's directory; None where `dot` is no such file.
 fn named_by(dot: &Path) -> Option<PathBuf> {
     let text = std::fs::read_to_string(dot).ok()?;

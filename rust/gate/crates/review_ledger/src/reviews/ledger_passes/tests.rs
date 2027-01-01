@@ -571,3 +571,25 @@ fn a_path_resolves_as_pathlib_resolves_it() {
     assert_eq!(resolve(&d.join("a/..")), real);
     assert_eq!(resolve(Path::new("")), PathBuf::new());
 }
+
+// Catches git started at each ask for the pass log, whose directory the tree's own files name, and a wrong one read from them.
+#[test]
+fn a_linked_tree_s_pass_log_is_found_with_no_git() {
+    let dir = karo_os::tempdir::TempDir::new("ledger-linked-places");
+    let root = dir.path().canonicalize().unwrap();
+    let (common, tree) = (root.join("main/.git"), root.join("linked"));
+    let own = common.join("worktrees/linked");
+    for at in [&own, &tree] {
+        std::fs::create_dir_all(at).unwrap();
+    }
+    for at in [&common, &own] {
+        std::fs::write(at.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+    }
+    std::fs::write(own.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
+    let asked = || karo_os::spawn::SPAWNED.with(std::cell::Cell::get);
+    let before = asked();
+    let env = Env::in_tree(&tree, "/no/home");
+    assert_eq!(env.default_log(), common.join(super::LOG));
+    assert_eq!(asked(), before);
+}
