@@ -144,3 +144,4 @@ Ours, not the GM's words:
 
 - 2026-12-31, round 1: FAITHFUL, 4 mended (the bar named, faults not put to the GM, what the estimator is shown, each step's sum and total).
 - 2027-01-01, round 1 (the ruling of 10:29 AM ET): CHANGES REQUIRED, 5 items (one or two coverage runs; D6's bound; trials using every piece; shape.md's first answer; power cap a choice), applied.
+- 2027-01-01, round 2: FAITHFUL.
