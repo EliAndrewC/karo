@@ -42,7 +42,34 @@ case_a() { sleep 0.5; echo "ok    in a"; }; case_b() { echo "ok    in b"; echo "
 CASES=(case_a case_b); run_parts 2
 DEALT
 chmod +x "$H/said.sh" "$H/dealt.sh"
-for s in said dealt; do TMPDIR="$H/tmp" bash "$H/hookrun.sh" "$H/w" "$H/g" $s $s.sh sha; done
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# the runs that only wait, for their own sleep or to be stopped at their bound, go on side by side from here, each bound as long as it was:
+# one after another they were 16 s of this suite. Each has its own folder or name, and its own clock; its checks stand where they did.
+T9="$D/bound"; mkdir -p "$T9/w" "$T9/g" "$T9/tmp"
+cp "$(dirname "$P")/hookrun.sh" "$T9/"
+printf '#!/bin/sh\nsh -c '"'"'trap "" TERM; sleep 86401 & echo $! > "%s/grand.pid"; wait'"'"' &\necho $! > "%s/child.pid"\nwhile :; do sleep 86400; done\n' "$T9" "$T9" > "$T9/hang.sh"
+chmod +x "$T9/hang.sh"
+( s0=$SECONDS
+  HOOKS_SUITE_TIMEOUT_S=1 env -u HOOKS_SHIM TMPDIR="$T9/tmp" timeout -k 2 30 bash "$T9/hookrun.sh" --swept "$T9/w" "$T9/g" hang hang.sh sha
+  echo $((SECONDS - s0)) > "$T9/took" ) & hang=$!
+W7="$D/waits"; mkdir -p "$W7/w" "$W7/g" "$W7/tmp"; cp "$(dirname "$P")/hookrun.sh" "$W7/"
+suite7() { { echo '#!/usr/bin/env bash'; echo 'us() { echo "${EPOCHREALTIME/[.,]/}"; }; nap() { timeout "$1" tail -f /dev/null; }'; cat; } > "$W7/$1.sh"; chmod +x "$W7/$1.sh"; }
+run7() { HOOKS_SUITE_TIMEOUT_S=$2 env -u HOOKS_SHIM TMPDIR="$W7/tmp" timeout -k 2 60 bash "$W7/hookrun.sh" --swept "$W7/w" "$W7/g" "$1" "$1.sh" sha; }
+suite7 waits <<'EOS'
+echo "$(us) b9 (pid 1): cargo test some_cases" > "$KARO_SUITE_WAITS/$$-1"; nap 5; us >> "$KARO_SUITE_WAITS/$$-1"
+EOS
+suite7 hangs <<'EOS'
+echo "$(us) b9 (pid 1): cargo test some_cases" > "$KARO_SUITE_WAITS/$$-1"; nap 3; us >> "$KARO_SUITE_WAITS/$$-1"
+nap 600
+EOS
+suite7 gone <<'EOS'
+sh -c 'echo $$' > "$TMPDIR/pid"; echo "$(us) b9 (pid 1): cargo test" > "$KARO_SUITE_WAITS/$(cat "$TMPDIR/pid")-1"
+nap 600
+EOS
+seven=()
+for s in waits hangs gone; do ( s0=$SECONDS; run7 $s 2; echo $((SECONDS - s0)) > "$W7/$s.took" ) & seven+=($!); done
+two=()
+for s in said dealt; do TMPDIR="$H/tmp" bash "$H/hookrun.sh" "$H/w" "$H/g" $s $s.sh sha & two+=($!); done; wait "${two[@]}"
 check "a suite's slowest cases, three, the slowest first" '[ "$(head -n 2 "$H/w/said.cases" | cut -f2 | paste -sd,)" = "the slow one,the red one" ] && [ "$(wc -l < "$H/w/said.cases")" = 3 ]'
 check "a Rust run's first case is timed from the run's start" '! awk "\$1 >= 1.4 && /a::b/ { hit = 1 } END { exit !hit }" "$H/w/said.cases"'
 check "a suite dealt into parts times its own cases" '[ "$(cut -f2 "$H/w/dealt.cases" | paste -sd,)" = "case_a,case_b" ] && awk "NR == 1 { exit !(\$1 >= 0.5) }" "$H/w/dealt.cases"'
@@ -270,13 +297,7 @@ check "every suite on the roster passes" '[ "$code" = 0 ]'
 # feature 469 T09: A SUITE'S WALL TIME IS BOUNDED (HOOKS_SUITE_TIMEOUT_S). test-sync-with-main.sh hung 77 minutes in a fixture's git push
 # (2026-12-01, check-554) and held the correctness tier and main; a suite past the bound is failed by name, "timed out after N s", and
 # its whole process tree killed - here a fixture that sleeps forever, its child and grandchild too, the grandchild deaf to TERM
-T9="$D/bound"; mkdir -p "$T9/w" "$T9/g" "$T9/tmp"
-cp "$(dirname "$P")/hookrun.sh" "$T9/"
-printf '#!/bin/sh\nsh -c '"'"'trap "" TERM; sleep 86401 & echo $! > "%s/grand.pid"; wait'"'"' &\necho $! > "%s/child.pid"\nwhile :; do sleep 86400; done\n' "$T9" "$T9" > "$T9/hang.sh"
-chmod +x "$T9/hang.sh"
-s0=$SECONDS
-HOOKS_SUITE_TIMEOUT_S=1 env -u HOOKS_SHIM TMPDIR="$T9/tmp" timeout -k 2 30 bash "$T9/hookrun.sh" --swept "$T9/w" "$T9/g" hang hang.sh sha
-took=$((SECONDS - s0))
+wait "$hang"; took=$(cat "$T9/took")
 check "a hung suite is stopped at its bound, not held" '[ "$took" -lt 20 ]'
 check "a hung suite fails" '[ "$(cat "$T9/w/hang.rc" 2>/dev/null)" = FAIL ]'
 check "its log names the suite and the bound" 'grep -q "TIMEOUT: hang.sh timed out after 1 s" "$T9/w/hang.log" && grep -q "fix: " "$T9/w/hang.log"'
@@ -291,21 +312,7 @@ cp "$H/ok.sh" "$T9/ok.sh"; HOOKS_SUITE_TIMEOUT_S=30 env -u HOOKS_SHIM TMPDIR="$T
 check "a green suite under the bound stays green" '[ "$(cat "$T9/w/ok.rc")" = ok ] && ! grep -q TIMEOUT "$T9/w/ok.log"'
 # 527 T07: A WAIT FOR A COMPILER PLACE IS LEFT OUT OF THE BOUND. test-source-block-hooks.sh was killed at 1200 s on 2026-12-24 having only
 # stood in line for a token. Each fixture writes its waits as scripts/hooks/lib/build-slot.sh does: `<start> <build>`, then `<end>`
-W7="$D/waits"; mkdir -p "$W7/w" "$W7/g" "$W7/tmp"; cp "$(dirname "$P")/hookrun.sh" "$W7/"
-suite7() { { echo '#!/usr/bin/env bash'; echo 'us() { echo "${EPOCHREALTIME/[.,]/}"; }; nap() { timeout "$1" tail -f /dev/null; }'; cat; } > "$W7/$1.sh"; chmod +x "$W7/$1.sh"; }
-run7() { HOOKS_SUITE_TIMEOUT_S=$2 env -u HOOKS_SHIM TMPDIR="$W7/tmp" timeout -k 2 60 bash "$W7/hookrun.sh" --swept "$W7/w" "$W7/g" "$1" "$1.sh" sha; }
-suite7 waits <<'EOS'
-echo "$(us) b9 (pid 1): cargo test some_cases" > "$KARO_SUITE_WAITS/$$-1"; nap 5; us >> "$KARO_SUITE_WAITS/$$-1"
-EOS
-suite7 hangs <<'EOS'
-echo "$(us) b9 (pid 1): cargo test some_cases" > "$KARO_SUITE_WAITS/$$-1"; nap 3; us >> "$KARO_SUITE_WAITS/$$-1"
-nap 600
-EOS
-suite7 gone <<'EOS'
-sh -c 'echo $$' > "$TMPDIR/pid"; echo "$(us) b9 (pid 1): cargo test" > "$KARO_SUITE_WAITS/$(cat "$TMPDIR/pid")-1"
-nap 600
-EOS
-run7 waits 2; s0=$SECONDS; run7 hangs 2; took=$((SECONDS - s0)); s1=$SECONDS; run7 gone 2; took1=$((SECONDS - s1))
+wait "${seven[@]}"; took=$(cat "$W7/hangs.took"); took1=$(cat "$W7/gone.took")
 check "a suite that only waits for a compiler place past its bound is not killed" '[ "$(cat "$W7/w/waits.rc")" = ok ] && ! grep -q TIMEOUT "$W7/w/waits.log"'
 check "one that hangs after its wait is killed, once it has had its bound beside the wait" '[ "$(cat "$W7/w/hangs.rc")" = FAIL ] && [ "$took" -ge 5 ] && [ "$took" -lt 40 ]'
 check "...and the line names the wait left out and the build that waited" 'grep -qE "timed out after 2 s .*, [3-9] s of waiting for a compiler place not counted: b9 .pid 1.: cargo test some_cases; its" "$W7/w/hangs.log"'

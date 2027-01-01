@@ -20,6 +20,7 @@ cleanup() { local p; p=$(cat "$T/stall/pid" 2>/dev/null); [ -n "$p" ] && kill "$
 trap cleanup EXIT
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 source "$HERE/makefile.sh"  # names_in_tests
+source "$HERE/seen.sh"  # guard_named
 # PROCESS: GUARD_MESSAGE_TERSE.review_owed
 # this suite reads the log and not the words: a guard's wordings are reviewed as its own suite renders them (GUARD_MESSAGE_TERSE.review_owed),
 # so what these payloads render goes to a corpus of this run's own and never to the store `make guard-messages` judges
@@ -41,6 +42,8 @@ fires() {
   done
   # a guard that develop's kept one does not have yet, in promotion's check tree, which compiles none: no case of it ran (S3116)
   # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+  # asked of the launcher, which alone says so, where the guard was started itself: for those words and no entry of it
+  [ -z "${KARO_SHIM_PROGRAM:-}" ] || OUT=$(cd "$AT" && env -u KARO_SHIM_PROGRAM GUARD_LOG_DIR="$T/launched" "$@" "$HERE/$g.sh" "$mode" <<< "$payload" 2>&1)
   case $OUT in "karo-guard.sh: not run in promotion: '--only $g "*) echo "$OUT"; return ;; esac
   FAIL=$((FAIL+1))
   printf 'FAIL  %s: wanted an entry (%s, %s); its log holds: %s\n      it said: %.400s\n' "$g" "$event" "$rule" \
@@ -68,6 +71,7 @@ AT=$R
 echo "1. calls judged by their words alone"
 fires no-poll-hooks blocked busy-wait-loop pretool "$(bash_in 'while :; do sleep 5; done')"
 entry_holds "a session whose tree does not resolve is logged by its id" '.session_name == "t"'
+HOOK="$HERE/no-poll-hooks.sh" guard_named  # one program holds every guard
 fires no-poll-hooks blocked disguised-sleep pretool "$(bash_in 'command sleep 30')"
 fires no-poll-hooks escaped poll-ok pretool "$(bash_in 'make done  # POLL_OK: an external port')"
 fires no-poll-hooks rewrote escaped-self-match pretool "$(bash_in 'POLL_OK="waits on a detached daemon"; until ! pgrep -f "cherryd --serve" >/dev/null; do sleep 5; done')"

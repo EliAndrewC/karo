@@ -184,19 +184,8 @@ echo "5. the detached-run wait, and nothing wider (feature 165)"
 # Asserts NO_POLLING.periodic_reports.
 bgcheck "a backgrounded watch on a log file" ok "until grep -q 'gate green' /tmp/gate.log; do sleep 10; done" 1
 bgcheck "a backgrounded file test" ok "until [ -s /tmp/gate.log ]; do sleep 5; done" 1
-# GUARD_EDIT_OK: feature 212 - the qualifier reads the permitted shape the way the record writes it
-# (a `|` inside the quoted regex, a `$S/` path, a `2>/dev/null`, `[ -s f ] && grep`): seven of the
-# eight real backgrounded waits in the record were refused by the raw reading. The boundary is the
-# GM's from feature 165, unchanged - a substitution inside quotes, an output file, a network or a
-# process wait all still fail it, and the every-part rule is TIGHTER than the whole-condition search.
-bgcheck "the corpus shape: a | inside the quoted regex" ok 'until grep -qE "gate green|GATE FAILED|EXIT=" /tmp/161-done2.log; do sleep 5; done; tail -3 /tmp/161-done2.log' 1
-bgcheck "the corpus shape: a variable in front of the path" ok 'until grep -qE "[0-9]+ (passed|failed|error)" $S/test-full.log; do sleep 5; done' 1
-bgcheck "the corpus shape: stderr discarded" ok 'until grep -q DONE-BASELINE /tmp/x/baseline.log 2>/dev/null; do sleep 10; done; echo BASELINE-COMPLETE' 1
-bgcheck "the corpus shape: a file test AND a grep" ok 'until [ -s /tmp/t/b.output ] && grep -qE "^real|passed|failed" /tmp/t/b.output; do sleep 5; done' 1
-bgcheck "a quoted path is still a path" ok 'until grep -q "gate green" "$S/gate.log"; do sleep 10; done' 1
-bgcheck "a substitution INSIDE quotes still disqualifies" blocked 'until grep -q "$(curl -s https://h/x)" /tmp/f; do sleep 5; done' 1
-bgcheck "a file test AND a network call (every part must qualify)" blocked 'until [ -f x ] && curl -sf https://h; do sleep 5; done' 1
-bgcheck "a backtick in the condition" blocked 'until grep -q x `cat f`; do sleep 5; done' 1
+# the shapes of a condition that watches a file, and those that watch more: `the_permitted_wait_watches_a_file_and_nothing_else`
+# (rust/guard/shared/base/src/wait/tests.rs; the boundary is the GM's from feature 165)
 # GUARD_EDIT_OK: feature 212 - THE FOREGROUND FORM IS BACKGROUNDED, NOT REFUSED (GM 2026-09-07): the
 # permitted shape is this command with run_in_background set, so the hook sets it and says so.
 backgrounded "the SAME watch in the foreground is backgrounded and told" "until grep -q 'gate green' /tmp/gate.log; do sleep 10; done"
@@ -205,10 +194,6 @@ backgrounded "the file-test form, foreground" 'while [ ! -f /tmp/done ]; do slee
 bgcheck "a foreground NETWORK wait is still refused" blocked "until curl -sf https://host/x; do sleep 5; done" 0
 bgcheck "a foreground PROCESS wait is still refused" blocked "until pgrep -f '[m]ake done'; do sleep 5; done" 0
 bgcheck "a backgrounded NETWORK wait" blocked "until curl -sf https://host/x; do sleep 5; done" 1
-bgcheck "...even with an output redirect (a redirect is not a file read)" blocked "until curl -sf https://host/x > /tmp/out; do sleep 5; done" 1
-bgcheck "a backgrounded PROCESS check through a pipe" blocked "until ps aux | grep -q make; do sleep 5; done" 1  # pipe-ok: a guard's payload, never run here
-bgcheck "a command substitution in the condition" blocked "until [ -n \"\$(pgrep -f make)\" ]; do sleep 5; done" 1
-bgcheck "an output redirect on an otherwise real file watch" blocked "until grep -q x /tmp/a.log >/dev/null; do sleep 5; done" 1
 bgcheck "a disguised bare sleep, backgrounded" blocked "command sleep 30" 1
 
 }
@@ -460,7 +445,7 @@ pkill -P "$WA_R3" 2>/dev/null; pkill -P "$WA_R4" 2>/dev/null; kill "$WA_R3" "$WA
 # the helper asks its own tree's wrapper by a clean path (451 T61): called as `lib/../karo-guard.sh`, the wrapper took `..` for its
 # tree's name, built into ~/.cache once and never rebuilt, and every answer came from that stale binary - the two alive cases above
 # passed on it while the walk's source had changed
-WA_CALL=$(bash -x "$HERE/../../scripts/hooks/lib/writer-alive.sh" "$WA_DIR/quiet.log" 2>&1 >/dev/null | grep -- '--finished-run alive' | head -1)
+WA_CALL=$(env -u BASH_XTRACEFD bash -x "$HERE/../../scripts/hooks/lib/writer-alive.sh" "$WA_DIR/quiet.log" 2>&1 >/dev/null | grep -- '--finished-run alive' | head -1)
 case "$WA_CALL" in
   *karo-guard.sh*) case "$WA_CALL" in */../*|*/./*) echo "  FAIL    the helper asks the wrapper by a clean path (got: $WA_CALL)"; FAIL=$((FAIL+1)) ;;
                     *) echo "  ok      the helper asks the wrapper by a clean path"; PASS=$((PASS+1)) ;; esac ;;
@@ -597,6 +582,9 @@ CASES=(case_1 case_2 case_2b case_5 case_3 case_4 case_4b case_4c case_6 case_7 
 declare -A WEIGHT=()
 # shellcheck source=/dev/null
 source "$HERE/parts.sh"
+# one start of the launcher, before the parts, which then ask the guard itself
+check "a busy-wait, by the launcher" blocked 'while ! nc -z localhost 8080; do sleep 2; done'
+guard_named
 run_parts ${NOPOLL_PARTS:-6}
 
 echo

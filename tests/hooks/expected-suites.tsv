@@ -302,7 +302,6 @@ main-tree-hooks	32	decision 2	copy 1, git 2, launcher 1	Whether a shell write th
 main-tree-hooks	29	decision 1	-	Which writes are refused and with what cause: ones naming the main checkout, ones with no resolvable or existing tree, unrewritable shapes and an escape with no reason, while reads and edits of the tree or session records pass.
 main-tree-hooks	31	decision 1	-	Whether correct work is left alone: reads of the main checkout, commits in a tree and writes that land outside the main checkout must be allowed, and a writing script standing there rewritten.
 main-tree-hooks	7	decision 1	-	Whether a mention of the forbidden pattern passes and a reasoned escape is allowed without rewriting.
-main-tree-hooks	173	decision 1	-	What verdict each recorded command, replayed from its recorded directory, gets: each must match its expected one, with none refused.
 main-tree-hooks	8	decision 1	-	Whether the guard's log holds an entry for each kind of verdict, with the session, tree, tool, command and verdict.
 make-only-hooks	28	decision 1	launcher 1	Whether commands that bypass make or its controls (bare tools, override variables, a foreign makefile, a variable set twice) are refused, and their compliant or look-alike forms pass.
 make-only-hooks	24	decision 1	-	Whether ordinary commands and mentions pass, while running a project binary directly is refused with the make target to use.
@@ -395,12 +394,6 @@ project-tools	9	launcher 1, shell 0.5, git 0.5	copy 1	Whether it is rebuilt only
 project-tools	12	launcher 1.5, shell 1, git 0.5	copy 1	Whether a failed, overtaken or cut-off build leaves the last good program and is reported and retried when due, no mixed build is kept, and a project's guards are built first.
 project-tools	16	launcher 1, shell 0.5, git 1	copy 1, git 2	Whether a builder's tree that edited a program is served its own build while other trees, hooks and runners get develop's.
 project-tools	16	launcher 1, shell 0.5, git 1	copy 1, git 2	Whether a project's drawing engines are built from the asking tree's code, shared by trees of the same code and rebuilt only when what they are built from moves, with checks and hook queries not waiting on a build.
-readme-hooks	22	decision 1	launcher 1, copy 1	Whether a file-writing tool call or a shell command that writes, moves, removes or restores a README, under any capitalization or extension, is refused.
-readme-hooks	9	decision 1	-	Whether reading, searching, logging, unstaging or a dry-run removal of a README, and writing a file that is not one, are let through.
-readme-hooks	6	decision 1	-	Whether the refusal of a README write says where the knowledge belongs and how the GM's delegation is given, and whether only an escape given with a reason on the command itself permits the write.
-readme-hooks	27	decision 1	-	Whether a shell command or file tool is refused or let through according to the README it would actually write inside the project's tree, not one it only mentions, copies from or writes outside the tree, including paths built from variables or program text.
-readme-hooks	33	decision 1, git 0.5	copy 3, git 4	Whether a README write is refused in every worktree, clone or copy of the project, including one that the command itself makes or that a stash, patch or merge would bring, and let through in unrelated repositories and plain directories.
-readme-hooks	4	decision 2, git 2	copy 1	Whether a README whose name a script builds is reported, by name, after the command has run in a repository where it changes files, while a script writing another file passes.
 repo-safety-hooks	12	decision 1	launcher 1	Whether every spelling of a force or mirror push, including one behind a variable assignment or from another tree layout, is refused.
 repo-safety-hooks	9	decision 1	-	Whether commands that rewrite history (rebase, rebasing pull, squash merge, amend) are refused.
 repo-safety-hooks	6	decision 1	-	Whether git commands that would write to the GM's repository are refused.

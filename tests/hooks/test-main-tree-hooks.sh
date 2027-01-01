@@ -2,18 +2,19 @@
 # test-main-tree-hooks.sh - prove main-tree-hooks.sh MOVES a write that would land in the mirror to the
 # session's tree, REFUSES one that names the mirror, and leaves everything else alone.
 # (GUARD_EDIT_OK: feature 204 - the verdict changed shape; the 2026-08-30 incidents are rewrites now, and
-# the suite replays the 173-command corpus the rework was measured on.)
+# the 173-command corpus the rework was measured on is replayed in Rust, by main_tree_hooks/tests.rs, since 535 T12.)
 #
 # THREE DIRECTIONS. (1) The rewrites: every shape feature 169/170 refused because the write would have
 # landed in main THROUGH THE SHELL - both real incidents, a write while standing in main, a cd deeper
 # into main - is rewritten into the tree and the rewritten command is itself clean. (2) The refusals
 # that remain: a write that NAMES main, an unresolvable or missing tree, a shape that cannot be
-# rebuilt. (3) The correct work the old guard refused: the corpus, replayed, with ZERO refusals.
+# rebuilt. (3) The correct work the old guard refused, a shape or two of each kind.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # feature 449 T010: the guard is Rust - the link `main-tree-hooks.sh` beside this suite runs `karo-guard --only main-tree-hooks`
 HOOK="$HERE/main-tree-hooks.sh"
 source "$HERE/makefile.sh"  # names_in_tests
+source "$HERE/seen.sh"  # guard_named
 PASS=0; FAIL=0
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -66,6 +67,7 @@ says "  ...and the context says the command cd'd into the mirror" "cd'd into $MA
 run "$WORKER" "cd $MAIN; echo x > specs/163/request.md"
 check "the 163 incident: cd into the mirror, then a redirect into a file -> rewritten" 0 "$RC"
 rewritten "  ...the cd now names the tree, the rest untouched" "cd $WORKER; echo x > specs/163/request.md"
+guard_named
 run "$WORKER" "cd $MAIN && sed -i 's/a/b/' f";       check "cd into the mirror, then sed -i -> rewritten" 0 "$RC"
 run "$WORKER" "cd $MAIN && make done";               check "cd into the mirror, then make -> rewritten" 0 "$RC"
 rewritten "  ...to make in the tree" "cd $WORKER && make done"
@@ -201,33 +203,8 @@ check "a real escape -> allowed, and NOT rewritten (the session said what it mea
 run "$MAIN" "git commit -am x  # MAIN_TREE_OK: render-sync by hand"
 check "standing in the mirror, escaped WITH a reason -> allowed" 0 "$RC"; untouched "  ...untouched"
 
-echo "--- 5. THE CORPUS: every command the old guard refused, replayed with its recorded cwd ---"
+echo "--- 5. it records, with a rule slug and the fields an audit needs (features 168 and 204) ---"
 # --- section 5
-# Asserts SESSION_WRITES_IN_OWN_TREE.corpus_replayed.
-# /karo in the recorded cwd and commands becomes the fake mirror; session "t" resolves to the
-# coordinator's tree (the registry's). The expected split is stated in the fixture and asserted exactly - a change in the
-# judge that moves a single command between allow and rewrite fails here and says which.
-# the rows side by side (feature 383 amendment 4, plan D28): each is one call of the hook on its own payload, sharing nothing but the fixture it only reads, and a wrong one is still reported in row order
-RD="$T/replay"; mkdir -p "$RD"; FX="$HERE/fixtures/main-tree-refusals-2026-09.json"
-# /karo as a path ROOT only: `map-data/x.py` and the recorded commands' old skill path are relative paths that merely CONTAIN it
-jq -c --arg main "$MAIN" --arg t "$T" 'def swap: gsub("(?<![\\w./-])/karo(?=/|[\\s\"\\x27;&|):]|$)"; $main);
-  .rows[] | {want: .verdict, ts: .ts, cwd: (.cwd | swap), cmd: (.command | swap)} | . + {payload: ({"session_id": "t", "cwd": .cwd, "tool_name": "Bash", "transcript_path": ($t + "/none.jsonl"), "tool_input": {"command": .cmd}} | tojson)}' "$FX" > "$RD/rows"
-jq -r .cwd "$RD/rows" | sort -u | while IFS= read -r d; do mkdir -p "$d"; done  # the recorded cwd must EXIST: the resolver derives the mirror from it through git
-judge_row() { local row out rc v; row=$(sed -n "$1p" "$RD/rows"); out=$(cd "$MAIN" && jq -r .payload <<<"$row" | "$HOOK" pretool 2>/dev/null); rc=$?
-  case "$rc" in 2) v=refused ;; 0) case "$out" in *updatedInput*) v=rewrote ;; *) v=allowed ;; esac ;; *) v=rc$rc ;; esac; printf '%s\n' "$v" > "$RD/$1.v"; }
-export -f judge_row; export RD HOOK MAIN
-ROWS=$(wc -l < "$RD/rows"); seq 1 "$ROWS" | xargs -P8 -I{} bash -c 'judge_row {}'
-for n in $(seq 1 "$ROWS"); do cat "$RD/$n.v"; done > "$RD/verdicts"
-GOT=$(jq -Rsc 'split("\n") | map(select(length > 0)) | group_by(.) | map({(.[0]): length}) | add' "$RD/verdicts"); WANT=$(jq -c .expected "$FX")
-WRONG=$(paste "$RD/verdicts" <(jq -r '[.want, .ts, (.cmd | .[0:100] | tojson)] | @tsv' "$RD/rows") | awk -F'\t' '$1 != $2 { print "row " (NR - 1) " (" $3 "): expected " $2 ", got " $1 ": " $4 }')
-if [ -z "$WRONG" ] && jq -ne --argjson g "$GOT" --argjson w "$WANT" '$g == $w and (($g.refused // 0) == 0)' >/dev/null; then
-  printf 'ok    the corpus: %s commands -> %s (expected %s)\n' "$ROWS" "$GOT" "$WANT"; PASS=$((PASS+1))
-else
-  printf 'FAIL  the corpus: %s commands -> %s (expected %s)\n' "$ROWS" "$GOT" "$WANT"; printf '%s\n' "$WRONG" | head -8 | sed 's/^/      /'; FAIL=$((FAIL+1))
-fi
-
-echo "--- 6. it records, with a rule slug and the fields an audit needs (features 168 and 204) ---"
-# --- section 6
 # Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
 # the entry inspected is the one section 2's FIRST refusal wrote (git -C the mirror, from the coordinator's tree): section 2 writes three named-main entries and the glob's order is the filesystem's (feature 211)
 rules=$(jq -rs --arg w "$WORKER" '(map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")), (map(select(.rule == "named-main" and ((.command // "") | startswith("git -C ")))) | .[0] | "FIELDS \(.session) \(.session_name) \(if .cwd == $w then "True" else "False" end) \(.tool) \(if (.command | length) > 0 then "True" else "False" end) \(.context.verdict)")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)

@@ -206,6 +206,39 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     }
 }
 
+// Every command the old guard refused between 2026-08 and 09, replayed with its recorded cwd: none may be refused, and the split between
+// allowed and rewritten is the fixture's, row by row - a change in the judge that moves one command says which. `/karo` becomes the
+// mirror only where it opens a path: `map-data/karo` and the like are relative paths that merely contain it.
+// Asserts SESSION_WRITES_IN_OWN_TREE.corpus_replayed.
+#[test]
+fn every_command_the_old_guard_refused_is_allowed_or_moved() {
+    let (m, _c) = tree("corpus");
+    let kept =
+        include_str!("../../../../../../tests/hooks/fixtures/main-tree-refusals-2026-09.json");
+    let v: serde_json::Value = serde_json::from_str(kept).unwrap();
+    let root = fancy_regex::Regex::new(r#"(?<![\w./-])/karo(?=/|[\s"';&|):]|$)"#).unwrap();
+    let ms = m.to_string_lossy().into_owned();
+    let swap = |s: &serde_json::Value| {
+        root.replace_all(s.as_str().unwrap(), ms.as_str())
+            .into_owned()
+    };
+    let (mut wrong, mut moved) = (Vec::new(), 0);
+    let rows = v["rows"].as_array().unwrap();
+    for (n, row) in rows.iter().enumerate() {
+        let at = std::path::PathBuf::from(swap(&row["cwd"]));
+        std::fs::create_dir_all(&at).unwrap();
+        let got = match &run(&swap(&row["command"]), &at, &m, "t")[..] {
+            [] => "allowed",
+            [Answer::Rewrite(_), ..] => "rewrote",
+            _ => "refused",
+        };
+        moved += usize::from(got == "rewrote");
+        wrong.extend((row["verdict"] != got).then(|| format!("row {n} ({}): {got}", row["ts"])));
+    }
+    assert_eq!(wrong, Vec::<String>::new());
+    assert_eq!((rows.len(), moved), (173, 9));
+}
+
 // The mirror is the main checkout the layout resolver names, never the tree the hook stands in, whose `.git` is a file. A write
 // standing in a builder's tree runs as typed; naming the mirror from there is still refused.
 // Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.

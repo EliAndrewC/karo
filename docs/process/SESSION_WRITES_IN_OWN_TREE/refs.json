@@ -150,10 +150,6 @@
       "name": ".settings/project/projects.toml"
     },
     {
-      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/CLAUDE.md",
-      "name": "tests/hooks/test-main-tree-hooks.sh"
-    },
-    {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "docs/process/process-format.md"
     },
@@ -541,6 +537,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.corpus_replayed"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.escape_reasoned"
     },
     {
@@ -566,10 +566,6 @@
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.write_moved"
-    },
-    {
-      "file": "tests/hooks/test-main-tree-hooks.sh",
-      "rule": "SESSION_WRITES_IN_OWN_TREE.corpus_replayed"
     },
     {
       "file": "tests/hooks/test-main-tree-hooks.sh",

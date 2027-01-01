@@ -1,0 +1,3 @@
+# F535.T12: one test that took over the 173 starts of a shell suite. Milliseconds: one run, 2027-01-01, load 6
+test	status	ms	why, or checked by
+tree_rules guards::main_tree_hooks::tests::every_command_the_old_guard_refused_is_allowed_or_moved	kept	258	173 recorded commands judged, 1.5 ms each, over one layout of trees; in the shell they were 173 starts of the guard

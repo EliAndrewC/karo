@@ -42,9 +42,9 @@ check blocked "/w/Makefile"  # not this tree's: in a builder's it is asked at th
 check blocked "$ROOT/scripts/hooks/gate-hooks.sh"
 check blocked "$ROOT/scripts/hooks/make-only-hooks.sh"
 check blocked "$ROOT/scripts/hooks/guard-file-hooks.sh"
+guard_named
 check blocked "$ROOT/.claude/settings.json"
 check blocked "$ROOT/.claude/settings.json" "x" "Write"
-check blocked "$ROOT/.settings/switches.toml"
 check blocked "$ROOT/.settings/switches.toml"
 check blocked "$ROOT/.settings/switches.toml" "x" "Write"
 # the work budgets, by the name every project's are held by (S2975); a table that a project's names place elsewhere: guard_files/tests.rs
@@ -118,14 +118,8 @@ hazard() { # label, expected, new_string (Edit)
   else echo "  FAIL    $1 (expected $2, rc=$rc)"; sed 's/^/          /' "$HOOK_ERR" | head -3; FAIL=$((FAIL+1)); fi
 }
 hazard "the 207 shape: a backtick in a : \"...\" comment, WITH the marker" blocked "${TAB}: \"GUARD_EDIT_OK: feature 207 - \`make test-full\` is the gate's test phase\" ; \\"
-hazard "an @-prefixed comment with a backtick" blocked "${TAB}@: \"see \`make help\`\""
-hazard "a \$\$( substitution in the comment" blocked "${TAB}: \"GUARD_EDIT_OK: the key is \$\$(git rev-parse HEAD) here\""
 hazard "the same comment without backticks passes" ok "${TAB}: \"GUARD_EDIT_OK: feature 207 - make test-full is the gate's test phase\" ; \\"
-hazard "an escaped backtick passes" ok "${TAB}: \"GUARD_EDIT_OK: the target is \\\`make done\\\`\""
-hazard "the Makefile's own escaped \\\$\$(MAKE) mention passes" ok "${TAB}: \"GUARD_EDIT_OK: make runs \\\$\$(MAKE) sub-invocations even under -n\" ; \\"
-hazard "a single-quoted comment cannot substitute" ok "${TAB}: 'GUARD_EDIT_OK: \`make done\` in single quotes is inert'"
-hazard "a backtick in a make COMMENT line (#) is not a recipe" ok "# GUARD_EDIT_OK: \`make done\` is fine in a hash comment"
-hazard "a backtick in a recipe COMMAND is the session's business" ok "${TAB}@echo \"GUARD_EDIT_OK: \$\$(date) runs on purpose\""
+# the other shapes, refused and safe: a Rust test, `the_recipe_detector_fires_on_each_hazard_and_passes_each_safe_form`
 RC=$(ev "$ROOT/other/Makefile" "${TAB}: \"a \`backtick\` comment\"" Write | "$HOOK" pretool >/dev/null 2>&1; echo $?)
 [ "$RC" -ne 0 ] && { echo "  ok      any Makefile, by Write too"; PASS=$((PASS+1)); } || { echo "  FAIL    a Write to another Makefile was not checked"; FAIL=$((FAIL+1)); }
 run "$ROOT/Makefile" "${TAB}: \"\`x\`\"" Edit >/dev/null

@@ -60,6 +60,20 @@ fn the_permitted_wait_watches_a_file_and_nothing_else() {
     assert!(!file_watching_loop(
         "until ! pgrep -f x >/dev/null; do sleep 1; done"
     ));
+    // a quoted path is a path; every part of the condition has to watch a file, and a substitution counts inside quotes too
+    assert!(file_watching_loop(
+        "until grep -q 'gate green' \"$S/gate.log\"; do sleep 10; done"
+    ));
+    for more in [
+        "until grep -q \"$(curl -s https://h/x)\" /tmp/f; do sleep 5; done",
+        "until [ -f x ] && curl -sf https://h; do sleep 5; done",
+        "until grep -q x `cat f`; do sleep 5; done",
+        "until curl -sf https://host/x > /tmp/out; do sleep 5; done",
+        "until ps aux | grep -q make; do sleep 5; done",
+        "until [ -n \"$(pgrep -f make)\" ]; do sleep 5; done",
+    ] {
+        assert!(!file_watching_loop(more), "{more}");
+    }
     assert!(!file_watching_loop("echo no loop"));
     assert!(file_watching_wait(
         &json!({"run_in_background": true, "command": "until grep -q x /tmp/a.log; do sleep 1; done"})

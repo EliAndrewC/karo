@@ -10,6 +10,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 HOOK="$(cd "$(dirname "$0")" && pwd)/coordinator-hooks.sh"
+source "$(dirname "$HOOK")/seen.sh"  # guard_named
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 W=$(cd "$W" && pwd -P)
 export GUARD_LOG_DIR="$W/log" KARO_PERMIT_NOW=1000
@@ -35,6 +36,7 @@ echo "1. COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes THE MAIN SESSION'S W
 check "Edit of spec.md"                  blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'subagent_type: "spec-cycle", run_in_background: true, prompt: "TREE='
 check "Edit of plan.md"                  blocked "$(edit_ev "$C/specs/open/features/461-lane/plan.md")" 'BLOCKED: specs/open/features/461-lane/plan.md'
 check "Write of a new feature's spec.md" blocked "$(edit_ev "$C/specs/open/features/463-new/spec.md" Write)" 'FEATURE=463'
+guard_named
 check "the Edit refusal names the permit" blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why: 2+ words, 8+ characters>" true'
 check "sed -i on plan.md"                blocked "$(bash_ev "sed -i 's/a/b/' specs/open/features/461-lane/plan.md")" 'before the command'
 check "a heredoc append to spec.md"      blocked "$(bash_ev $'cat >> specs/open/features/461-lane/spec.md <<\'EOF\'\n## Amendment\nEOF')" 'spec-cycle'
@@ -57,9 +59,6 @@ echo "3. COORDINATOR_ONLY_ORCHESTRATES.carries make carry IN THE CLONE"
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.carries.
 check "make carry"                       blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" 'CARRY_HERE_OK="<why: 2+ words, 8+ characters>" make carry'
 check "make -C <clone> carry from a tree" blocked "$(bash_ev "make -C $C carry FROM=/x" "$T")" 'BLOCKED: make carry'
-check "make carry in a pool tree"        ok "$(bash_ev "cd $T && make carry FROM=/x")"
-check "a mention of carry"               ok "$(bash_ev 'grep -n carry Makefile')"
-check "make builder-done"                ok "$(bash_ev 'make builder-done T=T1 F=461 MSG="carry it"')"
 
 echo
 echo "4. NEVER REFUSED"
@@ -112,9 +111,6 @@ echo
 echo "5. A SUBAGENT'S EVERY CALL PASSES"
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 check "a builder's Edit under rust/"     ok "$(edit_ev "$C/rust/guard/src/lib.rs" Edit a5dd43c87068bca07)"
-check "an agent's Edit of spec.md"       ok "$(edit_ev "$C/specs/open/features/461-lane/spec.md" Edit a5dd43c87068bca07)"
-check "an agent's sed on plan.md"        ok "$(bash_ev "sed -i 's/a/b/' specs/open/features/461-lane/plan.md" "$C" a5dd43c87068bca07)"
-check "an agent's make carry"            ok "$(bash_ev 'make carry FROM=/x' "$C" a5dd43c87068bca07)"
 
 echo
 echo "6. THE ESCAPES: a reason of two words passes and is recorded, a bare token is refused"
@@ -165,10 +161,10 @@ echo "8. LIVE IN THE FULL CHAIN: every guard of the dispatcher on the same call 
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.code_writes.
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.edit_permit.
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes.
-CHAIN="$(dirname "$HOOK")/../../scripts/hooks/karo-guard.sh"
+CHAIN=("$(dirname "$HOOK")/../../scripts/hooks/karo-guard.sh")
 PERMIT="$C/.git/karo-coordinator-permit.json"
 chain() { # label expected payload [words the refusal holds]
-  local rc; printf '%s' "$3" | "$CHAIN" PreToolUse >/dev/null 2>"$ERR"; rc=$?
+  local rc; printf '%s' "$3" | "${CHAIN[@]}" PreToolUse >/dev/null 2>"$ERR"; rc=$?
   if [ "$2" = ok ] && [ "$rc" -eq 0 ] && ! grep -qF BLOCKED "$ERR"; then echo "  ok      $1"; PASS=$((PASS+1))
   elif [ "$2" = blocked ] && [ "$rc" -eq 2 ] && grep -qF -- "$4" "$ERR"; then echo "  ok      $1"; PASS=$((PASS+1))
   else echo "  FAIL    $1 (expected $2${4:+ naming '$4'}, rc=$rc): $(head -c 300 "$ERR")"; FAIL=$((FAIL+1)); fi
@@ -176,6 +172,8 @@ chain() { # label expected payload [words the refusal holds]
 : > "$PERMIT"
 chain "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes an Edit of spec.md"             blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'BLOCKED: specs/open/features/461-lane/spec.md - a spec or plan is drafted by an agent'
 chain "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes a heredoc append to plan.md"    blocked "$(bash_ev $'cat >> specs/open/features/461-lane/plan.md <<\'EOF\'\n### D99\nEOF')" 'BLOCKED: specs/open/features/461-lane/plan.md'
+# two starts of the launcher, and the program it runs from here on (`guard_named` in seen.sh)
+[ -z "${KARO_SHIM_PROGRAM:-}" ] || CHAIN=(env KARO_GUARD_TREE="$(cd "$(dirname "$HOOK")/../.." && pwd)" "$KARO_SHIM_PROGRAM")
 chain "COORDINATOR_ONLY_ORCHESTRATES.code_writes an Edit under scripts/"         blocked "$(edit_ev "$C/scripts/x.sh")" "BLOCKED: scripts/x.sh - the coordinating session's own code changes go to a builder"
 chain "COORDINATOR_ONLY_ORCHESTRATES.code_writes sed -i under scripts/"          blocked "$(bash_ev "sed -i 's/a/b/' scripts/x.sh")" 'BLOCKED: scripts/x.sh'
 chain "COORDINATOR_ONLY_ORCHESTRATES.other_writes a Write of a docs/process/audits entry" blocked "$(edit_ev "$C/docs/process/audits/x.md" Write)" 'BLOCKED: docs/process/audits/x.md - a whole-file Write'

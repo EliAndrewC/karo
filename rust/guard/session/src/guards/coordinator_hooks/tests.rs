@@ -227,6 +227,18 @@ fn a_subagent_a_session_with_no_clone_and_a_clone_with_no_pool_pass() {
     let mut carry = event("Bash", &json!({"command": "make carry FROM=/x"}), &clone);
     carry.input["agent_id"] = json!("a5dd43c87068bca07");
     assert!(ask(&carry, &clone, 0.0).is_empty());
+    let plan = "specs/open/features/461-lane/plan.md";
+    let mut spec = event("Edit", &json!({"file_path": clone.join(plan)}), &clone);
+    let mut sed = event(
+        "Bash",
+        &json!({"command": format!("sed -i 's/a/b/' {plan}")}),
+        &clone,
+    );
+    for call in [&mut spec, &mut sed] {
+        assert!(refused(&ask(call, &clone, 0.0), "BLOCKED"));
+        call.input["agent_id"] = json!("a5dd43c87068bca07");
+        assert!(ask(call, &clone, 0.0).is_empty());
+    }
     let main = event("Edit", &input, &clone);
     assert!(judge(&main, &Session::from_input(&main.input), None, 0.0).is_empty());
     assert!(refused(&ask(&main, &clone, 0.0), "BLOCKED"));

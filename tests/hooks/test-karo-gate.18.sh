@@ -35,13 +35,15 @@ is "a share laid as 0 is none, 00 and a word are no count" "0 2 2 5" "$(laid non
 is "...and 0 is no count where one at least is asked" 2 "$(laid "" 0)"
 is "the places: the words that are a count and those that are none" "10 9 99 8 8 8 8 8 8 8" \
   "$(echo $(for w in '10\n' ' 9 \n12\n' 99 100 0 010 +9 ten '\n' ''; do places "$w"; done))"
-# starts [critical]: how many builds hold a first token at once, each its own process, until one more would wait
+# starts [critical]: how many builds hold a first token at once, each its own process, until one more would wait: it has looked three times,
+# and said at each look (its notice due at once) that no token is free
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 starts() {
   local n=0 pid pids=()
   while [ "$n" -lt 20 ]; do
-    rm -f "$TMP/up"
-    ( KARO_BUILD_SLOT_POLL=0.05; _build_slot_join "$P" "${1:-}" '' "$TMP" 2> /dev/null; : > "$TMP/up"; exec sleep 60 ) & pid=$!; pids+=("$pid")
-    for _ in $(seq 60); do [ -e "$TMP/up" ] && break; sleep 0.05; done
+    rm -f "$TMP/up"; : > "$TMP/said"
+    ( KARO_BUILD_SLOT_POLL=0.05 KARO_BUILD_SLOT_NOTICE=1; _build_slot_join "$P" "${1:-}" '' "$TMP" 2> "$TMP/said"; : > "$TMP/up"; exec sleep 60 ) & pid=$!; pids+=("$pid")
+    for _ in $(seq 600); do [ -e "$TMP/up" ] || [ "$(grep -c 'waiting on a compiler token' "$TMP/said")" -ge 3 ] && break; sleep 0.02; done
     [ -e "$TMP/up" ] || break
     n=$((n + 1))
   done

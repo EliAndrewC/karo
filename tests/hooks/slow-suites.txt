@@ -60,7 +60,6 @@ plan-gate 2.7 standing
 pool-idle-hooks 5.1 standing
 project-suites 7.9 standing
 project-tools 39.1 standing
-readme-hooks 11.8 standing
 review-gate 14.1 standing
 review-round-hooks 10.6 standing
 set-down-hooks 7.6 standing

@@ -118,3 +118,14 @@
 - **Rejected**: fewer builds in `karo-gate.20`: its refreshes are what it tests.
 - **Measurements**: `measurements/2026-12-31/535-t10-first-group/results.md`.
 - **Reopens**: a fault of the launcher, or of a guard under it, gets past the first cases of a suite that calls `guard_named`; or the ten suites' middle green runs add up to more than 870 s (a GUESS).
+
+## The second group's guard suites ask the guard itself too, and a run that only waits goes beside the others (2027-01-01, 535 T12, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T10, not enough because left by plan (a step of a job cut into steps): it did the first group. **The cause**: the same start of the launcher at each case, in five of these
+  suites; a corpus of 173 commands judged by 173 starts; and waits run out one after another, or for 3 s where the build's own line says at once that it waits.
+- **Taken**: `guard_named` in the five; the corpus a Rust test; `parts.2`'s four runs that wait out a bound started together, each bound as long as it was; `karo-gate.18` ends a count when the build is seen waiting.
+  The eight suites changed went from 134 processor seconds to 68 and from 161 s waited to 84. `cases.tsv` decides every group of cases of the nine for F535.T13.
+- **Rejected**: shorter bounds in `parts.2`: a bound of 1 s turns red under load.
+- **Rejected**: fewer refreshes in `karo-gate.16`, traced whole: each is what a case asks.
+- **Measurements**: `measurements/2027-01-01/535-t12-second-group/results.md`.
+- **Reopens**: a fault of the launcher, or of a guard under it, gets past the first cases of these suites; or the nine suites' middle green runs add up to more than 350 s (a GUESS).

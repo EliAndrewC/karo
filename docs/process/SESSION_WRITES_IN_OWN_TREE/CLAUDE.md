@@ -19,10 +19,10 @@ main-tree guard judges each write of a Bash command, and the file an Edit, Write
 - `records_outside`: the project's records in the common git directory (`/karo/.git/`), a tree's own logs under
   `.git/worktrees/<tree>/` with them, are no part of the mirror; git's own files there are.
 - `reads_unheld`: a read-only command run in the wrong tree is held by no guard.
-- `corpus_replayed`: the suite replays the 173 refusals that shaped the guard; none may be refused.
+- `corpus_replayed`: a Rust test replays the 173 refusals that shaped the guard; none may be refused.
 - `escape_reasoned`: `MAIN_TREE_OK="<reason>"` in the command stands every refusal and move aside, for a write the mirror itself
   must have (an Edit has no escape: write it by Bash); `make guard-log GUARD=main-tree` lists its uses. `reads_unheld` and
   `corpus_replayed` need no escape.
 
-Kept by the guard's suite, `tests/hooks/test-main-tree-hooks.sh`, and cited nowhere, since a test only asserts a rule:
+Kept by `every_command_the_old_guard_refused_is_allowed_or_moved` (`main_tree_hooks/tests.rs`), and cited nowhere, since a test only asserts a rule:
 `corpus_replayed`.

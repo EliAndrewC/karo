@@ -27,11 +27,12 @@ mkdir -p "$TOOLS/store/$E.k"; sed "s/karo-gate/$E/" "$TOOLS/good.$good/karo-gate
 printf '#!/usr/bin/env bash\necho "$*" | sed -n "s/.* -p \\([a-z0-9_]*\\).*/\\1/p" >> "%s"\nexit 1\n' "$TMP/built" > "$TMP/cargo"; chmod +x "$TMP/cargo"
 export HOME="$TMP/home" KARO_TOOLS_DIR="$TOOLS" KARO_TOOLS_WAIT_SECS=1 KARO_TOOLS_CARGO="$TMP/cargo" KARO_GATE_TARGET="$TMP/target" KARO_GUARD_TARGET="$TMP/target" KARO_GATE_CARGO="$TMP/cargo" KARO_GUARD_CARGO="$TMP/cargo" KARO_BUILD_SLOT_DIR="$TMP/slots"
 # suite <tree> [<VAR=value>...]: what the fake suite ran, then what was built, then whether other code was told. This suite would be the
-# outermost one, so the fake one starts off it (`setsid -f`); `kept` lets its fixture's seams through, which a real suite's call never has
+# outermost one, so the fake one starts off it (`setsid -f`), its end read from a fifo; `kept` lets its fixture's seams through, which a real suite's call never has
+mkfifo "$TMP/done"; exec 7<> "$TMP/done"
 suite() {
-  local t=$1; shift; rm -rf "$TMP/out" "$TMP/done" "$TMP/target" "$TMP/built" "$TMP/other"
-  env KARO_SUITE_BUILD=kept KARO_SUITE_OTHER="$TMP/other" "$@" setsid -f bash -c 'bash "$1/tests/hooks/test-fake.sh" > "$2/out" 2>&1; : > "$2/done"' - "$t" "$TMP" < /dev/null
-  for _ in $(seq 600); do [ ! -e "$TMP/done" ] || break; sleep 0.1; done
+  local t=$1; shift; rm -rf "$TMP/out" "$TMP/target" "$TMP/built" "$TMP/other"
+  env KARO_SUITE_BUILD=kept KARO_SUITE_OTHER="$TMP/other" "$@" setsid -f bash -c 'bash "$1/tests/hooks/test-fake.sh" > "$2/out" 2>&1; echo > "$2/done"' - "$t" "$TMP" < /dev/null 7>&-
+  read -rt 60 -u 7
   echo "$(grep '^kept' "$TMP/out" | paste -sd, -)|$(sort -u "$TMP/built" 2>/dev/null | paste -sd, -)|$([ -e "$TMP/other" ] && echo other)"
 }
 ran='kept karo-gate x,kept l7r-building-maps z,kept karo-guard w'
