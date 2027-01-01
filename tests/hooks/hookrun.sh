@@ -471,7 +471,9 @@ while IFS="=" read -r name _; do case "$name" in *_OK) unset "$name" 2>/dev/null
 # GUARD_EDIT_OK: 470 T99 - NOR THE LANE RUNNER'S MARKER: a builder the runner started headless (`KARO_LANE_AGENT`, 468 T78) carried it
 # into `make guard-messages`, and every hook read the suite's fixture session as that agent - test-escalation-hooks.sh 59 of 118
 # red, each armed review passed (r212, 2026-12-04). A case that tests the marker sets its own.
-unset KARO_LANE_AGENT
+# GUARD_EDIT_OK: main r810 - nor the folder of a desk helper's scratch: one that restarted the lane's runner left its own in every suite below, and
+# test-discard-hooks.sh was refused the folder its cases name (check-5136, 2026-12-31).
+unset KARO_LANE_AGENT KARO_DESK_SCRATCH
 # nor hookrun's own word for its calls (516): a case's fixture launcher would take a kept build for the fake it tests
 [ "${KARO_SUITE_BUILD:-}" = own ] || unset KARO_SUITE_BUILD
 # GUARD_EDIT_OK: 500 T29 - NOR A CHILD SESSION'S: Claude Code sets CLAUDE_CODE_CHILD_SESSION in every shell a session starts, and a

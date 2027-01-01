@@ -3,6 +3,7 @@
 # uncommitted work, and lets every harmless spelling through. Runs in a throwaway git repo so it
 # can make a file genuinely dirty.
 set -u
+source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 HOOK="$(cd "$(dirname "$0")" && pwd)/discard-hooks.sh"
 pass=0 fail=0
 # GUARD_EDIT_OK: feature 168 - this guard records its firings now, so the suite writes its fixtures to
