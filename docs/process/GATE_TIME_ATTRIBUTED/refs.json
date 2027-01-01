@@ -111,6 +111,10 @@
     },
     {
       "file": "rust/gate/programs/common/src/walked.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart"
+    },
+    {
+      "file": "rust/gate/programs/common/src/walked.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
@@ -350,6 +354,10 @@
       "name": "532 T22"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "537 T10"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
       "name": "docs/process/audits/compile-noop-threshold.md"
     },
@@ -480,6 +488,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S2403"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "537 T10"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
@@ -958,6 +970,14 @@
       "name": "519 T07"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-31/537-t10-filing-starts/results.md",
+      "name": "537 T10"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-31/537-t10-filing-starts/starts.py",
+      "name": "537 T10"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": ".claude/workflows/close-out.js"
     },
@@ -1294,6 +1314,10 @@
     {
       "file": "rust/gate/programs/common/src/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/programs/common/src/walked.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {
       "file": "rust/gate/programs/common/src/walked.rs",
