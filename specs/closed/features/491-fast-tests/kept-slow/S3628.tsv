@@ -1,0 +1,17 @@
+# S3628: tests of 10 ms or more kept. Milliseconds: the reading `make rust-test` printed, load taken out, 2027-01-01
+test	crate	ms	why it is kept over 10 ms
+own_build::a_tool_is_the_task_s_to_build_once_its_own_code_changes	command_rules	76	its question is what the shell library reads of a real repository
+own_build::a_tool_stays_the_task_s_once_its_change_is_committed	command_rules	67	the same, of a committed change
+by_tree::tests::a_file_an_rsync_writes_or_deletes_is_a_hit	command_rules	33	asks rsync itself by its dry run
+by_tree::tests::an_rsync_of_another_place_passes	command_rules	20	asks rsync itself
+by_tree::tests::an_rsync_that_leaves_a_file_alone_passes	command_rules	18	asks rsync itself
+sweep::tests::a_standalone_task_closed_or_set_down_is_ranked_as_a_whole_ranking_ranks_it	queue	68	a kept ranking against a whole one over commits
+hourly::tests::a_builder_s_scratch_on_the_external_drive_goes_entry_by_entry_and_is_counted_apart	upkeep	47	real files swept
+hourly::tests::with_no_build_folder_the_record_holds_the_drive_s_scratch_alone	upkeep	16	real files swept
+asking::tests::the_day_s_question_files_only_what_its_command_shows	process_checks	84	timeout starts the real git
+asking::tests::an_answered_change_is_asked_about_again_only_after_its_next_look	process_checks	37	a whole day of the asking
+asking::tests::the_day_s_question_is_asked_once_and_says_what_is_counted	process_checks	17	a whole pass of the asking
+setting_trials::tests::a_spoiled_trial_keeps_its_figures_is_not_judged_and_tells_nobody	trials	81	the look reads commits of a real repository
+next::a_look_is_put_off_a_day_at_most	trials	74	the same
+next::a_look_that_cannot_be_put_off_says_so	trials	39	looks a whole trial
+setting_trials::tests::the_hours_before_start_after_an_older_move_of_what_affects_it	trials	13	looks a whole trial

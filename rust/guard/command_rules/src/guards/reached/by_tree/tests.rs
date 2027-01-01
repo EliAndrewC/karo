@@ -121,12 +121,27 @@ fn a_file_an_rsync_writes_or_deletes_is_a_hit() {
             "docs/sub/kept.md",
         ),
     ]);
+}
+
+// What an `rsync` leaves out, only tries or writes outside the tree's files passes (S2075).
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn an_rsync_that_leaves_a_file_alone_passes() {
     passed(&[
         "rsync -a S/y/b.md docs/",
         "rsync -an --delete S/y/ docs/",
         "rsync -a --dry-run S/x/ docs/",
         "rsync -a --exclude kept.md --exclude .hid S/x/ docs/",
         "rsync -a --delete S/y/ out/",
+    ]);
+}
+
+// An `rsync` to or from another machine, one that only removes what it sent from outside the tree and one that cannot be read pass
+// (S2075).
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn an_rsync_of_another_place_passes() {
+    passed(&[
         "rsync -a S/x/ S/y/",
         "rsync -a h:x/ docs/",
         "rsync -a S/x/ h:docs/",

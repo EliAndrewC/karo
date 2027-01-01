@@ -119,8 +119,8 @@ fn looked(c: Clone) -> Clone {
 // twice.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily.
 #[test]
-fn the_day_s_question_files_only_what_its_command_shows() {
-    let c = looked(Clone::new("asking-day"));
+fn the_day_s_question_is_asked_once_and_says_what_is_counted() {
+    let c = looked(Clone::held("asking-page"));
     assert!(c
         .step(3.1)
         .unwrap()
@@ -139,6 +139,14 @@ fn the_day_s_question_files_only_what_its_command_shows() {
         assert!(page.contains(part), "{part}\n{page}");
     }
     assert_eq!(c.step(3.2).unwrap(), "");
+}
+
+// Would catch a fault named with no number filed, a number on the right side filed, and a pass done over filing it twice.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily.
+#[test]
+fn the_day_s_question_files_only_what_its_command_shows() {
+    let c = looked(Clone::new("asking-day"));
+    c.step(3.1).unwrap();
     let fault = json!({"task": "T1", "rule": "SOME_RULE.one", "asks": "who is\nharmed", "command": ["git", "log", "--format=%s", "HEAD"], "above": 1});
     let none = json!({"task": "T2", "rule": "SOME_RULE.one", "nothing": "all is counted"});
     c.end(DAY, 4.0, &format!("Here it is.\n{fault}\n{none}\n"));
@@ -170,12 +178,24 @@ fn the_day_s_question_files_only_what_its_command_shows() {
             .collect::<Vec<_>>(),
         ["missed", "nothing"]
     );
+}
+
+// Would catch a change asked about twice, and one not asked about again after its next look.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily.
+#[test]
+fn an_answered_change_is_asked_about_again_only_after_its_next_look() {
+    let c = looked(Clone::held("asking-again"));
+    c.step(3.1).unwrap();
+    let none = |t: &str| json!({"task": t, "rule": "SOME_RULE.one", "nothing": "all is counted"});
+    c.end(DAY, 4.0, &format!("{}\n{}\n", none("T1"), none("T2")));
+    c.step(4.1).unwrap();
     // the next day there is nothing new to ask about, and after the second look there is
     assert_eq!(c.step(25.0).unwrap(), "");
     c.pass(72.0, &super::super::take::take).unwrap();
     assert!(c.step(72.1).unwrap().contains("2 change(s)"));
     let count = super::super::take::counted(c.dir.path()).stdout;
-    assert!(count.contains("ASKED 2 NAMED 1 FAULTS 1 FAILED 0 UNJUDGED 0"),);
+    let held_2 = count.contains("ASKED 2 NAMED 0 FAULTS 0 FAILED 0 UNJUDGED 0");
+    assert!(held_2, "{count}");
 }
 
 // Would catch a day with two agents, one that died asked again the same day, its changes lost, and two dead days that nobody hears of.

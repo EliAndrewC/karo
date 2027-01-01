@@ -1,0 +1,15 @@
+#!/bin/sh
+# counts the tests S3628 rewrote or split that the tree no longer holds
+n=0
+for t in a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build a_hooks_gate_query_while_a_detached_build_runs_starts_none \
+  a_run_is_bounded_by_its_cpu_time_and_not_by_its_waits a_run_s_pid_is_waited_for_while_it_lives a_file_an_rsync_writes_or_deletes_is_a_hit \
+  an_rsync_that_leaves_a_file_alone_passes an_rsync_of_another_place_passes a_tool_is_the_task_s_to_build_once_its_own_code_changes \
+  a_tool_stays_the_task_s_once_its_change_is_committed a_standalone_task_is_ranked_in_from_its_own_file_as_a_whole_ranking_ranks_it \
+  a_standalone_task_closed_or_set_down_is_ranked_as_a_whole_ranking_ranks_it a_builder_s_scratch_on_the_external_drive_goes_entry_by_entry_and_is_counted_apart \
+  with_no_build_folder_the_record_holds_the_drive_s_scratch_alone the_day_s_question_is_asked_once_and_says_what_is_counted \
+  the_day_s_question_files_only_what_its_command_shows an_answered_change_is_asked_about_again_only_after_its_next_look \
+  a_look_that_cannot_be_put_off_says_so a_look_is_put_off_a_day_at_most a_spoiled_trial_keeps_its_figures_is_not_judged_and_tells_nobody \
+  the_hours_before_start_after_an_older_move_of_what_affects_it; do
+  git grep -q "fn $t()" -- rust || n=$((n+1))
+done
+echo "tests missing: $n"

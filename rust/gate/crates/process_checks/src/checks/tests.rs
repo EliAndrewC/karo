@@ -39,14 +39,19 @@ const TODAY: &str = "2026-12-24";
 pub(super) fn held(tag: &str) -> TempDir {
     karo_os::spawn::answering(Some(Rc::new(|cmd: &Command, input: &str| {
         let day = cmd.get_program() == "date" && cmd.get_args().eq(["+%F"]);
-        if day {
-            return Some(Output {
-                status: std::process::ExitStatus::default(),
-                stdout: format!("{TODAY}\n").into_bytes(),
-                stderr: Vec::new(),
-            });
-        }
-        karo_held_git::output(cmd, input)
+        let who = cmd.get_program() == "git" && cmd.get_args().any(|a| a == "GIT_COMMITTER_IDENT");
+        let said = if day {
+            format!("{TODAY}\n")
+        } else if who {
+            "t <t@t> 0 +0000\n".to_owned()
+        } else {
+            return karo_held_git::output(cmd, input);
+        };
+        Some(Output {
+            status: std::process::ExitStatus::default(),
+            stdout: said.into_bytes(),
+            stderr: Vec::new(),
+        })
     })));
     let dir = karo_gate_core::checks::scratch(tag);
     let at = dir.path().to_string_lossy().into_owned();

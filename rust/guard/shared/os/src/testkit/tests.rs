@@ -141,14 +141,14 @@ fn a_repository_of_knobs_holds_its_record_its_list_and_its_drive() {
 fn a_run_is_bounded_by_its_cpu_time_and_not_by_its_waits() {
     // the spin's own end, well past its bound, so that the thread the failed run leaves does not spin on
     const SPIN: std::time::Duration = std::time::Duration::from_secs(5);
-    let bound = std::time::Duration::from_millis(500);
+    let bound = std::time::Duration::from_millis(20);
     let slept = super::cpu_within(bound, move || {
         std::thread::sleep(bound * 2);
         7
     });
     assert_eq!(slept, 7);
     let spins = std::panic::catch_unwind(|| {
-        super::cpu_within(std::time::Duration::from_millis(20), || {
+        super::cpu_within(bound, || {
             let began = std::time::Instant::now();
             while began.elapsed() < SPIN {}
         });

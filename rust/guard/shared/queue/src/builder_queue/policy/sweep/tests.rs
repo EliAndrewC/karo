@@ -356,6 +356,35 @@ fn same_as_whole(clone: &Path) -> Vec<String> {
     names(&got.work)
 }
 
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+// A sweep's world of three standalone tasks, `S3` held by a tree.
+fn standalone_world() -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
+    let (dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let open = clone.join("specs/open/standalone-tasks");
+    for d in [&open, &clone.join("specs/closed/standalone-tasks")] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    for (id, touches) in [
+        ("S1", "docs/one.md"),
+        ("S2", "docs/two.md"),
+        ("S3", "docs/three.md"),
+    ] {
+        put_task(&clone, id, "Lane", touches, "");
+    }
+    let on = stage(&clone, "the tasks");
+    crate::testkit::git(&clone, &["update-ref", "refs/heads/develop", &on]);
+    let at = clone.join("b0").to_string_lossy().into_owned();
+    karo_text::builder_pool::write(&common, &[tree(&at, "standalone", &["S3"])]).unwrap();
+    (dir, clone)
+}
+
+fn put_task(clone: &std::path::Path, id: &str, kind: &str, touches: &str, text: &str) {
+    let head = format!("---\nid: {id}\ntitle: the task {id}\ndescription: d\ntype: {kind}\ntouches: {touches}\n---\n");
+    let at = clone.join(format!("specs/open/standalone-tasks/{id}.md"));
+    std::fs::write(at, head + text).unwrap();
+}
+
 // Catches a standalone task that a hand-in files, edits or closes ranked in from its own file alone (S3523) otherwise than a whole ranking
 // ranks it: its type, its old performance heading, its box under `make prioritize`, its wait for `develop`, its overlap with a held tree,
 // and its home's set-down, each read by another way where a kept ranking takes it in.
@@ -363,32 +392,14 @@ fn same_as_whole(clone: &Path) -> Vec<String> {
 #[test]
 fn a_standalone_task_is_ranked_in_from_its_own_file_as_a_whole_ranking_ranks_it() {
     use crate::builder_queue::lasting::RUNNER;
-    let (_dir, clone) = sweep_world();
+    let (_dir, clone) = standalone_world();
     let common = clone.join(".git");
-    let open = clone.join("specs/open/standalone-tasks");
-    let closed = clone.join("specs/closed/standalone-tasks");
-    for d in [&open, &closed] {
-        std::fs::create_dir_all(d).unwrap();
-    }
-    let put = |id: &str, kind: &str, touches: &str, text: &str| {
-        let head = format!("---\nid: {id}\ntitle: the task {id}\ndescription: d\ntype: {kind}\ntouches: {touches}\n---\n");
-        std::fs::write(open.join(format!("{id}.md")), head + text).unwrap();
-    };
-    let take = |id: &str| {
-        let at = clone.join("b0").to_string_lossy().into_owned();
-        karo_text::builder_pool::write(&common, &[tree(&at, "standalone", &[id])]).unwrap();
-    };
-    put("S1", "Lane", "docs/one.md", "");
-    put("S2", "Lane", "docs/two.md", "");
-    put("S3", "Lane", "docs/three.md", "");
-    let on = stage(&clone, "the tasks");
-    crate::testkit::git(&clone, &["update-ref", "refs/heads/develop", &on]);
-    take("S3");
+    let put =
+        |id: &str, kind: &str, touches: &str, text: &str| put_task(&clone, id, kind, touches, text);
     RUNNER.set(true);
     let _sweep = Sweep::begin();
     let whole = || super::super::ranked_in(&clone, "", &Reading::new(common.clone()));
     let first = ranked(&clone, &Reading::new(common.clone()), whole);
-    let last = first.priority.len();
     assert!(names(&first.work).contains(&"standalone S2".to_owned()));
     let has = |work: &[String], id: &str| work.contains(&format!("standalone {id}"));
     // one moved to another type, one filed that `develop` lacks, and one whose performance heading is its only mark
@@ -411,6 +422,27 @@ fn a_standalone_task_is_ranked_in_from_its_own_file_as_a_whole_ranking_ranks_it(
     put("S1", "Lane", "docs/one.md", "");
     stage(&clone, "S1 is clear");
     assert!(has(&same_as_whole(&clone), "S1"));
+    RUNNER.set(false);
+}
+
+// Catches the same of one put first and then closed, and of one edited while its home is set down (S3523).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_standalone_task_closed_or_set_down_is_ranked_as_a_whole_ranking_ranks_it() {
+    use crate::builder_queue::lasting::RUNNER;
+    let (_dir, clone) = standalone_world();
+    let common = clone.join(".git");
+    let open = clone.join("specs/open/standalone-tasks");
+    let closed = clone.join("specs/closed/standalone-tasks");
+    let put =
+        |id: &str, kind: &str, touches: &str, text: &str| put_task(&clone, id, kind, touches, text);
+    RUNNER.set(true);
+    let _sweep = Sweep::begin();
+    let whole = || super::super::ranked_in(&clone, "", &Reading::new(common.clone()));
+    let first = ranked(&clone, &Reading::new(common.clone()), whole);
+    let last = first.priority.len();
+    assert!(names(&first.work).contains(&"standalone S2".to_owned()));
+    let has = |work: &[String], id: &str| work.contains(&format!("standalone {id}"));
     // one put first is closed, the other stays
     let first = ["standalone S1", "standalone S2"].map(str::to_owned);
     karo_lane::pool_hold::run::write_priority(&common, &first, "x").unwrap();

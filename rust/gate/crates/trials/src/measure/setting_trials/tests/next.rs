@@ -428,11 +428,20 @@ fn the_look_names_the_next_value_and_is_put_off_by_the_hours_stood_still() {
     assert!(listed.contains(". NEXT VALUE: UP to 15"));
 }
 
-// Catches a look put off for ever, and one put off whose log cannot be written lost without a word.
+// Catches a look put off whose log cannot be written lost without a word.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
 #[test]
-fn a_look_is_put_off_a_day_at_most() {
-    let w = trial("next-day");
+fn a_look_that_cannot_be_put_off_says_so() {
+    // a clone with no repository: the trial's set is a row of the log
+    let mut w = still("next-unwritable");
+    w.place.common = w.place.tree.join(".git");
+    w.put(".settings/sheets/places.md", &asking());
+    let set = json!({"event": "set", "trial": format!("places@{SET}"), "setting": "places", "utc": SET, "from": "9", "to": "12", "look_at": DUE});
+    karo_gate_core::ci::fixtures::put(
+        &w.place.common,
+        "karo-lane/trials.jsonl",
+        &format!("{set}\n"),
+    );
     let span = "2026-12-20T13:00:00Z..2026-12-23T00:00:00Z";
     let by_hand = ["stood", "--stood", span, "--why", "nobody was there"];
     assert_eq!(w.ask("2026-12-23T00:00:00Z", &by_hand).code, 0);
@@ -450,6 +459,17 @@ fn a_look_is_put_off_a_day_at_most() {
     )]
     may.set_readonly(false);
     std::fs::set_permissions(&file, may).unwrap();
+}
+
+// Catches a look put off for ever.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+#[test]
+fn a_look_is_put_off_a_day_at_most() {
+    let w = trial("next-day");
+    let span = "2026-12-20T13:00:00Z..2026-12-23T00:00:00Z";
+    let by_hand = ["stood", "--stood", span, "--why", "nobody was there"];
+    assert_eq!(w.ask("2026-12-23T00:00:00Z", &by_hand).code, 0);
+    let file = log(&w.place.common);
     // by three hours each time, those that stood still beyond the ones it was put off by: the first look, and the last before a day is over
     for look in [0, 7] {
         let now = epoch(DUE) + 10_800.0 * f64::from(look);

@@ -95,6 +95,17 @@ fn a_tool_is_the_task_s_to_build_once_its_own_code_changes() {
     std::fs::write(b1.join("rust/guard/shared/base/a.rs"), "b\n").unwrap();
     std::fs::write(b1.join("rust/guard/questions/tests.rs"), "b\n").unwrap();
     both((true, true), "the libraries and a test alone");
+}
+
+// Asserts EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused.
+#[test]
+fn a_tool_stays_the_task_s_once_its_change_is_committed() {
+    let tmp = TempDir::new("own-build-committed");
+    let b1 = builder(&tmp);
+    let is = |which: &str| spare(&repo(), &b1.to_string_lossy(), which);
+    let both = |want: (bool, bool), why: &str| {
+        assert_eq!((is("GATE"), is("GUARD")), want, "{why}");
+    };
     std::fs::write(b1.join("rust/guard/questions/a.rs"), "b\n").unwrap();
     both((true, false), "the guard's code");
     git(&b1, &["add", "-A"]);

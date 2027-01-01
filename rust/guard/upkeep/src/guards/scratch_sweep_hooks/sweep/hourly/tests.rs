@@ -357,7 +357,19 @@ fn a_builder_s_large_scratch_goes_whole_once_it_has_stood_its_days() {
 // Asserts DISK_SWEPT_BY_AGE.scratch_moved.
 #[test]
 fn a_builder_s_scratch_on_the_external_drive_goes_entry_by_entry_and_is_counted_apart() {
-    let (base, c) = world("large-outside");
+    let (_base, c, drive) = outside("large-outside");
+    let own = drive.join("scratch/532-t92-target");
+    put(&own.join("debug/x"));
+    act(&c, at(71));
+    assert!(own.join("debug/x").exists());
+    act(&c, at(73));
+    assert!(!own.exists() && drive.join("scratch").exists());
+    assert_eq!(entries(&c, "kept"), 0);
+}
+
+// [`world`] with a marked drive that the settings name as the builds' folder outside: the drive.
+fn outside(tag: &str) -> (TempDir, Config, std::path::PathBuf) {
+    let (base, c) = world(tag);
     let drive = base.join("ext/builds");
     put(&drive.join("b1/debug/x"));
     std::os::unix::fs::symlink(drive.join("b1"), c.cargo.join("b1")).unwrap();
@@ -370,19 +382,20 @@ fn a_builder_s_scratch_on_the_external_drive_goes_entry_by_entry_and_is_counted_
         "builds-outside-at": {"takes": "folder", "default": drive}
     });
     std::fs::write(set.join("knobs.json"), list.to_string()).unwrap();
-    let own = drive.join("scratch/532-t92-target");
-    put(&own.join("debug/x"));
-    act(&c, at(71));
-    assert!(own.join("debug/x").exists());
-    act(&c, at(73));
-    assert!(!own.exists() && drive.join("scratch").exists());
-    assert_eq!(entries(&c, "kept"), 0);
-    // with no build folder named the record holds the scratch alone, by which the watchdog knows it (`watchdog/disk/filling.rs`)
+    (base, c, drive)
+}
+
+// Catches a record of a machine with no build folder in which the watchdog cannot find the drive's scratch (`watchdog/disk/filling.rs`).
+// Asserts DISK_SWEPT_BY_AGE.scratch_moved.
+#[test]
+fn with_no_build_folder_the_record_holds_the_drive_s_scratch_alone() {
+    let (_base, c, drive) = outside("large-outside-bare");
+    put(&drive.join("scratch/x"));
     let bare = Config {
         cargo: karo_project::builds::NOWHERE.into(),
         ..c.clone()
     };
-    act(&bare, at(74));
+    act(&bare, at(1));
     let last = lines(&bare).pop().unwrap();
     let scratch = drive.join("scratch").display().to_string();
     assert_eq!(last["folders"]["of"], 0);

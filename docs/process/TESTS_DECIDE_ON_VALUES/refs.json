@@ -238,6 +238,10 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/sweep/tests.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     }
@@ -354,6 +358,7 @@
     "rust/guard/shared/os/src/testkit/git/tests.rs",
     "rust/guard/shared/os/src/tool/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/sweep/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",
     "scripts/make/measure.mk"
   ],
@@ -912,6 +917,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/command_rules"
     },
     {
@@ -1013,6 +1022,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S3590"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S3628"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -3423,6 +3436,14 @@
       "name": "S3628"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3628-last-slow-tests/missing.sh",
+      "name": "S3628"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3628-last-slow-tests/results.md",
+      "name": "S3590"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
       "name": "S2314"
     },
@@ -4474,6 +4495,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/sweep/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {

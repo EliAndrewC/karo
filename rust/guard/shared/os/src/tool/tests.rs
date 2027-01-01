@@ -632,72 +632,84 @@ fn a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing() {
     drop(held);
 }
 
-// A hook's query through the real launcher with no binary compiles nothing in its own call: it answers `UNBUILT` at once and starts
-// one detached build, which leaves the binary where the launcher looks for it. A second query while that build runs starts none. The binary
-// built is `karo-gate-rest`, since `plan` is one of that area program's subcommands; that the launcher runs one that stands is the
-// stale binary's test.
-// Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
-#[test]
-fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
-    let d = crate::tempdir::TempDir::new("ask-gate-unbuilt");
+// The real launcher over a stub cargo in `d`, which notes a build in `built`, waits for `go` and leaves the binary where the launcher
+// looks for it: the launcher's wrapper, and the binary's place. The binary is `karo-gate-rest`, since `plan` is one of that area
+// program's subcommands.
+fn unbuilt_launcher(d: &Path) -> (std::path::PathBuf, std::path::PathBuf) {
     let launcher = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../../scripts/gates/karo-gate.sh")
         .canonicalize()
         .unwrap();
     let [bin, cargo, built, go] =
-        ["tool/karo-gate-rest", "cargo", "built", "go"].map(|f| d.path().join(f));
+        ["tool/karo-gate-rest", "cargo", "built", "go"].map(|f| d.join(f));
     std::fs::write(
-            &cargo,
-            format!(
-                "#!/bin/sh\necho x >> {b}\nn=0; while [ ! -e {g} ] && [ $n -lt 1000 ]; do sleep 0.005; n=$((n+1)); done\n\
-                 mkdir -p {t}\nprintf '#!/bin/sh\\necho \"ran $*\"\\n' > {bin}\nchmod +x {bin}\n",
-                b = built.display(),
-                g = go.display(),
-                t = d.path().join("tool").display(),
-                bin = bin.display()
-            ),
-        )
-        .unwrap();
+        &cargo,
+        format!(
+            "#!/bin/sh\necho x >> {b}\nn=0; while [ ! -e {g} ] && [ $n -lt 1000 ]; do sleep 0.005; n=$((n+1)); done\n\
+             mkdir -p {t}\nprintf '#!/bin/sh\\necho \"ran $*\"\\n' > {bin}\nchmod +x {bin}\n",
+            b = built.display(),
+            g = go.display(),
+            t = d.join("tool").display(),
+            bin = bin.display()
+        ),
+    )
+    .unwrap();
     std::fs::set_permissions(&cargo, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    let wrap = stub_gate(d.path(), "wrap");
+    let wrap = stub_gate(d, "wrap");
     std::fs::write(
-            &wrap,
-            format!(
-                "unset KARO_GATE_FRESH KARO_GATE_FRESH_ALL KARO_TOOLS_DIR\nKARO_GATE_TARGET={} KARO_GATE_CARGO={} exec bash {} \"$@\"\n",
-                d.path().display(),
-                cargo.display(),
-                launcher.display()
-            ),
-        )
-        .unwrap();
+        &wrap,
+        format!(
+            "unset KARO_GATE_FRESH KARO_GATE_FRESH_ALL KARO_TOOLS_DIR\nKARO_GATE_TARGET={} KARO_GATE_CARGO={} exec bash {} \"$@\"\n",
+            d.display(),
+            cargo.display(),
+            launcher.display()
+        ),
+    )
+    .unwrap();
+    (wrap, bin)
+}
+
+// A hook's query through the real launcher with no binary compiles nothing in its own call: it answers `UNBUILT` at once and starts
+// one detached build, which holds the launcher's lock to its end and leaves the binary where the launcher looks for it; that the
+// launcher runs one that stands is the stale binary's test.
+// Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
+#[test]
+fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
+    let d = crate::tempdir::TempDir::new("ask-gate-unbuilt");
+    let (wrap, bin) = unbuilt_launcher(d.path());
     let first = ask_gate(d.path(), &wrap, &["plan", "x"], "");
     assert_eq!((first.code, bin.exists()), (UNBUILT, false), "{first:?}");
     assert!(first.err.contains("started detached"), "{first:?}");
-    let tree = d.path().join("wrap");
-    let second = ask_gate_within(d.path(), &tree, &["plan", "x"], Duration::from_secs(20));
-    assert!(second.unbuilt() && second.err.contains("a detached build of it runs"));
-    std::fs::write(&go, "").unwrap();
     let kick = d.path().join("tool/.gate-detached.lock");
+    assert!(within_by("flock", &kick, 0.0).unwrap().is_none());
+    std::fs::write(d.path().join("go"), "").unwrap();
     let start = std::time::Instant::now();
     while !(bin.exists() && within_by("flock", &kick, 0.0).unwrap().is_some()) {
         assert!(start.elapsed() < Duration::from_secs(600));
         std::thread::sleep(Duration::from_millis(1));
     }
-    assert_eq!(std::fs::read_to_string(&built).unwrap(), "x\n");
+    assert_eq!(
+        std::fs::read_to_string(d.path().join("built")).unwrap(),
+        "x\n"
+    );
     let ran = ask(d.path(), &bin.to_string_lossy(), &["plan"], "");
     assert_eq!(ran.out, "ran plan");
 }
 
+// A second query while a detached build runs starts none: its lock is held here in the build's place.
+// Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
 #[test]
-fn a_lock_held_is_refused_to_another_open_file_and_waited_for_no_longer_than_asked() {
-    let dir = crate::tempdir::TempDir::new("tool-flock-held");
-    let path = dir.path().join("sub/lock");
-    // a timeout that is no number is no deadline: a free lock is taken at once
-    let held = flock_within(&path, f64::NAN).unwrap().unwrap();
-    assert!(flock_within(&path, 0.0).unwrap().is_none());
-    let other = File::open(&path).unwrap();
-    assert!(!flock(&other, "-n"));
-    // let go by `flock -u`, as above
-    assert!(flock(&held, "-u"));
-    assert!(flock(&other, "-n"));
+fn a_hooks_gate_query_while_a_detached_build_runs_starts_none() {
+    let d = crate::tempdir::TempDir::new("ask-gate-building");
+    let (wrap, _) = unbuilt_launcher(d.path());
+    std::fs::create_dir_all(d.path().join("tool")).unwrap();
+    let kick = d.path().join("tool/.gate-detached.lock");
+    let _held = within_by("flock", &kick, 0.0).unwrap().unwrap();
+    // a build started here in spite of the lock would end at once
+    std::fs::write(d.path().join("go"), "").unwrap();
+    let tree = d.path().join("wrap");
+    let said = ask_gate_within(d.path(), &tree, &["plan", "x"], Duration::from_secs(20));
+    let held = said.unbuilt() && said.err.contains("a detached build of it runs");
+    assert!(held, "{said:?}");
+    assert!(!d.path().join("built").exists());
 }

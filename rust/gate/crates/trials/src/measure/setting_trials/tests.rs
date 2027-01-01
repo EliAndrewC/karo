@@ -429,13 +429,12 @@ fn a_hold_of_the_lane_spoils_a_trial_that_validation_bears_on() {
     assert_eq!(spoiled("None.\n", &[(10.0, false)]), None);
 }
 
-// Catches a spoiled trial judged or told, and a look at the hours before that holds an older move of what affects it.
+// Catches a spoiled trial judged or told.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
 #[test]
 fn a_spoiled_trial_keeps_its_figures_is_not_judged_and_tells_nobody() {
     let w = World::new("trial-spoiled");
     w.squeezed();
-    w.set("places", "5", "2026-12-20T09:00:00Z", "");
     w.set("builders", "8", SET, "");
     w.set("places", "6", "2026-12-20T13:10:00Z", "");
     w.ask(DUE, &["look"]);
@@ -447,12 +446,41 @@ fn a_spoiled_trial_keeps_its_figures_is_not_judged_and_tells_nobody() {
     );
     assert_eq!(
         line["why"],
-        "spoiled by places 5 to 6: they compile side by side."
+        "spoiled by places 4 to 6: they compile side by side."
     );
-    assert_eq!(line["before"], "2026-12-20T09:30:00Z..2026-12-20T12:00:00Z");
     assert!(line["figures"]["all"]["word"].is_string());
     let listed = w.ask(DUE, &["list", "--set", "builders"]).stdout;
-    assert!(listed.contains("| NOT JUDGED: spoiled by places 5 to 6"));
+    assert!(listed.contains("| NOT JUDGED: spoiled by places 4 to 6"));
+}
+
+// Catches a look at the hours before that holds an older move of what affects it.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+#[test]
+fn the_hours_before_start_after_an_older_move_of_what_affects_it() {
+    // a clone with no repository: the two sets are rows of the log
+    let mut w = settled::still("trial-older-move");
+    (w.place.common, w.place.shell) = (w.place.tree.join(".git"), "true".into());
+    w.put(
+        ".settings/sheets/builders.md",
+        &sheet("- `places`: they compile side by side.\n"),
+    );
+    w.put(".settings/sheets/places.md", &sheet("None.\n"));
+    let row = json!({"takes": "count", "default": "4", "sets": "a count", "place": "sheet"});
+    w.put(
+        LIST,
+        &json!({"builders": row.clone(), "places": row}).to_string(),
+    );
+    let set = |setting: &str, utc: &str| json!({"event": "set", "trial": format!("{setting}@{utc}"), "setting": setting, "utc": utc, "to": "8", "look_at": DUE});
+    let places = set("places", "2026-12-20T09:00:00Z");
+    let looked = json!({"event": "look", "trial": places["trial"]});
+    let rows = format!("{places}\n{looked}\n{}\n", set("builders", SET));
+    put(&w.place.common, "karo-lane/trials.jsonl", &rows);
+    put(&w.place.common, "builder-pool.log", "");
+    let said = w.ask(DUE, &["look"]);
+    let kept = w.kept();
+    let line = kept.iter().find(|l| l["setting"] == "builders");
+    let line = line.unwrap_or_else(|| panic!("{} {}", said.stdout, said.stderr));
+    assert_eq!(line["before"], "2026-12-20T09:30:00Z..2026-12-20T12:00:00Z");
 }
 
 // Catches a value kept or taken back by hours at two power caps, as `compiler-places` went from 13 to 10, and one judged by its price alone, which

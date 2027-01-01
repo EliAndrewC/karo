@@ -101,3 +101,13 @@
 - **Rejected**: a count of the exceptions taken, watched apart: the lists of them stand in the code with a reason each, and the daily review and the four-hourly look read the tests' time.
 - **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md`.
 - **Reopens**: a new test on a real program, its comment missing or naming no reason, where values would have done.
+
+## The last slow tests of S3590 are split or wait for less, and three of its smaller tests are shown to fail (2027-01-01, S3628, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S3590, not enough because it was left by plan: it filed these ten. **The cause**: several questions in one test, waits longer
+  than asked, and in `a_run_s_pid_is_waited_for_while_it_lives` a `sleep 1` that held the stderr `output()` waits on, so the test took a second.
+- **Taken**: `slow_test_rewritten`, unchanged. A long test is two or three; a trial test that needs no repository stands on none.
+- **Taken**: `held()` of `process_checks` answers `git var GIT_COMMITTER_IDENT`, so a test on it starts no real git.
+- **Rejected**: the git in memory under the trials' world: it knows neither `commit -a` nor `show --ignore-missing`.
+- **Measurements**: `measurements/2027-01-01/s3628-last-slow-tests/results.md`.
+- **Reopens**: over 1 test of `trials` at 100 ms by `make test-times`, or a fault that one of these would have caught in its old form.
