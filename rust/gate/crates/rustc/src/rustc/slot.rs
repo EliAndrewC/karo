@@ -41,7 +41,7 @@
 //
 // THE LINT IN THE LANE (`lint.rs`): a clippy pass that compiles takes the lane, told alone or not: it links nothing, and even a
 // cold one, which compiles its dependencies too, stayed under the memory the lane is sized for. Two lints take ONE wide slot
-// instead: a family's joined fix (`lint/joined.rs`), and `make static`'s `rust lint --wide` where `KARO_LINT_WIDE` asks a width
+// instead: a family's joined fix (`lint/joined.rs`), and `make static`'s `rust lint --wide` over a large batch
 // (`lint/wide.rs`).
 //
 // THE LANE'S OVERFLOW. Nearly all the time that builds waited for the lane, a wide slot stood free, and a build of the lane's class

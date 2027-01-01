@@ -1,3 +1,16 @@
+## 2027-01-01: lint three at once for a batch of 24 crates or more (534 T21)
+
+- **Weighed**: a further attempt after 468 T225, 468 T231 and S1781, not enough because the width was one for every batch: 468 T231 (2026-12-06) set it 0 when coverage
+  was the longer step and three at once no faster on 2 to 7 crates. Since, lint is the longer step of validation by 3.1 to 3.6 times on 52 crates (534 T04).
+- **Rejected**: width 3 for every batch: on 8 crates it was no faster and took twice the processor seconds.
+- **Rejected**: one cargo call for a family's crates: tried in S1781, no faster and slower where most are red.
+- **Taken**: `WIDTH` 3 where `MANY`, 24 crates (a GUESS between 9 and 23), or more are owed; `KARO_LINT_WIDE` set still holds for any count. Middle of three
+  runs on 24 crates: 295 s against 453, for 1.8 times the processor seconds.
+- **Measurements**: `specs/open/features/534-validation-back-on/measurements/2027-01-01/t21-lint-width/results.md`; the look's count,
+  `measurements/2027-01-01/standalone-t21-534-lint-width/look.py`.
+- **Reopens**: a validation whose lint of 24 crates or more is no shorter than coverage's multiple of it was (1,618 s on 52, 534 T04, by `make static`'s own lines), or
+  whose wide slot other builds are seen to wait behind.
+
 ## A cheaper compile is seen by a tool, and the event for it goes (2026-12-28, S2518)
 
 - **Weighed**: a further attempt after 530 T13, not enough because nothing enforced the rule: its event waited for whoever landed the change, and no figure was

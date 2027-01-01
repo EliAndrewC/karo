@@ -1,13 +1,13 @@
 // `rust lint --wide`, validation's lint, which `make static` runs (for `make done` and `make land`). With a width set, it runs every
 // owed crate's passes side by side under one wide build slot, each in a target directory of its own, and never takes the small lane,
-// which is left to the builders.
+// which is left to the builders. With no width set it does so only for a large batch.
 
 use std::path::Path;
 use std::sync::{Condvar, Mutex};
 use std::time::Duration;
 
 use super::super::routed;
-use super::alone::{fixture, lane_of};
+use super::alone::{fixture, lane_of, put};
 use super::fakes::{errs, noted, passes, says, Call};
 use super::phases::phases;
 use crate::checks::scratch;
@@ -79,7 +79,7 @@ fn holds(path: &Path) -> Vec<String> {
     marks
 }
 
-// `world` with the knob `KARO_LINT_WIDE` set to `width`; it is off by default.
+// `world` with the knob `KARO_LINT_WIDE` set to `width`.
 fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
     world.map(|w| World {
         root: karo_text::env::Rooted::with(root, &[("KARO_LINT_WIDE", width)]),
@@ -245,9 +245,10 @@ fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
     assert!(test.stderr.starts_with("usage:"), "{}", test.stderr);
 }
 
-// The width's default is none: `--wide` with no knob set keeps the lane, a pass at a time.
+// Asserts COMPILER_PLACES_SHARED.large_lint_side_by_side.
+// Catches a small batch sent side by side, where that is slower: with no knob set, two crates keep the lane, a pass at a time.
 #[test]
-fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
+fn a_small_batch_with_no_knob_set_keeps_the_lane() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-default");
     let world = lane_of(&root, passes, &dir);
@@ -266,6 +267,33 @@ fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
         .map(|m| serde_json::from_str::<serde_json::Value>(m).unwrap()["slot"].clone())
         .collect();
     assert!(!slots.contains(&serde_json::json!("wide")), "{marks:?}");
+}
+
+// Asserts COMPILER_PLACES_SHARED.large_lint_side_by_side.
+// Catches a large batch, validation's, left to one pass at a time: with no knob set, 24 owed crates go side by side in one wide slot.
+#[test]
+fn a_large_batch_with_no_knob_set_goes_side_by_side_in_one_wide_slot() {
+    let (root, _) = fixture();
+    for i in 0..22 {
+        std::fs::create_dir_all(root.join(format!("rust/c{i:02}/src"))).unwrap();
+        put(&root, &format!("rust/c{i:02}/Cargo.toml"), "[package]\n");
+        put(&root, &format!("rust/c{i:02}/src/lib.rs"), "//! x\n");
+    }
+    let dir = scratch("lint-wide-large");
+    let world = lane_of(&root, passes, &dir);
+    let before = phases(&root).len();
+    let got = routed(&world, &words(&["lint", "--wide"]));
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    assert!(
+        got.stdout.contains("lint clean on 24 crate(s)"),
+        "{}",
+        got.stdout
+    );
+    let steps = steps_since(&root, before);
+    assert!(!steps.iter().any(|s| s == "slot-small"), "{steps:?}");
+    let marks = holds(&dir.join(FILE));
+    assert_eq!(marks.len(), 1, "{marks:?}");
+    assert!(marks[0].contains("\"slot\":\"wide\""), "{marks:?}");
 }
 
 #[test]

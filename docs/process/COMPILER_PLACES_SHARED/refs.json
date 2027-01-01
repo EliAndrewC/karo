@@ -78,6 +78,14 @@
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/wide.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.large_lint_side_by_side"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/wide.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.large_lint_side_by_side"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/nice.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builders_yield_cpu"
     },
@@ -445,6 +453,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/joined.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lend.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/lint_wide.rs",
     "rust/gate/crates/rustc/src/rustc/tests/nice.rs",
     "rust/gate/crates/rustc/src/rustc/tests/ninth.rs",
     "rust/gate/crates/rustc/src/rustc/tests/orphan.rs",
@@ -489,6 +498,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-01/t21-lint-width/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S1781"
     },
     {
@@ -525,6 +538,14 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "468 T225"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "468 T231"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "497 T54"
     },
     {
@@ -545,7 +566,15 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "534 T04"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "534 T19"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "534 T21"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
@@ -906,6 +935,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "534 T19"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "534 T21"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
@@ -4054,6 +4087,10 @@
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/wide.rs",
+      "rule": "COMPILER_PLACES_SHARED.large_lint_side_by_side"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/nice.rs",
       "rule": "COMPILER_PLACES_SHARED.builders_yield_cpu"
     },
@@ -4224,6 +4261,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs",
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/lint_wide.rs",
+      "rule": "COMPILER_PLACES_SHARED.large_lint_side_by_side"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/nice.rs",

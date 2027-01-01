@@ -36,9 +36,8 @@
 // ONE CALL FOR A WHOLE FAMILY of strict passes was tried there and turned down (the same page): under one held place it was no
 // faster than a crate at a time, and it was slower where most crates are red.
 //
-// VALIDATION'S LINT CAN TAKE ONE WIDE SLOT ([`wide`]): `rust lint --wide`, `make static`'s, runs every owed crate's passes under one
-// wide slot, as many at once as `KARO_LINT_WIDE` asks (none by default), each place with a target directory of its own; every other lint
-// keeps the lane, as above.
+// VALIDATION'S LINT CAN TAKE ONE WIDE SLOT ([`wide`]): `rust lint --wide`, `make static`'s, runs the passes of a large batch of owed
+// crates under one wide slot, several at once, each place with a target directory of its own; every other lint goes as above.
 //
 // A RED PASS STOPS NOTHING (S3414): every pass runs, and each goes on past a red target (`--keep-going`), so one lint names what the
 // library, its tests and the lines under each feature all hold, and a builder mends it in one round. The answer joins the red passes'

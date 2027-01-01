@@ -1,15 +1,16 @@
-// VALIDATION'S LINT IN ONE WIDE SLOT: `rust lint --wide`, which `make static` asks (`scripts/gates/static-run.sh`), can run every owed
-// crate's passes side by side under ONE wide build slot, where each pass otherwise takes the small lane one at a time. It is OFF BY
-// DEFAULT: `WIDTH` is 0, so `--wide` keeps the small lane unless `KARO_LINT_WIDE` asks for a width. The builders' lints (`make
-// crate-checks`, `BUILDER_LINT=1`, `make lint-fix`, `make lint-changed`) ask no `--wide`.
+// VALIDATION'S LINT IN ONE WIDE SLOT: `rust lint --wide`, which `make static` asks (`scripts/gates/static-run.sh`), runs the passes
+// of `MANY` or more owed crates side by side under ONE wide build slot, `WIDTH` at once; fewer owed take the small lane (on the
+// critical path, its one place) one pass at a time. The builders' lints (`make crate-checks`, `BUILDER_LINT=1`, `make lint-fix`,
+// `make lint-changed`) ask no `--wide`.
 //
-// WHAT IT WAS FOR: a lint pass is nearly serial, so one at a time in the lane leaves most cores idle while validation waits on it, and
-// queues behind the builders' test builds there. Three cold passes at once still fit a wide slot's 2.0 GiB.
+// WHAT IT IS FOR: a lint pass is nearly serial, so one at a time leaves most cores idle while validation waits on it, and over a
+// large batch lint is its longest step (3.1 to 3.6 times the coverage beside it on 52 crates, 534 T04). Three cold passes at once
+// still fit a wide slot's 2.0 GiB.
 //
-// WHY IT IS OFF: measured, it was no faster (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-06/468-t231-lint-width/results.md`). With every pass
-// re-checking, three at once took 154 s of wall and 169 CPU-seconds against 119 s and 60 in the lane, because each place checks a
-// changed dependency again and passes side by side each run longer than alone. Nor would a faster lint shorten validation much: the
-// coverage run beside it was the longer in 14 of 15, so the width only held a wide slot for some minutes of each.
+// WHY NOT FOR A SMALL BATCH: each place checks a changed dependency again. Measured on 2027-01-01
+// (`specs/open/features/534-validation-back-on/measurements/2027-01-01/t21-lint-width/results.md`), three at once was faster in all
+// three pairs on 24 crates (middle 295 s against 453) and in neither on 8, at about twice the processor seconds; 468 T231 found it
+// slower on 2 to 7 crates.
 //
 // A TARGET DIRECTORY A PLACE (`lint-wide-<i>` under the tree's): cargo holds its build directory's lock for the whole of a call, so two
 // passes in one directory would run one after the other whatever slot they hold. Each place keeps its own check units, warm from the
@@ -34,19 +35,26 @@ use super::{joined, named, passes, ASKED, STRICT};
 pub(in crate::rustc) const FLAG: &str = "--wide";
 // The knob: how many passes at once; `0` is the small lane, as without the flag.
 const KNOB: &str = "KARO_LINT_WIDE";
-// THE WIDTH (a knob: `KARO_LINT_WIDE`): none, the small lane (the file's opening comment has why). Ask no width above 3: three cold
-// passes take 1.74 GiB at the most measured, 0.58 each, under a wide slot's 2.0. A width would be worth trying again once `rust cover`
-// no longer decides how long `make static` takes.
-const WIDTH: usize = 0;
+// PROCESS: COMPILER_PLACES_SHARED.large_lint_side_by_side
+// THE WIDTH (a knob: `KARO_LINT_WIDE`, which holds for any count of crates). Ask no width above 3: three cold passes take 1.74 GiB at
+// the most measured, 0.58 each, under a wide slot's 2.0.
+const WIDTH: usize = 3;
+// PROCESS: COMPILER_PLACES_SHARED.large_lint_side_by_side
+// THE FEWEST OWED CRATES that go side by side: the smallest batch measured as faster (8 was not; between them unmeasured, a GUESS).
+const MANY: usize = 24;
 
-// How many passes a run of `args` runs at once: none (the lane) unless it is a lint asked `--wide`, then the knob's number, else
-// `WIDTH`.
+// How many passes a run of `args` may run at once: none unless it is a lint asked `--wide`, then the knob's number, else `WIDTH`.
 pub(in crate::rustc) fn width(world: &World, args: &[String]) -> usize {
     let asked = args.first().is_some_and(|c| c == "lint") && args.iter().any(|a| a == FLAG);
     if !asked {
         return 0;
     }
     world.root.var(KNOB).trim().parse().unwrap_or(WIDTH)
+}
+
+// Whether `owed` crates go side by side: `MANY` or more, or any number where the knob names a width.
+pub(in crate::rustc) fn pays(world: &World, owed: usize) -> bool {
+    owed >= MANY || world.root.var(KNOB).trim().parse::<usize>().is_ok()
 }
 
 // One pass in the place `dir`, under the slot its caller holds: it takes no slot, and the mark is set so that nothing under it takes
