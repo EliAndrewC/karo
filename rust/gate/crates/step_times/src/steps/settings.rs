@@ -109,8 +109,9 @@ pub struct Events {
     pub followed: Vec<String>,
     // The step before a followed run's first line and the one after its last, which name no run.
     pub about: (String, String),
-    // The amount an estimate may be for, and the field of a line that counts it.
-    pub amounts: BTreeMap<String, String>,
+    // The amount an estimate may be for, in the form of [`Events::leave_out`], the field of a line that counts it, and how many of those one such amount is
+    // at the most: a run of twenty crates is ten of `a task of one or two crates`.
+    pub amounts: BTreeMap<String, (String, f64)>,
     // The fields that slow runs are compared by.
     pub in_common: Vec<String>,
 }
@@ -198,11 +199,13 @@ pub fn fits(form: &str, name: &str) -> bool {
     }
 }
 
-// What a step was estimated to take: its size's place among the sizes, and the amount it is for.
-#[derive(Debug, Clone, PartialEq, Eq)]
+// What a step was estimated to take: its size's place among the sizes, the amount it is for in its own words, and the one of [`Events::amounts`] that
+// counts it, where one does.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Estimate {
     pub size: usize,
     pub per: String,
+    pub amount: Option<String>,
 }
 
 // The estimate that `step` is held to: what a guard was estimated to take holds for each event it is told by.
@@ -239,7 +242,8 @@ pub fn estimates(tree: &Path, set: &Settings) -> (BTreeMap<String, Estimate>, Ve
         match set.sizes.iter().position(|(name, _)| *name == word("size")) {
             Some(size) => {
                 let per = word("per");
-                out.insert(word("step"), Estimate { size, per });
+                let amount = set.events.amounts.keys().find(|f| fits(f, &per)).cloned();
+                out.insert(word("step"), Estimate { size, per, amount });
             }
             None => faults.push(format!(
                 "{}: `{}` has no size of the settings",

@@ -1,0 +1,15 @@
+/ext/builds/scratch/standalone-s3464-bin/old median 41.98 43.26 41.98 36.81 exit 1
+  check-process-idents: 1 problem(s); 204 ident(s), 6401 citation(s) in 1887 file(s); 6 checklist(s), 0 untagged in the baseline; 1407 setting(s) of which 1155 cite
+  check-process-idents: 1 stored refs.json not as the whole tree writes it: TARGET_TIME_RATCHETED - `make process-refs IDENT=<each>`
+  check-process-idents: 204 ident(s), 6401 citation(s) in 1887 file(s); 6 checklist(s), 0 untagged in the baseline; 1407 setting(s) of which 1155 cite; 2 owed
+  check-process-idents: docs/process/TARGET_TIME_RATCHETED/refs.json is stale, its names differing from what the files say now - rewrite it with make process-refs IDENT=TARGET_TIME_RATCHETED, never by hand (483 plan D10)
+  check-process-idents: owed: BUILDER_MEMORY_WARNED: its date trigger fell due on 2027-01-01 - measure it again
+  check-process-idents: owed: REVIEWER_CALIBRATION: 283 task(s) landed on develop since 8e9ef3ffda, its last measurement's base, its trigger 100 - measure it again
+/ext/builds/scratch/standalone-s3464-bin/new median 38.85 39.47 38.12 38.85 exit 1
+  check-process-idents: 1 problem(s); 204 ident(s), 6401 citation(s) in 1887 file(s); 6 checklist(s), 0 untagged in the baseline; 1407 setting(s) of which 1155 cite
+  check-process-idents: 1 stored refs.json not as the whole tree writes it: TARGET_TIME_RATCHETED - `make process-refs IDENT=<each>`
+  check-process-idents: 204 ident(s), 6401 citation(s) in 1887 file(s); 6 checklist(s), 0 untagged in the baseline; 1407 setting(s) of which 1155 cite; 2 owed
+  check-process-idents: docs/process/TARGET_TIME_RATCHETED/refs.json is stale, its names differing from what the files say now - rewrite it with make process-refs IDENT=TARGET_TIME_RATCHETED, never by hand (483 plan D10)
+  check-process-idents: owed: BUILDER_MEMORY_WARNED: its date trigger fell due on 2027-01-01 - measure it again
+  check-process-idents: owed: REVIEWER_CALIBRATION: 283 task(s) landed on develop since 8e9ef3ffda, its last measurement's base, its trigger 100 - measure it again
+same output

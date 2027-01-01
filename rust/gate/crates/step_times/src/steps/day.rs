@@ -121,10 +121,12 @@ fn slowdown((from, to): (f64, f64), load: &BTreeMap<i64, f64>) -> Option<f64> {
 }
 
 // The most seconds that a run of these amounts may take by the estimate of its step, one that counts no such amount being of one; 0 with no estimate.
-fn expected(estimate: Option<&Estimate>, of: &[(Rc<str>, usize)], set: &Settings) -> f64 {
+fn expected(estimate: Option<&Estimate>, of: &[(Rc<str>, f64)], set: &Settings) -> f64 {
     estimate.map_or(0.0, |e| {
-        let n = of.iter().find(|(word, _)| **word == *e.per);
-        set.sizes[e.size].1 * count(n.map_or(1, |(_, n)| (*n).max(1)))
+        let n = of
+            .iter()
+            .find(|(word, _)| e.amount.as_deref() == Some(&**word));
+        set.sizes[e.size].1 * n.map_or(1.0, |(_, n)| *n)
     })
 }
 
@@ -179,9 +181,7 @@ fn row(
     let mut per: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     for (r, s) in &well {
         for (word, n) in &r.of {
-            per.entry(word.to_string())
-                .or_default()
-                .push(s / count((*n).max(1)));
+            per.entry(word.to_string()).or_default().push(s / n);
         }
     }
     let cpu: Vec<f64> = runs.iter().filter_map(|r| r.cpu).collect();
