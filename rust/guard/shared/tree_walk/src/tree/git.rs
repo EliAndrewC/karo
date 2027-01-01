@@ -134,10 +134,12 @@ pub fn git_writes_a_file(head: &str) -> bool {
     })
 }
 
-// Whether the subcommand is one of `GIT_WRITES` or a `branch` that writes; a stash's `list` and `show` only read.
+// Whether the subcommand is one of `GIT_WRITES` or a `branch` that writes; a stash's `list` and `show` only read, and so does an `apply`
+// that is asked whether or what a patch would change (`written::apply_reads`).
 fn changes_the_repository(sub: &str, args: &[&str]) -> bool {
     let stash_reads = sub == "stash" && matches!(args.first().copied(), Some("list" | "show"));
-    (GIT_WRITES.contains(&sub) && !stash_reads) || (sub == "branch" && branch_writes(args))
+    let reads = stash_reads || (sub == "apply" && super::written::apply_reads(args));
+    (GIT_WRITES.contains(&sub) && !reads) || (sub == "branch" && branch_writes(args))
 }
 
 // (target, how) of each place a git invocation writes.

@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->"
     },
     {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md",
+      "citation": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->"
+    },
+    {
       "file": "docs/process/audits/builder-read-bar.md",
       "citation": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->"
     },
@@ -152,6 +156,8 @@
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py",
+    "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/builder-read-bar.md",
     "docs/process/audits/citation-trials/522-T60.md",
@@ -190,6 +196,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2246-read-bar-refusals/results.md"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
@@ -253,6 +263,10 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "S2985"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "162 T02"
     },
     {
@@ -294,6 +308,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "523 T46"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
@@ -354,6 +372,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "S2246"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "S2985"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
@@ -447,6 +469,14 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py",
+      "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md",
       "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
     },
     {

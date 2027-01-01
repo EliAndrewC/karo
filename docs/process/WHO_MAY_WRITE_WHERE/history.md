@@ -119,3 +119,14 @@
 - **Taken**: both hold for `spec-cycle` and `spec-amend` alone, the agents left that write documents.
 - **Rejected**: the names kept in case a close-out comes back: whoever brings it back from git brings its rows too.
 - **Reopens**: another agent that edits in the coordinator's tree.
+
+## Three forms of correct work no longer read as writes outside the tree (2027-01-01, S2985, `builder_confined`)
+
+- **Weighed**: a further attempt after S2621 and S2632, not enough because a case was left: 14 of 95 refusals replayed were a patch tried on another
+  tree with `git apply --check`, the programs the tools keep for a copy in the task's large scratch, or a `cd` after a `sed` or a `cp`.
+  **The cause**: `apply` was a write whatever it was asked, the copy's place was opened without its programs', and `KEEPS` lacked plain commands.
+- **Taken**: each read as it acts (`apply_reads`, `scratch_programs`, `KEEPS`).
+- **Rejected**: a `/tmp` name with the task's number alone (`/tmp/s2826-a`), some ten refusals: the landing's sweep does not know it. A `cd` that may
+  fail taken for sure after `mkdir`, as S2621 rejected it. `awk` in `KEEPS`, whose `system()` is in common use.
+- **Measurements**: `measurements/2027-01-01/s2985-refusals-a-builder/results.md`.
+- **Reopens**: a write outside the tree that one of these readings let through.

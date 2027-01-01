@@ -23,11 +23,12 @@ use super::written::unredirected;
 use super::Target;
 
 // The commands, and the words of a loop or a branch, that take no directory away: after any other, a directory that stands now may be
-// gone when the `cd` runs. A `find` is one of them where it runs and deletes nothing (`keeps`).
-const KEEPS: [&str; 26] = [
+// gone when the `cd` runs. A `find` is one of them where it runs and deletes nothing (`keeps`), and a `sed` whatever it edits: its `e`, which
+// runs a command, stood in none of the refusals of 2026-12-28 to 2027-01-01 (S2985).
+const KEEPS: [&str; 33] = [
     "cd", "pushd", "popd", "mkdir", "export", "echo", "ls", "cat", "printf", "grep", "wc", "head",
     "tail", "sort", "uniq", "cut", "tr", "date", "test", "[", "true", "for", "done", "fi", "exit",
-    "return",
+    "return", "cp", "sed", "touch", "jq", "diff", "stat", "chmod",
 ];
 
 // Whether the command of words `toks` takes no directory away; a group's own redirect (`(...) > f`) is a segment of no command.
@@ -371,6 +372,7 @@ mod tests {
             format!("cd {d}; cd a; touch g"),
             format!("X=1; mkdir -p {d}/a/c; cd {d}/a\ntouch g"),
             format!("(cd {d}/a; touch g)"),
+            format!("cp {d}/x {d}/y; sed -n 1p {d}/x; cd {d}/a; touch g"),
             format!("(cat {d}/x) > /l/log; F=$(find {d} -name x | wc -l); for i in a; do echo $i; done; cd {d}/a; touch g"),
         ] {
             assert_eq!(last(&sure), at(&format!("{d}/a/g"), &[]), "{sure}");

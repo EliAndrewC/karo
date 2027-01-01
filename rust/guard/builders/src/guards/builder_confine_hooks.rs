@@ -21,7 +21,8 @@
 // - its own tasks' scratch files, `/tmp/<feature>-t<n>-*`, which its brief names, `/tmp/<feature>-t<n>.*` too, and no other task's;
 // - their large scratch, by the same name on the external drive, `/ext/builds/scratch/<feature>-t<n>-*`, and on the repository's own disk,
 //   `<common git directory>/karo-tmp-kept/builders/<feature>-t<n>-*` (`builder_brief::large_scratch_homes`);
-// - the build folder of a copy of the tree it made there, `~/.cache/l7r-cargo-target/<feature>-t<n>-*`, named for the copy;
+// - the build folder of a copy of the tree it made there, `~/.cache/l7r-cargo-target/<feature>-t<n>-*`, named for the copy, and the
+//   programs the tools keep for it, `~/.cache/l7r-tools/projects/<its path, each / a +>`, on the drive too (S2985);
 // - a directory `mktemp` makes, where no git tree holds it;
 // - its handoff and report directories in the common git directory (`karo-handoffs/`, `karo-reports/`), which its brief names.
 // The rest of the common git directory is written by the tooling's own commands (`make task-add`, `make builder-done`). A make recipe
@@ -190,6 +191,7 @@ impl Builder {
                 .scratch()
                 .chain(self.large_scratch())
                 .chain(self.scratch_builds(home))
+                .chain(self.scratch_programs(home))
                 .any(|own| names_task(&shown, &own))
     }
 
@@ -215,6 +217,12 @@ impl Builder {
         self.task
             .split(',')
             .map(move |t| builder_brief::scratch_build(home, &self.feature, t))
+    }
+
+    // The programs the tools keep for the copies in its large scratch.
+    fn scratch_programs<'a>(&'a self, home: &'a str) -> impl Iterator<Item = String> + 'a {
+        self.large_scratch()
+            .flat_map(move |copy| builder_brief::scratch_programs(&self.common, home, &copy))
     }
 
     // The same file in its own tree, where `path` lies in another git tree (the session's clone, another pool tree).

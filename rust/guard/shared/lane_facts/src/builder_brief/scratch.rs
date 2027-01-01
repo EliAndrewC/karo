@@ -61,6 +61,27 @@ pub fn scratch_build(home: &str, feature: &str, task: &str) -> String {
     format!("{}/{name}", root.display())
 }
 
+// Where the tools keep the programs of a copy of a repository at `copy`, a path or its start: under the account's `home`, and their compile
+// folders on the external drive while it is there (`tools_target` of `scripts/hooks/lib/tool-refresh.sh`). `project_place` of
+// `karo_os::listed` and that script's `tools_side_of` name it by the copy's path, each `/` a `+`.
+// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
+#[must_use]
+pub fn scratch_programs(common: &Path, home: &str, copy: &str) -> Vec<String> {
+    let named = copy.trim_start_matches('/').replace('/', "+");
+    let drive = builds_outside::scratch(common).and_then(|s| s.parent().map(Path::to_path_buf));
+    [Some(Path::new(home).join(".cache")), drive]
+        .into_iter()
+        .flatten()
+        .map(|at| {
+            format!(
+                "{}/{}/projects/{named}",
+                at.display(),
+                builds_outside::TOOLS
+            )
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::{large_scratch, large_scratch_homes, scratch};

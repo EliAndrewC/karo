@@ -102,6 +102,10 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
@@ -187,6 +191,7 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+    "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOUSE_STYLE_CORRECTED/history.md",
     "docs/process/HOUSE_STYLE_CORRECTED/ident.json",
@@ -312,6 +317,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "S2817"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "S2985"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -604,6 +613,18 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-28/s2632-misread-commands/results.md",
       "name": "S2632"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py",
+      "name": "S2985"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md",
+      "name": "S2621"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md",
+      "name": "S2985"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/looks.jsonl",

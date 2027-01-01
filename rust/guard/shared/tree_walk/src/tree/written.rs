@@ -200,9 +200,7 @@ fn git_named(
         }
         "apply" => {
             let (ops, flags) = git_operands(args, &["--directory", "--include", "--exclude"]);
-            let reads = has(&flags, &["--check", "--stat", "--numstat", "--summary"])
-                && !has(&flags, &["--apply"]);
-            if reads || has(&flags, &["--cached"]) {
+            if apply_reads(&flags) || has(&flags, &["--cached"]) {
                 return Vec::new();
             }
             // git applies a patch's names from the repository's top wherever in it git runs (`cd specs && git apply ../p` writes
@@ -256,6 +254,12 @@ fn git_named(
         }
         _ => Vec::new(),
     }
+}
+
+// Whether a `git apply` of the words `args` writes nothing: it is asked whether the patch fits or what it holds, and not to apply it too.
+pub(super) fn apply_reads(args: &[&str]) -> bool {
+    let asks = ["--check", "--stat", "--numstat", "--summary"];
+    args.iter().any(|a| asks.contains(a)) && !args.contains(&"--apply")
 }
 
 // The files a patch's `---` and `+++` lines name, `strip` leading components dropped (git apply's `-p`), `/dev/null` left out.

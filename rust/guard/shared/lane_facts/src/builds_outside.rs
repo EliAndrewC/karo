@@ -44,7 +44,7 @@ static ASKED: AtomicU64 = AtomicU64::new(0);
 // Held while a folder is changed over, from the look at its link to the end of the move.
 static MOVING: Mutex<()> = Mutex::new(());
 // The folder of the shared tools, on the laptop and on the drive, whose targets `tools_target` (`scripts/hooks/lib/tool-refresh.sh`) links.
-const TOOLS: &str = "l7r-tools";
+pub(crate) const TOOLS: &str = "l7r-tools";
 // A build's line for a folder on the machine's own drive.
 pub const LAPTOP: &str = "laptop";
 

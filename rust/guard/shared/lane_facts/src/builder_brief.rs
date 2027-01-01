@@ -10,7 +10,10 @@
 pub mod live;
 mod scratch;
 
-pub use scratch::{large_scratch, large_scratch_home, large_scratch_homes, scratch, scratch_build};
+pub use scratch::{
+    large_scratch, large_scratch_home, large_scratch_homes, scratch, scratch_build,
+    scratch_programs,
+};
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

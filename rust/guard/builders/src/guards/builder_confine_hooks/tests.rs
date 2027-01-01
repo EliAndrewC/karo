@@ -228,6 +228,16 @@ fn its_large_scratch_on_the_external_drive_passes_while_the_drive_is_there() {
         .clone
         .join(".git/karo-tmp-kept/builders/470-t06-copy/a.txt");
     assert!(w.write(&kept).is_empty());
+    // the tools' compile folder of that copy, on the drive too (S2985)
+    let name = drive.display().to_string().replace('/', "+");
+    let compiled = |t: &str| {
+        drive.join(format!(
+            "l7r-tools/projects/{}+scratch+470-{t}-copy",
+            &name[1..]
+        ))
+    };
+    assert!(w.write(&compiled("t06").join("target/a")).is_empty());
+    assert!(refusal(&w.write(&compiled("t07").join("target/a"))).is_some());
     let said = w.write(&drive.join("scratch/470-t07-copy/a.txt"));
     let text = refusal(&said).unwrap();
     assert!(text.contains("/drive/scratch/470-t06-*`"), "{text}");
@@ -249,6 +259,16 @@ fn the_large_scratch_s_folder_is_made_and_its_copies_builds_are_its_own() {
     assert!(w.bash(&format!("rm -rf {builds}/470-t06-clone")).is_empty());
     for other in ["470-t07-clone", "b2", ""] {
         let said = w.bash(&format!("rm -rf {builds}/{other}"));
+        assert!(refusal(&said).is_some(), "{other}");
+    }
+    // the programs the tools keep for the copy (S2985), and those of another task's and of a project
+    let name = kept.display().to_string().replace('/', "+");
+    let programs = format!("/home/x/.cache/l7r-tools/projects/{}", &name[1..]);
+    assert!(w
+        .bash(&format!("rm -rf {programs}+470-t06-copy"))
+        .is_empty());
+    for other in [format!("{programs}+470-t07-copy"), programs.clone()] {
+        let said = w.bash(&format!("rm -rf {other}"));
         assert!(refusal(&said).is_some(), "{other}");
     }
 }
@@ -828,6 +848,10 @@ fn a_command_misread_as_a_write_outside_passes() {
         py(&format!("x=open('{out}/a.log' if n else '{out}/b.log').read()")),
         py(&format!("R='{out}/a.log'\nx=\"\"\"see %s\"\"\" % R")),
         format!("cd {tree}; mkdir -p {tree}/m/n; cd $_; cat > compare.py <<'E'\nE"),
+        // a patch tried on another tree changes nothing there, and a `sed` takes no directory away (S2985)
+        format!("git -C {clone} apply --check /tmp/470-t06.patch"),
+        format!("cd {clone}; git apply --stat /tmp/470-t06.patch"),
+        format!("cd {clone}; sed -n 1p a.log; cd {tree}/d; echo x > n.tsv"),
     ] {
         assert_eq!(refusal(&w.bash(&cmd)), None, "{cmd}");
     }
@@ -840,6 +864,9 @@ fn a_command_misread_as_a_write_outside_passes() {
             "x=1\nopen('{out}/a.log' if n else '{out}/b.log','a').write('x')"
         )),
         format!("ls {clone}; cd $_; touch compare.py"),
+        format!("git -C {clone} apply /tmp/470-t06.patch"),
+        format!("git -C {clone} apply --stat --apply /tmp/470-t06.patch"),
+        format!("cd {clone}; sed -n 1p a.log; rm -r {tree}/d; cd {tree}/d; echo x > n.tsv"),
     ] {
         assert!(refusal(&w.bash(&cmd)).is_some(), "{cmd}");
     }

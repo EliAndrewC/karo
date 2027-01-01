@@ -190,3 +190,14 @@
   at 2026-12-28T23:13Z gave 0.81 over 98 builders.
 - **Rejected**: a change to the budget on that reading: it lay 0.01 past the line, well inside the error.
 - **Reopens**: a later look at S2246 past its line.
+
+## The outside-tree budget's figure is counted by a script, since a look misread it (2027-01-01, S2985, `refusals_budgeted`)
+
+- **Weighed**: a further attempt after S2621, not enough because of other: its figure was left to a reader, who divided 33 refusals by the 78 builders
+  that `make builder-turns` lists and read 0.42. **The cause**: that table holds only fix builders that have handed in; 1,187 had started, so
+  the figure was 0.089, within its 0.1.
+- **Taken**: the budget as it was, and `refusals.py`, which counts refusals and builders started alike at every look. Three forms of correct work
+  the guard misread pass now (`WHO_MAY_WRITE_WHERE`, S2985).
+- **Rejected**: a higher budget, or a withdrawal with nothing changed as S2660's: the next look would have been read by hand again.
+- **Measurements**: `docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md`.
+- **Reopens**: over 0.1 a builder by that script.
