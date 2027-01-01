@@ -119,3 +119,16 @@
 - **Rejected**: the figure patterns of `looks::form` remembered: 382 distinct of 570, about 1% to be had.
 - **Measurements**: `measurements/2027-01-01/s3492-parsed-once/results.md`.
 - **Reopens**: the later look's ratio to `md-size` above 145, where it was 163.9 before.
+
+## The whole-tree citation check reads each file's names and rules in one pass (2027-01-01, S3514, `quick_on_the_run`)
+
+- **Weighed**: a further attempt after S3492, not enough because a case was left: it left `refs::naming` at 2.27 G instructions, with suite
+  parsing and the figure patterns. **The cause**: work asked once for each line or each name, where one search of the whole text answers it.
+- **Taken**: `refs::lined` takes each file's names, line numbers and rules from one pass, held by `one_pass_gives_each_line_its_names_and_rules`;
+  `suite::calls` looks a line's words up once; `cite::of` searches a file once for `PROCESS:` (`the_marked_lines_are_those_the_lines_give`).
+- **Rejected**: the figure patterns of `looks::form` parsed and not compiled: about 4% of the run, and a pattern that parses and does not
+  compile would pass the refusal.
+- **Rejected**: the command pattern of `suite::calls` rewritten by hand: its lookahead decides where the next match starts, and S3492 already
+  cut how often it runs.
+- **Measurements**: `measurements/2027-01-01/s3514-one-pass/results.md`.
+- **Reopens**: the later look's ratio to `md-size` above 125, where it was 163.9 before S3492.

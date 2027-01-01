@@ -340,40 +340,56 @@ fn naming<'n>(path: &Path, known: &BTreeSet<&'n str>) -> Naming<'n> {
         return Vec::new();
     }
     let bytes = std::fs::read(path).unwrap_or_default();
-    // most files name none, which one look over the whole text tells
-    let whole = held(&bytes, known);
     if bytes[..bytes.len().min(FIRST)].contains(&0) {
-        return whole.into_iter().map(|n| (0, n, Vec::new())).collect();
+        let whole = held(&bytes, known).into_iter();
+        return whole.map(|n| (0, n, Vec::new())).collect();
     }
-    let mut out = Vec::new();
-    let lines = bytes.split(|b| *b == b'\n').enumerate();
-    for (at, line) in lines.filter(|_| !whole.is_empty()) {
-        for name in held(line, &whole) {
-            let rules = super::rules::in_line(name, &String::from_utf8_lossy(line));
-            out.push((at + 1, name, rules));
+    lined(&bytes, known)
+}
+
+// Each line of `bytes` naming any of `known`, its number from 1, the name and the rules of it written there, by line and name. One
+// pass over the whole text: a set of names built for each line of each file that names one was a sixth of the check's work (S3514).
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+fn lined<'n>(bytes: &[u8], known: &BTreeSet<&'n str>) -> Naming<'n> {
+    let mut found: BTreeMap<(usize, &'n str), Vec<String>> = BTreeMap::new();
+    let (mut line, mut counted) = (1, 0);
+    for (at, name) in named_at(bytes, known) {
+        line += memchr::memchr_iter(b'\n', &bytes[counted..at]).count();
+        counted = at;
+        let rules = found.entry((line, name)).or_default();
+        if let Some(end) = super::rules::rule_end(bytes, at + name.len()) {
+            rules.push(String::from_utf8_lossy(&bytes[at..end]).into_owned());
         }
     }
-    out
+    found.into_iter().map(|((l, n), r)| (l, n, r)).collect()
 }
 
-// Each of `known` that `hay` holds as a whole word: no letter, digit or `_` either side, git's `-w`. An ident is two words or more
-// joined by `_` (`ident_form`), so only a word around a `_` is looked up.
-fn held<'n>(hay: &[u8], known: &BTreeSet<&'n str>) -> BTreeSet<&'n str> {
+// Each of `known` that `hay` holds as a whole word, with where it starts, in order: no letter, digit or `_` either side, git's `-w`.
+// An ident is two words or more joined by `_` (`ident_form`), so only a word around a `_` is looked up.
+fn named_at<'h, 'n: 'h>(
+    hay: &'h [u8],
+    known: &'h BTreeSet<&'n str>,
+) -> impl Iterator<Item = (usize, &'n str)> + 'h {
     around(hay, b'_', |b| b.is_ascii_alphanumeric() || b == b'_')
-        .filter_map(|w| known.get(w).copied())
-        .collect()
+        .filter_map(|(at, w)| known.get(w).map(|n| (at, *n)))
 }
 
-// Each word of `hay` that holds a `mark`, in order: a run of the bytes, ASCII alone, that `part` takes, `mark` one of them. The
+// Those names alone, each once.
+fn held<'n>(hay: &[u8], known: &BTreeSet<&'n str>) -> BTreeSet<&'n str> {
+    named_at(hay, known).map(|(_, n)| n).collect()
+}
+
+// Each word of `hay` that holds a `mark`, where it starts and the word, in order: a run of the bytes, ASCII alone, that `part` takes, `mark` one of them. The
 // library's search finds the marks and passes over all other text: cutting the whole tree into words was the dearest step of the check.
-fn around(hay: &[u8], mark: u8, part: fn(u8) -> bool) -> impl Iterator<Item = &str> {
+fn around(hay: &[u8], mark: u8, part: fn(u8) -> bool) -> impl Iterator<Item = (usize, &str)> {
     let mut at = 0;
     std::iter::from_fn(move || {
         let found = at + memchr::memchr(mark, &hay[at..])?;
         let before = hay[at..found].iter().rev();
         let start = found - before.take_while(|b| part(**b)).count();
         at = found + hay[found..].iter().take_while(|b| part(**b)).count();
-        Some(std::str::from_utf8(&hay[start..at]).unwrap_or_default())
+        let word = std::str::from_utf8(&hay[start..at]).unwrap_or_default();
+        Some((start, word))
     })
 }
 
@@ -385,7 +401,7 @@ fn named_paths<'t>(
 ) -> impl Iterator<Item = &'t str> {
     let part = |b: u8| b.is_ascii_alphanumeric() || b"_./-".contains(&b);
     around(text.as_bytes(), b'/', part)
-        .map(|w| w.trim_end_matches(['.', '/']))
+        .map(|(_, w)| w.trim_end_matches(['.', '/']))
         .filter(move |w| {
             w.contains('/') && stands(w) && !w.starts_with(own) && *w != own.trim_end_matches('/')
         })
@@ -605,7 +621,7 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
 
 #[cfg(test)]
 mod tests {
-    use super::{ids, Paths, ID};
+    use super::{ids, lined, Paths, ID};
 
     // Catches an id the search by marks finds where the pattern finds none, or misses where it finds one.
     // Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
@@ -621,6 +637,31 @@ mod tests {
             .collect();
         assert_eq!(found, asked);
         assert_eq!(found.len(), 11, "{found:?}");
+    }
+
+    // Catches the one pass over a file giving a wrong line number, a name twice for one line, names of a line out of order, a name
+    // inside a longer word, or a rule lost, cut short or read from a file's name.
+    // Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+    #[test]
+    fn one_pass_gives_each_line_its_names_and_rules() {
+        let known = ["A_B", "C_D"].into_iter().collect();
+        let text = b"C_D.two, A_B.one A_B.json\n\nxA_B.no C_Dx A_B.Up C_D.\nA_B.z9_ (C_D.on)";
+        let found = lined(text, &known);
+        let said: Vec<(usize, &str, Vec<&str>)> = found
+            .iter()
+            .map(|(l, n, r)| (*l, *n, r.iter().map(String::as_str).collect()))
+            .collect();
+        assert_eq!(
+            said,
+            [
+                (1, "A_B", vec!["A_B.one"]),
+                (1, "C_D", vec!["C_D.two"]),
+                (3, "A_B", vec![]),
+                (3, "C_D", vec![]),
+                (4, "A_B", vec!["A_B.z9_"]),
+                (4, "C_D", vec!["C_D.on"]),
+            ]
+        );
     }
 
     // Catches a directory missed since none is listed, a name taken for one it only begins, a neighbor sorted between a directory's name

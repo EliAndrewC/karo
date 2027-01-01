@@ -94,26 +94,40 @@ pub(super) fn in_line(name: &str, text: &str) -> Vec<String> {
 
 // Where each of [`in_line`]'s stands in `text`, in order.
 pub(super) fn spans(name: &str, text: &str) -> Vec<std::ops::Range<usize>> {
-    let part = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
     let bytes = text.as_bytes();
     let mut found = Vec::new();
     for (at, _) in text.match_indices(&format!("{name}.")) {
-        let start = at + name.len() + 1;
-        let end = start
-            + bytes[start..]
-                .iter()
-                .take_while(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || **b == b'_')
-                .count();
-        let rule = &text[start..end];
-        if (at == 0 || !part(bytes[at - 1]))
-            && rule.starts_with(|c: char| c.is_ascii_lowercase())
-            && !bytes.get(end).is_some_and(|b| part(*b))
-            && !EXTENSIONS.contains(&rule)
-        {
+        if at > 0 && part(bytes[at - 1]) {
+            continue;
+        }
+        if let Some(end) = rule_end(bytes, at + name.len()) {
             found.push(at..end);
         }
     }
     found
+}
+
+// Where the rule written after an ident's name ends, `dot` just past the name: a `.`, then a lowercase letter and every lowercase
+// letter, digit and `_` that follows, no letter after them and no file's extension. None where no rule is written there.
+pub(super) fn rule_end(bytes: &[u8], dot: usize) -> Option<usize> {
+    if bytes.get(dot) != Some(&b'.') {
+        return None;
+    }
+    let start = dot + 1;
+    let end = start
+        + bytes[start..]
+            .iter()
+            .take_while(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || **b == b'_')
+            .count();
+    let rule = &bytes[start..end];
+    (rule.first().is_some_and(u8::is_ascii_lowercase)
+        && !bytes.get(end).is_some_and(|b| part(*b))
+        && !EXTENSIONS.iter().any(|e| e.as_bytes() == rule))
+    .then_some(end)
+}
+
+fn part(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || b == b'_'
 }
 
 // The rules `known` of a card, in words.

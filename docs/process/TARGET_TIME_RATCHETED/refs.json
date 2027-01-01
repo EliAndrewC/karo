@@ -214,7 +214,15 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process/cite.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {
@@ -431,6 +439,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/tested.rs",
+    "rust/gate/crates/process_claims/src/process/cite.rs",
     "rust/gate/crates/task_add/src/task_add/figure.rs",
     "rust/gate/crates/task_add/src/task_add/tests/figure.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
@@ -580,6 +589,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3492"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3514"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
@@ -1142,6 +1155,10 @@
       "name": "S3492"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3514"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",
       "name": ".settings/pace.json"
     },
@@ -1180,6 +1197,18 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3492-parsed-once/results.md",
       "name": "S3492"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3514-one-pass/results.md",
+      "name": "S3464"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3514-one-pass/results.md",
+      "name": "S3492"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3514-one-pass/results.md",
+      "name": "S3514"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -1825,6 +1854,10 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/tested.rs",
+      "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process/cite.rs",
       "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {

@@ -75,11 +75,8 @@ fn counted(line: &str) -> bool {
 // helper's name as a word of its own calls none, and is not asked of the pattern.
 fn calls<'a>(line: &'a str, helpers: &BTreeSet<String>) -> Vec<&'a str> {
     let part = |c: char| c.is_alphanumeric() || c == '_';
-    let called = |h: &String| {
-        line.match_indices(h.as_str())
-            .any(|(at, _)| !line[..at].ends_with(part) && !line[at + h.len()..].starts_with(part))
-    };
-    if !helpers.iter().any(called) {
+    // the line's words looked up once: a search of it for each helper's name in turn cost more (S3514)
+    if !line.split(|c| !part(c)).any(|w| helpers.contains(w)) {
         return Vec::new();
     }
     COMMAND

@@ -141,7 +141,7 @@ impl<'a> Stood<'a> {
 fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
     let lines: Vec<&str> = text.lines().collect();
     for (at, line) in lines.iter().enumerate() {
-        if line.trim() != "#[test]" {
+        if line.trim_ascii() != "#[test]" {
             continue;
         }
         // its doc: the comment run above it, in any comment form
@@ -171,7 +171,7 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
             lines
                 .iter()
                 .skip(head + 1)
-                .position(|l| *l == close || l.trim() == "#[test]")
+                .position(|l| *l == close || l.trim_ascii() == "#[test]")
                 .map_or(lines.len(), |n| head + 1 + n)
         };
         said.extend(

@@ -1,0 +1,60 @@
+--------------------------------------------------------------------------------
+Profile data file 'specs/open/standalone-tasks/measurements/2027-01-01/callgrind-old/3efb0b9a82/callgrind.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 1921700612
+Trigger: Program termination
+Profiled target:  /home/agent/.cache/l7r-tools/good.3efb0b9a823daf95fde46e011fac351e3919466c/karo-gate check process-idents . (PID 442180, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+8,831,253,247 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+8,829,191,045 (99.98%)  ???:std::sys::backtrace::__rust_begin_short_backtrace
+8,475,063,232 (95.97%)  ./nptl/./nptl/pthread_create.c:start_thread [/usr/lib/x86_64-linux-gnu/libc.so.6]
+8,474,690,275 (95.96%)  ???:std::sys::pal::unix::thread::Thread::new::thread_start
+8,474,591,999 (95.96%)  ???:core::ops::function::FnOnce::call_once{{vtable.shim}}
+6,852,481,164 (77.59%)  ./misc/../sysdeps/unix/sysv/linux/x86_64/clone.S:start_thread
+6,852,481,080 (77.59%)  ./nptl/./nptl/pthread_create.c:start_thread'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+5,707,034,391 (64.62%)  ???:karo_gate_process_checks::checks::process_idents::ident::judged
+4,185,383,059 (47.39%)  ???:fancy_regex::compile::Compiler::visit'2
+3,631,507,289 (41.12%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter
+3,270,750,807 (37.04%)  ???:karo_gate_process_checks::checks::process_idents::tested::check
+2,478,039,501 (28.06%)  ???:karo_gate_process_checks::checks::process_idents::tested::listed
+2,375,231,640 (26.90%)  ???:karo_gate_process_checks::checks::process_idents::tested::tests_of
+2,350,737,733 (26.62%)  ???:karo_gate_process_checks::checks::process_idents::tested::tests_in
+2,278,070,770 (25.80%)  ???:karo_gate_process_checks::checks::process_idents::refs::naming
+1,540,175,073 (17.44%)  ???:karo_gate_process_checks::checks::process_idents::tested::suite::cases
+1,499,284,322 (16.98%)  ???:fancy_regex::vm::run
+1,436,194,040 (16.26%)  ???:<alloc::collections::btree::set::BTreeSet<T> as core::iter::traits::collect::FromIterator<T>>::from_iter
+1,417,271,622 (16.05%)  ???:fancy_regex::Regex::captures_from_pos
+1,146,117,139 (12.98%)  ???:<core::iter::adapters::filter_map::FilterMap<I,F> as core::iter::traits::iterator::Iterator>::next
+1,130,486,502 (12.80%)  ???:karo_text::regex::build
+1,130,211,430 (12.80%)  ???:fancy_regex::RegexBuilder::build
+1,130,125,622 (12.80%)  ???:fancy_regex::Regex::new_options
+1,105,024,785 (12.51%)  ???:fancy_regex::compile::compile_inner
+1,104,559,271 (12.51%)  ???:regex_automata::meta::regex::Builder::build
+1,073,155,748 (12.15%)  ???:regex_automata::meta::strategy::new
+  935,542,635 (10.59%)  ???:karo_gate_process_checks::checks::process_idents::measurement::check
+  894,344,247 (10.13%)  ???:karo_gate_process_checks::checks::process_idents::refs::stale
+  827,200,547 ( 9.37%)  ???:regex_automata::meta::wrappers::DFA::new
+  823,433,937 ( 9.32%)  ???:regex_automata::dfa::dense::Builder::build_from_nfa
+  797,912,731 ( 9.04%)  ???:regex_automata::dfa::determinize::Config::run
+  797,708,193 ( 9.03%)  ???:karo_gate_process_checks::checks::process_idents::tested::suite::calls
+  795,901,189 ( 9.01%)  ???:<fancy_regex::CaptureMatches as core::iter::traits::iterator::Iterator>::next
+  774,149,194 ( 8.77%)  ???:<core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::try_fold
+  773,002,436 ( 8.75%)  ???:fancy_regex::compile::compile
+  772,990,276 ( 8.75%)  ???:fancy_regex::compile::Compiler::visit

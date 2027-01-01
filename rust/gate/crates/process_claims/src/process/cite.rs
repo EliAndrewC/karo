@@ -115,16 +115,34 @@ fn summary(rest: &str) -> Option<String> {
     Some(dashed.unwrap_or(rest).trim().to_owned())
 }
 
+// Each line of `text` holding `PROCESS:`, with its number from 1, as `str::lines` cuts them. The text is searched once for the
+// word: asking each line of every cited file for it cost several times as much (S3514).
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+fn marked(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    // the number and the start of the line last counted to, and where the line last given ends
+    let (mut n, mut counted, mut done) = (1, 0, 0);
+    text.match_indices("PROCESS:").filter_map(move |(at, _)| {
+        if at < done {
+            return None;
+        }
+        let from = text[..at].rfind('\n').map_or(0, |i| i + 1);
+        n += text[counted..from].matches('\n').count();
+        counted = from;
+        let end = text[at..].find('\n').map(|i| at + i);
+        done = end.unwrap_or(text.len());
+        let line = &text[from..done];
+        let cut = end.and_then(|_| line.strip_suffix('\r'));
+        Some((n, cut.unwrap_or(line)))
+    })
+}
+
 // Every citation in `text`, the file at `path`.
 pub fn of(path: &str, text: &str) -> Vec<Citation> {
     let Some(pattern) = form(path) else {
         return Vec::new();
     };
     let mut out = Vec::new();
-    for (n, line) in text.lines().enumerate() {
-        if !line.contains("PROCESS:") {
-            continue;
-        }
+    for (n, line) in marked(text) {
         for caps in pattern.captures_iter(line).map_while(Result::ok) {
             // both groups take part in every match of the three forms
             let marker = caps.get(1).map_or(0..0, |m| m.range());
@@ -133,7 +151,7 @@ pub fn of(path: &str, text: &str) -> Vec<Citation> {
                 let at = words.start;
                 out.push(Citation {
                     path: path.to_owned(),
-                    line: n + 1,
+                    line: n,
                     names,
                     rules,
                     summary: summary(&line[at + list.end..words.end]),
@@ -183,4 +201,25 @@ pub fn read(root: &Path) -> Vec<Citation> {
     .into_iter()
     .flatten()
     .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::marked;
+
+    // Catches the one search numbering a line wrongly, giving a line twice, or cutting one unlike `str::lines`.
+    // Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+    #[test]
+    fn the_marked_lines_are_those_the_lines_give() {
+        for text in [
+            "",
+            "PROCESS: a",
+            "x\n\nPROCESS: a PROCESS: b\r\ny\nz PROCESS:\n",
+            "PROCESS:\nPROCESS:\r",
+        ] {
+            let lines = text.lines().enumerate().map(|(n, l)| (n + 1, l));
+            let asked: Vec<(usize, &str)> = lines.filter(|(_, l)| l.contains("PROCESS:")).collect();
+            assert_eq!(marked(text).collect::<Vec<_>>(), asked, "{text:?}");
+        }
+    }
 }
