@@ -74,7 +74,8 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   task takes it and the next tick archives it), its unfilled plan stub leaves plan.md, and who and why go to the feature's event
   log as a `TaskWithdrawn` line; it commits nothing and prints the paths it changed. A real defect not worked now because its fix costs a
   builder's time is neither: it is withdrawn only once it is kept whole on record, to be fixed later. It refuses, every reason together, a task
-  started in any tree, already ticked, with a plan section filled in or reviewed, with a commit of its own since `origin/main`, with
+  started in any tree, already ticked, with a plan section filled in or reviewed (`BY=<commit on develop>`, the word that it is built, passes this
+  one: the box names the commit and the section stays), with a commit of its own since `origin/main`, with
   an open research box under its line, or the feature's last open box - each of those is a landing or a tick, not a withdrawal.
   `make task-unstart F= T=<task>` undoes a `make task-start` in THIS tree: the mark is removed and an `unstart` row appended to
   `task-starts.jsonl`, which every reader of that file takes, with every earlier start of that task in that tree, as no start

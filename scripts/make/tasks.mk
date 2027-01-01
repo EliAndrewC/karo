@@ -147,7 +147,8 @@ task-unstart:   ## [project] undo a make task-start made by mistake in THIS tree
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" task-unstart "$(F)" "$(T)"
 
 task-withdraw: export TASK_WHY = $(WHY)
-task-withdraw:  ## [project] close a filed task found to be a duplicate or no defect, with no landing: its box ticked with ' Withdrawn <date>: <why>' appended, its UNFILLED plan stub removed, who and why in the feature's event log; nothing committed, the changed paths printed; refused, all reasons together, for a task started in any tree, already ticked, with a filled or reviewed plan section, with a commit of its own since origin/main, or the feature's last open box (451 T359)   F=451 T="T322 T323" WHY="<two words or more>"
+task-withdraw: export TASK_BY = $(BY)
+task-withdraw:  ## [project] close a filed task found to be a duplicate or no defect, with no landing: its box ticked with ' Withdrawn <date>: <why>' appended, its UNFILLED plan stub removed, who and why in the feature's event log; nothing committed, the changed paths printed; refused, all reasons together, for a task started in any tree, already ticked, with a filled or reviewed plan section unless BY= names the commit on develop that built it (the box names it, the section stays), with a commit of its own since origin/main, or the feature's last open box (451 T359)   F=451 T="T322 T323" WHY="<two words or more>" [BY=<commit>]
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make task-withdraw: F=<feature>, T=<task id(s)> and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" task-withdraw "$(F)" "$(T)"
 

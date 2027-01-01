@@ -1,4 +1,4 @@
-// `karo-gate task-withdraw <feature> <task(s)>` - `make task-withdraw F= T= WHY=`: the way out for a filed task that turned out a
+// `karo-gate task-withdraw <feature> <task(s)>` - `make task-withdraw F= T= WHY= [BY=]`: the way out for a filed task that turned out a
 // duplicate or no defect. A landing or a tick closes a box as work done, and such a task has at most an unfilled plan stub.
 //
 // WHAT IT WRITES, and commits none of it:
@@ -8,6 +8,8 @@
 // - ITS UNFILLED PLAN STUB REMOVED from plan.md, or from the rolled-over part holding it: the template `make task-add` wrote for
 //   the id, with or without the performance checklist, byte for byte. A section that has been filled in since the task was filed, or one the plan review's record
 //   holds a verdict for, is refused: that task was worked, and it closes by a landing.
+//   `BY=<commit>` (`TASK_BY`) passes both: a commit `develop` holds is the word that the task is built, so there is nothing to land. The box
+//   names it and the section stays as it was written. It passes no other refusal.
 // - WHO AND WHY, one `TaskWithdrawn` line a task in the feature's event log, through the hooks' writer (the tree, the session).
 //
 // REFUSED, with one reason for each task refused, all said together, and nothing written while one stands:
@@ -46,7 +48,7 @@ use crate::tick::text::task_line;
 use crate::tick::{repo_root, spec_dir, Env, Raise};
 use crate::{common_text, git, now_secs, raised, read_strict, reply, utc_text, write_file, Reply};
 
-const USAGE: &str = "usage: make task-withdraw F=<feature> T=<task(s)> WHY=\"<two words or more: the task it duplicates, or why it is no defect>\"\n";
+const USAGE: &str = "usage: make task-withdraw F=<feature> T=<task(s)> WHY=\"<two words or more: the task it duplicates, or why it is no defect>\" [BY=<the commit on develop that built it>]\n";
 
 // What the refusals read, once for every task asked.
 struct Read {
@@ -66,6 +68,8 @@ struct Read {
     moves: Vec<Move>,
     // The builder's own pool tree, whose hold and start are the withdrawer's own (`make builder-done ALREADY_BUILT=`).
     own: Option<PathBuf>,
+    // The commit on `develop` that built the tasks, as `BY=` names it ([`built_by`]).
+    by: Option<String>,
 }
 
 // Whether `tree` is the withdrawer's own tree, by path as given or as resolved.
@@ -174,6 +178,25 @@ fn names_staged_code(root: &Path, why: &str) -> bool {
         })
 }
 
+// The whole sha of the commit `by` names, or why it is no word that a task is built: it is no commit, or `develop` does not hold it.
+fn built_by(root: &Path, by: &str) -> Result<String, String> {
+    let refused = |why: &str| {
+        format!("task-withdraw: refused, nothing written: BY={by} {why}: name the commit that built the task, one develop holds\n")
+    };
+    let ask = ["rev-parse", "--verify", "-q", &format!("{by}^{{commit}}")];
+    let (code, out) = git(root, &ask);
+    if code != Some(0) {
+        return Err(refused("is no commit"));
+    }
+    let sha = String::from_utf8_lossy(&out).trim().to_owned();
+    let develop = karo_project::text("refs/heads/{branches.develop}");
+    if git(root, &["merge-base", "--is-ancestor", &sha, develop]).0 == Some(0) {
+        Ok(sha)
+    } else {
+        Err(refused("is not on develop"))
+    }
+}
+
 // A sha as a box names it.
 fn short(sha: &str) -> &str {
     sha.get(..10).unwrap_or(sha)
@@ -269,11 +292,14 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
     if let Err(why) = carried(read, task) {
         return Some(why);
     }
-    // a builder's own closing is told how it names what built the task
+    if read.by.is_some() {
+        return None;
+    }
+    // each way to close it is told how it names what built the task
     let named = if read.own.is_some() {
         "; where another task's commit built it, name that commit in ALREADY_BUILT= (one staging holds that carries code)"
     } else {
-        ""
+        "; where a commit on develop built it, name that commit: BY=<commit>"
     };
     if reviewed(read, task) {
         return Some(format!("{task}'s plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F={number} T={task}{named}"));
@@ -361,6 +387,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
         name,
         number,
         own: own.map(Path::to_path_buf),
+        by: None,
     })
 }
 
@@ -390,7 +417,15 @@ fn withdraw(
         Ok(held) => held,
         Err(refused) => return Ok(Err(refused)),
     };
-    let read = read_of(&root, &d, tasks, own)?;
+    let mut read = read_of(&root, &d, tasks, own)?;
+    // a builder names what built its own task in ALREADY_BUILT=
+    let by = env("TASK_BY").filter(|by| own.is_none() && !strip(by).is_empty());
+    if let Some(by) = by {
+        match built_by(&root, strip(&by)) {
+            Ok(sha) => read.by = Some(sha),
+            Err(why) => return Ok(Err(reply(String::new(), why, 2))),
+        }
+    }
     let (name, number) = (&read.name, &read.number);
     let mut why_not: Vec<String> = tasks.iter().filter_map(|t| refusal(&read, t)).collect();
     if why_not.is_empty() && !is_home_dir(&d) && open_boxes(&read.tasks).count() <= tasks.len() {
@@ -411,7 +446,10 @@ fn withdraw(
         .iter()
         .map(|t| {
             let shas = carried(&read, t).unwrap_or_default();
-            (t.clone(), naming(why, &shas))
+            let why = naming(why, &shas);
+            let by = read.by.as_deref().filter(|by| !why.contains(&by[..8]));
+            let why = by.map_or(why.clone(), |by| format!("{why} (built by {})", short(by)));
+            (t.clone(), why)
         })
         .collect();
     let date = &utc_text(now_secs())[..10];

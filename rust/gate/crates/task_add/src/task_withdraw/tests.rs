@@ -149,7 +149,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let before = held().unwrap();
     let said = cli_with(&words(&["9001", "T01 T03 T09 T77"]), &root, WHY, &env);
     assert_eq!(said.code, 2);
-    let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in (specs/open/features/9001-x/tasks/F9001.T01.md): it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x\n";
+    let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in (specs/open/features/9001-x/tasks/F9001.T01.md): it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first; where a commit on develop built it, name that commit: BY=<commit>\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x\n";
     assert_eq!(said.stderr, want);
     assert_eq!(held().unwrap(), before);
     // an unfilled stub with more under the task's headings is filled in; a stub alone, reviewed, carries a verdict
@@ -167,7 +167,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
         "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-11-26\"}}}",
     );
     let ruled = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
-    assert!(ruled.stderr.contains("  T02's plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F=9001 T=T02\n"), "{}", ruled.stderr);
+    assert!(ruled.stderr.contains("  T02's plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F=9001 T=T02; where a commit on develop built it, name that commit: BY=<commit>\n"), "{}", ruled.stderr);
     karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "not json");
     // started in a tree: a mark naming it, a bundle's member among them
     let start_env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
@@ -747,4 +747,44 @@ fn a_task_whose_details_were_edited_under_its_unfilled_stub_is_withdrawn() {
     put(&root, file, &format!("{head}as edited\n\n{stub}"));
     let said = withdraw();
     assert_eq!(said.code, 0, "{}", said.stderr);
+}
+
+// A task another task built, its own section reviewed or filled in, waited in the queue to be built again, since a landing was asked of
+// work with nothing to land (S1838, S844). Would catch that, a commit `develop` lacks or a word that is none taken for it, and a section
+// lost at the closing.
+#[test]
+fn a_worked_task_is_withdrawn_by_the_commit_on_develop_that_built_it() {
+    let dir = repo("withdraw-by");
+    let root = root_of(&dir);
+    let events = dir.join("events").to_string_lossy().into_owned();
+    let d = root.join("specs/open/features/9001-x");
+    let filled = "### T02 (why)\n\nfilled\n";
+    plan_files(&d, filled);
+    let ruled = "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-12-23\"}}}";
+    karo_records::features::testkit::review(&d, ruled);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "9001 T01: built T02 too"]);
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    let by = |by: &str| {
+        let env = env_of(&[("KARO_EVENTS_DIR", &events), ("TASK_BY", by)]);
+        cli_with(&words(&["9001", "T02"]), &root, WHY, &env)
+    };
+    git(&root, &["update-ref", "refs/heads/develop", "HEAD^"]);
+    // none named: the refusal names the way, for a reviewed section and for a filled one
+    assert!(by(" ").stderr.contains("carries a review verdict"));
+    karo_records::features::testkit::review(&d, "{}");
+    let unnamed = by("").stderr;
+    assert!(unnamed.contains("has been filled in"), "{unnamed}");
+    assert!(unnamed.contains("name that commit: BY=<commit>"));
+    assert!(by("nowhere").stderr.contains("BY=nowhere is no commit"));
+    assert!(by(&sha).stderr.contains("is not on develop"));
+    karo_records::features::testkit::review(&d, ruled);
+    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
+    let said = by(&sha[..12]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let text = std::fs::read_to_string(root.join(T02_CLOSED)).unwrap();
+    let named = format!("{WHY} (built by {})\n", &sha[..10]);
+    assert!(text.contains(&named), "{text}");
+    let kept = karo_records::features::archive::plan_parts::full(&d) + &text;
+    assert!(kept.contains("filled"), "{kept}");
 }
