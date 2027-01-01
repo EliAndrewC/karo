@@ -94,6 +94,10 @@ fn a_hold_is_due_its_reminder_past_the_bound_or_stale_over_waiting_hand_ins() {
     assert!(!due(&stale, REMIND_S, None));
 }
 
+fn yes() -> bool {
+    true
+}
+
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
 // Asserts LANE_HOLD_RELEASED.reminded_once.
 #[test]
@@ -106,12 +110,13 @@ fn the_reminder_is_said_once_a_hold_and_again_for_a_new_hold() {
     assert!(said.contains("make -C /c lane-release"), "{said}");
     assert!(said.contains("Said once"), "{said}");
     assert!(reminded_path(t.path()).is_file());
-    assert_eq!(remind_once(t.path(), clone, &first, || true), None);
+    assert_eq!(remind_once(t.path(), clone, &first, yes), None);
     // a hold already reminded of is not asked whether it is due
     let asked = std::cell::Cell::new(false);
     let due = || asked.replace(true);
-    assert_eq!(remind_once(t.path(), clone, &first, due), None);
+    assert_eq!(remind_once(t.path(), clone, &first, &due), None);
     assert!(!asked.get());
+    assert!(!due() && asked.get() && yes());
     // a new hold is a new stop
     let next = standing("2026-11-28T20:00:00Z", Some(REMIND_S), 0);
     assert!(remind_once(t.path(), clone, &next, || true).is_some());

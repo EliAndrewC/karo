@@ -47,6 +47,11 @@ fn a_part_red_in_a_test_the_whole_passes_is_another_red_and_one_that_shares_a_te
     assert!(read(&sibling, &[STALL]));
 }
 
+// What the second reading of a case would be, where none is made.
+fn unread() -> Vec<String> {
+    units(&[NOTES])
+}
+
 // Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
 #[test]
 fn a_red_no_case_names_on_either_side_is_read_as_the_whole_s() {
@@ -56,8 +61,8 @@ fn a_red_no_case_names_on_either_side_is_read_as_the_whole_s() {
     assert!(!read("make: *** Error 1\n", &[]));
     assert!(!read(&notes(), &[NOTES, STALL]));
     // the whole: nothing named, or a unit no case names
-    let none =
-        |whole: &str, red: &[&str]| another((whole, &units(red)), &notes(), &|| units(&[NOTES]));
+    let none = |whole: &str, red: &[&str]| another((whole, &units(red)), &notes(), &unread);
+    assert_eq!(unread().len(), 1);
     assert!(!none("make: *** Error 1\n", &[STALL]));
     assert!(!none(&stall(), &[STALL, "rust/guard/session test"]));
 }
@@ -75,7 +80,7 @@ fn a_suite_s_or_a_check_s_case_is_matched_by_its_unit() {
     let finding =
         |line: u32| format!("pipe-race: scripts/a.sh:{line}: x\nhooks-test FAILED: pipe-race\n");
     let of = units(&["scripts/a.sh named by pipe-race"]);
-    assert!(!another((&finding(6), &of), &finding(9), &|| of.clone()));
+    assert!(!another((&finding(6), &of), &finding(9), &unread));
 }
 
 #[test]

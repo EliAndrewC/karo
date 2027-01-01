@@ -55,7 +55,7 @@ use karo_text::py_text::is_standalone;
 pub const FILE: &str = "pool-hold.json";
 
 // A task held, as recorded.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Held {
     // As a reader names it: `468 T108`, or a lane repair's id, `r224`.
     pub name: String,

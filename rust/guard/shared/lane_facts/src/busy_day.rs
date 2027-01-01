@@ -70,3 +70,34 @@ pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
     all.extend(rest.map(|(k, v)| (k, v.to_owned())));
     all
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{answers, done, keep, waiting};
+    use karo_os::tempdir::TempDir;
+
+    // Catches a day lost on its way from the count to its task, or filed twice.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
+    #[test]
+    fn a_day_kept_waits_until_it_is_done() {
+        let d = TempDir::new("busy-day");
+        std::fs::create_dir_all(karo_text::names::lane_dir(&d)).unwrap();
+        assert_eq!(waiting(&d), None);
+        keep(&d, "2027-01-01", "was busy", "9 turns").unwrap();
+        let held = ["2027-01-01", "was busy", "9 turns"].map(str::to_owned);
+        assert_eq!(waiting(&d), Some(held));
+        done(&d);
+        assert_eq!(waiting(&d), None);
+    }
+
+    // Catches a task filed with no title naming the day, or with its words lost.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
+    #[test]
+    fn a_busy_day_s_task_names_the_day_and_what_was_said() {
+        let all = answers("2027-01-01", "took 900 turns");
+        assert!(all[0].1.ends_with("past its line on 2027-01-01"), "{all:?}");
+        assert!(all[1].1.contains("took 900 turns"), "{all:?}");
+        let rule = ("TASK_RULE", "unsettled".to_owned());
+        assert!(all.contains(&rule), "{all:?}");
+    }
+}

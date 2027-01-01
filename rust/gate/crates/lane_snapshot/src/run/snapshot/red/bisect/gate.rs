@@ -222,6 +222,11 @@ fn made(
     Ok(code)
 }
 
+// The two handles of the attempt's file for `target`, or why they were not had.
+fn cloned(both: std::io::Result<(File, File)>, target: &str) -> Result<(File, File), String> {
+    both.map_err(|e| format!("lane: the attempt's file for {target}: {e}"))
+}
+
 // `make <target>` run in `tree` under `env`, its output on `file` and `err`: its exit.
 fn make(
     tree: &Path,
@@ -232,10 +237,8 @@ fn make(
     let words: Vec<&str> = std::iter::once("--no-print-directory")
         .chain(target.split(' '))
         .collect();
-    let (file, err) = file
-        .try_clone()
-        .and_then(|f| Ok((f, err.try_clone()?)))
-        .map_err(|e| format!("lane: the attempt's file for {target}: {e}"))?;
+    let both = file.try_clone().and_then(|f| Ok((f, err.try_clone()?)));
+    let (file, err) = cloned(both, target)?;
     Ok(crate::ask::ended(in_tree(tree, &words, env), (file, err)))
 }
 

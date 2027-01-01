@@ -210,3 +210,12 @@ fn the_project_s_list_says_what_is_owed_and_what_is_judged() {
     // a log that cannot be written stops no batch
     assert!(or_said::<Vec<Owed>>(&t.join("row"), "claims-owed", Err("no".to_owned())).is_empty());
 }
+
+// Catches a list of claims judged that could not be read taken as anything but none.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_judged_list_not_read_is_none() {
+    let t = karo_os::tempdir::TempDir::new("claims-judged-unread");
+    let no: Result<std::collections::BTreeSet<String>, String> = Err("no".to_owned());
+    assert!(or_said(&t.join("row"), "claims-judged", no).is_empty());
+}

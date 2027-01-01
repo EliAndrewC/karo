@@ -57,3 +57,26 @@ fn what_waits_for_the_gm_is_told_whole_and_once() {
     assert!(super::told_next(&d).unwrap().ends_with(":\n- one\n- two"));
     assert_eq!(super::told_next(&d), None);
 }
+
+// Catches a day's figure lost before the GM's prompt, or said twice.
+// Asserts GM_ESCALATIONS_FILTERED.wake_said.
+#[test]
+fn a_day_s_figure_is_said_once() {
+    let d = karo_os::tempdir::TempDir::new("shown-day");
+    std::fs::create_dir_all(karo_text::names::lane_dir(&d)).unwrap();
+    assert_eq!(super::day_said(&d), None);
+    super::day_ended(&d, "9 turns\n");
+    assert_eq!(super::day_said(&d).as_deref(), Some("9 turns"));
+    assert_eq!(super::day_said(&d), None);
+}
+
+// Would catch a wake that speaks of a message counted as one that is about none.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_wake_about_no_message_is_known_by_its_opening() {
+    let told = super::about_no_message(" watchdog: a tree stands");
+    assert_eq!(told, Some("watchdog:"));
+    assert_eq!(super::about_no_message("a hook spoke"), None);
+    let spoken = format!("watchdog: x\n{}", super::OF_A_MESSAGE[0]);
+    assert_eq!(super::about_no_message(&spoken), None);
+}

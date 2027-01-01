@@ -12,7 +12,12 @@ const NAMES: [&str; 2] = ["karo-gate", "karo-gate-lane"];
 // them.
 #[must_use]
 pub fn exe() -> Option<PathBuf> {
-    karo_os::own_program::exe().filter(|p| is_gate(p))
+    gates(karo_os::own_program::exe())
+}
+
+// `own` where it is the gate's.
+fn gates(own: Option<PathBuf>) -> Option<PathBuf> {
+    own.filter(|p| is_gate(p))
 }
 
 // Whether `exe` is the gate's binary: a name of [`NAMES`], or that name as the kernel gives it once a newer build has taken its

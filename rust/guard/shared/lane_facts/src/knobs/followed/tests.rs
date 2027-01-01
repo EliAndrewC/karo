@@ -15,7 +15,7 @@ const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
 
 fn git(at: &Path, args: &[&str]) -> String {
     let said = newest::git(at, &[&WHO[..], args].concat());
-    said.unwrap_or_else(|| panic!("{args:?}")).trim().to_owned()
+    said.expect("git").trim().to_owned()
 }
 
 fn committed(at: &Path) -> String {
@@ -146,4 +146,19 @@ fn an_object_s_text_is_read_by_its_length_and_a_missing_one_is_none() {
     let read = texts(said);
     let some = |t: &str| Some(t.to_owned());
     assert_eq!(read, [some("a\nb"), None, some(""), some("cut")]);
+}
+
+// Would catch a record that does not read replaced by another text than the tree's own.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+// SLOW: a clone and a commit on staging for the followed record
+// SLOW: a clone and a commit on staging for the followed record
+#[test]
+fn a_record_that_does_not_read_is_the_tree_s_own() {
+    let clone = clone_at("followed-unread");
+    let at: &Path = &clone;
+    committed(at);
+    git(at, &["update-ref", *STAGING, "HEAD"]);
+    staged(at, || write(at, "{}"));
+    let own = "not json".to_owned();
+    assert_eq!(super::record(at, own.clone()), own);
 }

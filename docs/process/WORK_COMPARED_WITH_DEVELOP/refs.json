@@ -162,6 +162,7 @@
     "rust/gate/crates/lane_base/src/ask.rs",
     "rust/gate/crates/lane_base/src/ask/tests.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/old_base_row.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/repair_waits/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repair.rs",
     "rust/gate/crates/task_add/src/task_add/quick/before.rs",
     "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
@@ -2599,6 +2600,10 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/old_base_row.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/repair_waits/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repair.rs",

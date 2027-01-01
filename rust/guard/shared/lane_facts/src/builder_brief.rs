@@ -379,6 +379,14 @@ pub fn parse(prompt: &str) -> Option<Marker> {
 mod tests {
     use super::*;
 
+    // Catches a closed task read as the pool's refusal, which holds every other brief up.
+    // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
+    #[test]
+    fn a_refusal_of_a_closed_task_is_of_its_task_alone() {
+        assert!(of_its_task(&format!("T1 {TICKED}")));
+        assert!(!of_its_task("no tree is free"));
+    }
+
     // The builder's own agent file makes no check of it; another agent file does, and no file is none.
     // Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
     #[test]

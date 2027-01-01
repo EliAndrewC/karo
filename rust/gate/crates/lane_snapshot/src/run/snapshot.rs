@@ -171,12 +171,21 @@ fn span(dir: &Path, d: &str) -> Vec<String> {
 // asked no first pass (`hand_in::integrate`) because this review reads its list of decisions. So the review has to be told of it
 // here.
 fn review_only(common: &Path, dir: &Path, d: &str) -> Vec<String> {
-    repairs_in(&crate::log::pool(common), || span(dir, d))
+    repairs_in(&crate::log::pool(common), &|| span(dir, d))
+}
+
+// The `batch` line of the snapshot batch `id` frozen at `d` over `shas`, `review` the commits only reviewed.
+fn entry(id: &str, d: &str, shas: &[&str], review: &[String]) -> Value {
+    let mut entry = json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas});
+    if !review.is_empty() {
+        entry[REVIEW_ONLY] = json!(review);
+    }
+    entry
 }
 
 // [`review_only`] over the pool's log `pool`, the span's commits given by `chain`, which is asked only where the log holds such a
 // repair.
-fn repairs_in(pool: &[Value], chain: impl FnOnce() -> Vec<String>) -> Vec<String> {
+fn repairs_in(pool: &[Value], chain: &dyn Fn() -> Vec<String>) -> Vec<String> {
     let integrated: Vec<String> = pool
         .iter()
         .filter(|l| l["event"] == "done" && l["handed_in"] != true && l["base"] == "staged")
@@ -390,12 +399,8 @@ pub(super) fn step(
         return Ok(false);
     }
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
-    let mut entry = json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas});
     let review = review_only(l.common, &coordinator, &d);
-    if !review.is_empty() {
-        entry[REVIEW_ONLY] = json!(review);
-    }
-    l.append("batch", &entry)?;
+    l.append("batch", &entry(&id, &d, &shas, &review))?;
     // no log is held through the batch (`super::form`)
     drop(read);
     run(l, &id, &d, &changes)?;
@@ -524,7 +529,7 @@ fn act(on: &mut On, r: &mut Rounds, a: Do) -> Result<Got, String> {
         Do::Bring | Do::Form => Got::Formed(candidate(l, id, tree, d, &r.todo)?),
         Do::Asked => {
             let out = asked::eject(l, &s, &set)?;
-            drop_fixup(l, id, fix, out.as_ref().is_some_and(|o| o.dropped))?;
+            drop_fixup(l, id, fix, matches!(&out, Some(o) if o.dropped))?;
             Got::Asked(out)
         }
         Do::Waits => Got::Waits(before_gate(l, id, tree, &set)?),

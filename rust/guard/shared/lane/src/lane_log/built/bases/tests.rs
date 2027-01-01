@@ -96,3 +96,11 @@ fn a_base_that_cannot_be_read_is_an_error() {
     assert!(read(nowhere, json!(GONE)).is_err());
     assert_eq!(read(nowhere, json!(null)), Ok(0));
 }
+
+// Catches a git that did not start read as one that answered.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn a_git_that_does_not_start_is_said() {
+    let no: std::io::Result<()> = Err(std::io::Error::other("gone"));
+    assert_eq!(super::started(no), Err("did not start (gone)".to_owned()));
+}

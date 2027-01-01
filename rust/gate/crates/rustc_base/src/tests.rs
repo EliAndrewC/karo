@@ -183,3 +183,17 @@ fn a_run_s_refusal_names_the_run_it_waits_for_and_no_other_line_does() {
         assert_eq!(refused_by(other), None, "{other}");
     }
 }
+
+// Catches a linked crate folder passed over, and a bare crate name that finds none or another's.
+// Asserts COVERAGE_FLOOR_FULL.every_crate_owes.
+#[test]
+fn a_crate_is_found_by_its_last_word_through_a_link_too() {
+    let t = karo_os::tempdir::TempDir::new("rustc-bearing");
+    let real = t.join("elsewhere/one");
+    std::fs::create_dir_all(&real).unwrap();
+    std::fs::write(real.join("Cargo.toml"), "[package]\n").unwrap();
+    std::fs::create_dir_all(t.join("rust")).unwrap();
+    std::os::unix::fs::symlink(&real, t.join("rust/one")).unwrap();
+    assert_eq!(super::bearing(&t, "one"), ["rust/one"]);
+    assert!(super::bearing(&t, "two").is_empty());
+}

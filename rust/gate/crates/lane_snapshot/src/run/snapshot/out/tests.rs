@@ -126,3 +126,46 @@ fn a_change_two_hold_outs_took_is_named_once() {
     ];
     assert_eq!(held_all(&lines, ID), [sha("e"), sha("f")]);
 }
+
+fn passes(_: &std::path::Path, _: &std::process::Command) -> (i32, String) {
+    (0, String::new())
+}
+
+// Catches a hold-out that the round's call does not make.
+// Asserts LANDING_PROMOTES_TWICE.held_row_keeps_change.
+// SLOW: a world of commits, one change held out by the round's call
+#[test]
+fn the_round_s_hold_out_call_takes_the_change_out() {
+    let w = crate::run::described::world("lane-round-hold-out", &[("f/a.md", "a\n")], passes);
+    assert_eq!(
+        passes(
+            std::path::Path::new("/"),
+            &std::process::Command::new("make")
+        )
+        .0,
+        0
+    );
+    let of = [
+        w.change("T01", &[("a.txt", "1\n")]),
+        w.change("T02", &[("b.txt", "2\n")]),
+    ];
+    w.stands_at(&of[1].commit);
+    let l = w.lane();
+    let mut r = super::super::Rounds::new(&of, 1, 0);
+    let mut on = super::super::On {
+        l: &l,
+        id: crate::run::bare::ID,
+        d: "0123456789abcdef",
+        tree: w.tree.clone(),
+        fix: super::super::fixup::Fix::read(&l, crate::run::bare::ID),
+    };
+    let call = super::super::Do::HoldOut(vec![of[1].commit.clone()]);
+    let got = super::super::act(&mut on, &mut r, call).unwrap();
+    assert!(matches!(got, super::super::Got::HeldOut(_)));
+    // asked again of the rows with no launcher in the tree: nothing is ejected
+    let got = super::super::act(&mut on, &mut r, super::super::Do::RowsAgain).unwrap();
+    assert!(matches!(
+        got,
+        super::super::Got::RowsAgain(super::super::rows_again::Again::Clear)
+    ));
+}

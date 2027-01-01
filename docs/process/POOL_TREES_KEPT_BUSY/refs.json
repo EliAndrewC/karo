@@ -6074,6 +6074,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
     },
     {
+      "file": "rust/guard/shared/lane/src/pool_hold/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
       "file": "rust/guard/shared/lane/src/tasks_taken.rs",
       "rule": "POOL_TREES_KEPT_BUSY.research_claimed"
     },

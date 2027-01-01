@@ -179,6 +179,7 @@
     "rust/gate/crates/plan/src/plan/status/kept/tests.rs",
     "rust/gate/crates/plan/src/plan/status/tests.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
+    "rust/guard/shared/lane/src/lane_log/built/bases/tests.rs",
     "rust/guard/shared/lane/src/lane_log/kept.rs",
     "rust/guard/shared/lane/src/lane_log/kept/tests.rs",
     "rust/guard/shared/os/src/held.rs",
@@ -843,6 +844,10 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_log/built/bases/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {

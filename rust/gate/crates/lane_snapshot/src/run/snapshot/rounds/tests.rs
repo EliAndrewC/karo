@@ -133,17 +133,21 @@ fn a_hold_takes_out_its_change_and_those_built_on_it_and_the_rest_lands() {
     let mut r = rounds("abcd");
     let n = attempt(&mut r, held(&[1], "held by T09"));
     assert!(matches!(&n, Action::Do(Do::HoldOut(c)) if *c == shas("b")));
+    assert_eq!(name(&n), "hold out");
     assert_eq!(name(&r.took(Got::HeldOut(shas("c")))), "bring");
     assert_eq!(todo(&r), shas("ad"));
     let n = attempt(&mut r, Attempt::Pushed);
     assert_eq!((r.landed.clone(), r.runs), (shas("ad"), 2));
-    let End::Batch(None, Some(h)) = end(&mut r, n) else {
-        panic!("the hold is said beside what landed")
+    let got = end(&mut r, n);
+    let of = |h: &Held| {
+        h.changes
+            .iter()
+            .map(|h| h.commit.clone())
+            .collect::<Vec<_>>()
     };
-    let out: Vec<String> = h.changes.into_iter().map(|h| h.commit).collect();
-    assert_eq!(
-        (out, h.rows, h.attempt),
-        (shas("bc"), strings(&["held by T09"]), "at".to_owned())
+    let row = strings(&["held by T09"]);
+    assert!(
+        matches!(&got, End::Batch(None, Some(h)) if of(h) == shas("bc") && h.rows == row && h.attempt == "at")
     );
 }
 
@@ -160,11 +164,15 @@ fn a_second_hold_folds_into_the_first_and_one_on_every_change_ends_the_batch() {
     let n = r.took(Got::Waits(Some((vec![0], hold("two")))));
     assert!(matches!(&n, Action::Do(Do::HoldOut(c)) if *c == shas("b")));
     let n = r.took(Got::HeldOut(Vec::new()));
-    let End::Hold(h) = end(&mut r, n) else {
-        panic!("the hold ends the batch")
+    let got = end(&mut r, n);
+    let of = |h: &Held| {
+        h.changes
+            .iter()
+            .map(|h| h.commit.clone())
+            .collect::<Vec<_>>()
     };
-    let out: Vec<String> = h.changes.into_iter().map(|h| h.commit).collect();
-    assert_eq!((out, h.rows), (shas("ab"), strings(&["two"])));
+    let row = strings(&["two"]);
+    assert!(matches!(&got, End::Hold(h) if of(h) == shas("ab") && h.rows == row));
 }
 
 // A lone red change ejected leaves nothing to do: the batch ends with nothing landed, no attempt more.
@@ -292,4 +300,35 @@ fn a_hold_out_nothing_waits_on_goes_on_with_every_change() {
     let mut r = rounds("ab");
     assert_eq!(name(&r.held_out(&shas("b"))), "bring");
     assert_eq!(todo(&r), shas("ab"));
+}
+
+// Catches an end asked of a call that is none.
+#[test]
+#[should_panic(expected = "is no end")]
+fn a_call_is_no_end() {
+    let mut r = rounds("a");
+    let n = r.round();
+    end(&mut r, n);
+}
+
+// Catches a hold that ends a batch unrecorded, and one beside what landed that is never said.
+// Asserts LANDING_PROMOTES_TWICE.held_row_keeps_change.
+#[test]
+fn a_batch_s_end_says_the_hold_it_ends_on_and_the_one_beside_what_landed() {
+    let b = crate::run::bare::bare("lane-rounds-ended");
+    let l = b.lane();
+    let of = hand_ins("ab");
+    let id = crate::run::bare::ID;
+    let mut r = rounds("ab");
+    attempt(&mut r, held(&[0, 1], "all held"));
+    r.took(Got::HeldOut(Vec::new()));
+    let none = Fin::Said(None);
+    super::super::ended(&l, (id, "0123456789abcdef", &b.tree), &of, r, none).unwrap();
+    let mut r = rounds("ab");
+    attempt(&mut r, held(&[1], "one held"));
+    r.took(Got::HeldOut(Vec::new()));
+    let said = Fin::Said(Some("why".to_owned()));
+    super::super::ended(&l, (id, "0123456789abcdef", &b.tree), &of, r, said).unwrap();
+    let owed = b.lines().into_iter().filter(|x| x["event"] == "owed");
+    assert_eq!(owed.count(), 3);
 }

@@ -118,9 +118,7 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
         };
         Ok((a, did))
     })?;
-    if let Some(why) = fin.declined {
-        asked.decline(why);
-    }
+    declined(asked, fin.declined);
     Ok(fin.ran)
 }
 
@@ -178,6 +176,13 @@ pub(super) fn chain_waits(
 fn waiting(l: &Lane, refs: &Refs) -> bool {
     let refs: BTreeSet<String> = refs().into_iter().map(|(_, s)| s).collect();
     !log::on_lane(all_hand_ins(l.common), &refs, &log::read(l.common)).is_empty()
+}
+
+// Why the step formed no batch, where it says, kept on `asked`.
+fn declined(asked: &mut Asked, why: Option<String>) {
+    if let Some(why) = why {
+        asked.decline(why);
+    }
 }
 
 // A `tree-held` line naming who holds the tree, so that `lane.jsonl` says why a hand-in waits. It is written once a holding: not

@@ -24,3 +24,26 @@ fn a_shell_holds_for_three_hours_of_its_run() {
     let named = std::path::Path::new("/p/s1.jsonl");
     assert_eq!((session_of(Some(named)), session_of(None)), ("s1", ""));
 }
+
+// Would catch the process table looked for elsewhere than where it is.
+// Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
+#[test]
+fn the_process_table_is_proc_unless_named_otherwise() {
+    karo_text::env::unset(karo_os::session::PROC_ENV);
+    assert_eq!(super::proc(), std::path::PathBuf::from("/proc"));
+}
+
+// Would catch a shell whose work stands in a script read by its command line alone.
+// Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
+#[test]
+fn a_shell_s_script_is_read_beside_its_words() {
+    let t = TempDir::new("session-scripts");
+    let at = t.path().join("7");
+    std::fs::create_dir_all(&at).unwrap();
+    let script = t.path().join("job.sh");
+    std::fs::write(&script, "make owed-done ID=9").unwrap();
+    std::fs::write(at.join("cmdline"), format!("bash\0{}\0", script.display())).unwrap();
+    std::fs::write(at.join("environ"), "CLAUDE_CODE_SESSION_ID=s1\0").unwrap();
+    let said = shells(t.path(), "s1");
+    assert!(said.iter().any(|s| s.contains("ID=9")), "{said:?}");
+}

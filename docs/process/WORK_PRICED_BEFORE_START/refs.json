@@ -91,6 +91,7 @@
     "rust/guard/shared/lane/src/pool_hold.rs",
     "rust/guard/shared/lane/src/pool_hold/came_of.rs",
     "rust/guard/shared/lane/src/pool_hold/came_of/tests.rs",
+    "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/on.rs",
     "scripts/make/builders.mk"
   ],
@@ -332,6 +333,10 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold/came_of/tests.rs",
       "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/on.rs",

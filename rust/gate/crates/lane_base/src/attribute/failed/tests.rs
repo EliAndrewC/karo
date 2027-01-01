@@ -58,4 +58,7 @@ fn an_output_not_read_whole_is_none() {
         assert_eq!(failed(said), None, "{said}");
     }
     assert_eq!(red(&broke), ["a", "b"]);
+    // names red in a step that runs no test are no failed tests
+    let other = told("compile", &[of("b", names(&["t"]))]);
+    assert_eq!(failed(&format!("{whole}{other}")), None);
 }

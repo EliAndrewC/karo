@@ -198,10 +198,8 @@ mod tests {
         // a directory that cannot be made: the error, and the count by hand
         std::fs::write(t.join("file"), "").unwrap();
         let err = PLACES.write(&t.join("file"), "10").unwrap_err();
-        assert!(
-            err.starts_with("builds do not read it yet (") && err.contains("echo 10 > "),
-            "{err}"
-        );
+        let said = err.starts_with("builds do not read it yet (") && err.contains("echo 10 > ");
+        assert!(said, "{err}");
     }
     // Each count is laid in a file of its knob's name, 0 taken only where it may be none. The shell's suite holds the same words
     // (`test-karo-gate.18.sh`).

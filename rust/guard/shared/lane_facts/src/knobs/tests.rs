@@ -524,3 +524,25 @@ fn the_builds_inside_take_trees_all_or_none_and_the_drive_an_absolute_folder() {
         assert!(held_2, "{bad}");
     }
 }
+
+// Catches a refusal that says a whole number's values wrongly, or a knob's place told as another's.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.placed_when_added.
+#[test]
+fn a_knob_says_its_values_and_where_it_is_placed() {
+    let mut k = built_in(BUILDER_REUSE);
+    k.takes = Takes::Whole;
+    assert_eq!(k.values(), "a whole number, 0 or more");
+    let mut placed = |place: Option<Place>| {
+        k.place = place;
+        k.placed()
+    };
+    let own = placed(Some(Place::Sheet(BUILDER_REUSE.to_owned())));
+    assert!(own.starts_with("judged by its own sheet, "), "{own}");
+    let shared = placed(Some(Place::Sheet("other".to_owned())));
+    assert!(shared.starts_with("judged by a shared sheet, "), "{shared}");
+    let general = placed(Some(Place::General));
+    assert!(general.starts_with("no sheet of its own: "), "{general}");
+    let never = placed(Some(Place::Never("nobody asked".to_owned())));
+    assert_eq!(never, "never moved: nobody asked");
+    assert!(placed(None).starts_with("NO PLACE: "));
+}

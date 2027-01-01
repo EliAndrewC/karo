@@ -139,6 +139,12 @@ fn asked(at: &Path) -> Result<(), String> {
     };
     let got = tried();
     let _ = std::fs::remove_file(&path);
+    read_back(at, got)
+}
+
+// What the file tried in `at` answered, as [`there`] says it.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+fn read_back(at: &Path, got: std::io::Result<bool>) -> Result<(), String> {
     match got {
         Ok(true) => Ok(()),
         Ok(false) => Err(format!("{} gave back other bytes", at.display())),
@@ -392,13 +398,18 @@ fn outward(cache: &Path, to: &Path) -> std::io::Result<()> {
         std::fs::rename(cache, &aside).is_ok()
     };
     if let Err(e) = std::os::unix::fs::symlink(to, cache) {
-        if stood {
-            std::fs::rename(&aside, cache)?;
-        }
-        return Err(e);
+        return put_back(stood, &aside, cache, e);
     }
     let _ = std::fs::remove_dir_all(&aside);
     Ok(())
+}
+
+// A link that was not made: the folder that `stood` at `cache`, set `aside`, put back, and the link's error.
+fn put_back(stood: bool, aside: &Path, cache: &Path, e: std::io::Error) -> std::io::Result<()> {
+    if stood {
+        std::fs::rename(aside, cache)?;
+    }
+    Err(e)
 }
 
 #[cfg(test)]

@@ -88,3 +88,44 @@ fn its_repair_holds_the_next_snapshot_while_open_or_answered_off_develop() {
     assert!(holds(Some(false), &closed));
     assert!(!holds(Some(true), &open));
 }
+
+// Catches a snapshot formed again on a develop that an unanswered row or repair holds.
+// Asserts LANDING_PROMOTES_TWICE.unowned_red_filed.
+#[test]
+fn an_unowned_row_and_a_repair_not_on_develop_each_hold_the_step() {
+    let dir = karo_os::tempdir::TempDir::new("lane-quiet-unowned");
+    let l = crate::run::bare::lane(dir.path());
+    let lines = [json!({"event": "unowned", "frozen": "d"})];
+    let why = super::super::quiet(&l, &lines, "d").unwrap();
+    let held = why.starts_with("a first-pass row on files no change holds");
+    assert!(held, "{why}");
+    let done = json!({"event": "done", "repair_of": "r9", "commit": "first"});
+    std::fs::write(
+        dir.path().join(karo_text::names::POOL_LOG),
+        format!("{done}\n"),
+    )
+    .unwrap();
+    let lines = [json!({"event": EVENT, "repair": "r9"})];
+    let why = super::super::quiet(&l, &lines, "d").unwrap();
+    let held_2 = why.starts_with("the repair of a red that named no unit");
+    assert!(held_2, "{why}");
+}
+
+// Catches a repair's own commit in the span that the review is not told of, and a batch line that says none or an empty list.
+// Asserts WORK_COMPARED_WITH_DEVELOP.landing_from_main.
+#[test]
+fn a_batch_s_line_names_what_is_only_reviewed() {
+    let (dir, _) = described("lane-review-only");
+    let done = json!({"event": "done", "base": "staged", "repair_of": "r9", "commit": "first"});
+    std::fs::write(&dir.join(karo_text::names::POOL_LOG), format!("{done}\n")).unwrap();
+    assert!(super::super::review_only(&dir, &dir, "d").is_empty());
+    let plain = super::super::entry("lane-1", "d", &["a"], &[]);
+    assert!(plain.get(super::super::REVIEW_ONLY).is_none());
+    let told = super::super::entry(
+        "lane-1",
+        "d",
+        &["a"],
+        &crate::run::bare::strings(&["first"]),
+    );
+    assert_eq!(told[super::super::REVIEW_ONLY], json!(["first"]));
+}

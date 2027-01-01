@@ -50,6 +50,7 @@ fn read_lists_a_done_ref_and_a_two_task_branch_as_three_names() {
     );
     git(&clone, &["branch", "other", &b]);
     let got = read(&clone).unwrap();
+    assert_eq!(crate::task_refs::read_newest(&clone).unwrap(), got);
     let entry = |refname: &str, commit: &str, name: &str| TaskRef {
         refname: refname.to_owned(),
         commit: commit.to_owned(),

@@ -263,3 +263,26 @@ fn the_open_tasks_are_read_at_staging_and_kept_for_its_commit() {
     assert!(next.contains(&"standalone S21".to_owned()), "{next:?}");
     assert!(!next.contains(&"standalone S99".to_owned()));
 }
+
+// Catches a hold that lets its work go on, or a feature's stop past its price, holding a tree already held.
+// Asserts BUILDER_SCHEDULING_POLICY.category_held.
+// Asserts WORK_PRICED_BEFORE_START.stop_past_price.
+#[test]
+fn a_tree_already_held_is_left_to_work_that_goes_on() {
+    let (_root, common) = clone("at-work");
+    let going = Category {
+        goes_on: true,
+        ..named("F417")
+    };
+    set(&common, &[going]).unwrap();
+    assert!(super::super::read_at_work(&common).is_empty());
+    assert!(!lines(&common, &held(&common)).contains("at work"));
+    let priced = super::super::Held {
+        name: "461 T1".to_owned(),
+        on: vec![super::super::on::PRICE.to_owned()],
+        ..super::super::Held::default()
+    };
+    set(&common, &[]).unwrap();
+    super::super::write(&common, &[priced]).unwrap();
+    assert!(super::super::read_at_work(&common).is_empty());
+}

@@ -153,3 +153,10 @@ fn a_filing_of_a_step_is_a_speed_task_that_names_the_step_s_figure() {
     assert_eq!(of("TASK_FIGURE"), "none: step-times promotion: the gate");
     assert!(!of("TASK_NEEDED").is_empty());
 }
+
+// Catches a mark that no longer names its figure, by which the open task is found.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+#[test]
+fn the_look_s_mark_names_its_figure() {
+    assert_eq!(super::of_look("turns"), "the look at finished tasks, turns");
+}

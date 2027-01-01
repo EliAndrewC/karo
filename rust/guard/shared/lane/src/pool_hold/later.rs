@@ -191,6 +191,11 @@ fn of_hold(h: &Held) -> Option<Wait> {
     Some(Wait::Held(format!("held on {on} ({})", h.reason)))
 }
 
+// The feature of the hand-in `h` and its tasks.
+fn of_hand_in(h: &crate::lane_log::HandIn) -> (&String, &Vec<String>) {
+    (&h.feature, &h.tasks)
+}
+
 // The keys of the tasks of feature `num` that a builder's tree of the pool or a hand-in waiting on the lane holds, by the git common
 // directory `common`: another feature's task is named `<feature>:T<n>` there.
 #[must_use]
@@ -198,7 +203,7 @@ pub fn at_work(common: &Path, num: &str) -> BTreeSet<String> {
     let trees = karo_text::builder_pool::read(common);
     let lane = crate::lane_wake::Reading::new(common.to_path_buf());
     let trees = trees.iter().map(|t| (&t.feature, &t.tasks));
-    let waiting = lane.waiting().iter().map(|h| (&h.feature, &h.tasks));
+    let waiting = lane.waiting().iter().map(of_hand_in);
     let mut out = BTreeSet::new();
     for (feature, tasks) in trees.chain(waiting) {
         let own = feature.split('-').next().unwrap_or_default();

@@ -71,3 +71,15 @@ fn the_repairs_ledger_is_read_once() {
     std::fs::remove_file(&file).unwrap();
     assert_eq!(r.repairs().len(), 1);
 }
+
+// Catches the status line's reading that reads no line of the lane.
+// Asserts PARSE_ONCE_PER_COMMAND.kept_by_growth.
+#[test]
+fn a_slim_reading_reads_the_lane_s_lines() {
+    let t = TempDir::new("reading-slim");
+    std::fs::create_dir_all(karo_text::names::lane_dir(t.path())).unwrap();
+    let log = crate::lane_log::write::path(t.path());
+    std::fs::write(log, "{\"event\": \"batch\", \"batch\": \"lane-1\"}\n").unwrap();
+    let r = Reading::slim(t.path().to_path_buf());
+    assert_eq!(r.lane().len(), 1);
+}

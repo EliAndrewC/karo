@@ -413,3 +413,24 @@ fn threads_placing_one_tree_at_once_move_it_once() {
     assert!(lines[0].contains("now, empty"), "{lines:?}");
     assert!(w.cache().is_dir());
 }
+
+// Would catch a drive that gives back other bytes taken as there.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn a_drive_that_gives_back_other_bytes_is_not_there() {
+    let said = super::read_back(Path::new("/d"), Ok(false)).unwrap_err();
+    assert_eq!(said, "/d gave back other bytes");
+}
+
+// Would catch a build folder left under its aside name where the link to the drive failed.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn a_link_that_fails_puts_the_folder_back() {
+    let d = TempDir::new("outside-back");
+    let (aside, cache) = (d.join("aside"), d.join("cache"));
+    std::fs::create_dir(&aside).unwrap();
+    let no = std::io::Error::other("no link");
+    let said = super::put_back(true, &aside, &cache, no).unwrap_err();
+    assert_eq!(said.to_string(), "no link");
+    assert!(cache.is_dir() && !aside.exists());
+}

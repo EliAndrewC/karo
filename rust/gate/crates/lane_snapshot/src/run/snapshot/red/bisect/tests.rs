@@ -99,8 +99,9 @@ fn a_candidate_git_cannot_list_is_bisected_to_an_error() {
         lane: &[],
         entries: &[],
         todo: &[],
-        mends: &|_, _| Vec::new(),
+        mends: &unmended,
     };
+    assert!(unmended(&[], 0).is_empty());
     let d = desc((&[], &[]), ID, Vec::new(), &links);
     let end: Result<Out, String> = drive(&d, step::next, |_| unreachable!()).unwrap();
     assert!(end.is_err(), "{end:?}");
@@ -151,7 +152,8 @@ fn a_commit_the_tier_cannot_eject_is_said_and_a_change_not_of_the_batch_is_an_er
 // else it may run again. A gate that judged is read green or red, nothing waited.
 #[test]
 fn a_gate_refused_before_it_judged_is_answered_by_its_wait() {
-    let none = |_: &Stop| -> Result<(), String> { unreachable!() };
+    let none = unwaited;
+    assert!(unwaited(&Stop::Lock("held")).is_err());
     assert_eq!(judged_as(&Judged::Green(false), none), Ok(Some(false)));
     assert_eq!(judged_as(&Judged::Green(true), none), Ok(Some(true)));
     let mut waited = Vec::new();
@@ -218,4 +220,20 @@ fn a_part_red_in_another_test_than_the_batch_s_is_read_green_and_unlanded() {
         sought(&a_red(), Prefix::Landed, &Attempt::Pushed),
         Prefix::Landed
     );
+}
+
+// Catches a base brought over no tip read as brought.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn the_base_is_brought_at_main_s_tip() {
+    let b = bare("lane-bisect-bring");
+    assert!(call(&b, &a_red(), Do::Bring(0)).is_err());
+}
+
+fn unwaited(_: &Stop) -> Result<(), String> {
+    Err("nothing is waited for".to_owned())
+}
+
+fn unmended(_: &[Point], _: usize) -> Vec<usize> {
+    Vec::new()
 }

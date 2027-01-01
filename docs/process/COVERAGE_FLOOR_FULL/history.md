@@ -124,3 +124,13 @@
 - **Rejected**: coverage in the tree's ordinary folder: cargo cannot tell an instrumented test program from a plain one.
 - **Measurements**: `measurements/2027-01-01/538-t41-first-build/results.md`.
 - **Reopens**: under 60 of 100 libraries served in coverage builds (a GUESS), or a coverage red that lists a library line its crate's tests ran.
+
+## A closure no test could call gives way to a named function as the lines of five more crates are tested (2027-01-01, 538 T10, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T09, not enough because left by plan (a step of a job cut into steps): this is piece 10 of 13,
+  the 204 lines of `lane_facts`, `lane_snapshot`, `lane`, `rustc_base` and `lane_base`. **The cause**: the lines landed before each crate
+  was held to its own tests.
+- **Taken**: a test for each line that can be reached, the lines added since the list too where small. A closure run only as a write, a
+  link or a spawn fails went to a plain function a test calls (`put_back`, `read_back`, `wrote`, `cloned`, `started`).
+- **Rejected**: the closure of `eject_twice` in `lane_snapshot`'s `red.rs`, added since the list, tested here too: it is filed, so that this piece ends.
+- **Reopens**: the next validation lists more than 10 lines of these five crates that no later task brought in.

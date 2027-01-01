@@ -136,5 +136,32 @@ mod tests {
         assert_eq!(large_scratch_homes(&common), [out.clone(), kept]);
         assert_eq!(scratch_over(&out.join("532-t92-copy/x")), Some(&*out));
         assert_eq!(scratch_over(&drive.join("b1/x")), None);
+        assert_eq!(super::scratch_programs(&common, "/h", "/c").len(), 2);
+    }
+}
+#[cfg(test)]
+mod build_tests {
+    use super::scratch_build;
+
+    // Catches a copy's build folder named for another task than its scratch.
+    // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+    #[test]
+    fn a_task_s_build_folder_has_its_scratch_s_name() {
+        let at = scratch_build("/nowhere", "497", "T81");
+        assert!(at.ends_with("/497-t81-"), "{at}");
+    }
+}
+#[cfg(test)]
+mod program_tests {
+    use super::scratch_programs;
+
+    // Catches the programs of a copy looked for under another name than its path.
+    // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+    #[test]
+    fn a_copy_s_programs_are_named_by_its_path() {
+        let d = karo_os::tempdir::TempDir::new("scratch-programs");
+        let at = scratch_programs(&d, "/h", "/tmp/copy");
+        assert!(at[0].starts_with("/h/.cache/"), "{at:?}");
+        assert!(at[0].ends_with("/projects/tmp+copy"), "{at:?}");
     }
 }

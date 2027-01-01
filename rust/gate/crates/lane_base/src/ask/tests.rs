@@ -149,3 +149,22 @@ fn a_command_ends_in_its_files_and_its_exit_whether_it_ran_or_was_answered() {
     assert_eq!(told, (2, "told\nwhy\n".to_owned()));
     assert_eq!(unwritten, -1);
 }
+
+// Catches a runner started from a builder's shell that keeps that builder's tokens or its base.
+// Asserts WORK_COMPARED_WITH_DEVELOP.landing_from_main.
+#[test]
+fn a_runner_takes_none_of_its_caller_s_builder_settings() {
+    let mut c = std::process::Command::new("make");
+    super::no_builder_settings(&mut c);
+    let off: Vec<&std::ffi::OsStr> = c
+        .get_envs()
+        .filter(|e| e.1.is_none())
+        .map(|e| e.0)
+        .collect();
+    for name in [
+        karo_gate_rustc_base::BUILD_TOKENS,
+        karo_gate_core::delta_base::VAR,
+    ] {
+        assert!(off.contains(&std::ffi::OsStr::new(name)), "{off:?}");
+    }
+}

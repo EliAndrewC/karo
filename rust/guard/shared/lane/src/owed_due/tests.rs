@@ -330,3 +330,10 @@ fn an_item_a_shell_of_the_sessions_closes_is_not_said() {
         assert_eq!(super::held_open(t.path(), 700, running()).len(), left);
     }
 }
+
+// Catches a clock's fraction carried into the list's seconds.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn the_list_keeps_whole_seconds() {
+    assert_eq!(super::news::secs(12.9), 12);
+}

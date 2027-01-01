@@ -76,3 +76,10 @@ fn a_shell_s_word_is_read_and_one_that_is_none_refused() {
         assert_eq!(Line::read(no), None, "{no}");
     }
 }
+
+// Catches a name of too few parts read as a kind.
+// Asserts COMPILER_PLACES_SHARED.one_pool.
+#[test]
+fn a_kind_of_too_few_parts_is_none() {
+    assert_eq!(super::said("gate-1"), None);
+}

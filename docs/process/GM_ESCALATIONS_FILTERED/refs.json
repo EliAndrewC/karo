@@ -3439,6 +3439,10 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/shown/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/shown/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.wake_said"
     },
     {

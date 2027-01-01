@@ -186,22 +186,31 @@ pub fn remind_once(
     s: &Standing,
     due: impl FnOnce() -> bool,
 ) -> Option<String> {
-    let file = reminded_path(common);
     let key = format!("hold@{}", s.hold.utc);
-    let said = std::fs::read_to_string(&file)
-        .ok()
-        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-        .is_some_and(|v| v["key"] == key.as_str());
-    if said || !due() {
+    if reminded(common, &key) || !due() {
         return None;
     }
+    Some(record(common, clone, s, &key))
+}
+
+// Whether the reminder under `key` is the one recorded.
+fn reminded(common: &Path, key: &str) -> bool {
+    std::fs::read_to_string(reminded_path(common))
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .is_some_and(|v| v["key"] == key)
+}
+
+// `key` recorded, and the reminder of the hold `s`.
+fn record(common: &Path, clone: &Path, s: &Standing, key: &str) -> String {
+    let file = reminded_path(common);
     let row = json!({"key": key}).to_string() + "\n";
     let _ = std::fs::create_dir_all(lane_dir(common))
         .and_then(|()| karo_os::file_swap::put(&file, row.as_bytes()));
-    Some(format!(
+    format!(
         "a deliberate stop has stood past its reminder bound: {}. Said once: if it is over, release it; if not, end the turn again\n",
         s.line(clone)
-    ))
+    )
 }
 
 #[cfg(test)]

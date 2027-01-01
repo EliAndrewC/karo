@@ -308,3 +308,17 @@ fn a_wait_on_another_change_is_said_though_the_last_named_the_same_hand_in() {
     }
     assert_eq!(b.lines().len(), 4);
 }
+
+// Catches a step's reason for forming no batch lost on the way out.
+// Asserts PROCESS_TOOL_BUILT_BY_USER.runner_rereads.
+#[test]
+fn a_step_s_reason_for_no_batch_is_kept() {
+    let mut asked = Asked {
+        current: false,
+        declined: None,
+    };
+    super::declined(&mut asked, None);
+    assert_eq!(asked.declined, None);
+    super::declined(&mut asked, Some("moved".to_owned()));
+    assert_eq!(asked.declined.as_deref(), Some("moved"));
+}

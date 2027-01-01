@@ -219,3 +219,28 @@ fn a_base_with_no_directory_of_the_feature_is_asked_under_the_candidate_s_name()
     assert_eq!(w.each("run", repeat::RAN_ON), [json!(main.trim())]);
     assert!(asked("471").is_err());
 }
+
+// Catches a file that could not be had told without its target, and a revert that cannot be made leaving the tree as it is.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_file_not_had_is_said_and_a_revert_not_made_reads_not_done() {
+    let no = Err(std::io::Error::other("full"));
+    let said = cloned(no, "done").unwrap_err();
+    assert_eq!(said, "lane: the attempt's file for done: full");
+    let b = crate::run::bare::bare("lane-gate-revert");
+    let l = b.lane();
+    let p = Prefix {
+        id: crate::run::bare::ID,
+        tree: &b.tree,
+        todo: &[],
+        prefix: "p",
+        k: 1,
+        n: 1,
+        fixed: &[],
+        red: &crate::run::bare::redden(&[], &[]),
+        afresh: false,
+    };
+    let revert = Do::Revert("e".to_owned());
+    let got = act(&l, &p, &mut 0.0, revert);
+    assert_eq!(got, Ok(Outcome::Done(false)));
+}

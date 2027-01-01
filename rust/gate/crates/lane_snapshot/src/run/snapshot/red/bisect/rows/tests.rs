@@ -265,3 +265,38 @@ fn a_prefix_that_said_nothing_spares_no_change() {
         [Ok(false), Ok(true), Ok(false)]
     );
 }
+
+// Catches a change that two refusals name ejected twice or its second rows lost, and the round's call that ejects nothing.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together.
+// SLOW: a world of commits, one change ejected by the round's call
+#[test]
+fn a_change_named_twice_goes_once_with_both_rows() {
+    let w = refusing("lane-rows-twice");
+    let of = [w.change("T02", &[("f/t4.md", "4\n")])];
+    let todo: Vec<&HandIn> = of.iter().collect();
+    let r = redden(&reds(&[], &row(ROW)), &[change_of(&w.tree, &of[0], false)]);
+    let named = vec![(0, strings(&["T02 one"])), (0, strings(&["T02 two"]))];
+    let l = w.lane();
+    let mut rounds = crate::run::snapshot::rounds::Rounds::new(&of, 1, 0);
+    let mut on = super::super::super::super::On {
+        l: &l,
+        id: crate::run::bare::ID,
+        d: "0123456789abcdef",
+        tree: w.tree.clone(),
+        fix: super::super::super::super::fixup::Fix::read(&l, crate::run::bare::ID),
+    };
+    assert_eq!(todo.len(), 1);
+    let call = super::super::super::super::Do::Refused(r, named);
+    let got = super::super::super::super::act(&mut on, &mut rounds, call).unwrap();
+    let gone = matches!(&got, super::super::super::super::Got::Refused(out) if out.gone.len() == 1);
+    assert!(gone);
+}
+
+// Catches a text that names no change read as one that does.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+#[should_panic(expected = "names no change")]
+fn a_text_that_names_no_change_places_none() {
+    let w = refusing("lane-rows-nameless");
+    placed(&w, &[], "nothing here");
+}

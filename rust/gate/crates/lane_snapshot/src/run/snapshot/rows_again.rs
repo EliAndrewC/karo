@@ -82,8 +82,7 @@ pub(super) fn eject(
     let name = format!("{}-{n}-rows-{}.log", s.id, todo.len());
     let (path, mut file, _) = attempt_named(l, &name)?;
     let at = path.to_string_lossy().into_owned();
-    std::io::Write::write_all(&mut file, said.as_bytes())
-        .map_err(|e| format!("lane: {at}: {e}"))?;
+    wrote(&mut file, &at, &said)?;
     let reds = attribute::reds(&[], ("", ""), &Place::read(s.tree, &[]), &said);
     let units: Vec<String> = reds.iter().map(|r| r.unit.clone()).collect();
     let set: Vec<String> = todo.iter().map(|h| short(&h.commit)).collect();
@@ -201,6 +200,11 @@ fn gates(tree: &Path, env: &[(&str, &str)]) -> Vec<String> {
         }
     }
     rows
+}
+
+// What the launcher said, `said`, written to the attempt's file `at`.
+fn wrote(file: &mut std::fs::File, at: &str, said: &str) -> Result<(), String> {
+    std::io::Write::write_all(file, said.as_bytes()).map_err(|e| format!("lane: {at}: {e}"))
 }
 
 #[cfg(test)]

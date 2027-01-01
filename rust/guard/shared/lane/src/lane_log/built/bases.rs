@@ -92,6 +92,11 @@ fn reached<'g>(past: &HashMap<&'g str, Vec<&'g str>>, tip: &str) -> HashSet<&'g 
     out
 }
 
+// What a program's start gave, its error in words.
+fn started<T>(got: std::io::Result<T>) -> Result<T, String> {
+    got.map_err(|e| format!("did not start ({e})"))
+}
+
 // What `git <args> <commits>` says in `repo`.
 fn git(repo: &Path, args: &[&str], commits: &[&str]) -> Result<String, String> {
     let mut cmd = std::process::Command::new("git");
@@ -103,7 +108,7 @@ fn git(repo: &Path, args: &[&str], commits: &[&str]) -> Result<String, String> {
             args.join(" ")
         )
     };
-    let o = karo_os::spawn::output(&mut cmd).map_err(|e| failed(format!("did not start ({e})")))?;
+    let o = started(karo_os::spawn::output(&mut cmd)).map_err(&failed)?;
     if o.status.success() {
         return Ok(String::from_utf8_lossy(&o.stdout).into_owned());
     }

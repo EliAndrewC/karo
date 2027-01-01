@@ -31,8 +31,8 @@ pub fn of_tests(a: &Answer) -> bool {
 pub fn failed(output: &str) -> Option<Vec<Failed>> {
     let mut all = Vec::new();
     for a in read(&plain(output))? {
-        let tests = of_tests(&a);
-        match a.end {
+        let (tests, end) = (of_tests(&a), a.end);
+        match end {
             End::Failed(names) if tests => all.extend(names.into_iter().map(|name| Failed {
                 dir: a.package.clone(),
                 name,

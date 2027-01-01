@@ -309,3 +309,16 @@ fn a_library_put_out_for_use_has_its_unit_and_time_by_the_second_file() {
         (&json!(hash('1')), &json!(7.0), &json!("lib-a"))
     );
 }
+
+// Catches a program's test build, which lists one file with no hash, given no unit.
+// Asserts GATE_TIME_ATTRIBUTED.units_named.
+#[test]
+fn a_program_s_test_build_has_its_newest_unit() {
+    let root = scratch("why-program-test");
+    let (dir, target) = (root.join("a"), root.join("t"));
+    std::fs::create_dir_all(&dir).unwrap();
+    print(&target, "a-1111111111111111", "test-bin-a", 7, &json!({}));
+    let text = artifact(&dir, "a", &target.join("debug/a"), true);
+    let one = units(&text).remove(0);
+    assert_eq!(one["kind"], "test-bin-a");
+}

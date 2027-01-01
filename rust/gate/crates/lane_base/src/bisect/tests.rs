@@ -61,5 +61,10 @@ fn a_likely_change_is_asked_first_and_a_wrong_guess_finds_the_bad_one_still() {
             }
         }
     }
-    assert!(first_red_from(3, 3, &[], &mut |_| Ok(true)).is_err());
+    assert!(first_red_from(3, 3, &[], &mut green).is_err());
+    assert_eq!(green(0), Ok(true));
+}
+
+fn green(_: usize) -> Result<bool, String> {
+    Ok(true)
 }

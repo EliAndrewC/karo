@@ -91,6 +91,10 @@ impl Site {
     }
 }
 
+fn filed(_: &std::path::Path) -> bool {
+    true
+}
+
 fn site(tag: &str) -> Site {
     let dir = karo_os::tempdir::TempDir::new(tag);
     std::fs::create_dir_all(dir.join(".git")).unwrap();
@@ -132,8 +136,9 @@ fn no_tree_is_given_where_the_record_cannot_be_written_or_none_is_to_be_had() {
     let s = site("taken-unwritten");
     let layout = Layout::of(&s.0).unwrap();
     let none = || Err("no tree".to_owned());
-    let got = claim(&layout, TAKEN, &on(&[]), "now", &Vec::new, &none, &|_| true);
+    let got = claim(&layout, TAKEN, &on(&[]), "now", &Vec::new, &none, &filed);
     assert_eq!(got.unwrap_err(), "no tree");
+    assert!(filed(&s.0));
     let lane = lane_dir(&s.0.join(".git"));
     std::fs::create_dir_all(lane.join(TAKEN)).unwrap();
     let said = s.starts("/w/a", &on(&["521 T03"]), &[], true).unwrap_err();

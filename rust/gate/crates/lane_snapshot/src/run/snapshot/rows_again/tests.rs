@@ -107,6 +107,8 @@ fn rows_naming_no_change_are_left_to_the_next_attempt() {
 
 // The first pass's other gates are asked beside the rows, told the tasks the landing tells them: the plan gate's change is ejected,
 // and the change a claims check is owed on is held for its wait; a gate that passes says nothing.
+// SLOW: a world of commits, asked again over each set
+// SLOW: a world of commits, asked again over each set
 #[test]
 fn a_change_another_gate_names_goes_or_waits_in_the_same_attempt() {
     let w = launched("rows-again-gates", |tree, program, cmd| {
@@ -132,11 +134,10 @@ fn a_change_another_gate_names_goes_or_waits_in_the_same_attempt() {
     ];
     assert_eq!(again(&w, &of), gone(&of[1]));
     let left = [of[0].clone(), of[2].clone()];
-    let Again::Waits(waiting, hold) = again(&w, &left) else {
-        panic!("no hold: {:?}", w.of(ROWS_AGAIN))
-    };
-    assert_eq!(waiting, [1]);
-    assert!(hold.rows[0].contains("a claim is owed a check"));
+    let got = again(&w, &left);
+    let claim = "a claim is owed a check";
+    let held = matches!(&got, Again::Waits(w, h) if w == &[1] && h.rows[0].contains(claim));
+    assert!(held, "{:?}", w.of(ROWS_AGAIN));
     let red = w.each(ROWS_AGAIN, "red");
     let first = red[0][0].as_str().unwrap();
     assert!(first.contains("review of T01 T02 T04"), "{first}");
@@ -263,4 +264,46 @@ fn the_rows_command_s_refusal_is_a_row_and_its_failed_build_is_none() {
     assert!(marked.exists());
     let told = std::fs::read_to_string(b.tree.join("told")).unwrap();
     assert_eq!(told, format!("{}\n", b.tree.display()));
+}
+
+// Catches what the rows said lost without a word where its file takes no write.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together.
+#[test]
+fn a_file_that_takes_no_write_is_said() {
+    let d = karo_os::tempdir::TempDir::new("rows-again-read-only");
+    let at = d.join("said");
+    std::fs::write(&at, "").unwrap();
+    let mut file = std::fs::File::open(&at).unwrap();
+    let said = wrote(&mut file, "said", "rows").unwrap_err();
+    assert!(said.starts_with("lane: said: "), "{said}");
+}
+
+// Catches a round that ejects by the rows and keeps the fix-up that went with the change.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together.
+// SLOW: a world of commits, its rows asked and one change ejected
+// SLOW: a world of commits, its rows asked and one change ejected
+#[test]
+fn the_round_s_rows_call_ejects_what_the_rows_name() {
+    let w = launched("rows-again-round", |tree, program, cmd| {
+        let asked = program == "karo-gate.sh" && cmd.get_args().next().is_some();
+        if asked && holds(tree, "f/new.md") {
+            return (1, POINTER.replace("t2", "new"));
+        }
+        (0, String::new())
+    });
+    let of = [w.change("T02", &[("f/new.md", "2\n")])];
+    let l = w.lane();
+    let mut r = super::super::Rounds::new(&of, 1, 0);
+    let mut on = super::super::On {
+        l: &l,
+        id: crate::run::bare::ID,
+        d: "0123456789abcdef",
+        tree: w.tree.clone(),
+        fix: super::super::fixup::Fix::read(&l, crate::run::bare::ID),
+    };
+    let got = super::super::act(&mut on, &mut r, super::super::Do::RowsAgain).unwrap();
+    assert!(matches!(
+        got,
+        super::super::Got::RowsAgain(Again::Ejected(_))
+    ));
 }

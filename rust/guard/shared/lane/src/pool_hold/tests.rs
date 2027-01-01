@@ -191,8 +191,10 @@ fn a_damaged_file_is_written_over_by_nothing() {
             run::clear(common).err(),
         ];
         for (i, no) in tried.into_iter().enumerate() {
-            let no = no.unwrap_or_else(|| panic!("writer {i} wrote over {text:?}"));
-            assert!(no.contains(FILE) && no.contains("move it aside"), "{no}");
+            let refused = no
+                .as_deref()
+                .is_some_and(|no| no.contains(FILE) && no.contains("move it aside"));
+            assert!(refused, "writer {i} wrote over {text:?}: {no:?}");
         }
         assert_eq!(std::fs::read(path(common)).unwrap(), text);
     }
@@ -582,4 +584,18 @@ fn a_hold_covers_the_names_its_task_had_before() {
     assert_eq!(over("standalone S3390"), Some("538 T10"));
     assert_eq!(over("538 T11"), Some("538 T11"));
     assert_eq!(over("standalone S3391"), None);
+}
+
+// Catches a hold's file that cannot be removed told as removed.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_hold_file_that_cannot_be_removed_is_said() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let dir = karo_os::tempdir::TempDir::new("pool-hold-stuck-file");
+    std::fs::write(path(&dir), "{}").unwrap();
+    let mode = |m| std::fs::set_permissions(&*dir, std::fs::Permissions::from_mode(m)).unwrap();
+    mode(0o555);
+    let said = super::write_full(&dir, None, None, &[], None);
+    mode(0o755);
+    assert!(said.unwrap_err().contains(FILE));
 }

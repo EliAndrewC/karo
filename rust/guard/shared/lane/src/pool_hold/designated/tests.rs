@@ -67,6 +67,24 @@ fn filings_at_once_are_each_kept_and_none_is_held() {
     assert!(paused(c).is_some() && read(c).is_some());
 }
 
+fn forget(d: &mut Option<Designated>) {
+    *d = None;
+}
+
+// Would catch: a record past its reset left on disk by its clearing, or a standing one cleared.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn only_a_record_past_its_reset_is_cleared() {
+    let dir = TempDir::new("designated-cleared");
+    let c = dir.path();
+    assert_eq!(super::ended(c).unwrap(), None);
+    designated(c, &["530"], None);
+    assert_eq!(super::ended(c).unwrap(), None);
+    designated(c, &["530"], Some(1));
+    assert_eq!(super::ended(c).unwrap().unwrap().names, ["530"]);
+    assert!(recorded(c).is_none());
+}
+
 // Would catch: a moved task losing its place, or a record standing past its reset with no runner to end it.
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]
@@ -102,11 +120,11 @@ fn a_moved_task_keeps_its_place_and_the_reset_ends_it() {
     change(c, |d| d.as_mut().unwrap().reset = Some(1)).unwrap();
     assert!(read(c).is_none() && run::read(c).is_none());
     assert!(recorded(c).is_some());
-    change(c, |d| *d = None).unwrap();
+    change(c, forget).unwrap();
     assert!(recorded(c).is_none());
     // a record that cannot be written is said
     std::fs::write(c.join("file"), "no directory").unwrap();
-    let no = change(&c.join("file"), |d| *d = None).unwrap_err();
+    let no = change(&c.join("file"), forget).unwrap_err();
     assert!(no.contains(FILE), "{no}");
 }
 
@@ -173,4 +191,16 @@ fn what_was_said_of_a_goal_already_asks_no_lock() {
     let held = karo_os::tool::flock_within(&lock, 0.0).unwrap().unwrap();
     assert_eq!(said(&["530 T2"]), Some(2));
     karo_os::tool::flock_released(&held);
+}
+
+// Would catch a change whose lock another holds, or whose record cannot be written, told as made.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_change_with_no_lock_or_no_write_is_said() {
+    assert!(super::had(None).unwrap_err().to_string().contains("held"));
+    let dir = TempDir::new("designated-unwritten");
+    let c = dir.path();
+    std::fs::create_dir(c.join(FILE)).unwrap();
+    let no = change(c, |d| *d = Some(Designated::default())).unwrap_err();
+    assert!(no.contains(FILE), "{no}");
 }

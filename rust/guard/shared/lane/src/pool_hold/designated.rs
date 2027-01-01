@@ -98,27 +98,48 @@ pub fn change<T>(
     common: &Path,
     turn: impl FnOnce(&mut Option<Designated>) -> T,
 ) -> Result<T, String> {
-    let p = common.join(FILE);
-    let said = |e: std::io::Error| format!("{}: {e}", p.display());
-    let held = || std::io::Error::other("its lock is held");
-    let lock = karo_os::tool::flock_within(&common.join(format!("{FILE}.lock")), WAIT_S)
-        .and_then(|l| l.ok_or_else(held))
-        .map_err(said)?;
+    let lock = locked(common).map_err(|e| said(common, &e))?;
     let was = recorded(common);
     let mut d = was.clone();
     let out = turn(&mut d);
-    let done = match &d {
-        _ if d == was => Ok(()),
+    let done = written(common, was.as_ref(), d.as_ref());
+    karo_os::tool::flock_released(&lock);
+    done.map_err(|e| said(common, &e))?;
+    Ok(out)
+}
+
+// The error `e` of a change of the record under `common`, as it is said.
+fn said(common: &Path, e: &std::io::Error) -> String {
+    format!("{}: {e}", common.join(FILE).display())
+}
+
+// The record's lock.
+fn locked(common: &Path) -> std::io::Result<std::fs::File> {
+    let lock = common.join(format!("{FILE}.lock"));
+    had(karo_os::tool::flock_within(&lock, WAIT_S)?)
+}
+
+// The lock `got`, or that another holds it.
+fn had(got: Option<std::fs::File>) -> std::io::Result<std::fs::File> {
+    got.ok_or_else(|| std::io::Error::other("its lock is held"))
+}
+
+// The record under `common` made `now`, where it `was` otherwise.
+fn written(
+    common: &Path,
+    was: Option<&Designated>,
+    now: Option<&Designated>,
+) -> std::io::Result<()> {
+    let p = common.join(FILE);
+    match now {
+        _ if now == was => Ok(()),
         Some(d) => {
             let scratch = common.join(format!("{FILE}.{}.tmp", std::process::id()));
-            std::fs::write(&scratch, serde_json::json!(d).to_string() + "\n")
-                .and_then(|()| std::fs::rename(&scratch, &p))
+            std::fs::write(&scratch, serde_json::json!(d).to_string() + "\n")?;
+            std::fs::rename(&scratch, &p)
         }
         None => std::fs::remove_file(&p),
-    };
-    karo_os::tool::flock_released(&lock);
-    done.map_err(said)?;
-    Ok(out)
+    }
 }
 
 // How many times a change is worked out anew because another write moved the record meanwhile. A GUESS, a knob: each takes seconds, and

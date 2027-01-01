@@ -425,9 +425,9 @@ fn an_integrate_repair_s_commit_in_the_span_is_review_only_and_no_other_is() {
         "moot",
         "second",
     ];
-    assert_eq!(repairs_in(&pool, || strings(&span)), ["first", "second"]);
+    assert_eq!(repairs_in(&pool, &|| strings(&span)), ["first", "second"]);
     let walked = || unreachable!("no repair's commit to look for");
-    assert!(repairs_in(&pool[3..], walked).is_empty());
+    assert!(repairs_in(&pool[3..], &walked).is_empty());
 }
 
 // A dropped fix-up leaves the batch with its one fix-up spent.
@@ -461,10 +461,9 @@ fn a_push_that_failed_again_is_filed_as_one_repair_of_the_batch_s_changes() {
         fix: fixup::Fix::read(&l, ID),
     };
     let call = Do::PushFailed("rejected".to_owned(), "at".to_owned());
-    let Got::PushFiled(line) = act(&mut on, &mut r, call).unwrap() else {
-        panic!("the repair's line")
-    };
-    assert!(line.contains("its push failed twice (rejected)"), "{line}");
+    let got = act(&mut on, &mut r, call).unwrap();
+    let twice = "its push failed twice (rejected)";
+    assert!(matches!(&got, Got::PushFiled(line) if line.contains(twice)));
     let entries = b.entries();
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["tasks"], json!(["T01", "T02"]));

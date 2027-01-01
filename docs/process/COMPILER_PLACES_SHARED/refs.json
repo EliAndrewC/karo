@@ -478,6 +478,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/waiting.rs",
     "rust/gate/crates/rustc/src/rustc/tests/way.rs",
     "rust/gate/crates/rustc/src/rustc/waiting.rs",
+    "rust/gate/crates/rustc_base/src/line/tests.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",
     "rust/guard/shared/lane/src/compiler_places.rs",
     "rust/guard/shared/lane/src/lane_log/promotion.rs",
@@ -4428,6 +4429,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/waiting.rs",
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
+      "file": "rust/gate/crates/rustc_base/src/line/tests.rs",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",

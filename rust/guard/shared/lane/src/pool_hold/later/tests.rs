@@ -168,3 +168,18 @@ fn a_task_of_a_kind_on_hold_is_late_and_its_own_kind_is_no_other_work() {
     task(&root, "F9.T04", "type: Lane\nkind: local/tooling\n");
     assert!(look.other_work(&d, "T01", true));
 }
+
+// Would catch a waiting hand-in counted under another feature, or with other tasks.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
+#[test]
+fn a_hand_in_is_read_by_its_feature_and_tasks() {
+    let h = crate::lane_log::HandIn {
+        feature: "900".to_owned(),
+        tasks: vec!["T1".to_owned()],
+        commit: "abc".to_owned(),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    };
+    assert_eq!(super::of_hand_in(&h), (&h.feature, &h.tasks));
+}

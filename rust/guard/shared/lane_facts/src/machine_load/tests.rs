@@ -374,3 +374,23 @@ fn a_step_is_of_the_kind_its_processor_seconds_say() {
     assert_eq!(of(&[(0.1, 9.0), (1.0, 1.0)]), Kind::Waits);
     assert_eq!(of(&[]), Kind::Unknown);
 }
+
+// Catches a log of lines all older than the day read from past them, and a sample file that cannot be opened ending the reading.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn an_old_log_starts_at_its_head_and_a_sample_that_does_not_open_is_passed() {
+    let d = karo_os::testkit::dir("machine-load-old");
+    let at = d.join("log");
+    let line = "{\"t\":\"2026-01-01T00:00:00\"}\n";
+    std::fs::write(&at, line.repeat(3)).unwrap();
+    let mut log = std::fs::File::open(&at).unwrap();
+    assert_eq!(super::ran::start(&mut log, "2027-01-01").unwrap(), 0);
+    let samples = d.join(super::DIR);
+    std::fs::create_dir_all(&samples).unwrap();
+    std::os::unix::fs::symlink(d.join("gone"), samples.join("mem-samples-x")).unwrap();
+    let mut seen = 0;
+    let mut count = |_: f64, _: &str| seen += 1;
+    super::each_line(&d, 0.0, &mut count);
+    count(0.0, "");
+    assert_eq!(seen, 1);
+}

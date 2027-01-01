@@ -77,12 +77,13 @@ fn one_by_one_stands_beneath_every_pause_and_ends_none() {
     resume(common).unwrap();
     assert!(paused(common).unwrap().one_by_one);
     assert_eq!(names(paused(common)), ["standalone S1", "standalone S2"]);
+    start::change(common, &kept).unwrap();
     start::change(common, &|to| to.truncate(1)).unwrap();
     pause_as(common, &soft()).unwrap();
     assert_eq!(names(paused(common)), ["standalone S1"]);
     // their own stop starts nothing, and leaves the mode as it was
     pause(common, "the GM's stop", NOW).unwrap();
-    assert!(start::change(common, &|_| ()).is_err());
+    assert!(start::change(common, &kept).is_err());
     assert_eq!(read(common), Mode::OneByOne);
     assert!(said(common).contains("The pool is paused (the GM's stop)"));
     resume(common).unwrap();
@@ -107,4 +108,18 @@ fn a_mode_is_named_in_any_spelling() {
     }
     assert_eq!(Mode::named("backlog"), Some(Mode::Backlog));
     assert_eq!(Mode::named("critical"), None);
+}
+
+fn kept(_: &mut Vec<String>) {}
+
+// Would catch a mode whose file cannot be written told as set.
+// Asserts POOL_TREES_KEPT_BUSY.mode_of_work_said.
+#[test]
+fn a_mode_that_cannot_be_written_is_said() {
+    let dir = karo_os::tempdir::TempDir::new("mode-unwritten");
+    std::fs::create_dir(dir.path().join(super::FILE)).unwrap();
+    let z = soft();
+    assert!(super::put(dir.path(), &z)
+        .unwrap_err()
+        .contains(super::FILE));
 }

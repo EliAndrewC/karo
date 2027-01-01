@@ -446,3 +446,22 @@ fn the_first_red_prefix_is_a_red_merge_an_ejected_change_or_one_it_cannot_eject(
     // an earlier ejection or its revert, or a change a green prefix landed
     assert_eq!(found(false, false), Found::Cannot);
 }
+
+// Catches the call for a red on the whole candidate that files nothing and says nothing.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn the_whole_candidate_s_red_is_said() {
+    let b = crate::run::bare::bare("lane-step-whole");
+    let l = b.lane();
+    let s = Snap {
+        id: crate::run::bare::ID,
+        d: "0123456789abcdef",
+        tree: &b.tree,
+    };
+    let all = crate::run::bare::hand_ins("a");
+    let set: Vec<&HandIn> = all.iter().collect();
+    let mut r = crate::run::bare::redden(&[], &[]);
+    let mut fix = crate::run::fixup::Fix::read(&l, crate::run::bare::ID);
+    let got = act(&l, &s, &set, &mut r, (&mut fix, &mut 1), Do::Whole);
+    assert!(matches!(got, Ok(Outcome::Whole(_))), "{got:?}");
+}

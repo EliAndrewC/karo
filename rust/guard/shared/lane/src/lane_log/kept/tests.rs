@@ -128,3 +128,23 @@ fn the_pool_s_hand_ins_are_parsed_once_a_held_call() {
     });
     assert_eq!(want.len(), 1);
 }
+
+// Catches a mark that stays through a hand-in or a batch, whose answer would then be read from an earlier log.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+// Asserts PARSE_ONCE_PER_COMMAND.kept_by_growth.
+#[test]
+fn a_log_s_mark_moves_with_the_lines_its_readers_read() {
+    let t = TempDir::new("kept-marks");
+    std::fs::create_dir_all(karo_text::names::lane_dir(t.path())).unwrap();
+    let pool = t.path().join(karo_text::names::POOL_LOG);
+    let lane = crate::lane_log::write::path(t.path());
+    let marks = || (super::pool_mark(t.path()), super::lane_mark(t.path()));
+    std::fs::write(&pool, "").unwrap();
+    std::fs::write(&lane, "").unwrap();
+    let before = marks();
+    std::fs::write(&pool, "{\"event\": \"done\"}\n").unwrap();
+    std::fs::write(&lane, "{\"event\": \"batch\"}\n").unwrap();
+    let after = marks();
+    assert_ne!(before.0, after.0);
+    assert_ne!(before.1, after.1);
+}

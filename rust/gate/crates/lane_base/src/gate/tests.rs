@@ -20,3 +20,11 @@ fn the_gate_s_binary_is_known_by_its_name_and_a_test_harness_is_none() {
     }
     assert_eq!(exe(), None);
 }
+
+// Catches another program, a test harness among them, taken for the gate's own.
+#[test]
+fn only_the_gate_s_own_binary_is_given() {
+    let own = std::path::PathBuf::from("/t/karo-gate");
+    assert_eq!(super::gates(Some(own.clone())), Some(own));
+    assert_eq!(super::gates(Some("/t/karo_gate_lane-1".into())), None);
+}
