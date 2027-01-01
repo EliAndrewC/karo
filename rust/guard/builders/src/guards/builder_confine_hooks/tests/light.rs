@@ -71,14 +71,14 @@ fn a_mention_builds_nothing() {
 
 // The Makefile's targets that build, read from its recipes, their sub-makes and prerequisites. A `rust` step is read as building unless
 // `mark` spares it by name. A new step that compiles nothing, as `rust base` does (it prints a commit), is spared there and never listed in
-// BUILDS, which would refuse a light builder a command that builds nothing.
+// BUILDS, which would refuse a light builder a command that builds nothing. So is `hookrun.sh --orphans`, which lists suites and runs none.
 fn built(makefile: &str) -> BTreeSet<String> {
     let re = |p: &str| karo_text::regex::build(p).unwrap();
     let head = re(r"^([A-Za-z0-9_. -]+):(?!=)(.*)$");
     // make's own conditionals stand inside a recipe and end none
     let conditional = re(r"^(?:ifn?def|ifn?eq|else|endif)\b");
     let mark = re(
-        r#"(?:karo-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|building-maps|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|rust-compiles\.sh|"\$\$cargo""#,
+        r#"(?:karo-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|building-maps|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh(?!" --orphans\b)|static-run\.sh|rust-compiles\.sh|"\$\$cargo""#,
     );
     let sub = re(r"\$\(MAKE\) (?:--no-print-directory )?([a-z_][\w-]*)");
     let mut runs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -140,6 +140,10 @@ fn a_rust_step_that_compiles_nothing_is_no_build() {
     for compiles in ["test", "lint --crate x", "baseline"] {
         assert!(step(compiles), "{compiles}");
     }
+    let suites =
+        |s: &str| built(&format!("t:\n\t\"$$root/tests/hooks/hookrun.sh\" {s}\n")).contains("t");
+    assert!(!suites("--orphans \"$$root/tests/hooks\" $$owned"));
+    assert!(suites("--suite \"$$gitdir\""));
 }
 
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
