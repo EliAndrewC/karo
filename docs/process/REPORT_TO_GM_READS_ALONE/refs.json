@@ -57,6 +57,7 @@
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/CLAUDE.md",
+    "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/question-lists/lane.md",
     "docs/process/question-lists/measurements.md",
@@ -391,6 +392,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/CLAUDE.md",
       "rule": "REPORT_TO_GM_READS_ALONE.text_form_for_models"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/refs.json",
