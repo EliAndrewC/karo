@@ -218,6 +218,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart"
     },
@@ -342,6 +346,7 @@
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/task_add/src/task_add/tests/severity.rs",
     "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/standard_change.rs",
     "rust/gate/crates/task_add/src/task_add/waits.rs",
     "rust/gate/crates/task_add/src/task_withdraw.rs",
     "rust/gate/crates/task_add/src/task_withdraw/tests.rs",
@@ -372,6 +377,7 @@
     "rust/guard/shared/records/src/features/work_type.rs",
     "rust/guard/shared/records/src/features/work_type/tests.rs",
     "rust/guard/shared/text/src/task_parts.rs",
+    "scripts/make/measure.mk",
     "scripts/make/tasks.mk",
     "tests/hooks/task-files.sh"
   ],
@@ -402,19 +408,7 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "docs/instructions/builder/fix.md"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "docs/process/placement-checklist.md"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S86"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -438,75 +432,7 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1486"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1536"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1537"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1562"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1711"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1816"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1850"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1950"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1997"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2014"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2073"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2088"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2094"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2100"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2110"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2111"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2638"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S2665"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -542,51 +468,7 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "451 T313"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "471 T18"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "477 T08"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "477 T221"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "477 T354"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "498 T13"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "498 T14"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "498 T36"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "501 T23"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "503 T108"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "529 T09"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "529 T14"
+      "name": "S3510"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -667,6 +549,134 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/01.md",
       "name": "528 T44"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "docs/instructions/builder/fix.md"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S86"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S1486"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S1536"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S1537"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S1562"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S1816"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S1850"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S1950"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S1997"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2014"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2073"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2088"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2094"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2100"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2110"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2111"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2638"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S2665"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "451 T313"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "471 T18"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "477 T08"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "477 T221"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "477 T354"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "498 T13"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "498 T14"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "498 T36"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "501 T23"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "503 T108"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "529 T09"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "529 T14"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -787,6 +797,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S3111"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S3510"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -3515,6 +3529,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/standard_change.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/waits.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
     },
@@ -3665,6 +3683,10 @@
     {
       "file": "rust/guard/shared/text/src/task_parts.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
     },
     {
       "file": "scripts/make/tasks.mk",

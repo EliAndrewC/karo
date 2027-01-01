@@ -1,0 +1,4 @@
+# S3510: this task's tests kept at 10 ms or more. Milliseconds: make builder-checks, 2027-01-01, load 1 to 3
+test	crate	status	ms	why
+task_add::tests::standard_change::a_run_of_the_standard_change_is_filed_at_the_first_try	rust/gate/crates/task_add	kept	46	a whole filing over a repository on disk, so that every ask there is, a later one too, is put to the recipe's words (S3510)
+task_add::tests::questions::the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try	rust/gate/crates/task_add	kept	42	two whole filings over a repository on disk, as it was; only its reading of the command moved to a function (S3510)

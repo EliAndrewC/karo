@@ -31,6 +31,7 @@ builder-turns:  ## [project] where the turns of the fix builders started since a
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure builder-turns "$$(git rev-parse --show-toplevel)" $(if $(SINCE),"$(SINCE)")
 
 # PROCESS: LANDING_TAKES_FINISHED_WORK.trial_code_kept_off
+# PROCESS: TASK_IS_ITS_OWN_FILE.tokens_asked
 # The runs are filed by the coordinating session alone, which alone starts builders by name: a builder is refused before anything is filed.
 .PHONY: standard-change
 standard-change: ## [project] the standard 4-line change, built by real builders and timed step by step from the taking of a tree to staging (S2236; the GM's aim: about 3 minutes): RUNS=<n> files it n times and starts a builder on each at once, whose code no branch takes (its hand-in keeps it at refs/karo/trial/<task>); alone, the report: each step's seconds a run, the middle run and the spread, of the runs begun since SINCE= or of any finished standalone tasks TASKS= names   [RUNS=<n>] | [SINCE=<ISO UTC>] [TASKS="S1 S2"]
@@ -39,7 +40,7 @@ standard-change: ## [project] the standard 4-line change, built by real builders
 	if [ -n "$$KARO_LANE_AGENT" ]; then echo "standard-change: the coordinating session alone starts the runs; the report runs anywhere: make standard-change" >&2; exit 2; fi; \
 	text="$$(mktemp)" && "$$gate" measure standard-change task > "$$text" || exit 1; ids=; \
 	for i in $$(seq "$(RUNS)"); do \
-	  said="$$($(MAKE) -s --no-print-directory task-add F= RUNS= TASKS= FORM=file KIND=local/tooling PRIORITY=no BLOCKING=0 TYPE=Check SORT=changed RESEARCH=rendering LANDS_CODE="one function and its test" DOCS_MINUTES=0 RULE="none: a run of the standard change, whose code never lands" DESCRIPTION="A run that times the builders' steps on one small change, how make standard-change writes a long time. Its code never lands." TITLE="the standard 4-line change, run $$i of $(RUNS)" SECTION="$$text")" || { printf '%s\n' "$$said" >&2; exit 1; }; \
+	  said="$$($(MAKE) -s --no-print-directory task-add F= RUNS= TASKS= FORM=file KIND=local/tooling PRIORITY=no BLOCKING=0 TYPE=Check SORT=changed RESEARCH=rendering LANDS_CODE="one function and its test" DOCS_MINUTES=0 TOKENS="no: a timed run, which saves no tokens" BENEFIT="no: a timed run, which saves nothing" RULE="none: a run of the standard change, whose code never lands" DESCRIPTION="A run that times the builders' steps on one small change, how make standard-change writes a long time. Its code never lands." TITLE="the standard 4-line change, run $$i of $(RUNS)" SECTION="$$text")" || { printf '%s\n' "$$said" >&2; exit 1; }; \
 	  ids="$$ids $$(printf '%s\n' "$$said" | sed -n 's/^task-add: \(S[0-9]*\) filed in .*/\1/p')"; \
 	done; rm -f "$$text"; \
 	$(MAKE) -s --no-print-directory builders-start RUNS= TASKS="standalone$$ids" REASON="the standard change timed: $(RUNS) runs at once"

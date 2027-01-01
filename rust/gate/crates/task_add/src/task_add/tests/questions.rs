@@ -337,16 +337,10 @@ fn the_types_the_words_show_and_the_filer_left_out_are_told() {
     );
 }
 
-// Would catch a question newly asked of a filing that the coordinating session's hand-over, or the task a busy day files by itself, does
-// not answer: each would be refused, and tried again by hand.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over, COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
-#[test]
-fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
-    let (_dir, root) = laid("questions-hand-over");
-    let printed = karo_lane_facts::hand_over::HAND_OVER;
-    let given = printed.strip_prefix("make task-add FORM=file ").unwrap();
+// The variables a written `make task-add` command gives, `text` what stands after its target, as the Makefile's recipe hands them on.
+pub(super) fn answers(text: &str) -> Vec<(String, String)> {
     let mut env = Vec::new();
-    let mut rest = given;
+    let mut rest = text;
     while let Some((name, after)) = rest.split_once('=') {
         let (value, left) = match after.strip_prefix('"') {
             Some(quoted) => quoted.split_once('"').unwrap(),
@@ -355,6 +349,18 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
         env.push((format!("TASK_{}", name.trim()), value.to_owned()));
         rest = left;
     }
+    env
+}
+
+// Would catch a question newly asked of a filing that the coordinating session's hand-over, or the task a busy day files by itself, does
+// not answer: each would be refused, and tried again by hand.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over, COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
+#[test]
+fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
+    let (_dir, root) = laid("questions-hand-over");
+    let printed = karo_lane_facts::hand_over::HAND_OVER;
+    let given = printed.strip_prefix("make task-add FORM=file ").unwrap();
+    let mut env = answers(given);
     // the place left open is filled in by who runs it
     let bug = env
         .iter_mut()
