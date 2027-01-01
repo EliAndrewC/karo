@@ -125,3 +125,13 @@
 - **Rejected**: a changed test refused too: until F536.T04 has a list of today's times, nothing tells whether the change made it slow.
 - **Measurements**: `measurements/2027-01-01/f536-t02-refused/results.md`.
 - **Reopens**: over 20 tests signed (`refused.py`); or two sound tests refused in a week; or over 5 in 100 of the tests named at 100 ms left slow (`acted-on.py`).
+
+## A signed slow test says what it should take, and is held to it (2027-01-01, 536 T08, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after 536 T02, not enough because it was left by plan: its six lines ask why a test cannot take less, and a test so signed passed at any time. The GM: "That kind of
+  target should come from a first-principles "what is being tested" estimate on a per-test basis." **The cause**: a slow test costs whoever writes it nothing, and everyone after them a little at each run.
+- **Taken**: a seventh line, a time and the counts that give it, worked out from what the test proves. The test is refused over 3 times that (a GUESS, feature 535's for a suite), never under 10 ms.
+- **Taken**: whether the writer had read the time already is not checked. The line says that it is counted, and whoever reads the test judges it by the counts.
+- **Rejected**: a blind agent for each signed test, as a suite has: the GM put an agent's review of a test off as heavy.
+- **Rejected**: a time compared with nothing: a remark and no target.
+- **Reopens**: of ten signed tests two whose line 7 was fitted to the time they take; or a sound signed test refused at its own bar.

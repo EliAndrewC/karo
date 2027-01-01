@@ -144,7 +144,7 @@ fn a_new_test_slow_alone_too_is_refused_by_its_bar_and_no_other_is() {
     );
     assert!(
         said.ends_with(
-            "    // 6. <a few words>      <- Why will no smaller or simpler form of the test do?\n"
+            "    // 7. <a time in ms or s>, <a few words>      <- What must it do at the least to show what it proves, and what does that come to? Counted, not taken from its time.\n"
         ),
         "{said}"
     );
@@ -421,13 +421,14 @@ fn no_green_is_kept_of_a_crate_with_a_test_refused() {
     assert!(then.code == 1 && then.stderr.contains("REFUSED at 100 ms or more: high"));
 }
 
-const ANSWERS: [&str; 6] = [
+const ANSWERS: [&str; 7] = [
     "no, it waits for nothing",
     "no, it starts none",
     "no, it has no timeout",
     "No, twelve rows are the least that show it",
     "the sum itself is the question",
     "every smaller table passes the fault",
+    "50 ms, 2,500 rows summed at 20 us each",
 ];
 
 // The checklist, with line `n` answered `as_said`.
@@ -483,7 +484,8 @@ fn a_reason_above_a_test_passes_it_only_under_the_upper_bar() {
 // Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn the_checklist_passes_a_test_at_any_time_once_every_line_is_answered() {
-    assert_eq!(excused(&signed(0, ""), "9.000"), (false, 0, String::new()));
+    // fifty ms expected: nothing is timed under three times that
+    assert_eq!(excused(&signed(0, ""), "0.149"), (false, 0, String::new()));
     // what stands above it is read from its lines alone
     let read = |above: &str| excuse::read(&above.lines().map(str::to_owned).collect::<Vec<_>>());
     let bad = |n: usize, said: &str, why: &str| {
@@ -519,9 +521,92 @@ fn the_checklist_passes_a_test_at_any_time_once_every_line_is_answered() {
         refused
             && told.contains("[its checklist passes nothing: line 2")
             && told.contains("line 2 is not")
-            && told.contains("; line 6 is not"),
+            && told.contains("; line 6 is not")
+            && told.contains("; line 7 is not"),
         "{told}"
     );
+}
+
+// Catches an expected time read wrongly, and one taken with no unit, no counts, no figure among them, or for no time at all.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn the_checklist_s_last_line_is_a_time_and_the_counts_that_give_it() {
+    let read = |said: &str| {
+        let above: Vec<String> = signed(7, said).lines().map(str::to_owned).collect();
+        excuse::read(&above)
+    };
+    let good = [
+        ("40 ms, 2,000 rows at 20 us each", 40),
+        ("1.5s, 3 builds of half a second", 1500),
+    ];
+    for (said, ms) in good {
+        assert_eq!(read(said), Excuse::Signed(Duration::from_millis(ms)));
+    }
+    let why = "its checklist passes nothing: line 7 is not answered `<a time in ms or s>, <the counts that give it>`";
+    for said in [
+        "",
+        "40 ms",
+        "40 ms, ",
+        "40 ms, it is a small table",
+        "40, 2000 rows at 20 us each",
+        "some ms, 2000 rows at 20 us each",
+        "0 ms, 2000 rows at 20 us each",
+        "-4 ms, 2000 rows at 20 us each",
+        "inf s, 2000 rows at 20 us each",
+        "<a time in ms or s>, <a few words>      <- What must it do in 7 steps",
+    ] {
+        assert_eq!(read(said), Excuse::Bad(why.to_owned()), "{said}");
+    }
+}
+
+// Catches a signed test let by far over the time it expects, one refused within three times that or under the lower bar, a long one cut off before its own
+// bar, one that only the load made long written down as spared, and a changed one refused.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_signed_test_is_held_to_three_times_the_time_it_expects() {
+    let of = |time: &str| signed(7, &format!("{time}, 12 rows at the same each"));
+    let (refused, runs, said) = excused(&of("50 ms"), "0.151");
+    assert!(refused && runs == 3);
+    assert!(said.contains("REFUSED at over 3 times the time that its own checklist expects: sure 0.151 s (load 1.0) [its checklist expects 0.050 s] - rewrite"), "{said}");
+    assert!(
+        said.contains("never because the test is slow\n")
+            && said.contains("// 7. <a time in ms or s>"),
+        "{said}"
+    );
+    // a tiny estimate is held to the lower bar
+    assert_eq!(excused(&of("1 ms"), "0.009"), (false, 0, String::new()));
+    assert!(excused(&of("1 ms"), "0.010").0);
+    // a long one runs to ten times its own bar
+    assert!(!excused(&of("4 s"), "11.900").0 && excused(&of("4 s"), "12.000").0);
+
+    let text = |body: &str| {
+        format!(
+            "fn before() {{}}\n{}#[test]\nfn sure() {{{body}}}\n",
+            of("300 ms")
+        )
+    };
+    let goal = || ("builder-checks", busy(Some(1.0)));
+    let (was, now) = (text(""), text(" 1; "));
+    // over its bar beside others and under it alone
+    let (said, asked, slow) = told(
+        (&[], &[(LIB, &now)]),
+        goal(),
+        &[("sure", "2.000")],
+        &[("sure", "0.800")],
+    );
+    assert!(said.is_empty() && asked.len() == 1);
+    assert!(!slow.refused && slow.high.is_empty() && slow.spared.is_empty());
+    let (said, _, slow) = told(
+        (&[(LIB, &was)], &[(LIB, &now)]),
+        goal(),
+        &[("sure", "2.000")],
+        &[("sure", "0.900"); 3],
+    );
+    assert!(
+        said.contains("SLOW CHANGED TESTS of rust/a, over 3 times the time"),
+        "{said}"
+    );
+    assert!(!slow.refused && slow.high.is_empty());
 }
 
 // Catches a changed test refused, and one named though a row of the old lists or a reason above it stands for it.

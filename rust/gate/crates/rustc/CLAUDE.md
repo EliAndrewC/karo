@@ -27,7 +27,7 @@
 | `rustc/nice.rs`, `runlock.rs`, `target_lock.rs` | which build gets the processor first; one run at a time in a build directory; a wait on cargo's own lock |
 | `rustc/alive.rs`, `drain.rs`, `left.rs`, `failed.rs`, `tmpfs.rs` | a test run that is slow or hangs, whose output pipe stays open, that leaves a process behind; where a red run's output is kept; the tests' `TMPDIR` |
 | `rustc/git_starts.rs` | the tests that start the real git counted in a test run; a module with too many red for its builder, said in promotion |
-| `rustc/new_slow.rs`, `new_slow/whose.rs`, `lone.rs` | a builder's new or changed test past 10 or 100 ms, named in its own run, and a new one refused from 500 ms; whose a test is, by its lines; one test timed alone, the machine's load taken out |
+| `rustc/new_slow.rs`, `new_slow/whose.rs`, `lone.rs` | a builder's new or changed test past 10 or 100 ms, named in its own run, and a new one refused, unless a reason or the checklist above it passes it, a signed one too where it is over 3 times the time it expects; whose a test is, by its lines; one test timed alone, the machine's load taken out |
 | `rustc/unwired.rs` | a `.rs` file refused because no `mod` line names it, so nothing compiles it; the walk along `mod` lines that names what a `#[path]` leads to |
 | `rustc/stale.rs` | a link that fails with `undefined hidden symbol` after a build was cut short |
 | `rustc/under_load.rs`, `times.rs` | `make under-load`, a failure reproduced under load; `make test-times`, each test timed |

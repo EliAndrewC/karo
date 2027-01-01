@@ -8,7 +8,7 @@
 // machine's load taken out (`lone.rs`). It is past a bar where every one of those runs was, and its least time is the one told.
 //
 // WHAT LETS A NEW ONE BY stands directly above it (`new_slow/excuse.rs`): a reason, which passes it under the upper bar and holds it to that one alone, or the
-// checklist answered, which passes it at any time and spares it the timing. All that a run refuses are named at once, with the forms of both.
+// checklist answered, which passes it at any time that is under `MARGIN` times the one it expects. All that a run refuses are named at once, with the forms of both.
 //
 // A CHANGED TEST IS ONLY NAMED: nothing yet tells whether the change made it slow. One with a row in the named lists of feature 491 is not, and those rows say nothing for a new test. One
 // past a bar by its time, on a machine too busy for that to be sure, is named as that and written on the crate's `test` line; so is a new one that the clock read past `LENIENT` in every run and
@@ -25,6 +25,7 @@ pub(super) mod excuse;
 mod whose;
 
 use std::collections::BTreeSet;
+use std::ops::Range;
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -43,6 +44,12 @@ const BARS: [(f64, &str); 2] = [(0.010, "10 ms or more"), (0.100, "100 ms or mor
 const LOW: usize = 0;
 // PROCESS: NONE - a place in the list above
 const HIGH: usize = 1;
+// The place, after them, of the test's own bar, by the time that its checklist expects.
+// PROCESS: NONE - a place in the list above
+const OWN: usize = 2;
+// How many times the time it expects a signed test may take. A GUESS, feature 535's for a suite.
+// PROCESS: GUESS
+const MARGIN: f64 = 3.0;
 // The seconds by the clock from which a new test let by is written down all the same. A GUESS.
 // PROCESS: GUESS
 const LENIENT: f64 = 0.5;
@@ -67,8 +74,8 @@ struct Timed {
     whose: Whose,
     excuse: Excuse,
     least: Took,
-    over: [bool; 2],
-    past: [bool; 2],
+    over: [bool; 3],
+    past: [bool; 3],
     read: bool,
 }
 
@@ -80,12 +87,22 @@ enum Told {
     Unsure,
 }
 
-// The lowest bar that a test so excused is held to.
-fn held_to(excuse: &Excuse) -> usize {
-    if *excuse == Excuse::Tag {
-        HIGH
-    } else {
-        LOW
+// The bars that a test so excused is held to, by their places.
+fn held_to(excuse: &Excuse) -> Range<usize> {
+    match excuse {
+        Excuse::Signed(_) => OWN..OWN + 1,
+        Excuse::Tag => HIGH..OWN,
+        _ => LOW..OWN,
+    }
+}
+
+// The seconds of a bar: the GM's two, and for a signed test its own, never under the lower of them.
+fn bar(excuse: &Excuse, place: usize) -> f64 {
+    match excuse {
+        Excuse::Signed(expected) if place == OWN => {
+            (MARGIN * expected.as_secs_f64()).max(BARS[LOW].0)
+        }
+        _ => BARS[place.min(HIGH)].0,
     }
 }
 
@@ -93,7 +110,7 @@ impl Timed {
     // The highest bar it is past, or that the machine was too busy to say so for sure; none under the lowest it is held to. A new test is refused at the
     // highest it surely is past.
     fn told(&self) -> Option<Told> {
-        let held = || (held_to(&self.excuse)..BARS.len()).rev();
+        let held = || held_to(&self.excuse).rev();
         let sure = held().find(|i| self.over[*i]);
         if let Some(bar) = sure.filter(|_| self.whose == Whose::New) {
             return Some(Told::Refused(bar));
@@ -115,7 +132,10 @@ impl Timed {
         let why = match &self.excuse {
             Excuse::Bad(why) => format!(" [{why}]"),
             Excuse::Tag => " [its reason passes it only under 100 ms]".to_owned(),
-            _ => String::new(),
+            Excuse::Signed(expected) => {
+                format!(" [its checklist expects {:.3} s]", expected.as_secs_f64())
+            }
+            Excuse::None => String::new(),
         };
         format!("{} {calm:.3} s ({load}){why}", self.name)
     }
@@ -133,21 +153,22 @@ fn timed(
     alone: Alone,
 ) -> Option<Timed> {
     let excuse = excuse::read(&ours.above);
-    let held = held_to(&excuse);
-    if excuse == Excuse::Signed || first < BARS[held].0 {
+    let held = held_to(&excuse).start;
+    let bars = [LOW, HIGH, OWN].map(|place| bar(&excuse, place));
+    if first < bars[held] {
         return None;
     }
-    let most = FAR * BARS[HIGH].0;
-    let (mut over, mut past) = ([true; 2], [true; 2]);
+    let most = FAR * bars[held].max(bars[HIGH]);
+    let (mut over, mut past) = ([true; 3], [true; 3]);
     let mut least: Option<Took> = None;
     let mut read = true;
     for _ in 0..RUNS {
         let took = timer.run((&name, first), Some(most), alone)?;
-        for (i, (bar, _)) in BARS.iter().enumerate() {
+        for (i, bar) in bars.iter().enumerate() {
             over[i] &= took.over(*bar);
             past[i] &= took.past(*bar);
         }
-        read &= took.seconds >= LENIENT;
+        read &= took.seconds >= LENIENT.max(bars[held]);
         least = least.filter(|l| l.calm() <= took.calm()).or(Some(took));
         if took.ended || !over[held] {
             break;
@@ -211,6 +232,8 @@ pub(super) fn named(
         let tests = all.iter().filter(|t| t.told() == Some(of));
         let tests: Vec<String> = tests.map(Timed::said).collect();
         let (bar, or) = match of {
+            Told::Refused(OWN) => (format!("REFUSED at {EXPECTS}"), RECOUNTED),
+            Told::Named(OWN) => (EXPECTS.to_owned(), RECOUNTED),
             Told::Refused(i) => (format!("REFUSED at {}", BARS[i].1), ""),
             Told::Named(i) => (BARS[i].1.to_owned(), EXCUSED),
             Told::Unsure => ("on a machine too busy to be sure".to_owned(), EXCUSED),
@@ -219,10 +242,10 @@ pub(super) fn named(
             said += &format!("{} {kind}TESTS of {krate}, {bar}: {} - rewrite each to hand the code its values, or in a smaller form (docs/process/TESTS_DECIDE_ON_VALUES/){or}\n", alive::SLOW, tests.join(", "));
         }
     };
-    for bar in [HIGH, LOW] {
+    for bar in [OWN, HIGH, LOW] {
         line("NEW ", Told::Refused(bar));
     }
-    for bar in [HIGH, LOW] {
+    for bar in [OWN, HIGH, LOW] {
         line("CHANGED ", Told::Named(bar));
     }
     line("", Told::Unsure);
@@ -231,7 +254,7 @@ pub(super) fn named(
         if t.told() == Some(Told::Unsure) || (new && t.read && !t.refused()) {
             told.spared.push(t.row());
         }
-        if new && t.over[HIGH] {
+        if t.refused() && t.over[HIGH] {
             told.high.push(t.name.clone());
         }
     }
@@ -249,3 +272,6 @@ pub(super) fn named(
 
 // What a test that is only named may be given in place of a faster form.
 const EXCUSED: &str = ", or say above it why it is slow (// SLOW: <why>)";
+// How a bar of the test's own is told, and what may be given there in place of a faster form.
+const EXPECTS: &str = "over 3 times the time that its own checklist expects";
+const RECOUNTED: &str = ", or count again at line 7 where it left out something the test must do, never because the test is slow";

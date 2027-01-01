@@ -14,8 +14,9 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
 - `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a reason stands with it. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision. A NEW test past either bar turns its
   builder's own run red, as a failing one does, `make rust-test` as `make builder-checks`, and no green of the crate is kept. A comment directly above it lets it by: `// SLOW: <why>` under
-  100 ms, and at any time the checklist `// SLOW, SIGNED:`, the six lines of `rust/gate/crates/rustc/src/rustc/new_slow/checklist.txt`, which the refusal prints. A line left out, or a yes to one of the
-  first four, passes nothing. A test that a change alters is only named; one only moved is neither. The rows of `F491/kept-slow/` pass no new test and take no new row.
+  100 ms, and at any time the checklist `// SLOW, SIGNED:`, the seven lines of `rust/gate/crates/rustc/src/rustc/new_slow/checklist.txt`, which the refusal prints. A line left out, or a yes to one of the
+  first four, passes nothing. The seventh is the time the test should take and the counts that give it, worked out from what it proves and not from its time
+  (`docs/process/question-lists/expected-times.md`): a signed test over 3 times that (a GUESS), and 10 ms or more, is refused all the same. A test that a change alters is only named; one only moved is neither. The rows of `F491/kept-slow/` pass no new test and take no new row.
   - A test slow in that run is timed again alone, at most three times, each between two runs of a fixed loop that shows the load, which is divided out, but never below the test's own
     processor time; it is past a bar where every run was. Past three times the calm load it must be twice past its bar, or past it by its processor time, and with the load not known ten times past: one between is named as unsure.
 - `cheaper_form_sought`: of any slow test it is asked what takes its time, and whether a cheaper form gives nearly all its value: one case

@@ -4,3 +4,4 @@
 4. Does it use a number far larger than the case needs?
 5. Why will no stand-in do?
 6. Why will no smaller or simpler form of the test do?
+7. What must it do at the least to show what it proves, and what does that come to? Counted, not taken from its time.

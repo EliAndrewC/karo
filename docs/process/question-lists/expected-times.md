@@ -59,6 +59,19 @@ test the same kind of thing; another, shown those lines and the names of the kin
    - **SETTLED BY**: each suite starts what it is the suite of at least once for real, as it is started in use, so that the decisions asked inside are known to be the ones used. That one start stands under "once" of its
      first group, unless a case of the suite starts it already.
 
+## A unit test, by whoever writes it
+
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->
+Line 7 of the checklist over a slow test (`// SLOW, SIGNED:`) is its own expected time: `7. 40 ms, 2,000 rows parsed at 20 us each`. No other agent is started for it, so its writer makes it,
+best before the test first runs; where they have read its time already, they leave that out of the sum.
+
+1. **What does the test prove, and what must be done at the least to show it?**
+   - **SETTLED BY**: counts of what has to be read, computed, started or waited for, for the one fault it is to catch. What the code or the test does beyond that is not counted: it is what makes the test slow.
+2. **What does that come to?**
+   - **SETTLED BY**: each count with its rate, added up. Under 10 ms, and the test is not to be signed but made smaller.
+
+The test is refused over 3 times that time (a GUESS). The time is raised only as the last section here says.
+
 ## The processor speed that each rate holds at
 
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load -->

@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
     },
     {
+      "file": "docs/process/question-lists/expected-times.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
+    },
+    {
       "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.heavy_test_one_off -->"
     },
@@ -281,6 +285,7 @@
     "docs/process/audits/new-slow-tests.md",
     "docs/process/process-decisions/part-10.md",
     "docs/process/question-lists/checks.md",
+    "docs/process/question-lists/expected-times.md",
     "docs/process/rust-code.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/checks/src/checks/builder_steps/ran.rs",
@@ -369,6 +374,10 @@
     "scripts/make/measure.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
+      "name": "docs/process/question-lists/expected-times.md"
+    },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
       "name": "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt"
@@ -492,6 +501,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "536 T07"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T08"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -1064,6 +1077,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "536 T07"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "536 T08"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -4173,6 +4190,10 @@
     },
     {
       "file": "docs/process/process-decisions/part-10.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "docs/process/question-lists/expected-times.md",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
