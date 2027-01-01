@@ -1,14 +1,15 @@
 # Implementation Plan: the guard suites run only when they must, are held to a bar, and are made fast, dearest first
 
 **Price**: 4 to 6 points of the week, a rough guess, told 2026-12-31T16:23Z
+**Price**: 6.7 points of the week, the figure whose one and a half times is the GM's ceiling of 10, told 2027-01-01T16:04Z
 
 **Spec**: [spec.md](spec.md) | **Date**: 2026-12-31
 
-**Ceiling**: 9 points of the week for the whole feature, counted from its start, given by the GM on 2026-12-31: "pre-authorized to go as high as 9 points". Nothing of it is handed out past 9 before they have spoken.
+**Ceiling**: 10 points of the week for the whole feature, counted from its start, given by the GM: "maybe we should set the limit to 10 or something just to be safe" (the GM, 2027-01-01), raising the 9 of 2026-12-31. Nothing of it is handed out past 10 before they have spoken.
 
 **Estimate**: about 7.9 points, 7 to 10, of which 3.5 are spent (GUESS, 2027-01-01; how it was reached, and what is dropped first at the ceiling, is at the end)
 
-The price line stays as first told: the runner stops a feature at one and a half times its price, and for 6 that is 9. A second price line would move the stop past the ceiling. `make work-price` does not count
+The runner stops a feature at one and a half times its last price line, so the second line stands at 6.7 to put the stop at 10; it is the stop's figure, not a new estimate. `make work-price` does not count
 the standalone tasks (S3276, S3299, S3407, S3399, S2050, S3437, S3458, S3535), so the session adds theirs by hand.
 
 ## Summary
@@ -155,7 +156,7 @@ Of the first group `finished-run-hooks`, `make-only-hooks`, `escalation-hooks`, 
 - T27, T28, T29, T38, T08, S3407, S2050, S3399 and S3458 save no seconds and stand outside the order. T28 and T38 go before T08, which refuses by the counts.
 - **The 27 suites past their bars that no task takes whole**, 1.3 h a day together and none over 0.1: `pool-idle-hooks`, `gate-write-hooks`, `static-runs-hooks`, `set-down-hooks`, `karo-gate.14`, `batching-hooks`, `no-branch-hooks`, `feature-approval-hooks`, `conflict-marker-hooks`, `workflow-hooks`,
   `last-run-hooks`, `spec-commit-hooks`, `builder-pool-hooks`, `event-log-hooks`, `stall-watchdog-hooks`, `agent-prefix-hooks`, `checks-hooks`, `ledger-hooks`, `gate-hooks`, `karo-gate.15`, `gm-tree-hooks`, `agent-model-hooks`, `plan-gate`, `wakeup-hooks`, `layout-world`, `foreground-hooks`, `agent-stall-hooks`.
-  The groups B and C once proposed for them are not filed: three groups at some 0.55 point each would pass the ceiling for the least time a point. T24 takes the needless starts out of 23 of them (not `karo-gate.14`, `karo-gate.15`, `plan-gate` and `layout-world`).
+  The groups B and C once proposed for them are not filed: three groups at some 0.55 point each would cost some 1.65 points for the least time a point. T24 takes the needless starts out of 23 of them (not `karo-gate.14`, `karo-gate.15`, `plan-gate` and `layout-world`).
   What is still past its bar then stays in `tests/hooks/slow-suites.txt` at its own time, and S3458 names it to the GM (SC-002).
 
 ## How the estimate was reached
@@ -178,4 +179,4 @@ First told 2026-12-31 as 4 to 6 points, by a sum of 19 tasks at a bar of 20 s, a
 | together | 4.4 |
 
 - **In all**: about 7.9 points, 7 to 10 over the range of what a point went with in ten days (6.3 to 12.8 M by price, 10.1 in the middle). Repairs and tasks filed on the way are not in it.
-- **Against the 9 points**: the middle figure leaves 1.1; the upper one passes the ceiling. So the work is handed out in the order above, and what the ceiling leaves undone is the end of it: T26 first, then T24, then T14 and T15, then T30 and T25, and S3437 last, since its suite is one of the six. Of these T15, T25 and S3437 are still open. Their suites stay on the list and are named to the GM.
+- **Against the 10 points** (9 until 2027-01-01): the middle figure leaves 2.1; the upper one reaches the ceiling. So the work is handed out in the order above, and what the ceiling leaves undone is the end of it: T26 first, then T24, then T14 and T15, then T30 and T25, and S3437 last, since its suite is one of the six. Of these T15, T25 and S3437 are still open. Their suites stay on the list and are named to the GM.

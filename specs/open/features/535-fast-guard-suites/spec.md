@@ -35,7 +35,7 @@ The GM: "speed up the shell strips, starting with those six"; and of what makes 
 - **FR-001**: The six come first: `sync-with-main` (148 s by its middle run), `karo-gate.5` (142), `karo-gate.6` (120), `parts.3` (87),
   `land-tooling` (79) and `karo-guard` (74). S3276, on two of them, comes into this feature.
 - **FR-002**: Then the rest, by what each costs promotion: its usual time multiplied by how often promotion runs it, dearest first. The order is
-  worked out again after the six, from the event log, by the seconds saved at promotion for each point of the week, since the feature stops at 9 points.
+  worked out again after the six, from the event log, by the seconds saved at promotion for each point of the week, since the feature stops at 10 points.
   What a suite can save is what it takes above its own expected time (FR-007).
 - **FR-003**: Each suite is timed step by step before anything in it is changed, and its largest cause is taken out first. The work aims at what each
   case must do (FR-007), not at a number of seconds common to all.
@@ -97,7 +97,7 @@ Times are the middle of a suite's green runs in the event log, over at least 10 
 before-figures of SC-001 and SC-002 are of the window "Why" names. A before and an after are compared at a like load on the machine.
 
 - **SC-001** (FR-001, FR-003): each of the six is at or under its bar, or on the named list with its reason.
-- **SC-002** (FR-002): the same holds of every other suite, and the suites' total time in a promotion is given before and after. A suite whose task the ceiling of 9 points leaves undone stays on the list at its own time, and is named to the GM.
+- **SC-002** (FR-002): the same holds of every other suite, and the suites' total time in a promotion is given before and after. A suite whose task the ceiling of 10 points leaves undone stays on the list at its own time, and is named to the GM.
 - **SC-003** (FR-004, FR-005, FR-006): for each suite changed, the map from old cases to new tests has no gap; a fault put into the guard on purpose
   turns a test red; the new unit tests each keep to `slow_test_rewritten`.
 - **SC-004** (FR-007 to FR-010): a suite slowed past its bar on purpose is refused in a builder's run; a change that slows a suite past
@@ -121,8 +121,8 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
   `expected-times.md`, there some hours before the 5 s was written, asks for the least work that does the job, estimated blind. FR-007 had a sum, but of one suite that does not exist, made by someone who had seen the times, and no
   review asked for more. Two gaps are real: `expected-times.md` speaks of steps of our tooling and never says that a suite is estimated case by case, which F535.T21 mends; and the six lines of feature 536's checklist ask why a slow test is slow, not what it should take.
 - "Far above" is 3 times because `.settings/step-times.json` flags a step at 3 times its expected size. That figure and the 1 s are ours, not the GM's.
-- The whole feature may cost 9 points of the week, counted from its start: "consider yourself pre-authorized to go as high as 9 points of usage on the suite speedup" (the GM, 2026-12-31). Past that
-  nothing of it is handed out before they have spoken. So the suites still to be done are ordered by the seconds saved at promotion for each point, and what 9 points do not reach is worth least.
+- The whole feature may cost 10 points of the week, counted from its start: "maybe we should set the limit to 10 or something just to be safe" (the GM, 2027-01-01), raising the 9 of 2026-12-31. Past that
+  nothing of it is handed out before they have spoken. So the suites still to be done are ordered by the seconds saved at promotion for each point, and what 10 points do not reach is worth least.
 - A slow suite is refused at the builder's stage: the run is owed at the hand-in, and promotion refuses nothing for a suite's time. The GM's "mechanically enforced at the builder level" is of unit tests, taken here for suites too.
 - The named list with a reason follows his "if there isn't a tagged explanation for why it's so slow", also said of unit tests.
 - "Within two minutes" for a hang is S3299's, not his. A suite that is itself slow may have a longer bound until Point 1 reaches it.
