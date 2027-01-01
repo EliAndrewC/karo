@@ -2641,10 +2641,6 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/step.py",
-      "name": "tests/hooks/slow-suites.txt"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/step.py",
       "name": "535 T07"
     },
     {
