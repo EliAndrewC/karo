@@ -534,3 +534,58 @@ fn a_pick_is_given_the_standing_ranking_while_the_next_is_made() {
 fn dated(f: impl FnOnce(&mut Made)) {
     SWEEP.with_borrow(|s| f(s.as_ref().unwrap().made.0.lock().unwrap().as_mut().unwrap()));
 }
+
+// Would catch: a part the runner keeps for its next pick (the holds, the repairs, the targets, `develop`'s lines, the fixes' rulings) still
+// given after what it is read from moved, so that the runner ranks other than a command does.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn what_the_runner_keeps_gives_the_ranking_a_command_makes_after_every_move() {
+    use crate::builder_queue::lasting::RUNNER;
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let git = |args: &[&str]| crate::testkit::git(&clone, args);
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let commit = |branch: &str| {
+        git(&["add", "-A"]);
+        git(&[&who[..], &["commit", "-q", "--allow-empty", "-m", "moved"]].concat());
+        git(&["update-ref", branch, "HEAD"]);
+    };
+    let (staging, develop) = ("refs/heads/staging", "refs/heads/develop");
+    commit(staging);
+    git(&["update-ref", develop, "HEAD"]);
+    let read = |runner: bool| {
+        RUNNER.set(runner);
+        let logs = Reading::new(common.clone());
+        let asked = Asked::read(&clone, &logs);
+        let r = super::super::ranked_in(&clone, "", &logs);
+        RUNNER.set(false);
+        let passed: Vec<_> = r
+            .passed
+            .iter()
+            .map(|p| format!("{} {}", p.name, p.why))
+            .collect();
+        (names(&r.work), passed, asked.early, asked.repairs)
+    };
+    let mut last = read(true);
+    let mut moved = |what: &str| {
+        let kept = read(true);
+        assert_eq!(kept, read(false), "{what}");
+        assert_ne!(kept, last, "{what}");
+        last = kept;
+    };
+    let of = clone.join("specs/open/features/462-efficiency-backlog");
+    std::fs::remove_dir_all(of.join("tasks")).unwrap();
+    karo_os::testkit::tasks::put(&of, "- [ ] T3 [touches: docs/c.md] one\n- [ ] T4 [touches: docs/a.md] two\n- [ ] T7 [touches: docs/b.md] `make new-one`\n");
+    commit(staging);
+    moved("a filing");
+    git(&["update-ref", develop, staging]);
+    moved("develop");
+    karo_lane::pool_hold::set_until(&common, &["462 T4".to_owned()], ("a day", "t"), None).unwrap();
+    moved("a hold");
+    let mv = serde_json::json!({"move": super::super::early::EARLY, "task": "462 T3", "why": "too early", "until": "2999-01-01T00:00:00Z"});
+    karo_lane::lane_log::write::append(&common, "2026-12-26T14:11:51Z", "move", &mv).unwrap();
+    moved("a task held off");
+    let entry = r#"{"repair": "r1", "feature": "462-efficiency-backlog", "tasks": ["T7"], "kind": "fix", "batch": "462-1", "why": "unplaced", "units": [], "attempt": "a.log"}"#;
+    std::fs::write(common.join("karo-lane/repairs.jsonl"), format!("{entry}\n")).unwrap();
+    moved("a repair");
+}

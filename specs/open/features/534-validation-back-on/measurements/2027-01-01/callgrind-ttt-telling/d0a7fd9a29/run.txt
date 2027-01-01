@@ -1,0 +1,6 @@
+ref: d0a7fd9a293ade81105138f7dfc7e571a420ed69
+command: karo-gate measure ttt --root . --since 2026-12-24T00:00Z --until 2026-12-24T12:00Z
+run from: /karo/.worktrees/b8 (data), the program: /home/agent/.cache/l7r-tools/good.d0a7fd9a293ade81105138f7dfc7e571a420ed69/karo-gate
+instructions (Ir): 49189219123
+output sha256: 4f4ed851bdd6b0227f1e3444ab65fac9ed10bdb04cedc152729d35f4a57b607a
+exit: 0; wall under callgrind: 876 s; measured 2027-01-01T05:44:55Z

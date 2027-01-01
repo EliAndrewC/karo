@@ -18,8 +18,9 @@ use super::{at_work, by_run_list, last_end, logs, Lines};
 // PROCESS: REPAIR_TREE_AT_ITS_REF.taken_up_in_place
 #[must_use]
 pub fn left_by_run_list(common: &Path, proc: &Path, t: &Tree) -> bool {
-    let (lane, pool) = logs(common);
-    let lines = Lines::of(&lane, &pool);
+    let read = logs(common);
+    let (lane, pool) = &*read;
+    let lines = Lines::of(lane, pool);
     let on = lines.on(&t.tree.display().to_string()).1;
     let last = on.iter().rev().find(|l| l["event"] == "brief");
     let record = karo_lane_facts::launched::path(common);
@@ -35,8 +36,9 @@ pub fn left_by_run_list(common: &Path, proc: &Path, t: &Tree) -> bool {
 #[must_use]
 pub fn waits_behind(common: &Path, r: &Repair) -> Option<Tree> {
     let t = held_for(common, r)?;
-    let (_, pool) = logs(common);
-    let last = last_brief(&pool, &t)?;
+    let read = logs(common);
+    let (_, pool) = &*read;
+    let last = last_brief(pool, &t)?;
     (last["repair"] != r.id.as_str()).then_some(t)
 }
 
@@ -46,10 +48,11 @@ pub fn waits_behind(common: &Path, r: &Repair) -> Option<Tree> {
 #[must_use]
 pub fn can_take_up(common: &Path, proc: &Path, r: &Repair) -> Option<(Tree, Launch)> {
     let t = held_for(common, r)?;
-    let (lane, pool) = logs(common);
-    let last = last_brief(&pool, &t)?;
+    let read = logs(common);
+    let (lane, pool) = &*read;
+    let last = last_brief(pool, &t)?;
     let plain = last["repair"].as_str().is_none_or(str::is_empty);
-    let theirs = plain && by_run_list(&Lines::of(&lane, &pool), &t);
+    let theirs = plain && by_run_list(&Lines::of(lane, pool), &t);
     let record = karo_lane_facts::launched::path(common);
     let at_work = karo_lane_facts::launched::working(&record, proc, &t.tree);
     at_work.filter(|_| theirs).map(|l| (t, l))

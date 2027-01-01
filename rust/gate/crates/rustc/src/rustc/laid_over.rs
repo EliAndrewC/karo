@@ -181,7 +181,7 @@ fn tried(world: &World, (manifest, exe): &Reading, binds: &[String], laid: &Path
     let bound = alive::Bound::of(world, manifest);
     leak_checked(&world.tmpfs, manifest, |tmp| {
         let mut env = side::cargo_s(world, manifest, &laid.join("git"));
-        tests_tmp(&mut env, tmp);
+        tests_tmp(&world.root, &mut env, tmp);
         run_seen(
             manifest.parent(),
             tmpfs::UNSHARE,

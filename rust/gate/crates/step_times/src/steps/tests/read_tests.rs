@@ -478,6 +478,39 @@ fn a_run_within_its_estimate_is_not_slow_however_quick_the_usual_one() {
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the case of F537.T26: a run of many held to the time estimated for one or two, 70 of the 115 slow runs of `make:builder-checks`. Also a run
+// of one let take half the time, or one of three held to that of four.
+#[test]
+fn a_run_of_many_is_held_to_as_many_times_the_one_or_two_of_its_estimate() {
+    let mut w = World::unsampled("steps-one-or-two");
+    w.sampled(begins(DAY - 1), 21, |_| 0.0);
+    w.put(
+        "tree/conf/guesses.json",
+        r#"[{"step": "dough:knead", "size": "some seconds", "per": "a tray of one or two loaves"}]"#,
+    );
+    for (n, secs, loaves) in [
+        (20, 0.1, 1),
+        (1, 9.0, 1),
+        (1, 9.0, 2),
+        (1, 14.0, 3),
+        (1, 95.0, 20),
+        (1, 11.0, 1),
+        (1, 12.0, 2),
+        (1, 18.0, 3),
+        (1, 104.0, 20),
+    ] {
+        let of = json!({"make": "dough", "loaves": vec!["rye"; loaves]});
+        w.runs(DAY - 1, n, secs, &of);
+    }
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    let held = of(&kept, "dough:knead");
+    assert_eq!((held.slow, held.slow_s), (4, 1.0 + 2.0 + 3.0 + 4.0));
+    assert!(held.per.contains_key("* of one or two loaves"));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch the same of a guard, which is held to its estimate by each event.
 #[test]
 fn a_guard_s_call_within_its_estimate_is_not_slow() {

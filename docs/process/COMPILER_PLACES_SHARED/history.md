@@ -175,3 +175,19 @@
 - **Rejected**: the account's own `~/.cargo/bin/cargo` replaced: a fault in it stops every build of the machine, and rustup writes it again.
 - **Measurements**: `measurements/2027-01-01/standalone-s3448-scratch-builds/outside.py`: 12 scratch builds outside the places in the day before.
 - **Reopens**: a rustc with no parent, or more compilers than places with a cargo by its plain name among their parents.
+
+## A cargo that the placed one never sees takes its places compile by compile (2027-01-01, S3489, `every_cargo_joins`)
+
+- **Weighed**: a further attempt after S3448, not enough because a case was left: its `cargo` is met by name on the `PATH`, and 3 of the 12
+  scratch builds seen outside the places in the day before called cargo by its full path or from a crate's test. **The cause**: the place was
+  taken where cargo is found, which the caller chooses, and never where a compile begins.
+- **Taken**: `scripts/gates/rustc-placed.sh`, named to cargo by `CARGO_BUILD_RUSTC_WRAPPER` in each session the lane starts, a replay's runs and
+  every crate's tests. Cargo reads that by whatever name it was called, and rebuilds nothing for it. A compile on the pool's own jobserver, or
+  under a build with its place, goes straight on. Any other takes a place of its own, one crate at a time in a build, a test's in the short lane.
+- **Rejected**: the account's own `~/.cargo/bin/cargo` replaced, as S3448 found: a fault in it stops every build of the machine.
+- **Rejected**: `RUSTC_WRAPPER` itself: a tool build that finds one is no longer kept (`tool-store.sh`), and crates' tests read it as theirs.
+- **Rejected**: each compile in line for itself, with no lock on its build directory: one such build would stand there as a dozen.
+- **Rejected**: a script that gives cargo a `RUSTC_WRAPPER` of its own brought in too, as S2124's trial does, two of those three builds: it
+  times a pool of its own, which a place would spoil, and cargo lets that variable stand over ours.
+- **Measurements**: `measurements/2027-01-01/standalone-s3489-wrapper/wrapper.py`: the compiles that took a place so, none before it.
+- **Reopens**: a scratch build seen outside the places whose cargo was given no `RUSTC_WRAPPER`.

@@ -6,6 +6,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use super::super::lasting::{self, Lasting};
+use super::super::policy::kept;
 use super::{key_of, linted, open_in, staged, Repair};
 use karo_text::builder_pool::Tree;
 
@@ -50,9 +52,31 @@ pub(crate) fn runner_owned_read(
         if !super::super::memo::shared_knob_is(common, karo_lane::tiers::LANE_DISPATCH, "runner") {
             return Vec::new();
         }
-        runner_owned_in(common, read.lane())
+        owned_kept(common, read)
     })
     .to_vec()
+}
+
+// What [`runner_owned_in`] gives of a repository.
+type Owned = Vec<(String, &'static str)>;
+
+// [`runner_owned_in`] over `read`, kept in the lane's runner while the lane's log, the briefs under way and the runners' locks stand: each
+// of its picks asks it, and it goes through the whole log.
+fn owned_kept(common: &Path, read: &karo_lane::lane_wake::Reading) -> Owned {
+    static OWNED: Lasting<Owned> = Lasting::new();
+    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let print = || {
+        let briefs = karo_lane::lane_wake::briefing::under_way(common);
+        let locks = kept::locks(common);
+        Some(format!("{} {briefs:?} {locks:?}", lasting::stats(&[&log])))
+    };
+    if !lasting::held() {
+        return runner_owned_in(common, read.lane());
+    }
+    // over a reading begun now, since `read` may be older than the print
+    OWNED.get((common, true), print, || {
+        runner_owned_in(common, crate::builder_queue::memo::reading(common).lane())
+    })
 }
 
 // The `why` of the lane runner's `owed` line for a fix-up owed past its ceiling with no commit (the lane crate's
@@ -250,11 +274,15 @@ fn runners_open(read: &karo_lane::lane_wake::Reading, keys: &BTreeSet<String>) -
 }
 
 // [`open`](super::open) over the reading `read`, built at its first ask and kept in it, since the runners' trees and the ranking's
-// offer ([`offer_in`](super::offer_in)) both read it in a Stop. With no entry no log is read.
+// offer ([`offer_in`](super::offer_in)) both read it in a Stop. With no entry no log is read. In the lane's runner it is the list every
+// reading shares while nothing it is read from moves ([`open`](super::open)).
 #[must_use]
 pub fn open_read(read: &karo_lane::lane_wake::Reading) -> &[Repair] {
     read.open_repairs(|| {
         let common = read.common();
+        if lasting::held() {
+            return super::open(common);
+        }
         let entries = read.repairs().to_vec();
         if entries.is_empty() {
             return Vec::new();

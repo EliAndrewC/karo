@@ -204,7 +204,7 @@ fn refs(common: &Path) -> Option<String> {
 // GUARD_EDIT_OK: feature 511 T23 - the correctness tier's supervisor added, its runner starting the builders
 // Whether the lane's runner, the correctness tier's and the supervisor of each hold their locks: a runner its supervisor restarts is
 // read as one living (`karo_lane::lane_wake::dispatcher_lives`).
-fn locks(common: &Path) -> [bool; 4] {
+pub(in crate::builder_queue) fn locks(common: &Path) -> [bool; 4] {
     use karo_lane::lane_wake as w;
     let all = [
         runner::RUNNER_LOCK,

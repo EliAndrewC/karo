@@ -153,7 +153,7 @@ pub(super) fn cargo_call(
         .unwrap_or_else(|| world.target.display().to_string());
     let mut env = BTreeMap::from([("CARGO_TARGET_DIR".to_owned(), target)]);
     if let Some(tmp) = tmp {
-        tests_tmp(&mut env, tmp);
+        tests_tmp(&world.root, &mut env, tmp);
     }
     why::ask(&all, &mut env);
     (all, env)
@@ -165,7 +165,15 @@ pub(super) fn cargo_call(
 // of the journal commits (`F462/measurements/2026-11-28/t563-fsync-tmpfs/`). Every test runner sets it (`cargo_call`,
 // `side.rs`, `cover.rs`, `times.rs`); a test of git's own durability would set its own. A `tmp` that is a tmpfs mount point
 // (`Tmpfs::dir`) marks the run for the namespaces' wrap, which `run_seen` takes.
-pub(super) fn tests_tmp(env: &mut BTreeMap<String, String>, tmp: &Path) {
+//
+// A test that starts a real cargo compiles on a compiler place too, by the wrapper named to cargo here, and in the short lane: what a test
+// builds is a toy crate.
+// PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
+pub(super) fn tests_tmp(root: &Path, env: &mut BTreeMap<String, String>, tmp: &Path) {
+    if let Some((name, at)) = karo_lane_facts::placed_cargo::wrapper(root) {
+        env.insert(name.to_owned(), at.display().to_string());
+        env.insert("KARO_PLACED_BUILD".to_owned(), "small".to_owned());
+    }
     env.insert("TMPDIR".to_owned(), tmp.display().to_string());
     if tmpfs::listing(tmp).exists() {
         env.insert(tmpfs::WRAP.to_owned(), "1".to_owned());
