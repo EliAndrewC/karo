@@ -159,10 +159,15 @@ fn the_authoring_tools_are_subcommands() {
     }
     assert_eq!(ask(&["patch", "--selftest"]).code, 0);
     let dir = karo_os::tempdir::TempDir::new("gate-cli-docs");
-    assert_eq!(
-        ask(&["make-docs", dir.to_str().unwrap(), "--write"]).code,
-        2
-    );
+    // a tree with no Makefile has no page to write, and a page left without its Makefile is refused: would catch a root or a mode lost
+    // on the way to the tool
+    let docs = || ask(&["make-docs", dir.to_str().unwrap(), "--write"]);
+    assert_eq!(docs().code, 0);
+    std::fs::create_dir_all(dir.join("docs/generated")).unwrap();
+    std::fs::write(dir.join("docs/generated/make-targets.html"), "old\n").unwrap();
+    let left = docs();
+    assert_eq!(left.code, 2);
+    assert!(left.stderr.contains("no Makefile at"));
     // the tree the wrapper names, or the directory here where there is no repository
     let named = std::env::var_os("KARO_GATE_TREE").unwrap_or(".".into());
     assert_eq!(super::gate_tree(), Path::new(&named));
