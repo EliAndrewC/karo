@@ -826,10 +826,6 @@
       "name": "S3561"
     },
     {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "S3689"
-    },
-    {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
       "name": "rust/gate/CLAUDE.md"
     },
@@ -3244,6 +3240,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/looks.jsonl",
       "name": "S3561"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/looks.jsonl",
+      "name": "S3689"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/looks.jsonl",

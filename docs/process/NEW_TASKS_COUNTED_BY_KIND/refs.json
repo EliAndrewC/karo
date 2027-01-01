@@ -170,10 +170,6 @@
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
-      "name": "S3589"
-    },
-    {
-      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
       "name": "S3680"
     },
     {
@@ -347,6 +343,10 @@
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
       "name": "S1222"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3589"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
