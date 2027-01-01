@@ -218,10 +218,6 @@
       "name": "S2973"
     },
     {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "S3463"
-    },
-    {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
       "name": "rust/guard/CLAUDE.md"
     },
@@ -512,6 +508,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
       "name": "S3330"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "S3463"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
