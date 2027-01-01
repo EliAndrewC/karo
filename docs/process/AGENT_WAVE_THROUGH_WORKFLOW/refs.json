@@ -107,15 +107,15 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/wave.rs",
       "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
-    },
-    {
-      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
-      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
-    },
-    {
-      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
-      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
     }
   ],
   "named_by": [
@@ -155,6 +155,7 @@
     "rust/guard/session/src/guards/workflow_hooks/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/wave.rs",
     "tests/hooks/test-agent-prefix-hooks.sh",
     "tests/hooks/test-workflow-hooks.sh"
   ],
@@ -471,10 +472,6 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
-      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
-    },
-    {
-      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
       "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
     },
     {
@@ -484,6 +481,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
       "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/wave.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
     },
     {
       "file": "tests/hooks/test-agent-prefix-hooks.sh",

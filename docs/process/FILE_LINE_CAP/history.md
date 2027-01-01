@@ -154,3 +154,15 @@
 - **Rejected**: cutting the reaper out of `run.rs` too: its citation of `LANE_AGENT_ENDED_BY_RUNNER` would have left the tests
   that owe its rules.
 - **Reopens**: one of the four is past 1,000 lines again.
+
+## The record checks' rounds split (2027-01-01, S3271, `over_bar_refused`)
+
+- **Weighed**: a further attempt after S3149, not enough because a case was left: `rounds.rs` of check_rounds reached 1,018 lines on
+  2026-12-31, when tasks that moved names into the project's settings added lines to it. **The cause**: a file is left near the bar,
+  and the bar is asked at promotion, not of the change that passes it.
+- **Taken**: `rounds/wave.rs` (an agent of a `check-wave` run paired with its row) and `rounds/returned.rs` (a check's return and its
+  answer) out of `rounds.rs`, by what is used together, which leaves it 300 lines of room. No function or test changed.
+- **Rejected**: a cut of 20 lines, which the next task would pass again; moving the `WAVE_` times to `wave.rs`, since the round's own
+  reading of a live dispatch uses them and two decisions' `ident.json` name them where they stand.
+- **Measurements**: `measurements/2027-01-01/s3271-rounds-split/results.md`.
+- **Reopens**: `rounds.rs` or a part of it is past 1,000 lines again.

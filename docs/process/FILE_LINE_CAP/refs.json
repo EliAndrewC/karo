@@ -102,6 +102,10 @@
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/returned.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
+    },
+    {
       "file": "rust/guard/shared/held_git/src/state.rs",
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
@@ -152,6 +156,7 @@
     "rust/gate/crates/plan/src/plan/decide.rs",
     "rust/gate/crates/rustc/src/rustc/kept/reach/named.rs",
     "rust/guard/session/src/guards/review_round_hooks/caps.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/returned.rs",
     "rust/guard/shared/held_git/src/state.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/gate.mk",
@@ -197,6 +202,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "S3150"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S3271"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -289,6 +298,22 @@
     {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
       "name": "S3150"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "S3271"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/results.md",
+      "name": "S3271"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/rounds-split.sh",
+      "name": "rust/guard/shared/check_rounds/src"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/rounds-split.sh",
+      "name": "S3271"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
@@ -490,6 +515,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/caps.rs",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/returned.rs",
       "rule": "FILE_LINE_CAP.over_bar_refused"
     },
     {
