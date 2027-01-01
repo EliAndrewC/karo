@@ -4,6 +4,8 @@
 
 **Status**: Draft
 
+Closed on the GM's words of 2026-12-31 (request.md): the proof with the sample project (SC-005, SC-011, SC-012, SC-015) and the check on a map task landed after the move (SC-006, SC-013) go on as two standalone tasks, which `specs/task-map.tsv` names under F532.T37 and F532.T41.
+
 **Affects**: tooling
 
 **Shape**: Overhaul
@@ -204,21 +206,6 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 
 ## Review history
 
-The rounds before the paths amendment: [spec/02-first-review-rounds.md](spec/02-first-review-rounds.md).
+Every round before the last: [spec/02-first-review-rounds.md](spec/02-first-review-rounds.md).
 
-- 2026-12-28, after that amendment: a path for each project, a project added by a link and the guards' way through (FR-032 to FR-035, SC-015, SC-016)
-  added on the GM's words of that night; the sample's folder in Choices.
-- 2026-12-28, round 1 of the paths amendment: CHANGES REQUIRED, 6 items (main checkout refused by either name; remake no pause; which GM's notes;
-  drive wanted sooner; T37 tests SC-015; T42 takes FR-026), applied.
-- 2026-12-28, round 2 of the paths amendment: FAITHFUL on 0ff0ed45b4, 2 mended (`NO_LOCAL_BRANCHES` changed by T43 too; D16 names FR-035's rules).
-- 2026-12-28, after that amendment: stage 3 made smaller on the GM's yes of 7:50 PM (FR-016, FR-019, FR-020, SC-004, SC-010), an exception for
-  hand-written decisions and documents proposed, and setting `karo` up elsewhere put out of scope.
-- 2026-12-28, before a review of it: the move put before the proof (stages 4 and 5, FR-015, FR-029, SC-004, SC-015), and when work stops for a talk (FR-036,
-  SC-017), on the GM's words of that evening.
-- 2026-12-28, round 1 of the smaller split: CHANGES REQUIRED, 8 items (green asked after the move; price summed as tasks land; documents exception allowed; T29's
-  reason; counts' commit; D14's source; T50's files; T49's packages), applied.
-- 2026-12-28, round 2 of the smaller split: FAITHFUL on 8a179d3d09, 5 mended (T52's files; T54's title; D17's exception ruled; SC-017's "any of these"; T53's green in D17).
-- 2026-12-29, round 1 of T40's section and the move's order: FAITHFUL, 9 mended (clean trees before step 12; main checkout's place; SC-013's exception;
-  way back after step 12; which sessions end; `overhaul.md`'s lines; uncommitted work; names after the move; waits of T31, T36, T41).
-- 2026-12-29, its round 2: FAITHFUL on 145a130958, 1 mended (Tasks table's waits match files).
 - 2026-12-30, round 1, shape line: FAITHFUL on 97ffceedc8d.
