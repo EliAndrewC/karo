@@ -2,8 +2,9 @@
 // `.settings/switches.toml`, a table of `state`, `why`, `who` and `utc` as the research switch's is, set by
 // `make tiers SET=<knob>=<value> REASON="<why>"` and read here from the coordinator's tree's file ([`clone_of`]). It is never
 // read from a tree's own checkout, since a builder's tree stands at an older commit, and never from the environment, since a
-// variable on one `make` line reaches one process, and every other reader would keep the recorded value. It is below the lane's crate because guards that name nothing else of the lane read it; it spawns no
-// git, since the Stop hook would pay for that every turn.
+// variable on one `make` line reaches one process, and every other reader would keep the recorded value. What `staging` has set since that
+// tree's commit is read over its file ([`followed`]). It is below the lane's crate because guards that name nothing else of the lane read
+// it; it starts a git once each time `staging` moves and no more, since the Stop hook would pay for that every turn.
 //
 // The record holds only what differs from a default, so a missing file or entry reads the knob's default. A file missing from a tree of this project is no unset record, since that
 // tree tracks it: a layout may have moved it past the build reading it (`karo_project::settings`), so it is refused. A file or an
@@ -23,6 +24,7 @@ use serde_json::{Map, Value};
 
 use karo_text::settings_file::{entries, SWITCHES};
 
+pub mod followed;
 pub mod list;
 pub use list::{Knob, Knobs, Takes};
 
@@ -136,7 +138,7 @@ thread_local! {
     static RECORD: list::Last = const { RefCell::new(None) };
 }
 
-// The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
+// The record's file parsed, each entry that is behind `staging`'s made `staging`'s ([`followed`]): an empty object where there is none, but refused where `clone` is a tree of this project, which
 // tracks the record ([`karo_project::settings::missing`]): a record that was moved would otherwise be read as one never set.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
@@ -144,9 +146,8 @@ pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
         return Err(why);
     }
     let path = clone.join(SWITCHES);
-    let Ok(body) = std::fs::read_to_string(&path) else {
-        return Ok(Arc::default());
-    };
+    let body = std::fs::read_to_string(&path).unwrap_or_default();
+    let body = followed::record(clone, body);
     let found =
         RECORD.with(|last| karo_text::kept_text::kept(last, body, |text| entries(text).ok()));
     found.ok_or_else(|| {

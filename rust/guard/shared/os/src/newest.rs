@@ -13,7 +13,9 @@ use karo_text::names::STAGING;
 // The id git gives a file that is not there.
 const NONE: &str = "0000000000000000000000000000000000000000";
 
-fn git(root: &Path, args: &[&str]) -> Option<String> {
+// What `git <args>` prints in the tree `root`; None where it failed.
+#[must_use]
+pub fn git(root: &Path, args: &[&str]) -> Option<String> {
     let said = crate::spawn::output(command("git").arg("-C").arg(root).args(args)).ok()?;
     let text = || String::from_utf8_lossy(&said.stdout).into_owned();
     said.status.success().then(text)

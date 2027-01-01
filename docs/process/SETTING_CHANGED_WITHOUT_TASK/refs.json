@@ -317,6 +317,7 @@
     "rust/gate/crates/trials/src/measure/setting_trials/record.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/settled.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/tests/behind.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/fixed.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/next.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/settled.rs",
@@ -328,6 +329,7 @@
     "rust/guard/shared/lane/src/compiler_places.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
+    "rust/guard/shared/lane/src/tiers/tests/behind.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/lane_facts/src/knobs/list.rs",
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
@@ -1326,6 +1328,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/tests/behind.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/tests/fixed.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
@@ -1379,6 +1385,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests/behind.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {

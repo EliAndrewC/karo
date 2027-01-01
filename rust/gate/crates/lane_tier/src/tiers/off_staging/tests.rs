@@ -46,7 +46,7 @@ fn a_setting_that_differs_from_staging_s_is_named_with_the_command_that_ends_it(
     git(&tree, &["update-ref", *STAGING, &made]);
     git(&tree, &["checkout", "-q", "--detach", &base]);
     let got = said(&common);
-    let there = "tiers: research-trees is 9 here and 1 on staging - set on staging since this tree left it; to take it, in ";
+    let there = "tiers: research-trees is 9 here and 1 on staging - set on staging since this tree left it, and staging's is in force; to take the file too, in ";
     assert!(got.starts_with(there), "{got}");
     let take = ": git checkout --detach refs/heads/staging\n";
     assert!(got.ends_with(take), "{got}");

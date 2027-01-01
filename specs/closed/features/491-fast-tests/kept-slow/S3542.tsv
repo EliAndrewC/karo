@@ -1,0 +1,7 @@
+# S3542: milliseconds of libtest's own, 2027-01-01, one run of each whole crate at load 16 to 45
+test	crate	least ms before	median ms before	least ms after	median ms after	programs started before	after	why it is kept over 10 ms
+knobs::followed::tests::each_switch_of_a_tree_left_behind_is_staging_s_unless_the_tree_set_it	rust/guard/shared/lane_facts	-	-	65	65	-	-	what staging held since a commit is told by the real git's log and objects; the git in memory answers no log --raw
+knobs::followed::tests::the_answer_is_kept_for_every_process_until_staging_or_the_tree_moves	rust/guard/shared/lane_facts	-	-	46	46	-	-	what staging held since a commit is told by the real git's log and objects; the git in memory answers no log --raw
+knobs::followed::tests::the_list_of_the_settings_is_followed_row_by_row_with_the_values	rust/guard/shared/lane_facts	-	-	23	23	-	-	what staging held since a commit is told by the real git's log and objects; the git in memory answers no log --raw
+tiers::tests::behind::a_default_set_in_a_tree_left_behind_is_written_out_and_stands	rust/guard/shared/lane	-	-	18	18	-	-	what staging held since a commit is told by the real git's log and objects; the git in memory answers no log --raw
+measure::setting_trials::tests::behind::a_set_in_a_tree_left_behind_opens_one_trial_from_staging_s_value	rust/gate/crates/trials	-	-	31	31	-	-	what staging held since a commit is told by the real git's log and objects; the git in memory answers no log --raw

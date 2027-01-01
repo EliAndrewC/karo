@@ -12,8 +12,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use karo_lane_facts::knobs::list;
 use karo_lane_facts::knobs::{clone_of, common_of, count, knob, record, value, Knob, Knobs};
+use karo_lane_facts::knobs::{followed, list};
 use karo_text::settings_file::{self, SWITCHES};
 
 // The correctness tier's checks.
@@ -348,8 +348,12 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
     );
     let path = clone.join(SWITCHES);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
-    let new = Some(&new).filter(|_| to != knob.default);
-    let body = settings_file::with(&text, name, new)?;
+    let mut body = settings_file::with(&text, name, Some(&new).filter(|_| to != knob.default))?;
+    // in a tree left behind, no entry reads as one that `staging` has replaced, so the default is written out
+    let read = settings_file::entries(&followed::record(clone, body.clone()))?;
+    if to == knob.default && read.contains_key(name) {
+        body = settings_file::with(&text, name, Some(&new))?;
+    }
     let folder = path.parent().map_or(Ok(()), std::fs::create_dir_all);
     match folder.and_then(|()| std::fs::write(&path, body)) {
         Ok(()) => Ok(Change {

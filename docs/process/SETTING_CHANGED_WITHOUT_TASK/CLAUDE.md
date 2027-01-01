@@ -3,7 +3,8 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `set_without_a_task`: how many of a thing run at once (builders, compiler places, research trees), and any other number, switch or choice of
   the tooling that is moved to see how it goes, a model's name too, is a setting. An agent's model and effort are set by a command and a file of
   their own, outside this card's other rules (`CHECK_AGENT_PINS_ITS_TIER.set_by_command`). To change any other: `make tiers SET=<knob>=<value> REASON="<why>"` in the
-  coordinator's tree, which records the value, the reason, who and when, or takes the entry out where the value is the default, and commits it; it also files
+  coordinator's tree, which records the value, the reason, who and when, or takes the entry out where the value is the default (writes it out
+  where `staging` has set another since the tree's commit), and commits it; it also files
   that commit onto `staging`, as the claims, port and research switches do. `make tiers` names a setting that
   differs from `staging`'s, with the command that ends the difference. No task is filed for the change; one is filed
   to make a setting of a number still fixed in the code. `make tiers` lists the settings.
@@ -51,7 +52,8 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   allows, or NEVER TRIED. An answer owed again is not relied on, and is tried again only where another answer would change what is done. A
   set prints this for its value; the four-hourly look tells the session once of an answer that has moved. Nothing else asks for a trial again.
 - `read_from_the_record`: every reader takes the value from the one record, `.settings/switches.toml` of the coordinator's tree, as
-  it runs: never from its own tree's copy, nor from an environment variable. A setting's variable on a command
+  it runs: never from its own tree's copy, nor from an environment variable. An entry that `staging` has replaced since that tree's commit
+  is read as `staging` has it, so a tree nobody moves holds no setting back; one set there and on no branch yet stands. A setting's variable on a command
   is ignored where the record is read, and nothing says so. Two exceptions: a build reads
   `compiler-places`, `build-wide`, `critical-places` and `short-places` from the files the set writes beside the compiler tokens, and
   its own `KARO_BUILD_*` variable stands over each; `KARO_MEM_MARGIN_GIB` on `make sampler-report` stands over `mem-margin-gib`. No tool

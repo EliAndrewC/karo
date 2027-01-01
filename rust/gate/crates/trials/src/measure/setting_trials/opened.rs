@@ -33,12 +33,17 @@ struct Moved {
     entry: Value,
 }
 
-// The entries of `file` as it stands and as HEAD has it.
+// The entries of `file` as it stands and as HEAD has it, a switch in both as the project reads it ([`knobs::followed`]).
 fn both(tree: &Path, file: &str) -> [Map<String, Value>; 2] {
+    let followed = |t: String| match file {
+        SWITCHES => knobs::followed::record(tree, t),
+        _ => t,
+    };
     let now = std::fs::read_to_string(tree.join(file)).ok();
     [
-        now.and_then(|t| entries(&t).ok()).unwrap_or_default(),
-        committed(file, |p| git_show(tree, "HEAD", p)).unwrap_or_default(),
+        now.and_then(|t| entries(&followed(t)).ok())
+            .unwrap_or_default(),
+        committed(file, |p| git_show(tree, "HEAD", p).map(followed)).unwrap_or_default(),
     ]
 }
 

@@ -13,6 +13,8 @@ use std::sync::{Arc, LazyLock};
 use karo_text::kept_text;
 use serde_json::{Map, Value};
 
+use super::followed;
+
 // The list, under the tree that holds the record.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant
 pub const LIST: &str = ".settings/knobs.json";
@@ -203,6 +205,19 @@ pub(super) fn rows(text: &str) -> Option<Map<String, Value>> {
     serde_json::from_str(text).ok()
 }
 
+// How the list is read and a row of it put in, for [`followed`]: no text at all is a list with no row.
+const JSON: followed::Form = followed::Form {
+    read: |text| rows(if text.is_empty() { "{}" } else { text }),
+    put: |text, name, row| {
+        let mut all = (JSON.read)(text)?;
+        match row {
+            Some(row) => all.insert(name.to_owned(), row.clone()),
+            None => all.shift_remove(name),
+        };
+        Some(Value::Object(all).to_string())
+    },
+};
+
 // The rows of a tree's list, then the built-in rows it lacks.
 fn with_built_in(text: &str) -> Option<Map<String, Value>> {
     let mut all = rows(text)?;
@@ -224,9 +239,12 @@ impl Knobs {
     // A list that is no JSON object, its file named.
     pub fn of(clone: &Path) -> Result<Self, String> {
         let path = clone.join(LIST);
-        let Ok(text) = std::fs::read_to_string(&path) else {
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        // followed as the values are: a value set on `staging` may be one that only `staging`'s row takes
+        let text = followed::text(clone, LIST, text, &JSON);
+        if text.is_empty() {
             return Ok(Self(Arc::clone(&BUILT_IN_ROWS)));
-        };
+        }
         let all = LAST.with(|last| kept_text::kept(last, text, with_built_in));
         all.map(Self).ok_or_else(|| {
             format!(

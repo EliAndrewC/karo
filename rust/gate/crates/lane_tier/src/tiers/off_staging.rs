@@ -2,7 +2,7 @@
 // that stands here alone is dropped by the next checkout of `staging` in that tree, so it is said while it can still be filed.
 //
 // The value where the tree's line left `staging`'s (their merge base) tells the two cases apart: `staging` still at it, the setting was
-// made here; this tree still at it, it was made on `staging`. Where both moved it is said as made here, since that is the one at risk.
+// made here; this tree still at it, it was made on `staging`, and every reader takes `staging`'s (`karo_lane_facts::knobs::followed`). Where both moved it is said as made here, since that is the one at risk.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -50,7 +50,7 @@ fn differing(tree: &Path) -> Option<String> {
         }
         let at = tree.display();
         let what = if ours == state(&base, name) {
-            format!("set on staging since this tree left it; to take it, in {at}: git checkout --detach {STAGING}", STAGING = *STAGING)
+            format!("set on staging since this tree left it, and staging's is in force; to take the file too, in {at}: git checkout --detach {STAGING}", STAGING = *STAGING)
         } else {
             format!("the next checkout of staging here drops it; to file it, in {at}: {file}")
         };

@@ -25,6 +25,7 @@ use karo_os::tempdir::TempDir;
 use karo_os::testkit::knobs::{listed, recorded, repo, write};
 use karo_text::settings_file::{entries, SWITCHES};
 
+mod behind;
 // The knob `name` of a tree with no list of its own: the built-in row.
 fn built_in(name: &str) -> Knob {
     karo_lane_facts::knobs::knob(Path::new("/nowhere"), name).unwrap()
