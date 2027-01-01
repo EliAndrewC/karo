@@ -240,15 +240,14 @@ fn a_cut_of_our_files_is_filed_and_one_of_the_gms_own_is_told_to_them() {
     assert_eq!(w.read("git/karo-lane/gm-next.txt").lines().count(), 2);
 }
 
-// Catches a finding of the monthly reading that the day's costlier ones push past the number a run looks into or files, so that it is read again
-// each day, or is let go while the week's cap holds.
+// Catches a finding of the monthly reading that is let go while the week's cap holds.
 // Asserts PROCESS_REVIEWED_DAILY.start_load_read_monthly.
 #[test]
-fn what_the_monthly_reading_finds_goes_before_costlier_findings_and_is_kept_till_it_is_filed() {
+fn what_the_monthly_reading_finds_is_kept_till_it_is_filed() {
     let w = world("start-first");
     let own = json!({"name": "start-load", "holds": "start-load:", "lines": true, "first": true, "checklist": "lists/start.md", "commands": ["start-load DUE=1"], "nothing": "not due"});
     let tasks = json!({"name": "tasks", "holds": "", "checklist": "lists/tasks.md", "commands": ["tasks"], "nothing": ""});
-    w.set(&json!({"reports": [tasks, own], "findings": 2, "tasks": 1, "start-load": {}}));
+    w.set(&json!({"reports": [tasks, own], "start-load": {}}));
     let flags: String = ["a", "b", "c"]
         .iter()
         .map(|s| super::flag(s, "above", 100))
@@ -259,10 +258,14 @@ fn what_the_monthly_reading_finds_goes_before_costlier_findings_and_is_kept_till
     w.begin(NOW);
     w.answer("1, 2, 3: WRONG slow\nT1, T2: FINE no", 1, false);
     w.answer("M1: FINE CUT said elsewhere\nN1: WRONG M1 can go", 1, false);
-    assert_eq!(w.last()["ask"]["of"], json!(["N1", "1"]));
+    assert_eq!(w.last()["ask"]["of"], json!(["1", "2", "3", "N1"]));
     let causes = "1: TASK A | NOW 5 s | SHOULD 1 s | BY make a | WHY a.rs\nN1, M1: TASK ours is cut | NOW 9 | SHOULD 0 | BY make start-load | WHY a guard says it";
     w.answer(causes, 1, true);
-    assert_eq!(w.last()["left"][0]["title"], "ours is cut");
+    assert!(w.last()["left"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|l| l["title"] == "ours is cut"));
     // two days more at the cap, then one under it
     w.prints("steps", "TOTAL 1000\n");
     w.prints("start-load DUE=1", "not due: read");

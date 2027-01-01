@@ -132,7 +132,7 @@ pub fn causes(said: &str, names: &[String]) -> Vec<Value> {
 fn cause(of: &[&str], what: &str) -> Option<Value> {
     let (kind, why) = what.split_once(' ')?;
     let why = why.trim();
-    if ["NOTHING", "NOTE", "ESTIMATE", "OUT", "STAYS"].contains(&kind) {
+    if ["NOTHING", "NOTE", "ESTIMATE", "OUT", "STAYS", "PROPOSE"].contains(&kind) {
         return (!why.is_empty()).then(|| json!({"of": of, "kind": kind, "why": why}));
     }
     let mut parts = why.split(" | ").map(str::trim);

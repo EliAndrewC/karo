@@ -89,7 +89,9 @@ fn a_question_that_its_report_cannot_answer_is_not_passed() {
         .page()
         .contains("- not told by its report, so not passed: T1, T2\n"));
     let report = w.with(|p| crate::run::cli(&["report".to_owned()], p));
-    assert!(report.stdout.ends_with("\nUNTOLD 2\n"));
+    assert!(report
+        .stdout
+        .ends_with("\nUNTOLD 2\nDROPPED 0\nASKINGS 0\n"));
 }
 
 // Catches a report made from an older form, or of which the opening alone was asked for, handed to its reader as whole.

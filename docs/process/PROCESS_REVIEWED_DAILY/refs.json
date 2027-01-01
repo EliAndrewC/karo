@@ -131,7 +131,15 @@
     },
     {
       "file": "rust/gate/crates/process_review/src/run.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/carried.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/changes.rs",
@@ -164,6 +172,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/landed.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/page.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/page.rs",
@@ -347,6 +359,7 @@
     "rust/gate/crates/pace/src/pace/page.rs",
     "rust/gate/crates/pace/src/pace/tests/judge_tests.rs",
     "rust/gate/crates/process_review/src/run.rs",
+    "rust/gate/crates/process_review/src/run/carried.rs",
     "rust/gate/crates/process_review/src/run/changes.rs",
     "rust/gate/crates/process_review/src/run/estimates.rs",
     "rust/gate/crates/process_review/src/run/filed.rs",
@@ -411,6 +424,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
       "name": "537 T19"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": ".settings/process-review.json"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -483,6 +500,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T19"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T22"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -775,6 +796,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "S3550"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "S3633"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -3853,6 +3878,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run.rs",
       "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/carried.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/changes.rs",

@@ -123,3 +123,13 @@
 - **Rejected**: naming one that began before and never reached `develop`: every later report would name it again. The stretch in which it began does.
 - **Measurements**: `measurements/2027-01-01/f537-t31-spanning/results.md`: of the two daily runs so far, the second did not count `check-5131`.
 - **Reopens**: `look.py` beside it prints a promotion in no report.
+
+## The token limit alone bounds a daily run, and what it leaves is asked first by the next (2027-01-01, S3633, `checklist_read_cheaply`)
+
+- **Weighed**: a further attempt after F537.T22, not enough because left by plan: it counted what nobody was asked and kept the cap of eight. **The cause**: two counts bounded a run beside its tokens, and what they cut was kept nowhere.
+- **Taken**: the counts `findings` and `tasks` are gone and `tokens` is 8000000 (`.settings/process-review.json`). Causes are asked eight at a time, so that the limit can stop between askings.
+- **Taken**: a finding weighs the largest share of a line it names (`filed::named`); one that names none stands as the middle one, a GUESS. No report leads the order, since `carried` heads the next run.
+- **Taken**: the program tells the review's own use, and question `C5` of `review-changes.md` reads it over two weeks. A limit found too low is `PROPOSE`, told to the session.
+- **Rejected**: the sum of the shares of the lines a question names: `C2` to `C4` outranked steps that lose over 3000 s a day in the run of 2027-01-01.
+- **Rejected**: one agent for all findings: the limit could not stop it, and nothing would be left to carry.
+- **Reopens**: a run shows `DROPPED` over 0; or askings of one cause file two tasks for it.

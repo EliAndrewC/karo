@@ -1,6 +1,6 @@
-// WHAT A RUN FILES, chosen by the program: the removals first, then the tasks of a report that leads ([`leads`]), then those whose steps lose the largest share of a day, at most `tasks` of them, the
+// WHAT A RUN FILES, chosen by the program: the removals first, then the tasks of a report that leads ([`leads`]), then those whose steps lose the largest share of a day, all of them, the
 // ones left by the run before among them. Past the week's soft cap, or once over half of the last ten did not help, it files none. What is left over
-// stands on the page.
+// stands on the page. Answers with one title are one task.
 //
 // A finding on a file of the GM's own is no task: it is told to them, whatever the cap, and the page has it. One that names a line of ours as well is
 // filed too, for our part alone.
@@ -13,20 +13,26 @@ use karo_lane_facts::shown;
 use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
-use super::{landed, rows, words, Place, Settings, CAUSE};
+use super::{carried, landed, rows, words, Place, Settings, CAUSE};
 
-// The numbered line `id` of the run `of`.
+// The numbered line `id` of the run `of`; of a finding carried over, the line it was.
 #[must_use]
 pub fn item<'a>(of: &'a [Value], id: &str) -> Option<&'a Value> {
+    if let Some(c) = carried::entry(of, id) {
+        return Some(&c["item"]).filter(|i| i.is_object());
+    }
     of[0]["items"].as_array()?.iter().find(|i| i["id"] == id)
 }
 
-// Whether `id` is a question of a report that leads (`first` in the settings): one read once a month would else stand behind each day's findings, past
-// the number that a run has looked into or files, and be read again and again with nothing made of it. So would the bugs filed against those fixed, which lose no step time.
+// Whether `id` is a question of a report that leads (`first` in the settings): what a run left of it over is kept till it is filed, since one read once
+// a month is not asked again the next day. So are the bugs filed against those fixed.
 // PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes
 // PROCESS: PROCESS_REVIEWED_DAILY.start_load_read_monthly
 #[must_use]
 pub fn leads(of: &[Value], id: &str) -> bool {
+    if let Some(c) = carried::entry(of, id) {
+        return c["first"] == true;
+    }
     let mut reports = of[0]["reports"].as_array().into_iter().flatten();
     item(of, id).is_none()
         && reports.any(|r| r["first"] == true && words(&r["ids"]).iter().any(|i| i == id))
@@ -46,6 +52,9 @@ pub fn behind<'a>(of: &'a [Value], id: &str) -> Vec<&'a Value> {
     if let Some(own) = item(of, id) {
         return vec![own];
     }
+    if let Some(c) = carried::entry(of, id) {
+        return c["behind"].as_array().into_iter().flatten().collect();
+    }
     let said = of.iter().find_map(|r| r["answers"][id].as_str());
     let named: Vec<&str> = said
         .unwrap_or_default()
@@ -55,6 +64,41 @@ pub fn behind<'a>(of: &'a [Value], id: &str) -> Vec<&'a Value> {
     let own = items.filter(|i| i["line"] == true);
     own.filter(|i| named.iter().any(|n| i["id"] == **n))
         .collect()
+}
+
+// The lines that `id` names for what it loses: those behind it, and, of a question, the steps its answer names, by their numbers after the word
+// `line` or `lines`, or by their names in backquotes. A step so named counts for the order alone: a task of the question is for no one step.
+#[must_use]
+pub fn named<'a>(of: &'a [Value], id: &str) -> Vec<&'a Value> {
+    let mut out = behind(of, id);
+    if item(of, id).is_some() || carried::entry(of, id).is_some() {
+        return out;
+    }
+    let said = of
+        .iter()
+        .find_map(|r| r["answers"][id].as_str())
+        .unwrap_or_default();
+    let mut numbers = Vec::new();
+    let mut listing = false;
+    for word in said
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+    {
+        if word == "line" || word == "lines" {
+            listing = true;
+        } else if listing && word.bytes().all(|b| b.is_ascii_digit()) {
+            numbers.push(word);
+        } else if word != "and" {
+            listing = false;
+        }
+    }
+    let items = of[0]["items"].as_array().into_iter().flatten();
+    out.extend(items.filter(|i| {
+        let step = i["step"].as_str();
+        numbers.iter().any(|n| i["id"] == *n)
+            || step.is_some_and(|s| said.contains(&format!("`{s}`")))
+    }));
+    out
 }
 
 // The steps that got slower and of which the cause reader's `row` says that nothing is owed: their time now is their past from here on. One whose runs the
@@ -77,10 +121,25 @@ fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
     let causes = of.iter().filter(|r| r["took"] == CAUSE);
     let causes = causes.filter_map(|r| r["causes"].as_array()).flatten();
     let (mut out, mut tasks) = (Vec::new(), Vec::new());
-    for c in causes {
-        let ids = words(&c["of"]);
+    let causes: Vec<&Value> = causes.collect();
+    for (at, c) in causes.iter().enumerate() {
+        let mut ids = words(&c["of"]);
+        if c["kind"] == "TASK" {
+            // a later asking gives a cause that it has seen answered the same title: one task, of all that either names
+            let same = |o: &&&Value| o["kind"] == "TASK" && o["title"] == c["title"];
+            if causes[..at].iter().any(|o| same(&o)) {
+                continue;
+            }
+            ids = causes
+                .iter()
+                .filter(same)
+                .flat_map(|o| words(&o["of"]))
+                .collect();
+        }
         if c["kind"] == "OUT" {
             let landed = of[0]["landed"].as_array().into_iter().flatten();
+            let kept = of[0]["carried"].as_array().into_iter().flatten();
+            let landed = landed.chain(kept.map(|k| &k["landed"]));
             for l in landed.filter(|l| ids.iter().any(|i| l["task"] == **i)) {
                 let task = l["task"].as_str().unwrap_or_default();
                 let title = format!(
@@ -154,7 +213,6 @@ fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
     }
     let of_day = |t: &Value| t["share"].as_f64().unwrap_or_default();
     tasks.sort_by(|a, b| of_day(b).total_cmp(&of_day(a)));
-    tasks.sort_by_key(|t| t["first"] != true);
     out.extend(tasks);
     out
 }
@@ -202,11 +260,7 @@ pub fn close(
         let why = t["why"].as_str().unwrap_or_default();
         t["why"] = json!(format!("{why}. Only our pages are to change: the GM's own file is theirs, and they have been told"));
     }
-    let most = if capped || stopped {
-        0
-    } else {
-        set.count("tasks")
-    };
+    let most = if capped || stopped { 0 } else { filed.len() };
     let left = filed.split_off(most.min(filed.len()));
     let utc = of[0]["run"].as_str().unwrap_or_default();
     let page = place.of_run(utc, ".md");
@@ -218,15 +272,26 @@ pub fn close(
         let text = |k: &str| t[k].as_str().unwrap_or_default();
         shown::to_tell(&place.common, &format!("- a proposal for your own file, which nobody else changes: {}. Now {}, it could be {}. {} ({})", text("title"), text("now"), text("should"), text("why"), page.display()));
     }
+    let proposed = of
+        .iter()
+        .flat_map(|r| r["causes"].as_array().into_iter().flatten());
+    for p in proposed.filter(|c| c["kind"] == "PROPOSE") {
+        let why = p["why"].as_str().unwrap_or_default();
+        shown::to_tell(
+            &place.common,
+            &format!(
+                "- the daily review proposes, of its own limit: {why} ({})",
+                page.display()
+            ),
+        );
+    }
     row["told"] = json!(told);
     row["closed"] = json!(true);
     if !left.is_empty() {
         let why = if stopped {
             "over half of the last tasks filed did not help, so none is filed any more"
-        } else if capped {
-            "the week's soft cap is reached, so none is filed"
         } else {
-            "a run files no more"
+            "the week's soft cap is reached, so none is filed"
         };
         row["why_left"] = json!(why);
     }

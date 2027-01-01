@@ -25,6 +25,9 @@ Then answer these four. Count all the lines for them, the `FINE` ones too, and n
   reason beside `LET GO`.
   - `WRONG` where three or more are the figure's fault in one way: name the way.
 
+- **C5. Does the review keep to its limit?** The lines under `make process-review-report`, a run and its part on itself each, over the runs of the last two weeks, never one run.
+  - `WRONG` where, among runs after 2027-01-15 (GUESS: till then the backlog is worked down), the limit was `met` in more than half, or where the findings carried over grow from run to run at any time. Say how many runs met it and what was carried.
+
 A line's words are cut short. Where they do not say enough, count that change under no answer, and say how many you left out so.
 
 **Not asked here**: whether a figure was read rightly, which the look back did, and whether a task that this review filed has helped, which the program asks.

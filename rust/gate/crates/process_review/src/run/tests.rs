@@ -57,7 +57,7 @@ impl World {
 
     // The settings, with `more` over them.
     fn set(&self, more: &Value) {
-        let mut set = json!({"on": true, "least-hours": 12, "days": 14, "tokens": 1000, "shares": {"process-review": 300}, "steps-an-asking": 2, "tokens-a-point": 100, "findings": 8, "tasks": 3, "judged": 2, "look-after-hours": 48, "look-tail-after-hours": 96, "varies-too-much": 0.5, "settled-after-hours": 408, "steps": "steps", "sizes": "lists/sizes.md", "estimates": ".settings/estimates.json", "reports": [
+        let mut set = json!({"on": true, "least-hours": 12, "days": 14, "tokens": 1000, "shares": {"process-review": 300}, "steps-an-asking": 2, "tokens-a-point": 100, "findings-an-asking": 8, "judged": 2, "look-after-hours": 48, "look-tail-after-hours": 96, "varies-too-much": 0.5, "settled-after-hours": 408, "steps": "steps", "sizes": "lists/sizes.md", "estimates": ".settings/estimates.json", "reports": [
             {"name": "tasks", "holds": "", "checklist": "lists/tasks.md", "commands": ["tasks {since}", "tasks TEXT={TEXT}", "limits"], "nothing": ""},
             {"name": "moves", "holds": "move:", "checklist": "lists/tasks.md", "commands": ["moves"], "nothing": "no moves"}]});
         for (k, v) in more.as_object().into_iter().flatten() {
@@ -164,10 +164,10 @@ fn four() -> String {
     flags + "TOTAL 1000\n"
 }
 
-// Catches an agent asked out of its turn, a fourth task filed, the ones filed not those that lose most, and one left over that no page and no later run has.
+// Catches an agent asked out of its turn, a finding asked out of the order of what it loses, and a task cut by a count.
 // Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
 #[test]
-fn a_run_goes_through_its_agents_and_files_three_at_most() {
+fn a_run_goes_through_its_agents_and_files_every_task() {
     let w = World::new("review-run");
     w.prints("steps", &(four() + "UNESTIMATED new\n"));
     assert!(w.begin(NOW).contains("waiting for step-sentence; 0.00 million tokens; skipped: moves: there is no such report yet"));
@@ -211,7 +211,7 @@ fn a_run_goes_through_its_agents_and_files_three_at_most() {
         (&ask["agent"], &ask["of"], &ask["share"]),
         (
             &json!("process-review-cause"),
-            &json!(["2", "3", "4", "1", "T1"]),
+            &json!(["2", "3", "T1", "4", "1"]),
             &Value::Null
         )
     );
@@ -223,22 +223,70 @@ fn a_run_goes_through_its_agents_and_files_three_at_most() {
     ]
     .concat();
     let line = w.answer(&said, 100, false);
-    assert_eq!(line, "RUN 2026-12-31T12:00:00Z: 5 findings, 3 tasks filed, 1 left; 0.00 million tokens; skipped: moves: there is no such report yet\n");
-    assert_eq!(w.filed(), ["B", "C", "D"]);
+    assert_eq!(line, "RUN 2026-12-31T12:00:00Z: 5 findings, 4 tasks filed, 0 left; 0.00 million tokens; skipped: moves: there is no such report yet\n");
+    assert_eq!(w.filed(), ["B", "C", "D", "A"]);
     // what the session is woken with: the run's line and its page
     let tell = w.last()["tell"].as_str().unwrap().to_owned();
     assert!(tell.starts_with(line.trim_end()));
     assert!(tell.ends_with("/karo-lane/process-review-2026-12-31T120000Z.md"));
     assert!(w
         .page()
-        .contains("## Left for the next run\n\na run files no more\n\n- A: now 5.8 s"));
-    // the next run files it, though its cause reader names no task
+        .contains("## The review itself\n\n- 2026-12-31T12:00:00Z: 0.00 of 0.00 million tokens"));
+    assert!(w.page().contains(
+        "Tasks the review filed: 4; landed and judged: 0; of those, lowered their figure: 0\n"
+    ));
+}
+
+// Catches a finding dropped at the limit, an asking of causes that takes all at once or stops after one, one cause filed twice, and a carried
+// finding asked after the day's own or twice.
+// Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
+#[test]
+fn what_the_limit_leaves_is_carried_to_the_next_run_and_asked_first() {
+    let w = World::new("review-carried");
+    w.set(&json!({"findings-an-asking": 2}));
+    w.prints("steps", &(four() + "TOTAL 1000\n"));
+    w.begin(NOW);
+    w.answer(
+        "1, 2, 3, 4: WRONG slow\n5: FINE it waits\nT1: WRONG `e` is one cause\nT2: FINE no",
+        1,
+        false,
+    );
+    assert_eq!(w.last()["ask"]["of"], json!(["2", "3"]));
+    w.answer(&task("2, 3", "one cause"), 1, false);
+    assert_eq!(w.last()["ask"]["of"], json!(["4", "1"]));
+    // the limit is met by this asking: T1 is never asked
+    let line = w.answer(
+        &(task("4", "one cause") + "1: PROPOSE the limit is too low"),
+        1000,
+        false,
+    );
+    assert!(line.contains("1 tasks filed, 0 left;"), "{line}");
+    assert!(line.contains("; carried to the next run: 1;"), "{line}");
+    let page = w.page();
+    assert!(page.contains("## Carried to the next run, which asks them first\n\n- T1: T1 of the report tasks, WRONG `e` is one cause; waiting for 1 runs"), "{page}");
+    assert!(page.contains("the limit met; carried over 1 findings, the oldest for 1 runs; not answered or failed: none\n"), "{page}");
+    // the next run: limit met again before any cause is asked
     w.prints("tasks 2026-12-31T12:00:00Z", "TEXT=a-page");
     w.prints("steps", &flag("a", "above", 10));
     w.begin("2027-01-01T12:00:00Z");
-    w.answer("1: WRONG slow\nT1: FINE no\nT2: FINE no", 1, false);
-    w.answer("1: NOTE S1 it stands", 1, false);
-    assert_eq!(w.last()["filed"][0]["title"], "A");
+    assert!(w
+        .page()
+        .contains("## Carried from the run before\n\n- K1: T1 of the report tasks"));
+    w.answer("1: WRONG slow\nT1: WRONG again\nT2: FINE no", 1000, false);
+    assert_eq!(w.last()["carried"][0]["runs"], 2);
+    assert_eq!(w.last()["carried"].as_array().unwrap().len(), 2);
+    // then asked, and first; the question wrong again is not asked twice
+    w.prints("tasks 2027-01-01T12:00:00Z", "TEXT=a-page");
+    w.begin("2027-01-02T12:00:00Z");
+    w.answer("1: WRONG slow\nT1: WRONG again\nT2: FINE no", 1, false);
+    assert_eq!(w.last()["ask"]["of"], json!(["K1", "K2"]));
+    // the step wrong again is K2, so nothing more is asked
+    w.answer("K1, K2: NOTHING one cause", 1, false);
+    assert_eq!(w.last()["carried"], json!([]));
+    let report = w.with(|p| cli(&["report".to_owned()], p)).stdout;
+    assert!(report.contains("DROPPED 0\nASKINGS 1\n"), "{report}");
+    let held = report.contains("Tasks the review filed: 1; landed and judged: 0");
+    assert!(held, "{report}");
 }
 
 // Catches every new step asked of in one go, where an agent ended at its share loses them all; the steps with the most time not asked of first; and a
@@ -299,10 +347,11 @@ fn past_its_limit_a_run_ends_and_says_what_nobody_answered() {
     w.prints("moves", "a move");
     w.begin(NOW);
     let line = w.answer("1: WRONG slow\nT1: FINE no", 1000, false);
-    assert!(line.contains("1 findings, 0 tasks filed, 0 left; 0.00 million tokens; not answered: the checklist moves, T2, the cause of 1"));
+    assert!(line.contains("1 findings, 0 tasks filed, 0 left; 0.00 million tokens; not answered: the checklist moves, T2"));
+    assert!(line.contains("; carried to the next run: 1"));
     assert!(w
         .page()
-        .contains("- not answered: the checklist moves, T2, the cause of 1\n"));
+        .contains("- not answered: the checklist moves, T2\n"));
     assert!(w.page().ends_with(
         "Its agents used 1000 tokens of 1000, 10.00 points of the week; its reports took 0 s.\n"
     ));
@@ -417,7 +466,7 @@ fn the_commands_say_how_it_stands() {
     w.begin("2026-01-01T00:00:00Z");
     assert!(ask(&["report"])
         .stdout
-        .ends_with("RUNS 1\nUNCLOSED 1\nMOST-TOKENS 0.00\nUNTOLD 0\n"));
+        .ends_with("RUNS 1\nUNCLOSED 1\nMOST-TOKENS 0.00\nUNTOLD 0\nDROPPED 0\nASKINGS 0\n"));
     let log = w.dir.path().join("none").display().to_string();
     assert_eq!(
         ask(&["answered", "2026-01-01T00:00:00Z", "0", &log, "7", "0"]).code,
@@ -469,4 +518,18 @@ fn the_page_says_near_its_top_how_fast_the_processor_was_let_run() {
     for one in ["at the mean of 2.0 h: 1.00 GHz, 81 C, power cap 21.2 W; 1.0 h at a cap of 20 W or less.\n- ", ": 1.40 GHz, 81 C, power cap 25.0 W\n", ": 0.60 GHz, 81 C, power cap 17.5 W\n"] {
         assert!(top.contains(one), "{one}\n{page}");
     }
+}
+
+// Catches a question that names step lines weighed as losing nothing, its figures read as line numbers, and one that names no line put last.
+// Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
+#[test]
+fn a_question_is_weighed_by_the_largest_line_it_names() {
+    let items = json!([{"id": "1", "step": "a", "loss_s": 10}, {"id": "2", "step": "b", "loss_s": 40}, {"id": "3", "step": "c", "loss_s": 30}, {"step": "small", "loss_s": 5}]);
+    let answers = json!({"1": "WRONG slow", "3": "WRONG slow", "T1": "WRONG lines 2 and 1 are one", "T2": "WRONG 2 of 3 took long", "T3": "WRONG `small` is over"});
+    let of = [
+        json!({"items": items, "total": 100}),
+        json!({"answers": answers}),
+    ];
+    // T2 names no line: it stands as the middle of the others
+    assert_eq!(crate::run::wrong(&of), ["T1", "3", "T2", "1", "T3"]);
 }

@@ -1,6 +1,6 @@
 ---
 name: process-review-cause
-description: Looks into what the daily checklists called wrong, at most eight findings at once, and says of each whether anything is owed - nothing, a note in an open task, a new task, or a larger estimate - started by the lane's runner only when something looks wrong, never dispatched by hand.
+description: Looks into what the daily checklists called wrong, a few findings at a time, and says of each whether anything is owed - nothing, a note in an open task, a new task, or a larger estimate - started by the lane's runner only when something looks wrong, never dispatched by hand.
 model: opus
 effort: low
 tools: Read, Grep, Bash
@@ -10,7 +10,7 @@ omitClaudeMd: true
 ## When this agent runs
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
-The daily run (`docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md`) starts you once, for all that its cheap readers called `WRONG`; on a day with nothing wrong you are not started.
+The daily run (`docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md`) starts you for what its cheap readers called `WRONG`, a few findings at a time till none is left or its tokens are used up; on a day with nothing wrong you are not started.
 You find out what is behind each and say what is owed. A program files the tasks. Nobody waits on you and nobody answers you: decide each yourself.
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks -->
@@ -43,6 +43,16 @@ say what you found and let the task be to find it.
 
 `T9`, what held all the work up, is about no step: leave the first three questions. Ask whether it could have been avoided: work that stood ready and was not started, tasks that waited for one another, a stop that nobody meant. Where it
 could not, `NOTHING` and why. Where it could, it comes before a slow step that nobody waits for.
+
+## A finding carried over, and one with a cause already answered
+
+A name that begins with `K` was left over by an earlier run, whose limit ran out: the page says under `Carried from the run before` what it was and which text it stood in.
+Where `What was answered` on the page already has a `TASK` of the same cause, give yours that title word for word: the program makes one task of them.
+
+## A finding about the review itself
+
+Question `C5` of the changes' checklist reads what the review cost and left. Choose by evidence what is behind it: it calls wrong what nobody would mend, or it does the right work wastefully, each a `TASK`
+as any other; or its limit of tokens is too low for what its runs are worth, which you answer `PROPOSE` with the figures that show it. A `PROPOSE` is told to the session and files nothing: the review never raises its own limit.
 
 ## A finding about the changes that did not work out
 
@@ -109,6 +119,6 @@ A line for each finding, nothing before or after them. A program reads them. The
 - `NOTHING` says why in one sentence. For a step that got slower it makes today's time the one it is held to from now on: say so only where that is right.
 - `TASK` has all five parts, apart by ` | `: the cause in 120 characters or fewer with no colon, not the symptom; the figure now; what it should become; the command that prints it; and what
   you saw, with files and lines.
-- Put the lines in the order of what they lose, the greatest first: at most three tasks are filed from a run.
+- Every `TASK` is filed, so give one only where question 6 finds it worth a mend, and one line for findings that share a cause.
 
 Hyphens only, American spelling.

@@ -1,13 +1,15 @@
 // THE DAILY LOOK BACK AT WHERE THE TIME WENT. About a day's worth of finished tasks after the last, a program gathers the reports and numbers what
-// stands out ([`open`]); a cheap agent goes through one checklist a report; a stronger one is asked only of what looks wrong; and the program files at
-// most three tasks ([`filed`]) and later reads whether each one helped ([`landed`]).
+// stands out ([`open`]); a cheap agent goes through one checklist a report; a stronger one is asked only of what looks wrong; and the program files
+// the tasks ([`filed`]) and later reads whether each one helped ([`landed`]).
 //
 // A run is rows of `karo-lane/process-review.jsonl`, of one `run` and numbered by `n`. The last may `ask` for one agent: the lane's runner
 // (`lane_dispatch`'s `dispatch/run/review.rs`) starts it, counts its tokens, and hands its last message to `make process-review-answered` ([`take`]), which
 // writes the next row. So the order of the agents stands here alone ([`next`]). A row that says `closed` ends the run. An answer handed over
 // twice is taken once.
 //
-// Past its limit of tokens a run starts no further agent and ends with what it has, though the cause reader once started is let end; what nobody read is named on its page ([`page`]).
+// Past its limit of tokens a run starts no further agent and ends with what it has, though the cause reader once started is let end; what nobody read is named
+// on its page ([`page`]). That limit is the one bound: the cause reader is asked a few findings at a time till none is left, and what the limit leaves unasked
+// is carried to the head of the next run ([`carried`]).
 // PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
 
 use std::collections::BTreeMap;
@@ -20,6 +22,7 @@ use karo_lane_facts::machine_load::processor;
 use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
+pub mod carried;
 pub mod changes;
 pub mod estimates;
 pub mod filed;
@@ -212,38 +215,43 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
     }
     let (landed, untold) = landed::judged(place, set, &before, now);
     skipped.extend(untold);
+    let carried = carried::taken(&before);
     let at = |t: &str| karo_os::iso::parse(t).unwrap_or_default();
     let processor = processor::told(&place.common, (at(from), at(now)));
-    json!({"run": now, "n": 0, "since": from, "processor": processor, "reports": read, "items": items, "missing": missing, "total": total, "landed": landed, "skipped": skipped, "seconds": began.elapsed().as_secs()})
+    json!({"run": now, "n": 0, "since": from, "processor": processor, "reports": read, "items": items, "missing": missing, "total": total, "landed": landed, "skipped": skipped, "carried": carried, "limit": set.number("tokens"), "seconds": began.elapsed().as_secs()})
 }
 
-// The items of the run `of` that a reader called wrong, and the landed tasks that lowered nothing: what the cause reader is asked of, the
-// questions of a report that leads first, then those that lose most.
+// What one finding loses, on one scale for all: the largest share among the lines it is about. A question names many, and their sum is no loss of its
+// own, each being one case that another question may name too. None for a question that names no line.
+fn weight(of: &[Value], id: &str) -> Option<f64> {
+    let lines = filed::named(of, id);
+    lines.iter().map(|i| filed::share(i, of)).reduce(f64::max)
+}
+
+// What the cause reader is asked of: what the run before carried over, then the items of the run `of` that a reader called wrong and the landed tasks
+// that lowered nothing. Of these the landed tasks lead, and the rest stand by what they lose.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
 #[must_use]
 pub fn wrong(of: &[Value]) -> Vec<String> {
-    let mut steps: Vec<(f64, String)> = Vec::new();
-    let mut others = Vec::new();
+    let mut called: Vec<(Option<f64>, String)> = Vec::new();
     for (id, said) in of.iter().filter_map(|r| r["answers"].as_object()).flatten() {
         if said.as_str().is_some_and(|s| s.starts_with("WRONG")) {
-            let behind = filed::behind(of, id);
-            if behind.is_empty() {
-                others.push(id.clone());
-            } else {
-                let loses = behind.iter().map(|i| filed::share(i, of)).sum();
-                steps.push((loses, id.clone()));
-            }
+            called.push((weight(of, id), id.clone()));
         }
     }
-    steps.sort_by(|a, b| b.0.total_cmp(&a.0));
+    // one that names no line has no loss to read: it stands as the middle one of those that have
+    let mut known: Vec<f64> = called.iter().filter_map(|c| c.0).collect();
+    known.sort_by(f64::total_cmp);
+    let middle = known.get(known.len() / 2).copied().unwrap_or_default();
+    called.sort_by(|a, b| b.0.unwrap_or(middle).total_cmp(&a.0.unwrap_or(middle)));
     let landed = of[0]["landed"].as_array().into_iter().flatten();
     let failed = landed
         .filter(|l| l["helped"] == false)
         .filter_map(|l| l["task"].as_str());
-    let failed = failed.map(str::to_owned);
-    let all = failed.chain(steps.into_iter().map(|(_, id)| id));
-    let mut all: Vec<String> = all.chain(others).collect();
-    all.sort_by_key(|id| !filed::leads(of, id));
-    all
+    let all = failed
+        .map(str::to_owned)
+        .chain(called.into_iter().map(|(_, id)| id));
+    carried::at_head(of, all.collect())
 }
 
 // The tokens that the agents of the run `of` used.
@@ -252,9 +260,19 @@ pub fn tokens(of: &[Value]) -> u64 {
     of.iter().filter_map(|r| r["tokens"].as_u64()).sum()
 }
 
+// The findings that the cause reader of the run `of` was asked of, over all its askings.
+#[must_use]
+pub fn asked(of: &[Value]) -> Vec<String> {
+    of.iter()
+        .filter(|r| r["took"] == CAUSE)
+        .flat_map(|r| words(&r["of"]))
+        .collect()
+}
+
 // The steps that the cause reader found to accomplish more than their sentence says, each with what more.
-fn raised(of: &[Value], cause: &Value) -> Vec<(String, String)> {
-    let causes = cause["causes"].as_array().into_iter().flatten();
+fn raised(of: &[Value]) -> Vec<(String, String)> {
+    let causes = of.iter().filter(|r| r["took"] == CAUSE);
+    let causes = causes.filter_map(|r| r["causes"].as_array()).flatten();
     let more = causes.filter(|c| c["kind"] == "ESTIMATE").flat_map(|c| {
         let why = c["why"].as_str().unwrap_or_default().to_owned();
         words(&c["of"]).into_iter().map(move |id| (id, why.clone()))
@@ -303,9 +321,9 @@ fn next(place: &Place<'_>, set: &Settings, of: &[Value]) -> Option<Value> {
     };
     let caused = of.iter().position(|r| r["took"] == CAUSE);
     let of_causes = || {
-        let mut ids = wrong(of);
-        ids.truncate(set.count("findings"));
-        if ids.is_empty() || caused.is_some() || !place.agent(CAUSE) {
+        let mut ids = page::carried_on(of);
+        ids.truncate(set.count("findings-an-asking").max(1));
+        if ids.is_empty() || !place.agent(CAUSE) {
             return None;
         }
         let reports = of[0]["reports"].as_array().into_iter().flatten();
@@ -315,7 +333,7 @@ fn next(place: &Place<'_>, set: &Settings, of: &[Value]) -> Option<Value> {
     };
     let of_raised = || {
         let at = caused?;
-        estimates::ask(place, set, &raised(of, &of[at]), &of[at..])
+        estimates::ask(place, set, &raised(of), &of[at..])
     };
     let before = &of[..caused.unwrap_or(of.len())];
     let mut ask = estimates::ask(place, set, &missing(of), before)
@@ -340,6 +358,10 @@ fn go_on(
         row["ask"] = ask;
     } else {
         filed::close(place, set, of, &mut row, capped)?;
+        carried::close(set, of, &mut row);
+        let mut all = rows(&place.common);
+        all.push(row.clone());
+        row["review_tasks"] = json!(page::tasks_of_the_review(&all));
     }
     *of.last_mut().ok_or("a run has a row")? = row.clone();
     let at = place.of_run(row["run"].as_str().unwrap_or_default(), ".md");
@@ -431,7 +453,7 @@ pub fn take(
         }
         _ => {
             let at = of.iter().position(|r| r["took"] == CAUSE);
-            let wanted = at.map_or_else(|| missing(&of), |i| raised(&of, &of[i]));
+            let wanted = at.map_or_else(|| missing(&of), |_| raised(&of));
             let since = &of[at.unwrap_or(0)..];
             let now = karo_gate_core::record::repo::utc_now();
             match estimates::keep(place, &set, (&text, &names, &now), (since, &wanted)) {
@@ -473,9 +495,9 @@ fn line(of: &[Value]) -> String {
     if last["closed"] == true && !silent.is_empty() {
         let _ = write!(out, "; not answered: {}", silent.join(", "));
     }
-    let unasked = page::unasked(of).len();
-    if last["closed"] == true && unasked > 0 {
-        let _ = write!(out, "; called wrong and not asked about: {unasked}");
+    let carried = last["carried"].as_array().map_or(0, Vec::len);
+    if carried > 0 {
+        let _ = write!(out, "; carried to the next run: {carried}");
     }
     let untold = page::untold(of);
     if last["closed"] == true && !untold.is_empty() {
@@ -502,7 +524,9 @@ fn report(place: &Place<'_>, now: f64) -> Result<String, String> {
     let mut out = if set.on() { String::new() } else { off() };
     for of in runs.iter().skip(runs.len().saturating_sub(SHOWN)) {
         out += &line(of);
+        out += &page::itself(&set, of);
     }
+    out += &page::tasks_of_the_review(&runs.concat());
     let old = |of: &&Vec<Value>| {
         let began = of[0]["run"].as_str().and_then(karo_os::iso::parse);
         now - began.unwrap_or_default() > set.number("least-hours") * 3600.0
@@ -512,6 +536,10 @@ fn report(place: &Place<'_>, now: f64) -> Result<String, String> {
     };
     let read = runs.iter().rev().find(whole);
     let untold = read.map_or(0, |of| page::untold(of).len());
+    let (dropped, askings) = read.map_or((0, 0), |of| {
+        let askings = of.iter().filter(|r| r["took"] == CAUSE).count();
+        (page::dropped(of).len(), askings)
+    });
     let unclosed = runs.iter().filter(|of| old(of) && !whole(of)).count();
     #[allow(
         clippy::cast_precision_loss,
@@ -520,7 +548,7 @@ fn report(place: &Place<'_>, now: f64) -> Result<String, String> {
     let most = runs.iter().map(|of| tokens(of)).max().unwrap_or(0) as f64 / 1e6;
     let _ = writeln!(
         out,
-        "RUNS {}\nUNCLOSED {unclosed}\nMOST-TOKENS {most:.2}\nUNTOLD {untold}",
+        "RUNS {}\nUNCLOSED {unclosed}\nMOST-TOKENS {most:.2}\nUNTOLD {untold}\nDROPPED {dropped}\nASKINGS {askings}",
         runs.len()
     );
     Ok(out)

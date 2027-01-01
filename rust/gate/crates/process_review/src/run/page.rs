@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use karo_lane_facts::machine_load::processor;
 use serde_json::Value;
 
-use super::{tokens, words, Settings};
+use super::{carried, tokens, words, Settings};
 
 fn list(v: &Value) -> impl Iterator<Item = &Value> {
     v.as_array().into_iter().flatten()
@@ -88,33 +88,40 @@ fn small(first: &Value, r: &Value) -> String {
     format!("\nNobody is asked of these {} by themselves, as each loses under {:.0} s a day, {:.0} s in all; each with what a day loses and its median: {}.\n", all.len(), r["least"].as_f64().unwrap_or_default(), all.iter().map(|(_, l, _)| l).sum::<f64>(), named.join("; "))
 }
 
-// What the cause reader of the run `of` was asked of; none where it was not started.
-fn asked(of: &[Value]) -> Option<Vec<String>> {
-    let row = of.iter().find(|r| r["took"] == super::CAUSE)?;
-    Some(words(&row["of"]))
-}
-
 // Whether a cause was given for the finding `id`.
 fn caused(of: &[Value], id: &String) -> bool {
     of.iter()
         .any(|r| list(&r["causes"]).any(|c| words(&c["of"]).contains(id)))
 }
 
-// The findings that the cause reader was not asked of, being past the number it takes, and named in no answer of its own accord.
+// The findings that the cause reader is still to be asked of: in no asking of its, and named in no answer of its own accord. Of an ended run they
+// are what its limit left, which the next run takes over.
 // PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
 #[must_use]
-pub fn unasked(of: &[Value]) -> Vec<String> {
-    let Some(asked) = asked(of) else {
-        return Vec::new();
-    };
+pub fn carried_on(of: &[Value]) -> Vec<String> {
+    let asked = super::asked(of);
     let wrong = super::wrong(of).into_iter();
     wrong
         .filter(|id| !asked.contains(id) && !caused(of, id))
         .collect()
 }
 
-// What an ended run has no answer to: each checklist that nobody read, each finding or question that its agent said nothing of, and every cause
-// where the run ended before the reader of causes began. What that reader was never to be asked of is counted apart ([`unasked`]).
+// The findings of an ended run that were neither asked about nor carried to the next one: none, unless the run is at fault.
+#[must_use]
+pub fn dropped(of: &[Value]) -> Vec<String> {
+    let kept = of.last().map(|r| list(&r["carried"]));
+    let kept: Vec<&str> = kept
+        .into_iter()
+        .flatten()
+        .filter_map(|c| c["id"].as_str())
+        .collect();
+    let mut left = carried_on(of);
+    left.retain(|id| !kept.contains(&id.as_str()));
+    left
+}
+
+// What an ended run has no answer to: each checklist that nobody read, and each finding or question that its agent said nothing of, a cause's
+// among them. What the reader of causes was not yet asked of is carried over ([`carried_on`]).
 #[must_use]
 pub fn unanswered(of: &[Value]) -> Vec<String> {
     let unread = list(&of[0]["reports"]).filter(|r| !of.iter().any(|t| t["of"] == r["ids"]));
@@ -126,8 +133,7 @@ pub fn unanswered(of: &[Value]) -> Vec<String> {
             .into_iter()
             .filter(|id| !r["answers"][id].is_string())
     });
-    let wrong = asked(of).unwrap_or_else(|| super::wrong(of));
-    let wrong = wrong.into_iter().filter(|id| !caused(of, id));
+    let wrong = super::asked(of).into_iter().filter(|id| !caused(of, id));
     unread
         .chain(silent)
         .chain(wrong.map(|id| format!("the cause of {id}")))
@@ -184,10 +190,23 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
         let _ = writeln!(out, "- skipped: {s}");
     }
     reports_told(first, &mut out);
+    if list(&first["carried"]).next().is_some() {
+        out += "\n## Carried from the run before\n\n";
+        for c in list(&first["carried"]) {
+            out += &carried::told(c);
+        }
+    }
     figures_read_again(set, first, &mut out);
     answered(of, &mut out);
     if of.last().unwrap_or(first)["closed"] == true {
-        closed(set, of, of.last().unwrap_or(first), &mut out);
+        closed(of, of.last().unwrap_or(first), &mut out);
+    }
+    if of.last().unwrap_or(first)["closed"] == true {
+        out += "\n## The review itself\n\n";
+        out += &itself(set, of);
+        out += of.last().unwrap_or(first)["review_tasks"]
+            .as_str()
+            .unwrap_or_default();
     }
     let used = tokens(of);
     let _ = write!(
@@ -290,14 +309,17 @@ fn answered(of: &[Value], out: &mut String) {
 }
 
 // What a closed run `of` says of what was not answered or told, and of what it filed, `last` its last row.
-fn closed(set: &Settings, of: &[Value], last: &Value, out: &mut String) {
+fn closed(of: &[Value], last: &Value, out: &mut String) {
     let silent = unanswered(of);
     if !silent.is_empty() {
         let _ = writeln!(out, "- not answered: {}", silent.join(", "));
     }
-    let unasked = unasked(of).len();
-    if unasked > 0 {
-        let _ = writeln!(out, "- called wrong and not asked about: {unasked}, since the reader of causes takes {} at most, those that lose most", set.number("findings"));
+    if list(&last["carried"]).next().is_some() {
+        *out += "\n## Carried to the next run, which asks them first\n\n";
+        for c in list(&last["carried"]) {
+            *out += &carried::told(c);
+        }
+        out.push('\n');
     }
     let untold = untold(of);
     if !untold.is_empty() {
@@ -321,4 +343,72 @@ fn closed(set: &Settings, of: &[Value], last: &Value, out: &mut String) {
             *out += &task(t);
         }
     }
+}
+
+// What the run `of` tells of the review itself: its tokens against its limit and by agent, whether the limit ended it, what it carries over and
+// for how many runs, and what was not answered.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+#[must_use]
+pub fn itself(set: &Settings, of: &[Value]) -> String {
+    let (first, last) = (&of[0], of.last().unwrap_or(&of[0]));
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the count is far under 2^52, shown rounded"
+    )]
+    let million = |n: u64| n as f64 / 1e6;
+    let limit = first["limit"]
+        .as_f64()
+        .unwrap_or_else(|| set.number("tokens"))
+        / 1e6;
+    let mut by = std::collections::BTreeMap::new();
+    for row in &of[1..] {
+        *by.entry(row["took"].as_str().unwrap_or_default())
+            .or_insert(0) += row["tokens"].as_u64().unwrap_or(0);
+    }
+    let by: Vec<String> = by
+        .iter()
+        .map(|(agent, n)| format!("{agent} {:.2}", million(*n)))
+        .collect();
+    let met = match (last["closed"] == true, last["limited"] == true) {
+        (false, _) => "not closed",
+        (true, true) => "met",
+        (true, false) => "not met",
+    };
+    let kept: Vec<&Value> = list(&last["carried"]).collect();
+    let longest = kept
+        .iter()
+        .filter_map(|c| c["runs"].as_u64())
+        .max()
+        .unwrap_or(0);
+    let mut silent = unanswered(of);
+    silent.extend(
+        of.iter()
+            .filter_map(|r| r["failed"].as_str().map(str::to_owned)),
+    );
+    let silent = if silent.is_empty() {
+        "none".to_owned()
+    } else {
+        silent.join(", ")
+    };
+    format!(
+        "- {}: {:.2} of {limit:.2} million tokens ({}); the limit {met}; carried over {} findings, the oldest for {longest} runs; not answered or failed: {silent}\n",
+        first["run"].as_str().unwrap_or_default(),
+        million(tokens(of)),
+        by.join(", "),
+        kept.len()
+    )
+}
+
+// What became of the tasks that the review filed, by the rows `all`.
+#[must_use]
+pub fn tasks_of_the_review(all: &[Value]) -> String {
+    let each = |field: &'static str| all.iter().flat_map(move |r| list(&r[field]));
+    let judged = each("landed").filter(|l| !l["helped"].is_null());
+    let judged: Vec<bool> = judged.map(|l| l["helped"] == true).collect();
+    format!(
+        "Tasks the review filed: {}; landed and judged: {}; of those, lowered their figure: {}\n",
+        each("filed").count(),
+        judged.len(),
+        judged.iter().filter(|h| **h).count()
+    )
 }

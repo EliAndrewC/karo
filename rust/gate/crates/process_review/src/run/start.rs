@@ -145,7 +145,7 @@ fn started(tail: &str) -> Option<(Vec<Part>, usize, f64)> {
 }
 
 // When this report was last read to its end, and the bytes it then held: the run closed, each of its questions answered, and each called wrong looked
-// into. A reader that died or was cut off has read nothing, so the report is due again.
+// into or carried to the next run. A reader that died or was cut off has read nothing, so the report is due again.
 fn last_read(place: &Place<'_>) -> Option<(String, f64)> {
     let all = rows(&place.common);
     all.iter()
@@ -156,13 +156,13 @@ fn last_read(place: &Place<'_>) -> Option<(String, f64)> {
             let of = run_of(&all, utc);
             let reports = of[0]["reports"].as_array()?.iter();
             let own = reports.filter(|o| o["name"] == NAME).next_back()?;
-            let (open, unasked) = (page::unanswered(&of), page::unasked(&of));
+            let (open, dropped) = (page::unanswered(&of), page::dropped(&of));
             let asked = words(&own["ids"]).into_iter();
             let mut questions = asked.filter(|id| filed::item(&of, id).is_none());
             let whole = !open.contains(&format!("the checklist {NAME}"))
                 && questions.all(|q| {
                     let cause = format!("the cause of {q}");
-                    !open.contains(&q) && !open.contains(&cause) && !unasked.contains(&q)
+                    !open.contains(&q) && !open.contains(&cause) && !dropped.contains(&q)
                 });
             whole.then_some((utc.to_owned(), own["number"].as_f64()?))
         })

@@ -267,8 +267,8 @@ fn a_finding_on_the_changes_is_ranked_by_the_tokens_of_those_it_names() {
     w.answer("1: WRONG slow\nT1: FINE no\nT2: FINE no", 1, false);
     assert_eq!(w.last()["ask"]["of"], json!(["L1", "L2", "L3", "C2"]));
     w.answer("L1: WRONG no task\nL2: FINE S9 holds it\nL3: FINE let go\nC2: WRONG L1 and L2 changed one rule", 1, false);
-    // 3.5 in 100 of the tokens, 2 of them, then 1 in 100 of the time
-    assert_eq!(w.last()["ask"]["of"], json!(["C2", "L1", "1"]));
+    // 2 in 100 of the tokens for each, the question by the larger of its two lines and not their sum, then 1 in 100 of the time
+    assert_eq!(w.last()["ask"]["of"], json!(["L1", "C2", "1"]));
     w.answer("1: TASK A | NOW 5 s | SHOULD 1 s | BY make a | WHY a.rs\nC2, L1: TASK two changes of one rule | NOW 16.4 | SHOULD 10 | BY make changes-short | WHY both guessed", 1, false);
     let filed = w.last()["filed"].clone();
     assert_eq!(filed[0]["title"], "two changes of one rule");
