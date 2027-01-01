@@ -8,7 +8,9 @@
 // an insertion beside the other writer's a conflict, the inserted lines put beside their line); a file it removed is taken out of the
 // commit. So another writer's uncommitted edit of the same file stays in the tree, uncommitted. The private index and the
 // compare-and-swap of HEAD are as in the reviews crate's `ledger_passes/own_commit.rs`, where `make ledger-owed COMMIT=` leaves another
-// cycle's rows the same way. A change that does not lay cleanly commits nothing and says so; the files stay written.
+// cycle's rows the same way. A HEAD that another writer moved before the swap (a commit made by hand takes no lock) is read again and
+// the change laid on it, up to [`TRIES`] times (S2479). A change that does not lay cleanly commits nothing and says so; the files stay
+// written.
 
 use std::path::{Path, PathBuf};
 
@@ -18,6 +20,13 @@ use std::process::Command;
 
 // The changes made to one file, in the order made: each one's text before and after it, None where no file.
 type Changes = Vec<(Option<String>, Option<String>)>;
+
+// PROCESS: GUESS
+// How many times a HEAD moved under the commit is read again before the commit is given up, as many as the ledger's own commit.
+const TRIES: usize = 5;
+
+// Each path of a commit and its blob, None for a path taken out.
+type Blobs<'a> = Vec<(&'a str, Option<String>)>;
 
 // What a command's filings wrote: each file's path from the tree's top, once, with its changes; and why a filing's file could not be
 // placed under the tree's top, which [`commit`] refuses.
@@ -121,7 +130,7 @@ fn merged(scratch: &Path, ours: &str, base: &str, theirs: &str) -> Result<String
 // # Errors
 //
 // A file astray ([`Wrote::moved`]), no repository, a change that does not lay cleanly on HEAD, a git step refused, or HEAD moved under
-// the commit.
+// each of [`TRIES`] tries.
 pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option<String>, String> {
     if !wrote.astray.is_empty() {
         return Err(wrote.astray.join("; "));
@@ -139,29 +148,8 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
         "a command's own filings",
         karo_gate_reviews::reviews::clone_lock::WAIT,
     )?;
-    let head = git(&top, &["rev-parse", "--verify", "HEAD"], "", None)?
-        .trim()
-        .to_owned();
-    let mut blobs = Vec::new();
-    for (rel, changes) in &wrote.moves {
-        let mut text = git(&top, &["show", &format!("{head}:{rel}")], "", None).unwrap_or_default();
-        // The changes in the order made, each its before -> after laid on HEAD's text.
-        for (before, after) in changes {
-            let (base, changed) = (
-                before.as_deref().unwrap_or(""),
-                after.as_deref().unwrap_or(""),
-            );
-            text = merged(&gitdir, &text, base, changed).map_err(|why| format!("{rel}: {why}"))?;
-        }
-        let gone = changes.last().is_some_and(|(_, after)| after.is_none());
-        // A record that was removed is taken out of the commit, not committed empty.
-        let blob = (!gone)
-            .then(|| git(&top, &["hash-object", "-w", "--stdin"], &text, None))
-            .transpose()?
-            .map(|b| b.trim().to_owned());
-        blobs.push((rel.as_str(), blob));
-    }
-    let made = on_head(&top, &gitdir, &head, &blobs, message)?;
+    let at_head = || git(&top, &["rev-parse", "--verify", "HEAD"], "", None);
+    let (head, blobs, made) = tried(&top, &gitdir, wrote, message, at_head)?;
     let made = made.trim();
     // on a ref until a filing takes it, since the next hand checkout of the tree would leave it on nothing (526 T37)
     clone_kept::keep(&top, made);
@@ -192,6 +180,54 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     git(&top, &["rev-parse", "--short", made], "", None).map(|s| Some(s.trim().to_owned()))
 }
 
+// The changes of `wrote` committed on the HEAD that `at_head` reads, which is read again where it moved under the try, up to [`TRIES`]
+// times: the HEAD committed on, the blobs laid there, and the commit.
+fn tried<'a>(
+    top: &Path,
+    gitdir: &Path,
+    wrote: &'a Wrote,
+    message: &str,
+    mut at_head: impl FnMut() -> Result<String, String>,
+) -> Result<(String, Blobs<'a>, String), String> {
+    for _ in 0..TRIES {
+        let head = at_head()?.trim().to_owned();
+        let blobs = blobs_on(top, gitdir, &head, wrote)?;
+        if let Some(made) = on_head(top, gitdir, &head, &blobs, message)? {
+            return Ok((head, blobs, made));
+        }
+    }
+    Err(format!("HEAD moved under each of {TRIES} tries"))
+}
+
+// The changes of `wrote` laid on the texts of the commit `head`, each file's text written as a blob.
+fn blobs_on<'a>(
+    top: &Path,
+    gitdir: &Path,
+    head: &str,
+    wrote: &'a Wrote,
+) -> Result<Blobs<'a>, String> {
+    let mut blobs = Vec::new();
+    for (rel, changes) in &wrote.moves {
+        let mut text = git(top, &["show", &format!("{head}:{rel}")], "", None).unwrap_or_default();
+        // The changes in the order made, each its before -> after laid on HEAD's text.
+        for (before, after) in changes {
+            let (base, changed) = (
+                before.as_deref().unwrap_or(""),
+                after.as_deref().unwrap_or(""),
+            );
+            text = merged(gitdir, &text, base, changed).map_err(|why| format!("{rel}: {why}"))?;
+        }
+        let gone = changes.last().is_some_and(|(_, after)| after.is_none());
+        // A record that was removed is taken out of the commit, not committed empty.
+        let blob = (!gone)
+            .then(|| git(top, &["hash-object", "-w", "--stdin"], &text, None))
+            .transpose()?
+            .map(|b| b.trim().to_owned());
+        blobs.push((rel.as_str(), blob));
+    }
+    Ok(blobs)
+}
+
 // The `git update-index` that puts `blob` at `rel`, or where it is None takes `rel` out (a record that was removed).
 fn entry(rel: &str, blob: Option<&str>) -> Vec<String> {
     match blob {
@@ -210,14 +246,14 @@ fn entry(rel: &str, blob: Option<&str>) -> Vec<String> {
 }
 
 // `blobs` (each path and its blob, None for a path taken out) committed on `head` through a private index, and HEAD moved there from
-// `head` alone (a compare-and-swap): the commit.
+// `head` alone (a compare-and-swap): the commit, or None where another writer moved HEAD meanwhile, which is left as it stands.
 fn on_head(
     top: &Path,
     gitdir: &Path,
     head: &str,
     blobs: &[(&str, Option<String>)],
     message: &str,
-) -> Result<String, String> {
+) -> Result<Option<String>, String> {
     let index = gitdir.join(format!("karo-carry-{}.index", std::process::id()));
     let built = git(top, &["read-tree", head], "", Some(&index)).and_then(|_| {
         for (rel, blob) in blobs {
@@ -232,7 +268,6 @@ fn on_head(
         let parent = ["commit-tree", tree.trim(), "-p", head, "-F", "-"];
         git(top, &parent, message, None)
     })?;
-    // A HEAD another writer moved meanwhile is left as it stands, the lines written, uncommitted.
     let swap = [
         "update-ref",
         "-m",
@@ -241,11 +276,7 @@ fn on_head(
         made.trim(),
         head,
     ];
-    let moved = git(top, &swap, "", None);
-    moved.map_or_else(
-        |_| Err("HEAD moved under the commit".to_owned()),
-        |_| Ok(made),
-    )
+    Ok(git(top, &swap, "", None).ok().map(|_| made))
 }
 
 #[cfg(test)]

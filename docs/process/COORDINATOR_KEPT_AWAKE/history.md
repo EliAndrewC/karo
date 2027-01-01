@@ -105,3 +105,12 @@
 - **Rejected**: retiring a full task's `watch:` line, as done by hand: an edit of a second file for what the newest id already says.
 - **Measurements**: `measurements/2027-01-01/s2316-full-task/results.md`.
 - **Reopens**: a note refused for the 20,000-byte bar again, or one task file holding a note twice.
+
+## A filing whose commit another writer's moved HEAD refused is laid on the new HEAD, and a task left written is not filed twice (2027-01-01, S2479, `filing_wakes_nobody`)
+
+- **Weighed**: a further attempt after S2316, not enough because a case was left: a task written and not committed is not on `staging`, where
+  alone it was looked for. **The cause**: `make task-add` read HEAD once, and a commit made by hand takes no lock. Seen in S2469 on 2026-12-28.
+- **Taken**: `own.rs` reads a moved HEAD again, 5 tries, as the ledger's commit does; `Filing::filed_once` makes no second task, nor a second note, of one that stands written, and `Filing::remedy` names the `make file-staged` that files it.
+- **Rejected**: the runner filing the written task itself: `make file-staged` with a message also commits what the session has under way in that tree.
+- **Measurements**: `measurements/2027-01-01/s2479-moved-head/results.md`.
+- **Reopens**: a filing refused because HEAD moved under each of its tries, or two tasks of one finding.

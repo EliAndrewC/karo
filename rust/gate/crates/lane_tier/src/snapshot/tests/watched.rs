@@ -140,6 +140,57 @@ fn a_filing_that_is_refused_is_said_once_and_the_others_are_made() {
     assert_eq!((filer.count(), waiting(&w.common)), (6, Vec::new()));
 }
 
+// S2469 was written on 2026-12-28 and its commit refused: the next try, which asks `staging` alone, would have filed the finding a second
+// time, and the `owed` line gave the command that does so too. Would catch either, and a finding not settled once its task is filed.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+// SLOW: eight batches of the runner over a real repository
+#[test]
+fn a_task_left_written_by_a_failed_filing_is_not_filed_a_second_time() {
+    let w = World::new("watched-written");
+    let filer = filer(&w);
+    *filer.refuses.borrow_mut() = Some(says(1, ""));
+    let one = slow(&w, "a-hooks", "3 of 9");
+    let tree = karo_text::layout::Layout::from_common(&w.common).coordinator();
+    let file = format!("{TASKS}/S31.md");
+    // `staging` holds a closed task of the same mark, whose old copy the tree still has: it is no task left written
+    let old = "specs/closed/standalone-tasks/S30.md";
+    batch(&w, 50.0, "rust/c/z.rs", "");
+    assert_eq!(filer.count(), 1);
+    on_staging(&w.root, old, Some(&one.text()));
+    std::fs::create_dir_all(tree.join(TASKS)).unwrap();
+    std::fs::write(tree.join(format!("{TASKS}/S30.md")), one.text()).unwrap();
+    batch(&w, 4000.0, "rust/c/a.rs", "");
+    assert_eq!(filer.count(), 2);
+    // written and uncommitted: said with the command that files it as it stands
+    std::fs::write(tree.join(&file), one.text()).unwrap();
+    let owed = |n: usize| of(&w, "owed")[n]["line"].to_string();
+    assert!(owed(0).contains("make task-add"), "{}", owed(0));
+    batch(&w, 90_000.0, "rust/c/b.rs", "");
+    let said = owed(1);
+    assert!(said.contains("S31 is written and not on staging"), "{said}");
+    let asks = said.contains(&file) && said.contains("make file-staged MSG=");
+    assert!(asks && !said.contains("task-add"), "{said}");
+    // committed on the tree's HEAD and not filed
+    git(&tree, &["add", &file]);
+    git(&tree, &["commit", "-q", "-m", "S31"]);
+    batch(&w, 180_000.0, "rust/c/c.rs", "");
+    assert!(owed(2).contains("make file-staged COMMITTED=1"));
+    assert_eq!((filer.count(), waiting(&w.common)), (2, vec![one.clone()]));
+    // on `staging` it holds the finding
+    on_staging(&w.root, &file, Some(&one.text()));
+    batch(&w, 190_000.0, "rust/c/d.rs", "");
+    assert_eq!((filer.count(), waiting(&w.common)), (2, Vec::new()));
+    // a note put in that task and not committed is not put there again
+    slow(&w, "a-hooks", "8 of 20");
+    batch(&w, 300_000.0, "rust/c/e.rs", "");
+    assert!(owed(3).contains("make task-add"), "{}", owed(3));
+    let noted = format!("{}      folded in: 8 of 20\n", one.text());
+    std::fs::write(tree.join(&file), noted).unwrap();
+    batch(&w, 400_000.0, "rust/c/f.rs", "");
+    assert!(owed(4).contains("make file-staged MSG="), "{}", owed(4));
+    assert_eq!(filer.count(), 3);
+}
+
 // The look S2211's finding was refused at 16:36, filed by hand as S2542 and closed with S2538, and filed again as S2685 (2026-12-28). Would
 // catch that second task, and a later finding of the same mark settled by a task closed before it was found.
 // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.

@@ -78,7 +78,7 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
     let section = t.common.join(log::DIR).join("filing-look.md");
     at(&section, std::fs::write(&section, TEXT))?;
     let filing = filing(new, &section.display().to_string());
-    let Err(why) = filing.filed(t.common) else {
+    let Err(why) = filing.filed_once(t.common) else {
         return Ok(());
     };
     unfiled(
@@ -107,10 +107,11 @@ pub(super) fn unfiled(
     if lines(&log::read(t.common)).iter().any(|r| said(r)) {
         return line(t.common, UNFILED, &json!({"why": event, "at": now}));
     }
+    let tree = Layout::from_common(t.common).coordinator();
     let said = format!(
         "lane: {what} is due and could not be filed ({why}) - file it from the coordinator's tree, {}: {}",
-        Layout::from_common(t.common).coordinator().display(),
-        filing.command()
+        tree.display(),
+        filing.remedy(&tree)
     );
     line(
         t.common,

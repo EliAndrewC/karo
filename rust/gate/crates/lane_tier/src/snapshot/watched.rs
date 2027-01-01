@@ -82,7 +82,7 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
                 own(t.common, &found)?
             }
         };
-        match filing.filed(t.common) {
+        match filing.filed_once(t.common) {
             Ok(id) => {
                 if found.listed {
                     listed(t.common, &id, fresh.then_some(&*found.title))?;

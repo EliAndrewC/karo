@@ -208,7 +208,7 @@ fn reported(t: &Files, id: &str, found: &[Case]) -> Result<(), String> {
                 test.1,
                 test.0,
                 tree.display(),
-                filing.command()
+                filing.remedy(&tree)
             );
             let owed = json!({"id": id, "snapshot": s, "why": EVENT, "line": said});
             line(t.common, "owed", &owed)?;
@@ -485,8 +485,55 @@ impl Filing {
         })
     }
 
+    // The task this filing wrote in the coordinator's `tree` at an earlier try, or just now, and that `staging` lacks: the one of its
+    // section's header, held there neither open nor closed, or the open one whose file there has no such note. Filed again, the finding
+    // would have two tasks, or one task its note twice.
+    // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
+    fn standing(&self, tree: &Path) -> Option<String> {
+        if let Some(id) = &self.into {
+            let note = &self.env.iter().find(|(k, _)| *k == "TASK_TITLE")?.1;
+            let file = tree.join(format!("{}/{id}.md", home(Kind::Standalone)));
+            let written = std::fs::read_to_string(file).ok()?.contains(note);
+            let lacks = !task_on_staging(tree, id)?.contains(note);
+            return (written && lacks).then(|| id.clone());
+        }
+        let text = std::fs::read_to_string(self.args.get(4)?).ok()?;
+        let header = text.lines().nth(1)?;
+        let open = home(Kind::Standalone);
+        let closed = open.replacen("/open/", "/closed/", 1);
+        let there = ["grep", "--untracked", "-F", "-e", header, "--", &open];
+        let found = git(tree, &there)?;
+        let mut ids = whole_header(&found, header).map(id_of);
+        let filed = |id: &str| {
+            let at = |dir: &str| git(tree, &["show", &format!("{}:{dir}/{id}.md", *STAGING)]);
+            at(&open).or_else(|| at(&closed)).is_some()
+        };
+        ids.find(|id| !filed(id)).map(str::to_owned)
+    }
+
+    // [`Filing::filed`], but not where an earlier try left its task written and not on `staging`: why not, then.
+    pub(super) fn filed_once(&self, common: &Path) -> Result<String, String> {
+        let tree = Layout::from_common(common).coordinator();
+        self.standing(&tree).map_or_else(
+            || self.filed(common),
+            |id| Err(format!("{id} is written and not on staging")),
+        )
+    }
+
+    // The command that files it from the coordinator's `tree`: of its task as it stands written there, else the whole filing.
+    pub(super) fn remedy(&self, tree: &Path) -> String {
+        let Some(id) = self.standing(tree) else {
+            return self.command();
+        };
+        let file = format!("{}/{id}.md", home(Kind::Standalone));
+        if git(tree, &["status", "--porcelain", "--", &file]).is_some_and(|s| s.is_empty()) {
+            return "make file-staged COMMITTED=1".to_owned();
+        }
+        format!("make file-staged MSG=\"{id} filed\" FILES=\"{file}\"")
+    }
+
     // The `make` command of it.
-    pub(super) fn command(&self) -> String {
+    fn command(&self) -> String {
         let quoted = |v: &str| v.replace('`', "\\`").replace('"', "\\\"");
         let mut words = vec!["make task-add".to_owned()];
         let env = self.env.iter().map(|(k, v)| (*k, v.as_str()));

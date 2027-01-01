@@ -1192,10 +1192,6 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3640-start-again/conflicts.tsv",
-      "name": "specs/open/standalone-tasks/S2979.md"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3640-start-again/conflicts.tsv",
       "name": "tests/hooks/expected-suites.sh"
     },
     {

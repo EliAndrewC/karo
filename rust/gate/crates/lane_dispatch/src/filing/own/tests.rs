@@ -169,9 +169,71 @@ fn each_git_step_that_fails_is_said_never_committed() {
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "another writer"]);
     let now = git(&dir, &["rev-parse", "HEAD"]);
-    let why = super::on_head(&dir, &gitdir, &old, &blobs, "m").unwrap_err();
-    assert_eq!(why, "HEAD moved under the commit");
+    let swapped = super::on_head(&dir, &gitdir, &old, &blobs, "m");
+    assert_eq!(swapped, Ok(None));
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), now);
+}
+
+// On 2026-12-28 another writer moved HEAD between the read and the swap, and S2469 was left written and uncommitted. Would catch a
+// commit given up at the first such move, one that loses the other writer's commit, and one tried without end or over a line that
+// writer changed.
+#[test]
+fn a_head_moved_under_the_commit_is_read_again_and_the_filing_laid_on_it() {
+    let dir = tree("carry-own-raced");
+    let gitdir = dir.join(".git");
+    let tasks = "specs/open/features/461-x/tasks.md";
+    let old = git(&dir, &["rev-parse", "HEAD"]);
+    let moved = |text: &str| {
+        put(&dir, tasks, text);
+        git(&dir, &["commit", "-qam", "another writer"]);
+    };
+    moved(&TASKS.replace("T01 a", "T01 a, edited"));
+    let mut wrote = super::Wrote::default();
+    wrote.moved(
+        &dir,
+        Moved {
+            path: dir.join(tasks),
+            before: Some(TASKS.to_owned()),
+            after: Some(TASKS.replace("- [ ] GM", "- [ ] T09 filed\n- [ ] GM")),
+        },
+    );
+    // the first read is from before that commit, each later one true
+    let mut reads = 0;
+    let raced = || {
+        reads += 1;
+        Ok(if reads == 1 {
+            old.clone()
+        } else {
+            git(&dir, &["rev-parse", "HEAD"])
+        })
+    };
+    let (on, _, made) = super::tried(&dir, &gitdir, &wrote, "m", raced).unwrap();
+    assert_eq!(reads, 2);
+    assert_eq!(
+        git(&dir, &["rev-parse", "HEAD", "HEAD^"]),
+        format!("{}\n{on}", made.trim())
+    );
+    let head = git(&dir, &["show", &format!("HEAD:{tasks}")]);
+    let held = head.contains("T01 a, edited") && head.contains("T09 filed");
+    assert!(held, "{head}");
+    // one that moves under every try is given up, HEAD left where it stands
+    let mut reads = 0;
+    let always = || {
+        reads += 1;
+        Ok(old.clone())
+    };
+    let why = super::tried(&dir, &gitdir, &wrote, "m", always).unwrap_err();
+    assert_eq!(
+        (reads, &*why),
+        (super::TRIES, "HEAD moved under each of 5 tries")
+    );
+    assert_eq!(git(&dir, &["rev-parse", "HEAD"]), made.trim());
+    // the new HEAD rewrote the line the box goes beside: the change does not lay there, and is not tried on
+    moved(&TASKS.replace("GM review", "GM look"));
+    let mut reads = vec![git(&dir, &["rev-parse", "HEAD"]), old];
+    let clash = || Ok(reads.pop().unwrap());
+    let why = super::tried(&dir, &gitdir, &wrote, "m", clash).unwrap_err();
+    assert!(why.contains("do not lay cleanly"), "{why}");
 }
 
 // The session's own uncommitted task box sits just before where the filing puts its own in tasks.md, and its own section ends the plan

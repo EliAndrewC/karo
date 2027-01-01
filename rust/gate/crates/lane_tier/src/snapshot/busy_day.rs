@@ -50,7 +50,7 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
         env: busy_day::answers(&day, &said),
         into: None,
     };
-    match filing.filed(t.common) {
+    match filing.filed_once(t.common) {
         Ok(id) => {
             busy_day::done(t.common);
             let title = format!("the session's day was past its line on {day}");
