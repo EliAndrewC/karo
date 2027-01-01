@@ -9,7 +9,7 @@ set -euo pipefail
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 log=$common/task-starts.jsonl
 tree=$(jq -r 'first(.trees[] | select(.tasks | index("coordinator")) | .tree)' "$common/builder-pool.json")
-kept=$(git -C "$tree" rev-parse --path-format=absolute --git-dir)/l7r-kept-starts
+kept=$(git -C "$tree" rev-parse --path-format=absolute --git-dir)/karo-kept-starts
 iso() { date -u -d "@$1" +%FT%TZ; }
 now=${NOW:-$(date +%s)}
 from=$(( now - 7200 )); grown=$(stat -c %Y "$log"); [ "$grown" -le "$from" ] || from=$grown
@@ -17,7 +17,7 @@ written=none
 if [ -f "$kept" ] && [ "$(head -1 "$kept" | cut -d' ' -f4)" = "$(stat -c %s "$log")" ]; then
   written=$(TZ=UTC stat -c %y "$kept"); written=${written:0:10}T${written:11:12}Z
 fi
-find "$common/l7r-events" -name '*.jsonl' -newermt "@$from" -exec cat {} + |
+find "$common/karo-events" -name '*.jsonl' -newermt "@$from" -exec cat {} + |
   awk -F'"' -v from="$(iso "$from")" -v to="$(iso "$now")" -v written="$written" '
     /"ev":"(Pre|Post)ToolUse"/ && $4 >= from && $4 <= to { all++; if (written != "none" && $4 > written) answered++ }
     END { printf "KEPT %.2f: %d of %d calls answered from the kept starts, from %s, last written %s\n", all ? answered / all : 0, answered, all, from, written }'

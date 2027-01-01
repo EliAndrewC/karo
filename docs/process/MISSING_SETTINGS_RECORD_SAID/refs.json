@@ -184,11 +184,16 @@
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "citation": "# PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
     }
   ],
   "named_by": [
     ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
@@ -283,6 +288,7 @@
     "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
     "scripts/hooks/lib/engines.sh",
     "scripts/hooks/lib/tool-refresh.sh",
+    "scripts/make/hooks.mk",
     "tests/hooks/test-karo-gate.20.sh",
     "tests/hooks/test-listed-hooks.sh"
   ],
@@ -313,7 +319,15 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "rust/guard/src/call_cost/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "S1565"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "S2790"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -385,6 +399,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T40"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "532 T42"
     },
     {
@@ -410,6 +428,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": ".settings/project/guards.toml"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "docs/process/STOP_HOOKS_TIME_BUDGET/measurements/call-cost-reds.sh"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -490,6 +512,14 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "tests/hooks/test-listed-hooks.sh"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "S2790"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "S3090"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -1019,6 +1049,10 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
       "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
     },
     {

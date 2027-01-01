@@ -150,6 +150,7 @@
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
@@ -187,6 +188,7 @@
     "rust/guard/shared/records/src/features/spec_dir/record.rs",
     "rust/guard/shared/records/src/features/spec_dir/record/tests.rs",
     "rust/guard/src/call_cost.rs",
+    "rust/guard/src/call_cost/tests.rs",
     "rust/guard/src/lib.rs",
     "rust/guard/src/stop_budget.rs",
     "scripts/make/hooks.mk"
@@ -728,6 +730,10 @@
     },
     {
       "file": "rust/guard/src/call_cost.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
+    },
+    {
+      "file": "rust/guard/src/call_cost/tests.rs",
       "rule": "STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
     },
     {

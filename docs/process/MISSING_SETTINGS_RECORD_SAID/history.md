@@ -172,3 +172,13 @@
 - **Rejected**: keeping the arm until those trees are renewed: they cannot reach it.
 - **Measurements**: `measurements/2026-12-31/f532-t87-old-lists/results.md`.
 - **Reopens**: a tree found with a list of `SubagentStart` alone, or a session held by a refused dispatch that `make dispatch-dropped` did not record.
+
+## The figure by which listed guards are judged is counted again, under the names the guards now have (2027-01-01, S2790, `guard_unanswered_said`)
+
+- **Weighed**: a further attempt after F532.T62 and F532.T77, not enough because of a plain bug in their figure, not in the rule: `make call-cost` ended before it counted, so no look could say what a call costs.
+  **The cause**: F532.T40 renamed the event log, the kept starts, the guard and its variables on 2026-12-29 and passed by the two scripts of `make call-cost`, which no test ran.
+- **Taken**: `guard_unanswered_said`, unchanged. Both scripts use the names of today. Two tests of `rust/guard/src/call_cost/tests.rs` run them: one on a log and kept starts that the guards write in a scratch repository, so the next rename turns it red.
+- **Taken**: read on 2027-01-01, a `git log` costs 19.9 million instructions before the call, where it was 16.8 and a miss is above 60; `make guard-log GUARD=listed SINCE=2026-12-30` has no firing. So both changes did what they were for.
+- **Taken**: the other scripts that stand undated in a `measurements/` folder, or that a trigger or a make file names, were searched for the old names: `by-tree.sh` of `BUILD_CACHE_OUTLIVES_CONTAINER` alone had one, mended too.
+- **Rejected**: the old names mended in the scripts of past measurements: they are the record of a run, and nothing starts them.
+- **Reopens**: `make call-cost` with no number once more, or a `git log` above 60.

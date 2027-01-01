@@ -91,3 +91,5 @@ fn an_ordinary_call_builds_no_pattern() {
     }
     assert!(over.is_empty(), "{}", over.join("\n"));
 }
+
+mod tests;

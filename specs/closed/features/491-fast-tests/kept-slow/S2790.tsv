@@ -1,0 +1,4 @@
+# S2790: this task's tests kept at 10 ms or more. Milliseconds: the run of make rust-test, 2027-01-01.
+test	crate	status	ms	why
+call_cost::tests::the_kept_share_reads_what_the_guards_write	karo_guard	kept	27	the guards and the script are each a process of their own in a real repository, since what is tested is that one finds what the other wrote
+call_cost::tests::the_instructions_are_counted_on_the_guard_develop_keeps	karo_guard	kept	11	the script is run whole by bash, since what is tested is which guard it starts and with what environment

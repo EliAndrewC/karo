@@ -2,10 +2,10 @@
 # call-instructions.sh [<guard>]: the processor instructions, in millions, that a guard spends before and after one ordinary call (`git log`) and
 # before a Read, counted by valgrind's callgrind, so the machine's load does not move them. The guard: the shipped one, unless one is named.
 set -euo pipefail
-guard=${1:-$HOME/.cache/l7r-tools/good/l7r-guard}
+guard=${1:-${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/karo-guard}
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 mkdir "$d/log"; : > "$d/t.jsonl"
-export GUARD_LOG_DIR=$d/log L7R_EVENTS_DIR=$d/log MEASURE_STATE_DIR=$d/log L7R_ATTEMPTS_ROOT=$d L7R_GUARD_HOOK=1 L7R_SELF_CHECK=1
+export GUARD_LOG_DIR=$d/log KARO_EVENTS_DIR=$d/log MEASURE_STATE_DIR=$d/log KARO_SELF_CHECK=1
 bash='"tool_name":"Bash","tool_input":{"command":"git log --oneline -3"}'
 read='"tool_name":"Read","tool_input":{"file_path":"'$PWD'/rust/guard/src/lib.rs"}'
 count() {

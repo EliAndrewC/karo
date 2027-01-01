@@ -99,6 +99,8 @@
     "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/history.md",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",

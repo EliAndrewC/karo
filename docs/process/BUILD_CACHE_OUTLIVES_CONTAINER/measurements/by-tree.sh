@@ -5,7 +5,7 @@
 set -euo pipefail
 from=${1:?from, ISO UTC} to=${2:?to, ISO UTC}; shift 2
 [ $# -gt 0 ] || set -- b1 b2 b5
-events=${EVENTS:-$(git rev-parse --path-format=absolute --git-common-dir)/l7r-events}
+events=${EVENTS:-$(git rev-parse --path-format=absolute --git-common-dir)/karo-events}
 cat "$events"/*.jsonl | jq -Rr --arg a "$from" --arg b "$to" '
   def at: sub("\\.[0-9]+Z$"; "Z") | fromdate;
   fromjson? | select(.ev == "Phase" and .clone != null and (.step | IN("build", "check", "cover-build", "lint", "tool-build")) and .t0[:19] >= $a[:19] and .t0[:19] < $b[:19])
