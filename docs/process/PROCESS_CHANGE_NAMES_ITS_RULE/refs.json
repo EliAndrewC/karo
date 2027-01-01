@@ -83,6 +83,10 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted"
     },
     {
@@ -829,6 +833,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S3625"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S3646"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1844,10 +1852,6 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
-      "name": "S2188"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2212"
     },
     {
@@ -1913,6 +1917,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S3557"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S3646"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -2681,6 +2689,42 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3557-closing-halves/results.md",
       "name": "S3557"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/results.md",
+      "name": "S2188"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/results.md",
+      "name": "S2750"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/results.md",
+      "name": "S3573"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/results.md",
+      "name": "S3588"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/results.md",
+      "name": "S3604"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/results.md",
+      "name": "S3646"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/results.md",
+      "name": "537 T26"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/split.py",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/split.py",
+      "name": "S2188"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/CLAUDE.md",

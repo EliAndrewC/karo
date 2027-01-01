@@ -58,7 +58,7 @@ A process change is any change to how our process behaves or what it asks: a rul
   cleared on the same answers was withdrawn, or overruled by the round arbiter. A clear row by `make decide` is a block whose findings were
   mended, none naming a harm.
 - `changes_counted`: `make process-changes` prints, of the finished changes that answered the six, how many were tried again and why (a step
-  `left by plan` is none), how many of those that listed every case were, what the
+  `left by plan` is none, nor a task that the earlier one's page names, as one it left the rest to: those are counted beside them), how many of those that listed every case were, what the
   questions took and which changed the work; then what became of the reviewer's blocks, and their cost. A repeat that its task did not call
   one is counted beside them. Of the rules that Sonnet and Opus read on the same answers it prints the blocks Sonnet let by and its false alarms, with their tasks. It calls no reviewer too harsh or too lenient:
   `REVIEWER_CALIBRATION.one_ident` does that, for every reviewer by one measure.

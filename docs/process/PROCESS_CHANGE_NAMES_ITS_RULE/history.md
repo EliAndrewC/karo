@@ -85,3 +85,16 @@
 - **Taken**: the end goes, and the reading with it. `make cited-rules` still counts the answers.
 - **Rejected**: the question taken out: it found rules untrue in 37 tasks.
 - **Reopens**: forty answers in a row that name no rule, were someone to read them by date: no count watches for it, `NAMED` being of every answer ever given.
+
+## A task that the earlier page left the rest to is no repeat in the count (2027-01-01, S3646, `every_case_counted`, `changes_counted`)
+
+- **Weighed**: a further attempt after S2188, not enough because a plain bug: its figure counted as a failure what its rule asks for. Of 100 listed
+  attempts tried again 47 went on only in a task that their own page names as the one it left the rest to. **The cause**: a repeat was told by the words of the later entry alone,
+  and the earlier page, which says what it left, was never read.
+- **Taken**: `make process-changes` reads the earlier page, counts the two apart and prints both, for all changes and for those that listed every case. By one
+  reading 45.4% before S2188 and 17.9% since, so the rule stands as it is.
+- **Taken**: S2188's trigger taken out: S3646's asks the same of the mended figure, its line of 25 unmoved.
+- **Rejected**: a stricter search in the answer: no kind of search or size of count is tried again clearly less than another (`results.md`).
+- **Rejected**: `left by plan` asked of whoever takes up the rest: the writer of the later entry would have to know the count, and the earlier page already says it.
+- **Measurements**: `measurements/2027-01-01/s3646-named-rest/results.md`.
+- **Reopens**: tasks named on a page that could as well have been done in the same work, or the share above 25% once the attempts are older.

@@ -8,7 +8,8 @@
 //
 // A REPEAT is told by the words of a history entry: "a further attempt after <tasks>, not enough because <reason>", the reason one of the
 // table in `docs/process/tooling-checklist.md` ([`REASONS`]) or `other`. A step of a job that was cut into steps says `left by plan`: it is no
-// repeat, and is counted apart ([`PLANNED`]). One that its task did not call so is told by three things: a verdict
+// repeat, and is counted apart ([`PLANNED`]). Nor is one a repeat by which a task goes on that the earlier one's own page names: that page had
+// left it the rest, as `every_case_counted` has it do, and the two are told apart ([`Change::again`]). One that its task did not call so is told by three things: a verdict
 // that blocked on `Attempts`; the words "<task> was a further attempt after" in a later entry; and, to be read by hand, two changes of one
 // rule of which none says it is a further attempt.
 //
@@ -61,6 +62,8 @@ fn re(pattern: &str) -> Regex {
 // Tasks as a page names them: `529 T04`, `F529.T04`, `483 T46, T47`, `S2005`.
 static TASKS: LazyLock<Regex> =
     LazyLock::new(|| re(r"\bF?(\d{3})[ .](T\d+[a-z]?(?:, T\d+[a-z]?)*)|\bS\d+[a-z]?\b"));
+// A task of the page's own feature, by its number alone, once the whole ids are taken out.
+static BARE: LazyLock<Regex> = LazyLock::new(|| re(r"\bT\d+[a-z]?\b"));
 static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"\b[A-Z][A-Z0-9_]*\.[a-z][a-z0-9_]*"));
 static REPEAT: LazyLock<Regex> =
     LazyLock::new(|| re(r"a further attempt after (.+?),? not enough because (.{1,60})"));
@@ -87,6 +90,17 @@ fn tasks(text: &str) -> BTreeSet<String> {
     out
 }
 
+// The tasks that the page `text` of `task` names, those of its own feature by their numbers alone too.
+fn named_in(task: &str, text: &str) -> BTreeSet<String> {
+    let mut out = tasks(text);
+    if let Some((feature, _)) = task.split_once(' ') {
+        let rest = TASKS.replace_all(text, "");
+        let bare = BARE.find_iter(&rest).map_while(Result::ok);
+        out.extend(bare.map(|m| format!("{feature} {}", m.as_str())));
+    }
+    out
+}
+
 // `F529.T04` as a page names it, `529 T04`; a standalone task's id as it is.
 fn spoken(id: &str) -> String {
     let both = id.strip_prefix('F').and_then(|r| r.split_once('.'));
@@ -100,6 +114,34 @@ struct Change {
     altered: Option<Vec<usize>>,
     // is a further attempt that lists every case of its trouble
     counted: bool,
+    // the tasks its page names
+    names: BTreeSet<String>,
+}
+
+// What came after a finished change.
+#[derive(Clone, Copy, PartialEq)]
+enum Again {
+    No,
+    // only the tasks that its own page names, to which it left the rest
+    Named,
+    // another task, whose case its page had not seen
+    Unforeseen,
+}
+
+impl Change {
+    // Does its page name one of the tasks `by`?
+    fn foresaw(&self, by: &str) -> bool {
+        !tasks(by).is_disjoint(&self.names)
+    }
+
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
+    fn again(&self, repeats: &Repeats) -> Again {
+        match repeats.after.get(&self.task) {
+            None => Again::No,
+            Some(all) if all.iter().all(|(by, _)| self.foresaw(by)) => Again::Named,
+            Some(_) => Again::Unforeseen,
+        }
+    }
 }
 
 // The rules that a task's field names, each `<IDENT>.<rule>`.
@@ -137,8 +179,10 @@ fn changes(root: &Path) -> Result<Finished, String> {
                 out.before += 1;
                 continue;
             };
+            let id = spoken(file.id());
             out.all.push(Change {
-                task: spoken(file.id()),
+                names: named_in(&id, &task.text),
+                task: id,
                 rules,
                 altered,
                 counted: every_case::is_counted(&task.text),
@@ -387,10 +431,10 @@ fn said(all: impl IntoIterator<Item = String>) -> String {
 // The three figures and a row a change.
 fn changed(done: &Finished, repeats: &Repeats, took: &BTreeMap<String, Took>) -> String {
     let all = &done.all;
-    let again = all
-        .iter()
-        .filter(|c| repeats.after.contains_key(&c.task))
-        .count();
+    let of = |all: &[&Change], what| all.iter().filter(|c| c.again(repeats) == what).count();
+    let every: Vec<&Change> = all.iter().collect();
+    let again = of(&every, Again::Unforeseen);
+    let gone_on = of(&every, Again::Named);
     let kept: Vec<(f64, f64)> = all
         .iter()
         .filter_map(|c| took.get(&c.task))
@@ -402,13 +446,10 @@ fn changed(done: &Finished, repeats: &Repeats, took: &BTreeMap<String, Took>) ->
     let part = 100.0 * six / f64::max(whole, 1.0);
     let shares: Vec<_> = kept.iter().map(|(all, six)| (*six, *all)).collect();
     let error = scatter::ratio(&shares).map(|e| 100.0 * e);
-    let mut md = format!("# Process changes finished\n\nIt was used: {} changes answered the six questions ({} more named a rule before those were asked).\nIt works: {:.1}%{} of them were tried again, {again} (its line: 10%).\nIt broke nothing else: the six took {part:.1}%{} of the tokens of the {} whose cost was kept (its line: 5%).\n", all.len(), done.before, share(again, all.len()), scatter::behind(scatter::share(again, all.len())), scatter::behind(error), kept.len());
+    let mut md = format!("# Process changes finished\n\nIt was used: {} changes answered the six questions ({} more named a rule before those were asked).\nIt works: {:.1}%{} of them were tried again by a task their page did not name, {again} (its line: 10%); by one it named alone, no repeat: {gone_on}.\nIt broke nothing else: the six took {part:.1}%{} of the tokens of the {} whose cost was kept (its line: 5%).\n", all.len(), done.before, share(again, all.len()), scatter::behind(scatter::share(again, all.len())), scatter::behind(error), kept.len());
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.every_case_counted
     let listed: Vec<&Change> = all.iter().filter(|c| c.counted).collect();
-    let more = listed
-        .iter()
-        .filter(|c| repeats.after.contains_key(&c.task));
-    let more = more.count();
+    let more = of(&listed, Again::Unforeseen);
     // of none there is no share, which a look would else read as within its line
     let part = if listed.is_empty() {
         "no share yet".to_owned()
@@ -418,8 +459,9 @@ fn changed(done: &Finished, repeats: &Repeats, took: &BTreeMap<String, Took>) ->
     };
     let _ = writeln!(
         md,
-        "Of the further attempts that listed every case, {}, tried again: {part}, {more}.",
-        listed.len()
+        "Of the further attempts that listed every case, {}, tried again: {part}, {more}, by a task their page did not name; by one it named alone, no repeat: {}.",
+        listed.len(),
+        of(&listed, Again::Named)
     );
     md.push_str("\n| change | rules | the six, % of its tokens | answers that changed the work | tried again by, and why it was not enough |\n|---|---|---|---|---|\n");
     for c in all {
@@ -432,7 +474,14 @@ fn changed(done: &Finished, repeats: &Repeats, took: &BTreeMap<String, Took>) ->
             |a| said(a.iter().map(usize::to_string)),
         );
         let after = repeats.after.get(&c.task).into_iter().flatten();
-        let after = said(after.map(|(by, why)| format!("{by}: {why}")));
+        let after = said(after.map(|(by, why)| {
+            let told = if c.foresaw(by) {
+                ", named on its page"
+            } else {
+                ""
+            };
+            format!("{by}: {why}{told}")
+        }));
         let _ = writeln!(
             md,
             "| {} | {} | {cost} | {altered} | {after} |",

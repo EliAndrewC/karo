@@ -6,7 +6,7 @@ use karo_gate_plan::plan::questions::CHANGE;
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{blocks, report, spoken, tasks, took, End, JUDGED, UNCALLED};
+use super::{blocks, named_in, report, spoken, tasks, took, End, JUDGED, UNCALLED};
 
 fn put(root: &Path, at: &str, text: &str) {
     let to = root.join(at);
@@ -70,10 +70,10 @@ fn world() -> TempDir {
         let at = root.join(format!("specs/closed/standalone-tasks/{id}.md"));
         let text = std::fs::read_to_string(&at).unwrap();
         let third =
-            "\n3. **Why?**\n   - **Answer**: every case: 2 found by `x`, 2 mended\n\n**Changed";
+            "\n3. **Why?**\n   - **Answer**: every case: 2 found by `x`, 1 mended, 1 filed as S12\n\n**Changed";
         std::fs::write(&at, text.replace("\n**Changed", third)).unwrap();
     }
-    put(root, "docs/process/C/history.md", "# C\n\n## Five (2026-12-04, S11)\n\n- **Weighed**: a further attempt after S2, not enough because a case was left: v.\n");
+    put(root, "docs/process/C/history.md", "# C\n\n## Five (2026-12-04, S11)\n\n- **Weighed**: a further attempt after S2, not enough because a case was left: v.\n\n## Six (2026-12-04, S12)\n\n- **Weighed**: a further attempt after S2, S3, not enough because a case was left: u.\n");
     let log = [
         line("S1", None, 5, Some(5)),
         line("S1", None, 900, Some(30)),
@@ -136,7 +136,8 @@ fn world() -> TempDir {
 }
 
 // Would catch a finished change left out, or one that never answered the six, or an open one, counted; one whose field is
-// in an older form left out; a repeat or its reason missed; the questions' share taken over tasks whose cost was never kept, or work
+// in an older form left out; a task that takes up what the earlier page filed as it told as a repeat, or one the page did not name let off for
+// another that it did; a repeat or its reason missed; the questions' share taken over tasks whose cost was never kept, or work
 // after the hand-in put in the place of the task's own; a block told as the wrong
 // end; and a review counted twice, for its findings or its tasks, or another's; and a moved
 // task's block counted under its old name too.
@@ -152,14 +153,14 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     for want in [
         "their rule judged by nobody: 1\n",
         "It was used: 5 changes answered the six questions (1 more named",
-        "It works: 40.0% ± 18.70 of them were tried again, 2 (",
-        "listed every case, 2, tried again: 50.0%",
-        "- a case was left: 2\n",
+        "It works: 40.0% ± 18.70 of them were tried again by a task their page did not name, 2 (its line: 10%); by one it named alone, no repeat: 1.\n",
+        "listed every case, 2, tried again: 50.0% ± 25.00, 1, by a task their page did not name; by one it named alone, no repeat: 1.\n",
+        "- a case was left: 3\n",
         "No repeat, a step left by plan: 1\n",
         "the six took 2.0% ± 1.00 of the tokens of the 2 whose cost was kept",
         "| S1 | A.one | 3.0 | 2, 3 | S2: the rule was too loose |",
-        "| S2 | A.one | 1.0 | none | S11: a case was left |",
-        "| S3 | B.two | not kept | not said | none |",
+        "| S2 | A.one | 1.0 | none | S11: a case was left, S12: a case was left, named on its page |",
+        "| S3 | B.two | not kept | not said | S12: a case was left, named on its page |",
         "| S8 | C.one, C.two | not kept | none | none |",
         "of the 4 that say: 1: 0; 2: 2; 3: 1; 4: 0;",
         "- the rule was too loose: 1\n",
@@ -177,6 +178,18 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     ] {
         assert!(got.contains(want), "{want}\n{got}");
     }
+}
+
+// Would catch a rest that a feature's page leaves to `T29` of its own told as unforeseen, and another feature's T04 read as its own.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted.
+#[test]
+fn a_page_names_its_own_features_tasks_by_their_numbers() {
+    let text = "11 filed as T28 and T29, beside F529.T04, 530 T05, T06 and S7; RT31 is none";
+    let got = |task| Vec::from_iter(named_in(task, text));
+    let whole = ["529 T04", "530 T05", "530 T06", "S7"];
+    assert_eq!(got("S1"), whole);
+    let own = ["537 T28", "537 T29"];
+    assert_eq!(got("537 T27"), [&whole[..3], &own, &whole[3..]].concat());
 }
 
 // Would catch a bundle's task of another feature kept under its line's feature too, where its tokens are not found.
@@ -197,7 +210,7 @@ fn a_bundles_tokens_are_kept_by_each_tasks_own_name() {
 fn no_share_is_given_of_no_further_attempt() {
     let dir = TempDir::new("process-changes-none");
     let got = report(dir.path(), dir.path()).unwrap();
-    let held = got.contains("every case, 0, tried again: no share yet, 0.");
+    let held = got.contains("every case, 0, tried again: no share yet, 0, by a task");
     assert!(held, "{got}");
 }
 
