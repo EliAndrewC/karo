@@ -20,8 +20,8 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
   (`COORDINATOR_KEPT_AWAKE.filing_wakes_nobody`); one its builder gave a reason for is counted apart, with its task and reason, and not filed.
 - `hung_build_cut`: a build of the guard that is still wanted is ended only where it hangs: its cargo has written no file for
   10 minutes (a GUESS), told by looks 15 s apart and not by the clock. The next call builds again.
-- `build_ends_with_run`: a build of the guard made for a run of the hook suites ends two minutes (a GUESS) after that run is gone, waiting or
-  compiling, unless a run made again, or any other call, has asked for it.
+- `build_ends_with_run`: a build of the guard made for a run of the hook suites ends two minutes (a GUESS) after every run that asked for it
+  is gone, waiting or compiling, unless a call of no run has asked for it.
 - `hook_never_compiles`: a gate query made inside a hook runs the binary there is, stale or not. With none, that check is skipped.
 - `promotion_waits_for_no_build`: promotion's runner tests with the kept build and takes `develop`'s new one between two batches; it waits
   only where none is kept. Validation's runner waits for the new one.

@@ -338,8 +338,8 @@ hung_watch() {
 }
 
 # A BUILD ENDS WITH THE RUN IT WAS MADE FOR (GUARD_EDIT_OK: 527 T01 - a build is ended, no guard decision changed): a run of the suites
-# names itself, KARO_GUARD_RUN its pid, and a suite run by hand is found by `suite_kept` (SUITE_BY). `build` writes the newest such run,
-# its pid and start, in guard.run, and the detached build watches it: once it has been gone for KARO_GUARD_RUN_GONE_SECS the build ends,
+# names itself, KARO_GUARD_RUN its pid, and a suite run by hand is found by `suite_kept` (SUITE_BY). `build` adds each such run,
+# its pid and start, to guard.run, and the detached build watches them: once all have been gone for KARO_GUARD_RUN_GONE_SECS the build ends,
 # still in line for a compiler token or compiling. WHY: 522 T33's build in b11 stood in that line 22 minutes after its run was dead
 # (2026-12-24). NOT AT ONCE: a builder's make is cut at about 170 s and asked again, and ended at once each call would start again at the
 # back of the line. A call that names no run takes guard.run away, and the build finishes as T452 has it. A compile cut mid-write that
@@ -351,22 +351,33 @@ run_id() {
   read -r s 2>/dev/null < "/proc/$pid/stat" || return 0
   read -r -a a <<< "${s##*) }"; printf '%s.%s\n' "$pid" "${a[19]}"
 }
-# run_named: guard.run as this call has it
+# run_named: guard.run as this call has it: its run beside those still there. The newest alone stood there, and a suite that asked last and
+# ended took the build away from a run that still waited for it (main r828). Under a lock of its own, since two calls at once each write it
 run_named() {
   local run=${KARO_GUARD_RUN:-${SUITE_BY:-}}
-  if [ -n "$run" ]; then run_id "$run" > "$TARGET/guard.run"; elif [ -e "$TARGET/guard.run" ]; then rm -f "$TARGET/guard.run"; fi
+  if [ -n "$run" ]; then
+    (
+      flock 8
+      { runs_there; run_id "$run"; } | sort -u > "$TARGET/guard.run.new" && mv -f "$TARGET/guard.run.new" "$TARGET/guard.run"
+    ) 8> "$TARGET/guard.run.lock"
+  elif [ -e "$TARGET/guard.run" ]; then rm -f "$TARGET/guard.run"; fi
+}
+# runs_there: each run of guard.run that is not gone
+runs_there() {
+  local run
+  [ -e "$TARGET/guard.run" ] || return 0
+  while read -r run; do [ -z "$run" ] || [ "$(run_id "$run")" != "$run" ] || printf '%s\n' "$run"; done < "$TARGET/guard.run"
 }
 # run_watch: in a build's own session alone, whose every process it ends (cargo too, which `timeout` puts in a group of its own)
 run_watch() {
   # PROCESS: GUESS - two minutes, the time in which a call made again takes the build over
-  local secs=${KARO_GUARD_RUN_GONE_SECS:-120} tick most gone=0 run f
+  local secs=${KARO_GUARD_RUN_GONE_SECS:-120} tick most gone=0 f
   for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
   [ "$(ps -o sid= -p $$ | tr -d ' ')" = "$$" ] || return 0
   read -r tick most <<< "$(looks "$secs" 5)"
   while sleep "$tick"; do
     [ -e "$TARGET/guard.run" ] || return 0
-    run=; read -r run 2>/dev/null < "$TARGET/guard.run"
-    if [ -n "$run" ] && [ "$(run_id "$run")" = "$run" ]; then gone=0; continue; fi
+    [ -z "$(runs_there 2>/dev/null)" ] || { gone=0; continue; }
     gone=$((gone+1)); [ "$gone" -ge "$most" ] || continue
     echo "karo-guard: the build was ended: the run it was made for has been gone for $secs s (527 T01); the next call builds again" >> "$LOG"
     pkill -TERM -s "$$"; return 0

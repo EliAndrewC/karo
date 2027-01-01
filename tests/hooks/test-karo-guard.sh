@@ -412,7 +412,7 @@ let_go; settle
 check "hung limit: the wait not counted, the build made once its token came" "$(run broken v28b 2>/dev/null):$(calls)" "v28 PreToolUse:1"
 # ...THE WATCHERS THEMSELVES, ON VALUES (S1799): the script's own functions with a stood-in `sleep`, `kill` and clock, the files real. A
 # real build of 4 s against a 2 s limit stood here and went red at load (2026-12-25): its 0.2 s writes came up to 2.8 s apart
-watcher() { sed -n "/^looks() {/p; /^$1() {/,/^}/p" "$T/scripts/hooks/karo-guard.sh"; }
+watcher() { sed -n "/^looks() {/p; /^runs_there() {/,/^}/p; /^$1() {/,/^}/p" "$T/scripts/hooks/karo-guard.sh"; }
 # watched <hung_watch|run_watch> <looks in all> <looks that see life> [<look a 900 s stall falls on>]: `cut at <look>` or `not cut`, a 600 s limit
 watched() (
   TARGET="$W/watched" OUT=tool LOG="$W/watched/log" KARO_GUARD_RUN_GONE_SECS=600; rm -rf "$TARGET"; mkdir -p "$TARGET/tool"; touch -d '-1 hour' "$TARGET/tool"
@@ -455,6 +455,9 @@ sleep 60 8>&- & run1=$!; for_run "$run1" ok v32 8>&-; sleep 2
 check "its run: a build in line for its token goes on while the run lives" "$(building "$W/target" && echo waiting):$(gone_said)" "waiting:0"
 sleep 60 8>&- & run2=$!; for_run "$run2" ok v32 8>&-; end_run "$run1"; sleep 2
 check "its run: a second run takes the build over from the first, gone" "$(building "$W/target" && echo waiting):$(gone_said)" "waiting:0"
+# Catches: a build ended under a run that still waits for it, since a later one that asked for it too had gone (main r828)
+sleep 60 8>&- & run1=$!; for_run "$run1" ok v32 8>&-; end_run "$run1"; sleep 2
+check "its run: a build two runs wait for goes on when the later one is gone" "$(building "$W/target" && echo waiting):$(gone_said)" "waiting:0"
 end_run "$run2"
 ended && ok || bad "its run: a build in line for its token ends once its run is gone"
 check "its run: ...cargo never started, and said" "$(calls):$(gone_said)" "0:1"
