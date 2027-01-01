@@ -17,7 +17,7 @@
 // passes run under one wide slot (`joined.rs`).
 //
 // EACH CRATE'S VERDICT ON A PHASE LINE: once a crate's verdict is known the call writes one `Phase` line, step [`STEP`], its span the
-// crate's whole turn, its code the crate's and its `verdict` `clean`, `red` or `kept` ([`verdict`]). `measure fixup-builders` reads it
+// crate's whole turn, its code the crate's and its `verdict` `clean`, `red`, `waits` or `kept` ([`verdict`]). `measure fixup-builders` reads it
 // to tell a crate that came out clean inside a red run, and to see a skipped crate at all. The readers of a task's time book the step
 // to no category.
 //
@@ -30,6 +30,11 @@
 // THE RED CRATES FIRST, A FAMILY A CALL: in the tree of a repair's builder, the crates whose lint the gate found red (`karo_lane`'s
 // `red_lints`) are fixed before the others named. Each of the two groups first has its fixes, format and strict passes made in one
 // cargo call a family and a pass (`joined.rs`); then each crate is linted strictly and judged in its turn.
+//
+// A CRATE BUILT ON A LIBRARY THAT DOES NOT COMPILE IS NOT FIXED (S3698): it is red, told as waiting on that library (`waiting.rs`), with no
+// pass run, and in each group a crate comes after those it is built on, so that the library is met first. THE CALL WRITES AS IT GOES, so a
+// name does not stand for the whole run as a lint's does: it is forgotten as that library's own turn begins, which finds it again where it
+// is still so, and where a fix that broke the library is put back.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -37,6 +42,7 @@ use std::time::SystemTime;
 
 use super::super::own_writes::own;
 use super::super::run::{cargo_fix, Ran};
+use super::super::waiting::{after_those_below, waiting};
 use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
 use super::undo::{loud, sources, taken_back, Files, Wrote};
 use crate::Reply;
@@ -87,26 +93,28 @@ pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
 // The step of a crate's verdict line (the file's opening comment).
 pub(in crate::rustc) const STEP: &str = "lint-fix";
 
-// A crate's verdict: `kept` where its fix was skipped, else by its code, `clean` on 0 and `red` on any other.
-pub(in crate::rustc) fn verdict(code: i32, kept: bool) -> &'static str {
+// A crate's verdict: `kept` where its fix was skipped, else by its code, `clean` on 0 and on any other `waits` where its words `why` are a
+// waiting crate's, else `red`.
+pub(in crate::rustc) fn verdict(code: i32, kept: bool, why: &str) -> &'static str {
     match (kept, code) {
         (true, _) => "kept",
         (false, 0) => "clean",
+        (false, _) if waiting(why) => "waits",
         (false, _) => "red",
     }
 }
 
-// A crate's verdict line: its turn from `began`, its code and its [`verdict`].
+// A crate's verdict line: its turn from `began`, its code and its `verdict` ([`verdict`]).
 pub(in crate::rustc) fn said(
     world: &World,
     manifest: &Path,
     began: SystemTime,
     code: i32,
-    kept: bool,
+    verdict: &str,
 ) {
     let mut fields = serde_json::Map::new();
     fields.insert("crates".into(), serde_json::json!([shown(world, manifest)]));
-    fields.insert("verdict".into(), serde_json::json!(verdict(code, kept)));
+    fields.insert("verdict".into(), serde_json::json!(verdict));
     super::super::phase::wrote_with(world, STEP, (began, code), fields);
 }
 
@@ -114,10 +122,19 @@ pub(in crate::rustc) fn said(
 // build broke. A build broke where a fix pass failed, which no `-D warnings` can have caused, or where the strict lint names
 // a compiler error (`error[E`). WHY: the lane commits what the call leaves as a builder's head start, and clippy can break a build, as
 // when its `--lib` pass takes out as unneeded a `mut` that a test still needs. Rolled back, the red reaches the builder as the gate
-// named it. Where the strict lint names lints alone, the fixes stay.
-fn failed(world: &World, ran: &Ran, step: &str, broke: bool, wrote: &Wrote) -> (i32, String) {
+// named it. Where the strict lint names lints alone, the fixes stay. A library whose files were put back is not the one found broken.
+fn failed(
+    (world, manifest): (&World, &Path),
+    ran: &Ran,
+    step: &str,
+    broke: bool,
+    wrote: &Wrote,
+) -> (i32, String) {
     let back = if broke || self::broke(ran) {
         let (undone, left) = wrote.back(&world.root);
+        if undone > 0 || !left.is_empty() {
+            world.broken.forget(manifest);
+        }
         let sep = if left.is_empty() { "" } else { "; " };
         format!(
             ": its build broken, its fixes rolled back, {undone} file(s) as the call found them{sep}{left}"
@@ -168,7 +185,9 @@ fn standing(world: &World, manifest: &Path, found: &Files) -> (i32, String, bool
     let (ran, _) = super::linted(world, manifest, None);
     if ran.code != 0 {
         let step = "still red under -D warnings after its format: ";
-        let (code, why) = own(world, || failed(world, &ran, step, false, &wrote));
+        let (code, why) = own(world, || {
+            failed((world, manifest), &ran, step, false, &wrote)
+        });
         return (code, why, false);
     }
     (0, String::new(), false)
@@ -214,6 +233,7 @@ fn rewritten(
     }
     let (again, _) = super::linted(world, manifest, None);
     if broke(&again) {
+        world.broken.forget(manifest);
         own(world, || put_back(world, &wrote, &mut ran));
         return (ran, 0);
     }
@@ -261,19 +281,27 @@ fn imports(world: &World, manifest: &Path, mut ran: Ran) -> (Ran, usize) {
 
 // The fix passes, then the format, what each wrote noted in `wrote`: the exit and words of the first that failed, 0 where none did. A
 // pass's files are read once it holds its slot, so an edit made while it waited is what it found. Each write is said to the kept output
-// on its own, never the waits between them (`own_writes.rs`).
+// on its own, never the waits between them (`own_writes.rs`). A first pass that another crate's broken library stopped, whose error this
+// run has told, is told as waiting on it.
 fn machine(world: &World, manifest: &Path, wrote: &mut Wrote, say: &mut String) -> (i32, String) {
     let at = manifest.parent().unwrap_or(&world.root);
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
-    for words in super::passes(manifest) {
+    for (i, words) in super::passes(manifest).into_iter().enumerate() {
         let all = [loud(words).as_slice(), &FIX].concat();
         let mut before = Files::new();
-        let ran = cargo_fix(world, &all, manifest, &after, &mut || before = sources(at));
+        let mut ran = cargo_fix(world, &all, manifest, &after, &mut || before = sources(at));
         wrote.pass(&before, at, &ran);
         taken_back(&ran.stderr, say);
+        if i == 0 {
+            let (marks, _) = world.broken.noted_lint(manifest, &ran);
+            ran.stderr.push_str(&marks);
+            if let Some(waits) = world.broken.repeated(world, manifest, &ran) {
+                return (waits.code, waits.stderr);
+            }
+        }
         if ran.code != 0 {
-            return own(world, || failed(world, &ran, "", true, wrote));
+            return own(world, || failed((world, manifest), &ran, "", true, wrote));
         }
     }
     own(world, || format_noted(world, manifest, wrote))
@@ -311,7 +339,9 @@ fn fixed(
     let count = Own { imports, sites };
     if ran.code != 0 {
         let step = "still red under -D warnings after the fixes: ";
-        let (code, why) = own(world, || failed(world, &ran, step, false, &wrote));
+        let (code, why) = own(world, || {
+            failed((world, manifest), &ran, step, false, &wrote)
+        });
         return (code, why, count);
     }
     (0, String::new(), count)
@@ -342,14 +372,15 @@ fn done(stands: bool, count: &Own) -> String {
 }
 
 // `found` in the order the call takes it: the crates whose lint the gate of the held repair found red, then the others, each group in
-// the order named.
+// the order named, but for a crate named before one it is built on.
 fn red_first(world: &World, found: &[PathBuf]) -> [Vec<PathBuf>; 2] {
     let red = karo_text::layout::common_dir(&world.root)
         .map(|common| karo_lane::lane_log::promotion::red_lints(&common, &world.root))
         .unwrap_or_default();
     let named = |m: &PathBuf| red.contains(&shown(world, m));
     let (first, rest) = found.iter().cloned().partition(named);
-    [first, rest]
+    let ordered = |group| after_those_below(world, group, |m: &PathBuf| m);
+    [first, rest].map(ordered)
 }
 
 // What a call says and how many crates it left red.
@@ -391,9 +422,10 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
 // The crates of the call, and what a crate's family's joined call wrote in it where one fixed it.
 type Found<'a> = (&'a [PathBuf], Option<Wrote>);
 
-// One crate's turn: passed over where its lint stands green, else fixed and judged, and its green kept where it is left clean. `pre` is
+// One crate's turn: passed over where its lint stands green, red with no pass run where it waits on a broken library, else fixed and judged, and its green kept where it is left clean. `pre` is
 // what its family's joined call wrote in it, none where no such call fixed it. Where the turn moved the crate's files the
 // tree's content ids (`inputs`, of every crate `found`) are read again, so a later crate built on it is asked by what it now reads.
+// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
 fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Kept, out: &mut Out) {
     let dir = shown(world, manifest);
     let began = karo_event_log::guards::event_log_hooks::began();
@@ -405,12 +437,16 @@ fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Ke
     let (code, why, kept, count) = if stands {
         let (code, why, kept) = standing(world, manifest, &before);
         (code, why, kept, Own::default())
+    } else if let Some(waits) = world.broken.waits(world, manifest) {
+        (waits.code, waits.stderr, false, Own::default())
     } else {
+        // what is known of this library is of before its turn: a pass of it says so again where it is still broken
+        world.broken.forget(manifest);
         let (joined, wrote) = (pre.is_some(), pre.unwrap_or_default());
         let (code, why, count) = fixed(world, manifest, wrote, joined, &mut out.stderr);
         (code, why, false, count)
     };
-    said(world, manifest, began, code, kept);
+    said(world, manifest, began, code, verdict(code, kept, &why));
     if sources(at) != before {
         *inputs = Kept::read(world, "lint", Reads::Source, found);
     }
@@ -427,6 +463,10 @@ fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Ke
         let _ = writeln!(out.stdout, "rust-checks: lint --fix on {dir}: {done}");
     } else {
         out.bad += 1;
-        let _ = writeln!(out.stderr, "rust-checks: lint --fix FAILED on {dir} ({why}");
+        let sep = if waiting(&why) { "\n" } else { " (" };
+        let _ = writeln!(
+            out.stderr,
+            "rust-checks: lint --fix FAILED on {dir}{sep}{why}"
+        );
     }
 }

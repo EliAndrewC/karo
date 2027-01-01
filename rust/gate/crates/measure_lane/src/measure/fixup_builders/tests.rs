@@ -704,8 +704,8 @@ fn said(step: &str, t0: f64, t1: f64, krate: &str, verdict: Option<&str>) -> Pha
 
 #[test]
 fn a_crate_s_verdict_line_tells_it_clean_in_a_red_run_and_shows_a_kept_crate() {
-    // a red lint-only run, its output not in the transcript: x/a's verdict line says clean, x/b's red, and x/c, skipped, ran no pass (no
-    // slot-small line) and is seen by its verdict line alone
+    // a red lint-only run, its output not in the transcript: x/a's verdict line says clean, x/b's red, x/c, skipped, and x/d, waiting on a
+    // broken library, ran no pass (no slot-small line) and are seen by their verdict lines alone
     let run = Run {
         start: 0.0,
         end: Some(100.0),
@@ -722,6 +722,7 @@ fn a_crate_s_verdict_line_tells_it_clean_in_a_red_run_and_shows_a_kept_crate() {
         said("lint-fix", 40.0, 41.0, "x/c", Some("kept")),
         said("slot-small", 42.0, 42.0, "x/b", None),
         said("lint-fix", 41.0, 90.0, "x/b", Some("red")),
+        said("lint-fix", 90.0, 90.0, "x/d", Some("waits")),
     ];
     let (whole, by) = steps(&run, &lines).lint.unwrap();
     let got: Vec<(&str, bool, bool)> = by
@@ -733,7 +734,8 @@ fn a_crate_s_verdict_line_tells_it_clean_in_a_red_run_and_shows_a_kept_crate() {
         [
             ("x/a", true, false),
             ("x/c", true, true),
-            ("x/b", false, false)
+            ("x/b", false, false),
+            ("x/d", false, false)
         ]
     );
     assert!((whole - 91.0).abs() < 1e-9);

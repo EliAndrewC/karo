@@ -74,6 +74,10 @@
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/fix.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/lint/joined.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
@@ -430,6 +434,7 @@
     "rust/gate/crates/rustc/src/rustc/kept/alone.rs",
     "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
     "rust/gate/crates/rustc/src/rustc/lint.rs",
+    "rust/gate/crates/rustc/src/rustc/lint/fix.rs",
     "rust/gate/crates/rustc/src/rustc/lint/joined.rs",
     "rust/gate/crates/rustc/src/rustc/lint/wide.rs",
     "rust/gate/crates/rustc/src/rustc/nice.rs",
@@ -961,6 +966,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "S3693"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S3698"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
@@ -4118,6 +4127,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/fix.rs",
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {

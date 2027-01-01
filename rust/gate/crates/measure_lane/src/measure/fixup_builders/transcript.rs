@@ -263,7 +263,7 @@ pub struct Phase {
     pub t1: f64,
     pub krate: String,
     pub make: String,
-    // A `lint-fix` line's crate verdict - `clean`, `red` or `kept` - None on any other line.
+    // A `lint-fix` line's crate verdict - `clean`, `red`, `waits` or `kept` - None on any other line.
     pub verdict: Option<String>,
 }
 
@@ -343,8 +343,9 @@ pub struct Steps {
 
 // One crate's `lint --fix` in a run: its seconds, its span and whether it ended CLEAN, its strict lint green.
 //
-// A crate with a verdict line (step `lint-fix`) is read from it: its span is the crate's, and its verdict says clean, red or KEPT, a crate
-// skipped because its strict lint stood green. A kept crate ran no pass, so that line is its only trace.
+// A crate with a verdict line (step `lint-fix`) is read from it: its span is the crate's, and its verdict says clean, red, WAITS, a crate
+// red with no pass run because a library it is built on does not compile, or KEPT, a crate skipped because its strict lint stood green. The
+// last two ran no pass, so that line is their only trace.
 //
 // A crate with none is spanned from its first `slot-small` line to the end of its last turn, and is clean where the run's first build began
 // (`make crate-checks` stops at its first red step, so its whole lint step was green), where the run itself ended green, or where its
@@ -427,7 +428,7 @@ pub fn steps(run: &Run, all: &[Phase]) -> Steps {
                     end: next,
                     clean: verdict.map_or_else(
                         || clean || run.named_clean.iter().any(|c| c == k),
-                        |v| v != "red",
+                        |v| !["red", "waits"].contains(&v),
                     ),
                     kept: verdict == Some("kept"),
                 }),

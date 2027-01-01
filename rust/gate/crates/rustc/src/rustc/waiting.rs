@@ -99,6 +99,16 @@ impl Broken {
         (marks, others)
     }
 
+    // No longer holds the library of the crate `manifest` broken: a lint fix is about to ask it again, or has put its files back.
+    pub(super) fn forget(&self, manifest: &Path) {
+        if let Some(own) = package_name(manifest) {
+            self.0
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .remove(&own);
+        }
+    }
+
     // Keeps what the kept red lint of the crate `manifest` says of broken libraries, its own among those told.
     pub(super) fn noted_kept(&self, manifest: &Path, words: &str) {
         self.keep(marked(words).collect());

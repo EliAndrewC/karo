@@ -141,3 +141,19 @@
   time and 0.12 s with each read once, in a test build, 2027-01-01.
 - **Reopens**: a crate told waiting whose lint passes once the library does not change, or a red lint of a crate above a red one in the same run
   that names no lint.
+
+## A crate built on a library that does not compile is not lint-fixed either (2027-01-01, S3698, `builds_joined_by_family`)
+
+- **Weighed**: a further attempt after S3693, not enough because a case was left: the lint fix, which still ran a fix pass over each crate
+  above the broken library and said its error again. **The cause**: it writes as it goes, so a library broken at one crate's turn may
+  compile at a later one, and the names S3693 keeps stood for a whole run.
+- **Taken**: a name is forgotten as its library's own turn begins, which finds it again where it is still so, and where a fix or a rewrite
+  that broke the library is put back. The first fix pass is read as a lint's first pass is, and the strict lint marks it already.
+- **Taken**: a waiting crate is red, told as waiting, with no pass run, left out of its family's joined pass, and asked after those below
+  it. Its verdict line says `waits`, so a count finds it.
+- **Rejected**: the red crates of a repair no longer fixed first: a crate red there comes before a library that the gate did not find red, and
+  tells its error once more in the rare case that it is broken since.
+- **Rejected**: the names kept from one call to the next, for the lane, which asks a crate a call: its 134 logs hold no such case.
+- **Measurements**: `measurements/2027-01-01/standalone-s3698-lint-fix-waiting/waiting.py`: 2 lint fixes red by another crate's library from
+  2026-12-10, none in the lane's logs; one is real, and one a session's listing of several runs put together.
+- **Reopens**: a crate told waiting by a lint fix whose library compiles, or a lint fix in the lane's logs red by another crate's library.

@@ -12,6 +12,8 @@
 // A JOINED FIX THAT FAILS has all it wrote in the family's crates undone (`undo.rs`), any file edited meanwhile left and named, and each
 // is then fixed alone, so the one that broke its build names itself and is rolled back alone.
 //
+// A crate that waits on a library an earlier turn found broken is left to its own turn, which tells it so (`waiting.rs`).
+//
 // A fresh run, one outside a repository and a family with one crate to fix join nothing.
 
 use std::collections::BTreeMap;
@@ -50,7 +52,10 @@ pub(super) fn fixed(
     }
     let mut families: BTreeMap<PathBuf, Vec<Member<'_>>> = BTreeMap::new();
     for m in group {
-        let owed = |_: &String| !Verdict::ask(world, "lint", m, Some(inputs)).1;
+        let owed = |_: &String| {
+            world.broken.waits(world, m).is_none()
+                && !Verdict::ask(world, "lint", m, Some(inputs)).1
+        };
         if let Some(name) = package_name(m).filter(owed) {
             families.entry(family(m)).or_default().push((m, name));
         }

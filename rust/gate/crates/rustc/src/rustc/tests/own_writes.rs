@@ -4,7 +4,6 @@ use std::os::unix::process::ExitStatusExt as _;
 use std::path::Path;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
-use std::time::Duration;
 
 use super::super::own_writes::{own, own_in, stands, state, BESIDE, STATE};
 use super::super::run::Ran;

@@ -3,8 +3,6 @@
 // red, and the next is still fixed. Where it can, it first fixes a family's crates together in one call a pass, which `lint_joined.rs`
 // tests; here each crate is fixed alone.
 
-use std::time::Duration;
-
 use super::fakes::{errs, says, world_of, Call};
 use super::slot::{quick, quiet, telling};
 use super::{calls, dispatch, parse, two_crates, world_with, Ran};
@@ -364,12 +362,13 @@ fn each_crate_s_verdict_is_written_on_a_phase_line_of_its_own() {
 }
 
 #[test]
-fn a_verdict_is_clean_red_or_kept() {
+fn a_verdict_is_clean_red_waits_or_kept() {
     use crate::rustc::lint::fix::verdict;
-    assert_eq!(verdict(0, false), "clean");
-    assert_eq!(verdict(101, false), "red");
+    assert_eq!(verdict(0, false, ""), "clean");
+    assert_eq!(verdict(101, false, "clippy exit 101)"), "red");
+    assert_eq!(verdict(1, false, "not built: it waits on rust/a"), "waits");
     // a crate whose strict lint stands green is skipped: kept, whatever code it was asked with
-    assert_eq!(verdict(0, true), "kept");
+    assert_eq!(verdict(0, true, ""), "kept");
 }
 
 // The fake cargo's clippy calls so far.

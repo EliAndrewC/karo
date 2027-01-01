@@ -334,3 +334,141 @@ fn an_error_with_no_code_is_said_by_its_own_crate_alone() {
     }
     assert_eq!(linted(&world), ["plan", "plan", "land", "land"]);
 }
+
+// The lint fix of `named`, in one call.
+fn fix_of(world: &World, named: &[&str]) -> crate::Reply {
+    dispatch(world, &own(&["lint", "--fix", "--crate", &named.join(" ")]))
+}
+
+fn fix_waits_said(done: &crate::Reply, dir: &str) -> bool {
+    done.stderr.contains(&format!(
+        "lint --fix FAILED on {dir}\nnot built: it waits on {PLAN_DIR}, which does not compile"
+    ))
+}
+
+// Each crate's verdict by its `lint-fix` line, in the order written.
+fn fix_verdicts(root: &Path) -> Vec<(String, String)> {
+    let lines = super::phases::phases(root).into_iter();
+    let text = |v: &serde_json::Value| v.as_str().unwrap().to_owned();
+    lines
+        .filter(|l| l["step"] == "lint-fix")
+        .map(|l| (text(&l["crates"][0]), text(&l["verdict"])))
+        .collect()
+}
+
+// Catches a lint fix that runs its passes over each crate above a library whose own turn showed it broken, and one that asks a crate
+// named before the library first: with the family's joined pass red by it, and with the library red in its strict lint alone.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
+// SLOW: a tree of its own for each of the two, since the calls of one world are counted from its start.
+#[test]
+fn no_crate_above_a_library_that_does_not_compile_is_fixed() {
+    for (strict_alone, asked) in [(false, 2), (true, 4)] {
+        let (root, _) = shape();
+        let world = fakes::world_of(&root, move |c: &Call| {
+            if c.opens("clippy ") && !(strict_alone && c.line().contains("--fix")) {
+                return red(c);
+            }
+            fakes::passes(c)
+        });
+        let done = fix_of(&world, &[&ABOVE[..], &[PLAN_DIR]].concat());
+        assert_eq!(done.code, 1);
+        // the joined pass or passes, which name the library first, then its own
+        assert_eq!(linted(&world), vec!["plan"; asked], "{}", done.stderr);
+        assert_eq!(done.stderr.matches("E0308").count(), 1, "{}", done.stderr);
+        for dir in ABOVE {
+            assert!(fix_waits_said(&done, dir), "{}", done.stderr);
+        }
+        let want = [(PLAN_DIR, "red")]
+            .into_iter()
+            .chain(ABOVE.map(|d| (d, "waits")));
+        let want: Vec<_> = want.map(|(d, v)| (d.to_owned(), v.to_owned())).collect();
+        assert_eq!(fix_verdicts(&root), want);
+    }
+}
+
+// Catches a broken library that a lint fix was not asked of told by each crate above it, and one fix of two families joined over it.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
+// SLOW: a second call over the same tree, since what the first learned is there only after it.
+#[test]
+fn the_first_crate_fixed_above_a_broken_library_tells_it_for_the_rest() {
+    let (root, _) = shape();
+    let world = fakes::world_of(&root, linted_as(|_| Some(BROKEN.to_owned())));
+    let done = fix_of(&world, &ABOVE);
+    // the joined pass over the two of the gate's family, then the first alone
+    assert_eq!(linted(&world), ["land", "land"]);
+    assert_eq!(done.stderr.matches("E0308").count(), 1, "{}", done.stderr);
+    assert!(fix_waits_said(&done, ABOVE[1]) && fix_waits_said(&done, ABOVE[2]));
+    // the next call of this run joins nothing over it either
+    fix_of(&world, &ABOVE);
+    assert_eq!(linted(&world).len(), 2);
+}
+
+// Catches a compiler's error with no code, a parse error, said again by the first crate fixed above the library.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
+#[test]
+fn an_error_with_no_code_is_said_by_its_own_crate_s_fix_alone() {
+    let (root, _) = shape();
+    let said =
+        "error: expected `;`\nerror: could not compile `pkg-plan` (lib) due to 1 previous error\n";
+    let world = fakes::world_of(&root, linted_as(|_| Some(said.to_owned())));
+    let done = fix_of(&world, &[PLAN_DIR, ABOVE[2]]);
+    assert_eq!(linted(&world), ["plan", "guard"]);
+    assert_eq!(done.stderr.matches("expected `;`").count(), 1);
+    assert!(fix_waits_said(&done, ABOVE[2]), "{}", done.stderr);
+}
+
+// Catches a library still held broken once its own turn finds that it compiles again.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
+#[test]
+fn a_library_that_compiles_at_its_own_turn_holds_no_crate_above_it() {
+    use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
+    let (root, _) = shape();
+    let mended = std::sync::Arc::new(AtomicBool::new(false));
+    let now = mended.clone();
+    let world = fakes::world_of(&root, move |c: &Call| {
+        if c.opens("clippy ") && !now.load(SeqCst) {
+            return red(c);
+        }
+        fakes::passes(c)
+    });
+    assert_eq!(fix_of(&world, &[ABOVE[2]]).code, 1);
+    mended.store(true, SeqCst);
+    let done = fix_of(&world, &[ABOVE[2], PLAN_DIR]);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+}
+
+// Catches a library held broken by a fix, or by a rewrite of the call's own, that was then put back.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
+// SLOW: a tree of its own for each of the two writes put back.
+#[test]
+fn a_library_whose_breaking_fix_is_put_back_holds_no_crate_above_it() {
+    use super::lint_rewrite::{said, PUSHED};
+    for (found, breaks) in [("// x\n", "fixed"), (PUSHED, "let _ =")] {
+        let (root, _) = shape();
+        let lib = root.join(PLAN_DIR).join("src/lib.rs");
+        std::fs::write(&lib, found).unwrap();
+        let at = lib.clone();
+        let world = fakes::world_of(&root, move |c: &Call| {
+            if !c.opens("clippy ") || !c.line().contains("/plan/Cargo.toml") {
+                return fakes::passes(c);
+            }
+            let text = std::fs::read_to_string(&at).unwrap();
+            if c.line().contains("--fix") {
+                if text == "// x\n" {
+                    std::fs::write(&at, "// fixed\n").unwrap();
+                    return errs(0, "       Fixed src/lib.rs (1 fix)\n");
+                }
+                return fakes::passes(c);
+            }
+            if text.contains(breaks) {
+                return red(c);
+            }
+            errs(101, &said("format_push_string", "src/lib.rs:4:5"))
+        });
+        let done = fix_of(&world, &[PLAN_DIR, ABOVE[2]]);
+        assert_eq!(std::fs::read_to_string(&lib).unwrap(), found);
+        assert_eq!(done.code, 1);
+        let guard = format!("lint --fix on {}: clippy's", ABOVE[2]);
+        assert!(done.stdout.contains(&guard), "{breaks} {}", done.stderr);
+    }
+}

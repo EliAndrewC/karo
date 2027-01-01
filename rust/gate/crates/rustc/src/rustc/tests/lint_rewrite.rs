@@ -10,7 +10,7 @@ fn words(w: &[&str]) -> Vec<String> {
 }
 
 // A diagnostic of `lint` at `at` (`<path>:<line>:<col>`) as clippy renders it.
-fn said(lint: &str, at: &str) -> String {
+pub(super) fn said(lint: &str, at: &str) -> String {
     format!(
         "error: a lint\n --> {at}\n  |\n  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#{lint}\n"
     )
@@ -36,7 +36,7 @@ fn lib(root: &std::path::Path) -> String {
     std::fs::read_to_string(root.join("rust/a/src/lib.rs")).unwrap()
 }
 
-const PUSHED: &str = "use std::path::Path;\n\npub fn f(s: &mut String, n: u8) {\n    s.push_str(&format!(\"n {n}\\n\"));\n    s.push_str(&format!(\"({}) end\", n + 1));\n}\n";
+pub(super) const PUSHED: &str = "use std::path::Path;\n\npub fn f(s: &mut String, n: u8) {\n    s.push_str(&format!(\"n {n}\\n\"));\n    s.push_str(&format!(\"({}) end\", n + 1));\n}\n";
 
 #[test]
 fn a_format_push_string_the_strict_lint_names_is_rewritten_to_write_and_the_crate_linted_again() {
