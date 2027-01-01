@@ -123,3 +123,12 @@
 - **Rejected**: clearing the wrong list when a task lands: no record says which task mends which number.
 - **Reopens**: a number taken again with a task that did not touch its counter and passed by the reader too.
 - **Measurements**: `measurements/2027-01-01/s3665-mended/results.md`.
+
+## A program's filing is put through make task-add's own checks in a test (2027-01-01, S3713, `correction_names_question`)
+
+- **Weighed**: a further attempt after S2763, not enough because nothing enforced the rule: a filer's own tests stand in a `make`
+  that takes anything. **The cause**: a field newly asked of a filing does not reach the programs that file.
+- **Taken**: the filers' words in `karo_lane_facts::program_filing`, each filed by `task_add`'s `tests/program_filings.rs`, as
+  `tests/look.rs` already did for its own.
+- **Rejected**: a dev-dependency of the guard's and the lane's crates on `task_add`: a field added there would not run their tests.
+- **Reopens**: a program's filing refused again for a field it does not give.

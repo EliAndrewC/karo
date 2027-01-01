@@ -7,7 +7,7 @@ publish = false
 
 # What the tests read of the tree at run time (500 T42): the question lists a filing attaches (S1089). A change there runs it again.
 [package.metadata.karo]
-reads = ["docs/process/question-lists/", "docs/process/tooling-checklist.md"]
+reads = ["docs/process/question-lists/", "docs/process/tooling-checklist.md", "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md"]
 
 [dependencies]
 fancy-regex = { workspace = true }

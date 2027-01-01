@@ -582,6 +582,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/program_filing.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/shown.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -823,6 +827,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
     "rust/gate/crates/pace/src/pace/changed.rs",
     "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+    "rust/gate/crates/task_add/Cargo.toml",
+    "rust/gate/crates/task_add/src/task_add/tests/program_filings.rs",
     "rust/gate/crates/trials/src/measure/subagent_cache/tests.rs",
     "rust/gate/crates/trials/src/record/agent_census/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
@@ -865,6 +871,7 @@
     "rust/guard/shared/lane/src/session_shells.rs",
     "rust/guard/shared/lane/src/stop_pass.rs",
     "rust/guard/shared/lane_facts/src/at_work/tests.rs",
+    "rust/guard/shared/lane_facts/src/program_filing.rs",
     "rust/guard/shared/lane_facts/src/short_reads/tests.rs",
     "rust/guard/shared/lane_facts/src/shown.rs",
     "rust/guard/shared/lane_facts/src/shown/tests.rs",
@@ -1999,6 +2006,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3665"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3713"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
@@ -3139,6 +3150,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/program_filings.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/subagent_cache/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -3405,6 +3420,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/at_work/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/program_filing.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/short_reads/tests.rs",

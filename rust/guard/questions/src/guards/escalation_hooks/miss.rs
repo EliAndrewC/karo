@@ -25,6 +25,7 @@ use karo_base::state::field;
 use karo_hooks::protocol::Reply;
 use karo_lane::missed::{self, LISTS};
 use karo_lane::owed_due::{locked, stamp};
+use karo_lane_facts::program_filing;
 use karo_os::tool;
 use karo_records::features::{spec_dir, task_view};
 use karo_text::names::STANDALONE;
@@ -241,38 +242,16 @@ fn answer(clone: &Path, all: &[Value], at: usize, given: &Given) -> Result<Value
 // Files the task that rewords question `q` of `list`; its id, or what the filing said.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 fn send(clone: &Path, list: &str, q: &str, ids: &str) -> Result<String, String> {
-    let title = format!("question {q} of the list {list} gets new words, for it let through things it should have caught");
-    let about = format!("Question {q} of {LISTS}/{list}.md let through what stands in rows {ids} of make question-misses, and the daily helper gave it no new words. It is reworded, or added where its name is new-<words>, so that it would have caught them all, by their words and why it missed each.");
-    file_task(
-        clone,
-        (&title, &about),
-        "the misses of the one question, all of them read",
-    )
+    file_task(clone, program_filing::reworded(LISTS, list, q, ids))
 }
 
-// Files a task on the text of the lists, from the rows that `population` says; its id, or what the filing said.
-fn file_task(
-    clone: &Path,
-    (title, about): (&str, &str),
-    population: &str,
-) -> Result<String, String> {
-    let args = [
-        "task-add",
-        "FORM=file",
-        "TYPE=Rule text",
-        "SORT=changed",
-        "KIND=docs/tooling",
-        "PRIORITY=no",
-        "RESEARCH=rendering",
-        "ORIGIN=new",
-        "FIGURES=none: the rows are read, not counted",
-        &format!("POPULATION={population}"),
-        "BEFORE=nothing waits for it",
-        "RULE=serves GM_ESCALATIONS_FILTERED.correction_names_question",
-        "PURPOSE=no: a question reworded by its own count of misses",
-        &format!("DESCRIPTION={about}"),
-        &format!("TITLE={title}"),
-    ];
+// Files a task on the text of the lists, whose variables are `words`; its id, or what the filing said.
+fn file_task(clone: &Path, words: program_filing::Words) -> Result<String, String> {
+    let mut args = vec!["task-add".to_owned(), "FORM=file".to_owned()];
+    // the title last, after the description
+    let told = words.iter().rev();
+    args.extend(told.map(|(k, v)| format!("{}={v}", k.trim_start_matches("TASK_"))));
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let said = tool::ask(clone, "make", &args, "");
     let words = said.out.split(|c: char| !c.is_ascii_alphanumeric());
     match words.into_iter().find(|w| is_standalone(w)) {

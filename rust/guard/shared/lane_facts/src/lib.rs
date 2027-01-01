@@ -16,6 +16,7 @@ pub mod knobs;
 pub mod launched;
 pub mod machine_load;
 pub mod placed_cargo;
+pub mod program_filing;
 pub mod ref_names;
 pub mod repair_note;
 pub mod row_effort;

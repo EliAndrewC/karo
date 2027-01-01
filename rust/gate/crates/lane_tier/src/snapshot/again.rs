@@ -23,10 +23,10 @@ use std::path::{Path, PathBuf};
 use karo_gate_core::program::answering;
 use karo_gate_core::split_doc::BAR;
 use karo_gate_land_base::branches::{short, STAGING};
+use karo_lane_facts::program_filing;
 use karo_os::tool::{ask, Said};
 use karo_records::features::lookup::{home, Kind};
 use karo_text::layout::Layout;
-use karo_text::task_parts::{described, titled};
 use serde_json::{json, Value};
 
 use self::ran::Case;
@@ -327,7 +327,6 @@ fn filing(
     let log = [&log[..], shas, &["--", krate]].concat();
     let changes = git(&tree, &log).unwrap_or_default();
     let place = if soon { "first" } else { "no" };
-    let mut env = vec![("TASK_PRIORITY", place.to_owned())];
     if let Some(into) = open_task(&tree, test) {
         // a note is one line, and a filing reads its words: the changes by their commits alone, not their subjects
         let commits = changes.lines().filter_map(|l| l.split(' ').next());
@@ -340,35 +339,16 @@ fn filing(
         );
         // a task of its own where the open one is full
         if fits(&tree, &into, &title) {
-            env.extend([("TASK_TITLE", title), ("TASK_FOLD_INTO", into.clone())]);
             return Ok(Filing {
                 args: vec!["task-add".to_owned()],
-                env,
+                env: program_filing::note(place, title, &into),
                 into: Some(into),
             });
         }
     }
     let text = text(batch.id, test, cases, (held, &changes));
     at(section, std::fs::write(section, text))?;
-    let title = titled(&format!("`{name}` in {krate} fails now and then"));
-    let about = described(&format!("In {} the test `{name}` of {krate} failed and then passed when run again alone, so what makes it fail is found and mended.", batch.id));
-    env.extend([
-        ("TASK_TITLE", title),
-        ("TASK_DESCRIPTION", about),
-        ("TASK_KIND", "local/tooling".to_owned()),
-        ("TASK_BLOCKING", "0".to_owned()),
-        ("TASK_TYPE", "Check".to_owned()),
-        ("TASK_SORT", "a test".to_owned()),
-        (
-            "TASK_LANDS_CODE",
-            "the test, or the code it tests".to_owned(),
-        ),
-        ("TASK_DOCS_MINUTES", "0".to_owned()),
-        ("TASK_FILES", krate.clone()),
-        // the test's name may speak of time or memory, of which a filing is asked whether it is a speed-up
-        ("TASK_SPEEDUP", "no: a failed test's own filing".to_owned()),
-        ("TASK_RESEARCH", "rendering".to_owned()), // a test decides nothing drawn, and searches nothing
-    ]);
+    let env = program_filing::failed_test(batch.id, (krate, name), place);
     let section = section.display().to_string();
     let args = ["task-add", "--form", "file", "--section", &section];
     Ok(Filing {

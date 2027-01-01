@@ -18,6 +18,7 @@
 
 use karo_gate_land_base::branches::STAGING;
 use karo_lane::pool_hold::designated;
+use karo_lane_facts::program_filing;
 use karo_lane_facts::shown;
 use karo_lane_facts::watch_filing::{self, Filing as Found};
 use karo_records::features::lookup::{home, Kind};
@@ -176,11 +177,7 @@ fn commit_of(words: &str) -> Option<&str> {
 fn noted(found: &Found, id: String) -> Filing {
     Filing {
         args: vec!["task-add".to_owned()],
-        env: vec![
-            ("TASK_PRIORITY", found.place().to_owned()),
-            ("TASK_TITLE", found.note.clone()),
-            ("TASK_FOLD_INTO", id.clone()),
-        ],
+        env: program_filing::note(found.place(), found.note.clone(), &id),
         into: Some(id),
     }
 }

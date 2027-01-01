@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use karo_base::state::field;
 use karo_hooks::protocol::Reply;
 use karo_lane::owed_due::stamp;
-use karo_text::task_parts::{described, titled};
+use karo_lane_facts::program_filing;
 use serde_json::{json, Value};
 
 use super::super::owed::{dir, no, now, ok, record, rows};
@@ -42,11 +42,8 @@ fn file_left(clone: &Path) -> Result<Option<String>, String> {
     }
     let ids: Vec<String> = left.iter().map(|i| format!("#{}", i + 1)).collect();
     let ids = ids.join(", ");
-    let title = titled(&format!(
-        "the GM's corrections {ids} are given the question that should have caught each"
-    ));
-    let about = described(&format!("They stood for {LEFT_DAYS} days with no question of {LISTS}/ named. Name the question that should have caught each, and add or reword what the lists lack. The rows, by make question-misses, are {ids}."));
-    match file_task(clone, (&title, &about), "the rows it names, all of them read") {
+    let words = program_filing::left_open(LISTS, &ids, LEFT_DAYS);
+    match file_task(clone, words) {
         Ok(task) => change(clone, |all| {
             for i in left {
                 all[i]["state"] = json!("task");
