@@ -144,3 +144,17 @@
 - **Measurements**: `measurements/2027-01-01/standalone-s3640-start-again/results.md`.
 - **Reopens**: over 11 conflicts spared in 100 starts of a builder's tree at `develop`, where they outweigh even the highest price of the compiling (1.33 minutes a start), reds left out;
   or S3664 landed and over 3 left.
+
+## A task whose text names a crate `staging` is ahead in starts at its tip (2027-01-01, S3664, `staging_start`)
+
+- **Weighed**: a further attempt after S1872, S2048, S2215 and S2226, not enough because a case was left: S1872 read a crate from a queue entry, which no
+  task had; the three others cut starts that compiled for no need, and counted no conflict. **The cause**: a hand-in lands on work that `develop`
+  lacks until a promotion, and nothing read beforehand that the two meet.
+- **Taken**: the case, read from the task's title, description, `touches` and text. Over S3640's two windows it moves 534 of 1,128 starts and
+  spares 40 of 53 conflicts. The ranking asks the same rule, so such a task filed on `staging` alone is offered with no wait for a promotion.
+- **Rejected**: S3640's reading as it stood, 617 starts and 43 conflicts: it took `src` for a crate, and the header's `questions:` for one named;
+  the 83 starts more held fewer conflicts in a hundred than all starts do.
+- **Rejected**: a crate named by its path alone: 238 starts, 23 of the conflicts.
+- **Rejected**: light trees too: 2 conflicts in 72 starts, a minute each.
+- **Measurements**: `measurements/2027-01-01/standalone-s3664-named-crate/results.md`.
+- **Reopens**: 3 or more conflicts spared in 100 starts still at `develop`, or over 1.3 minutes of compiling more a start: the case is then taken out.

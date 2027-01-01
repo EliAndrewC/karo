@@ -16,7 +16,8 @@ Work starts from `develop` and is compared with it, with `staging` once handed i
   `staging`; no setting changes either.
 - `staging_start`: the tree starts at `staging`'s tip instead where the task needs what `staging` alone holds: its line is
   `[blocking]`, or names such a commit or a task whose hand-in is one; its brief's `WAITS=` waits on such a task; its own build half's
-  hand-in is there; or it is among the first of `make prioritize` and `develop` lacks its line.
+  hand-in is there; it is among the first of `make prioritize` and `develop` lacks its line; or its title, description, `touches` or
+  text names a crate, by its folder's name as a word, that `staging` has changed and `develop` has not, a light builder's task left out.
   A task briefed again goes on in the tree it holds, wherever a new one would start, if that tree holds its line.
 - `light_waits_for_build`: a light builder's task that waits on a hand-in to the tools (its header, line or `WAITS=` says so,
   or it names a make target `staging` alone holds) is passed over, and refused by `make builder-brief`, until the tools' shared build holds

@@ -17,7 +17,8 @@
 //   compiles libraries the shared build cache lacks (S2048);
 // - its brief's `WAITS=` names such a task ([`staging_start_waiting`]), the only place beside its line that can say it;
 // - an earlier hand-in of its own is so held ([`own_part`]): a closing half changes its build half's code, which goes onto `staging` alone
-//   at that half's hand-in (S1717, S1881).
+//   at that half's hand-in (S1717, S1881);
+// - its own text names a crate that `staging` has changed and `develop` has not, and it is no light builder's ([`named_crate`], S3664).
 // A task moved from another feature is one task under every id it has had ([`now`]): its commit may name the old one, its line the new.
 // A dependency that none of these says is not seen.
 
@@ -84,7 +85,7 @@ pub fn staging_start_waiting(
     waits: &str,
 ) -> Option<String> {
     karo_os::ref_tips::id(clone, *STAGING)?;
-    tasks.iter().find_map(|t| {
+    let said = tasks.iter().find_map(|t| {
         let (f, id) = karo_text::names::own(key, t);
         let all = karo_records::features::tasks::all_text_at(clone, *STAGING, f);
         let line = task_line(&all, id)?;
@@ -113,6 +114,13 @@ pub fn staging_start_waiting(
                     format!("{t}'s own earlier hand-in {sha} staging holds and develop lacks")
                 })
             })
+    });
+    said.or_else(|| {
+        named_crate::first(clone, key, tasks).map(|(t, named)| {
+            format!(
+                "{t}'s text names the crate {named}, which staging has changed and develop has not"
+            )
+        })
     })
 }
 
@@ -263,5 +271,6 @@ fn staging_only(clone: &Path, line: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+mod named_crate;
 #[cfg(test)]
 mod tests;

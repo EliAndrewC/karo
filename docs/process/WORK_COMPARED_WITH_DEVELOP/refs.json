@@ -82,6 +82,10 @@
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/staging_start/named_crate.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/tool_wait.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.light_waits_for_build"
     },
@@ -170,6 +174,8 @@
     "rust/guard/shared/os/src/work_base/tests.rs",
     "rust/guard/shared/project/src/text/tests/shell.rs",
     "rust/guard/shared/queue/src/builder_queue/staging_start.rs",
+    "rust/guard/shared/queue/src/builder_queue/staging_start/named_crate.rs",
+    "rust/guard/shared/queue/src/builder_queue/staging_start/named_crate/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/tool_wait.rs",
     "rust/guard/shared/queue/src/builder_queue/tool_wait/tests.rs",
@@ -478,6 +484,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S3640"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S3664"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md",
@@ -2340,6 +2350,26 @@
       "name": "S3640"
     },
     {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3664-named-crate/look.py",
+      "name": "S3664"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3664-named-crate/readings.py",
+      "name": "S3640"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3664-named-crate/readings.py",
+      "name": "S3664"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3664-named-crate/results.md",
+      "name": "S3640"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3664-named-crate/results.md",
+      "name": "S3664"
+    },
+    {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
       "name": "rust/gate"
     },
@@ -2615,6 +2645,14 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/staging_start.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/staging_start/named_crate.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/staging_start/named_crate/tests.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
