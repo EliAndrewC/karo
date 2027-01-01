@@ -139,3 +139,18 @@
 - **Rejected**: the read back of `make task-move` alone: the sweep may come after it, and a hold set by hand is lost the same way.
 - **Measurements**: `measurements/2026-12-31/s3417-holds-ended/results.md`.
 - **Reopens**: a `hold-lifted` line whose `ends` has `session` or a time still ahead, or a held task handed out under an id it had before.
+
+## What a hand-in files or edits is ranked into the kept ranking (2026-12-31, S3403, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S3377, not enough because a case was left: 102 of 251 hand-ins also filed or edited a task, and each made the
+  freed place wait for a whole ranking. **The cause**: the kept ranking could lose a task and never take one in. Any spec change but a close ended it,
+  and a filing also writes `pool-designated.json` and `pool-priority.json`, each of which ended it by itself.
+- **Taken**: the moved tasks alone are gathered, merged with the kept work and all of it ordered again by the whole ranking's own last steps; the
+  thread beside makes a whole one meanwhile. What may change any task's place (a hold, `make designate`, a new repair) still ends the ranking.
+- **Taken**: a task a moved one holds back, or that waits on it by name, is ranked in though it did not move; else a place could be given a task whose
+  prerequisite was filed a moment before (found by the plan review).
+- **Rejected**: the designated set and the class walks made anew for the moved tasks: 6.1 and 2.0 of 13.9 processor seconds.
+- **Rejected**: the old ranking served until the next, as S3377 found: a pick must see what was filed a moment before.
+- **Measurements**: `measurements/2026-12-31/s3403-ranked-in/results.md`. Places freed by such hand-ins stood empty no longer than the others, so
+  the ranking is a small part of that wait.
+- **Reopens**: a task briefed from a corrected ranking that a whole one would not have offered.

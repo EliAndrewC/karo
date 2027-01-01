@@ -74,11 +74,11 @@ fn a_sweep_inside_another_shares_its_ranking_and_leaves_it_standing() {
     assert_eq!(ask(), 2);
 }
 
-// Would catch: work filed, landed, held or put first, or a repair owed, while a sweep fills its trees, passed over for the picks of a ranking
+// Would catch: work landed, held or designated, or a repair owed, while a sweep fills its trees, passed over for the picks of a ranking
 // made before it; or a ranking made again only because a tree took the repair.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn work_filed_held_put_first_or_owed_during_a_sweep_is_ranked_at_the_next_pick() {
+fn work_landed_held_designated_or_owed_during_a_sweep_is_ranked_at_the_next_pick() {
     let (_dir, clone) = sweep_world();
     let common = clone.join(".git");
     let made = std::cell::Cell::new(0);
@@ -98,24 +98,23 @@ fn work_filed_held_put_first_or_owed_during_a_sweep_is_ranked_at_the_next_pick()
     assert_eq!((rankings(), rankings()), (2, 2), "staging");
     git(&[&commit[..], &["--allow-empty", "-m", "filed"]].concat());
     assert_eq!((rankings(), rankings()), (3, 3), "the coordinator's HEAD");
-    std::fs::write(common.join("pool-priority.json"), "{}").unwrap();
-    assert_eq!((rankings(), rankings()), (4, 4), "a priority");
     std::fs::write(common.join("pool-hold.json"), "{}").unwrap();
-    assert_eq!((rankings(), rankings()), (5, 5), "a hold");
-    std::fs::write(common.join("pool-designated.json"), "{}").unwrap();
-    assert_eq!((rankings(), rankings()), (6, 6), "a designation");
+    assert_eq!((rankings(), rankings()), (4, 4), "a hold");
+    let designated = r#"{"names": [], "utc": ""}"#;
+    std::fs::write(common.join("pool-designated.json"), designated).unwrap();
+    assert_eq!((rankings(), rankings()), (5, 5), "a designation");
     // what a start writes is no new work
     std::fs::write(common.join("task-starts.jsonl"), "").unwrap();
-    assert_eq!(rankings(), 6, "a start");
+    assert_eq!(rankings(), 5, "a start");
     // the world's lane log holds its eject line
     let entry = r#"{"repair": "r1", "feature": "462-efficiency-backlog", "tasks": ["T5"], "kind": "fix", "batch": "462-1", "why": "unplaced", "units": [], "attempt": "a.log"}"#;
     std::fs::write(common.join("karo-lane/repairs.jsonl"), format!("{entry}\n")).unwrap();
-    assert_eq!((rankings(), rankings()), (7, 7), "a repair");
+    assert_eq!((rankings(), rankings()), (6, 6), "a repair");
     let at = clone.join("b9").to_string_lossy().into_owned();
     let mut trees = karo_text::builder_pool::read(&common);
     trees.push(tree(&at, "462", &["T5"]));
     karo_text::builder_pool::write(&common, &trees).unwrap();
-    assert_eq!(rankings(), 7, "the repair taken");
+    assert_eq!(rankings(), 6, "the repair taken");
 }
 
 // Would catch: a task whose builder ended too early while a sweep filled its trees, given to the next tree by the ranking made before its
@@ -143,7 +142,7 @@ fn a_task_held_off_during_a_sweep_is_no_later_pick_of_it() {
 }
 
 // Catches a hand-in, which moves `staging` in the second it frees its tree, that ends the kept ranking and has the freed place wait for
-// another; one that leaves a closed task to be picked; and one kept over a task edited since.
+// another, and one that leaves a closed task to be picked.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_hand_in_that_only_closes_its_task_keeps_the_ranking_less_that_task() {
@@ -199,36 +198,61 @@ fn a_hand_in_that_only_closes_its_task_keeps_the_ranking_less_that_task() {
     std::fs::write(tasks.join("F462.T2.md"), "edited").unwrap();
     git(&["add", "-A", "specs"]);
     staged(git_ok(&clone, &["write-tree"]).unwrap());
-    assert_eq!(ask().1, 2);
+    assert_eq!(ask().1, 1);
 }
 
-// Catches a kept ranking given over a priority set or ended since; and one that hides what a hand-in let start: a task that waited for the
+// Catches a priority set, ended or put in another order that is not ranked in; and one that hides what a hand-in let start: a task that waited for the
 // one closed or overlapped its tree, or a task whose tree was freed with it still open.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn a_kept_ranking_ends_where_a_priority_moved_or_a_passed_task_may_start() {
+fn a_priority_that_moved_and_a_passed_task_that_may_start_are_ranked_in() {
     let first = |tasks: &[&str]| Asked {
         head: None,
         tips: Vec::new(),
-        first: Some(serde_json::json!({ "tasks": tasks })),
+        first: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        designated: None,
         files: Vec::new(),
         repairs: Vec::new(),
         early: Vec::new(),
     };
-    let stands = |was: &[&str], now: &[&str]| first(was).closed(&first(now), Path::new("/no"));
-    assert_eq!(stands(&["462 T1"], &["462 T1"]), Some(BTreeSet::new()));
-    assert_eq!(stands(&["462 T1"], &[]), None);
-    assert_eq!(stands(&[], &["462 T1"]), None);
+    let moved =
+        |was: &[&str], now: &[&str]| first(was).moved(&first(now), Path::new("/no")).unwrap();
+    assert!(moved(&["462 T1"], &["462 T1"]).closes_alone());
+    let turned = Moved {
+        anew: BTreeSet::from(["462 T1".to_owned()]),
+        order: true,
+        ..Moved::default()
+    };
+    assert_eq!(moved(&["462 T1"], &[]), turned);
+    assert_eq!(moved(&[], &["462 T1"]), turned);
+    let swapped = moved(&["462 T1", "462 T2"], &["462 T2", "462 T1"]);
+    assert!(swapped.order && swapped.anew.is_empty());
+    let named = Asked {
+        designated: Some(Designated::default()),
+        ..first(&[])
+    };
+    assert_eq!(first(&[]).moved(&named, Path::new("/no")), None);
 
     let (_dir, clone) = sweep_world();
+    // the same names written again, as a close does that takes its own task off the list: the file's time alone moved
+    let written = |utc: &str| {
+        let common = clone.join(".git");
+        let text = format!(r#"{{"tasks":["462 T1"],"utc":"{utc}"}}"#);
+        std::fs::write(common.join("pool-priority.json"), text).unwrap();
+        Asked::read(&clone, &Reading::new(common))
+    };
+    let was = written("2026-12-31T00:00:00Z");
+    let now = written("2026-12-31T00:01:00Z");
+    assert!(was.moved(&now, &clone).unwrap().closes_alone());
     let mut r = super::super::ranked_in(&clone, "", &Reading::new(clone.join(".git")));
     let t4 = tree("/b0", "462", &["T4"]);
     let shut = BTreeSet::from(["462 T4".to_owned()]);
     r.held = vec![t4.clone()];
     r.passed.clear();
-    assert!(!frees(&r, &[t4], &BTreeSet::new()));
-    assert!(frees(&r, &[], &BTreeSet::new()));
-    assert!(!frees(&r, &[], &shut));
+    let none = Some(BTreeSet::new());
+    assert_eq!(lets(&r, &[t4], &BTreeSet::new()), none);
+    assert_eq!(lets(&r, &[], &BTreeSet::new()), None);
+    assert_eq!(lets(&r, &[], &shut), none);
     for (why, may) in [
         ("overlaps 462 T4's held tree at docs/a.md", true),
         ("waits on T4", true),
@@ -239,37 +263,208 @@ fn a_kept_ranking_ends_where_a_priority_moved_or_a_passed_task_may_start() {
             name: "462 T5".to_owned(),
             why: why.to_owned(),
         }];
-        assert_eq!(frees(&r, &[], &shut), may, "{why}");
+        let t5 = BTreeSet::from(["462 T5".to_owned()]);
+        assert_eq!(lets(&r, &[], &shut).unwrap() == t5, may, "{why}");
     }
 }
 
-// Catches a spec change read as the close of a task that is a filing, an edit, a drop, or one of another feature's page.
+// Catches a spec change that ends the kept ranking though it says which tasks moved, a closed task's ruling or plan section that ranks it in
+// again, and a page no task or feature owns that is passed over in silence.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn a_change_of_the_specs_closes_tasks_only_where_nothing_else_moved() {
-    let some = |t: &[&str]| Some(t.iter().map(|t| (*t).to_owned()).collect::<BTreeSet<_>>());
+fn a_change_of_the_specs_says_which_tasks_closed_and_which_to_rank_in() {
+    let set = |t: &[&str]| t.iter().map(|t| (*t).to_owned()).collect::<BTreeSet<_>>();
+    let says = |said: &str, closed: &[&str], anew: &[&str], features: &[&str]| {
+        let want = Moved {
+            closed: set(closed),
+            anew: set(anew),
+            features: set(features),
+            order: false,
+        };
+        assert_eq!(changes(said), Some(want), "{said}");
+    };
     let (open, shut) = (
         "specs/open/standalone-tasks",
         "specs/closed/standalone-tasks",
     );
     let s7 = format!("A\t{shut}/S7.md\nD\t{open}/S7.md\n");
-    assert_eq!(closes(""), some(&[]));
-    assert_eq!(closes(&s7), some(&["standalone S7"]));
+    let own = &["standalone S7"][..];
+    says("", &[], &[], &[]);
+    says(&s7, own, &[], &[]);
+    says(&format!("{s7}A\t{open}/rulings/S7.jsonl\n"), own, &[], &[]);
+    let saved = format!("{s7}A\t{open}/measurements/S7/results.md\nM\t{shut}/S6.md\n");
+    says(&saved, own, &[], &[]);
+    let filed = format!("{s7}A\t{open}/S8.md\nM\t{open}/rulings/S9.jsonl\n");
+    says(&filed, own, &["standalone S8", "standalone S9"], &[]);
     let f = "specs/open/features/537-p";
     let t2 = format!("M\t{f}/plan-done.md\nM\t{f}/plan.md\nD\t{f}/tasks/F537.T02.md\nA\t{f}/tasks/closed/F537.T02.md\n");
-    assert_eq!(closes(&t2), some(&["537 T02"]));
-    let saved = format!("{s7}A\t{open}/measurements/S7/results.md\nM\t{shut}/S6.md\n");
-    assert_eq!(closes(&saved), some(&["standalone S7"]));
+    says(&t2, &["537 T02"], &[], &[]);
+    says(&format!("{s7}M\t{f}/plan.md\n"), own, &[], &["537"]);
+    says(
+        &format!("{t2}M\t{f}/shape.md\n"),
+        &["537 T02"],
+        &[],
+        &["537"],
+    );
+    // a file moved between two open folders is no task closed
+    let turned =
+        format!("D\t{f}/tasks/F537.T02.md\nA\tspecs/open/features/537-q/tasks/F537.T02.md\n");
+    says(&turned, &[], &["537 T02"], &[]);
     for other in [
-        format!("{s7}A\t{open}/S8.md\n"),
-        format!("{s7}M\t{open}/S8.md\n"),
-        format!("{s7}M\t{f}/plan.md\n"),
-        format!("D\t{open}/S7.md\n"),
-        format!("D\t{open}/notes.txt\n"),
+        format!("{s7}M\t{open}/noted.jsonl\n"),
+        format!("D\t{open}/notes\n"),
         "D\tnotes.md\n".to_owned(),
+        "M\tnotes\n".to_owned(),
     ] {
-        assert_eq!(closes(&other), None, "{other}");
+        assert_eq!(changes(&other), None, "{other}");
     }
+}
+
+// Catches a hand-in that files or edits a task and has the freed place wait for a whole ranking (S3403); a task ranked in that is left out,
+// stands in another place or is passed over for another reason than in a whole ranking; one that waited for the closed task left
+// waiting; and a ranking with tasks ranked in that no whole one is made after.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn what_a_hand_in_files_or_edits_is_ranked_into_the_kept_ranking() {
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let of = clone.join("specs/open/features/462-efficiency-backlog");
+    let git = |args: &[&str]| crate::testkit::git(&clone, args);
+    let staged = |message: &str| {
+        git(&["add", "-A", "specs"]);
+        let tree = git_ok(&clone, &["write-tree"]).unwrap();
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let made = ["commit-tree", "-p", "HEAD", "-m", message, tree.trim()];
+        let made = git_ok(&clone, &[&who[..], &made].concat()).unwrap();
+        git(&["update-ref", "refs/heads/staging", made.trim()]);
+    };
+    let take = |tasks: &[&str]| {
+        let key = if tasks.is_empty() { "" } else { "462" };
+        let at = clone.join("b0").to_string_lossy().into_owned();
+        karo_text::builder_pool::write(&common, &[tree(&at, key, tasks)]).unwrap();
+    };
+    let whole = || super::super::ranked_in(&clone, "", &Reading::new(common.clone()));
+    let pick = || {
+        let logs = Reading::new(common.clone());
+        ranked(&clone, &logs, || panic!("ranked whole"))
+    };
+    let same = || {
+        let (mut got, mut want) = (pick(), whole());
+        for r in [&mut got, &mut want] {
+            r.passed.sort_by(|a, b| a.name.cmp(&b.name));
+        }
+        assert_eq!(got.work, want.work);
+        assert_eq!(got.passed, want.passed);
+        assert_eq!(got.priority, want.priority);
+        names(&got.work)
+    };
+    staged("the tasks");
+    take(&["T4"]);
+    let _sweep = Sweep::begin();
+    let logs = Reading::new(common.clone());
+    let first = ranked(&clone, &logs, whole);
+    let held_2 = first.passed.iter().any(|p| p.name == "462 T5");
+    assert!(held_2, "{:?}", first.passed);
+    // T4 handed in, T6 filed beside T3, and T2 edited to wait
+    let tasks = of.join("tasks");
+    let text = |t: &str| std::fs::read_to_string(tasks.join(format!("F462.{t}.md"))).unwrap();
+    let (t2, t3) = (text("T2"), text("T3"));
+    let put =
+        |t: &str, text: &str| std::fs::write(tasks.join(format!("F462.{t}.md")), text).unwrap();
+    put(
+        "T6",
+        &t3.replace("T3", "T6").replace("another", "a filed one"),
+    );
+    put(
+        "T2",
+        &t2.replace("its sibling", "its sibling (waits: T1 lands)"),
+    );
+    std::fs::create_dir_all(tasks.join("closed")).unwrap();
+    std::fs::rename(tasks.join("F462.T4.md"), tasks.join("closed/F462.T4.md")).unwrap();
+    staged("T4 handed in");
+    take(&[]);
+    let work = same();
+    for (task, in_it) in [("T5", true), ("T6", true), ("T4", false), ("T2", false)] {
+        let has = work.contains(&format!("462 {task}"));
+        assert_eq!(has, in_it, "{task}: {work:?}");
+    }
+    let held = || SWEEP.with_borrow(|s| s.as_ref().unwrap().made.get().unwrap());
+    assert!(!held().whole);
+    // T7 filed to land before T3, which did not move itself; then edited to hold it no more
+    put(
+        "T7",
+        &t3.replace("T3", "T7")
+            .replace("another", "a need, lands before T3"),
+    );
+    staged("T7 filed");
+    assert!(!same().contains(&"462 T3".to_owned()));
+    put("T7", &t3.replace("T3", "T7").replace("another", "a need"));
+    staged("T7 edited");
+    assert!(same().contains(&"462 T3".to_owned()));
+    // a task at work that is edited to name T5's file
+    take(&["T7"]);
+    assert!(same().contains(&"462 T5".to_owned()));
+    put("T7", &text("T5").replace("T5", "T7"));
+    staged("T7 edited at work");
+    assert!(!same().contains(&"462 T5".to_owned()));
+    std::fs::remove_file(tasks.join("F462.T7.md")).unwrap();
+    take(&[]);
+    staged("T7 taken out");
+    assert!(same().contains(&"462 T5".to_owned()));
+    // what joins the names put first, and the designated work, is ranked in as well
+    let first = |names: &[&str]| {
+        let names: Vec<String> = names.iter().map(|n| (*n).to_owned()).collect();
+        karo_lane::pool_hold::run::write_priority(&common, &names, "x").unwrap();
+    };
+    first(&["462 T6", "462 T3"]);
+    assert_eq!(same()[..2], ["462 T6", "462 T3"]);
+    first(&["462 T3"]);
+    assert_eq!(same()[0], "462 T3");
+    warm(&clone, &Reading::new(common.clone()));
+    assert!(held().whole);
+}
+
+// Catches a task filed into the designated work that ends the kept ranking, or that stays out of it until a whole one is made; a severe bug
+// left out, or a mild one let in; and what `make designate` names anew missed by the picks.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_task_the_designated_work_takes_in_is_ranked_into_the_kept_ranking() {
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let of = clone.join("specs/open/features/462-efficiency-backlog");
+    let bug = |id: &str, how: &str| format!("- [ ] {id} [bugfix] [severity: {how}] a bug\n");
+    let boxes = ["T1", "T2", "T3", "T4"].map(|t| format!("- [ ] {t} [touches: docs/{t}.md] one\n"));
+    let boxes = boxes.concat() + &bug("T5", "critical") + &bug("T6", "theoretical");
+    std::fs::remove_dir_all(of.join("tasks")).unwrap();
+    karo_os::testkit::tasks::put(&of, &boxes);
+    let turn = |turn: &dyn Fn(&mut Designated)| {
+        designated::change(&common, |d| turn(d.get_or_insert_default())).unwrap();
+    };
+    turn(&|d| d.names = vec!["462 T1".to_owned()]);
+    let whole = || super::super::ranked_in(&clone, "", &Reading::new(common.clone()));
+    let _sweep = Sweep::begin();
+    let first = ranked(&clone, &Reading::new(common.clone()), whole);
+    assert_eq!(names(&first.work), ["462 T1"]);
+    // T3 came of T2, which came of T1
+    for (name, of) in [("462 T2", "462 T1"), ("462 T3", "462 T2")] {
+        designated::filed(&common, name, &[of.to_owned()], None).unwrap();
+    }
+    designated::filed(&common, "462 T4", &[], Some(designated::OF_REPAIR)).unwrap();
+    for name in ["462 T5", "462 T6"] {
+        designated::filed(&common, name, &[], Some(designated::BUG)).unwrap();
+    }
+    let logs = Reading::new(common.clone());
+    let got = ranked(&clone, &logs, || panic!("ranked whole"));
+    assert_eq!(got.work, whole().work);
+    assert_eq!((&got.run, &got.set), (&whole().run, &whole().set));
+    assert_eq!(got.work.len(), 5);
+    turn(&|d| d.names = vec!["462 T6".to_owned()]);
+    let made = std::cell::Cell::new(false);
+    let _ = ranked(&clone, &Reading::new(common.clone()), || {
+        made.set(true);
+        whole()
+    });
+    assert!(made.get());
 }
 
 // Catches a freed place that waits for a ranking gone stale or about to lapse while every place was filled, one made again at every poll,

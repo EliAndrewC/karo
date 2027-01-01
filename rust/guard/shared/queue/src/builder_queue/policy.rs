@@ -110,7 +110,7 @@ mod blocked;
 mod half;
 mod ranked;
 mod repaired;
-pub use ranked::{ranked, ranked_in, reweighed};
+pub use ranked::{ranked, ranked_in, reweighed, Ranking};
 mod departure;
 pub use departure::{asked, departs, departs_from, handout};
 pub mod ahead;
@@ -714,6 +714,8 @@ pub struct Ground<'a> {
     pub unqueued_err: Option<String>,
     // The ranking's shared reads, its spec files read once ([`super::Reads::spec`]).
     pub reads: &'a super::Reads,
+    // The tasks alone that are gathered, `<key> <task>`, where a kept ranking stands for the rest ([`ranked::anew`]); none for every one.
+    pub only: Option<&'a BTreeSet<String>>,
 }
 
 // The unlisted open tasks of a feature the policy puts forward (`first`, `all`, a floor not met, or an open one its last review
@@ -745,6 +747,13 @@ fn unlisted_of(p: &Policy, g: &Ground, passed: &mut Vec<Passed>) -> Vec<Work> {
             .chain(&run)
             .filter_map(|t| t.split(' ').next().map(str::to_owned)),
     );
+    let asked = |name: &String| g.only.is_none_or(|o| o.contains(name));
+    if let Some(only) = g.only {
+        keys = only
+            .iter()
+            .filter_map(|t| t.split(' ').next().map(str::to_owned))
+            .collect();
+    }
     let mut out = Vec::new();
     let mut lands = crate::builder_queue::readings::Lands::new();
     let halves = half::open(g.reads.hand_ins());
@@ -766,7 +775,8 @@ fn unlisted_of(p: &Policy, g: &Ground, passed: &mut Vec<Passed>) -> Vec<Work> {
         // each hold is said by its own name; where a hand-in left a task open and filed its rest as a new task, the new one does not
         // wait on the one left open
         let holds = blocked::Holds::of(g, &key, &name, &open);
-        for (k, (id, title)) in open.iter().enumerate() {
+        let boxed = open.iter().enumerate();
+        for (k, (id, title)) in boxed.filter(|(_, (id, _))| asked(&format!("{key} {id}"))) {
             let is_perf = perf.contains(&format!("{key} {id}"))
                 || crate::builder_queue::perf::performance(id, title, &marked);
             let task = (key.as_str(), id.as_str());
@@ -962,34 +972,6 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
     repaired::held_back(&mut out, g, &mut passed); // a task whose repair waits for its promotion
     early::held_back(&mut out, g, &mut passed); // a task its builder found too early
     (out, passed)
-}
-
-// What [`ranked`] finds.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
-pub struct Ranking {
-    // The record as read.
-    pub read: Read,
-    // Every piece of work a free builder could take now, best first: the policy's pick is the first.
-    pub work: Vec<Ranked>,
-    // The trees held when it was read, by which a handout path judges whether a brief departs from the policy ([`departs`]).
-    pub held: Vec<Tree>,
-    // The tasks passed over as owed their tick, their hand-in already on origin/main or develop, or owed their promotion, on staging
-    // only ([`on_main::Owed::promotion`]), in each feature's `tasks.md` order.
-    pub owed: Vec<on_main::Owed>,
-    // The tasks set aside, their own brief refused by the sizing rule ([`passed::unlisted_aside`]).
-    pub oversized: Vec<Unsized>,
-    // The open tasks the ranking would offer but for one reason, with why ([`passed`]).
-    pub passed: Vec<Passed>,
-    // The lane's repairs as offered when it was read: a handout path says them with no second read.
-    pub offered: super::repairs::Offer,
-    // Every spec file read, by its path in the clone, which [`asked`] reads before the file.
-    pub specs: BTreeMap<PathBuf, String>,
-    // The run list standing when it was read, with what is left of it ([`run`]); none where none stands.
-    #[serde(default)]
-    pub run: Option<run::State>,
-    // The tasks `make prioritize` ranks with no run standing, not ticked, each with its place ([`run::priority_over`]).
-    #[serde(default)]
-    pub priority: Vec<(usize, String)>,
 }
 
 #[cfg(test)]

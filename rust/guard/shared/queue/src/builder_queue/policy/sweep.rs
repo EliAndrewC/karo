@@ -4,12 +4,15 @@
 // the trees taken since rule out ([`less`]). The walk still asks the handout of each pick as it is made (the count, the memory line).
 //
 // THE HANDOUTS' THREAD HOLDS ONE ACROSS ITS PASSES (S3377), so that a place that comes free is given a ranking already made. A thread beside
-// it makes the next one ([`warm`]) into what the two share ([`Shared`]), and the last one serves until that is there. A hand-in moves `staging` in the second it frees its tree, so a tip that moved ends the
-// ranking only where an open task's text did: what closes tasks alone takes those off it ([`closes`]), as a tree taken takes its own. A task
-// that was passed over for one now closed or freed may start, and is ranked anew ([`frees`]).
+// it makes the next one ([`warm`]) into what the two share ([`Shared`]), and the last one serves until that is there.
+//
+// A HAND-IN ENDS NO RANKING. It moves `staging` in the second it frees its tree, and four in ten file or edit a task beside closing their own.
+// What it closed is taken off the ranking ([`changes`]), as a tree taken takes its own; what it filed or edited, and each task that was passed
+// over for one now closed ([`lets`]), is ranked in ([`super::ranked::anew`], S3403). The thread beside makes a whole one meanwhile,
+// which finds what a task ranked in may change for the others: the picks wait for neither.
 //
 // The runner's own brief ranks nothing (`builder_brief/departure.rs`), so a stale pick is bounded here alone: the ranking
-// is made again where work was filed, landed, held, freed or put first, a repair of the lane came to be owed, or a task came to be held
+// is made again where work was held, freed while open or left by a moved `HEAD`, a repair of the lane came to be owed, or a task came to be held
 // off as too early or is so no longer ([`super::early`]), since it ([`Asked`]), and past [`super::kept::HELD_SECS`] whatever moved, since
 // a sweep waits on its briefs. What neither shows (a settings file edited, a place the lane's log frees) waits out that time.
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
@@ -21,6 +24,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use karo_lane::lane_wake::Reading;
+use karo_lane::pool_hold::designated::{self, Designated};
+use karo_lane::pool_hold::run::PRIORITY_FILE;
+use karo_records::features::lookup::{self, task_file, Unit};
+use karo_text::py_text::is_standalone;
 
 use super::{cover, held, Ranking, Tree};
 use crate::builder_queue::facts::git_ok;
@@ -62,6 +69,8 @@ struct Made {
     at: Instant,
     asked: Asked,
     ranking: Ranking,
+    // Whether it was made whole, no task ranked into it since.
+    whole: bool,
 }
 
 // The files of [`super::kept::COMMON`] that a start itself moves, so a sweep that watched them would rank for each tree: [`less`] reads
@@ -85,8 +94,10 @@ struct Asked {
     head: Option<String>,
     // The commits of [`TIPS`], none for one that is no branch here.
     tips: Vec<Option<String>>,
-    // `pool-priority.json`, which a hand-in rewrites without its task.
-    first: Option<serde_json::Value>,
+    // What `make prioritize` put first, which a hand-in takes its task off and a filing may join.
+    first: Vec<String>,
+    // The designated work, to which a filing writes its task.
+    designated: Option<Designated>,
     files: Vec<Option<super::kept::Stat>>,
     repairs: Vec<String>,
     early: Vec<String>,
@@ -112,16 +123,16 @@ impl Asked {
             *crate::builder_queue::facts::STAGING,
             *crate::builder_queue::staging_start::DEVELOP,
         ];
-        let first = std::fs::read_to_string(common.join(PRIORITY)).ok();
         Self {
             head: git_ok(clone, &["rev-parse", "HEAD"]),
             tips: tips
                 .iter()
                 .map(|r| karo_os::ref_tips::id(clone, r))
                 .collect(),
-            first: first.and_then(|t| serde_json::from_str(&t).ok()),
+            first: karo_lane::pool_hold::run::standing_priority(common),
+            designated: designated::read(common),
             files: files(common)
-                .filter(|f| !f.ends_with(PRIORITY))
+                .filter(|f| !f.ends_with(PRIORITY_FILE) && !f.ends_with(designated::FILE))
                 .map(|f| super::kept::stat(&f))
                 .collect(),
             repairs: ready.into_iter().map(|r| r.id).collect(),
@@ -132,64 +143,124 @@ impl Asked {
         }
     }
 
-    // The tasks closed since a ranking was made over `self`, where it still stands at `now` less those; none where it does not. A repair
+    // What moved since a ranking was made over `self`, where it still stands at `now` but for that; none where it does not. A repair
     // gone is no new work: a tree took it, or it was answered.
-    fn closed(&self, now: &Self, clone: &Path) -> Option<BTreeSet<String>> {
+    fn moved(&self, now: &Self, clone: &Path) -> Option<Moved> {
         let same = self.head == now.head
             && self.files == now.files
             && self.early == now.early
+            && named(self.designated.as_ref()) == named(now.designated.as_ref())
             && now.repairs.iter().all(|r| self.repairs.contains(r));
         if !same {
             return None;
         }
-        let mut closed = BTreeSet::new();
+        let mut moved = Moved::default();
         for (was, is) in self.tips.iter().zip(&now.tips).filter(|(a, b)| a != b) {
             let range = [was.as_deref()?, is.as_deref()?];
             let diff = ["diff", "--name-status", "--no-renames"];
             let said = git_ok(clone, &[&diff[..], &range, &["--", "specs"]].concat())?;
-            closed.extend(closes(&said)?);
+            let of = changes(&said)?;
+            moved.closed.extend(of.closed);
+            moved.anew.extend(of.anew);
+            moved.features.extend(of.features);
         }
-        let less = |v: &Option<serde_json::Value>| {
-            let mut v = v.clone();
-            let tasks = v.as_mut().and_then(|v| v["tasks"].as_array_mut());
-            if let Some(tasks) = tasks {
-                tasks.retain(|t| !t.as_str().is_some_and(|t| closed.contains(t)));
-            }
-            v
-        };
-        (less(&self.first) == less(&now.first)).then_some(closed)
+        // a name put first may be of a feature not put forward else
+        let open = |t: &&String| !moved.closed.contains(*t);
+        let was: Vec<&String> = self.first.iter().filter(open).collect();
+        let is: Vec<&String> = now.first.iter().filter(open).collect();
+        moved.order = was != is;
+        let joined = is.iter().filter(|t| !was.contains(t));
+        let left = was.iter().filter(|t| !is.contains(t));
+        let turned: Vec<String> = joined.chain(left).map(|t| (*t).clone()).collect();
+        moved.anew.extend(turned);
+        // what a filing wrote of its task into the designated work
+        if let Some((was, is)) = self.designated.as_ref().zip(now.designated.as_ref()) {
+            let parents = is
+                .parents
+                .iter()
+                .filter(|(n, of)| was.parents.get(*n) != Some(of));
+            let marks = is
+                .marks
+                .iter()
+                .filter(|(n, why)| was.marks.get(*n) != Some(why));
+            let wrote = parents.map(|(n, _)| n).chain(marks.map(|(n, _)| n));
+            moved.anew.extend(wrote.cloned());
+        }
+        Some(moved)
     }
 }
 
-// The file of `make prioritize`, whose tasks a hand-in takes itself off.
-const PRIORITY: &str = "pool-priority.json";
+// What `make designate` named of the designated work `d`, and its end: a change of it takes in or lets go what no filing says.
+fn named(d: Option<&Designated>) -> Option<(&[String], &[String], &[String], Option<u64>)> {
+    d.map(|d| (&*d.names, &*d.last, &*d.finishing, d.reset))
+}
 
-// The tasks, as `<feature> <task>`, that the spec changes `said` (`git diff --name-status`'s lines) close, where they do nothing else that
-// a ranking reads; none where a task was filed, edited or opened again. A closed task's file leaves its folder for the closed one, a
-// feature's section with it from `plan.md` to `plan-done.md`; what stands in a closed folder or among measurements is no open work.
-fn closes(said: &str) -> Option<BTreeSet<String>> {
-    let lines: Vec<(&str, &str)> = said.lines().filter_map(|l| l.split_once('\t')).collect();
-    let open = |p: &str| !p.split('/').any(|d| d == "closed" || d == "measurements");
-    let mut closed = BTreeSet::new();
-    let mut homes = HashSet::new();
-    for (_, p) in lines.iter().filter(|(s, p)| *s == "D" && open(p)) {
-        let (dir, file) = p.rsplit_once('/')?;
-        let id = file.strip_suffix(".md")?;
-        // closed, and not dropped or renamed: the same file came into a closed folder
-        let moved = |(s, q): &&(&str, &str)| *s != "D" && !open(q) && q.ends_with(&p[dir.len()..]);
-        lines.iter().find(moved)?;
-        closed.insert(match id.split_once('.') {
-            Some((key, task)) => format!("{} {task}", key.trim_start_matches('F')),
-            None => format!("{} {id}", karo_text::names::STANDALONE),
-        });
-        homes.insert(dir.strip_suffix("/tasks").unwrap_or(dir));
+// What moved under a ranking that else stands, each task as `<key> <task>`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(super) struct Moved {
+    // The tasks closed or taken out.
+    pub closed: BTreeSet<String>,
+    // The tasks to rank in: filed, edited, put first or let start.
+    pub anew: BTreeSet<String>,
+    // The keys of the features whose own pages moved, each task of which is ranked in.
+    pub features: BTreeSet<String>,
+    // Whether the names put first, or their order, moved.
+    pub order: bool,
+}
+
+impl Moved {
+    // Whether a ranking needs no more than its closed tasks taken off.
+    fn closes_alone(&self) -> bool {
+        self.anew.is_empty() && self.features.is_empty() && !self.order
     }
-    let ours = |p: &str| {
-        let part = p.rsplit_once('/');
-        part.is_some_and(|(d, f)| homes.contains(d) && ["plan.md", "plan-done.md"].contains(&f))
-    };
-    let rest = |(s, p): &&(&str, &str)| open(p) && *s != "D" && !ours(p);
-    lines.iter().find(rest).is_none().then_some(closed)
+}
+
+// The task that the file or the ruling called `stem` is of (`S8`, `F537.T02`).
+fn task_of(stem: &str) -> Option<String> {
+    if is_standalone(stem) {
+        return Some(format!("{} {stem}", karo_text::names::STANDALONE));
+    }
+    task_file(stem).map(|(key, id)| format!("{key} {id}"))
+}
+
+// What the spec changes `said` (`git diff --name-status`'s lines) move; none where one is of a page that no task and no feature owns. A
+// closed task's file leaves its folder for the closed one, a feature's section with it from `plan.md` to `plan-done.md`; what stands in a
+// closed folder or among measurements is no open work.
+fn changes(said: &str) -> Option<Moved> {
+    let all = said.lines().filter_map(|l| l.split_once('\t'));
+    let open = |p: &str| !p.split('/').any(|d| d == "closed" || d == "measurements");
+    let lines: Vec<(&str, &str)> = all.filter(|(_, p)| open(p)).collect();
+    let mut out = Moved::default();
+    let (mut pages, mut ruled) = (Vec::new(), Vec::new());
+    for (s, p) in lines {
+        let (_, file) = p.rsplit_once('/')?;
+        let (stem, kind) = file.rsplit_once('.')?;
+        match task_of(stem) {
+            Some(t) if kind != "md" => ruled.push(t),
+            Some(t) if s == "D" => drop(out.closed.insert(t)),
+            Some(t) => drop(out.anew.insert(t)),
+            None => pages.push((p, file)),
+        }
+    }
+    // a task's file that only moved between open folders
+    out.closed.retain(|t| !out.anew.contains(t));
+    ruled.retain(|t| !out.closed.contains(t));
+    out.anew.extend(ruled);
+    for (p, file) in pages {
+        let Unit::Feature(name) = lookup::read(p)?.unit else {
+            return None;
+        };
+        let key = karo_text::names::key_of(name);
+        // a feature's task closed, and its section with it
+        let ours = out
+            .closed
+            .iter()
+            .any(|t| t.split(' ').next() == Some(&*key));
+        if !(ours && ["plan.md", "plan-done.md"].contains(&file)) {
+            out.features.insert(key);
+        }
+    }
+    Some(out)
 }
 
 // A sweep's length: its ranking is dropped with it. One begun while another stands on the thread is part of that one, whose ranking it
@@ -235,9 +306,10 @@ pub fn warm(clone: &Path, logs: &Reading) {
         return;
     };
     let (begun, asked) = (Instant::now(), Asked::read(clone, logs));
-    let young = |m: &Made| m.at.elapsed().as_secs() < WARM_SECS;
+    let young = |m: &Made| m.whole && m.at.elapsed().as_secs() < WARM_SECS;
     let made = shared.get().filter(young);
-    if made.and_then(|m| given(m, &asked, clone, logs)).is_none() {
+    let moved = made.and_then(|m| since(&m, &asked, clone, logs));
+    if !moved.is_some_and(|(_, moved)| moved.closes_alone()) {
         // or the thread's own copy of the same ranking would be given again, dated as new
         super::kept::drop_held();
         make(&shared, (begun, asked), || super::kept::afresh(clone, logs));
@@ -251,7 +323,9 @@ pub(super) fn ranked(clone: &Path, logs: &Reading, rank: impl FnOnce() -> Rankin
     };
     // read before a ranking is made, so what moves while it is made is seen at the next pick
     let (begun, asked) = (Instant::now(), Asked::read(clone, logs));
-    let kept = shared.get().and_then(|m| given(m, &asked, clone, logs));
+    let kept = shared
+        .get()
+        .and_then(|m| given(&shared, m, &asked, clone, logs));
     kept.unwrap_or_else(|| make(&shared, (begun, asked), rank))
 }
 
@@ -267,39 +341,55 @@ fn make(
         at: Instant::now(),
         asked,
         ranking: ranking.clone(),
+        whole: true,
     });
     ranking
 }
 
-// The ranking `m` as it may be given at `asked`, less what was taken or closed since; none where it is stale.
-fn given(m: Made, asked: &Asked, clone: &Path, logs: &Reading) -> Option<Ranking> {
+// The pool's held trees as `m` may be given over them at `asked`, and what moved since it was made; none where it is stale.
+fn since(m: &Made, asked: &Asked, clone: &Path, logs: &Reading) -> Option<(Vec<Tree>, Moved)> {
     if m.at.elapsed().as_secs() >= super::kept::HELD_SECS {
         return None;
     }
-    let closed = m.asked.closed(asked, clone)?;
+    let mut moved = m.asked.moved(asked, clone)?;
     let mut now = karo_text::builder_pool::read(logs.common());
     now.retain(|t| !t.free());
-    let mut r = m.ranking;
-    if frees(&r, &now, &closed) {
-        return None;
-    }
-    let gone = |key: &str, t: &String| closed.contains(&format!("{key} {t}"));
-    r.work
-        .retain(|w| !w.work.tasks.iter().any(|t| gone(&w.work.key, t)));
-    Some(less(r, now, clone, logs))
+    moved.anew.extend(lets(&m.ranking, &now, &moved.closed)?);
+    Some((now, moved))
 }
 
-// Whether the tasks `closed` since `r` was made, or a tree it found held and `now` does not hold, may let a task start that `r` passes
-// over: one it names as the reason, any at all for a task `LAST=` named, or the freed tree's own where that is still open.
-fn frees(r: &Ranking, now: &[Tree], closed: &BTreeSet<String>) -> bool {
-    let freed = r.held.iter().filter(|t| !now.contains(t));
-    let of = |t: &Tree| -> Vec<String> {
+// The ranking `m` of `shared` as it may be given at `asked`, less what was taken or closed since and with what moved ranked in, which the
+// later picks are given too; none where it is stale.
+fn given(shared: &Shared, m: Made, asked: &Asked, clone: &Path, logs: &Reading) -> Option<Ranking> {
+    let (now, moved) = since(&m, asked, clone, logs)?;
+    let mut r = m.ranking;
+    let gone = |key: &str, t: &String| moved.closed.contains(&format!("{key} {t}"));
+    r.work
+        .retain(|w| !w.work.tasks.iter().any(|t| gone(&w.work.key, t)));
+    r = less(r, now, &moved, clone, logs);
+    if moved.closes_alone() {
+        return Some(r);
+    }
+    let ranking = super::ranked::anew(r, &moved, clone, logs);
+    shared.put(Made {
+        asked: asked.clone(),
+        ranking: ranking.clone(),
+        whole: false,
+        ..m
+    });
+    Some(ranking)
+}
+
+// The tasks that `r` passes over and that the tasks `closed` since it was made may let start: each it says one of them as the reason of, and
+// each kept for the last. None where a tree it found held stands free with its own task open, whose hand-in is not in the ranking.
+fn lets(r: &Ranking, now: &[Tree], closed: &BTreeSet<String>) -> Option<BTreeSet<String>> {
+    let mut freed = r.held.iter().filter(|t| !now.contains(t));
+    let open = |t: &Tree| {
         let names = t.tasks.iter().map(|x| format!("{} {x}", t.feature));
-        names.collect()
+        names.into_iter().any(|n| !closed.contains(&n))
     };
-    let freed: Vec<String> = freed.flat_map(of).collect();
-    if freed.iter().any(|t| !closed.contains(t)) {
-        return true;
+    if freed.any(open) {
+        return None;
     }
     // by its bare id, as a line may name a task of its own feature
     let ids: Vec<&str> = closed.iter().filter_map(|t| t.split(' ').nth(1)).collect();
@@ -309,17 +399,22 @@ fn frees(r: &Ranking, now: &[Tree], closed: &BTreeSet<String>) -> bool {
     };
     // a task kept for the last names none of those it waits for
     let last = |why: &str| why == super::designated::LAST && !closed.is_empty();
-    r.passed.iter().any(|p| last(&p.why) || word(&p.why))
+    let may = r.passed.iter().filter(|p| last(&p.why) || word(&p.why));
+    Some(may.map(|p| p.name.clone()).collect())
 }
 
 // `r` over the pool as it now stands, its held trees `now`: the work of each tree taken since it was made is gone, and so is what overlaps
-// that tree ([`held::unclash`]), said as a ranking says it.
-fn less(mut r: Ranking, now: Vec<Tree>, clone: &Path, logs: &Reading) -> Ranking {
+// that tree ([`held::unclash`]), said as a ranking says it. A tree whose own task `moved` is asked again, as it may name other paths.
+fn less(mut r: Ranking, now: Vec<Tree>, moved: &Moved, clone: &Path, logs: &Reading) -> Ranking {
     let was = std::mem::replace(&mut r.held, now);
+    let turned = |t: &&Tree| {
+        let names = t.tasks.iter().map(|x| format!("{} {x}", t.feature));
+        moved.features.contains(&t.feature) || names.into_iter().any(|n| moved.anew.contains(&n))
+    };
     let new: Vec<Tree> = r
         .held
         .iter()
-        .filter(|t| !was.contains(t))
+        .filter(|t| !was.contains(t) || turned(t))
         .cloned()
         .collect();
     if new.is_empty() {

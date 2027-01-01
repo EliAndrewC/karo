@@ -304,7 +304,7 @@ pub fn owed(
 
 // A task its last hand-in leaves open with its rest filed as another task still open: the ranking passes it over as waiting on
 // that rest, as a `waits=` would.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Left {
     pub key: String,
     pub task: String,

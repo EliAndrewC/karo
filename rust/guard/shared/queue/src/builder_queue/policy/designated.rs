@@ -356,6 +356,64 @@ pub(super) fn of(g: &Ground) -> Option<Set> {
     }))
 }
 
+// THE SET `was` WITH THE TASKS `moved` TAKEN IN OR LET GO (S3403), for a kept ranking: `closed` ones are no open members, and each other is in by
+// what a filing writes of it into `d` ([`Set::takes`], its mark), `line_of` its open box's words. What one waits on comes in only with [`set`],
+// which the whole ranking made meanwhile asks, and until then a last one stays where it stands: neither starts a task too soon.
+pub(super) fn taken(
+    mut was: Set,
+    d: &Designated,
+    (closed, moved): (&BTreeSet<String>, &BTreeSet<String>),
+    line_of: &dyn Fn(&str) -> Option<String>,
+    common: &Path,
+) -> Set {
+    was.members.retain(|m| !closed.contains(&m.name));
+    was.left.retain(|n| !closed.contains(n));
+    let open = moved.iter().filter_map(|n| Some((n, line_of(n)?)));
+    let mut open: Vec<(&String, String)> = open.collect();
+    open.retain(|(n, _)| was.member(n).is_none());
+    // one filed may have come of another filed with it
+    loop {
+        let why = |(n, line): &(&String, String)| {
+            let of = d.parents.get(*n).map_or(&[][..], Vec::as_slice);
+            let mark = d.marks.get(*n).and_then(|why| match why.as_str() {
+                BUG => joins(common, line),
+                _ => Some(why.clone()),
+            });
+            let from = || Some(format!("come of {}", of.first()?));
+            let whole = || {
+                format!(
+                    "of feature {}, designated",
+                    n.split(' ').next().unwrap_or_default()
+                )
+            };
+            mark.or_else(|| was.takes(n, of).then(|| from().unwrap_or_else(whole)))
+        };
+        let Some((at, why)) = open
+            .iter()
+            .enumerate()
+            .find_map(|(i, o)| Some((i, why(o)?)))
+        else {
+            break;
+        };
+        let name = open.remove(at).0.clone();
+        was.inside.insert(name.clone());
+        was.left.push(name.clone());
+        was.members.push(Member {
+            name,
+            why,
+            last: false,
+        });
+    }
+    was.members.sort_by(|a, b| a.name.cmp(&b.name));
+    was.left.sort();
+    was
+}
+
+// [`of`] answered by `set` for the length of the ranking under way.
+pub(super) fn given(clone: &Path, set: &Set) {
+    memo::kept("designated", clone, || set.clone());
+}
+
 // Why the brief of `tasks` of the feature keyed `key` is of designated work, or [`OUTSIDE`]; none where nothing is designated. A lane
 // repair's (`repair`) is always in.
 #[must_use]

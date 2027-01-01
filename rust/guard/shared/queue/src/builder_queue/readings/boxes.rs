@@ -3,8 +3,6 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use super::BEFORE;
-
 #[cfg(test)]
 thread_local! {
     // How many box lines the indexes made on this thread read.
@@ -29,12 +27,7 @@ impl<'a> Boxes<'a> {
         for (id, line) in boxes {
             #[cfg(test)]
             READ.set(READ.get() + 1);
-            // the plain words are looked for first, for speed: a line without them cannot match the regex
-            if !line.contains("lands before ") {
-                continue;
-            }
-            for c in BEFORE.captures_iter(line).map_while(Result::ok) {
-                let named = c.get(1).map_or("", |m| m.as_str());
+            for named in super::lands_before(line) {
                 before.entry(named).or_default().push(id);
             }
         }

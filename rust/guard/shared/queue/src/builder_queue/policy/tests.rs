@@ -510,6 +510,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
         unqueued: BTreeSet::new(),
         unqueued_err: None,
         reads: &reads,
+        only: None,
     };
     let w = repairs_of(&g);
     assert_eq!((w.len(), w[0].perf, w[0].bugfix), (1, false, false));

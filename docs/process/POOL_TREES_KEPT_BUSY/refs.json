@@ -869,6 +869,10 @@
       "name": "S3377"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "name": "S3403"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S958"
     },
@@ -939,6 +943,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3400"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3403"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2458,6 +2466,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3403"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S3411"
     },
     {
@@ -2907,6 +2919,18 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3377-kept-ranking/results.md",
       "name": "S3403"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3403-ranked-in/results.md",
+      "name": "S3377"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3403-ranked-in/results.md",
+      "name": "S3403"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3403-ranked-in/results.md",
+      "name": "S3439"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3417-holds-ended/holds.py",
