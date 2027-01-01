@@ -15,7 +15,9 @@ use super::sections::{
     sections_once, stem, strip_archive, task_sections, typo_only, Block, Splits, PART_B,
 };
 
+mod blocked;
 mod held;
+pub use blocked::small_blocked;
 #[cfg(test)]
 use held::BLOCKS;
 use held::{archived_tasks, finish, owed_in, read_base, Base};
@@ -705,16 +707,6 @@ pub(super) fn section_clear(review: &Value, section: &str, history: Option<&Hist
                 || earlier_text(entry, k, history)
                     .is_some_and(|e| kept_across(&strip_archive(&e), &strip_archive(b))))
     })
-}
-
-// Whether the last verdict on any block of `section`, of the feature's directory `dir`, ruled it BLOCKED, whatever its text says now.
-#[must_use]
-pub fn section_blocked(dir: &Path, section: &str) -> bool {
-    let review = super::once::record(dir);
-    let have = reviewed_blocks(&review);
-    section_blocks(section)
-        .filter_map(|(k, ..)| have.get(&k))
-        .any(|entry| text_of(entry, "verdict") == Some("BLOCKED"))
 }
 
 #[cfg(test)]

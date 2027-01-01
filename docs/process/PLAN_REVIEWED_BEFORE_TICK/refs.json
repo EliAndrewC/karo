@@ -131,6 +131,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
@@ -268,6 +272,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/blocked.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/held.rs",
@@ -551,6 +559,8 @@
     "rust/gate/crates/plan/src/plan/small.rs",
     "rust/gate/crates/plan/src/plan/small/tests.rs",
     "rust/gate/crates/plan/src/plan/status.rs",
+    "rust/gate/crates/plan/src/plan/status/blocked.rs",
+    "rust/gate/crates/plan/src/plan/status/blocked/tests.rs",
     "rust/gate/crates/plan/src/plan/status/held.rs",
     "rust/gate/crates/plan/src/plan/status/kept.rs",
     "rust/gate/crates/plan/src/plan/status/kept/tests.rs",
@@ -613,6 +623,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1877"
     },
     {
@@ -666,6 +680,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S3566"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S3603"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -734,6 +752,18 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "535 T14"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "535 T27"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "535 T28"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "535 T29"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -1517,6 +1547,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S3603"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "534 T13"
     },
     {
@@ -1526,6 +1560,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "534 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "535 T29"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
@@ -4092,6 +4130,14 @@
       "name": "specs/open"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3603-joint-reviews/results.md",
+      "name": "S3603"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3603-joint-reviews/results.md",
+      "name": "535 T29"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
       "name": ".settings/sheets/model-and-effort.md"
     },
@@ -4926,6 +4972,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/decide.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/history/index.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -5048,6 +5098,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/blocked.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/blocked/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/held.rs",

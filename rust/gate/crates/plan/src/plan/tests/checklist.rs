@@ -311,8 +311,8 @@ fn a_directory_outside_a_repository_is_no_builder_s_tree() {
     assert!(!builders(Path::new("/proc")));
 }
 
-// Would catch a section that says small change still sent to review or held at the stop, or the words inside a sentence, with nothing
-// after them or with the template's prompt taken for the line.
+// Would catch a section that says small change still sent to review or held at the stop, one told that none is owed where the hand-in asks
+// one, or the words inside a sentence, with nothing after them or with the template's prompt taken for the line.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed.
 #[test]
 fn a_section_that_says_small_change_owes_no_plan_review() {
@@ -323,6 +323,14 @@ fn a_section_that_says_small_change_owes_no_plan_review() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let words = "T01's section says small change - no plan review is owed";
     assert!(said.stdout.contains(words), "{}", said.stdout);
+    // the verdict that the hand-in refuses it for is said here too, and not that none is owed
+    let ruled =
+        serde_json::json!({"blocks": {"## T01 - a bound": {"verdict": "BLOCKED"}}}).to_string();
+    karo_records::features::testkit::review(&dir, &ruled);
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    let words = "refused - T01's section says small change, but its plan review ruled BLOCKED";
+    assert!(said.stderr.contains(words), "{}", said.stderr);
     karo_records::features::testkit::review(&dir, "{}");
     assert_eq!(task_refusal(&root, "375", "T01"), "");
     assert_eq!(owed_for(&dir, &["T01"]), None);

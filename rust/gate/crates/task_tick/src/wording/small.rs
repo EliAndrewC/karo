@@ -6,7 +6,8 @@
 // The lines are counted by the plan gate's `small.rs`, which leaves out tests, comments and blank lines. It counts every file that lands
 // code, where the measurement counted `.rs` and `.sh` alone, which can only ask for more reviews.
 //
-// A count that cannot be made refuses, and so does a verdict of BLOCKED on the section: a fault once found is answered whatever the size.
+// A count that cannot be made refuses, and so does a verdict of BLOCKED that holds the task (the plan gate's `status/blocked.rs`, which
+// `make decide` asks too): a fault once found is answered whatever the size.
 //
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed
 
@@ -25,9 +26,8 @@ fn review(then: &str) -> String {
 
 // Why the line does not pass the task: its section's review ruled BLOCKED.
 pub(super) fn blocked(spec_dir: &Path, task: &str, section: &str, then: &str) -> Option<String> {
-    karo_gate_plan::plan::section_blocked(spec_dir, section).then(|| {
-        format!("{task}'s section says small change, but its plan review ruled BLOCKED, and a fault found is answered whatever the size - mend it, {}", review(then))
-    })
+    let why = karo_gate_plan::plan::small_blocked(spec_dir, task, section)?;
+    Some(format!("{why} - mend it, {}", review(then)))
 }
 
 // The refusal of a change of `lines` code lines, or None: `lines` is None where git gave no diff.

@@ -40,6 +40,13 @@ pub(super) fn decide(
     if verb == "section-sha" {
         return said(digest(section.as_bytes()) + "\n");
     }
+    // asked before the lint, which asks more of a section without the line
+    // PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed
+    let says = checklist::says_small_change(&section);
+    let held = |t: &String| status::small_blocked(&dir, t, &section);
+    if let Some(why) = members.iter().filter(|_| says).find_map(held) {
+        return fail(format!("{verb}: refused - {why}, and the hand-in will refuse it - mend it, take the `**Small change.**` line out and run make decide again for the review it owes\n"), 2);
+    }
     let top = karo_records::features::lookup::place_of(&dir).0;
     let shown = members.join(", ");
     let of = (members.as_slice(), lead.as_str(), shown.as_str());

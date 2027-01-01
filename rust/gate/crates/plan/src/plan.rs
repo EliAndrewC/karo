@@ -292,7 +292,7 @@ pub use checklist::{
     says_small_change,
 };
 pub use sections::{sections_once, wording_only as section_wording_only};
-pub use status::section_blocked;
+pub use status::small_blocked;
 
 // What a push over `range` holds, as the bypass record carries it ([`held_row`]): [`task::push_held`]'s rows with their blocks.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`

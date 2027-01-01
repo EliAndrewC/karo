@@ -109,3 +109,18 @@
 - **Rejected**: the details known by their opening word alone: 90 of the 207 open with a folded note or another.
 - **Measurements**: `measurements/2027-01-01/s3566-stub-verdicts/results.md`.
 - **Reopens**: a section somebody wrote told that it is the unfilled stub.
+
+## A review of several tasks holds a small change only where a fault names its task (2027-01-01, S3603, `small_change_unreviewed`)
+
+- **Weighed**: a further attempt after S1836, not enough because a case was left: one review of the whole plan gives its BLOCKED to every block it
+  read, whichever task its faults name. F535.T29, of no code line, was refused at its hand-in for faults of other tasks, and `make decide`
+  had told F535.T27 and F535.T28 that no review was owed. **The cause**: a verdict is kept by block and its faults by review, and the line's
+  reader asked the block alone; `make decide` did not ask at all.
+- **Taken**: `small_blocked` in `status/blocked.rs` is asked by `make decide`, the hand-in and the tick. It reads the faults of the review that
+  gave the block its verdict. A fault that names none of the tasks read holds them all, and a range (`T25 to T29`) names none.
+- **Taken**: a section's own BLOCKED review holds the line too. It gives the blocks no verdict, so the line passed it.
+- **Rejected**: a range read as each of its tasks: such a fault is of the plan's own tables, and it held F535.T29.
+- **Rejected**: the verdict of a block written at the recording by its own faults: the records made before would hold their tasks still, and the
+  review of any change that is not small rests on that verdict.
+- **Measurements**: `measurements/2027-01-01/s3603-joint-reviews/results.md`.
+- **Reopens**: a small change let go that landed with a fault the joint review had found in it.

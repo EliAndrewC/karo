@@ -106,7 +106,7 @@ fn a_blocked_preamble_blocks_no_task_s_section() {
     let record = json!({"blocks": {"preamble": on("old", "BLOCKED")}, "tasks": {}});
     let dir = feature_at(&root, Some(PLAN), Some(&record), "243-x");
     let section = &task_sections(PLAN)["T05"];
-    assert!(!super::super::section_blocked(&dir, section));
+    assert_eq!(super::super::small_blocked(&dir, "T05", section), None);
 }
 
 // Catches the record, 12 MB for the standalone tasks, parsed again by each question that one tick asks of it, and a reader of its text
@@ -125,7 +125,7 @@ fn a_held_call_parses_the_record_once_for_every_question() {
     super::super::super::once::held_reads(|| {
         assert!(super::super::owed_for(&dir, &["T05"]).is_some());
         assert!(super::super::owed(&dir).is_some());
-        assert!(super::super::section_blocked(&dir, section));
+        assert!(super::super::small_blocked(&dir, "T05", section).is_some());
         let second = super::super::super::second::owed(&dir, "T05", Some(section));
         assert_eq!(second, None);
         assert_eq!(super::super::super::once::record(&dir).as_ref(), &blocked);
