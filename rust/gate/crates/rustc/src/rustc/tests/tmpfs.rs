@@ -63,7 +63,7 @@ fn a_run_on_the_tmpfs_is_its_own_uid_a_read_only_file_holds_and_the_leak_pin_see
     let done = leak_checked(&t, &manifest, |tests| {
         at = tests.to_path_buf();
         let mut env = BTreeMap::new();
-        tests_tmp(&mut env, tests);
+        tests_tmp(&work, &mut env, tests);
         assert_eq!(env.get(tmpfs::WRAP).map(String::as_str), Some("1"));
         let ran = run_in(
             Some(&work),
@@ -108,7 +108,7 @@ fn a_clean_run_on_the_tmpfs_is_green_and_its_exit_is_the_program_s() {
     let manifest = work.join("rust/y/Cargo.toml");
     let done = leak_checked(&t, &manifest, |tests| {
         let mut env = BTreeMap::new();
-        tests_tmp(&mut env, tests);
+        tests_tmp(&work, &mut env, tests);
         let script = "mkdir \"$TMPDIR/karo-tmp\"; echo \"$TMPDIR\"; exit 0".to_owned();
         run_in(None, "sh", &["-c".to_owned(), script], &env)
     });
@@ -147,7 +147,7 @@ fn a_process_left_inside_the_namespace_is_named_and_ended() {
     let manifest = work.join("rust/z/Cargo.toml");
     let done = leak_checked(&t, &manifest, |tests| {
         let mut env = BTreeMap::new();
-        tests_tmp(&mut env, tests);
+        tests_tmp(&work, &mut env, tests);
         let script = "sleep 41.3 </dev/null >/dev/null 2>&1 & \
                       while read -r c < /proc/$!/comm && [ \"$c\" != sleep ]; do :; done; exit 0"
             .to_owned();
@@ -168,7 +168,7 @@ fn a_run_s_tasks_are_bounded_and_counted_alone() {
     let manifest = work.join("rust/w/Cargo.toml");
     let done = leak_checked(&t, &manifest, |tests| {
         let mut env = BTreeMap::new();
-        tests_tmp(&mut env, tests);
+        tests_tmp(&work, &mut env, tests);
         let few = "s() { sleep 0.2 & }; s; s; s; s; wait; echo four; s; s; s; s; s; s; s; s; s; s; s; s; wait; echo twelve";
         let script =
             format!("grep '^Max processes' /proc/self/limits; prlimit --nproc=8 sh -c '{few}'");
@@ -185,4 +185,23 @@ fn a_run_s_tasks_are_bounded_and_counted_alone() {
     let bound = format!("may hold {} processes and threads", tmpfs::TASKS);
     assert!(done.stderr.contains(&bound), "{}", done.stderr);
     assert_eq!(tmpfs::out_of_tasks("test x ... FAILED", "panicked"), None);
+}
+
+// Catches a crate's tests whose real cargo compiles outside the places, and a tree without the wrapper told of one.
+// Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
+#[test]
+fn a_crate_s_tests_name_the_wrapper_to_the_cargo_they_start() {
+    let root = scratch("tests-wrapper");
+    let told = |env: &BTreeMap<String, String>| {
+        let of = |k: &str| env.get(k).cloned().unwrap_or_default();
+        (of("CARGO_BUILD_RUSTC_WRAPPER"), of("KARO_PLACED_BUILD"))
+    };
+    let mut env = BTreeMap::new();
+    tests_tmp(&root, &mut env, &root);
+    assert_eq!(told(&env), (String::new(), String::new()));
+    let at = root.join("scripts/gates/rustc-placed.sh");
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(&at, "").unwrap();
+    tests_tmp(&root, &mut env, &root);
+    assert_eq!(told(&env), (at.display().to_string(), "small".to_owned()));
 }
