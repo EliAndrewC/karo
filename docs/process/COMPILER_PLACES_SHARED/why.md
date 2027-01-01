@@ -17,7 +17,7 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
   builds"), and past four is a GUESS.
 - `awaited_is_critical`: every change behind such a build waits as long as it does. Each run reads for itself whether its tree's repair is
   awaited, so that ends with the tree's hold.
-- `critical_first`: a place borrowed comes back only when its borrower's cargo has no crate ready, so the pool cannot take one back when it
+- `critical_first`: a place borrowed comes back only between two of its borrower's crates, so the pool cannot take one back the moment it
   is needed; some are therefore kept. That the critical builds have two is a GUESS. That neither is grown by rests on a replay of two days:
   with one kept ordinary builds waited less, and a critical build could be left on it alone. A critical build grows by neither, since
   develop's tool refresh, which follows every promotion, grew onto both, and the next batch found no place to start on.
@@ -37,6 +37,12 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
   from a mean 131 s to 14 at like load, and nothing beside it was measurably slower. The two exceptions keep the GM's own asks, for promotion and for short builds.
 - `longest_waiter_first`: it moves waiting between trees and takes none off the total. A line holds only builds that may take the same
   places, so it leaves none idle.
+- `grown_place_given_back`: cargo starts the next crate on the place of the last, so a wide build kept all it had grown by to its end, and
+  a build of one crate waited for that end: 921 s and 553 s on 2026-12-31, with 13 places. Cargo cannot be asked for a place back, but its
+  compiler goes through a wrapper of ours, which can wait. The critical builds give too, since a first place never gave way to one that is only
+  growing (`critical_first`), and they are the first to grow again. A build that
+  only compiles and has no wrapper of the cache's is given one that gives way alone. A call that runs its tests too has none: they would read it
+  as theirs.
 - `one_wait_a_run`: a run of many builds stood in line again at each. Another tree's single wait can be longer for it.
   An ordinary run's lints give their place back at each pass, since the short builds' lane they stand in is two wide.
 - `builds_joined_by_family`: a crate's build of its own stood in line for a place each time, and those waits were most of a check over

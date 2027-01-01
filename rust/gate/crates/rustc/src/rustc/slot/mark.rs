@@ -23,7 +23,7 @@
 //
 // THE WAIT OF A BUILD THAT HAS STARTED: a `slot-wait` `Phase` line is the wait for a call's slot or first token, and says nothing of one
 // that runs on one token while the rest are held. So a call that had no further token to take for a second or more writes a third line
-// at its end, `{"ev": "Lack", "src", "t0", "pid", "s"}`: `t0` the end, `s` the seconds (`pool.rs`'s `Broker::lacked`, at most what it
+// at its end, `{"ev": "Lack", "src", "t0", "pid", "s", "gave"}`: `t0` the end, `s` the seconds (`pool.rs`'s `Broker::lacked`, at most what it
 // waited). `make sampler-report` sums them. The shell's tool builds write none.
 //
 // THE FILE'S SIZE (GUESS, a knob in this constant): past 4 MiB, about 20,000 lines of about 200 bytes, the writer moves it aside to
@@ -102,15 +102,16 @@ pub(in crate::rustc) fn token(world: &World, dir: &Path, first: &File) {
 }
 
 // How long the call whose fifo was `fifo`, in the tokens' directory, had no further token to take, as one `Lack` line in that directory's
-// `FILE`; none under a second.
-pub(in crate::rustc) fn lacked(fifo: &Path, lacked: Duration) {
-    if let Some(dir) = fifo.parent().filter(|_| lacked.as_secs() > 0) {
+// `FILE`, with how many tokens it `gave` back to calls that waited (`way.rs`); none under a second with none given.
+pub(in crate::rustc) fn lacked(fifo: &Path, lacked: Duration, gave: usize) {
+    if let Some(dir) = fifo.parent().filter(|_| lacked.as_secs() > 0 || gave > 0) {
         let row = json!({
             "ev": "Lack",
             "src": "rust",
             "t0": now_stamp(SystemTime::now()),
             "pid": std::process::id(),
             "s": lacked.as_secs(),
+            "gave": gave,
         });
         append(dir, &format!("{row}\n"));
     }

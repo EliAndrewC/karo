@@ -30,9 +30,9 @@
 // IDLE TOKENS ARE LENT (`policy.rs`): kept for their owners alone, those tokens stood idle while the long builds shared four. So a
 // build GROWS by the lane's too, after the common ones, while nobody entitled to them waits. A build's FIRST token is never a lent
 // one: it is held to the build's end. One it grew by is held while its cargo has crates ready to compile, not for one rustc: cargo
-// starts the next on it.
+// starts the next on it, but where another build waits for its first: then the next compile gives one back (`way.rs`).
 //
-// THE CRITICAL PATH'S TWO ARE NOT LENT: since a lent token comes back only when its cargo has no crate ready, a promotion's check
+// THE CRITICAL PATH'S TWO ARE NOT LENT: since a lent token comes back only between two crates, a promotion's check
 // can stand for many minutes on one token beside a build that borrowed the rest. So no ordinary build GROWS by 0 or 1.
 // NOR DOES A CRITICAL ONE: develop's tool refresh started on 0 and grew by the other seven, and the batch cut beside it waited 258 s
 // for its first (2026-12-25); 74 of a day's 90 waits of the promotion checks fell beside a refresh. So the two only START builds.
@@ -104,6 +104,7 @@ use karo_gate_rustc_base::line::Line;
 
 use super::mark;
 use super::ticket::{self, Ticket};
+use super::way::Way;
 use crate::rustc::target_lock::Turn;
 
 // How many compiler tokens the machine has, for one run: over the machine's setting (`make tiers SET=compiler-places=`,
@@ -603,7 +604,7 @@ pub(in crate::rustc) struct Joined {
     // The fifo and its broker; none for a token held alone (`alone`).
     fifo: Option<PathBuf>,
     stop: Arc<AtomicBool>,
-    broker: Option<JoinHandle<Duration>>,
+    broker: Option<JoinHandle<(Duration, usize)>>,
     // The turn of the build directory it compiles in (`target_lock.rs`), let go with the tokens.
     turn: Option<Turn>,
 }
@@ -635,13 +636,14 @@ impl Joined {
 impl Drop for Joined {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
-        let lacked = self.broker.take().map(|b| {
+        let ended = self.broker.take().map(|b| {
             b.thread().unpark();
             b.join().unwrap_or_default()
         });
         if let Some(f) = &self.fifo {
             let _ = std::fs::remove_file(f);
-            mark::lacked(f, lacked.unwrap_or_default());
+            let (lacked, gave) = ended.unwrap_or_default();
+            mark::lacked(f, lacked, gave);
         }
     }
 }
@@ -657,22 +659,7 @@ pub(in crate::rustc) fn join(
     let fifo = pool
         .dir
         .join(format!("jobserver-{}-{n}", std::process::id()));
-    let _ = std::fs::remove_file(&fifo);
-    // made, then opened read and write, so the open never blocks on the other end and no read waits; a path holding a NUL, a
-    // fifo that cannot be made and one that cannot be opened all give the token back
-    let end = CString::new(fifo.as_os_str().as_bytes())
-        .ok()
-        // SAFETY: `path` is a NUL-terminated string that outlives the call
-        .filter(|path| unsafe { mkfifo(path.as_ptr(), 0o600) } == 0)
-        .and_then(|_| {
-            OpenOptions::new()
-                .read(true)
-                .write(true)
-                .custom_flags(O_NONBLOCK)
-                .open(&fifo)
-                .ok()
-        });
-    let Some(end) = end else {
+    let Some(end) = made(&fifo) else {
         return Err(first);
     };
     let flags = format!("-j --jobserver-auth=fifo:{}", fifo.display());
@@ -683,7 +670,9 @@ pub(in crate::rustc) fn join(
     let stop = Arc::new(AtomicBool::new(false));
     // the settings as they stand now: its first token was taken by them, however long the wait
     let pool = pool.now().unwrap_or_else(|| pool.clone());
-    let on = Broker::new(pool, end, QUIET).on(&first);
+    let on = Broker::new(pool, end, QUIET)
+        .on(&first)
+        .giving(Way::new(&fifo));
     let s = Arc::clone(&stop);
     let broker = std::thread::spawn(move || broke(on, &s));
     Ok(Joined {
@@ -693,6 +682,20 @@ pub(in crate::rustc) fn join(
         broker: Some(broker),
         turn: None,
     })
+}
+
+// The fifo at `path` made anew, then opened read and write, so the open never blocks on the other end and no read waits; none for a path
+// holding a NUL, a fifo that cannot be made and one that cannot be opened.
+pub(in crate::rustc) fn made(path: &Path) -> Option<File> {
+    let _ = std::fs::remove_file(path);
+    let name = CString::new(path.as_os_str().as_bytes()).ok()?;
+    // SAFETY: `name` is a NUL-terminated string that outlives the call
+    if unsafe { mkfifo(name.as_ptr(), 0o600) } != 0 {
+        return None;
+    }
+    let mut open = OpenOptions::new();
+    open.read(true).write(true).custom_flags(O_NONBLOCK);
+    open.open(path).ok()
 }
 
 // The bytes in the fifo read back, every one: how many.
@@ -723,6 +726,8 @@ pub(in crate::rustc) struct Broker {
     // none or one.
     lent: Option<File>,
     own: Vec<File>,
+    // How a compile gives its token back to a call that waits for its first; none: none does.
+    way: Option<Way>,
     quiet: Duration,
     next: Duration,
     // Since when no token could be offered to a cargo that has left none unread, and how long that has been in all.
@@ -740,6 +745,7 @@ impl Broker {
             short: None,
             lent: None,
             own: Vec::new(),
+            way: None,
             quiet,
             next: Duration::ZERO,
             lacks: None,
@@ -764,6 +770,43 @@ impl Broker {
         self
     }
 
+    // This broker with `way`.
+    pub(in crate::rustc) fn giving(self, way: Option<Way>) -> Self {
+        Self { way, ..self }
+    }
+
+    // How many tokens the build's compiles gave back to calls that waited.
+    pub(in crate::rustc) fn gave(&self) -> usize {
+        self.way.as_ref().map_or(0, Way::gave)
+    }
+
+    // A common token freed for a call that waits for its first, where one of the build's compiles gave it back; where cargo has returned
+    // every such token since the compile was asked, it goes on at once.
+    // PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back
+    fn gives_way(&mut self, now: Duration) {
+        let Some(way) = &mut self.way else { return };
+        let common = self.held.iter().rposition(|t| self.pool.is_common(t));
+        if way.taken(common.is_some() && self.pool.wanted(), now) {
+            match common {
+                Some(i) => {
+                    self.held.remove(i);
+                    way.given(now);
+                }
+                None => way.go(),
+            }
+        }
+    }
+
+    // `token` the build's: the compile's that waits for one, else offered to cargo.
+    fn offered(&mut self, token: File) {
+        if let Some(way) = self.way.as_mut().filter(|w| w.waits()) {
+            way.go();
+            self.held.push(token);
+        } else if (&self.end).write_all(&[TOKEN]).is_ok() {
+            self.held.push(token);
+        }
+    }
+
     // `token` kept as the call's first, the lent one let go: the lock is the open file's, whoever else holds it open.
     fn give_back(&mut self, token: File) {
         if let Some(lent) = self.lent.take() {
@@ -781,12 +824,15 @@ impl Broker {
     // One look, `now` since the broker began.
     pub(in crate::rustc) fn look(&mut self, now: Duration) {
         let back = drain(&mut self.end);
-        self.held.truncate(self.held.len().saturating_sub(back));
+        let kept = self.way.as_mut().map_or(0, |w| w.passed_on(back));
+        let freed = back - kept;
+        self.held.truncate(self.held.len().saturating_sub(freed));
         if back > 0 {
             self.next = now + self.quiet;
             self.short = None;
             self.served(now);
         }
+        self.gives_way(now);
         let regained = self.lent.as_ref().and_then(|_| self.pool.regained());
         if let Some(t) = regained {
             self.give_back(t);
@@ -795,8 +841,8 @@ impl Broker {
                 self.served(now);
                 if self.lent.is_some() && self.pool.is_common(&t) {
                     self.give_back(t);
-                } else if (&self.end).write_all(&[TOKEN]).is_ok() {
-                    self.held.push(t);
+                } else {
+                    self.offered(t);
                 }
             } else {
                 self.lacks.get_or_insert(now);
@@ -808,12 +854,13 @@ impl Broker {
     }
 }
 
-// A broker's looks, one a [`TICK`], until `stop`, which wakes it; how long the call had no further token to take.
-fn broke(mut broker: Broker, stop: &AtomicBool) -> Duration {
+// A broker's looks, one a [`TICK`], until `stop`, which wakes it; how long the call had no further token to take, and
+// how many it gave back.
+fn broke(mut broker: Broker, stop: &AtomicBool) -> (Duration, usize) {
     let began = Instant::now();
     while !stop.load(Ordering::Relaxed) {
         broker.look(began.elapsed());
         std::thread::park_timeout(TICK);
     }
-    broker.lacked(began.elapsed())
+    (broker.lacked(began.elapsed()), broker.gave())
 }

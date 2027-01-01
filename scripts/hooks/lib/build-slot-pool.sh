@@ -84,7 +84,7 @@ _build_slot_join() {
   # PROCESS: NONE - a counter naming this shell's next fifo apart from its last, no setting (477 T718)
   _BUILD_SLOT_FIFO_N=$((${_BUILD_SLOT_FIFO_N:-0} + 1))
   fifo=$dir/jobserver-$me-$_BUILD_SLOT_FIFO_N
-  rm -f "$fifo" "$fifo.tick" "$fifo.lent"
+  rm -f "$fifo" "$fifo.tick" "$fifo.lent" "$fifo.go" "$fifo.yield"
   # a fifo whose maker is gone (killed, so no drop removed it; the shell's or `pool.rs`' alike, both named by pid) is swept
   local old pid
   for old in "$dir"/jobserver-*; do
@@ -92,8 +92,8 @@ _build_slot_join() {
     case $pid in ''|*[!0-9]*) continue ;; esac
     [ -d "/proc/$pid" ] || rm -f "$old"
   done
-  if ! mkfifo -m 600 "$fifo" "$fifo.tick" 2>/dev/null; then
-    rm -f "$fifo" "$fifo.tick"; _build_slot_set CARGO_BUILD_JOBS 1; return 0
+  if ! mkfifo -m 600 "$fifo" "$fifo.tick" "$fifo.go" 2>/dev/null; then
+    rm -f "$fifo" "$fifo.tick" "$fifo.go"; _build_slot_set CARGO_BUILD_JOBS 1; return 0
   fi
   _build_slot_set CARGO_BUILD_JOBS
   _build_slot_set CARGO_MAKEFLAGS "-j --jobserver-auth=fifo:$fifo"
@@ -102,6 +102,8 @@ _build_slot_join() {
   # launcher's pid read before the fork: a background command's words are expanded in the child, where $BASHPID is its own)
   _build_slot_broker "$dir" "$fifo" "$from" "$count" "$me" ${lent:+"$reserved" "$common" "$gate" "$([ "$_BUILD_SLOT_TOKEN_NAME" = "token-${spare:-none}" ] && echo lent)"} < /dev/null > /dev/null 2>&1 &
   BUILD_SLOT_BROKER=$! BUILD_SLOT_FIFO=$fifo
+  # the wrapper of a build that has no other, by which its compiles give way (S2124)
+  BUILD_SLOT_WAY=$(cd "${BASH_SOURCE[0]%/*}" && pwd)/rustc-gives-way.sh; [ -x "$BUILD_SLOT_WAY" ] || BUILD_SLOT_WAY=
 }
 
 # _build_slot_counts: THE SETTINGS READ, AT EACH LOOK OF A WAIT (S1862; `pool.rs`' `now` says why), into `_build_slot_join`'s own names: the counts,
@@ -425,23 +427,40 @@ _build_slot_regained() {
 # The tick sleeps on a fifo of its own (`<fifo>.tick`, which no one writes), so a tick starts no process.
 # THE MOST IT LENT (499 T55): each time it holds more tokens than ever before, the count is written to `<fifo>.lent` (a builtin, no
 # process), which the drop reads once it has ended and removes.
+# A TOKEN GIVEN BACK BETWEEN TWO CRATES (S2124, `slot/way.rs` says why and how): while a call waits for its first, `<fifo>.yield` is laid; the
+# compile that takes it away waits on `<fifo>.go`, a common token is let go, and the next one returned or grown by is that compile's.
+# PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back
 _build_slot_broker() {
-  local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 own=${6:-} common=${7:-} gate=${8:-} loan=${9:-} first= want=token-want-more efd sfd held=() back got bytes fd now next=0 short= peak=0
+  local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 own=${6:-} common=${7:-} gate=${8:-} loan=${9:-} first= want=token-want-more efd sfd gfd held=() names=() waiting=0 ask= asked=0 to word i back got bytes fd now next=0 short= peak=0
   # PROCESS: GUESS - `pool.rs`' `TICK` and `QUIET`
   local tick=0.025 quiet=250000
   [ -n "${BUILD_SLOT_FD:-}" ] && exec {BUILD_SLOT_FD}>&-
   [ -n "${BUILD_SLOT_TURN:-}" ] && exec {BUILD_SLOT_TURN}>&-
   if [ -n "$loan" ]; then first=$BUILD_SLOT_TOKEN; elif [ -n "${BUILD_SLOT_TOKEN:-}" ]; then exec {BUILD_SLOT_TOKEN}>&-; fi
-  { exec {efd}<> "$fifo" && exec {sfd}<> "$fifo.tick"; } 2>/dev/null || return 0
+  { exec {efd}<> "$fifo" && exec {sfd}<> "$fifo.tick" && exec {gfd}<> "$fifo.go"; } 2>/dev/null || return 0
   while [ -p "$fifo" ] && [ -d "/proc/$parent" ]; do
     read -r -t "$tick" -u "$sfd" _
     bytes=
     read -r -t 0 -u "$efd" _ && bytes=$(dd if="$fifo" iflag=nonblock bs=64 count=1 2>/dev/null)
     back=${#bytes} got=${#bytes}
+    while [ "$back" -gt 0 ] && [ "$waiting" -gt 0 ]; do echo >&"$gfd"; waiting=$((waiting - 1)) back=$((back - 1)); done
     while [ "$back" -gt 0 ] && [ "${#held[@]}" -gt 0 ]; do
-      fd=${held[-1]}; exec {fd}>&-; unset 'held[-1]'; back=$((back - 1))
+      fd=${held[-1]}; exec {fd}>&-; unset 'held[-1]' 'names[-1]'; back=$((back - 1))
     done
     now=${EPOCHREALTIME/[.,]/}
+    # the common token it would give back, its place among those held; <common> is empty where none is lent
+    i=$((${#held[@]} - 1)); while [ "$i" -ge 0 ] && [ "${names[i]}" -lt "${common:-999}" ]; do i=$((i - 1)); done
+    if [ -n "$ask" ] && [ ! -e "$fifo.yield" ]; then
+      ask=
+      if [ "$i" -lt 0 ]; then echo >&"$gfd"; else
+        fd=${held[i]}; exec {fd}>&-; unset "held[i]" "names[i]"; held=("${held[@]}") names=("${names[@]}")
+        waiting=$((waiting + 1)) asked=$now
+      fi
+    elif [ "$((now - asked))" -ge 1000000 ] && { [ -n "$ask" ] || [ "$i" -ge 0 ]; }; then  # PROCESS: GUESS - `slot/way.rs`' `APART`
+      asked=$((now - 750000))  # looked at each quiet: a look starts a process
+      if [ "$i" -ge 0 ] && _build_slot_wanted "$dir"; then [ -n "$ask" ] || { : > "$fifo.yield"; ask=1; }
+      elif [ -n "$ask" ]; then rm "$fifo.yield" 2>/dev/null && ask=; fi
+    fi
     [ "$got" -gt 0 ] && { next=$((now + quiet)); [ -z "$short" ] || { exec {short}>&-; short=; }; }
     [ "$now" -ge "$next" ] || continue
     if [ -n "$first" ] && _build_slot_regained "$dir" "$own" "$common" "$count"; then flock -u "$first"; exec {first}>&-; first=; continue; fi
@@ -456,7 +475,8 @@ _build_slot_broker() {
     fd=$_BUILD_SLOT_TOKEN
     # (<fd> stays open to this broker's end, the build's first from here)
     if [ -n "$first" ] && [ "${_BUILD_SLOT_TOKEN_NAME#token-}" -ge "$common" ]; then flock -u "$first"; exec {first}>&-; first=; continue; fi
-    if printf + >&"$efd"; then held+=("$fd")
+    to=$efd word=+; [ "$waiting" -eq 0 ] || { to=$gfd word=$'\n' waiting=$((waiting - 1)); }
+    if printf %s "$word" >&"$to"; then held+=("$fd") names+=("${_BUILD_SLOT_TOKEN_NAME#token-}")
       [ "${#held[@]}" -gt "$peak" ] && { peak=${#held[@]}; printf "%s\n" "$peak" > "$fifo.lent"; }
     else exec {fd}>&-; fi
   done
