@@ -69,6 +69,8 @@ names, so it is no rate. T09 cut the gate's to 0.224 (measured 2026-12-31 (535 T
 
 ## Tasks
 
+**Figures.** observed 2027-01-01, method: each figure and count of the tables below was read from the row of the task that it names and from that task's record; the times of a start of the launcher are T09's own timing.
+
 "Its bar" is each suite's own: it is past it at over 3 times (GUESS) its own expected time and at least 1 s (GUESS) more (FR-007, D7): a suite run alone, with the machine's load taken out (D2).
 
 | task | requirements | what will be seen when it is done | after | model |
