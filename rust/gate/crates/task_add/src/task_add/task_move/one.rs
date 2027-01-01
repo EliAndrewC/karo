@@ -30,7 +30,7 @@ use crate::tick::{spec_dir, Env};
 use crate::{now_secs, reply, utc_text, write_file, Reply};
 
 // The word before one task's arguments.
-pub(super) const WORD: &str = "--one";
+pub(in crate::task_add) const WORD: &str = "--one";
 
 fn refused(why: &str) -> Reply {
     let said = format!("task-move: refused, nothing written - {why}\n");

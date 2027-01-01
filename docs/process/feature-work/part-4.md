@@ -127,7 +127,8 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   session, so the line quotes his standing approval instead (GM 2026-10-18, `F395/request.md`, "The GM's standing approval (2026-10-18, verbatim, dictated)"). `make open-features` lists what is open. Each spec carries an `**Affects**:` line; its stage is derived from it
   (`make open-features BY=affects`, `CHECK=1` at the push). An item owed at a tier goes into that tier's placeholder (380 village,
   381 town, 382 provincial city), never filed alone. A feature closes when every task is ticked, or when its status line opens
-  `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it.
+  `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it. One whose every open task comes much later is closed without asking
+  (`FEATURE_TASK_CAP.moved_only_at_close`).
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first -->
 <!-- PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked -->
 <!-- PROCESS: GM_REVIEW_AFTER_LANDING.rulings_stay_logged -->

@@ -5,3 +5,5 @@
   who read them. A refusal of `make task-add` is not counted, and neither is the time a successor took to claim.
 - `2026-12-31/s3440-no-cap/`: whether features are still split with no cap: the successors open features name, the open tasks left in closed
   features, and the tasks held past a 99th, by `sizes.py`.
+- `2026-12-31/s3456-late-tasks/`: whether a feature still hangs open for what comes much later: the open features with nothing left to work now,
+  the tasks split out and those put back, and the features nine tenths done with one task open, by `late.py`.

@@ -14,6 +14,12 @@ price: a successor to claim, a spec to write and review, and work of one goal sp
 - `moved_only_at_close`: a closed feature's directory is read by no live work, so its open tasks must leave it first. That the tool
   stays, for a close the GM asks for, is a choice of the spec, not his words.
   - The tool does not ask whether he asked.
+  - A feature all but done is closed without asking since 2026-12-31: "In general, closing out features when only 1 thing remains which
+    comes much later is better than having a bunch of 99%-completed features hanging open." No tool closes it, since whether its goal is
+    met is judgment.
+- `late_task_split_out`: the GM, 2026-12-31: "The moment we realize a task needs to happen way after the rest of the feature is when it
+  should be split out." A hold on the session has no day, so no tool can tell how long it is: the command is printed and nothing is moved.
+  - The 3 days are set against the ten features closed before then, which took 0.1 to 3.5 days from first commit to last.
 - `general_to_standalone`: such a feature is no one piece of work, and its successors and shared files cost time without
   saying anything of the tasks in it. The two names are the list of the plan that built the move. `make task-move` does not check for
   them; it refuses a task that is not a file of its own.

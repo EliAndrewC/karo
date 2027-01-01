@@ -39,7 +39,7 @@ use super::id::{free, next_id, next_standalone, release, reserve};
 use super::needed::FIELD as NEEDED;
 use super::purpose::FIELD as PURPOSE;
 use super::wrote::{Moved, Wrote};
-use super::{checked, flags, in_flight, lock, marked, saving, speed_up, Put, USAGE};
+use super::{checked, flags, in_flight, late, lock, marked, saving, speed_up, Put, USAGE};
 use crate::tick::{repo_root, Env};
 use crate::{raised, reply, Reply};
 
@@ -555,6 +555,27 @@ pub(super) fn cli(
     );
     let purpose = purpose.map_err(|why| refusal(&why));
     let purpose = asks.or(purpose, &["PURPOSE"], String::new);
+    // PROCESS: FEATURE_TASK_CAP.late_task_split_out
+    let waits = format!("{} {}", on.0, super::needs::waited(env));
+    let split = late::split(
+        &root,
+        home.number
+            .as_deref()
+            .filter(|_| housed)
+            .map(|n| (n, home.d.as_path())),
+        late::Filed {
+            words: (title, description),
+            types: &types,
+            waits: &waits,
+            fields: &tags,
+            research: &research.field,
+        },
+    );
+    let home = match split {
+        Some(_) => self::home(&root, None)?,
+        None => home,
+    };
+    let (moved, told) = split.unwrap_or_default();
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
     let feature = home.number.as_ref().map(|_| home.d.as_path());
     let shape = super::shape::asked(&root, feature, env).map_err(|why| refusal(&why));
@@ -608,7 +629,7 @@ pub(super) fn cli(
     let said = Said {
         title: title.to_owned(),
         description: description.to_owned(),
-        details: super::parts::opening(&details),
+        details: moved + &super::parts::opening(&details),
         tags,
         waits_on,
         touches,
@@ -625,6 +646,7 @@ pub(super) fn cli(
     let (own, mut done) = filed(&root, (&home, &said), quick, asks, wrote)?;
     drop(tree);
     if done.code == 0 {
+        done.stdout += &told.replace("{S}", &own);
         done.stderr.insert_str(0, &also);
         done.stderr += &read;
         done.stderr += &super::wide::told(&whole);

@@ -119,3 +119,15 @@
   count, the fill and the overflow approval would be kept and tested for a case that cannot come up.
 - **Measurements**: `measurements/2026-12-31/s3440-no-cap/results.md`.
 - **Reopens**: a tool or an agent found reading a feature's files whole, at a cost that grows with its tasks.
+
+## What comes much later leaves its feature (2026-12-31, S3456, `late_task_split_out`, `moved_only_at_close`)
+
+- **Weighed**: a first attempt: the entries above are about full, general or closed features. The split made when the wait is given, against
+  only at the close, as the task first asked; and the close made by a tool, against one named with its command.
+- **Taken**: `late_task_split_out`, and `moved_only_at_close` widened to a feature whose every open task waits for something not soon, both on the GM's words
+  of 2026-12-31 (`why.md`). Until then F532 stood open at 96 of 98 tasks done.
+- **Rejected**: a checklist line for whoever files: it has to be remembered, and the filing knows the day.
+- **Rejected**: a close by the tool: whether what is left is what the feature was made for is judgment.
+- **Rejected**: a move when a whole kind of work is put on hold: that may lift the same day. The look names the feature once nothing else is left.
+- **Measurements**: `measurements/2026-12-31/s3456-late-tasks/results.md`.
+- **Reopens**: tasks split out and then moved back, or features that go on standing open for one task that waits.

@@ -509,26 +509,8 @@ fn unreviewed(d: &Path, moved: &Moved, taken_out: bool) -> Result<(), String> {
 }
 
 // PROCESS: FEATURE_TASK_CAP.general_to_standalone
-//
-// The keys of the tasks of feature `num` that a builder's tree of the pool or a hand-in waiting on the lane holds, by the git common
-// directory `common`: another feature's task is named `<feature>:T<n>` there.
-pub(super) fn held(common: &Path, num: &str) -> BTreeSet<String> {
-    let trees = karo_text::builder_pool::read(common);
-    let lane = karo_lane::lane_wake::Reading::new(common.to_path_buf());
-    let trees = trees.iter().map(|t| (&t.feature, &t.tasks));
-    let waiting = lane.waiting().iter().map(|h| (&h.feature, &h.tasks));
-    let mut out = BTreeSet::new();
-    for (feature, tasks) in trees.chain(waiting) {
-        let own = feature.split('-').next().unwrap_or_default();
-        for task in tasks {
-            let (f, id) = task.split_once(':').unwrap_or((own, task));
-            if f == num {
-                out.insert(id_key(id));
-            }
-        }
-    }
-    out
-}
+// the tasks that stay, a builder's tree or a hand-in holding them
+pub(super) use karo_lane::pool_hold::later::at_work as held;
 
 // `karo-gate task-move <closing> [<successor>]`, or `--one <task> <from> <to>`, from `cwd`.
 #[must_use]

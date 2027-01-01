@@ -99,9 +99,13 @@ fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused
         &env_of(&[("TASK_KIND", "local/tooling")]),
     );
     assert_eq!(filed.code, 0, "{}", filed.stderr);
-    let tasks = super::listed(&root);
-    let line = "- [ ] T02 [kind: local/tooling] [rule: none: a test's own task] the cap (waits: 2999-01-01T00:00Z)\n".to_string();
-    assert!(tasks.contains(&line), "{tasks}");
+    // so long after the rest of the feature, it stands apart from it (S3456)
+    let task = super::own_file::read(&root, "specs/open/standalone-tasks/S1.md");
+    let words = task.words();
+    assert_eq!(
+        words,
+        "the cap [description] why (waits: 2999-01-01T00:00Z)"
+    );
 }
 
 // Would catch S2931 filed again: `this waits till 2027-01-01` in its title, no hold, and a builder sent to it the same day.

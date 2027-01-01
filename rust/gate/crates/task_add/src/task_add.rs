@@ -583,6 +583,7 @@ mod id;
 pub mod in_flight;
 mod kind;
 mod label;
+pub mod late;
 pub mod lookups;
 mod needed;
 mod needs;

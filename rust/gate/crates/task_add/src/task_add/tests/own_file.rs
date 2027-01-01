@@ -13,7 +13,7 @@ use super::env_of;
 use super::{landed, quick_repo, words};
 use crate::held::{cites, one_check};
 
-pub(super) const STANDALONE: &str = "specs/open/standalone-tasks";
+pub(in crate::task_add) const STANDALONE: &str = "specs/open/standalone-tasks";
 
 // A `make quick` over the specs alone: red where a file cites `FR-4..`, as [`crate::held::lint`] is over tasks.md.
 fn over_specs(at: &Path) -> (i32, String) {
@@ -35,7 +35,7 @@ fn over_specs(at: &Path) -> (i32, String) {
 }
 
 // [`quick_repo`] with feature 9001's list, landed.
-pub(super) fn world(tag: &str) -> (karo_gate_task_tree::told::Told, PathBuf) {
+pub(in crate::task_add) fn world(tag: &str) -> (karo_gate_task_tree::told::Told, PathBuf) {
     let (dir, root) = quick_repo(tag);
     one_check("specs", over_specs);
     put(
@@ -50,7 +50,7 @@ pub(super) fn world(tag: &str) -> (karo_gate_task_tree::told::Told, PathBuf) {
 
 // The filing of `title` with `args` after `--form file` and the environment `env`, its kind asked as `make task-add`'s own is
 // and `PRIORITY=no` given.
-pub(super) fn file(
+pub(in crate::task_add) fn file(
     root: &Path,
     args: &[&str],
     title: &str,
@@ -64,7 +64,7 @@ pub(super) fn file(
     (said, wrote)
 }
 
-pub(super) fn read(root: &Path, rel: &str) -> task_file::TaskFile {
+pub(in crate::task_add) fn read(root: &Path, rel: &str) -> task_file::TaskFile {
     let text = std::fs::read_to_string(root.join(rel)).unwrap();
     task_file::read(rel.rsplit('/').next().unwrap(), &text).unwrap()
 }

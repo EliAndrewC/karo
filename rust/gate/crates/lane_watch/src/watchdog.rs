@@ -58,6 +58,7 @@ pub mod kept;
 pub mod line;
 pub mod looks;
 pub mod needless;
+pub mod nothing_left;
 pub mod orphan;
 pub mod pick;
 pub mod progress;
@@ -349,6 +350,7 @@ fn lane_stalls(
     found.extend(served::found(&events_dir(common), &log, at));
     found.extend(effort::found(common, env("HOME").as_deref(), &log));
     found.extend(looks::live(common, env, at, bounds.again_s));
+    found.extend(nothing_left::found(common, &log));
     found.extend(disk::filling::found(
         common,
         &log,

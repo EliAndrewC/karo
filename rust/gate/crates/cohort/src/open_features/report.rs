@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use karo_lane::pool_hold::later;
 use karo_project::listed::LANDING;
 use karo_records::features::moved::{parse, MAP};
 use karo_records::features::{features, vocabulary, Feature, STAGES, STATES};
@@ -64,6 +65,20 @@ fn faults(root: &Path, fs: &[Feature]) -> Vec<String> {
             0,
             format!("FAULT - NO TASK OPEN AND NOT CLOSED ({})", out.len()),
         );
+        out.push(String::new());
+    }
+    out
+}
+
+// The features of `fs` whose every open task waits for something not soon, each with what is left, why, and the command that closes it.
+// PROCESS: FEATURE_TASK_CAP.moved_only_at_close
+fn nothing_to_work(root: &Path, fs: &[Feature]) -> Vec<String> {
+    let common = karo_text::layout::common_dir(root);
+    let idle = later::idle(root, common.as_deref()).into_iter();
+    let shown = idle.filter(|i| fs.iter().any(|f| f.name == i.name));
+    let mut out: Vec<String> = shown.map(|i| format!("  {}", i.said)).collect();
+    if !out.is_empty() {
+        out.insert(0, format!("NOTHING LEFT TO WORK NOW ({})", out.len()));
         out.push(String::new());
     }
     out
@@ -151,6 +166,7 @@ pub fn report(
         out.push(String::new());
     }
     out.extend(faults(root, &fs));
+    out.extend(nothing_to_work(root, &fs));
     budget_under_444(&mut out, root)?;
     let n = |s: &str| fs.iter().filter(|f| f.state == s).count();
     let scope = if only.is_empty() {

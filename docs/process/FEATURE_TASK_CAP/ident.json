@@ -3,16 +3,23 @@
   "summary": "An open feature takes any number of tasks; a closed one takes none, and a task moved keeps its old reference",
   "triggers": [
     {"kind": "looks", "task": "S3440", "rule": "task_cap", "past_cases": "not settled: the rule refuses nothing, so there is no past case it would catch or stop", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3440-no-cap/sizes.py", "figure": "successors of features still open: ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3440-no-cap/sizes.py", "figure": "open tasks in closed features: ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3440-no-cap/sizes.py", "figure": "tasks past the 99th of an open feature: ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
+    {"kind": "looks", "task": "S3456", "rule": "moved_only_at_close", "past_cases": "caught 2 of 4, stopped 0 of 0", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3456-late-tasks/late.py", "figure": "open features with nothing left to work now: ([0-9.]+)", "above": 1, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3456-late-tasks/late.py", "figure": "tasks split out and put back: ([0-9.]+)", "above": 1, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3456-late-tasks/late.py", "figure": "tasks split out of a feature: ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
     {"kind": "event", "case": "a feature's files are found read whole by a tool or an agent, at a cost that grows with its tasks"}
   ],
   "enforcement": [
     {"kind": "tool", "what": "make task-add (rust/gate/crates/task_add/src/task_add/closed.rs) refuses a filing in a closed feature and names where the task goes"},
-    {"kind": "tool", "what": "make task-move (rust/gate/crates/task_add/src/task_add/task_move.rs) moves the tasks and writes the map that rust/guard/shared/records/src/features/moved.rs reads"}
+    {"kind": "tool", "what": "make task-move (rust/gate/crates/task_add/src/task_add/task_move.rs) moves the tasks and writes the map that rust/guard/shared/records/src/features/moved.rs reads"},
+    {"kind": "tool", "what": "make task-add and make pool-hold (rust/gate/crates/task_add/src/task_add/late.rs) split out a task that comes much later than the rest of its feature"},
+    {"kind": "tool", "what": "the coordinator's watchdog (rust/gate/crates/lane_watch/src/watchdog/nothing_left.rs) and make open-features name each feature whose every open task waits for something not soon, with the command that closes it"}
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the successors open features name, the open tasks left in closed ones and the tasks held past a 99th, by measurements/2026-12-31/s3440-no-cap/sizes.py"
+    },
+    {
+      "kind": "tool",
+      "what": "the open features with nothing left to work now, and the tasks split out and put back, by measurements/2026-12-31/s3456-late-tasks/late.py"
     }
   ],
   "untested_by_design": [

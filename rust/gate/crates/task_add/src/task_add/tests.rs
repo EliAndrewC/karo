@@ -669,7 +669,7 @@ mod md_size;
 mod needed;
 mod needs;
 mod one_writer;
-mod own_file;
+pub(super) mod own_file;
 mod parts;
 mod priority;
 mod procedure;
