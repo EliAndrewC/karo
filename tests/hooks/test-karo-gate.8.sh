@@ -39,7 +39,14 @@ said() { local out; : > "$CALLS"; out=$(gate "$@"); echo "$out, $(wc -l < "$CALL
 # edit <file>: written now, past the last build's start whatever the clock's grain
 edit() { sleep 0.03; echo b >> "$C/rust/$1"; sleep 0.03; }
 # built: the tree as committed, the gate built from it. karo-rust is built where a case asks it, not before each of the 32 (535 T10)
-built() { git -C "$C" checkout -q -- .; git -C "$C" clean -qfd; rm -rf "$TMP/target"; sleep 0.03; gate x > /dev/null; }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# A commit is built by the launcher once; after that its build is laid again from a copy, its times moved on past the tree put back (535 T25)
+built() {
+  local copy; git -C "$C" checkout -q -- .; git -C "$C" clean -qfd; rm -rf "$TMP/target"; sleep 0.03
+  copy=$TMP/built.$(git -C "$C" rev-parse HEAD)
+  if [ -d "$copy" ]; then cp -r "$copy" "$TMP/target"; touch -r "$BIN.d" "$BIN.began" "$BIN"
+  else gate x > /dev/null; cp -r "$TMP/target" "$copy"; fi
+}
 
 # 1. a file no binary was built from: the binary there is, no build
 built; gate rust x > /dev/null

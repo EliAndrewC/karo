@@ -113,9 +113,13 @@ TIER=${HOOKS_TIER:-}; unset HOOKS_TIER
 # HOOKS_HELD=1, the key is taken again once the suite is green: another key, and nothing is stamped, marked or shared, the guard named
 # in <work-dir>/moved. A suite with no key has nothing to compare and no later run stands on it. Unset for the suites, whose fixtures run this file with keys of their own.
 HELD=${HOOKS_HELD:-}; unset HOOKS_HELD
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# THE PROGRAM THAT TAKES A SUITE'S KEY, AND THE TREE IT IS OF (535 T25): `--suite` has the launcher name the guard once, and asks that one for the key
+# both times, for a launch of each cost more than the suite of a small project. HOOKS_TOOLS is that tree where this file runs in a world of stubs.
+KEYER=${HOOKS_KEYER:-} KEYER_TREE=${HOOKS_TOOLS:-}; unset HOOKS_KEYER HOOKS_TOOLS
 held_still() { # <work-dir> <guard> <key> <its jobs>
   [ -n "$HELD" ] || return 0; case $3 in unkeyed-*) return 0 ;; esac
-  [ "$(suite_key "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/hooks/karo-guard.sh" "$2" "$4" 2>/dev/null)" != "$3" ] || return 0
+  [ "$(keyed "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/hooks/karo-guard.sh" "$2" "$4" 2>/dev/null)" != "$3" ] || return 0
   printf '%s\n' "$2" >> "$1/moved"; return 1
 }
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.pass_outlives_its_run
@@ -287,6 +291,8 @@ suite_key() { # <launcher> <guard file> <its jobs>
   if [ "$3" != "test-$2" ]; then sha=$( { echo "$sha"; for j in $3; do printf '%s\n' "$keys" | awk -v b="$j" '$1 == b { print $2 }'; done; } | sha256sum | cut -c1-16); fi
   printf '%s\n' "$sha"
 }
+# the same by the program `--suite` named, where it named one
+keyed() { if [ -n "$KEYER" ]; then KARO_GUARD_TREE=$KEYER_TREE suite_key "$KEYER" "${@:2}"; else suite_key "$@"; fi; }
 # WHAT A SUITE'S RUN IS DOING, SAID WHILE IT RUNS (S123): its own output is held to its end, so test-shell-check-hooks.sh, its cargo in line
 # for a compiler place, printed nothing for 170 s and read as hung (527 T29, 2026-12-25).
 # progress <target> <what runs> <its log> <its waits' directory>: a line at 5 s and every 30 s after (HOOKS_PROGRESS_S, a GUESS: the step
@@ -442,12 +448,14 @@ case ${1:-} in
   built() { KARO_SUITE_WAITS="$W/guard-waits" KARO_GUARD_RUN=$$ KARO_GUARD_BUILD_SECS=600 KARO_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null; }
   gfresh=$(said_while "$say" 'the guard made ready' "$W/guard-fresh" "$W/guard-waits" built) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export KARO_GUARD_FRESH=$gfresh
-  sha=$(suite_key "$G" "$B" "$jobs")
+  KEYER_TREE=${KEYER_TREE:-$ROOT}  # a copy kept with develop's build names its tree itself: its launcher is asked
+  [ ! -x "$gfresh" ] || [ -r "$KEYER_TREE/main-checkout" ] || KEYER=$gfresh
+  sha=$(keyed "$G" "$B" "$jobs"); mine=(HOOKS_HELD=1 "HOOKS_KEYER=$KEYER" "HOOKS_TOOLS=$KEYER_TREE")
   for j in $jobs; do
     id=$B; ! shard_k "$j" || id=$B.$SK
-    said_while "$say" "$j" "$W/$id.log" "$W/$id.waits" env HOOKS_HELD=1 "$0" "$W" "$GITDIR" "$B" "$j" "$sha"
+    said_while "$say" "$j" "$W/$id.log" "$W/$id.waits" env "${mine[@]}" "$0" "$W" "$GITDIR" "$B" "$j" "$sha"
   done
-  [ "$jobs" = "$T" ] || HOOKS_HELD=1 "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
+  [ "$jobs" = "$T" ] || env "${mine[@]}" "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
   [ ! -e "$W/moved" ] || printf '%s: a file the suite depends on changed while it ran, so nothing is stamped\n  fix: run it again and edit none till it ends\n' "$say"
   [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped, and promotion runs it again (516)\n' "$say"
   red=""

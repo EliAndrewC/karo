@@ -67,7 +67,9 @@ export HOME="$H" CALLS="$TMP/calls" HOLDS="$TMP/holds" GO="$TMP/go" BREAKS="$TMP
 LIB="$ROOT/scripts/hooks/lib"
 till() { local t=$1; shift; KARO_GATE_TARGET="$TMP/target/${t##*/}" KARO_PROJECT_TREE="$t" "$TOOLS/good/scripts/gates/karo-gate.sh" project "rust/shop/${CRATE:-till}" "$@" 2> "$TMP/err" < /dev/null; }
 built() { grep -c . "$CALLS" 2>/dev/null; : > "$CALLS"; }
-settle() { for _ in $(seq 400); do flock -n "$PLACE/lock" true 2>/dev/null && return 0; sleep 0.05; done; return 1; }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# the lock itself is waited on, by one process, not looked at 20 times a second (535 T25)
+settle() { flock -w 20 "$PLACE/lock" true 2>/dev/null; }
 running() { "$LIB/tool-running.sh" "$@" > "$TMP/run" 2>&1; sleep 0.3; settle; }
 move() { echo "${2:-fn b() {\}}" >> "$P/$1"; git -C "$P" commit -qam "$1"; }
 check() { bash "$LIB/tool-source.sh" check "$P"; sleep 0.3; settle; }

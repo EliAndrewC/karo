@@ -280,15 +280,21 @@ again
 # closure is listed for each binary that compiles it, or that binary is built by every tree, unkept. Each area's program too (S1845)
 programs="karo-gate karo-guard karo-rust"
 for d in "$ROOT"/rust/gate/programs/*/src/main.rs; do d=${d%/src/main.rs}; programs+=" karo-gate-${d##*/}"; done
-miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# ONE grep OVER EVERY LISTED FILE AND ONE realpath OVER ALL THEY NAME (535 T25): one or two a file for each program cost a quarter of the suite
+LISTS=$TMP/lists; : > "$LISTS"  # <program> <file> a line, which 9a reads again
+miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"; cd "$ROOT" || exit
   for b in $programs; do
-    tool_store_list "$ROOT" "$b" || { echo "$b: no list"; continue; }
-    (cd "$ROOT" && grep '\.rs$' <<< "$STORE_LIST" | xargs grep -oE '^[^/]*(include_(str|bytes)!\(|include!\(|#\[path = )"[^"]+"' /dev/null) | while IFS=: read -r f m; do
-      m=${m%\"}; p=$(realpath -ms --relative-to="$ROOT" "$ROOT/${f%/*}/${m##*\"}")
-      [ -e "$ROOT/$p" ] && ! grep -qxF "$p" <<< "$STORE_LIST" || continue
-      # one that its closing test module alone names is compiled into no tool
-      grep -qF "${m##*\"}" <<< "$(tools_untested < "$ROOT/$f")" && echo "$b: $f reads $p"
-    done
+    if tool_store_list "$ROOT" "$b"; then awk -v b="$b" '{ print b "\t" $0 }' <<< "$STORE_LIST" >> "$LISTS"; else echo "$b: no list"; fi
+  done
+  cut -f2 "$LISTS" | grep '\.rs$' | LC_ALL=C sort -u | xargs grep -oE '^[^/]*(include_(str|bytes)!\(|include!\(|#\[path = )"[^"]+"' /dev/null \
+    | sed -E 's/^([^:]*):.*"([^"]+)"$/\1\t\2/' > "$TMP/named"  # <file> <what it names>
+  awk -F'\t' '{ at = $1; sub(/\/[^\/]*$/, "", at); print at "/" $2 }' "$TMP/named" | xargs -d '\n' realpath -ms --relative-to=. | paste "$TMP/named" - > "$TMP/reads"
+  [ -s "$TMP/reads" ] || echo "no file named by any program"
+  awk -F'\t' 'NR == FNR { has[$1, $2]; of[$2] = of[$2] " " $1; next }
+    { n = split(of[$1], b, " "); for (i = 1; i <= n; i++) if (!((b[i], $3) in has)) print b[i] "\t" $0 }' "$LISTS" "$TMP/reads" | while IFS=$'\t' read -r b f m p; do
+    # one that its closing test module alone names is compiled into no tool
+    [ -e "$p" ] && grep -qF "$m" <<< "$(tools_untested < "$f")" && echo "$b: $f reads $p"
   done | grep -vE 'reads .*(/tests/|tests\.rs$|_tests\.rs$)')
 is "every file the tools compile in is in their key" "" "$miss"
 
@@ -300,9 +306,9 @@ looked() { # <binary> <launcher> <word>...: the keyed files under none of the pa
   mkdir -p "$T/tool"; printf '#!/bin/sh\nexit 0\n' > "$bin"; chmod +x "$bin"; : > "$T/log"
   env -u KARO_TOOLS_DIR KARO_GUARD_TARGET="$T" KARO_GUARD_FRESH="$bin" KARO_GATE_TARGET="$T" KARO_GATE_FRESH="$bin" KARO_TEST_DEP_LOG="$T/log" \
     "$ROOT/$launcher" "$@" > /dev/null 2>&1 < /dev/null
-  (. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$ROOT" "$b"; [ -s "$T/log" ] || echo "$b: the launcher named nothing"
+  ([ -s "$T/log" ] || echo "$b: the launcher named nothing"
    awk -F'\t' -v b="$b" -v root="$ROOT/" 'NR == FNR { p = $3; if (index(p, root) == 1) p = substr(p, length(root) + 1); at[p]; next }
-     { p = $0; while (!(p in at) && sub(/\/[^\/]*$/, "", p)); if (!(p in at)) print b ": " $0 }' "$T/log" - <<< "$STORE_LIST")
+     { p = $0; while (!(p in at) && sub(/\/[^\/]*$/, "", p)); if (!(p in at)) print b ": " $0 }' "$T/log" <(awk -F"\t" -v b="$b" '$1 == b { print $2 }' "$LISTS"))
   # a path named that is gone, a package moved: the launcher records no look then, and a source put back by mv runs the old build (S2822)
   awk -F'\t' '$2 == "c-tree" { print $3 }' "$T/log" | while IFS= read -r p; do [ -e "$p" ] || echo "$b: names $p, which is not there"; done
 }

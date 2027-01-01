@@ -95,6 +95,10 @@
     },
     {
       "file": "scripts/gates/project-suites.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/gates/project-suites.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
@@ -275,6 +279,7 @@
     "tests/hooks/test-karo-gate.23.sh",
     "tests/hooks/test-karo-gate.4.sh",
     "tests/hooks/test-karo-gate.6.sh",
+    "tests/hooks/test-karo-gate.8.sh",
     "tests/hooks/test-karo-guard.sh",
     "tests/hooks/test-karo-hook.sh",
     "tests/hooks/test-land-tooling.sh",
@@ -282,6 +287,7 @@
     "tests/hooks/test-parts.1.sh",
     "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-parts.3.sh",
+    "tests/hooks/test-project-tools.sh",
     "tests/hooks/test-review-gate.sh"
   ],
   "names": [
@@ -304,6 +310,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "scripts/gates/plan-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "scripts/gates/project-suites.sh"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1068,6 +1078,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T25"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -3482,6 +3496,18 @@
       "name": "535 T24"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t25-five-dearest/look.py",
+      "name": "535 T25"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t25-five-dearest/results.md",
+      "name": "535 T18"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t25-five-dearest/results.md",
+      "name": "535 T25"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t26-runner/programs.sh",
       "name": "535 T26"
     },
@@ -4348,6 +4374,10 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "tests/hooks/test-karo-gate.8.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "tests/hooks/test-karo-guard.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -4414,6 +4444,10 @@
     {
       "file": "tests/hooks/test-parts.3.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.unread_variable_refused"
+    },
+    {
+      "file": "tests/hooks/test-project-tools.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "tests/hooks/test-review-gate.sh",

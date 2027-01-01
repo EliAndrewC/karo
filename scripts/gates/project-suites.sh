@@ -14,7 +14,11 @@ HOOKRUN=""; [ "${1:-}" != --hookrun ] || { HOOKRUN=1; shift; }
 TOOLS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd) ROOT=$(cd "${1:?the project tree}" && pwd) ONLY=""
 if [ -n "$HOOKRUN" ]; then shift; else ONLY=${2:-}; fi
 say() { printf 'hooks-test: %s\n' "$*"; }
-gate() { (cd "$ROOT" && "$TOOLS/scripts/gates/karo-gate.sh" "$@"); }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# one start of the gate's launcher for the three things a run asks it: it names the program, which answers the other two (535 T25). The folder of
+# names is this run's alone: a caller's names a program chosen for another tree, and a suite is handed none
+. "$TOOLS/scripts/hooks/lib/gate-ask.sh"; unset KARO_GATE_ASKS; gate_asks_open; export -n KARO_GATE_ASKS
+gate() { (cd "$ROOT" && gate_ask "$TOOLS/scripts/gates/karo-gate.sh" "$@"); }
 gate_guard() { (cd "$ROOT" && "$TOOLS/scripts/hooks/karo-guard.sh" "$@"); }
 logs=${KARO_HOOKS_LOGS:-.tooling/logs} own=${HOOKS_OWN:-}
 unset KARO_HOOKS_LOGS HOOKS_OWN HOOKS_NAMED
@@ -24,6 +28,7 @@ ended() {
   local rc=$? outcome=passed
   [ "$rc" = 0 ] || outcome=refused
   [ -n "$HOOKRUN" ] || gate log usage --tool project-suites --kind check --outcome "$outcome" > /dev/null 2>&1
+  gate_asks_close
   [ -z "$W" ] || rm -rf "$W"
   exit "$rc"
 }
@@ -48,7 +53,7 @@ fi
 for g in ${missing[@]+"${missing[@]}"}; do printf 'GUARD WITHOUT A TEST: %s has no tests/hooks/test-%s\n' "$g" "$g"; done
 [ "${#suites[@]}" -gt 0 ] || [ -n "$HOOKRUN" ] || { say "this project has no guard suite of its own"; [ "${#missing[@]}" = 0 ]; exit; }
 
-ranat=$(gate stamp --key hooks 2>/dev/null)
+ranat=; [ -n "$HOOKRUN$ONLY" ] || ranat=$(gate stamp --key hooks 2>/dev/null)  # a whole run alone writes the stamp, below
 
 W=$(mktemp -d)
 world=$W/tree; mkdir -p "$world/tests/hooks" "$world/scripts" "$W/logs" "$W/tmp"
@@ -97,6 +102,8 @@ unset SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY KARO_FEATURE_DIRECTORY KARO_EVEN
 unset KARO_GATE_STARTED KARO_GATE_FRESH KARO_GATE_BUILD KARO_GATE_TREE
 # the tools answer for this project, whose lists name its guards; without it a kept build answers for the tools' own checkout, which lists none
 export KARO_PROJECT_TREE=$ROOT
+# the guard's own tree, which hookrun.sh asks the guard's program for; the world's scripts are stubs of it (535 T25)
+export HOOKS_TOOLS=$TOOLS
 # a tools' tree builds into its own target, never one named for the world (guard-shim.sh would name it so)
 export KARO_GUARD_TARGET=${KARO_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${TOOLS##*/}}
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named

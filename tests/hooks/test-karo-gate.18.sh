@@ -38,12 +38,14 @@ is "the places: the words that are a count and those that are none" "10 9 99 8 8
 # starts [critical]: how many builds hold a first token at once, each its own process, until one more would wait: it has looked three times,
 # and said at each look (its notice due at once) that no token is free
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# The walk of /proc for abandoned holders, which each notice makes, is left out: at each of the three looks it was some 5 of the suite's 20 processor
+# seconds, and no answer here turns on it (535 T25); karo-gate.5 asks that function itself
 starts() {
-  local n=0 pid pids=()
+  local n=0 pid pids=() w='waiting on a compiler token'
   while [ "$n" -lt 20 ]; do
     rm -f "$TMP/up"; : > "$TMP/said"
-    ( KARO_BUILD_SLOT_POLL=0.05 KARO_BUILD_SLOT_NOTICE=1; _build_slot_join "$P" "${1:-}" '' "$TMP" 2> "$TMP/said"; : > "$TMP/up"; exec sleep 60 ) & pid=$!; pids+=("$pid")
-    for _ in $(seq 600); do [ -e "$TMP/up" ] || [ "$(grep -c 'waiting on a compiler token' "$TMP/said")" -ge 3 ] && break; sleep 0.02; done
+    ( KARO_BUILD_SLOT_POLL=0.05 KARO_BUILD_SLOT_NOTICE=1; _build_slot_orphans() { :; }; _build_slot_join "$P" "${1:-}" '' "$TMP" 2> "$TMP/said"; : > "$TMP/up"; exec sleep 60 ) & pid=$!; pids+=("$pid")
+    for _ in $(seq 600); do [ -e "$TMP/up" ] || [[ $(< "$TMP/said") == *"$w"*"$w"*"$w"* ]] && break; sleep 0.02; done
     [ -e "$TMP/up" ] || break
     n=$((n + 1))
   done

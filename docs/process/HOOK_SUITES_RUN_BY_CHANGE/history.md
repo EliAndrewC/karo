@@ -127,3 +127,12 @@
 - **Rejected**: `push-checks` by the named program too: its launch is where a kept build older than the data it reads is told of.
 - **Measurements**: `measurements/2027-01-01/535-t18-push-asks/results.md`.
 - **Reopens**: a push is refused or let by on an answer that a launch would have given otherwise, or a command new to the gate turns promotion's suites red because the named program does not know it (`tools_left` passes such a launch over).
+
+## The five dearest suites are accounted for again, and a project's run starts half the launchers (2027-01-01, 535 T25, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T10 and 535 T12, not enough because left by plan (a step of a job cut into steps): they named what these suites still spent and filed it here. **The cause**: one thing asked again for each file, each case or each step of a run, where one ask holds for all.
+- **Taken**: `karo-gate.13` reads what the tools compile in by one pass over every program's list; `karo-gate.8` lays the build before each case from a copy; `project-tools` waits on the build's lock itself; `karo-gate.18` leaves out a walk of `/proc` that no answer there turns on.
+  `scripts/gates/project-suites.sh` starts the gate's launcher once a run (`gate-ask.sh`), and `hookrun.sh --suite` asks the guard it has just named for the suite's key. Processor seconds, old to new: 75 to 68, 29 to 23, 37 to 33 (no gain shown), 23 to 13, and `project-suites` 26 to 14.
+- **Rejected**: the builds' brokers left out of `karo-gate.18` too: no gain. Fewer looks by the builds that wait: no gain. A change of `review-gate`, `karo-gate.16` or `karo-gate.17`: what they start is what their cases ask about.
+- **Measurements**: `measurements/2027-01-01/535-t25-five-dearest/results.md`.
+- **Reopens**: a suite is stamped at a key the launcher would not have given, or the five changed suites' middle green runs add up to more than 260 s (a GUESS; 290 before).
