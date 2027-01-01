@@ -294,7 +294,7 @@ waits-kind = "hamlet"
 waits-log = ".tooling/logs/deferred-reviews.jsonl"
 
 # The branches that work goes through, and what the name of a task's own begins with. A project that names none of a key works with the one
-# here, built into the tools (`rust/guard/shared/project/src/text.rs`).
+# here, built into the tools (`built-in.toml`).
 [branches]
 staging = "staging"
 develop = "develop"

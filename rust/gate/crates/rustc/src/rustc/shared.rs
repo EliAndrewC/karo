@@ -183,7 +183,8 @@ fn holder(common: &Path, tree: &Path) -> Option<builder_pool::Tree> {
 }
 
 // The packages a task's change leaves no other tree to have compiled, by name: those with a file changed since the tree's start, a test
-// file apart, and every one built on them. A text a crate compiles in from outside it is passed over: that crate is looked for in vain.
+// file apart, those that compile in a changed file from outside them, and every one built on them. Until S3259 the second were passed over: each
+// task that edited the names `karo_project` compiles in asked the cache for every library there is, in vain.
 pub(super) fn own_crates(root: &Path) -> String {
     let Ok((files, _)) = changed::delta(root, "test", &start::base_of(root)) else {
         return String::new();
@@ -201,6 +202,9 @@ pub(super) fn own_crates(root: &Path) -> String {
         .filter_map(nearest)
         .map(|i| &all[i])
         .collect();
+    if !files.is_empty() {
+        own.extend(given_back::taking_in(root, &all, &files));
+    }
     if own.is_empty() {
         return String::new();
     }

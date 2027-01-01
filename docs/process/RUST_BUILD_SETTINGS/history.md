@@ -137,3 +137,15 @@
 - **Rejected**: an `allow` over a crate: it hides the finding.
 - **Measurements**: `measurements/2026-12-31/s3326-gate-lint/results.md`.
 - **Reopens**: a wrong result that a mend here brought, such as a split test that no longer asserts what it did.
+
+## The lowest package compiles in only what the tools fall back on, and a batch under repair is no alarm (2027-01-01, S3259, `unchanged_from_cache`)
+
+- **Weighed**: a further attempt after S2984, not enough because a case was left: it looked for a tree's path in what `karo_project` compiles in, and not for
+  files that change. Since 532 T48 and S3267 that package held all of `names.toml` and `push.toml`. **The cause**: whatever stands in the lowest package is compiled
+  again by every tree, and nothing weighed what was put there: 67 builds and 1,249 libraries in two days.
+- **Taken**: the names a project may leave out stand in `built-in.toml`, held to `names.toml` by a test that asks where each new list belongs; the push rows are
+  compiled in by the push; a package that takes in a changed file is the task's own; runs that name no task are left out of the watchdog's finding.
+- **Rejected**: a fallback read as the tool runs: a project without the key has no file to read it from.
+- **Rejected**: the same values taken out of `names.toml`: shell scripts read that file alone.
+- **Measurements**: `measurements/2027-01-01/standalone-s3259-names-compiled-in/results.md`.
+- **Reopens**: `built-in.toml` edited more than twice in a week, or under 60% served over a day, by `look.sh` there.

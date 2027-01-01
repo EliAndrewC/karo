@@ -14,7 +14,7 @@ cd "$TMP" || exit 1
 # a linked worktree, whose git directory its `.git` file names, every source two hours old
 M="$TMP/main" A="$TMP/a"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/scripts/container" "$M/.cargo" "$M/rust"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"; cp "$ROOT/scripts/hooks/karo-guard.sh" "$M/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"
-: > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"; echo pin > "$M/scripts/container/sccache.pin"; mkdir -p "$M/.settings/project"; : > "$M/.settings/project/names.toml"; : > "$M/.settings/project/push.toml"
+: > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"; echo pin > "$M/scripts/container/sccache.pin"; mkdir -p "$M/.settings/project"; : > "$M/.settings/project/built-in.toml"; : > "$M/.settings/project/push.toml"
 for c in gate guard; do mkdir -p "$M/rust/$c/src"; echo one > "$M/rust/$c/src/main.rs"; : > "$M/rust/$c/Cargo.toml"; done
 git init -q "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" worktree add -q --detach "$A"
 find "$A/rust" "$A/.cargo" "$A/scripts" -exec touch -d '2 hours ago' {} +

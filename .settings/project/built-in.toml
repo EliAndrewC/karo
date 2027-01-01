@@ -1,0 +1,222 @@
+# What the tools give a project that does not name a key of these four tables itself: compiled into them (`rust/guard/shared/project/src/text.rs`),
+# so that a project not yet given a new key is worked as before. Each stands in `names.toml` too, which says what it is for and is read as a tool
+# runs. It is a file of its own since the package that compiles it in stands below every other: each edit of it compiles them all again, in every
+# tree, and `names.toml` is edited for keys no tool falls back on (S3259). `src/text/tests/built_in.rs` there holds the two to each other.
+# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+
+[lists]
+stages = ["now", "village", "town", "provincial city", "capital"]
+run-through-make = [
+  "record apply-edits = apply-edits",
+  "record fragment-move = fragment-move",
+  "record reserve = reserve",
+  "record access-tags set = access-tags",
+  "record sources outcome = source-outcome",
+  "record sources import = sources-import",
+  "record downloads ingest = downloads-ingest",
+  "record downloads sync = downloads-sync",
+  "record downloads tag = downloads-tag",
+  "record downloads add = download-add",
+  "record uncited set = uncited",
+  "record uncited cite = cite-uncited",
+  "record record-owed --answer = record-checked",
+  "record archive url = archive",
+  "record archive inbox = archive-inbox",
+  "record archive consulted = archive-sources",
+  "record archive backfill = archive-sources",
+  "record archive gm-copies = archive-sources",
+  "record sources mark-filled = record",
+  "record attempts add = source-outcome",
+  "record semantic build = semantic-index",
+  "record site = record",
+  "record site-stale = record",
+  "record glossary = glossary",
+  "record money-conversions = money-conversions",
+  "record source-tags-contract = source-tags-contract",
+  "record uncited fetch = uncited",
+  "record uncited apply = uncited",
+  "record uncited install = uncited",
+  "record uncited merge = uncited",
+  "record uncited dedupe = uncited",
+  "record uncited unkeep = uncited",
+  "record uncited requeue = uncited",
+  "record uncited copy-verdicts = uncited",
+  "record uncited stands = uncited",
+  "record uncited retire-cited = uncited",
+  "record modal-triage record = modal-triaged",
+  "research-claims claim = research-claim",
+  "research-claims move = research-claims-move",
+  "pool map = map",
+  "pool maps = maps",
+  "cohort seeds = cohort-seeds",
+  "pool index = pool-index",
+]
+run-through-make-asks = [
+  "record site --check",
+  "record glossary --check",
+  "record money-conversions --check",
+  "record source-tags-contract --check",
+]
+panel-kinds = ["sheet", "hamlet", "choice"]
+page-stamp-paths = ["map-data/interactive/assets/*"]
+merged-data-objects = ["interactive/assets/glossary.json"]
+merged-facts-rows = ["assets/glossary-variants.txt"]
+lane-not-signs = [
+  "rust/mode_a",
+  '\bordinary lane',
+  '\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b',
+]
+tooling-paths = ["research/citation-rules.md", "research/citation-rules/*"]
+run-verb = ["hamlet"]
+programs = ["l7r-building-maps", "l7r-browser", "l7r-embed", "hamlet"]
+launcher-programs = ["building-maps", "hamlet"]
+binaries-booked = ["l7r-building-maps = the hamlet binary (l7r-building-maps)"]
+compiling-targets = [
+  "cohort",
+  "compound",
+  "hamlet",
+  "map",
+  "maps",
+  "notes-census",
+  "pack-audit",
+  "page-lit",
+  "picture-diff",
+  "render-sync",
+  "seeds",
+  "sheet-render",
+  "size-table",
+]
+minutes-tests = ["map", "hamlet", "compound", "sheet-render", "maps-moved", "pack-audit", "work-budget", "budget-sheets"]
+minutes-gate = ["cohort", "cohort-landing", "work-budget-review"]
+minutes-review = [
+  "record-owed",
+  "translation-owed",
+  "record-checked",
+  "record-prepass",
+  "style-prepass",
+  "quote-verbatim",
+  "work-budget-bundle",
+  "modal-bundle",
+  "modal-triage",
+  "modal-triaged",
+  "modal-prepass",
+]
+minutes-docs = [
+  "record",
+  "render-sync",
+  "pool-index",
+  "pool-index-if-stale",
+  "building-programs",
+  "citations",
+  "footnote-census",
+  "glossary",
+  "source-tags-contract",
+  "money-candidates",
+  "money-conversions",
+  "fragment-move",
+]
+drawing-targets = ["map", "hamlet", "compound", "sheet-render", "maps-moved", "cohort", "cohort-landing"]
+page-check-targets = [
+  "check-bundle",
+  "modal-bundle",
+  "record-owed",
+  "modal-triage",
+  "modal-triaged",
+  "modal-prepass",
+  "translation-owed",
+  "record-checked",
+  "record-prepass",
+  "style-prepass",
+  "quote-verbatim",
+]
+page-check-agents = [
+  "quote-check",
+  "record-format",
+  "source-reader",
+  "source-applicability",
+  "translation-check",
+  "intro-check",
+  "modal-",
+  "research-pass",
+]
+push-gates = ["claims-gate.sh", "entry-gate.sh"]
+derived-targets = ["building-programs", "glossary"]
+python-package = ["l7r.diagram"]
+deleted-code = [
+  "l7r/diagram/hamletgen",
+  "l7r/diagram/settlement",
+  "l7r/diagram/sitegen",
+  "l7r/diagram/waterfields",
+  "l7r/diagram/overlap",
+  "l7r/diagram/citybudget",
+  "tests/hamletgen",
+  "tests/settlement",
+  "tests/sitegen",
+  "tests/waterfields",
+  "tests/overlap",
+  "tests/citybudget",
+]
+procedures = ["buildings/drawing.md", "buildings/programs/magistracies.md", "buildings/programs/country-shrines.md"]
+landing-run-shown = ["passed the whole gate", "fresh block", "regress"]
+push-gate-holds = [
+  "claims = engine code, building-map procedure, cited page, claims record or task row",
+  "entry = research record or pop-up",
+  "cohort = engine code",
+]
+push-gate-claims = [
+  "{folders.data}/",
+  # the Rust engine and the program sections, whose claims the claims tools read; without `rust/`, a delta of the engine alone would
+  # say "nothing to judge" and be pushed with its owed claims unrefused
+  "rust/",
+  "docs/buildings/",
+  "{folders.facts}/questions/",
+  "{files.claims-index}",
+  "{files.deferred}",
+  "{files.claims-pages}",
+  # a procedure section's kept words, which the triage reads
+  "{files.section-words}",
+  "specs/",
+]
+push-gate-entry = ["{folders.facts}/", "{folders.data}/interactive/"]
+push-gate-cohort = ["{folders.data}/", "{folders.made}/"]
+kinds-for-maps = [
+  "building-review",
+  "claims-triage",
+  "glyph-check",
+  "impl-drift",
+  "intro-check",
+  "modal-depiction",
+  "modal-form",
+  "modal-research",
+  "modal-triage",
+  "quote-check",
+  "record-format",
+  "record-style",
+  "research-pass",
+  "settlement-review",
+  "size-audit",
+  "size-exception",
+  "source-applicability",
+  "source-filter",
+  "source-reader",
+  "translation-check",
+  "work-budget",
+]
+
+[branches]
+staging = "staging"
+develop = "develop"
+main = "main"
+task = "task"
+
+[landing-run]
+name = "cohort"
+target = "cohort-landing"
+fresh = "fresh block"
+fresh-target = "cohort"
+counter-only = "the delta is counter-only (feature 446): no fresh block owed - a counter block changes no map"
+review-target = "work-budget-review"
+review-skipped = "map-work off:"
+
+[subjects]
+panel = "modal"

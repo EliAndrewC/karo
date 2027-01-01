@@ -11,12 +11,12 @@ fn at(t: &str) -> f64 {
 // The line of a run in `tree` that ended at `to`.
 fn line(to: &str, tree: &str, hits: u64, misses: u64) -> String {
     json!({"ev": "Phase", "step": "shared-build", "t1": format!("2026-12-29T{to}Z"), "clone": format!("/d/.worktrees/{tree}"),
-        "hits": hits, "misses": misses})
+        "task": "T1", "hits": hits, "misses": misses})
     .to_string()
 }
 
 // Catches the six hours of 2026-12-29 unsaid, one stretch said twice, and what is no such fall said: a quarter served, few crates asked
-// for, an older run, promotion's trees or a torn line.
+// for, an older run, promotion's trees, a batch under repair in a builder's tree or a torn line.
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 #[test]
 fn a_cache_that_serves_little_is_filed_once() {
@@ -35,6 +35,7 @@ fn a_cache_that_serves_little_is_filed_once() {
         line("17:20:00", "b1", 0, 500),
         line("18:03:00", "check", 500, 0),
         line("18:03:00", "bench", 500, 0),
+        line("18:03:00", "b2", 0, 500).replace("\"task\"", "\"none\""),
         r#"{"step":"shared-build","t1":"x"}"#.to_owned(),
         r#"{"step":"other"}"#.to_owned(),
     ];

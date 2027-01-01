@@ -21,7 +21,7 @@
 //
 // THE NOTES go by the cache's own rule: one last written before the oldest entry of the cache is taken away, since what it tells of may be.
 //
-// NOT SEEN: a text a crate compiles in from outside itself, and the workspace's manifests. A note then tells of another text, and the
+// NOT SEEN: a file compiled in by a path that is built at compile time, and the workspace's manifests. A note then tells of another text, and the
 // library is asked for in vain, once. It is never a wrong library, for cargo and the cache each judge it for themselves.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -49,7 +49,25 @@ pub(super) fn of_tests(path: &str) -> bool {
     path.contains("/tests/") || path.ends_with("/tests.rs")
 }
 
-// Each library of the workspace by its name, with the digest of its files, its tests' apart, and of those of all it is built on.
+// The crates of `all` that compile in one of the files `changed` (`include_str!` and its like), a test's file passed over.
+pub(super) fn taking_in<'a>(
+    root: &Path,
+    all: &'a [PathBuf],
+    changed: &BTreeSet<String>,
+) -> Vec<&'a PathBuf> {
+    let takes = |m: &&PathBuf| {
+        let mut files = Vec::new();
+        read(root, m.parent().unwrap_or(root), "", &mut files);
+        let paths: Vec<String> = files.into_iter().map(|f| f.0).collect();
+        let held = holds(root, &paths);
+        let mut named = held.values().flat_map(|h| &h.named);
+        named.any(|n| changed.contains(n))
+    };
+    all.iter().filter(takes).collect()
+}
+
+// Each library of the workspace by its name, with the digest of its files and of those they compile in, its tests' apart, and of those of
+// all it is built on.
 fn texts(root: &Path) -> BTreeMap<String, String> {
     let all = crates(root, &[]);
     let files: Vec<Vec<(String, String)>> = all
@@ -62,11 +80,16 @@ fn texts(root: &Path) -> BTreeMap<String, String> {
         .collect();
     let paths: Vec<String> = files.iter().flatten().map(|f| f.0.clone()).collect();
     let held = holds(root, &paths);
+    let named: Vec<String> = held.values().flat_map(|h| h.named.clone()).collect();
+    let taken = holds(root, &named);
     let mut own = BTreeMap::new();
     for (m, files) in all.iter().zip(&files) {
         let line = |(path, at): &(String, String)| {
-            let id = held.get(path).map_or("", |h| h.id.as_str());
-            format!("{id} {at}\n")
+            let named = held.get(path).into_iter().flat_map(|h| &h.named);
+            let ids = std::iter::once(path).chain(named);
+            let of = |p: &String| held.get(p).or_else(|| taken.get(p));
+            let ids: Vec<&str> = ids.map(|p| of(p).map_or("", |h| h.id.as_str())).collect();
+            format!("{} {at}\n", ids.join(" "))
         };
         let text: String = files.iter().map(line).collect();
         own.insert(m, (text, built_from(root, m, &all, false)));

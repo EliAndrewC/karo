@@ -56,7 +56,7 @@ FAILED="$TARGET/guard.failed"
 HEALED="$TARGET/guard.healed"  # a link failure's heal tried (451 T449), cleared by a good build
 LOG="$TARGET/build.log"
 # GUARD_EDIT_OK: S1845 - the files a program compiles in from outside its crates, listed; no refusal changed
-SOURCES=("$TREE/rust/guard" "$TREE/.settings/project/names.toml" "$TREE/.settings/project/push.toml" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
+SOURCES=("$TREE/rust/guard" "$TREE/.settings/project/built-in.toml" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
 # the container setup's stamp (scripts/container/setup-dev-env.sh --ensure writes it when provisioning ENDS; SETUP_STAMP_DIR is its seam)
 PROVISIONED="${SETUP_STAMP_DIR:-$HOME/.cache}/karo-dev-env.stamp"
 

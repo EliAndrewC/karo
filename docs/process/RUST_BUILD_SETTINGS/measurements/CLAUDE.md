@@ -2,6 +2,7 @@
   lints 477 T680 allowed; by the commands in a run's commands.txt.
 - The bound: nothing is compiled, so a run says that the settings hold and not that they still pay. A setting's own trial is timed by the
   `bench.sh` under `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/`.
+- `2027-01-01/standalone-s3259-names-compiled-in/` - what an edit of the project's names cost every tree while the lowest package compiled them in.
 - `2026-12-29/standalone-s2715-macro-at-0/` - the procedural macro and what it stands on unoptimized: a build from nothing, and a crate that uses it.
 - `2026-12-27/standalone-s1811-share-served/` - a day of real builds: what the filled cache served, and what the fill cost promotion.
 - `2026-11-26/feature-unify/` - compiler runs before and after each library had one feature set.

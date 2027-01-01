@@ -459,7 +459,9 @@ fn four(place: &Place) {
         std::fs::write(krate.join("src/tests.rs"), "").unwrap();
     }
     fakes::git(&place.root, &["init", "-q", "-b", "develop"]);
-    fakes::git(&place.root, &["add", "rust"]);
+    std::fs::create_dir_all(place.root.join("data")).unwrap();
+    std::fs::write(place.root.join("data/names.toml"), "").unwrap();
+    fakes::git(&place.root, &["add", "rust", "data"]);
     fakes::git(&place.root, &["commit", "-qm", "base"]);
 }
 
@@ -480,6 +482,14 @@ fn a_task_s_own_crates_are_those_it_changed_and_those_built_on_them() {
     assert_eq!(own("rust/b/src/lib.rs"), "b c");
     assert_eq!(own("rust/a/src/lib.rs"), "a b c");
     assert_eq!(own("rust/a/src/tests.rs"), "");
+    // a file from outside every crate is of those that compile it in, a test's file apart (S3259)
+    assert_eq!(own("data/names.toml"), "");
+    let takes = "const N: &str = include_str!(\"../../../data/names.toml\");\n";
+    for (file, whose) in [("d/src/tests.rs", ""), ("b/src/lib.rs", "b c")] {
+        std::fs::write(place.root.join("rust").join(file), takes).unwrap();
+        fakes::git(&place.root, &["commit", "-qam", "takes the names in"]);
+        assert_eq!(own("data/names.toml"), whose);
+    }
     // from the reading a builder's checks hand on, which looks at no file: the tree held one edit as it was read, and holds none now
     std::fs::write(place.root.join("rust/b/src/new.rs"), "// one\n").unwrap();
     fakes::git(&place.root, &["add", "-A"]);

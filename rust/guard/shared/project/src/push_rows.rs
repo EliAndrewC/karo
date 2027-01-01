@@ -1,8 +1,10 @@
 // The rows of a project's own work in the push's checks, `[[row]]` tables of `.settings/project/push.toml`, which says what each key
 // holds. The push asks them beside its own (`rust/gate/crates/cohort/src/push.rs`).
 //
-// A project that has not yet written the file is asked the tools' own, as they were built, so that it is worked as before; a tree older
-// than the file is asked its checkout's, as its names are.
+// A project that has not yet written the file is asked the tools' own, which the push hands over as they were built, so that it is worked as
+// before; a tree older than the file is asked its checkout's, as its names are. They are not compiled in here: every other package stands on
+// this one, and would be compiled again for each row (S3259).
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -11,8 +13,6 @@ use serde_json::{Map, Value};
 
 // The list, from the tree's top.
 pub const FILE: &str = ".settings/project/push.toml";
-
-const OWN: &str = include_str!("../../../../../.settings/project/push.toml");
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PushRow {
@@ -84,15 +84,15 @@ pub fn names(text: &str) -> BTreeSet<String> {
     named.map(str::to_owned).collect()
 }
 
-// The project's rows for the tree at `root`, in the list's order.
+// The project's rows for the tree at `root`, in the list's order, or those of the list `own`, the tools', where it has none.
 //
 // # Errors
 // The list is broken or cannot be read.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
-pub fn read(root: &Path) -> Result<Vec<PushRow>, String> {
+pub fn read(root: &Path, own: &str) -> Result<Vec<PushRow>, String> {
     let found = super::listed::kept(root, FILE)?;
     let (at, text) = found.map_or_else(
-        || (FILE.into(), OWN.to_owned()),
+        || (FILE.into(), own.to_owned()),
         |(top, text)| (top.join(FILE), text),
     );
     parsed(&text).map_err(|why| format!("{} cannot be read: {why}", at.display()))

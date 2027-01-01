@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/project/built-in.toml",
+      "citation": "# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/documents/tree_paths.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -74,7 +78,15 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed"
     },
     {
+      "file": "rust/guard/shared/project/src/push_rows.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/guard/shared/project/src/testkit.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/guard/shared/project/src/text.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
@@ -96,6 +108,7 @@
   ],
   "named_by": [
     ".cargo/config.toml",
+    ".settings/project/built-in.toml",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_TREES_FROM_POOL/history.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
@@ -160,7 +173,10 @@
     "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
     "rust/guard/shared/held_git/src/lib.rs",
+    "rust/guard/shared/project/src/push_rows.rs",
     "rust/guard/shared/project/src/testkit.rs",
+    "rust/guard/shared/project/src/text.rs",
+    "rust/guard/shared/project/src/text/tests/built_in.rs",
     "scripts/gates/karo-gate.sh",
     "scripts/hooks/karo-guard.sh",
     "scripts/hooks/lib/tool-store.sh",
@@ -172,6 +188,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/CLAUDE.md",
       "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/CLAUDE.md",
+      "name": ".settings/project/built-in.toml"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/CLAUDE.md",
@@ -263,6 +283,14 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S3259"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S3267"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S3321"
     },
     {
@@ -300,6 +328,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "525 T05"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "532 T48"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -560,6 +592,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S2715"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S3259"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
@@ -1718,6 +1754,26 @@
       "name": "S3329"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3259-names-compiled-in/look.sh",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3259-names-compiled-in/look.sh",
+      "name": ".settings/project/push.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3259-names-compiled-in/look.sh",
+      "name": "S3259"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3259-names-compiled-in/results.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3259-names-compiled-in/results.md",
+      "name": "S3259"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
       "name": "477 T680"
     },
@@ -1844,6 +1900,10 @@
       "rule": "RUST_BUILD_SETTINGS.linked_by_lld"
     },
     {
+      "file": ".settings/project/built-in.toml",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -1956,7 +2016,19 @@
       "rule": "RUST_BUILD_SETTINGS.few_lints_allowed"
     },
     {
+      "file": "rust/guard/shared/project/src/push_rows.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/guard/shared/project/src/testkit.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/guard/shared/project/src/text.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/guard/shared/project/src/text/tests/built_in.rs",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {

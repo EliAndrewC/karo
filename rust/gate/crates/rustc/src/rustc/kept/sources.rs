@@ -31,7 +31,7 @@ pub(in crate::rustc) struct Holds {
     // The digest of its bytes.
     pub(in crate::rustc) id: String,
     // The files a macro of it compiles in, where a plain string names them.
-    pub(super) named: Vec<String>,
+    pub(in crate::rustc) named: Vec<String>,
     // The strings of each path built at compile time; none for a path with no string of its own.
     pub(super) built: Vec<Vec<String>>,
 }

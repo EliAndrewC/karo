@@ -3,7 +3,8 @@
 // 2026-12-29 that went on for six hours, 3% served, and only the four-hourly look at the tasks' figures told it.
 //
 // Each run that asked the cache writes its counts on a `Phase` line of the event logs (`rustc/shared.rs`). Those of the builders' trees are
-// summed over the last hour, promotion's left out: it asks for what is new. Said once, then anew only of runs that ended later. It wakes
+// summed over the last hour, promotion's left out: it asks for what is new. So are those that name no task: such a tree holds a batch
+// under repair, which promotion has not yet put there (S3259). Said once, then anew only of runs that ended later. It wakes
 // nobody: the cause is a task's to find, and promotion's runner files that task ([`super::filing`]).
 //
 // PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
@@ -43,8 +44,9 @@ pub fn found(events: &Path, log: &[Value], now: f64) -> Option<Finding> {
     for line in needless::fresh(events, since, STEP) {
         let v: Value = serde_json::from_str(&line).unwrap_or_default();
         let to = v["t1"].as_str().and_then(karo_os::iso::parse);
-        let Some(to) = to.filter(|t| *t > since && builders(v["clone"].as_str().unwrap_or("")))
-        else {
+        let Some(to) = to.filter(|t| {
+            *t > since && builders(v["clone"].as_str().unwrap_or("")) && v["task"].is_string()
+        }) else {
             continue;
         };
         let count = |k: &str| v[k].as_u64().unwrap_or(0);

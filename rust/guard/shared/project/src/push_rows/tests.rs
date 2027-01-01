@@ -1,12 +1,13 @@
-use super::{names, parsed, read, FILE, OWN};
+use super::{names, parsed, read, FILE};
 
-// Catches the tools' own list failing to read, and a tree with none asked nothing.
+// Catches a tree with no list asked nothing.
 // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn a_tree_with_no_list_is_asked_the_tools_own() {
-    let own = parsed(OWN).unwrap();
-    assert!(!own.is_empty());
-    assert_eq!(read(std::path::Path::new("/no/such/tree")).unwrap(), own);
+    let own = "[[row]]\nname = \"a\"\ncommand = [\"x\"]\nsays = \"no\"\n";
+    let asked = read(std::path::Path::new("/no/such/tree"), own).unwrap();
+    assert_eq!(asked, parsed(own).unwrap());
+    assert_eq!(asked.len(), 1);
 }
 
 // Catches a broken row or file passed over in silence.
@@ -30,7 +31,9 @@ fn a_list_that_does_not_read_is_said() {
     std::fs::create_dir_all(root.join(".git")).unwrap();
     std::fs::create_dir_all(root.join(FILE).parent().unwrap()).unwrap();
     std::fs::write(root.join(FILE), "row = 3\n").unwrap();
-    assert!(read(root).unwrap_err().contains("push.toml cannot be read"));
+    assert!(read(root, "")
+        .unwrap_err()
+        .contains("push.toml cannot be read"));
 }
 
 // Catches a name lost for its spelling or for a row's missing keys, and a broken or rowless text naming something.

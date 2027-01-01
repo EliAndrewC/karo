@@ -289,12 +289,15 @@ fn stamps_file(root: &Path, off: bool) -> Option<PathBuf> {
 // a list that is broken or lacks the line leaves it owed, and its run then says so.
 // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 fn table(root: &Path) -> Result<Vec<Row>, String> {
+    // the tools' own list, for a project that has not yet written one
+    const OWN: &str = include_str!("../../../../../.settings/project/push.toml");
     let asked = |row: &push_rows::PushRow| {
         let asks = row.asks.as_ref();
         asks.is_none_or(|(kind, name)| !matches!(listed::line(root, kind, name), Ok(None)))
     };
     let text = |s: String| -> &'static str { s.leak() };
-    let theirs = push_rows::read(root)?.into_iter().filter(asked).map(|row| {
+    let theirs = push_rows::read(root, OWN)?;
+    let theirs = theirs.into_iter().filter(asked).map(|row| {
         let words: Vec<&'static str> = row.command.into_iter().map(text).collect();
         let (name, says, needs) = (text(row.name), text(row.says), text(row.needs));
         Row(name, Tool::Gate, words.leak(), says, row.selftest, needs)

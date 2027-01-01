@@ -125,4 +125,5 @@ fn a_name_not_given_is_told_apart() {
     assert!(!super::gives("folders.nowhere"));
 }
 
+mod built_in;
 mod shell;

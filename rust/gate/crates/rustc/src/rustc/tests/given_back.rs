@@ -203,14 +203,21 @@ fn a_note_holds_the_text_of_all_a_library_is_built_on_and_goes_with_the_cache_s_
     place.write("rust/a/in/src/lib.rs", "// a crate of its own\n");
     noted(&place.notes(), &place.root, other.iter(), since);
     assert_eq!(names(), first);
-    place.write("rust/a/src/lib.rs", "// below\n");
+    place.write(
+        "rust/a/src/lib.rs",
+        "const T: &str = include_str!(\"../../../data/t.txt\");\n",
+    );
     noted(&place.notes(), &place.root, other.iter(), since);
     assert_eq!(names().len(), 2);
+    // a file that one below it compiles in from outside is of its text too (S3259)
+    place.write("data/t.txt", "one");
+    noted(&place.notes(), &place.root, other.iter(), since);
+    assert_eq!(names().len(), 3);
     // the first is older than the oldest entry
     let old = std::fs::File::open(place.notes().join(first.first().unwrap())).unwrap();
     old.set_modified(since + Duration::from_secs(9)).unwrap();
     let edge = since + Duration::from_secs(10);
     noted(&place.notes(), &place.root, other.iter(), edge);
-    assert_eq!(names().len(), 1);
-    assert_ne!(names(), first);
+    assert_eq!(names().len(), 2);
+    assert!(names().is_disjoint(&first));
 }

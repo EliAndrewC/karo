@@ -67,17 +67,13 @@ fn given() -> &'static Names {
     &GIVEN
 }
 
-// The branches, the subjects, the landing's long run and the lists of the tools' own project, as they were built, for a project that does not give its own.
+// What a project that does not give its own is given: the branches, the subjects, the landing's long run and the lists of `built-in.toml`. The
+// project's whole `names.toml` is not compiled in: every other package stands on this one, so each edit of it compiled them all again (S3259).
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
 pub fn own() -> &'static Names {
     static OWN: OnceLock<Names> = OnceLock::new();
-    const FILE: &str = include_str!("../../../../../.settings/project/names.toml");
-    OWN.get_or_init(|| {
-        let mut names = Names::read(FILE).unwrap_or_default();
-        names.tables.retain(|table, _| {
-            ["branches", "subjects", "landing-run", "lists"].contains(&table.as_str())
-        });
-        names
-    })
+    const FILE: &str = include_str!("../../../../../.settings/project/built-in.toml");
+    OWN.get_or_init(|| Names::read(FILE).unwrap_or_default())
 }
 
 // What was given for each form, that of a test's made-up project apart.

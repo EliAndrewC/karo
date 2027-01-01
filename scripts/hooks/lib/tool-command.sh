@@ -122,7 +122,8 @@ tools_outside() {
       [ "${d#"$1"/}" != "${KEPT_FOLDERS[i]}" ] || ! kept_by_bin "${KEPT_BINS[i]}" "$1" || for i in "${KEPT_PATHS[@]:1}"; do TOOLS_OUTSIDE+=("$1/$i"); done
     done
     case ${d#"$1"/} in
-      rust/guard/shared/project) TOOLS_OUTSIDE+=("$1/.settings/project/names.toml" "$1/.settings/project/push.toml") ;;
+      rust/guard/shared/project) TOOLS_OUTSIDE+=("$1/.settings/project/built-in.toml") ;;
+      rust/gate/crates/cohort) TOOLS_OUTSIDE+=("$1/.settings/project/push.toml") ;;
       rust/gate/crates/rustc) TOOLS_OUTSIDE+=("$1/scripts/container/sccache.pin" "$1/scripts/hooks/lib/rustc-gives-way.sh") ;;
     esac
   done
