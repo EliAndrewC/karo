@@ -17,6 +17,7 @@ pub mod log;
 pub mod made;
 pub mod objects;
 pub mod os_lock;
+pub mod own_program;
 pub mod plan_text;
 pub mod proc_table;
 pub mod ref_tips;

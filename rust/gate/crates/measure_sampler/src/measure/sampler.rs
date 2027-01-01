@@ -132,7 +132,7 @@ fn margin_gib(var: &str, common: &Path) -> Option<f64> {
 impl Env {
     fn live(common: &Path) -> Self {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
-        let exe = std::env::current_exe().unwrap_or_default();
+        let exe = karo_os::own_program::path();
         Self {
             common: common.to_path_buf(),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
@@ -156,7 +156,7 @@ impl Env {
             .map(str::to_owned)
             .to_vec(),
             wait_ms: 3_000,
-            exe: Some(exe),
+            exe: karo_os::own_program::exe(),
             first: None,
             exec: exec_live,
             host_diag: host_diag(std::env::var("KARO_HOST_DIAG").ok().as_deref()),

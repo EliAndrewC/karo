@@ -165,7 +165,7 @@ impl Config {
             keep: set("CLAUDE_CODE_SESSION_ID").unwrap_or_default(),
             // a hook suite's stand-in process table, so that a build running elsewhere on the machine holds no fixture's cleanup
             proc: set("SCRATCH_SWEEP_PROC").map_or_else(|| PathBuf::from("/proc"), PathBuf::from),
-            exe: std::env::current_exe().unwrap_or_default(),
+            exe: karo_os::own_program::path(),
             off: set("KARO_SELF_CHECK").is_some(),
             // whole bytes of a gigabyte (10^9, df's and the refusal's unit); the float's cast saturates and the knob is finite
             #[expect(

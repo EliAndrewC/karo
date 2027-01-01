@@ -423,7 +423,7 @@ pub(super) fn within(tree: &Path, seconds: &str, words: &[&str]) -> Said {
 impl Filing {
     // The task it was filed as or into, or why it was not.
     pub(super) fn filed(&self, common: &Path) -> Result<String, String> {
-        let gate = answering(&std::env::current_exe().unwrap_or_default(), "task");
+        let gate = answering(&karo_os::own_program::path(), "task");
         // as the Makefile's `UNBUILT` has it: `develop`'s kept tools, nothing built
         let kept = ["KARO_GATE_TOOLS=1", "KARO_GATE_STALE_OK=1"];
         let mut words = vec!["env".to_owned()];

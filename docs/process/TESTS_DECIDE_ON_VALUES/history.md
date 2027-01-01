@@ -138,3 +138,17 @@
 - **Weighed**: a further attempt after S1638, not enough because a case was left: it built what the notes ask and did not say so here.
 - **Taken**: no rule changes. Answers RN-195 with `slow_new_test_named`. Answers RN-223 with `slow_new_test_named`.
 - **Reopens**: as S1638's entry says.
+
+## No test starts its own test program as one of our tools (2026-12-31, S3423, `no_process_started`)
+
+- **Weighed**: a further attempt after S3351, not enough because a case was left: it held back the running program in `task_tree` alone, where the chain of
+  2026-12-31 began. S2348 stopped a described world at a program it does not know, which a child started by its whole path passes. **The cause**: code that
+  starts the program it runs in took its path bare, and in a test that is the test binary, which reads the words given it as names of tests.
+- **Taken**: one function, `karo_os::own_program`, which gives a test binary nothing to start; every place that starts the running program asks it.
+- **Taken**: the scan `own-program` of `check tree-scans` refuses a bare read of that path outside a test, with a listed row for each that only looks at it.
+- **Taken**: a bound of 512 processes and threads on one run of tests, by `prlimit` in the run's own namespaces, where the kernel counts that run alone. A
+  chain of another cause then fails in its own run. The most a run was seen to hold is 242.
+- **Rejected**: the scan asking only whether the path is started: that is often settled two crates from where it is read.
+- **Rejected**: a bound on a run's memory: the kernel has none for a group of processes that an ordinary user may set here.
+- **Measurements**: `measurements/2026-12-31/s3423-own-copies/results.md`.
+- **Reopens**: over 60 copies of one test program at once, or a sound run refused a process for the bound.

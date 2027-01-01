@@ -222,7 +222,7 @@ pub fn after_swap_with(
 
 // `setsid <the gate's land program> backup-push <branch>` in `root`, its streams null, not waited for.
 fn start_child(root: &Path, branch: &str) {
-    let exe = std::env::current_exe().unwrap_or_default();
+    let exe = karo_os::own_program::path();
     start_from(&exe, &answering(&exe, LAND), root, branch);
 }
 

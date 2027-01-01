@@ -87,7 +87,7 @@ pub(super) struct Knobs {
 impl Knobs {
     pub(super) fn here() -> Self {
         Self {
-            exe: std::env::current_exe().unwrap_or_default(),
+            exe: karo_os::own_program::path(),
             argv: std::env::args_os().skip(1).collect(),
             poll: Duration::from_millis(500),
             grace: Duration::from_secs_f64(GRACE_S),

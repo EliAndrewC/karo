@@ -34,10 +34,11 @@ pub(super) const STEP: &str = "laid-over";
 // PROCESS: NONE - a word between this step and the recipe that runs it.
 const RED: i32 = 3;
 
-// Each file `$1` bound over `$2`, up to `--`, then the test program as the caller: its uid and gid come first.
+// Each file `$1` bound over `$2`, up to `--`, then the test program as the caller, its tasks bounded as
+// every test run's (`tmpfs.rs`): its uid and gid come first.
 const BIND: &str = r#"u=$1 g=$2; shift 2
 while [ "$1" != -- ]; do mount --bind "$1" "$2" || exit 97; shift 2; done; shift
-exec unshare --map-user="$u" --map-group="$g" -U -- "$@""#;
+exec prlimit --nproc=TASKS unshare --map-user="$u" --map-group="$g" -U -- "$@""#;
 
 // A file of the set: its path in a tree, its text at `HEAD` and as the set has it.
 struct Moved {
@@ -165,7 +166,15 @@ fn reds(
 // The crate's tests that read the tree, all of them where it names none, run on `exe` over `binds`.
 fn tried(world: &World, (manifest, exe): &Reading, binds: &[String], laid: &Path) -> Ran {
     let (u, g) = tmpfs::ids();
-    let mut words = own(&["-Urm", "sh", "-c", BIND, "sh", &u, &g]);
+    let mut words = own(&[
+        "-Urm",
+        "sh",
+        "-c",
+        &BIND.replace("TASKS", tmpfs::TASKS),
+        "sh",
+        &u,
+        &g,
+    ]);
     words.extend_from_slice(binds);
     words.extend(own(&["--", exe]));
     words.extend(declared_readers(manifest));

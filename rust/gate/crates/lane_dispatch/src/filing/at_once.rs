@@ -33,7 +33,7 @@ pub fn task_add(args: &[String], cwd: &Path) -> Reply {
     let root = karo_gate_task_base::place::repo_root(cwd);
     let staged = karo_gate_task_add::task_add::coordinator::at_staged(&root);
     // The lane's program, which answers the task program's `lane-step` here, has no `land`, so the program that has it is asked.
-    let gate = answering(&std::env::current_exe().unwrap_or_default(), LAND);
+    let gate = answering(&karo_os::own_program::path(), LAND);
     filed(&root, (said, wrote), staged, &gate)
 }
 

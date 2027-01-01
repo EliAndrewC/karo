@@ -13,6 +13,7 @@ pub(super) mod docs_mechanism;
 pub(super) mod escape_records;
 pub(super) mod md_links;
 pub(super) mod one_root_claude_md;
+pub(super) mod own_program;
 pub(super) mod regex_scans;
 pub(super) mod task_readers;
 pub(super) mod tree_paths;

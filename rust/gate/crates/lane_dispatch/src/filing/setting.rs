@@ -33,7 +33,7 @@ const LIST: &str = ".settings/knobs.json";
 pub fn cli(cwd: &Path, message: Option<&str>, named: &[&str]) -> Reply {
     let root = karo_gate_task_base::place::repo_root(cwd);
     let staged = karo_gate_task_add::task_add::coordinator::at_staged(&root);
-    let gate = answering(&std::env::current_exe().unwrap_or_default(), LAND);
+    let gate = answering(&karo_os::own_program::path(), LAND);
     let message = message.unwrap_or_default().trim();
     if named.is_empty() {
         return filed(&root, message, staged, &gate);

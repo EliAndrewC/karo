@@ -3,6 +3,7 @@
 
 use std::cell::RefCell;
 use std::os::unix::process::ExitStatusExt as _;
+use std::path::Path;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
@@ -11,7 +12,7 @@ use serde_json::{json, Value};
 
 use super::super::{line, said, stall, Finding};
 use super::{
-    answer, child, cli, Asked, HandIn, Open, BUILDS, DUE, FAILS, HEARTBEAT, IDLE, KIND, LINE,
+    answer, by, child, cli, Asked, HandIn, Open, BUILDS, DUE, FAILS, HEARTBEAT, IDLE, KIND, LINE,
     OFFER, PICK, STALLS, TURNS, UNHELD, WAITING,
 };
 
@@ -28,7 +29,7 @@ fn asked(code: i32, out: &str, err: &str) -> (Result<Value, String>, Vec<String>
             stderr: err.clone().into_bytes(),
         })
     })));
-    let got = child(PICK);
+    let got = by(Path::new("/proc/self/exe"), PICK);
     karo_os::spawn::answering(was);
     let command = seen.borrow().clone();
     (got, command)
@@ -50,6 +51,9 @@ fn a_child_is_this_program_and_its_failure_is_an_error() {
     assert_eq!(killed, "signal: 9 (SIGKILL): it said nothing");
     let never = super::printed(Err(std::io::Error::other("no memory"))).unwrap_err();
     assert_eq!(never, "it could not start: no memory");
+    // in a test this program is the test binary, whose copy would run the tests again
+    let none = child(PICK).unwrap_err();
+    assert!(none.starts_with("it could not start: "), "{none}");
     let torn = asked(0, "[1", "").0.unwrap_err();
     assert!(torn.starts_with("its answer could not be read: "), "{torn}");
 }

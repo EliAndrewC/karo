@@ -99,6 +99,12 @@ pub(super) fn run_seen(
                 code = 1;
                 stderr.push_str(&line);
             }
+            if let Some(line) = at
+                .filter(|_| code != 0)
+                .and_then(|_| tmpfs::out_of_tasks(&stdout, &stderr))
+            {
+                stderr.push_str(&line);
+            }
             if env.contains_key(why::ASK.0) {
                 (stdout, stderr) = why::taken(stdout, &stderr);
             }

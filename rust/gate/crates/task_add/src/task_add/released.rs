@@ -68,8 +68,7 @@ pub(super) fn commit(
     }
     let exe = env("KARO_GATE_BIN")
         .map(PathBuf::from)
-        .or_else(|| std::env::current_exe().ok())
-        .unwrap_or_default();
+        .unwrap_or_else(karo_os::own_program::path);
     // `karo-gate-task`, which runs this, has no `land`, so the program that has is asked for
     let gate_tree =
         env(karo_gate_core::build::TREE).map_or_else(|| root.to_path_buf(), PathBuf::from);

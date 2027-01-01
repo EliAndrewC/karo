@@ -37,14 +37,13 @@ fn folder(file: &Path) -> PathBuf {
     }
 }
 
-// The scan: every such path under the tree's `rust/`.
-pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+// The code outside tests of each source under the tree's `rust/` that `holds` finds something in, comments and test blocks blanked, each line
+// where it was; none where there is no source at all.
+pub(super) fn library(root: &Path, holds: &Regex) -> Option<Vec<(String, String)>> {
     let mut files = Vec::new();
     sources(&root.join("rust"), &mut files);
     if files.is_empty() {
-        return vec![
-            "no Rust source found under rust/ - the repository root resolved wrong".to_owned(),
-        ];
+        return None;
     }
     let texts: Vec<(PathBuf, String)> = files
         .into_iter()
@@ -60,24 +59,39 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
             named.map(|m| folder(f).join(&m[1]))
         })
         .collect();
-    let mut out = Vec::new();
+    // a module's file and those below it, `a.rs` and `a/b.rs`
+    let tests = |file: &Path| {
+        let mut of = of_tests.iter();
+        of.any(|t| file.with_extension("") == *t || file.starts_with(t))
+    };
     // few files hold one, and those alone are read past their comments, which costs far more
-    let holds = |(_, text): &&(PathBuf, String)| PATH.is_match(text).unwrap_or(true);
-    for (file, text) in texts.iter().filter(holds) {
-        // a module's file and those below it, `a.rs` and `a/b.rs`
-        let its = |t: &PathBuf| file.with_extension("") == *t || file.starts_with(t);
-        if of_tests.iter().any(its) {
-            continue;
-        }
-        let code = without_tests(&uncommented(text));
+    let held = texts
+        .iter()
+        .filter(|(file, text)| holds.is_match(text).unwrap_or(true) && !tests(file));
+    Some(
+        held.map(|(file, text)| (rel(file, root), without_tests(&uncommented(text))))
+            .collect(),
+    )
+}
+
+// What a scan of [`library`]'s code says where there is none.
+pub(super) const NO_SOURCE: &str =
+    "no Rust source found under rust/ - the repository root resolved wrong";
+
+// The scan: every such path under the tree's `rust/`.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let Some(held) = library(root, &PATH) else {
+        return vec![NO_SOURCE.to_owned()];
+    };
+    let mut out = Vec::new();
+    for (file, code) in held {
         for m in PATH.captures_iter(&code).map_while(Result::ok) {
             let at = m.get(0).map_or(0, |all| all.start());
             let line = code[..at].matches('\n').count() + 1;
             out.push(format!(
-                "{}:{line}: {} compiled in outside a test makes another library of this crate in every tree, so the shared compiler cache \
+                "{file}:{line}: {} compiled in outside a test makes another library of this crate in every tree, so the shared compiler cache \
                  serves neither it nor what is built on it - fix: take the directory from the caller (a test hands over its own \
                  `env!`), or find it as the code runs",
-                rel(file, root),
                 &m[1]
             ));
         }

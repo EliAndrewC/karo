@@ -25,4 +25,4 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
 - `shell_suite_real`: a guard's shell suite, unlike a unit test, runs the real `make`, git and shell in a scratch directory, not a mock of
   them, and only when what it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`).
 
-No check holds the first rule outside a described world, `slow_test_rewritten` for a test that already stood, or those from `cheaper_form_sought` on; whoever writes or reviews the test does. No escape for any rule.
+A test is never given the running program to start again (`karo_os::own_program`; `check tree-scans` refuses a bare read of its path), and one run of tests has at most 512 processes and threads (a GUESS). No other check holds the first rule outside a described world, `slow_test_rewritten` for a test that already stood, or those from `cheaper_form_sought` on; whoever writes or reviews the test does. No escape for any rule.

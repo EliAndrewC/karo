@@ -33,6 +33,7 @@ pub(super) const SCANS: &[Scan] = &[
     ("measurement-doc", super::measurement_doc::scan),
     ("one-root-claude-md", documents::one_root_claude_md::scan),
     ("outside-sets", guard_deps::outside_sets::scan),
+    ("own-program", documents::own_program::scan),
     ("regex-scans", documents::regex_scans::scan),
     ("rust-readers", super::rust_tooling::scan),
     ("stale-dirs", super::stale_dirs::over),

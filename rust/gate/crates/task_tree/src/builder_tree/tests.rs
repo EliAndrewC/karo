@@ -463,10 +463,6 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
     assert_eq!(super::sampler_words(gate(), "1"), asked);
     assert!(super::sampler_words(gate(), "0").is_empty());
     assert!(super::sampler_words(None, "").is_empty());
-    // a test binary is never asked: it would run its own tests again, and each run the next (S3351)
-    let test = std::path::PathBuf::from("/x/debug/deps/karo_gate_lane_dispatch-be36");
-    assert_eq!(super::env::own(Some(test)), None);
-    assert_eq!(super::env::own(gate()), gate());
     // the apply's words: the gate binary's no-commit carry; none with no binary known
     assert_eq!(
         super::apply_words(gate()),
@@ -543,6 +539,10 @@ fn the_handout_reads_the_clone_s_record_and_refuses_one_that_does_not_parse() {
     assert_eq!(run(&words(&["take", "T01", "9001"]), &root, &e).code, 0);
     // the process's own reading: this test's working directory is a tree of some clone or none, and either way it reads
     let live = Env::live();
+    // a test binary is never asked: it would run its own tests again, and each run the next (S3351)
+    for words in [&live.sampler, &live.apply, &live.land, &live.beside] {
+        assert!(words.is_empty(), "{words:?}");
+    }
     assert!(live.knobs.is_empty() || live.knobs.contains("make tiers SET="));
 }
 

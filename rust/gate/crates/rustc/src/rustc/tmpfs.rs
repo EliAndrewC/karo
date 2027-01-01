@@ -50,19 +50,37 @@ pub(super) const UNSHARE: &str = "unshare";
 // so the cap is set far above the 4.9 MB that the largest suite measured used.
 const SIZE: &str = "size=2g,mode=1777";
 
+// The tasks (processes and their threads) one run may have at once. Tests that start copies of themselves, each starting the next, then
+// fail in their own run, where on 2026-12-31 a chain of 456 processes filled the containers' memory (S3423). The kernel counts them by the
+// user namespace, so those of other runs and of the machine count for nothing. The most one run was seen to hold is 242.
+// PROCESS: GUESS
+pub(super) const TASKS: &str = "512";
+
+// What a red run that printed `stdout` and `stderr` is told where a start in it was refused: its own bound is the likely cause, and the words
+// of the refusal read as the machine's.
+pub(super) fn out_of_tasks(stdout: &str, stderr: &str) -> Option<String> {
+    let refused = ["Resource temporarily unavailable", "Cannot fork"];
+    let met = |said: &str| refused.iter().any(|r| said.contains(r));
+    (met(stdout) || met(stderr)).then(|| {
+        format!(
+            "rust-checks: a start was refused in this run, which may hold {TASKS} processes and threads at once, itself alone counted: a \
+             test starts too many, or copies of its own program (`karo_os::own_program`); {KNOB}=0 runs the tests with no such bound\n"
+        )
+    })
+}
+
 // The wrap, run by `sh -c` inside `unshare -Urm`: the tmpfs mounted (where the mount fails, said, and the run goes on in the on-disk
 // directory under it), the program run as the caller in the nested namespace, the tmpfs's entries appended to the listing, the
 // program's exit kept. Its words: the mount point, the listing, the uid, the gid, then the program and its arguments.
 const SCRIPT: &str = r#"at=$1 left=$2 u=$3 g=$4; shift 4
 mount -t tmpfs -o SIZE tmpfs "$at" || echo "rust-checks: the tests' tmpfs did not mount at $at - this run's TMPDIR is on the disk" >&2
-unshare --map-user="$u" --map-group="$g" -U -- "$@"
+prlimit --nproc=TASKS unshare --map-user="$u" --map-group="$g" -U -- "$@"
 rc=$?
 cd "$at" && find . -mindepth 1 -maxdepth 2 -printf '%P\n' >> "$left"
 exit $rc"#;
 
 // The probe, as `SCRIPT` runs its first two steps: a tmpfs mounted at `$1`, then the nested namespace as uid `$2`, gid `$3`.
-const PROBE: &str =
-    r#"mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-user="$2" --map-group="$3" -U true"#;
+const PROBE: &str = r#"mount -t tmpfs -o size=1m tmpfs "$1" && prlimit --nproc=TASKS unshare --map-user="$2" --map-group="$3" -U true"#;
 
 extern "C" {
     fn getuid() -> u32;
@@ -151,7 +169,7 @@ fn probe(program: &str) -> Option<String> {
     let dir = TempDir::new("tmpfs-probe");
     let (u, g) = ids();
     let ran = Command::new(program)
-        .args(["-Urm", "sh", "-c", PROBE, "sh"])
+        .args(["-Urm", "sh", "-c", &PROBE.replace("TASKS", TASKS), "sh"])
         .arg(dir.path())
         .args([&u, &g])
         .stdin(Stdio::null())
@@ -172,9 +190,15 @@ fn probe(program: &str) -> Option<String> {
 pub(super) fn wrapped(at: &Path, program: &str, args: &[String]) -> (String, Vec<String>) {
     let (u, g) = ids();
     let left = listing(at);
-    let mut all: Vec<String> = ["-Urm", "sh", "-c", &SCRIPT.replace("SIZE", SIZE), "sh"]
-        .map(str::to_owned)
-        .to_vec();
+    let mut all: Vec<String> = [
+        "-Urm",
+        "sh",
+        "-c",
+        &SCRIPT.replace("SIZE", SIZE).replace("TASKS", TASKS),
+        "sh",
+    ]
+    .map(str::to_owned)
+    .to_vec();
     all.extend([at.display().to_string(), left.display().to_string(), u, g]);
     all.push(program.to_owned());
     all.extend(args.iter().cloned());

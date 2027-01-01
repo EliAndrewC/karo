@@ -338,14 +338,15 @@ fn a_filing_by_the_task_program_goes_through_the_launcher() {
     assert!(ran.contains("land --file-onto-staging HEAD"), "{ran}");
 }
 
-// With no `KARO_GATE_BIN` the door is the running binary itself - here the test binary, which refuses `land`'s flags - and its red
-// is said; a root that does not exist is no pool tree.
+// With no `KARO_GATE_BIN` the door is the running program itself - in a test none, so that no copy of the test binary starts - and that it
+// could not run is said; a root that does not exist is no pool tree.
 #[test]
-fn no_gate_named_runs_the_binary_itself_and_a_missing_root_is_no_pool_tree() {
+fn no_gate_named_asks_the_running_program_and_a_missing_root_is_no_pool_tree() {
     let (_dir, root) = pool("released-self", &[], 0);
     let said = super::super::cli_with(&words(&["9001"]), &root, "a late find", &env_of(&[]));
     assert_eq!(said.code, 1);
-    assert!(said.stderr.contains("NOT filed onto staging"));
+    let none = format!("{} could not run", karo_os::own_program::NONE);
+    assert!(said.stderr.contains("NOT filed onto staging") && said.stderr.contains(&none));
     assert!(super::super::released::of(&root.join("no-such-dir")).is_none());
 }
 

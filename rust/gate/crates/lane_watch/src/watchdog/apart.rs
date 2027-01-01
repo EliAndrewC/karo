@@ -49,9 +49,6 @@ pub const KIND: &str = "read-failed";
 // PROCESS: GUESS
 const FAILS: usize = 3;
 
-// This process's program, which opens even once the path it was started from is gone.
-const OWN: &str = "/proc/self/exe";
-
 // How a read is asked: [`child`], or a test's.
 pub type Ask<'a> = dyn Fn(&str) -> Result<Value, String> + 'a;
 
@@ -60,7 +57,12 @@ pub type Ask<'a> = dyn Fn(&str) -> Result<Value, String> + 'a;
 // # Errors
 // A child that could not be started, that failed, or whose answer is no JSON, in a few words.
 pub fn child(what: &str) -> Result<Value, String> {
-    let mut c = Command::new(OWN);
+    by(karo_os::own_program::running(), what)
+}
+
+// [`child`] by the program `own`.
+fn by(own: &Path, what: &str) -> Result<Value, String> {
+    let mut c = Command::new(own);
     c.args(["lane", "watchdog", "ask", what]);
     printed(karo_os::spawn::output(&mut c))
 }

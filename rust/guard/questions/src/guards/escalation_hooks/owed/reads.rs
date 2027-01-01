@@ -126,10 +126,7 @@ pub(crate) fn start(clone: &Path, transcript: &str) {
     if karo_text::env::opt(HOW).as_deref() == Some("now") {
         return;
     }
-    // a test's own binary is no guard, so a test starts a program that does nothing
-    let own = std::env::current_exe().unwrap_or_default();
-    let exe = if cfg!(test) { Path::new("true") } else { &own };
-    start_by(clone, transcript, exe);
+    start_by(clone, transcript, &karo_os::own_program::path());
 }
 
 // [`start`] by the guard's program `exe`.

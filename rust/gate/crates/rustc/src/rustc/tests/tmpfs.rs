@@ -158,3 +158,31 @@ fn a_process_left_inside_the_namespace_is_named_and_ended() {
     let named = said.contains("(sleep 41.3)") && said.contains("the tests left 1 process running");
     assert!(named, "{said}");
 }
+
+// Catches a run with no bound on its tasks, one that meets it and does not say so, and one whose bound counts the machine's other processes too, which would refuse its first
+// start. The bound is lowered to 8 inside, so that few processes show it: four copies start, and twelve more do not.
+#[test]
+fn a_run_s_tasks_are_bounded_and_counted_alone() {
+    let t = real();
+    let work = scratch("tmpfs-tasks");
+    let manifest = work.join("rust/w/Cargo.toml");
+    let done = leak_checked(&t, &manifest, |tests| {
+        let mut env = BTreeMap::new();
+        tests_tmp(&mut env, tests);
+        let few = "s() { sleep 0.2 & }; s; s; s; s; wait; echo four; s; s; s; s; s; s; s; s; s; s; s; s; wait; echo twelve";
+        let script =
+            format!("grep '^Max processes' /proc/self/limits; prlimit --nproc=8 sh -c '{few}'");
+        run_in(None, "sh", &["-c".to_owned(), script], &env)
+    });
+    assert_ne!(done.code, 0);
+    let (said, words) = (&done.stdout, done.stdout.split_whitespace());
+    assert!(
+        words.take(3).eq(["Max", "processes", tmpfs::TASKS]),
+        "{said}"
+    );
+    assert!(said.contains("four") && !said.contains("twelve"), "{said}");
+    // the red run names its own bound, the refusal's words reading as the machine's; a run red for another cause does not
+    let bound = format!("may hold {} processes and threads", tmpfs::TASKS);
+    assert!(done.stderr.contains(&bound), "{}", done.stderr);
+    assert_eq!(tmpfs::out_of_tasks("test x ... FAILED", "panicked"), None);
+}

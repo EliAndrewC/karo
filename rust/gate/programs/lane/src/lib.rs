@@ -22,7 +22,7 @@ pub const VERBS: &[&str] = &["lane", "lane-step"];
 // This binary, which the lane's start runs as its runner where the lane's tree has no launcher (`runner::runner_exe`).
 #[must_use]
 pub fn exe() -> PathBuf {
-    std::env::current_exe().unwrap_or_default()
+    karo_os::own_program::path()
 }
 
 // The working directory, where the lane (`make lane`, from any tree of the clone) and a step start.

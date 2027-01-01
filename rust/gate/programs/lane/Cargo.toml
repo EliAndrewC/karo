@@ -17,10 +17,10 @@ karo_gate_program = { path = "../common" }
 # the task crate's door (`lane_door::LaneSteps`), which this program answers; its command line is the task program's
 karo_gate_task = { path = "../../crates/task" }
 karo_lane = { path = "../../../guard/shared/lane" }
+karo_os = { path = "../../../guard/shared/os" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-karo_os = { path = "../../../guard/shared/os" }
 # `testkit` as `karo_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
 karo_gate_lane_batch = { path = "../../crates/lane_batch", features = ["testkit"] }
 karo_gate_core = { path = "../../crates/core", features = ["testkit"] }

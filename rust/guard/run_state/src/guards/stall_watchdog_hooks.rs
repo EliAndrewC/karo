@@ -56,7 +56,7 @@ impl Config {
                 set("KARO_GUARD_TREE")
                     .map_or_else(|| karo_text::layout::checkout(None), PathBuf::from),
             ),
-            exe: std::env::current_exe().unwrap_or_default(),
+            exe: karo_os::own_program::path(),
             bash: "bash",
             off: set("KARO_SELF_CHECK").is_some(),
         }

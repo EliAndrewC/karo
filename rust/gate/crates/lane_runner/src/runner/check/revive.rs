@@ -181,7 +181,7 @@ pub fn with<'a>(
     mut step: impl FnMut() -> Result<bool, String> + 'a,
 ) -> impl FnMut() -> Result<bool, String> + 'a {
     let mut watch = Watch::default();
-    let exe = std::env::current_exe().unwrap_or_default();
+    let exe = karo_os::own_program::path();
     move || {
         let start = live_start(common, &exe);
         let ask = Ask {

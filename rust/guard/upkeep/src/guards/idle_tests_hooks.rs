@@ -118,7 +118,7 @@ impl Config {
             }),
             root: get("IDLE_ROOT"),
             grace: Duration::from_millis(200),
-            exe: std::env::current_exe().unwrap_or_default(),
+            exe: karo_os::own_program::path(),
         }
     }
 
