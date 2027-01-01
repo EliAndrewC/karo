@@ -11,6 +11,7 @@ pub mod taken_ids;
 pub mod testkit;
 pub mod tools_look;
 pub mod unfinished;
+pub mod wait_rounds;
 
 use std::path::{Path, PathBuf};
 

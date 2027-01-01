@@ -4,6 +4,20 @@
 - **Taken**: no change: `make designate` holds them back where the GM wants that work alone. Answers RN-239 with `designated_only`. Why it is not done unasked: `BUILDER_SCHEDULING_POLICY`'s history.
 - **Reopens**: a start of other work while a designation stands that the rule does not list.
 
+## Tasks that wait on each other are refused, and a refused second brief is tried again (2027-01-01, S2747, `unread_wait_refused`)
+
+- **Weighed**: a first attempt at this trouble: 532 T24 and T64 each waited for the other, and T24's tree stood with no builder from 01:55Z to 02:22Z on
+  2026-12-29. **The cause**: the runner briefed a stopped task again once, as it read the end, and nothing that looks for stopped builders took one whose brief was
+  refused; and each place that takes a wait asked whether the task waited on exists, never what that one waits on.
+- **Taken**: the end is marked `unstarted`, and the look for stopped builders at each pick takes it like any other, held back after a refusal as they are.
+- **Taken**: a wait is followed through the open tasks it names, a feature's by its open tasks, and refused where it leads back (`lookup::round`): one reading, asked at the
+  filing, by `WAITS=`, at the hand-in and by `make file-staged`.
+- **Rejected**: the runner telling of a round that stands, as the mend itself: it would be found after the trees stood. As a backstop, for one whose halves two writers file
+  apart, it is left to S3706.
+- **Rejected**: only two tasks that name each other: three in a round stand as still.
+- **Measurements**: `measurements/2027-01-01/s2747-wait-rounds/results.md`.
+- **Reopens**: a round of waits on `staging`, or a stopped task left in its held tree after what refused its brief was gone.
+
 ## A task a move touched is ranked in from its own file, no other's read for it (2027-01-01, S3523, `runner_dispatches`)
 
 - **Weighed**: a further attempt after S3496, not enough because a case was left: it kept the parsed files over a move, and the ranking in of a moved task still asked its steps of every task.

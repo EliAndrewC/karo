@@ -7,7 +7,8 @@
 // or stand-in brief (`hand`) and the runner's of a repair or fix-up (`runner`), as the pool's log names them. A run-list brief too, once
 // it is [`GRACE_S`] old, whose builder the lane's log holds no start of ([`launched`]): its runner was killed between the two, and
 // `resume` knows a builder by its start alone, so the tree would be held empty for good. And a run-list brief whose builder was held off
-// since, its hold now ended (`policy::early`): `resume` left it to that hold, and the ranking offers no task that holds a tree. NOT YET where the last
+// since, its hold now ended (`policy::early`): `resume` left it to that hold, and the ranking offers no task that holds a tree. And one
+// whose brief by `resume` was refused ([`UNSTARTED`]), which is tried again at each look while its tree stands held. NOT YET where the last
 // brief is under [`GRACE_S`] old with no end recorded since: its builder is being started. But a brief of the runner's whose runner is
 // gone ([`cut_off`]) starts none, so it waits for nothing: the next runner briefs it at once. NOT YET either while the tree's own
 // hand-in or filing still runs ([`own_work`]), which a fresh builder would work over. NEVER where the builder's report says its
@@ -159,7 +160,7 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
             s.waited |= refused(common, s);
             return true;
         }
-        (marked(&s.brief) || s.waited || !launched(common, s) || put_off(common, s))
+        (marked(&s.brief) || s.waited || !launched(common, s) || left_over(common, s))
             && !refused(common, s)
     });
     join(common, &mut out);
@@ -295,13 +296,19 @@ fn cut_off(common: &Path, proc: &Path, s: &Stopped) -> bool {
 // The field of a run-list builder's recorded end that says its task was outside the designated work, and so not briefed again then.
 pub const PUT_OFF: &str = "outside";
 
-// Whether `s`'s builder ended while its task was outside the designated work, since its last brief: once the designation is over nothing
-// else would brief it again.
-fn put_off(common: &Path, s: &Stopped) -> bool {
+// The field of a run-list builder's recorded end that says the brief of its task again was refused or started no builder.
+pub const UNSTARTED: &str = "unstarted";
+
+// Whether `s`'s builder ended with its task not briefed again, since its last brief: for being outside the designated work ([`PUT_OFF`]),
+// or for a brief that was refused ([`UNSTARTED`]). Once what stood in the way is gone nothing else would brief it again (S2747).
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
+fn left_over(common: &Path, s: &Stopped) -> bool {
     let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
-    let ends = karo_lane::lane_log::lines_with(&log, &["\"outside\""]);
-    ends.iter()
-        .any(|l| l[PUT_OFF] == true && l["task"] == s.name().as_str() && at(l) >= at(&s.brief))
+    [PUT_OFF, UNSTARTED].iter().any(|field| {
+        let ends = karo_lane::lane_log::lines_with(&log, &[&format!("\"{field}\"")]);
+        ends.iter()
+            .any(|l| l[*field] == true && l["task"] == s.name().as_str() && at(l) >= at(&s.brief))
+    })
 }
 
 // Whether the session's answer to `s`'s builder has stood for [`GRACE_S`] at `now` (epoch seconds), and no wait of the task's own report

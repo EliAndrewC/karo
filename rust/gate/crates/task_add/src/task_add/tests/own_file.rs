@@ -653,3 +653,38 @@ fn a_wait_on_nothing_is_not_filed() {
     );
     assert_eq!(changed(&root), before);
 }
+
+// SLOW: it files twice over a real repository, as the other filings here do.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+// Would catch a task filed to wait on one that already names it, as 532 T24 and T64 each waited for the other (S2747).
+#[test]
+fn a_wait_on_a_task_that_waits_for_this_one_is_not_filed() {
+    let (_dir, root) = world("own-file-round");
+    put_lists(&root);
+    let env = [("TASK_KIND", "mechanism/tooling")];
+    let (first, wrote) = file(&root, &[], "the first of two", &env);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let own = wrote.moved[0].path.clone();
+    let id = own.file_stem().unwrap().to_string_lossy().into_owned();
+    let n: u64 = id[1..].parse().unwrap();
+    // every id the next filing may take is named before it is filed
+    let ahead: Vec<String> = (n + 1..n + 4).map(|n| format!("S{n}")).collect();
+    let text = std::fs::read_to_string(&own).unwrap();
+    let text = text.replacen(
+        "\ntitle:",
+        &format!("\nwaits-on: {}\ntitle:", ahead.join(", ")),
+        1,
+    );
+    std::fs::write(&own, text).unwrap();
+    let before = changed(&root);
+    let (said, _) = file(
+        &root,
+        &[],
+        "a sample project",
+        &[env[0], ("TASK_WAITS", &id)],
+    );
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    let way = format!("waits on {id}, which waits on S");
+    assert!(said.stderr.contains(&way), "{}", said.stderr);
+    assert_eq!(changed(&root), before);
+}

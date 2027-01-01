@@ -34,6 +34,8 @@ fn only_another_task_is_waited_on() {
     assert!(on(" , ").unwrap_err().contains("names no task"));
 }
 
+// Would catch a wait written that closes a round of two tasks (S2747).
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
 #[test]
 fn the_wait_is_written_in_the_file_staging_holds() {
     let (_dir, root) = layout_world("queue-waits-on");
@@ -72,6 +74,11 @@ fn the_wait_is_written_in_the_file_staging_holds() {
     put(&root, at, &text);
     git(&root, &["commit", "-qam", "waits"]);
     assert!(ask("9001", "T10").unwrap().files.is_empty());
+    // T11 waits on T10 now, so T10 may not wait on it
+    let round = written(&p, ("9001", &tasks(&["T10"])), "T11", "HEAD").unwrap_err();
+    let held = round
+        .starts_with("WAITS=T11: F9001.T10 waits on F9001.T11, which waits on F9001.T10: none");
+    assert!(held, "{round}");
 }
 
 #[test]

@@ -65,7 +65,7 @@ use karo_lane::lane_wake::INFO;
 use karo_lane::pool_hold::run::Run;
 use karo_lane_facts::agent;
 use karo_queue::builder_queue::{policy, Idle, Verdict};
-use karo_queue::handout::idle::stopped::{Stopped, PUT_OFF};
+use karo_queue::handout::idle::stopped::{Stopped, PUT_OFF, UNSTARTED};
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
@@ -378,6 +378,10 @@ impl<'a> End<'a> {
         if matches!(again, resume::Again::PutOff) {
             fields[INFO] = json!(true);
             mv[PUT_OFF] = json!(true);
+        }
+        // its brief was refused: `stopped` tries it again at each look (S2747)
+        if matches!(again, resume::Again::Unstarted(_)) {
+            mv[UNSTARTED] = json!(true);
         }
         said(common, now, &fields, &mv)
     }

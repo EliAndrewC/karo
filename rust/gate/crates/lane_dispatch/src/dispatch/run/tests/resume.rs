@@ -293,8 +293,13 @@ fn a_re_brief_that_does_not_start_wakes_the_session_with_its_end() {
     assert_eq!(moves_named(&h.common, DISPATCHED).len(), 2);
     let w = woke(&h.common);
     assert_eq!(w.len(), 1);
-    assert!(w[0].contains("477 T16 ended - ") && w[0].contains("the runner's brief of it again did not start - refused: builder-brief: refused - the memory line"), "{}", w[0]);
-    // its report left where it was, for the session's brief
+    assert!(w[0].contains("477 T16 ended - ") && w[0].contains("the runner's brief of it again did not start, and it tries again at each look while the tree stands held - refused: builder-brief: refused - the memory line"), "{}", w[0]);
+    let ends = moves_named(&h.common, ENDED);
+    assert_eq!(
+        ends.last().unwrap()[karo_queue::handout::idle::stopped::UNSTARTED],
+        true
+    );
+    // its report left where it was, for the next brief
     assert!(h.report.is_file());
 }
 

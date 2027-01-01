@@ -22,6 +22,15 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
             ),
             1,
         ),
+        Stop::Rounds(found) => said(
+            String::new(),
+            format!(
+                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing would make tasks wait on each other, and none of them could start: {} - take one wait out of its task's waits-on in the clone, then make file-staged MSG=\"<subject>\" again\n",
+                short(head),
+                found.join("; "), STAGING = *STAGING
+            ),
+            1,
+        ),
         Stop::Coverage(found) => said(
             String::new(),
             format!(

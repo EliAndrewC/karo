@@ -1,5 +1,6 @@
 // A task its builder ended as waiting on another (`make builder-done WAITS=`): its tree is free, and while the wait stands on `staging`
-// alone, the coordinator's own tree without it, the task is not handed out again; once the other has landed it is.
+// alone, the coordinator's own tree without it, the task is not handed out again; once the other has landed it is. The other made to wait
+// on it in turn, by an edit in the coordinator's tree, is not filed (S2747).
 
 use karo_gate_core::ci::fixtures::{git, put};
 use karo_queue::builder_queue::Verdict;
@@ -7,7 +8,9 @@ use karo_text::builder_pool;
 
 use super::{World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 
+// SLOW: the real hand-in, filing and pick over a scratch repository, as each flow case is.
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
 #[test]
 fn a_waiting_task_s_tree_is_freed_and_the_task_offered_once_its_wait_is_met() {
     let w = World::new("flow-waits");
@@ -51,6 +54,20 @@ fn a_waiting_task_s_tree_is_freed_and_the_task_offered_once_its_wait_is_met() {
     assert!(!there.contains("waits-on"), "{there}");
     assert_eq!(w.changed(STAGING), [own]);
     assert_eq!(picked(), None);
+    // T02 made to wait on T01 in turn: neither could start, so it is not filed
+    let (c, tip) = (&w.coordinator, w.tip(STAGING));
+    let other = head
+        .replace("T01", "T02")
+        .replace("title:", "waits-on: F900.T01\ntitle:");
+    put(c, &format!("{SPEC}/tasks/F900.T02.md"), &other);
+    let home = w.home().to_string_lossy().into_owned();
+    let said = karo_gate_land_filing::file_staged::file_from_home(c, &home, "a wait", &[], None);
+    assert!(
+        said.stderr.contains("none of them could start"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(w.tip(STAGING), tip);
     // T02 lands
     w.file_tasks(&|tree| karo_gate_core::ci::fixtures::tick(tree, SPEC, &["T02"]));
     git(&w.root, &["update-ref", DEVELOP, STAGING]);

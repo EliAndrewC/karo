@@ -2,6 +2,7 @@
 // waited on added to its `waits-on`. Only a wait on a task is taken: a GM question, a lane batch or the session's own step is a hold,
 // `make pool-hold ON=`, the session's to set, since a builder can neither ask nor form one.
 
+use karo_records::features::lookup::{round, At};
 use karo_records::features::{task_file, task_view};
 use karo_text::names::STANDALONE;
 
@@ -45,6 +46,10 @@ pub fn written(
         let file = task_view::holding(&listed, t)
             .filter(|f| f.open)
             .ok_or_else(|| format!("{t} has no open file of its own on staging to write the wait in: say in your report what it waits on"))?;
+        // PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`
+        if let Some(way) = round(At::Rev(&p.clone, rev), &reference(p, key, t), &refs) {
+            return Err(format!("WAITS={}: {way}: none of them could start - take out the wait that no longer holds first, or say in your report which must come first", on.join(",")));
+        }
         // a show that fails reads as empty, which `with` refuses by the file's name
         let (_, shown) = crate::git(&p.clone, &["show", &format!("{rev}:{}", file.path)]);
         let old = String::from_utf8_lossy(&shown).into_owned();

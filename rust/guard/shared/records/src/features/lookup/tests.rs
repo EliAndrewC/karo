@@ -7,6 +7,7 @@ use karo_os::tempdir::TempDir;
 
 mod dead;
 mod e2e;
+mod round;
 
 const OPEN_SPEC: &str = "# A\n\n**Status**: Open\n";
 const DONE_SPEC: &str = "# A\n\n**Status**: Withdrawn\n";

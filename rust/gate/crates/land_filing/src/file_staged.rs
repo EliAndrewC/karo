@@ -83,6 +83,8 @@ enum Stop {
     Merge(Vec<String>),
     // What the filing would put on `staging`: a task id on a second task line, each said ([`super::taken_ids`]).
     Taken(Vec<String>),
+    // Tasks that the filing would make wait on each other, each round said ([`super::wait_rounds`]).
+    Rounds(Vec<String>),
     // The process reviewer notes or their ledger as the filing would put them on `staging`: each refusal of `check process-coverage`
     // ([`coverage`]).
     Coverage(Vec<String>),
@@ -100,6 +102,7 @@ impl Stop {
         match self {
             Self::Merge(v)
             | Self::Taken(v)
+            | Self::Rounds(v)
             | Self::Coverage(v)
             | Self::Register(v)
             | Self::Scale(v)
@@ -311,13 +314,17 @@ fn covered(
     Ok(Some(again))
 }
 
-// What stops the filing before its swap, `to` the commit `staging` would move to from `tip`: a task id on a second task line, a source
-// file past the line bar, or what the audit register refuses of it, each of which the landing would refuse too. Where none stands, what
+// What stops the filing before its swap, `to` the commit `staging` would move to from `tip`: a task id on a second task line, tasks that
+// wait on each other, a source file past the line bar, or what the audit register refuses of it, each of which the landing would refuse too. Where none stands, what
 // the register tells of older entries.
 fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Result<String, Stop>, String> {
     let taken = super::taken_ids::introduced(tree, tip, to)?;
     if !taken.is_empty() {
         return Ok(Err(Stop::Taken(taken)));
+    }
+    let rounds = super::wait_rounds::introduced(tree, tip, to)?;
+    if !rounds.is_empty() {
+        return Ok(Err(Stop::Rounds(rounds)));
     }
     // both only read the tree, so its new files are looked for once
     // PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought

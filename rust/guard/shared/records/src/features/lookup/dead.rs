@@ -85,16 +85,27 @@ pub fn waited_on(text: &str) -> Vec<String> {
         .collect()
 }
 
+// Where the open tasks of the tree `root` are read: `staging` where it can be read, else the tree itself.
+fn newest<'a>(root: &'a Path, staging: &'a str) -> At<'a> {
+    let staged = At::Rev(root, staging);
+    if staged.listed().is_ok() {
+        staged
+    } else {
+        At::Tree(root)
+    }
+}
+
+// The round that the waits `on` of the task `id`, about to be filed in the tree `root`, close ([`super::round`]).
+#[must_use]
+pub fn round_filed(root: &Path, id: &str, on: &[String]) -> Option<String> {
+    super::round(newest(root, &staging()), id, on)
+}
+
 // Every dead wait of the open task files, as `staging` holds them where it can be read, else the tree `root`.
 #[must_use]
 pub fn dead_waits(root: &Path) -> Vec<Dead> {
     let staging = staging();
-    let staged = At::Rev(root, &staging);
-    let at = if staged.listed().is_ok() {
-        staged
-    } else {
-        At::Tree(root)
-    };
+    let at = newest(root, &staging);
     let mut homes = vec![standalone_home()];
     let listed = at.listed().unwrap_or_default();
     homes.extend(listed.into_iter().filter(|f| f.folder == Folder::Open));

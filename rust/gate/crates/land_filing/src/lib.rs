@@ -10,7 +10,7 @@ mod tree_edit;
 #[cfg(test)]
 use karo_gate_land_base::testkit::{self as tests, held};
 use karo_gate_land_base::{
-    branches, common_dir, io, lay, must, scratch_tree, taken_ids, unfinished,
+    branches, common_dir, io, lay, must, scratch_tree, taken_ids, unfinished, wait_rounds,
 };
 use karo_gate_land_carry::{carry, take_main};
 

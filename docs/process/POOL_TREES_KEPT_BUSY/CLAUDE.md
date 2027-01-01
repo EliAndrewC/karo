@@ -15,7 +15,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   of the decision its `rule` names, whatever the tree's own task says. Read at each ranking; a package changed elsewhere holds nothing.
 - `paths_written_at_filing`: a filing with no `FILES=` has the paths its title and description name written as its `touches`, and its filer is told.
 - `unread_wait_refused`: a task line's `(waits: ...)` clause in no form the tools read is refused by `make task-add`, which prints the
-  forms and writes nothing, and by spec-lint.
+  forms and writes nothing, and by spec-lint. A wait that leads back to its own task, straight or through others, is refused by `make task-add`,
+  `make builder-done`, its `WAITS=` too, and `make file-staged`.
 - `day_held_at_filing`: a task that must wait for a day is filed with `NOT_BEFORE=<UTC time>`, which `make task-add` writes as its line's `(waits: <time>)`.
   A filing by hand whose title says `waits till`, `not before` or a coming date is asked for it; `NOT_BEFORE=no` where it waits for none.
 - `need_held_at_filing`: a filing by hand whose title, description or details say it is built on, needs or comes after a task still open, which
@@ -88,7 +89,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   repair's lock from before its brief to after its log line.
 - `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory
   has room and several at once, promotion's red repairs, stopped tasks (looked for at each pick; one whose brief's runner was killed waits out
-  no grace), then the run list, else the ranking, kept from pass to pass and made ahead of
+  no grace, one whose second brief was refused is tried again while its tree is held), then the run list, else the ranking, kept from pass to pass and made ahead of
   the place that takes it (S3377); what a hand-in closes, files or edits is taken off or ranked into it (S3403), and what a pick reads beside it is kept while its files stand(S3439), a moved branch having what moved alone read again (S3496) and a moved standalone task ranked in from its own file (S3523), the lines added to the logs alone sorted (S3538), no page that stood still read again (S3558) and git asked of what moved alone (S3579). A tree that comes free is picked for at once, before a pass's notices. Apart from the picks, once
   a minute, it says the landing and starts a session in each free research place, unfiled work first, then a reply to an issue. A brief refused for its task alone (closed, or refused whatever the time) stops no other start; any other refusal ends the pass.
 - `two_projects_one_scheduler`: where `other` of `.settings/project/projects.toml` names a project, the factory's runner starts the builders

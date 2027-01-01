@@ -2,7 +2,7 @@
 // still holds (`karo_queue::handout::idle::stopped`), or a killed runner's brief left one with none, a fresh builder takes the task on
 // there before any new pick, since the held tree stands empty meanwhile. It is looked for at each pick of a sweep ([`super::several`])
 // and not at its start alone: a sweep runs for minutes, and a brief runs on past `make lane-stop NOW=1`, so it may end only once the next
-// runner's sweep has begun. A run-list builder's stop is [`super::resume`]'s instead.
+// runner's sweep has begun. A run-list builder's stop is [`super::resume`]'s instead, and comes here where that brief was refused.
 //
 // The runner's brief of it is a run-list dispatch like any other, whose block names the handoff (`make builder-brief`'s GO ON
 // FROM IT line). So its next stop is `resume`'s to read, which counts the hold's earlier briefs too ([`BEFORE`]).

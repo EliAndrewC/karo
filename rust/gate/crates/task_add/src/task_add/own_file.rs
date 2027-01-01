@@ -889,13 +889,21 @@ fn filed(
     // a wait on nothing would hold the task for ever (S3306)
     let waits = karo_records::features::lookup::waited_on(&text);
     let dead: Vec<String> = waits
-        .into_iter()
+        .iter()
         .filter(|w| karo_records::features::lookup::nowhere(root, w))
+        .cloned()
         .collect();
     if !dead.is_empty() {
         return Err(refusal(&format!(
             "WAITS= names {}, which no task file of this repository holds, open or closed: the task could never start - name a task or feature filed here (another project's queue cannot be waited on)",
             dead.join(", ")
+        )));
+    }
+    // a task may name this one before it is filed (S2747)
+    // PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`
+    if let Some(way) = karo_records::features::lookup::round_filed(root, &id, &waits) {
+        return Err(refusal(&format!(
+            "WAITS=: {way}: none of them could start - leave out the wait here, or take the other out of its task's waits-on first"
         )));
     }
     if !said.section.is_empty() && super::lacks_red_exit(&said.text) {

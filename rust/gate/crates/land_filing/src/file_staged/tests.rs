@@ -673,6 +673,31 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
 }
 
+// SLOW: a filing over a real repository, as the other cases of this file are.
+// Would catch: tasks made to wait on each other by an edit in the clone filed onto `staging` (S2747).
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+#[test]
+fn a_filing_that_makes_two_tasks_wait_on_each_other_stops_with_staging_unmoved() {
+    let w = World::new("file-staged-round", UNSET);
+    let waits = |id: &str, on: &str| {
+        let text = format!("---\nid: {id}\ntitle: t\nwaits-on: {on}\n---\n");
+        put(
+            &w.root,
+            &format!("specs/open/standalone-tasks/{id}.md"),
+            &text,
+        );
+    };
+    waits("S1", "S2");
+    waits("S2", "S1");
+    let files = ["S1", "S2"].map(|id| format!("specs/open/standalone-tasks/{id}.md"));
+    let tip = w.rev(*STAGING);
+    let said = file(&w.root, "S1 and S2 filed", &files, None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    let named = "none of them could start: S1 waits on S2, which waits on S1";
+    assert!(said.stderr.contains(named), "{}", said.stderr);
+    assert_eq!(w.rev(*STAGING), tip);
+}
+
 // A filing that puts a task id on a second task line - here beside a hand-in that filed another task under the same id - stops with
 // `staging` unmoved, naming the id; a fix filed after it files. The hand-in's box has other words, since one the tip holds with the same
 // words is that filing again, and is skipped.

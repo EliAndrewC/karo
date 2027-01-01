@@ -22,7 +22,7 @@
 // The brief is made under the task's briefing lock, which a release, a hold and a stop of the task take too (`run_held::turn`),
 // and the tree and the hold are asked again once the lock is held. Past [`super::RESUMES`] such briefs a reviewer decides each
 // further one (`super::restart`), and the end wakes no one while it reads. A brief that starts no builder puts the report back
-// and says why in the end's waking line, and the session briefs the task by hand.
+// and says why in the end's waking line; the end is marked, and [`super::stopped`] tries the task again at each look.
 //
 // Which handoffs are named is a decision that no measurement backs: every `.md` of `karo-handoffs/` written since the task's last
 // dispatch and named for one of its ids (`T16-<agent id>.md`, as the context cap's exit names one, or `477-T16-build.md`, as a
@@ -84,7 +84,7 @@ impl Again {
             ),
             Self::Unstarted(why) => (
                 false,
-                format!("; the runner's brief of it again did not start - {why}"),
+                format!("; the runner's brief of it again did not start, and it tries again at each look while the tree stands held - {why}"),
             ),
             Self::Started(n, _) => (
                 true,

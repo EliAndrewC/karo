@@ -27,6 +27,26 @@ fn a_run_list_builder_put_off_by_designated_work_is_named_once_that_is_over() {
     assert_eq!(w.names().len(), 1);
 }
 
+// Would catch: a stopped task whose second brief was refused left in its held tree once the refusal is gone, as 532 T24 was on
+// 2026-12-29, or one briefed again for a refusal from before its last brief.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_run_list_builder_whose_second_brief_was_refused_is_named_until_it_is_briefed() {
+    let mut w = World::new("unstarted");
+    w.hold("b1", "T36", "2026-12-22T01:00:00Z");
+    let brief = |w: &World, utc: &str| w.line(json!({"event": "brief", "kind": "fix"}), "b1", utc);
+    brief(&w, "2026-12-22T01:00:00Z");
+    w.start("b1", "2026-12-22T01:00:05Z", "/a.log");
+    let lane = karo_text::names::lane_dir(w.common()).join(karo_text::names::LANE_LOG);
+    let was = std::fs::read_to_string(&lane).unwrap();
+    let end = json!({"utc": "2026-12-22T02:00:00Z", "event": "move", "move": "run-ended", "task": "491 T36", UNSTARTED: true});
+    std::fs::write(&lane, format!("{was}{end}\n")).unwrap();
+    assert_eq!(w.names().len(), 1);
+    brief(&w, "2026-12-22T03:00:00Z");
+    w.launch("b1", "2026-12-22T03:00:05Z", "/a.log");
+    assert!(w.names().is_empty());
+}
+
 const NOW: &str = "2026-12-22T03:58:00Z";
 
 fn secs(utc: &str) -> f64 {
