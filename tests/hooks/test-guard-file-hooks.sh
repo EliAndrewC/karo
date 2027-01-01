@@ -25,24 +25,30 @@ PASS=0; FAIL=0
 # GUARD_EDIT_OK: feature 399 - sections 1-7 run against this clone's own Makefile, so a live `make guard-edit` permit the
 # session holds (an hour) let the edit through and failed the suite on correct work (2026-10-19). Its clock is set past
 # any live permit; section 8, which tests permits, sets its own clock on each call.
-export KARO_PERMIT_NOW=$(( $(date +%s) + 7200 ))
+export KARO_PERMIT_NOW=$(( EPOCHSECONDS + 7200 ))
 
-ev() { jq -nc '{"session_id":"g","tool_name":$ARGS.positional[2],"tool_input":{"file_path":$ARGS.positional[0],"new_string":$ARGS.positional[1]}}' --args -- "$1" "$2" "${3:-Edit}"; }
-run() { ev "$1" "${2:-x}" "${3:-Edit}" | "$HOOK" pretool >/dev/null 2>"$HOOK_ERR"; echo $?; }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# The calls are spelled by the shell itself, where a start of jq for each was a third of the suite's programs (535 T39).
+# js <text>: J is the text as a JSON string; a control character other than a newline or a tab is in no case here
+js() { J=${1//\\/\\\\}; J=${J//\"/\\\"}; J=${J//$'\n'/\\n}; J=\"${J//$'\t'/\\t}\"; }
+# ev <file> <new string> [<tool>]: EV is the call
+ev() { local f n; js "$1"; f=$J; js "$2"; n=$J; EV="{\"session_id\":\"g\",\"tool_name\":\"${3:-Edit}\",\"tool_input\":{\"file_path\":$f,\"new_string\":$n}}"; }
+# run <file> [<new string>] [<tool>]: RC is the guard's answer to it
+run() { ev "$1" "${2:-x}" "${3:-Edit}"; "$HOOK" pretool <<<"$EV" >/dev/null 2>"$HOOK_ERR"; RC=$?; }
 
-check() { local rc; rc=$(run "$2" "${3:-x}" "${4:-Edit}")
+check() { local rc; run "$2" "${3:-x}" "${4:-Edit}"; rc=$RC
   if { [ "$1" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$1" = blocked ] && [ "$rc" -ne 0 ]; }; then
-    echo "  ok      $1: $(basename "$2")"; PASS=$((PASS+1))
+    echo "  ok      $1: ${2##*/}"; PASS=$((PASS+1))
   else echo "  FAIL    expected $1 for $2 (rc=$rc)"; FAIL=$((FAIL+1)); fi; }
 
 echo "1. IT FIRES on the files that ARE guards (FR-015)"
 # Asserts GUARD_EDIT_STATES_REASON.reason_stated.
 # Asserts GUARD_EDIT_STATES_REASON.files_held.
 check blocked "/w/Makefile"  # not this tree's: in a builder's it is asked at the hand-in (S2541)
+guard_named  # one real start of the launcher shows that the guard is wired in
 check blocked "$ROOT/scripts/hooks/gate-hooks.sh"
 check blocked "$ROOT/scripts/hooks/make-only-hooks.sh"
 check blocked "$ROOT/scripts/hooks/guard-file-hooks.sh"
-guard_named
 check blocked "$ROOT/.settings/switches.toml"
 
 echo
@@ -67,7 +73,7 @@ echo "5. A RECIPE COMMENT THAT WOULD RUN IS REFUSED (feature 212)"
 TAB=$(printf '\t')
 # Against a Makefile below the root: every Makefile is checked for hazards, and only the root one also takes no marker (section 8).
 hazard() { # label, expected, new_string (Edit)
-  local rc; rc=$(run "$ROOT/specs/open/features/001-x/Makefile" "$3" Edit)
+  local rc; run "$ROOT/specs/open/features/001-x/Makefile" "$3" Edit; rc=$RC
   if { [ "$2" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$2" = blocked ] && [ "$rc" -ne 0 ]; }; then
     echo "  ok      $1"; PASS=$((PASS+1))
   else echo "  FAIL    $1 (expected $2, rc=$rc)"; sed 's/^/          /' "$HOOK_ERR" | head -3; FAIL=$((FAIL+1)); fi
@@ -75,9 +81,9 @@ hazard() { # label, expected, new_string (Edit)
 hazard "the 207 shape: a backtick in a : \"...\" comment, WITH the marker" blocked "${TAB}: \"GUARD_EDIT_OK: feature 207 - \`make test-full\` is the gate's test phase\" ; \\"
 hazard "the same comment without backticks passes" ok "${TAB}: \"GUARD_EDIT_OK: feature 207 - make test-full is the gate's test phase\" ; \\"
 # the other shapes, refused and safe: a Rust test, `the_recipe_detector_fires_on_each_hazard_and_passes_each_safe_form`
-RC=$(ev "$ROOT/other/Makefile" "${TAB}: \"a \`backtick\` comment\"" Write | "$HOOK" pretool >/dev/null 2>&1; echo $?)
+run "$ROOT/other/Makefile" "${TAB}: \"a \`backtick\` comment\"" Write
 [ "$RC" -ne 0 ] && { echo "  ok      any Makefile, by Write too"; PASS=$((PASS+1)); } || { echo "  FAIL    a Write to another Makefile was not checked"; FAIL=$((FAIL+1)); }
-run "$ROOT/Makefile" "${TAB}: \"\`x\`\"" Edit >/dev/null
+run "$ROOT/Makefile" "${TAB}: \"\`x\`\"" Edit
 grep -q "There is no escape token" "$HOOK_ERR" && { echo "  ok      the refusal says there is no escape and how to write it"; PASS=$((PASS+1)); } || { echo "  FAIL    the refusal is unhelpful"; FAIL=$((FAIL+1)); }
 
 echo
@@ -86,7 +92,7 @@ echo "6. THE ROSTER OF ROLLED HAMLETS IS A GUARD (feature 217), with its own Rea
 # Asserts GUARD_EDIT_STATES_REASON.files_held.
 # Asserts GUARD_EDIT_STATES_REASON.told_on_read.
 ROSTER="$ROOT/tests/rolls.py"
-ctx=$(ev "$ROSTER" "" "Read" | "$HOOK" pretool 2>/dev/null)
+ev "$ROSTER" "" "Read"; ctx=$("$HOOK" pretool <<<"$EV" 2>/dev/null)
 if ! seen ctx -q "roll-audit" && seen ctx -q "docs/process/TEST_COST_EARNED/" && seen ctx -q "tests/soak/"; then
   echo "  ok      the Read of the roster names the doctrine and the exits, and no deleted command (feature 449 T225)"; PASS=$((PASS+1))
 else echo "  FAIL    the roster's Read-time context is missing the doctrine or the command: $ctx"; FAIL=$((FAIL+1)); fi
@@ -97,11 +103,11 @@ echo
 echo "7. A READ IS RECORDED ONLY WHEN IT WAS REMINDED"
 # Asserts GUARD_EDIT_STATES_REASON.told_on_read.
 rm -rf "$GUARD_LOG_ROOT"/*
-ctx=$(ev "$ROOT/map-data/settlement/hamletgen.py" "" "Read" | "$HOOK" pretool 2>/dev/null)
+ev "$ROOT/map-data/settlement/hamletgen.py" "" "Read"; ctx=$("$HOOK" pretool <<<"$EV" 2>/dev/null)
 n=$(grep -rl read-reminder "$GUARD_LOG_ROOT" 2>/dev/null | wc -l)
 if [ -z "$ctx" ] && [ "$n" -eq 0 ]; then echo "  ok      an ordinary Read says nothing and records nothing"; PASS=$((PASS+1))
 else echo "  FAIL    an ordinary Read said '$ctx' or recorded $n entries"; FAIL=$((FAIL+1)); fi
-ev "$ROOT/scripts/hooks/gate-hooks.sh" "" "Read" | "$HOOK" pretool >/dev/null 2>&1
+ev "$ROOT/scripts/hooks/gate-hooks.sh" "" "Read"; "$HOOK" pretool <<<"$EV" >/dev/null 2>&1
 n=$(grep -rl read-reminder "$GUARD_LOG_ROOT" 2>/dev/null | wc -l)
 if [ "$n" -eq 1 ]; then echo "  ok      a guard file's Read records its reminder"; PASS=$((PASS+1))
 else echo "  FAIL    a guard file's Read recorded $n entries, not 1"; FAIL=$((FAIL+1)); fi
@@ -113,9 +119,9 @@ echo "8. A GUARD FILE'S REASON OUTSIDE THE FILE: make guard-edit's permit (featu
 FIX=$(mktemp -d); git -C "$FIX" init -q; mkdir -p "$FIX/scripts/hooks"; : >"$FIX/Makefile"; : >"$FIX/scripts/hooks/x-hooks.sh"
 # the fixture stands for a project tree: under the temp directory a guard file's name is scratch, held only in one (451 T87)
 export CLONE_MAIN="$FIX"
-ev2() { jq -nc '{"session_id":"g","tool_name":"Edit","tool_input":{"file_path":$ARGS.positional[0],"old_string":$ARGS.positional[1],"new_string":$ARGS.positional[2]}}' --args -- "$1" "$2" "$3"; }
+ev2() { local f o n; js "$1"; f=$J; js "$2"; o=$J; js "$3"; n=$J; EV="{\"session_id\":\"g\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":$f,\"old_string\":$o,\"new_string\":$n}}"; }
 case8() { # label, expected, file, old_string, new_string [, clock]
-  local rc; rc=$(ev2 "$3" "$4" "$5" | KARO_PERMIT_NOW="${6:-}" "$HOOK" pretool >/dev/null 2>"$HOOK_ERR"; echo $?)
+  local rc; ev2 "$3" "$4" "$5"; KARO_PERMIT_NOW="${6:-}" "$HOOK" pretool <<<"$EV" >/dev/null 2>"$HOOK_ERR"; rc=$?
   if { [ "$2" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$2" = blocked ] && [ "$rc" -ne 0 ]; }; then echo "  ok      $1"; PASS=$((PASS+1))
   else echo "  FAIL    $1 (expected $2, rc=$rc)"; sed 's/^/          /' "$HOOK_ERR" | head -3; FAIL=$((FAIL+1)); fi; }
 T0=1000000000
@@ -128,10 +134,11 @@ echo
 echo "10. A GUARD FILE A SCRIPT CHANGED IS TOLD AFTER THE COMMAND (S1399): its path is built where no reading of the command follows it"
 # Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
 SCR=$(mktemp -d)
-bash_ev() { jq -nc '{"session_id":"g","tool_name":"Bash","tool_use_id":$ARGS.positional[0],"cwd":$ARGS.positional[1],"tool_input":{"command":$ARGS.positional[2]}}' --args -- "$1" "$FIX" "$2"; }
-# scripted <expected> <id> <command>: the call judged, run and judged again
-scripted() { local rc; bash_ev "$2" "$3" | "$HOOK" PreToolUse >/dev/null 2>&1; sleep 0.05; (cd "$FIX" && bash -c "$3")
-  bash_ev "$2" "$3" | "$HOOK" PostToolUse >/dev/null 2>"$HOOK_ERR"; rc=$?
+bash_ev() { local d c; js "$FIX"; d=$J; js "$2"; c=$J; EV="{\"session_id\":\"g\",\"tool_name\":\"Bash\",\"tool_use_id\":\"$1\",\"cwd\":$d,\"tool_input\":{\"command\":$c}}"; }
+# scripted <expected> <id> <command>: the call judged, run and judged again. No pause after the first: the guard takes a file put in place in the
+# same tick of the clock as its mark for the command's own, and its own asks of git keep the files of the case before out of that tick
+scripted() { local rc; bash_ev "$2" "$3"; "$HOOK" PreToolUse <<<"$EV" >/dev/null 2>&1; (cd "$FIX" && bash -c "$3")
+  "$HOOK" PostToolUse <<<"$EV" >/dev/null 2>"$HOOK_ERR"; rc=$?
   if { [ "$1" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$1" = blocked ] && [ "$rc" -eq 2 ]; }; then echo "  ok      $1: $3"; PASS=$((PASS+1))
   else echo "  FAIL    expected $1 for $3 (rc=$rc)"; FAIL=$((FAIL+1)); fi; }
 printf 'H=scripts/hooks/\necho "$1" >>"${H}y-hooks.sh"\n' >"$SCR/edit.sh"

@@ -108,3 +108,11 @@
   bar comes from its expected time (535 plan D7), and the setting `suite-bar-s` stays out.
 - **Rejected**: naming slow suites at promotion alone, with no builders' step: the GM decided on the builders' run.
 - **Reopens**: the GM's word, or 535 T08's weighing of what the lone runs add to a builder's wait.
+
+## The guard-file suite spells its calls itself and waits for no clock (2027-01-01, 535 T39, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T10, not enough because a case was left: it gave the suite `guard_named` after four cases, and left a start of `jq` for each call and six pauses. **The cause**: programs started where the shell can write the value, and a pause the guard does not need: it takes a file put in place in its mark's own tick for the command's.
+- **Taken**: `js` in `tests/hooks/test-guard-file-hooks.sh` writes a JSON string in bash; `guard_named` stands after the first case; no `sleep`. 27 starts of `jq`, 7 of `basename` and 3 of the launcher are gone, no check is out, and the suite is off `tests/hooks/slow-suites.txt`: 0.9 s where its bar is 1.21 s. The same pause is out of `tests/hooks/test-gm-tree-hooks.sh`, the one other suite that had it. every case: 2 found by a grep for a `sleep` before the judged command in `tests/hooks/test-*.sh`, 2 mended, 0 filed.
+- **Rejected**: `js` in `tests/hooks/seen.sh` for every suite: each suite's own work is its own task, and an edit of that file runs them all again.
+- **Measurements**: `measurements/2027-01-01/535-t39-guard-file/results.md`.
+- **Reopens**: the suite turns red by chance in `scripted`, or its least green run is above 1.2 s.

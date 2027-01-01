@@ -27,7 +27,6 @@ foreground-hooks 1.3 standing
 gate-hooks 2.2 standing
 gate-write-hooks 6.1 standing
 gm-tree-hooks 2.6 standing
-guard-file-hooks 1.5 past its bar by the counts of 535 T28, to be brought within it by F535.T39: 28 starts of the guard, each with a start of jq, and six sleeps of 0.05 s before a script that changes files
 guard-log 9.2 one start of the guard for each guard, since each case asks that the log on disk gets the entry of that guard (535 T12, T13)
 idle-tests-hooks 16.2 standing
 karo-gate.13 24.6 real launches, refreshes and builds beside each other; section 8a's reads of each compiled-in file are F535.T25's (535 T11)

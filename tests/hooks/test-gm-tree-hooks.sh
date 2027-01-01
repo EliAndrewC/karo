@@ -74,7 +74,7 @@ git -C "$GT" -c user.email=t@t -c user.name=t commit -qm base
 ev() { jq -nc '{"session_id":"t","cwd":"/tmp","tool_name":"Bash","tool_use_id":$ARGS.positional[0],"tool_input":{"command":$ARGS.positional[1]}}' --args -- "$1" "$2"; }
 scripted() { # scripted <id> <command>: judged, run and judged again; RC 9 where it was refused before it ran
   ev "$1" "$2" | GM_TREE_ROOT="$GT" "$HOOK" PreToolUse >/dev/null 2>&1 || { RC=9; return; }
-  sleep 0.05; (cd /tmp && bash -c "$2"); OUT=$(ev "$1" "$2" | GM_TREE_ROOT="$GT" "$HOOK" PostToolUse 2>&1); RC=$?
+  (cd /tmp && bash -c "$2"); OUT=$(ev "$1" "$2" | GM_TREE_ROOT="$GT" "$HOOK" PostToolUse 2>&1); RC=$?
 }
 printf 'echo x >"%s/a.md"\n' "$GT" >"$T/one.sh"
 printf 'for n in 1 2 3 4 5 6 7 8 9; do echo x >"%s/a-new-file-of-the-main-tree-$n.md"; done\n' "$GT" >"$T/many.sh"
