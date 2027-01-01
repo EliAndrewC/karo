@@ -19,6 +19,7 @@ no escape passes it".
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | S3324 | 271 | 17 | Sonnet, the start and the hand-in on Opus | 27.6 M | 1.4 | 101 | 4 | S3400, S3408, S3409, S3410 |
 | 2 | T01 | 216 | 6 | Sonnet | 12.9 M | 1.6 | 78 | 5 | F538.T22, S1066, F538.T23, F538.T24, S3486 |
+| 3 | T02 | 211 | 4 | Sonnet, Opus at the finish | 15.9 M | 1.7 | 27 | 3 | F538.T26 |
 
 S3324's figures: `specs/open/standalone-tasks/measurements/2026-12-31/S3324-uncovered/results.md`, its tokens from the plan's price. Its expected minutes are those of a
 piece of 206 lines in 3 crates, below, since none were worked out for its own 271 lines in 17.
@@ -33,6 +34,11 @@ laptop holds 25 W under load, without one it falls to 17 W. **The next trial sta
 
 **What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
 the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
+
+T02's figures: 14:27:25Z to 14:54:39Z on 2027-01-01, two builders (22.5 and 4.6 minutes); the first ended at its context cap. About 12 coverage runs where one was expected, and
+98 thousand tokens written where 7,400 were. The three faults, all to be put on the page by F538.T26: `make builder-checks` refused 22 tests that named no rule (two red runs);
+the old list's line numbers were far out of date, so a first coverage run was needed; a closure never called left its line listed, and the first builder looked for it elsewhere.
+How much of the extra runs and tokens each of these took was not split.
 
 ## What a piece should take
 
