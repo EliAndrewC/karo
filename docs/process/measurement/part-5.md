@@ -37,3 +37,20 @@ the other reports: the categories, the pool's holds, the ticks, the `SINCE=last`
 them again, for the `measure spec` commands.
 `rust/gate/crates/core/src/measure/tool_inventory.rs` lists the project's tools from the code (guards, checks, targets, steps), for
 `make tool-yield` and `make fix-yield`.
+
+**Added after the list above was split** (each a target's line, with its module where it has one of its own):
+
+- `make process-review`: the daily review's page of where the time went; `make process-review-answered` takes an agent's answers into it, and
+  `make process-review-report` lists the last runs.
+- `make changes-short`: how many changes to the process fell short of their figures, then each.
+- `make start-load`: what loads into each main session, part by part in bytes.
+- `make step-times`: each step's logged times beside its estimate and its own past.
+- `make fixed-compile`: how long one fixed compile takes in each of two spans of hours.
+- `make overload`: how long work waits for the processor, disk and memory, and who uses them.
+- `make usage-report`: what each type of agent used of the week; its words and layout are read by
+  `rust/gate/crates/measure_usage/src/measure/template.rs`.
+- `make words-said`: what was said of a pattern in the transcripts (`rust/gate/crates/measure_session/src/measure/words_said.rs`).
+- `make reviewer-step`: whether a step of a reviewer's prompt is taken, out or cannot tell
+  (`rust/gate/crates/trials/src/measure/reviewer_step.rs`).
+- `make expected-suites`: what each guard suite should take beside its least green time.
+- `make suite-lines`: where a guard suite's seconds go, line by line.

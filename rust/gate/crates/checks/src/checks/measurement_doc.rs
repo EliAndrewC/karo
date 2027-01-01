@@ -107,6 +107,10 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("plan speed-aims"),
     // the trial of asking a builder whether the rules at the functions it altered still hold
     Entry::Subcommand("plan cited-rules"),
+    // what each guard suite should take beside its least green time
+    Entry::Name("expected-suites"),
+    // where a guard suite's seconds go
+    Entry::Name("suite-lines"),
     // a gate tool's total instructions at a commit
     Entry::Script("scripts/gates/callgrind.sh"),
 ];
@@ -145,6 +149,9 @@ fn parse(text: &str) -> Make {
             }
         } else if let (Some(t), true) = (&at, line.starts_with('\t')) {
             make.recipes.push((t.clone(), line.to_owned()));
+        } else if line.starts_with('_') && line.contains(':') {
+            // A helper's rule (`_doc-checks:`) is no target of these sets, and its recipe is not the one of the target above it.
+            at = None;
         }
     }
     make
