@@ -590,6 +590,9 @@ fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
+    if crate::testkit::ran_alone() {
+        return;
+    }
     let (_dir, clone) = world("run-ticked-reads", "");
     answered(&clone);
     let git = |args: &[&str]| crate::testkit::git(&clone, args);

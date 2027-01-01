@@ -46,6 +46,26 @@ pub fn branch_asks<T>(read: impl FnOnce() -> T) -> (T, Vec<String>) {
     (out, asks)
 }
 
+// Whether the calling test was run again alone, in a child process, which passed: the caller then returns. False in that child, which
+// does the test's work. For a test that counts what git is asked: the process keeps what it read of the last few commits, which the
+// tests beside it push out between two of its reads, so that git is asked again.
+//
+// # Panics
+//
+// Where the child fails, or runs no test.
+#[cfg(test)]
+pub(crate) fn ran_alone() -> bool {
+    const ALONE: &str = "KARO_TEST_RAN_ALONE";
+    if std::env::var_os(ALONE).is_some() {
+        return false;
+    }
+    // libtest names a test's thread with the test's path
+    let name = std::thread::current().name().unwrap_or_default().to_owned();
+    let (passed, said) = karo_os::testkit::passes_in_time(&name, ALONE, 120);
+    assert!(passed && said.contains("1 passed"), "{said}");
+    true
+}
+
 // The project of the tree `root` asks the shell script `script` what it has wait.
 pub(crate) fn parks(root: &std::path::Path, script: &str) {
     let list = root.join(karo_project::listed::file(karo_project::listed::TASKS));

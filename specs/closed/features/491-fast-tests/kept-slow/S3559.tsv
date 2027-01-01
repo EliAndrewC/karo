@@ -1,0 +1,3 @@
+# S3559: this task's test kept at 10 ms or more. Milliseconds: builder-checks' own reading, two readings of 2027-01-01, at loads 2.5 and 3.6; none was read before the change
+test	crate	least ms before	median ms before	least ms after	median ms after	programs started before	after	why it is kept over 10 ms
+builder_queue::policy::tests::run::a_run_list_s_ticked_names_start_no_git_of_their_own	rust/guard/shared/queue	not read	not read	25	26	not read	the test binary	it starts itself once: its count of git reads is only true in a process that no other test shares (S3559)

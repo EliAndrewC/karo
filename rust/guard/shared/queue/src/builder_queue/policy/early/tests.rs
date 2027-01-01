@@ -82,6 +82,9 @@ fn several_named_tasks_hold_it_till_the_last_lands() {
 // Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn many_held_tasks_ask_git_no_more_than_a_few() {
+    if crate::testkit::ran_alone() {
+        return;
+    }
     let clone = karo_os::testkit::clone_at("early-asks");
     let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
     let home = clone.join("specs/open/standalone-tasks");
