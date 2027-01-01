@@ -804,6 +804,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
       "name": "specs/closed/standalone-tasks"
     },
     {
