@@ -167,6 +167,10 @@
     },
     {
       "file": "rust/gate/crates/step_times/src/steps/page.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/page.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {
@@ -362,6 +366,14 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S3486"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "S3550"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T03"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -594,6 +606,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "S3442"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "S3550"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -2628,6 +2644,54 @@
       "name": "S3420"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/count.py",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/read-by-another.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/read-by-another.md",
+      "name": "rust/guard/session/src/guards/agent_model_hooks.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/read-by-another.md",
+      "name": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/read-by-another.md",
+      "name": "rust/guard/src/lib.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/read-by-another.md",
+      "name": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/read-by-another.md",
+      "name": "S3550"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/read-by-another.md",
+      "name": "532 T77"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/results.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/results.md",
+      "name": "S3446"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/results.md",
+      "name": "S3550"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3550-guard-estimates/results.md",
+      "name": "532 T77"
+    },
+    {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",
       "name": ".settings/process-review.json"
     },
@@ -3112,6 +3176,10 @@
     {
       "file": "rust/gate/crates/step_times/src/steps/flags.rs",
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/page.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
     },
     {
       "file": "rust/gate/crates/step_times/src/steps/page.rs",

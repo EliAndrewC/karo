@@ -153,6 +153,30 @@ fn the_steps_with_no_estimate_come_with_the_most_time_first() {
     assert_eq!(of, ["b:knead", "c:knead", "a:knead"]);
 }
 
+// Asserts PROCESS_REVIEWED_DAILY.expected_time_blind.
+// Would catch a guard of little time that is never asked for, one asked for once an event, and one with an estimate asked for again.
+#[test]
+fn every_guard_with_no_estimate_is_asked_for_first_and_once() {
+    let mut w = World::unsampled("steps-guards");
+    w.runs(DAY - 1, 1, 500.0, &json!({"make": "a"}));
+    w.write();
+    w.put(
+        "tree/conf/guesses.json",
+        r#"[{"step": "hook:gate-hooks", "size": "under 0.1 s", "per": "a call"}]"#,
+    );
+    let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(begins(DAY - 1));
+    let all = [("bell-hooks", 0.001), ("gate-hooks", 0.001)];
+    for event in ["PreToolUse", "PostToolUse"] {
+        karo_os::guard_times::add(&w.at("hooks"), event, &all, at);
+    }
+    let said = w.asked(&["TEXT=1"], &no_git).stdout;
+    let of: Vec<_> = said
+        .lines()
+        .filter_map(|l| l.strip_prefix("UNESTIMATED "))
+        .collect();
+    assert_eq!(of, ["hook:bell-hooks", "a:knead"]);
+}
+
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch a table that adds the time somebody waited to the time nobody did, and one that fails with git.
 #[test]

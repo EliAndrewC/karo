@@ -119,3 +119,12 @@
 - **Rejected**: a power for each step. Only five steps have large runs enough to measure one, and a step fitted to its own times could never be found slow.
 - **Measurements**: `measurements/2027-01-01/f537-t30-side-by-side/results.md`: slow runs of `promotion:rust-changed` 0 to 11 in seven days; two tails are new.
 - **Reopens**: a large run is flagged that by hand took what so many crates or suites should; or a thing is counted whose work goes one after another.
+
+## Every guard that runs and has no expected time is asked of first (2027-01-01, S3550, `expected_time_blind`)
+
+- **Weighed**: a further attempt after F537.T03, not enough because a case was left: 27 of 47 live guards had no `hook:` row. **The cause**: a step was asked for only by its share of the time or its runs a day, and a guard's rows are split by event.
+- **Taken**: `make step-times` names each such guard once, as `hook:<guard>`, before the other steps. They are few, and the watchdog judges by them.
+- **Rejected**: lowering the `unestimated` figures: it would ask for every step that runs, and moves the figure for all steps.
+- **Rejected**: estimates written by this task's builder: it had seen times.
+- **Measurements**: `measurements/2027-01-01/s3550-guard-estimates/results.md`.
+- **Reopens**: a guard still without a row a week after it first ran.

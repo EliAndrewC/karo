@@ -198,8 +198,17 @@ fn holder(tasks: &str, step: &str) -> Option<String> {
     })
 }
 
-// The steps without an estimate that hold most of the time of the last days or run often, those with the most time first.
-fn unestimated(steps: &Steps) -> Vec<&String> {
+// The guard that a step `hook:<guard>` or `hook:<guard>:<event>` is of, by the name its estimate goes by; none for a step of a whole event or of no hook.
+fn guard_of(steps: &Steps, step: &str) -> Option<String> {
+    let guard = step.strip_prefix("hook:")?.split(':').next()?;
+    let whole = steps.set.hooks.whole.iter().any(|e| e == guard);
+    (!whole).then(|| format!("hook:{guard}"))
+}
+
+// The steps that an estimate is asked for: first every guard that still runs and has none, whatever its time, since the watchdog holds one without
+// to a flat figure; then those that hold most of the time of the last days or run often. Each with the most time first.
+// PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind
+fn unestimated(steps: &Steps) -> Vec<String> {
     let u = &steps.set.unestimated;
     let of = steps
         .rows
@@ -217,17 +226,22 @@ fn unestimated(steps: &Steps) -> Vec<&String> {
         .collect();
     of.sort_by(|a, b| b.1.total_cmp(&a.1));
     let whole: f64 = of.iter().map(|(_, s, _)| s).sum();
-    let (mut had, mut out) = (0.0, Vec::new());
+    let (mut had, mut guards, mut out) = (0.0, Vec::new(), Vec::new());
     let days = usize::try_from(u.days).unwrap_or(1);
     for (step, secs, runs) in of {
-        if (had < u.share * whole || runs >= u.runs_a_day * days)
+        if let Some(guard) = guard_of(steps, step) {
+            if !steps.estimates.contains_key(&guard) && !guards.contains(&guard) {
+                guards.push(guard);
+            }
+        } else if (had < u.share * whole || runs >= u.runs_a_day * days)
             && !steps.estimates.contains_key(step)
         {
-            out.push(step);
+            out.push(step.clone());
         }
         had += secs;
     }
-    out
+    guards.append(&mut out);
+    guards
 }
 
 // The seconds that all steps took on the last day, each second once.
