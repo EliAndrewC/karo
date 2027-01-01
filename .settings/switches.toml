@@ -52,10 +52,10 @@ who = "Eli Courtwright"
 utc = "2026-12-28T19:23:02Z"
 
 [builders]
-state = "6"
-why = "the GM, 2026-12-29: why not six, the designated work costs the same now or later"
+state = "8"
+why = "owed #974: the GM, 2026-12-31: a trial of 8 builders; compiler-places look of #960 read (kept at 10), memguard ended nothing since 06:09:54Z; no ice pack needed, the look reads both sides at one cpu_limit_w"
 who = "Eli Courtwright"
-utc = "2026-12-29T15:04:33Z"
+utc = "2027-01-01T08:31:28Z"
 
 [sonnet-builder-effort]
 state = "low"
