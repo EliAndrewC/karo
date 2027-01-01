@@ -3,6 +3,7 @@
    promotion-report.html.jinja. What there is beside or in place of those:
      of (window, batch, practice), name, notes      kinds: the rows' kind is a stage, or bare; ran: the same rows of how long each stage ran, with no told; reached: whether main holds them
      off: count, sum, of those over that did not reach main
+     practices, of a window: of each practice run that ended in it name, and page and text, or unread
      redone: count, secs, red, red_secs, unknown, unknown_secs, edited, edited_secs (run before on another content), each (kind, name, count, secs, red)
      told, more: reached, stages, lacks (stages, content, steps, trees)
        stages: name, ran, from, to, secs, held, steps, beside (name, secs), after (kind, name), and failed, waits, again, unknown, edited (each count, secs)
@@ -24,8 +25,9 @@
 <h1>How long {% if of == "window" %}each validation took, {{ from|date }} to {{ to|date }}{% elif of == "batch" %}the validation {{ name }} took{% else %}validation took in the practice run {{ name }}{% endif %}</h1>
 <p>A validation is the full check of the finished work on <code>develop</code>, after which <code>main</code> is moved to it. All times of day are UTC.
 {% if of == "practice" %}In a practice run its steps are run and timed, and <code>main</code> is not moved. Each leg below is one time through the steps, from the start of its first to the end of its last.
-{% elif of == "window" %}{{ count }} begun in this time moved <code>main</code>, {{ sum|clock }} added up; each time runs from the moment the work was taken to the moment <code>main</code> held it.
+{% elif of == "window" %}{{ count }} over in this time moved <code>main</code>, {{ sum|clock }} added up; each time runs from the moment the work was taken to the moment <code>main</code> held it.
 {% if off.count %}<br>{{ off.count }} more ended without reaching <code>main</code>, {{ off.sum|clock }} added up. They are ranked in tables of their own, each from its start to the moment it was given up.{% endif %}{% endif %}
+{% for r in practices %}<br>{% if r.unread %}The practice run <code>{{ r.name }}</code> could not be read: {{ r.unread }}.{% else %}A practice run ended in this time, in no figure here: <a href="{{ r.page }}.html">{{ r.name }}</a>.{% endif %}{% endfor %}
 {% if open %}<br>Begun in this time and not over by its end, so in no figure: {% for o in open %}<code>{{ o.id }}</code>{{ "." if loop.last else ", " }}{% endfor %}{% endif %}</p>
 {% if notes %}<p>What whoever made the run says of it:</p><ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
 {% for k in kinds %}

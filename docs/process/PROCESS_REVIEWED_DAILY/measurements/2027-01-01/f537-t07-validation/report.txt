@@ -1,0 +1,429 @@
+Validations 2026-12-31T00:00:00Z to 2027-01-01T12:00:00Z: 0 moved main, 0.0 s in all; 0 ended without reaching it, 0.0 s; practice runs: 2026-12-31
+
+STAGES. forming: the batch made ready; fixes: the cheap automatic ones; tools: building ours; coverage: every crate's tests with it; suites: of guards and scripts; others: all other checks; repair: with the wait for it; again: the checks after a repair; bare: no step logged
+
+STANDS OUT
+done again on the same content: 0 steps, 0.0 s added up, 0 of them (0.0 s) after a red; content not logged of 0 more, 0.0 s
+crates compiled again of the same code: 0 that the same tree had made before (needless), 0.0 s; 0 that another tree had made before (needless), 0.0 s; 0 whose library had changed (needed), 0.0 s
+
+
+0 suites, test programs and compiles had a run 3 times their own middle or more: name | longest | middle | such runs of all
+
+
+STEP BY STEP. held: the time put down to the stage that ended last of those running, which adds up to the whole; ran: its steps wherever they ran. The steps of a part add up to it: those of 30 s and more and those that failed stand here, the rest as one sum. together: steps that ran at the same time, by the clock, then the 6 longest of them. UNCOVERED: no step covers it, told from 10 s on
+
+A PRACTICE RUN OF THIS TIME, main not moved by it, its own text whole
+Practice run 2026-12-31, main not moved
+leg 1: 1 h 39 min from start to finish; held up longest by fixes 54 min 13 s, lint 26 min 42 s, tools 10 min 58 s
+leg 2: 41 min 54 s from start to finish; held up longest by lint 17 min 10 s, fixes 10 min 33 s, suites 7 min 50 s
+leg 3: 34 min 51 s from start to finish; held up longest by suites 12 min 52 s, lint 12 min 2 s, bare 5 min 51 s
+
+note: It ran in two places at once: make static refuses a clone, so it ran in the pool tree b3 on the same code while the clone went on with the other steps. No leg's time from start to finish is therefore that of a validation, where one tree does it all.
+note: The clone's own try at the static checks, whose lint a clone refuses, is left out: 45, 13 and 26 seconds.
+note: The lint fixer's call over 52 crates was stopped by hand after 45 minutes, with 10 of them judged.
+note: Other builders were at work: 9 to 45 programs wanted a processor at once, and the machine has 22.
+note: Its compiles ran in a clone, which is not handed the shared build as a tree of the real repository is, so a real validation may not repeat those told as needless.
+STAGES. forming: the batch made ready; fixes: the cheap automatic ones; tools: building ours; coverage: every crate's tests with it; suites: of guards and scripts; others: all other checks; repair: with the wait for it; again: the checks after a repair; bare: no step logged
+
+STANDS OUT
+done again on the same content: 251 steps, 1 h 39 min added up, 63 of them (20 min 1 s) after a red; most: suite karo-gate.sh.6 1x 5 min 10 s, suite karo-gate.sh.5 1x 4 min 31 s, suite sync-with-main.sh 1x 3 min 59 s, suite parts.sh.3 1x 3 min 40 s, cover-run rust/gate/crates/lane_flow 1x 3 min 24 s, suite karo-gate.sh.13 1x 2 min 39 s; content not logged of 0 more, 0.0 s
+done again after an edit: 260 steps, 1 h 54 min added up; content is named for the whole tree, so which of them the edit did not touch, done for nothing, cannot be told
+crates compiled again of the same code: 8 that the same tree had made before (needless), 10.5 s; 37 that another tree had made before (needless), 22 min 50 s; 57 whose library had changed (needed), 2 min 2 s
+
+counted against what any tree had compiled in the two days before the run and in it
+
+1 suites, test programs and compiles had a run 3 times their own middle or more: name | longest | middle | such runs of all
+suite measure-hooks.sh | 30.4 s at 08:00:17 | 9.4 s | 1 of 3
+
+
+STEP BY STEP. held: the time put down to the stage that ended last of those running, which adds up to the whole; ran: its steps wherever they ran. The steps of a part add up to it: those of 30 s and more and those that failed stand here, the rest as one sum. together: steps that ran at the same time, by the clock, then the 6 longest of them. UNCOVERED: no step covers it, told from 10 s on
+
+leg 1: 1 h 39 min from 2026-12-31T06:26:02Z
+stage | held | began | ran | red steps | waits to compile, added up | again on the same content (after an edit) | beside it
+fixes | 54 min 13 s | 06:29:43 | 54 min 13 s | 17 of 214 | 1.5 s | 0, 0.0 s (5, 5 min 24 s) | 
+tools | 10 min 58 s | 06:26:02 | 11 min 37 s | 0 of 14 | 2 min 32 s | 0, 0.0 s (1, 4.0 s) | others 6 min 32 s, suites 2 min 4 s, coverage 39.5 s, lint 39.5 s
+lint | 26 min 42 s | 07:38:03 | 26 min 58 s | 49 of 63 | 4 min 14 s | 0, 0.0 s | coverage 8 min 50 s, suites 5 min 13 s, others 1 min 34 s, tools 39.5 s, push 6.6 s
+coverage | 0.1 s | 07:38:03 | 8 min 50 s | 1 of 89 | 0.0 s | 0, 0.0 s | lint 8 min 50 s, suites 5 min 13 s, others 1 min 28 s, tools 39.5 s, push 6.6 s
+suites | 3 min 41 s | 07:33:13 | 10 min 4 s | 2 of 100 | 9 min 35 s | 0, 0.0 s | lint 5 min 13 s, coverage 5 min 13 s, tools 2 min 4 s, others 1 min 22 s
+others | 20.4 s | 07:25:48 | 7 min 46 s | 4 of 236 | 0.0 s | 0, 0.0 s | tools 6 min 32 s, lint 1 min 34 s, coverage 1 min 28 s, suites 1 min 22 s
+push | 16.8 s | 07:32:00 | 23.8 s | 6 of 13 | 9.4 s | 4, 6.0 s | coverage 6.6 s, lint 6.6 s
+bare | 2 min 50 s
+not in the logs: forming, tests, repair, again
+in 2 trees, so start to finish is not that of a validation: /ext/builds/scratch/534-t04-run/534-t04-tree, /karo/.worktrees/b3
+1 h 39 min check gate RED
+  3 min 37 s tool-build karo-gate-rest
+  12.2 s UNCOVERED
+  2 min 57 s together 1 lint-fix, 5 slot-small 1 FAILED
+    2 min 57 s lint-fix rust/gate/crates/checks FAILED
+    1 more
+  22.2 s together 1 lint-fix, 5 slot-small 1 FAILED
+    22.2 s lint-fix rust/gate/crates/cohort FAILED
+    1 more
+  1 min 1 s together 1 lint-fix, 7 slot-small 1 FAILED
+    1 min 1 s lint-fix rust/gate/crates/core FAILED
+    1 more
+  3 min 5 s together 1 lint-fix, 9 slot-small 1 FAILED
+    3 min 5 s lint-fix rust/gate/crates/land_carry FAILED
+    1 more
+  1 min 33 s together 1 lint-fix, 5 slot-small 1 FAILED
+    1 min 33 s lint-fix rust/gate/crates/land_filing FAILED
+    1 more
+  1 min 49 s UNCOVERED
+  18 min 56 s together 1 lint-joined, 72 slot-tell 1 FAILED
+    18 min 56 s lint-joined FAILED
+    1 more
+  9 min 29 s together 1 lint-joined, 37 slot-tell 1 FAILED
+    9 min 29 s lint-joined FAILED
+    1 more
+  1 min 6 s together 1 lint-fix, 1 slot-tell, 3 slot-small 1 FAILED
+    1 min 6 s lint-fix rust/gate/crates/checks FAILED
+    2 more
+  24.3 s together 1 lint-fix, 1 slot-tell, 3 slot-small 1 FAILED
+    24.3 s lint-fix rust/gate/crates/cohort FAILED
+    2 more
+  28.8 s together 1 lint-fix, 1 slot-tell, 4 slot-small 1 FAILED
+    28.8 s lint-fix rust/gate/crates/core FAILED
+    2 more
+  2 min 22 s together 1 lint-fix, 1 slot-tell, 7 slot-small 1 FAILED
+    2 min 22 s lint-fix rust/gate/crates/land_carry FAILED
+    2 more
+  1 min 3 s together 1 lint-fix, 1 slot-tell, 3 slot-small 1 FAILED
+    1 min 3 s lint-fix rust/gate/crates/land_filing FAILED
+    2 more
+  1 min 30 s together 1 lint-fix, 1 slot-tell, 3 slot-small 1 FAILED
+    1 min 30 s lint-fix rust/gate/crates/land_hand_in FAILED
+    2 more
+  1 min 11 s together 1 lint-fix, 1 slot-tell, 4 slot-small 1 FAILED
+    1 min 11 s lint-fix rust/gate/crates/land_run FAILED
+    2 more
+  2 min 44 s together 1 lint-fix, 1 slot-tell, 4 slot-small 1 FAILED
+    2 min 44 s lint-fix rust/gate/crates/lane FAILED
+    2 more
+  1 min 7 s together 1 lint-fix, 1 slot-tell, 4 slot-small 1 FAILED
+    1 min 7 s lint-fix rust/gate/crates/lane_base FAILED
+    2 more
+  2 min 16 s together 1 lint-fix, 1 slot-tell, 4 slot-small, 1 slot-wait 1 FAILED
+    2 min 16 s lint-fix rust/gate/crates/lane_batch FAILED
+    3 more
+  1 min 7 s UNCOVERED
+  1 min 18 s UNCOVERED
+  1 min 42 s slot-wait
+  3 min 15 s tool-build karo-gate-measure
+  44.0 s slot-wait
+  8.0 s quick FAILED
+  2.5 s together 2 script 2 FAILED
+    2.5 s script push-checks FAILED
+    0.3 s script push gate plan-gate FAILED
+  0.4 s together 2 script 1 FAILED
+    0.4 s script gated-check FAILED
+    1 more
+  54.6 s UNCOVERED
+  46.5 s UNCOVERED
+  1 min 24 s tool-build karo-gate
+  11 min 23 s together 93 suite, 4 guard-cases, 4 slot-wait, 16 static, 1 tool-build, 4 shared-began, 4 shared-back, 4 times-back, 5 kept-read, 88 format, 13 lint, 13 slot-tell, 1 cover-build, 2 times-kept, 13 slot-small, 4 script, 88 cover-run 21 FAILED
+    8 min 30 s 13 lint 13 FAILED
+      1 min 56 s lint rust/gate/crates/checks FAILED
+      2.8 s lint rust/gate/crates/cohort FAILED
+      3.9 s lint rust/gate/crates/core FAILED
+      1 min 6 s lint rust/gate/crates/land_carry FAILED
+      44.7 s lint rust/gate/crates/land_filing FAILED
+      14.1 s lint rust/gate/crates/land_hand_in FAILED
+      7 more
+    7 min 48 s together 93 suite 2 FAILED
+      45.4 s suite make-only-hooks.sh FAILED
+      6.6 s suite guard-file-hooks.sh FAILED
+      5 min 29 s suite repo-safety-hooks.sh
+      2 min 27 s suite house-style-hooks.sh
+      2 min 9 s suite shell-check-hooks.sh
+      2 min 0 s suite karo-gate.sh.5
+      2 min 0 s suite source-block-hooks.sh
+      1 min 39 s suite karo-gate.sh.6
+      85 more
+    3 min 4 s together 88 cover-run 1 FAILED
+      11.4 s cover-run rust/gate/crates/lane_watch FAILED
+      2 min 28 s cover-run rust/gate/crates/lane_flow
+      1 min 20 s cover-run rust/gate/crates/lane_snapshot
+      47.1 s cover-run rust/gate/crates/task_tree
+      37.9 s cover-run rust/gate/crates/task_add
+      30.1 s cover-run rust/gate/crates/land_filing
+      82 more
+    54.9 s together 16 static 2 FAILED
+      20.2 s static check tree-scans FAILED
+      8.0 s static check file-scale FAILED
+      54.8 s static guard deps --check
+      13 more
+    5.2 s 4 script 3 FAILED
+      4.3 s together 3 script 2 FAILED
+        4.1 s script push-checks FAILED
+        0.7 s script push gate plan-gate FAILED
+        1 more
+      0.9 s script gated-check FAILED
+    5 min 40 s together 4 guard-cases
+      5 min 29 s guard-cases karo_guard
+      2 min 27 s guard-cases karo_guard
+      2 min 8 s guard-cases karo_guard
+      2 min 0 s guard-cases karo_guard
+    5 min 29 s together 4 slot-wait
+      5 min 29 s slot-wait
+      2 min 7 s slot-wait
+      1 min 59 s slot-wait
+      1 more
+    4 min 56 s cover-build 113 compiled
+    1 min 9 s 88 format
+      28 more
+    39.5 s tool-build karo-guard
+    7 more
+  47.1 s together 1 lint, 1 slot-tell, 1 slot-small 1 FAILED
+    47.1 s lint rust/gate/crates/lane_watch FAILED
+    2 more
+  1 min 20 s together 1 slot-tell, 1 lint, 1 slot-small, 1 slot-wait 1 FAILED
+    1 min 20 s lint rust/gate/crates/measure FAILED
+    36.3 s slot-wait
+    2 more
+  1 min 16 s together 1 slot-tell, 1 lint, 1 slot-small, 1 slot-wait 1 FAILED
+    1 min 16 s lint rust/gate/crates/measure_usage FAILED
+    45.6 s slot-wait
+    2 more
+  53.5 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    53.5 s lint rust/gate/crates/plan FAILED
+    2 more
+  1 min 17 s together 1 lint, 1 slot-tell, 1 slot-small, 1 slot-wait 1 FAILED
+    1 min 17 s lint rust/gate/crates/process_checks FAILED
+    34.7 s slot-wait
+    2 more
+  44.4 s together 1 lint, 1 slot-tell, 1 slot-small, 1 slot-wait 1 FAILED
+    44.4 s lint rust/gate/crates/task_brief FAILED
+    3 more
+  40.6 s together 1 lint, 1 slot-tell, 1 slot-small, 1 slot-wait 1 FAILED
+    40.6 s lint rust/gate/crates/task_tick FAILED
+    3 more
+  41.9 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    41.9 s lint rust/gate/crates/task_tree FAILED
+    2 more
+  46.2 s together 1 lint, 1 slot-tell, 1 slot-small 1 FAILED
+    46.2 s lint rust/guard/command_rules FAILED
+    2 more
+  32.9 s together 1 slot-tell, 1 lint, 1 slot-small, 1 slot-wait 1 FAILED
+    32.9 s lint rust/guard/shared/check_rounds FAILED
+    3 more
+  49.6 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    49.6 s lint rust/guard/shared/lane FAILED
+    2 more
+  56.1 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    56.1 s lint rust/guard/shared/queue FAILED
+    2 more
+  1 min 19 s together 1 lint, 1 slot-tell, 1 slot-small, 1 slot-wait 1 FAILED
+    1 min 19 s lint rust/guard/tree_rules FAILED
+    58.3 s slot-wait
+    2 more
+  32.4 s together 1 lint, 2 slot-tell, 2 slot-small, 1 slot-wait
+    32.4 s lint rust/guard/upkeep 1 compiled
+    3 more
+  6 min 29 s 56 more
+
+leg 2: 41 min 54 s from 2026-12-31T07:43:29Z
+stage | held | began | ran | red steps | waits to compile, added up | again on the same content (after an edit) | beside it
+fixes | 10 min 33 s | 07:43:29 | 10 min 33 s | 6 of 44 | 1 min 53 s | 0, 0.0 s (5, 7 min 12 s) | 
+tools | 2.9 s | 07:54:02 | 19.3 s | 1 of 4 | 0.0 s | 1, 16.4 s (3, 3.1 s) | others 16.8 s, coverage 16.4 s, lint 16.4 s
+lint | 17 min 10 s | 08:07:54 | 17 min 26 s | 49 of 52 | 0.6 s | 49, 17 min 9 s | coverage 4 min 49 s, others 1 min 43 s, tools 16.4 s
+coverage | 0.1 s | 08:07:54 | 4 min 49 s | 1 of 75 | 0.0 s | 74, 18 min 1 s | lint 4 min 49 s, others 1 min 36 s, tools 16.4 s
+suites | 7 min 50 s | 07:54:32 | 7 min 50 s | 2 of 101 | 2 min 54 s | 93, 1 h 0 min | 
+others | 58.0 s | 07:54:05 | 2 min 26 s | 5 of 143 | 1 min 9 s | 26, 3 min 27 s | lint 1 min 43 s, coverage 1 min 36 s, tools 16.8 s
+push | 17.2 s | 08:02:27 | 17.6 s | 3 of 5 | 0.0 s | 4, 16.5 s | 
+bare | 5 min 4 s
+not in the logs: forming, tests, repair, again
+in 2 trees, so start to finish is not that of a validation: /ext/builds/scratch/534-t04-run/534-t04-tree, /karo/.worktrees/b3
+41 min 54 s check gate RED
+  3 min 19 s together 1 lint-joined, 1 slot-wait, 11 slot-tell 1 FAILED
+    3 min 19 s lint-joined FAILED
+    2 more
+  1 min 58 s together 1 lint-fix, 1 slot-tell, 3 slot-small, 1 slot-wait 1 FAILED
+    1 min 58 s lint-fix rust/gate/crates/checks FAILED
+    3 more
+  24.9 s together 1 lint-fix, 1 slot-tell, 3 slot-small 1 FAILED
+    24.9 s lint-fix rust/gate/crates/cohort FAILED
+    2 more
+  29.1 s together 1 lint-fix, 1 slot-tell, 4 slot-small 1 FAILED
+    29.1 s lint-fix rust/gate/crates/core FAILED
+    2 more
+  2 min 26 s together 1 lint-fix, 1 slot-tell, 3 slot-small, 1 slot-wait 1 FAILED
+    2 min 26 s lint-fix rust/gate/crates/land_carry FAILED
+    3 more
+  1 min 54 s together 1 lint-fix, 1 slot-tell, 3 slot-small, 1 slot-wait 1 FAILED
+    1 min 54 s lint-fix rust/gate/crates/land_filing FAILED
+    42.2 s slot-wait
+    2 more
+  2.9 s together 1 times-kept, 1 script 1 FAILED
+    2.5 s script build gate tool FAILED
+    1 more
+  19.6 s quick FAILED
+  0.2 s script format (its command) FAILED
+  10.2 s UNCOVERED
+  7 min 35 s together 93 suite, 4 guard-cases, 4 slot-wait 2 FAILED
+    7 min 35 s together 93 suite 2 FAILED
+      49.1 s suite make-only-hooks.sh FAILED
+      12.8 s suite guard-file-hooks.sh FAILED
+      5 min 10 s suite karo-gate.sh.6
+      4 min 31 s suite karo-gate.sh.5
+      3 min 59 s suite sync-with-main.sh
+      3 min 40 s suite parts.sh.3
+      2 min 39 s suite karo-gate.sh.13
+      2 min 31 s suite project-tools.sh
+      85 more
+    1 min 30 s together 4 guard-cases
+      1 min 30 s guard-cases karo_guard
+      35.3 s guard-cases karo_guard
+      31.7 s guard-cases karo_guard
+      1 more
+    1 min 29 s together 4 slot-wait
+      1 min 28 s slot-wait
+      34.0 s slot-wait
+      30.5 s slot-wait
+      1 more
+  0.9 s script push gate plan-gate FAILED
+  4 min 51 s UNCOVERED
+  35.2 s together 16 static, 1 tool-build, 4 shared-began, 3 times-back, 4 kept-read, 7 format, 1 lint, 1 slot-tell, 1 slot-small, 1 cache-stop, 1 cover-build, 1 times-kept 3 FAILED
+    25.0 s together 16 static 2 FAILED
+      24.5 s static check tree-scans FAILED
+      8.4 s static check file-scale FAILED
+      14 more
+    19.6 s lint rust/gate/crates/checks FAILED
+    10 more
+  4 min 11 s together 7 slot-tell, 7 lint, 7 slot-small, 74 cover-run, 2 slot-wait, 1 times-kept 8 FAILED
+    4 min 11 s 7 lint 7 FAILED
+      18.8 s lint rust/gate/crates/core FAILED
+      40.2 s lint rust/gate/crates/land_carry FAILED
+      22.2 s lint rust/gate/crates/land_filing FAILED
+      46.4 s lint rust/gate/crates/land_hand_in FAILED
+      11.8 s lint rust/gate/crates/land_run FAILED
+      37.1 s lint rust/gate/crates/lane FAILED
+      1 more
+    3 min 59 s together 74 cover-run 1 FAILED
+      1 min 17 s cover-run rust/gate/crates/task_tree FAILED
+      3 min 24 s cover-run rust/gate/crates/lane_flow
+      1 min 17 s cover-run rust/gate/crates/lane_snapshot
+      56.1 s cover-run rust/guard/builders
+      40.1 s cover-run rust/gate/crates/task_add
+      39.2 s cover-run rust/guard/command_rules
+      38.2 s cover-run rust/gate/crates/land_filing
+      67 more
+    1 min 9 s 2 slot-wait
+      1 min 9 s slot-wait
+      1 more
+    3 more
+  31.3 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    31.3 s lint rust/gate/crates/lane_batch FAILED
+    2 more
+  45.0 s together 1 lint, 1 slot-tell, 1 slot-small 1 FAILED
+    45.0 s lint rust/gate/crates/lane_dispatch FAILED
+    2 more
+  33.1 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    33.1 s lint rust/gate/crates/plan FAILED
+    2 more
+  39.8 s together 1 lint, 1 slot-tell, 1 slot-small 1 FAILED
+    39.8 s lint rust/gate/crates/process_checks FAILED
+    2 more
+  32.3 s together 1 lint, 1 slot-tell, 1 slot-small 1 FAILED
+    32.3 s lint rust/gate/crates/trials FAILED
+    2 more
+  32.8 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    32.8 s lint rust/guard/command_rules FAILED
+    2 more
+  37.3 s together 1 lint, 1 slot-tell, 1 slot-small 1 FAILED
+    37.3 s lint rust/guard/shared/lane FAILED
+    2 more
+  9 min 24 s 51 more
+
+leg 3: 34 min 51 s from 2026-12-31T08:03:03Z
+stage | held | began | ran | red steps | waits to compile, added up | again on the same content (after an edit) | beside it
+fixes | 3 min 2 s | 08:03:04 | 3 min 2 s | 1 of 9 | 27.6 s | 0, 0.0 s (1, 2 min 59 s) | 
+tools | 18.9 s | 08:03:03 | 18.9 s | 1 of 4 | 0.0 s | 0, 0.0 s (4, 19.1 s) | suites 18.3 s
+lint | 12 min 2 s | 08:25:36 | 12 min 18 s | 49 of 49 | 0.0 s | 0, 0.0 s (49, 12 min 2 s) | coverage 3 min 53 s, others 36.5 s
+coverage | 0.1 s | 08:25:36 | 3 min 53 s | 1 of 76 | 0.0 s | 0, 0.0 s (75, 10 min 15 s) | lint 3 min 53 s, others 34.6 s
+suites | 12 min 52 s | 08:06:15 | 13 min 11 s | 2 of 101 | 17 min 39 s | 0, 0.0 s (93, 1 h 12 min) | tools 18.3 s
+others | 38.7 s | 08:06:06 | 59.9 s | 5 of 136 | 8.7 s | 0, 0.0 s (20, 3 min 14 s) | lint 36.5 s, coverage 34.6 s
+push | 6.5 s | 08:19:40 | 6.7 s | 3 of 5 | 0.0 s | 0, 0.0 s (4, 4.9 s) | 
+bare | 5 min 51 s
+not in the logs: forming, tests, repair, again
+in 2 trees, so start to finish is not that of a validation: /ext/builds/scratch/534-t04-run/534-t04-tree, /karo/.worktrees/b3
+34 min 51 s check gate RED
+  0.2 s together 2 script 1 FAILED
+    0.2 s script build gate tool FAILED
+    1 more
+  2 min 59 s together 1 lint-fix, 4 slot-small, 3 slot-wait 1 FAILED
+    2 min 59 s lint-fix rust/gate/crates/land_filing FAILED
+    2 more
+  5.8 s together 1 quick, 1 script 2 FAILED
+    5.8 s quick FAILED
+    0.1 s script format (its command) FAILED
+  12 min 14 s together 93 suite, 4 guard-cases, 3 slot-wait 2 FAILED
+    12 min 14 s together 93 suite 2 FAILED
+      56.6 s suite make-only-hooks.sh FAILED
+      17.9 s suite guard-file-hooks.sh FAILED
+      6 min 20 s suite shell-check-hooks.sh
+      5 min 40 s suite house-style-hooks.sh
+      5 min 35 s suite repo-safety-hooks.sh
+      5 min 19 s suite karo-gate.sh.6
+      5 min 15 s suite karo-gate.sh.5
+      4 min 32 s suite sync-with-main.sh
+      85 more
+    6 min 40 s 4 guard-cases
+      6 min 39 s together 3 guard-cases
+        6 min 19 s guard-cases karo_guard
+        5 min 40 s guard-cases karo_guard
+        5 min 35 s guard-cases karo_guard
+      1 more
+    6 min 35 s together 3 slot-wait
+      6 min 16 s slot-wait
+      5 min 39 s slot-wait
+      5 min 34 s slot-wait
+  14.4 s UNCOVERED
+  12.2 s UNCOVERED
+  3.0 s together 2 script 2 FAILED
+    3.0 s script push-checks FAILED
+    0.6 s script push gate plan-gate FAILED
+  1.0 s script gated-check FAILED
+  5 min 48 s UNCOVERED
+  1 min 20 s together 16 static, 2 lock-wait, 4 shared-began, 3 times-back, 4 kept-read, 2 format, 4 slot-tell, 4 lint, 4 slot-small, 1 slot-wait, 1 cover-build, 1 times-kept 7 FAILED
+    1 min 5 s 4 lint 4 FAILED
+      15.8 s lint rust/gate/crates/checks FAILED
+      1.3 s lint rust/gate/crates/cohort FAILED
+      10.2 s lint rust/gate/crates/core FAILED
+      37.7 s lint rust/gate/crates/land_carry FAILED
+    32.1 s together 16 static 3 FAILED
+      32.0 s static rust dead FAILED
+      23.2 s static check tree-scans FAILED
+      9.7 s static check file-scale FAILED
+      13 more
+    10 more
+  2 min 32 s together 6 lint, 6 slot-tell, 6 slot-small, 75 cover-run, 1 times-kept 7 FAILED
+    2 min 32 s 6 lint 6 FAILED
+      19.6 s lint rust/gate/crates/land_filing FAILED
+      36.9 s lint rust/gate/crates/land_hand_in FAILED
+      16.7 s lint rust/gate/crates/land_run FAILED
+      39.6 s lint rust/gate/crates/lane FAILED
+      4.3 s lint rust/gate/crates/lane_base FAILED
+      35.2 s lint rust/gate/crates/lane_batch FAILED
+    2 min 4 s together 75 cover-run 1 FAILED
+      39.8 s cover-run rust/gate/crates/task_tree FAILED
+      1 min 54 s cover-run rust/gate/crates/lane_flow
+      58.2 s cover-run rust/gate/crates/lane_snapshot
+      72 more
+    3 more
+  27.4 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    27.4 s lint rust/gate/crates/lane_dispatch FAILED
+    2 more
+  8.5 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    8.5 s lint rust/gate/crates/lane_flow FAILED
+    2 more
+  35.6 s together 1 lint, 1 slot-tell, 1 slot-small 1 FAILED
+    35.6 s lint rust/gate/crates/lane_watch FAILED
+    2 more
+  38.5 s together 1 slot-tell, 1 lint, 1 slot-small 1 FAILED
+    38.5 s lint rust/gate/crates/plan FAILED
+    2 more
+  31.6 s together 1 lint, 1 slot-tell, 1 slot-small 1 FAILED
+    31.6 s lint rust/gate/crates/task_brief FAILED
+    2 more
+  6 min 58 s 49 more
+

@@ -278,6 +278,18 @@ pub fn practice_of(
     Ok(out)
 }
 
+// The names of the practice runs kept under `common`, in their order; a folder that has no steps yet is none.
+pub fn kept(common: &Path) -> Vec<String> {
+    let all = std::fs::read_dir(common.join(KEPT));
+    let all = all.into_iter().flatten().flatten();
+    let all = all.filter(|d| d.path().join(STEPS).is_file());
+    let mut names: Vec<String> = all
+        .map(|d| d.file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
 // The practice run whose logs are in `folder`.
 pub fn practice(folder: &Path) -> Result<Practice, String> {
     let at = folder.join(STEPS);

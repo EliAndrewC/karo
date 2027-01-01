@@ -3,7 +3,7 @@
 // PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use karo_gate_core::record::args::{parse_with, Spec};
 use serde_json::Value;
@@ -44,27 +44,49 @@ pub fn span(since: &str, until: &str, now: u64) -> Result<(f64, f64), String> {
     Ok((lo, hi))
 }
 
+// What a report's two templates gave: the text, and what either says of a form that did not read.
+type Filled = (String, [Option<String>; 2]);
+
+// Writes the report of `values` on `of` as a page and its text beside it: where the page is, its name, and what was written.
+fn filled(
+    form: &Form,
+    root: &Path,
+    common: &Path,
+    (of, values): (&str, &Value),
+) -> Result<((PathBuf, String), Filled), String> {
+    let lane = common.join("karo-lane");
+    let (said, of_page) = template::filled(root, &lane, form.page, values)?;
+    let (text, of_text) = template::filled(root, &lane, form.text, values)?;
+    let dir = page::dirs(root, common).swap_remove(0);
+    let forms = page::Forms {
+        page: &said,
+        text: &text,
+    };
+    let at = page::put(&dir, (form.command, of), &forms)?;
+    Ok((at, (text, [of_page, of_text])))
+}
+
+// Writes it as [`write`] does and says nothing: the page's name and its text, which another report takes in.
+pub fn part(
+    form: &Form,
+    root: &Path,
+    common: &Path,
+    what: (&str, &Value),
+) -> Result<(String, String), String> {
+    let ((_, name), (text, _)) = filled(form, root, common, what)?;
+    Ok((name, text))
+}
+
 // Writes the report of `values` on `of` as a page and its text beside it, and says what the command prints: the text down to its first empty
 // line, `note` where the caller has one, then where the rest is.
 pub fn write(
     form: &Form,
     root: &Path,
     common: &Path,
-    (of, values): (&str, &Value),
+    what: (&str, &Value),
     note: Option<String>,
 ) -> Result<String, String> {
-    let lane = common.join("karo-lane");
-    let (said, of_page) = template::filled(root, &lane, form.page, values)?;
-    let (text, of_text) = template::filled(root, &lane, form.text, values)?;
-    let dir = page::dirs(root, common).swap_remove(0);
-    let (at, name) = page::put(
-        &dir,
-        (form.command, of),
-        &page::Forms {
-            page: &said,
-            text: &text,
-        },
-    )?;
+    let ((at, name), (text, [of_page, of_text])) = filled(form, root, common, what)?;
     let mut out = format!("{}\n", text.split("\n\n").next().unwrap_or_default());
     for note in [note, of_page, of_text].into_iter().flatten() {
         let _ = writeln!(out, "\n{note}");

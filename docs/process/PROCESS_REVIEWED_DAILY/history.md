@@ -63,3 +63,14 @@
 - **Rejected**: a mark of its own beside the line: a runner cut off between the two would tell it twice.
 - **Measurements**: `measurements/2027-01-01/s3460-told/results.md`.
 - **Reopens**: a run that ended and that the session was not woken for, or was woken for twice.
+
+## A checklist for validation, asked where a validation or a practice run ended in the hours (2027-01-01, F537.T07, `checklist_read_cheaply`)
+
+- **Weighed**: a first attempt at asking it of validation; F537.T04 wrote the lists for tasks and promotions and left this one by plan. **The cause** that settings alone would not do: `make validation-report SINCE=` read the lane's batches and no practice run, so the daily run would have skipped its list after each.
+- **Taken**: a stretch tells each practice run whose last step ended in it, by its own text whole, in no figure of the batches. One that cannot be read is named with why, whenever it was, since its times are not known.
+- **Taken**: a stretch has in its figures the batches that were over in it, also one begun before it. By their beginning alone a batch under way as the daily run starts would be told by no run.
+- **Taken**: seven questions: the whole (RN-161, RN-232), the stage that held it up, red to mended (RN-090), work done twice, a stage alone, time no step covers, and ends short of `main`. The bars are GUESSES but the 24 minutes of V3.
+- **Rejected**: questions on the trend over weeks, the hours `main` stood (RN-232) and faults in crates built on a changed one (RN-051, RN-175): the report holds none of them. The list says so.
+- **Rejected**: a practice run's `TEXT=` named in the stretch for a further command: the review follows one name, and there may be several runs.
+- **Measurements**: `measurements/2027-01-01/f537-t07-validation/results.md`: two readings of one practice run, the same word on all seven.
+- **Reopens**: `look.py` beside it counts a run that passed one over; or a bar is found wrong at the first validation that moves `main`. A practice run is `UNTOLD` on V3, which `UNTOLD` of `make process-review-report` counts.

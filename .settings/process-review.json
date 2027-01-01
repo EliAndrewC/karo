@@ -34,6 +34,13 @@
       "nothing": ": 0 reached develop"
     },
     {
+      "name": "validation",
+      "holds": "validation:",
+      "checklist": "docs/process/question-lists/review-validation.md",
+      "commands": ["validation-report SINCE={since} UNTIL={until}", "validation-report TEXT={TEXT}"],
+      "nothing": ": 0 moved main, 0.0 s in all; 0 ended without reaching it, 0.0 s; no practice run"
+    },
+    {
       "name": "changes",
       "holds": "change:",
       "lines": true,

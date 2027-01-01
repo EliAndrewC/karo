@@ -2,8 +2,9 @@
 // what each step of it cost (534 T09). It is the report on promotions ([`super::promotions`]) with validation's steps, its page and its short text
 // made by the same code ([`super::as_page`]), of templates that take from the same parts, `.settings/report-parts.*`.
 //
-// WHAT IS TOLD: a batch by its name (`lane-633`), a practice run by that of the folder that its logs were kept in ([`read::practice`]), or every
-// batch begun in a stretch of time, ranked as promotions are. A practice run is told leg by leg: each leg is one time through validation's steps.
+// WHAT IS TOLD: a batch by its name (`lane-633`), a practice run by that of the folder that its logs were kept in ([`read::practice`]), or a stretch
+// of time: every batch that was over or begun in it, ranked as promotions are, and after them each practice run that ended in it ([`practices`]), by
+// its own text. A practice run is told leg by leg: each leg is one time through validation's steps.
 //
 // NOTHING HERE STARTS A VALIDATION: it reads logs alone.
 
@@ -100,12 +101,13 @@ fn report(
     let sum = |of: &[&Promotion]| of.iter().map(|p| p.secs()).sum::<f64>();
     let off = json!({"count": failed.len(), "sum": sum(&failed)});
     let mut out = json!({"of": what.of, "name": what.name, "notes": what.notes, "from": lo, "to": hi, "count": done.len(), "sum": sum(&done), "off": off,
-        "kinds": kinds, "open": open, "told": told, "redone": redone});
+        "kinds": kinds, "open": open, "told": told, "redone": redone, "practices": []});
     join(&mut out, stands_out(&[done, failed].concat(), steps));
     out
 }
 
-// The report on the batches of the lane's log: the one `name`, or with none those begun in `span`.
+// The report on the batches of the lane's log: the one `name`, or with none those begun in `span` or over in it, so that of stretches that follow one
+// another exactly one has each in its figures.
 fn batches(
     root: &Path,
     (common, home): (&Path, &Path),
@@ -118,7 +120,7 @@ fn batches(
         if one {
             v.own.id == name
         } else {
-            (span.0..span.1).contains(&v.own.from)
+            v.own.from < span.1 && (v.own.from >= span.0 || v.ended && v.own.to > Some(span.0))
         }
     });
     let span = match all.first().filter(|_| one) {
@@ -132,8 +134,10 @@ fn batches(
         }
         None => span,
     };
-    let mut steps = read::steps(common, span, &all);
-    lay_again(&mut steps, (common, None), span, again)?;
+    let first = all.iter().map(|v| v.own.from).fold(span.0, f64::min);
+    let logs = (first, span.1);
+    let mut steps = read::steps(common, logs, &all);
+    lay_again(&mut steps, (common, None), logs, again)?;
     let mend = |ids: &[String], from: f64| repairs(root, common, home, ids, (from, span.1));
     let what = Told {
         of: if one { "batch" } else { "window" },
@@ -184,8 +188,10 @@ fn samples() -> Vec<Value> {
         notes: &[],
     };
     let run = read::practice_of(LEGS, &mut |see| see(LEG_STEPS)).unwrap_or_default();
+    let mut window = report(&what("window", ""), &all, &mut steps, span, &nobody);
+    window["practices"] = json!([{"name": "sample", "unread": null, "page": "validation-report.sample", "text": "its text"}, {"name": "x", "unread": "why", "page": null, "text": null}]);
     vec![
-        report(&what("window", ""), &all, &mut steps, span, &nobody),
+        window,
         report(
             &what("batch", "lane-1"),
             &all[..1],
@@ -196,6 +202,36 @@ fn samples() -> Vec<Value> {
         practice(run, "sample", &|_, _| Ok(())).unwrap_or_default(),
         report(&what("window", ""), &[], &mut Vec::new(), span, &nobody),
     ]
+}
+
+// Each practice run that ended in `span`: its name, its page and its text, both kept as if it had been asked by its name; or why one could not be read,
+// whenever it was, since its times are not known then.
+fn practices(
+    (root, common): (&Path, &Path),
+    span: (f64, f64),
+    again: Recompiled,
+) -> Result<Vec<Value>, String> {
+    let mut out = Vec::new();
+    for name in read::kept(common) {
+        let folder = common.join(read::KEPT).join(&name);
+        let run = match read::practice(&folder) {
+            Ok(run) => run,
+            Err(why) => {
+                out.push(json!({"name": name, "unread": why, "page": null, "text": null}));
+                continue;
+            }
+        };
+        let to = run.legs.iter().filter_map(|v| v.own.to);
+        let to = to.fold(0.0, f64::max);
+        if to <= span.0 || to > span.1 {
+            continue;
+        }
+        let lay = |steps: &mut [Step], of| lay_again(steps, (common, Some(&folder)), of, again);
+        let values = practice(run, &name, &lay)?;
+        let (page, text) = as_page::part(&FORM, root, common, (&name, &values))?;
+        out.push(json!({"name": name, "unread": null, "page": page, "text": text}));
+    }
+    Ok(out)
 }
 
 fn run(
@@ -213,7 +249,9 @@ fn run(
     let (own, values) = if name.is_empty() {
         let span = as_page::span(asked.0, asked.1, now)?;
         let own = page::name((&iso_of(span.0), &iso_of(span.1)));
-        (own, batches(root, (&common, home), ("", span), again)?)
+        let mut values = batches(root, (&common, home), ("", span), again)?;
+        values["practices"] = json!(practices((root, &common), span, again)?);
+        (own, values)
     } else if folder.is_dir() {
         // held against what any tree had made before the run too, as the shared logs have it
         let lay =

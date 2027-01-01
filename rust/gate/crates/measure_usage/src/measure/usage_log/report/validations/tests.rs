@@ -384,3 +384,57 @@ fn a_validation_not_over_by_the_end_counts_no_step_as_done_again() {
     assert_eq!(unknown("2026-12-31T06:00:00Z"), 1);
     assert_eq!(unknown("2026-12-31T04:45:00Z"), 0);
 }
+
+// Would catch a practice run told by its own name alone, so that a stretch it ended in says nothing ran; one told by two stretches or by one it did not
+// end in; one that cannot be read passed over in silence; and a batch over midnight told by neither of two stretches.
+#[test]
+fn a_stretch_tells_what_ended_in_it() {
+    let tmp = karo_os::tempdir::TempDir::new("validation-stretch");
+    let (home, root) = (tmp.path(), tmp.path().display().to_string());
+    let git = |words: &[&str]| std::process::Command::new("git").args(words).status();
+    assert!(git(&["init", "-q", &root]).unwrap().success());
+    let put = |at: &str, text: &str| {
+        let at = home.join(at);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    put(".settings/validation-report.html.jinja", "{{ count }}");
+    put(".settings/report-parts.txt.jinja", "");
+    let text = "{{ of }} {{ count }}{% for r in practices %} {{ r.name }} {{ r.unread or r.page }}{% endfor %}\n\n{% for r in practices %}<{{ r.text }}>{% endfor %}";
+    put(".settings/validation-report.txt.jinja", text);
+    put(".git/karo-lane/lane.jsonl", LANE);
+    put(".git/karo-events/x.jsonl", LANE_STEPS);
+    put(".git/karo-practice-runs/p1/steps.jsonl", LEGS);
+    put(".git/karo-practice-runs/under-way/notes", "");
+    let span = |since: &str, until: &str| {
+        let day = |at: &str| format!("2026-12-31T{at}:00Z");
+        let (since, until) = (day(since), day(until));
+        let said = ask(
+            &["--root", &root, "--since", &since, "--until", &until],
+            home,
+        );
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        said.stdout
+    };
+    let whole = span("00:00", "23:00");
+    assert!(whole.starts_with("window 2 p1 validation-report.p1\n"));
+    let name = super::super::ttt::page::both_forms(&whole, "validation-report");
+    let kept = ask(&["--root", &root, "--text", &name], home).stdout;
+    assert!(kept.contains("<practice 2"), "{kept}");
+    // leg 2 ends at 02:09
+    assert!(!span("00:00", "02:08").contains(" p1 "));
+    assert!(span("02:08", "02:09").contains(" p1 "));
+    assert!(!span("02:09", "23:00").contains(" p1 "));
+    let counts = |since: &str, until: &str| {
+        let said = span(since, until);
+        said.split(' ')
+            .nth(1)
+            .and_then(|n| n.trim_end().split('\n').next()?.parse::<u32>().ok())
+    };
+    for cut in ["01:05", "02:20"] {
+        let both = (counts("00:00", cut), counts(cut, "23:00"));
+        assert_eq!(both.0.zip(both.1).map(|(a, b)| a + b), Some(2), "{cut}");
+    }
+    put(".git/karo-practice-runs/torn/steps.jsonl", "{");
+    assert!(span("04:00", "05:00").contains(" torn steps.jsonl, line 1"));
+}

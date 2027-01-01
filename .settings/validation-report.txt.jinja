@@ -1,8 +1,10 @@
 {# THE SHORT TEXT OF `make validation-report` (534 T09), which a model reads with TEXT=, and whose lines above the first empty one the command prints. What it shares with the
-   text on promotions is in report-parts.txt.jinja, the names it can use in validation-report.html.jinja. #}
+   text on promotions is in report-parts.txt.jinja, the names it can use in validation-report.html.jinja. The daily review
+   knows a stretch with nothing in it by the words of the first line: `nothing` in process-review.json changes with them. #}
 {% from "report-parts.txt.jinja" import most, least, name as told_as, bullets, longer, compiled %}
 {% if of == "window" %}
-Validations {{ from|date }} to {{ to|date }}: {{ count }} moved main, {{ sum|clock }} in all; {{ off.count }} ended without reaching it, {{ off.sum|clock }}
+Validations {{ from|date }} to {{ to|date }}: {{ count }} moved main, {{ sum|clock }} in all; {{ off.count }} ended without reaching it, {{ off.sum|clock }}; {% if practices %}practice runs: {% for r in practices %}{{ r.name }}{% if r.unread %} (could not be read: {{ r.unread }}){% endif %}{{ "" if loop.last else ", " }}{% endfor %}{% else %}no practice run{% endif %}
+
 {% else %}
 {{ "Practice run" if of == "practice" else "Validation" }} {{ name }}{% if of == "practice" %}, main not moved{% endif %}
 
@@ -70,4 +72,9 @@ in {{ p.lacks.trees|length }} trees, so start to finish is not that of a validat
 {{ q.secs|clock }} {{ told_as(q) }}{{ " RED" if q.code else "" }}
 {{ bullets(q.steps, "  ", bare_limit) }}
 {%- endfor %}
+{% endfor %}
+{% for r in practices if r.text %}
+
+A PRACTICE RUN OF THIS TIME, main not moved by it, its own text whole
+{{ r.text }}
 {% endfor %}
