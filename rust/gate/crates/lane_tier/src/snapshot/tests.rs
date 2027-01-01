@@ -564,77 +564,25 @@ fn named(target: &str) -> &str {
     target.split_whitespace().next().unwrap_or_default()
 }
 
-// A make stand-in: `rust-test` red (2) wherever the tree holds one of `bad`, each run's HEAD and the bad files it held recorded;
-// a red run with `crate` set writes a red `test` Phase line naming that crate in the clone's event log.
-struct ByFile {
-    bad: Vec<&'static str>,
-    phase: Option<(&'static str, PathBuf)>,
-    runs: RefCell<Vec<(String, Vec<&'static str>)>>,
+// A make stand-in: every check passes, its target written to the attempt file.
+fn passes(_: &Path, target: &str, attempt: &Path) -> i32 {
+    let text = std::fs::read_to_string(attempt).unwrap_or_default();
+    std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
+    0
 }
 
-impl ByFile {
-    fn new(bad: &[&'static str]) -> Self {
-        Self {
-            bad: bad.to_vec(),
-            phase: None,
-            runs: RefCell::new(Vec::new()),
-        }
-    }
-
-    fn run(&self, tree: &Path, target: &str, attempt: &Path) -> i32 {
-        let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
-        text.push_str("ran ");
-        text.push_str(target);
-        text.push('\n');
-        std::fs::write(attempt, text).unwrap();
-        // one crate asked fresh is red as the whole run is, and no run of the snapshot or a prefix
-        if target.starts_with("rust-test CRATE=") {
-            return 2 * i32::from(self.bad.iter().any(|f| tree.join(f).exists()));
-        }
-        if target != "rust-test" {
-            return 0;
-        }
-        let held: Vec<&'static str> = self
-            .bad
-            .iter()
-            .copied()
-            .filter(|f| tree.join(f).exists())
-            .collect();
-        self.runs
-            .borrow_mut()
-            .push((git(tree, &["rev-parse", "HEAD"]), held.clone()));
-        if held.is_empty() {
-            return 0;
-        }
-        if let Some((krate, common)) = &self.phase {
-            let at =
-                karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-            let dir = common.join("karo-events");
-            std::fs::create_dir_all(&dir).unwrap();
-            let line = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
-                "clone": tree.to_string_lossy(), "crates": [krate]});
-            std::fs::write(dir.join("_unassigned.jsonl"), format!("{line}\n")).unwrap();
-        }
-        2
-    }
-}
-
-fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
-    tried(w, m, seen).unwrap()
-}
-
-fn tried(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> Result<bool, String> {
+// One step of the tier, every check passing.
+fn step_by(w: &World, seen: &mut Option<Seen>) -> bool {
     let checks = checks();
     let clock = || 100.0;
     let t = |c: &str| brought(&w.common, c);
-    let make = |tree: &Path, target: &str, attempt: &Path| m.run(tree, target, attempt);
     let tier = Tier {
         common: &w.common,
         now: &clock,
         wait_s: 0.0,
         checks: &checks,
         tree: &t,
-        make: &make,
+        make: &passes,
         together: None,
         push: &no_push,
         mirror: &no_mirror,
@@ -642,7 +590,7 @@ fn tried(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> Result<bool, String>
         env: &no_env,
         second: None,
     };
-    step(&tier, seen)
+    step(&tier, seen).unwrap()
 }
 
 fn of(w: &World, event: &str) -> Vec<Value> {
@@ -708,4 +656,49 @@ fn the_next_snapshot_is_numbered_past_the_last() {
     ];
     assert_eq!(super::next(&own.iter().collect::<Vec<_>>()), 11);
     assert_eq!(super::next(&[]), 1);
+}
+
+// Would catch a reported lint red lost from the line of a move, or one misread ending the list.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
+#[test]
+fn the_strings_of_a_list_are_read_and_nothing_else_of_it() {
+    assert_eq!(
+        super::strings(&serde_json::json!([1, "a", "b"])),
+        ["a", "b"]
+    );
+    assert!(super::strings(&Value::Null).is_empty());
+}
+
+// Would catch a check that never ran, its program missing or `make` with no recipe for it, taken for a pass.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.untested_code_refused.
+#[test]
+fn a_check_that_ran_nothing_is_no_pass() {
+    let dir = karo_os::tempdir::TempDir::new("check-unmade");
+    let attempt = dir.join("a.log");
+    let began = std::cell::Cell::new(0);
+    let run = |program: &str, word: &str| {
+        let mut c = std::process::Command::new(program);
+        c.arg(word);
+        super::run_once(&mut c, "x", &attempt, &|_| began.set(began.get() + 1))
+    };
+    assert_eq!(run("/nonexistent/make", ""), -1);
+    assert_eq!(began.get(), 0);
+    assert_eq!(run("echo", "fine"), 0);
+    assert_eq!(run("echo", "make: Nothing to be done for 'x'."), -1);
+    assert_eq!(began.get(), 2);
+    let said = std::fs::read_to_string(&attempt).unwrap();
+    assert!(
+        said.ends_with("lane: make has no recipe for x: nothing was checked, so this is no pass\n")
+    );
+}
+
+// Would catch a batch whose failures all passed at last, stopped before `develop` moved, left where it stands.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn a_red_snapshot_is_promoted_as_its_last_word_says() {
+    let of = |promotes: bool| serde_json::json!({"event": "owed", "snapshot": "s", "promotes": promotes});
+    let (yes, no) = (of(true), of(false));
+    assert!(super::red::promotes(&[&no, &yes], "s"));
+    assert!(!super::red::promotes(&[&yes, &no], "s"));
+    assert!(!super::red::promotes(&[&yes], "other"));
 }

@@ -186,3 +186,15 @@
 - **Rejected**: every test run in the coverage folder: instrumented tests are slower, and each tree would build a second set.
 - **Measurements**: `measurements/2027-01-01/538-t33-once/results.md`.
 - **Reopens**: a task's `make rust-test` compiles in the ordinary folder what its coverage run had compiled, or `COVER_OK` passes the order more than twice a task.
+
+## A closure built for a call that never comes is made by a named function as the lines of five more crates are tested (2027-01-01, 538 T09, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T08, not enough because left by plan (a step of a job cut into steps): this is piece 9 of 13,
+  the 227 lines of `land_hand_in`, `lane_tier`, `split`, `lane_runner` and `process_review`. **The cause**: the lines landed before each
+  crate was held to its own tests.
+- **Taken**: a test for each line that can be reached. Where a closure is called only as a thread panics or a write fails, or is handed to
+  what a test cannot start, a named function gives it (`lost`, `said`, `no_of`, `recorded_in`, `tick_env`), and a test calls that.
+- **Taken**: a stand-in's closure that no case calls is a named function too, with one test that calls it (`no_tree` in
+  `promotion_fix/tests.rs`), and a stand-in's branch that no test took is gone (`ByFile`).
+- **Rejected**: the lines these crates gained after the list was read, tested here too: they are filed as F538.T39, so that this piece ends.
+- **Reopens**: the next validation lists more than 10 lines of these five crates that neither F538.T39 nor a later task holds.

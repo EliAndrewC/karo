@@ -408,7 +408,7 @@ fn a_runner_adopts_the_lock_handed_down_and_takes_its_own_for_any_other_value() 
         }
     };
     let works = |fd: String| {
-        on_clock(&|_| {}, |clock| {
+        on_clock(&super::stand_in::still, |clock| {
             super::work_cli_with(&common, &named(fd), refused, clock).stdout
         })
     };
@@ -431,4 +431,18 @@ fn a_runner_adopts_the_lock_handed_down_and_takes_its_own_for_any_other_value() 
     }
     assert_eq!(works("x".to_owned()), "lane: the runner stopped (idle)\n");
     assert!(!super::held(&common));
+}
+
+// Would catch git's words that a test never described answered as if it had.
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
+#[test]
+#[should_panic(expected = "not described: git")]
+fn a_word_not_described_fails_the_test() {
+    let tree = Tree {
+        picking: false,
+        off: false,
+        changed: false,
+        ancestor: true,
+    };
+    let _ = tree.says(&["nope"]);
 }

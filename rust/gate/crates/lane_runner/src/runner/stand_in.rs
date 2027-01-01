@@ -101,6 +101,9 @@ pub(crate) fn holding(lock: &Path) -> std::fs::File {
     held
 }
 
+// An `at` of [`on_clock`] for a run that watches no time go by.
+pub(crate) fn still(_: f64) {}
+
 // `run` on a clock that each sleep moves, `at` called with the seconds gone after each; a lock is tried once.
 pub(crate) fn on_clock<T>(at: &dyn Fn(f64), run: impl FnOnce(&Clock) -> T) -> T {
     let gone = Cell::new(0.0);

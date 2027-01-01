@@ -26,6 +26,12 @@ pub(super) enum Way {
 
 const LOST: &str = "lane: the filings beside the run ended in a panic";
 
+// What the filings' thread came to where it panicked: a function of its own, as no test makes a filing panic.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+fn lost<P>(_: P) -> Result<(), String> {
+    Err(LOST.to_owned())
+}
+
 // The snapshot `check-<nth>`'s `run`, and the filings beside it: what each came to. A filing that errs never ends the run.
 pub(super) fn run<R>(
     t: &Tier,
@@ -43,7 +49,7 @@ pub(super) fn run<R>(
         Way::AtOnce => std::thread::scope(|s| {
             let filed = s.spawn(filed);
             let ran = run();
-            (filed.join().unwrap_or_else(|_| Err(LOST.to_owned())), ran)
+            (filed.join().unwrap_or_else(lost), ran)
         }),
     }
 }
@@ -56,4 +62,14 @@ fn filed(f: &Files, nth: usize) -> Result<(), String> {
     busy_day::filed(f)?;
     git_tests::kept(f, nth.saturating_sub(1))?;
     watched::filed(f)
+}
+
+#[cfg(test)]
+mod tests {
+    // Would catch a filing's panic taken for filings made.
+    // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+    #[test]
+    fn a_filing_that_panicked_is_said() {
+        assert_eq!(super::lost("a panic"), Err(super::LOST.to_owned()));
+    }
 }

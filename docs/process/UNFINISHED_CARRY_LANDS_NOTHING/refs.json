@@ -299,6 +299,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/relocated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/reverted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/reverted/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/regenerated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/relocated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/waived.rs",
@@ -3614,6 +3615,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/reverted/tests.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.others_files_said"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/regenerated.rs",

@@ -200,6 +200,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/kept_report.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/lookups.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/unclosed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/unclosed/tests.rs",
@@ -620,6 +621,14 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.unclosed_said"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",

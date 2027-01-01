@@ -347,3 +347,12 @@ fn the_map_work_knob_says_what_it_puts_on_hold() {
     assert!(off.contains(&line), "{off}");
     assert!(!set("map-work=on").contains("on hold"));
 }
+
+// Would catch a git that failed said as a tree with no name.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
+#[test]
+fn a_folder_git_cannot_name_sets_no_knob() {
+    let dir = karo_os::tempdir::TempDir::new("lane-tiers-none");
+    let why = super::in_clone(&dir, &dir).unwrap_err();
+    assert!(why.contains("git could not name the tree"), "{why}");
+}

@@ -48,6 +48,11 @@ const LAST: usize = 200;
 
 const LOST: &str = "lane: the questions beside the run ended in a panic";
 
+// What a thread that panicked came to.
+fn lost<T, P>(_: P) -> Result<T, String> {
+    Err(LOST.to_owned())
+}
+
 // Who uses the second tree now: a question, or its first build between two crates.
 static TURN: Mutex<()> = Mutex::new(());
 
@@ -236,8 +241,8 @@ pub(super) fn beside<R>(
             let _ended = Ended(&ended);
             run()
         };
-        looking.join().unwrap_or_else(|_| Err(LOST.to_owned()))?;
-        let answers = asking.join().unwrap_or_else(|_| Err(LOST.to_owned()))?;
+        looking.join().unwrap_or_else(lost)?;
+        let answers = asking.join().unwrap_or_else(lost)?;
         Ok((ran, answers.into_iter().flatten().collect()))
     })
 }

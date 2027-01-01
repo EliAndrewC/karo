@@ -306,7 +306,7 @@ fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
 fn an_exec_that_fails_ends_the_tier_s_runner_with_a_second_stop_line_its_lock_let_go() {
     let w = world("check-exec-fails");
     let env = |k: &str| (k == "KARO_GATE_BUILD").then(|| OWN.to_owned());
-    let done = crate::runner::stand_in::on_clock(&|_| (), |clock| {
+    let done = crate::runner::stand_in::on_clock(&crate::runner::stand_in::still, |clock| {
         crate::runner::check::work_cli_with(&w.common, &env, refused, clock)
     });
     let said = format!(

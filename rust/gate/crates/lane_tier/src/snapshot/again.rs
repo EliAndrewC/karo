@@ -505,3 +505,35 @@ fn swept(common: &Path) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Would catch a case told with files left behind where its run left none.
+    // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+    #[test]
+    fn a_case_that_left_nothing_names_nothing_left() {
+        let dir = karo_os::tempdir::TempDir::new("again-case");
+        let c = Case {
+            record: json!({"load": "3.0"}),
+            ran: None,
+        };
+        assert_eq!(
+            case(&dir, 1, &c),
+            "at a commit the lane's log does not name, the failed output not kept, the second one not kept, the load 3.0"
+        );
+    }
+
+    // Would catch a batch's kept outputs removed because git could not say which tasks are open.
+    // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+    #[test]
+    fn with_no_answer_of_git_the_kept_outputs_stand() {
+        let dir = karo_os::tempdir::TempDir::new("again-swept");
+        let folder = dir.join(log::DIR).join(KEPT).join("check-1");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join(TASKS), "S1\n").unwrap();
+        swept(&dir);
+        assert!(folder.is_dir());
+    }
+}

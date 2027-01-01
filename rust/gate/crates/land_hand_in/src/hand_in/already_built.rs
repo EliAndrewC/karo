@@ -412,3 +412,6 @@ fn carried(f: &Found, tree: &Path) -> Result<Option<(String, bool)>, String> {
             .then(|| (format!("{n} commit(s) since its start {}", at.base), false)),
     )
 }
+
+#[cfg(test)]
+mod tests;

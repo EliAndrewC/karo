@@ -130,3 +130,30 @@ fn a_file_is_read_wherever_it_stands_and_a_ring_of_uses_ends() {
 fn a_path_is_followed_from_its_folder() {
     assert_eq!(below("a/b", "../c/./d.rs"), "a/c/d.rs");
 }
+
+// Would catch a module declared deep in a file lost, one declared inside a module looked for beside it, a use of nothing at all read
+// as a path, and a file found under one of its crate's two roots though the other declares more of it.
+// Asserts MAP_DECISIONS_MARKED_APART.one_project_counted.
+#[test]
+fn modules_written_out_in_modules_and_under_two_roots_are_followed() {
+    let found = ties(&[
+        OVEN,
+        (
+            "tools/oven/src/lib.rs",
+            "mod outer { mod inner { mod deep { use crate::icing::spread; } mod tin; } }\nmod icing;\nuse *;\n",
+        ),
+        ("tools/oven/src/icing.rs", "pub fn spread() {}\n"),
+        (
+            "tools/oven/src/outer/inner/tin.rs",
+            "use crate::icing::spread;\n",
+        ),
+        ("tools/oven/src/main.rs", "mod outer;\n"),
+        ("tools/oven/src/outer.rs", "mod late;\n"),
+        (
+            "tools/oven/src/outer/late.rs",
+            "use crate::icing::spread;\n",
+        ),
+    ]);
+    let wanted = "tools/oven/src/outer/inner/tin.rs:1 tools/oven/src/icing.rs".to_owned();
+    assert!(found.contains(&wanted));
+}

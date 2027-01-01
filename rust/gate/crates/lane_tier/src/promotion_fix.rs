@@ -162,7 +162,7 @@ fn held<'a>(t: &'a Tier<'a>, cwd: &Path, words: Words) -> Result<Fix<'a>, No> {
     };
     let repair = hold.tasks[0].clone();
     let args = [repair.clone(), hold.feature];
-    let found = builder_done::found(&args, &top, words).map_err(|r| No(r.code, own(&r.stderr)))?;
+    let found = builder_done::found(&args, &top, words).map_err(no_of)?;
     let dir = t.common.join(log::DIR).join(crate::ask::ATTEMPTS);
     let attempt = dir.join(format!("promotion-fix-{repair}.log"));
     at(
@@ -176,6 +176,11 @@ fn held<'a>(t: &'a Tier<'a>, cwd: &Path, words: Words) -> Result<Fix<'a>, No> {
         repair,
         attempt,
     })
+}
+
+// The hand-in's refusal as this command's stop.
+fn no_of(r: Reply) -> No {
+    No(r.code, own(&r.stderr))
 }
 
 // A refusal of the hand-in's, in this command's name.

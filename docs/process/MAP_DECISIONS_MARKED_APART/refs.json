@@ -257,6 +257,7 @@
     "rust/gate/crates/split/src/rename/tests.rs",
     "rust/gate/crates/split/src/sides.rs",
     "rust/gate/crates/split/src/sides/tests.rs",
+    "rust/gate/crates/split/src/ties/modules/tests.rs",
     "rust/gate/crates/split/src/ties/single.rs",
     "rust/gate/crates/split/src/ties/single/tests.rs",
     "rust/gate/crates/split/src/ties/tests.rs",
@@ -2204,6 +2205,10 @@
     {
       "file": "rust/gate/crates/split/src/sides/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.unmarked_is_tooling"
+    },
+    {
+      "file": "rust/gate/crates/split/src/ties/modules/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
     },
     {
       "file": "rust/gate/crates/split/src/ties/single.rs",

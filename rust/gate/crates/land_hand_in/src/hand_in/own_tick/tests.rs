@@ -94,9 +94,8 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     ] {
         std::fs::create_dir_all(dir.path().join(d)).unwrap();
     }
-    // neither reaches the report's writer: the real one stands in
-    let write =
-        &|t: &std::path::Path, f: &str| super::super::super::closing_report::write(t, f, "");
+    // neither reaches the report's writer
+    let write = &no_rows;
     let why = ticked(
         dir.path(),
         &pairs(&[("9001", "T01")]),
@@ -119,6 +118,11 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     assert_eq!(said, "hand-in: no feature 9003 - T01 not ticked\n");
 }
 
+// A report's writer that cannot write it.
+fn no_rows(_: &std::path::Path, _: &str) -> Result<(), String> {
+    Err("no ledger rows\n".to_owned())
+}
+
 // Where the ticks close the feature, a report its writer cannot write refuses the hand-in with the writer's words, nothing ticked.
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
@@ -126,13 +130,12 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
     let dir = karo_os::tempdir::TempDir::new("own-tick-report");
     let d = dir.path().join("specs/open/features/9001-x");
     karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
-    let refused = |_: &std::path::Path, _: &str| Err("no ledger rows\n".to_owned());
     let why = ticked(
         dir.path(),
         &pairs(&[("9001", "T01")]),
         (&[], None),
         None,
-        &refused,
+        &no_rows,
         &|_, _| {},
     )
     .unwrap_err();
@@ -146,8 +149,7 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
 fn a_tick_refused_refuses_them_with_its_words() {
     let dir = karo_os::tempdir::TempDir::new("own-tick-refused");
     karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
-    let write =
-        &|t: &std::path::Path, f: &str| super::super::super::closing_report::write(t, f, "");
+    let write = &no_rows;
     let marked = std::cell::RefCell::new(Vec::new());
     let mark = |name: &'static str, _| marked.borrow_mut().push(name);
     let why = ticked(
@@ -278,4 +280,13 @@ fn a_dead_wait_that_stood_before_is_not_refused() {
     let why = asked().unwrap_or_default();
     let held = why.starts_with(&format!("{file} waits on S9, which no task file"));
     assert!(held, "{why}");
+}
+
+// Catches the tick's tools run on another tree than the hand-in's, or the builder's own variables kept from them.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+#[test]
+fn the_tick_s_tools_are_told_the_tree_and_the_rest_of_the_environment() {
+    let env = super::tick_env("/a/tree".to_owned());
+    assert_eq!(env("KARO_GATE_TREE").as_deref(), Some("/a/tree"));
+    assert_eq!(env("KARO_NO_SUCH_VARIABLE"), None);
 }

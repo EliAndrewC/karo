@@ -119,6 +119,8 @@ fn tree(files: &[(&str, &str)]) -> TempDir {
         std::fs::write(at, text).unwrap();
     }
     std::os::unix::fs::symlink("bakt-gate.sh", root.join("tools/gate")).unwrap();
+    // one whose target holds no old name is left as it is
+    std::os::unix::fs::symlink("nowhere.sh", root.join("tools/other")).unwrap();
     std::fs::write(root.join("tools/photo"), [0xff, b'b', b'a', b'k', b't']).unwrap();
     git(root, &["init", "-q"]);
     git(root, &["add", "-A"]);
@@ -264,4 +266,17 @@ fn a_bad_call_or_list_is_refused() {
     assert!(run(&["live", "/no/such"], root).1.contains("renaming.json"));
     let none = TempDir::new("split-none");
     assert_eq!(run(&[&none.path().display().to_string()], root).0, 1);
+}
+
+// Would catch a tree git cannot list renamed as an empty one, a file's failure said without its name, and a pattern that cannot be
+// built passed over.
+// Asserts MAP_DECISIONS_MARKED_APART.names_renamed_by_program.
+#[test]
+fn what_cannot_be_read_written_or_built_is_said() {
+    let dir = TempDir::new("split-rename-none");
+    let why = super::tracked(dir.path()).unwrap_err();
+    assert!(why.starts_with("git lists no files of "), "{why}");
+    let told = super::said("a.rs")(std::io::Error::other("full"));
+    assert_eq!(told, "a.rs: full");
+    assert!(Names::of("x", ["(", "b"], &[]).is_err());
 }

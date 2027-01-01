@@ -517,7 +517,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     let lock = karo_os::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
-    let quiet = on_clock(&|_| {}, |clock| {
+    let quiet = on_clock(&crate::runner::stand_in::still, |clock| {
         super::work_cli_with(&common, &no_env, super::exec_live, clock)
     });
     assert_eq!((quiet.code, quiet.stdout.as_str()), (0, ""));
@@ -959,3 +959,36 @@ fn a_group_kill_never_targets_init_or_every_process() {
 }
 
 mod critical;
+
+// Would catch a runner told of a move that was none, or not told why, a second tree said brought where there is none, and the
+// tests' own stand-ins answering other words than they were given.
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
+#[test]
+fn why_the_tool_moved_and_a_second_tree_that_cannot_be_brought_are_said() {
+    use crate::built::Moved;
+    let moved = std::cell::RefCell::new(None::<Moved>);
+    assert_eq!(super::asked_of(&moved)(), None);
+    *moved.borrow_mut() = Some(Moved {
+        launcher: "a".into(),
+        why: "rebuilt".to_owned(),
+    });
+    assert_eq!(super::asked_of(&moved)().as_deref(), Some("rebuilt"));
+    let dir = karo_os::tempdir::TempDir::new("runner-second");
+    assert!(super::check::second_of(dir.path())("abc").is_err());
+    let recorded = super::check::recorded_in(dir.path());
+    // a file that cannot be opened for the run's output stops it before anything is started
+    assert_eq!(recorded(dir.path(), "x", &dir.path().join("none/x")), -1);
+    let _answered = crate::runner::stand_in::answer(|_, words| {
+        Some(crate::runner::stand_in::ok(words.join(" ")))
+    });
+    for (given, heard) in [(&["-C", "d", "status"][..], "status"), (&["log"], "log")] {
+        let mut git = std::process::Command::new("git");
+        let out = karo_os::spawn::output(git.args(given)).unwrap();
+        assert_eq!(String::from_utf8_lossy(&out.stdout), heard);
+    }
+    let slept = on_clock(&crate::runner::stand_in::still, |clock| {
+        (clock.sleep)(2.0);
+        (clock.now)()
+    });
+    assert!((slept - 1_002.0).abs() < f64::EPSILON);
+}

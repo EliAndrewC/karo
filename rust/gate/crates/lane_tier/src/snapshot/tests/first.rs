@@ -166,3 +166,37 @@ fn a_prefix_lacking_a_filing_alone_is_taken_first_as_it_stands() {
     assert_eq!(snaps[0]["snapshot"], b.as_str(), "{snaps:?}");
     assert_eq!(of(&w, "moved")[0]["snapshot"], b.as_str());
 }
+
+// Would catch a blocking hand-in whose prefix ran red taken first again at every step.
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
+#[test]
+fn a_prefix_that_ran_red_is_not_taken_first_again() {
+    let (w, _origin) = world("first-tried");
+    let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
+    let s = handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
+    let d = develop_at(&w);
+    let first =
+        |own: &[&Value]| crate::snapshot::first::blocking(&w.common, &w.root, own, &d, &s).unwrap();
+    assert_eq!(first(&[]), Some((b.clone(), "77 T01".to_owned())));
+    let red = json!({"event": "run", "snapshot": b, "code": 2});
+    assert_eq!(first(&[&red]), None);
+}
+
+// Would catch a second run of what another writer put onto `develop` while the prefix went to main.
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
+// SLOW: a whole step of the tier is run on a repository in memory, since what is asked is where the branches end up
+#[test]
+fn develop_moved_to_the_tip_meanwhile_ends_the_step_after_the_prefix() {
+    let (w, _origin) = world("first-moved");
+    let b = handed_in(&w, "T01", &format!("T08 still open\n{BLOCKING}"), "fix.txt");
+    let s = handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
+    let push = |_: &Path, _: &str| {
+        git(&w.root, &["update-ref", DEVELOP, &s]);
+        Ok(())
+    };
+    assert!(stepped(&w, &cured_only_by_the_fix, &push, &|_| Ok(())));
+    let snaps = of(&w, "snapshot");
+    assert_eq!(snaps.len(), 1, "{snaps:?}");
+    assert_eq!(snaps[0]["snapshot"], b.as_str());
+    assert_eq!(develop_at(&w), s);
+}

@@ -83,7 +83,7 @@ fn a_page_s_change_is_taken_with_its_copies_written_again() {
     let w = world("tier-copies-page");
     let change = page(&w, "a page", "rule two\n");
     assert_eq!(stale_at(&w, STAGING), 2);
-    assert!(step_by(&w, &ByFile::new(&[]), &mut None));
+    assert!(step_by(&w, &mut None));
     let tip = staging_at(&w);
     assert_eq!(git(&w.root, &["rev-parse", "staging^"]), change);
     assert_eq!((develop_at(&w), stale_at(&w, DEVELOP)), (tip.clone(), 0));
@@ -94,7 +94,7 @@ fn a_page_s_change_is_taken_with_its_copies_written_again() {
     // work that touches no page adds nothing, and its row names none
     std::fs::write(script(&w), "echo '{\"changed\": [], \"files\": {}}'\n").unwrap();
     let other = w.hand_in("b.txt");
-    assert!(step_by(&w, &ByFile::new(&[]), &mut None));
+    assert!(step_by(&w, &mut None));
     assert_eq!(staging_at(&w), other);
     assert!(of(&w, "snapshot")[1]["synced"].is_null());
 }
@@ -206,7 +206,7 @@ fn a_runner_killed_while_it_writes_the_copies_ends_with_one_commit_of_them() {
         }));
         assert_eq!(ended.is_ok(), swapped);
         assert_eq!(staging_at(&w) == change, !swapped);
-        assert!(step_by(&w, &ByFile::new(&[]), &mut None));
+        assert!(step_by(&w, &mut None));
         assert_eq!(git(&w.root, &["rev-parse", "staging^"]), change);
         assert_eq!((develop_at(&w), stale_at(&w, DEVELOP)), (staging_at(&w), 0));
         assert_eq!(of(&w, "snapshot")[0]["synced"].as_array().unwrap().len(), 2);

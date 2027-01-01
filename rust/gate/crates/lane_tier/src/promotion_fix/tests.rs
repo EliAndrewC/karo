@@ -122,7 +122,7 @@ impl World {
 
     // The command with every check green: its reply and the checks run.
     fn green(&self) -> (Reply, Vec<String>) {
-        self.run(&self.tree, ("mended", ""), &|_| 0)
+        self.run(&self.tree, ("mended", ""), &passes)
     }
 
     // The command at `cwd` with MSG and GUARD, each check's exit `code`'s of its target.
@@ -139,7 +139,7 @@ impl World {
             now: &|| 100.0,
             wait_s: 0.0,
             checks: &checks,
-            tree: &|_| Err("the tier's tree is the runner's".to_owned()),
+            tree: &no_tree,
             make: &|tree, target, attempt| {
                 assert_eq!(tree, self.tree);
                 assert!(attempt.ends_with("karo-lane/attempts/promotion-fix-r9.log"));
@@ -147,10 +147,10 @@ impl World {
                 code(target)
             },
             together: None,
-            push: &|_, _| Err("nothing blocking is here".to_owned()),
-            mirror: &|_| Ok(()),
+            push: &no_push,
+            mirror: &no_mirror,
             refresh: &|_| did.borrow_mut().push("refresh".to_owned()),
-            env: &|_| None,
+            env: &no_env,
             second: None,
         };
         let r = promotion_fix(&tier, cwd, Words::plain(msg, guard));
@@ -164,6 +164,35 @@ impl World {
         assert_eq!(self.tip(*DEVELOP), d);
         assert!(lines(&self.common).is_empty());
     }
+}
+
+// A check that passes.
+fn passes(_: &str) -> i32 {
+    0
+}
+
+// What the command never asks of the tier.
+fn no_tree(_: &str) -> Result<PathBuf, String> {
+    Err("the tier's tree is the runner's".to_owned())
+}
+
+fn no_push(_: &Path, _: &str) -> Result<(), String> {
+    Err("nothing blocking is here".to_owned())
+}
+
+fn no_mirror(_: &Path) -> Result<(), String> {
+    Err("no mirror is refreshed here".to_owned())
+}
+
+fn no_env(_: &str) -> Option<String> {
+    None
+}
+
+fn no_refresh(_: &Path) {}
+
+// A check run in turn where all are to run at once: red, whichever it is.
+fn by_itself(_: &Path, _: &str, _: &Path) -> i32 {
+    1
 }
 
 const ALL: [&str; 3] = ["rust-changed", "hooks-changed", "lint-changed"];
@@ -229,13 +258,13 @@ fn a_repair_s_long_checks_run_at_once_too() {
         now: &|| 100.0,
         wait_s: 0.0,
         checks: &checks,
-        tree: &|_| Err("the tier's tree is the runner's".to_owned()),
-        make: &|_, target, _| panic!("{target} was run by itself"),
+        tree: &no_tree,
+        make: &by_itself,
         together: Some(&make),
-        push: &|_, _| Ok(()),
-        mirror: &|_| Ok(()),
-        refresh: &|_| {},
-        env: &|_| None,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &no_refresh,
+        env: &no_env,
         second: None,
     };
     let r = promotion_fix(&tier, &w.tree, Words::plain("half", ""));
@@ -410,12 +439,12 @@ fn any_other_tree_is_refused_and_so_is_a_run_with_no_words() {
         assert!(r.1.is_empty(), "{:?}", r.1);
     };
     none(
-        &w.run(&w.tree, (" ", ""), &|_| 0),
+        &w.run(&w.tree, (" ", ""), &passes),
         "make promotion-fix MSG=",
     );
     // the clone itself, held by nobody
     none(
-        &w.run(&w.root, ("m", ""), &|_| 0),
+        &w.run(&w.root, ("m", ""), &passes),
         "is not held for the repair of a red promotion",
     );
     w.hold("r8");
@@ -424,7 +453,7 @@ fn any_other_tree_is_refused_and_so_is_a_run_with_no_words() {
     w.entry("develop");
     none(&w.green(), "is not held for");
     // no repository at all
-    let r = w.run(Path::new("/"), ("m", ""), &|_| 0).0;
+    let r = w.run(Path::new("/"), ("m", ""), &passes).0;
     assert!(
         r.stderr.contains("git rev-parse --show-toplevel failed"),
         "{}",
@@ -446,7 +475,7 @@ fn an_edit_of_a_guard_file_owes_its_reason_and_a_revert_in_progress_is_committed
     // the marker `git revert -n` leaves
     let dir = PathBuf::from(git(&w.tree, &["rev-parse", "--absolute-git-dir"]));
     std::fs::write(dir.join("REVERT_HEAD"), format!("{d}\n")).unwrap();
-    let (r, _) = w.run(&w.tree, ("m", "a hook the mend needs"), &|_| 0);
+    let (r, _) = w.run(&w.tree, ("m", "a hook the mend needs"), &passes);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let said = git(&w.root, &["log", "-1", "--format=%B", *DEVELOP]);
     let held = said.contains("GUARD_EDIT_OK: a hook the mend needs");
@@ -564,7 +593,7 @@ fn a_changed_refusal_is_committed_only_with_its_decision_answered_for() {
     );
     assert_eq!((did.len(), git(&w.tree, &["rev-parse", "HEAD"])), (0, head));
     let said = "mended\n\nRule unchanged: NEW_RULE - its message reworded alone";
-    let (r, _) = w.run(&w.tree, (said, ""), &|_| 0);
+    let (r, _) = w.run(&w.tree, (said, ""), &passes);
     assert_eq!(r.code, 0, "{}", r.stderr);
 }
 
@@ -599,4 +628,46 @@ fn a_merge_is_asked_what_neither_parent_holds() {
     w.stopped(&r, (2, "rust/gate/ours.rs:3 (`ours`)"), &d);
     assert!(!r.stderr.contains("theirs.rs"), "{}", r.stderr);
     assert_eq!(git(&w.tree, &["rev-parse", "MERGE_HEAD"]), side);
+}
+
+// Would catch a stand-in that lets a push, a mirror's refresh or the runner's tree through, by which the tests above would pass on a
+// command that asks for one.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
+#[test]
+fn the_stand_ins_refuse_what_the_command_never_asks() {
+    let at = Path::new("/");
+    assert!(no_tree("").is_err() && no_push(at, "").is_err() && no_mirror(at).is_err());
+    assert_eq!(no_env("PATH"), None);
+    no_refresh(at);
+    assert_eq!(by_itself(at, "rust-changed", at), 1);
+}
+
+// Would catch the hand-in's refusal told with another exit, or under the hand-in's name.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
+#[test]
+fn a_refusal_of_the_hand_in_keeps_its_exit_and_loses_its_name() {
+    let refused = Reply {
+        stdout: String::new(),
+        stderr: "builder-done: no such tree".to_owned(),
+        code: 2,
+    };
+    let super::No(code, why) = super::no_of(refused);
+    assert_eq!((code, why.as_str()), (2, "no such tree"));
+}
+
+// Would catch a repair's checks of seconds made to wait for those that compile.
+// Asserts GATE_PREFLIGHT_FIRST.promotion_cheap_first.
+// SLOW: the whole command is run on a repository in memory and `make` is asked each check's recipe, which is what places a check
+#[test]
+fn a_repair_s_quick_checks_run_before_what_compiles() {
+    let w = World::new("promotion-fix-quick");
+    let rules = "check-tier:\n\t@:\nrust-changed:\n\t@cargo test\nhooks-changed lint-changed:\n\t@echo quick\n";
+    put(&w.tree, "Makefile", rules);
+    let words = ("mended", "the recipes of the checks");
+    let (r, did) = w.run(&w.tree, words, &passes);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(
+        did,
+        ["hooks-changed", "lint-changed", "rust-changed", "refresh"]
+    );
 }

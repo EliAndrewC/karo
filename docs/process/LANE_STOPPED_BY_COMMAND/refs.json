@@ -96,6 +96,7 @@
     "rust/gate/crates/lane_runner/src/runner/check.rs",
     "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/settle.rs",
+    "rust/gate/crates/lane_runner/src/runner/start_tests.rs",
     "rust/gate/crates/lane_runner/src/runner/term.rs",
     "rust/gate/crates/lane_runner/src/runner/term/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/tests.rs",
@@ -266,6 +267,10 @@
     {
       "file": "rust/gate/crates/lane_runner/src/runner/settle.rs",
       "rule": "LANE_STOPPED_BY_COMMAND.outcome_said_last"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/start_tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
     },
     {
       "file": "rust/gate/crates/lane_runner/src/runner/term.rs",

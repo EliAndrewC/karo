@@ -192,6 +192,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/listed/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/again.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/asked.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/leftover.rs",
@@ -1110,6 +1111,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/again.rs",

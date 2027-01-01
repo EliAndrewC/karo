@@ -270,6 +270,18 @@ fn waits(tasks: &[String], done: &[String]) -> bool {
             .any(|t| karo_text::py_text::is_task(own("", t).1))
 }
 
+// The environment the tick's tools read: they are the tree `at`'s own; the rest of the builder's (a PLAN_REVIEW_OK it was given)
+// reaches them.
+fn tick_env(at: String) -> impl Fn(&str) -> Option<String> {
+    move |k| {
+        if k == "KARO_GATE_TREE" {
+            Some(at.clone())
+        } else {
+            std::env::var(k).ok()
+        }
+    }
+}
+
 // Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,
 // said as the hand-in says it. The tree is left as the ticks wrote it either way: the caller commits it or puts it back.
 // - `changed`: the tree's changed paths against its base.
@@ -289,14 +301,7 @@ pub fn ticked(
     let root = tick::repo_root(tree);
     mark("root", began);
     let at = tree.to_string_lossy().into_owned();
-    // the tick's tools are the tree's own; the rest of the builder's environment (a PLAN_REVIEW_OK it was given) reaches it
-    let env = move |k: &str| {
-        if k == "KARO_GATE_TREE" {
-            Some(at.clone())
-        } else {
-            std::env::var(k).ok()
-        }
-    };
+    let env = tick_env(at);
     let mut features: Vec<&str> = Vec::new();
     for (f, _) in pairs {
         if !features.contains(&f.as_str()) {

@@ -17,6 +17,12 @@ use crate::tier::line;
 
 const CRATE: &str = "rust/gate/crates/core";
 
+// A pause that finds the runner stopped.
+#[expect(clippy::unnecessary_wraps, reason = "the Fix's pause returns a Result")]
+fn yes() -> Result<bool, String> {
+    Ok(true)
+}
+
 // The tier's lines of the log under `common`, as the tests read them: copies, each log read for the call alone.
 fn lines(common: &Path) -> Vec<Value> {
     let log = crate::log::read(common);
@@ -123,7 +129,7 @@ impl World {
 
     // The command with every check green and promotion running.
     fn run(&self, ask: &Ask) -> (Reply, Vec<String>) {
-        self.run_with(ask, &|_, _| 0, &|| Ok(true))
+        self.run_with(ask, &|_, _| 0, &yes)
     }
 
     // The command: each check's exit `code`'s of the tree and the target, promotion's stop `pause`'s. Beside its reply, what it did
@@ -193,7 +199,7 @@ fn the_fix_alone_reaches_develop_after_its_tests_and_staging_holds_it() {
         );
         i32::from(tree.join("w.rs").exists())
     };
-    let (r, did) = w.run_with(&w.ask(), &alone, &|| Ok(true));
+    let (r, did) = w.run_with(&w.ask(), &alone, &yes);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.ends_with("runner started\n"), "{}", r.stdout);
     let first = afresh();
@@ -342,7 +348,7 @@ fn a_red_check_moves_nothing_and_leaves_promotion_running() {
     let w = World::new("develop-fix-red");
     let staging = w.tip(*STAGING);
     let red = |_: &Path, target: &str| i32::from(target == "rust-changed");
-    let (r, did) = w.run_with(&w.ask(), &red, &|| Ok(true));
+    let (r, did) = w.run_with(&w.ask(), &red, &yes);
     w.refused(&r, 1, "is red in make rust-changed");
     assert_eq!(did, [afresh().as_str(), "rust-changed"]);
     assert_eq!(w.tip(*STAGING), staging);
@@ -375,7 +381,7 @@ fn a_check_another_run_s_lock_refused_is_asked_again_and_the_fix_goes_on() {
         std::fs::write(attempt.path(), said).unwrap();
         2
     };
-    let (r, did) = w.run_with(&w.ask(), &refused, &|| Ok(true));
+    let (r, did) = w.run_with(&w.ask(), &refused, &yes);
     holder.wait().unwrap();
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(did.iter().filter(|d| *d == "rust-changed").count(), 2);
@@ -444,7 +450,7 @@ fn code_develop_took_during_the_tests_has_them_run_again_and_a_filing_does_not()
         }
         0
     };
-    let (r, did) = w.run_with(&w.ask(), &moving, &|| Ok(true));
+    let (r, did) = w.run_with(&w.ask(), &moving, &yes);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(did.iter().filter(|d| **d == afresh()).count(), 2);
     for (r, file, is) in [
@@ -466,7 +472,7 @@ fn code_develop_took_during_the_tests_has_them_run_again_and_a_filing_does_not()
         }
         0
     };
-    let (r, did) = w.run_with(&w.ask(), &moving, &|| Ok(true));
+    let (r, did) = w.run_with(&w.ask(), &moving, &yes);
     w.refused(&r, 1, "took other code during each");
     assert_eq!((n.get(), did.contains(&"pause".to_owned())), (TRIES, false));
 }

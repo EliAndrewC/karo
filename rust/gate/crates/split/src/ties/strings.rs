@@ -241,14 +241,14 @@ impl<'t> Code<'t> {
         let around = |t: usize| self.tokens[t].within;
         std::iter::successors(around(at), |open| around(*open))
             .take_while(|open| self.said(*open) != "{")
-            .any(|open| match self.said(open) {
-                "(" => SEARCHES.contains(&self.before(open)),
-                "[" => {
-                    let end = self.closed[open];
-                    let next = self.said(end + 2);
-                    self.said(end + 1) == "." && !["join", "concat"].contains(&next)
+            .any(|open| {
+                if self.said(open) == "(" {
+                    return SEARCHES.contains(&self.before(open));
                 }
-                _ => false,
+                // a `[`: the only other bracket before a `{`
+                let end = self.closed[open];
+                let next = self.said(end + 2);
+                self.said(end + 1) == "." && !["join", "concat"].contains(&next)
             })
     }
 

@@ -121,3 +121,25 @@ fn calls(tree: &Path, text: &str, seen: &mut BTreeSet<String>) -> bool {
                     .map_or(true, |script| calls(tree, &script, seen))
         })
 }
+
+#[cfg(test)]
+mod tests {
+    // Would catch a check whose recipe cannot be read put among the quick ones.
+    // Asserts GATE_PREFLIGHT_FIRST.promotion_cheap_first.
+    #[test]
+    fn a_check_whose_recipe_cannot_be_read_counts_as_one_that_compiles() {
+        let gone = std::path::Path::new("/nonexistent");
+        assert!(super::compiles(gone, "x"));
+    }
+
+    // Would catch the tests of a project in another language asked ahead of what takes seconds.
+    // Asserts GATE_PREFLIGHT_FIRST.promotion_cheap_first.
+    #[test]
+    fn the_project_s_own_tests_count_as_a_check_that_compiles() {
+        let dir = karo_os::tempdir::TempDir::new("order-listed");
+        let build = "[package]\nmarker = \"pyproject.toml\"\ngiven = \"-p\"\n\n[kinds]\ncode = [\".py\"]\nother = [\".md\"]\n\n[commands]\ntest = \"true\"\n";
+        karo_gate_core::ci::fixtures::put(&dir, ".settings/project/build.toml", build);
+        karo_gate_core::ci::fixtures::put(&dir, "Makefile", "check-tier rust-test:\n\t\n");
+        assert!(super::compiles(&dir, "rust-test"));
+    }
+}

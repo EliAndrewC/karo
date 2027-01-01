@@ -137,3 +137,13 @@ pub(super) fn said(tree: &Path, d: &str, s: &str) -> Vec<String> {
     out.dedup();
     out
 }
+
+#[cfg(test)]
+mod tests {
+    // Would catch a commit of copies made where `staging` holds nothing `develop` lacks.
+    // Asserts AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion.
+    #[test]
+    fn nothing_is_written_where_staging_is_develop() {
+        assert_eq!(super::written(std::path::Path::new("/"), "a", "a"), None);
+    }
+}

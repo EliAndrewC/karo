@@ -23,6 +23,7 @@ mod also;
 mod branch;
 mod built_times;
 mod copied;
+mod corners;
 mod fix;
 mod fixup;
 mod fixup_merge;
@@ -194,8 +195,8 @@ pub(super) fn landed(said: &Reply) {
 pub(super) fn nothing_done(root: &Path, said: &Reply, code: i32, why: &str) {
     assert_eq!((said.code, said.stdout.as_str()), (code, ""));
     has(&said.stderr, why);
-    let subject = || git(root, &["log", "-1", "--format=%s", DONE]);
-    assert!(!holds(root, DONE) || !subject().starts_with("9001 T01"));
+    let subject = git(root, &["for-each-ref", "--format=%(subject)", DONE]);
+    assert!(!subject.starts_with("9001 T01"), "{subject}");
     assert!(held(root));
 }
 

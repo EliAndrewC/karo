@@ -81,3 +81,23 @@ fn work_that_cannot_be_kept_is_refused_with_nothing_done() {
 }
 
 mod kept_index;
+
+// Would catch an index that could not be copied, or a git that failed or did not start, taken for a tree written.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept.
+#[test]
+fn a_work_tree_git_cannot_write_says_why() {
+    use super::super::tests::{pool, refusing, stepping};
+    let (_dir, _root, tree) = pool("hand-in-work-unwritten");
+    let none = std::path::Path::new("/nonexistent/index");
+    let staged = || Ok(());
+    let why = super::filled(&tree, none, &staged).unwrap_err();
+    assert!(why.starts_with("/nonexistent/index: "), "{why}");
+    let copy = tree.join(".git-index-copy");
+    assert!(super::filled(&tree, &copy, &staged).is_ok());
+    let why = super::by_index(std::path::Path::new("a\0b"), none, &[]).unwrap_err();
+    assert!(why.starts_with("git: "), "{why}");
+    stepping(refusing("write-tree", "vetoed"));
+    let why = super::by_index(&tree, none, &["write-tree"]).unwrap_err();
+    let held = why.starts_with("git write-tree failed in ") && why.ends_with("vetoed");
+    assert!(held, "{why}");
+}

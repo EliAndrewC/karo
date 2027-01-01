@@ -51,6 +51,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs::an_attempt_file_that_cannot_be_made_is_the_step_s_error", "why": "an attempt's file that cannot be made is the step's error, which no rule of the card states"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs::a_develop_deleted_during_a_run_is_the_step_s_error", "why": "a develop gone while a snapshot ran is the step's error, which no rule of the card states"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs::a_feature_s_directory_alone_is_no_file_of_it", "why": "which path belongs to a feature, plumbing of the reader"}
   ]
 }

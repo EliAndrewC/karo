@@ -7,6 +7,7 @@ use karo_lane_facts::watch_filing::waiting;
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
+use super::settings::Settings;
 use super::{begin, cli, rows, said, take, Place};
 
 mod changes;
@@ -82,13 +83,18 @@ impl World {
             .insert(words.to_owned(), text.to_owned());
     }
 
-    fn with<T>(&self, run: impl Fn(&Place<'_>) -> T) -> T {
-        let asks = |words: &[&str]| {
+    // What `make` and `git` say of `words`, which is kept as asked.
+    fn asks(&self) -> impl Fn(&[&str]) -> Result<String, String> + '_ {
+        |words| {
             let words = words.join(" ");
             self.asked.borrow_mut().push(words.clone());
             let found = self.prints.borrow().get(&words).cloned();
             found.ok_or_else(|| "No rule to make target".to_owned())
-        };
+        }
+    }
+
+    fn with<T>(&self, run: impl Fn(&Place<'_>) -> T) -> T {
+        let asks = self.asks();
         let (common, tree) = (self.dir.path().join("git"), self.dir.path().to_path_buf());
         run(&Place {
             common,
@@ -570,4 +576,133 @@ fn a_report_is_caught_up_before_it_is_read_and_read_where_that_failed() {
     let lacks = first["reports"][0]["lacks"].to_string();
     let held = lacks.contains("make origins failed, so this is read without it");
     assert!(held, "{lacks}");
+}
+
+// Catches a report that fails told as one that does not exist, and settings that are not there or do not read taken for some.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn settings_and_a_report_that_fail_say_why() {
+    let w = World::new("review-fails");
+    let set = Settings::read(w.dir.path()).unwrap();
+    let boom = |_: &[&str]| Err("boom".to_owned());
+    let place = Place {
+        common: w.dir.path().join("git"),
+        tree: w.dir.path().to_path_buf(),
+        make: &boom,
+        git: &boom,
+    };
+    let told = super::printed(&place, &set.reports()[0], ("a", "b"));
+    assert_eq!(told.unwrap_err(), "its report failed: boom");
+    w.write(".settings/process-review.json", "{");
+    assert!(Settings::read(w.dir.path()).is_err());
+    let none = Settings::read(&w.dir.path().join("none")).err().unwrap();
+    assert!(none.contains("process-review.json: "), "{none}");
+}
+
+// Catches a row, a report's text or a page that could not be written passed over.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn what_cannot_be_written_is_said() {
+    assert!(super::keep(std::path::Path::new("/nonexistent"), &json!({})).is_err());
+    let w = World::new("review-unwritten");
+    w.prints("steps", &four());
+    let stem = format!("git/karo-lane/process-review-{}", NOW.replace(':', ""));
+    std::fs::create_dir_all(w.dir.path().join(format!("{stem}-tasks.txt"))).unwrap();
+    assert!(w
+        .begin(NOW)
+        .contains("tasks: its text could not be written"));
+    let w = World::new("review-no-page");
+    w.prints("steps", &four());
+    std::fs::create_dir_all(w.dir.path().join(format!("{stem}.md"))).unwrap();
+    let why = w.with(|p| begin(p, NOW)).unwrap_err();
+    assert!(why.contains(".md: "), "{why}");
+}
+
+// Catches the rows of one run counted as two.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn the_report_takes_the_rows_of_a_run_together() {
+    let w = World::new("review-report");
+    let run = "2026-12-01T00:00:00Z";
+    let rows = [
+        json!({"run": run, "n": 0, "items": []}),
+        json!({"run": run, "n": 1, "took": super::READER}),
+        json!({"run": run, "n": 2, "closed": true}),
+    ];
+    let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
+    w.write(&format!("git/karo-lane/{}", super::ROWS), &text);
+    let now = karo_os::iso::parse(NOW).unwrap();
+    let said = w.with(|p| super::report(p, now)).unwrap();
+    let held = said.contains("1 run(s) begun") || said.contains(run);
+    assert!(held, "{said}");
+}
+
+// Catches an agent asked for where the project has none, the project's size told wrong, and estimates lost unsaid.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn estimates_are_asked_of_agents_there_and_kept_in_order() {
+    let w = World::new("review-estimates");
+    let set = Settings::read(w.dir.path()).unwrap();
+    w.prints("ls-files", "a\nb\n");
+    w.with(|p| {
+        assert!(super::estimates::counts(p).contains("files that git tracks: 2"));
+        let of = ["b".to_owned(), "a".to_owned()];
+        let text = "`b` | some tenths | page | read\n`a` | some tenths | page | read\n";
+        let kept = |of: &[String], text: &str| {
+            super::estimates::keep(p, &set, (text, of, NOW), (&[], &[]))
+        };
+        assert_eq!(kept(&of, "nothing"), Ok(Vec::new()));
+        std::fs::remove_file(w.dir.path().join(".settings/estimates.json")).unwrap();
+        std::fs::create_dir(w.dir.path().join(".settings/estimates.json")).unwrap();
+        let why = kept(&of, text).unwrap_err();
+        assert!(why.contains("estimates.json: "), "{why}");
+    });
+    std::fs::remove_dir_all(w.dir.path().join(".claude")).unwrap();
+    let asked = w.with(|p| super::estimates::ask(p, &set, &[], &[]));
+    assert_eq!(asked, None);
+}
+
+// Catches a task's findings left in their asked order, and a filing that could not be written passed over.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn a_filing_that_cannot_be_written_is_said() {
+    let w = World::new("review-unfiled");
+    let set = Settings::read(w.dir.path()).unwrap();
+    let items = json!([{"id": "1", "loss_s": 1}, {"id": "2", "loss_s": 9}]);
+    let causes = json!([{"kind": "TASK", "title": "t", "of": ["1", "2"]}]);
+    let of = [
+        json!({"run": NOW, "n": 0, "total": 10, "items": items}),
+        json!({"run": NOW, "n": 1, "took": super::CAUSE, "causes": causes}),
+    ];
+    w.write("not-a-directory", "");
+    let none = w.asks();
+    let place = Place {
+        common: w.dir.path().join("not-a-directory"),
+        tree: w.dir.path().to_path_buf(),
+        make: &none,
+        git: &none,
+    };
+    let mut row = json!({});
+    let why = super::filed::close(&place, &set, &of, &mut row, false).unwrap_err();
+    assert!(why.starts_with("a filing could not be written: "), "{why}");
+}
+
+// Catches a line of the page that says someone waited where nobody did, or drops the task open for a step.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn the_page_words_each_line_and_each_task_read_again() {
+    let w = World::new("review-page");
+    let set = Settings::read(w.dir.path()).unwrap();
+    let item = json!({"id": "1", "report": "tasks", "step": "a", "flag": "odd", "waited": false, "task": "T1"});
+    let landed = json!({"helped": true, "task": "T9", "step": "a", "after": 1, "should": "2 s"});
+    let first = json!({"run": NOW, "reports": [{"name": "tasks", "file": "f"}], "items": [item], "landed": [landed]});
+    let page = super::page::text(&set, &[first]);
+    for words in [
+        "; odd; expected",
+        "nobody waited",
+        "; T1 is open for it",
+        "it helped",
+    ] {
+        assert!(page.contains(words), "{words} in {page}");
+    }
 }

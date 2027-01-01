@@ -277,6 +277,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/also.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
@@ -1452,6 +1453,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/also.rs",
       "rule": "TASK_TICK_BRANCH.held_elsewhere_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
+      "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",

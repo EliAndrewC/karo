@@ -23,6 +23,7 @@ fn a_bundle_is_the_tasks_by_its_feature_task_and_hash() {
         "plan-531-x-T38-aa471ecd",
         "plan-532-x-T38-notahash",
         "plan-532-x-T38",
+        "plan-532-nodash",
         "plan-532-x-blocks-plan-be5835fa",
     ] {
         assert!(!of_task(name, "532", "T38"), "{name}");

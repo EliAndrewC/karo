@@ -35,3 +35,18 @@ fn only_another_feature_s_spec_files_are_unread() {
         assert!(!none, "{moved}");
     }
 }
+
+// Catches a commit made of a merge git refused.
+#[test]
+fn a_merge_git_refuses_leaves_the_whole_carry_owed() {
+    use super::super::tests::{found_saying, pool, refusing, stepping};
+    let (_dir, _root, tree) = pool("past-filing-refused");
+    let git = |args: &[&str]| karo_gate_core::ci::fixtures::git(&tree, args);
+    let base = git(&["rev-parse", "HEAD"]);
+    let f = found_saying(&tree, "9001 T01: the work");
+    let mut hand = super::super::hand_of(&f, super::super::Named::default()).unwrap();
+    hand.base.clone_from(&base);
+    stepping(refusing("merge-tree", "vetoed"));
+    assert_eq!(super::made(&hand, &base, &base), Ok(None));
+    assert_eq!(super::carried(&mut hand, &base, &base), None);
+}

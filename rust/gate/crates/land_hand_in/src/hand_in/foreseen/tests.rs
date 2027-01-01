@@ -136,10 +136,7 @@ fn what_a_rule_resolves_is_no_conflict() {
             &work,
         ];
         let (rc, _) = super::super::git(&tree, &merge).unwrap();
-        assert_eq!(
-            rc, 1,
-            "git merges {path} by itself, so nothing was asked of its rule"
-        );
+        assert_eq!(rc, 1, "git merged {path}");
         git(&tree, &["reset", "-q", "--hard"]);
     }
     for (path, text) in &sides("T271")[..2] {
@@ -542,4 +539,34 @@ fn a_rule_taken_from_under_a_note_is_told_ahead() {
     assert_eq!(told.code, 0);
     has(&told.stderr, "a note of the GM's rests on");
     has(&told.stderr, "  RN-001 rests on SOME_RULE.the_rule\n");
+}
+
+// A git that cannot tell what changed, and a hold whose words are no hand-in's, are said and stop no check.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on.
+#[test]
+fn a_git_that_fails_the_question_is_said_and_the_checks_go_on() {
+    use super::super::tests::{refusing, stepping};
+    let (_dir, root, tree) = pool("foreseen-unaskable");
+    on_staging(&root, "500 T70: theirs", &[(CODE, "fn theirs() {}\n")]);
+    put(&tree, CODE, "fn mine() {}\n");
+    let said = || {
+        let said = ask(&tree, "refuse");
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        has(
+            &said.stderr,
+            "meets-staging: not asked whether this work conflicts",
+        );
+        said.stderr
+    };
+    stepping(refusing("diff --no-renames -z", "vetoed"));
+    has(&said(), "git diff said: vetoed");
+    stepping(|_| None);
+    let held = builder_pool::Tree {
+        tree: tree.clone(),
+        feature: "9001".to_owned(),
+        tasks: vec!["no task".to_owned()],
+        since: String::new(),
+    };
+    builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    said();
 }

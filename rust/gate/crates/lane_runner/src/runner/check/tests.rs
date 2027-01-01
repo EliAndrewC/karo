@@ -359,7 +359,7 @@ fn the_detached_runner_adopts_the_lock_handed_down() {
 fn a_lock_another_runner_holds_is_left_to_it() {
     let w = world("check-runner-raced", true);
     let runner = holding(&lock_path(&w.common));
-    let said = work_on(&w, &|_| None, &|_| {});
+    let said = work_on(&w, &|_| None, &crate::runner::stand_in::still);
     drop(runner);
     assert_eq!((said.code, said.stdout.as_str()), (0, ""));
     // A lock path that cannot be opened.

@@ -49,3 +49,29 @@ fn a_tests_mark_covers_the_item_after_it() {
         assert_eq!(marked.map(|t| t.text).collect::<Vec<_>>().join(" "), tests);
     }
 }
+
+// Catches a string in a pattern or a search taken for one only said, and one only said taken for one looked for.
+#[test]
+fn a_string_is_looked_for_where_it_is_matched_or_searched() {
+    let looked = |text: &str| {
+        let code = Code::of(text);
+        let mut strings = (0..code.tokens.len()).filter(|at| code.said(*at).starts_with('"'));
+        let first = strings.next().unwrap();
+        code.looked_for(first)
+    };
+    for (text, wanted) in [
+        (r#"matches!(x, "a")"#, true),
+        (r#"json!({"k": 1})"#, false),
+        (r#"assert!(x, "a")"#, false),
+        (r#"println!("a")"#, false),
+        (r#"match x { m::n::Some("a") => 1 }"#, true),
+        (r#"f(b | "a")"#, false),
+        (r#"f(Some(1) | "a")"#, true),
+        (r#"["a"].contains(x)"#, true),
+        (r#"["a"].join(x)"#, false),
+        (r#"[["a"]]"#, false),
+        (r#"#![x = "a"]"#, false),
+    ] {
+        assert_eq!(looked(text), wanted, "{text}");
+    }
+}

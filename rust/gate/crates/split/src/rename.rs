@@ -63,6 +63,11 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
     }
 }
 
+// What a failure at the file `path` is said as.
+fn said(path: &str) -> impl Fn(std::io::Error) -> String + '_ {
+    move |e| format!("{path}: {e}")
+}
+
 fn tracked(root: &Path) -> Result<Vec<String>, String> {
     let files = git_z(root, &["ls-files", "-z"]);
     files.ok_or_else(|| format!("git lists no files of {}", root.display()))
@@ -233,7 +238,6 @@ fn tree(root: &Path) -> Result<String, String> {
         }
         moves.push((*old, new));
     }
-    let said = |path: &str, e: std::io::Error| format!("{path}: {e}");
     let (mut texts, mut count) = (0, 0);
     let read = |p: &&String| !rules.stay.stays(p) || rules.stay.field(p).is_some();
     for path in files.iter().filter(read) {
@@ -244,7 +248,7 @@ fn tree(root: &Path) -> Result<String, String> {
             if n > 0 {
                 std::fs::remove_file(&at)
                     .and_then(|()| std::os::unix::fs::symlink(new, &at))
-                    .map_err(|e| said(path, e))?;
+                    .map_err(said(path))?;
             }
             continue;
         }
@@ -253,7 +257,7 @@ fn tree(root: &Path) -> Result<String, String> {
         };
         let (new, n) = rules.text(path, &text, whose(&lists, path));
         if n > 0 {
-            std::fs::write(&at, new).map_err(|e| said(path, e))?;
+            std::fs::write(&at, new).map_err(said(path))?;
             texts += 1;
             count += n;
         }
@@ -263,7 +267,7 @@ fn tree(root: &Path) -> Result<String, String> {
         let folder = to.parent().unwrap_or(root);
         std::fs::create_dir_all(folder)
             .and_then(|()| std::fs::rename(root.join(old), &to))
-            .map_err(|e| said(old, e))?;
+            .map_err(said(old))?;
     }
     Ok(format!(
         "{count} names renamed in {texts} files, and {} files renamed\n",

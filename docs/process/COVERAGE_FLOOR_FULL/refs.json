@@ -54,6 +54,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked"
     },
@@ -268,6 +272,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
@@ -434,6 +439,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T09"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T15"
     },
     {
@@ -467,6 +476,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T33"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T39"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -1106,6 +1119,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T09"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T24"
     },
     {
@@ -1127,6 +1144,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T33"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T39"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
@@ -1505,6 +1526,10 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
       "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",

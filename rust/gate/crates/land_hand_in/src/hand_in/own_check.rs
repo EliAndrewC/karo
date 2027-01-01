@@ -245,4 +245,12 @@ mod tests {
         std::fs::remove_file(&program).unwrap();
         assert_eq!(asked(), "1");
     }
+
+    // Would catch a git that did not run taken for a blob the commit holds.
+    // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+    #[test]
+    fn a_path_git_cannot_answer_for_reads_as_deleted() {
+        let bad = std::path::Path::new("a\0b");
+        assert_eq!(super::at(bad, "abc", "x"), "deleted");
+    }
 }

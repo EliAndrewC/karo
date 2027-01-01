@@ -52,3 +52,14 @@ fn a_tree_read_again_holds_what_was_named_as_written_and_no_other_edit() {
         ["docs/work.md"]
     );
 }
+
+// Would catch a git that did not start taken for one that ran.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept.
+#[test]
+fn a_git_that_cannot_start_is_said() {
+    let bad = std::path::Path::new("a\0b");
+    let why = super::only(bad, bad, &[]).unwrap_err();
+    assert!(why.starts_with("git: "), "{why}");
+    let why = super::ran(bad, None, &[]).unwrap_err();
+    assert!(why.starts_with("git: "), "{why}");
+}

@@ -248,6 +248,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/order.rs",
+    "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/early.rs",
     "rust/gate/crates/lane_tier/src/snapshot/order.rs",
     "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
@@ -1126,6 +1127,10 @@
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/order.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
       "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
     {

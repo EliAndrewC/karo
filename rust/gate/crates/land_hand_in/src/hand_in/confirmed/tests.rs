@@ -175,3 +175,12 @@ fn a_crate_and_the_paths_shown_are_named_one_way() {
     let paths: Vec<String> = (0..7).map(|n| format!("p{n}")).collect();
     assert_eq!(shown(&paths), "p0, p1, p2, p3, p4 (+2 more)");
 }
+
+// Would catch a light tree, which can test no crate, asked for a crate's green.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+#[test]
+fn a_light_tree_owes_no_crate_s_green() {
+    let name = format!("/nowhere/karo-{}1", karo_text::builder_pool::LIGHT_NAME);
+    let changed = ["rust/a/src/lib.rs".to_owned()];
+    assert!(super::owed(Path::new(&name), &changed, "abc", &[]).is_empty());
+}

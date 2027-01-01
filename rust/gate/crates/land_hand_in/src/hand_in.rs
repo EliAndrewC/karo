@@ -115,11 +115,17 @@ pub fn cli_held(
     hold: &dyn super::HandHold,
 ) -> Reply {
     let home = var("HOME");
+    let report = report_under(&home);
     let close = Close {
         moot: &|r: &str, why: &str| hold.moot(r, why),
-        report: &|t: &Path, f: &str| super::closing_report::write(t, f, &home),
+        report: &report,
     };
     cli_with(args, cwd, var, &close)
+}
+
+// The feature report's writer, its review passes priced from the transcripts under `home`.
+fn report_under(home: &str) -> impl Fn(&Path, &str) -> Result<(), String> + '_ {
+    move |t, f| super::closing_report::write(t, f, home)
 }
 
 // [`cli`] reading its variables from `var` (a test's own, never the process's), `close` what closes an already-built task.

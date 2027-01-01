@@ -221,3 +221,35 @@ fn a_check_of_what_changed_is_asked_from_before_the_fix() {
     assert_eq!(words("rust-changed", "abc"), "rust-changed RUST_OWN=abc");
     assert_eq!(words("builder-steps", "abc"), "builder-steps");
 }
+
+// Catches a red fix that later work on `staging` builds on said to be out of it, and a repair that does not name whose fix it is.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after.
+// SLOW: a whole step of the tier is run on a repository in memory, since what is asked is where the branches end up
+#[test]
+fn a_fix_that_later_work_on_staging_builds_on_is_said_to_stand_there() {
+    let p = put_on("skipped-held");
+    p.w.hand_in("specs/open/features/9-x/plan.md");
+    git(&p.w.root, &["checkout", "-q", "--detach", STAGING]);
+    // a file of its own too, so that it is never reverted with the fix
+    karo_gate_core::ci::fixtures::put(&p.w.root, "own.txt", "x\n");
+    commit(&p.w.root, "fix.txt", "built on\n");
+    git(&p.w.root, &["update-ref", STAGING, "HEAD"]);
+    let done =
+        json!({"event": "done", "tree": "t", "detail": "9 T1", "handed_in": true, "commit": p.fix});
+    let pool = p.w.common.join(karo_text::names::POOL_LOG);
+    std::fs::write(pool, format!("{done}\n")).unwrap();
+    p.built(&p.to, true);
+    p.asked(2, "broke\n");
+    let owed = of(&p.w, "owed");
+    let told = |l: &&Value| {
+        l["line"]
+            .as_str()
+            .is_some_and(|s| s.contains("its revert not to be made"))
+    };
+    assert_eq!(owed.iter().filter(told).count(), 1, "{owed:?}");
+    let repair = crate::repairs::read(&p.w.common).pop().unwrap();
+    assert_eq!(
+        (&repair["feature"], &repair["tasks"]),
+        (&json!("9-x"), &json!(["T1"]))
+    );
+}

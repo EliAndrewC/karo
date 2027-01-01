@@ -82,6 +82,11 @@ pub const TAKE_S: f64 = 1.0;
 // tree's lock.
 pub const UNBUILT: [&str; 2] = ["KARO_GATE_STALE_OK", "KARO_GATE_NO_BUILD"];
 
+// Why the tool was moved under the runner, asked as often as it likes; none where it was not.
+fn asked_of(moved: &std::cell::RefCell<Option<Moved>>) -> impl Fn() -> Option<String> + '_ {
+    || moved.borrow().as_ref().map(|m| m.why.clone())
+}
+
 // Set in the child process that a test of an `exec` runs in (`exec_tests`). An `exec` in the test process itself, which has many
 // threads, frees the environment while another thread's spawn may be reading it.
 #[cfg(test)]
@@ -684,7 +689,7 @@ fn work_cli_with(
         moved: &moved,
     };
     let built = built_from(&env(karo_gate_core::build::ENV).unwrap_or_default());
-    let asked = || moved.borrow().as_ref().map(|m: &Moved| m.why.clone());
+    let asked = asked_of(&moved);
     let mut resume = |b: &Batch, r: &[String]| karo_gate_lane_snapshot::run::resume(&lane, b, r);
     let mut step = check::revive::with(common, || {
         crate::moves::after(common, karo_gate_lane_snapshot::run::step(&lane))

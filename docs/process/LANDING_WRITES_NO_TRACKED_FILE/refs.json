@@ -69,6 +69,7 @@
     "rust/gate/crates/land_filing/src/process_refs.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/page.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/page.rs",
     "rust/gate/crates/land_run/src/carry_filed.rs",
     "rust/gate/crates/land_run/src/carry_filed/tests.rs",
@@ -199,6 +200,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/page.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
       "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
     },
     {

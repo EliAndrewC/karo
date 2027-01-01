@@ -217,6 +217,7 @@
     "docs/process/worktrees/part-3.md",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
     "rust/gate/crates/land_run/src/parity.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/built_times.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
@@ -1913,6 +1914,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.built_times_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
       "rule": "BUILDER_TREES_FROM_POOL.built_times_kept"
     },
     {

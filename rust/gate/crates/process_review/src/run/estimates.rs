@@ -98,7 +98,7 @@ fn asked(since: &[Value], step: &str, agent: &str) -> bool {
 }
 
 // What the estimator may know of the project's size, none of it a time.
-fn counts(place: &Place<'_>) -> String {
+pub(super) fn counts(place: &Place<'_>) -> String {
     let lines = |words: &[&str]| (place.git)(words).map_or(0, |t| t.lines().count());
     let commits = (place.git)(&["rev-list", "--count", "HEAD"]).unwrap_or_default();
     let size = |dir: &str| -> u64 {

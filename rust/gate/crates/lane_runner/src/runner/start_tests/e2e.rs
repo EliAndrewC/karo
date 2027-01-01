@@ -316,10 +316,8 @@ fn returned(common: &Path) -> PathBuf {
 fn the_runner_of_the_test_below() {
     let none = std::env::temp_dir().join(format!("t153-no-common-{}", std::process::id()));
     let named = std::env::var("T153_RUNNER_COMMON").ok();
-    if named.is_some() {
-        // the child stands in for the program, so it reads the environment it was given
-        karo_text::env::started();
-    }
+    // the child stands in for the program, so it reads the environment it was given
+    named.is_some().then(karo_text::env::started);
     let common = named.map_or(none, PathBuf::from);
     let done = work_cli(&common, &|k| std::env::var(k).ok());
     std::fs::write(returned(&common), done.stderr).unwrap();

@@ -5,13 +5,8 @@ use std::cell::Cell;
 
 use super::*;
 
-// One step with a tree that runs `on_tree` before each bringing and a make that runs `on_make(tree, attempt)` after `m`'s own.
-fn hooked(
-    w: &World,
-    m: &ByFile,
-    on_tree: &dyn Fn(),
-    on_make: &dyn Fn(&Path, &Path),
-) -> Result<bool, String> {
+// One step with a tree that runs `on_tree` before each bringing and a make that runs `on_make(tree, attempt)` after a check that passes.
+fn hooked(w: &World, on_tree: &dyn Fn(), on_make: &dyn Fn(&Path, &Path)) -> Result<bool, String> {
     let checks = checks();
     let clock = || 100.0;
     let t = |c: &str| {
@@ -19,7 +14,7 @@ fn hooked(
         brought(&w.common, c)
     };
     let make = |tree: &Path, target: &str, attempt: &Path| {
-        let code = m.run(tree, target, attempt);
+        let code = passes(tree, target, attempt);
         on_make(tree, attempt);
         code
     };
@@ -51,14 +46,14 @@ fn owed_lines(w: &World) -> Vec<String> {
         .collect()
 }
 
+// Would catch a snapshot promoted on checks whose output went nowhere.
 #[test]
 fn an_attempt_file_that_cannot_be_made_is_the_step_s_error() {
     let w = World::new("check-edge-attempt");
-    let m = ByFile::new(&["bad.txt"]);
     w.hand_in("a2.txt");
     let attempts = w.common.join(crate::log::DIR).join(crate::ask::ATTEMPTS);
     std::fs::create_dir_all(attempts.join("check-1.log")).unwrap();
-    let e = hooked(&w, &m, &nothing, &no_make).unwrap_err();
+    let e = hooked(&w, &nothing, &no_make).unwrap_err();
     assert!(e.contains("check-1.log"), "{e}");
 }
 
@@ -67,12 +62,11 @@ fn an_attempt_file_that_cannot_be_made_is_the_step_s_error() {
 fn develop_moved_by_another_writer_during_a_run_is_an_error() {
     // a green snapshot: develop moved while it ran
     let w = World::new("check-edge-lost");
-    let m = ByFile::new(&["bad.txt"]);
     w.hand_in("a2.txt");
     let other = |_: &Path, _: &Path| {
         git(&w.root, &["update-ref", DEVELOP, STAGING]);
     };
-    let e = hooked(&w, &m, &nothing, &other).unwrap_err();
+    let e = hooked(&w, &nothing, &other).unwrap_err();
     assert!(e.contains("while snapshot check-1 ran"), "{e}");
 }
 
@@ -110,11 +104,10 @@ fn filing(w: &World, done: &Cell<bool>) {
 fn a_spec_only_filing_put_onto_develop_during_a_run_is_taken_with_the_snapshot() {
     // a green snapshot, a filing put onto develop while it ran - develop moves to both, staging holding it
     let w = World::new("check-edge-filed");
-    let m = ByFile::new(&["bad.txt"]);
     let s = w.hand_in("a2.txt");
     let once = Cell::new(false);
     let filed = |_: &Path, _: &Path| filing(&w, &once);
-    assert!(hooked(&w, &m, &nothing, &filed).unwrap());
+    assert!(hooked(&w, &nothing, &filed).unwrap());
     let d = w.tip(DEVELOP);
     let holds = |a: &str, b: &str| {
         git(&w.root, &["merge-base", "--is-ancestor", a, b]);
@@ -133,16 +126,16 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_is_taken_with_the_snapshot()
     assert_eq!(moved[0]["to"], d.as_str(), "{moved:?}");
 }
 
+// Would catch a green said to be promoted onto a branch that is gone.
 #[test]
 fn a_develop_deleted_during_a_run_is_the_step_s_error() {
     // develop gone while a green snapshot ran: read as standing where it stood, the swap's error then names the ref
     let w = World::new("check-edge-develop-gone");
-    let m = ByFile::new(&["bad.txt"]);
     w.hand_in("a2.txt");
     let drop = |_: &Path, _: &Path| {
         git(&w.root, &["update-ref", "-d", DEVELOP]);
     };
-    let e = hooked(&w, &m, &nothing, &drop).unwrap_err();
+    let e = hooked(&w, &nothing, &drop).unwrap_err();
     assert!(e.contains("update-ref refs/heads/develop"), "{e}");
 }
 
@@ -153,7 +146,6 @@ fn a_develop_deleted_during_a_run_is_the_step_s_error() {
 fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_later() {
     const NOTE: &str = "specs/open/features/451-x/note.md";
     let w = World::new("check-edge-kept");
-    let m = ByFile::new(&["bad.txt"]);
     let before = w.tip(DEVELOP);
     let green = w.hand_in_files(&[(NOTE, "x\n"), ("a.rs", "x\n")]);
     let side = w.root.with_file_name("filing");
@@ -174,17 +166,17 @@ fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_la
             file("filed\n");
         }
     };
-    assert_eq!(hooked(&w, &m, &nothing, &files), Ok(true));
+    assert_eq!(hooked(&w, &nothing, &files), Ok(true));
     let said = owed_lines(&w);
     assert_eq!(said.len(), 1, "{said:?}");
     assert!(said[0].contains(NOTE) && said[0].contains("green is kept"));
     // nothing is run or said again while develop stands
     let lines_now = lines(&w.common).len();
-    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(false));
+    assert_eq!(hooked(&w, &nothing, &no_make), Ok(false));
     assert_eq!(lines(&w.common).len(), lines_now);
     // another filing, still in conflict: said again, naming where develop stands
     let again = file("filed twice\n");
-    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    assert_eq!(hooked(&w, &nothing, &no_make), Ok(true));
     let said = owed_lines(&w);
     assert!(
         said.len() == 2 && said[1].contains(&again[..10]),
@@ -192,7 +184,7 @@ fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_la
     );
     // the filing brought to the hand-in's words: develop moves on the one run
     file("x\n");
-    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    assert_eq!(hooked(&w, &nothing, &no_make), Ok(true));
     assert_eq!(of(&w, "run").len(), 1);
     assert_eq!(of(&w, "moved")[0]["snapshot"], green.as_str());
     git(&w.root, &["merge-base", "--is-ancestor", &green, DEVELOP]);

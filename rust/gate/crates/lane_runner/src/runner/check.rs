@@ -494,6 +494,16 @@ fn stopped(done: Result<String, String>) -> Reply {
     }
 }
 
+// The second tree of `common` brought to a commit, as the tier asks it.
+pub(super) fn second_of(common: &Path) -> impl Fn(&str) -> Result<std::path::PathBuf, String> + '_ {
+    |commit| snapshot::second_tree(common, commit)
+}
+
+// A check of the tier run and recorded in `common`.
+pub(super) fn recorded_in(common: &Path) -> impl Fn(&Path, &str, &Path) -> i32 + '_ {
+    |tree, target, attempt| snapshot::recorded(common, tree, target, attempt)
+}
+
 // One step of the correctness tier: whether anything is left that the runner stays for.
 fn one_step(
     common: &Path,
@@ -503,11 +513,9 @@ fn one_step(
     rest: &mut snapshot::Rest,
 ) -> Result<bool, String> {
     let tree = |commit: &str| snapshot::tree(common, commit);
-    let second_tree = |commit: &str| snapshot::second_tree(common, commit);
+    let second_tree = second_of(common);
     let (wait_s, checks) = knobs(common)?;
-    let recorded = |tree: &Path, target: &str, attempt: &Path| {
-        snapshot::recorded(common, tree, target, attempt)
-    };
+    let recorded = recorded_in(common);
     let t = snapshot::Tier {
         common,
         now,

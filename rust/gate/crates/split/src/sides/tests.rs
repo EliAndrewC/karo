@@ -181,3 +181,21 @@ fn a_mark_says_what_a_file_holds_and_leaves_its_side_alone() {
         ["cakes/", "cakes/", "cakes/tin.rs"]
     );
 }
+
+// Would catch a tree with no lists read as one with empty ones, and a starred mark passed over or guessed at.
+// Asserts MAP_DECISIONS_MARKED_APART.mark_alone_places.
+#[test]
+fn a_starred_mark_is_read_and_two_of_one_length_that_disagree_mark_nothing() {
+    let dir = karo_os::tempdir::TempDir::new("split-sides-none");
+    let why = Lists::read(dir.path()).unwrap_err();
+    assert!(why.ends_with("it could not be read"), "{why}");
+    let hand = r#"[{"path": "a/*x", "factory": "used", "reason": "r"},
+        {"path": "a/y*", "factory": "held", "reason": "r"},
+        {"path": "b/*x", "factory": "used", "reason": "r"},
+        {"path": "b/y*", "factory": "used", "reason": "r"}]"#;
+    let lists = Lists::of("{}", hand).unwrap();
+    assert_eq!(lists.matter("a/zx"), Some(Matter::Used));
+    assert_eq!(lists.matter("a/yx"), None);
+    assert_eq!(lists.matter("b/yx"), Some(Matter::Used));
+    assert_eq!(lists.idle(&["a/zx".to_owned()]), ["a/y*", "b/*x", "b/y*"]);
+}

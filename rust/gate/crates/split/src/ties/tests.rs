@@ -207,3 +207,26 @@ fn what_takes_it_that_there_is_one_project_is_told_in_factory_code_alone() {
     check("docs/process/OVENS_ARE_HOT/why.md", text, &[]);
     check("cakes/plum.rs", text, &[]);
 }
+
+// Would catch a tracked list told of nowhere, a list of one-project words that does not read passed over, and a tie in a test's own
+// file counted as the code's.
+// Asserts MAP_DECISIONS_MARKED_APART.one_project_counted.
+#[test]
+fn a_tie_in_a_test_file_stands_in_a_test_and_bad_branches_are_refused() {
+    let tree = tree();
+    let source = Source(tree.path().to_owned());
+    assert_eq!(source.tracked(), None);
+    let lists = Lists::of(LISTS, BY_HAND).unwrap();
+    let lib = "tools/oven/src/lib.rs";
+    let checks = "tools/oven/src/checks.rs";
+    std::fs::write(tree.path().join(lib), "#[cfg(test)]\nmod checks;\n").unwrap();
+    std::fs::write(tree.path().join(checks), "").unwrap();
+    let tracked = [lib.to_owned(), checks.to_owned()];
+    let mut reader = Reader::of(&source, &tracked, &lists).unwrap();
+    let found = reader.ties(checks, "// icing\n");
+    assert!(!found.is_empty() && found.iter().all(|t| t.place == Place::Test));
+    let branches = tree.path().join(DIR).join(super::single::FILE);
+    std::fs::write(branches, "{").unwrap();
+    let why = Reader::of(&source, &[], &lists).err().unwrap();
+    assert!(why.contains("branches.json: "), "{why}");
+}

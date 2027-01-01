@@ -680,7 +680,7 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     let held = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let none = |_: &str| None;
     let gone = dir.path().join("no-such-launcher");
-    let r = on_clock(&|_| {}, |clock| {
+    let r = on_clock(&crate::runner::stand_in::still, |clock| {
         supervise_by(Which::Lane, &gone, &common, &none, clock)
     });
     assert_eq!(r.code, 1);

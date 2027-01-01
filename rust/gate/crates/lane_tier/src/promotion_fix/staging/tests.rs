@@ -396,3 +396,11 @@ fn another_repair_s_mark_is_no_merge_of_this_one() {
     std::fs::write(w.mark(), format!("r9 {} {}\n", w.fix, w.base)).unwrap();
     w.answered(&w.run());
 }
+
+// Would catch an error of the disk passed over as the mark is written.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.promotion_fix_taken_back.
+#[test]
+fn an_error_of_the_disk_is_told_in_its_own_words() {
+    let full = Err(std::io::Error::other("full"));
+    assert_eq!(super::io::<()>(full), Err("full".to_owned()));
+}

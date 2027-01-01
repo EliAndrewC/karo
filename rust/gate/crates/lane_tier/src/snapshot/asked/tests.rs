@@ -121,15 +121,15 @@ fn a_crate_not_there_lacks_its_tests_and_a_run_with_no_answer_names_none() {
     let dir = karo_os::tempdir::TempDir::new("asked-ask");
     let attempt = dir.join("a.log");
     let names = ["t::x".to_owned()];
-    let never = |_: &str| panic!("a crate not there was run");
-    let a = ask(&dir, ("rust/a", &names), &attempt, &never);
-    assert_eq!((a.code, a.lacking.as_slice()), (0, &names[..]));
-    std::fs::create_dir_all(dir.join("rust/a")).unwrap();
     let asked = Mutex::new(String::new());
     let run = |target: &str| {
         *asked.lock().unwrap() = target.to_owned();
         0
     };
+    let a = ask(&dir, ("rust/a", &names), &attempt, &run);
+    assert_eq!((a.code, a.lacking.as_slice()), (0, &names[..]));
+    assert!(asked.lock().unwrap().is_empty());
+    std::fs::create_dir_all(dir.join("rust/a")).unwrap();
     let a = ask(&dir, ("rust/a", &names), &attempt, &run);
     assert!(a.passed.is_empty() && a.lacking.is_empty());
     let target = asked.into_inner().unwrap();
@@ -271,4 +271,48 @@ fn each_test_asked_is_read_from_the_one_form_of_answer() {
     let red = [End::Failed(list(&["t[1, 2]", "other"]))];
     assert_eq!(read(&odd, &red), (none.clone(), list(&odd), none.clone()));
     assert_eq!(read(&abc, &[End::Broke]), all(&[]));
+}
+
+// Would catch a panic beside the run taken for a question with no answer.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn a_question_that_panicked_is_said() {
+    assert_eq!(lost::<(), _>("a panic"), Err(LOST.to_owned()));
+}
+
+// Would catch `develop` asked of a rerun in which nothing failed twice.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn a_rerun_that_all_passed_is_not_told_on() {
+    let dir = karo_os::tempdir::TempDir::new("asked-none");
+    let attempt = dir.join("a.log");
+    let row = |failed: &str| {
+        format!("rust-checks: AGAIN {{\"crate\":\"rust/a\",\"failed\":[{failed}]}}\n")
+    };
+    std::fs::create_dir_all(dir.join(log::DIR)).unwrap();
+    std::fs::write(&attempt, row("") + &row("\"t::x\"")).unwrap();
+    let tree = |_: &str| Err("no tree".to_owned());
+    let make = |_: &Path, _: &str, _: &Path| 7;
+    let second = Second {
+        tree: &tree,
+        make: &make,
+        look: LOOK,
+    };
+    let b = Beside {
+        common: &dir,
+        id: "check-1",
+        s: "s",
+        d: "d",
+        attempt: &attempt,
+        second: &second,
+    };
+    let (tell, told) = mpsc::channel();
+    looked(b, &AtomicBool::new(true), &tell).unwrap();
+    drop(tell);
+    let told: Vec<Twice> = told.iter().collect();
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].names, ["t::x"]);
+    // looking alone asks neither
+    assert_eq!((second.tree)("d"), Err("no tree".to_owned()));
+    assert_eq!((second.make)(&dir, "t", &attempt), 7);
 }
