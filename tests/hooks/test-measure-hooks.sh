@@ -13,7 +13,8 @@ PASS=0; FAIL=0
 # throwaway directory. Without this the suite pollutes the real census (`make audit`), which
 # exists to answer whether a guard is worth what it costs: 160 entries appeared there within
 # minutes of the census landing, nearly all of them fixtures.
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 # GUARD_EDIT_OK: 2026-09-26 - stderr is captured in a file of THIS run's own, not a fixed /tmp path that every
 # concurrent hooks-test (one per session's gate) rewrote under the others (it failed the batching suite's greps).
 HOOK_ERR=$(mktemp)
@@ -24,7 +25,7 @@ trap 'rm -rf "$GUARD_LOG_ROOT" "$HOOK_ERR"' EXIT
 # refusal, the reminder read as JSON on stdout, the cadence window as shipped (the Rust tests give their own), and the log on disk.
 # GUARD_EDIT_OK: feature 328 (2026-10-08) - every event names a throwaway tree as its cwd: the cadence rule reads that
 # tree's run records (its .git/karo-records/run-log, 462 T595), and the repository's own log (whatever gate ran last) must not decide a vector here.
-setup() { STATE_DIR=$(mktemp -d); export MEASURE_STATE_DIR="$STATE_DIR"; EV_CWD=$(mktemp -d); mkdir -p "$EV_CWD/.git"; export EV_CWD; }
+setup() { scratch STATE_DIR; export MEASURE_STATE_DIR="$STATE_DIR"; scratch EV_CWD; mkdir -p "$EV_CWD/.git"; export EV_CWD; }
 teardown() { rm -rf "$STATE_DIR" "$EV_CWD"; }
 # GUARD_EDIT_OK: feature 164 - a REAL json encode. The old printf left a multi-line command as raw
 # newlines inside a JSON string, which is invalid JSON, so a hook doing a proper parse saw an empty
@@ -71,7 +72,7 @@ teardown
 
 echo "10. every firing is RECORDED (feature 162)"
 setup
-GL=$(mktemp -d); export GUARD_LOG_DIR="$GL"
+scratch GL; export GUARD_LOG_DIR="$GL"
 run "$(bash_ev 'make done FULL=1')"                  # reminded
 run "$(bash_ev 'make done FULL=1')"                  # blocked
 run "$(bash_ev 'make done FULL=1  # MEASURE_OK: the record')"   # escaped

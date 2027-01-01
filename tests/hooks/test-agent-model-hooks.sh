@@ -13,9 +13,10 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # of the guard (its refusal removed) and watch it go red, without touching the real file.
 HOOK="${AGENT_MODEL_HOOK:-$HERE/agent-model-hooks.sh}"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
+scratch T; trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 
 FIX="$T/clone"; mkdir -p "$FIX/.claude/agents"; git -C "$FIX" init -q 2>/dev/null
 printf -- '---\nname: quote-check\nmodel: opus\neffort: medium\n---\nbody\n' > "$FIX/.claude/agents/quote-check.md"

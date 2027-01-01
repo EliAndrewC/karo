@@ -10,7 +10,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: 
 HOOK="$(cd "$(dirname "$0")" && pwd)/pool-idle-hooks.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
-W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch W; trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
 # the develop branch layout's world (476 T66): the checkout N holds the common directory CM; the coordinator's tree C and the pool's
 # trees stand under its .worktrees/, the registry naming C the coordinator's

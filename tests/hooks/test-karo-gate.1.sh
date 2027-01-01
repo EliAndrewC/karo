@@ -17,7 +17,8 @@ unset CARGO_INCREMENTAL
 unset KARO_GATE_FRESH_ALL KARO_GATE_STALE_OK
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$HERE/../../scripts/gates/karo-gate.sh"  # the Rust gate (a .py file's id its blob id since 449 T247 deleted codeid.py)
-TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch TMP; trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 check() { # label expected-rc actual-rc
   if [ "$2" = "$3" ]; then printf 'ok    %s (rc=%s)\n' "$1" "$3"; else printf 'FAIL  %s (expected rc=%s, got rc=%s)\n      out: %s\n' "$1" "$2" "$3" "${OUT:-}"; FAILED=1; fi

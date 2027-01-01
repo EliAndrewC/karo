@@ -8,8 +8,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # names_in_tests
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/ledger-hooks.sh"
 PASS=0; FAIL=0
-LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
-FIX=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch LOGROOT; export GUARD_LOG_DIR="$LOGROOT"
+scratch FIX
 export KARO_LEDGER_OWED_WAIT_SECS=60  # a commit waits 1 s for the list of what is owed; these cases read its words at that commit, whatever the load
 trap 'rm -rf "$LOGROOT" "$FIX"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }

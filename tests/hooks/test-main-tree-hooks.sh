@@ -16,7 +16,8 @@ HOOK="$HERE/main-tree-hooks.sh"
 source "$HERE/makefile.sh"  # names_in_tests
 source "$HERE/seen.sh"  # guard_named
 PASS=0; FAIL=0
-T=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T
 trap 'rm -rf "$T"' EXIT
 export GUARD_LOG_DIR="$T/guard-log"
 # The resolver's sessions-json fallback reads $HOME; the suite must never resolve a REAL session.

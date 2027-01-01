@@ -10,10 +10,11 @@ pass=0 fail=0
 # GUARD_EDIT_OK: feature 168 - this guard records its firings now, so the suite writes its fixtures to
 # a throwaway log. A census polluted by its own tests answers nothing, and that has happened once (24
 # entries, feature 162 T16).
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 trap 'rm -rf "$GUARD_LOG_ROOT"' EXIT
 
-TMP=$(mktemp -d)
+scratch TMP
 # one trap for both: a second `trap ... EXIT` replaces the first, which left the guard log behind (feature 449 T101)
 trap 'rm -rf "$GUARD_LOG_ROOT" "$TMP"' EXIT
 git -C "$TMP" init -q
@@ -36,7 +37,7 @@ expect_allow() { run "$1"; if [ "$RC" -eq 0 ]; then { pass=$((pass+1)); echo "ok
 # 2026-08-30, on measured evidence: one of this guard five recorded firings was a `git checkout
 # --ours` mid-merge). These vectors build a REAL conflict in a second throwaway repo, because the
 # whole rule turns on `MERGE_HEAD` existing, and a fixture that fakes that proves nothing.
-MRG=$(mktemp -d)
+scratch MRG
 git -C "$MRG" init -q -b main
 git -C "$MRG" config user.email t@t; git -C "$MRG" config user.name t
 printf 'base\n' > "$MRG/f.txt"; printf 'base\n' > "$MRG/mine.txt"

@@ -11,7 +11,8 @@ set -uo pipefail
 unset SYNC_BACKUP KARO_LAND_ALONE
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PASS=0; FAIL=0
-T=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T
 trap 'rm -rf "$T"' EXIT
 # THE SCRIPT BESIDE A STAND-IN FOR THE GATE'S LAUNCHER (535 T05): a landing asks the gate eight times or more, and the launcher spent some 1.2 s
 # of each on which build to run (load 70, 2026-12-31), which its own suite tests. The stand-in runs that same build, asked for once here; case 2

@@ -7,7 +7,8 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch TMP; trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
 FAILED=0
 is() { # label wanted got
   if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
@@ -44,7 +45,7 @@ chmod +x "$TMP/cargo"
 export CALLS="$TMP/calls" PAUSE="$TMP/pause" KARO_TOOLS_CARGO="$TMP/cargo" KARO_TOOLS_HOME="$TMP" HOME="$TMP" KARO_TOOL_PHASE_GATE=/bin/true \
   KARO_MEM_CGROUP="$TMP/no-cgroup" KARO_BUILD_SLOT_DIR="$TMP/slots" KARO_BUILD_SLOT_POLL=0.05 KARO_TOOLS_LOOK_SECS=0.1
 # fresh: an empty tools directory; until_ <command>...: asked until it is true, 30 s at most
-fresh() { T=$(mktemp -d "$TMP/tools.XXXX"); export KARO_TOOLS_DIR="$T"; echo "$C" > "$T/on"; : > "$CALLS"; }
+fresh() { scratch -p "$TMP" T; export KARO_TOOLS_DIR="$T"; echo "$C" > "$T/on"; : > "$CALLS"; }
 until_() { local i; for ((i = 0; i < 600; i++)); do "$@" && return 0; sleep 0.05; done; return 1; }
 called() { grep -qxF "$1" "$CALLS"; }
 # background [command]...: a refresh of develop's tip as a gate call starts one, under <command> (`nice`)

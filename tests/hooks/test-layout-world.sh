@@ -16,7 +16,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=tests/hooks/layout-world.sh
 . "$HERE/layout-world.sh"
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T; trap 'rm -rf "$T"' EXIT
 export GUARD_LOG_DIR="$T/guard-log" HOME="$T/home"; mkdir -p "$HOME"
 layout_world "$T" || { echo "FAIL  the scratch world could not be built"; exit 1; }
 

@@ -10,7 +10,8 @@ HOOK="$HERE/no-poll-hooks.sh"
 # must write its fixtures to a throwaway directory. Without it the suite pollutes `make audit`, whose
 # whole purpose is to price a guard from real firings: 24 fixture entries appeared there the first
 # time these conversions ran their suites.
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 # GUARD_EDIT_OK: 2026-09-26 - stderr is captured in a file of THIS run's own, not a fixed /tmp path that every
 # concurrent hooks-test (one per session's gate) rewrote under the others (it failed the batching suite's greps).
 HOOK_ERR=$(mktemp)
@@ -115,7 +116,7 @@ grep -rlq 'self-match-scoped' "$GUARD_LOG_ROOT" && { echo "  ok      the scoping
 case_4c() {
 echo "4c. karo-gate own-make counts only this tree's runs"
 OWN="$HERE/../../scripts/gates/karo-gate.sh own-make"
-PROBE_A=$(mktemp -d); PROBE_B=$(mktemp -d); git -C "$PROBE_B" init -q
+scratch PROBE_A; scratch PROBE_B; git -C "$PROBE_B" init -q
 ( cd "$PROBE_A" && exec -a "make own-make-probe-target" sleep 30 ) & PROBE_PID=$!
 command sleep 0.3  # POLL_OK: let the probe process start before asking about it
 ( cd "$PROBE_B" && $OWN own-make-probe-target ) && { echo "  FAIL    another tree's run was counted"; FAIL=$((FAIL+1)); } || { echo "  ok      another tree's run is not counted"; PASS=$((PASS+1)); }
@@ -145,7 +146,7 @@ if [ "$np_rc" -eq 4 ] && seen np_out -q "WAIT TIMED OUT" && ! seen np_out -q FAL
   echo "  ok      past the ceiling the wait ends with status 4 and says so - nothing after the loop runs"; PASS=$((PASS+1))
 else echo "  FAIL    the ceiling did not end the wait (rc=$np_rc, out='$np_out', cmd='$np_cmd')"; FAIL=$((FAIL+1)); fi
 rm -f "$NP_NEVER"
-PROBE_C=$(mktemp -d)
+scratch PROBE_C
 ( cd "$PROBE_C" && exec -a "bash -c make own-make-shell-probe & until" sleep 30 ) & NP_SHELL=$!
 sleep 0.5
 ( cd "$PROBE_C" && "$HERE/../../scripts/gates/karo-gate.sh" own-make own-make-shell-probe ) && { echo "  FAIL    a shell that only names the make run was counted as the run"; FAIL=$((FAIL+1)); } || { echo "  ok      a shell that only names the make run is not the run"; PASS=$((PASS+1)); }
@@ -155,7 +156,7 @@ kill "$NP_SHELL" 2>/dev/null; wait "$NP_SHELL" 2>/dev/null; rm -rf "$PROBE_C"
 
 case_6b() {
 echo "6b. writer-alive.sh answers from the file, not from a pattern"
-WA_DIR=$(mktemp -d)
+scratch WA_DIR
 alive "nothing named: no claim either way" alive
 alive "a file that does not exist yet: the producer is starting" alive "$WA_DIR/not-yet.log"
 : > "$WA_DIR/fresh.log"
@@ -248,7 +249,7 @@ rm -rf "$WA_DIR"
 
 # GUARD_EDIT_OK: feature 295 items 5-7 - the periodic-report refusal, clauses fitted to their quoting, the sleep in the loop
 echo "--- feature 295: the escape of the periodic-report refusal ---"
-P_DIR=$(mktemp -d)
+scratch P_DIR
 printf 'N=${1:-3600}\nuntil [ "$SECONDS" -ge "$N" ]; do sleep 60; done\necho report\n' > "$P_DIR/watch4.sh"
 bg_case "CRON_OK with a reason lets a periodic report through" pass \
   "CRON_OK='the GM asked for a watcher here' POLL_OK='hourly progress report' bash $P_DIR/watch4.sh 3600"

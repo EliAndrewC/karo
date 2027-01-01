@@ -14,7 +14,8 @@ HOOK="$HERE/guard-file-hooks.sh"
 # must write its fixtures to a throwaway directory. Without it the suite pollutes `make audit`, whose
 # whole purpose is to price a guard from real firings: 24 fixture entries appeared there the first
 # time these conversions ran their suites.
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 # GUARD_EDIT_OK: 2026-09-26 - stderr is captured in a file of THIS run's own, not a fixed /tmp path that every
 # concurrent hooks-test (one per session's gate) rewrote under the others (it failed the batching suite's greps).
 HOOK_ERR=$(mktemp)
@@ -116,7 +117,7 @@ echo
 echo "8. A GUARD FILE'S REASON OUTSIDE THE FILE: make guard-edit's permit (feature 170 amendment 1)"
 # Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
 # Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
-FIX=$(mktemp -d); git -C "$FIX" init -q; mkdir -p "$FIX/scripts/hooks"; : >"$FIX/Makefile"; : >"$FIX/scripts/hooks/x-hooks.sh"
+scratch FIX; git -C "$FIX" init -q; mkdir -p "$FIX/scripts/hooks"; : >"$FIX/Makefile"; : >"$FIX/scripts/hooks/x-hooks.sh"
 # the fixture stands for a project tree: under the temp directory a guard file's name is scratch, held only in one (451 T87)
 export CLONE_MAIN="$FIX"
 ev2() { local f o n; js "$1"; f=$J; js "$2"; o=$J; js "$3"; n=$J; EV="{\"session_id\":\"g\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":$f,\"old_string\":$o,\"new_string\":$n}}"; }
@@ -133,7 +134,7 @@ case8 "a live permit: the same edit is accepted" ok "$FIX/Makefile" "a" "b" "$((
 echo
 echo "10. A GUARD FILE A SCRIPT CHANGED IS TOLD AFTER THE COMMAND (S1399): its path is built where no reading of the command follows it"
 # Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
-SCR=$(mktemp -d)
+scratch SCR
 bash_ev() { local d c; js "$FIX"; d=$J; js "$2"; c=$J; EV="{\"session_id\":\"g\",\"tool_name\":\"Bash\",\"tool_use_id\":\"$1\",\"cwd\":$d,\"tool_input\":{\"command\":$c}}"; }
 # scripted <expected> <id> <command>: the call judged, run and judged again. No pause after the first: the guard takes a file put in place in the
 # same tick of the clock as its mark for the command's own, and its own asks of git keep the files of the case before out of that tick

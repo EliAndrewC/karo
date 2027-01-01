@@ -16,7 +16,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 . "$HERE/seen.sh"; . "$HERE/makefile.sh"; . "$HERE/hooks-pick.sh"
 pass=0 fail=0
 check() { if eval "$2"; then pass=$((pass + 1)); echo "ok    $1"; else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
-D=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch D
 trap 'rm -rf "$D"' EXIT
 # a case of a message rule that develop's kept guard does not hold yet: promotion's check tree compiles none, so where the guard that answered is
 # of other code than the tree's, a miss is left to the crate's own tests (rust/guard/src/suite_tools/messages/tests.rs), and said (as S3071's)
@@ -48,13 +49,20 @@ printf '#!/bin/sh\n[ -z "$KARO_GUARD_PRINT_FRESH" ] || { [ ! -e "'"$D"'/asked" ]
 chmod +x "$A/scripts/hooks/karo-guard.sh"
 # (KARO_SUITE_OTHER unset there: a kept guard older than the real tree would leave the stamps this file is about unwritten)
 cp "$HERE/hookrun.sh" "$HERE/hooks-pick.sh" "$A/tests/hooks/"
-# a stub guard's suite: it counts its run in its tree and renders one refusal, the wording its own. The check names a wording past its
+# A SUITE CANNOT WRITE IN ITS REPOSITORY (S3724), the fixture's either: each counts its runs in $D/ran, by its tree's name, and what another process does
+# to the tree while a suite runs is done by one: the suite leaves its line in $D/hand, and the loop here, outside the suite's namespace, runs it
+mkdir "$D/ran"
+( while [ -d "$D/ran" ]; do [ ! -e "$D/hand" ] || { sh "$D/hand"; rm -f "$D/hand"; }; sleep 0.05; done ) > /dev/null 2>&1 &
+HAND=$!; trap 'kill "$HAND" 2> /dev/null; rm -rf "$D"' EXIT
+by_hand='by_hand() { echo "$1" > "'"$D"'/hand.new"; mv "'"$D"'/hand.new" "'"$D"'/hand"; n=0; while [ -e "'"$D"'/hand" ] && [ "$n" -lt 400 ]; do sleep 0.05; n=$((n + 1)); done; }
+r=$(cd "$(dirname "$0")/../.." && pwd)'
+# a stub guard's suite: it counts its run and renders one refusal, the wording its own. The check names a wording past its
 # budget alone (534 T03), so each is padded past it by LONG and what is named shows which renderings were judged; PAD= renders a short one
 LONG=" $(printf 'word %.0s' $(seq 400))"
 suite() { # <tree> <guard, as its messages name it> <wording>
   cat > "$1/tests/hooks/test-$2.sh" <<EOF
 #!/bin/sh
-echo ran >> "\$(dirname "\$0")/../../runs-$2"
+r=\$(cd "\$(dirname "\$0")/../.." && pwd); echo "ran \${KARO_GATE_FRESH:-}" >> "$D/ran/\${r##*/}-$2"
 mkdir -p "\$KARO_MESSAGE_CORPUS"
 printf '{"guard":"$2","event":"PreToolUse","kind":"refuse","text":"$3${PAD-$LONG}"}\n' >> "\$KARO_MESSAGE_CORPUS/messages.jsonl"
 EOF
@@ -62,7 +70,6 @@ EOF
 }
 for g in $GATES $OTHERS karo-guard parts; do suite "$A" "$g" "the wording of $g"; done
 suite "$A" fx-hooks "the old wording of fx"
-printf 'runs-*\n' > "$A/.gitignore"
 printf 'key\tverdict\tchars\tguard\tkind\tby\tover\thead\n' > "$A/.tooling/logs/guard-messages.tsv"
 # the user-level self-test is not this fixture's: stamped as run, at the key the recipe computes
 uk=$(cat "$HOME/.claude/hooks/test-missing-program-hook.sh" "$HOME/.claude/hooks/missing-program-hook.sh" 2>/dev/null | sha256sum | cut -c1-16)
@@ -80,7 +87,7 @@ mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing
 MK="$D/mk"; mkdir -p "$MK/scripts/gates"; makefile_copy "$ROOT" "$MK" || exit 1; stub "$MK/scripts/gates/karo-gate.sh"
 MF="$ROOT/Makefile"
 mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u KARO_LANE_ATTEMPT -u KARO_KEPT_ACROSS make --no-print-directory -f "$MF" "${@:2}" 2>&1 ); }
-runs() { if [ -f "$1/runs-$2" ]; then wc -l < "$1/runs-$2"; else echo 0; fi; }
+runs() { if [ -f "$D/ran/${1##*/}-$2" ]; then wc -l < "$D/ran/${1##*/}-$2"; else echo 0; fi; }
 # needed <key>: a wording of A recorded as needing its length, as `make guard-messages KEY=` has the guard record it (that form is run below)
 needed() { ( cd "$A" && scripts/hooks/karo-guard.sh messages verdict "$A/.git/hooks-test/messages" "$A/.tooling/logs/guard-messages.tsv" "$1" PASS fixture "a fixture" ) > /dev/null; }
 # WHAT THE RECIPE DECIDES IS ASKED OF ITS OWN FUNCTIONS (hooks-pick.sh, 535 T35), with no make and no suite run; a real run of each kind stays below.
@@ -91,7 +98,7 @@ picks() {
   local s b roster=$2 traced keys; local -x KARO_LANE_ATTEMPT='' KARO_KEPT_ACROSS=''
   root=$1 tools=$1 gitdir="$A/.git" all='' own='' named='' ways=''
   for s in "${@:3}"; do printf -v "${s%%=*}" %s "${s#*=}"; done
-  work=$(mktemp -d "$D/w.XXXXXX"); mkdir "$work/rendered"; [ "$1" != "${O:-}" ] || [ ! -e "$D/older" ] || : > "$work/other-build"
+  scratch -p "$D" work; mkdir "$work/rendered"; [ "$1" != "${O:-}" ] || [ ! -e "$D/older" ] || : > "$work/other-build"
   tier_pick "$D/kept" > "$work/said" 2>&1 || { ways=" tier_pick failed"; cat "$work/said"; return 1; }
   out=$(cat "$work/said"); traced=$("$root/scripts/hooks/karo-guard.sh" trace fresh "$gitdir" "$root" $roster 2> /dev/null); keys=$("$root/scripts/hooks/karo-guard.sh" deps --keys $roster)
   for s in $roster; do b=$s; suite_way "$b" "test-$b" "test-$b"; ways="$ways $s=$way"; done
@@ -104,7 +111,7 @@ stamped() {
 }
 # stamp_of [<variable>=<value>...]: for whom a run of such suites writes the hooks stamp, and the words said of it
 stamp_of() {
-  local s messages=0 unpicked=0 across=0 own=''; local -x KARO_LANE_ATTEMPT=''; work=$(mktemp -d "$D/w.XXXXXX")
+  local s messages=0 unpicked=0 across=0 own=''; local -x KARO_LANE_ATTEMPT=''; scratch -p "$D" work
   for s in "$@"; do case $s in */*) : > "$work/${s#*/}" ;; *) printf -v "${s%%=*}" %s "${s#*=}" ;; esac; done
   messages_green() { return "$messages"; }; stamp_for; stamp_said; echo "$stamp: $said"
 }
@@ -211,7 +218,7 @@ suite "$B" fx-hooks "a NEW wording of fx, written in the linked tree"
 stub "$B/scripts/hooks/only-b-hooks.sh"; suite "$B" only-b-hooks "the wording of a guard only the linked tree holds"
 lines() { cat "$("$1/scripts/hooks/karo-guard.sh" messages store "$1")"/*.jsonl | wc -l; }
 out=$(mk "$B" hooks-test)
-check "a fresh tree with one suite changed and one added runs those two alone" '[ "$(ls "$B" | grep "^runs-" | tr "\n" " ")" = "runs-fx-hooks runs-only-b-hooks " ] || { ls "$B"; echo "$out"; false; }'
+check "a fresh tree with one suite changed and one added runs those two alone" '[ "$(ls "$D/ran" | grep "^b-" | tr "\n" " ")" = "b-fx-hooks b-only-b-hooks " ] || { ls "$D/ran"; echo "$out"; false; }'
 check "... and its own store holds every wording" '[ "$(lines "$B")" = $(($(lines "$A") + 1)) ] && [ "$(lines "$A")" -ge "$((N - 1))" ]'
 check "the changed wording fails its tree's run" '[ "$(owed "$out" fx-hooks)" = 1 ]'
 check "the tree holding the new guard is told of its wording" '[ "$(owed "$out" only-b-hooks)" = 1 ]'
@@ -466,7 +473,7 @@ echo "$c1" > "$D/kept/commit"
 tier "$c1" named=state-sync.sh
 check "... nor in a run told which suites to run, which leaves it owed" '[ "$ran" = 0 ] && [ "$(owes)" = "fx-hooks.sh@$c1 " ] || { echo "$out"; false; }'
 # (red in a file of its own, so that the suite's hook does not change: the suite reads `red-fx` as it runs)
-printf 'runs-*\nred-fx\n' > "$O/.gitignore"; printf '[ ! -e "$(dirname "$0")/../../red-fx" ]\n' >> "$O/tests/hooks/test-fx-hooks.sh"; c2=$(save "a suite that can be red"); : > "$O/red-fx"
+printf 'red-fx\n' > "$O/.gitignore"; printf '[ ! -e "$(dirname "$0")/../../red-fx" ]\n' >> "$O/tests/hooks/test-fx-hooks.sh"; c2=$(save "a suite that can be red"); : > "$O/red-fx"
 out=$(mk "$O" hooks-test HOOKS_OWN="$c2")
 check "... but once they hold it, in a batch that did not touch the guard, and a red leaves it owed" 'again && [ "$(runs "$O" fx-hooks)" = 1 ] && [ "$(owes)" = "fx-hooks.sh@$c1 " ] && case $out in *"HOOK TESTS FAILED: fx-hooks.sh"*) true ;; *) false ;; esac || { echo "$out"; false; }'
 rm "$O/red-fx"; v=red; tier "$c2"
@@ -500,7 +507,7 @@ check "... nor where the tools are this tree's own code" '[ "$ran" = 1 ] && [ -z
 # paths hashed as it ended, so an edit in between was stamped with no suite run on it. fx-hooks' suite here appends to the file that
 # `edit-fx` names as it runs. The long wordings of the two shards are recorded where they were rendered, so no run is made for that alone.
 suite "$A" fx-hooks "the old wording of fx"
-printf 'r="$(dirname "$0")/../.."; [ ! -f "$r/edit-fx" ] || echo "# edited" >> "$r/$(cat "$r/edit-fx")"\n' >> "$A/tests/hooks/test-fx-hooks.sh"
+printf '%s\n[ ! -f "$r/edit-fx" ] || by_hand "echo \047# edited\047 >> $r/$(cat "$r/edit-fx")"\n' "$by_hand" >> "$A/tests/hooks/test-fx-hooks.sh"
 cp "$A/scripts/hooks/fx-hooks.sh" "$D/fx-kept"; cp "$A/scripts/state-sync.sh" "$D/sync-kept"; rm -f "$A/.git/area-stamp"
 echo scripts/state-sync.sh > "$A/edit-fx"
 out=$(mk "$A" hooks-test)
@@ -513,7 +520,8 @@ cp "$D/fx-kept" "$A/scripts/hooks/fx-hooks.sh"; rm "$A/edit-fx"
 picks "$A" fx-hooks.sh
 check "... and its suite runs again once the edit is put back, never skipped as green" 'way_is fx-hooks.sh=run'
 echo scripts/hooks/fx-hooks.sh > "$A/edit-fx"
-out=$(mk "$A" hooks-test SUITE=fx-hooks)
+out=$(export KARO_GATE_FRESH="$D/the-runners-build"; mk "$A" hooks-test SUITE=fx-hooks)
+check "a run of the one suite hands it no gate that its caller was started by" '[ "$(tail -n 1 "$D/ran/a-fx-hooks")" = "ran " ]'
 check "a run of the one suite stamps nothing either, and says so" 'case $out in *"changed while it ran, so nothing is stamped"*) true ;; *) echo "$out"; false ;; esac'
 cp "$D/fx-kept" "$A/scripts/hooks/fx-hooks.sh"; rm "$A/edit-fx"
 
@@ -523,7 +531,8 @@ cp "$D/fx-kept" "$A/scripts/hooks/fx-hooks.sh"; rm "$A/edit-fx"
 # left" (shell-check-hooks and source-block-hooks, lane-567-2, 2026-12-17). Here land-tooling's suite, its wording the same, changes
 # so it runs, and its run removes state-sync's keyed renderings as that other tree's run did; state-sync is skipped at its stamp.
 s0=$(runs "$A" state-sync)
-printf '#!/bin/sh\nrm -f "$(dirname "$0")/../../.git/hooks-test/rendered/state-sync.sh@"*\necho ran >> "$(dirname "$0")/../../runs-land-tooling"\nmkdir -p "$KARO_MESSAGE_CORPUS"\nprintf '"'"'{"guard":"land-tooling","event":"PreToolUse","kind":"refuse","text":"the wording of land-tooling"}\\n'"'"' >> "$KARO_MESSAGE_CORPUS/messages.jsonl"\n' > "$A/tests/hooks/test-land-tooling.sh"
+PAD='' suite "$A" land-tooling "the wording of land-tooling"
+printf '%s\nby_hand "rm -f $r/.git/hooks-test/rendered/state-sync.sh@*"\n' "$by_hand" >> "$A/tests/hooks/test-land-tooling.sh"
 # (the same run has the two suites of the case below)
 suite "$A" makefile-layout "the wording of a suite whose name is no file"; suite "$A" stray "the wording of a suite no name runs"
 out=$(mk "$A" hooks-test)

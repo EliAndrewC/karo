@@ -14,7 +14,8 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PASS=0; FAIL=0
-T=$(mktemp -d); T=$(cd "$T" && pwd -P)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T
 # the watchdog and the sweeps that two of the guards start are detached, and the watchdog's pass is a process of its own, which outlived a kill of
 # the watchdog alone and wrote `stall/leaked` again once $T was gone (r819): so every process of this world, known by its HOME, is ended, and
 # has gone, before $T is removed. The reader's own HOME is another, or it would find itself.
@@ -42,7 +43,7 @@ mkdir -p "$HOME" "$CLONE_SESSIONS_DIR"
 # named, writes an entry of that guard, event and rule. $WAIT is the seconds the entry may take, for a guard that acts in a detached process.
 fires() {
   local g=$1 event=$2 rule=$3 mode=$4 payload=$5 log n; shift 5
-  log=$(mktemp -d -p "$T"); LOG=$log
+  scratch -p "$T" log; LOG=$log
   OUT=$(cd "$AT" && env GUARD_LOG_DIR="$log" "$@" "$HERE/$g.sh" "$mode" <<< "$payload" 2>&1)
   for ((n = 0; n <= ${WAIT:-0} * 10; n++)); do
     if cat "$log"/*.json 2>/dev/null | jq -es --arg g "${g%-hooks}" --arg e "$event" --arg r "$rule" \

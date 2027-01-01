@@ -7,7 +7,8 @@ set -u
 P="$(cd "$(dirname "$0")" && pwd)/parts.sh"
 pass=0 fail=0
 check() { if eval "$2"; then pass=$((pass + 1)); echo "ok    $1"; else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
-D=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch D
 trap 'pkill -P $$ 2>/dev/null; rm -rf "$D"' EXIT
 
 
@@ -230,6 +231,70 @@ if unshare -Urm sh -c 'mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-use
 else
   echo "parts.2: unprivileged user namespaces are off here - the tmpfs cases are the fallback's"
 fi
+# S3724: A SUITE CANNOT WRITE IN THE REPOSITORY ROUND IT, under the runner or started by its path: on 2027-01-01 one whose folder came out empty committed its
+# fixture onto develop. Catches a hold that leaves out the main checkout of a linked tree, its `.git` or a tree beside, one that closes the suite's own
+# folder too, a by-path start that goes on unheld, and a suite run where no hold can be made.
+F9="$D/held"; mkdir -p "$F9/w" "$F9/g" "$F9/tmp"; r=$F9/main
+g9() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main "$@"; }
+g9 init -q "$r"; mkdir -p "$r/tests/hooks"; cp "$(dirname "$P")"/{hookrun,scratch}.sh "$r/tests/hooks/"
+cat > "$r/tests/hooks/test-bad.sh" <<'BAD'
+#!/usr/bin/env bash
+set -u
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"
+scratch T; trap 'rm -rf "$T"' EXIT
+main=$1
+c() { git -C "$1" -c user.name=t -c user.email=t@t commit -q --allow-empty -m stray 2> /dev/null; }
+for at in "$main" "$main/.worktrees/one" "$main/.worktrees/two"; do
+  c "$at" && echo "committed in $at"; (: > "$at/stray") 2> /dev/null && echo "wrote in $at"; rm -f "$at/kept" 2> /dev/null && echo "removed in $at"
+done
+git -C "$main" update-ref refs/heads/main HEAD~1 2> /dev/null && echo "moved main"
+git init -q "$T/karo" && c "$T/karo" && : > "$T/file" && echo "its own folder is its own"
+BAD
+cat > "$r/tests/hooks/test-run.sh" <<RUN
+#!/usr/bin/env bash
+[ -z "\${HOOKS_MESSAGES:-}" ] || echo "it is handed the store of its runner"
+exec "\$(dirname "\$0")/test-bad.sh" "$r"
+RUN
+chmod +x "$r"/tests/hooks/*.sh; : > "$r/kept"; printf '.worktrees/\n' > "$r/.gitignore"; g9 -C "$r" add -A; g9 -C "$r" commit -qm one; g9 -C "$r" commit -q --allow-empty -m two
+for t in one two; do g9 -C "$r" worktree add -q --detach "$r/.worktrees/$t"; done
+stood() { git -C "$r" for-each-ref; for t in "$r" "$r"/.worktrees/*; do git -C "$t" rev-parse HEAD; git -C "$t" status --short; done; }
+was=$(stood) one=$r/.worktrees/one/tests/hooks
+bare() { env -u HOOKS_SHIM -u KARO_TESTS_TMPFS -u KARO_PROJECT_TREE -u HOOKS_TOOLS TMPDIR="$F9/tmp" "$@"; }
+run9() { rm -f "$F9"/w/run.*; bare "$@" bash "$one/hookrun.sh" --swept "$F9/w" "$F9/g" run test-run.sh sha; }
+if unshare -Urm unshare -U true 2> /dev/null; then
+  run9 HOOKS_MESSAGES="$F9/store"
+  check "a suite under the runner can change nothing of the repository, and all of its own folder" '[ "$(cat "$F9/w/run.log")" = "its own folder is its own" ] && [ "$(cat "$F9/w/run.rc")" = ok ] && [ "$(stood)" = "$was" ]'
+  run9 KARO_TESTS_TMPFS=0
+  check "...nor with its folder on the disk" '[ "$(cat "$F9/w/run.log")" = "its own folder is its own" ] && [ "$(stood)" = "$was" ]'
+  said=$(bare bash "$one/test-bad.sh" "$r" 2>&1)
+  check "...nor started by its path" '[ "$said" = "its own folder is its own" ] && [ "$(stood)" = "$was" ] && [ -z "$(ls -A "$F9/tmp")" ]'
+  mkdir -p "$r/.worktrees/in/tmp"
+  said=$(bare TMPDIR="$r/.worktrees/in/tmp" bash "$one/test-bad.sh" "$r" 2>&1)
+  check "a run whose own folder is inside the repository still writes there" '[ "$said" = "its own folder is its own" ]'
+  rm -rf "$r/.worktrees/in"
+fi
+mkdir "$F9/none"; printf '#!/bin/sh\necho "unshare: refused" >&2\nexit 1\n' > "$F9/none/unshare"; chmod +x "$F9/none/unshare"
+run9 PATH="$F9/none:$PATH"
+check "where nothing can be held the suite is not run, and is red with the fix" '[ "$(cat "$F9/w/run.rc")" = FAIL ] && grep -q "so it was not run" "$F9/w/run.log" && ! grep -q "its own folder" "$F9/w/run.log" && [ "$(stood)" = "$was" ]'
+said=$(bare PATH="$F9/none:$PATH" bash "$one/test-bad.sh" "$r" 2>&1); code=$?
+check "...nor by its path" '[ "$code" = 1 ] && case $said in *"so it was not run"*) [ "$(stood)" = "$was" ] ;; *) false ;; esac'
+
+# S3724: scratch ends the case where it has no folder, and sets the caller's own name where it has. Catches an empty or a strange folder taken, and a
+# case that goes on.
+cat > "$D/sc.sh" <<SC
+set -u
+. "$(dirname "$P")/scratch.sh"
+scratch TOP
+one() { local T; scratch -p "\$TOP" T; case \$T in "\$TOP"/tmp.*) [ -d "\$T" ] && echo in ;; esac; }; one; echo "\${T-unset}"
+(f() { local T; scratch -p "\${T:-}" T; echo "went on"; }; f); echo "rc \$?"
+(scratch -p / T; echo "went on"); echo "rc \$?"
+(mktemp() { return 1; }; scratch T; echo "went on"); echo "rc \$?"
+(scratch -p "\$TOP/gone" T; echo "went on"); echo "rc \$?"
+rm -rf "\$TOP"
+SC
+mkdir "$D/sctmp"; said=$(TMPDIR="$D/sctmp" bash "$D/sc.sh" 2> "$D/sc.err" | paste -sd' ')
+check "scratch gives a folder in the one named, or ends the case ($said)" '[ "$said" = "in unset rc 1 rc 1 rc 1 rc 1" ] && [ "$(grep -c "FAIL  scratch: no new folder for T" "$D/sc.err")" = 4 ]'
+
 mkdir -p "$F8/nobin"; for b in bash sh env setsid stat id chmod rm mkdir ls grep sed tr awk cat cp mv date mktemp find ps pkill sleep tail timeout sha256sum cut head sort wc dirname basename seq tee; do p=$(command -v "$b") && ln -sf "$p" "$F8/nobin/$b"; done
 rm -f "$F8/fs.out"; f8run PATH="$F8/nobin"
 check "where no namespace can be made, the suite runs on the disk and its log says why" '[ "$(cat "$F8/w/fs.rc")" = ok ] && [ "$(tail -1 "$F8/fs.out")" = shared ] && grep -q "TMPDIR stays on the disk" "$F8/w/fs.log"'

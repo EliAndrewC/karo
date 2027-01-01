@@ -7,7 +7,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
 GATE="$HERE/../../scripts/gates/plan-gate.sh"
-FIX="$(mktemp -d)"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch FIX
 # ISOLATE THE CENSUS (feature 169): a recording guard's fixtures never land in the live guard log.
 GUARD_LOG_DIR="$FIX/guard-log"; export GUARD_LOG_DIR
 trap 'rm -rf "$FIX"' EXIT

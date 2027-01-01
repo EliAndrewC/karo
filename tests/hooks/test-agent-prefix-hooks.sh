@@ -10,9 +10,10 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="${AGENT_PREFIX_HOOK:-$HERE/agent-prefix-hooks.sh}"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
+scratch T; trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 FIX="$T/clone"; mkdir -p "$FIX"; git -C "$FIX" init -q 2>/dev/null
 source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # names_in_tests
 names_in_tests "$(dirname "${BASH_SOURCE[0]}")/../.." "$FIX" || exit 1  # the reviews' names, read where the guard is started

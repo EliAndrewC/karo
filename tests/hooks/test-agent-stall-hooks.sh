@@ -7,7 +7,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 ok() { pass=$((pass+1)); echo "ok    ${1:-line ${BASH_LINENO[0]}}"; }
 bad() { fail=$((fail+1)); echo "FAIL: $1"; }
-TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch TMP; trap 'rm -rf "$TMP"' EXIT
 # GUARD_EDIT_OK: feature 168 - the `prompt` branch now records a stall, so it records into TMP and
 # the trap above cleans it; the session's real log stays a record of what happened to a session.
 export GUARD_LOG_DIR="$TMP/guard-log"

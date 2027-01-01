@@ -5,7 +5,8 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T; trap 'rm -rf "$T"' EXIT
 export GUARD_LOG_DIR="$T/log"
 P="$T/p"; LIST="$P/.settings/project/guards.toml"
 mkdir -p "$P/.settings/project" "$P/tools"; git -C "$P" init -q

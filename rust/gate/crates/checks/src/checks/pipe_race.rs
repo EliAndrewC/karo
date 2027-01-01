@@ -8,6 +8,8 @@
 // by `karo-guard.sh`), and a file that gains pipefail later would arm the race silently. `head` and `sed q` exit early too and are not
 // refused, since these files do not read such a pipe's status; one that did would lose the same race, and this check would not say so.
 //
+// It refuses two forms more, which cost a suite its scratch folder and let it write in the real repository (S3724; [`scratch`]).
+//
 // Run by every `make hooks-test`, in its tail, which no unchanged suite skips, and by `make builder-checks` where a file under `tests/` or
 // `scripts/` changed. A run is recorded under `USAGE_LOG_TOOL`.
 
@@ -18,6 +20,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::{named_root, Outcome};
+
+mod scratch;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-pipe-race";
 // The trees read, their tracked files and the new ones.
@@ -92,19 +96,23 @@ fn shell(root: &Path, file: &str) -> Option<String> {
     (super::has_ext(file, "sh") || SHEBANG.is_match(first).unwrap_or(false)).then_some(text)
 }
 
-fn problems(root: &Path) -> Vec<String> {
+// The lines that pipe into an early-exit grep, and those that can lose a scratch folder, each as it is shown.
+fn problems(root: &Path) -> (Vec<String>, Vec<String>) {
     // a suite just written is not yet tracked in its builder's tree
     let listed = karo_base::untracked::with_tracked(root, &SCOPE).unwrap_or_default();
-    let mut out = Vec::new();
+    let show = |file: &str, (at, line): (usize, String)| {
+        let shown: String = line.chars().take(160).collect();
+        format!("{file}:{at}: {shown}")
+    };
+    let (mut pipes, mut folders) = (Vec::new(), Vec::new());
     for file in &karo_base::untracked::own(root, listed) {
         if let Some(text) = shell(root, file) {
-            for (at, line) in scan(&text) {
-                let shown: String = line.chars().take(160).collect();
-                out.push(format!("{file}:{at}: {shown}"));
-            }
+            pipes.extend(scan(&text).into_iter().map(|l| show(file, l)));
+            let lost = scratch::scan(&text, scratch::suite(root, file));
+            folders.extend(lost.into_iter().map(|l| show(file, l)));
         }
     }
-    out
+    (pipes, folders)
 }
 
 // `karo-gate check pipe-race [--root ROOT]`.
@@ -113,16 +121,22 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         Ok(root) => root,
         Err(said) => return said,
     };
-    let bad = problems(root);
-    if bad.is_empty() {
+    let (bad, folders) = problems(root);
+    if bad.is_empty() && folders.is_empty() {
         return Outcome::out(
-            "pipe-race: no shell file under tests/ or scripts/ pipes into an early-exit grep\n"
+            "pipe-race: no shell file under tests/ or scripts/ pipes into an early-exit grep, or can lose its scratch folder\n"
                 .to_owned(),
         );
     }
     let mut err = String::new();
-    for b in &bad {
+    for b in bad.iter().chain(&folders) {
         let _ = writeln!(err, "pipe-race: {b}");
+    }
+    if !folders.is_empty() {
+        let _ = writeln!(err, "pipe-race: {} line(s) {}", folders.len(), scratch::FIX);
+    }
+    if bad.is_empty() {
+        return Outcome::refuse(err);
     }
     let _ = writeln!(
         err,

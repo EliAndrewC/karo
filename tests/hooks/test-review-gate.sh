@@ -11,7 +11,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GATE="$HERE/../../scripts/gates/review-gate.sh"
 PASS=0; FAIL=0
-T=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T
 trap 'rm -rf "$T"' EXIT
 # GUARD_EDIT_OK: feature 169 - review-gate.sh records since 168, and this suite was the one that got
 # missed, because it is not a `*-hooks.sh` file and the isolation was added to nine suites by hand.

@@ -13,9 +13,10 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="${WORKFLOW_HOOK:-$HERE/workflow-hooks.sh}"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PREFIX="$HERE/agent-prefix-hooks.sh"
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
+scratch T; trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 # The world is of the new shape (476 T67): a checkout, the coordinator's tree under its `.worktrees/`, the registry naming it
 # (`layout-world.sh`); the hook runs from the coordinator's tree, the main checkout the layout resolver's answer (no CLONE_MAIN).
 unset CLONE_MAIN

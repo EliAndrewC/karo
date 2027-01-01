@@ -19,9 +19,10 @@ SYNC=$HERE/../../scripts/sync-with-main.sh
 # GUARD_EDIT_OK: feature 168 - clone-sync-hooks.sh now RECORDS its five refusals, so this suite
 # writes into a throwaway log rather than the session's real one; otherwise `make audit`'s census
 # counts fixture firings as things that happened to a session.
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 trap 'rm -rf "$GUARD_LOG_ROOT"' EXIT
-TMP=$(mktemp -d)
+scratch TMP
 # NB: cleanup is done EXPLICITLY at the end, NOT via a `trap ... EXIT` - an EXIT trap also fires in
 # the forked subshells that `&` background jobs and pipelines create, which would rm the fixtures
 # mid-run (it did: standalone passed, `... | tail` wiped $TMP). A leaked /tmp dir on early abort is
@@ -123,7 +124,7 @@ rm -f "$MAPDIR/sid-cleared" "$MAPDIR/sid-me"
 # (`karo-gate log guard`, `karo_os::session`), so these cases read the name the entry records - the clone's directory name, or the
 # session id where nothing names it, as `guard_log` always wrote.
 res() { # res <sid> <transcript> ; OUT = the session_name guard_log records
-  local L; L=$(mktemp -d)
+  local L; scratch L
   ( export CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" GUARD_LOG_DIR="$L"
     INPUT=$(printf '{"session_id":"%s","transcript_path":"%s","cwd":"%s"}' "$1" "$2" "$FMAIN")
     . "$HERE/../../scripts/hooks/lib/guardlog.sh"; guard_log clone-sync-suite blocked resolve )

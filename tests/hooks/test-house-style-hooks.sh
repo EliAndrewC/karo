@@ -18,7 +18,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo
 echo "the import stub: a broken _hm_house degrades, and the guard still acts"
 # Asserts HOUSE_STYLE_CORRECTED.bash_corrected.
-TMP="$(mktemp -d)"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch TMP
 trap 'rm -rf "$TMP"' EXIT
 # GUARD_EDIT_OK: feature 449 T036 decision (e) - the Rust guard imports nothing, so the module broken in a copy cannot reach it; the verdict stands
 cp -r "$HERE/../../scripts" "$TMP/scripts"

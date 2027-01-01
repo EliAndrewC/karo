@@ -11,7 +11,8 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 HOOK="$(cd "$(dirname "$0")" && pwd)/coordinator-hooks.sh"
 source "$(dirname "$HOOK")/seen.sh"  # guard_named
-W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch W; trap 'rm -rf "$W"' EXIT
 W=$(cd "$W" && pwd -P)
 export GUARD_LOG_DIR="$W/log" KARO_PERMIT_NOW=1000
 C="$W/c"; T="$W/c-t1"

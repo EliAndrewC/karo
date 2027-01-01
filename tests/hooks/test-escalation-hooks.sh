@@ -10,14 +10,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/escalation-hooks.sh"
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
 
 # A THROWAWAY WORLD OF THE DEVELOP BRANCH LAYOUT (476 T65, step 11 unit R-X6; tests/hooks/layout-world.sh): a main checkout holding
 # the git common directory, its trees under .worktrees/, the registry naming the coordinator's. The session stands in the
 # coordinator's tree, so the hook's tree detection is real and its state lands in the common directory (FIXG), as it does live.
 source "$HERE/layout-world.sh"
-WORLD=$(mktemp -d); layout_world "$WORLD" >/dev/null 2>&1 || { echo "escalation-hooks: no layout world built in $WORLD"; exit 1; }
+scratch WORLD; layout_world "$WORLD" >/dev/null 2>&1 || { echo "escalation-hooks: no layout world built in $WORLD"; exit 1; }
 FIX=$LW_COORD FIXG=$LW_MAIN/.git
 # GUARD_EDIT_OK: 2026-09-26 - stderr is captured in a file of THIS run's own, not a fixed /tmp path that every
 # concurrent hooks-test (one per session's gate) rewrote under the others (it failed the batching suite's greps).

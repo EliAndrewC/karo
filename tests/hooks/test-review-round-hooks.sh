@@ -12,10 +12,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operatio
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/review-round-hooks.sh"
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
 
-T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
+scratch T; trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 FIX="$T/clone"; mkdir -p "$FIX/specs/open/features/301-fixture" "$FIX/specs/open/features/302-history"
 git -C "$FIX" init -q 2>/dev/null
 names_in_tests "$HERE/../.." "$FIX" "$T/plan-clone" "$T/section-clone" || exit 1  # the project's names, read where the guard is started (S3316)

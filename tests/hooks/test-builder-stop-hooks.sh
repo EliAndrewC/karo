@@ -10,7 +10,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/builder-stop-hooks.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
-T=$(mktemp -d); export GUARD_LOG_DIR="$T/guard-log"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T; export GUARD_LOG_DIR="$T/guard-log"
 trap 'rm -rf "$T"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }

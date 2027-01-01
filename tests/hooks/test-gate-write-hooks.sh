@@ -7,12 +7,13 @@ source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/gate-write-hooks.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
-LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch LOGROOT; export GUARD_LOG_DIR="$LOGROOT"
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 bad() { echo "  FAIL    $1"; FAIL=$((FAIL+1)); }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (expected $2, got $3)"; fi; }
 
-R=$(mktemp -d); OTHER=$(mktemp -d)
+scratch R; scratch OTHER
 # THE FAKE GATE'S OWN SLEEP: a bare `pkill -f "sleep 30"` killed every such sleep on the machine - another copy of this suite's
 # fake gate (a second session, a builder beside it) among them, three cases then read "let through" (449 T242's run, 2026-11-20);
 # each run sleeps a length of its own, and kills only that.
@@ -95,7 +96,7 @@ echo "3. a change the gate does not see (feature 405 T41, D15)"
 # Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 # a tree with the gate's own tools: a claims-round record passes; code does not, nor a `.rs` comment (never unseen), nor a `.py`
 # docstring since feature 449 T247 deleted `codeid.py`, which this section copied in (a `.py` file's id is its blob id now)
-S=$(mktemp -d); git -C "$S" init -q
+scratch S; git -C "$S" init -q
 mkdir -p "$S/scripts/gates" "$S/map-data" "$S/rust/x" "$S/.settings" "$S/.tooling/logs" "$S/docs/generated"
 # (`preflight.py` and `usage_log.py` were copied here too, and are gone: the preflight is the gate's since 449 T071, the usage log's
 # writer since 449 T129; the gate's wrapper below answers for both)
@@ -144,7 +145,7 @@ echo "5. the clone free while the lane's tree gates (461 T27, plan D10, FR-001)"
 # Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 # GUARD_EDIT_OK: 461 T27 - the lane's tree a worktree of the clone beside it, its gate `make --no-print-directory done`
 # standing in it, as the lane's landing runs it; a `make task-add` writes the feature's tasks.md and plan.md, which its gate sees
-C=$(mktemp -d); L="$C-land"
+scratch C; L="$C-land"
 git -C "$C" init -q; names_in_tests "$HERE/../.." "$C" || exit 1; printf 'a\n' > "$C/a.md"; printf 'done:\n\t@sleep %s\n' "$NAP" > "$C/Makefile"
 git -C "$C" add -A; git -C "$C" -c user.email=t@t -c user.name=t commit -qm base
 git -C "$C" worktree add -q --detach "$L"

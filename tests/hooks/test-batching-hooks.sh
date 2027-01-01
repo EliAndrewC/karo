@@ -8,7 +8,8 @@ HOOK="$HERE/batching-hooks.sh"
 PASS=0; FAIL=0
 # GUARD_EDIT_OK: feature 168 - batching-hooks.sh now RECORDS, so this suite writes into a throwaway
 # log rather than the session's real one; otherwise `make audit`'s census counts fixture firings.
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 # GUARD_EDIT_OK: 2026-09-26 - the block message is captured in a file of THIS run's own. It was the fixed "$BT_ERR",
 # which every concurrent hooks-test (one per session's gate) truncated and rewrote, so the greps below failed on
 # whichever checks another run happened to overwrite: 1 and then 3 of them in two back-to-back runs.
@@ -20,7 +21,7 @@ trap 'rm -rf "$GUARD_LOG_ROOT" "$BT_ERR"' EXIT
 tick() { echo $(( $(cat "$BATCH_CLOCK") + $1 )) > "$BATCH_CLOCK"; }
 
 setup() {  # fresh state dir + fast thresholds; the clock moves by `tick`, never by sleeping
-  STATE_DIR=$(mktemp -d)
+  scratch STATE_DIR
   export BATCH_STATE_DIR="$STATE_DIR" BATCH_THRESHOLD=3 BATCH_WINDOW=6 BATCH_CHEAP_MS=2000 BATCH_SAME_TURN_MS=700
   export BATCH_CLOCK="$STATE_DIR.clock"; date +%s%3N > "$BATCH_CLOCK"
 }
@@ -339,7 +340,7 @@ SUITE_PARTS=${SUITE_PARTS:-4}
 if [ "$SUITE_PARTS" -le 1 ]; then
   for c in "${ALL_CASES[@]}"; do "$c"; done
 else
-  W=$(mktemp -d); declare -a LOAD PART
+  scratch W; declare -a LOAD PART
   for ((k = 0; k < SUITE_PARTS; k++)); do LOAD[k]=0; PART[k]=""; done
   while read -r w c; do
     best=0; for ((k = 1; k < SUITE_PARTS; k++)); do [ "${LOAD[k]}" -lt "${LOAD[best]}" ] && best=$k; done

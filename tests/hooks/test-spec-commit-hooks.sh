@@ -16,7 +16,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/spec-commit-hooks.sh"
 pass=0 fail=0
-W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch W; trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log"
 C="$W/c"
 mkdir -p "$C/specs/open/features/467-guard-hook-correctness" "$C/specs/open/features/470-other" "$C/rust" "$C/.settings" "$C/.tooling/logs/review-ledger"

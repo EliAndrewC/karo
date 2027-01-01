@@ -19,7 +19,8 @@ source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/context-cap-hooks.sh"
 PINNED="$REPO/rust/guard/command_rules/src/guards/context_cap_hooks/payloads.json"
 PASS=0; FAIL=0
-T=$(mktemp -d); export GUARD_LOG_DIR="$T/guard-log"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T; export GUARD_LOG_DIR="$T/guard-log"
 unset KARO_EVENTS_DIR KARO_FEATURE_DIRECTORY SPECIFY_FEATURE
 trap 'rm -rf "$T"' EXIT
 

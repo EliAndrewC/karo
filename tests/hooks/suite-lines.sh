@@ -45,7 +45,7 @@ for guard in "$@"; do
     found=1 name=${suite##*/test-} name=${name%.sh} at="$OUT/${suite##*/test-}"; at=${at%.sh}
     scratch=$(mktemp -d); began=${EPOCHREALTIME/,/.}
     ( cd "$HERE/../.." && PARTS_MAX=1 TMPDIR="$scratch" BASH_XTRACEFD=19 PS4='+${EPOCHREALTIME/,/.}|${FUNCNAME[*]}|${LINENO}|${BASH_LINENO[*]}| ' \
-      bash -x "$suite" ) < /dev/null > "$at.out" 2>&1 19> "$at.trace"
+      "$HERE/hookrun.sh" --held bash -x "$suite" ) < /dev/null > "$at.out" 2>&1 19> "$at.trace"
     rc=$?; took=$(awk -v a="$began" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { printf "%.1f", b - a }')
     [ "$rc" = 0 ] || red=1
     rm -rf "$scratch"; sums "$at.trace" "$at"; rm -f "$at.trace"

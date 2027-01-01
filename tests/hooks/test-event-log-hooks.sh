@@ -11,7 +11,8 @@ source "$HERE/makefile.sh"  # names_in_tests
 # feature 449 T012: the guard is Rust - the link `event-log-hooks.sh` beside this suite runs `karo-guard --only event-log-hooks`
 HOOK="$HERE/event-log-hooks.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
-T=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T
 trap 'rm -rf "$T"' EXIT
 # the soft cap's state (471 T15) read from an empty scratch directory, never the session's own, whose caps would add their lines
 export USAGE_CAP_DIR="$T/usage-cap"

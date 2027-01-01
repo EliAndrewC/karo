@@ -14,6 +14,7 @@
 #        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at KARO_LANE_ATTEMPT
 #        hookrun.sh --across <gitdir> <guard>                            the key, sha and red attempt a fix-up's attempt stands on (exit 1: none)
 #        hookrun.sh --suite <gitdir> <tree store> <guard> [<target>]     run one guard's suite (every shard) into the tree's store, stamped; its lines say <target> (guard-messages, or hooks-test)
+#        hookrun.sh --held <command>...                                  run a command with the repository round this file read-only to it
 #        hookrun.sh --stored <tree store> <guard> <out-dir> [<rendered> [<kept-dir>]]   copy that guard's stored renderings into
 #                                                                        <out-dir>, with every other suite's of it at this tree's key
 #                                                                        (477 T128, T137; exit 2: none, 3: a suite named unjudged)
@@ -319,7 +320,40 @@ said_while() {
   kill "$p" 2>/dev/null; wait "$p" 2>/dev/null
   return "$rc"
 }
+# A SUITE'S RUN HOLDS THE REPOSITORY READ-ONLY (S3724): on 2027-01-01 a half-edited suite's scratch folder came out empty, so its `$T/karo` was the
+# real /karo, and it committed its fixture onto develop, a stub over the gate's launcher with it. In the mount namespace a suite runs in, each
+# repository is mounted read-only first, so no write of any program reaches one, and nothing in the suite can undo it. No wrapper of git: one
+# sees git alone. Where it cannot be made the suite is not run.
+# held_roots <tree>...: ROOTS, what is held for these trees: the main checkout that each one's `.git` leads to, with its `.git` and the trees under it,
+# and the tree where it stands elsewhere. A folder that is no repository's (a fixture's copy of this file) adds none
+held_roots() {
+  local t g r at; ROOTS=()
+  for t in "$@"; do
+    [ -n "$t" ] && [ -e "$t/.git" ] || continue
+    t=$(cd "$t" && pwd -P) || continue
+    if [ -d "$t/.git" ]; then g=$(cd "$t/.git" && pwd -P); else read -r _ g < "$t/.git"; case $g in /*) ;; *) g=$t/$g ;; esac; g=$(cd "${g%/worktrees/*}" && pwd -P); fi
+    for at in "${g%/.git}" "$t"; do
+      for r in ${ROOTS[@]+"${ROOTS[@]}"}; do case $at/ in "$r"/*) continue 2 ;; esac; done
+      ROOTS+=("$at")
+    done
+  done
+}
+# HOLD, plain sh run as the namespace's root: hold <roots> <others> <root>... <other>..., each root read-only, each other folder writable: one that
+# stands under a root is mounted again on its own. What comes after them is not looked at
+HOLD='hold() { ro=$1 all=$(($1 + $2)); shift 2; i=0; for f in "$@"; do i=$((i + 1)); [ "$i" -le "$all" ] || break
+  if [ "$i" -le "$ro" ]; then mount --rbind "$f" "$f" && mount -o remount,bind,ro "$f" && [ ! -w "$f" ] || return 1
+  elif [ ! -w "$f" ]; then mount --bind "$f" "$f" && mount -o remount,bind,rw "$f" && [ -w "$f" ] || return 1; fi; done; }'
+UNHELD='hookrun: the repository could not be made read-only for this suite, so it was not run: `unshare -Urm`, a mount in it or a nested `unshare -U` failed
+  fix: run it where unprivileged user namespaces are on; a suite with the repository open to it once committed its fixture onto develop (S3724)'
 case ${1:-} in
+--held)
+  shift; held_roots "${BASH_SOURCE[0]%/*}/../.." "${KARO_PROJECT_TREE:-}" "${HOOKS_TOOLS:-}"
+  [ "${#ROOTS[@]}" -gt 0 ] || exec "$@"
+  unshare -Urm unshare --map-user="$EUID" --map-group="${GROUPS[0]}" -U true || { printf '%s\n' "$UNHELD" >&2; exit 1; }
+  exec unshare -Urm sh -c "$HOLD"'
+u=$1 g=$2 said=$3 n=$4; shift 4
+hold "$n" 1 "$@" || { printf "%s\n" "$said" >&2; exit 1; }
+shift $((n + 1)); exec unshare --map-user="$u" --map-group="$g" -U -- "$@"' sh "$EUID" "${GROUPS[0]}" "$UNHELD" "${#ROOTS[@]}" "${ROOTS[@]}" "${TMPDIR:-/tmp}" "$@" ;;
 --jobs)
   # one line a suite: `<suite> <job>...`, the suite alone where it has no job; a suite beside its shards is `<suite> !`
   dir=${2:?dir}; shift 2
@@ -431,6 +465,9 @@ case ${1:-} in
   # nor the read recorder of a run around this one (r816): its root is that run's tree, so a fixture's suite was kept a trace of files there,
   # fresh after any edit of its own; a suite run by itself keeps none
   unset HOOKS_SHIM HOOKS_ROOT
+  # nor the gate that the caller was started by (S3724): the lane's runner hands a builder its own, older than the tree, and test-sync-with-main.sh
+  # asked it for a verb it did not know, 133 checks red (2027-01-01); `make hooks-test` takes none either (r833)
+  unset KARO_GATE_STARTED KARO_GATE_FRESH KARO_GATE_BUILD KARO_GATE_TREE
   ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; G="$ROOT/scripts/hooks/karo-guard.sh"
   jobs=$("$0" --jobs "$ROOT/tests/hooks" "$T" | awk '{ $1 = ""; print substr($0, 2) }')
   case $jobs in
@@ -608,6 +645,7 @@ SUITE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/karo-hooks-suite-$GUARD-p$$.XXXXXX")
 # the tree's store (below, 451 T281), which `make hooks-test` holds to the budget and the review (`karo-guard messages check`)
 gone "$WORK/$ID".{messages,kept,claude-calls,waits,parts,cases,left,timedout}   # all that an earlier run of this job left
 export KARO_MESSAGE_CORPUS="$WORK/$ID.messages"
+export -n HOOKS_MESSAGES  # this runner's: a suite that runs the runner in a fixture wrote that fixture's wordings into the tree's real store (S3724)
 # 471 T15: the event log reads the soft cap's state at a session's Stop and prompt; a suite reads an empty one, never the
 # session's own (a suite that tests the cap sets its own)
 export USAGE_CAP_DIR="$WORK/$ID.usage-cap"
@@ -649,21 +687,29 @@ UNSYNCED_GIT+=('GIT_SSH_COMMAND=hookrun_no_ssh() { echo "hookrun: a suite ran ss
 # (858 MB before): F473/measurements/2026-12-01/473-t08-hooks-tmpfs/results.md.
 # left_in <dir>: what is in it, and in its karo-tmp, a line each; plain sh, for the wrap runs it too
 LEFT_IN='left_in() { for f in "$1"/* "$1"/.[!.]* "$1"/..?* "$1"/karo-tmp/* "$1"/karo-tmp/.[!.]* "$1"/karo-tmp/..?*; do if [ -e "$f" ] || [ -L "$f" ]; then printf "%s\n" "${f#"$1"/}"; fi; done; }'
-WRAP=()
+# THE REPOSITORY IS HELD READ-ONLY in the same namespace, ahead of the tmpfs ([held_roots]), the work directory and the suite's own left writable: with
+# one to hold, KARO_TESTS_TMPFS=0 still makes the namespace, and a suite that cannot be held is red, never run on
+WRAP=() TMPFS=1
 : > "$WORK/$ID.log"
-[ "${KARO_TESTS_TMPFS:-1}" = 0 ] || WRAP=(sh -c 'at=$1 left=$2 u=$3 g=$4 inside=$5; shift 5
-unshare -Urm sh -c "$inside" sh "$at" "$left" "$u" "$g" "$@"
+[ "${KARO_TESTS_TMPFS:-1}" != 0 ] || TMPFS=0
+held_roots "$HERE/../.." "${KARO_PROJECT_TREE:-}" "$KEYER_TREE"
+[ "$TMPFS${#ROOTS[@]}" = 00 ] || WRAP=(sh -c 'at=$1 left=$2 u=$3 g=$4 inside=$5 tmpfs=$6 said=$7 n=$8; shift 8
+unshare -Urm sh -c "$inside" sh "$at" "$left" "$u" "$g" "$tmpfs" "$n" "$@"
 rc=$?
 [ ! -e "$left" ] || exit "$rc"
+[ "$n" = 0 ] || { printf "%s\n" "$said"; exit 1; }
 echo "hookrun: the suite'"'"'s TMPDIR stays on the disk this run: \`unshare -Urm\`, a tmpfs in it or a nested \`unshare -U\` failed, as said above
   fix: it goes on a tmpfs where unprivileged user namespaces are on; KARO_TESTS_TMPFS=0 turns it off and this line with it"
-exec "$@"' sh "$SUITE_TMP" "$WORK/$ID.left" "$EUID" "${GROUPS[0]}" "$LEFT_IN"'
-at=$1 left=$2 u=$3 g=$4; shift 4
-mount -t tmpfs -o size=2g,mode=1777 tmpfs "$at" || exit 1
+shift 2; exec "$@"' sh "$SUITE_TMP" "$WORK/$ID.left" "$EUID" "${GROUPS[0]}" "$HOLD
+$LEFT_IN"'
+at=$1 left=$2 u=$3 g=$4 tmpfs=$5 n=$6; shift 6
+hold "$n" 2 "$@" || exit 1
+shift $((n + 2))
+[ "$tmpfs" = 0 ] || mount -t tmpfs -o size=2g,mode=1777 tmpfs "$at" || [ "$n" != 0 ] || exit 1
 unshare --map-user="$u" --map-group="$g" -U -- sh -c '"'"': > "$0"; exec "$@"'"'"' "$left" "$@"
 rc=$?
 [ ! -e "$left" ] || left_in "$at" > "$left"
-exit $rc')
+exit $rc' "$TMPFS" "$UNHELD" "${#ROOTS[@]}" ${ROOTS[@]+"${ROOTS[@]}"} "$WORK" "$SUITE_TMP")
 . "$HERE/../../scripts/hooks/lib/cpu-spent.sh" 2> /dev/null || { cpu_spent() { CPU_US=; }; cpu_said() { CPU_SAID=; }; }
 cpu_spent; USED=$CPU_US
 # the suite runs in the background in a session of its own (setsid, so its process group is its own and the bound's kill reaches every

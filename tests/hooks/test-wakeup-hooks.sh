@@ -10,7 +10,8 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/wakeup-hooks.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
-T=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T
 GUARD_LOG_DIR="$T/log"; export GUARD_LOG_DIR
 HOOK_ERR="$T/err"
 trap 'rm -rf "$T"' EXIT

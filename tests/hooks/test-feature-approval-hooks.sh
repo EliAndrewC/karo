@@ -11,8 +11,9 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/feature-approval-hooks.sh"
 PASS=0; FAIL=0
-LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
-FIX=$(mktemp -d); TR=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch LOGROOT; export GUARD_LOG_DIR="$LOGROOT"
+scratch FIX; scratch TR
 trap 'rm -rf "$LOGROOT" "$FIX" "$TR"' EXIT
 
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }

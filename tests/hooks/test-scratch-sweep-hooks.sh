@@ -13,7 +13,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_c
 ROOT="$(cd "$HERE/../.." && pwd)"
 GUARD="$ROOT/scripts/hooks/karo-guard.sh"
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T; trap 'rm -rf "$T"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 

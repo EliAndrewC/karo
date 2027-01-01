@@ -11,7 +11,8 @@ source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/conflict-marker-hooks.sh"
 DETECT="$HERE/../../scripts/gates/karo-gate.sh"
 PASS=0; FAIL=0
-LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch LOGROOT; export GUARD_LOG_DIR="$LOGROOT"
 trap 'rm -rf "$LOGROOT" "$FIX"' EXIT
 
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
@@ -20,7 +21,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 # the three markers, BUILT - so this suite does not carry a triple of its own
 O=$(printf '<%.0s' {1..7}); M=$(printf '=%.0s' {1..7}); X=$(printf '>%.0s' {1..7})
 
-FIX=$(mktemp -d)
+scratch FIX
 git -C "$FIX" init -q 2>/dev/null
 names_in_tests "$HERE/../.." "$FIX" || exit 1  # the project's names, read where the guard is started (S3316)
 git -C "$FIX" config user.email t@t >/dev/null 2>&1

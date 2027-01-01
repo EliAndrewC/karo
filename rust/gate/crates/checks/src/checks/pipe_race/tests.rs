@@ -3,7 +3,7 @@
 use std::process::Command;
 
 use super::super::tests::{commit, put, repo};
-use super::{cli, scan};
+use super::{cli, scan, scratch};
 
 // The forced interleaving: the matching line, then more text than a pipe and grep's own buffer hold together, so the writer is always
 // still writing when grep exits at its match. The text is one long line, which bash builds and splits in no time.
@@ -152,4 +152,68 @@ fn a_file_not_yet_tracked_is_read_too() {
         .stderr
         .starts_with("pipe-race: tests/hooks/test-new.sh:1: x | grep -q y\n"));
     assert!(said.stderr.contains("pipe-race: 1 line(s)"));
+}
+
+// Would catch the line that emptied a suite's folder passed, in each way it is written, and a right line beside it refused.
+#[test]
+fn a_folder_read_from_the_name_just_unset_is_refused() {
+    for line in [
+        "  local T; T=$(mktemp -d -p \"$T\")",
+        "f() { local a T b; T=\"$(mktemp -d -p \"${T}\")\"; }",
+        "declare -g T; T=$T/x",
+        "local T;T=$(cd \"$(mktemp -d -p \"$T\")\" && pwd -P)",
+    ] {
+        assert_eq!(scratch::scan(line, false).len(), 1, "{line}");
+    }
+    for line in [
+        "local L; L=$(mktemp -d)",
+        "local T=$T",
+        "local T; T=$(mktemp -d -p \"$TOP\"); echo \"$T\"",
+        "local T; T=$(one) && cd \"$T\"",
+        "local p; x=$p",
+        "(local T; T=$(one)) $T",
+        "# local T; T=$T",
+    ] {
+        assert!(scratch::scan(line, false).is_empty(), "{line}");
+    }
+}
+
+// Would catch a new suite that makes its folder with no look at whether it has one or never sources the helper, and a script of another kind, or a
+// tree without the helper, held to it.
+#[test]
+fn a_suite_takes_its_folders_by_the_helper() {
+    let dir = repo("pipe-race-scratch");
+    let from = ". \"$(dirname \"${BASH_SOURCE[0]}\")/scratch.sh\"  # its folders\n";
+    let bare = format!("{from}T=$(mktemp -d)\n");
+    put(&dir, "tests/hooks/test-a.sh", &bare);
+    let real = format!("{from}T=$(cd \"$(mktemp -d)\" && pwd -P)\nW=\"$(mktemp -q -d)\"\n");
+    put(&dir, "tests/hooks/test-b.2.sh", &real);
+    let right = format!("{from}scratch T\nF=$(mktemp)\nx | grep -q y\n");
+    put(&dir, "tests/hooks/test-c.sh", &right);
+    put(
+        &dir,
+        "tests/hooks/test-d.sh",
+        "# . \"x/scratch.sh\"\ntrue\n",
+    );
+    put(&dir, "tests/hooks/runner.sh", "T=$(mktemp -d)\n");
+    put(&dir, "scripts/x.sh", "T=$(mktemp -d)\n");
+    commit(&dir);
+    assert!(!cli(&[], &dir).stderr.contains("can lose"));
+    put(&dir, "tests/hooks/scratch.sh", "scratch() { :; }\n");
+    let said = cli(&[], &dir);
+    assert_eq!(said.code, 1);
+    for named in [
+        "test-a.sh:2: T=",
+        "test-b.2.sh:2: T=",
+        "test-b.2.sh:3: W=",
+        "test-c.sh:4: x |",
+        "test-d.sh:1: no line sources",
+        "pipe-race: 4 line(s) can lose",
+        "pipe-race: 1 line(s) pipe",
+    ] {
+        assert!(said.stderr.contains(named), "{named}");
+    }
+    assert!(!said.stderr.contains("runner.sh") && !said.stderr.contains("x.sh:"));
+    put(&dir, "tests/hooks/test-c.sh", from);
+    assert!(!cli(&[], &dir).stderr.contains("line(s) pipe"));
 }

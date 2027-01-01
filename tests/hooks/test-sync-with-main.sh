@@ -24,7 +24,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_c
 source "$HERE/fresh-gate.sh"  # name_fresh_gate <what>: this tree's own gate, for the calls that take a build as it stands (S1933)
 source "$HERE/uncited-scripts.sh"  # uncited_scripts <dest>: scripts/ copied into a fixture with no process decision cited (S1933)
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T; trap 'rm -rf "$T"' EXIT
 # GUARD_EDIT_OK: feature 170 - sync-with-main.sh RECORDS now (its GATE_STAMP_OK escape was the third
 # silent permit), so this suite writes into a throwaway log rather than the live census. Caught by the
 # derived isolation check the moment the guard started recording, which is the point of deriving it.

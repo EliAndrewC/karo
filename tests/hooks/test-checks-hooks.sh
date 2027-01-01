@@ -15,8 +15,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operatio
 source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # names_in_tests
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 H="$HERE"
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
-T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+scratch T; trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 export KARO_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
 PASS=0; FAIL=0
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }

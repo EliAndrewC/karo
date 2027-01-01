@@ -10,7 +10,8 @@ TOOLS=$(cd "$HERE/../.." && pwd) RUN="$TOOLS/scripts/gates/project-suites.sh"
 PASS=0; FAIL=0
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T; trap 'rm -rf "$T"' EXIT
 P="$T/project"; mkdir -p "$P/tests/hooks" "$P/tests/data" "$P/scripts/gates" "$P/.settings"
 git init -q "$P"
 echo data > "$P/tests/data/one"; echo "$P" > "$P/tests/data/tree"

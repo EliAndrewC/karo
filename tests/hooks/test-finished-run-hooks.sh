@@ -7,7 +7,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_c
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/finished-run-hooks.sh"
 PASS=0; FAIL=0
-T=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T
 trap 'endruns "$T/co/.worktrees/b1"; endruns "$T/co/.worktrees/b2"; endruns "$T/co/.worktrees/b12"; rm -rf "$T"' EXIT
 # GUARD_EDIT_OK: a per-run token, so the pkill cleanups below never reach another tree's concurrent run of this suite
 NEVER="NEVER_APPEARS_${T##*/}"

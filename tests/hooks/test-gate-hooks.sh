@@ -11,14 +11,15 @@ PASS=0; FAIL=0
 # throwaway directory. Without this the suite pollutes the real census (`make audit`), which
 # exists to answer whether a guard is worth what it costs: 160 entries appeared there within
 # minutes of the census landing, nearly all of them fixtures.
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 # GUARD_EDIT_OK: 2026-09-26 - stderr is captured in a file of THIS run's own, not a fixed /tmp path that every
 # concurrent hooks-test (one per session's gate) rewrote under the others (it failed the batching suite's greps).
 HOOK_ERR=$(mktemp)
 # the case's state directory and log too, whichever is current when the suite stops (feature 449 T101)
 trap 'rm -rf "$GUARD_LOG_ROOT" "$HOOK_ERR" "${STATE_DIR:-}" "${GL:-}"' EXIT
 
-setup() { STATE_DIR=$(mktemp -d); export GATE_STATE_DIR="$STATE_DIR"; }
+setup() { scratch STATE_DIR; export GATE_STATE_DIR="$STATE_DIR"; }
 teardown() { rm -rf "$STATE_DIR"; }
 
 # GUARD_EDIT_OK: feature 164 - a REAL json encode. The old printf left a multi-line command as raw
@@ -95,7 +96,7 @@ echo "8b. the rewrite is RECORDED, and never fires on a mention (feature 162)"
 # Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
 # Asserts GATE_RUNS_WHOLE_SUITE.unsure_left_alone.
 setup
-GL=$(mktemp -d); export GUARD_LOG_DIR="$GL"
+scratch GL; export GUARD_LOG_DIR="$GL"
 run "$(bash_ev 'make quick && make done')"
 grep -lq '"event": "rewrote"' "$GL"/*.json 2>/dev/null && { echo "  ok    a rewrote entry was written"; PASS=$((PASS+1)); } || { echo "  FAIL  the rewrite was not recorded"; FAIL=$((FAIL+1)); }
 rm -rf "$GL"; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"   # GUARD_EDIT_OK: feature 162 - restore the FILE-level isolation, never unset it

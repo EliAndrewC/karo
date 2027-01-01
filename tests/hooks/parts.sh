@@ -51,7 +51,8 @@ run_parts() {
   done < <(for c in "${CASES[@]}"; do echo "${WEIGHT[$c]:-10} $c"; done | sort -rn)
   for ((k = 0; k < parts; k++)); do
     [ -n "${PART[k]}" ] || continue
-    ( T=$(mktemp -d -p "$W"); trap 'rm -rf "$T"' EXIT; export GUARD_LOG_DIR="$T/guard-log" HOME=$T; PASS=0; FAIL=0
+    ( T=$(mktemp -d -p "$W") && [ -n "$T" ] || { echo "run_parts: a part got no folder of its own in $W, so none of its cases ran"; exit 1; }  # S3724
+      trap 'rm -rf "$T"' EXIT; export GUARD_LOG_DIR="$T/guard-log" HOME=$T; PASS=0; FAIL=0
       declare -F part_env >/dev/null && part_env
       for c in ${PART[k]}; do timed_case "$c" "$cases"; echo "@@reported $c"; done
       echo "$PASS $FAIL" > "$W/$k.counts"; rm -rf "$T" ) > "$W/$k.log" 2>&1 &

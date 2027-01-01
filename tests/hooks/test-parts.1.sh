@@ -14,7 +14,8 @@ unset PARTS_MAX
 P="$(cd "$(dirname "$0")" && pwd)/parts.sh"
 pass=0 fail=0
 check() { if eval "$2"; then pass=$((pass + 1)); echo "ok    $1"; else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
-D=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch D
 trap 'pkill -P $$ 2>/dev/null; rm -rf "$D"' EXIT
 
 # suite <file> <case body>: a suite of two cases dealt into two parts, its own EXIT trap writing $D/own-<file>

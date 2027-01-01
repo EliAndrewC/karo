@@ -26,7 +26,8 @@ timer_state() {
   done
 }
 
-TMP=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch TMP
 trap 'rm -rf "$TMP"' EXIT
 # THREE WORLDS, ONE A SESSION (476 T65): in the develop branch layout a session in any tree of a repository runs its coordinator's
 # tree's idle tests (`locate`), so three sessions armed together - case 6's contention for the host-wide lock - are three

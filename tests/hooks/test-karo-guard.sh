@@ -22,7 +22,8 @@ show_log() {
 }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: wanted [$3], got [$2]"; fi; }
 
-W=$(mktemp -d); trap 'settle_all; rm -rf "$W"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch W; trap 'settle_all; rm -rf "$W"' EXIT
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # settle: wait (30 s at most each) for the builds left running detached past their call's limit (451 T452) to end: each holds its target's
 # guard.lock from before its call returns. 116 looks by pgrep, each through every process of the machine, were 46 s of this suite (535 T05);

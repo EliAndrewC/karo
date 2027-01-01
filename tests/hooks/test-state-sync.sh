@@ -19,7 +19,8 @@ PASS=0; FAIL=0
 # detached run asks the launcher anew
 source "$HERE/fresh-gate.sh"; name_fresh_gate "the layout's answers"
 source "$REPO/scripts/hooks/lib/gate-ask.sh"; gate_asks_open
-T=$(mktemp -d); trap 'rm -rf "$T"; gate_asks_close' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T; trap 'rm -rf "$T"; gate_asks_close' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 seen() { local text=$1; shift; grep -q "$@" <<< "$text"; }  # a here-string, never a pipe under pipefail (451 T253)

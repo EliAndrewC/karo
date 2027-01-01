@@ -3,7 +3,8 @@
 # Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TMP=$(cd "$(mktemp -d)" && pwd -P); OWN=/tmp/999-t$$-copy
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch TMP; OWN=/tmp/999-t$$-copy
 CACHE=$(getent passwd "$UID" | cut -d: -f6)/.cache/l7r-cargo-target; IN=999-t$$-kept
 trap 'rm -rf "$TMP" "$OWN"; rm -f "$CACHE/$IN" "$CACHE/$IN.$IN-wt"' EXIT
 FAILED=0

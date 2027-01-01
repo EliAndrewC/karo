@@ -14,7 +14,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/set-down-hooks.sh"
 SETDOWN="$HERE/../../scripts/gates/karo-gate.sh"  # `karo-gate set-down`, set-down.py's port (feature 449 T135)
-T=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch T
 GUARD_LOG_DIR="$T/log"; export GUARD_LOG_DIR
 USAGE_CAP_DIR="$T/cap"; export USAGE_CAP_DIR  # never the real session's cap
 trap 'rm -rf "$T"' EXIT

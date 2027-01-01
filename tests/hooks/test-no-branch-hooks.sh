@@ -7,7 +7,8 @@ HOOK="$(cd "$(dirname "$0")" && pwd)/no-branch-hooks.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 # GUARD_EDIT_OK: feature 168 - fixtures never reach the real firing log (see feature 162 T16).
-GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
+. "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
+scratch GUARD_LOG_ROOT; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 trap 'rm -rf "$GUARD_LOG_ROOT"' EXIT
 
 run() {  # run <command-string> -> sets RC
