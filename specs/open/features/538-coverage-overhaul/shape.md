@@ -1,7 +1,7 @@
 # 538-coverage-overhaul: Overhaul
 
 **Phase**: trials
-**Trial**: T01
+**Trial**: T02
 **The GM's go**:
 
 No piece goes to a builder but the one task that the `**Trial**:` line names. The GM's go, once they give it, is written on its line as
@@ -50,6 +50,10 @@ Worked out on 2026-12-31, before the next trial, by `step-estimate`: `measuremen
 | the piece | 80 to 83, 1.4 minutes | the sum, none of them side by side |
 
 T01, written before it starts: about 1.6 minutes. Its crate `rust/guard/builders` takes 14.7 s alone under coverage (`still-owed/times.tsv`), where the table has 1.1 s for all tests.
+
+T02, written before it starts: about 1.7 minutes for 211 lines in 4 crates. Start 5 s, reading 8, writing 53 (7,400 tokens), one coverage build 8, its tests 20.5 (`command_rules`
+alone, `task_brief` 4.6 beside it; `still-owed/times.tsv`), checks 6, hand-in 3. The three checks: `command_rules` has 1 crate built on it, `task_brief` 20, `round_marks` 24,
+`process_claims` 35, and the piece runs only its own four; one coverage run, a second where a line is left; 1.3 GHz at a cap of 25 W, 8 builders beside it. Not in it: waits for a place.
 
 ### 538 Questions: Overhaul, design (docs/process/question-lists/overhaul.md)
 
