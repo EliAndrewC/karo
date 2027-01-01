@@ -1930,10 +1930,10 @@
       },
       "takes": 98,
       "judged": {
-        "verdict": "refuse",
-        "by": "builder-step-check-2026-12-31T191207Z",
-        "on": "2026-12-31",
-        "key": "0913f1f7fdf277c0"
+        "verdict": "adopt",
+        "by": "builder-step-check-2027-01-01T132356Z",
+        "on": "2027-01-01",
+        "key": "d30d15ed32d37fa6"
       }
     },
     {
