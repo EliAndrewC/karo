@@ -1208,6 +1208,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "rust/gate/crates/rustc"
     },
     {
