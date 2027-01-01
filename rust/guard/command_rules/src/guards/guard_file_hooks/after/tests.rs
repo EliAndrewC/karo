@@ -1,5 +1,6 @@
 // A Bash call that starts a script, before and after it runs, over a repository held in memory.
 
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
@@ -47,7 +48,8 @@ fn ask(name: &str, d: &Path, cmd: &str) -> Vec<Answer> {
     judge(&e, &Session::from_input(&e.input), 1000.0)
 }
 
-// `file` written `secs` seconds from now, so that no clock's grain decides a test.
+// `file` written `secs` seconds from now, so that no clock's grain decides a test; one of the past has its tick of the clock over too, since
+// a file written in the mark's own tick is told of whatever its date.
 fn write(d: &Path, file: &str, body: &str, secs: i64) {
     std::fs::write(d.join(file), body).unwrap();
     let by = Duration::from_secs(secs.unsigned_abs());
@@ -61,6 +63,26 @@ fn write(d: &Path, file: &str, body: &str, secs: i64) {
         .open(d.join(file))
         .unwrap();
     f.set_modified(at).unwrap();
+    if secs < 0 {
+        tick_over(&d.join(file));
+    }
+}
+
+// Waits until a file written now stands later than `file` was last put in place: git is held in memory here, so nothing slow parts a write
+// from the mark left after it, and both could fall in one tick of the disk's clock, a few milliseconds.
+fn tick_over(file: &Path) {
+    let put = |p: &Path| {
+        let m = std::fs::metadata(p).unwrap();
+        (m.ctime(), m.ctime_nsec())
+    };
+    let (probe, was) = (karo_os::tempdir::TempDir::new("guard-gf-tick"), put(file));
+    let probe = probe.join("probe");
+    while {
+        std::fs::write(&probe, "").unwrap();
+        put(&probe) <= was
+    } {
+        std::thread::yield_now();
+    }
 }
 
 // The whole call: judged before, `run` its script, judged after.
