@@ -136,3 +136,13 @@
 - **Rejected**: the runs of `make done` beside the others: it hides work and takes none away (535 T23).
 - **Measurements**: `measurements/2027-01-01/535-t35-recipe-functions/results.md`.
 - **Reopens**: a fault of a pick or a stamp gets past `parts.3`, or its middle green run is above 110 s (a GUESS; 187 before).
+
+## A launcher's start reads only the shell and the settings it asks something of (2027-01-01, 535 T32, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T09, not enough because a case was left: it cut the four dearest lines and traced no whole start. **The cause**: the launcher read a library whole for a function or two of it, and every table of a settings file for one.
+- **Taken**: `tools_half` reads `tool-refresh.sh` and `tool-command.sh` when a start first asks one of their functions; `tables_once` puts together the one table asked for; a start makes no folder that stands and asks git for no branch.
+  The gate's start costs 13 to 24 in a hundred less, the guard's, whose libraries are the same, 21 to 29. The 224 ms were mostly the machine's: one start cost 47 and 168 ms within minutes.
+- **Rejected**: a built program that chooses the build: some 11 ms at most, and its fix would reach a session by a build where a script's reaches it by a file.
+- **Rejected**: both halves left to any caller's first ask: a refresh outlives the folder its copy stands in, so it reads them at once.
+- **Measurements**: `measurements/2027-01-01/535-t32-start/results.md`.
+- **Reopens**: a launcher stops on a function it does not find, or a start costs over 8.5 times its program (a GUESS; 9.4 before).

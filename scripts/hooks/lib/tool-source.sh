@@ -105,8 +105,84 @@ tools_untested() {
 }
 
 . "${BASH_SOURCE[0]%/*}/branches.sh"
-. "${BASH_SOURCE[0]%/*}/tool-refresh.sh"
-. "${BASH_SOURCE[0]%/*}/tool-command.sh"
+declare -F engine_by_bin > /dev/null || . "${BASH_SOURCE[0]%/*}/engines.sh"
+# tools_half <library> <function>...: each <function> of <library> made one that reads that library, which writes the real ones over these, and asks
+# again. A LAUNCHER'S START READS NEITHER HALF, 75 KB of shell, UNTIL IT ASKS ONE OF THEM (TABLES_ONCE, which both launchers set): most starts run a kept
+# build and ask none (535 T32). Any other caller reads both at once: a refresh outlives the folder its copy stands in
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+tools_half() {
+  local lib="${BASH_SOURCE[0]%/*}/$1.sh" f all=
+  for f in "${@:2}"; do all+="$f() { . ${lib@Q} || return; $f \"\$@\"; }"$'\n'; done
+  eval "$all"
+}
+if [ -z "${TABLES_ONCE:-}" ] || [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  . "${BASH_SOURCE[0]%/*}/tool-refresh.sh"
+  . "${BASH_SOURCE[0]%/*}/tool-command.sh"
+else
+  tools_half tool-refresh tools_wait tools_alike tools_lane_waits tools_gives_way tools_watch tools_yielding tools_drive tools_target tools_target_lost tools_kept \
+    tools_passes tools_files tools_shell tools_shell_linked tools_shell_none tools_shell_passes tools_slot tools_cargo_build tools_phase \
+    tools_compile tools_lay tools_listed tools_build tools_adopt tools_refresh tools_prune tools_replaced tools_project_of tools_side_of \
+    tools_side_base tools_side_on_base tools_side_names tools_side_all_kept tools_side_owed tools_side_any tools_side_lib tools_side_start \
+    tools_side_wait tools_side_slot tools_side_compile tools_side_lay tools_side_passes tools_side_build
+  tools_half tool-command tools_paperwork tools_crate_of tools_closure tools_outside tools_command_paths tools_command_same tools_own tools_area_own tools_code_edited \
+    tools_spare_build tools_unchanged_why tools_typed_spare tools_kept_any tools_unknown tools_beside_kept tools_beside tools_beside_take
+fi
+
+# the four that every start, or every start in a builder's or the coordinator's tree, asks: here, so that it reads neither half for them (535 T32)
+
+# tools_cargo: TOOLS_CARGO, the cargo the refresh runs, and TOOLS_REAL, the account's home - resolved as karo-gate.sh resolves its
+# own (464 T105): the seam `KARO_TOOLS_CARGO`, else the account's ~/.cargo/bin/cargo, else PATH's. The account's home is the passwd
+# entry's (`KARO_TOOLS_HOME`, a test seam), never $HOME: a refresh started from a process with another HOME and no ~/.cargo/bin on
+# PATH ran PATH's `cargo` and failed ('env: cargo: No such file or directory', exit 127, build.log 2026-11-30T04:27:02Z), so the
+# tools stayed behind develop.
+# THE ACCOUNT'S OWN TOOLS TAKE NO SEAM (526 T40): both seams are dropped where the tools directory named is the account's. A suite's shard
+# with a stand-in home ran the real Makefile, whose first call of karo-gate.sh finds the account's tools by the passwd entry and started
+# their refresh with the shard's cargo, gone by then (exit 127, build.log 2026-12-24T18:43:23Z): develop's tools stood failed for 10 minutes
+tools_cargo() {
+  local _ _u home= at
+  while IFS=: read -r _ _ _u _ _ at _; do [ "$_u" = "$UID" ] && { home=$at; break; }; done < /etc/passwd
+  [ -n "$home" ] || home=$(getent passwd "$UID" | cut -d: -f6)
+  [ "${KARO_TOOLS_DIR:-}" != "$home/.cache/l7r-tools" ] || unset KARO_TOOLS_HOME KARO_TOOLS_CARGO
+  TOOLS_REAL=${KARO_TOOLS_HOME:-$home}
+  TOOLS_CARGO=${KARO_TOOLS_CARGO:-}
+  [ -n "$TOOLS_CARGO" ] || { [ -x "$TOOLS_REAL/.cargo/bin/cargo" ] && TOOLS_CARGO="$TOOLS_REAL/.cargo/bin/cargo" || TOOLS_CARGO=cargo; }
+  return 0
+}
+
+# tools_project <clone>: true for a project whose tools are another repository's: `on` names that one, and <clone> has no launcher of its own
+tools_project() {
+  tools_first "$TOOLS/on"
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$1" ] && [ ! -e "$1/scripts/gates/karo-gate.sh" ]
+}
+
+# tools_side_paths <name> [<tree>]: SIDE_PATHS, the sources of a program kept here, and SIDE_READS, where all that it is built from stands: a
+# project's own is built on the gate's crates, and an edit of those is no work of a builder's on the program; false for any other program
+tools_side_paths() {
+  local rest=${1#karo-}
+  SIDE_READS=()
+  case $1 in
+    karo-gate*) return 1 ;;
+    karo-*-*) SIDE_PATHS=("rust/${rest%%-*}/$(rest=${rest#*-}; echo "${rest//-/_}")"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
+    *) kept_by_bin "$1" "${2:-}" || return 1; SIDE_PATHS=("${KEPT_PATHS[@]}") ;;
+  esac
+}
+
+# tools_builder_tree <tree>: true where <tree> is one that work is done in: a tree under the checkout's `.worktrees/` that has none of
+# `karo_text::builder_pool::ROLES`' names (the coordinator's, the lane's, the correctness tier's, a review's and a page session's have
+# them), or, wherever it stands, one on a `task/` branch. WHY NOT THE BRANCH ALONE: a hand-in detaches its tree and a builder resumed
+# after a conflict works on there, and a handout whose carried work conflicts is never put on its branch (git makes none over an
+# unmerged index), so on 2026-12-23 four trees with builders in them (b1, b2, b6, b9) read as no builder's and built the tools again.
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+tools_builder_tree() {
+  local at
+  tools_common_of "$1"; at=${TOOLS_COMMON%/.git}/.worktrees
+  if [ -n "$TOOLS_COMMON" ] && [ "${1%/*}" = "$at" ]; then
+    case ${1##*/} in coordinator|land|check|check-develop|review|tooling|pages|pages[0-9]*) ;; *) return 0 ;; esac
+  fi
+  branch_names "$1"
+  case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in "$BRANCH_TASK"/*) return 0 ;; esac
+  return 1
+}
 
 # tools_at <home>: TOOLS, the tools' directory
 tools_at() { TOOLS=${KARO_TOOLS_DIR:-$1/.cache/l7r-tools}; }
@@ -265,7 +341,7 @@ tools_check() {
   if [ -n "$TOOLS_WANT" ] && tools_project "$clone"; then tools_project_of "$clone"; tools_side_start "$TOOLS_CLONE"; return 0; fi
   tools_first "$TOOLS/on"
   [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && tools_holds "$TOOLS_LINE" "$clone" && return 0
-  mkdir -p "$TOOLS" || return 0
+  [ -d "$TOOLS" ] || mkdir -p "$TOOLS" || return 0
   if [ "$TOOLS_LINE" != "$clone" ]; then
     printf '%s\n' "$clone" > "$TOOLS/on"
     [ ! -e "$TOOLS/running/clone" ] || printf '%s\n' "$clone" > "$TOOLS/running/clone"

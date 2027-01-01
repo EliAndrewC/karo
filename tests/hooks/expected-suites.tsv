@@ -200,7 +200,7 @@ karo-gate.18	2	shell 1	-	Whether the build-slot library loads with one of its tw
 karo-gate.19	7	decision 1, git 1	copy 1, git 3, launcher 1	Which kept build on disk is named for a given commit without compiling, and what is said when none holds its tool sources.
 karo-gate.19	12	shell 1	copy 1	Which program the callgrind measurement runs and where it saves the output, and which arguments it refuses, with no compile.
 karo-gate.20	6	decision 1	copy 1, git 1, launcher 1	Whether the search and browser programs are built once for develop after the refresh, without holding its lock or a gate call.
-karo-gate.20	4	decision 1	copy 1	Whether the settings tables are read correctly from a long or odd file, whether a running refresh is found by its lock, and how often the tools are compared with git.
+karo-gate.20	8	decision 1	copy 1	Whether the settings tables are read correctly from a long or odd file, whether a running refresh is found by its lock, and how often the tools are compared with git.
 karo-gate.20	16	decision 1, git 1	copy 2, launcher 1	Whether every tree runs develop's kept search and browser programs, which are rebuilt only when their own sources change, and relaid without disturbing the folder in use.
 karo-gate.20	4	decision 2	copy 1	What happens to the last kept program when a new build of it fails, and when it is tried again.
 karo-gate.20	3	decision 1, git 1	copy 1	Whether a builder's tree whose own work is on one of these programs builds and counts that one as its own.

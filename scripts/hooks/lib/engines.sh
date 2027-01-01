@@ -16,14 +16,15 @@ project_trees() {
 # table_rows <file> <table>: TABLE_TEXT, the lines under `[<table>]` of the file up to the next that opens with `[`, a newline before each;
 # false where the file or the table is not there. READ A LINE AT A TIME: bash cuts a text at a pattern (`${text#*<header>}`) in time that
 # grows with the square of its length, 0.26 s for a names.toml of 16 KB (r804, 2026-12-31), and every call of the launcher asks here
-# With TABLES_ONCE set, as the gate's launcher sets it, whose call ends with its program's start, a file is walked once for all its tables, where a
-# call walked it four times and `branch_names` once more, a fifth of the call (535 T09). Any other caller may outlive an edit of the file and reads it anew
+# With TABLES_ONCE set, as both launchers set it, whose call ends with its program's start, a file is read once and each table of it found once, where
+# a call walked it four times and `branch_names` once more, a fifth of the call (535 T09). Any other caller may outlive an edit of the file and reads it anew
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 declare -gA TABLES_READ=()
+TABLE_PARTS=() TABLE_PARTS_OF=
 table_rows() {
   local lines line in=
   TABLE_TEXT=
-  if [ -n "${TABLES_ONCE:-}" ]; then tables_once "$1"; in="$1|[$2]"; TABLE_TEXT=${TABLES_READ[$in]:-}; [ -n "${TABLES_READ[$in]+x}" ]; return; fi
+  if [ -n "${TABLES_ONCE:-}" ]; then tables_once "$1" "$2"; return; fi
   [ -r "$1" ] && mapfile -t lines < "$1" || return 1
   for line in "${lines[@]}"; do
     if [ -z "$in" ]; then [ "$line" != "[$2]" ] || in=1
@@ -33,25 +34,41 @@ table_rows() {
   [ -n "$in" ]
 }
 
-# tables_once <file>: TABLES_READ, each table's rows as `table_rows` gives them under `<file>|[<table>]`, the first of a name; `<file>|<` is set where the file holds
-# a merge's conflict marks. Read a `[` at a time, some 50 pieces where the file has 360 lines. No text is cut at a pattern but a header's own line (`table_rows`)
+# tables_parts <file>: TABLE_PARTS, the file cut at each `[`, some 50 pieces where it has 360 lines, a newline before its first line as before every
+# other; the file last read is not read again
+tables_parts() {
+  [ "$TABLE_PARTS_OF" != "$1" ] || return 0
+  TABLE_PARTS=() TABLE_PARTS_OF=$1
+  [ ! -r "$1" ] || mapfile -t -d '[' TABLE_PARTS < "$1"
+  TABLE_PARTS[0]=$'\n'${TABLE_PARTS[0]:-}
+}
+
+# tables_once <file> <table>: `table_rows`, its answer kept in TABLES_READ under `<file>|[<table>]`, `0` and the rows, or `1` for none. ONLY THE TABLE ASKED
+# FOR IS PUT TOGETHER: a start put together all twelve of each of two files, a sixth of its time, and asked three (535 T32)
 tables_once() {
-  local parts=() part head at= text= last=x first=1
-  [ -z "${TABLES_READ[$1]+x}" ] || return 0
-  TABLES_READ[$1]=
-  [ ! -r "$1" ] || mapfile -t -d '[' parts < "$1"
-  for part in "${parts[@]}"; do
-    [[ $part != *$'\n<<<<<<<'* ]] || TABLES_READ["$1|<"]=1
-    # the `[` before this piece opened a line: the table before it is whole, and a new one begins
-    if [[ $last == $'\n' ]]; then
-      [ -z "$at" ] || [ -n "${TABLES_READ[$at]+x}" ] || TABLES_READ[$at]=${text:0:-1}
-      head=${part%%$'\n'*} at="$1|[${part%%$'\n'*}" text=${part:${#head}}
-    else text+=[$part; fi
-    last=${part: -1}; [ -n "$part" ] || [ -z "$first" ] || last=$'\n'
-    first=
-  done
-  [[ $last != $'\n' || -z $text ]] || text=${text:0:-1}
-  [ -z "$at" ] || [ -n "${TABLES_READ[$at]+x}" ] || TABLES_READ[$at]=$text
+  local in="$1|[$2]" part text= last= at=
+  if [ -z "${TABLES_READ[$in]:-}" ]; then
+    tables_parts "$1"
+    for part in "${TABLE_PARTS[@]}"; do
+      if [ -n "$at" ]; then
+        # a `[` that opens a line ends the table
+        [[ $last != *$'\n' ]] || break
+        text+=[$part
+      elif [[ $part == "$2]" || $part == "$2]"$'\n'* ]] && [[ $last == *$'\n' ]]; then at=1 text=${part:${#2}+1}; fi
+      last=$part
+    done
+    [[ $text != *$'\n' ]] || text=${text:0:-1}
+    TABLES_READ[$in]=$((!${at:-0}))$text
+  fi
+  TABLE_TEXT=${TABLES_READ[$in]:1}
+  return "${TABLES_READ[$in]:0:1}"
+}
+
+# tables_conflict <file>: true where the file holds a merge's conflict marks
+tables_conflict() {
+  local all
+  tables_parts "$1"; printf -v all '[%s' "${TABLE_PARTS[@]}"
+  [[ $all =~ $'\n<<<<<<<' ]]
 }
 
 # project_list <tree> <key>: PROJECT_LIST, the quoted names of the list `<key> = [...]` of `[lists]`, on one line or several, comments left

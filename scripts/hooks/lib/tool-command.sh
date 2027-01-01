@@ -166,23 +166,6 @@ tools_command_same() {
   else tools_same "$tree" "$bin" "$stamp" "${TOOLS_PATHS[@]}"; fi
 }
 
-# tools_builder_tree <tree>: true where <tree> is one that work is done in: a tree under the checkout's `.worktrees/` that has none of
-# `karo_text::builder_pool::ROLES`' names (the coordinator's, the lane's, the correctness tier's, a review's and a page session's have
-# them), or, wherever it stands, one on a `task/` branch. WHY NOT THE BRANCH ALONE: a hand-in detaches its tree and a builder resumed
-# after a conflict works on there, and a handout whose carried work conflicts is never put on its branch (git makes none over an
-# unmerged index), so on 2026-12-23 four trees with builders in them (b1, b2, b6, b9) read as no builder's and built the tools again.
-# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
-tools_builder_tree() {
-  local at
-  tools_common_of "$1"; at=${TOOLS_COMMON%/.git}/.worktrees
-  if [ -n "$TOOLS_COMMON" ] && [ "${1%/*}" = "$at" ]; then
-    case ${1##*/} in coordinator|land|check|check-develop|review|tooling|pages|pages[0-9]*) ;; *) return 0 ;; esac
-  fi
-  branch_names "$1"
-  case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in "$BRANCH_TASK"/*) return 0 ;; esac
-  return 1
-}
-
 # tools_own <name> [<word>...]: TOOLS_OWN_IN, the pathspecs of the tool's OWN code for the command <word>...: the crate that runs it
 # (`tools_crate_of`), those named for it (`task_brief` for task) and the dispatch; for karo-guard a named guard's own files, else its crates.
 # Tests left out. Every other crate it is built from - core, rust/guard/shared - is one it only builds on.

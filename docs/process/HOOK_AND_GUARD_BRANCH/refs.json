@@ -150,10 +150,6 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/hooks/lib/tool-command.sh",
-      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
-    },
-    {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
@@ -200,6 +196,10 @@
     {
       "file": "scripts/hooks/lib/tool-running.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "scripts/hooks/lib/tool-source.sh",

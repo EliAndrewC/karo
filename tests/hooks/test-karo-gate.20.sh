@@ -77,9 +77,21 @@ is "a long file's tables are read, and at once" "y z,1,rust/till p till" "$(time
 # ...and the launcher's one walk of the file (`TABLES_ONCE`) answers as the reader of one table does, over every table of ours and an odd file.
 # Catches a walk that loses a table, its last row or the row after a list
 mkdir -p "$TMP/odd"; cp "$ROOT/.settings/project/names.toml" "$TMP/odd/ours"; printf '[a]\nx = ["1"]\n[b]\n[c] # no\ny = 1\n[a]\nz\n\n[d]\nq = ["r"]' > "$TMP/odd/odd"
-is "one walk of the settings gives each table as it stands" "" "$(bash -c '. "$1/scripts/hooks/lib/engines.sh"; for f in "$2/ours" "$2/odd" "$2/gone"; do
+printf 'k = 1\n[[a]]\nq\n[a]\n[[c]]\nr [d]\n[d]' > "$TMP/odd/double"
+is "one walk of the settings gives each table as it stands" "" "$(bash -c '. "$1/scripts/hooks/lib/engines.sh"; for f in "$2/ours" "$2/odd" "$2/double" "$2/gone"; do
   for t in $(grep -o "^\[[a-z-]*\]" "$f" 2>/dev/null | tr -d "[]") c none; do
     TABLES_ONCE=; table_rows "$f" "$t"; a="$? $TABLE_TEXT"; TABLES_ONCE=1; table_rows "$f" "$t"; [ "$a" = "$? $TABLE_TEXT" ] || echo "$f $t"; done; done' _ "$ROOT" "$TMP/odd")"
+printf '[branches]\n<<<<<<< a\ndevelop = "x"\n' > "$TMP/odd/conflict"
+is "...and a merge's conflict marks are seen in it" "0 1" "$(. "$ROOT/scripts/hooks/lib/engines.sh"; tables_conflict "$TMP/odd/conflict"; a=$?; tables_conflict "$TMP/odd/ours"; echo "$a $?")"
+# a start that runs the kept build reads neither half of the tools' library, and each function of a half is there to ask (535 T32). Catches a start
+# that reads 75 KB of shell it asks nothing of, and a function added to a half and not to its list, which a launcher would not find
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+for f in refresh command; do echo "echo $f >> '$TMP/halves'" >> "$K/scripts/hooks/lib/tool-$f.sh"; done
+is "a start of the kept build reads neither half" "karo-gate tool1 layout x " "$(gate "$K" layout x) $(cat "$TMP/halves" 2>/dev/null)"
+git -C "$K" checkout -q -- scripts
+is "every function of a half can be asked before it is read" "" "$(TABLES_ONCE=1; . "$ROOT/scripts/hooks/lib/tool-source.sh"; for f in refresh command; do
+  for n in $(grep -oE '^[a-z_]+\(\)' "$ROOT/scripts/hooks/lib/tool-$f.sh" | tr -d '()'); do [[ $(declare -f "$n") == *"/tool-$f.sh"* ]] || echo "$n"; done; done)"
+is "...and is the real one once asked" "rust/gate/crates/checks" "$(TABLES_ONCE=1; . "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_crate_of karo-gate check; echo "$TOOLS_CRATE")"
 # a call made while a refresh runs reads no library and starts none: it ends at the lock. Catches the four `bash -n` a start back in each call
 is "a refresh that runs is found by its lock, its library unread" "0 " "$(move rust/gate/src/main.rs; exec 7> "$TOOLS/lock"; flock 7
   . "$M/scripts/hooks/lib/tool-source.sh"; TOOLS_LIB=; tools_lib() { TOOLS_LIB=read; }; tools_check "$M"; echo "$? $TOOLS_LIB")"

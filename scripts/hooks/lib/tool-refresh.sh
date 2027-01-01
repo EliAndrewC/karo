@@ -106,25 +106,6 @@ exec "$@"'
   printf '%s\n' "$text" > "$dir/rustc-yield" && chmod +x "$dir/rustc-yield"
 }
 
-# tools_cargo: TOOLS_CARGO, the cargo the refresh runs, and TOOLS_REAL, the account's home - resolved as karo-gate.sh resolves its
-# own (464 T105): the seam `KARO_TOOLS_CARGO`, else the account's ~/.cargo/bin/cargo, else PATH's. The account's home is the passwd
-# entry's (`KARO_TOOLS_HOME`, a test seam), never $HOME: a refresh started from a process with another HOME and no ~/.cargo/bin on
-# PATH ran PATH's `cargo` and failed ('env: cargo: No such file or directory', exit 127, build.log 2026-11-30T04:27:02Z), so the
-# tools stayed behind develop.
-# THE ACCOUNT'S OWN TOOLS TAKE NO SEAM (526 T40): both seams are dropped where the tools directory named is the account's. A suite's shard
-# with a stand-in home ran the real Makefile, whose first call of karo-gate.sh finds the account's tools by the passwd entry and started
-# their refresh with the shard's cargo, gone by then (exit 127, build.log 2026-12-24T18:43:23Z): develop's tools stood failed for 10 minutes
-tools_cargo() {
-  local _ _u home= at
-  while IFS=: read -r _ _ _u _ _ at _; do [ "$_u" = "$UID" ] && { home=$at; break; }; done < /etc/passwd
-  [ -n "$home" ] || home=$(getent passwd "$UID" | cut -d: -f6)
-  [ "${KARO_TOOLS_DIR:-}" != "$home/.cache/l7r-tools" ] || unset KARO_TOOLS_HOME KARO_TOOLS_CARGO
-  TOOLS_REAL=${KARO_TOOLS_HOME:-$home}
-  TOOLS_CARGO=${KARO_TOOLS_CARGO:-}
-  [ -n "$TOOLS_CARGO" ] || { [ -x "$TOOLS_REAL/.cargo/bin/cargo" ] && TOOLS_CARGO="$TOOLS_REAL/.cargo/bin/cargo" || TOOLS_CARGO=cargo; }
-  return 0
-}
-
 # THE TWO TARGETS STAND ON THE EXTERNAL DRIVE, the kept programs never (S2854): cargo's own state in them is most of what the tool builds
 # write, and a write on the laptop's image waited 62 ms against 1.5 there. A call runs `good.<commit>` or `side/<name>`, on the image, so an
 # unplugged drive stops no call; the next build takes an empty folder on the image, one full rebuild, and so does one it is lost under.
@@ -557,12 +538,6 @@ tools_replaced() {
 # is known by its main checkout, not its coordinator's tree.
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 
-# tools_project <clone>: true for a project whose tools are another repository's: `on` names that one, and <clone> has no launcher of its own
-tools_project() {
-  tools_first "$TOOLS/on"
-  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$1" ] && [ ! -e "$1/scripts/gates/karo-gate.sh" ]
-}
-
 # tools_project_of <tree>: TOOLS_CLONE, the main checkout of the project <tree> is of, links followed; empty where it is in no repository
 # (`karo_os::listed` finds the project's place by the same path)
 tools_project_of() {
@@ -613,18 +588,6 @@ tools_side_all_kept() {
   kept_all "$1"
   [ "${#KEPT_BINS[@]}" -gt 0 ] || return 1
   for b in "${KEPT_BINS[@]}"; do [ -x "$TOOLS/side/$b/$b" ] || return 1; done
-}
-
-# tools_side_paths <name> [<tree>]: SIDE_PATHS, the sources of a program kept here, and SIDE_READS, where all that it is built from stands: a
-# project's own is built on the gate's crates, and an edit of those is no work of a builder's on the program; false for any other program
-tools_side_paths() {
-  local rest=${1#karo-}
-  SIDE_READS=()
-  case $1 in
-    karo-gate*) return 1 ;;
-    karo-*-*) SIDE_PATHS=("rust/${rest%%-*}/$(rest=${rest#*-}; echo "${rest//-/_}")"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
-    *) kept_by_bin "$1" "${2:-}" || return 1; SIDE_PATHS=("${KEPT_PATHS[@]}") ;;
-  esac
 }
 
 # tools_side_owed <clone> <name> <sha>: true where develop's <sha> holds other sources of <name> than its kept build's, comments apart, and

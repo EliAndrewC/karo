@@ -20,9 +20,9 @@ branch_names() {
   if [ -f "$at/.git" ] && read -r line < "$at/.git" && [[ $line == *"/.git/"* ]]; then line=${line#gitdir:}; at=${line# }; at=${at%%/.git/*}; trees+=("$at"); fi
   trees+=("$at/.worktrees/coordinator")
   for tree in "${trees[@]}"; do
-    # (the launcher's walk of the file, `tables_once` in engines.sh, where it made one)
+    # (the launcher's one reading of the file, `tables_once` in engines.sh)
     line=$tree/.settings/project/names.toml
-    if [ -n "${TABLES_ONCE:-}" ] && table_rows "$line" branches && [ -z "${TABLES_READ["$line|<"]:-}" ]; then
+    if [ -n "${TABLES_ONCE:-}" ] && table_rows "$line" branches && ! tables_conflict "$line"; then
       while IFS= read -r line; do
         if [[ $line =~ $key ]]; then printf -v "BRANCH_${BASH_REMATCH[1]^^}" %s "${BASH_REMATCH[3]}${BASH_REMATCH[4]}"; fi
       done <<< "$TABLE_TEXT"

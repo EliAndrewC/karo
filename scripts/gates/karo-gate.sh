@@ -436,7 +436,7 @@ if [ "$TOOLS_WHICH" = kept ]; then
   fi
   run_shared "$@"
 fi
-sources_all  # from here on the tree's own build is looked at, or made
+# from here on the tree's own build is looked at, or made: each step that reads the sources asks for them (`sources_all`), and a call handed the run's build has none
 if [ -n "${TOOLS_ASKED:-}" ]; then
   echo "karo-gate: KARO_GATE_OWN_BUILD=1: ${TREE##*/} builds and runs its own ${BIN##*/}, not develop's kept copy; logged as own-build in the guard log" >&2
   [ ! -r "$HERE/../hooks/lib/guardlog.sh" ] || ( unset KARO_GATE_OWN_BUILD KARO_GATE_PRINT_FRESH KARO_GATE_FRESH; INPUT=; . "$HERE/../hooks/lib/guardlog.sh"
@@ -485,6 +485,7 @@ build_id() {
 # list that cannot tell, or that names another tree's sources (two trees of one name share a target), owes the build.
 # `look`: whether a source moved since the build, one put back at a time from before it made new and seen (S1880, `lib/put-back.sh`)
 look() {
+  sources_all
   . "$HERE/../hooks/lib/put-back.sh"
   sources_moved "$TREE" "$BIN" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"
 }
@@ -580,6 +581,7 @@ if as_it_stands && [ "$RUN" = "$BIN" ] && { gate_like || [ "$SHARED" = karo-rust
 fi
 if [ -n "${KARO_GATE_FRESH:-}" ] && [ "$KARO_GATE_FRESH" = "$RUN" ] && [ -x "$RUN" ]; then
   if [ -n "${KARO_TEST_DEP_LOG:-}" ]; then
+    sources_all
     for p in "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; do
       printf '%s\tc-tree\t%s\n' "${KARO_TEST_DEP_FILE:-}" "$p"
     done >> "$KARO_TEST_DEP_LOG"
@@ -589,6 +591,7 @@ elif [ -n "${KARO_GATE_STALE_OK:-}" ] && [ -x "$BIN" ]; then
 elif [ -n "${KARO_GATE_NO_BUILD:-}" ] && [ ! -x "$BIN" ] && [ -z "$HOOK" ]; then
   echo "karo-gate: not built, and KARO_GATE_NO_BUILD builds none" >&2; exit 1
 elif stale; then
+  sources_all
   # A SHELL SUITE'S CALL RUNS A KEPT BUILD (516, `../hooks/lib/suite-build.sh`), before any wait for a shared one below
   if [ -z "${KARO_GATE_OWN_BUILD:-}" ] && [ -r "$HERE/../hooks/lib/suite-build.sh" ]; then
     . "$HERE/../hooks/lib/suite-build.sh"
