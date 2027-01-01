@@ -52,7 +52,14 @@ suite_kept() {
     fi
     [ -z "$key" ] || { mkdir -p "${stamp%/*}" && echo "$key $bin" > "$stamp"; }
   fi
-  [ -x "$bin" ] && SUITE_BIN=$bin
+  [ -x "$bin" ] || return 1
+  # asked outside the kept answer: a suite's later call can name a verb its first did not
+  # (an engine's build records no commit, and is passed)
+  if tools_builder_tree "$tree"; then
+    tools_first "${bin%/*}/commit"
+    [ -z "$TOOLS_LINE" ] || ! tools_unknown "$tree" "$TOOLS_LINE" "$name" "${SUITE_WORDS[@]}" || return 1
+  fi
+  SUITE_BIN=$bin
 }
 
 # suite_guard_said <tree> <guard> <target> before|after: which guard <guard>'s suite runs in a builder's tree, for the lines of `<target>`

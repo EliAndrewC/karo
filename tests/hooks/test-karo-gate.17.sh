@@ -170,5 +170,14 @@ ln -sfn "good.$good" "$TOOLS/good"; rm -r "$TOOLS/good.$last"; touch "$TOOLS/goo
 # the sources put back to a time before the build, so that it is current though older than the kept one
 find "$B/rust" "$B/.cargo" -exec touch -d '-9 days' {} +; own '+1 second'; touch -d '+1 hour' "$TOOLS/good.$good/commit"
 is "...a binary the tree's sources have not passed: the tree's own, though the kept one is newer" "own x" "$(as_is)"
+# A KEPT GATE THAT LACKS A VERB THE TREE HOLDS IS NOT A SUITE'S (S3741): staging brings the verb, the kept build is develop's, of before it.
+# Catches the old kept gate run, or named as the suite's gate, and read red on a verb it has never had.
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile.
+printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\nfor w in $WORDS; do "$T/scripts/gates/karo-gate.sh" "$w"; done\n[ -z "$NAMED" ] || KARO_GATE_PRINT_FRESH=1 "$T/scripts/gates/karo-gate.sh"\n' > "$B/tests/hooks/test-fake.sh"
+verb() { suite "$B" "$@" > /dev/null; echo "$(grep -c "^kept karo-gate\|good\.$good/karo-gate" "$TMP/out")|$(sort -u "$TMP/built" 2>/dev/null | paste -sd, -)"; }
+mkdir -p "$B/rust/gate/programs/rest/src"; printf 'pub const VERBS: &[&str] = &[\n    "sync-plan",\n];\n' > "$B/rust/gate/programs/rest/src/lib.rs"
+git -C "$B" add rust/gate/programs; git -C "$B" commit -qm verb; git -C "$M" branch -qf staging "$(git -C "$B" rev-parse HEAD)"
+is "...asked after a verb the kept gate has, which it still answers" "1|karo_gate" "$(verb WORDS="x sync-plan")"
+is "...a suite naming its gate: the tree's own, not the kept one's path" "0|karo_gate" "$(verb NAMED=1)"
 [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"

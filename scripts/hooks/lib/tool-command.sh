@@ -305,6 +305,9 @@ tools_kept_later() {
 # code (`tools_own`) as <tree> holds it and not in commit <sha>'s: a build of <sha> would only answer a usage refusal. TOOLS_WORD, that
 # word, quoted. A word that neither holds is the caller's mistake, for the kept build to refuse. Asked with git's own GIT_DIR dropped: in a
 # merge driver it names the repository merging, which has no commit <sha>, so the kept build read as lacking `land` and no driver ran (r777)
+# WITH NO <word> the whole gate is asked for (a print-fresh call, as of a suite naming its gate): every program's VERBS as <tree> holds them.
+# WHY (S3741): the nearest kept gate was a minute older than the commit that brought `sync-plan`, and test-sync-with-main.sh, naming it,
+# read 133 red. A new subcommand or flag of a verb it has is not seen so.
 tools_unknown() {
   local tree=$1 sha=$2 name=$3 w n=0 words=() has
   shift 3
@@ -314,6 +317,11 @@ tools_unknown() {
     case $w in --*) ;; *[!a-z-]*|'') continue ;; *) [ "$n" -le 2 ] || continue ;; esac
     words+=(-e "\"${w%%=*}\"")
   done
+  if [ "$#" -eq 0 ] && [ "$name" = karo-gate ]; then
+    for w in $(awk '/const VERBS/ { f = 1 } f { print } /\];/ { f = 0 }' "$tree"/rust/gate/programs/*/src/lib.rs 2>/dev/null | grep -oE '"[a-z][a-z-]*"'); do
+      words+=(-e "$w")
+    done
+  fi
   [ "${#words[@]}" -gt 0 ] || return 1
   # the words that <sha> holds, all in one git process: a grep for each took 0.05 s, three a `make rust-test` (S3235)
   has=$(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$tree" grep -ohF "${words[@]}" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null)
