@@ -34,7 +34,7 @@ outside an `e2e` module take 100 ms or more (S1638's count, 2026-12-31, one read
 Changes `TESTS_DECIDE_ON_VALUES.slow_test_rewritten`.
 
 - **FR-001**: A new or changed test that takes 100 ms or more turns the builder's own run red, but for FR-016, unless the checklist of Point 3 stands
-  signed beside it. A tagged reason alone does not pass it.
+  signed beside it, and the test keeps to the time that the checklist's line 7 gives (FR-012). A tagged reason alone does not pass it.
 - **FR-002**: One that takes 10 ms or more, and less than 100, turns it red but for FR-016, unless a tagged reason stands beside it: a comment in one
   fixed form, directly above the test, that says why it is slow. A tag with no reason counts as none.
 - **FR-003**: The refusal names each such test, its time and its bar, all of them in one run, and prints what would pass it: the form of the tag, or the checklist.
@@ -49,7 +49,7 @@ A test timed beside others on a busy machine read up to 8.0 times too long (the 
 - **FR-007**: No test is refused on that first time, however long. One past a bar is run again alone, after the crate's other tests have
   ended, up to three times (GUESS), stopping at the first time under the bar. The least time counts.
   A lone run past ten times (GUESS) the raised upper bar, and for a listed test also past twice its row's raised time, is stopped there and not
-  repeated.
+  repeated. For a signed test it is ten times its own bar (FR-012), raised too, where that is longer.
 - **FR-008**: The machine's load is taken out of the lone time too, since other builders' work goes on beside it. A fixed piece of work, whose time on a calm machine is
   recorded, is timed just before and just after each lone run. Where it runs slower than its calm time, both bars rise by the same ratio, the larger of the two.
 - **FR-009**: Where that ratio is over 3 (GUESS), a test is refused only if its lone time is over twice (GUESS) its bar as raised by the ratio. Where
@@ -61,15 +61,27 @@ A test timed beside others on a busy machine read up to 8.0 times too long (the 
 "a checklist that basically kind of forces us to sign off on the idea that no, we can't do mocking here. No, there's no way to refactor the test to just
 make it fast" (2026-12-31).
 
-- **FR-011**: The checklist is these six lines, each answered in a few words in the comment above the test:
+- **FR-011**: The checklist is these seven lines, each answered in a few words in the comment above the test:
   1. Does it sleep where a clock handed in would do?
   2. Does it start a program where a stand-in would do?
   3. Does it wait out a timeout where a shorter one, or a handed-in clock, would do?
   4. Does it use a number far larger than the case needs?
   5. Why will no stand-in do?
   6. Why will no smaller or simpler form of the test do?
-- **FR-012**: The check asks that all six are answered; one left out or blank is refused, and so is a yes to any of the first four, which is a cause to mend.
+  7. What must it do at the least to show what it proves, and what does that come to? Counted, not taken from its time
+
+  Line 7 is there since the GM said, of a target for a test's time: "That kind of target should come from a first-principles "what is being tested"
+  estimate on a per-test basis" (2026-12-31). Its answer opens with a time in ms or s, then a comma and the counts that give it:
+  `7. 40 ms, 2,000 rows parsed at 20 us each`. It is estimated from what the test proves, the way of `docs/process/question-lists/expected-times.md`,
+  and not from the time the test takes. No check can see whether the writer had already read that time, so the line says it, and whoever reviews the test judges it.
+- **FR-012**: The check asks that all seven are answered; one left out or blank is refused, and so is a yes to any of the first four, which is a cause to mend.
+  An answer to line 7 with no time or no counts is refused like a blank one.
   Whether an answer is true is for whoever writes or reviews the test.
+  - **Line 7's time is a target, not a remark.** A signed test is timed as any other (FR-006 to FR-009), against a bar of its own: 3 times (GUESS, the margin
+    of feature 535's plan D7) the time on its line 7, and never under the lower bar of 10 ms. Where it is over by those rules, it is refused.
+  - That refusal says both times, the expected and the one it took. What passes it is a faster test, or a count that had left out something the test must
+    do; never a count raised because the test is slow.
+  - No one number of seconds is set for all tests, and the two bars of 10 and 100 ms stay as they are.
 - **FR-013**: The checklist is shown in the refusal and kept in one place. No page that every builder reads grows by it.
 
 ## Point 4: today's slow tests are listed, and their number only goes down
@@ -94,9 +106,10 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 ## Success Criteria
 
 - **SC-001** (FR-001 to FR-005, FR-011 to FR-013): tried at the builder's checks, a new test whose work cannot be made smaller, and takes half again the upper bar, is refused, still refused with a tag alone, and passes with the
-  checklist signed; one signed with a yes to line 1 is refused. One whose work takes three times the lower bar is refused, and passes with a tag. The same tests unchanged, or only moved, pass.
+  checklist signed, its line 7 giving a time that the test keeps to; one signed with a yes to line 1, or with no time or no counts on line 7, is refused. So is
+  one signed that takes clearly over 3 times the time on its line 7, and the refusal says both times. One whose work takes three times the lower bar is refused, and passes with a tag. The same tests unchanged, or only moved, pass.
 - **SC-002** (FR-006 to FR-009): a set of tests that take at most half the lower bar on a calm machine is run as new at a load of 50 or more, 20 times (GUESS): none is refused. On a calm machine the
-  two slow tests of SC-001 are refused every time. A new test that runs past ten times the raised upper bar is stopped there, is not run again, and is refused.
+  two slow tests of SC-001 are refused every time. A new test, not signed, that runs past ten times the raised upper bar is stopped there, is not run again, and is refused.
 - **SC-003** (FR-010): the step's row holds the measured time that the check adds to a run, and its reader's verdict.
 - **SC-004** (FR-014 to FR-016): the list stands with its two counts, the tests marked as having a reason in it and in neither count; a change that adds a row is
   refused; a listed test changed but no slower is named and passes, on a loaded machine too; and one that the change made slower is refused, unless

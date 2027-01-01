@@ -43,7 +43,8 @@ is named only (FR-016).
 
 - Up to three runs, ending at the first that is not over; a test is refused only where every run was. One let through by the lower two rows is named, and written
   on the run's `test` line in the event log, which T05 reads.
-- A run is stopped at ten times the upper bar as raised (for a listed test, at twice its row's raised time where that is longer), counts as over, and is the last.
+- A run is stopped at ten times the upper bar as raised (for a listed test, at twice its row's raised time where that is longer; for a signed
+  one, at ten times its own bar as raised where that is longer, D3), counts as over, and is the last.
 - S1638's refusal from 500 ms at `make builder-checks` stays until T02, now held against the calm time and never on a first time; all else is only named. T01 confirms this against S1638 as it landed.
 - S1638's `SURE`, a first time of 1 s taken as it stands, goes: FR-007 refuses nothing on a first time. So does its passing over of `e2e` modules.
 - The loop shows a busy processor, not a slow start of a program. So the tests that T01 tries at a load of 50 or more include some that read files and start
@@ -65,11 +66,11 @@ same lines of its function are among the tests that the change takes out of any 
   (GUESS), a task is filed for them.
 - Until T04, a changed test is named and not refused: with no list, nothing tells whether the change made it slow. New tests are refused at the two bars from T02 on.
 
-### D3 The tag and the checklist are two forms of one comment (T02, T04; FR-001 to FR-003, FR-011 to FR-013)
+### D3 The tag and the checklist are two forms of one comment (T02, T04, T08; FR-001 to FR-003, FR-011 to FR-013)
 
 **Figures.** measured 2026-12-31 (S1638's results page); the two bars are the GM's ruling, the sizes chosen here are GUESSES.
 
-Directly above the test and its attributes. The tag passes a test under 100 ms; the checklist passes any.
+Directly above the test and its attributes. The tag passes a test under 100 ms; the checklist passes any that keeps to the time on its line 7.
 
 ```
 // SLOW: <why>
@@ -78,10 +79,17 @@ Directly above the test and its attributes. The tag passes a test under 100 ms; 
 // SLOW, SIGNED:
 // 1. no, <a few words>
 // ... to 4, each `no, `; then 5 and 6, each in a few words
+// 7. 40 ms, 2,000 rows parsed at 20 us each
 ```
 
 - Lines 1 to 4 open with `no` or `yes`; a yes is refused, and so is a line with neither, as not answered (our choice).
-- The six questions stand in one text file beside the check, printed by the refusal. The card of `TESTS_DECIDE_ON_VALUES` names the file and does not repeat it.
+- Line 7 (T08) opens with a number and `ms` or `s`, then a comma and the counts, which hold at least one number (our choice); any other answer is refused as not
+  answered. The check does not add the counts up. The question as printed says that the time is counted from what the test proves and not taken from its time; the reviewer judges
+  whether it was, since a check cannot see it.
+- A signed test's bar in D1's table is its own: 3 times (GUESS, the margin of 535 plan D7) the time on its line 7, or 10 ms where that is more. A first time under
+  it costs nothing more; one past it is timed alone as D1 says. The refusal gives the expected time and the calm time, and says what passes it: a faster test, or a count
+  that had left out something the test must do, never a count raised because the test is slow.
+- The seven questions stand in one text file beside the check, printed by the refusal. The card of `TESTS_DECIDE_ON_VALUES` names the file and does not repeat it.
 - S1638 lets a test pass, whatever its time, by a row in `F491/kept-slow/`. For a new test the tag or the checklist replaces that, since the spec wants the reason beside the test; those
   lists take no new rows.
 
