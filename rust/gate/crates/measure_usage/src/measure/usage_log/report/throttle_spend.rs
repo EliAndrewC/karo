@@ -181,7 +181,7 @@ fn both(mut a: Read, b: Read) -> Read {
 pub fn cli(args: &[String], now: u64, home: &Path, changed: Changed) -> Reply {
     stretch("throttle-spend", args, now, &|common, rows, span| {
         let folders = projects(common, &home.join(".claude/projects"));
-        let each = folders.iter().map(|p| read(common, p, span.1));
+        let each = folders.iter().map(|p| read(common, p, (0.0, span.1)));
         let none = Read {
             stays: Vec::new(),
             since: f64::INFINITY,

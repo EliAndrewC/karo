@@ -464,7 +464,11 @@ fn innermost<'a>(on: &[&'a Step]) -> Option<&'a Step> {
 // The window `w` run, `steps` those of the builder.
 fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch) {
     let of = |c: &Call| Asked::of(&c.command, words.0);
-    let asked: Vec<Asked> = w.calls.iter().map(of).collect();
+    let on = steps.iter().copied().filter(|s| overlap(s, w.span) > 0.0);
+    let on: Vec<&Step> = on.collect();
+    // what the calls asked for is told of a step alone
+    let calls = w.calls.iter().filter(|_| !on.is_empty());
+    let asked: Vec<Asked> = calls.map(of).collect();
     // when each run began, by the first of its steps
     let mut first: HashMap<u64, f64> = HashMap::new();
     for s in steps {
@@ -477,8 +481,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         let from = s.run.map_or(s.span.0, |run| first[&run]);
         asked.iter().any(|a| a.started(&s.make, from >= w.span.0))
     };
-    let on = steps.iter().copied().filter(|s| overlap(s, w.span) > 0.0);
-    let (own, others): (Vec<&Step>, Vec<&Step>) = on.partition(ours);
+    let (own, others): (Vec<&Step>, Vec<&Step>) = on.into_iter().partition(ours);
     out.ran_beside(within(others.into_iter(), w.span));
     count_done(w, &own, out);
     let (told_as, moments) = pieces_of(w, &own, out);

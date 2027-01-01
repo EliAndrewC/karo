@@ -354,7 +354,7 @@ fn later(common: &Path, rows: &[Row], known: &[&Task], hi: f64) -> Vec<(f64, f64
     if late.is_empty() {
         return Vec::new();
     }
-    let briefs = brief::given(common);
+    let briefs = brief::given(common, hi);
     let mut out = Vec::new();
     for (key, mut ends) in late {
         ends.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -414,7 +414,8 @@ fn logged<'a>(
         }
         calls.take(&own, since);
     });
-    ((by, calls), Briefs::read(common, runs))
+    // a builder at work in the stretch may have begun before it
+    ((by, calls), Briefs::read(common, since - BACK_S, runs))
 }
 
 // The task that the log names `name` as the report calls it: `S1163` for `standalone S1163`, `F532.T48` for `532 T48`.

@@ -49,7 +49,7 @@ fn a_builder_is_each_builder_s_transcript_in_a_pool_tree_of_the_clone() {
     put(&dir, "-w-x--worktrees-bench/a.jsonl", "builder", (0, 50));
     put(&dir, "-w-x--worktrees-lane/a.jsonl", "builder", (0, 50));
     put(&dir, "-w-y--worktrees-b1/a.jsonl", "builder", (0, 50));
-    let got = read(common, &dir.join("projects"), f64::MAX);
+    let got = read(common, &dir.join("projects"), (0.0, f64::MAX));
     let stay = |tree: &str, from: u64, to: u64| Stay {
         tree: tree.to_owned(),
         from: after(from),
@@ -66,25 +66,32 @@ fn a_builder_is_each_builder_s_transcript_in_a_pool_tree_of_the_clone() {
     // the first written last is the first Claude Code deletes
     assert!((got.since - after(90 + LATE)).abs() < 1e-9);
     // none kept: every time is before what is known
-    let none = read(common, &dir.join("gone"), f64::MAX);
+    let none = read(common, &dir.join("gone"), (0.0, f64::MAX));
     assert!(none.stays.is_empty() && none.since.is_infinite());
 }
 
-// Catches every builder begun since a stretch long over opened for it (534 T13), and one of it left out.
+// Catches every builder begun since a stretch long over opened for it (534 T13), or ended before it (S3586), and one of it left out.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
-fn of_a_past_stretch_no_builder_begun_later_is_read() {
+fn of_a_stretch_no_builder_begun_later_or_ended_before_is_read() {
     let dir = TempDir::new("at-work-past");
     put(&dir, "-w-x--worktrees-b1/one.jsonl", "builder", (0, 200));
     let late = 10 * 86_400;
     let span = (late, late + 200);
     put(&dir, "-w-x--worktrees-b1/two.jsonl", "builder", span);
-    let read = |until| read(Path::new("/w/x/.git"), &dir.join("projects"), until);
+    let read = |since, until| {
+        let span = (since, until);
+        read(Path::new("/w/x/.git"), &dir.join("projects"), span)
+    };
     let from = |r: Read| r.stays.iter().map(|s| s.from).collect::<Vec<_>>();
-    assert_eq!(from(read(after(300))), [after(0)]);
-    assert_eq!(from(read(after(late))), [after(0), after(late)]);
+    assert_eq!(from(read(0.0, after(300))), [after(0)]);
+    assert_eq!(from(read(0.0, after(late))), [after(0), after(late)]);
+    assert_eq!(from(read(after(200), after(late))), [after(0), after(late)]);
+    let later = read(after(late), after(late));
+    assert!((later.since - after(200 + LATE)).abs() < 1e-9);
+    assert_eq!(from(later), [after(late)]);
     // of a stretch before all of them none is read, and from when they stand is known still
-    let none = read(after(0) - 2.0 * 86_400.0);
+    let none = read(0.0, after(0) - 2.0 * 86_400.0);
     assert!(none.stays.is_empty() && (none.since - after(200 + LATE)).abs() < 1e-9);
 }
 
@@ -98,7 +105,8 @@ fn a_builder_is_found_by_either_name_of_the_project_and_once() {
     put(&dir, "-diagram--worktrees-b2/on.jsonl", "builder", (60, 90));
     put(&dir, "-karo--worktrees-b2/on.jsonl", "builder", (60, 90));
     put(&dir, "-karo--worktrees-b1/new.jsonl", "builder", (100, 150));
-    let got = read(Path::new("/karo/.git"), &dir.join("projects"), f64::MAX);
+    let all = (0.0, f64::MAX);
+    let got = read(Path::new("/karo/.git"), &dir.join("projects"), all);
     let trees: Vec<(&str, f64)> = got.stays.iter().map(|s| (&*s.tree, s.from)).collect();
     let want = [("b1", after(0)), ("b2", after(60)), ("b1", after(100))];
     assert_eq!(trees, want);

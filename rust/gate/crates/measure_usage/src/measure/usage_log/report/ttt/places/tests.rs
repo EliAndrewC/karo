@@ -82,7 +82,7 @@ impl World {
             &[self.dir.join("projects")],
             window,
             &done,
-            &Briefs::read(&common, self.runs.clone()),
+            &Briefs::read(&common, 0.0, self.runs.clone()),
         )
     }
 }

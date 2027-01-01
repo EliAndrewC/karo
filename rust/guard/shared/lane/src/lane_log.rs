@@ -61,13 +61,22 @@ pub fn lines_of(file: &Path) -> Vec<Value> {
 // `done` line comes without its `built_on`, as from the kept rows. The file is read a step at a time and its text never held whole.
 #[must_use]
 pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
+    lines_with_from(file, tokens, "")
+}
+
+// The same of the lines written at `day` or later, a UTC time of whole seconds with no zone: an older one is passed over by its text, unparsed. The
+// caller asks each line's time still, since one of which [`before`] cannot tell is given too, and a runner's kept rows hold them all. A report of
+// a day parsed the logs of five weeks (S3586).
+#[must_use]
+pub fn lines_with_from(file: &Path, tokens: &[&str], day: &str) -> Vec<Value> {
     note_parsed(file);
     if let Some(kept) = tail::lines_holding(file, tokens) {
         return kept;
     }
     let (mut out, tokens) = (Vec::new(), tail::Tokens::of(tokens));
     let mut take = |line: &str| {
-        let kept = tokens.held(line.as_bytes()).then(|| tail::object(line));
+        let held = !before(line, day) && tokens.held(line.as_bytes());
+        let kept = held.then(|| tail::object(line));
         out.extend(kept.flatten().map(|(v, _)| v));
     };
     let last = follow::Mark::default().follow(file, &mut |l| take(l.unwrap_or_default()));
@@ -85,6 +94,15 @@ pub const PART_BYTES: usize = 128 * 1024;
 
 // The most parts [`parse_lines`] splits a text into. GUESS: a knob; eight parts parsed the logs 4 to 8 times faster than one thread.
 const MOST_PARTS: usize = 8;
+
+// Whether the log's `line` opens with a UTC time before `day`, a time of whole seconds with no zone (`2026-12-30T20:00:00`): every writer of the lane's and the
+// pool's logs puts the time first. Of a line that opens otherwise, or whose zone is written as an offset, this is not known: it is none.
+fn before(line: &str, day: &str) -> bool {
+    let at = line
+        .strip_prefix("{\"utc\":\"")
+        .and_then(|l| l.get(..day.len() + 1));
+    at.is_some_and(|at| at.ends_with('Z') && &at[..day.len()] < day)
+}
 
 // [`lines_of`]'s parse of `text`: each line's object, in order. The parse is split across threads because the pool's and the lane's logs,
 // megabytes each, were over a quarter of the work of `make builder-next`. Each part ends at a line's end ([`parts`]), so the lines and

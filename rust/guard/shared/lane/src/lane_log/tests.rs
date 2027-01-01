@@ -829,6 +829,30 @@ fn the_lines_holding_a_token_are_kept_whole_in_order() {
     );
 }
 
+// Would catch a line left out that is not older than the time asked: of that very second, with a zone written as an offset or its time not first; and
+// an older one parsed.
+#[test]
+fn the_lines_older_than_the_time_asked_are_passed_over_by_their_text() {
+    let lines = [
+        r#"{"utc":"2026-12-30T09:59:59Z","event":"old"}"#,
+        r#"{"utc":"2026-12-30T10:00:00Z","event":"same"}"#,
+        r#"{"utc":"2026-12-30T06:00:00-05:00","event":"offset"}"#,
+        r#"{"event":"last","utc":"2026-12-29T10:00:00Z"}"#,
+        r#"{"utc":"2026","event":"short"}"#,
+    ];
+    let dir = karo_os::tempdir::TempDir::new("kept-lines-from");
+    let file = dir.path().join("log.jsonl");
+    std::fs::write(&file, lines.join("\n")).unwrap();
+    let events = |day: &str| {
+        let got = super::lines_with_from(&file, &["\"event\""], day);
+        let of = |v: &Value| v["event"].as_str().unwrap().to_owned();
+        got.iter().map(of).collect::<Vec<_>>()
+    };
+    let all = ["old", "same", "offset", "last", "short"];
+    assert_eq!(events("2026-12-30T10:00:00"), all[1..]);
+    assert_eq!(events(""), all);
+}
+
 // A ref's name for a task is its own feature's, with no `:` in it, which git refuses.
 #[test]
 fn a_task_s_ref_is_named_by_its_own_feature() {

@@ -19,7 +19,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
-use karo_lane::lane_log::lines_with;
+use karo_lane::lane_log::lines_with_from;
 use karo_lane_facts::at_work::{self, Stay};
 use karo_text::names::POOL_LOG;
 use serde_json::{json, Value};
@@ -274,38 +274,56 @@ pub fn tree_of(l: &Value) -> &str {
     text(l, "tree").rsplit('/').next().unwrap_or_default()
 }
 
+// The lines of the pool's log by their tree, in the log's order: each builder asks those of its own, and a walk of them all for each was a twentieth
+// of a report's instructions (S3586).
+type Pool<'a> = HashMap<&'a str, Vec<&'a (f64, Value)>>;
+
+fn by_tree(pool: &[(f64, Value)]) -> Pool<'_> {
+    let mut out = Pool::new();
+    for line in pool {
+        out.entry(tree_of(&line.1)).or_default().push(line);
+    }
+    out
+}
+
+// Those of the tree `tree`.
+fn own<'a>(
+    pool: &'a Pool,
+    tree: &str,
+) -> impl DoubleEndedIterator<Item = &'a (f64, Value)> + use<'a> {
+    pool.get(tree).into_iter().flatten().copied()
+}
+
 // Has each builder of `stays` that is still at work `now`, its last word a while ago, at work till then.
-fn living(stays: &mut [Stay], pool: &[(f64, Value)], now: f64) {
+fn living(stays: &mut [Stay], pool: &Pool, now: f64) {
     for n in 0..stays.len() {
         let (s, later) = (&stays[n], &stays[n + 1..]);
         let over = |(t, l): &(f64, Value)| {
             let ends = ["done", "withdrawn", "builder-ended", "release"];
-            *t >= s.from && tree_of(l) == s.tree && ends.contains(&text(l, "event"))
+            *t >= s.from && ends.contains(&text(l, "event"))
         };
         let next = later.iter().any(|o| o.tree == s.tree);
-        if !next && now - s.to < QUIET_S && !pool.iter().any(over) {
+        if !next && now - s.to < QUIET_S && !own(pool, &s.tree).any(over) {
             stays[n].to = now;
         }
     }
 }
 
 // The builders of `stays`, each with its task by the pool's log `pool`; `done` the tasks finished in the window that ends at `hi`.
-fn works(
-    stays: &[Stay],
-    (pool, briefs): (&[(f64, Value)], &Briefs),
-    done: &Ids,
-    hi: f64,
-) -> Vec<Work> {
+fn works(stays: &[Stay], (pool, briefs): (&Pool, &Briefs), done: &Ids, hi: f64) -> Vec<Work> {
+    let mut ends: HashMap<(&str, &str), Vec<f64>> = HashMap::new();
+    for (t, l) in pool.values().flatten() {
+        let end = (text(l, "event"), text(l, "detail"));
+        ends.entry(end).or_default().push(*t);
+    }
     let ended = |event: &str, detail: &str, from: f64| {
-        pool.iter().any(|(t, l)| {
-            *t >= from && *t <= hi && l["event"] == event && text(l, "detail") == detail
-        })
+        let times = ends.get(&(event, detail));
+        times.into_iter().flatten().any(|t| *t >= from && *t <= hi)
     };
     // when the builder before it in its tree began, and till when any was at work there
     let mut before: HashMap<&str, (f64, f64)> = HashMap::new();
     let mut out = Vec::new();
     for s in stays {
-        let own = |(_, l): &&(f64, Value)| tree_of(l) == s.tree;
         let none = (f64::NEG_INFINITY, f64::NEG_INFINITY);
         let (last, till) = before.insert(&s.tree, none).unwrap_or(none);
         let brief = briefs.of(&s.tree, s.from, last);
@@ -315,8 +333,7 @@ fn works(
             continue;
         }
         // its brief is written before it is started
-        let brief = pool.iter().filter(own);
-        let brief = brief
+        let brief = own(pool, &s.tree)
             .take_while(|(t, _)| *t <= s.from)
             .filter(|(_, l)| l["event"] == "brief")
             .last();
@@ -349,17 +366,11 @@ fn works(
 }
 
 // The trees kept for a task whose builder stopped, longest first: each time that a tree stood held with no builder in it after one had worked there.
-fn kept(
-    stays: &[Stay],
-    pool: &[(f64, Value)],
-    lane: &[(f64, Value)],
-    (lo, hi): (f64, f64),
-) -> Vec<Kept> {
+fn kept(stays: &[Stay], pool: &Pool, lane: &[(f64, Value)], (lo, hi): (f64, f64)) -> Vec<Kept> {
     let mut out: Vec<Kept> = Vec::new();
     for (n, s) in stays.iter().enumerate().filter(|(_, s)| !s.light()) {
-        let own = |(_, l): &&(f64, Value)| tree_of(l) == s.tree;
         // its tree's release, which its hand-in makes a moment before its last word
-        let mut after = pool.iter().filter(own).filter(|(t, _)| *t >= s.from);
+        let mut after = own(pool, &s.tree).filter(|(t, _)| *t >= s.from);
         let next = stays[n + 1..].iter().find(|o| o.tree == s.tree);
         let freed = after.find(|(_, l)| l["event"] == "release");
         let end = freed.map_or(hi, |f| f.0).min(next.map_or(hi, |o| o.from));
@@ -367,7 +378,7 @@ fn kept(
         if secs <= SOON_S {
             continue;
         }
-        let before = pool.iter().filter(own).filter(|(t, _)| *t <= s.from);
+        let before = own(pool, &s.tree).filter(|(t, _)| *t <= s.from);
         let brief = before.filter(|(_, l)| l["event"] == "brief").next_back();
         let detail = brief.map_or("", |b| text(&b.1, "detail"));
         let mut said = lane.iter().filter(|(t, l)| {
@@ -415,8 +426,9 @@ pub fn account(
     briefs: &Briefs,
 ) -> Option<Account> {
     let (lo, hi) = (span.0, span.1.min(now));
+    let day = iso_of(back);
     let read = |file: &Path, tokens: &[&str]| -> Vec<(f64, Value)> {
-        let lines = lines_with(file, tokens).into_iter();
+        let lines = lines_with_from(file, tokens, day.trim_end_matches('Z')).into_iter();
         lines
             .filter_map(|l| Some((at(&l).filter(|t| *t >= back && *t <= hi)?, l)))
             .collect()
@@ -450,13 +462,14 @@ pub fn account(
         .collect();
     let (mut stays, mut since) = (Vec::new(), f64::INFINITY);
     for folder in projects {
-        let read = at_work::read(common, folder, hi + BRIEFED_S);
+        let read = at_work::read(common, folder, (back, hi + BRIEFED_S));
         since = since.min(read.since);
         stays.extend(read.stays);
     }
     // one whose first word is past the end may have been briefed before it
     stays.retain(|s: &Stay| s.to > back && s.from < hi + BRIEFED_S);
     stays.sort_by(|a, b| a.from.total_cmp(&b.from));
+    let pool = by_tree(&pool);
     living(&mut stays, &pool, now);
     let done: Ids = done
         .iter()

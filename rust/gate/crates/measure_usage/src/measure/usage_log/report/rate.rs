@@ -174,17 +174,32 @@ fn course<'a>(
 }
 
 // Every week read in the stretch `lo` to `hi`, the one read last at the end.
-pub(super) fn courses(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<Course<'_>> {
-    let mut weeks: BTreeMap<(&str, &str), Vec<(f64, f64)>> = BTreeMap::new();
-    for (r, at) in read_at(rows).into_iter().filter(|(_, at)| *at <= hi) {
+pub(super) fn courses(rows: &[Row], span: (f64, f64)) -> Vec<Course<'_>> {
+    courses_of(&readings(rows), span)
+}
+
+// Each week's readings, by its account and when it resets: each its moment and percentage, in order.
+pub(super) type Readings<'a> = BTreeMap<(&'a str, &'a str), Vec<(f64, f64)>>;
+
+pub(super) fn readings(rows: &[Row]) -> Readings<'_> {
+    let mut weeks = Readings::new();
+    for (r, at) in read_at(rows) {
         let week = weeks.entry((r.account, r.resets)).or_default();
         week.push((at, r.percent));
     }
-    let mut out: Vec<Course> = Vec::new();
-    for (week, mut read) in weeks {
+    for read in weeks.values_mut() {
         // stable: of two readings at one moment the later written stands last
         read.sort_by(|a, b| a.0.total_cmp(&b.0));
-        out.extend(course(week, &read, lo));
+    }
+    weeks
+}
+
+// [`courses`] of the weeks `weeks`, for whoever asks of many stretches.
+pub(super) fn courses_of<'a>(weeks: &Readings<'a>, (lo, hi): (f64, f64)) -> Vec<Course<'a>> {
+    let mut out: Vec<Course> = Vec::new();
+    for (week, read) in weeks {
+        let till = read.partition_point(|r| r.0 <= hi);
+        out.extend(course(*week, &read[..till], lo));
     }
     out.sort_by(|a, b| a.to.1.total_cmp(&b.to.1));
     out

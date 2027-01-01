@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::super::lines::{read, read_with_cover};
+use super::super::lines::{read, read_compiles};
 use super::super::recompiled::{recompiled, Kinds};
 use super::{time, unit, World, T0};
 
@@ -237,7 +237,7 @@ fn no_cache_keeps_a_library_made_for_coverage() {
     assert_eq!(last("cover-there", &[low("b1", "a"), low("b2", "a")]), NONE);
 }
 
-// Catches `make pace`, whose figures are of builds alone, given the coverage compiles that `make ttt` asks for.
+// Catches `make pace` given the coverage compiles that `make ttt` asks for, and `make ttt` the tests and waits that it asks nothing of (S3586).
 // Asserts TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
 #[test]
 fn coverage_compiles_are_read_only_where_they_are_asked_for() {
@@ -246,5 +246,10 @@ fn coverage_compiles_are_read_only_where_they_are_asked_for() {
     w.line(("S1", "b2"), "cover-build", 1, &more);
     let span = (time("2026-12-25T00:00:00Z"), time(T0));
     assert!(read(&w.place.common, span).is_empty());
-    assert_eq!(read_with_cover(&w.place.common, span).len(), 1);
+    assert_eq!(read_compiles(&w.place.common, span).len(), 1);
+    for step in ["test", "slot-wait", "check", "build", "tool-build"] {
+        w.line(("S1", "b2"), step, 2, &json!({}));
+    }
+    let read = read_compiles(&w.place.common, span);
+    assert!(read.len() == 3 && read.iter().all(|l| l.makes() || l.covers()));
 }

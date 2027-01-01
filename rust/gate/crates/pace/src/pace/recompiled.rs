@@ -23,7 +23,7 @@ use std::path::Path;
 use super::before::{as_they_stood, sort, Apart, Outside};
 use super::crates::Crates;
 use super::finished::branch;
-use super::lines::{read_with_cover, Built, Line, Unit};
+use super::lines::{read_compiles, Built, Line, Unit};
 
 // Crates and the seconds they took.
 pub type Took = (u64, f64);
@@ -81,6 +81,8 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
     for l in builds {
         let work = (l.tree(), &l.task);
         let its = stood.get(&work).unwrap_or(tree);
+        // the works with nothing of their own share one reading of the manifests
+        let own = stood.contains_key(&work).then_some(work);
         let apart = &mut aparts[usize::from(l.covers())];
         apart.see(l, its);
         let place = (l.tree(), l.covers());
@@ -93,7 +95,7 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
         for u in l.every().filter(|u| its.ours(&u.name)) {
             let (name, _, profile, features, text): Built = u.built();
             let sort = sort(u);
-            let below = names.entry((work, name, u.tests()));
+            let below = names.entry((own, name, u.tests()));
             let below = below.or_insert_with(|| {
                 let sure = its.always_below(name, u.tests());
                 let all = its.below(name, u.tests()).into_iter();
@@ -140,9 +142,9 @@ pub fn recompiled(
     span: (f64, f64),
 ) -> Result<HashMap<Build, Kinds>, String> {
     let tree = Crates::at(common, &branch(common))?;
-    let mut lines = read_with_cover(common, span);
+    let mut lines = read_compiles(common, span);
     if let Some(own) = own {
-        let kept = read_with_cover(own, span);
+        let kept = read_compiles(own, span);
         let of = |l: &Line| (l.sid.clone(), l.began().to_owned(), l.tree().to_owned());
         let has: HashSet<_> = kept.iter().map(of).collect();
         lines.retain(|l| !has.contains(&of(l)));

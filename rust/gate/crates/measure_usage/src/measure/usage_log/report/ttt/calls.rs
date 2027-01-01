@@ -563,6 +563,10 @@ impl Asked {
     }
 
     fn read(&mut self, text: &str) {
+        // most scripts say it nowhere, and their words are not wanted
+        if !text.contains("make") {
+            return;
+        }
         let apart = |c: char| !(c.is_ascii_alphanumeric() || c == '-');
         let words: BTreeSet<String> = text.split(apart).map(str::to_owned).collect();
         if words.contains("make") {

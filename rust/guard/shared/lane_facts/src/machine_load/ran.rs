@@ -97,8 +97,11 @@ fn one(log: &mut File, from: u64, until: f64, see: &mut dyn FnMut(&[u8])) -> std
         at += line.len() as u64;
         see(&line);
         let head = head(&line);
-        younger = match head.split_once("\"t\":\"") {
-            Some((_, t)) if t <= last.as_str() => 0,
+        // most lines open with it
+        let first = head.strip_prefix("{\"t\":\"");
+        let t = first.or_else(|| Some(head.split_once("\"t\":\"")?.1));
+        younger = match t {
+            Some(t) if t <= last.as_str() => 0,
             _ => younger + line.len() as u64,
         };
         line.clear();

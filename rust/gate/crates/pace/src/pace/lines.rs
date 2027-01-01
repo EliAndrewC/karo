@@ -285,7 +285,7 @@ pub fn readable(common: &Path) -> bool {
 
 // The steps a figure is read from.
 const STEPS: [&str; 5] = ["build", "check", "test", "slot-wait", "tool-build"];
-// The compile for a coverage run, which a figure is read from only where it is asked for ([`read_with_cover`]).
+// The compile for a coverage run, which a figure is read from only where it is asked for ([`read_compiles`]).
 const COVER: &str = "cover-build";
 // The target of a builder's checks, and the source that a hand-in's lines name.
 const CHECKS: &str = "builder-checks";
@@ -293,35 +293,42 @@ const HAND_IN: &str = "hand-in";
 // The target that runs tests by name.
 const BY_NAME: &str = "rust-test";
 
+// The steps that tell what was compiled, whatever `make` asked for them.
+const COMPILES: [&str; 3] = ["build", "tool-build", COVER];
+
 // Whether `line` may be one that a figure is read from, begun at `day` or later, told by its text: one of [`STEPS`], any other step of
-// `make builder-checks` but the word on a slot, which is said beside the wait itself, or a hand-in's end; with `cover`, [`COVER`] too.
-fn wanted(line: &[u8], (day, cover): (&str, bool)) -> bool {
+// `make builder-checks` but the word on a slot, which is said beside the wait itself, or a hand-in's end; where `compiles`, one of [`COMPILES`] and no other.
+fn wanted(line: &[u8], (day, compiles): (&str, bool)) -> bool {
     let head = head(line);
     let after = |key: &str| head.split_once(key).map(|(_, rest)| rest);
     let word = |key: &str| after(key).and_then(|r| r.split('"').next());
-    // no more is looked for in a line that names no step
-    let Some(step) = word("\"step\":\"") else {
+    // no more is looked for in a line that names no step, as most do not: asked by `contains`, which is the quick one over a short text
+    let step = head.contains("\"step\":\"").then(|| word("\"step\":\""));
+    let Some(step) = step.flatten() else {
         return false;
     };
     let src = word("\"src\":\"");
-    let built = src == Some("rust") && (STEPS.contains(&step) || cover && step == COVER);
-    let checks = word("\"make\":\"") == Some(CHECKS) && step != "slot-tell";
-    let hand_in = (src, step) == (Some(HAND_IN), "end");
-    (built || checks || hand_in)
-        && after("\"t0\":\"").is_some_and(|r| r >= day.trim_end_matches('Z'))
+    let its = if compiles {
+        src == Some("rust") && COMPILES.contains(&step)
+    } else {
+        src == Some("rust") && STEPS.contains(&step)
+            || word("\"make\":\"") == Some(CHECKS) && step != "slot-tell"
+            || (src, step) == (Some(HAND_IN), "end")
+    };
+    its && after("\"t0\":\"").is_some_and(|r| r >= day.trim_end_matches('Z'))
 }
 
 // The lines of `at` that began from `since` to `until`, added to `out`.
 fn one(
     at: &Path,
     (since, until): (f64, f64),
-    cover: bool,
+    compiles: bool,
     out: &mut Vec<Line>,
 ) -> std::io::Result<()> {
     let day = super::utc(since);
     let log = at.file_name().unwrap_or_default().to_string_lossy();
     stretch(at, (since, until), &mut |line| {
-        let read = wanted(line, (&day, cover)).then(|| serde_json::from_slice::<Line>(line));
+        let read = wanted(line, (&day, compiles)).then(|| serde_json::from_slice::<Line>(line));
         let Some(Ok(mut l)) = read else {
             return;
         };
@@ -365,9 +372,10 @@ pub fn read(common: &Path, span: (f64, f64)) -> Vec<Line> {
     all(common, span, false)
 }
 
-// The same, and each compile for a coverage run, whatever `make` asked for it.
+// The builds alone, and each compile for a coverage run, whatever `make` asked for it: the tests' lines and the waits' are four in five of
+// those that [`read`] parses.
 #[must_use]
-pub fn read_with_cover(common: &Path, span: (f64, f64)) -> Vec<Line> {
+pub fn read_compiles(common: &Path, span: (f64, f64)) -> Vec<Line> {
     all(common, span, true)
 }
 

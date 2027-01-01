@@ -102,10 +102,11 @@ fn ended(path: &Path) -> Option<f64> {
     }
 }
 
-// The builders of the clone whose git common directory is `common` that began by `until`, from the transcripts under `projects`. One begun
-// later is not opened: of a stretch nine days old those were most (534 T13).
+// The builders of the clone whose git common directory is `common` that were at work between `since` and `until`, from the transcripts under
+// `projects`. One begun later is not opened, of a stretch nine days old most (534 T13), nor one last written before, of a day just over two in
+// three (S3586): its end is no later than that.
 #[must_use]
-pub fn read(common: &Path, projects: &Path, until: f64) -> Read {
+pub fn read(common: &Path, projects: &Path, (from, until): (f64, f64)) -> Read {
     let trees = common.with_file_name(WORKTREES).display().to_string();
     let trees = transcripts::every_name(&format!("{}-", trees.replace(['/', '.'], "-")));
     let under = |dir: &Path| std::fs::read_dir(dir).into_iter().flatten().flatten();
@@ -124,7 +125,7 @@ pub fn read(common: &Path, projects: &Path, until: f64) -> Read {
     let stay = |path: PathBuf| {
         let tree = tree_of(&path.parent()?.file_name()?.to_string_lossy())?;
         let (begun, written) = transcripts::life(&path)?;
-        if begun > until {
+        if begun > until || written < from {
             since = since.min(written);
             return None;
         }

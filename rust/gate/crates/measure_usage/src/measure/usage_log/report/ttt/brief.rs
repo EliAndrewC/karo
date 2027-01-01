@@ -9,10 +9,11 @@
 
 use std::path::Path;
 
-use karo_lane::lane_log::lines_with;
+use karo_lane::lane_log::lines_with_from;
 use karo_text::names::POOL_LOG;
 use serde_json::Value;
 
+use super::super::super::super::shared::iso_of;
 use super::calls::Kind;
 use super::places::{at, ids, text, tree_of, Ids};
 use super::steps::step;
@@ -36,11 +37,20 @@ pub fn is_run(line: &str) -> bool {
     line.contains("\"builder-brief\"") && line.contains("\"Phase\"")
 }
 
-// When each brief was written for a builder of the pool, and its tasks, by the pool's log under `common`.
-pub fn given(common: &Path) -> Vec<(f64, Ids)> {
-    let lines = lines_with(&common.join(POOL_LOG), &["\"brief\""]);
-    let briefs = lines.iter().filter(|l| text(l, "event") == "brief");
-    briefs
+// The lines of the pool's log under `common` that tell of a brief written at `since` or later.
+fn lines(common: &Path, since: f64) -> Vec<Value> {
+    let day = iso_of(since);
+    let day = day.trim_end_matches('Z');
+    let mut lines = lines_with_from(&common.join(POOL_LOG), &["\"brief\""], day);
+    lines.retain(|l| text(l, "event") == "brief");
+    lines
+}
+
+// When each brief was written for a builder of the pool at `since` or later, and its tasks, by the pool's log under `common`.
+pub fn given(common: &Path, since: f64) -> Vec<(f64, Ids)> {
+    let lines = lines(common, since);
+    lines
+        .iter()
         .filter_map(|l| Some((at(l)?, ids(text(l, "detail")))))
         .collect()
 }
@@ -66,11 +76,12 @@ pub struct Briefs {
 }
 
 impl Briefs {
-    // Those that the pool's log under `common` holds, made by `runs`.
-    pub fn read(common: &Path, runs: Vec<(f64, f64)>) -> Self {
-        let lines = lines_with(&common.join(POOL_LOG), &["\"brief\""]);
-        let briefs = lines.iter().filter(|l| text(l, "event") == "brief");
-        let pool = briefs.filter_map(|l: &Value| Some((at(l)?, tree_of(l).to_owned())));
+    // Those of `since` or later that the pool's log under `common` holds, made by `runs`.
+    pub fn read(common: &Path, since: f64, runs: Vec<(f64, f64)>) -> Self {
+        let lines = lines(common, since);
+        let pool = lines
+            .iter()
+            .filter_map(|l: &Value| Some((at(l)?, tree_of(l).to_owned())));
         Self {
             pool: pool.collect(),
             runs,

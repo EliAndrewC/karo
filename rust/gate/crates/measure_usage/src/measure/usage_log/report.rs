@@ -364,15 +364,14 @@ fn read(
     let (mut tasks, mut rest) = (Vec::new(), Vec::new());
     let mut logged = BTreeSet::new();
     for (key, own) in &keys {
-        let Some((mends, known, sum)) = whole_since(own, since) else {
+        let ids = tasks_of(key);
+        let ours = ids.iter().any(|i| window.contains(i));
+        let whole = ours.then(|| whole_since(own, since)).flatten();
+        let whole = whole.filter(|(_, known, sum)| !fix_up(key, *known, sum));
+        let Some((mends, known, sum)) = whole else {
+            rest.push((key, own));
             continue;
         };
-        let ids = tasks_of(key);
-        let mends_batch = fix_up(key, known, &sum);
-        if mends_batch || !ids.iter().any(|i| window.contains(i)) {
-            rest.push((key, mends, known, sum, mends_batch));
-            continue;
-        }
         let kind = ids.iter().find_map(|(f, t)| kind(f, t));
         logged.extend(ids);
         let row = Task {
@@ -395,10 +394,17 @@ fn read(
         window.contains(&(f.to_owned(), id_key(t)))
     };
     let mut mends = Vec::new();
-    for (key, names, known, sum, mends_batch) in rest {
-        let (name, kind, names) = if mends_batch {
-            let each = key.1.split(',').map(str::to_owned).collect();
-            (key.0.clone(), "fix-up", each)
+    for (key, own) in rest {
+        // of the log's thousands of tasks nearly all name none of these, and are not added up
+        let each = || key.1.split(',').map(str::to_owned);
+        let named = own.iter().flat_map(|r| list(r, "for"));
+        let ours = each().chain(named).any(|m| of_window(&m));
+        let whole = ours.then(|| whole_since(own, since)).flatten();
+        let Some((names, known, sum)) = whole else {
+            continue;
+        };
+        let (name, kind, names) = if fix_up(key, known, &sum) {
+            (key.0.clone(), "fix-up", each().collect())
         } else if key.0 == "main" {
             (format!("{} {}", key.0, key.1), "repair", names)
         } else {

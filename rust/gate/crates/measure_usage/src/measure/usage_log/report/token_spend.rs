@@ -27,7 +27,7 @@ use super::super::after::QUIET_S;
 use super::super::sources::{hour_of, HOUR, HOUR_UNKNOWN};
 use super::super::{secs, utc_of};
 use super::busy_spend::Changed;
-use super::rate::{courses, finished, stretch};
+use super::rate::{courses_of, finished, readings, stretch};
 use super::seen::or_unknown;
 use super::{by_source, head, line, millions, text, Row, Week, BASE, FILL, SOURCES};
 use crate::Reply;
@@ -106,12 +106,12 @@ fn on_key(out: &mut String, starts: &[Start], (lo, hi): (f64, f64)) {
 
 // The tokens a point of the week went with, on each of the last [`DAYS`] whole days before `hi`.
 fn each_day(rows: &[Row], starts: &[Start], hi: f64) -> Vec<(f64, String)> {
-    let held = lines(rows);
+    let (held, read) = (lines(rows), readings(rows));
     let end = (hi / DAY).floor() * DAY;
     let mut each = Vec::new();
     for back in 1..=DAYS {
         let from = end - f64::from(back) * DAY;
-        let weeks = courses(rows, (from, from + DAY));
+        let weeks = courses_of(&read, (from, from + DAY));
         let (mut tokens, mut points) = (0.0, 0.0);
         for n in 0..24_u32 {
             let hour = from + f64::from(n) * HOUR;
