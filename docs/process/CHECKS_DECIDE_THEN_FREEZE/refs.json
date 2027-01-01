@@ -502,7 +502,19 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "S2973"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
       "name": "S3044"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "532 T52"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "534 T09"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/results/2026-12-25T23-05-00Z/old-new.txt",
