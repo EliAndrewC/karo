@@ -715,3 +715,26 @@ fn a_commit_is_found_to_be_each_task_s_that_owns_it() {
     assert_eq!(of("abcd", "words alone"), [0, 2]);
     assert_eq!(of("abce", "words alone"), [0; 0]);
 }
+
+// Would catch a commit that names its task as `F535.T1:` and leaves the task's file open passed over, and a subject with no colon that only
+// files a task taken for its work.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_subject_s_f_number_names_the_feature() {
+    let task = finished::Done {
+        feature: "535-lanes".to_owned(),
+        tasks: vec!["T1".to_owned()],
+        utc: String::new(),
+        turns: 0.0,
+        tokens: None,
+        of_builders: None,
+        clock: None,
+    };
+    let done = [task];
+    let none = finished::Closings::new();
+    let owners = finished::Owners::of(&done);
+    let of = |subject| Vec::<usize>::from_iter(owners.owning(("1", subject), &none));
+    assert_eq!(of("F535.T1: its work"), [0]);
+    assert_eq!(of("F534.T1: another feature's"), [0; 0]);
+    assert_eq!(of("F535.T1 filed by a builder"), [0; 0]);
+}

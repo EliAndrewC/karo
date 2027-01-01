@@ -108,3 +108,11 @@
   Answers RN-195 with `finished_tasks_looked_at`. Answers RN-250 with `finished_tasks_looked_at`.
 - **Rejected**: compiler runs for each request held to one (RN-250, S3625): a change in five crates rightly makes several. The runs that were needless have limits of their own here.
 - **Reopens**: a figure with two judges or none, or a fault found by hand that the walk would have named and no step-times flag did.
+
+## A commit written `F<number>.T<m>:` is its task's (2027-01-01, S2815, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S1992, not enough because a case was left: a commit that leaves its task's file open and writes `F532.T26:` was no
+  task's, so 532 T26 stood with 0 files and 0 lines and its compiling as needless (the look of 2026-12-29T10:23Z).
+- **Taken**: `F<number>` before a subject's colon names the feature, as the bare number does.
+- **Rejected**: the same in a subject with no colon: all of it is then read, and a filing as `F538.T37 filed by ...` would be counted as the task's work.
+- **Reopens**: a finished task shown with no commit while a commit of `develop` names it.

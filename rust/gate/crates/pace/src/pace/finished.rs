@@ -282,12 +282,16 @@ impl Done {
     }
 
     // Whether the commit `hash` of the subject `subject` is its own: it closed each of its tasks, or the words before the first colon name each,
-    // and its feature where it is one of a feature's.
+    // and its feature where it is one of a feature's: by its number, or as `F<number>` where the subject has a colon. A subject with none is all
+    // words, as a filing's `F538.T37 filed by ...`, which is no work of that task.
+    // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
     pub(super) fn owns(&self, hash: &str, subject: &str, closings: &Closings) -> bool {
         let number = self.feature.split('-').next().unwrap_or_default();
         let alone = number == STANDALONE;
         let head = subject.split(':').next().unwrap_or_default();
-        let named = (alone || holds(head, number)) && self.tasks.iter().all(|t| holds(head, t));
+        let prefixed = subject.contains(':') && holds(head, &format!("F{number}"));
+        let named =
+            (alone || holds(head, number) || prefixed) && self.tasks.iter().all(|t| holds(head, t));
         named || self.closed_by(hash, closings)
     }
 
