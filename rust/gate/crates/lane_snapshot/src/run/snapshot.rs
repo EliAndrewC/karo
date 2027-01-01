@@ -206,7 +206,8 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
 // - The last batch was ended by a hold, froze `d` and asked its row under [`HOLD_RECHECK_S`] ago.
 // - A batch frozen at `d` was ended by a red that `staging`'s tip no longer has ([`recheck::waits`]): `develop` will move on to the
 //   fix.
-// - A batch frozen at `d` was ended by a first-pass row on files no change holds (`unowned`): `develop` will move on to its answer.
+// - A batch frozen at `d` was ended by a first-pass row on files no change holds (`unowned`): `develop` will move on to its answer. Once another
+//   build of our tools serves the project, the tip is asked first (`answered`).
 // - The repair of a red that named no unit is not yet on `develop` ([`repair_waits::waits`]).
 // - A repair over `origin/main`'s tip stands ([`main_waits`]).
 fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
@@ -220,7 +221,7 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
     if recheck::waits(lane, d) {
         return Some(format!("a re-check ended the batch frozen at develop {at}: develop moves on to the fix (465 T20)"));
     }
-    if super::unowned::waits(lane, d) {
+    if super::unowned::waits(lane, d, super::unowned::serving(l).as_deref()) {
         return Some(format!("a first-pass row on files no change holds ended the batch frozen at develop {at}: develop moves on to its answer (468 T11)"));
     }
     // the one repair of a red on the whole candidate that named no unit

@@ -56,6 +56,8 @@ use crate::{attribute, log};
 
 // The lane log's event of such a refusal.
 pub const EVENT: &str = "unowned";
+// The field of a refusal's line that names the build of our tools that refused, in a project that build serves ([`serving`]).
+const BUILD: &str = "build";
 
 // The words of the push's `closing` row (the `CHECKS` of `cohort/src/push.rs`). Its reasons name each feature by its directory's name
 // alone (`449-rust-codebase owes its implementation check ...`), never by a path.
@@ -338,11 +340,44 @@ fn frozen(lines: &[Value], id: &str) -> Option<String> {
         .flatten()
 }
 
-// Whether a batch frozen at `d` ended so: no batch forms again there.
+// Whether the last batch frozen at `d` to end so was refused by the build `serving` the project ([`serving`]): no batch forms again there.
+// Under another build the tip is asked first ([`answered::waits`]).
 // PROCESS: FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch
 #[must_use]
-pub fn waits(lane: &[Value], d: &str) -> bool {
-    lane.iter().any(|x| x["event"] == EVENT && x["frozen"] == d)
+pub fn waits(lane: &[Value], d: &str, serving: Option<&str>) -> bool {
+    let last = lane
+        .iter()
+        .rfind(|x| x["event"] == EVENT && x["frozen"] == d);
+    last.is_some_and(|x| !mended(x, serving))
+}
+
+// The commit of the running build of our tools where that one judges this project, which holds none of our scripts. None in one that
+// holds them: its checks are in the content of its `develop`, so only a move of that can answer a refusal.
+#[must_use]
+pub fn serving(l: &Lane) -> Option<String> {
+    karo_os::kept_build::serving(&l.coordinator_tree())
+}
+
+// The build that refused an attempt which has just ended, for its line: the runner's own, since the running build may have moved while the
+// attempt ran, else the one [`serving`]. None where [`serving`] is.
+fn refused_by(l: &Lane) -> Option<String> {
+    let now = serving(l)?;
+    let id = (l.env)(karo_gate_core::build::ENV).unwrap_or_default();
+    let own = crate::built::built_from(&crate::built::own_id(&id));
+    Some(if own.is_empty() { now } else { own })
+}
+
+// Whether the refusal of `line` was by another build than the one now `serving` the project, which may hold the mend. A line that names no
+// build was written before they were kept, so by another.
+fn mended(line: &Value, serving: Option<&str>) -> bool {
+    serving.is_some_and(|b| line[BUILD] != b)
+}
+
+// What a wait's words add where a build is `serving` the project.
+fn or_mended(serving: Option<&str>) -> &'static str {
+    serving.map_or("", |_| {
+        ", and asked again when the build of karo's tools that serves this project changes"
+    })
 }
 
 // Reads what [`refused`] decides on from batch `id`'s candidate in `tree`, and decides; none where it is a split part's red.
@@ -514,7 +549,7 @@ fn ended(
     });
     l.append(
         EVENT,
-        &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "files": files, "owners": owners, "checks": checks, "attempt": at}),
+        &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "files": files, "owners": owners, "checks": checks, "attempt": at, BUILD: refused_by(l)}),
     )?;
     if again {
         return Ok(Some(Attempt::Unowned(None)));

@@ -42,7 +42,7 @@ fn only_the_last_snapshot_batch_s_own_end_is_waited_on_and_each_tip_once() {
         json!({"event": WAIT, "batch": "lane-0", "develop": "d2", "state": ANSWERED}),
     ];
     assert_eq!(ended(&lines), Some(&end));
-    let of = |tip: &str| asked(&lines, &json!("lane-1"), tip);
+    let of = |tip: &str| asked(&lines, &json!("lane-1"), tip, None);
     assert_eq!(
         (of("d2"), of("d3"), of("d4")),
         (Some(true), Some(false), None)
@@ -91,4 +91,39 @@ fn a_red_that_is_no_row_does_not_say_the_check_still_refuses() {
     let read = reds(&[phase("lint", "lib")], "");
     let idents = strings(&["idents found wrong, docs/i.md"]);
     assert!(!still(2, &read, &idents, &[]));
+}
+
+// Catches a project that our running build serves left waiting for its own `develop` after that build's check is mended: the tip asked
+// again under another build, or under a line from before builds were kept, and not twice by one build.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
+#[test]
+fn a_tip_refused_by_one_build_is_asked_again_by_the_next_and_a_pass_stands() {
+    let line = |state: &str, build: Value| json!({"event": WAIT, "batch": "lane-1", "develop": "d2", "state": state, BUILD: build});
+    let of = |x: Value, by: Option<&str>| asked(&[x], &json!("lane-1"), "d2", by);
+    assert_eq!(of(line(REFUSED, json!("b1")), Some("b1")), Some(true));
+    assert_eq!(of(line(REFUSED, json!("b1")), Some("b2")), None);
+    assert_eq!(of(line(REFUSED, Value::Null), Some("b2")), None);
+    // a project with tools of its own, and a tip that passed
+    assert_eq!(of(line(REFUSED, Value::Null), None), Some(true));
+    assert_eq!(of(line(ANSWERED, json!("b1")), Some("b2")), Some(false));
+}
+
+// Catches the running build not read for the standing decline, and a wait whose words leave out the build it waits on.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
+#[test]
+fn a_served_project_waits_on_its_tip_or_the_running_build() {
+    let dir = TempDir::new("lane-answered-served");
+    let l = lane(dir.path());
+    super::super::tests::running(dir.path(), "b1");
+    let lines = [
+        json!({"event": "batch", "batch": "lane-1", "mode": MODE}),
+        json!({"event": EVENT, "batch": "lane-1", "rows": ["r"], "checks": ["c"]}),
+        json!({"event": WAIT, "batch": "lane-1", "develop": "d2", "state": REFUSED, BUILD: "b1"}),
+    ];
+    let held = waits(&l, &lines, "d2", &[]).unwrap().unwrap();
+    assert!(held.contains("when the build of karo's tools"), "{held}");
+    // another build: the tip is asked, for which no pool makes a tree here
+    super::super::tests::running(dir.path(), "b2");
+    assert!(waits(&l, &lines, "d2", &[]).is_err());
+    karo_text::env::unset("KARO_TOOLS_DIR");
 }

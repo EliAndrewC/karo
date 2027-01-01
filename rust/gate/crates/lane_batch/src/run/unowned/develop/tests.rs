@@ -42,7 +42,7 @@ fn last(l: &Lane) -> Batch {
 fn asked(l: &Lane, tip: &str, passed: bool) -> Result<bool, String> {
     let b = last(l);
     let wait = state(&b).unwrap();
-    polled(l, &b, wait, tip, &|rows, _| {
+    polled(l, &b, wait, (tip, serving(l).as_deref()), &|rows, _| {
         assert_eq!(rows, [ROW]);
         Ok((passed, "recheck.log".to_owned()))
     })
@@ -190,7 +190,7 @@ fn a_poll_asks_the_tip_develop_has_moved_to() {
     let b = last(&l);
     let wait = state(&b).unwrap();
     let ask = |rows: &[String], set: &[HandIn]| brought(&l, "lane-1", "d2", rows, set);
-    assert!(polled(&l, &b, wait, "d2", &ask).is_err());
+    assert!(polled(&l, &b, wait, ("d2", None), &ask).is_err());
     assert!(last(&l).open() && of(dir.path(), REFORMED).is_empty());
     asked(&l, "d2", false).unwrap_err();
     assert_eq!(asked(&l, "d2", true), Ok(false));
@@ -204,4 +204,26 @@ fn a_re_check_red_in_a_crate_beside_another_row_still_passes_the_check() {
     let read = reds(&[phase("lint", "lib")], &other);
     assert_eq!(read.len(), 2);
     assert!(passed(2, &read, &rows));
+}
+
+// Catches a batch of a project that our running build serves left waiting for its own `develop` once that build's check is mended, at the
+// snapshot itself and at a later tip; and one asked twice by one build.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
+#[test]
+fn a_served_project_s_tip_is_asked_again_by_each_build_of_our_tools() {
+    let dir = no_repo("lane-develop-served");
+    let l = lane(dir.path());
+    let serve = |b: &str| super::super::tests::running(dir.path(), b);
+    serve("b1");
+    let stop = refused(&l, "lane-1");
+    assert!(stop.contains("when the build of karo's tools"), "{stop}");
+    assert_eq!(asked(&l, "d1", true), Ok(false));
+    serve("b2");
+    asked(&l, "d1", false).unwrap_err();
+    assert_eq!(of(dir.path(), WAIT).pop().unwrap()[BUILD], "b2");
+    assert_eq!(asked(&l, "d1", true), Ok(false));
+    serve("b3");
+    assert_eq!(asked(&l, "d1", true), Ok(true));
+    assert!(!last(&l).open());
+    karo_text::env::unset("KARO_TOOLS_DIR");
 }

@@ -3,6 +3,7 @@
   "label": "CONVENTION",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3397", "rule": "tip_asked_before_batch", "past_cases": "caught 1 of 1, stopped 0 of 0", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FOREIGN_RED_EJECTS_NOTHING/measurements/2027-01-01/s3397-asked-again/count.py ARGS={start}", "figure": "LEFT ([0-9.]+)", "above": 0, "before": 0, "ongoing": true, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/FOREIGN_RED_EJECTS_NOTHING/measurements/2027-01-01/s3397-asked-again/count.py ARGS={start}", "figure": "TWICE ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FOREIGN_RED_EJECTS_NOTHING/measurements/2027-01-01/s3397-asked-again/count.py ARGS={start}", "figure": "NAMED ([0-9.]+)", "below": 100, "before": 0, "clock": false}}},
     {
       "kind": "event",
       "case": "a change is ejected for a row that names no change, or more than 50 of the last 200 landed changes stood in a batch ended or held by these rules (25%, a GUESS)"

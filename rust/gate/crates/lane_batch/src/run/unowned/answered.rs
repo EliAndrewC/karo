@@ -7,11 +7,14 @@
 // Where the row that refuses at the tip names a change of the set, the batch forms and ejects that change: a wait would hold every
 // change on a red that only the batch can route. The batch forms too where the first pass could not be read or the tip does not merge
 // clean, since its own run deals with those.
+//
+// In a project that our running build serves, the check is that build's and not the tip's, so a tip it refused is asked again once
+// another build serves ([`super::serving`]).
 
 use serde_json::{json, Value};
 
 use super::develop::{asked_at, WAIT};
-use super::{by_files, EVENT};
+use super::{by_files, mended, or_mended, serving, BUILD, EVENT};
 use crate::attribute::{self, Change, Red};
 use crate::log::HandIn;
 use crate::run::{bring, last_wrote, Lane};
@@ -33,11 +36,14 @@ fn ended(lane: &[Value]) -> Option<&Value> {
         .rfind(|x| x["event"] == EVENT && x["batch"] == *last)
 }
 
-// Whether `develop`'s tip `d` was asked the check that ended batch `id`, and refused it still.
-fn asked(lane: &[Value], id: &Value, d: &str) -> Option<bool> {
+// Whether `develop`'s tip `d` was asked the check that ended batch `id`, and refused it still; none where it is yet to be asked, a refusal
+// by another build than the one `by` serving the project among them.
+fn asked(lane: &[Value], id: &Value, d: &str, by: Option<&str>) -> Option<bool> {
     lane.iter()
         .rfind(|x| x["event"] == WAIT && x["batch"] == *id && x["develop"] == d)
-        .map(|x| x["state"] == REFUSED)
+        .map(|x| (x["state"] == REFUSED, x))
+        .filter(|(refused, x)| !(*refused && mended(x, by)))
+        .map(|(refused, _)| refused)
 }
 
 // Whether a first pass that exited `code` with `reds` refused on one of `checks` in a row naming none of `changes`.
@@ -68,7 +74,10 @@ pub fn waits(l: &Lane, lane: &[Value], d: &str, set: &[HandIn]) -> Result<Option
     }
     let (id, rows) = (&end["batch"], strings(end, "rows"));
     let name = id.as_str().unwrap_or_default();
-    let refused = if let Some(refused) = asked(lane, id, d) {
+    // read before the tip is asked: a build that changes meanwhile asks it once more
+    let by = serving(l);
+    let by = by.as_deref();
+    let refused = if let Some(refused) = asked(lane, id, d, by) {
         refused
     } else {
         let tree = bring(l, name)?;
@@ -81,14 +90,15 @@ pub fn waits(l: &Lane, lane: &[Value], d: &str, set: &[HandIn]) -> Result<Option
         let state = if refused { REFUSED } else { ANSWERED };
         l.append(
             WAIT,
-            &json!({"batch": id, "n": end["n"], "frozen": end["frozen"], "develop": d, "rows": rows, "state": state, "attempt": at}),
+            &json!({"batch": id, "n": end["n"], "frozen": end["frozen"], "develop": d, "rows": rows, "state": state, "attempt": at, BUILD: by}),
         )?;
         refused
     };
     Ok(refused.then(|| {
         format!(
-            "batch {name} ended on a first-pass row on files no change holds ({}), and develop still refuses it: no batch forms till a tip of develop passes that check, each asked once (494 T74)",
-            rows.join("; ")
+            "batch {name} ended on a first-pass row on files no change holds ({}), and develop still refuses it: no batch forms till a tip of develop passes that check, each asked once{} (494 T74)",
+            rows.join("; "),
+            or_mended(by)
         )
     }))
 }

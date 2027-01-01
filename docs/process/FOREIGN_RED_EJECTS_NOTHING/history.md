@@ -129,3 +129,16 @@
 - **Weighed**: the one gate that a lock dropped and did not wait for, run beside the review. **The cause**: the review of a whole batch, which the words spoke of, is taken out, so no gate runs beside one.
 - **Taken**: the clause out: every gate the lock refuses is waited for.
 - **Reopens**: what reopens the entries above.
+
+## A refused tip is asked again by a later build of karo's tools (2027-01-01, S3397, `tip_asked_before_batch`)
+
+- **Weighed**: a first attempt at this trouble; S3352 tried it and took it out, since it changes this rule. **The cause**: a refusal was kept
+  by the tip alone, as though the check were in the tip's content. In a project that karo's running build serves it is that build's, so
+  the mend moved nothing the wait looked at.
+- **Taken**: each refusal's line names the build that refused, and a tip is asked again where another build now serves the project:
+  `unowned::waits`, `answered::asked` and `develop::unasked`. A line with no build, from before, is asked once more.
+- **Rejected**: asking again after a time: it runs an unchanged check, and a mend waits for the clock.
+- **Rejected**: the same for a stop that `EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun` keeps: that wakes the session, and is another
+  rule's (S3545).
+- **Measurements**: `measurements/2027-01-01/s3397-asked-again/results.md`.
+- **Reopens**: a tip asked again and again by builds that change nothing of the check, so that its first passes hold up a lane.

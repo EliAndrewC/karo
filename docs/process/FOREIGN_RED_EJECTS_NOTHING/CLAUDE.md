@@ -10,6 +10,8 @@ taken there first.
   owner and the command that mends it; the next batch refused on the same files ends without a line.
 - `tip_asked_before_batch`: after such an end, each later tip of `develop` is asked the refusing check once, and no batch forms until a tip
   passes. One forms at once where the row there names a change waiting to land.
+  In a project that karo's running build serves, a tip that build refused, the snapshot among them, is asked again once by each later build;
+  the same holds of the wait below.
 - `no_file_waits_on_develop`: where the rows name no file and none beside them names a change, the batch waits and its snapshot is not run
   again. Each later tip is asked the rows' checks once. The first that refuses them stops the runner, and the tips after it are still
   asked; on the first that passes, the batch ends and its changes form again. This happens once: a batch formed again so and refused so

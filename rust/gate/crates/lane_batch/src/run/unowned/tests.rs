@@ -67,8 +67,8 @@ fn a_batch_waits_only_on_the_snapshot_it_froze_and_reads_frozen_from_its_batch_l
         json!({"event": "batch", "batch": "lane-2", "changes": []}),
         json!({"event": EVENT, "batch": "lane-1", "frozen": "d1"}),
     ];
-    assert!(waits(&lane, "d1"));
-    assert!(!waits(&lane, "d2"));
+    assert!(waits(&lane, "d1", None));
+    assert!(!waits(&lane, "d2", None));
     assert_eq!(frozen(&lane, "lane-1").as_deref(), Some("d1"));
     assert_eq!(frozen(&lane, "lane-2"), None);
     assert_eq!(frozen(&lane, "lane-3"), None);
@@ -264,7 +264,7 @@ fn a_row_on_a_file_no_change_holds_ends_the_batch_saying_it_once_and_waits_on_it
         (&said["frozen"], &said["files"]),
         (&json!("d1"), &json!([PART]))
     );
-    assert!(waits(&log::read(dir.path()), "d1"));
+    assert!(waits(&log::read(dir.path()), "d1", None));
     quiet_end(&l, "lane-1", 1).unwrap();
     assert_eq!(of(dir.path(), "landed")[0]["landed"], json!([]));
     // the same files refusing the next batch say nothing new
@@ -571,4 +571,33 @@ fn a_pick_of_the_batch_s_commit_is_read_as_that_commit_and_a_commit_that_differs
         "a0\t461 T01: one\nc1\t461 T01: one\nc2\ttwo\tparts\n"
     );
     assert_eq!(copied("", &own), "");
+}
+
+// The running build in the tools' directory `tools` named as the one of `commit`.
+pub(super) fn running(tools: &Path, commit: &str) {
+    std::fs::create_dir_all(tools.join("running")).unwrap();
+    std::fs::write(tools.join("running/commit"), commit).unwrap();
+    karo_text::env::set("KARO_TOOLS_DIR", tools);
+}
+
+// Catches an ended batch's snapshot barred after the build that refused it is replaced, and the refusal charged to the build that serves
+// at the attempt's end where the runner's own, which ran it, is older.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
+#[test]
+fn a_snapshot_is_barred_only_under_the_build_that_refused_it() {
+    let end =
+        |build: Value| json!({"event": EVENT, "batch": "lane-1", "frozen": "d1", BUILD: build});
+    let lane_of = [end(Value::Null), end(json!("b1"))];
+    assert!(waits(&lane_of, "d1", Some("b1")));
+    assert!(!waits(&lane_of, "d1", Some("b2")));
+    assert!(!waits(&lane_of[..1], "d1", Some("b1")));
+    let dir = bare("lane-unowned-build");
+    let l = lane(dir.path());
+    assert_eq!(refused_by(&l), None);
+    running(dir.path(), "b2");
+    assert_eq!(refused_by(&l).as_deref(), Some("b2"));
+    let own = |k: &str| (k == karo_gate_core::build::ENV).then(|| r#"{"commit": "b1"}"#.to_owned());
+    let old = Lane { env: &own, ..l };
+    assert_eq!(refused_by(&old).as_deref(), Some("b1"));
+    karo_text::env::unset("KARO_TOOLS_DIR");
 }

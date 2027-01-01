@@ -17,6 +17,9 @@
 // would be run again by the batch formed there. The batch ends at once as one on a stale snapshot does ([`super::past`]), unless it was
 // itself formed again for such a row.
 //
+// In a project that our running build serves, the checks are that build's and not the tip's. So the tip that it refused, the snapshot
+// itself among them, is asked again once another build serves ([`super::serving`]).
+//
 // A check is known by its row's unit up to the first `:` (`first-pass plan-gate.sh`), so a row whose words differ at the tip, naming
 // another feature say, is still the same check refusing.
 
@@ -31,6 +34,7 @@ use super::super::{
     all_hand_ins, attempt_named, bring, ended_batch, fixup, stopped, stopped_quietly, Attempt,
     HandIn, LandArgs, Lane,
 };
+use super::{mended, or_mended, refused_by, serving, BUILD};
 use crate::attribute;
 use crate::log::{self, Batch};
 use crate::place::Place;
@@ -85,16 +89,18 @@ pub fn waits(
     lines: &[Value],
 ) -> Result<Attempt, String> {
     let again = rebuilt(lines, id);
+    let by = refused_by(l);
+    let or_mended = or_mended(by.as_deref());
     let state = if again { REBUILT } else { PENDING };
     l.append(
         WAIT,
-        &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "state": state, "attempt": at}),
+        &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "state": state, "attempt": at, BUILD: by}),
     )?;
     let head = format!("lane: batch {id} (develop's snapshot {}): make land's first pass refused at attempt {n} on a row naming no change of the batch and no file of it ({})", short(d), rows.join("; "));
     if again {
-        return stopped(l, id, format!("{head} - it is the batch re-formed once on develop's tip for such a row (477 T151), so it is not re-formed again: it waits, no hand-in running it, each later tip of develop re-checked once and the session woken when one answers it; meanwhile {}: {at}", hold_and_ask(id)));
+        return stopped(l, id, format!("{head} - it is the batch re-formed once on develop's tip for such a row (477 T151), so it is not re-formed again: it waits, no hand-in running it, each later tip of develop re-checked once{or_mended} and the session woken when one answers it; meanwhile {}: {at}", hold_and_ask(id)));
     }
-    stopped(l, id, format!("{head} - the runner stopped, the batch open, nothing ejected, and it waits for develop to move past its snapshot: no resume runs the snapshot again, and each tip of develop past it runs those rows' checks once, the batch re-forming by itself on the first where they pass (477 T151); should none, {}: {at}", hold_and_ask(id)))
+    stopped(l, id, format!("{head} - the runner stopped, the batch open, nothing ejected, and it waits for develop to move past its snapshot: no resume runs the snapshot again, and each tip of develop past it runs those rows' checks once{or_mended}, the batch re-forming by itself on the first where they pass (477 T151); should none, {}: {at}", hold_and_ask(id)))
 }
 
 // The session's hold-and-ask, the route a wait falls back to.
@@ -130,14 +136,15 @@ pub fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     };
     let tip = branches::tip(&l.coordinator_tree(), *DEVELOP)?.unwrap_or_default();
     let ask = |rows: &[String], set: &[HandIn]| brought(l, &b.id, &tip, rows, set);
-    polled(l, b, wait, &tip, &ask)
+    // read before the tip is asked: a build that changes meanwhile asks it once more
+    polled(l, b, wait, (&tip, serving(l).as_deref()), &ask)
 }
 
 // Whether the wait `wait` has yet to ask `develop`'s tip `tip`. False where no tip was read, and where `tip` is the one last asked or,
-// with none asked yet, the snapshot itself.
-fn unasked(wait: &Value, tip: &str) -> bool {
+// with none asked yet, the snapshot itself, unless the build `by` that serves the project is another than the one that refused it.
+fn unasked(wait: &Value, tip: &str, by: Option<&str>) -> bool {
     let seen = wait["develop"].as_str().or(wait["frozen"].as_str());
-    !tip.is_empty() && tip != seen.unwrap_or_default()
+    !tip.is_empty() && (tip != seen.unwrap_or_default() || mended(wait, by))
 }
 
 // [`recheck`] in the lane's tree, brought for batch `id`.
@@ -149,17 +156,17 @@ fn brought(l: &Lane, id: &str, tip: &str, rows: &[String], set: &[HandIn]) -> Re
 type Rechecked = Result<(bool, String), String>;
 
 // Asks `develop`'s tip `tip` the rows of the wait `wait` of open batch `b` where it is [`unasked`]: the batch is formed again, or its
-// session woken, or the wait goes on. True where the tip was asked. The tip and `recheck` are handed in so that the tests need no `make
+// session woken, or the wait goes on. `by` is the build that serves the project, if one does. True where the tip was asked. The tip and `recheck` are handed in so that the tests need no `make
 // land`.
 // PROCESS: FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop
 fn polled(
     l: &Lane,
     b: &Batch,
     wait: &Value,
-    tip: &str,
+    (tip, by): (&str, Option<&str>),
     recheck: &dyn Fn(&[String], &[HandIn]) -> Rechecked,
 ) -> Result<bool, String> {
-    if !unasked(wait, tip) {
+    if !unasked(wait, tip, by) {
         return Ok(false);
     }
     let frozen = wait["frozen"].as_str().unwrap_or_default();
@@ -201,14 +208,14 @@ fn polled(
         return Ok(true);
     }
     let now = if rebuilt { REBUILT } else { "refused" };
-    let refused = json!({"batch": b.id, "n": n, "frozen": frozen, "develop": tip, "rows": rows, "state": now, "attempt": recheck});
+    let refused = json!({"batch": b.id, "n": n, "frozen": frozen, "develop": tip, "rows": rows, "state": now, "attempt": recheck, BUILD: by});
     l.append(WAIT, &refused)?;
     // the first tip refusing it stops the runner, waking no one: the wait's first line gave the session its route; a later one is said
     // by its line alone
     if wait["state"] != PENDING {
         return Ok(true);
     }
-    stopped_quietly(l, &b.id, format!("{head}, and develop's tip {} refuses it too (those rows' checks run there: {recheck}) - it waits, no hand-in running it again, each later tip of develop re-checked once and the batch re-forming on the first that answers it; should none, {}", short(tip), hold_and_ask(&b.id)))
+    stopped_quietly(l, &b.id, format!("{head}, and develop's tip {} refuses it too (those rows' checks run there: {recheck}) - it waits, no hand-in running it again, each later tip of develop re-checked once{} and the batch re-forming on the first that answers it; should none, {}", short(tip), or_mended(by), hold_and_ask(&b.id)))
 }
 
 // The set of batch `b`'s refused attempt (its last `run` line's), as the pool's log's hand-ins.

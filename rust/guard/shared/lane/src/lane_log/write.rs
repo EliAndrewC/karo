@@ -80,7 +80,8 @@ pub const EVENTS: &[&str] = &[
     "recheck",
     // a snapshot batch's first pass refused on rows naming no change but naming files: `batch`, `n`, `frozen`, `rows`, `files`, `owners`,
     // `checks` (those refusing), `attempt`. The batch ends, and no batch forms again on `frozen`, nor on a later tip of `develop` that
-    // still refuses those checks (a `develop-wait` line of the ended batch)
+    // still refuses those checks (a `develop-wait` line of the ended batch). Both lines name the `build` of our tools that refused, null but in a
+    // project that our running build serves: another build there asks the tip again
     "unowned",
     // a fix-up the lane ended superseded, folded into the next one it asked (`lane_batch/src/run/fixup/fold.rs`): `repair`, `batch` (the
     // superseded one's), `into`, `into_batch`, `units` (added), `commit` (where it was handed in), `parked`
