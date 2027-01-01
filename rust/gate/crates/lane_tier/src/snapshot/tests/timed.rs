@@ -93,3 +93,24 @@ fn a_command_left_to_validation_is_counted_on_its_check_and_is_no_red() {
         ])
     );
 }
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a check whose `make` and what it starts compute and whose entry says nothing of it, so that `make step-times` cannot tell a slow
+// processor from a slow check, and the seconds of one check told of the next.
+#[test]
+fn a_check_s_entry_says_the_processor_seconds_of_its_make() {
+    let w = World::new("check-timed-cpu");
+    let recipe = "check-tier:\n\t@:\nhooks-test:\n\t@echo\nrust-test:\n\t@head -c 200000000 /dev/zero | cksum\n";
+    std::fs::write(w.root.join("Makefile"), recipe).unwrap();
+    w.hand_in("b.txt");
+    step_timed(&w, &[], &|_, target, attempt| {
+        super::super::make(&w.root, target, attempt)
+    });
+    let run = of(&w, "run").remove(0);
+    let cpu = |target: &str| {
+        let all = run["checks"].as_array().unwrap().iter();
+        let mut own = all.filter(|c| c["target"] == target);
+        own.next().unwrap()["cpu"].as_f64().unwrap()
+    };
+    assert!(cpu("rust-test") > 0.02 && cpu("hooks-test") < cpu("rust-test"));
+}

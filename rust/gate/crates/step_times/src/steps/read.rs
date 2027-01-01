@@ -161,6 +161,9 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
     );
     runs.retain(|r| r.to >= from && r.to < until);
     worked.told();
+    for run in runs.iter_mut().filter(|r| r.cpu.is_none()) {
+        run.cpu = worked.cpu(&run.by, (run.from, run.to));
+    }
     for run in runs.iter_mut().filter(|r| r.of.is_empty()) {
         let n = [&set.events.worked.field, &set.events.named.called]
             .map(|what| (what, worked.count(&run.by, (run.from, run.to), what)));
@@ -479,6 +482,10 @@ impl<'a> Reader<'a> {
             n: 1,
             names: Vec::new(),
         });
+        if let Some(cpu) = v.number("cpu").filter(|_| whole) {
+            let of = (self.words.of(make), self.words.of(v.text("sid")));
+            self.worked.spent(of, span, cpu);
+        }
         let line = Command {
             make: self.words.of(v.text("make")),
             clone: self.words.of(v.text("clone")),
@@ -636,9 +643,15 @@ impl<'a> Reader<'a> {
             let checks = v["checks"].as_array().into_iter().flatten();
             let checks = checks.filter_map(|c| {
                 let name = c["target"].as_str()?.split(' ').next()?;
-                Some((name, c["minutes"].as_f64()?, c["code"] != 0))
+                let cpu = c["cpu"].as_f64();
+                Some((name, c["minutes"].as_f64()?, cpu, c["code"] != 0))
             });
-            for (name, minutes, red) in checks.chain([("run", whole, v["code"] != 0)]) {
+            let checks: Vec<_> = checks.collect();
+            // the whole computed what its checks did, and is told so only where each of them says it
+            let all: Option<Vec<f64>> = checks.iter().map(|(_, _, cpu, _)| *cpu).collect();
+            let all = all.filter(|a| !a.is_empty()).map(|a| a.iter().sum());
+            let all = ("run", whole, all, v["code"] != 0);
+            for (name, minutes, cpu, red) in checks.into_iter().chain([all]) {
                 let step = self.words.of(&format!("{stage}:{name}"));
                 self.runs.push(Run {
                     step,
@@ -647,7 +660,7 @@ impl<'a> Reader<'a> {
                     secs: minutes * 60.0,
                     red,
                     waited: false,
-                    cpu: None,
+                    cpu,
                     id: Arc::clone(&id),
                     of: Vec::new(),
                     fields: Vec::new(),

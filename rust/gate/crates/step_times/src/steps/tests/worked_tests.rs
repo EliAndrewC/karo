@@ -28,6 +28,10 @@ fn per(kept: &[Row], step: &str) -> Option<f64> {
     row.per.get(PAIR).copied()
 }
 
+fn cpu(kept: &[Row], step: &str) -> Option<f64> {
+    kept.iter().find(|r| r.step == step).unwrap().cpu
+}
+
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch the case of F537.T27: `promotion-fix:run` of 34 crates held to the time of two. Also a crate counted twice that two lines name, one whose
 // kept result alone was read counted as worked on, another run's or tree's crates counted, those of an earlier run that had the same number (`check-tier` 3732544), and a long list counted by the names kept of it.
@@ -249,4 +253,63 @@ fn a_whole_command_of_the_other_kind_of_work_is_a_step_of_its_own() {
     assert_eq!(row("feast:all-of-guests").runs, 2);
     assert_eq!(guests("feast:all-of-guests"), Some(10.0));
     assert_eq!(guests("fair:all"), Some(10.0));
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a tier's checks told as of unknown kind though their line says what they computed, and a whole run told by some of its checks alone.
+#[test]
+fn a_tier_s_checks_say_what_they_computed() {
+    let mut w = World::new("steps-worked-tier-cpu");
+    w.events.push(baked("dough", 5.0, "rye", &json!({})));
+    w.write();
+    let ran = |to: f64, checks: Value| json!({"utc": super::stamp(begins(DAY - 1) + to), "event": "run", "tier": "taste", "id": "t-1", "code": 0, "minutes": 10.0, "checks": checks});
+    let salt = json!({"target": "salt", "code": 0, "minutes": 2.0, "cpu": 90.0});
+    let sugar = json!({"target": "sugar", "code": 0, "minutes": 1.0, "cpu": 30.5});
+    let old = json!({"target": "sugar", "code": 0, "minutes": 1.0});
+    let lines = [
+        ran(1200.0, json!([salt, sugar])),
+        ran(2400.0, json!([salt, old])),
+        ran(3600.0, json!([])),
+    ];
+    w.put(
+        "git/karo-lane/lane.jsonl",
+        &lines.map(|l| format!("{l}\n")).concat(),
+    );
+    w.says(&[]);
+    let kept = w.kept();
+    assert_eq!(cpu(&kept, "tasting:salt"), Some(180.0));
+    assert_eq!(cpu(&kept, "tasting:sugar"), Some(30.5));
+    assert_eq!(cpu(&kept, "tasting:run"), Some(120.5));
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a call told as of unknown kind though its command's own line says what it computed, and one given the seconds of another session's run, of
+// an earlier run, of the program that ended first, or of a run that was a small part of it, by which it would be one that waits.
+#[test]
+fn a_call_says_what_its_command_s_own_run_computed() {
+    let mut w = World::new("steps-worked-call-cpu");
+    let all = |make: &str, span: (f64, f64), run: i32, sid: &str, cpu: f64| {
+        let more = json!({"run": run, "sid": sid, "cpu": cpu});
+        line(make, "all", span, &more)
+    };
+    let call = |make: &str, id: &str, to: f64| {
+        json!({"ev": "PostToolUse", "t": moment(begins(DAY - 1) + to), "sid": "s", "id": id, "make": make, "ms": 20000}).to_string()
+    };
+    w.events.extend([
+        all("dough", (601.0, 603.0), 1, "s", 1.0),
+        all("dough", (600.5, 619.0), 1, "s", 15.0),
+        all("dough", (600.0, 620.0), 2, "other", 99.0),
+        all("dough", (500.0, 519.0), 3, "s", 77.0),
+        all("dough", (601.0, 719.0), 4, "s", 66.0),
+        call("dough", "a", 620.0),
+        all("feast", (601.0, 611.0), 5, "s", 9.0),
+        call("feast", "b", 620.0),
+        call("idle", "c", 620.0),
+    ]);
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    assert_eq!(cpu(&kept, "make:dough"), Some(15.0));
+    assert_eq!(cpu(&kept, "make:feast"), None);
+    assert_eq!(cpu(&kept, "make:idle"), None);
 }

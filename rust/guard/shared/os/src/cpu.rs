@@ -4,7 +4,10 @@
 // Not counted: a process left behind, and the compiler cache's server.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 
+use std::cell::Cell;
+use std::os::unix::process::ExitStatusExt as _;
 use std::path::Path;
+use std::process::{Child, ExitStatus};
 use std::sync::{Mutex, PoisonError};
 use std::time::SystemTime;
 
@@ -15,27 +18,73 @@ static STARTS: Mutex<Vec<(SystemTime, f64)>> = Mutex::new(Vec::new());
 // PROCESS: NONE - the kernel's own unit, no process decision lies behind it.
 const TICKS: f64 = 100.0;
 
+thread_local! {
+    // the seconds of the children this thread waited for by [`waited`]; none where it waited for none
+    static WAITED: Cell<Option<f64>> = const { Cell::new(None) };
+}
+
 extern "C" {
     fn getrusage(who: i32, usage: *mut i64) -> i32;
+    fn wait4(pid: i32, status: *mut i32, options: i32, usage: *mut i64) -> i32;
 }
 // PROCESS: NONE - the kernel's own numbers of a process and of the children it has waited for
 const WHO: [i32; 2] = [0, -1];
 
 // The processor seconds this process and the children it has waited for have spent, to the microsecond.
+#[must_use]
+pub fn used() -> f64 {
+    let each = WHO.map(|who| {
+        let mut usage = [0i64; 18];
+        // SAFETY: getrusage(2) writes its block of 18 words, which `usage` holds
+        unsafe { getrusage(who, usage.as_mut_ptr()) };
+        seconds(&usage)
+    });
+    each.iter().sum()
+}
+
+// The processor seconds of the system's block: the user time and the system time, two words each, and fourteen counts.
 #[expect(
     clippy::cast_precision_loss,
     reason = "seconds and microseconds, far under 2^52"
 )]
-#[must_use]
-pub fn used() -> f64 {
-    let each = WHO.map(|who| {
-        // the system's block: the user time and the system time, two words each, and fourteen counts
-        let mut usage = [0i64; 18];
-        // SAFETY: getrusage(2) writes its block of 18 words, which `usage` holds
-        unsafe { getrusage(who, usage.as_mut_ptr()) };
-        (usage[0] + usage[2]) as f64 + (usage[1] + usage[3]) as f64 / 1e6
-    });
-    each.iter().sum()
+fn seconds(usage: &[i64; 18]) -> f64 {
+    (usage[0] + usage[2]) as f64 + (usage[1] + usage[3]) as f64 / 1e6
+}
+
+// `child` waited for to its end, what it and the children it waited for spent put to this thread's count ([`by_waited`]). The process's own
+// count cannot tell one of several children that run at once.
+//
+// # Errors
+//
+// The wait's.
+pub fn waited(mut child: Child) -> std::io::Result<ExitStatus> {
+    // as `Child::wait` does, so that a child that reads its input to the end does end
+    drop(child.stdin.take());
+    let pid = i32::try_from(child.id()).map_err(std::io::Error::other)?;
+    loop {
+        let (mut status, mut usage) = (0, [0i64; 18]);
+        // SAFETY: wait4(2) writes one int and its block of 18 words, which the two hold
+        if unsafe { wait4(pid, &raw mut status, 0, usage.as_mut_ptr()) } == pid {
+            let had = WAITED.get().unwrap_or_default();
+            WAITED.set(Some(had + seconds(&usage)));
+            return Ok(ExitStatus::from_raw(status));
+        }
+        let e = std::io::Error::last_os_error();
+        if e.kind() != std::io::ErrorKind::Interrupted {
+            return Err(e);
+        }
+    }
+}
+
+// What `run` gives, and the processor seconds of the children that this thread waited for in it by [`waited`], to the thousandth; none
+// where it waited for none.
+pub fn by_waited<T>(run: impl FnOnce() -> T) -> (T, Option<f64>) {
+    let before = WAITED.replace(None);
+    let out = run();
+    let own = WAITED.get();
+    let all = [before, own].into_iter().flatten().reduce(|a, b| a + b);
+    WAITED.set(all);
+    (out, own.map(|s| (s * 1e3).round() / 1e3))
 }
 
 // What the process of `dir`, a `/proc/<pid>`, and the children it has waited for have spent. Its own time is told to the nanosecond beside the
@@ -139,5 +188,37 @@ mod tests {
         });
         assert!(told);
         assert_eq!(since(from - std::time::Duration::from_secs(1)), None);
+    }
+
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+    // Would catch a check given the seconds of one that ran beside it, a second run in one check left out, an exit lost, and a check that waited for
+    // no child told as one that computed nothing.
+    #[test]
+    fn each_of_two_waits_at_once_is_told_its_own_child_s_seconds() {
+        let sh = |work: &str| {
+            let mut c = std::process::Command::new("sh");
+            waited(crate::spawn::spawn(c.args(["-c", work])).unwrap()).unwrap()
+        };
+        let busy = "i=0; while [ $i -lt 300000 ]; do i=$((i+1)); done; exit 3";
+        let (works, idles) = std::thread::scope(|s| {
+            let works = s.spawn(|| by_waited(|| (by_waited(|| sh(busy)), sh("exit 0"))));
+            let idles = by_waited(|| sh("sleep 0.1; kill -9 $$"));
+            (works.join().unwrap(), idles)
+        });
+        let (((status, first), _), both) = works;
+        assert_eq!(status.code(), Some(3));
+        assert!(first.unwrap() > 0.02 && both.unwrap() >= first.unwrap());
+        assert_eq!((idles.0.code(), idles.0.signal()), (None, Some(9)));
+        assert!(idles.1.unwrap() < first.unwrap());
+        assert_eq!(by_waited(|| 7), (7, None));
+    }
+
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+    // Would catch a wait for a child that is gone told as an exit, or going on for ever.
+    #[test]
+    fn a_child_already_waited_for_is_an_error() {
+        let mut child = crate::spawn::spawn(&mut std::process::Command::new("true")).unwrap();
+        child.wait().unwrap();
+        assert!(waited(child).is_err());
     }
 }

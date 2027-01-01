@@ -46,9 +46,22 @@ impl Command {
     }
 }
 
+// How much of a call's time its command's own run must fill for the call to be told by that run's processor seconds. Of a call that did more, they are
+// a part, and by them it would be told as one that waits: of 7,702 calls in two days, a fifth are filled so far (S3658).
+// PROCESS: GUESS
+const FILLED: f64 = 0.8;
+// How far the clock of a call, told at its end, may stand from its command's, in seconds.
+// PROCESS: GUESS
+const APART_S: f64 = 1.0;
+
+// A command and the session that ran it.
+type Of = (Arc<str>, Arc<str>);
+
 #[derive(Default)]
 pub struct Worked {
     runs: HashMap<Arc<str>, Command>,
+    // the span and the processor seconds of each line of a whole command that says them
+    spent: HashMap<Of, Vec<((f64, f64), f64)>>,
     // the runs of each command and session, and the work of each command from the first begun to the last with its tree: a call or a stage that
     // looked through every run of its command took 14 s of a reading's 53 (S3564)
     of: HashMap<(Arc<str>, Arc<str>), Vec<Arc<str>>>,
@@ -71,10 +84,37 @@ impl Worked {
         for (key, line) in next.runs {
             self.add(key, line);
         }
+        for (of, lines) in next.spent {
+            self.spent.entry(of).or_default().extend(lines);
+        }
+    }
+
+    // The line of a whole command that says the processor seconds `cpu`.
+    pub fn spent(&mut self, of: Of, span: (f64, f64), cpu: f64) {
+        self.spent.entry(of).or_default().push((span, cpu));
+    }
+
+    // The processor seconds of a session's call of `span`: those of its command's own run, where that fills [`FILLED`] of the call. Each program of a
+    // run writes a line, and the longest counts all before it. None for a run that is no call.
+    // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+    #[must_use]
+    pub fn cpu(&self, by: &By, (from, to): (f64, f64)) -> Option<f64> {
+        let By::Call(make, sid) = by else {
+            return None;
+        };
+        let lines = self.spent.get(&(Arc::clone(make), Arc::clone(sid)))?;
+        let first = lines.partition_point(|(s, _)| s.0 < from - APART_S);
+        let met = lines[first..].iter().take_while(|(s, _)| s.0 <= to);
+        let met = met.filter(|(s, _)| s.1 <= to + APART_S);
+        let (span, cpu) = met.max_by(|(a, _), (b, _)| (a.1 - a.0).total_cmp(&(b.1 - b.0)))?;
+        (span.1 - span.0 >= FILLED * (to - from)).then_some(*cpu)
     }
 
     // All lines being read: the runs that worked on something are kept, by their command.
     pub fn told(&mut self) {
+        for lines in self.spent.values_mut() {
+            lines.sort_by(|a, b| a.0 .0.total_cmp(&b.0 .0));
+        }
         self.runs.retain(|_, c| !c.parts.is_empty());
         for (key, c) in &self.runs {
             let of = (Arc::clone(&c.make), Arc::clone(&c.sid));

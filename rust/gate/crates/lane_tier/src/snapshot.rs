@@ -492,7 +492,8 @@ pub(crate) fn after_move(
 }
 
 // One check run and timed: `target` run by the tier's `make` in `tree` into `attempt`. It gives the exit and the entry a `run`
-// line's `checks` names the check by: the target, its exit, its minutes to the hundredth and, where there are any, how many of its
+// line's `checks` names the check by: the target, its exit, its minutes to the hundredth, the processor seconds (`cpu`) of its `make` and all
+// that ran under it, by which a slow processor's part in its time is told, and, where there are any, how many of its
 // commands were `left` to validation, with the `rust test` command among them (`untested.rs`). Every check is timed, a green one too, so that a rise in the promotion's time can be placed on
 // a check.
 pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32, Value) {
@@ -511,8 +512,12 @@ pub(crate) fn timed_by(
     run: &dyn Fn() -> (i32, f64),
 ) -> (i32, Value, String) {
     let before = std::fs::metadata(attempt).map_or(0, |m| m.len());
-    let (exit, minutes) = run();
+    // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+    let ((exit, minutes), cpu) = karo_os::cpu::by_waited(run);
     let mut said = json!({"target": target, "code": exit, "minutes": minutes});
+    if let Some(s) = cpu {
+        said["cpu"] = json!(s);
+    }
     let output = untested::output(attempt, usize::try_from(before).unwrap_or(0));
     let left = output.lines().filter(|l| l.contains(untested::LEFT));
     let left = left.count();
@@ -664,11 +669,11 @@ fn run_once(
         .map_or(0, |m| usize::try_from(m.len()).unwrap_or(0));
     let _ = writeln!(out, "== make {GOAL} {target} ==");
     c.stdout(out).stderr(err);
-    let Ok(mut child) = c.spawn() else {
+    let Ok(child) = c.spawn() else {
         return -1;
     };
     began(child.id());
-    let exit = child.wait().map_or(-1, |s| s.code().unwrap_or(-1));
+    let exit = karo_os::cpu::waited(child).map_or(-1, |s| s.code().unwrap_or(-1));
     if exit == 0 && unmade(attempt, before) {
         let said = format!(
             "lane: make has no recipe for {target}: nothing was checked, so this is no pass\n"

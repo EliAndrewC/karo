@@ -98,3 +98,16 @@
 - **Taken**: the line's words once, in `.settings/report-parts.*`, for this report and the one on promotions.
 - **Rejected**: a line for each batch of a stretch: the rows of hours show where the cap moved, and a batch asked by its name says its own.
 - **Reopens**: a batch told slow in a stretch whose cap moved, where the reader had to ask for the batch by name to see it.
+
+## Promotion's checks and a session's make calls say their processor seconds (2027-01-01, S3658, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3638, not enough because left by plan: it mended the `Phase` lines and the guards. **The cause**: two sources of
+  `make step-times` are no such line, the lane's log and a session's calls, and nobody had read the seconds of either.
+- **Taken**: each check's entry in a `run` line says what its own `make` and all under it spent, read as that child is waited for (`karo_os::cpu::waited`).
+  The whole run is the sum of its checks.
+- **Taken**: a call takes the seconds of its command's own `run` line, where that fills 0.8 of the call (GUESS). Of 9,134 calls of two days 1,805 are filled so; the
+  rest stay of unknown kind.
+- **Rejected**: the process's own count, as the steps have it: promotion's long checks run at once, and each would be given the others'.
+- **Rejected**: a call given the seconds of however small a run: a call does other work too, and by a part of its seconds one that computes is told as one that waits.
+- **Measurements**: `measurements/2027-01-01/s3658-lane-and-calls/results.md`.
+- **Reopens**: a check that says more seconds than the machine's cores have, or one told as waiting that computes.
