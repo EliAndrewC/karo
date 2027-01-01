@@ -584,3 +584,22 @@ fn a_guard_s_call_within_its_estimate_is_not_slow() {
     let slow: Vec<_> = kept.iter().map(|r| (r.slow, r.slow_s > 20.0)).collect();
     assert_eq!(slow, [(0, false), (30, true)]);
 }
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch a log parsed in pieces that loses the line a piece ends in, reads it twice, or tells the pieces out of their order: of two
+// programs of one command that ended together, the one told last stands.
+#[test]
+fn a_log_longer_than_a_piece_is_read_whole_and_in_its_order() {
+    let mut w = World::new("steps-pieces");
+    // the first line is as long as a piece
+    for (n, waste) in [(0, 1 << 10), (1, 1), (2, 1)] {
+        let more = json!({"step": "all", "make": "dough", "run": 1, "code": i32::from(n < 2), "waste": "x".repeat(waste)});
+        w.runs(DAY - 1, 1, 30.0, &more);
+        w.runs(DAY - 1, 1, 2.0, &json!({"run": n}));
+    }
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    let (all, knead) = (of(&kept, "dough:all"), of(&kept, "dough:knead"));
+    assert_eq!((all.runs, all.red, knead.runs), (1, 0, 3));
+}

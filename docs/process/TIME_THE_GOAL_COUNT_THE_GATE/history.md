@@ -154,3 +154,14 @@
 - **Rejected**: a refusal by a tool: whether two things do the same work is read, not matched.
 - **Measurements**: `measurements/2026-12-31/s3459-flat-limits/results.md`: every flat limit, whose it is, and the three of ours that should be per thing (F535, S3470).
 - **Reopens**: a flat limit of ours set over unlike things after this date with no estimate of each, or a figure of the GM's in passing written down as their limit.
+
+## A measuring tool that its builder waits on is made quick in the builder's own build, and no limit is laid on measurements (2027-01-01, S3564, `trial_not_waited_out`)
+
+- **Weighed**: a further attempt after S3501 and S2522, not enough because a case was left: measurements are outside the 10 minutes, and 537 T27 to T30 waited 9 to 21 on readings of
+  `make step-times`. **The cause**: a builder's own program is unoptimized, and read 14 days of logs in 297 s where the kept one took 62 to 70; nobody had taken it apart.
+- **Taken**: the reader's four slow parts mended (`fits`, its own JSON reader, one thread, a look through every run for each call): 92 s with its build and 118 s without, at a load of 41 on 22 cores, the 6,167 kept lines equal.
+- **Taken**: `rust/gate/crates/step_times/CLAUDE.md` says to read both sides at once, the kept program as the old one, and to try a rule on 2 days first.
+- **Rejected**: this crate compiled at opt-level 2 in test builds: every builder whose change reaches it would wait on that compile, for some four tasks that read with it.
+- **Rejected**: the parsed lines kept between readings: parsing was 15 s of 240, and a changed rule is often what is read from a line.
+- **Rejected**: the 10 minutes laid on measurements: S2365's replay refused two sound ones.
+- **Reopens**: a reading of 14 days by a builder's own build past 3 minutes, or a measurement that waits over 10 minutes on another tool that is quick as we use it.

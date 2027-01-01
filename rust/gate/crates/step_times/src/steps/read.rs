@@ -4,12 +4,15 @@
 // Every log is read on to its end, though only runs that ended by `until` are given: a run that goes on over midnight is told by its last
 // line, and belongs to the day it ended.
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+//
+// A builder who changes what is counted reads 14 days with the old program and the new, and waits for both: each piece of a log is told by a thread of its own.
+// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::File;
-use std::io::{BufRead as _, BufReader, Seek as _, SeekFrom};
+use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
 use std::path::Path;
-use std::rc::Rc;
+use std::sync::Arc;
 use std::time::UNIX_EPOCH;
 
 use karo_lane_facts::machine_load::ran::start;
@@ -28,11 +31,17 @@ const EVENTS: &str = "karo-events";
 // How far before the first day a log is read from, for the lines of a run that began before it.
 // PROCESS: GUESS
 const BACK_S: f64 = 7200.0;
+// How many pieces of a log are read at once, and the bytes of one: some 2,000 lines, 0.3 s of work for a builder's program. Few enough that the machine's
+// other work keeps its cores.
+// PROCESS: GUESS
+const THREADS: usize = 8;
+// PROCESS: GUESS
+const PIECE: u64 = if cfg!(test) { 1 << 10 } else { 1 << 20 };
 
 // One run of a step.
 #[derive(Debug, Clone)]
 pub struct Run {
-    pub step: Rc<str>,
+    pub step: Arc<str>,
     pub from: f64,
     pub to: f64,
     // what it took, which is less than its span where the machine slept
@@ -42,25 +51,25 @@ pub struct Run {
     pub waited: bool,
     pub cpu: Option<f64>,
     // what finds it again in its log
-    pub id: Rc<str>,
+    pub id: Arc<str>,
     // for each of the settings' amounts, how many times as long as one of it the run may take, one at the least
-    pub of: Vec<(Rc<str>, f64)>,
-    pub fields: Vec<(Rc<str>, Rc<str>)>,
+    pub of: Vec<(Arc<str>, f64)>,
+    pub fields: Vec<(Arc<str>, Arc<str>)>,
     // what tells how many it was of, where its own line does not
     pub by: By,
 }
 
 // Each text once, however many runs hold it.
 #[derive(Default)]
-struct Words(HashMap<String, Rc<str>>);
+struct Words(HashMap<String, Arc<str>>);
 
 impl Words {
-    fn of(&mut self, word: &str) -> Rc<str> {
+    fn of(&mut self, word: &str) -> Arc<str> {
         if let Some(known) = self.0.get(word) {
-            return Rc::clone(known);
+            return Arc::clone(known);
         }
-        let new: Rc<str> = word.into();
-        self.0.insert(word.to_owned(), Rc::clone(&new));
+        let new: Arc<str> = word.into();
+        self.0.insert(word.to_owned(), Arc::clone(&new));
         new
     }
 }
@@ -69,10 +78,10 @@ struct Reader<'a> {
     set: &'a Settings,
     words: Words,
     runs: Vec<Run>,
-    // where in `runs` the whole of a command stands, by its step, tree and run
-    wholes: HashMap<String, usize>,
+    // the lines of whole commands, by step, tree and run
+    wholes: Vec<(String, Run)>,
     // the runs of the followed commands, from the first line to the last: by command, session and tree, then by the run's id
-    followed: BTreeMap<String, BTreeMap<Rc<str>, Run>>,
+    followed: BTreeMap<String, BTreeMap<Arc<str>, Run>>,
     // the lines before and after such runs, by command, session and tree
     about: BTreeMap<String, Vec<(f64, About)>>,
     // the calls that went on in the background, by their ids, and those that a session sat through
@@ -86,7 +95,7 @@ struct Reader<'a> {
 // What stands about a followed run by the clock: where a call began, where a run did, where a call ended.
 enum About {
     Begun,
-    Run(Rc<str>),
+    Run(Arc<str>),
     Ended,
 }
 
@@ -100,18 +109,7 @@ pub struct Read {
 // Every run that ended from `from` to `until`, in UTC seconds; `hooks` is the folder of the hooks' own times.
 #[must_use]
 pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f64)) -> Read {
-    let mut r = Reader {
-        set,
-        words: Words::default(),
-        runs: Vec::new(),
-        wholes: HashMap::new(),
-        followed: BTreeMap::new(),
-        about: BTreeMap::new(),
-        moved: BTreeSet::new(),
-        calls: Vec::new(),
-        worked: Worked::default(),
-        cut: 0,
-    };
+    let mut r = Reader::new(set);
     let mut left = Vec::new();
     let logs = std::fs::read_dir(common.join(EVENTS));
     if logs.is_err() {
@@ -143,6 +141,8 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
         ));
     }
     r.whole();
+    let wholes = once(std::mem::take(&mut r.wholes));
+    r.runs.extend(wholes);
     let Reader {
         mut runs,
         followed,
@@ -193,7 +193,7 @@ fn amounts(
     set: &Settings,
     words: &mut Words,
     held: impl Fn(&str) -> Option<usize>,
-) -> Vec<(Rc<str>, f64)> {
+) -> Vec<(Arc<str>, f64)> {
     let all = set.events.amounts.iter();
     let all = all.filter_map(|(word, (field, holds))| {
         let n = (count(held(field)?) / holds).max(1.0);
@@ -204,7 +204,7 @@ fn amounts(
 }
 
 // The amounts of a run of `n` of what the settings have work counted by; none where nothing tells how many.
-fn amounts_of(set: &Settings, words: &mut Words, n: Option<usize>) -> Vec<(Rc<str>, f64)> {
+fn amounts_of(set: &Settings, words: &mut Words, n: Option<usize>) -> Vec<(Arc<str>, f64)> {
     amounts(set, words, |f| n.filter(|_| f == set.events.worked.field))
 }
 
@@ -227,11 +227,11 @@ pub fn stamp(at: f64) -> String {
 }
 
 // Each amount of `more` put into `of`, the larger of the two where both name it.
-pub(super) fn most(of: &mut Vec<(Rc<str>, f64)>, more: &[(Rc<str>, f64)]) {
+pub(super) fn most(of: &mut Vec<(Arc<str>, f64)>, more: &[(Arc<str>, f64)]) {
     for (word, n) in more {
         match of.iter_mut().find(|(w, _)| w == word) {
             Some((_, had)) => *had = (*had).max(*n),
-            None => of.push((Rc::clone(word), *n)),
+            None => of.push((Arc::clone(word), *n)),
         }
     }
 }
@@ -253,20 +253,118 @@ fn worded(command: &str) -> Option<String> {
     (!words.is_empty()).then(|| words.join("-"))
 }
 
-impl Reader<'_> {
+// The whole commands, each line of one given by its step, tree and run. Each program that one command starts writes such a line, and all of them begin where
+// the command did (`by_name` in `walked.rs`), so they are one run, told by the one that ended last. One that begins after the last had ended is another command's, whose
+// process got the same number.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+fn once(lines: Vec<(String, Run)>) -> Vec<Run> {
+    let mut runs: Vec<Run> = Vec::new();
+    let mut last: HashMap<String, usize> = HashMap::new();
+    for (of, run) in lines {
+        match last.get(&of).and_then(|at| runs.get_mut(*at)) {
+            Some(had) if run.from <= had.to && had.from <= run.to => {
+                if run.to >= had.to {
+                    *had = run;
+                }
+            }
+            _ => {
+                last.insert(of, runs.len());
+                runs.push(run);
+            }
+        }
+    }
+    runs
+}
+
+// `run`, lines of a followed run, put to those had of it.
+fn longer(runs: &mut BTreeMap<Arc<str>, Run>, run: Run) {
+    let Some(whole) = runs.get_mut(&run.id) else {
+        runs.insert(Arc::clone(&run.id), run);
+        return;
+    };
+    whole.from = whole.from.min(run.from);
+    if run.to >= whole.to {
+        (whole.to, whole.red) = (run.to, run.red);
+    }
+    whole.secs = whole.to - whole.from;
+    most(&mut whole.of, &run.of);
+}
+
+// What the lines of `piece` tell, those before `day` left out.
+fn told<'a>(set: &'a Settings, mut piece: &[u8], day: &str) -> Reader<'a> {
+    let (mut r, mut line) = (Reader::new(set), Vec::new());
+    while piece.read_until(b'\n', &mut line).is_ok_and(|n| n > 0) {
+        r.event(&line, day);
+        line.clear();
+    }
+    r
+}
+
+impl<'a> Reader<'a> {
+    fn new(set: &'a Settings) -> Self {
+        Self {
+            set,
+            words: Words::default(),
+            runs: Vec::new(),
+            wholes: Vec::new(),
+            followed: BTreeMap::new(),
+            about: BTreeMap::new(),
+            moved: BTreeSet::new(),
+            calls: Vec::new(),
+            worked: Worked::default(),
+            cut: 0,
+        }
+    }
+
+    // What the next piece told, put after all before it.
+    fn join(&mut self, next: Self) {
+        self.runs.extend(next.runs);
+        self.wholes.extend(next.wholes);
+        for (of, runs) in next.followed {
+            let had = self.followed.entry(of).or_default();
+            runs.into_values().for_each(|run| longer(had, run));
+        }
+        for (of, marks) in next.about {
+            self.about.entry(of).or_default().extend(marks);
+        }
+        self.moved.extend(next.moved);
+        self.calls.extend(next.calls);
+        self.worked.join(next.worked);
+        self.cut += next.cut;
+    }
+
     fn events(&mut self, log: &Path, from: f64) -> std::io::Result<()> {
         let day = stamp(from);
         let day = day.trim_end_matches('Z');
         let mut file = File::open(log)?;
         let at = start(&mut file, day)?;
         file.seek(SeekFrom::Start(at))?;
-        let mut lines = BufReader::with_capacity(1 << 20, file);
-        let mut line = Vec::new();
-        while lines.read_until(b'\n', &mut line)? > 0 {
-            self.event(&line, day);
-            line.clear();
+        let mut log = BufReader::with_capacity(1 << 20, file);
+        let cores = std::thread::available_parallelism().map_or(1, usize::from);
+        loop {
+            let mut pieces = Vec::new();
+            while pieces.len() < cores.min(THREADS) {
+                let mut piece = Vec::new();
+                if log.by_ref().take(PIECE).read_to_end(&mut piece)? == 0 {
+                    break;
+                }
+                log.read_until(b'\n', &mut piece)?;
+                pieces.push(piece);
+            }
+            if pieces.is_empty() {
+                return Ok(());
+            }
+            let set = self.set;
+            std::thread::scope(|s| {
+                let telling = pieces
+                    .into_iter()
+                    .map(|p| s.spawn(move || told(set, &p, day)));
+                let telling: Vec<_> = telling.collect();
+                for t in telling {
+                    self.join(t.join().expect("no line ends its reader"));
+                }
+            });
         }
-        Ok(())
     }
 
     fn event(&mut self, line: &[u8], day: &str) {
@@ -279,10 +377,10 @@ impl Reader<'_> {
         {
             return;
         }
-        match serde_json::from_slice::<Line>(line) {
-            Ok(v) if call => self.call(&v, ev == "BgEnd"),
-            Ok(v) => self.phase(&v),
-            Err(_) => self.cut += 1,
+        match Line::read(line) {
+            Some(v) if call => self.call(&v, ev == "BgEnd"),
+            Some(v) => self.phase(&v),
+            None => self.cut += 1,
         }
     }
 
@@ -311,14 +409,14 @@ impl Reader<'_> {
             let key = format!("{make} {} {}", v.text("clone"), run.id);
             let key = self.words.of(&key);
             if own == self.set.events.whole {
-                run.by = By::Line(Rc::clone(&key));
+                run.by = By::Line(Arc::clone(&key));
             }
             self.works(key, v, (from, to));
         }
         let each = &self.set.events.each;
         if own == each.step && !v.has(&each.unless) {
             // a run of several has no time for each
-            if let [one] = v.words(&each.field) {
+            if let [one] = v.words(&each.field)[..] {
                 let step = self.words.of(&format!("{}:{one}", each.called));
                 self.runs.push(Run {
                     step,
@@ -340,14 +438,15 @@ impl Reader<'_> {
             run.of = amounts_of(self.set, &mut self.words, n);
         }
         if own == self.set.events.whole && !run.id.is_empty() {
-            self.once(format!("{step} {} {}", v.text("clone"), run.id), run);
+            let of = format!("{step} {} {}", v.text("clone"), run.id);
+            self.wholes.push((of, run));
         } else {
             self.runs.push(run);
         }
     }
 
     // The line `v` put to its command's run `key`, with what it worked on.
-    fn works(&mut self, key: Rc<str>, v: &Line, span: (f64, f64)) {
+    fn works(&mut self, key: Arc<str>, v: &Line, span: (f64, f64)) {
         let (by, named, mixed) = (
             &self.set.events.worked,
             &self.set.events.named,
@@ -359,7 +458,7 @@ impl Reader<'_> {
         let is = |s: &String| s == own || s.split_once(':') == Some((make, own));
         let n = n.filter(|_| by.steps.iter().any(is));
         let part = n.map(|n| {
-            let names = v.words(&by.field).iter();
+            let names = v.words(&by.field).into_iter();
             let names = names.map(|w| self.words.of(w)).collect();
             let of = self.words.of(&by.field);
             Part { of, span, n, names }
@@ -381,28 +480,14 @@ impl Reader<'_> {
             clone: self.words.of(v.text("clone")),
             sid: self.words.of(v.text("sid")),
             wholes: whole.then_some(span).into_iter().collect(),
-            parts: part.into_iter().chain(one).chain(kind).collect(),
+            parts: part
+                .into_iter()
+                .chain(one)
+                .chain(kind)
+                .map(Arc::new)
+                .collect(),
         };
         self.worked.add(key, line);
-    }
-
-    // The line of a whole command, `of` its step, tree and run. Each program that one command starts writes such a line, and all of them begin where
-    // the command did (`by_name` in `walked.rs`), so they are one run, told by the one that ended last. One that begins after the last had ended is another command's, whose
-    // process got the same number.
-    // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
-    fn once(&mut self, of: String, run: Run) {
-        let at = self.wholes.get(&of).copied();
-        match at.and_then(|at| self.runs.get_mut(at)) {
-            Some(had) if run.from <= had.to && had.from <= run.to => {
-                if run.to >= had.to {
-                    *had = run;
-                }
-            }
-            _ => {
-                self.wholes.insert(of, self.runs.len());
-                self.runs.push(run);
-            }
-        }
     }
 
     // The line `run` of the step `own` put to its followed run. The lines before and after a run name none: were they
@@ -422,17 +507,13 @@ impl Reader<'_> {
         }
         let step = self.words.of(&format!("make:{make}"));
         let runs = self.followed.entry(of.to_owned()).or_default();
-        let whole = runs.entry(Rc::clone(&run.id)).or_insert_with(|| Run {
+        let part = Run {
             step,
             cpu: None,
+            secs: run.to - run.from,
             ..run.clone()
-        });
-        whole.from = whole.from.min(run.from);
-        if run.to >= whole.to {
-            (whole.to, whole.red) = (run.to, run.red);
-        }
-        whole.secs = whole.to - whole.from;
-        most(&mut whole.of, &run.of);
+        };
+        longer(runs, part);
     }
 
     // Each followed run from where its call began to where that ended. By the clock: the log holds the line before a run after those of the run.
@@ -443,7 +524,7 @@ impl Reader<'_> {
             };
             marks.extend(
                 runs.values()
-                    .map(|r| (r.from, About::Run(Rc::clone(&r.id)))),
+                    .map(|r| (r.from, About::Run(Arc::clone(&r.id)))),
             );
             marks.sort_by(|a, b| a.0.total_cmp(&b.0));
             let (mut begun, mut last) = (None, None);
@@ -562,7 +643,7 @@ impl Reader<'_> {
                     red,
                     waited: false,
                     cpu: None,
-                    id: Rc::clone(&id),
+                    id: Arc::clone(&id),
                     of: Vec::new(),
                     fields: Vec::new(),
                     by: by.clone(),

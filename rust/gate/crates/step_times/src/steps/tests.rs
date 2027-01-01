@@ -206,6 +206,7 @@ fn settings_that_do_not_read_are_named() {
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch a part that two stars stand around passed over, found before the last one's end, or counted twice with the end of the name.
 #[test]
 fn a_form_fits_any_words_where_its_star_stands() {
     for (form, name, is) in [
@@ -214,7 +215,12 @@ fn a_form_fits_any_words_where_its_star_stands() {
         ("make:*", "make:bread", true),
         ("* *:shared", "rust x:shared", true),
         ("* *:shared", "rust x:shared:more", false),
+        ("* *:shared", "x:shared", false),
         ("é*", "éa", true),
+        ("a*b*c*d", "a-b-c-d", true),
+        ("a*b*c*d", "a-c-b-d", false),
+        ("a*b*b", "ab", false),
+        ("ab*b", "ab", false),
     ] {
         assert_eq!(fits(form, name), is, "{form} {name}");
     }
@@ -253,7 +259,7 @@ fn a_moment_that_rounds_to_the_next_second_is_that_second() {
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 #[test]
 fn the_larger_of_two_lines_amounts_is_kept_and_a_new_one_added() {
-    let word = |w: &str| std::rc::Rc::<str>::from(w);
+    let word = |w: &str| std::sync::Arc::<str>::from(w);
     let mut of = vec![(word("a"), 2.0)];
     super::read::most(&mut of, &[(word("a"), 1.0), (word("b"), 3.0)]);
     assert_eq!(of, [(word("a"), 2.0), (word("b"), 3.0)]);

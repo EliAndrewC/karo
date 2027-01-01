@@ -1,147 +1,64 @@
-// ONE LINE OF AN EVENT LOG, of which only the short fields are kept: a build's line lists every crate it made and may be a megabyte long,
-// and a first reading holds a million lines.
+// ONE LINE OF AN EVENT LOG, read by serde_json's own ready-made reader: a first reading holds a million lines, and a reader of our own is compiled unoptimized
+// in a builder's program, where it took five times as long (S3564). A build's line lists every crate it made and may be a megabyte long, so lines
+// are let go as soon as they are told.
 
-use std::collections::BTreeMap;
-use std::fmt;
+use serde_json::{Map, Value};
 
-use serde::de::{IgnoredAny, MapAccess, SeqAccess, Visitor};
-use serde::{Deserialize, Deserializer};
-
-// An object by those of its fields that are texts.
-pub type Item = BTreeMap<String, String>;
-
-// A field: a list by its length, its words, up to [`WORDS`], and its objects.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Field {
-    Text(String),
-    Number(f64),
-    List(usize, Vec<String>, Vec<Item>),
-    Object(Item),
-    Other,
-}
+pub type Item = Map<String, Value>;
 
 // The words of a list that are kept: the crates a run was of, or the commands of a call.
 // PROCESS: NONE - what a line is read for
 const WORDS: usize = 8;
 
-struct Fields;
-
-impl<'de> Visitor<'de> for Fields {
-    type Value = Field;
-
-    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("a value")
-    }
-
-    fn visit_str<E>(self, v: &str) -> Result<Field, E> {
-        Ok(Field::Text(v.to_owned()))
-    }
-
-    fn visit_f64<E>(self, v: f64) -> Result<Field, E> {
-        Ok(Field::Number(v))
-    }
-
-    #[expect(clippy::cast_precision_loss, reason = "a code, a pid or milliseconds")]
-    fn visit_u64<E>(self, v: u64) -> Result<Field, E> {
-        Ok(Field::Number(v as f64))
-    }
-
-    #[expect(clippy::cast_precision_loss, reason = "a code, a pid or milliseconds")]
-    fn visit_i64<E>(self, v: i64) -> Result<Field, E> {
-        Ok(Field::Number(v as f64))
-    }
-
-    fn visit_bool<E>(self, v: bool) -> Result<Field, E> {
-        Ok(if v {
-            Field::Text("true".to_owned())
-        } else {
-            Field::Other
-        })
-    }
-
-    fn visit_unit<E>(self) -> Result<Field, E> {
-        Ok(Field::Other)
-    }
-
-    fn visit_seq<A: SeqAccess<'de>>(self, mut of: A) -> Result<Field, A::Error> {
-        let (mut n, mut words, mut items) = (0, Vec::new(), Vec::new());
-        while words.len() < WORDS {
-            match of.next_element::<Field>()? {
-                Some(Field::Text(word)) => words.push(word),
-                Some(Field::Object(item)) => items.push(item),
-                Some(_) => {}
-                None => return Ok(Field::List(n, words, items)),
-            }
-            n += 1;
-        }
-        while of.next_element::<IgnoredAny>()?.is_some() {
-            n += 1;
-        }
-        Ok(Field::List(n, words, items))
-    }
-
-    fn visit_map<A: MapAccess<'de>>(self, mut of: A) -> Result<Field, A::Error> {
-        let mut item = Item::new();
-        while let Some((key, v)) = of.next_entry::<String, Field>()? {
-            if let Field::Text(text) = v {
-                item.insert(key, text);
-            }
-        }
-        Ok(Field::Object(item))
-    }
-}
-
-impl<'de> Deserialize<'de> for Field {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        d.deserialize_any(Fields)
-    }
-}
-
-#[derive(Debug, Deserialize)]
-pub struct Line(BTreeMap<String, Field>);
+#[derive(Debug)]
+pub struct Line(Item);
 
 impl Line {
+    // None where the line is no whole object.
+    #[must_use]
+    pub fn read(line: &[u8]) -> Option<Self> {
+        // `from_slice` would be compiled here, unoptimized; this stands compiled in the library
+        match std::str::from_utf8(line).ok()?.parse() {
+            Ok(Value::Object(fields)) => Some(Self(fields)),
+            _ => None,
+        }
+    }
+
     #[must_use]
     pub fn text(&self, field: &str) -> &str {
         match self.0.get(field) {
-            Some(Field::Text(t)) => t,
+            Some(Value::String(t)) => t,
+            Some(Value::Bool(true)) => "true",
             _ => "",
         }
     }
 
     #[must_use]
     pub fn number(&self, field: &str) -> Option<f64> {
-        match self.0.get(field) {
-            Some(Field::Number(n)) => Some(*n),
-            _ => None,
-        }
+        self.0.get(field)?.as_f64()
     }
 
     // How many a list holds; none where the field is no list.
     #[must_use]
     pub fn length(&self, field: &str) -> Option<usize> {
-        match self.0.get(field) {
-            Some(Field::List(n, ..)) => Some(*n),
-            _ => None,
-        }
+        self.0.get(field)?.as_array().map(Vec::len)
     }
 
-    // The words of a list.
+    fn list(&self, field: &str) -> &[Value] {
+        let list = self.0.get(field).and_then(Value::as_array);
+        list.map_or(&[], Vec::as_slice)
+    }
+
+    // The first words of a list.
     #[must_use]
-    pub fn words(&self, field: &str) -> &[String] {
-        match self.0.get(field) {
-            Some(Field::List(_, words, _)) => words,
-            _ => &[],
-        }
+    pub fn words(&self, field: &str) -> Vec<&str> {
+        let words = self.list(field).iter().filter_map(Value::as_str);
+        words.take(WORDS).collect()
     }
 
     // The objects of a list.
-    #[must_use]
-    pub fn items(&self, field: &str) -> &[Item] {
-        match self.0.get(field) {
-            Some(Field::List(_, _, items)) => items,
-            _ => &[],
-        }
+    pub fn items(&self, field: &str) -> impl Iterator<Item = &Item> {
+        self.list(field).iter().filter_map(Value::as_object)
     }
 
     #[must_use]
@@ -152,11 +69,11 @@ impl Line {
     // A field in words, a number as it is written; none where it says nothing in a few words.
     #[must_use]
     pub fn said(&self, field: &str) -> Option<String> {
-        match self.0.get(field)? {
-            Field::Text(t) if !t.is_empty() => Some(t.chars().take(120).collect()),
-            Field::Number(n) => Some(n.to_string()),
-            _ => None,
+        if let Some(n) = self.number(field) {
+            return Some(n.to_string());
         }
+        let text = self.text(field);
+        (!text.is_empty()).then(|| text.chars().take(120).collect())
     }
 
     // A time field, in UTC seconds.

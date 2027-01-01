@@ -13,7 +13,7 @@
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
 
 use std::collections::BTreeMap;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use karo_lane_facts::machine_load::{self, Load, LOW_W};
 use karo_os::guard_times::{Counted, SLOT_S};
@@ -136,7 +136,7 @@ fn capped(span: (f64, f64), load: &BTreeMap<i64, Load>) -> bool {
 }
 
 // The most seconds that a run of these amounts may take by the estimate of its step, one that counts no such amount being of one; 0 with no estimate.
-fn expected(estimate: Option<&Estimate>, of: &[(Rc<str>, f64)], set: &Settings) -> f64 {
+fn expected(estimate: Option<&Estimate>, of: &[(Arc<str>, f64)], set: &Settings) -> f64 {
     estimate.map_or(0.0, |e| {
         let n = of
             .iter()
@@ -336,7 +336,7 @@ fn found_by(run: &Run) -> String {
 
 // What the slow runs share and most others do not.
 fn common(slow: &[&(&Run, f64)], all: &[&Run], set: &Settings) -> Vec<String> {
-    let mut seen: BTreeMap<(&Rc<str>, &Rc<str>), usize> = BTreeMap::new();
+    let mut seen: BTreeMap<(&Arc<str>, &Arc<str>), usize> = BTreeMap::new();
     for (field, value) in slow.iter().flat_map(|(r, _)| &r.fields) {
         *seen.entry((field, value)).or_default() += 1;
     }

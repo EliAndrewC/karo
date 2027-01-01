@@ -232,16 +232,22 @@ impl Settings {
     }
 }
 
-// Whether `name` is of the form `form`, in which a `*` stands for any words.
+// Whether `name` is of the form `form`, in which a `*` stands for any words. Each part is looked for once, at its first place, which leaves the most for
+// those after it: a form of two `*` tried at every pair of places took some 76 s of a reading's 240, a million lines being asked (S3564).
 #[must_use]
 pub fn fits(form: &str, name: &str) -> bool {
-    match form.split_once('*') {
-        None => form == name,
-        Some((head, rest)) => name.strip_prefix(head).is_some_and(|n| {
-            let ends = n.char_indices().map(|(i, _)| i).chain([n.len()]);
-            ends.into_iter().any(|i| fits(rest, &n[i..]))
-        }),
-    }
+    let Some((head, rest)) = form.split_once('*') else {
+        return form == name;
+    };
+    let (middle, tail) = rest.rsplit_once('*').unwrap_or(("", rest));
+    let left = name.strip_prefix(head).and_then(|n| n.strip_suffix(tail));
+    left.is_some_and(|mut left| {
+        middle.split('*').all(|part| {
+            let after = left.split_once(part).map(|(_, after)| after);
+            left = after.unwrap_or_default();
+            after.is_some()
+        })
+    })
 }
 
 // What a step was estimated to take: its size's place among the sizes, the amount it is for in its own words, and the one of [`Events::amounts`] that

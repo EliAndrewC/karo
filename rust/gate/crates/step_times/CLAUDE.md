@@ -12,3 +12,7 @@ under `src/`.
 | `steps/day.rs` | a day's line: the load taken out of each run, the slow runs and what they have in common |
 | `steps/flags.rs` | when each of the four flags is raised and ended |
 | `steps/page.rs` | what is printed: the table, `TEXT=1` for the daily run, `STEP=`, `DAYS=` |
+
+**Comparing a change with what stood**: a first reading of 14 days takes a builder's own program some two minutes, the kept one about one. Each side reads in a scratch repository of its
+own, so both run at once: `git init`, `.git/karo-events` a link to the logs, copies of `karo-lane/lane.jsonl` and `.settings/`. The kept program is the old side, `KARO_GATE_OWN_BUILD=1` the new.
+Try a rule first with `fill-days` at 2 in the scratch `.settings/step-times.json`.

@@ -130,6 +130,10 @@
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
     },
     {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/how_sure.rs",
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
@@ -203,6 +207,7 @@
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs",
     "rust/gate/crates/plan/src/plan/speed_aims.rs",
     "rust/gate/crates/plan/src/plan/speed_aims/tests.rs",
+    "rust/gate/crates/step_times/src/steps/read.rs",
     "rust/gate/crates/trials/src/measure/how_sure.rs",
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks.rs",
@@ -241,6 +246,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "docs/process/quiet-times.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "rust/gate/crates/step_times/CLAUDE.md"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -404,11 +413,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3564"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "534 T12"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "536 T01"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "537 T27"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
@@ -653,6 +670,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S3501"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S3564"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
@@ -2919,6 +2940,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/speed_aims/tests.rs",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/how_sure.rs",
