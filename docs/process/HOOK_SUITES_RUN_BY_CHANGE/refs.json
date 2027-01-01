@@ -178,6 +178,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks/test-parts.3.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S1933"
     },
     {
@@ -231,6 +235,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T06"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -491,6 +499,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T06"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -2073,6 +2085,34 @@
       "name": "535 T20"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/look.py",
+      "name": "rust/guard/src/suite_tools/messages/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/look.py",
+      "name": "tests/hooks/test-parts.3.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/look.py",
+      "name": "535 T06"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/results.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/results.md",
+      "name": "tests/hooks/test-parts.3.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/results.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/results.md",
+      "name": "535 T06"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/faults.py",
       "name": "rust/guard"
     },
@@ -2493,6 +2533,10 @@
     {
       "file": "tests/hooks/test-parts.3.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "tests/hooks/test-parts.3.sh",

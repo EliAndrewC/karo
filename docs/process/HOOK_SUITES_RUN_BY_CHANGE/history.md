@@ -85,3 +85,12 @@
 - **Rejected**: the launcher handed the program's path by each suite: it would test a start that no caller makes.
 - **Measurements**: `measurements/2026-12-31/535-t09-order/results.md`.
 - **Reopens**: a launcher runs a build that lacks an edit it was to hold, or a start takes more than 250 processor milliseconds at the least of ten (a GUESS).
+
+## The two cases of parts.3 still to move ask the function that decides, and one keeps its run of `make` (2026-12-31, 535 T06, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T05, not enough because left by plan (a step of a job cut into steps): it mapped these two as `move` for this task. **The cause**: `tests/hooks/test-parts.3.sh` ran `make guard-messages` to ask which renderings `hookrun.sh --stored` takes.
+- **Taken**: four runs ask `--stored` directly; the check of a dropped row went to its Rust test.
+- **Rejected**: the fifth run the map counts asked so too: the recipe alone makes an unjudged suite no red (S2277), and that check would be lost.
+- **Rejected**: the slow list's lines lowered: no run here was faster than them, under a load of 64 to 69.
+- **Measurements**: `measurements/2026-12-31/535-t06-parts3/results.md`.
+- **Reopens**: a fault in which renderings the recipe judges gets past `parts.3`, or in what `prune` drops gets past its Rust test.
