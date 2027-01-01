@@ -5,7 +5,10 @@ use serde_json::{json, Value};
 use std::fmt::Write as _;
 
 use super::super::{stamp, Finding};
+use super::bars::Bars;
 use super::{found, log_dir, named, stall, tally, Places, KIND, OUTSIDE, QUIET_S, SLOW_S};
+
+mod bars_tests;
 
 const T: f64 = 1_798_200_000.0;
 
@@ -48,6 +51,18 @@ fn samples(d: &TempDir, all: &[(f64, f64, f64)]) {
 
 // The finding at `now` over the `rows` and the transcript's `lines`.
 fn check(d: &TempDir, rows: &str, lines: &[Value], now: f64) -> Option<Finding> {
+    check_by(d, (rows, lines), now, &bars(&[]))
+}
+
+// The flat bar, and the expected seconds of each hook of `own`.
+fn bars(own: &[(&str, f64)]) -> Bars {
+    Bars {
+        flat: SLOW_S,
+        own: own.iter().map(|(n, s)| ((*n).to_owned(), *s)).collect(),
+    }
+}
+
+fn check_by(d: &TempDir, (rows, lines): (&str, &[Value]), now: f64, by: &Bars) -> Option<Finding> {
     std::fs::create_dir_all(d.join("karo-lane")).unwrap();
     std::fs::write(d.join("stop-timing.tsv"), rows).unwrap();
     let text: String = lines.iter().fold(String::new(), |mut folded, l| {
@@ -62,7 +77,7 @@ fn check(d: &TempDir, rows: &str, lines: &[Value], now: f64) -> Option<Finding> 
         log: d,
         transcript: Some(&transcript),
     };
-    found(&p, now, SLOW_S)
+    found(&p, now, by)
 }
 
 // The finding's line, "" for none, and the session woken with it.
@@ -104,7 +119,7 @@ fn a_slow_hook_is_said_once_with_its_slowest_step() {
     // the third has only just ended: the sample after it may not be there yet
     assert_eq!(ask(&d, &rows, &[], T + 50.0), "");
     let line = ask(&d, &rows, &[], T + 60.0);
-    let want = "watchdog: hook(s) past 3 s - UserPromptSubmit escalation-hooks/owed is slow in 3 of 60 run(s) of the last day, none of them in a stall of the machine: 9.9 s at the longest (session dee7e504, ";
+    let want = "watchdog: slow hook(s) - UserPromptSubmit escalation-hooks/owed, past 3.0 s, is slow in 3 of 60 run(s) of the last day, none of them in a stall of the machine: 9.9 s at the longest (session dee7e504, ";
     assert!(line.starts_with(want), "{line}");
     assert!(!line.contains("more"), "{line}");
     rows += &prompt(T + 70.0, 40.0);
@@ -138,7 +153,7 @@ fn a_hook_that_runs_often_is_not_said_for_a_few_slow_runs() {
     let d = TempDir::new("watchdog-hooks-share-agent");
     calls(&d, 40, T, ("PreToolUse", "Agent"));
     let line = ask(&d, &rows, &[], T + 30.0);
-    let want = "PreToolUse of Agent check-bundle-hooks is slow in 4 of 40 run(s)";
+    let want = "PreToolUse of Agent check-bundle-hooks, past 3.0 s, is slow in 4 of 40 run(s)";
     assert!(line.contains(want), "{line}");
 }
 
@@ -160,7 +175,8 @@ fn a_wait_on_purpose_is_no_slowness() {
     };
     assert_eq!(said(0.1), "");
     let line = said(5.0);
-    let held = line.contains("slow in 4 of 10 run(s)") && line.contains("5.0 s at the longest");
+    let held = line.contains("foreground-hooks, past 3.0 s, is slow in 4 of 10 run(s)")
+        && line.contains("5.0 s at the longest");
     assert!(held, "{line}");
 }
 
@@ -285,8 +301,8 @@ fn a_cause_that_loses_long_is_filed_at_any_share_and_a_small_one_counted() {
     };
     let small = slow("a-hooks", 49.0);
     assert_eq!(ask(&d, &small, &[], T + 30.0), "");
-    let said = tally(&d, T + 30.0);
-    let want = "1 cause(s) in the last day, 196 s together, each filed from 5% of its hook's runs or 200 s on; PreToolUse of Read a-hooks 4 of 1000 run(s), 196 s";
+    let said = tally(&d, T + 30.0, &bars(&[("Stop", 0.7)]));
+    let want = "1 cause(s) in the last day, 196 s together, each filed from 5% of its hook's runs or 200 s on; PreToolUse of Read a-hooks 4 of 1000 run(s), 196 s; 1 hook(s) held to their own expected time, the others to 3 s";
     assert_eq!(said, want);
     let d = TempDir::new("watchdog-hooks-lost-long");
     calls(&d, 1000, T, ("PreToolUse", "Read"));
@@ -301,13 +317,13 @@ fn a_cause_that_loses_long_is_filed_at_any_share_and_a_small_one_counted() {
     );
     let benefit = "3.3 min/day, the seconds its slow runs took in the day to ";
     assert!(one.benefit.starts_with(benefit), "{}", one.benefit);
-    assert_eq!(one.title, "b-hooks x ends in under 3 s");
+    assert_eq!(one.title, "b-hooks x ends in under 3.0 s");
     assert!(
         one.note.ends_with(", 200 s of slow runs together"),
         "{}",
         one.note
     );
-    assert!(tally(&TempDir::new("watchdog-hooks-none"), T).starts_with("0 cause(s)"));
+    assert!(tally(&TempDir::new("watchdog-hooks-none"), T, &bars(&[])).starts_with("0 cause(s)"));
 }
 
 // Catches the mark of 2026-12-26: 11 causes were marked as said and 3 were in a wake, the session being at work at the others' checks.
@@ -335,7 +351,7 @@ fn one_long_prompt_is_said_at_its_first_run() {
     assert_eq!(ask(&d, &rows, &[], T + 15.0), "");
     rows += &row(T + 10.0, "UserPromptSubmit", "escalation-hooks", 12.0);
     let line = ask(&d, &rows, &[], T + 30.0);
-    let want = "3 s - UserPromptSubmit escalation-hooks is slow in 1 run(s)";
+    let want = "UserPromptSubmit escalation-hooks, past 3.0 s, is slow in 1 run(s)";
     assert!(line.contains(want) && line.contains(": 12.0 s"), "{line}");
     rows += &row(T + 40.0, "UserPromptSubmit", "escalation-hooks", 12.0);
     assert_eq!(ask(&d, &rows, &[], T + 60.0), "");
@@ -360,7 +376,7 @@ fn many_causes_are_one_finding_the_slowest_first() {
         calls(&d, 1, at, ("SubagentStop", ""));
     }
     let line = ask(&d, &rows, &[], T + 20.0);
-    let first = "3 s - PreToolUse b-hooks is slow in 3 of 3 run(s)";
+    let first = "slow hook(s) - PreToolUse b-hooks, past 3.0 s, is slow in 3 of 3 run(s)";
     assert!(line.contains(first) && line.contains(": 45.0 s"), "{line}");
     assert!(line.contains("; and 2 more - each is filed once"), "{line}");
 }
@@ -378,7 +394,7 @@ fn the_transcript_gives_the_other_hooks_and_what_ours_takes_outside_its_guards()
     assert_eq!(ask(&d, &rows, &[near], T + 20.0), "");
     let late = one(T + 6.0, "UserPromptSubmit", &prompt, 42_500);
     let line = ask(&d, &rows, &[late], T + 25.0);
-    let want = format!("UserPromptSubmit {OUTSIDE} is slow in 1 of 2 run(s)");
+    let want = format!("UserPromptSubmit {OUTSIDE}, past 3.0 s, is slow in 1 of 2 run(s)");
     assert!(line.contains(&want) && line.contains(": 40.5 s"), "{line}");
     // a Stop's summary, with a hook that is not ours, and a record with no time of its own
     let stop = |at: f64| {
@@ -393,7 +409,7 @@ fn the_transcript_gives_the_other_hooks_and_what_ours_takes_outside_its_guards()
         stop(T + 13.0),
     ];
     let line = ask(&d, &rows, &lines, T + 30.0);
-    let want = "Stop tab-title.sh is slow in 3 of 3 run(s)";
+    let want = "Stop tab-title.sh, past 3.0 s, is slow in 3 of 3 run(s)";
     let good = line.contains(want) && line.contains("(session dee, ");
     assert!(good, "{line}");
     assert_eq!(named("cat > /dev/null"), "cat > /dev/null");
@@ -418,7 +434,7 @@ fn a_long_record_is_read_from_its_end() {
         log: &d.join("none"),
         transcript: None,
     };
-    assert_eq!(found(&none, T, SLOW_S), None);
+    assert_eq!(found(&none, T, &bars(&[])), None);
 }
 
 // Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.

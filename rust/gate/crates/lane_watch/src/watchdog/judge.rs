@@ -168,7 +168,8 @@ pub fn report(common: &Path, act_s: f64, (since, now): (f64, f64)) -> Vec<String
         "watchdog: overloads of the machine: {}",
         super::overload::tally(&all)
     ));
-    let slow = super::hooks::tally(common, now);
+    let bars = super::hooks::bars::Bars::read(&crate::git::pool_tree(common), super::hooks::SLOW_S);
+    let slow = super::hooks::tally(common, now, &bars);
     out.push(format!("watchdog: slow hooks: {slow}"));
     out.extend(restarts(common, &all));
     out

@@ -620,7 +620,8 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
                 log: &guard_log,
                 transcript: transcript.as_deref(),
             };
-            hooks::found(&places, now(), k.hook_s)
+            let bars = hooks::bars::Bars::read(&crate::git::pool_tree(common), k.hook_s);
+            hooks::found(&places, now(), &bars)
         },
         idle: &|| asked.findings(apart::IDLE).pop(),
         held: &|tier| karo_lane::deliberate::held(common, tier),

@@ -92,3 +92,17 @@
   `/proc` the child reads. No rule changed.
 - **Rejected**: a variable set in the child's map for `KARO_SESSION_PROC` alone: every other variable the test names would stay unread.
 - **Reopens**: `an_ordinary_call_builds_no_pattern` red again on unchanged code.
+
+## A hook is slow by its own expected time, and by 3 seconds only where it has none (2027-01-01, S3470, `slow_hook_said`)
+
+- **Weighed**: a further attempt after S1549, S1803, S1828 and F537.T14, not enough because the rule was too loose: `SLOW_S`, 3 s, stood over every hook,
+  and the first three changed what is filed of the slow runs, never what is slow. F537.T14 held guards to their own time in the daily review alone. **The cause**: the bar was set before the hooks had expected times,
+  which F537.T03 wrote on 2026-12-31.
+- **Taken**: 3 times its own time and a second more, as 535 FR-007 has it for a suite; each guard is asked, and a whole `Stop`, `SubagentStop` or
+  prompt by its event's row. One prompt is filed at its first run from 10 times its time. What has no row keeps the 3 s, and `make watchdog-report`
+  says how many hooks have one. S3550 has the 33 live guards without one estimated. How often a slow hook must be slow to be filed stays as S1828 set it.
+- **Rejected**: 3 times alone: a guard of 0.1 s would be slow at 0.3, and one that took under a second leaves no row to read.
+- **Rejected**: the slowest guard alone asked: in 65 runs of three days it was in time and another was not.
+- **Rejected**: the GM's one second as the bar of a `Stop` here: it is their limit under `stop_under_a_second` and stays there, unchanged.
+- **Measurements**: `measurements/2027-01-01/s3470-own-times/results.md`: 8 filings in three days, one of them a prompt's, where 3 s gives 6.
+- **Reopens**: more than 6 slow hooks filed in a day, or a hook the GM calls slow that was past its bar and not filed.

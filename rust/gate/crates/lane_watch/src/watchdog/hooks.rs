@@ -1,4 +1,4 @@
-// A hook that ran past [`Bounds::slow_s`], with the step that took it. A session waits for each of its hooks and nothing said so: on
+// A hook that ran past its bar, which is made of its own expected time ([`bars`]), with the step that took it. A session waits for each of its hooks and nothing said so: on
 // 2026-12-25 the GM's prompt waited 12 s for one, as others had for days, and he had to say it himself.
 //
 // Two records hold the times, and each check reads what they gained since the last:
@@ -12,8 +12,8 @@
 // recorded as the stall's, never held against its hook. On 2026-12-26 all three wakes there had been were such runs.
 //
 // A cause is an event, its tool and its slowest step. It is said once its other slow runs in a day, [`SLOW_N`] at least, are [`SHARE`] or more
-// of its runs in that day ([`runs`]) or took [`DAY_LOST_S`] together, so a hook that runs often is not said for running often. A prompt of [`PROMPT_S`] is said at its first, since
-// the GM sat through it. To say it is to file it: the finding wakes nobody, and promotion's runner puts its figures into the hook's open task
+// of its runs in that day ([`runs`]) or took [`DAY_LOST_S`] together, so a hook that runs often is not said for running often. A prompt of ten times
+// its expected time is said at its first, since the GM sat through it. To say it is to file it: the finding wakes nobody, and promotion's runner puts its figures into the hook's open task
 // or files one ([`super::filing`]). A cause was said where the watchdog's log names it, and is found again until then. After [`QUIET_S`]
 // without a slow run it begins anew. [`FILE`] keeps what each cause and each day's runs came to, and `make watchdog-report` names the causes
 // that lost the most seconds, filed or not ([`tally`]).
@@ -29,12 +29,15 @@ use karo_lane_facts::watch_filing::Filing;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use self::bars::Bars;
 use super::{filing, Finding};
 
+pub mod bars;
 mod runs;
 pub mod stall;
 
-// GUESS knob (`LANE_WATCHDOG_HOOK_S`): the seconds past which a hook is slow. The task that asked for this named the figure.
+// GUESS knob (`LANE_WATCHDOG_HOOK_S`): the seconds past which a hook is slow that has no expected time of its own
+// ([`bars`]). The task that asked for this named the figure.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
 pub const SLOW_S: f64 = 3.0;
 pub const SLOW_KNOB: &str = "LANE_WATCHDOG_HOOK_S";
@@ -53,7 +56,7 @@ pub const DAY_LOST_S: f64 = 200.0;
 // at its third.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
 pub const SLOW_N: usize = 3;
-// GUESS: the seconds of one prompt that are said at once. The GM waits for it, and it was one that 'took like 10 seconds' (2026-12-25).
+// GUESS: the seconds of one prompt that are said at once, where a prompt has no expected time. The GM waits for it, and it was one that 'took like 10 seconds' (2026-12-25).
 // PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
 pub const PROMPT_S: f64 = 10.0;
 // GUESS: how much of each record is read from its end, the most one check costs. The rows gain some 5 KB a minute, and the
@@ -99,7 +102,8 @@ pub fn log_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
 }
 
 // One run of a hook: when it ended, its event and tool, its slowest step, the seconds of the whole, the session and its directory, and the
-// name its runs are counted under ([`runs`]); and those of the whole that a guard waited on purpose, which are no slowness.
+// name its runs are counted under ([`runs`]); those of the whole that a guard waited on purpose, which are no slowness; and each guard's
+// slowest step with the guard's own seconds. Of a slow one also the bar it was past, and whether it alone is worth saying ([`Bars::slow`]).
 #[derive(Debug, Clone, PartialEq)]
 struct Run {
     at: f64,
@@ -110,16 +114,14 @@ struct Run {
     tree: String,
     counted: String,
     waited: f64,
+    guards: Vec<(String, f64)>,
+    bar: f64,
+    felt: bool,
 }
 
 impl Run {
     fn cause(&self) -> String {
         format!("{} {}", self.on, self.step)
-    }
-
-    // Whether this run alone is worth saying: a prompt that the GM waited long for.
-    fn felt(&self) -> bool {
-        self.on == "UserPromptSubmit" && self.secs >= PROMPT_S
     }
 }
 
@@ -133,7 +135,7 @@ fn on(event: &str, tool: &str) -> String {
 }
 
 // What a cause came to since `since`, its first slow run after a quiet day: each slow run of the last day, when it was and its seconds; its
-// slowest run, its step, the name its runs are counted under, and whether one alone was worth saying.
+// slowest run, its step, the bar that its last one was past, the name its runs are counted under, and whether one alone was worth saying.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Cause {
     since: f64,
@@ -144,6 +146,13 @@ struct Cause {
     counted: String,
     step: String,
     felt: bool,
+    // one kept before there were bars was past the flat one
+    #[serde(default = "flat")]
+    bar: f64,
+}
+
+fn flat() -> f64 {
+    SLOW_S
 }
 
 impl Cause {
@@ -157,7 +166,8 @@ impl Cause {
             };
         }
         self.slow.push((r.at, r.secs));
-        self.felt |= r.felt();
+        self.felt |= r.felt;
+        self.bar = r.bar;
         if r.secs > self.secs {
             (self.secs, self.at) = (r.secs, r.at);
             self.session.clone_from(&r.session);
@@ -276,6 +286,14 @@ fn rows(text: &str) -> Vec<Run> {
     }
     let made = |((utc, event, session, tree, tool), steps): (Key, Vec<(&str, f64)>)| {
         let guards = || steps.iter().filter(|(g, _)| !g.contains(['/', '(']));
+        let waited = |g: &str| -> f64 {
+            let of = |n: &str| on_purpose(n) && n.starts_with(g);
+            steps.iter().filter(|(n, _)| of(n)).map(|(_, s)| s).sum()
+        };
+        let own = |(g, s): &(&str, f64)| {
+            let step = slowest(std::iter::once((*g, *s)), &steps);
+            (step, s - waited(&format!("{g}/")))
+        };
         let all = steps.iter().find(|(g, _)| *g == "(all)");
         Some(Run {
             at: karo_os::iso::parse(utc)?,
@@ -285,11 +303,10 @@ fn rows(text: &str) -> Vec<Run> {
             session: session.to_owned(),
             tree: tree.to_owned(),
             counted: on(event, tool),
-            waited: steps
-                .iter()
-                .filter(|(g, _)| on_purpose(g))
-                .map(|(_, s)| s)
-                .sum(),
+            waited: waited(""),
+            guards: guards().map(own).collect(),
+            bar: 0.0,
+            felt: false,
         })
     };
     runs.into_iter().filter_map(made).collect()
@@ -301,7 +318,7 @@ fn on_purpose(step: &str) -> bool {
         .is_some_and(|(_, part)| part == karo_text::names::WAITED)
 }
 
-// The slowest of `guards`, or that of its parts among `steps` that took half of it or more.
+// The slowest of `guards`, or that of its parts among `steps` that took half of it or more, a wait on purpose left out.
 fn slowest<'a>(guards: impl Iterator<Item = (&'a str, f64)>, steps: &[(&str, f64)]) -> String {
     let Some((guard, took)) = guards.max_by(|a, b| a.1.total_cmp(&b.1)) else {
         return "no one guard".to_owned();
@@ -309,7 +326,7 @@ fn slowest<'a>(guards: impl Iterator<Item = (&'a str, f64)>, steps: &[(&str, f64
     let of = format!("{guard}/");
     let parts = steps
         .iter()
-        .filter(|(g, s)| g.starts_with(&of) && *s * 2.0 >= took);
+        .filter(|(g, s)| g.starts_with(&of) && !on_purpose(g) && *s * 2.0 >= took);
     let part = parts.max_by(|a, b| a.1.total_cmp(&b.1));
     part.map_or(guard, |(p, _)| p).to_owned()
 }
@@ -340,6 +357,9 @@ fn told(text: &str) -> Vec<Run> {
                 session: v["sessionId"].as_str().unwrap_or_default().to_owned(),
                 tree: v["cwd"].as_str().unwrap_or_default().to_owned(),
                 waited: 0.0,
+                guards: Vec::new(),
+                bar: 0.0,
+                felt: false,
             }));
         }
     }
@@ -383,10 +403,10 @@ fn between(all: Vec<Run>, from: f64, to: f64) -> Vec<Run> {
     all.into_iter().filter(new).collect()
 }
 
-// The finding at `now` of each cause worth saying that the watchdog's log does not hold, a run slow past `bound` seconds; none where there is none. The slow
+// The finding at `now` of each cause worth saying that the watchdog's log does not hold, a run slow by `bars`; none where there is none. The slow
 // runs of a stall are recorded as the stall's ([`stall::note`]).
 #[must_use]
-pub fn found(p: &Places, now: f64, bound: f64) -> Option<Finding> {
+pub fn found(p: &Places, now: f64, bars: &Bars) -> Option<Finding> {
     let mut seen = Seen::read(p.common, now);
     let to = now - SETTLE_S;
     let ours = rows(&tail(&p.log.join(karo_text::names::STOP_TIMING)));
@@ -405,7 +425,7 @@ pub fn found(p: &Places, now: f64, bound: f64) -> Option<Finding> {
         secs: r.secs - r.waited,
         ..r
     }));
-    slow.retain(|r| r.secs > bound);
+    let mut slow: Vec<Run> = slow.into_iter().filter_map(|r| bars.slow(r)).collect();
     slow.sort_by(|a, b| a.at.total_cmp(&b.at));
     runs::count(&mut seen.runs, p.events, (seen.events, to));
     seen.events = seen.events.max(to);
@@ -415,7 +435,7 @@ pub fn found(p: &Places, now: f64, bound: f64) -> Option<Finding> {
     }
     seen.forget(now);
     seen.write(p.common);
-    said(&unsaid(p.common, &seen), (now, bound))
+    said(&unsaid(p.common, &seen), now)
 }
 
 // A cause to say, its name and the runs it is a share of.
@@ -451,7 +471,7 @@ fn unsaid<'a>(common: &Path, seen: &'a Seen) -> Vec<Due<'a>> {
 // The causes of the last day to `now` by the seconds their slow runs took, for `make watchdog-report`: those of a share too small to be filed
 // are seen here alone.
 #[must_use]
-pub fn tally(common: &Path, now: f64) -> String {
+pub fn tally(common: &Path, now: f64, bars: &Bars) -> String {
     let mut seen = Seen::read(common, now);
     seen.forget(now);
     let mut all: Vec<_> = seen.causes.iter().collect();
@@ -463,9 +483,11 @@ pub fn tally(common: &Path, now: f64) -> String {
     let shown: String = all.iter().take(SHOWN).map(one).collect();
     let lost: f64 = all.iter().map(|(_, c)| c.lost()).sum();
     format!(
-        "{} cause(s) in the last day, {lost:.0} s together, each filed from {:.0}% of its hook's runs or {DAY_LOST_S:.0} s on{shown}",
+        "{} cause(s) in the last day, {lost:.0} s together, each filed from {:.0}% of its hook's runs or {DAY_LOST_S:.0} s on{shown}; {} hook(s) held to their own expected time, the others to {} s",
         all.len(),
-        SHARE * 100.0
+        SHARE * 100.0,
+        bars.own.len(),
+        bars.flat
     )
 }
 
@@ -473,15 +495,16 @@ pub fn tally(common: &Path, now: f64) -> String {
 fn figures((name, c, runs): &Due) -> String {
     let (at, sid) = (super::stamp(c.at), c.session.get(..8).unwrap_or(&c.session));
     format!(
-        "{name} is slow in {} of the last day, none of them in a stall of the machine: {:.1} s at the longest (session {sid}, {at})",
+        "{name}, past {:.1} s, is slow in {} of the last day, none of them in a stall of the machine: {:.1} s at the longest (session {sid}, {at})",
+        c.bar,
         c.share(*runs),
         c.secs
     )
 }
 
-// The filing of the cause `due`, found at `now`, a run slow past `bound` seconds. Its task is the hook's: the same step slow under another
+// The filing of the cause `due`, found at `now`. Its task is the hook's: the same step slow under another
 // event or tool goes into it too.
-fn to_file(due: &Due, now: f64, bound: f64) -> Filing {
+fn to_file(due: &Due, now: f64) -> Filing {
     let (name, c, _) = due;
     // a hook's command may run over lines, and a header, a title and a note are each one
     let one_line = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -489,9 +512,9 @@ fn to_file(due: &Due, now: f64, bound: f64) -> Filing {
     Filing {
         key: format!("{KIND} {name} {}", super::stamp(c.since)),
         mark: format!("{KIND} {hook}"),
-        title: format!("{hook} ends in under {bound} s"),
+        title: format!("{hook} ends in under {:.1} s", c.bar),
         note: format!(
-            "to {}, past {bound} s: {said}, {:.0} s of slow runs together",
+            "to {}: {said}, {:.0} s of slow runs together",
             super::stamp(now),
             c.lost()
         ),
@@ -508,20 +531,20 @@ fn to_file(due: &Due, now: f64, bound: f64) -> Filing {
     }
 }
 
-// The finding of the causes `due` at `now`, a run slow past `bound` seconds.
-fn said(due: &[Due], (now, bound): (f64, f64)) -> Option<Finding> {
+// The finding of the causes `due` at `now`.
+fn said(due: &[Due], now: f64) -> Option<Finding> {
     if due.is_empty() {
         return None;
     }
     let shown: Vec<String> = due.iter().take(SHOWN).map(figures).collect();
-    let mut line = format!("watchdog: hook(s) past {bound} s - {}", shown.join("; "));
+    let mut line = format!("watchdog: slow hook(s) - {}", shown.join("; "));
     if let Some(more) = due.len().checked_sub(SHOWN).filter(|n| *n > 0) {
         let _ = write!(line, "; and {more} more");
     }
     line += " - each is filed once while it lasts, by promotion's runner; the rows are stop-timing.tsv in the guard log";
     let cause = |(name, c, runs): &Due| json!({"cause": name, "since": c.since, "secs": c.secs, "at": super::stamp(c.at), "slow": c.slow.len(), "runs": runs, "lost": c.lost()});
     let causes: Vec<Value> = due.iter().map(cause).collect();
-    let all: Vec<Filing> = due.iter().map(|d| to_file(d, now, bound)).collect();
+    let all: Vec<Filing> = due.iter().map(|d| to_file(d, now)).collect();
     Some(Finding {
         kind: KIND,
         line,

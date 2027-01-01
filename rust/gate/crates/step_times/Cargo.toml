@@ -1,4 +1,5 @@
-# Each step's logged times beside its estimate and its own past (537 T02). A crate of its own: nothing but the measurements' program builds on it.
+# Each step's logged times beside its estimate and its own past (537 T02). A crate of its own: the measurements' program builds on it, and the
+# watchdog, which holds each hook to its estimate (S3470).
 [package]
 name = "karo_gate_step_times"
 version = "0.1.0"
