@@ -507,7 +507,7 @@ btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
 is "a HEAD outside develop and staging: the kept build" "develop v30 karo-rust y" "$(nearest rust y)"
 btree; shared_edit; lgate rust y > /dev/null; git -C "$L" commit -qam shared
 is "the edit committed, after a kept answer: the kept build still" "develop v30 karo-rust y 0" "$(lgate rust y) $(owns)"
-develop v31 rust/gate/crates/core/lib.rs v31; laid; btree "$dev30"; shared_edit
+develop v31 rust/gate/crates/core/lib.rs v31; laid; dev31=$LAID; btree "$dev30"; shared_edit
 is "a tree behind develop: its own commit's kept build" "develop v30 karo-rust y" "$(nearest rust y)"
 btree "$dev30"; shared_edit; rm -rf "$TOOLS/good.$dev30"
 is "its commit's build not kept: the nearest its HEAD holds, not a newer develop's" "develop v25 karo-rust y" "$(nearest rust y)"
@@ -554,6 +554,10 @@ is "develop has it, its build not made yet, a hook's query: waits for none" own 
 is "...any other call: develop's build waited for, none its own" "develop v32 karo-rust recount 0" "$(lgate rust recount) $(owns)"
 btree staging; shared_edit d
 is "...that build kept, though HEAD does not hold its commit: it runs at once" "develop v32 karo-rust recount 0" "$(nearest rust recount) $(owns)"
+# Catches a wait that ends as the build is kept and before `good` is moved to it, its caller then building its own (r834, check-5231)
+good=$(readlink "$TOOLS/good"); ln -sfn "good.$dev31" "$TOOLS/good"; btree staging; shared_edit e
+is "...kept, and \`good\` not moved to it yet: that build, none its own" "develop v32 karo-rust recount 0" "$(nearest rust recount) $(owns)"
+ln -sfn "$good" "$TOOLS/good"
 develop v33 "$words" '"recount" "again"'; btree; shared_edit; git -C "$C" rev-parse develop > "$TOOLS/failed"
 is "develop's build of it failed: built, no reason given for it" 'the kept build has no "again" (tool unchanged)' "$(why rust again)"
 # (the branches and the kept builds as they stood, for the sections after)
