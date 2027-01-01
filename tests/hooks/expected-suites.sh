@@ -123,7 +123,8 @@ batch() {
   [ "${#left[@]}" = 0 ] || echo "expected-suites: no sentences that hold for: ${left[*]}" >&2
   [ -s "$d/cases" ] || return 1
   awk -F'\t' '{ n[$1]++; printf "%s#%d\t%s\t%s\n", $1, n[$1], $2, $3 }' "$d/cases" > "$d/groups"
-  { sed -n '/^## A guard suite, case by case/,/^## When/p' "$CHECKLIST" | sed '$d'
+  # that one section, to the next heading whatever it is: the one after it may hold the rates
+  { awk '/^## /{ on = /^## A guard suite, case by case/ } on' "$CHECKLIST"
     echo "# The kinds"; echo; kinds | awk -F'\t' '{ printf "- `%s`: %s\n", $1, $3 }'
     echo; echo "# The groups"; echo; awk -F'\t' '{ printf "- `%s` (cases: %s): %s\n", $1, $2, $3 }' "$d/groups"; } | tee "$d/prompt" | agent step-estimate "$d/needs" || return 1
   rows "$d/needs" 3 | awk -F'\t' -v kinds=" $(kinds | cut -f1 | tr '\n' ' ')" '
