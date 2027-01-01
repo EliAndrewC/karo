@@ -15,6 +15,7 @@ use karo_lane_facts::{builder_brief, builder_brief::Marker};
 use serde_json::{json, Value};
 
 use super::super::events::ts;
+use super::beside;
 use super::rule_block::on_block;
 
 // How many of a transcript's rows are read for its prompt. GUESS, a margin: a headless session's prompt comes after six rows, and a
@@ -267,9 +268,9 @@ impl Index {
 
     // Each of `paths` with its head.
     fn read(paths: Vec<PathBuf>) -> Self {
-        let all = paths.into_iter().map(|p| (head(&p), p));
+        let heads = beside::each(&paths, |p| head(p));
         Self {
-            all: all.map(|(h, p)| (p, h)).collect(),
+            all: paths.into_iter().zip(heads).collect(),
         }
     }
 

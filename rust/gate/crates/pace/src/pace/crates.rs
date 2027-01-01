@@ -1,7 +1,7 @@
 // THE CRATES, by their manifests: which one a file is in, and which stand on which, so that a compiled crate can be told as one that the
 // change needed or one that it did not.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::Path;
 
 use super::git;
@@ -11,6 +11,7 @@ use super::lines::Line;
 pub struct Crates {
     // each crate's directory with its slash, and its name
     dirs: Vec<(String, String)>,
+    names: HashSet<String>,
     // the crates that each crate names among its dependencies
     on: BTreeMap<String, BTreeSet<String>>,
     // each crate with one of those that only a feature of its turns on
@@ -58,6 +59,7 @@ impl Crates {
             let dir = path.trim_end_matches("Cargo.toml");
             if table == "[package]" && key.trim() == "name" {
                 let name = value.trim().trim_matches('"').to_owned();
+                all.names.insert(name.clone());
                 all.dirs.push((dir.to_owned(), name));
             } else if ["[dependencies]", "[dev-dependencies]"].contains(&table.as_str()) {
                 if let Some((_, name)) = all.dirs.last().filter(|(d, _)| d == dir) {
@@ -137,7 +139,7 @@ impl Crates {
     // Whether `name` is one of ours: only those have a change of ours to stand on.
     #[must_use]
     pub fn ours(&self, name: &str) -> bool {
-        self.dirs.iter().any(|(_, n)| n == name)
+        self.names.contains(name)
     }
 
     // Whether `name`, or its tests where `tests`, stands on one of `own`, at any depth.

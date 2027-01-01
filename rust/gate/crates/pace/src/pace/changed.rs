@@ -9,7 +9,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::finished::{branch, closings, commits, Commit, Done};
+use super::finished::{branch, closings, commits, Done, Owners};
 use super::minutes::{file_rows, lines_of, new_place, Lines};
 
 // A task: its feature and its ids, several where they were handed in as one.
@@ -90,14 +90,16 @@ fn found(common: &Path, since: &str, tasks: &[Key]) -> Result<Found, String> {
     let all = commits(common, on, (&done, &closings))?;
     let hashes: Vec<&str> = all.iter().map(|c| c.0.as_str()).collect();
     let rows = file_rows(common, &hashes)?;
-    let of = |d: &Done| {
-        let own = all.iter().filter(|c| d.owns(&c.0, &c.1, &closings));
-        let own: Vec<&Commit> = own.collect();
-        let work = |c: &&Commit| {
-            d.closed_by(&c.0, &closings) || c.2.iter().any(|f| !f.starts_with("specs/"))
-        };
-        let known = own.iter().any(work);
-        known.then(|| own.iter().map(|c| c.0.clone()).collect())
-    };
-    Ok((done.iter().map(of).collect(), rows))
+    // of each task its commits, and whether one of them is its work
+    let mut own = vec![(Vec::new(), false); done.len()];
+    let owners = Owners::of(&done);
+    for (hash, subject, files) in &all {
+        let code = files.iter().any(|f| !f.starts_with("specs/"));
+        for n in owners.owning((hash, subject), &closings) {
+            own[n].0.push(hash.clone());
+            own[n].1 |= code || done[n].closed_by(hash, &closings);
+        }
+    }
+    let of = |(own, known): (Vec<String>, bool)| known.then_some(own);
+    Ok((own.into_iter().map(of).collect(), rows))
 }

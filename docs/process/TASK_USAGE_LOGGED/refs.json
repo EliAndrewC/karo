@@ -452,6 +452,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
     "rust/gate/crates/pace/src/pace/changed.rs",
     "rust/gate/crates/pace/src/pace/recompiled.rs",
+    "rust/gate/crates/pace/src/pace/tests.rs",
     "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/recompiled_tests.rs",
     "rust/guard/shared/lane_facts/src/at_work/tests.rs",
@@ -2130,6 +2131,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/recompiled.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {

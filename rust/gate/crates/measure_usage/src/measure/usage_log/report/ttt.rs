@@ -25,6 +25,7 @@ use serde_json::{json, Value};
 use super::super::super::events::{fixed, ts};
 use super::super::super::reply;
 use super::super::super::shared::{iso_of, since_of, ticked};
+use super::super::beside::{each, ended};
 use super::super::phases::{each_of, Logged};
 use super::super::read::{agents, session, Agent, Call, Head, Index};
 use super::super::{log, secs};
@@ -85,12 +86,13 @@ pub(super) const GAP: f64 = 1.0;
 const FEW: usize = 4;
 
 // Each task's crates touched and lines of code, of tests and of all else, none where its commits are not found (`karo_gate_pace`'s `sizes`).
-pub type Sizes<'a> =
-    &'a dyn Fn(&Path, &str, &[(String, Vec<String>)]) -> Result<Vec<Option<[usize; 4]>>, String>;
+pub type Sizes<'a> = &'a (dyn Fn(&Path, &str, &[(String, Vec<String>)]) -> Result<Vec<Option<[usize; 4]>>, String>
+         + Sync);
 
 // What each build since the first time and until the second compiled again, by the shared logs and by those kept in the folder named, if any
 // (`karo_gate_pace`'s `recompiled`).
-pub type Recompiled<'a> = &'a dyn Fn(&Path, Option<&Path>, (f64, f64)) -> Result<Again, String>;
+pub type Recompiled<'a> =
+    &'a (dyn Fn(&Path, Option<&Path>, (f64, f64)) -> Result<Again, String> + Sync);
 
 // What this report asks of `karo_gate_pace`, which it is not built on: a change there would compile seventeen crates more.
 #[derive(Clone, Copy)]
@@ -604,17 +606,27 @@ fn run(
     // 1,500 of one nine days old (534 T13)
     let mut spans = vec![(lo - BACK_S, if hi < secs(now) { hi } else { f64::INFINITY })];
     spans.extend(later(&common, &lines, &known, hi));
-    let index = Index::between(&projects, &spans);
     let keys: Vec<(String, Vec<String>)> = known.iter().map(|t| key(t)).collect();
-    let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
     // every builder of the stretch is told by its brief, a task's or not
     let whole_of = [(lo - brief::LONG_S, hi + brief::LONG_S)];
-    let logs = logged(&common, lo - BACK_S, found.map(|(p, _)| p), &whole_of);
-    let account = places::account(&common, &projects, window, &done, &logs.1);
+    let back = iso_of(lo - BACK_S);
+    let (index, logs, account, of_builds) = std::thread::scope(|s| {
+        // what the tasks changed and compiled again is asked of git and the build lines, and waits for nothing that the transcripts say
+        let of_builds = (!known.is_empty()).then(|| {
+            let again = s.spawn(|| (asked.again)(&common, None, (lo - BACK_S, hi)));
+            (again, s.spawn(|| (asked.sizes)(&common, &back, &keys)))
+        });
+        let index = Index::between(&projects, &spans);
+        let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
+        let logs = logged(&common, lo - BACK_S, found.map(|(p, _)| p), &whole_of);
+        let account = places::account(&common, &projects, window, &done, &logs.1);
+        let of_builds = of_builds.map(|(again, sizes)| (ended(again), ended(sizes)));
+        (index, logs, account, of_builds)
+    });
     // what the report says of the whole time, on the screen and on the page
     let mut data = json!({"done": got.done, "from": iso_of(lo), "to": iso_of(hi), "lacking": lacking, "all": known.len(), "found": 0, "ranked": false,
         "lost": [], "account": account.as_ref().map(|a| a.told(None))});
-    if known.is_empty() {
+    let Some((again, of_size)) = of_builds else {
         let top = files.report("top", data);
         return Ok(Report {
             lines: top.clone(),
@@ -625,18 +637,18 @@ fn run(
             dir: page::dirs(root, &common).swap_remove(0),
             span: (iso_of(lo), iso_of(hi)),
         });
-    }
-    let again = (asked.again)(&common, None, (lo - BACK_S, hi))?;
-    let of_size = (asked.sizes)(&common, &iso_of(lo - BACK_S), &keys)?;
+    };
+    let (again, of_size) = (again?, of_size?);
     let point = of_a_point(&common, home, &lines, hi);
     let helps = names::helps(root);
     let own = ["ls-files", "--", "*.py", "*.sh", "*.pl"];
     let own = karo_gate_core::record::repo::git(root, &own);
     let own: Vec<String> = own.lines().map(str::to_owned).collect();
-    let mut all: Vec<Whole> = known
-        .iter()
-        .map(|t| whole(t, &index, &logs, (&again, &helps), (root, &own)))
-        .collect();
+    let words = words::spoken();
+    let mut all: Vec<Whole> = each(&known, |t| {
+        words::speak(words);
+        whole(t, &index, &logs, (&again, &helps), (root, &own))
+    });
     for (w, size) in all.iter_mut().zip(of_size) {
         w.size = size;
         let weights = w

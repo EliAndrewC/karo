@@ -32,6 +32,7 @@
 
 mod activity;
 pub mod after;
+mod beside;
 pub mod folders;
 pub mod handed;
 pub mod list_prices;
