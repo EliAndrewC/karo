@@ -101,17 +101,20 @@ is "the guard log's entry names the main checkout" "guard-tree=$M" "$(
 
 echo "3. THE LOCKOUT GUARANTEE: the kept copy broken, no call is blocked by it"
 D="$G/scripts/hooks/karo-kept.sh"; cp "$D" "$TMP/whole"
-broken() { # <label>: every event answered by main's copy with the input whole and its own exit, and the break said
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# The launcher picks no copy by the event, so the first break is asked of all eight and each later one of a call that can block and of Stop (535 T14)
+EVENTS="SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure SubagentStart SubagentStop Stop"
+broken() { # <label>: every event of EVENTS answered by main's copy with the input whole and its own exit, and the break said
   local ev bad=
-  for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure SubagentStart SubagentStop Stop; do
+  for ev in $EVENTS; do
     hook "$ev"; [ "$OUT $RC" = "main $ev|$IN 0" ] || bad="$bad $ev:$OUT $RC"
   done
-  is "$1: main's copy answers every event" "" "$bad"
+  is "$1: main's copy answers ${EVENTS// /, }" "" "$bad"
   has "$1: said on stderr" "develop's scripts in $TOOLS/good/scripts failed on Stop" "$ERR"
 }
 printf 'if then fi ((\n' > "$D"; sh "$D" < /dev/null 2> /dev/null
 is "(a syntax error exits 2, the exit that blocks)" 2 "$?"
-broken "a syntax error"
+broken "a syntax error"; EVENTS="PreToolUse Stop"
 has "...and said by the next command that runs the tools" "develop's scripts" "$(cat "$TOOLS/notice" 2>/dev/null)"
 STUB_RC=2 hook PreToolUse; is "main's own block is still a block" "main PreToolUse|$IN 2" "$OUT $RC"
 { head -13 "$TMP/whole"; echo 'case x in ('; } > "$D"; broken "cut short"

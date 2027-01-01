@@ -71,3 +71,14 @@
   Minutes later: "I would count changing a file that many guard tests share and then testing it on our stuff that seems fine for the builder to do, because testing it on everything that's affected really does seem more like completeness, and that is okay to run at promotion." So a shared file's other suites are completeness, promotion's, and a shared file owing none in the builder is no gap.
 - **Rejected**: the step dropped or narrowed once dearer than the repairs it spares.
 - **Reopens**: the GM's word alone.
+
+## The third group's suites wait on what they wait for, ask one launcher where two share the function, and have every case mapped (2027-01-01, 535 T14, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T12 and 535 T24, not enough because left by plan (a step of a job cut into steps): they did the second group, and gave these guard suites `guard_named`. **The cause**: looks of 0.1 s and
+  fixed sleeps in `idle-tests-hooks`; in the launcher suites, one decision asked through two launchers, by a whole refresh, or of eight events alike.
+- **Taken**: `idle-tests-hooks` looks each 0.02 s with no program started; `karo-gate.21` asks the guard's launcher of a file and its directory alone; `karo-gate.23` asks `tools_target` where a target stands; `karo-gate.4` and
+  `karo-hook` start fewer launchers, with no gain shown. `cases.tsv` decides every group of cases of the ten for F535.T15.
+- **Rejected**: fewer refreshes in `karo-gate.4` and in the rest of `karo-gate.23`: each is what a case asks.
+- **Rejected**: more trials, to show a gain in `karo-gate.4` and `karo-hook`: the task had used its minutes, and nothing turned on it.
+- **Measurements**: `measurements/2027-01-01/535-t14-third-group/results.md`.
+- **Reopens**: a put-back that only the guard's launcher misses gets past `karo-gate.21`, or the ten suites' middle green runs add up to more than 280 s (a GUESS; 293 before).

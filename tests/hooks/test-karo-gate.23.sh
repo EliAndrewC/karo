@@ -46,6 +46,10 @@ side() { bash "$LIB" side "$M" > "$TMP/side" 2>&1; }
 ran() { sed "s|$TMP/||" "$CALLS" | paste -sd, -; : > "$CALLS"; }
 inode() { stat -c %i "$1"; }
 one() { [ "$(inode "$1")" = "$(inode "$2")" ] && echo one || echo two; }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# where: the folder that a refresh's build would write to, by the library's own tools_target, which the refresh asks before its cargo: for a case of
+# where a target stands, not of what a build does there. A whole refresh was asked each time, over a second under load (535 T14)
+where() { ( . "$LIB"; TOOLS=$KARO_TOOLS_DIR; tools_target "$TOOLS/target" > /dev/null; readlink -f "$TOOLS/target" | sed "s|$TMP/||" ); }
 code() { echo "fn $1() {}" >> "$M/rust/gate/src/main.rs"; commit "$1"; }
 
 # 1. a kept build's programs are the store's own files, linked: a copy wrote them once more
@@ -85,7 +89,7 @@ rm "$M/rust/gate/src/own_tests.rs"; ran > /dev/null
 is "the refresh builds on the drive" "ran karo-gate in ext/l7r-tools/target" "$(ran)"
 is "nothing of the old folder is left, there or here" "" "$(ls -d "$TOOLS/target/old" "$TOOLS/target.old" "$OUT"/.karo-drive-tried* 2>/dev/null)"
 is "the kept build is no link to the drive" "$TOOLS/good.$(tip)/karo-gate" "$(readlink -f "$TOOLS/good/karo-gate")"
-: > "$OUT/l7r-tools/target/mark"; code c; refresh; is "the next build uses the same folder" yes "$([ -e "$OUT/l7r-tools/target/mark" ] && echo yes)"
+: > "$OUT/l7r-tools/target/mark"; where > /dev/null; is "the next build uses the same folder" yes "$([ -e "$OUT/l7r-tools/target/mark" ] && echo yes)"
 ran > /dev/null; side; is "a project program's target is there too" "ran karo-shop-two-words in ext/l7r-tools/side/target" "$(ran)"
 is "...and it is linked from the store" one "$(one "$TOOLS/side/karo-shop-two-words/karo-shop-two-words" "$(ls "$TOOLS"/store/karo-shop-two-words.*/karo-shop-two-words)")"
 
@@ -94,7 +98,7 @@ is "...and it is linked from the store" one "$(one "$TOOLS/side/karo-shop-two-wo
 mv "$OUT" "$OUT.away"; mkdir "$OUT"
 is "the kept gate runs" "usage: karo-gate <cmd>" "$("$TOOLS/good/karo-gate" 2>&1)"
 code d; refresh; is "away between two builds: built on the laptop" "ran karo-gate in tools/target $(tip)" "$(ran) $(cat "$TOOLS/good/commit")"
-: > "$OUT/.karo-drive-present"; code e; refresh; is "back again: on the drive" "ran karo-gate in ext/l7r-tools/target" "$(ran)"
+: > "$OUT/.karo-drive-present"; is "back again: on the drive" ext/l7r-tools/target "$(where)"
 : > "$PULL"; code f; refresh
 is "lost under the build: built again on the laptop, develop not failed" "ran karo-gate in ext/l7r-tools/target,ran karo-gate in tools/target $(tip) no" \
   "$(ran) $(cat "$TOOLS/good/commit") $([ -e "$TOOLS/failed" ] && echo failed || echo no)"
@@ -103,8 +107,7 @@ is "...the project program's too" "ran karo-shop-two-words in ext/l7r-tools/side
 
 # 6. the setting at `all`: back on the laptop, with the drive still there
 # Asserts BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside.
-: > "$OUT/.karo-drive-present"; code g; refresh; is "(on the drive)" "ran karo-gate in ext/l7r-tools/target" "$(ran)"
+: > "$OUT/.karo-drive-present"; is "(on the drive)" ext/l7r-tools/target "$(where)"
 printf '[builds-inside]\nstate = "all"\nwhy = "w"\n' > "$M/.settings/switches.toml"; code h; refresh; is "all, set since: on the laptop" "ran karo-gate in tools/target" "$(ran)"
-ln -s "$TMP/far" "$TMP/link"; mkdir "$TMP/far"; rm -rf "$TOOLS/target"; mv -T "$TMP/link" "$TOOLS/target"; code i; refresh
-is "a link somebody else made stays" "ran karo-gate in far" "$(ran)"
+ln -s "$TMP/far" "$TMP/link"; mkdir "$TMP/far"; rm -rf "$TOOLS/target"; mv -T "$TMP/link" "$TOOLS/target"; is "a link somebody else made stays" far "$(where)"
 exit "$FAILED"

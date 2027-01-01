@@ -54,6 +54,9 @@ fn every_spelling_that_discards_a_modified_file_is_refused() {
         "git checkout -- .",
         "echo x && git checkout -- dirty.py",
         "git checkout abcdef1 dirty.py",
+        "git checkout -- clean.py dirty.py",
+        // one that says in words beside it that it is not run
+        "echo x; git checkout -- dirty.py 2>/dev/null; echo \"(git checkout would discard my diff - NOT run)\"",
     ] {
         assert!(refused(&run(cmd, &at), "dirty.py"), "{cmd}");
     }
@@ -186,6 +189,7 @@ fn a_command_only_mentioned_passes() {
     let at = repo("mention");
     for cmd in [
         "echo git checkout -- dirty.py",
+        "grep -n \"git checkout -- dirty.py\" docs/process/iteration-loop.md",
         "git commit -m \"a note; git checkout -- dirty.py\"",
         "git commit -F - <<'M'\nnever run\ngit checkout -- dirty.py\nM",
         "cat > s.sh <<'S'\ncd /elsewhere\ngit checkout HEAD -- dirty.py\nS",

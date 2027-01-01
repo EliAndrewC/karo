@@ -160,7 +160,11 @@ tools on
 # resolver reads itself - and its every answer is pinned here to the real gate's `layout switch-home` and `layout common`, asked in the
 # tree (the tree's own build, the fixture's seams off), in a checkout whose trees stand under `.worktrees/`, the registry naming the
 # coordinator's tree. (The clone shape's and the silent registry's cases went with 476 T69: no tree stands in that shape.)
-lay() { (cd "$1" && env -u KARO_GATE_TARGET -u KARO_GATE_CARGO -u KARO_TOOLS_DIR -u KARO_TOOLS_CARGO "$ROOT/scripts/gates/karo-gate.sh" layout "$2" </dev/null); }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# the launcher answers the first and names its program, which answers the rest: each answer was a start of the launcher, a third of this suite (535 T14)
+real() { env -u KARO_GATE_TARGET -u KARO_GATE_CARGO -u KARO_TOOLS_DIR -u KARO_TOOLS_CARGO "$@" < /dev/null; }
+LAY=$ROOT/scripts/gates/karo-gate.sh
+lay() { (cd "$1" && real "$LAY" layout "$2"); }
 ts() { (. "$C/scripts/hooks/lib/tool-source.sh"; tools_clone_of "$1"; printf '%s %s' "$TOOLS_CLONE" "$TOOLS_COMMON"); }
 want() { printf '%s %s' "$(lay "$1" switch-home)" "$(lay "$1" common)"; }
 N="$TMP/n"; git init -q -b main "$N" && git -C "$N" commit -q --allow-empty -m base && git -C "$N" branch develop
@@ -168,6 +172,8 @@ NR=$(cd "$N" && pwd -P); CO="$NR/.worktrees/coordinator"; B1="$NR/.worktrees/b1"
 git -C "$N" worktree add -q --detach "$CO" && git -C "$N" worktree add -q --detach "$B1"
 # the registry as the pool writes it (serde_json, pretty): a builder's tree, then the coordinator's
 printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "463",\n      "tasks": [\n        "T071"\n      ],\n      "since": "t"\n    },\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$B1" "$CO" > "$NR/.git/builder-pool.json"
+first=$(lay "$CO" switch-home); is "the launcher answers the coordinator's tree" "$CO" "$first"
+named=$(KARO_GATE_PRINT_FRESH=1 real "$LAY" 2>/dev/null); [ ! -x "$named" ] || LAY=$named
 for t in "$CO" "$B1" "$NR"; do
   is "${t#"$TMP"/}'s switch home is the coordinator's tree and its common directory the checkout's, as the resolver's" "$(want "$t")" "$(ts "$t")"
 done

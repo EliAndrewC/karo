@@ -47,9 +47,9 @@ CLOCK="$TMP/clock.sh"; printf '#!/bin/sh\ncat %s\n' "$CLOCKF" > "$CLOCK"; chmod 
 # or the hook read it, so a read saw it empty or torn (`01620 + 1: arithmetic syntax error`, three cases red, 2026-11-11 in
 # T95's landing and again alone). One writer at a time (flock), and a rename, so a reader sees the old value or the new, whole.
 tick_clock() { ( flock 9; n=$(( $(cat "$CLOCKF") + ${1:-1} )); echo "$n" > "$CLOCKF.$BASHPID"; mv -f "$CLOCKF.$BASHPID" "$CLOCKF" ) 9>"$CLOCKF.lock"; }
-# a run stand-in that records start/end and sleeps a little
+# a run stand-in that records start/end, a moment apart (no case needs it longer: the one that holds the lock has a run of its own)
 RUNNER="$TMP/run.sh"; RUNLOG="$TMP/runs.log"
-printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; sleep 0.6; echo "end $(date +%%s.%%N) $PWD" >> %s; echo FAKE-OK\n' "$RUNLOG" "$RUNLOG" > "$RUNNER"; chmod +x "$RUNNER"
+printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; sleep 0.05; echo "end $(date +%%s.%%N) $PWD" >> %s; echo FAKE-OK\n' "$RUNLOG" "$RUNLOG" > "$RUNNER"; chmod +x "$RUNNER"
 # IDLE_ARM=1: the GM disabled ARMING on 2026-09-06 (DEF_ARM=0 in the hook), and the machinery it
 # switches off is still wanted and still tested - so the fixture arms explicitly and every case below
 # goes on exercising the timer, the stagger, the lock and the abort. Section 11 is the one case that
@@ -61,29 +61,34 @@ export IDLE_ARM=1 IDLE_FIXTURE=1 IDLE_TICK=0.05 IDLE_SUSPEND_S=100 IDLE_HOME="$H
 hook() { # hook <mode> <clone> [sid] -> RC, OUT
   OUT=$(printf '{"cwd":"%s","session_id":"%s"}' "$2" "${3:-sid-a}" | (cd "$2" && IDLE_ROOT="$2" "$HOOK" "$1" 2>&1)); RC=$?
 }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# nap <seconds>: a wait that starts no program. LOOK: between two looks at what a wait ends on, 0.02 s, where each look slept 0.1 s and so a
+# wait ended up to that late, some 90 times (535 T14); LOOKS such looks are a second, so each bound is as long as it was
+exec {NAP}<> <(:); nap() { read -r -t "$1" -u "$NAP" _; }
+LOOK=0.02 LOOKS=50
 wait_for() { # wait_for <file-glob> <seconds>
-  local i=0; while [ $i -lt $(( ${2:-5} * 10 )) ]; do ls $1 >/dev/null 2>&1 && return 0; sleep 0.1; i=$((i+1)); done; return 1
+  local i=0; while [ $i -lt $(( ${2:-5} * LOOKS )) ]; do ls $1 >/dev/null 2>&1 && return 0; nap $LOOK; i=$((i+1)); done; return 1
 }
 wait_count() { # wait_count <file-glob> <n> <seconds> - until at least n files match
-  local i=0; while [ $i -lt $(( ${3:-5} * 10 )) ]; do [ "$(ls $1 2>/dev/null | wc -l)" -ge "$2" ] && return 0; sleep 0.1; i=$((i+1)); done; return 1
+  local i=0; while [ $i -lt $(( ${3:-5} * LOOKS )) ]; do [ "$(ls $1 2>/dev/null | wc -l)" -ge "$2" ] && return 0; nap $LOOK; i=$((i+1)); done; return 1
 }
 wait_grep_n() { # wait_grep_n <pattern> <file> <n> <seconds> - until the pattern matches at least n lines
-  local i=0; while [ $i -lt $(( ${4:-5} * 10 )) ]; do [ "$(grep -c "$1" "$2" 2>/dev/null)" -ge "$3" ] && return 0; sleep 0.1; i=$((i+1)); done; return 1
+  local i=0; while [ $i -lt $(( ${4:-5} * LOOKS )) ]; do [ "$(grep -c "$1" "$2" 2>/dev/null)" -ge "$3" ] && return 0; nap $LOOK; i=$((i+1)); done; return 1
 }
 wait_grep() { # wait_grep <pattern> <file> <seconds>
-  local i=0; while [ $i -lt $(( ${3:-5} * 10 )) ]; do grep -q "$1" "$2" 2>/dev/null && return 0; sleep 0.1; i=$((i+1)); done; return 1
+  local i=0; while [ $i -lt $(( ${3:-5} * LOOKS )) ]; do grep -q "$1" "$2" 2>/dev/null && return 0; nap $LOOK; i=$((i+1)); done; return 1
 }
 # A TIMER'S EXIT AND ITS ARMING FILE'S REMOVAL ARE WAITED FOR, TO A DEADLINE, NEVER SLEPT ON (451 T115): a fixed 0.5-1.0 s went red
 # on a timer slowed to exit or to remove the file, and each check after a wait is unchanged, so a state that never comes still
-# fails. The deadline, WAIT_TRIES of 0.1 s (30 s), is a GUESS only a red run pays (a killed process measured gone in at most
+# fails. The deadline, WAIT_TRIES looks of 0.02 s (30 s), is a GUESS only a red run pays (a killed process measured gone in at most
 # 0.059 s at a load of 16-17, 451 T111).
-WAIT_TRIES=300
+WAIT_TRIES=1500
 # A CASE ENDS WITH ITS ARMINGS CONSUMED (451 T104): a timer writes its record and THEN removes its arming, and every case below
 # waits for the record. A Stop landing between the two finds the old arming's timer alive and arms nothing, and the next case
 # waits for a run that never comes; so the case that follows a record waits here first (to the same deadline, a red run's cost).
-wait_consumed() { local c; for c in "$@"; do for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$(gd "$c")/idle-tests.json" ] && break; sleep 0.1; done; done; }
+wait_consumed() { local c; for c in "$@"; do for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$(gd "$c")/idle-tests.json" ] && break; nap $LOOK; done; done; }
 # a clock that advances by itself while a timer waits: every 0.1 s adds 1 "second"
-ticker() { while [ -f "$TMP/ticking" ]; do tick_clock 1; sleep 0.1; done; }
+ticker() { while [ -f "$TMP/ticking" ]; do tick_clock 1; nap 0.1; done; }
 
 # --- 1. the stagger: inside [60, 120], deterministic, differs between names
 # Asserts IDLE_SESSION_RUNS_TESTS.wait_staggered.
@@ -104,11 +109,11 @@ guard_named  # the cases above started the launcher; those below ask the guard a
 export IDLE_WAIT_S=1000000  # never finishes on its own
 hook stop "$CA"; check "stop arms" '[ -f "$GA/idle-tests.json" ]'
 pid1=$(jq -r .timer_pid "$GA/idle-tests.json")
-sleep 0.3; check "timer alive" '[ -d /proc/$pid1 ]'
+nap 0.1; check "timer alive" '[ -d /proc/$pid1 ]'
 hook stop "$CA"; pid2=$(jq -r .timer_pid "$GA/idle-tests.json")
 check "re-arm is a no-op" '[ "$pid1" = "$pid2" ]'
 hook prompt "$CA"
-for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc/$pid1 ] && break; sleep 0.1; done
+for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc/$pid1 ] && break; nap $LOOK; done
 check "prompt disarms and the timer exits" '[ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc/$pid1 ]'
 
 # --- 3b. the develop branch layout: a session in a builder's tree arms its COORDINATOR'S tree's run (463 T019, `locate`), and a
@@ -117,7 +122,7 @@ check "prompt disarms and the timer exits" '[ ! -f "$GA/idle-tests.json" ] && [ 
 hook stop "$B1A"; check "a stop in another tree arms the coordinator's tree's run" '[ "$(jq -r .session "$GA/idle-tests.json" 2>/dev/null)" = coordinator ]'
 pid3=$(jq -r .timer_pid "$GA/idle-tests.json" 2>/dev/null)
 hook prompt "$B1A"
-for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d "/proc/$pid3" ] && break; sleep 0.1; done
+for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d "/proc/$pid3" ] && break; nap $LOOK; done
 check "...and a prompt there disarms it" '[ ! -f "$GA/idle-tests.json" ] && [ ! -d "/proc/$pid3" ]'
 
 # --- 4. the wait runs the tests once, records, surfaces once, does not re-arm
@@ -129,13 +134,17 @@ hook stop "$CA"
 # a load of 272), the shape cases 7 and 9 had; 90 s as theirs
 check "record written after the wait" 'wait_for "$LA/*-coordinator.json" 90' || timer_state "$CA"
 # the timer removes the arming file after its record, its last step
-for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && break; sleep 0.1; done
+for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && break; nap $LOOK; done
 check "arming consumed" '[ ! -f "$GA/idle-tests.json" ]'
 check "the run happened once, in the clone" '[ "$(grep -c "^start" "$RUNLOG")" = 1 ] && grep -q "$CA" "$RUNLOG"'
 hook prompt "$CA"; check "verdict surfaced at the next prompt" 'seen OUT -q "idle-tests: ran .* clean"'
 hook prompt "$CA"; check "surfaced once only" '! seen OUT -q "idle-tests: ran"'
 # --- 4b. D10: a new arming on a clone unchanged since that green run rolls nothing and records the skip
 # Asserts IDLE_SESSION_RUNS_TESTS.unchanged_skipped.
+# a record is named by its second, so a skip within the second of the run's own record wrote over it, and one record stood (2 of 62 runs, once the
+# run's 0.6 s of sleep had gone, 535 T14): that second is waited out
+rec4=$(ls "$LA"/*-coordinator.json | tail -1); rec4=${rec4##*/}
+while [[ ! $(TZ=UTC printf '%(%Y%m%dT%H%M%SZ)T' -1) > ${rec4%%-*} ]]; do nap $LOOK; done
 hook stop "$CA"
 # the wait is an upper bound, so a green run pays nothing for it: 10 s timed out in land-tooling's worktree under load (feature 449 T065)
 # (case 4b's one red, 3 of 34 on 2026-11-21, was never reproduced in the suite: 0 of T99's 472 copies. Its shape - no record ever, the
@@ -146,7 +155,7 @@ check "no second run on unchanged content" '[ "$(grep -c "^start" "$RUNLOG")" = 
 hook prompt "$CA"; check "the skip surfaces" 'seen OUT -q "skipped - unchanged"'
 # a change to the clone makes the next arming roll again
 git -C "$CA" -c user.email=t@t -c user.name=t commit -q --allow-empty -m change
-hook stop "$CA"; sleep 0.2
+hook stop "$CA"
 # GUARD_EDIT_OK: feature 374 batch 5 - this wait timed out once in land-tooling's worktree under load (passed in the clone at once):
 # the background roll is the hook's own, so give it 90 s, as all 56 suites side by side need (twice under 30, 2026-11-08)
 check "changed content rolls again" 'wait_grep_n "^end" "$RUNLOG" 2 90 && [ "$(grep -c "^start" "$RUNLOG")" = 2 ]'
@@ -194,7 +203,7 @@ check "the timer took its first reading and is held there" 'wait_grep "^t " "$RE
 # least one tick is counted between two jumps whatever the load. A timer that counts them without restarting then runs short of
 # a full wait after its last jump; paced by a 0.15 s sleep, beside 22 burners the ticks came slower than the jumps and such a timer
 # passed 8 of 8 (2026-11-21). The pacing ends once the run has started: the wait is over and no jump after it is seen.
-paced() { local i=0; while [ $i -lt 100 ]; do [ "$(grep -c "^t " "$READS")" -ge "$1" ] && return 0; grep -q "^start" "$RUNLOG" && return 1; sleep 0.1; i=$((i+1)); done; return 1; }
+paced() { local i=0; while [ $i -lt 500 ]; do [ "$(grep -c "^t " "$READS")" -ge "$1" ] && return 0; grep -q "^start" "$RUNLOG" && return 1; nap $LOOK; i=$((i+1)); done; return 1; }
 t_before=()
 # bash's own clock, no fork: a `date` before each jump spread the jumps by its lag, and with the suite's dates 1.0 s late, before
 # the gate, the whole wait ended before any jump (8 of 8 "the suspend was counted (0)", 2026-11-21); a locale may write a comma
@@ -241,14 +250,14 @@ export IDLE_CLOCK="$CLOCK"; wait_consumed "$CA"
 export IDLE_WAIT_S=0.2 IDLE_DEFER_S=0.2; : > "$RUNLOG"
 for c in "$CA" "$CB" "$CC"; do rm -f "$(gd "$c")"/karo-records/idle-log/*.json; done
 GATE6="$TMP/run.gate"; RUN6="$TMP/run6.sh"; touch "$GATE6"
-printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; while [ -f %s ]; do sleep 0.02; done; sleep 0.3; echo "end $(date +%%s.%%N) $PWD" >> %s; echo FAKE-OK\n' "$RUNLOG" "$GATE6" "$RUNLOG" > "$RUN6"; chmod +x "$RUN6"
+printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; while [ -f %s ]; do sleep 0.02; done; sleep 0.05; echo "end $(date +%%s.%%N) $PWD" >> %s; echo FAKE-OK\n' "$RUNLOG" "$GATE6" "$RUNLOG" > "$RUN6"; chmod +x "$RUN6"
 export IDLE_RUN="$RUN6"
 touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA"; hook stop "$CB"; hook stop "$CC"
 met_lock() { local c n=0; for c in "$CA" "$CB" "$CC"; do grep -q "holds the lock: deferring" "$(gd "$c")/idle-tests.log" 2>/dev/null && n=$((n+1)); done; [ "$n" -ge 2 ]; }
 # ...and the winner's run has written its start: a loser can defer while the winner, the lock already its own, is still on its way
 # to the run (5 of 64 copies red on a check that read the run log at the second deferral, 2026-11-26)
-for _ in $(seq 900); do met_lock && grep -q "^start" "$RUNLOG" && break; sleep 0.1; done
+for _ in $(seq 4500); do met_lock && grep -q "^start" "$RUNLOG" && break; nap $LOOK; done
 check "both losers met the lock the winner's run holds" 'met_lock && [ "$(grep -c "^start" "$RUNLOG")" = 1 ] && ! grep -q "^end" "$RUNLOG"' || timer_state "$CA" "$CB" "$CC"
 rm -f "$GATE6"
 check "three records" 'wait_for "$LA/*.json" 90 && wait_for "$LB/*.json" 90 && wait_for "$LC/*.json" 90' || timer_state "$CA" "$CB" "$CC"
@@ -263,8 +272,10 @@ rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
 # Asserts IDLE_SESSION_RUNS_TESTS.make_waited_out.
 export IDLE_WAIT_S=0.2 IDLE_DEFER_S=0.2 IDLE_BUSY_CMD="$TMP/busy.sh"; printf '#!/bin/sh\n[ -f %s/busyflag ]\n' "$TMP" > "$TMP/busy.sh"; chmod +x "$TMP/busy.sh"
 : > "$RUNLOG"; rm -f "$LA"/*.json; touch "$TMP/busyflag"; touch "$TMP/ticking"; ticker & TK=$!
-hook stop "$CA"; sleep 0.8
-check "no run while a make runs" '[ ! -s "$RUNLOG" ]'
+# the timer's own word that it met the make, twice: it came back after a whole deferral and found it still there (0.8 s slept on here, which
+# a timer late to its first look passed unasked)
+hook stop "$CA"
+check "no run while a make runs" 'wait_grep_n "a make is running in this clone: deferring" "$GA/idle-tests.log" 2 90 && [ ! -s "$RUNLOG" ]'
 rm -f "$TMP/busyflag"
 # an upper bound, so a green run pays nothing for it: 8 s was red in 3 of 64 copies run at once beside 22 CPU burners (a load of
 # 79.7, feature 451 T99, 2026-11-21), and 4b's background roll already owns 90 s for the same load
@@ -280,7 +291,7 @@ hook stop "$CA" sid-gone; pid8=$(jq -r .timer_pid "$GA/idle-tests.json")
 # the timer's exit waited for, then no run asked: once it has exited none can come. The check read its pid as `\"$CA/...\"`,
 # quotes and all, so jq never found the file and the half asked of /proc/999999 held of any timer, one that never exits too
 # (451 T115); it asks of the pid the stop recorded.
-for _ in $(seq "$WAIT_TRIES"); do [ ! -d "/proc/$pid8" ] && break; sleep 0.1; done
+for _ in $(seq "$WAIT_TRIES"); do [ ! -d "/proc/$pid8" ] && break; nap $LOOK; done
 check "no run for a session that no longer exists" '[ ! -s "$RUNLOG" ] && [ "$pid8" -gt 0 ] 2>/dev/null && [ ! -d "/proc/$pid8" ]'
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; rm -f "$GA/idle-tests.json"
 
@@ -297,14 +308,14 @@ touch "$TMP/ticking"; ticker & TK=$!
 # load of 275 to 343). An upper bound a green run never pays, 90 s as case 7's.
 hook stop "$CA"
 check "the run started before the prompt" 'wait_grep "^start" "$RUNLOG" 90' || timer_state "$CA"
-sleep 0.3
-hook prompt "$CA"; sleep 0.5
+hook prompt "$CA"
 # the aborted record is written as the run dies: waited for, not slept on (a landing's parallel suites made 0.5 s too short,
 # 2026-11-11, the land-tooling worktree's run of this suite)
 wait_for "$LA/*.json" 8
 check "the run was aborted on the prompt" '! grep -q "^end" "$RUNLOG" && [ ! -f "$GA/idle-tests.running" ]'
 check "an aborted record exists and surfaces" 'grep -q "aborted" "$LA"/*.json && seen OUT -q "aborted on your prompt"' || { timer_state "$CA"; echo "  the prompt said: $OUT"; echo "  the records: $(ls "$LA" 2>/dev/null | tr '\n' ' ')"; }
-touch "$TMP/slow-ends"; sleep 1; check "no end line ever" '! grep -q "^end" "$RUNLOG"'
+# the slow run looks for its end each 0.1 s, so one still alive writes its line within the 0.3 s
+touch "$TMP/slow-ends"; nap 0.3; check "no end line ever" '! grep -q "^end" "$RUNLOG"'
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
 
 # --- 10. seams are refused outside a fixture: the real tree ignores them and says so

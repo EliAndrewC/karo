@@ -37,6 +37,9 @@ built() { local n; n=$(wc -l < "$CALLS" 2>/dev/null || echo 0); : > "$CALLS"; ec
 tick() { sleep 0.03; }  # past the hundredth of a second a build's start is stamped early
 
 # 1. each launcher: a source saved, edited, built, and put back by a command that keeps its time
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# What was put back, and how, is told by one function of put-back.sh, which both launchers ask with their own paths. So the guard's launcher is asked
+# of a file put back, and its directory, and that it builds once; every other way is asked of the gate's alone (535 T14)
 for of in "gate $S" "guard $G"; do
   read -r run src <<< "$of"
   touch -d '2 hours ago' "$src"  # the round before moved the whole tree, and a file put back within a second of its time is not seen
@@ -44,14 +47,17 @@ for of in "gate $S" "guard $G"; do
   tick; echo two > "$src"; is "$run: the edit" two "$($run)"; tick
   cp -p "$TMP/saved" "$src"; is "$run: put back by cp -p: its program is built" one "$($run)"; built > /dev/null
   is "$run: ...once" "one 0" "$($run) $(built)"
+  if [ "$run" = gate ]; then
   tick; echo three > "$src"; is "$run: another edit" three "$($run)"; tick
   tar -C "$TMP" -cf "$TMP/s.tar" --transform 's/saved/main.rs/' saved; touch -d '2 hours ago' "$TMP/saved"
   tar -C "${src%/*}" -xf "$TMP/s.tar"; is "$run: put back by tar" one "$($run)"
   tick; echo four > "$src"; is "$run: a third edit" four "$($run)"; tick
   mv "$TMP/saved" "$src"; is "$run: put back by mv" one "$($run)"
+  fi
   tick; cp -rp "${src%/*}" "$TMP/dir"; echo five > "$src"; is "$run: a fourth edit" five "$($run)"; tick
   rm -r "${src%/*}"; mv "$TMP/dir" "${src%/*}"; is "$run: its directory put back by mv" one "$($run)"; built > /dev/null
   is "$run: ...once" "one 0" "$($run) $(built)"
+  [ "$run" = gate ] || continue
   tick; : > "${src%/*}/new.rs"; rm "${src%/*}/new.rs"; was=$(stat -c %Y "$src"); $run > /dev/null
   is "$run: an entry added and removed: no other file made new" "$was" "$(stat -c %Y "$src")"; built > /dev/null
   # S1889: the directory's two times stand alike once an entry is added to it, and one above the tool's paths is in no walk of them

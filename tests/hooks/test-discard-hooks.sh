@@ -84,9 +84,8 @@ expect_block 'git restore --worktree dirty.py'
 expect_block 'git checkout -- .'
 expect_block 'git restore .'
 expect_block "git -C $TMP checkout -- sub/deep.py"
-expect_block 'echo measuring; git checkout -- dirty.py 2>/dev/null; echo "(checkout would discard my diff - NOT run)"'
-expect_block 'git checkout -- clean.py dirty.py'
-# 519 T62 and T89: any line, a subshell, after a cd, a forced switch, a bare name, git's own options, a heredoc a shell runs
+# 519 T62: any line, a subshell, after a cd, a forced switch, a bare name, a heredoc a shell runs (git's own options, 519 T89, and a mention are
+# asked in rust/guard/tree_rules/src/guards/discard_hooks/tests.rs)
 git -C "$TMP" branch side
 printf 'c\n' > "$TMP/Makefile"; git -C "$TMP" add Makefile
 git -C "$TMP" -c user.email=t@t -c user.name=t commit -q -m makefile Makefile; printf 'd\n' >> "$TMP/Makefile"
@@ -96,9 +95,6 @@ expect_block 'cd sub && git checkout -- ../dirty.py'
 expect_block 'git checkout -f side'
 expect_block 'git checkout Makefile'
 expect_block "cd / && cd $TMP && git checkout -- dirty.py"
-expect_block 'git -c k=v checkout -- dirty.py'
-expect_block 'git --no-pager checkout -- dirty.py'
-expect_block 'git --no-pager restore dirty.py'
 expect_block $'bash <<\'S\'\ngit checkout -- dirty.py\nS'
 
 # --- allowed: nothing is lost
@@ -111,9 +107,6 @@ expect_allow 'git checkout -b feature-x'
 expect_allow 'git restore --staged dirty.py'
 expect_allow 'git status --short'
 expect_allow 'git diff -- dirty.py'
-expect_allow 'grep -n "git checkout -- ways.py" docs/process/iteration-loop.md'
-expect_allow 'echo git checkout -- dirty.py'
-expect_allow 'git commit -m "a note; git checkout -- dirty.py"'
 expect_allow $'git commit -F - <<\'M\'\ngit checkout -- dirty.py\nM'
 expect_allow $'cat > s.sh <<\'S\'\ncd /elsewhere\ngit checkout HEAD -- dirty.py\nS'
 printf 'staged\n' >> "$TMP/clean.py"; git -C "$TMP" add clean.py
@@ -142,7 +135,6 @@ printf 'probe\n' > "$TMP/.worktrees/held/probe.rs"
 expect_block 'git worktree remove --force .worktrees/held'
 expect_block 'git worktree remove .worktrees/held'
 expect_block "git -C $TMP worktree remove -f -f $TMP/.worktrees/held"
-expect_block 'git --no-pager worktree remove --force .worktrees/held' # 519 T96
 expect_allow $'cat > s.sh <<\'S\'\ngit worktree remove --force .worktrees/held\nS'
 expect_allow 'git worktree remove --force .worktrees/clean'
 expect_allow 'git worktree remove --force .worktrees/held   # DISCARD_OK the probe is copied out already'
