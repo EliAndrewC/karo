@@ -30,6 +30,10 @@
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.slow_run_answered -->"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
       "file": "rust/gate/crates/lane/src/quiet_job.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
     },
@@ -862,6 +866,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`"
     },
     {
+      "file": "rust/guard/shared/lane/src/unfiled.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+    },
+    {
       "file": "rust/guard/shared/lane/src/wait_for.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
@@ -1090,6 +1098,8 @@
     "docs/process/question-lists/promotion-red.md",
     "docs/process/question-lists/slow-run.md",
     "docs/process/tooling-checklist.md",
+    "rust/gate/crates/land_filing/src/file_staged.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
     "rust/gate/crates/lane/src/lane/develop_fix/tests.rs",
     "rust/gate/crates/lane/src/quiet_job.rs",
     "rust/gate/crates/lane/src/quiet_job/tests.rs",
@@ -1264,6 +1274,8 @@
     "rust/guard/shared/lane/src/stop_pass.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
+    "rust/guard/shared/lane/src/unfiled.rs",
+    "rust/guard/shared/lane/src/unfiled/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/shared/lane/src/wait_for/tests.rs",
     "rust/guard/shared/lane_facts/src/agent/desk.rs",
@@ -1384,6 +1396,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3432"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3521"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2519,6 +2539,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3521"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S3522"
     },
     {
@@ -3584,6 +3608,14 @@
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
       "file": "rust/gate/crates/lane/src/lane/develop_fix/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.mend_owed_till_passed"
     },
@@ -4546,6 +4578,14 @@
     {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.restart_on_update"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/unfiled.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/unfiled/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
       "file": "rust/guard/shared/lane/src/wait_for.rs",

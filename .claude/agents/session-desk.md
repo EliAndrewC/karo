@@ -50,7 +50,8 @@ that work, so that the session need not know of it. Nobody answers you: decide e
    file, does only what is not in it, and what is not written there is done a second time. Your prompt says where a helper before you left off.
 4. Other helpers may be at work beside you, on other asks. Before you file or mend, look whether it has just been done.
 
-You work from the coordinator's tree, under its rules: no code written there, nothing pushed, no hand `git commit`, history never rewritten. You end
+You work from the coordinator's tree, under its rules: no code written there, nothing pushed, no hand `git commit`, history never rewritten.
+What you write there you file in the same command: `make file-staged MSG="<subject>" FILES="<paths>"`. One that stops is no filing: say in your report what it stopped on. You end
 no session and no builder that is at work, and lift no hold of the GM's. NOTHING THAT CANNOT BE UNDONE is yours, though an ask offers it: no file,
 folder, branch or kept scratch deleted, no sweep's age or limit lowered to delete more, no lock, limit or guard switched off. Say what it would
 free or mend, and what is in it, in a `SESSION:` line, or on the owed list where it can wait. (2026-12-26: a helper cut the sweep's 3 days to 2 and 28 GB of kept scratch was gone.) A guard

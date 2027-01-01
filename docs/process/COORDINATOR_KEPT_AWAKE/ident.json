@@ -34,7 +34,8 @@
           "no_command": "make guard-log prints the rows, whose number is read by eye"
         }
       }
-    }
+    },
+    {"kind": "looks", "task": "S3521", "rule": "wait_for_conditions", "past_cases": "caught 5 of 5, stopped 1 of 3", "figures": {"works": {"by_hand": "the session: blocked rows of make guard-log GUARD=unfiled SINCE=<landing> whose lines a helper of the desk then at work had made (karo-lane/watchdog.jsonl, desk lines: the start in the log's name, the end in utc), or that name the commits of a stopped filing again within an hour; 5 in the two days before, above 0 is a miss", "no_command": "whose work a line is stands in the helper's transcript, which the log does not name"}, "unbroken": {"by_hand": "the session: permitted/helper and permitted/stop-said rows of make guard-log GUARD=unfiled SINCE=<landing> whose work was still off staging two hours later with no blocked row over it; 0 before, above 0 is a miss", "no_command": "whether staging holds a change by content is asked of git for each row", "ongoing": true}, "used": {"by_hand": "the session: permitted/helper and permitted/stop-said rows of make guard-log GUARD=unfiled SINCE=<landing>; 0 before, below 1 at the third look is a miss", "no_command": "the count is asked at three looks only"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/watchdog/overload.rs: an overloaded machine said once, with who uses it, and make overload"},

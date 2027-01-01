@@ -25,7 +25,7 @@ fn blocked(w: &World) {
     w.hand_in(&[("rust/lib.rs", "fn theirs() {}\n")]);
 }
 
-// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept, COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_tool_s_commit_is_filed_alone_where_the_clone_s_other_commit_stops_the_filing() {
     let w = World::new("kept-alone", UNSET);
@@ -42,19 +42,26 @@ fn a_tool_s_commit_is_filed_alone_where_the_clone_s_other_commit_stops_the_filin
     assert_eq!(at_tip(&w, ROWS), "{}");
     assert_eq!(at_tip(&w, "rust/lib.rs"), "fn theirs() {}");
     assert!(every(&w.root).is_empty());
+    // the session's Stop is told the reason
+    let stop = karo_lane::unfiled::stopped(&w.root.join(".git")).unwrap();
+    assert!(stop.why.starts_with("STOPPED - "), "{}", stop.why);
 }
 
 // The clone checked out at `staging` before the commit was filed, the way the two rulings were lost: the next filing files it. One
 // filed already by another road is let go and nothing said.
-// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept, COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_tool_s_commit_the_clone_was_checked_out_off_is_filed_by_the_next_filing() {
     let w = World::new("kept-orphan", UNSET);
     by_tool(&w, ROWS, "{}\n");
     git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
+    // a filing that goes well ends the note of one that stopped
+    let own = w.root.join(".git");
+    karo_lane::unfiled::ended(&own, "a", Some("STOPPED"), 1.0);
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("filed alone"), "{}", said.stdout);
+    assert_eq!(karo_lane::unfiled::stopped(&own), None);
     assert_eq!(at_tip(&w, ROWS), "{}");
     assert!(every(&w.root).is_empty());
     // the same change on staging by another commit

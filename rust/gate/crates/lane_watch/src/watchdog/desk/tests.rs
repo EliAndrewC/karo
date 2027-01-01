@@ -324,6 +324,9 @@ fn a_helper_at_its_bound_hands_on_what_it_left_with_what_it_finished() {
     note(&prompt(1), "(1) filed");
     assert!(w.step(3.0 + 2.0 * BOUND_S, Vec::new()).is_empty());
     assert!(prompt(2).contains("GM NOW: it stands still\n(1) filed"));
+    // what the first made is the third's to file, for the session's Stop too
+    let since = karo_lane::unfiled::helper_since(at, &at.join("proc"), 4.0 + 2.0 * BOUND_S);
+    assert_eq!(since, Some(1.0));
     w.end(2, "(2) told.");
     assert!(w.step(4.0 + 2.0 * BOUND_S, Vec::new()).is_empty());
     let told = karo_lane::quiet_job::untold::taken(at);

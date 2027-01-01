@@ -275,6 +275,97 @@ fn a_hold_is_said_once_until_the_commits_change_or_the_gm_writes() {
     assert_eq!(next(), "");
 }
 
+// 2027-01-01T02:17Z to 02:29Z and 05:55Z: helpers of the desk at work in the tree had the session held four times over what they were filing. It
+// is told once, at its next call; what stood there before the helper began is held, and what the helper leaves at its end.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn what_a_helper_at_work_makes_passes_till_its_end_and_is_told_once() {
+    let d = world("helper");
+    let common = karo_text::layout::common_dir(&d).unwrap();
+    let old = "specs/open/standalone-tasks/S7.md";
+    write(&d, old, "x\n");
+    let long_ago = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1000);
+    let f = std::fs::File::open(d.join(old)).unwrap();
+    f.set_modified(long_ago).unwrap();
+    let agent = karo_lane_facts::agent::desk::DESK;
+    let proc = d.join("proc");
+    std::fs::create_dir_all(proc.join("7")).unwrap();
+    std::fs::write(proc.join("7/stat"), "7 (claude) S 1").unwrap();
+    let env = format!("{}={agent}\0", karo_lane_facts::agent::ENV);
+    std::fs::write(proc.join("7/environ"), env).unwrap();
+    karo_text::env::set(karo_os::session::PROC_ENV, proc.display().to_string());
+    let desk = karo_text::names::lane_dir(&common).join("desk");
+    std::fs::create_dir_all(&desk).unwrap();
+    let began = karo_os::iso::now() - 5.0;
+    let run = json!({"pid": 7, "agent": agent, "t": began, "asks": "a"});
+    std::fs::write(desk.join("1.run"), run.to_string()).unwrap();
+    // a commit, a removal and a new file of the helper's
+    commit(&d, "- [ ] T02 two\n", "the helper's");
+    std::fs::remove_dir_all(d.join("specs/open/features")).unwrap();
+    write(&d, "docs/process/reviewer-notes/part-9.md", "x\n");
+    let got = idle(&d);
+    assert!(got.contains(old), "{got}");
+    assert!(!got.contains("the helper's") && !got.contains("features"));
+    assert!(!got.contains("part-9"), "{got}");
+    std::fs::remove_file(d.join(old)).unwrap();
+    assert_eq!(idle(&d), "");
+    let told = || karo_lane::quiet_job::untold::taken(&common).join("\n");
+    let said = told();
+    assert!(said.contains("the helper's") && said.contains("part-9"));
+    assert_eq!((idle(&d), told()), (String::new(), String::new()));
+    // what the session makes itself after that is told too
+    write(&d, "docs/process/reviewer-notes/part-8.md", "x\n");
+    assert_eq!(idle(&d), "");
+    assert!(told().contains("part-8"));
+    std::fs::remove_dir_all(&proc).unwrap();
+    assert!(idle(&d).contains("the helper's"));
+}
+
+// 2027-01-01T05:25Z and 05:31Z: the same two commits were named twice, the filing between them having stopped. The hold gives its reason, once in the
+// hour, and work it did not try is held still.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_filing_that_stopped_is_said_once_with_its_reason() {
+    let d = world("stopped");
+    let own = PathBuf::from(git_stdout(&d, &["rev-parse", "--absolute-git-dir"]));
+    let stops = |why: Option<&str>, at: f64| {
+        let head = git_stdout(&d, &["rev-parse", "HEAD"]);
+        karo_lane::unfiled::ended(&own, &head, why, at);
+    };
+    commit(&d, "- [ ] T02 two\n", "a withdrawal");
+    stops(Some("file-staged: STOPPED - a conflict"), 1.0);
+    let got = idle(&d);
+    assert!(got.contains("a withdrawal"), "{got}");
+    assert!(got.contains("The last filing stopped: STOPPED - a conflict"));
+    assert!(!got.contains("Run it now"), "{got}");
+    // another commit, its filing stopped too: nothing new to tell
+    commit(&d, "- [ ] T02 two\n- [ ] T03 three\n", "a later one");
+    stops(Some("file-staged: STOPPED - a conflict, and one more"), 2.0);
+    assert_eq!(idle(&d), "");
+    // one that no filing tried
+    commit(&d, "- [ ] T03 three\n- [ ] T04 four\n", "untried");
+    let got = idle(&d);
+    assert!(got.contains("untried") && got.contains("a conflict, and one more"));
+    assert!(!got.contains("Run it now"), "{got}");
+    assert!(!got.contains("a later one"), "{got}");
+    // an hour on
+    let fields = [(super::STOP, "1 5".to_owned())];
+    crate::guards::escalation_hooks::write_fields(&d, &fields);
+    assert!(idle(&d).contains("a withdrawal"));
+    // one refused before it committed: its reason over the file
+    write(&d, "docs/process/reviewer-notes/part-9.md", "x\n");
+    git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
+    stops(None, 0.0);
+    stops(Some("file-staged: refused - nothing done: a row"), 3.0);
+    let got = idle(&d);
+    assert!(got.contains("part-9") && got.contains("stopped: refused"));
+    commit(&d, "- [ ] T05 five\n", "a withdrawal");
+    // a filing that went well leaves no reason
+    stops(None, 4.0);
+    let got = idle(&d);
+    assert!(got.contains("a withdrawal") && got.contains("Run it now"));
+}
+
 // Only the coordinator's tree.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]

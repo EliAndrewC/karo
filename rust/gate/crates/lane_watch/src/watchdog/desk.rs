@@ -49,8 +49,7 @@ pub const GM: &str = "GM:";
 pub const GM_NOW: &str = "GM NOW:";
 pub const SESSION: &str = "SESSION:";
 // How long a helper may take before it is ended and a next one started on what it left.
-// PROCESS: GUESS
-pub const BOUND_S: f64 = 1800.0;
+pub use karo_lane::unfiled::HELPER_S as BOUND_S;
 // How many helpers, one after another, an ask has before it wakes the session. The four that came back on 2027-01-01 had spent 23 to 29 of
 // their minutes waiting for commands, with points finished; a third that does not end it either is a matter for the session.
 // PROCESS: GUESS
@@ -218,7 +217,7 @@ fn ended(common: &Path, now: f64, r: &Value, over: bool) -> Result<(), String> {
     let mut lines = Vec::new();
     if handed {
         let agent = r["agent"].as_str().unwrap_or(AGENT);
-        let next = json!({"agent": agent, "asks": asks, "done": done, "turn": turn + 1});
+        let next = json!({"agent": agent, "asks": asks, "done": done, "turn": turn + 1, "since": r["since"]});
         put(common, now, NEXT, &next.to_string())?;
     } else if silent {
         lines.push(unanswered(asks, done, &format!("{why}; its output {log}")));
@@ -380,6 +379,8 @@ fn hand(d: &Desk, now: f64, full: bool, mut r: Value) -> Result<bool, String> {
         Ok((s, notes)) => {
             r["pid"] = json!(s.pid);
             r["t"] = json!(now);
+            // when the first helper on these asks began: what it made is theirs still (`karo_lane::unfiled`)
+            r["since"] = json!(r["since"].as_f64().unwrap_or(now));
             r["log"] = json!(s.log.to_string_lossy());
             r[NOTES] = json!(notes.to_string_lossy());
             put(d.common, now, RUN, &r.to_string())?;

@@ -10,13 +10,18 @@
 // too where uncommitted files stop its checkout (`karo_paths::behind`), naming them and the `make file-staged FILES=` that files them.
 // SAID ONCE ([`said_already`]): the hold over the same lines is not said again in the session until the GM writes. A session that can
 // run neither the filing nor `make stop-pass`, as at the usage cap, was told the same 21 times in 3 minutes (2026-12-30).
+// A FILING THAT STOPPED ([`unfiled::stopped`]): the hold over its commits gives its reason, and for [`STOP_S`] no later Stop names them
+// again, whatever else changes: the same filing would stop the same way (2027-01-01, twice in 6 minutes). Other work is held as ever, the
+// reason with it, since it goes by that same filing.
 // WHAT PASSES:
 // - a commit a filing HELD BACK, whose directory owes its FAITHFUL or its closing: the filing keeps the tree's place in [`KEPT`]
 //   (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
 // - a FILING RUNNING: a background shell of one of [`FILERS`], or of a script that makes one; a detached make of one, or the gate's own program at one,
 //   standing in the tree; or another process holding the tree's commit lock ([`LOCK`]);
 // - what a running AGENT THAT COMMITS THERE ([`AGENTS`]) writes, its own to file at its end ([`Agent::owns`]): its feature's
-//   directory, the records and saved measurements, or a verdict-apply's decision directories - never the coordinator's own work beside it.
+//   directory, the records and saved measurements, or a verdict-apply's decision directories - never the coordinator's own work beside it;
+// - what was made since a HELPER OF THE DESK now at work began ([`unfiled::helper_since`]), which files as it goes: 30 minutes at most, and held
+//   at the first Stop after its end. The session is told of it at its next call, and again as more is made, since work of its own may stand among it.
 // The coordinator's tree is the layout's, judged wherever in the repository the session stands as its turn ends (a `cd` switches
 // nothing off), in the develop branch layout and while filings go to `staging`.
 
@@ -32,6 +37,8 @@ use karo_base::make;
 use karo_base::state::field;
 use karo_check_rounds::checks::git_stdout;
 use karo_hooks::protocol::Event;
+use karo_lane::quiet_job::untold;
+use karo_lane::unfiled;
 use karo_lane_facts::builder_brief::live::prompt;
 use karo_os::log;
 use karo_os::session::Session;
@@ -44,6 +51,13 @@ use karo_text::layout::{Layout, Shape};
 
 // The escalation state's field of the hold last said ([`said_already`]).
 const SAID: &str = "unfiled_said";
+// The state's fields of the helpers' work the session was last told of, by its lines, and of the stopped filing last said, by its start and
+// when it was said.
+const HELPER: &str = "unfiled_helper";
+const STOP: &str = "unfiled_stop";
+// How long a stopped filing said once is not said again: whoever has it has had its time by then, and the hold stands as for any work.
+// PROCESS: GUESS
+const STOP_S: f64 = 3600.0;
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];
 // The agents that edit and commit in the coordinator's tree, each filing at its end.
@@ -116,9 +130,29 @@ fn locked(tree: &Path) -> bool {
     matches!(taken, Ok(None))
 }
 
+// An unfiled commit or file: its line, when it was made, and the commit's id, "" for a file.
+struct Open {
+    line: String,
+    at: f64,
+    sha: String,
+}
+
+// The changed file `path` of `tree`, made when it was last written; a removed one when the nearest folder left above it was.
+fn of_file(tree: &Path, path: &str) -> Open {
+    let at = tree.join(path);
+    let there = at.ancestors().find_map(|p| p.symlink_metadata().ok());
+    let wrote = there.and_then(|m| m.modified().ok());
+    let since = wrote.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+    Open {
+        line: format!("  {path}"),
+        at: since.map_or(0.0, |d| d.as_secs_f64()),
+        sha: String::new(),
+    }
+}
+
 // The commits of `tree`'s HEAD whose change `staging` lacks, newest first, those [`KEPT`] holds left out, and those whose every
 // path one of `agents` owns.
-fn commits(tree: &Path, agents: &[Agent]) -> Vec<String> {
+fn commits(tree: &Path, agents: &[Agent]) -> Vec<Open> {
     let kept = git_stdout(tree, &["rev-parse", "--verify", "-q", KEPT]);
     let but = format!("^{kept}");
     let mut args = vec![
@@ -127,7 +161,7 @@ fn commits(tree: &Path, agents: &[Agent]) -> Vec<String> {
         "--cherry-pick",
         "--right-only",
         "--name-only",
-        "--format=%x00%h %s",
+        "--format=%x00%ct %h %s",
         karo_project::text("refs/heads/{branches.staging}...HEAD"),
     ];
     if !kept.is_empty() {
@@ -136,12 +170,17 @@ fn commits(tree: &Path, agents: &[Agent]) -> Vec<String> {
     let out = git_stdout(tree, &args);
     out.split('\0')
         .filter_map(|one| one.split_once('\n'))
-        .filter(|(subject, paths)| {
+        .filter_map(|(head, paths)| {
+            let (at, subject) = head.split_once(' ')?;
             let mut each = paths.lines().filter(|p| !p.is_empty());
             let sha = subject.split_whitespace().next().unwrap_or_default();
-            !each.all(|p| owned(agents, p)) && !held::held(tree, sha)
+            let open = !each.all(|p| owned(agents, p)) && !held::held(tree, sha);
+            open.then(|| Open {
+                line: format!("  {}", short(subject)),
+                at: at.parse().unwrap_or_default(),
+                sha: sha.to_owned(),
+            })
         })
-        .map(|(subject, _)| format!("  {}", short(subject)))
         .collect()
 }
 
@@ -159,7 +198,7 @@ fn edits(tree: &Path, agents: &[Agent]) -> Vec<String> {
     let out = git_stdout(tree, &args);
     out.lines()
         .filter(|p| coordinator::kept_path(p) && !owned(agents, p))
-        .map(|p| format!("  {p}"))
+        .map(str::to_owned)
         .collect()
 }
 
@@ -215,6 +254,37 @@ fn said_already(line: &str, event: &Event, clone: &Path) -> bool {
     said
 }
 
+// Has the session told that `theirs` is left to the helper at work, once for the same lines: what it makes itself after the first saying is
+// told too.
+fn left_to_helper(theirs: &[String], clone: &Path, common: &Path) {
+    let key = sha1::hex(theirs.join("\n").as_bytes());
+    if theirs.is_empty() || get(&read_state(clone), HELPER) == key {
+        return;
+    }
+    write_fields(clone, &[(HELPER, key)]);
+    let shown = listed::capped_kept(theirs, "  ", common);
+    untold::tell(common, "unfiled", &format!("left to a helper of the desk at work in the coordinator's tree, which files what it makes:\n{shown}\nOnly where one of these is your own: file it now. What is left at the helper's end holds your Stop"));
+}
+
+// Of `open`, the commits that the stopped filing `stop` was to file, each's id; none where there was none.
+fn tried(tree: &Path, open: &[Open], stop: Option<&unfiled::Stopped>) -> Vec<String> {
+    let Some(stop) = stop.filter(|_| open.iter().any(|o| !o.sha.is_empty())) else {
+        return Vec::new();
+    };
+    let staging = karo_project::text("^refs/heads/{branches.staging}");
+    let all = git_stdout(tree, &["log", "--format=%h", staging, &stop.head]);
+    let has = |o: &&Open| all.lines().any(|sha| sha == o.sha);
+    open.iter().filter(has).map(|o| o.sha.clone()).collect()
+}
+
+// Whether the stopped filing `stop` was said within [`STOP_S`] of `now`.
+fn stop_said(stop: &unfiled::Stopped, clone: &Path, now: f64) -> bool {
+    let said = get(&read_state(clone), STOP);
+    let at = said.strip_prefix(&format!("{} ", stop.since));
+    at.and_then(|t| t.parse::<f64>().ok())
+        .is_some_and(|t| now - t < STOP_S)
+}
+
 // The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed and under-way rules).
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub(crate) fn rule(
@@ -246,8 +316,37 @@ pub(crate) fn rule(
     let transcript = field(input, "transcript_path");
     let each = tasks.iter().filter_map(|t| Agent::of(t, transcript));
     let agents: Vec<Agent> = each.collect();
+    let now = karo_os::iso::now();
+    let helper = unfiled::helper_since(layout.common(), &proc, now);
+    let mut theirs: Vec<String> = Vec::new();
+    let mut ours = |o: &Open| {
+        let left = helper.is_some_and(|t| o.at >= t);
+        theirs.extend(left.then(|| o.line.clone()));
+        !left
+    };
     let mut open = commits(&tree, &agents);
-    let (edits, new) = (edits(&tree, &agents), new_files(&tree, &agents));
+    open.retain(&mut ours);
+    let (mut edits, mut new) = (edits(&tree, &agents), new_files(&tree, &agents));
+    for files in [&mut edits, &mut new] {
+        files.retain(|p| ours(&of_file(&tree, p)));
+    }
+    left_to_helper(&theirs, clone, layout.common());
+    let passed =
+        |lines: &str, by: &str| log::fire("unfiled", "permitted", lines, by, input, session);
+    if !theirs.is_empty() {
+        passed(&theirs.join(";"), "helper");
+    }
+    let own = git_stdout(&tree, &["rev-parse", "--absolute-git-dir"]);
+    let stop = unfiled::stopped(Path::new(&own));
+    let tried = tried(&tree, &open, stop.as_ref());
+    let said = stop.as_ref().is_some_and(|s| stop_said(s, clone, now));
+    if said {
+        open.retain(|o| !tried.contains(&o.sha));
+        if !tried.is_empty() {
+            passed(&tried.join(";"), "stop-said");
+        }
+    }
+    let mut open: Vec<String> = open.into_iter().map(|o| o.line).collect();
     let mut command = if edits.is_empty() && new.is_empty() {
         "make file-staged COMMITTED=1".to_owned()
     } else {
@@ -259,9 +358,8 @@ pub(crate) fn rule(
         };
         format!("{make} (it commits the files listed, then files every commit)")
     };
-    open.extend(edits);
-    open.extend(new.iter().map(|p| format!("  {p}")));
-    if open.is_empty() {
+    open.extend(edits.iter().chain(&new).map(|p| format!("  {p}")));
+    if open.is_empty() && theirs.is_empty() && !(said && !tried.is_empty()) {
         if let Some((line, moves)) = left_behind(&tree, &agents) {
             open.push(line);
             command = moves;
@@ -281,18 +379,21 @@ pub(crate) fn rule(
         return None;
     }
     if said_already(&hit.line, event, clone) {
-        log::fire(
-            "unfiled",
-            "permitted",
-            &hit.line,
-            "said-once",
-            input,
-            session,
-        );
+        passed(&hit.line, "said-once");
         return None;
     }
     log::fire("unfiled", "blocked", &hit.line, "unfiled", input, session);
-    Some(format!("FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work of yours to file:\n{shown}\nRun it now, without waiting for any check or gate: {command}\nMust it stay? make stop-pass RULE=unfiled WHY=\"<2+ words, under 100 characters>\", nothing of it in the message."))
+    // whatever is left to file goes by the filing that stopped, so its reason is given at every hold till one goes well
+    let run = match stop {
+        Some(stop) => {
+            if !said {
+                write_fields(clone, &[(STOP, format!("{} {now}", stop.since))]);
+            }
+            format!("The last filing stopped: {}\nAny filing here stops so again until that is mended. Where an owed item or a helper has the mend (make owed), leave it; else mend it, then: {command}", stop.why)
+        }
+        None => format!("Run it now, without waiting for any check or gate: {command}"),
+    };
+    Some(format!("FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work of yours to file:\n{shown}\n{run}\nMust it stay? make stop-pass RULE=unfiled WHY=\"<2+ words, under 100 characters>\", nothing of it in the message."))
 }
 
 mod held;

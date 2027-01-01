@@ -224,8 +224,14 @@ pub fn laid(common: &Path, asks: &str) {
 
 // Has the session told `words` of the job `id`, in place of what it was still to be told of it.
 pub fn say(common: &Path, id: &str, words: &str) {
-    let text = format!("quiet job {id}: {words}");
-    let _ = karo_os::file_swap::put(&at(common, id, SAY), text.as_bytes());
+    tell(common, id, &format!("quiet job {id}: {words}"));
+}
+
+// Has the session told `text` at its next call, under the name `id`, in place of what stood there.
+pub fn tell(common: &Path, id: &str, text: &str) {
+    let to = at(common, id, SAY);
+    let _ = std::fs::create_dir_all(to.with_file_name(""));
+    let _ = karo_os::file_swap::put(&to, text.as_bytes());
 }
 
 // No helper answered `asks`, which wake the session as they stand: it is not told of a helper that has them.

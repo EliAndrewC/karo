@@ -536,6 +536,9 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
     let before = w.rev(*STAGING);
     let said = file(&w.root, "file it", &[], None);
     assert_eq!(said.code, 2, "{}", said.stdout);
+    // refused before its commit, and the session's Stop is told the reason all the same
+    let stop = karo_lane::unfiled::stopped(&w.root.join(".git")).unwrap();
+    assert!(stop.why.contains("2 staged path(s) stand uncommitted"));
     assert!(
         said.stderr
             .contains("unfinished work in the clone: 2 staged path(s) stand uncommitted"),

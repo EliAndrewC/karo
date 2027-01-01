@@ -507,10 +507,23 @@ pub fn file_from_home(
     files: &[String],
     between: Option<&dyn Fn()>,
 ) -> Reply {
-    match run(tree, home, (msg, files), between) {
-        Ok(reply) => reply,
-        Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
+    noted(tree, run(tree, home, (msg, files), between))
+}
+
+// The reply of a filing that `came` to this, kept beside the tree's commits where it filed nothing, whatever refused it: the coordinating
+// session's Stop would else ask for the same filing again and give no reason.
+// PROCESS: COORDINATOR_KEPT_AWAKE.wait_for_conditions
+fn noted(tree: &Path, came: Result<Reply, String>) -> Reply {
+    let reply = came.unwrap_or_else(|why| said(String::new(), format!("file-staged: {why}\n"), 1));
+    let ask = |args: &[&str]| must(tree, args).unwrap_or_default();
+    let own = ask(&["rev-parse", "--absolute-git-dir"]);
+    let why = (reply.code != 0).then_some(reply.stderr.as_str());
+    let head = ask(&["rev-parse", "HEAD"]);
+    // a folder that is no git tree has nowhere to keep it
+    if !own.is_empty() {
+        karo_lane::unfiled::ended(Path::new(&own), &head, why, karo_os::iso::now());
     }
+    reply
 }
 
 // [`file_from_home`] with no home, so no transcript is read: the tests' door.
@@ -586,10 +599,7 @@ fn run(
 // and named, since a plain filing would sweep the session's edits into the tool's filing.
 #[must_use]
 pub fn file_committed(tree: &Path, between: Option<&dyn Fn()>) -> Reply {
-    match committed_only(tree, between) {
-        Ok(reply) => reply,
-        Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
-    }
+    noted(tree, committed_only(tree, between))
 }
 
 fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, String> {

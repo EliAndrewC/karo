@@ -104,3 +104,15 @@
 - **Rejected**: a longer bound: a helper that hangs would be found later, and the points done would still be lost at its end.
 - **Rejected**: the points cut out of the ask by the program: an ask is free text, and a point cut wrongly is lost. The next helper has all of it, and what is done.
 - **Reopens**: an ask that wakes the session after three helpers, or one handed on that ended nowhere.
+
+## A desk helper's work and a stopped filing are told once, not held again (2027-01-01, S3521, `wait_for_conditions`)
+
+- **Weighed**: a further attempt after S3125, not enough because a case was left: it says the same lines once, and a helper's lines change as it works.
+  By `make guard-log GUARD=unfiled`, 8 holds since S3125: 4 over what helpers then at work had made, 2 over commits whose filing had stopped, 2 over work
+  truly left. **The cause**: a helper of the desk is a process in no list the hold read, and a stopped filing left no trace in the tree.
+- **Taken**: `wait_for_conditions` as it now reads: what was made since a helper at work began waits for its end, told at the next call, once for the same work; a stopped
+  filing leaves its words in the tree's git directory, and each hold gives them, the commits it tried named once an hour.
+- **Rejected**: nothing said of a helper's work: a commit of the session's own, made meanwhile, would go unseen for up to 30 minutes.
+- **Rejected**: a helper's hand `git commit` refused without its filing: the two among these cases were a `spec-cycle`'s and a `spec-amend`'s, which file at their end.
+- **Rejected**: a hold at each new commit whose filing stopped too: S3494 mends the stop, and another hold tells nothing new.
+- **Reopens**: work of the session's own, or of a helper that ended, off `staging` for two hours with no hold over it.

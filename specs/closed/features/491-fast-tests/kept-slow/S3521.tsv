@@ -1,0 +1,6 @@
+# S3521: this task's tests kept at 10 ms or more. Milliseconds: make builder-checks, 2027-01-01, the last two at load 40 to 50
+test	crate	status	ms	why
+guards::escalation_hooks::promise::unfiled::tests::a_filing_that_stopped_is_said_once_with_its_reason	rust/guard/questions	kept	20	whole Stops judged over a repository on disk, whose commits git itself must tell from staging's (S3521)
+guards::escalation_hooks::promise::unfiled::tests::what_a_helper_at_work_makes_passes_till_its_end_and_is_told_once	rust/guard/questions	kept	20	whole Stops judged over a repository on disk, whose commits git itself must tell from staging's (S3521)
+file_staged::tests::kept_commits::a_tool_s_commit_the_clone_was_checked_out_off_is_filed_by_the_next_filing	rust/gate/crates/land_filing	kept	44	a real filing over a repository on disk, stopped or carried by git itself; one assertion on its note added (S3521)
+file_staged::tests::kept_commits::a_tool_s_commit_is_filed_alone_where_the_clone_s_other_commit_stops_the_filing	rust/gate/crates/land_filing	kept	44	a real filing over a repository on disk, stopped or carried by git itself; one assertion on its note added (S3521)
