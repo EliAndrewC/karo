@@ -654,7 +654,10 @@ fn a_filing_s_own_ask_leaves_the_ledger_to_its_roll_over_and_nothing_else() {
     assert!(asked(&[]).stderr.contains("2026-12.md is 47,097 bytes"));
     assert_eq!(asked(&["--filing"]).stderr, "");
     put(&dir, "docs/a.md", &bytes(CAP + 1));
+    let _ = karo_base::untracked::scans();
     let said = asked(&["--filing"]).stderr;
+    // the bar and what the builder's steps are told read one scan
+    assert_eq!(karo_base::untracked::scans(), 1);
     assert!(said.contains("docs/a.md") && !said.contains("2026-12.md"));
 }
 

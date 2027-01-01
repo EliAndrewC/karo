@@ -107,3 +107,12 @@
 - **Rejected**: one round: a dropped snapshot of the tier then passes.
 - **Measurements**: `measurements/2027-01-01/f538-t25-lane-watch/results.md`.
 - **Reopens**: more than one test of the crate over 100 ms by `make test-times`, or a line `needed` drops too early that a third round would have shown.
+
+## A path missing from a commit that is seen to stand is kept, and two checks of a filing share one scan (2027-01-01, S3495, `cheaper_form_sought`)
+
+- **Weighed**: a further attempt after S3450, not enough because a case was left: it counted 2,317 repeats and named 489 that could go. **The cause**: `git cat-file --batch` says the same of a path that a commit lacks and of a commit not there yet, so no such answer was kept; and two readers of one tree each looked for its new files.
+- **Taken**: the commit's own file under `objects/` is looked for before git is asked and after, and the answer is kept where it stood both times (226 repeats in the S3450 trace). `md_size::cli`, and the line bar with the audit register at a filing (`stopping`), each ask inside one `untracked::held`, since they only read. lane_flow's 222 tests, unchanged, start git 32,456 times in one run, where two runs before gave 32,682 and 32,705 (the gate's log).
+- **Rejected**: the hand-in's two askings of `git status` in `committed.rs`, `unmarked` and `written`: the plan's roll-over, the ledger's rows and the makefile's page are written between them, so the second is what stages them.
+- **Rejected**: looking for the commit in a pack too: an index of a pack to read, for commits that are seldom new.
+- **Measurements**: `measurements/2027-01-01/s3450-repeated-answers/results.md`.
+- **Reopens**: a path said to be missing that a commit holds; or a check inside one of the two holds that comes to write a file.

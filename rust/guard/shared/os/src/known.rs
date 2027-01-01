@@ -10,6 +10,7 @@
 //   index's end, read at every ask ([`staged`], S3450).
 //
 // A path that a commit lacks is such an answer too. Git says it in the asker's words, so it is given to the same words alone ([`keep`]).
+// Where git's words are the same for a commit that is not there yet, the commit's own file must have stood before git was asked ([`UNSEEN`]).
 //
 // Whatever is not plainly one of these, or not plainly settled by the files, is left to git and its words: another option, a name that could
 // be read two ways, a repository told by the environment, refs kept in another form.
@@ -211,6 +212,13 @@ impl Refs {
         found.map(Some)
     }
 
+    // Whether the object `id` lies in a file of its own, as one written of late does. One in a pack is not looked for.
+    fn has_file(&self, id: &str) -> bool {
+        let (folder, file) = id.split_at(2);
+        let at = self.common.join("objects").join(folder).join(file);
+        at.is_file()
+    }
+
     // The id the whole ref `name` stands at, through the names it passes; an error for what the files do not settle.
     fn stands(&self, name: &str) -> Result<Option<String>, ()> {
         let mut name = name.to_owned();
@@ -392,15 +400,26 @@ fn index_sum(cmd: &Command, refs: &Refs) -> Option<String> {
     (sum != [0; 20]).then(|| format!("{sum:?}"))
 }
 
+// What ends the line of an object asked for by an id of which no file was seen: git may call it missing and have it a moment later.
+const UNSEEN: char = '\0';
+
 // The question `git cat-file --batch`, as `cmd`, is asked for the objects `names`, a line each, where each is named by an id or a ref put as one.
 pub(crate) fn of_objects(cmd: &Command, names: &str) -> Option<Question> {
     let (dir, mut words) = asked(cmd).map(|(d, w)| (d, w.join(" ")))?;
     let mut refs = None;
     for name in names.lines() {
+        let by_id = name.get(..40).is_some_and(whole_id);
         let name = pinned(&mut refs, &dir, name);
-        name.get(..40).filter(|id| whole_id(id))?;
+        let id = name.get(..40).filter(|id| whole_id(id))?;
         words.push('\n');
         words.push_str(&name);
+        // a ref's commit stands always
+        if by_id {
+            let refs = refs.get_or_insert_with(|| Refs::of(&dir)).as_ref();
+            if !refs.is_some_and(|r| r.has_file(id)) {
+                words.push(UNSEEN);
+            }
+        }
     }
     (!told_elsewhere(cmd)).then(|| (dir, vec![words]))
 }
@@ -528,9 +547,16 @@ pub(crate) fn keep(asked: Question, wording: &str, answer: &Output) {
     let out = String::from_utf8_lossy(&answer.stdout);
     let missing: Vec<&str> = out.lines().filter(|l| l.ends_with(" missing")).collect();
     let batch = asked.1.len() == 1 && !missing.is_empty();
-    // `--batch` says the same of a path that is not there and of a commit that is not, which may come: a ref's stands, an id's may not. So may one
-    // that `--ignore-missing` passed over
-    let to_come = batch && missing.iter().any(|l| l.get(..40).is_some_and(whole_id));
+    // `--batch` says the same of a path that is not there and of a commit that is not, which may come. So may one that `--ignore-missing`
+    // passed over
+    let unseen: Vec<&str> = asked.1[0]
+        .lines()
+        .filter_map(|l| l.strip_suffix(UNSEEN))
+        .collect();
+    let to_come = batch
+        && missing
+            .iter()
+            .any(|l| unseen.iter().any(|u| l.strip_suffix(" missing") == Some(u)));
     let passed = asked.1.iter().any(|w| w == "--ignore-missing")
         && asked
             .1

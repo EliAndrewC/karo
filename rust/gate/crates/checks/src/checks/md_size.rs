@@ -325,7 +325,14 @@ fn report(root: &Path) -> Outcome {
 // touched or not (`make static`).
 // `--filing` leaves out the review ledger's parts: a filing asks before its one writer rolls them over, and a tree that merged `staging`
 // in more than once holds several sides' rows in one part, past even [`MERGED`].
+// What the builder's steps are told of the same change reads the new files too: the tree is scanned once for both.
+// PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
+    karo_base::untracked::held(|| asked(args, root))
+}
+
+// [`cli`], in a hold of the tree's scan.
+fn asked(args: &[String], root: &Path) -> Outcome {
     let mut base = None;
     let mut all = false;
     let mut filing = false;

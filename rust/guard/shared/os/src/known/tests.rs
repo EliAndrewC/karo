@@ -177,7 +177,7 @@ fn a_question_of_a_ref_is_kept_as_of_its_commit() {
     );
     let batch = git(&main, "cat-file --batch");
     let named = |names: &str| of_objects(&batch, names).map(|(_, words)| words.join(" "));
-    let want = at("cat-file --batch\nONE:a\nTWO");
+    let want = at("cat-file --batch\nONE:a\nTWO\0");
     assert_eq!(named(&format!("refs/heads/main:a\n{TWO}\n")), want);
     assert_eq!(named("main:a\n"), at("cat-file --batch\nONE:a"));
     assert_eq!(named("none:a\n"), None);
@@ -376,6 +376,17 @@ fn a_path_a_commit_lacks_is_kept_for_the_same_words_alone() {
     };
     assert_eq!(batch("main:a", "HEAD:a"), (true, false));
     assert_eq!(batch(TWO, TWO), (false, false));
+    // a commit named by its id: kept once its own file lies there, which was not so when git was asked before
+    let (by_id, at) = (
+        format!("{TWO}:a"),
+        main.join(".git/objects").join(&TWO[..2]).join(&TWO[2..]),
+    );
+    assert_eq!(batch(&by_id, "main:a"), (false, false));
+    let asked = || of_objects(&git(&main, "cat-file --batch"), &by_id).unwrap();
+    let before = asked();
+    write(&at, "");
+    assert_ne!(asked(), before);
+    assert_eq!(batch(&by_id, "main:a"), (true, false));
     let words = format!("log --no-walk --ignore-missing --format=%H {ONE} {TWO}");
     let log = question(&git(Path::new("/r"), &words)).unwrap();
     keep(

@@ -26,6 +26,14 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
@@ -223,6 +231,8 @@
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
     "rust/gate/crates/checks/src/checks/documents/own_program.rs",
+    "rust/gate/crates/checks/src/checks/md_size.rs",
+    "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
     "rust/gate/crates/lane/src/asks/tests.rs",
     "rust/gate/crates/lane/src/quiet_job.rs",
@@ -351,6 +361,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S3450"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S3495"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -811,6 +825,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S3450"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S3495"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -3505,6 +3523,14 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/own_program.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",

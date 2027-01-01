@@ -115,3 +115,39 @@ fn what_is_kept_is_what_git_answers_as_the_repository_moves() {
     done("rm -q -f a");
     same();
 }
+
+// Would catch: a path called missing for good because what was to hold it had not come yet.
+// Asserts TESTS_DECIDE_ON_VALUES.cheaper_form_sought.
+#[test]
+fn a_path_asked_for_before_its_tree_came_is_found_after() {
+    let t = TempDir::new("known-came");
+    let top = t.path().canonicalize().unwrap();
+    let (here, other) = (top.join("here"), top.join("other"));
+    let tree = |dir: &Path| {
+        let said = git(dir, "write-tree").output().unwrap();
+        String::from_utf8(said.stdout).unwrap().trim().to_owned()
+    };
+    let laid = |dir: &Path| {
+        std::fs::create_dir_all(dir).unwrap();
+        std::fs::write(dir.join("a"), "one").unwrap();
+        for words in ["init -q --template=", "add a"] {
+            assert!(git(dir, words).status().unwrap().success(), "{words}");
+        }
+    };
+    laid(&here);
+    laid(&other);
+    let id = tree(&other);
+    let ask = |path: &str| {
+        let said = crate::objects::batch(&here, format!("{id}:{path}\n")).unwrap();
+        String::from_utf8(said).unwrap()
+    };
+    assert_eq!(ask("a"), format!("{id}:a missing\n"));
+    assert_eq!(tree(&here), id);
+    assert!(ask("a").ends_with(" blob 3\none\n"));
+    crate::spawn::SPAWNED.set(0);
+    assert_eq!(
+        [ask("b"), ask("b")],
+        [(); 2].map(|()| format!("{id}:b missing\n"))
+    );
+    assert_eq!(crate::spawn::SPAWNED.get(), 1);
+}

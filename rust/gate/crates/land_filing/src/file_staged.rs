@@ -316,11 +316,20 @@ fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Result<String, Stop>, St
     if !taken.is_empty() {
         return Ok(Err(Stop::Taken(taken)));
     }
-    let over = scale::over_bar(tree, tip, to)?;
+    // both only read the tree, so its new files are looked for once
+    // PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought
+    let (over, said) = karo_base::untracked::held(|| {
+        let over = scale::over_bar(tree, tip, to)?;
+        let said = if over.is_empty() {
+            register::asked(tree, tip, to)?
+        } else {
+            register::Said::default()
+        };
+        Ok::<_, String>((over, said))
+    })?;
     if !over.is_empty() {
         return Ok(Err(Stop::Scale(over)));
     }
-    let said = register::asked(tree, tip, to)?;
     if !said.refused.is_empty() {
         return Ok(Err(Stop::Register(said.refused)));
     }

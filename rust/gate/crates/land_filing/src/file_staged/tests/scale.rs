@@ -39,6 +39,11 @@ fn a_filing_that_leaves_a_source_file_past_the_line_bar_is_refused_and_one_at_th
     let said = w.filed_answered("split", &[TOOL]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_ne!(w.rev(*STAGING), tip);
+    // the line bar and the audit register look for the tree's new files once between them
+    let _ = karo_base::untracked::scans();
+    let stops = super::super::stopping(&w.root, &tip, &w.rev(*STAGING)).unwrap();
+    assert!(stops.is_ok());
+    assert_eq!(karo_base::untracked::scans(), 1);
 }
 
 // Two sides that each grow a file within the bar and pass it only together: the merged file is judged, not the clone's.
