@@ -139,7 +139,9 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
     let briefed = |m: &Value, name: &str| {
         let common = super::super::common_of(clone);
         let read = || {
-            last_briefs(&karo_lane::lane_log::kept::pool_lines(
+            let log = common.join(karo_text::names::POOL_LOG);
+            last_briefs(&karo_lane::lane_log::kept::rows_kept(
+                &log,
                 &common,
                 &["\"brief\""],
             ))

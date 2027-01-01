@@ -89,6 +89,7 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
 
 // Catches a rev whose own read git fails (a commit of its history missing) taken for one that holds every commit asked, which would meet
 // a wait that nothing met: it holds none, as `--is-ancestor` failing says, and the other revs are answered still. So with the first read.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_read_git_fails_holds_no_commit() {
     let told = |failing: &'static str| {
@@ -105,7 +106,7 @@ fn a_read_git_fails_holds_no_commit() {
         ("broken", vec!["aa1", "bb2"]),
         ("whole", vec!["aa1", "bb2"]),
     ];
-    let held = |failing| held_as_told(&told(failing), &asks);
+    let held = |failing| held_as_told(&told(failing), &asks).0;
     assert_eq!(held("no-rev"), vec![set(&["aa1"]), set(&["aa1"])]);
     assert_eq!(held("broken"), vec![set(&[]), set(&["aa1"])]);
     assert_eq!(held("--no-walk"), vec![set(&[]), set(&[])]);

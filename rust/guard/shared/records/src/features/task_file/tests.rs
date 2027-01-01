@@ -266,3 +266,77 @@ fn an_open_task_of_the_new_layout_with_no_type_is_listed_with_that_fault() {
         [own.to_vec()]
     );
 }
+
+// Would catch: every standalone task parsed again where a branch moved by one, a file that went from one folder to the other read as it
+// stood in the first, its text being the same, and a text git did not give kept as the file's own.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_moved_branch_has_the_moved_task_alone_parsed_again() {
+    use crate::features::tasks::listed::LIST_FROM;
+    use std::process::{Command, ExitStatus, Output};
+    use std::sync::Arc;
+    let clone = karo_os::testkit::clone_at("task-file-parsed");
+    let root: &Path = &clone;
+    let git = |args: &[&str]| {
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let args = [&who[..], args].concat();
+        let done = Command::new("git").arg("-C").arg(root).args(args).output();
+        let done = done.unwrap();
+        assert!(done.status.success());
+        String::from_utf8(done.stdout).unwrap().trim().to_owned()
+    };
+    let put = |rel: &str, text: &str| {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", rel]);
+    };
+    let (open, closed) = (
+        "specs/open/standalone-tasks",
+        "specs/closed/standalone-tasks",
+    );
+    let text = |i: usize, title: &str| format!("---\nid: S{i}\ntitle: {title}\ntype: Lane\n---\n");
+    std::fs::create_dir_all(root.join(open)).unwrap();
+    for i in 1..=LIST_FROM + 2 {
+        std::fs::write(root.join(format!("{open}/S{i}.md")), text(i, "a task")).unwrap();
+    }
+    put(&format!("{closed}/S900.md"), &text(900, "a task"));
+    let id = || git(&["rev-parse", "HEAD"]);
+    let read = |rev: &str| {
+        let found = standalone(root, rev).unwrap();
+        let as_listed = listed(At::Rev(root, rev), None).unwrap();
+        let own: Vec<_> = found.iter().map(|f| f.as_ref().clone()).collect();
+        assert_eq!(own, as_listed);
+        found
+    };
+    let anew = |was: &[Arc<Listed>], now: &[Arc<Listed>]| -> Vec<String> {
+        let had = |f: &&Arc<Listed>| !was.iter().any(|w| Arc::ptr_eq(w, f));
+        now.iter().filter(had).map(|f| f.path.clone()).collect()
+    };
+    let first = read(&id());
+    assert_eq!(anew(&first, &read(&id())), Vec::<String>::new());
+    put(&format!("{open}/S7.md"), &text(7, "another title"));
+    let second = read(&id());
+    assert_eq!(anew(&first, &second), [format!("{open}/S7.md")]);
+    std::fs::remove_file(root.join(format!("{open}/S8.md"))).unwrap();
+    put(&format!("{closed}/S8.md"), &text(8, "a task"));
+    let third = read(&id());
+    assert_eq!(anew(&second, &third), [format!("{closed}/S8.md")]);
+    // a file whose text git does not give is parsed as one with none, and asked again
+    put(&format!("{open}/S9.md"), &text(9, "one more title"));
+    let mute = |cmd: &Command, _: &str| {
+        let batch = cmd.get_args().any(|a| a == "cat-file");
+        batch.then(|| Output {
+            status: ExitStatus::default(),
+            stdout: Vec::new(),
+            stderr: Vec::new(),
+        })
+    };
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(mute)));
+    let cut = standalone(root, &id());
+    karo_os::spawn::answering(before);
+    let own = |files: &[Arc<Listed>]| files.iter().find(|f| f.id() == "S9").unwrap().task.is_ok();
+    assert!(cut.is_err() || !own(&cut.unwrap()));
+    assert!(own(&read(&id())));
+}

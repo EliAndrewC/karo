@@ -1,0 +1,7 @@
+# S3496: the tests of what the runner carries over a branch's move, kept at 10 ms or more. Milliseconds: make builder-checks, 2027-01-01, load 4 to 11.
+test	crate	status	ms	why
+builder_queue::facts::carried::tests::a_moved_branch_holds_what_it_held_and_what_it_gained	rust/guard/shared/queue	kept	17	asks the real git, as the one in memory does not know `rev-list --left-right`, which is what is tested
+builder_queue::facts::carried::tests::a_git_that_failed_is_asked_again	rust/guard/shared/queue	kept	12	asks the real git, as the one in memory does not know `rev-list --left-right`, which is what is tested
+builder_queue::policy::tests::run::a_standalone_task_is_read_alone_as_it_is_in_the_list	rust/guard/shared/queue	kept	17	reads one commit's tasks by both ways, whole, in one repository
+builder_queue::readings::marked::tests::a_standalone_task_s_heading_is_read_at_staging	rust/guard/shared/queue	kept	12	a branch and a tree that differ, which takes a repository
+features::task_file::tests::a_moved_branch_has_the_moved_task_alone_parsed_again	rust/guard/shared/records	kept	45	50 task files and four commits: a revision is listed whole only from 48 files on

@@ -24,7 +24,7 @@ pub(super) fn open_boxes(dir: &Path, reads: &super::super::Reads) -> Vec<(String
     open_by(&|n| reads.spec(dir, n))
 }
 
-fn open_by(read: &dyn Fn(&str) -> String) -> Vec<(String, String)> {
+pub(super) fn open_by(read: &dyn Fn(&str) -> String) -> Vec<(String, String)> {
     read(karo_records::features::tasks::OPEN)
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))

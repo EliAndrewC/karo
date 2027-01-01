@@ -382,6 +382,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/facts/carried.rs",
+      "citation": "// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/idle.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_pick`"
     },
@@ -840,6 +844,8 @@
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/queue/src/builder_queue.rs",
+    "rust/guard/shared/queue/src/builder_queue/facts/carried.rs",
+    "rust/guard/shared/queue/src/builder_queue/facts/carried/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/facts/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/hold_on/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/idle.rs",
@@ -875,6 +881,7 @@
     "rust/guard/shared/queue/src/handout/idle/turned_back.rs",
     "rust/guard/shared/queue/src/handout/idle/turned_back/tests.rs",
     "rust/guard/shared/queue/src/handout/tests.rs",
+    "rust/guard/shared/records/src/features/task_file/tests.rs",
     "rust/guard/shared/records/src/features/waits.rs",
     "scripts/make/builders.mk",
     "scripts/make/queue.mk",
@@ -911,8 +918,8 @@
       "name": "S3439"
     },
     {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "docs/instructions/gm-standing.md"
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "name": "S3496"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -928,27 +935,7 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S1751"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S2552"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S2605"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S2641"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S2648"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S2934"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -956,23 +943,7 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3088"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3220"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3263"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3310"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3320"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -980,31 +951,11 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3354"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3364"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3377"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3400"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3403"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3408"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3411"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -1016,10 +967,6 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S3441"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3496"
     },
     {
@@ -1028,31 +975,11 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3523"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "470 T27"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "489 T73"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "531 T01"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "531 T02"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "532 T31"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "532 T32"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "534 T09"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2315,6 +2242,102 @@
       "name": "533 T01"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "docs/instructions/gm-standing.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S2605"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S2641"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S2648"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S2934"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3088"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3220"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3263"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3310"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3320"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3364"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3377"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3400"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3408"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3411"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "S3441"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "489 T73"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "531 T01"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "531 T02"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "532 T31"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "532 T32"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/10.md",
+      "name": "534 T09"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": ".settings/project/projects.toml"
     },
@@ -2553,6 +2576,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S3441"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3496"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -3073,6 +3100,18 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3439-pick-kept/results.md",
       "name": "S3497"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3496-moved-branch/results.md",
+      "name": "S3439"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3496-moved-branch/results.md",
+      "name": "S3496"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3496-moved-branch/results.md",
+      "name": "S3523"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/CLAUDE.md",
@@ -5105,6 +5144,14 @@
       "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/facts/carried.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/facts/carried/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/facts/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
@@ -5205,6 +5252,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.ready_entry"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs",
       "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
@@ -5231,6 +5282,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs",
@@ -5331,6 +5386,10 @@
     {
       "file": "rust/guard/shared/queue/src/handout/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
       "file": "rust/guard/shared/records/src/features/waits.rs",

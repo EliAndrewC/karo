@@ -105,7 +105,7 @@ mod spec_reads;
 pub(super) use spec_reads::dir_of;
 #[cfg(test)]
 use spec_reads::LISTED;
-use spec_reads::{boxes, boxes_by, open_boxes};
+use spec_reads::{boxes, boxes_by, open_boxes, open_by};
 mod blocked;
 mod half;
 mod ranked;
@@ -928,15 +928,18 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
     let mut passed = Vec::new();
     let mut out = repairs_of(g);
     out.extend(unlisted_of(p, g, &mut passed));
-    // a tree left by work outside the designated set holds back no member of it
-    let vacant = crate::handout::idle::outside::vacant(g, designated::of(g).as_ref());
-    let met: Vec<Tree> = g
-        .held
-        .iter()
-        .filter(|t| !vacant.contains(&t.tree))
-        .cloned()
-        .collect();
-    held::unclash(&mut out, g.clone, g.reads, &met, &mut passed);
+    // no work whose paths are asked, as where a hand-in closed its task alone: the trees with no builder, every process read, are not either
+    if out.iter().any(held::asked) {
+        // a tree left by work outside the designated set holds back no member of it
+        let vacant = crate::handout::idle::outside::vacant(g, designated::of(g).as_ref());
+        let met: Vec<Tree> = g
+            .held
+            .iter()
+            .filter(|t| !vacant.contains(&t.tree))
+            .cloned()
+            .collect();
+        held::unclash(&mut out, g.clone, g.reads, &met, &mut passed);
+    }
     cover::held_back(&mut out, g.clone, g.reads, g.held, &mut passed);
     // work whose every task is handed in is owed its tick or its promotion, not a builder; a repair stays: the
     // lane's own entry, answered by its own hand-in

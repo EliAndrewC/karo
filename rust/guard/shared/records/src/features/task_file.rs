@@ -22,6 +22,7 @@
 // PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
 use std::path::Path;
+use std::sync::Arc;
 
 use super::lookup::{
     self, in_open_feature, is_feature_id, is_task_id, same_number, task_file, At, Feature, Folder,
@@ -296,6 +297,34 @@ pub fn listed(at: At, home: Option<&Feature>) -> Result<Vec<Listed>, String> {
             }
             found.push(file);
         }
+    }
+    Ok(found)
+}
+
+// [`listed`] of every standalone task at the revision `rev` under `dir`, each file as the last reading that met it parsed it
+// ([`listed::tasks`](super::tasks::listed::tasks)).
+//
+// # Errors
+// The revision that cannot be read.
+pub fn standalone(dir: &Path, rev: &str) -> Result<Vec<Arc<Listed>>, String> {
+    let at = At::Rev(dir, rev);
+    let mut found = Vec::new();
+    for (home, folder) in At::task_dirs(None) {
+        let names = named(at, &home)?;
+        let paths: Vec<String> = names.iter().map(|n| format!("{home}/{n}")).collect();
+        let parse = |path: &str, text: Option<String>| {
+            let rel = &path[home.len() + 1..];
+            let mut file = as_listed(&home, rel, folder, None, text);
+            // each owes a type, as [`work_type::owed_at`] says of their folders
+            if let Some(why) = untyped(&file) {
+                file.task = Err(vec![why]);
+            }
+            file
+        };
+        let Some(files) = super::tasks::listed::tasks(dir, rev, &paths, &parse) else {
+            return Ok(listed(at, None)?.into_iter().map(Arc::new).collect());
+        };
+        found.extend(files);
     }
     Ok(found)
 }

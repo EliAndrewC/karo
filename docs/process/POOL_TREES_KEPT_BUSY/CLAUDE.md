@@ -79,7 +79,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory
   has room and several at once, promotion's red repairs, stopped tasks (looked for at each pick; one whose brief's runner was killed waits out
   no grace), then the run list, else the ranking, kept from pass to pass and made ahead of
-  the place that takes it (S3377); what a hand-in closes, files or edits is taken off or ranked into it (S3403), and what a pick reads beside it is kept while its files stand (S3439). A tree that comes free is picked for at once, before a pass's notices. Apart from the picks, once
+  the place that takes it (S3377); what a hand-in closes, files or edits is taken off or ranked into it (S3403), and what a pick reads beside it is kept while its files stand(S3439), a moved branch having what moved alone read again (S3496). A tree that comes free is picked for at once, before a pass's notices. Apart from the picks, once
   a minute, it says the landing and starts a session in each free research place, unfiled work first, then a reply to an issue. A brief refused for its task alone (closed, or refused whatever the time) stops no other start; any other refusal ends the pass.
 - `two_projects_one_scheduler`: where `other` of `.settings/project/projects.toml` names a project, the factory's runner starts the builders
   of both: a free place goes to the one with fewer at work, the factory at a tie, or to the other where that one has nothing ready. The

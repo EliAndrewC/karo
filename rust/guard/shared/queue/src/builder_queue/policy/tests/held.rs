@@ -716,3 +716,41 @@ fn a_line_s_paths_are_written_as_named_where_the_clone_holds_them() {
     );
     assert!(written_in("no path at all", &clone, &crates).is_empty());
 }
+
+// Would catch: every folder walked for the clone's crates at each pick of the runner, a crate a commit brought not known, and a command
+// that keeps them.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_runner_keeps_the_clone_s_crates_while_its_head_stands() {
+    use crate::builder_queue::policy::held::crates;
+    let (_dir, clone) = world("held-crates", "");
+    let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let commit = || {
+        git(&["add", "-A"]);
+        git(&[&who[..], &["commit", "-q", "--allow-empty", "-m", "x"]].concat());
+    };
+    commit();
+    let same = || std::sync::Arc::ptr_eq(&crates(&clone), &crates(&clone));
+    assert!(!same());
+    crate::builder_queue::lasting::RUNNER.set(true);
+    assert!(same());
+    let was = crates(&clone);
+    commit();
+    assert!(!std::sync::Arc::ptr_eq(&was, &crates(&clone)));
+}
+
+// Would catch: the trees' processes read for work whose paths none asks, or a task held to none where its paths are.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
+#[test]
+fn the_paths_of_ordinary_unlisted_work_alone_are_asked() {
+    use crate::builder_queue::policy::held::asked;
+    let of = |source| work("9", "T1", source, false, false);
+    let plain = of(Source::Unlisted(1));
+    assert!(asked(&plain));
+    let (mut blocking, mut detection) = (plain.clone(), plain);
+    blocking.blocking = true;
+    detection.detection = true;
+    assert!(!asked(&blocking) && !asked(&detection));
+    assert!(!asked(&of(Source::Repair("r1".to_owned()))));
+}

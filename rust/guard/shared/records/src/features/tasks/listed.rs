@@ -15,6 +15,7 @@ use std::process::Command;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::features::recent::{is_id, Recent};
+use crate::features::task_file::Listed;
 use karo_os::ref_tips;
 
 // The names from which a call lists the spec root rather than asks git by name: a listing and its `rev-parse` cost about what 48 names
@@ -34,6 +35,8 @@ struct Kept {
     // Of commits asked by their ids, by the directory and the id of the tree listed.
     commits: Recent<(PathBuf, String), Listing>,
     texts: BTreeMap<String, Arc<str>>,
+    // The standalone tasks' files as read ([`tasks`]), each by its object's id.
+    tasks: BTreeMap<String, Arc<Listed>>,
     // What a reader made of a spec root ([`of_root`]), by the root's id and the reader's own words.
     made: BTreeMap<(String, String), String>,
 }
@@ -43,6 +46,7 @@ const fn nothing() -> Mutex<Kept> {
         listings: BTreeMap::new(),
         commits: Recent::new(),
         texts: BTreeMap::new(),
+        tasks: BTreeMap::new(),
         made: BTreeMap::new(),
     })
 }
@@ -116,6 +120,7 @@ impl Kept {
         let lists: Vec<Listing> = self.all().cloned().collect();
         let named: HashSet<&String> = lists.iter().flat_map(|l| l.1.values()).collect();
         self.texts.retain(|id, _| named.contains(id));
+        self.tasks.retain(|id, _| named.contains(id));
         let roots: HashSet<&String> = lists.iter().map(|l| &l.0).collect();
         self.made.retain(|(id, _), _| roots.contains(id));
     }
@@ -262,6 +267,49 @@ pub(super) fn read(
     let text = |r: &str| texts.get(files.get(r)?.as_str()).map(|t| t.to_string());
     let read = rels.iter().map(AsRef::as_ref);
     Some(read.map(|r| (r.to_owned(), text(r))).collect())
+}
+
+// The task files `paths` (each from the repository's root) of `rev`, in that order, each read once for its object's id, whichever revision
+// asks: a hand-in moves `staging` by a file or two, and each reading after it parsed all 2,800 again (S3496). `parse` reads one path's text.
+// A file kept so leaves its text with this alone, as it holds all of it a reader asks. None where no listing of the revision is to be had.
+pub(in crate::features) fn tasks(
+    dir: &Path,
+    rev: &str,
+    paths: &[String],
+    parse: &dyn Fn(&str, Option<String>) -> Listed,
+) -> Option<Vec<Arc<Listed>>> {
+    let own = |p: &String| p.strip_prefix("specs/").map(str::to_owned);
+    let rels: Vec<String> = paths.iter().map(own).collect::<Option<_>>()?;
+    let files = files(dir, rev, paths.len())?;
+    let of = |k: &Kept, (p, r): (&String, &String)| {
+        let found = k.tasks.get(files.get(r)?)?;
+        (found.path == *p).then(|| Arc::clone(found))
+    };
+    let had: Vec<Option<Arc<Listed>>> =
+        kept(|k| paths.iter().zip(&rels).map(|at| of(k, at)).collect());
+    let lacking = rels.iter().zip(&had).filter(|(_, f)| f.is_none());
+    let lacking: Vec<String> = lacking.map(|(r, _)| r.clone()).collect();
+    let mut texts = read(dir, rev, &lacking)?;
+    let mut new = Vec::new();
+    let given = paths.iter().zip(&rels).zip(had).map(|((path, rel), had)| {
+        had.unwrap_or_else(|| {
+            let text = texts.remove(rel).flatten();
+            let whole = text.is_some();
+            let task = Arc::new(parse(path, text));
+            if let Some(id) = files.get(rel).filter(|_| whole) {
+                new.push((id.clone(), Arc::clone(&task)));
+            }
+            task
+        })
+    });
+    let given = given.collect();
+    kept(|k| {
+        for (id, task) in new {
+            k.texts.remove(&id);
+            k.tasks.insert(id, task);
+        }
+    });
+    Some(given)
 }
 
 #[cfg(test)]

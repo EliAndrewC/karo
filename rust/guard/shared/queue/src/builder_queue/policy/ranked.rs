@@ -75,8 +75,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &karo_lane::lane_wake::Readin
         dir.as_deref()
             .map(|d| {
                 let ticked = karo_records::features::tasks::ticked_ids(&reads.done(d));
-                boxes(d, &reads)
-                    .0
+                open_boxes(d, &reads)
                     .into_iter()
                     .map(|(id, _)| id)
                     .filter(|id| !ticked.contains(id))

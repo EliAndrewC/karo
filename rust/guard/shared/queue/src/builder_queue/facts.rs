@@ -294,17 +294,24 @@ impl Reads {
 // none: `--ignore-missing` drops it, so every commit reads as lacking; nor does one whose `rev-list` fails, or an unread history would
 // meet the waits asked of it. Each is returned as it was asked, the sets in `asks`' order.
 pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTreeSet<String>> {
-    held_as_told(&|args| git_ok(clone, args), asks)
+    let git = |args: &[&str]| git_ok(clone, args);
+    if super::lasting::held() {
+        return carried::held(clone, &git, asks);
+    }
+    held_as_told(&git, asks).0
 }
 
-// [`held_by_each`] by what `git` answers, `None` where it failed.
+// [`held_by_each`] by what `git` answers, `None` where it failed; and whether it answered every ask.
 fn held_as_told(
     git: &dyn Fn(&[&str]) -> Option<String>,
     asks: &[(&str, Vec<&str>)],
-) -> Vec<BTreeSet<String>> {
+) -> (Vec<BTreeSet<String>>, bool) {
+    let whole = std::cell::Cell::new(true);
     let run = |head: &[&str], tail: &[&str]| {
         let args: Vec<&str> = head.iter().chain(tail).copied().collect();
-        git(&args)
+        let said = git(&args);
+        whole.set(whole.get() && said.is_some());
+        said
     };
     let mut seen: HashSet<&str> = HashSet::new();
     let all = asks.iter().flat_map(|(_, cs)| cs.iter().copied());
@@ -316,32 +323,32 @@ fn held_as_told(
     };
     // in order, so that the ones a short name opens stand together
     let known: BTreeSet<&str> = known.lines().collect();
-    asks.iter()
-        .map(|(rev, commits)| {
-            let asked: Vec<&str> = commits.iter().copied().filter(|c| !c.is_empty()).collect();
-            // the clone's names for this rev's own asks alone
-            let mine: BTreeSet<&str> = asked
-                .iter()
-                .flat_map(|c| known.range(*c..).take_while(move |k| k.starts_with(c)))
-                .copied()
-                .collect();
-            if mine.is_empty() {
-                return BTreeSet::new();
-            }
-            let Some(lacks) = run(
-                &["rev-list", "--ignore-missing", "--not", rev, "--not"],
-                &mine.iter().copied().collect::<Vec<_>>(),
-            ) else {
-                return BTreeSet::new();
-            };
-            let lacks: BTreeSet<&str> = lacks.lines().collect();
-            // in order, the ones a name opens stand together from where the name itself would
-            let held: BTreeSet<&str> = mine.into_iter().filter(|k| !lacks.contains(k)).collect();
-            let of = |c: &str| held.range(c..).next().is_some_and(|k| k.starts_with(c));
-            let kept = asked.into_iter().filter(|c| of(c));
-            kept.map(str::to_owned).collect()
-        })
-        .collect()
+    let held = asks.iter().map(|(rev, commits)| {
+        let asked: Vec<&str> = commits.iter().copied().filter(|c| !c.is_empty()).collect();
+        // the clone's names for this rev's own asks alone
+        let mine: BTreeSet<&str> = asked
+            .iter()
+            .flat_map(|c| known.range(*c..).take_while(move |k| k.starts_with(c)))
+            .copied()
+            .collect();
+        if mine.is_empty() {
+            return BTreeSet::new();
+        }
+        let Some(lacks) = run(
+            &["rev-list", "--ignore-missing", "--not", rev, "--not"],
+            &mine.iter().copied().collect::<Vec<_>>(),
+        ) else {
+            return BTreeSet::new();
+        };
+        let lacks: BTreeSet<&str> = lacks.lines().collect();
+        // in order, the ones a name opens stand together from where the name itself would
+        let held: BTreeSet<&str> = mine.into_iter().filter(|k| !lacks.contains(k)).collect();
+        let of = |c: &str| held.range(c..).next().is_some_and(|k| k.starts_with(c));
+        let kept = asked.into_iter().filter(|c| of(c));
+        kept.map(str::to_owned).collect()
+    });
+    let held = held.collect();
+    (held, whole.get())
 }
 
 // The facts of the feature at `dir`, read through a ranking's shared `reads` ([`Reads`]).
@@ -597,5 +604,6 @@ pub(super) fn git_ok(clone: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
 }
 
+mod carried;
 #[cfg(test)]
 mod tests;

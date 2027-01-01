@@ -13,7 +13,7 @@ use std::path::Path;
 use super::super::light::Lights;
 use super::super::staging_start::{task_line, task_lines, STAGING};
 use super::designated::{self, Member, Set};
-use super::{boxes, dir_of, Ground, Passed, Ranked, Source, Work};
+use super::{dir_of, open_boxes, Ground, Passed, Ranked, Source, Work};
 use karo_lane::pool_hold::run::Run;
 
 // The run standing and what is left of it, as a ranking read it.
@@ -182,7 +182,7 @@ impl Listed {
         let own = dir_of(g.clone, key);
         let open = own
             .as_deref()
-            .map(|d| boxes(d, g.reads).0.into_iter().map(|(t, _)| t).collect())
+            .map(|d| open_boxes(d, g.reads).into_iter().map(|(t, _)| t).collect())
             .unwrap_or_default();
         let dir = own.or_else(|| staged_dir(g.clone, key));
         let tasks = dir.as_deref().map_or_else(String::new, |d| {
@@ -239,6 +239,9 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
     let Some(d) = feature_dir(clone, key) else {
         return Mark::Absent;
     };
+    if let Some(own) = own_file(&d, id) {
+        return if own.open { Mark::Open } else { Mark::Ticked };
+    }
     mark_of(boxes_of(&d).get(id).map(String::as_str))
 }
 
@@ -248,12 +251,34 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
 pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
     let (key, id) = name.split_once(' ')?;
     let d = feature_dir(clone, key)?;
-    let line = boxes_of(&d).get(id).cloned()?;
-    let texts = own_texts(&d);
-    let text = texts.get(&karo_records::features::tasks::id_key(id));
-    let text = text.map_or("", String::as_str);
+    let own = own_file(&d, id);
+    let (line, texts);
+    let (line, text) = if let Some(own) = &own {
+        line = task_line(&karo_records::features::task_view::line(own), id)?;
+        (line, own.task.as_ref().map_or("", |t| t.text.as_str()))
+    } else {
+        texts = own_texts(&d);
+        let text = texts.get(&karo_records::features::tasks::id_key(id));
+        (
+            boxes_of(&d).get(id).cloned()?,
+            text.map_or("", String::as_str),
+        )
+    };
     let text = karo_records::features::task_view::notes_of(text).1;
     Some(format!("{line}\n{}", text.trim_start_matches('\n')))
+}
+
+// The file of the standalone task `id` as `staging` holds it, where `d` is the standalone tasks' home and `staging` stands: found among them
+// with no other's line made or text copied, since a move of `staging` has each hold's task asked again. None for any other task.
+fn own_file(
+    d: &Path,
+    id: &str,
+) -> Option<std::sync::Arc<karo_records::features::task_file::Listed>> {
+    let (clone, _) = karo_records::features::spec_dir::tree_of(d);
+    let home = karo_records::features::lookup::is_home_dir(d);
+    (home && karo_os::work_base::tiered(&clone))
+        .then(|| karo_records::features::task_view::standalone_own(&clone, *STAGING, id))
+        .flatten()
 }
 
 // The text of each task of the feature directory `d` that is a file of its own, by its id's key; a malformed one's is none. Kept a ranking:
@@ -327,7 +352,7 @@ fn mark_of(line: Option<&str>) -> Mark {
 pub fn feature(clone: &Path, key: &str) -> Option<Vec<(String, String)>> {
     let d = feature_dir(clone, key)?;
     let read = |n: &str| crate::builder_queue::facts::spec_text(&d, n);
-    Some(super::boxes_by(&read).0)
+    Some(super::open_by(&read))
 }
 
 // The directory under `clone` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where

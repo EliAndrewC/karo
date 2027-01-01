@@ -792,3 +792,56 @@ fn a_ranking_reads_a_features_box_lines_once() {
     }
     assert_eq!(marks()[0], Mark::Ticked);
 }
+
+// Would catch: a standalone task's mark or its words, by which a hold stands, read from its own file at `staging` other than from the whole
+// list's line and texts: every standing hold would lift at once. Each is read both ways, the list being what a clone with no `staging` reads.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_standalone_task_is_read_alone_as_it_is_in_the_list() {
+    use crate::builder_queue::policy::run::said_of;
+    let clone = karo_os::testkit::clone_at("run-own-file");
+    let put = |home: &str, id: &str, more: &str| {
+        let d = clone.join("specs").join(home).join("standalone-tasks");
+        std::fs::create_dir_all(&d).unwrap();
+        let text = format!("---\nid: {id}\ntitle: the task {id}\n{more}");
+        std::fs::write(d.join(format!("{id}.md")), text).unwrap();
+    };
+    let typed = "type: Lane\ntouches: none\n---\n";
+    put("open", "S1", &format!("{typed}\n\nIts words.\n"));
+    put("open", "S2", typed);
+    let folded = karo_records::features::task_view::FOLDED;
+    let notes = format!("{typed}{folded}one\n{folded}two\n\nAfter its notes.\n");
+    put("open", "S3", &notes);
+    put("open", "S4", "no header's end\n");
+    put("closed", "S5", &format!("{typed}\nClosed.\n"));
+    // a copy a merge put back is finished
+    put("open", "S5", typed);
+    let ids = ["S1", "S2", "S3", "S4", "S5", "S6"];
+    let read = || {
+        let _scope = crate::builder_queue::memo::Scope::begin();
+        ids.map(|id| {
+            let name = format!("standalone {id}");
+            (said_of(&clone, &name), mark(&clone, &name))
+        })
+    };
+    let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
+    git(&["add", "-A"]);
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    git(&[&who[..], &["commit", "-q", "-m", "tasks"]].concat());
+    let listed = read();
+    git(&["update-ref", *karo_text::names::STAGING, "HEAD"]);
+    // the files on disk gone: `staging` alone is read
+    std::fs::remove_dir_all(clone.join("specs")).unwrap();
+    std::fs::create_dir_all(clone.join("specs/open/standalone-tasks")).unwrap();
+    let own = read();
+    for (own, listed) in own.iter().zip(&listed) {
+        assert_eq!(own.0, listed.0);
+        assert!(own.1 == listed.1);
+    }
+    assert!(own[2]
+        .0
+        .as_deref()
+        .unwrap()
+        .ends_with("\nAfter its notes.\n"));
+    assert!(own[3].1 == Mark::Open && own[4].1 == Mark::Ticked && own[5].1 == Mark::Absent);
+}

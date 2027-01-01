@@ -36,9 +36,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
+use super::super::lasting::{self, Lasting};
 use super::super::{overlap, Entry};
-use super::{boxes, dir_of, Source, Tree, Work};
+use super::{dir_of, open_boxes, Source, Tree, Work};
 use karo_project::build::{Build, Kind};
 use karo_records::features::{lookup, task_view};
 use karo_text::builder_pool::crates_of;
@@ -565,7 +567,7 @@ struct Lines<'a> {
     reads: &'a super::super::Reads,
     by_key: BTreeMap<String, Vec<(String, String)>>,
     // The clone's crates, read at the first line asked.
-    crates: Option<Crates>,
+    crates: Option<Arc<Crates>>,
 }
 
 impl Lines<'_> {
@@ -575,12 +577,12 @@ impl Lines<'_> {
         let open = self.by_key.entry(key.to_owned()).or_insert_with(|| {
             dir_of(clone, key)
                 .as_deref()
-                .map(|d| boxes(d, reads).0)
+                .map(|d| open_boxes(d, reads))
                 .unwrap_or_default()
         });
-        let crates = self.crates.get_or_insert_with(|| Crates::read(clone));
         let (mut out, mut rules) = (Vec::new(), Vec::new());
         for (id, title) in open.iter().filter(|(id, _)| tasks.contains(id)) {
+            let crates = self.crates.get_or_insert_with(|| crates(clone));
             let line = format!("- [ ] {id} {title}");
             add(&mut out, named_in(&line, crates));
             rules.extend(ruled(&line));
@@ -606,6 +608,21 @@ fn as_entry(paths: Vec<String>) -> Entry {
         paths,
         ..Entry::default()
     }
+}
+
+// [`Crates::read`] of `clone`, kept in the lane's runner while the clone's `HEAD` stands: a package or a file of code new to it comes with a
+// commit, and the walk goes through every folder.
+pub(super) fn crates(clone: &Path) -> Arc<Crates> {
+    static CRATES: Lasting<Arc<Crates>> = Lasting::new();
+    let head = || karo_os::ref_tips::id(clone, "HEAD");
+    CRATES.get((clone, lasting::held()), head, || {
+        Arc::new(Crates::read(clone))
+    })
+}
+
+// Whether [`unclash`] asks the paths of `w`: of no lane repair's, and of no `[blocking]` or detection work.
+pub(super) fn asked(w: &Work) -> bool {
+    matches!(w.source, Source::Unlisted(_)) && !w.blocking && !w.detection
 }
 
 // THE WORK NO HELD TREE OVERLAPS: `work` less each piece that overlaps a held builder's tree of `held` (the module's doc says
@@ -637,14 +654,10 @@ pub fn unclash(
         return;
     }
     let mut paths_of = |w: &Work| -> Option<Entry> {
-        match w.source {
-            Source::Repair(_) => None,
-            Source::Unlisted(_) if w.blocking || w.detection => None,
-            Source::Unlisted(_) => {
-                let (named, rules) = lines.of(&w.key, &w.tasks);
-                Some(as_entry([named, rules].concat()))
-            }
-        }
+        asked(w).then(|| {
+            let (named, rules) = lines.of(&w.key, &w.tasks);
+            as_entry([named, rules].concat())
+        })
     };
     work.retain(|w| {
         let Some(mine) = paths_of(w) else {

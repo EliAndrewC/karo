@@ -9,9 +9,10 @@
 // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
 // PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use karo_os::plan_text::leading_tasks;
 
@@ -110,7 +111,7 @@ fn named_from(root: &Path, ids: &[&str], rounds: usize) -> Vec<Listed> {
         named.retain(|id| !found.contains_key(id));
         asked = named;
     }
-    in_order(found.into_values().collect())
+    own_in_order(found.into_values())
 }
 
 // Each word of `text` in a standalone task's form, `S12` or `S12a`.
@@ -122,7 +123,7 @@ fn standalone_ids(text: &str) -> impl Iterator<Item = &str> {
 // The task files [`of_dir`] gives, read from disk.
 fn read_dir(d: &Path) -> Vec<Listed> {
     if is_home_dir(d) {
-        return in_order(listed(At::Tree(&place_of(d).0), None).unwrap_or_default());
+        return own_in_order(listed(At::Tree(&place_of(d).0), None).unwrap_or_default());
     }
     if !d.join(super::tasks::DIR).is_dir() {
         return Vec::new();
@@ -136,10 +137,16 @@ fn read_dir(d: &Path) -> Vec<Listed> {
     listed(At::Tree(&root), Some(&home)).unwrap_or_default()
 }
 
+// [`in_order`] of files read for this asker alone.
+fn own_in_order(files: impl IntoIterator<Item = Listed>) -> Vec<Listed> {
+    let files = in_order(files.into_iter().map(Arc::new).collect());
+    files.into_iter().map(Arc::unwrap_or_clone).collect()
+}
+
 // The standalone tasks' `files` in the order of their numbers, as a feature's lines stand: by name `S10` would come before `S2`, and the
 // run list offers the first. An open file whose id has a closed one too is a copy a merge put back, and is left out: that task is
 // finished, and nothing hands it out again. `shelf::astray` reads the files themselves and still names both.
-fn in_order(mut files: Vec<Listed>) -> Vec<Listed> {
+fn in_order(mut files: Vec<Arc<Listed>>) -> Vec<Arc<Listed>> {
     let closed = files.iter().filter(|f| !f.open);
     let closed: BTreeSet<String> = closed.map(|f| f.id().to_owned()).collect();
     files.retain(|f| !f.open || !closed.contains(f.id()));
@@ -179,15 +186,43 @@ pub fn of_revision(dir: &Path, rev: &str, homes: &[&str]) -> Vec<Vec<Listed>> {
     listed_at(dir, rev, &homes)
 }
 
-// Every standalone task's file as `rev` holds it, parsed once a reading for a commit ([`karo_os::made`]).
-fn standalone_at(dir: &Path, rev: &str) -> Vec<Listed> {
+// Every standalone task's file at one commit, in their order, and the place of each among them by its id.
+struct Home {
+    files: Vec<Arc<Listed>>,
+    at: HashMap<String, usize>,
+}
+
+// Every standalone task's file as `rev` holds it, listed once a reading for a commit ([`karo_os::made`]).
+fn home_at(dir: &Path, rev: &str) -> Rc<Home> {
     let at = karo_os::ref_tips::pinned(dir, rev);
-    let made = karo_os::made::of_commit("standalone task files", &at, || {
-        let (found, good) = super::tasks::listed::whole(|| listed(At::Rev(dir, &at), None));
+    karo_os::made::of_commit("standalone task files", &at, || {
+        let (found, good) = super::tasks::listed::whole(|| super::task_file::standalone(dir, &at));
         let good = good && found.is_ok();
-        (in_order(found.unwrap_or_default()), good)
-    });
-    made.to_vec()
+        let files = in_order(found.unwrap_or_default());
+        let ids = files.iter().enumerate();
+        let at = ids.map(|(n, f)| (f.id().to_owned(), n)).collect();
+        (Home { files, at }, good)
+    })
+}
+
+// [`home_at`]'s files, copied.
+fn standalone_at(dir: &Path, rev: &str) -> Vec<Listed> {
+    let home = home_at(dir, rev);
+    home.files.iter().map(|f| f.as_ref().clone()).collect()
+}
+
+// The file of the standalone task `id`, open or closed, as `rev` holds it; none where no file is named by that very id.
+#[must_use]
+pub fn standalone_own(dir: &Path, rev: &str, id: &str) -> Option<Arc<Listed>> {
+    let home = home_at(dir, rev);
+    home.at.get(id).map(|n| Arc::clone(&home.files[*n]))
+}
+
+// The open standalone tasks' files as `rev` holds them, in their order.
+#[must_use]
+pub fn standalone_open(dir: &Path, rev: &str) -> Vec<Arc<Listed>> {
+    let home = home_at(dir, rev);
+    home.files.iter().filter(|f| f.open).cloned().collect()
 }
 
 // The task files of each of the features named `names` as `rev` holds them, in whichever layout it keeps each: one `git ls-tree` for

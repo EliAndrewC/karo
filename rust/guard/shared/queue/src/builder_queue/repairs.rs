@@ -466,18 +466,18 @@ fn open_in(
     // every commit the entries below ask of a branch, answered in one read a branch
     let mut asks = Vec::new();
     let took = staged::take_mains(lane);
+    let batches = by_batch(lane);
     for e in &entries {
         staged::asks(e, &took, &|id| answers_of.contains_key(id), &mut asks);
         // answered first: whether it is a red alone batch's reads the lane's log
         let answered = answers_of.contains_key(e["repair"].as_str().unwrap_or_default());
-        if !answered && alone::is(e, lane) {
-            asks.extend(alone::ask(e, lane));
+        if !answered && alone::is(e, &batches) {
+            asks.extend(alone::ask(e, &batches));
         }
     }
     let known = staged::Ancestry::of(common, &asks);
     let mut out = Vec::new();
     let ejects_of = ejects_by_repair(lane);
-    let batches = by_batch(lane);
     let own = own_of(&entries);
     let at = Reading {
         common,
@@ -500,8 +500,8 @@ fn open_in(
             continue;
         }
         // a red alone batch's entry is filed with no eject line: nothing is ejected (`alone.rs`)
-        if alone::is(&e, lane) {
-            out.extend(alone::open(&known, &e, lane, &answered));
+        if alone::is(&e, &batches) {
+            out.extend(alone::open(&known, &e, &batches, &answered));
             continue;
         }
         // a `why` `hold` entry is filed with no eject line by design (`staged.rs`)

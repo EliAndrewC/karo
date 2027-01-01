@@ -43,7 +43,7 @@ use super::super::repairs::Aside;
 use super::super::{facts, lined, Entry, Facts, Reads};
 use super::awaits::{awaits, Awaits};
 use super::on_main::{self, Left};
-use super::{blocked, boxes, dir_of, run};
+use super::{blocked, dir_of, open_boxes, run};
 use crate::builder_queue::readings;
 use karo_lane::pool_hold;
 use karo_lane_facts::builder_brief;
@@ -107,7 +107,12 @@ pub fn queued(clone: &Path, logs: &karo_lane::lane_wake::Reading) -> Vec<String>
     reads.preload(&dirs);
     let open_of = |k: &str| -> Vec<String> {
         dir_of(clone, k)
-            .map(|d| boxes(&d, &reads).0.into_iter().map(|(id, _)| id).collect())
+            .map(|d| {
+                open_boxes(&d, &reads)
+                    .into_iter()
+                    .map(|(id, _)| id)
+                    .collect()
+            })
             .unwrap_or_default()
     };
     let (owed, left) =
