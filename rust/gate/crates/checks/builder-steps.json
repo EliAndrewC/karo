@@ -981,7 +981,13 @@
       "logged": [],
       "should": 0.001,
       "should_sum": "a name match over the commit's list of files, some tens of names 0.001 (GUESS)",
-      "takes": 0.001
+      "takes": 0.001,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2027-01-01T050101Z",
+        "on": "2027-01-01",
+        "key": "3efe4d261e66cd45"
+      }
     },
     {
       "step": "builder-done: ask completes",
