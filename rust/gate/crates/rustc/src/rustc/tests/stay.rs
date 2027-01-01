@@ -326,9 +326,9 @@ fn a_critical_run_s_lints_keep_one_place_and_an_ordinary_run_s_take_one_a_pass()
     let (done, joins) = lint_joins(true, false);
     assert_eq!((done.code, joins.len()), (0, 4), "{}", done.stderr);
     assert!(one_place(&joins), "{joins:?}");
-    // the red crate runs no second pass, and is the one named
+    // the red crate runs its second pass on the same place, and is the one named
     let (done, joins) = lint_joins(true, true);
-    assert_eq!((done.code, joins.len()), (1, 3), "{}", done.stderr);
+    assert_eq!((done.code, joins.len()), (1, 4), "{}", done.stderr);
     assert!(one_place(&joins), "{joins:?}");
     assert!(done.stderr.contains("lint FAILED on rust/a"));
     assert!(!done.stderr.contains("FAILED on rust/b"));

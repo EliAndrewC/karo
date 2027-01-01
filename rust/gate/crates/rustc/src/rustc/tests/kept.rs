@@ -164,7 +164,7 @@ fn an_unchanged_crate_keeps_its_green_result_and_a_failure_is_never_kept() {
     let clippy = |w: &World| {
         calls(w)
             .iter()
-            .filter(|c| c.starts_with("clippy --quiet --all-targets --message-format=json-render-diagnostics --manifest"))
+            .filter(|c| c.starts_with("clippy --quiet --all-targets --keep-going --message-format=json-render-diagnostics --manifest"))
             .count()
     };
     assert_eq!(answer(&world, "lint", &[], false).code, 0);

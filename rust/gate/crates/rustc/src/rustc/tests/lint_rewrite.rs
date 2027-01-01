@@ -56,12 +56,12 @@ fn a_format_push_string_the_strict_lint_names_is_rewritten_to_write_and_the_crat
         "{}",
         done.stdout
     );
-    // the strict lint ran twice, each time its two passes but for the red one's second: red before the rewrite, clean after it
+    // the strict lint ran twice, each time its two passes: red before the rewrite, clean after it
     let strict = calls(&world)
         .iter()
         .filter(|c| c.contains("json-render"))
         .count();
-    assert_eq!(strict, 1 + 2);
+    assert_eq!(strict, 2 + 2);
 }
 
 const COLLECTED: &str = "// x\n\npub fn f(v: &[u8]) -> String {\n    let s: String = v\n        .iter()\n        .map(|n| format!(\"- {n}\\n\"))\n        .collect();\n    s + &v.iter().map(|(n)| format!(\"{n},\")).collect::<String>()\n}\n";

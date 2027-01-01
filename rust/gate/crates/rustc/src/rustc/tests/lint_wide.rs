@@ -162,7 +162,7 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
 }
 
 #[test]
-fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
+fn a_crate_s_red_passes_are_its_answer_beside_the_rest_green() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-red");
     let world = wide(lane_of(&root, a_red, &dir), &root, "3");
@@ -174,14 +174,14 @@ fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
         got.stderr
     );
     assert!(got.stderr.contains("first pass red"), "{}", got.stderr);
-    assert!(!got.stderr.contains("second pass red"), "{}", got.stderr);
+    assert!(got.stderr.contains("second pass red"), "{}", got.stderr);
     assert!(!got.stderr.contains("FAILED on rust/b"), "{}", got.stderr);
     assert!(
         got.stderr.contains("1 crate(s) failed lint"),
         "{}",
         got.stderr
     );
-    // one place: every crate's first pass queued before any second, so `a`'s second, queued after its red first ended, never runs
+    // one place: a red first pass stops no second
     let dir = scratch("lint-wide-red-one");
     let one = wide(lane_of(&root, a_red, &dir), &root, "1");
     let got = routed(&one, &words(&["lint", "--wide"]));
@@ -193,7 +193,7 @@ fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
         .collect();
     let on = |c: &str| clippy.iter().filter(|l| l.contains(c)).count();
     // (`b` stands green from the run above)
-    assert_eq!((on("rust/a/"), on("rust/b/")), (1, 0), "{clippy:?}");
+    assert_eq!((on("rust/a/"), on("rust/b/")), (2, 0), "{clippy:?}");
 }
 
 #[test]
@@ -239,8 +239,8 @@ fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
 }
 
 #[test]
-fn a_crate_s_answer_is_its_first_red_pass_though_a_later_one_ran_beside_it() {
-    use crate::rustc::lint::wide::joined;
+fn a_crate_s_answer_joins_its_red_passes_words_under_the_first_one_s_code() {
+    use crate::rustc::lint::joined;
     use crate::rustc::phase::Compiled;
     use crate::rustc::run::Ran;
     let of = |count: Option<usize>| Compiled {
@@ -252,15 +252,16 @@ fn a_crate_s_answer_is_its_first_red_pass_though_a_later_one_ran_beside_it() {
         stdout: String::new(),
         stderr: said.to_owned(),
     };
-    // a pass already running when its crate's earlier pass ended red ends as it would: the red one stays the answer
+    // a green pass between two red ones adds its count alone, and a red one only what was not said yet
     let (got, count) = joined(vec![
         (ran(0, "first"), of(Some(1))),
-        (ran(101, "second red"), of(Some(2))),
+        (ran(101, "error: a\n"), of(Some(2))),
         (ran(0, "third"), of(Some(4))),
+        (ran(1, "error: a\nerror: b\n"), of(None)),
     ]);
     assert_eq!(
         (got.code, got.stderr.as_str(), count.count),
-        (101, "second red", Some(3))
+        (101, "error: a\nerror: b\n", None)
     );
     // all green: the last pass, its counts summed, none where one gave none
     let (got, count) = joined(vec![(ran(0, "a"), of(Some(1))), (ran(0, "b"), of(None))]);

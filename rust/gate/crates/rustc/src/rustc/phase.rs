@@ -47,9 +47,9 @@
 // WHETHER THE MACHINE SLEPT: a line whose span holds a suspend says its seconds, `asleep` (`event_log_hooks/asleep.rs`), and the run's
 // output says it at the step's end ([`suspended`]).
 //
-// WHICH LINTS A RED LINT NAMED: a `lint` line whose code is not 0 carries `lints`, the clippy lints its red pass named, each with its
+// WHICH LINTS A RED LINT NAMED: a `lint` line whose code is not 0 carries `lints`, the clippy lints its red passes named, each with its
 // count (`{"similar_names": 2}`; read from the rendered diagnostics by `lint::named`, which says why and what it misses). It is empty
-// where the pass named none (a compile error, a lint of the compiler's own) and left out of a green line, so a reader tells a red with
+// where they named none (a compile error, a lint of the compiler's own) and left out of a green line, so a reader tells a red with
 // no clippy lint from a line without the field.
 
 use std::path::{Path, PathBuf};
@@ -305,7 +305,7 @@ pub(super) fn wrote_compiled<P: AsRef<Path>>(
     );
 }
 
-// A crate's `lint` line: `wrote_compiled`, with the lints a red pass named (`lint::named`), none on a green one.
+// A crate's `lint` line: `wrote_compiled`, with the lints its red passes named (`lint::named`), none on a green one.
 pub(super) fn wrote_lint(
     world: &World,
     manifest: &Path,

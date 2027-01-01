@@ -65,8 +65,8 @@ fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_then_lints_each_crat
             format!("clippy --all-targets --all-features {with} @{c}"),
             format!("fmt @{c}"),
             // the strict lint after it: its exit 0 says the crate is clean, which the lane's head start for a fix-up reads
-            format!("clippy --quiet --all-targets --message-format=json-render-diagnostics @{c}"),
-            format!("clippy --quiet --all-targets --all-features --message-format=json-render-diagnostics @{c}"),
+            format!("clippy --quiet --all-targets --keep-going --message-format=json-render-diagnostics @{c}"),
+            format!("clippy --quiet --all-targets --all-features --keep-going --message-format=json-render-diagnostics @{c}"),
         ]
     };
     assert_eq!(asked(&world), [each("a"), each("b")].concat());
@@ -128,12 +128,12 @@ fn a_crate_still_red_under_deny_warnings_after_its_fixes_is_red_and_named() {
         "{}",
         done.stderr
     );
-    // its fixes and format ran, then its first strict pass, red, and the first asked for unused imports, red too, ended it; the next crate was fixed and linted whole
+    // its fixes and format ran, then both strict passes, red, and the first asked for unused imports, red too, which ended it; the next crate was fixed and linted whole
     let a = asked(&world)
         .into_iter()
         .filter(|c| c.ends_with("@a"))
         .count();
-    assert_eq!(a, 5);
+    assert_eq!(a, 6);
     assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
 }
 
@@ -465,10 +465,10 @@ fn a_crate_still_red_after_its_fix_keeps_no_green() {
     let world = world_of(&root, red_on("clippy", &["json", "/rust/a/"], 101, long));
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world, &fix).code, 1);
-    // two fix passes, the strict lint's first and the first asked for unused imports, each of the last two red
-    assert_eq!(clippies(&world), 4);
+    // two fix passes, the strict lint's two and the first asked for unused imports, each of the last three red
+    assert_eq!(clippies(&world), 5);
     assert_eq!(dispatch(&world, &fix).code, 1);
-    assert_eq!(clippies(&world), 8);
+    assert_eq!(clippies(&world), 10);
 }
 
 #[test]
@@ -506,7 +506,7 @@ fn a_standing_crate_its_format_moved_is_linted_strictly_and_red_where_that_fails
     let world = world_of(&root, leaving(&root, FORMATTED, red));
     let done = dispatch(&world, &fix);
     assert_eq!(done.code, 1, "{}", done.stdout);
-    assert_eq!(clippies(&world), 1);
+    assert_eq!(clippies(&world), 2);
     assert_eq!(verdicts(&root), ["clean", "red"]);
     assert!(done.stderr.contains("rust-checks: lint --fix FAILED on rust/a (still red under -D warnings after its format: clippy exit 101)\nerror: too many lines"), "{}", done.stderr);
 }

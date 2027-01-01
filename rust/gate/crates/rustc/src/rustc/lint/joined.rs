@@ -23,7 +23,7 @@ use super::super::{cargo_call, family, phase, run_in, shown, slot};
 use super::super::{Kept, Ran, Reads, Told, Verdict, World};
 use super::fix::{allowed, format_noted, FIX, HELD_BACK};
 use super::undo::{loud, sources, Files, Wrote};
-use super::{passes, STRICT};
+use super::{passes, ASKED, STRICT};
 
 // The step of a joined call's `Phase` line, which names every crate the call fixed. A crate's own turn is on its `lint-fix` line.
 const STEP: &str = "lint-joined";
@@ -150,7 +150,7 @@ fn strict(
 ) -> Ran {
     let told = |m: &&Member<'_>| super::told(world, words, m.0, inputs);
     let tolds: Vec<Told> = of.iter().map(told).collect();
-    let args = [words, &["--keep-going", phase::JSON]].concat();
+    let args = [words, &ASKED].concat();
     keeping(&tolds.iter().collect::<Vec<_>>(), &mut || {
         call(&args, of, &STRICT)
     })

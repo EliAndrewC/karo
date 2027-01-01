@@ -17,8 +17,7 @@
 // compiles each place's dependencies cold. No place keeps a telling's key (`kept/alone.rs`): the keys tell of the tree's own directory,
 // which these passes never build.
 //
-// A crate's answer is the lint's own (`super::linted`): its first red pass in order, else its last, its count summed. A pass queued
-// after its crate's red one is not run (`linted_side_by_side`), though one already running beside it ends as it would. A crate's `lint`
+// A crate's answer is the lint's own (`super::joined`): every red pass's words in order, its count summed. A crate's `lint`
 // line is written as its last pass ends, its span from its first pass's start.
 
 use std::collections::BTreeMap;
@@ -28,7 +27,7 @@ use std::time::SystemTime;
 
 use super::super::cover::next;
 use super::super::{cargo_call, phase, run_in, slot, Ran, World};
-use super::{named, passes, STRICT};
+use super::{joined, named, passes, ASKED, STRICT};
 
 // The flag that asks for it, the lint's alone.
 pub(in crate::rustc) const FLAG: &str = "--wide";
@@ -58,7 +57,7 @@ fn pass(
     dir: &Path,
     carried: &[(String, String)],
 ) -> (Ran, phase::Compiled) {
-    let counted = [words, &[phase::JSON]].concat();
+    let counted = [words, &ASKED].concat();
     let (all, mut env) = cargo_call(world, &counted, manifest, &STRICT, None);
     env.insert("CARGO_TARGET_DIR".to_owned(), dir.display().to_string());
     env.insert(slot::MARK.to_owned(), "1".to_owned());
@@ -66,31 +65,11 @@ fn pass(
     phase::counted(run_in(Some(&world.root), &world.cargo, &all, &env))
 }
 
-// A crate's passes, as far as they have ended: its first start, and each pass's outcome in order, where `Some(None)` is a pass not run
-// after an earlier red one.
-type Crate = (
-    Option<SystemTime>,
-    Vec<Option<Option<(Ran, phase::Compiled)>>>,
-);
-
-// A crate's answer from its passes' outcomes, in order: the first red, else the last; the count summed, none where one gave none.
-pub(in crate::rustc) fn joined(mut done: Vec<(Ran, phase::Compiled)>) -> (Ran, phase::Compiled) {
-    let first = done.remove(0);
-    done.into_iter().fold(first, |(ran, count), (next, more)| {
-        if ran.code == 0 {
-            (next, count.and(more))
-        } else {
-            (ran, count)
-        }
-    })
-}
+// A crate's passes, as far as they have ended: its first start, and each pass's outcome in order.
+type Crate = (Option<SystemTime>, Vec<Option<(Ran, phase::Compiled)>>);
 
 // The lint of every crate of `owed` side by side, `width` passes at once under one wide slot: each crate's answer, its `lint` line
-// written.
-//
-// PASS BY PASS: every crate's first pass is queued before any crate's second, and a pass whose crate already has a red pass ended is
-// not run, as the lint one pass at a time runs no pass after a red one. Queued crate by crate, a crate's red first pass and its second
-// would run side by side, and the second would be wasted.
+// written. Every crate's first pass is queued before any crate's second.
 pub(in crate::rustc) fn linted_side_by_side(
     world: &World,
     owed: &[&PathBuf],
@@ -136,17 +115,9 @@ pub(in crate::rustc) fn linted_side_by_side(
             s.spawn(move || {
                 while let Some((c, p, words)) = next(queue) {
                     let began = karo_event_log::guards::event_log_hooks::began();
-                    let red = {
-                        let mut all = lock(crates);
-                        all[c].0.get_or_insert(began);
-                        all[c].1[..p]
-                            .iter()
-                            .flatten()
-                            .flatten()
-                            .any(|(r, _)| r.code != 0)
-                    };
+                    lock(crates)[c].0.get_or_insert(began);
                     let held = phase::opened(world, "lint", &[owed[c]], began);
-                    let done = (!red).then(|| pass(world, words, owed[c], place, each));
+                    let done = pass(world, words, owed[c], place, each);
                     drop(held);
                     let mut all = lock(crates);
                     all[c].1[p] = Some(done);
@@ -155,9 +126,7 @@ pub(in crate::rustc) fn linted_side_by_side(
                     }
                     let (start, outcomes) = std::mem::take(&mut all[c]);
                     drop(all);
-                    let (mut ran, count) =
-                        joined(outcomes.into_iter().flatten().flatten().collect());
-                    ran.stderr.push_str(&super::too_long(&ran));
+                    let (ran, count) = joined(outcomes.into_iter().flatten().collect());
                     // a red lint names its lints on its line (`lint::named`)
                     let lints = (ran.code != 0).then(|| named(&ran.stderr));
                     let span = (start.unwrap_or(began), ran.code);

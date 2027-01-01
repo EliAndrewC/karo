@@ -77,8 +77,8 @@ fn a_crate_that_names_itself_is_linted_a_third_time_with_no_dev_dependency_read(
     let world = world_with(&root, "exit 0");
     assert_eq!(check(&world, "lint", &b, false).code, 0);
     let two = [
-        "clippy --quiet --all-targets --message-format=json-render-diagnostics",
-        "clippy --quiet --all-targets --all-features --message-format=json-render-diagnostics",
+        "clippy --quiet --all-targets --keep-going --message-format=json-render-diagnostics",
+        "clippy --quiet --all-targets --all-features --keep-going --message-format=json-render-diagnostics",
     ];
     assert_eq!(passes(&world), two);
     assert_eq!(check(&world, "lint", &a, false).code, 0);
@@ -87,14 +87,14 @@ fn a_crate_that_names_itself_is_linted_a_third_time_with_no_dev_dependency_read(
         [
             two[0],
             two[1],
-            "clippy --quiet --lib --message-format=json-render-diagnostics"
+            "clippy --quiet --lib --keep-going --message-format=json-render-diagnostics"
         ]
     );
     assert!(calls(&world)[4].ends_with("rust/a/Cargo.toml -- -D warnings --no-deps"));
-    // a pass that fails is the answer, and no later pass runs
+    // a pass that fails stops no later one
     let red = world_with(&root, "exit 1");
     assert_eq!(check(&red, "lint", &a, false).code, 1);
-    assert_eq!(passes(&red), [two[0]]);
+    assert_eq!(passes(&red), passes(&world)[2..]);
 }
 
 #[test]
@@ -171,19 +171,19 @@ fn a_changed_dependency_tells_the_lint_wide_and_a_red_pass_told_alone_keeps_its_
     // a dependency's time alone, its content as it was (a file put back)
     std::fs::write(root.join("rust/b/src/lib.rs"), "pub const M: u8 = 1;\n").unwrap();
     assert_eq!(lint(&world, &root, "five"), (0, passes_of(2, TOLD_WIDE)));
-    // a red pass told alone stops the lint and keeps its key: no dependency moved, so the next lint is told alone again
+    // each red pass told alone keeps its key: no dependency moved, so the next lint is told alone again
     std::fs::write(world.target.join("fail"), "").unwrap();
-    assert_eq!(lint(&world, &root, "six"), (1, passes_of(1, SMALL)));
+    assert_eq!(lint(&world, &root, "six"), (1, passes_of(2, SMALL)));
     std::fs::remove_file(world.target.join("fail")).unwrap();
     assert_eq!(lint(&world, &root, "seven"), (0, passes_of(2, SMALL)));
-    // a red pass told wide keeps no key of its own: the next lint's first pass is told wide still
+    // a red pass told wide keeps no key of its own: each pass of the next lint is told wide still
     put(
         &root,
         "rust/a/Cargo.toml",
         &format!("{A_BUILDS_FROM_B}serde = \"1\"\n"),
     );
     std::fs::write(world.target.join("fail"), "").unwrap();
-    assert_eq!(lint(&world, &root, "eight"), (1, passes_of(1, TOLD_WIDE)));
+    assert_eq!(lint(&world, &root, "eight"), (1, passes_of(2, TOLD_WIDE)));
     std::fs::remove_file(world.target.join("fail")).unwrap();
     assert_eq!(lint(&world, &root, "nine"), (0, passes_of(2, TOLD_WIDE)));
     // a fresh run's lint is told like any other: cargo's fingerprints know nothing of it
@@ -208,7 +208,7 @@ fn all_three_passes_of_a_crate_that_names_itself_take_the_lane_each_by_its_own_k
     assert_eq!(lint(&world, &root, "two"), (0, passes_of(3, SMALL)));
     let said = clippy(&world);
     assert!(said[5].starts_with(
-        "clippy --quiet --lib --message-format=json-render-diagnostics --manifest-path"
+        "clippy --quiet --lib --keep-going --message-format=json-render-diagnostics --manifest-path"
     ));
     // each pass by its own keys: with the third's gone, the first two are told alone and the third wide
     let keys = world.target.join(DIR);
@@ -363,4 +363,50 @@ fn a_crate_s_lint_names_its_own_lints_while_a_crate_it_builds_on_is_red() {
     assert!(clippy(&world)
         .iter()
         .all(|c| c.ends_with("rust/a/Cargo.toml -- -D warnings --no-deps")));
+}
+
+// A fake cargo whose each pass is red with what clippy would say of it: `--all-targets` names the library's finding and, asked to go on
+// past it, its tests' one; `--all-features` those again, in another order, and a feature's own.
+fn red_each_pass(c: &Call) -> Ran {
+    if !c.opens("clippy ") {
+        return says(0, "");
+    }
+    let found = |what: &str, at: &str, why: &str| {
+        format!("error: {what}\n  --> src/lib.rs:{at}\n{why}  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#len_zero\n\n")
+    };
+    let could = "error: could not compile `a` (lib) due to 1 previous error\n";
+    let lib = |why: &str| found("length comparison to zero", "1:1", why);
+    let test = |why: &str| found("length comparison to zero", "9:1", why);
+    let implied = "  = note: `-D clippy::len-zero` implied by `-D warnings`\n";
+    let on = |w: &str| c.words.iter().any(|x| x == w);
+    let said = if on("--all-features") {
+        let feature = found("length comparison to zero", "5:1", "");
+        [test(implied), feature, lib(""), could.to_owned()].concat()
+    } else if on("--keep-going") {
+        [lib(implied), could.to_owned(), test("")].concat()
+    } else {
+        [lib(implied), could.to_owned()].concat()
+    };
+    errs(101, &said)
+}
+
+// Catches a lint that stops at its first red target or pass, and one that names a finding once a pass.
+#[test]
+fn one_red_lint_names_every_target_s_and_every_pass_s_findings_once() {
+    let (root, ..) = kept_crates();
+    let world = world_of(&root, red_each_pass);
+    let said = answer(&world, "lint", &["rust/a".to_owned()], false).stderr;
+    let count = |what: &str| said.matches(what).count();
+    for at in [
+        "lib.rs:1:1",
+        "lib.rs:9:1",
+        "lib.rs:5:1",
+        "could not compile",
+    ] {
+        assert_eq!(count(at), 1, "{at}: {said}");
+    }
+    assert_eq!(
+        phases(&root).pop().unwrap()["lints"],
+        serde_json::json!({"len_zero": 3})
+    );
 }

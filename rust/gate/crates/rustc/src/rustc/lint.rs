@@ -16,7 +16,7 @@
 // (`<crate>-lint--all-targets`, `...--all-features`, `...--lib`) and holds them with `-D warnings --no-deps`, beside what every such key
 // holds: the crate's own sources and manifest (its `[lints]`), its dependencies' (dev-dependencies too), the workspace's files
 // (`clippy.toml` among them), the compiler and the times. A pass that compiles and passes keeps its key, told alone or wide; a red one
-// leaves the kept key as it was, so a red wide pass, and each pass after it, which is not run, are wide at the next lint too.
+// leaves the kept key as it was, so a red wide pass is wide at the next lint too.
 // Told alone or wide, a pass takes the lane, and its `slot-tell` line says which; only one told nothing is left to compile takes none.
 //
 // A PASS TOLD NOTHING IS LEFT TO COMPILE takes no slot and no token, as a test build so told: its key stands, as after a fix's joined
@@ -40,11 +40,18 @@
 // wide slot, as many at once as `KARO_LINT_WIDE` asks (none by default), each place with a target directory of its own; every other lint
 // keeps the lane, as above.
 //
-// A RED LINT NAMES ITS LINTS: the crate's `lint` line carries `lints`, each clippy lint the red pass named with its count ([`named`]),
+// A RED PASS STOPS NOTHING (S3414): every pass runs, and each goes on past a red target (`--keep-going`), so one lint names what the
+// library, its tests and the lines under each feature all hold, and a builder mends it in one round. The answer joins the red passes'
+// words, less each diagnostic an earlier pass named ([`joined`]). Still hidden: a bin's findings while its own library is red, since
+// that library is left unbuilt and the bin compiles against it. Asked with `--cap-lints warn` they show too, but other words after
+// `--` make cargo compile each workspace dependency again, then and at the next strict lint. On 2027-01-01, of the 89 crates with a
+// library 10 had a bin, a `main.rs` each, and none an integration test.
+//
+// A RED LINT NAMES ITS LINTS: the crate's `lint` line carries `lints`, each clippy lint the red passes named with its count ([`named`]),
 // so a mechanical red (`similar_names`) is told from a structural one (`too_many_lines`, `type_complexity`) by its line and not by how
 // long its fix took.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use super::{names_itself, phase, Kept, Ran, Told, World};
@@ -64,6 +71,9 @@ pub(super) mod wide;
 // crate of a gate is linted in its turn). `--no-deps` means the same after `--` as before it (cargo-clippy passes both to the driver);
 // clippy's `--fix` implies it, so the fix passes (`fix.rs`) do not name it.
 pub(super) const STRICT: [&str; 3] = ["-D", "warnings", "--no-deps"];
+
+// What a pass asks of cargo beside its words: to go on past a red target, and its messages as JSON.
+const ASKED: [&str; 2] = ["--keep-going", phase::JSON];
 
 // What clippy writes before a diagnostic's link to its lint's page, and what the link's lint follows.
 const LINK: (&str, &str) = ("= help: for further information visit ", "/index.html#");
@@ -129,8 +139,8 @@ pub(super) fn told(world: &World, words: &[&str], manifest: &Path, kept: &Kept) 
 }
 
 // One pass, in the small lane, told by its own key (`inputs`: the run's content ids; where there are none, or none was read, the pass is
-// told wide), its compiles counted (`phase::counted`). The flag that asks cargo for JSON is added after the key is made from the pass's
-// words, so it does not change the key.
+// told wide), its compiles counted (`phase::counted`). [`ASKED`] is added after the key is made from the pass's words, so it does
+// not change the key.
 fn pass(
     world: &World,
     words: &[&str],
@@ -140,34 +150,68 @@ fn pass(
     let told = inputs
         .filter(|k| !k.git_dir.is_empty())
         .map_or_else(Told::wide, |k| told(world, words, manifest, k));
-    let counted = [words, &[phase::JSON]].concat();
+    let counted = [words, &ASKED].concat();
     phase::counted(told.lane_with(world, &counted, manifest, &STRICT))
 }
 
-// The lint of `manifest`'s crate: a pass that fails is the answer, and no later pass runs. Its count is the passes' crates compiled
-// summed, none where a pass gave none.
+// The lint of `manifest`'s crate: every pass in order, and their one answer ([`joined`]).
 pub(super) fn linted(
     world: &World,
     manifest: &Path,
     inputs: Option<&Kept>,
 ) -> (Ran, phase::Compiled) {
-    let all = passes(manifest);
-    let (mut ran, mut count) = pass(world, all[0], manifest, inputs);
-    for words in &all[1..] {
-        if ran.code != 0 {
-            break;
+    let each = |words: &&[&str]| pass(world, words, manifest, inputs);
+    joined(passes(manifest).iter().map(each).collect())
+}
+
+// A crate's answer from its passes' outcomes, in order: where none is red the last; else the first red one's code with every red one's
+// words, a diagnostic an earlier one named said once. The count is the passes' crates compiled summed, none where a pass gave none.
+pub(super) fn joined(mut done: Vec<(Ran, phase::Compiled)>) -> (Ran, phase::Compiled) {
+    let (mut ran, mut count) = done.remove(0);
+    for (next, more) in done {
+        count = count.and(more);
+        if ran.code == 0 {
+            ran = next;
+        } else if next.code != 0 {
+            let seen: BTreeSet<String> = blocks(&ran.stderr).iter().map(|b| key(b)).collect();
+            let new = blocks(&next.stderr);
+            ran.stderr
+                .extend(new.into_iter().filter(|b| !seen.contains(&key(b))));
+            ran.stdout.push_str(&next.stdout);
         }
-        let (next, more) = pass(world, words, manifest, inputs);
-        (ran, count) = (next, count.and(more));
     }
     ran.stderr.push_str(&too_long(&ran));
     (ran, count)
 }
 
-// What a red pass that names a function too long adds: how it is mended, which clippy's own words do not say, and the bar it then
+// `stderr` cut before each line that opens a diagnostic; what stands before the first is a block of its own.
+fn blocks(stderr: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut block = String::new();
+    for line in stderr.split_inclusive('\n') {
+        if line.starts_with("error") || line.starts_with("warning") {
+            out.push(std::mem::take(&mut block));
+        }
+        block.push_str(line);
+    }
+    out.push(block);
+    out
+}
+
+// What tells one diagnostic from another: its first line and the place it points at, or the whole of a block that points at none.
+// Not the whole of each, since the note that says what implied a lint stands on that lint's first diagnostic of a target alone.
+fn key(block: &str) -> String {
+    let at = block.lines().map(str::trim).find(|l| l.starts_with("--> "));
+    at.map_or_else(
+        || block.trim_end().to_owned(),
+        |at| format!("{}\n{at}", block.lines().next().unwrap_or_default()),
+    )
+}
+
+// What a red lint that names a function too long adds: how it is mended, which clippy's own words do not say, and the bar it then
 // passes at. Empty for any other.
 // PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps
-pub(super) fn too_long(ran: &Ran) -> String {
+fn too_long(ran: &Ran) -> String {
     let lower = super::fn_length::split::LOWER;
     let how = super::fn_length::split::HOW;
     named(&ran.stderr)
