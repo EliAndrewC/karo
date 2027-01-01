@@ -2,7 +2,6 @@
   "label": "RULED",
   "summary": "A decision is written down where it is made, an option declined or a limit accepted as much as one adopted",
   "triggers": [
-    {"kind": "looks", "task": "S3539", "rule": "outside_practice_dated", "minor": "wording: one sentence in the tooling checklist and one on a card, and the reasons of five notes; no tool changes, so there is no figure to look at"},
     {"kind": "looks", "task": "F533.T09", "rule": "changed_rule_in_same_hand_in", "figures": {"works": {"by_hand": "promotion-fix commits on develop with a changed exit, neither a history.md entry nor a Rule unchanged line (above 0)", "no_command": "no command reads a promotion-fix commit for an unanswered exit", "clock": false}, "unbroken": {"by_hand": "promotion-fix runs stopped by this refusal for a commit that changed no exit (above 0)", "no_command": "the refusal is printed to the builder and counted nowhere", "clock": false}, "used": {"by_hand": "promotion-fix commits on develop made after 2026-12-30 (below 1 while a red promotion was mended)", "no_command": "no command counts the mends by this path", "clock": false}}},
     {
       "kind": "event",
