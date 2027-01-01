@@ -25,7 +25,7 @@ type Below<'a> = Rc<BTreeMap<&'a str, (&'a str, Outside<'a>)>>;
 type From<'a> = (Outside<'a>, Below<'a>);
 
 // The kind of `u`: one word for every library, whose line says `lib` alone where cargo's own record of it was not found, as most of promotion's
-// do.
+// did before S3663.
 pub(super) fn sort(u: &Unit) -> &str {
     if u.library() {
         "lib"

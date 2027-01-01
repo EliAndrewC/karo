@@ -118,6 +118,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     },
     {
+      "file": "rust/gate/crates/rustc_base/src/why.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
       "file": "rust/gate/programs/common/src/lib.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
     },
@@ -237,67 +241,11 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S135"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S1259"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S1274"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S1452"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S1506"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S1602"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S1720"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S2005"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S2204"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S2209"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S2241"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S2285"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S2286"
+      "name": "S1590"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S2293"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S2351"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "S2403"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -341,47 +289,7 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "133 T32"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "451 T08"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "451 T426"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "451 T522"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "497 T54"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "503 T80"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "516 T08"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "516 T27"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "524 T56"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "530 T16"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "530 T21"
+      "name": "S3663"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -480,6 +388,114 @@
       "name": "528 T62"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S135"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S1259"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S1274"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S1452"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S1506"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S1602"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S1720"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2204"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2209"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2241"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2285"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2293"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2351"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "S2403"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "133 T32"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "451 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "451 T426"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "451 T522"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "497 T54"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "503 T80"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "516 T27"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "524 T56"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "530 T16"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
+      "name": "530 T21"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/core/src/measure/time_kind.rs"
     },
@@ -534,6 +550,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S3366"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S3663"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -1034,6 +1054,14 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-31/s3366-slowest-cases/slowest.py",
       "name": "S3366"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-01/s3663-uplifted-libraries/results.md",
+      "name": "S3663"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-01/s3663-uplifted-libraries/units.py",
+      "name": "S3663"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",

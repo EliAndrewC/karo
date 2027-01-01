@@ -365,7 +365,7 @@
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
-    "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+    "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
@@ -1785,7 +1785,7 @@
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
       "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
     },
     {

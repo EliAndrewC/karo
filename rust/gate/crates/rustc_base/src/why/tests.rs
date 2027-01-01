@@ -282,3 +282,30 @@ fn a_unit_the_shared_cache_served_says_so_and_an_older_mark_does_not() {
         assert_eq!(served(), want);
     }
 }
+
+// Asserts GATE_TIME_ATTRIBUTED.units_named.
+// Catches a library that cargo put out for use written with no unit and no time, as 1,824 of a day's 20,640 were (2027-01-01): its first file
+// bears no hash and its second does. The files are those cargo 1.87 lists. An older build of it beside is not taken for it.
+#[test]
+fn a_library_put_out_for_use_has_its_unit_and_time_by_the_second_file() {
+    let root = scratch("why-uplifted");
+    let (dir, target) = (root.join("a"), root.join("t"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let hash = |c: char| c.to_string().repeat(16);
+    for (c, secs) in [('1', 7), ('2', 9)] {
+        let name = format!("a-{}", hash(c));
+        print(&target, &name, "lib-a", secs, &json!({}));
+    }
+    let deep = target.join(format!("debug/deps/liba-{}.rmeta", hash('1')));
+    let text = artifact(&dir, "a", &target.join("debug/liba.rlib"), false);
+    let mut message: Value = serde_json::from_str(&text).unwrap();
+    message["filenames"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!(deep));
+    let one = units(&message.to_string()).remove(0);
+    assert_eq!(
+        (&one["unit"], &one["secs"], &one["kind"]),
+        (&json!(hash('1')), &json!(7.0), &json!("lib-a"))
+    );
+}

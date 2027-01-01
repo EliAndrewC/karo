@@ -227,31 +227,32 @@ struct Print {
 }
 
 impl Print {
-    // The fingerprint of the unit a message names. A program's file bears no hash where cargo put it for use, so the package's newest
-    // fingerprint of that kind is its.
+    // The fingerprint of the unit a message names, by the hash in the name of any file it lists: of a library that cargo put out for use
+    // (each that the call asked for by name) the first bears none, `debug/liba.rlib`, and the second does, `debug/deps/liba-<hash>.rmeta`
+    // (S3663). A program lists one file, with no hash, so the package's newest fingerprint of its kind is its.
+    // PROCESS: GATE_TIME_ATTRIBUTED.units_named
     fn of(v: &Value, package: &str) -> Option<Self> {
-        let file = Path::new(v["filenames"][0].as_str()?);
+        let names = v["filenames"].as_array()?;
+        let files: Vec<&Path> = names
+            .iter()
+            .filter_map(|f| f.as_str().map(Path::new))
+            .collect();
+        let prints = files
+            .first()?
+            .ancestors()
+            .map(|a| a.join(".fingerprint"))
+            .find(|p| p.is_dir())?;
+        if let Some(hash) = files.iter().find_map(|f| hash_of(f)) {
+            let dir = prints.join(format!("{package}-{hash}"));
+            let kind = kind(&dir)?;
+            return Some(Self { dir, hash, kind });
+        }
         let name = v["target"]["name"].as_str()?;
-        let stem = file.file_stem()?.to_str()?;
         let test = if v["profile"]["test"] == true {
             "test-"
         } else {
             ""
         };
-        let hashed = |s: &str| s.len() == 16 && s.bytes().all(|b| b.is_ascii_hexdigit());
-        let given = [stem, file.parent()?.file_name()?.to_str()?]
-            .into_iter()
-            .filter_map(|s| Some(s.rsplit_once('-')?.1.to_owned()))
-            .find(|h| hashed(h));
-        let prints = file
-            .ancestors()
-            .map(|a| a.join(".fingerprint"))
-            .find(|p| p.is_dir())?;
-        if let Some(hash) = given {
-            let dir = prints.join(format!("{package}-{hash}"));
-            let kind = kind(&dir)?;
-            return Some(Self { dir, hash, kind });
-        }
         let kind = format!("{test}bin-{name}");
         let (_, dir) = same(&prints, package, &kind)
             .filter_map(|d| Some((time(&d.join(&kind))?, d)))
@@ -306,6 +307,16 @@ impl Print {
                 },
             )
     }
+}
+
+// Cargo's hash of the unit that made `file`: in the file's own name, or in that of the directory it stands in.
+fn hash_of(file: &Path) -> Option<String> {
+    let hashed = |s: &str| s.len() == 16 && s.bytes().all(|b| b.is_ascii_hexdigit());
+    [file.file_stem(), file.parent().and_then(Path::file_name)]
+        .into_iter()
+        .filter_map(|s| Some(s?.to_str()?.rsplit_once('-')?.1))
+        .find(|h| hashed(h))
+        .map(str::to_owned)
 }
 
 // The kind of a fingerprint's directory: the one name there that has a `.json` beside it.
