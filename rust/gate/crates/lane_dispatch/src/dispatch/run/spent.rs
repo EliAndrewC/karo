@@ -106,8 +106,8 @@ pub(super) fn by_session(common: &Path, now: &str, keyed: bool) -> Vec<Value> {
     }
     let _one = policy::sweep::Sweep::begin();
     let trees = karo_text::builder_pool::read(common);
-    // a pool that never made a Rust tree has no builder's place, as [`places::open`] reads it
-    if trees.iter().all(Tree::light) {
+    // a clone with no pool has no builder's place, as [`places::open`] reads it
+    if karo_queue::builder_queue::poolless(common, &trees) {
         return Vec::new();
     }
     let (_, filled) = at_work(common, &trees, &[]);

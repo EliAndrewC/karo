@@ -44,6 +44,8 @@ karo_gate_task_brief = { path = "../task_brief" }
 karo_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
+# the command that adds a project, whose first task a test has picked and started
+karo_gate_task = { path = "../task" }
 karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 karo_gate_task_base = { path = "../task_base", features = ["testkit"] }

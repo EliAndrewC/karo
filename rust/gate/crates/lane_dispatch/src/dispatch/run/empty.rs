@@ -43,8 +43,8 @@ pub(super) fn said(
     keyed: bool,
 ) -> Vec<Value> {
     let trees = karo_text::builder_pool::read(common);
-    // a clone whose pool never made a Rust tree has no builder's place, as `fix_room` reads it
-    if trees.iter().all(Tree::light) {
+    // a clone with no pool has no builder's place, as `fix_room` reads it
+    if karo_queue::builder_queue::poolless(common, &trees) {
         return Vec::new();
     }
     let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));

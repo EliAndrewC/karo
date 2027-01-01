@@ -25,6 +25,9 @@ fn container(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
     write(&tools.join("tests/sample-project/shop/sold.py"), "x = 1\n");
     write(&tools.join("tests/sample-project/.gitignore"), "*.pyc\n");
     write(&tools.join("tests/sample-project/shop/sold.pyc"), "built");
+    for file in [".claude/agents/builder.md", "docs/instructions/any-code.md"] {
+        write(&tools.join("kept/good/source").join(file), "the tools'\n");
+    }
     std::fs::create_dir(&shared).unwrap();
     for repo in [&tools, &shared] {
         git(repo, &["init", "-q", "-b", "main"]).unwrap();
@@ -40,7 +43,7 @@ fn container(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 fn the_sample_is_a_repository_with_an_origin_at_its_path() {
     let (_dir, top, tools, shared) = container("project-sample");
     let outer = git(&shared, &["rev-parse", "HEAD"]).unwrap();
-    let done = cli(&tools, &["ln"]);
+    let done = cli(&tools, &["ln"], Some(&tools.join("kept")));
     assert_eq!((done.code, done.stderr.as_str()), (0, ""));
     assert!(done.stdout.ends_with("repository is made\n"));
     let at = top.join("sample");
@@ -55,10 +58,14 @@ fn the_sample_is_a_repository_with_an_origin_at_its_path() {
     let each = ["develop", "main", "staging"].map(|b| format!("{head}\trefs/heads/{b}\n"));
     assert_eq!(heads, each.concat());
     assert_eq!(git(&shared, &["rev-parse", "HEAD"]).unwrap(), outer);
+    // ready for its first task: a builder's tree starts at `develop`, which has the agent file
+    let agent = ask(&["show", "develop:.claude/agents/builder.md"]);
+    assert!(agent.ends_with("kept/good/source/.claude/agents/builder.md"));
+    assert!(folder.join(".worktrees/coordinator").is_dir());
     // work done there, and the link gone as after a remake
     std::fs::write(at.join("shop/sold.py"), "x = 2\n").unwrap();
     std::fs::remove_file(&at).unwrap();
-    let again = cli(&tools, &["ln"]);
+    let again = cli(&tools, &["ln"], Some(&tools.join("kept")));
     assert!(again.code == 0 && again.stdout.contains("left as it is"));
     let kept = std::fs::read_to_string(at.join("shop/sold.py")).unwrap();
     assert_eq!(kept, "x = 2\n");
@@ -76,7 +83,7 @@ fn a_sample_the_list_does_not_name_stands_in_the_shared_folder() {
     let folder = shared.join("karo-sample");
     std::fs::create_dir(&folder).unwrap();
     std::fs::write(folder.join("theirs"), "").unwrap();
-    let done = cli(&tools, &["ln"]);
+    let done = cli(&tools, &["ln"], Some(&tools.join("kept")));
     let at = folder.display().to_string();
     assert!(
         done.code == 1 && done.stderr.contains(&at),
@@ -99,7 +106,7 @@ fn a_refused_or_failed_making_leaves_the_folder_as_it_was() {
     std::fs::write(&broken, real).unwrap();
     let mode = std::os::unix::fs::PermissionsExt::from_mode(0o755);
     std::fs::set_permissions(&broken, mode).unwrap();
-    let done = with_git(&broken, || cli(&tools, &["ln"]));
+    let done = with_git(&broken, || cli(&tools, &["ln"], Some(&tools.join("kept"))));
     assert!(done.code == 1 && done.stderr.contains("no room"));
     assert!(!folder.exists() && !top.join("sample").exists());
     let done = with_git(top.join("no-git"), || super::repository(&tools, &folder));
@@ -107,11 +114,11 @@ fn a_refused_or_failed_making_leaves_the_folder_as_it_was() {
     // a file that cannot be copied
     std::fs::remove_file(tools.join("tests/sample-project/.gitignore")).unwrap();
     std::os::unix::fs::symlink("nowhere", tools.join("tests/sample-project/lost")).unwrap();
-    let done = cli(&tools, &["ln"]);
+    let done = cli(&tools, &["ln"], Some(&tools.join("kept")));
     assert!(done.code == 1 && done.stderr.contains("karo-sample/lost"));
     std::fs::create_dir(&folder).unwrap();
     std::fs::write(folder.join("theirs"), "").unwrap();
-    let done = cli(&tools, &["ln"]);
+    let done = cli(&tools, &["ln"], Some(&tools.join("kept")));
     assert!(done.code == 1 && done.stderr.contains("did not make"));
     assert!(folder.join("theirs").exists());
     // the verb's own arm, where the list is not there

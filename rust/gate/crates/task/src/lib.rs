@@ -3,7 +3,7 @@
 // asks of the landing lane ([`lane_door`]).
 
 pub mod lane_door;
-mod project_add;
+pub mod project_add;
 mod project_sample;
 
 use std::path::Path;
@@ -14,6 +14,7 @@ use karo_gate_task_base::{paperwork_tree, reply, toplevel_or_dot};
 use karo_gate_task_brief::{builder_brief, builder_done, builder_queue, feature_rank, pool_hold};
 use karo_gate_task_tick::{own_split, set_down, task_start, task_unstart, tick};
 use karo_gate_task_tree::builder_tree;
+use karo_os::kept_build::tools;
 use karo_os::listed::by_name;
 use karo_project::listed::{file, TASKS};
 
@@ -27,8 +28,12 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "own-split" => own_split::cli(args),
         // a paperwork dispatch's own tree, made off staging's tip and dropped when it reports
         "paperwork-tree" => paperwork_tree::cli(args, cwd),
-        "project-add" => project_add::cli(args, cwd, &karo_project::projects::LINK),
-        "project-sample" => project_sample::cli(cwd, &karo_project::projects::LINK),
+        "project-add" => {
+            project_add::cli(args, cwd, &karo_project::projects::LINK, tools().as_deref())
+        }
+        "project-sample" => {
+            project_sample::cli(cwd, &karo_project::projects::LINK, tools().as_deref())
+        }
         "queue" | "builder-next" => builder_queue::cli(verb, args, cwd),
         "tick" => tick::cli(args, cwd),
         "task-start" => task_start::cli(args, cwd),

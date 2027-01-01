@@ -248,6 +248,12 @@ fn ended_until(
         } else {
             owes(text.as_deref())
         };
+        // a builder its project has no agent file for never began, and none started again would: told as that, its tree kept, so that the
+        // task is not picked again either (S3351)
+        let agentless = owed.as_ref().and_then(|_| agentless::of(common, d));
+        if agentless.is_some() {
+            owed.clone_from(&agentless);
+        }
         // what it owes may start a builder again, or its reviewer: left unread, so that the next sweep asks again
         if owed.is_some() && !room(common, env) {
             continue;
@@ -290,7 +296,9 @@ fn ended_until(
             String::new()
         };
         let again = match owed {
-            Some(_) if !early => resume::again(common, env, now, (&lines, d), text.as_deref()),
+            Some(_) if !early && agentless.is_none() => {
+                resume::again(common, env, now, (&lines, d), text.as_deref())
+            }
             _ => resume::Again::No,
         };
         let (rebriefed, note) = again.said();
@@ -784,6 +792,8 @@ pub mod places;
 pub mod one_path;
 // a brief refused, and for how long
 pub mod refused;
+// a builder its project has no agent file for
+mod agentless;
 // whether a builder is finished, or its report a draft
 mod asks;
 pub use asks::{asks, notes, owes};

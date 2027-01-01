@@ -97,7 +97,8 @@ echo "\${RUSTC_WRAPPER:-none} \${SCCACHE_SERVER_UDS:-none}" > "$TMP/wrapped"; ex
 EOC
 chmod +x "$TMP/cargo-says"
 wrapped() { rm -f "$fresh"; KARO_GUARD_CARGO="$TMP/cargo-says" KARO_GUARD_PRINT_FRESH=1 guard > /dev/null; cat "$TMP/wrapped"; }
-is "its build before any run of the tests: a plain one" "none none" "$(wrapped)"
+# (Asserts COMPILER_PLACES_SHARED.grown_place_given_back.)
+is "its build before any run of the tests: the wrapper that gives a compiler place back, and no cache" "rustc-gives-way.sh none" "$(wrapped | sed 's|.*/||')"
 printf '#!/bin/sh\nexec "$@"\n' > "$TMP/target/one-path.sh"; chmod +x "$TMP/target/one-path.sh"
 is "...where the wrapper is, by a kept karo-rust without the step: the wrapper alone" "$TMP/target/one-path.sh none" "$(wrapped)"
 rust="$TOOLS/good.$good/karo-rust"; cp "$rust" "$TMP/rust.was"

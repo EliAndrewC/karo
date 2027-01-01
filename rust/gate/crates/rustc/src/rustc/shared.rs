@@ -30,6 +30,8 @@
 // THE COMPILER TOKENS: `SCCACHE_CLIENT_SIDE` compiles in the wrapper cargo started, so a compile is cargo's own descendant, holds the
 // token cargo took for it, names the build's fifo and ends with the build. The server only reads and writes the cache.
 //
+// A COMPILE GIVES ITS TOKEN BACK in the wrapper, before it begins, where another build waits for its first (`slot/way.rs`).
+//
 // ONE SERVER A RUN, on a socket of its own, started by the first build that asks once it holds its place (0.04 s) and stopped as the
 // run ends: so its counts are the run's alone, written as one `Phase` line ([`STEP`], `hits` and `misses`, and `cpu`, what the server used). A task's are of the crates it did
 // not change, so `hits` of the two is the share of them served. Where the cache is not installed or does not start, a build is a plain one.
@@ -67,6 +69,8 @@ use super::{cache_servers, changed, cover, crates, given_back, start, Reply, Wor
 pub(super) const STEP: &str = "shared-build";
 // The back-out's file, beside the build slots.
 pub(super) const FILE: &str = "shared-build";
+// The variable cargo reads its compiler's wrapper from.
+pub(super) const WRAPS: &str = "RUSTC_WRAPPER";
 // The compiler wrapper of every such compile, in the target directory; it runs the cache where [`CACHE`] names one, but for a crate of [`OWN`].
 pub(super) const WRAPPER: &str = "one-path.sh";
 // What the wrapper names to the cache as the compiler, beside it in the target directory: it runs the true one. A target directory of
@@ -274,14 +278,13 @@ impl Shared {
         args: &[String],
         env: &mut BTreeMap<String, String>,
     ) -> bool {
-        let lints = args.first().is_some_and(|a| a == "clippy");
-        if self.cache.is_none() || !(builds(args) || lints) {
+        if self.cache.is_none() || !only_compiles(args) {
             return false;
         }
         let Some(wrapper) = one_path(&world.root, &world.target) else {
             return false;
         };
-        env.insert("RUSTC_WRAPPER".to_owned(), wrapper.display().to_string());
+        env.insert(WRAPS.to_owned(), wrapper.display().to_string());
         true
     }
 
@@ -392,13 +395,18 @@ pub(super) fn tool(world: &World, mut shared: Shared, words: &[String]) -> Reply
 
 // The wrapper of `root`'s compiles in `target`, and [`COMPILER`] beside it, each written where it is not there as it should be. None where
 // one cannot be written: those compiles are plain ones.
-fn one_path(root: &Path, target: &Path) -> Option<PathBuf> {
+pub(super) fn one_path(root: &Path, target: &Path) -> Option<PathBuf> {
     let (at, compiler) = (target.join(WRAPPER), target.join(COMPILER));
     script(&compiler, COMPILES)?;
     let (tree, built, compiler) = (root.display(), target.display(), compiler.display());
     const ASKED: &str = given_back::ASKED;
     let text = format!(
         r#"#!/bin/sh
+f=${{CARGO_MAKEFLAGS##*fifo:}} f=${{f%% *}}
+if [ -n "$CARGO_CRATE_NAME" ] && [ -e "$f.yield" ]; then
+  p=${{f##*/jobserver-}}
+  [ -d "/proc/${{p%%-*}}" ] && rm "$f.yield" 2>/dev/null && read -r p < "$f.go"
+fi
 case " ${OWN} " in *" $CARGO_PKG_NAME "*) {CACHE}= ;; esac
 if [ -n "${CACHE}" ]; then
   unset {UNKEYED}
@@ -447,6 +455,11 @@ fn script(at: &Path, text: &str) -> Option<()> {
         std::fs::set_permissions(at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).ok()?;
     }
     Some(())
+}
+
+// Whether the cargo call `args` runs nothing it compiles: a build, or a lint.
+pub(super) fn only_compiles(args: &[String]) -> bool {
+    builds(args) || args.first().is_some_and(|a| a == "clippy")
 }
 
 // Whether the cargo call `args` only compiles: a call that runs tests too would hand them the wrapper.

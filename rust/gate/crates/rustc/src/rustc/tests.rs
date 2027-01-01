@@ -97,6 +97,7 @@ mod tmpfs;
 mod twice;
 mod under_load;
 mod untested;
+mod way;
 
 // A load that draws a time out `ratio` times and leaves the processor as fast as ever.
 fn met(ratio: f64) -> Load {

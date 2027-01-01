@@ -9,7 +9,9 @@ use std::path::Path;
 
 use karo_gate_core::Reply;
 use karo_gate_task_base::{git_command, reply, toplevel_or_dot};
-use karo_project::projects::{self, Projects};
+use karo_project::projects::Projects;
+
+use crate::project_add;
 
 // What it is called: its row in the list, its path and its folder.
 const NAME: &str = "karo-sample";
@@ -52,7 +54,7 @@ fn repository(top: &Path, folder: &Path) -> Result<(), String> {
     ];
     let [main, develop, staging] = branches.map(karo_project::text);
     let origin = folder.join(ORIGIN).display().to_string();
-    let steps: [&[&str]; 9] = [
+    let steps: [&[&str]; 8] = [
         &["init", "-q", "-b", main],
         &["add", "-A"],
         &["commit", "-q", "-m", "The sample project"],
@@ -61,13 +63,11 @@ fn repository(top: &Path, folder: &Path) -> Result<(), String> {
         &["init", "-q", "--bare", "-b", main, &origin],
         &["remote", "add", "origin", &origin],
         &["push", "-q", "origin", main, develop, staging],
-        // no branch is held by the checkout, so each can be moved
-        &["checkout", "-q", "--detach"],
     ];
     steps.iter().try_for_each(|s| git(folder, s).map(drop))
 }
 
-fn made(cwd: &Path, link: &[&str]) -> Result<String, String> {
+fn made(cwd: &Path, link: &[&str], tools: Option<&Path>) -> Result<String, String> {
     let top = toplevel_or_dot(cwd)?;
     let list = Projects::of_tree(&top)?;
     let listed = list.all().iter().find(|p| p.name == NAME);
@@ -86,7 +86,7 @@ fn made(cwd: &Path, link: &[&str]) -> Result<String, String> {
             return Err(why);
         }
     }
-    let added = projects::add(&top, [NAME, "", ""], link)?;
+    let added = project_add::added(&top, [NAME, "", ""], link, tools)?;
     let what = if there {
         "its repository is there already, left as it is"
     } else {
@@ -95,9 +95,9 @@ fn made(cwd: &Path, link: &[&str]) -> Result<String, String> {
     Ok(format!("{added}{NAME}: {what}\n"))
 }
 
-// The command, run in the tree at `cwd`, the link made by `link`.
-pub(crate) fn cli(cwd: &Path, link: &[&str]) -> Reply {
-    match made(cwd, link) {
+// The command, run in the tree at `cwd`, the link made by `link`, `tools` holding the kept builds.
+pub(crate) fn cli(cwd: &Path, link: &[&str], tools: Option<&Path>) -> Reply {
+    match made(cwd, link, tools) {
         Ok(done) => reply(done, String::new(), 0),
         Err(why) => reply(String::new(), format!("make project-sample: {why}\n"), 1),
     }

@@ -216,7 +216,7 @@ _build_slot_take() {
   local small=${KARO_BUILD_SLOTS_SMALL:-2}
   local room=${KARO_BUILD_SLOTS_ROOM:-} place
   local dir=${KARO_BUILD_SLOT_DIR:-$HOME/.cache/karo-build-slots} began now next=60000000 f fd i afd= behind tokens
-  BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_TURN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO= BUILD_SLOT_LENT= BUILD_SLOT_LINE=
+  BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_TURN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO= BUILD_SLOT_WAY= BUILD_SLOT_LENT= BUILD_SLOT_LINE=
   [ -n "${KARO_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
   # PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - `mem_limit.rs`'s `WIDE`
@@ -455,7 +455,7 @@ build_slot_drop() {
   if [ -n "${BUILD_SLOT_FD:-}" ]; then exec {BUILD_SLOT_FD}>&-; BUILD_SLOT_FD=; unset KARO_BUILD_SLOT_HELD; fi
   if [ -n "${BUILD_SLOT_BROKER:-}" ]; then
     rm -f "$BUILD_SLOT_FIFO" "$BUILD_SLOT_FIFO.tick"; wait "$BUILD_SLOT_BROKER" 2>/dev/null
-    BUILD_SLOT_LENT=0; { read -r BUILD_SLOT_LENT < "$BUILD_SLOT_FIFO.lent"; } 2>/dev/null; rm -f "$BUILD_SLOT_FIFO.lent"
+    BUILD_SLOT_LENT=0; { read -r BUILD_SLOT_LENT < "$BUILD_SLOT_FIFO.lent"; } 2>/dev/null; rm -f "$BUILD_SLOT_FIFO.lent" "$BUILD_SLOT_FIFO.go" "$BUILD_SLOT_FIFO.yield"
     case $BUILD_SLOT_LENT in ""|*[!0-9]*) BUILD_SLOT_LENT=0 ;; esac
     BUILD_SLOT_BROKER= BUILD_SLOT_FIFO=
   fi

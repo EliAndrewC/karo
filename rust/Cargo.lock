@@ -589,6 +589,7 @@ dependencies = [
  "karo_gate_memory",
  "karo_gate_plan",
  "karo_gate_reviews",
+ "karo_gate_task",
  "karo_gate_task_add",
  "karo_gate_task_base",
  "karo_gate_task_brief",

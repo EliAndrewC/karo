@@ -125,11 +125,11 @@ impl Env {
             discard: var("DISCARD"),
             reason: var("REASON"),
             // GUESS: a cold guard build took 19 s with every core busy; thirty minutes is past any load seen
-            sampler: sampler_words(std::env::current_exe().ok(), &var("KARO_SAMPLER")),
+            sampler: sampler_words(own(std::env::current_exe().ok()), &var("KARO_SAMPLER")),
             lane_tree: var("KARO_LANE_TREE"),
-            apply: apply_words(std::env::current_exe().ok()),
-            land: land_words(std::env::current_exe().ok()),
-            beside: beside_words(std::env::current_exe().ok()),
+            apply: apply_words(own(std::env::current_exe().ok())),
+            land: land_words(own(std::env::current_exe().ok())),
+            beside: beside_words(own(std::env::current_exe().ok())),
             limit: vec!["timeout".to_owned(), FILING_S.to_string()],
             staged: staged(cwd),
             knobs,
@@ -173,6 +173,14 @@ pub(super) fn knobs(common: &str) -> String {
 pub fn staged(dir: &std::path::Path) -> bool {
     karo_os::work_base::tiered(dir)
         || Layout::of(dir).is_some_and(|layout| layout.shape() == Shape::Layout)
+}
+
+// The running program as one whose verbs can be asked for: none of a test binary, which cargo keeps in a folder `deps`. It takes such words
+// for the names of tests and runs those again, each run starting the next: 456 of them filled the containers' memory on 2026-12-31 (S3351).
+pub(super) fn own(exe: Option<PathBuf>) -> Option<PathBuf> {
+    exe.filter(|e| {
+        e.parent().and_then(std::path::Path::file_name) != Some(std::ffi::OsStr::new("deps"))
+    })
 }
 
 // The words that ask for the clone's sampler: `measure sampler start` of the program that answers it for the gate binary `exe`

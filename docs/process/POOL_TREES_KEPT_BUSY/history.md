@@ -115,3 +115,14 @@
 - **Rejected**: the brief's list of files to edit (S2552, 13% right) as the source: it was a guess from the log, for another use.
 - **Measurements**: `measurements/2026-12-31/s958-held-apart/results.md`.
 - **Reopens**: a place left empty because every ready task shares a decision with one at work, or the share of pairs on one decision not falling.
+
+## A project just added has its first task worked with no step by hand (2026-12-31, S3351, `runner_dispatches`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the coordinator's tree, the pool, the lane's tree and the agent files were made once
+  for karo, by its own move (feature 463), and nothing made them for another project. An empty pool was read as a clone with no pool.
+- **Taken**: `make project-add` makes them and writes the pool's rows last, so a run cut short is gone on with by the next. A pool whose registry
+  names a coordinator has room for its first tree. A builder whose project has no agent file for it is told as that and not started again.
+- **Rejected**: the first builder's tree made by the command: the pool makes it at the take, as every other.
+- **Rejected**: one link to the whole folder of agents: a project has agents of its own beside them.
+- **Measurements**: `measurements/2026-12-31/s3351-first-task/results.md`.
+- **Reopens**: a project added whose first task waits for a step by hand, or a builder started with no agent file.

@@ -425,6 +425,7 @@ detached_build() {
   # PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
   local SHARED_CACHE=()
   [ -z "$CHEAP" ] || [ -n "$served" ] || shared_cache_on "$TREE" "$TARGET" "$BUILD_SLOT_HOME"
+  [ "${#SHARED_CACHE[@]}" -gt 0 ] || [ -z "${BUILD_SLOT_WAY:-}" ] || SHARED_CACHE=(RUSTC_WRAPPER="$BUILD_SLOT_WAY")
   rc=0; [ -n "$served" ] || cargo_run || rc=$?
   # A LINK FAILURE IS HEALED ONCE (feature 451 T449): from 2026-11-27T05:47Z the clone's karo_guard rlib held ten `.llvm.<n>` symbols no
   # member defined (rust-lld: undefined hidden symbol) while its fingerprint was fresh, so every build relinked the binary against it,

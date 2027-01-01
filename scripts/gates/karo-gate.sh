@@ -784,6 +784,7 @@ elif stale; then
   build_slot_began "$BIN.began" "$TREE"
   # PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
   [ -z "$CHEAP" ] || shared_cache_on "$TREE" "$TARGET" "$real"
+  [ "${#SHARED_CACHE[@]}" -gt 0 ] || [ -z "${BUILD_SLOT_WAY:-}" ] || SHARED_CACHE=(RUSTC_WRAPPER="$BUILD_SLOT_WAY")
   err=$(mktemp) json=$(mktemp); build; rc=$?
   # A STALE INCREMENTAL UNIT (feature 451 T142): the tool profile is incremental release (T95), and rustc 1.87 can reuse one codegen unit's
   # post-ThinLTO object while the unit that defines a symbol it imports is rebuilt under a new `.llvm.<hash>` name: the crate's rlib then

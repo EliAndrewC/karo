@@ -6,6 +6,21 @@
 - **Measurements**: `specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md`, with `steps.tsv` beside it.
 - **Reopens**: the talk with the GM, or a lint still the longer step once its 49 red crates are green.
 
+## 2026-12-31: a build that has grown gives places back (S2124)
+
+- **Weighed**: a further attempt after 494 T22, 499 T54, 501 T18, 511 T81, S1716 and S1862, not enough because a case was left: they chose who takes
+  a place that comes free, or how many there are, and none made one come free. Builds waited minutes for a first place at 13 places. Of the 68 waits of 60 s or more on 2026-12-31, 48 stood for half their length
+  or more beside another tree's build of over 60 CPU seconds. In the longest looked at, no common place came free until the end.
+- **Rejected**: more places: 8, 10, 12 and 13 were each tried and the waits stayed, since a wide build grows by the added ones too.
+- **Rejected**: a place no build grows by, as the critical ones: it stands idle whenever nobody waits, and serves one waiter.
+- **Rejected**: the byte returned on cargo's own fifo by the wrapper: cargo, which reads there for its next crate, takes it at once.
+- **Rejected**: critical builds left out: promotion's checks stood beside three of the five longest waits.
+- **Rejected**: the cached builds and the refresh alone, which have a wrapper already: a coverage build took all the places and gave none.
+- **Taken**: `grown_place_given_back`, in the checks' broker and the shell's, by a wrapper every build that only compiles has.
+- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s2124-grown-places/results.md`.
+- **Reopens**: over a day on tools that hold this, more than 15 waits of 60 s beside a wide build (a GUESS), or promotion's builds taking over
+  0.45 s for each CPU second at the median (a GUESS; 0.2 to 0.37 a day before).
+
 ## The joined builds placed here (2026-12-25, 528 T34)
 
 - **Weighed**: which decision owns `builds_joined_by_family`: this one, `CHECKS_RERUN_ONLY_WHAT_CHANGED`, or
