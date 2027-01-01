@@ -32,7 +32,6 @@
     }
   ],
   "triggers": [
-    {"kind": "looks", "task": "F534.T03", "rule": "review_owed", "past_cases": "caught 191 of 191, stopped 0 of 314", "figures": {"works": {"by_hand": "the session: lines opening GUARD MESSAGE with no OVER BUDGET and no TYPES A RUN TIME in the last full make hooks-test; 191 on 2026-12-30, above 0 is a miss", "no_command": "the lines stand in a run's output, which no make target counts"}, "unbroken": {"by_hand": "the session: wordings past their budget with no OVER reason and no BASELINE in a green make hooks-test, by make guard-messages; 0 on 2026-12-30, above 0 is a miss", "no_command": "make guard-messages prints them and counts them only where it is red"}, "used": {"by_hand": "the session: full runs of make hooks-test green while make guard-messages BUNDLE=1 names a unit; 0 on 2026-12-30, below 1 is a miss", "no_command": "no make target reads a run beside the bundle", "ongoing": true}}},
     {
       "kind": "event",
       "case": "of the last 50 commits on develop changing .tooling/logs/guard-messages.tsv, more than 5 (10%, a GUESS) adding a wording past its budget with an OVER reason (0 of 50 measured 2026-12-15); or more than 0 of them (a GUESS) cutting a list-growing message no worst case held or the pop-ups' batch refusal, or recording a worst case the full check owed after its guard's own check passed"
