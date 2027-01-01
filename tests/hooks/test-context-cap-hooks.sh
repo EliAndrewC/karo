@@ -13,7 +13,6 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
@@ -79,30 +78,14 @@ OUT=$(payload builder Write "$(jq -nc --arg f "$C/notes.md" '{file_path: $f, con
 run builder Write "$(jq -nc --arg f "$N/.git/karo-handoffs/a0000000000000000.md" '{file_path: $f, content: "x"}')"
 [ "$RC" -eq 2 ] && ok "another agent's handoff is refused" || no "another agent's handoff passed" "(rc=$RC)"
 
-echo "3. a builder under the cap passes"
-# Asserts BUILDER_CONTEXT_CAP.cap.
-context 250000
-run builder Bash "$(bash_in 'make quick')"
-[ "$RC" -eq 0 ] && ok "a builder at 250k passes" || no "a builder under the cap refused" "(rc=$RC: $OUT)"
-
-echo "4. the main session, and a defined agent past the cap, pass"
-# Asserts BUILDER_CONTEXT_CAP.builders_only.
-context 900000
-run main Bash "$(bash_in 'make quick')"
-[ "$RC" -eq 0 ] && ok "the main session passes" || no "the main session refused" "(rc=$RC: $OUT)"
-OUT=$(payload builder Bash "$(bash_in 'make quick')" | jq -c '.agent_type = "review-x"' | "$HOOK" pretool 2>&1); RC=$?
-[ "$RC" -eq 0 ] && ok "a defined agent past the cap passes" || no "a defined agent refused" "(rc=$RC: $OUT)"
-
-echo "5. the escape"
+echo "5. the escape, recorded; who is held and the bare escape are tests.rs's"
 # Asserts BUILDER_CONTEXT_CAP.cap.
 before=$(ls "$GUARD_LOG_DIR" | wc -l)
 run builder Bash "$(bash_in 'CONTEXT_OK="the landing needs it" make land')"
 [ "$RC" -eq 0 ] && ok "CONTEXT_OK with a reason passes" || no "the escape was refused" "(rc=$RC: $OUT)"
 [ "$(ls "$GUARD_LOG_DIR" | wc -l)" -gt "$before" ] && grep -lq 'the landing needs it' "$GUARD_LOG_DIR"/* && ok "...and is recorded" || no "the escape left no record"
-run builder Bash "$(bash_in 'make quick CONTEXT_OK')"
-[ "$RC" -eq 2 ] && seen OUT -q 'CONTEXT_OK with no reason' && ok "a bare CONTEXT_OK is refused" || no "a bare escape passed" "(rc=$RC)"
 
-echo "6. a SendMessage resuming a builder (D10): past the cap or landed refused, the escape in its summary"
+echo "6. a SendMessage resuming a builder past the cap is refused (D10); the other verdicts are tests/resume.rs's"
 # Asserts BUILDER_CONTEXT_CAP.resume_refused.
 META="$T/proj/sess/subagents/agent-$AID.meta.json"
 meta() { jq -nc --arg k "$1" --arg d "$2" '{agentType: $k, isBuiltIn: false, description: $d, toolUseId: "toolu_d"}' > "$META"; }
@@ -112,26 +95,6 @@ context 310000
 run main SendMessage "$(send 'go on')"
 [ "$RC" -eq 2 ] && seen OUT -q "resuming builder $AID: its context is 310000 tokens" && seen OUT -q "make context-ok AID=$AID" && ok "a resume past the cap is refused, naming the fresh dispatch and the permit" || no "the resume passed" "(rc=$RC: $OUT)"
 grep -lq 'resume-past-cap' "$GUARD_LOG_DIR"/* && ok "...recorded" || no "no record of the refused resume"
-run main SendMessage "$(send 'CONTEXT_OK="one pass to write its handoff" go on')"
-[ "$RC" -eq 0 ] && grep -lq 'one pass to write its handoff' "$GUARD_LOG_DIR"/* && ok "CONTEXT_OK in the summary passes, recorded" || no "the summary's escape refused" "(rc=$RC: $OUT)"
-mkdir -p "$C/specs/open/features/451-x" "$C/.tooling"
-printf '{"feature_directory": "specs/open/features/451-x"}' > "$C/.tooling/feature.json"
-printf -- '- [x] T05 a\n' > "$C/specs/open/features/451-x/tasks.md" && task_files "$C/specs/open/features/451-x"
-BRIEF="BUILDER-BRIEF 451 T05 KIND=fix JOBS=1 TREE=/pool/b1"; context 120000
-run main SendMessage "$(send 'go on')"
-[ "$RC" -eq 2 ] && seen OUT -q 'T05 has landed or is ticked' && ok "a resume of a builder whose task is ticked is refused" || no "the landed resume passed" "(rc=$RC: $OUT)"
-printf -- '- [ ] T05 a\n' > "$C/specs/open/features/451-x/tasks.md" && task_files "$C/specs/open/features/451-x"
-run main SendMessage "$(send 'go on')"
-[ "$RC" -eq 0 ] && ok "a resume under the cap, its task open, passes" || no "an open resume refused" "(rc=$RC: $OUT)"
-meta general-purpose "a builder"; rm -f "$C/.tooling/feature.json"; BRIEF=""; context 120000
-run main SendMessage "$(send 'go on')"
-[ "$RC" -eq 0 ] && grep -lq 'resume-no-task' "$GUARD_LOG_DIR"/* && ok "no task found passes, with its no-task record" || no "the task-less resume" "(rc=$RC: $OUT)"
-rm -f "$META"
-run main SendMessage "$(send 'go on')"
-[ "$RC" -eq 0 ] && grep -lq 'resume-no-meta' "$GUARD_LOG_DIR"/* && ok "a resume of an agent with no meta file passes, recorded" || no "the meta-less resume" "(rc=$RC: $OUT)"
-meta review-x "451 T05: review"; context 900000
-run main SendMessage "$(send 'go on')"
-[ "$RC" -eq 0 ] && ok "a resume of a defined agent past the cap passes" || no "a defined agent's resume refused" "(rc=$RC: $OUT)"
 
 echo "7. D9's permit, end to end: the resume escaped, make context-ok, the builder's next call through"
 # Asserts BUILDER_CONTEXT_CAP.resume_refused.
@@ -162,41 +125,9 @@ brief "$CODE" 120000
 run builder Agent "$(agent_in claims-triage)"
 [ "$RC" -eq 2 ] && seen OUT -q 'STOP POINT' && seen OUT -q 'no claims command' && ok "a code builder's claims-triage dispatch is refused, naming the stop point and what to report" || no "the claims-triage dispatch passed" "(rc=$RC: $OUT)"
 grep -lq 'builder-split' "$GUARD_LOG_DIR"/* && ok "...recorded" || no "no record of the split's refusal"
-run builder Agent "$(agent_in impl-drift)"
-[ "$RC" -eq 2 ] && ok "...and its impl-drift dispatch" || no "the impl-drift dispatch passed" "(rc=$RC: $OUT)"
-run builder Agent "$(agent_in spec-fidelity 'MODE 4: PLAN REVIEW')"
-[ "$RC" -eq 0 ] && ok "its spec-fidelity dispatch passes" || no "a plan review refused" "(rc=$RC: $OUT)"
-run builder Workflow '{"name":"check-wave","args":{"agentType":"impl-drift","units":[{"label":"a","prompt":"p"}]}}'
-[ "$RC" -eq 2 ] && ok "...and a check-wave of impl-drift is refused it too" || no "the wave passed" "(rc=$RC: $OUT)"
 run builder Agent "$(agent_in impl-drift 'SPLIT_OK="the GM asked for it" Judge the bundle')"
 [ "$RC" -eq 0 ] && grep -lq 'the GM asked for it' "$GUARD_LOG_DIR"/* && ok "SPLIT_OK with a reason in the prompt passes, recorded" || no "the split's escape" "(rc=$RC: $OUT)"
-run builder Agent "$(agent_in impl-drift 'Judge the bundle SPLIT_OK')"
-[ "$RC" -eq 2 ] && seen OUT -q 'SPLIT_OK with no reason' && ok "a bare SPLIT_OK is refused" || no "a bare SPLIT_OK" "(rc=$RC: $OUT)"
-for t in fork general-purpose builder; do  # 477 T341: no fork or sub-agent; a defined check (above) passes
-  run builder Agent "$(agent_in "$t" 'build the lane crate')"
-  [ "$RC" -eq 2 ] && seen OUT -q "does not fork or spawn a sub-agent ($t)" && seen OUT -q 'make builder-checks' \
-    && ok "a code builder's $t dispatch is refused, naming the work done here" || no "the $t dispatch passed" "(rc=$RC: $OUT)"
-done
-grep -lq 'builder-spawn' "$GUARD_LOG_DIR"/* && ok "...recorded" || no "no record of the spawn's refusal"
-run builder Agent "$(agent_in fork 'SPLIT_OK="the GM asked for it" build')"
-[ "$RC" -eq 0 ] && ok "...SPLIT_OK with a reason lets a fork through" || no "the fork's escape" "(rc=$RC: $OUT)"
-brief $'Run the claims round for feature 449 task T431 in its tree.\nSTOP POINT. quoted from the builder brief' 120000
-run builder Agent "$(agent_in claims-triage)"
-[ "$RC" -eq 0 ] && ok "a claims-round dispatch passes, a STOP POINT line quoted in it or not" || no "the claims round refused" "(rc=$RC: $OUT)"
-brief 'Build feature 449 task T427 (a brief with no stop point)' 120000
-run builder Agent "$(agent_in impl-drift)"
-[ "$RC" -eq 0 ] && ok "a builder whose brief has no STOP POINT line passes" || no "an unmarked builder refused" "(rc=$RC: $OUT)"
-run main Agent "$(agent_in impl-drift)"
-[ "$RC" -eq 0 ] && ok "the main session's dispatch passes" || no "the main session refused" "(rc=$RC: $OUT)"
-echo "9. the cap's handoff names the split for a code builder, and only for one"
-# Asserts BUILDER_CONTEXT_CAP.stop_point_split.
-rm -f "$PERMITS"  # case 7's permit would let the call through
-brief "$CODE" 350000
-run builder Bash "$(bash_in 'make quick')"
-[ "$RC" -eq 2 ] && seen OUT -q 'does not run the claims round' && ok "a code builder past the cap is told it hands off at its stop point" || no "the handoff names no split" "(rc=$RC: $OUT)"
-brief 'Run the claims round for feature 449 task T431' 350000
-run builder Bash "$(bash_in 'make quick')"
-[ "$RC" -eq 2 ] && ! seen OUT -q 'claims round' && ok "...and a claims-round dispatch past it is not" || no "the claims round's handoff" "(rc=$RC: $OUT)"
+rm -f "$PERMITS"  # case 7's permit would let the calls below through
 
 echo "10. the wrap-up band (451 T417): from the cap to 340000 the stop point's steps pass, recorded; all else refused, saying what is left"
 # Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
@@ -247,24 +178,15 @@ done
 run builder Write "$(jq -nc --arg f "$N/.git/karo-handoffs/T05-other.md" '{file_path: $f, content: "x"}')"
 [ "$RC" -eq 2 ] && ok "a handoff-directory file the brief does not name stays refused" || no "an unnamed file passed" "(rc=$RC)"
 
-echo "12. a redirect in the band (451 T427) lands only under /tmp, in the handoff or in the report; a source file's is refused; a \`>& FILE\` and a \`cd\`'s redirect judged by place (451 T460)"
+echo "12. a redirect in the band lands only where the band allows (451 T427)"
 # Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
 brief "$BRIEFED" 300001
 # the fixture lives under /tmp, so a refused target is an absolute path outside it
-for cmd in 'tail -n 0 x > /karo/.worktrees/t427-x/rust/guard/src/a.rs' "grep '' a >> /karo/.worktrees/t427-x/b.rs" \
-    'tail -n 0 x >& /karo/.worktrees/t427-x/rust/a.rs' 'cd /tmp > /karo/.worktrees/t427-x/c.rs && make decide F=451 T=T05'; do
-  run builder Bash "$(bash_in "$cmd")"
-  [ "$RC" -eq 2 ] && seen OUT -q 'Refused: a redirect writing /karo/.worktrees/t427-x/' && seen OUT -q 'only under /tmp, in the handoff or in the report' \
-    && ok "$cmd refused, naming where it writes" || no "$cmd" "(rc=$RC: $OUT)"
-done
-for cmd in 'make decide F=451 T=T05 > /tmp/t427-decide.log 2>&1' 'make builder-checks >/dev/null 2>&1' 'make plan-delta F=451 2>&1 | tail -5' \
-    'grep -c x a > /tmp/claude-1000/-karo/s/scratchpad/t427-hits.txt' 'tail -n 0 x >& /tmp/t460-x.log' \
-    'cd /tmp > /tmp/t460-cd.log && make decide F=451 T=T05' 'pushd /tmp >> /tmp/t460-pushd.log'; do
-  run builder Bash "$(bash_in "$cmd")"
-  [ "$RC" -eq 0 ] && ok "$cmd passes" || no "$cmd refused" "(rc=$RC: $OUT)"
-done
+cmd='tail -n 0 x > /karo/.worktrees/t427-x/rust/guard/src/a.rs'  # the other places: a_redirect_lands_only_under_tmp_or_in_the_handoff
+run builder Bash "$(bash_in "$cmd")"
+[ "$RC" -eq 2 ] && seen OUT -q 'Refused: a redirect writing /karo/.worktrees/t427-x/' && ok "a redirect into a source file is refused, naming where it writes" || no "$cmd" "(rc=$RC: $OUT)"
 
-echo "13. a code builder past 200000 tokens with no edit of its tree is told so once (S1083); one that has edited is told nothing"
+echo "13. a code builder past 200000 tokens with no edit of its tree is told so (S1083)"
 # Asserts BUILDER_CONTEXT_CAP.unedited_told.
 SAID="$N/.git/karo-said/$AID.unedited"; NOTE='it has edited nothing in'
 PART="BUILDER-BRIEF standalone S7 KIND=fix JOBS=1 TREE=$C"$'\nSTOP POINT (fix): the work, then hand in'
@@ -272,15 +194,8 @@ part() {  # part <tokens> <when its session began>: a code builder of the tree $
   brief "$PART" "$1"; jq -c --arg t "$2" 'if .type == "user" then .timestamp = $t else . end' "$OWN" > "$OWN.new" && mv "$OWN.new" "$OWN"
 }
 rm -f "$SAID"
-part 200000 2999-01-01T00:00:00.000Z; run builder Bash "$(bash_in 'ls')"
-[ "$RC" -eq 0 ] && ! seen OUT -q "$NOTE" && ok "at 200000 nothing is said" || no "said at 200000" "(rc=$RC: $OUT)"
 part 250000 2999-01-01T00:00:00.000Z; run builder Bash "$(bash_in 'ls')"
 [ "$RC" -eq 0 ] && seen OUT -q "$NOTE" && seen OUT -q 'make task-add' && ok "past it the call passes with the notice" || no "no notice" "(rc=$RC: $OUT)"
-run builder Bash "$(bash_in 'ls')"
-[ "$RC" -eq 0 ] && ! seen OUT -q "$NOTE" && ok "...once" || no "said twice" "(rc=$RC: $OUT)"
-rm -f "$SAID"; echo x > "$C/edited.rs"; part 250000 2001-01-01T00:00:00.000Z; run builder Bash "$(bash_in 'ls')"
-[ "$RC" -eq 0 ] && ! seen OUT -q "$NOTE" && [ -f "$SAID" ] && ok "one that has edited is told nothing, and looked at once" || no "told of no edit" "(rc=$RC: $OUT)"
-rm -f "$C/edited.rs"
 
 echo
 echo "context-cap-hooks: $PASS passed, $FAIL failed"

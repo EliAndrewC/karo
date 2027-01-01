@@ -376,6 +376,7 @@ fn each_refusal_names_what_to_run() {
     let d = world("refuse");
     for (cmd, words) in [
         ("make x Q=1 Q=2", "sets Q twice"),
+        ("make x Q=1 Q=2", "Q=\"<a> <b>\""),
         ("cargo test", "make rust-test"),
         ("hamlet x", "make hamlet SPEC="),
         ("make -f x y", "from the repository root"),

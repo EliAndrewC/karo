@@ -240,10 +240,6 @@
     },
     {
       "file": "tests/hooks/test-finished-run-hooks.sh",
-      "rule": "FINISHED_RUN_REPORTED.report_only"
-    },
-    {
-      "file": "tests/hooks/test-finished-run-hooks.sh",
       "rule": "FINISHED_RUN_REPORTED.told_once"
     }
   ]

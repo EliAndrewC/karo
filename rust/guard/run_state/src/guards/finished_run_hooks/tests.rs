@@ -353,6 +353,8 @@ fn a_run_the_harness_tracks_or_a_waiter_watches_lets_the_turn_close() {
     assert!(
         said.contains("a waiter (pid 200) is watching") && said.contains("will wake this session")
     );
+    assert!(w2.logged()[0].starts_with("permitted waiter-armed "));
+    assert!(w.logged()[0].starts_with("permitted tracked-run "));
 }
 
 // A compaction forgets what was said: a run refused in full, then in one line, is refused in full again, its command with it, after
@@ -653,6 +655,15 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
     w.clone = coordinator.clone();
     assert!(w.run("Stop").is_empty());
     w.clone = main.clone();
+    assert!(w.run("Stop").is_empty());
+    // a prefix sibling's run is not this tree's: b12's is nothing to b1
+    let (b1, b12) = (main.join(".worktrees/b1"), main.join(".worktrees/b12"));
+    for tree in [&b1, &b12] {
+        std::fs::create_dir_all(tree).unwrap();
+        std::fs::write(tree.join(".git"), "gitdir: /x\n").unwrap();
+    }
+    w.add(102, "make", 1, &b12, &["make", "done"], Some(&out));
+    w.clone = b1;
     assert!(w.run("Stop").is_empty());
     // the coordinator's own run refuses its Stop once, the mark in its own git dir
     w.add(101, "make", 1, &coordinator, &["make", "done"], Some(&out));

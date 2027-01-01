@@ -452,3 +452,45 @@ fn no_comment_passes_a_makefile_a_program_s_command_writes() {
     assert!(refused("sed -i s/a/b/ Makefile"));
     assert!(!refused("sed -i s/a/b/ .claude/settings.json"));
 }
+
+// 451 T63: T58's heredoc of 2026-11-21T05:51:53Z, verbatim: it only reads, but its git log names its window by f-string options.
+const T58_READ: &str = r##"python3 -I - <<'EOF'
+import json,glob,subprocess,re,collections
+from datetime import datetime
+seen=set(); wide=[]
+for f in glob.glob('.git/karo-events/*.jsonl'):
+    for line in open(f,errors='replace'):
+        if '"cover-build"' not in line: continue
+        e=json.loads(line)
+        if len(e.get('crates',[]))<24 or e['t0'] in seen: continue
+        seen.add(e['t0']); wide.append(e)
+wide.sort(key=lambda e:e['t0'])
+gm=('rust/guard/src/guards/event_log_hooks','rust/guard/src/guards/house_style_hooks','rust/guard/src/guards/feature_approval_hooks','rust/guard/src/guards/set_down_hooks','rust/guard/src/guards/conflict_marker_hooks','rust/guard/src/suite_tools/pylex','rust/guard/src/protocol')
+def istest(r): return bool(re.search(r'(^|/)tests(\.rs|/)',r))
+prev=None; tally=collections.Counter(); secs=collections.Counter()
+for w in wide:
+    d=round((datetime.fromisoformat(w['t1'].replace('Z','+00:00'))-datetime.fromisoformat(w['t0'].replace('Z','+00:00'))).total_seconds())
+    if prev is None: prev=w; continue
+    out=subprocess.run(['git','-C','/karo','log','--format=@','--name-only',f'--since={prev["t0"]}',f'--until={w["t0"]}','--','rust/'],capture_output=True,text=True).stdout
+    files=set(l for l in out.split('\n') if l.startswith('rust/'))
+    gl=[f for f in files if f.startswith('rust/guard/') and not istest(f) and (f.startswith('rust/guard/src/shared') or f.startswith(gm))]
+    gh=[f for f in files if f.startswith('rust/guard/src/') and not istest(f) and f not in gl]
+    gt=[f for f in files if f.startswith('rust/guard/') and istest(f)]
+    ga=[f for f in files if f.startswith('rust/gate/')]
+    k=('guard-lib ' if gl else '')+('guard-hook ' if gh else '')+('guard-test ' if gt and not gl and not gh else '')+('gate ' if ga else '')
+    k=k.strip() or 'nothing in rust/'
+    tally[k]+=1; secs[k]+=d
+    prev=w
+for k in tally: print(k, tally[k], 'builds', secs[k], 's')
+EOF
+"##;
+
+// Would catch a script that names guard directories and only reads taken for a guard write, and one whose git writes let by. That its
+// f-string options are read as what they are is the walk's, held by `tree/py_c/tests.rs`.
+#[test]
+fn a_git_log_windowed_by_f_strings_is_a_read_and_one_writing_its_output_is_not() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    assert_eq!(v(&format!("cd /karo && {T58_READ}")), "ok");
+    let writing = T58_READ.replace("--since=", "--output=");
+    assert_eq!(v(&format!("cd /karo && {writing}")), "guard-write");
+}

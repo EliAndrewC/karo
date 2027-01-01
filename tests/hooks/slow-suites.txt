@@ -16,40 +16,40 @@ builder-confine-hooks 5.9 standing
 builder-pool-hooks 3.4 standing
 checks-hooks 2.3 standing
 conflict-marker-hooks 3.9 standing
-context-cap-hooks 11.7 standing
+context-cap-hooks 11.7 real starts of the launcher and of the whole chain of guards, and make context-ok with the guard, which only a run proves (535 T11)
 coordinator-hooks 2.0 real starts of the launcher and of the whole chain of guards, which only a run proves, and cases that write the rows the log on disk is asked for (535 T13)
 discard-hooks 5.6 standing
-escalation-hooks 11.2 standing
+escalation-hooks 11.2 real hooks, make and git; five sections 535 T10's map does not name are as they were (535 T11)
 event-log-hooks 2.0 standing
 feature-approval-hooks 7.2 standing
-finished-run-hooks 17.2 standing
+finished-run-hooks 17.2 real processes read from /proc, each waited for till it stands (535 T11)
 foreground-hooks 1.3 standing
 gate-hooks 2.2 standing
 gate-write-hooks 6.1 standing
 gm-tree-hooks 2.6 standing
 guard-log 9.2 one start of the guard for each guard, since each case asks that the log on disk gets the entry of that guard (535 T12, T13)
 idle-tests-hooks 16.2 standing
-karo-gate.13 24.6 standing
+karo-gate.13 24.6 real launches, refreshes and builds beside each other; section 8a's reads of each compiled-in file are F535.T25's (535 T11)
 karo-gate.14 5.0 standing
 karo-gate.15 2.3 standing
 karo-gate.16 11.2 some twenty real background refreshes, each the question of a case, and four sleeps that each show nothing happens (535 T12, T13)
 karo-gate.17 9.7 the bash launchers under 16 fake suites, each start the question of a case (535 T12, T13)
 karo-gate.18 23.3 real processes waiting in one line for a build slot, which is what it tests (535 T12, T13)
-karo-gate.20 15.1 standing
+karo-gate.20 15.1 a dozen real refreshes and the builds waited for, each the thing tested; no wait in it runs out (535 T10, T11)
 karo-gate.21 10.5 standing
 karo-gate.23 7.5 standing
 karo-gate.25 47.2 standing
 karo-gate.4 6.8 standing
 karo-gate.5 95.9 standing
 karo-gate.6 65.4 standing
-karo-gate.8 21.2 standing
+karo-gate.8 21.2 a start of the gate's launcher for each case that asks whether a build is owed; its cost is F535.T20's (535 T11)
 karo-guard 53.3 standing
 karo-hook 10.5 standing
 land-tooling 33.6 standing
 last-run-hooks 3.3 standing
 layout-world 1.9 standing
 ledger-hooks 2.5 standing
-make-only-hooks 22.1 standing
+make-only-hooks 22.1 real starts of the launcher, make and the shell driven over the real Makefile for its free text, and the reads of every recipe and message (535 T11)
 measure-hooks 10.8 standing
 no-branch-hooks 5.8 standing
 no-poll-hooks 3.8 real processes and their descriptors (writer-alive.sh, own-make) and a wait really run to its ceiling (535 T13)
@@ -57,9 +57,9 @@ parts.2 22.0 the runner of every suite, in bash: about 100 real starts of hookru
 parts.3 29.2 standing
 plan-gate 2.7 standing
 pool-idle-hooks 5.1 standing
-project-suites 7.9 standing
-project-tools 39.1 standing
-review-gate 14.1 standing
+project-suites 7.9 the launchers' starts inside a project's own runs, which are F535.T25's (535 T11)
+project-tools 39.1 real starts of the launcher and builds beside them; the start's cost is F535.T20's, the polls F535.T25's (535 T11)
+review-gate 14.1 some 550 asks of the gate, to be made in one by F535.T18 (535 T11)
 review-round-hooks 10.6 standing
 set-down-hooks 7.6 standing
 spec-commit-hooks 3.8 standing

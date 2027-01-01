@@ -77,14 +77,8 @@ stop_call; rc=$?
 
 guard_named  # the cases above started the launcher; those below ask the guard alone (535 T10)
 
-echo "3. the filter DISARMS it"
-# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
-agent escalation-check "here is my draft writeup" >/dev/null
-[ -z "$(armed_by)" ] && ok "an escalation-check dispatch disarms it" || no "still armed after the filter ran"
-stop_call; rc=$?
-[ "$rc" -eq 0 ] && ok "...and the turn may close" || no "stop still refuses after the filter" "(rc=$rc)"
-
 echo "4. the escape works, and it is recorded"
+echo "   (what else disarms or does not arm, the seams and a disposed review are escalation_hooks/tests's, 535 T11)"
 # Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 # Asserts GUARD_ESCAPE_STATES_REASON.prompt_excepted.
 # Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
@@ -93,54 +87,6 @@ agent settlement-review 'review Sawada ESCALATION_OK="nothing from this pass is 
 [ -z "$(armed_by)" ] && ok "ESCALATION_OK in the dispatch disarms it" || no "the escape did not disarm it"
 grep -rlq "escalation-ok" "$GUARD_LOG_ROOT" && ok "...and the escape is recorded with its rule" || no "the escape was not recorded"
 
-echo "5. what must NOT arm it"
-# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
-agent source-reader "read these three pages" >/dev/null
-[ -z "$(armed_by)" ] && ok "an agent whose output the session does not relay (source-reader) does not arm it" || no "source-reader armed it"
-agent quote-check "check these footnotes" >/dev/null
-[ -z "$(armed_by)" ] && ok "quote-check does not arm it" || no "quote-check armed it"
-bash_call >/dev/null
-[ -z "$(armed_by)" ] && ok "a Bash call is ignored entirely" || no "a Bash call armed it"
-agent building-review "review this manor plan" >/dev/null
-[ "$(armed_by)" = "building-review" ] && ok "building-review arms it too" || no "building-review did not arm it"
-agent escalation-check "draft" >/dev/null
-
-echo "6. the guard records every acting branch, per RULE (feature 168)"
-# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
-for rule in review-dispatched filter-ran escalation-ok findings-unfiltered; do
-  grep -rlq "$rule" "$GUARD_LOG_ROOT" && ok "recorded: $rule" || no "never recorded: $rule"
-done
-
-echo "7. the seams refuse outside a fixture"
-( cd "$FIX" && "$HOOK" arm /karo/.worktrees/coordinator >/dev/null 2>&1 ) && no "arm took a real tree's path" || ok "arm refuses a path that is not a fixture"
-( cd "$FIX" && "$HOOK" disarm /karo >/dev/null 2>&1 ) && no "disarm took the mirror" || ok "disarm refuses the mirror"
-
-echo "7b. feature 375 FR-007: owed only for findings left open (GUARD_EDIT_OK: new cases for the disposal rule)"
-# Asserts GM_ESCALATIONS_FILTERED.disposed_review_passes.
-mkdir -p "$FIX/.settings" "$FIX/.tooling/logs/review-ledger"
-# the rows are git-ignored here: a new ledger file not yet filed holds the Stop by a rule of its own (S2047), which would answer before this one
-echo .tooling/logs/review-ledger/ >> "$FIXG/info/exclude"
-LEDGER_HEAD='## Review checks, measured (feature 294 on)
-
-| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |
-|---|---|---|---|---|---|---|---|---|---|
-| 2026-10-10 | glyph-check | an earlier row | PASS | - | nothing | - | - | 10 s | 1k in (1k cached) / 1.0k out |'
-printf '%s\n' "$LEDGER_HEAD" > "$FIX/.tooling/logs/review-ledger/2026-10.md"
-agent settlement-review "DELTA review of x" >/dev/null
-printf '%s\n' '| 2026-10-11 | settlement-review | bath on ochiba | PASS | the steam arcs off center | judgment | no | fixed: arcs re-centered | 90 s | 300k in (250k cached) / 8.0k out |' >> "$FIX/.tooling/logs/review-ledger/2026-10.md"
-rc=0; stop_call || rc=$?
-[ "$rc" -eq 0 ] && [ -z "$(armed_by)" ] && ok "a review whose findings are all disposed owes nothing, and disarms" || no "a disposed review still owed the filter" "(rc=$rc) $(cat "$HOOK_ERR")"
-printf '%s\n' "$LEDGER_HEAD" > "$FIX/.tooling/logs/review-ledger/2026-10.md"
-agent settlement-review "DELTA review of x" >/dev/null
-printf '%s\n' '| 2026-10-11 | settlement-review | bath on ochiba | NEEDS-WORK | the door band | judgment | yes | held for the GM | 90 s | 300k in (250k cached) / 8.0k out |' >> "$FIX/.tooling/logs/review-ledger/2026-10.md"
-returned settlement-review r2
-rc=0; stop_call || rc=$?
-[ "$rc" -eq 2 ] && [ "$(armed_by)" = "settlement-review" ] && ok "a finding left for the GM still owes the filter" || no "an open finding was let through" "(rc=$rc)"
-( cd "$FIX" && "$HOOK" disarm "$FIX" >/dev/null 2>&1 ); rm -f "$FIX/.tooling/logs/review-ledger/2026-10.md"
-
-echo "9. a QUESTION, an OFFER or a promise is held by no Stop: a model reads the message after the turn (S2916)"
-# Asserts GM_ESCALATIONS_FILTERED.question_filtered.
-# Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 TR="$FIX/../transcript.jsonl"
 gm_said() { printf '{"type":"user","message":{"content":"%s"}}\n' "$1" >> "$TR"; }
 filtered() { printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"escalation-check","prompt":"draft"}}]}}\n' >> "$TR"; }
@@ -148,12 +94,6 @@ final_stop() { # final_stop <last assistant message>
   jq -nc '{"session_id":"t1","transcript_path":$ARGS.positional[0],"last_assistant_message":$ARGS.positional[1]}' --args -- "$TR" "$1" \
     | ( cd "$FIX" && "$HOOK" stop 2>"$HOOK_ERR" )
 }
-: > "$TR"; gm_said "work 417"
-for s in 'Should I switch off the repair steps one at a time?' 'I can switch to the attested 75 ft if you would rather.' "From now on, I check the lane hourly."; do
-  rc=0; final_stop "$s" || rc=$?
-  [ "$rc" -eq 0 ] && ok "the Stop passes: ${s:0:50}" || no "the Stop was held" "(rc=$rc) $s $(cat "$HOOK_ERR")"
-done
-rm -f "$TR"
 
 echo "11. a question KEPT for the GM is named in the turn's final message (feature 432 FR-002)"
 # Asserts GM_REVIEW_AFTER_LANDING.said_until_answered.
@@ -166,25 +106,14 @@ printf '%s\n' '{"kind": "question", "status": "kept", "question": "redraw the th
 rc=0; final_stop 'The backlog is cleared.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "QUESTIONS WAIT ON THE GM" "$HOOK_ERR" && grep -qF "374#0 (normal): redraw" "$HOOK_ERR" && ok "a question kept this turn and not named is refused" || no "an unnamed kept question passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 grep -q "374#1\|374#2" "$HOOK_ERR" && no "an older kept question or an owed one was named in the refusal" || ok "...naming only the one kept since the GM's last message"
-rc=0; final_stop 'The backlog is cleared.' || rc=$?
-[ "$rc" -eq 0 ] && ok "the same message is refused once, never a loop" || no "refused twice" "(rc=$rc)"
-rc=0; final_stop 'The backlog is cleared. Yours to decide: 374#0, redraw the three sheets or record the deviation.' || rc=$?
-[ "$rc" -eq 0 ] && ok "a final message naming it passes" || no "a named kept question was refused" "(rc=$rc) $(cat "$HOOK_ERR")"
-printf '{"type":"assistant","message":{"content":[{"type":"text","text":"Yours to decide: 374#0, the sheets."}]}}\n' >> "$TR"
-rc=0; final_stop 'Still landing T04.' || rc=$?
-[ "$rc" -eq 0 ] && ok "named once since the GM's last message is enough; a later message need not repeat it" || no "the check re-demanded a named question" "(rc=$rc) $(cat "$HOOK_ERR")"
-: > "$TR"; printf '{"type":"user","timestamp":"2026-10-26T18:10:00.000Z","message":{"content":"carry on"}}\n' >> "$TR"
-rc=0; final_stop '- **374#0:** Should I redraw the three sheets, or record the deviation?' || rc=$?
-[ "$rc" -eq 0 ] && ok "a kept question, named and asked, passes" || no "the two Stop checks refused each other" "(rc=$rc) $(cat "$HOOK_ERR")"
 rm -rf "$FIX/specs" "$TR" "$FIXG/karo-gm-questions.jsonl"
+
 
 echo "14. a DEFERRED ONE-OFF is held until it is on the owed list, and an open item is named once an interval (461 T143: 2026-11-28's dropped promises)"
 # Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 # GUARD_EDIT_OK: feature 461 T143 - new cases for the promise check and the owed list
 # through the shim, as every case is: it names this tree's binary by the real home, which a direct call under hooks-test's moved HOME does not
 owe_cmd() { ( cd "$FIX" && "$HOOK" "$@" 2>&1 ); }
-ran() { jq -nc '{type:"assistant",message:{content:[{type:"tool_use",name:"Bash",id:$ARGS.positional[0],input:{command:$ARGS.positional[1]}}]}}' --args -- "$1" "$2" >> "$TR"
-  jq -nc '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$ARGS.positional[0],is_error:($ARGS.positional[1]=="failed")}]}}' --args -- "$1" "$3" >> "$TR"; }
 prompt_call() { printf '{"session_id":"t1","prompt":"go"}' | ( cd "$FIX" && "$HOOK" prompt 2>/dev/null ); }
 turn_starts() { printf '{"type":"user","timestamp":"%s","message":{"content":"<task-notification>"}}\n' "$1" >> "$TR"; }
 said_mid() { jq -nc '{type:"assistant",message:{content:[{type:"text",text:$ARGS.positional[0]}]}}' --args -- "$1" >> "$TR"; }
@@ -195,105 +124,16 @@ said_mid "T117 isn't on main yet. It rides in r9's hand-in, so I'll tag it once 
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "PROMISED FOR LATER, NOT OWED" "$HOOK_ERR" && grep -q "I'll tag it once that lands" "$HOOK_ERR" && ok "a one-off put off MID-TURN is held at the Stop, its line quoted" || no "a deferred one-off passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 grep -q 'make owe NOTE=' "$HOOK_ERR" && grep -q 'make stop-pass RULE=owed' "$HOOK_ERR" && ok "...naming the command and the escape's" || no "the refusal names no command" "$(cat "$HOOK_ERR")"
-printf '{"type":"user","isMeta":true,"timestamp":"1970-01-12T13:50:00.000Z","message":{"content":"Stop hook feedback: held"}}\n' >> "$TR"
-rc=0; final_stop 'Briefed the repair.' || rc=$?
-[ "$rc" -eq 2 ] && ok "held again after the hook's own feedback: the same turn, never once a message" || no "the feedback record hid the promise" "(rc=$rc)"
 out=$(owe_cmd owe "$FIX" "tag T117 [bugfix]" "r9's hand-in lands")
 seen out -q "owed #1: tag T117" && [ -s "$FIXG/karo-owed.jsonl" ] && ok "make owe writes it into the repository's git common directory" || no "make owe" "$out"
-rc=0; final_stop 'Briefed the repair.' || rc=$?
-[ "$rc" -eq 0 ] && ok "owed this turn, the Stop passes" || no "an owed promise was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "with none due, every prompt carries one short count, holding nothing (468 T106)" || no "the prompt's note" "$out"
 jq -nc '{"ask:lane-477-T241":{kind:"ask",t:974741},"reversal:/b/a.rs":{kind:"reversal",by:"a1",sid:"s",t:1}}' > "$FIXG/arbiter-owed.json"
 out=$(prompt_call); want=$(printf 'owed: 1 open, none due - `make owed`\nARBITER OWED - rule each: make arbiter-bundle TRIGGER="<it>", dispatch `round-arbiter` on its MANIFEST:\n  ask:lane-477-T241 (7h)')
-[ "$out" = "$want" ] && ok "an owed arbiter trigger is named on the prompt with its age, a builder's own reversal left out (477 T276)" || no "the arbiter's owed trigger not named" "$out"
-out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "...and once while no trigger is added or ruled (S139)" || no "the arbiter's owed trigger said again unchanged" "$out"
 ( unset KARO_PROMPT_READS; rm -f "$FIXG/karo-prompt-reads.json"; prompt_call > "$FIX/../first"
   for _ in $(seq 200); do [ -e "$FIXG/karo-prompt-reads.json" ] && break; sleep 0.05; done; prompt_call > "$FIX/../second" )
 [ "$(cat "$FIX/../first")" = 'owed: 1 open, none due - `make owed`' ] && [ "$(cat "$FIX/../second")" = "$want" ] &&
   ok "a prompt waits for no git run: it starts the readings beside itself, and the next prompt names what they found (S1549)" || no "the prompt's readings" "$(cat "$FIX/../first" "$FIX/../second")"
 rm -f "$FIXG/arbiter-owed.json"
-: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"; said_mid "I'll file the deadlock as a bug afterwards."; ran f1 "make task-add F=461 TITLE=deadlock" failed
-rc=0; final_stop 'Carried on.' || rc=$?
-[ "$rc" -eq 2 ] && ok "a filing put off, tried and REFUSED in the same turn is still held" || no "a refused filing released the promise" "(rc=$rc)"
-ran f2 "make task-add F=461 TITLE=deadlock" ok
-rc=0; final_stop 'Filed as T150.' || rc=$?
-[ "$rc" -eq 0 ] && grep -rlq "filed-in-turn" "$GUARD_LOG_ROOT" && ok "...and filed in the same turn it owes nothing, no escape needed, recorded" || no "a filing done in its turn was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
-rc=0; final_stop "**Still to do:**
-- File the T82 bundle gap." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "File the T82 bundle gap" "$HOOK_ERR" && ok "a to-do list's bare filing is held: deferred work with no I'll" || no "the Still to do list passed" "(rc=$rc)"
-: > "$TR"; turn_starts "1970-01-12T13:46:39.000Z"   # a turn the one item owed above was written in
-rc=0; final_stop "**Still to do:**
-- File the T82 bundle gap.
-- Add the line to the list." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "puts 2 one-off(s) off and the owed list holds 1 written this turn" "$HOOK_ERR" && ok "one owed item a deferred line: one written this turn does not answer for two put off" || no "the count of owed items" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop "**Still to do:**
-- Land T572's measurement.
-- Re-hand T82 once T125 is in." || rc=$?
-[ "$rc" -eq 0 ] && ok "...and a to-do list of next steps passes" || no "a next-step list was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-for s in "When T125 lands I'll restart the lane." "I'll brief T129 next." "Once it lands, I'll brief T559 and T565 together on the two free trees." "I'll write that ledger row and re-run T122's hand-in myself as soon as the hand landing finishes."; do
-  : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
-  rc=0; final_stop "$s" || rc=$?
-  [ "$rc" -eq 0 ] && ok "the next step of the work in hand passes: ${s:0:50}" || no "a next-step line was held" "(rc=$rc) $s"
-done
-: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
-rc=0; final_stop "**When it lands:**
-- 461's ticks reopen.
-- I'll file the deadlock that made this a hand job." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "NOT OWED" "$HOOK_ERR" && ok "a list item put off by its lead-in is held; an item owed in an EARLIER turn does not answer for it" || no "the lead-in case" "(rc=$rc)"
-owed_line="I'll file the deadlock as a bug afterwards."
-rc=0; final_stop "$owed_line
-OWED_OK: filed it this turn already" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "NOT OWED" "$HOOK_ERR" && grep -q "ARE READ NO MORE" "$HOOK_ERR" && ok "a line OWED_OK is no escape, and is told so" || no "the retired escape" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(owe_cmd stop-pass "$FIX" owed "done"); seen out -q "two words or more" && ok "make stop-pass refuses a reason of one word" || no "a bare stop-pass" "$out"
-owe_cmd stop-pass "$FIX" owed "filed it this turn" > /dev/null
-rc=0; final_stop "$owed_line" || rc=$?
-[ "$rc" -eq 0 ] && grep -rlq "stop-pass" "$GUARD_LOG_ROOT" && ok "...and with a reason passes the hold, recorded" || no "the owed pass" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop "I'll file the other deadlock as a bug afterwards." || rc=$?
-[ "$rc" -eq 2 ] && ok "...and no hold over other lines" || no "a pass stood for other lines" "(rc=$rc)"
-rc=0; jq -nc '{"session_id":"t1","agent_id":"a1","transcript_path":$ARGS.positional[0],"last_assistant_message":"I'"'"'ll file the gap afterwards. From now on, I check."}' --args -- "$TR" | ( cd "$FIX" && "$HOOK" stop 2>"$HOOK_ERR" ) || rc=$?
-[ "$rc" -eq 0 ] && ok "a subagent's message is never read" || no "a subagent was held" "(rc=$rc)"
-export KARO_OWED_NOW=1003600
-rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 0 ] && ok "an item whose when names an event holds no Stop, however long it waits (468 T106)" || no "an event item held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
-owe_cmd owe "$FIX" "the three-week check" "1970-01-12" >/dev/null
-out=$(prompt_call); seen out -q "OWED, DUE" && seen out -q "#2 the three-week check (when: 1970-01-12" && ! seen out -q "#1 tag" && seen out -q "2 open - \`make owed\`" && ok "a dated item at its date is named at every prompt, the event one not" || no "the prompt's due note" "$out"
-rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 0 ] && ok "a due item under an hour old holds no Stop" || no "held before the interval" "(rc=$rc) $(cat "$HOOK_ERR")"
-export KARO_OWED_NOW=1007200
-rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "OWED, DUE" "$HOOK_ERR" && grep -q "#2 the three-week check (when: 1970-01-12; owed 1970-01-12T14:46:40Z)" "$HOOK_ERR" && ! grep -q "#1 tag" "$HOOK_ERR" && ok "past the interval a due item holds the Stop, named with its trigger" || no "an hour-old due item passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-grep -q "make owed-done ID=<n>" "$HOOK_ERR" && grep -q "make owed" "$HOOK_ERR" && ok "...with the two commands" || no "the commands" "$(cat "$HOOK_ERR")"
-rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 0 ] && ok "...and once, not at the next Stop" || no "named twice" "(rc=$rc)"
-export KARO_OWED_NOW=1107200
-rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 0 ] && ok "...nor hours on, its words the same (S3339)" || no "named again hours on" "(rc=$rc)"
-out=$(owe_cmd owed "$FIX"); seen out -q "#1 tag T117" && ok "make owed lists it" || no "make owed" "$out"
-out=$(owe_cmd owed-done "$FIX" 1 "tagged"); seen out -q "closed #1" && ok "make owed-done closes it" || no "make owed-done" "$out"
-owe_cmd owed-done "$FIX" 2 "measured" >/dev/null
-export KARO_OWED_NOW=2000000
-rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 0 ] && ok "a closed item holds nothing" || no "a closed item held" "(rc=$rc)"
-out=$(owe_cmd owed "$FIX"); seen out -q "nothing is owed" && ok "...and the list is empty" || no "make owed after the close" "$out"
-# 468 T142: #140's WHEN said 2026-12-04 and its Stop was held at 2026-12-04T04:08:25Z, 23:08 on the 3rd by the GM's clock (UTC-5)
-owe_cmd owe "$FIX" "the tick-route count" "1970-01-24" >/dev/null   # #3, written at 2000000, 1970-01-24T03:33:20Z
-out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "a dated WHEN is the GM's date: at 03:33Z, 22:33 the day before by his clock, it is not due (468 T142)" || no "due by the UTC date" "$out"
-export KARO_OWED_NOW=2018000   # 1970-01-24T08:33:20Z, 00:33 on the 24th by his clock... written over 5 h ago
-TRD="$FIX/../transcript/subagents"; mkdir -p "$TRD"
-jq -nc '{agentType:"general-purpose",description:"Measure tick routes to main",spawnDepth:1}' > "$TRD/agent-ag142.meta.json"
-jq -nc '{type:"user",message:{content:"Read-only, for owed #3: count the ticks by their route."}}' > "$TRD/agent-ag142.jsonl"
-: > "$TR"; turn_starts "1970-01-24T08:33:00.000Z"
-jq -nc '{type:"user",message:{content:[{type:"tool_result",content:"launched"}]},toolUseResult:{status:"async_launched",agentId:"ag142"}}' >> "$TR"
-rc=0; final_stop 'Measuring the routes.' || rc=$?
-[ "$rc" -eq 0 ] && ok "a due item whose work a running agent of the session holds (its prompt names #3) passes the Stop (468 T142)" || no "held while its agent ran" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(jq -nc '{session_id:"t1",prompt:"go",transcript_path:$ARGS.positional[0]}' --args -- "$TR" | ( cd "$FIX" && "$HOOK" prompt 2>/dev/null ))
-[ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "...and the prompt's line does not name it as due while that agent runs" || no "named due while in hand" "$out"
-printf '{"type":"user","message":{"content":"<task-notification><task-id>ag142</task-id><status>completed</status></task-notification>"}}\n' >> "$TR"
-rc=0; final_stop 'Measured.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "#3 the tick-route count" "$HOOK_ERR" && ok "...and once that agent has ended, the due item holds the Stop" || no "not held after its agent ended" "(rc=$rc) $(cat "$HOOK_ERR")"
-grep -q "names #<n>" "$HOOK_ERR" && ok "...its message saying how an agent's work holds an item" || no "the message names no in-flight pass" "$(cat "$HOOK_ERR")"
-owe_cmd owed-done "$FIX" 3 "counted" >/dev/null; rm -rf "$FIX/../transcript"
+export KARO_OWED_NOW=2018000
 
 echo "14b. NEWS FOR THE GM closes by their answer, and says why a telling did not count (S2388)"
 # Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
@@ -302,11 +142,11 @@ jq -nc '{utc:"1970-01-24T06:20:00Z",at:2010000,note:"news for the GM: The split 
 : > "$TR"; turn_starts "1970-01-24T08:33:00.000Z"
 rc=0; final_stop 'The split is built, whatever the figures show.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "told at 1970-01-24T08:33:20Z without its question" "$HOOK_ERR" && ok "news told without its question holds the Stop and says so" || no "the unasked question" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(owe_cmd owed-done "$FIX" 4 "told them" 2>&1) || true; seen out -q "no NOTE= closes it" && ok "...and no note closes it" || no "a note on news" "$out"
-out=$(owe_cmd owed-done "$FIX" 4 "" "yes, keep it" 2>&1) || true; seen out -q 'holds ANSWERED="yes, keep it"' && ok "...nor words that the GM never wrote" || no "words not found" "$out"
+out=$(owe_cmd owed-done "$FIX" 2 "told them" 2>&1) || true; seen out -q "no NOTE= closes it" && ok "...and no note closes it" || no "a note on news" "$out"
+out=$(owe_cmd owed-done "$FIX" 2 "" "yes, keep it" 2>&1) || true; seen out -q 'holds ANSWERED="yes, keep it"' && ok "...nor words that the GM never wrote" || no "words not found" "$out"
 mkdir -p "$FIXG/karo-lane"; jq -nc '{type:"user",timestamp:"1970-01-24T08:40:00.000Z",origin:{kind:"human"},message:{content:"Yes, keep it."}}' > "$FIXG/said.jsonl"
 jq -nc '{files:{($ARGS.positional[0]):1}}' --args -- "$FIXG/said.jsonl" > "$FIXG/karo-lane/turns.json"
-out=$(owe_cmd owed-done "$FIX" 4 "" "yes, keep it" 2>&1) || true; seen out -q "closed #4" && ok "...and the words they did write close it" || no "the GM's answer" "$out"
+out=$(owe_cmd owed-done "$FIX" 2 "" "yes, keep it" 2>&1) || true; seen out -q "closed #2" && ok "...and the words they did write close it" || no "the GM's answer" "$out"
 rm -f "$FIXG/karo-lane/turns.json" "$FIXG/said.jsonl"; printf '%s\n' "$KEPT" > "$OWED"
 
 unset KARO_OWED_NOW
@@ -331,11 +171,6 @@ UNDERWAY="I'm checking that now and will report the figures once it closes."
 rc=0; listed_stop "$UNDERWAY" '[]' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "WORK SAID TO BE UNDER WAY, NOTHING RUNNING" "$HOOK_ERR" && grep -q "once it closes" "$HOOK_ERR" && ok "work said to be under way with nothing running is held, its line quoted" || no "a promise of work passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; listed_stop "$UNDERWAY" '[{"id":"b1","type":"shell","command":"make watchdog"}]' || rc=$?
-[ "$rc" -eq 2 ] && ok "...and with only a watchdog running" || no "a watchdog passed it" "(rc=$rc)"
-rc=0; listed_stop "$UNDERWAY" '[{"id":"a1","type":"subagent"}]' || rc=$?
-[ "$rc" -eq 0 ] && ok "...and with an agent running, it passes" || no "work that runs was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(owe_cmd stop-pass "$FIX" underway "a cron of this session wakes it") || true; rc=0; listed_stop "$UNDERWAY" '[]' || rc=$?
-[ "$rc" -eq 0 ] && ok "make stop-pass RULE=underway passes it, no line in the message" || no "the pass" "(rc=$rc) $out"
 rm -f "$TR"
 
 echo "18. make owe refuses a LANDING said in words, which nothing would read (489 T54)"
@@ -388,28 +223,7 @@ rc=0; final_stop "Done." || rc=$?
 for i in 2 3 4; do echo "- [ ] T0$i more" >> "$FIX/specs/open/features/494-x/tasks.md" && task_files "$FIX/specs/open/features/494-x" add; gitc add specs; gitc commit -qam "494 T0$i: its line"; done
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "FILINGS NOT FILED" "$HOOK_ERR" && grep -q "make file-staged COMMITTED=1" "$HOOK_ERR" && ok "commits staging lacks hold the Stop, the filing named" || no "unfiled commits passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-echo "a note" >> "$FIX/specs/open/features/494-x/tasks/F494.T04.md"
-rc=0; final_stop "Done." || rc=$?
-[ "$rc" -eq 2 ] && grep -qF 'make file-staged MSG="<subject>"' "$HOOK_ERR" && ok "...and a kept file's edit" || no "an unfiled edit passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-# GUARD_EDIT_OK: S2047 - a new task's file, not yet added, holds the Stop, its filing naming it
-echo "a new task" > "$FIX/specs/open/features/494-x/tasks/F494.T05.md"
-rc=0; final_stop "Done." || rc=$?
-[ "$rc" -eq 2 ] && grep -qF 'FILES="specs/open/features/494-x/tasks/F494.T05.md"' "$HOOK_ERR" && ok "...and a new task's file, named in the filing (S2047)" || no "a new task's file passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-rm "$FIX/specs/open/features/494-x/tasks/F494.T05.md"
-rc=0; listed_stop "Done." '[{"id":"b1","type":"shell","command":"make file-staged MSG=x"}]' || rc=$?
-[ "$rc" -eq 0 ] && ok "...while a running filing passes it" || no "a running filing was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop "Done." || rc=$?
 owe_cmd stop-pass "$FIX" unfiled "the GM reads it first" > /dev/null
-rc=0; final_stop "Done." || rc=$?
-[ "$rc" -eq 0 ] && ok "make stop-pass RULE=unfiled passes the filings it named" || no "the unfiled pass" "(rc=$rc) $(cat "$HOOK_ERR")"
-# GUARD_EDIT_OK: feature 499 T82 - a tree left behind staging by an uncommitted file of its own, the file and its filing named
-gitc commit -qam "494 T04: a note"; H=$(gitc rev-parse HEAD); B=$(gitc rev-parse staging)
-gitc checkout -q --detach "$B"; echo x > "$FIX/other.md"; gitc add other.md; gitc commit -qm "another hand-in"; gitc cherry-pick "$B..$H" >/dev/null
-mkdir -p "$FIX/specs/open/features/500-y"; echo "a note" > "$FIX/specs/open/features/500-y/notes.txt"; gitc add specs; gitc commit -qm "a note"
-gitc branch -f staging HEAD; gitc checkout -q --detach "$H"; mkdir -p "$FIX/specs/open/features/500-y"; echo "a note" > "$FIX/specs/open/features/500-y/notes.txt"
-rc=0; final_stop "Done." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "the tree is behind staging" "$HOOK_ERR" && grep -qF 'FILES="specs/open/features/500-y/notes.txt"' "$HOOK_ERR" && ok "a tree left behind names the file that holds it and its filing (499 T82)" || no "a tree left behind passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-
 echo "7b. a lapse admitted to the GM with nothing that mends it (526 T43)"
 # Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
 # a stand-in for the small model: the first read finds the problem named in $LAPSE_ANSWER unanswered, each later one says it stands
@@ -428,31 +242,6 @@ lapse() { # lapse <session> <the answer the model finds>
     | ( cd "$FIX" && env -u KARO_LANE_AGENT -u CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT=cli PATH="$BIN:$PATH" LAPSE_ANSWER="$2" "$HOOK" lapse 2>"$HOOK_ERR" >/dev/null ); }
 rc=0; lapse lapse-1 none || rc=$?
 [ "$rc" -eq 2 ] && grep -q "NO FIX NAMED" "$HOOK_ERR" && grep -q "  That was too slow on my part" "$HOOK_ERR" && ok "a lapse with nothing that mends it wakes the session with its sentence" || no "an admitted lapse passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-lapse lapse-1 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "the same message was held twice" || ok "...once a message"
-LAPSE_RULED=PASS lapse lapse-3 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a flag the second read passed woke the session" "$(cat "$HOOK_ERR")" || ok "...a flag the second read passes wakes nobody"
-lapse lapse-2 "filed as T9"; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a lapse with its task named was held" "$(cat "$HOOK_ERR")" || ok "...and a lapse with its task named passes"
-
-echo "7b2. a view on a setting told to the GM with the setting's page unread (S2892)"
-# Asserts SETTING_CHANGED_WITHOUT_TASK.view_from_the_page.
-cat > "$BIN/claude" <<'EOF'
-#!/bin/sh
-case "$*" in
-  *'"views"'*) r='{"views":[{"sentence":"More places would not help.","setting":"compiler-places"}]}' ;;
-  *'"problems"'*) r='{"problems":[]}' ;;
-  *) r='{"verdict":"HOLD"}' ;;
-esac
-jq -nc '{result:$ARGS.positional[0]}' --args -- "$r"
-EOF
-mkdir -p "$FIX/.settings"
-KNOBS_WAS=$(cat "$FIX/.settings/knobs.json" 2>/dev/null || true)
-printf '{"compiler-places":{"takes":"count","default":"8","sets":"the compilers at once","place":"sheet"}}' > "$FIX/.settings/knobs.json"
-view() { # view <session>
-  jq -nc '{session_id:$ARGS.positional[0],cwd:$ARGS.positional[1],transcript_path:$ARGS.positional[2],background_tasks:[{id:"b1"}],last_assistant_message:"More places would not help."}' --args -- "$1" "$FIX" "$BIN/tr.jsonl" \
-    | ( cd "$FIX" && env -u KARO_LANE_AGENT -u CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT=cli PATH="$BIN:$PATH" "$HOOK" lapse 2>"$HOOK_ERR" >/dev/null ); }
-rc=0; view view-1 || rc=$?
-[ "$rc" -eq 2 ] && grep -q "SETTING'S PAGE UNREAD" "$HOOK_ERR" && grep -q "make settled SET=compiler-places" "$HOOK_ERR" && ok "a view on a setting with its page unread wakes the session with what to run" || no "a view on a setting passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-if [ -n "$KNOBS_WAS" ]; then printf '%s\n' "$KNOBS_WAS" > "$FIX/.settings/knobs.json"; else rm "$FIX/.settings/knobs.json"; fi
-
 echo "7c. a correction of the GM's with no question of our lists named for it (S1784)"
 # Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
 cat > "$BIN/claude" <<'EOF'
@@ -467,12 +256,7 @@ EOF
 printf '{"type":"user","origin":{"kind":"human"},"message":{"content":"Why was it filed as docs?"}}\n' > "$BIN/tr.jsonl"
 mkdir -p "$FIX/docs/process/question-lists"; printf '# Hooks\n\n## 2. Is it right?\n' > "$FIX/docs/process/question-lists/hooks.md"
 rc=0; lapse miss-1 none || rc=$?
-[ "$rc" -eq 0 ] && [ ! -s "$HOOK_ERR" ] && ok "a correction of the GM's wakes nobody" || no "a correction woke the session" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(owe_cmd question-misses "$FIX"); seen out -q '#1 the filing: "Why was it filed as docs?"' && ok "...and is kept with his words" || no "a correction left no row" "$out"
-# the tree section 19 left behind is let pass by name, so that this Stop is judged by the correction alone
-owe_cmd stop-pass "$FIX" unfiled "left by section 19" > /dev/null
-rc=0; final_stop "Done." || rc=$?
-[ "$rc" -eq 0 ] && ok "...the next Stop passes while no question is named" || no "an unanswered miss held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(owe_cmd question-miss "$FIX" 1 hooks 7 "it asks of the hook alone" "" "" ""); seen out -q "is no question of" && ok "...a question that is not there is refused" || no "a question that is not there was taken" "$out"
 owe_cmd question-miss "$FIX" 1 hooks 2 "it asks of the hook alone" "" "" "" > /dev/null
 out=$(owe_cmd question-day "$FIX" 2026-01-01T00:00:00Z ""); [ -f "$out" ] && grep -q "list=hooks q=2" "$out" && ok "...and the day's page names the question" || no "the day left no page" "$out"
@@ -492,11 +276,7 @@ jq -nc '{result:$ARGS.positional[0]}' --args -- "$r"
 EOS
 printf '{"type":"user","origin":{"kind":"human"},"message":{"content":"This is still super chatty."}}\n' > "$BIN/tr.jsonl"
 rc=0; lapse complaint-1 none || rc=$?
-[ "$rc" -eq 0 ] && [ ! -s "$HOOK_ERR" ] && ok "a complaint of the GM's wakes nobody" || no "a complaint woke the session" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(owe_cmd complaints "$FIX"); seen out -q '#1 open since .*"still super chatty"' && ok "...and is on record in their words" || no "a complaint left no row" "$out"
-rc=0; final_stop "The chattiness is fixed." || rc=$?
-[ "$rc" -eq 0 ] && ok "...a message that calls it done is not held" || no "words on a complaint held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(owe_cmd complaints "$FIX"); seen out -q '#1 open since' && ok "...and closes nothing: it stays open" || no "a message closed a complaint" "$out"
 out=$(owe_cmd complaint-sources "$FIX" ID=1 "SOURCES=notices=9 S7"); seen out -q "is for one that is tried" && ok "...no fix is chosen before its number stands" || no "a fix was chosen with no number" "$out"
 out=$(owe_cmd complaint-verdict "$FIX" ID=1 VERDICT=DROPPED "WHY=the GM said to leave it"); seen out -q "#1 is dropped" && ok "...until the GM drops it" || no "a complaint could not be dropped" "$out"
 

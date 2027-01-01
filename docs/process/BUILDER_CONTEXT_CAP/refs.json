@@ -3817,10 +3817,6 @@
     },
     {
       "file": "tests/hooks/test-context-cap-hooks.sh",
-      "rule": "BUILDER_CONTEXT_CAP.builders_only"
-    },
-    {
-      "file": "tests/hooks/test-context-cap-hooks.sh",
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {

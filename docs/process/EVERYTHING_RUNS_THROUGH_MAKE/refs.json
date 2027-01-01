@@ -161,6 +161,7 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/by_hand/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
@@ -637,6 +638,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs",

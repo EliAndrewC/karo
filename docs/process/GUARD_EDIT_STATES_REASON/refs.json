@@ -1656,10 +1656,6 @@
     },
     {
       "file": "tests/hooks/test-make-only-hooks.sh",
-      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
-    },
-    {
-      "file": "tests/hooks/test-make-only-hooks.sh",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     }
   ]

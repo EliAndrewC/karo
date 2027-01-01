@@ -523,14 +523,6 @@
     },
     {
       "file": "tests/hooks/test-finished-run-hooks.sh",
-      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
-    },
-    {
-      "file": "tests/hooks/test-finished-run-hooks.sh",
-      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
-    },
-    {
-      "file": "tests/hooks/test-finished-run-hooks.sh",
       "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
     },
     {

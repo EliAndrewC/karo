@@ -17,7 +17,7 @@ impl World {
     }
 
     // What a Stop writes to the guard's log, `<kind> <rule> <detail>` a line.
-    fn logged(&self) -> Vec<String> {
+    pub(super) fn logged(&self) -> Vec<String> {
         let fired = RefCell::new(Vec::new());
         hold(
             &self.clone,

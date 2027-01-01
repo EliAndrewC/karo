@@ -457,9 +457,10 @@ fn a_kept_question_is_put_to_him_and_its_restatement_is_no_new_ask() {
     ledger(&d, "");
     let row = json!({"kind": "question", "status": "kept", "kept": "2026-11-08T02:00:00Z", "question": "which road?"});
     let owed = json!({"kind": "question", "status": "owed", "question": "old?"});
+    let old = json!({"kind": "question", "status": "kept", "kept": "2026-11-07T10:00:00Z", "question": "an old kept one?"});
     std::fs::write(
         d.join("specs/open/features/432-x/gm-review.jsonl"),
-        format!("{row}\nnot json\n{owed}\n"),
+        format!("{row}\nnot json\n{owed}\n{old}\n"),
     )
     .unwrap();
     let tr = transcript(&d, &[gm("2026-11-08T01:00:00Z")]);
@@ -467,13 +468,19 @@ fn a_kept_question_is_put_to_him_and_its_restatement_is_no_new_ask() {
         |said: &str| json!({"transcript_path": tr, "last_assistant_message": said, "cwd": d});
     let got = stop_with(&input("done"), &d);
     assert!(refused(&got, "432#0 (normal): which road?"), "{got:?}");
-    assert!(!refused(&got, "old?"));
+    assert!(!refused(&got, "old?") && !refused(&got, "an old kept one?"));
     assert!(stop_with(&input("done"), &d).is_empty());
     let named = input("Should I take 432#0, which road do you want?");
     assert!(judge_ask(&named, &d).is_none());
     assert!(stop_with(&named, &d).is_empty());
     // one still owed the check has been filtered by nobody
     assert!(judge_ask(&input("Should I take 432#1, the old one?"), &d).is_some());
+    // named once since the GM's last message is enough: a later message need not repeat it
+    let said = json!({"type": "assistant", "message": {"content": [{"type": "text", "text": "Yours to decide: 432#0, which road?"}]}});
+    let tr = transcript(&d, &[gm("2026-11-08T03:00:00Z"), said]);
+    let later =
+        json!({"transcript_path": tr, "last_assistant_message": "Still landing T04.", "cwd": d});
+    assert!(stop_with(&later, &d).is_empty());
 }
 
 // An offer the escalation-check kept, restated in a later turn of the session, names its kept id and is not owed the filter again; a

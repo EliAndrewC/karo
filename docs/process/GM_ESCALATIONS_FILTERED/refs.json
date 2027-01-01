@@ -656,7 +656,6 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
-    "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/CLAUDE.md",
@@ -2420,10 +2419,6 @@
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
     {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
-    },
-    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
@@ -3097,10 +3092,6 @@
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
-      "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
-    },
-    {
-      "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
     {
@@ -3113,15 +3104,7 @@
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
-      "rule": "GM_ESCALATIONS_FILTERED.question_filtered"
-    },
-    {
-      "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
-    },
-    {
-      "file": "tests/hooks/test-escalation-hooks.sh",
-      "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",

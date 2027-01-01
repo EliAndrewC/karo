@@ -2,6 +2,7 @@
 # Tests for the make-only guard (rust/guard, replayed through its link). Feeds PreToolUse events and asserts which commands are blocked.
 # Run: tests/hooks/test-make-only-hooks.sh   (exit 0 = all green)
 #
+# Here: one case of each kind and what only a run proves; the other forms are make_only_hooks/tests's (535 T11).
 # TWO DIRECTIONS, ALWAYS (feature 127, FR-015 + FR-016). Section 1 proves the hook FIRES on every
 # row of the threat model. Section 2 proves it STAYS QUIET on ordinary work - and that half is not a
 # formality. A guard that fires on correct work teaches a session that the override is part of the
@@ -61,39 +62,10 @@ check "tier 1: the generator run bare"         blocked "python3 -m l7r.diagram.h
 check "tier 1: a pool sweep run bare"          blocked "python3 -m l7r.diagram.pipeline.regen pool/hamlets/inashiro/inashiro.gen.py"
 guard_named  # the cases above started the launcher; those below ask the guard alone (535 T10)
 check "tier 1: a bare cargo test (feature 444)" blocked "cargo test --manifest-path rust/phases/Cargo.toml"   # GUARD_EDIT_OK: feature 444 T17 - the bare-cargo rule's cases
-check "tier 1: a bare cargo clippy, by path"   blocked "~/.cargo/bin/cargo clippy --all-targets"
-check "...and beside a commented guard edit (527 T75)" blocked "sed -i 's/a/b/' scripts/hooks/gate-hooks.sh # GUARD_EDIT_OK: it fired on correct work
-(timeout 175 cargo check --workspace)"
-check "...but passed by the rule's own name"    ok      "cargo check  # GUARD_EDIT_OK: bare-cargo a scratch crate outside the project"
 check "a bare rustfmt"                         blocked "rustfmt rust/guard/command_rules/src/lib.rs"
-check "make rust-test is the compliant form"   ok "make rust-test"
-check "a word cargo in prose is a mention"     ok "git commit -m 'cargo test now goes through make'"
 check "tier 2: the documented override"        blocked "make done FULL=1 REF_WHY=pre-push verification"
-check "tier 2: the reference-gate override"    blocked "REF_OK=1 make maps"
-check "tier 2: the -k gate override"           blocked "GATE_OK=1 make done"
-# feature 385 T91 (plan D112) linted a landing's `.py` files by `python3 -m ruff` before it ran; 449 T247 deleted that lint
-# (`ask:449-T247-python-starts`: no Rust starts Python, and no `.py` file is left to land), so a landing is never refused for one
-LT="$(mktemp -d)"; printf 'x  =  1\n' > "$LT/bad.py"; printf 'x = 1\n' > "$LT/good.py"
-lint_case() { printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":"%s"}}' "$LT" "$2" | "$HOOK" pretool >/dev/null 2>"$HOOK_ERR"; [ "$?" "$1" 0 ]; }
-if lint_case -eq 'make land-tooling FILES=bad.py'; then echo "  ok      a landing naming an unformatted .py file is not linted (449 T247)"; PASS=$((PASS+1)); else echo "  FAIL    landing lint gone (bad)"; FAIL=$((FAIL+1)); fi
-if lint_case -eq 'make arbiter-fix-done ID=x NOTE=y TEST=t LAND=bad.py'; then echo "  ok      ...nor arbiter-fix-done LAND="; PASS=$((PASS+1)); else echo "  FAIL    landing lint gone (arbiter)"; FAIL=$((FAIL+1)); fi
-if lint_case -eq 'make land-tooling FILES=good.py'; then echo "  ok      ...a clean file passes"; PASS=$((PASS+1)); else echo "  FAIL    landing lint (good)"; FAIL=$((FAIL+1)); fi
-rm -rf "$LT"
-# feature 385 T61 (plan D80): make keeps the last of two assignments of one variable, silently
 check "one variable set twice on a make call"   blocked "make quote-verbatim Q=0018 Q=0027"
-check "...the quoted list passes"               ok      'make quote-verbatim Q="0018 0027"'
-check "...two variables pass"                   ok      "make record-owed Q=0018 IN=ways"
-check "...one each on two calls passes"         ok      "make quote-verbatim Q=0018 && make quote-verbatim Q=0027"
-check "...a mention in a message passes"        ok      "git log --grep 'make x Q=1 Q=2'"
-rc=$(run "make quote-verbatim Q=0018 Q=0027")
-if grep -q 'sets Q twice' "$HOOK_ERR" && grep -q 'Q=\"<a> <b>\"' "$HOOK_ERR"; then echo "  ok      ...the refusal names the variable and the quoted list"; PASS=$((PASS+1))
-else echo "  FAIL    ...the refusal names the variable and the quoted list"; FAIL=$((FAIL+1)); fi
 check "tier 4: a forged makefile"              blocked "make -f /tmp/evil.mk probe"
-check "tier 4: --file spelling"                blocked "make --file /tmp/evil.mk probe"
-check "tier 4: --makefile spelling"            blocked "make --makefile=/tmp/evil.mk probe"
-check "tier 4: after a target (S1344)"         blocked "make probe -f /tmp/evil.mk"
-check "tier 4: a recipe on the line (S2161)"   blocked "make -s --eval='x: ; @ls' x"
-check "...another command's -f is not make's"  ok      "make apply-edits FROM=\$(readlink -f a)"
 
 echo
 echo "2. IT STAYS QUIET - ordinary work must never be blocked (FR-016)"
@@ -101,246 +73,17 @@ echo "2. IT STAYS QUIET - ordinary work must never be blocked (FR-016)"
 # Asserts EVERYTHING_RUNS_THROUGH_MAKE.mention_passes.
 # Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
 check "the cheap check"                        ok "make quick"
-check "the gate"                               ok "make done"
-check "the full gate, no inline override"      ok "make done FULL=1"
-check "a map sweep"                            ok "make maps"
-check "the linters"                            ok "python3 -m ruff check . && pyrefly check"
 check "git"                                    ok "git -C /gm-assistant/.worktrees/x status --porcelain"
-check "the stop-work procedure"                   ok "./scripts/sync-with-main.sh done"
-check "reading a source file"                  ok "grep -n 'def stage_ways' map-data/hamletgen/ways.py"
-check "a hook's own test"                      ok "tests/hooks/test-make-only-hooks.sh"
-check "an unrelated python one-liner"          ok "python3 -c 'print(1)'"
-# A `|` or `;` INSIDE A QUOTED STRING is not a command separator (2026-08-25: a pip-freeze grep
-# for the lockfile pins was blocked as a bare pytest run - the mention-versus-invocation defect).
-check "a quoted regex naming pytest"           ok "pip freeze | grep -iE '^(numpy|pytest|ruff)=='"
-check "a quoted message naming pytest"         ok "git commit -m 'gate: ruff clean; pytest green'"
-check "a heredoc naming pytest"                ok "cat > requirements-dev.in <<'EOF'
-pytest
-pytest-cov
-EOF"
-
-# GUARD_EDIT_OK: feature 449 T213 - PYTEST IS NO LONGER THE GUARD'S: its targets left with it, so a run has nothing to be routed to
-# and the bare-pytest branch went; its four cases are a_pytest_command_or_mention_is_left_alone's, in make_only_hooks/tests.rs (535 T10)
-# GUARD_EDIT_OK: feature 449 T028 - FR-005: a replacement's binary goes through make too
 names_a_target "the guards' binary run directly" "$HOME/.cache/l7r-cargo-target/x/release/karo-guard --only a PreToolUse"
-names_a_target "the hamlet binary run directly"  "target/release/hamlet pool/hamlets/x/x.spec.json"
-names_a_target "the gate's binary run directly"  "$HOME/.cache/l7r-cargo-target/x/release/karo-gate --version"
-names_a_target "...from the tools' profile (T95)" "$HOME/.cache/l7r-cargo-target/x/tool/karo-gate --version"
-check "the gate's wrapper is not the binary"    ok      "scripts/gates/karo-gate.sh --version"
-check "the guards' wrapper is not the binary"  ok      "scripts/hooks/karo-guard.sh --version"
-check "make hamlet is the compliant form"      ok      "make hamlet SPEC=pool/hamlets/x/x.spec.json"
-
 echo
 echo "2b. TIER 5 VIA BASH - a guard file written by shell rather than the Edit tool"
+echo "   (the other forms are make_only_hooks/tests's, 535 T11)"
 # Asserts GUARD_EDIT_STATES_REASON.shell_route.
 check "heredoc python writing the Makefile"   blocked "python3 - <<PY
 import pathlib; pathlib.Path('Makefile').write_text(x)
 PY"
-# feature 385 T121 (D143): T117's shape - a name bound to a plain string, written through open() - added a Makefile target unseen
-check "open() writing the Makefile by name"   blocked "python3 - <<'EOF'
-p=\"Makefile\"
-t=open(p).read()
-open(p,\"w\").write(t)
-EOF"
-check "open() writing a hook by literal"      blocked "python3 -c 'open(\"scripts/hooks/gate-hooks.sh\", \"a\").write(\"x\")'"
-check "open() only reading the Makefile"      ok      "python3 - <<'EOF'
-p=\"Makefile\"
-print(open(p).read().count(\"tick\"), open(p, \"r\").read()[:10])
-EOF"
 check "sed -i on a hook script"               blocked "sed -i 's/foo/bar/' scripts/hooks/gate-hooks.sh"
-check "redirect over settings.json"           blocked "cat > .claude/settings.json"
-check "append to a hook script"               blocked "echo x >> scripts/hooks/no-poll-hooks.sh"
 check "the escape, with a reason"             ok      "sed -i 's/a/b/' scripts/hooks/gate-hooks.sh  # GUARD_EDIT_OK: it fired on correct work"
-# GUARD_EDIT_OK: the round arbiter's tooling fix on hour:383@4 - a marker counts as a trailing comment, never inside the
-# text written (a whole-file rewrite carries the file's old markers), and the refusal says so
-check "an append marked as a trailing comment"  ok      "printf 'x' >> scripts/hooks/gate-hooks.sh  # GUARD_EDIT_OK: a measurement probe line"
-check "...but not on the root Makefile (522 T22)" blocked "printf 'x' >> Makefile  # GUARD_EDIT_OK: a measurement probe line"
-check "...nor on a file it includes (S1813)" blocked "printf 'x' >> scripts/make/tasks.mk  # GUARD_EDIT_OK: a measurement probe line"
-if grep -q "a shell write of the Makefile or a scripts/make/ file" "$HOOK_ERR"; then echo "  ok      ...and the refusal says the comment does not pass it"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not say the comment does not pass it"; FAIL=$((FAIL+1)); fi
-check "an append marked in the text it writes"  blocked "printf '# GUARD_EDIT_OK: a measurement probe line' >> Makefile"
-if grep -q "not inside the text written" "$HOOK_ERR"; then echo "  ok      ...and the refusal names the trailing-comment form"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not name the trailing-comment form"; FAIL=$((FAIL+1)); fi  # GUARD_EDIT_OK: hour:383@4
-check "...and the bare append"                  blocked "printf 'x' >> Makefile"
-check "READING a guard file is not writing"   ok      "grep -n done Makefile"
-# GUARD_EDIT_OK: feature 375 - a hook's SUITE is not a guard (guard-file-hooks.sh exempts it on the Edit route)
-check "a suite written by python is not a guard" ok   "python3 - <<PY
-import pathlib; pathlib.Path('tests/hooks/test-pair-hooks.sh').write_text(x)
-PY"
-check "sed -i on a suite is not a guard write" ok     "sed -i 's/a/b/' tests/hooks/test-gate-hooks.sh"
-check "...but its guard still is"             blocked "sed -i 's/a/b/' scripts/hooks/test-hooks.sh"
-# GUARD_EDIT_OK: feature 217 - the roster of rolled hamlets is a guard on the shell route too
-check "heredoc appending a roll row to the roster" blocked "cat >> tests/rolls.py <<EOF
-Roll(SPEC, 'x', 'y')
-EOF"
-check "python writing the roster"                blocked "python3 - <<PY
-import pathlib; pathlib.Path('tests/rolls.py').write_text(x)
-PY"
-check "writing the roster's TEST is ordinary"    ok      "cat >> tests/test_rolls.py <<EOF
-x = 1
-EOF"
-check "READING the roster is not writing"        ok      "grep -n Roll tests/rolls.py"
-# feature 449 T227 - a write is resolved through the command's own cd against THE guard list (guard_file_hooks::held), so the forms
-# a pattern over the text missed are refused: cp, mv, install, perl -i, sed with -i not first, a cd into the file's directory, dev/*.json
-check "T220's form: python3 - rewriting a hook by a bound name" blocked "cd /x && python3 - <<'EOF'
-p='scripts/hooks/a-hooks.sh'; s=open(p).read()
-open(p,'w').write(s)
-EOF"
-# a tree that is no builder's: a builder's own guard sources are asked their reason at its hand-in alone (S2220). The main checkout of
-# this repository, wherever it stands: a case that names a folder needs it on the disk, and a path written out had none in a copy (F532.T92)
-HELD=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
-# Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
-check "S2220: a guard source in a builder's tree" ok      "cd /karo/.worktrees/b6; sed -i 's/a/b/' rust/guard/src/lib.rs"
-check "S2541: a piece of the Makefile there"     ok      "cd /w/.worktrees/b6; sed -i 's/a/b/' scripts/make/a.mk"
-check "S2541: a hook entry there"                blocked "cd /w/.worktrees/b6; sed -i 's/a/b/' .claude/settings.json"
-check "T229: sed -i over a guard source"         blocked "cd $HELD; sed -i 's/a/b/' rust/guard/command_rules/src/guards/make_only_hooks.rs"
-check "T229: a heredoc into the dispatcher script" blocked "cat > scripts/hooks/karo-guard.sh <<'EOF'
-x
-EOF"
-check "T229: a guard's test file is ordinary"    ok      "cat >> rust/guard/command_rules/src/guards/make_only_hooks/tests.rs <<'EOF'
-x
-EOF"
-check "T229: python3 writing a guard source"     blocked "cd $HELD; python3 - <<'EOF'
-open('rust/guard/command_rules/src/guards/make_only_hooks.rs','w').write('x')
-EOF"
-check "T229: sed -i over a guard data file"      blocked "cd $HELD; sed -i 's/a/b/' rust/guard/src/guards/house_style_words.tsv"
-check "T229: python3 writing a guard data file"  blocked "cd $HELD; python3 - <<'EOF'
-open('rust/guard/src/agent_model_rule.txt','w').write('x')
-EOF"
-check "T229: python3 writing a guard test file"  ok      "python3 - <<'EOF'
-open('rust/guard/command_rules/src/guards/make_only_hooks/tests.rs','w').write('x')
-EOF"
-check "cp over the roster"                       blocked "cp /tmp/x tests/rolls.py"
-check "a cd, then a heredoc into the switches"   blocked "cd .settings && cat > switches.toml <<'EOF'
-{}
-EOF"
-# S2091: a guard file taken or put in place through a directory the command names
-check "S2091: rm -r of a directory of guard files" blocked "cd $HELD; rm -r rust/guard/command_rules"
-check "S2091: ...and of the make pieces, commented" blocked "cd $HELD; rm -r scripts/make  # GUARD_EDIT_OK: the pieces are laid out anew"
-check "S2091: a make piece copied into its directory" blocked "cd $HELD; cp /tmp/rust.mk scripts/make/"
-check "S2091: git rm of a guard file"            blocked "cd $HELD; git rm -r scripts/make"
-check "S2091: rm -r of a directory holding none"  ok      "cd $HELD; rm -r docs/generated"
-check "S2091: guard files copied out to scratch"  ok      "cd $HELD; cp -r scripts/make /tmp/q/"
-check "perl -pi over the Makefile"               blocked "perl -pi -e 's/a/b/' Makefile"
-check "sed -E -i over settings.json"             blocked "sed -E -i 's/a/b/' .claude/settings.json"
-# 451 T87: a guard file's name written in scratch is no guard write; where the walk cannot place a write, HEAD's reading stands
-check "a scratch Makefile written"                ok      "printf x > /tmp/q/Makefile"
-check "a \$(mktemp -d) place's Makefile"          ok      'T=$(mktemp -d); printf x > $T/Makefile'
-check "the budget copied into a mktemp preview"   ok      'S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/.settings; cp rust/gate/crates/trials/work-budget.json $S/rust/gate/crates/trials/work-budget.json'
-check "...a write beside it the walk cannot place" blocked 'printf x > /tmp/q/Makefile; F=$(ls); sed -i s/a/b/ $F/Makefile'
-check "...a prefix nothing places"                blocked 'echo x > $CLAUDE_PROJECT_DIR/Makefile'
-check "...a write beside it the walk cannot see"  blocked 'cp Makefile /tmp/q/Makefile; ls | xargs sed -i s/a/b/ Makefile'
-check "a quoted scratch write"                    ok      "printf 'all:\\n' > /tmp/q/Makefile"
-check "a quoted sed -i in scratch"                ok      "sed -i 's/a/b/' /tmp/q/Makefile"
-check "a Python write standing in scratch"        ok      "cd /tmp/q && python3 -c \"import json;d=json.load(open('.settings/switches.toml'));json.dump(d,open('.settings/switches.toml','w'))\""
-check "...quoted, beside a write it cannot see"   blocked "cp Makefile /tmp/q/Makefile; ls | xargs sed -i 's/a/b/' Makefile"
-check "...quoted, beside one it cannot place"     blocked "sed -i 's/a/b/' /tmp/q/Makefile; F=\$(ls); sed -i 's/a/b/' \$F/Makefile"
-check "...a cd a CDPATH carries out of scratch"   blocked "cd /tmp/q && CDPATH=/karo/.worktrees cd s && printf x > Makefile"
-check "...a program that leaves scratch"          blocked "cd /tmp/q && python3 -c \"import os; os.chdir('/karo/.worktrees/s'); open('Makefile','w')\""
-# ...and a git worktree there of a project repository is a project tree, its commits reaching the repository (review round 2)
-WTP=$(mktemp -d); git -C "$WTP" init -q; git -C "$WTP" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
-WTS=$(mktemp -d); git -C "$WTP" worktree add -q --detach "$WTS/wt" 2>/dev/null; WAS_CM=${CLONE_MAIN-}; export CLONE_MAIN="$WTP"
-check "...a worktree of a project repository"     blocked "printf x > $WTS/wt/Makefile"
-check "...a Python write standing in one"         blocked "cd $WTS/wt && python3 -c \"open('Makefile','w')\""
-check "...a worktree the command makes"           blocked "git -C $WTP worktree add --detach /tmp/q HEAD && printf x > /tmp/q/Makefile"
-if [ -n "$WAS_CM" ]; then export CLONE_MAIN="$WAS_CM"; else unset CLONE_MAIN; fi; rm -rf "$WTP" "$WTS"
-check "a cd into the suites is still a suite"    ok      "cd tests/hooks && cat > test-a-hooks.sh <<'EOF'
-x
-EOF"
-check "review-gate.sh is no guard file"          ok      "cat > scripts/gates/review-gate.sh <<'EOF'
-x
-EOF"
-# GUARD_EDIT_OK: feature 169 - two live false positives, both matched against the RAW command.
-# The first REFUSED A COMMAND THAT WROTE NOTHING: an arrow in printed prose reads as a redirect.
-check "an arrow in prose is not a redirect"   ok      "printf '5 mirror cd+write -> scripts/hooks/main-tree-hooks.sh (new)\n'"
-check "a hook named in a commit message"      ok      "git commit -m 'edit scripts/hooks/gate-hooks.sh later'"
-check "a stderr redirect is not a write"      ok      "make done 2> /tmp/log"
-check "a heredoc DISCUSSING a hook"           ok      "cat <<'EOF' > /tmp/notes
-see scripts/hooks/gate-hooks.sh
-EOF"
-check "writing a NON-guard file"              ok      "python3 - <<PY
-import pathlib; pathlib.Path('notes.md').write_text(x)
-PY"
-
-# GUARD_EDIT_OK: feature 449 T029 - the fix: a scratch file whose text names a guard is not a guard write (found 2026-11-07)
-check "a scratch file whose text names a guard"  ok      "cat >> /tmp/probe.py <<'EOF'
-(root / 'scripts' / 'x-hooks.sh').write_text('echo guard')
-EOF"
-check "...but python running that text is a write" blocked "python3 - <<'EOF'
-(root / 'scripts' / 'x-hooks.sh').write_text('echo guard')
-EOF"
-check "...and a heredoc into a guard file still is" blocked "cat >> Makefile <<'EOF'
-x
-EOF"
-check "...and a body piped to python is run"       blocked "cat <<'EOF' | python3
-open('Makefile', 'w').write('x')
-EOF"
-check "...and a body stored and run by the command is run" blocked "cat > /tmp/probe.py <<'EOF'
-open('Makefile', 'w').write('x')
-EOF
-python3 /tmp/probe.py"
-check "...and one chained on the heredoc's own line" blocked "cat > /tmp/probe.py <<'EOF' && python3 /tmp/probe.py
-open('Makefile', 'w').write('x')
-EOF"
-check "...and one run through a glob after it"      blocked "cat > /tmp/g_1.py <<'EOF'
-open('Makefile', 'w').write('x')
-EOF
-python3 /tmp/g_*.py"
-check "...and an unquoted delimiter, whose body the shell runs" blocked "cat > /tmp/probe <<EOF
-\$(python3 -c \"open('Makefile', 'w').write('x')\")
-EOF"
-check "...and a process substitution as cat's target" blocked "cat > >(bash) <<'EOF'
-open('Makefile', 'w').write('x')
-EOF"
-check "...and a process substitution as tee's file"   blocked "tee >(bash) >/dev/null <<'EOF'
-open('Makefile', 'w').write('x')
-EOF"
-check "...and an assignment that changes what cat runs" blocked "PATH=/tmp/d; cat > /tmp/f <<'EOF'
-open('Makefile', 'w').write('x')
-EOF"
-check "...and a loader variable before it"            blocked "LD_PRELOAD=/tmp/x.so; cat > /tmp/f <<'EOF'
-open('Makefile', 'w').write('x')
-EOF"
-check "a scratch file stored after an assignment"   ok      "S=/tmp/a; cat >> \$S/probe.py <<'EOF'
-(root / 'scripts' / 'x-hooks.sh').write_text('echo guard')
-EOF"
-
-# feature 451 T63 - T58's heredoc of 2026-11-21T05:51:53Z, verbatim, run in the repository root as it was: it only reads, but its git log
-# named its window by f-string options (f'--since={prev["t0"]}'), which py_c held unknowable, so a program naming guard directories
-# read as a guard write; the same script with a writing option (--output=) stays refused
-T63_ROOT=${HERE%/tests/hooks}
-T63_READ=$(cat <<'T63EOF'
-python3 -I - <<'EOF'
-import json,glob,subprocess,re,collections
-from datetime import datetime
-seen=set(); wide=[]
-for f in glob.glob('.git/karo-events/*.jsonl'):
-    for line in open(f,errors='replace'):
-        if '"cover-build"' not in line: continue
-        e=json.loads(line)
-        if len(e.get('crates',[]))<24 or e['t0'] in seen: continue
-        seen.add(e['t0']); wide.append(e)
-wide.sort(key=lambda e:e['t0'])
-gm=('rust/guard/src/guards/event_log_hooks','rust/guard/src/guards/house_style_hooks','rust/guard/src/guards/feature_approval_hooks','rust/guard/src/guards/set_down_hooks','rust/guard/src/guards/conflict_marker_hooks','rust/guard/src/suite_tools/pylex','rust/guard/src/protocol')
-def istest(r): return bool(re.search(r'(^|/)tests(\.rs|/)',r))
-prev=None; tally=collections.Counter(); secs=collections.Counter()
-for w in wide:
-    d=round((datetime.fromisoformat(w['t1'].replace('Z','+00:00'))-datetime.fromisoformat(w['t0'].replace('Z','+00:00'))).total_seconds())
-    if prev is None: prev=w; continue
-    out=subprocess.run(['git','-C','/karo','log','--format=@','--name-only',f'--since={prev["t0"]}',f'--until={w["t0"]}','--','rust/'],capture_output=True,text=True).stdout
-    files=set(l for l in out.split('\n') if l.startswith('rust/'))
-    gl=[f for f in files if f.startswith('rust/guard/') and not istest(f) and (f.startswith('rust/guard/src/shared') or f.startswith(gm))]
-    gh=[f for f in files if f.startswith('rust/guard/src/') and not istest(f) and f not in gl]
-    gt=[f for f in files if f.startswith('rust/guard/') and istest(f)]
-    ga=[f for f in files if f.startswith('rust/gate/')]
-    k=('guard-lib ' if gl else '')+('guard-hook ' if gh else '')+('guard-test ' if gt and not gl and not gh else '')+('gate ' if ga else '')
-    k=k.strip() or 'nothing in rust/'
-    tally[k]+=1; secs[k]+=d
-    prev=w
-for k in tally: print(k, tally[k], 'builds', secs[k], 's')
-EOF
-T63EOF
-)
-check "451 T63: T58's read-only heredoc over the event logs" ok "cd $T63_ROOT && $T63_READ"
-check "...and the same with a writing git option"         blocked "cd $HELD && ${T63_READ//--since=/--output=}"
 
 echo
 echo "3. THE REFUSAL IS USEFUL (FR-006) - it must name the target, not just say no"
@@ -348,8 +91,6 @@ echo "3. THE REFUSAL IS USEFUL (FR-006) - it must name the target, not just say 
 names_a_target "a blocked cohort names a target"  "python3 -m l7r.diagram.tools.cohort_audit"
 names_a_target "a forged makefile names a target" "make -f /tmp/evil.mk x"
 
-# GUARD_EDIT_OK: feature 449 T213 - section 4 (a targeted pytest run rewritten into `make test-file`, feature 212) left with pytest;
-# its two helpers stay for the entry-point rewrites below
 rewritten() { # label, command, the exact rewritten command
   ev "$2" | "$HOOK" pretool >"$MO_OUT" 2>"$HOOK_ERR"; local rc=$?
   local got; got=$(jq -r '.hookSpecificOutput.updatedInput.command // empty' < "$MO_OUT" 2>/dev/null)
@@ -359,34 +100,13 @@ rewritten() { # label, command, the exact rewritten command
     echo "  FAIL    $1 (rc=$rc, got '${got:-<nothing>}', wanted '$3')"; FAIL=$((FAIL+1))
   fi
 }
-refused_because() { # label, command, the text the refusal must carry
-  ev "$2" | "$HOOK" pretool >"$MO_OUT" 2>"$HOOK_ERR"; local rc=$?
-  if [ "$rc" -ne 0 ] && grep -qF -- "$3" "$HOOK_ERR"; then
-    echo "  ok      $1"; PASS=$((PASS+1))
-  else
-    echo "  FAIL    $1 (rc=$rc; refusal did not name '$3')"; FAIL=$((FAIL+1))
-  fi
-}
 echo
 echo "5. AN ENGINE ENTRY POINT A MAKE TARGET WRAPS IS REWRITTEN INTO IT (feature 212)"
 # Asserts EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten.
 # the switches are the one Python-shaped wrapper left in the real Makefile: render-sync, the last `$(RUN).<module>` recipe, runs the Rust
 # since feature 449 T222 and `RUN` left the Makefile with it (GUARD_EDIT_OK: the stand-ins moved, nothing loosened). The `$(ARGS)`,
 # `$(if ...)` and `$(or ...)` forms of a one-line `$(RUN)` recipe stay tested in make_only_hooks/tests.rs's fixture Makefile.
-refused_because "the Rust render-sync wraps the Python one no more" "python3 -m l7r.diagram.pipeline.render_cache 2>&1 | grep -i complete" "no make target wraps"
-refused_because "the Rust pool index wraps the Python one no more" "python3 -m l7r.diagram.pipeline.pool_index" "no make target wraps"
 rewritten "a recipe's literal argument" "python3 -m l7r.diagram.switches show" "make switches"
-rewritten "a rewrite keeps the pipe after it" "python3 -m l7r.diagram.switches show 2>&1 | grep -i claims" "make switches 2>&1 | grep -i claims"
-refused_because "a ported module is wrapped no more" "python3 -m l7r.diagram.tools.building_programs --check" "no make target wraps"
-# the compound draft stands in for `pack_audit`, whose recipe runs the Rust since feature 449 T175 (its `__main__.py` deleted)
-refused_because "the ported audit is wrapped no more" "python3 -m l7r.diagram.tools.pack_audit wip/x.svg" "no make target wraps"
-refused_because "a module nothing wraps lists what is" "python3 -m l7r.diagram.tools.scatter_audit pool/hamlets/x" "no make target wraps"
-refused_because "...and the list names a wrapped module" "python3 -m l7r.diagram.tools.scatter_audit pool/hamlets/x" "make switches"
-refused_because "arguments the recipe cannot carry" "python3 -m l7r.diagram.switches --nonsense" "cannot carry"
-refused_because "a multi-line recipe (REF_FIRST) does not wrap" "python3 -m l7r.diagram.hamletgen --seed 4" "no make target wraps"
-o=$(ev "python3 -m l7r.diagram.switches show" | "$HOOK" pretool 2>/dev/null) && seen o -q "make switches" \
-  && { echo "  ok      the context names the module and the target"; PASS=$((PASS+1)); } \
-  || { echo "  FAIL    the entry-point rewrite's context is silent"; FAIL=$((FAIL+1)); }
 
 echo
 echo "6. FREE TEXT REACHES A RECIPE'S TOOL UNCHANGED, THE SHELL NEVER READING IT (feature 449 T186)"
@@ -552,10 +272,6 @@ rm -f "$FX/scripts/gates/review-tree.sh"; out=$( cd "$FX" && make --no-print-dir
 O="$GUARD_LOG_ROOT/own"; mkdir -p "$O/rust/gate/crates/plan" "$O/rust/guard/questions"; echo a | tee "$O/rust/gate/crates/plan/a.rs" > "$O/rust/guard/questions/a.rs"
 git init -q -b develop "$O"; git -C "$O" add -A; git -C "$O" -c user.name=t -c user.email=t@t commit -qm one; git -C "$O" worktree add -q --detach "$O/.worktrees/b1"
 names_a_target "the gate's own build, the gate unchanged"   "cd $O/.worktrees/b1 && KARO_GATE_OWN_BUILD=1 make decide"
-names_a_target "the guard's own build, the guard unchanged" "cd $O/.worktrees/b1 && KARO_GUARD_OWN_BUILD=1 make guard-messages SUITE=batching"
-check "...with a reason" ok "cd $O/.worktrees/b1 && OWN_BUILD_OK='the kept one misreads this' KARO_GATE_OWN_BUILD=1 make decide"
-echo b >> "$O/.worktrees/b1/rust/gate/crates/plan/a.rs"
-check "...the tool's own code changed" ok "cd $O/.worktrees/b1 && KARO_GATE_OWN_BUILD=1 make decide"
 
 echo
 echo "passed $PASS, failed $FAIL"

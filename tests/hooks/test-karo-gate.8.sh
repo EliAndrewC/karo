@@ -80,24 +80,23 @@ is "a build that failed, then a test edited: built" "ran x, 1 built" "$(said x)"
 # put <file> <text>: the file written now, whole
 put() { mkdir -p "$(dirname "$C/$1")"; sleep 0.03; printf '%b' "$2" > "$C/$1"; sleep 0.03; }
 said_at() { built; put "$1" "$2"; gate x > /dev/null; }  # built with <file> saying <text>
-for f in rust/Cargo.toml rust/gate/Cargo.toml .cargo/config.toml; do
-  said_at "$f" '[a]\nk = "v"\n'
-  put "$f" '# why\n\n[a]\n  k = "v" # a note\r\n'
-  is "$f, a comment alone: no build" "ran x, 0 built" "$(said x)"
-  put "$f" '# why\n[a]\nk = "w"\n'
-  is "$f, a word: built" "ran x, 1 built" "$(said x)"
-done
-said_at rust/Cargo.toml "[a]\nk = \"a#b\"\nl = '#c'\n"
-put rust/Cargo.toml "[a]\nk = \"a#d\"\nl = '#c'\n"
-is "a # inside a string is no comment: built" "ran x, 1 built" "$(said x)"
-put rust/Cargo.toml "[a]\nk = \"a#d\"\nl = '#e'\n"
-is "nor inside a single-quoted one: built" "ran x, 1 built" "$(said x)"
+said_at rust/Cargo.toml '[a]\nk = "v"\n'
+put rust/Cargo.toml '# why\n\n[a]\n  k = "v" # a note\r\n'
+is "a comment alone: no build" "ran x, 0 built" "$(said x)"
+put rust/Cargo.toml '# why\n[a]\nk = "w"\n'
+is "a word: built" "ran x, 1 built" "$(said x)"
+# WHAT A FILE SAYS IS ASKED OF ITS FUNCTION, two texts compared, not of a build each (535 T11)
+S=$TMP/said; mkdir -p "$S/rust/x"
+says() { printf '%b' "$1" > "$S/rust/x/Cargo.toml"; ( . "$C/scripts/hooks/lib/build-slot.sh"; _build_slot_said "$S" "$S/rust/x/Cargo.toml" ); }
+same() { [ "$(says "$1")" = "$(says "$2")" ] && echo same || echo differs; }
+is "a # inside a string is no comment" differs "$(same "[a]\nk = \"a#b\"\n" "[a]\nk = \"a#d\"\n")"
+is "nor inside a single-quoted one" differs "$(same "[a]\nl = '#c'\n" "[a]\nl = '#e'\n")"
 for text in 'k = """\n# text\n"""\n' "k = '''\n# text\n'''\n" 'k = "a\\\\b" # c\n' 'k = "open # c\n' 'build = "b.rs"\n'; do
-  said_at rust/gate/Cargo.toml "$text"
-  is "a text not read (${text%%\\n*}), untouched: no build" "ran x, 0 built" "$(said x)"
-  put rust/gate/Cargo.toml "$text# why\n"
-  is "a text not read (${text%%\\n*}), written: built" "ran x, 1 built" "$(said x)"
+  is "a text not read (${text%%\\n*}) never reads as unmoved" differs "$(same "$text" "$text")"
 done
+built
+is "every manifest and cargo's configuration are read" ".cargo/config.toml rust/Cargo.toml rust/gate/Cargo.toml " \
+  "$( (. "$C/scripts/hooks/lib/build-slot.sh"; mkdir -p "$C/.cargo"; : > "$C/.cargo/config.toml"; _build_slot_manifests "$C") | sed "s|^$C/||" | LC_ALL=C sort | tr '\n' ' ')"
 built; put rust/gate/build.rs 'x'; put rust/gate/Cargo.toml 'a\n'; gate x > /dev/null; put rust/gate/Cargo.toml '# why\na\n'
 is "a crate with a build script: built" "ran x, 1 built" "$(said x)"
 built; put rust/gate/crates/new/Cargo.toml '# why\n'

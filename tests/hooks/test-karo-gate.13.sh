@@ -88,42 +88,43 @@ is "none built" "" "$(built)"
 pkg() { printf '[[package]]\nname = "%s"\nversion = "%s"\n%s\n' "$1" "$2" "${3:-}"; }
 lib='source = "registry"'
 both() { for t in "$A" "$B"; do printf '%s' "$1" > "$t/rust/Cargo.lock"; printf '%s' "$2" > "$t/rust/Cargo.toml"; printf '[package]\nname = "l7r_embed"\n' > "$t/rust/embed/Cargo.toml"; done; }
-served() { rm -rf "$TMP/t-b"; run "$B" embed x > /dev/null; built; }
+# THE KEY IS ASKED OF ITS FUNCTION, not of a launch and a build (535 T11): a program's key in a tree as it stands
+keyof() ( TOOLS=$TMP/tools; . "$A/scripts/hooks/lib/tool-store.sh"; tool_store_hash "$A" "$1"; echo "$STORE_HASH" )
+moved() { local k; k=$(keyof "$1"); [ -n "$k" ] && [ -n "$2" ] || { echo unkeyed; return; }; [ "$k" = "$2" ] && echo kept || echo moved; }
 base=$(pkg l7r_embed 0.1.0 'dependencies = ["ort"]'; pkg karo_other 0.1.0; pkg ort 1.0 "$lib")
-both "$base" $'[profile.tool]\nincremental = true\n'; run "$A" embed x > /dev/null; built > /dev/null
+both "$base" $'[profile.tool]\nincremental = true\n'; k=$(keyof l7r-embed)
 both "$(pkg l7r_embed 0.1.0 'dependencies = ["ort"]'; pkg karo_other 0.1.0 'dependencies = ["ort"]'; pkg karo_new 0.1.0; pkg ort 1.0 "$lib")" \
   $'# said\n[profile.tool]\nincremental = true\n[workspace.lints.clippy]\nall = "deny"\n[profile.dev.package."*"]\nopt-level = 2\n'
-is "another crate's lines moved: the kept build" "" "$(served)"
-both "${base/1.0/1.1}" $'[profile.tool]\nincremental = true\n'; is "a library moved: a build" "b l7r-embed," "$(served)"
-both "${base/\"ort\"]/\"ort 1.0\"]}" $'[profile.tool]\nincremental = true\n'; is "its own block moved: a build" "b l7r-embed," "$(served)"
-both "$base" $'[profile.tool]\nincremental = false\n'; is "the tool profile moved: a build" "b l7r-embed," "$(served)"
-git -C "$A" checkout -q -- .; git -C "$B" checkout -q -- .; rm -rf "$TMP/t-a" "$TMP/t-b"; run "$A" x > /dev/null; run "$B" x > /dev/null; built > /dev/null
+is "another crate's lines moved: the same key" kept "$(moved l7r-embed "$k")"
+both "${base/1.0/1.1}" $'[profile.tool]\nincremental = true\n'; is "a library moved: a new key" moved "$(moved l7r-embed "$k")"
+both "${base/\"ort\"]/\"ort 1.0\"]}" $'[profile.tool]\nincremental = true\n'; is "its own block moved: a new key" moved "$(moved l7r-embed "$k")"
+both "$base" $'[profile.tool]\nincremental = false\n'; is "the tool profile moved: a new key" moved "$(moved l7r-embed "$k")"
+git -C "$A" checkout -q -- .; git -C "$B" checkout -q -- .; rm -rf "$TMP/t-a" "$TMP/t-b"; run "$A" x > /dev/null; built > /dev/null
 
 # 2b. A FILE COMPILED IN FROM OUTSIDE ITS CRATES (S1845, `tools_outside`): the compiler cache's pin, which the crate of the Rust checks
 # reads, is in the key of both programs built on it, so its build is kept, and an edit of it alone owes one. Catches the store
 # refusing each such build, and a tree running on with the binary of the old pin
-export ALSO=scripts/container/sccache.pin; rm -rf "$TMP/t-a" "$TMP/t-b"
-echo other | tee "$A/scripts/container/sccache.pin" > "$B/scripts/container/sccache.pin"
-run "$A" x > /dev/null; is "a build that read the pin: kept" "karo-gate built" "$(last)"
-run "$A" rust x > /dev/null; is "and the Rust checks'" "karo-rust built" "$(last)"
-is "a second tree: served both" "karo-gate of a,karo-rust of a" "$(run "$B" x),$(run "$B" rust x)"; built > /dev/null
-sleep 0.03; echo newer > "$B/scripts/container/sccache.pin"
-is "the pin alone edited: both built anew" "karo-gate of b,karo-rust of b,b karo-gate,b karo-rust," "$(run "$B" x),$(run "$B" rust x),$(built)"
-unset ALSO; git -C "$A" checkout -q -- .; git -C "$B" checkout -q -- .; rm -rf "$TMP/t-a" "$TMP/t-b"; run "$A" x > /dev/null; run "$B" x > /dev/null; built > /dev/null
+export ALSO=scripts/container/sccache.pin; rm -rf "$TMP/t-a"
+echo other > "$A/scripts/container/sccache.pin"
+run "$A" x > /dev/null; is "a build that read the pin: kept" "karo-gate built" "$(last)"; built > /dev/null
+g=$(keyof karo-gate); r=$(keyof karo-rust); echo newer > "$A/scripts/container/sccache.pin"
+is "the pin alone edited: a new key for both" "moved moved" "$(moved karo-gate "$g") $(moved karo-rust "$r")"
+unset ALSO; git -C "$A" checkout -q -- .; rm -rf "$TMP/t-a" "$TMP/t-b"; run "$A" x > /dev/null; run "$B" x > /dev/null; built > /dev/null
 
 # 3. an edited source is built by its tree, and kept for the next that holds the same; an edit of a test alone is no new content
+k=$(keyof karo-gate); h=$(keyof hamlet)
 echo edit >> "$B/rust/gate/src/main.rs"
 is "edited: its own build" "karo-gate of b" "$(run "$B" x)"
 echo edit >> "$A/rust/gate/src/main.rs"
 is "the same edit elsewhere: that build" "karo-gate of b" "$(run "$A" x)"
 git -C "$A" checkout -q -- .
-is "put back: the first build again" "karo-gate of a" "$(run "$A" x)"
+is "put back: the first key again" kept "$(moved karo-gate "$k")"
 is "one build of the edit" "b karo-gate," "$(built)"
-echo t2 > "$A/rust/phases/src/tests/one.rs"; rm -rf "$TMP/t-a"
-is "a test edited: the kept build" "hamlet of a " "$(run "$A" hamlet x) $(built)"
-echo 1.88 > "$H/.rustup/settings.toml"; rm -rf "$TMP/t-a"; run "$A" hamlet x > /dev/null
-is "the toolchain moved: built" "a hamlet," "$(built)"
-echo 1.87 > "$H/.rustup/settings.toml"
+echo t2 > "$A/rust/phases/src/tests/one.rs"
+is "a test edited: the same key" kept "$(moved hamlet "$h")"
+echo 1.88 > "$H/.rustup/settings.toml"
+is "the toolchain moved: a new key" moved "$(moved hamlet "$h")"
+echo 1.87 > "$H/.rustup/settings.toml"; git -C "$A" checkout -q -- .
 
 # 4. the shared refresh: the three from the store where they are kept; only the one missing is built
 again; run "$A" x > /dev/null; run "$A" rust x > /dev/null; built > /dev/null

@@ -525,3 +525,50 @@ fn a_scratch_write_past_the_segments_cut_is_no_guard_write() {
     ));
     assert_eq!(tree, "guard-write");
 }
+
+// Ordinary work, a name only mentioned and a suite written are left alone, and the roll roster is held on the shell route (535 T11,
+// from the guard's suite).
+#[test]
+fn mentions_and_suites_pass_and_the_roster_is_held() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.mention_passes.
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    for cmd in [
+        "make rust-test",
+        "make done",
+        "make done FULL=1",
+        "make maps",
+        "python3 -m ruff check . && pyrefly check",
+        "git -C /gm-assistant/.worktrees/x status --porcelain",
+        "./scripts/sync-with-main.sh done",
+        "grep -n 'def stage_ways' map-data/hamletgen/ways.py",
+        "tests/hooks/test-make-only-hooks.sh",
+        "python3 -c 'print(1)'",
+        "git commit -m 'cargo test now goes through make'",
+        "make quote-verbatim Q=\"0018 0027\"",
+        "make record-owed Q=0018 IN=ways",
+        "make quote-verbatim Q=0018 && make quote-verbatim Q=0027",
+        "git log --grep 'make x Q=1 Q=2'",
+        "printf '5 mirror cd+write -> scripts/hooks/main-tree-hooks.sh (new)\\n'",
+        "git commit -m 'edit scripts/hooks/gate-hooks.sh later'",
+        "cat <<'EOF2' > /tmp/notes\nsee scripts/hooks/gate-hooks.sh\nEOF2",
+        "python3 - <<PY\nimport pathlib; pathlib.Path('notes.md').write_text(x)\nPY",
+        "python3 - <<PY\nimport pathlib; pathlib.Path('tests/hooks/test-pair-hooks.sh').write_text(x)\nPY",
+        "cat >> tests/test_rolls.py <<EOF2\nx = 1\nEOF2",
+        "grep -n Roll tests/rolls.py",
+    ] {
+        assert_eq!(v(cmd), "ok", "{cmd}");
+    }
+    for cmd in [
+        "cat >> tests/rolls.py <<EOF2\nRoll(SPEC, 'x', 'y')\nEOF2",
+        "python3 - <<PY\nimport pathlib; pathlib.Path('tests/rolls.py').write_text(x)\nPY",
+    ] {
+        assert_eq!(v(cmd), "guard-write", "{cmd}");
+    }
+    for cmd in [
+        "make --file /tmp/evil.mk probe",
+        "make --makefile=/tmp/evil.mk probe",
+        "make probe -f /tmp/evil.mk",
+    ] {
+        assert_eq!(v(cmd), "foreign-makefile", "{cmd}");
+    }
+}
