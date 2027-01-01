@@ -88,7 +88,9 @@ REAL=$(getent passwd "$(id -u)" | cut -d: -f6)
 # not exist - so the binary it built there once was never rebuilt (measured 2026-11-21: ~/.cache/karo-guard.good, built 03:56, still
 # answered `names it` after the walk's source said `writes it`, and 1 GB of cargo output sat in ~/.cache/tool)
 HOOKS=$(cd "$HERE/.." 2>/dev/null && pwd)
-RUN=$(HOME=${REAL:-$HOME} "$HOOKS/karo-guard.sh" --finished-run alive "$P" </dev/null 2>/dev/null)
+# and with none of a caller's build settings (535 T27): with one the question left develop's guard for this tree's own, and while that
+# was being built there was no answer, which reads as "gone" (3 cases of the suite red, 2027-01-01)
+RUN=$(env -u KARO_GUARD_BUILD_SECS -u KARO_GUARD_OWN_BUILD -u KARO_GUARD_PRINT_FRESH HOME="${REAL:-$HOME}" "$HOOKS/karo-guard.sh" --finished-run alive "$P" </dev/null 2>/dev/null)
 case "$RUN" in alive\ *) exit 0 ;; esac
 
 echo "writer-alive: nothing holds $P open for writing, no live process writes it, and it has not been written for $((NOW - MTIME))s - the run that was producing it is gone (a killed or OOM'd detached run looks exactly like this). Read what the log DOES have; the thing you were waiting for may never have been printed."

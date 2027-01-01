@@ -458,10 +458,15 @@ impl Procs {
             .copied()
             .filter(|p| waits(&self.cmdline(*p)))
             .collect();
+        // The climb ends at a process the asker stands under too (535 T27): a call whose own text holds a wait loop, as a script that
+        // writes one out, would else set aside every run below its shell, and a live run read as gone.
         let under_a_waiter = |p: u32| {
             let mut q = p;
             // bounded: a stand-in table can loop where the kernel's cannot
             for _ in 0..64 {
+                if skip.contains(&q) {
+                    return false;
+                }
                 if waiter.contains(&q) {
                     return true;
                 }

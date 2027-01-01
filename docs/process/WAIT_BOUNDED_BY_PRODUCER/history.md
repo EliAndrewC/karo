@@ -215,3 +215,12 @@
   Of no-poll's 1,748 clause rewrites from 2026-11-28 to 12-28, none was of a loop handed to a shell so (`make guard-log
   GUARD=no-poll FULL=1 SINCE=2026-11-28`, searched for `sh <<` and an unquoted word): the fault was found by reading, not by a stall.
 - **Reopens**: a wait in a here-document that outlived its ceiling, or whose command parsed before the clause and not after.
+
+## 2027-01-01: 535 T27, `writer_alive` counts a run under a shell the asker stands under too, and asks without build settings
+
+- **Weighed**: a first attempt at this trouble: `make plan-section T=T27` shows no entry on a live run set aside with its waiter's children. **The cause**: `runner_of` set aside everything below any process whose text holds a wait loop, the asker's own shells among them; 535 T12's red run wrote such a loop into a file in the call that ran the suite. A second way to no answer: a caller's build settings sent the question to the tree's own guard, which gives none while it is built.
+- **Taken**: the climb to a waiter ends at a process the asker stands under; `writer-alive.sh` takes the build settings out, so develop's kept guard answers.
+- **Rejected**: reading no answer as alive: a wait in a tree whose guard does not build would last to its ceiling.
+- **Rejected**: asking a waiter's text more narrowly (no loop inside a here-document): the asker's shell may wait for real and have started the run itself.
+- **Measurements**: `measurements/2027-01-01/535-t27-writer-alive.md`.
+- **Reopens**: a live run read gone while it writes the file, or a dead run's wait held by another child of the waiting shell.

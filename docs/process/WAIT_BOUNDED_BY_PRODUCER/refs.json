@@ -261,6 +261,14 @@
       "name": "522 T52"
     },
     {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "535 T12"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "535 T27"
+    },
+    {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "rust/guard/command_rules/src/guards/no_poll_hooks.rs"
     },
@@ -341,12 +349,24 @@
       "name": "499 T64"
     },
     {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "535 T27"
+    },
+    {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements.jsonl",
       "name": "scripts/sync-with-main.sh"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements.jsonl",
       "name": "451 T61"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/2027-01-01/535-t27-writer-alive.md",
+      "name": "535 T12"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/2027-01-01/535-t27-writer-alive.md",
+      "name": "535 T27"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/looks.jsonl",
@@ -571,6 +591,10 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.writer_alive"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/watched.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
@@ -645,6 +669,10 @@
     {
       "file": "tests/hooks/test-no-poll-hooks.sh",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
+    },
+    {
+      "file": "tests/hooks/test-no-poll-hooks.sh",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.writer_alive"
     },
     {
       "file": "tests/hooks/test-verify-wait-layout.sh",

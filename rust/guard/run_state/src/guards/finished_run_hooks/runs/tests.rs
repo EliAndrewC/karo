@@ -411,6 +411,33 @@ fn a_quiet_file_is_run_by_the_live_process_that_writes_it() {
     assert_eq!(p.runner_of(&sum).as_deref(), Some("40 writes it"));
 }
 
+// The asker's own shell holds a wait loop in its text, and the run is another child of that shell: the run is counted. A child of a
+// waiter that the asker does not stand under stays set aside.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.writer_alive.
+#[test]
+fn a_run_beside_the_asker_under_a_shell_that_holds_a_wait_loop_is_alive() {
+    let w = world("beside");
+    let log = w.root.join("run.log");
+    std::fs::write(&log, "a\n").unwrap();
+    let s = log.display().to_string();
+    let call = format!("echo 'until grep -q DONE x; do sleep 5; done' > t.rs; ask {s}");
+    let run = format!("sleep 30; echo x >> {s}");
+    w.add(20, "bash", 1, &w.root, &["bash", "-c", &call], None);
+    w.add(
+        99_999,
+        "karo-guard",
+        20,
+        &w.root,
+        &["karo-guard", "alive", &s],
+        None,
+    );
+    w.add(30, "bash", 1, &w.root, &["bash", "-c", &call], None);
+    w.add(31, "bash", 30, &w.root, &["bash", "-c", &run], None);
+    assert_eq!(w.procs().runner_of(&log), None);
+    w.add(21, "bash", 20, &w.root, &["bash", "-c", &run], None);
+    assert_eq!(w.procs().runner_of(&log).as_deref(), Some("21 writes it"));
+}
+
 // A run started from a script writes its file in the script's text, and its command line may never name it. A relative script is
 // read against the run's cwd. A waiter's script, a script that only reads the file, a file past `SCRIPT_BYTES`, a binary, and a
 // run's log that a reader follows (its echoed recipe writes the file, but a `tail` runs no script) are no run of it.

@@ -231,6 +231,14 @@ case "$WA_CALL" in
                     *) echo "  ok      the helper asks the wrapper by a clean path"; PASS=$((PASS+1)) ;; esac ;;
   *) echo "  FAIL    the helper asks the wrapper on a quiet unheld file (no call traced)"; FAIL=$((FAIL+1)) ;;
 esac
+# 535 T27: A CALLER'S BUILD SETTINGS STAY OUT OF THE QUESTION. They took it off develop's guard, and a build then left it unanswered.
+# Asked through a copy of the helper beside a launcher that answers only where it is given none of them.
+# Asserts WAIT_BOUNDED_BY_PRODUCER.writer_alive.
+mkdir "$WA_DIR/lib" && cp "$HERE/../../scripts/hooks/lib/writer-alive.sh" "$WA_DIR/lib/"
+printf '#!/usr/bin/env bash\n[ -n "${KARO_GUARD_BUILD_SECS+x}${KARO_GUARD_OWN_BUILD+x}${KARO_GUARD_PRINT_FRESH+x}" ] || echo "alive 1 writes it"\n' > "$WA_DIR/karo-guard.sh"; chmod +x "$WA_DIR/karo-guard.sh"
+( export KARO_GUARD_BUILD_SECS=5 KARO_GUARD_OWN_BUILD=1 KARO_GUARD_PRINT_FRESH=1; "$WA_DIR/lib/writer-alive.sh" "$WA_DIR/quiet.log" >/dev/null 2>&1 ) && \
+  { echo "  ok      a caller's build settings do not reach the question"; PASS=$((PASS+1)); } || \
+  { echo "  FAIL    a caller's build settings reached the question (read gone)"; FAIL=$((FAIL+1)); }
 # a process holding it open says ALIVE even when the file has not been written for ages - this is the branch
 # that answers for every detached run in this repository, since `cmd > log` holds that descriptor throughout
 ( exec 9>>"$WA_DIR/fresh.log"; "$HERE/../../scripts/hooks/lib/writer-alive.sh" "$WA_DIR/fresh.log" >/dev/null 2>&1 ) && \
