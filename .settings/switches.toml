@@ -22,10 +22,10 @@ who = "Eli Courtwright"
 utc = "2026-12-20T20:37:30Z"
 
 [compiler-places]
-state = "13"
-why = "owed #761 and the 9-to-12 look's UP: since 19:24Z 17 of 65 builders (26 of a hundred) waited over a minute for a first place, memory stall 0.5%, no OOM kill. 13, not 15: under the 10 GiB memory limit the builds take at most 13 (mem_limit::tokens), so 15 would record a value that never runs; the GM 2026-12-29: 'literally just raise it and see what happens'"
+state = "10"
+why = "the GM, 2026-12-31 11 PM ET, asked whether overload should scale the places back; place-waits names DOWN: no builder of 16 waited over a minute for a first place from 02:00Z to 04:00Z while a compiled task took 75 minutes against 22 in the two hours before, all 22 cores busy; 10 and not 12, a step of 3, since one place cannot be told apart"
 who = "Eli Courtwright"
-utc = "2026-12-29T22:53:03Z"
+utc = "2027-01-01T04:04:42Z"
 
 [other-cpu-cores]
 state = "4"
