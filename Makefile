@@ -128,7 +128,9 @@ endif
 # A STEP TIMED INTO ITS PHASE LINE (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
 # $(call TIMED,<src>,<step>,<command>) runs the command, then hands its span and exit to the one Phase writer, and exits as it did
 # (its lines feed the task time breakdown, make task-time, 451 T243)
-TIMED = . "$(TOOLS_AT)/scripts/hooks/lib/cpu-spent.sh"; cpu_spent; used=$$CPU_US; t0=$$(date +%s.%N); $(3); rc=$$?; cpu_said "$$used"; "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$(git rev-parse --show-toplevel)" --src $(1) "$(2):$$t0:$$(date +%s.%N):$$rc::$$CPU_SAID" >/dev/null 2>&1; exit $$rc
+# Tools that lack cpu-spent.sh say no processor seconds: in sh a `.` of a missing file ends the recipe, its command unrun (r828)
+CPU_SPENT = if [ -f "$(TOOLS_AT)/scripts/hooks/lib/cpu-spent.sh" ]; then . "$(TOOLS_AT)/scripts/hooks/lib/cpu-spent.sh"; else cpu_spent() { CPU_US=; }; cpu_said() { CPU_SAID=; }; fi
+TIMED = $(CPU_SPENT); cpu_spent; used=$$CPU_US; t0=$$(date +%s.%N); $(3); rc=$$?; cpu_said "$$used"; "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$(git rev-parse --show-toplevel)" --src $(1) "$(2):$$t0:$$(date +%s.%N):$$rc::$$CPU_SAID" >/dev/null 2>&1; exit $$rc
 
 LOGBYPASS = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" log bypass '$(MAKECMDGOALS)$(if $(FULL), FULL,)'
 

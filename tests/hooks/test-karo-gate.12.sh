@@ -88,12 +88,12 @@ check --all-targets --quiet --manifest-path $C/rust/guard/Cargo.toml" "$(cat "$C
 # the count reads as `n`. Only its rust-compiles lines are the case's (501 T01): the Makefile's parse-time `log goals` call runs the
 # real tree's launcher, which builds that tree's karo-gate-rest where it has none yet and books a `tool-build` line to the same Phase
 # gate (snapshot check-3479's prefix p56 read one rooted in /karo/.worktrees/check)
-line() { grep -F -- ":rust-compiles " "$PHASES" 2>/dev/null | sed -E 's/check:[0-9.]+:[0-9.]+:/check:/; s/--tokens-lent [0-9]+/--tokens-lent n/'; }
-is "rust-compiles: its Phase line, which names its crates" "measure event-log phase --root $C --src rust check:0:rust-compiles --tokens-lent n --crates rust/gate rust/guard" "$(line)"
+line() { grep -F -- ":rust-compiles:cpu=" "$PHASES" 2>/dev/null | sed -E 's/check:[0-9.]+:[0-9.]+:/check:/; s/:cpu=[0-9]+\.[0-9]{3} /:cpu=s /; s/--tokens-lent [0-9]+/--tokens-lent n/'; }
+is "rust-compiles: its Phase line, which names its crates" "measure event-log phase --root $C --src rust check:0:rust-compiles:cpu=s --tokens-lent n --crates rust/gate rust/guard" "$(line)"
 fresh; KARO_COMPILES_ROOT="$TMP/lane" compiles
-is "rust-compiles: its line and its start mark in the lane's tree" "measure event-log phase --root $TMP/lane --src rust check:0:rust-compiles --tokens-lent n --crates rust/gate rust/guard 1" \
+is "rust-compiles: its line and its start mark in the lane's tree" "measure event-log phase --root $TMP/lane --src rust check:0:rust-compiles:cpu=s --tokens-lent n --crates rust/gate rust/guard 1" \
   "$(line) $(grep -c "\"clone\":\"$TMP/lane\".*\"step\":\"check\",\"name\":\"rust-compiles\"" "$MACHINE/holds.jsonl" 2>/dev/null)"
 fresh; CARGO_EXIT=101 compiles; rc=$?
-is "rust-compiles: the first red ends it, red, and no crate after it is named" "2 1 measure event-log phase --root $C --src rust check:101:rust-compiles --tokens-lent n --crates rust/gate" "$rc $(grep -c . "$CALLS" 2>/dev/null) $(line)"
+is "rust-compiles: the first red ends it, red, and no crate after it is named" "2 1 measure event-log phase --root $C --src rust check:101:rust-compiles:cpu=s --tokens-lent n --crates rust/gate" "$rc $(grep -c . "$CALLS" 2>/dev/null) $(line)"
 [ "$FAILED" -eq 0 ] && echo "test-karo-gate.12.sh: all passed"
 exit "$FAILED"

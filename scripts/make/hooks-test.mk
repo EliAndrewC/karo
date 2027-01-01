@@ -33,7 +33,7 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	  exec "$$root/tests/hooks/hookrun.sh" --suite "$$gitdir" "$$st" "$(SUITE)" hooks-test; fi; \
 	work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
 	: "WHAT RUNS BEFORE THE SUITES AND AFTER THEM IS LOGGED TOO (S3354), as suite-pick and suite-checks: 10 to 30 s each in promotions of 2026-12-31 that no step told"; \
-	. "$(TOOLS_AT)/scripts/hooks/lib/cpu-spent.sh"; cpu_spent; used=$$CPU_US; stage=suite-pick; since=$$(date +%s.%N); picking=; \
+	$(CPU_SPENT); cpu_spent; used=$$CPU_US; stage=suite-pick; since=$$(date +%s.%N); picking=; \
 	: "THE STAMP NAMES WHAT THE SUITES RAN OVER (524 T92): the hook paths' key is taken here, before any suite is keyed, picked or skipped, and the stamp at the end is written only where the tree still has it; hashed at the end alone, a guard edited after its suite ran was stamped green and pushed untested. HOOKS_HELD has hookrun.sh ask the same of each suite's own key"; \
 	ranat=$$("$(TOOLS_AT)/scripts/gates/karo-gate.sh" stamp --key hooks); export HOOKS_HELD=1; moved="a hook path changed while the suites ran, so they vouch for neither content - run make hooks-test again and edit none till it ends"; \
 	: "THE PROJECT'S OWN GATES ARE THOSE ITS SETTINGS NAME (S3273), and a list that cannot be read stops the run: read as empty, their suites would be passed over; bash reads them, this recipe's own shell being sh, to which the reader's arrays are a syntax error (r799)"; \
