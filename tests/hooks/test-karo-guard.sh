@@ -9,7 +9,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 pass=0; fail=0
-ok() { pass=$((pass+1)); }
+ok() { pass=$((pass+1)); echo "ok    ${1:-line ${BASH_LINENO[0]}}"; }
 bad() { fail=$((fail+1)); printf 'FAIL: %s\n' "$1"; show_log; }
 # A RED CHECK SHOWS THE BUILD LOG AS IT STOOD (477 T82): the 26 checks red in the correctness tier only (check-1591..1594, 477 T73)
 # each read build.log, which hookrun.sh's kept log did not hold - each case's target is removed by the next, and the run's by its
@@ -20,7 +20,7 @@ show_log() {
   s=$(cksum < "$f"); [ "$s" = "$shown" ] && return 0; shown=$s
   printf '  build.log as it stood (%s):\n' "$f"; sed 's/^/  | /' "$f"
 }
-check() { if [ "$2" = "$3" ]; then ok; else bad "$1: wanted [$3], got [$2]"; fi; }
+check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: wanted [$3], got [$2]"; fi; }
 
 W=$(mktemp -d); trap 'settle; rm -rf "$W"' EXIT
 # settle: wait (30 s at most) for a build left running detached past its call's limit (451 T452) - the wrapper's own process under

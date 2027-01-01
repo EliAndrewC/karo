@@ -5,7 +5,8 @@
 //
 // ```text
 // karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>]
-//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
+//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--cases <dir>] [--finding <line>]...
+//     <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
 // ```
 //
 // - `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`).
@@ -30,6 +31,8 @@
 // - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-command.sh`),
 //   by which `make tool-builds` classes such builds.
 // - `--cpu <s>[,<s>]...` becomes `cpu`, the processor seconds each span used, one for each span in its order, the last ones left out where nobody measured theirs (`scripts/gates/last-run.sh`).
+// - `--cases <dir>` becomes `slowest` on the line of each span whose name has a file `<name>.cases` there, a line `<seconds><tab><case>` each:
+//   the slowest cases of a guard suite, as `tests/hooks/hookrun.sh` leaves them, in the form of a test run's `slowest`.
 // - `--line <first kind>,<last kind>,<since>,<left>` goes on the `slot-wait` lines alone, as the fields of the line for a compiler token the build
 //   stood in (`karo_gate_rustc_base::line`).
 
@@ -39,13 +42,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 use karo_gate_rustc_base::line::Line;
 use karo_text::env::Reader;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::super::reply;
 use crate::Reply;
 
 // What a call that cannot be read is answered with.
-pub const USAGE: &str = "usage: karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
+pub const USAGE: &str = "usage: karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--cases <dir>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
 
 // A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
@@ -71,8 +74,8 @@ fn span(word: &str) -> Option<Span> {
 pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
         (None, None, None, None, None, Vec::new());
-    let (mut wide, mut cargo_json, mut lent, mut kept_why, mut line, mut cpu) =
-        (None, None, None, None, None, None);
+    let (mut wide, mut cargo_json, mut lent, mut kept_why, mut line, mut cpu, mut cases) =
+        (None, None, None, None, None, None, None);
     let mut nested = false;
     let mut findings: Vec<Value> = Vec::new();
     let mut it = args.iter();
@@ -100,6 +103,7 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
             "--kept-why" => &mut kept_why,
             "--line" => &mut line,
             "--cpu" => &mut cpu,
+            "--cases" => &mut cases,
             word => {
                 let Some(s) = span(word) else {
                     return reply(
@@ -134,6 +138,10 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
     let last = spans.len().saturating_sub(1);
     for (i, (step, t0, t1, code, name, log)) in spans.into_iter().enumerate() {
         let mut row = phase_row(&src, &step, (t0, t1), code, &make, root);
+        let slowest = cases.as_ref().map(|dir| slowest(Path::new(dir), &name));
+        if let Some(slowest) = slowest.filter(|s| !s.is_empty()) {
+            row.insert("slowest".into(), Value::Array(slowest));
+        }
         for (key, value) in [
             ("name", name),
             ("log", log),
@@ -166,6 +174,17 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         let _ = append_row_with(root, feature.as_deref(), row, env);
     }
     reply(String::new(), String::new(), 0)
+}
+
+// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+// The slowest cases that the suite `name` left in `dir`; none where it left no file.
+fn slowest(dir: &Path, name: &str) -> Vec<Value> {
+    let text = std::fs::read_to_string(dir.join(format!("{name}.cases"))).unwrap_or_default();
+    let each = text.lines().filter_map(|l| {
+        let (secs, case) = l.split_once('\t')?;
+        Some(json!({"name": case, "secs": secs.parse::<f64>().ok()?}))
+    });
+    each.collect()
 }
 
 // The processor seconds `said` gives each of `spans` spans, to a hundredth, none where nothing is said; None where it is no list of

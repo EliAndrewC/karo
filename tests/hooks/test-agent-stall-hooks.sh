@@ -4,7 +4,7 @@
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/agent-stall-hooks.sh"
 pass=0 fail=0
-ok() { pass=$((pass+1)); }
+ok() { pass=$((pass+1)); echo "ok    ${1:-line ${BASH_LINENO[0]}}"; }
 bad() { fail=$((fail+1)); echo "FAIL: $1"; }
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 # GUARD_EDIT_OK: feature 168 - the `prompt` branch now records a stall, so it records into TMP and

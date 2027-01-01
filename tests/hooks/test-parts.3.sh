@@ -9,16 +9,17 @@
 # where it had rerun all: 83 s against 151 s, 2026-10-12), so two more cases hold the fix to them: a fresh tree still skips every suite
 # and ends with its store filled, and a tree skipping on another tree's stamp reads the rendering at THAT key, never its own stale one.
 set -u
+unset KARO_SUITE_CASES   # the runner's, for a suite's own parts: those that the cases here run are none (S3366)
 # run always as under a lane fix-up's attempt that keeps hooks, its red attempt the same (470 T117): the fixture's recipes must not see it
 export KARO_LANE_ATTEMPT=lane-1-1 KARO_KEPT_ACROSS="abc1234 lane-1-1 hooks"
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 pass=0 fail=0
-check() { if eval "$2"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
+check() { if eval "$2"; then pass=$((pass + 1)); echo "ok    $1"; else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
 D=$(mktemp -d)
 trap 'rm -rf "$D"' EXIT
 # a case of a message rule that develop's kept guard does not hold yet: promotion's check tree compiles none, so where the guard that answered is
 # of other code than the tree's, a miss is left to the crate's own tests (rust/guard/src/suite_tools/messages/tests.rs), and said (as S3071's)
-check_new() { if eval "$2" > "$D/new-said"; then pass=$((pass + 1)); elif [ -e "$D/other-guard" ]; then echo "left: $1: the kept guard, of other code than this tree's, answered"; else fail=$((fail + 1)); cat "$D/new-said"; echo "FAIL: $1"; fi; }
+check_new() { if eval "$2" > "$D/new-said"; then pass=$((pass + 1)); echo "ok    $1"; elif [ -e "$D/other-guard" ]; then echo "left: $1: the kept guard, of other code than this tree's, answered"; else fail=$((fail + 1)); cat "$D/new-said"; echo "FAIL: $1"; fi; }
 A="$D/a"; B="$D/b"
 GATES="review-gate entry-gate claims-gate cohort-gate plan-gate static-run review-tree karo-gate"
 OTHERS="sync-with-main land-tooling state-sync"

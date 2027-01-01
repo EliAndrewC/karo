@@ -27,7 +27,7 @@ run() {  # run <agent or ""> <event>
     | "$HOOK" posttool 2>&1)
   RC=$?
 }
-ok() { if "$@"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $* (rc=$RC: $OUT)"; fi; }
+ok() { if "$@"; then { pass=$((pass+1)); echo "ok    $*"; }; else fail=$((fail+1)); echo "FAIL: $* (rc=$RC: $OUT)"; fi; }
 says() { grep -qF -- "$1" <<< "$OUT"; }
 silent() { [ "$RC" -eq 0 ] && [ -z "$OUT" ]; }
 

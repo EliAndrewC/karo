@@ -31,11 +31,11 @@ run() {  # run <agent type or empty> <command> -> OUT, RC
 }
 expect_block() {  # <what> <agent> <command> <words>
   run "$2" "$3"
-  if seen OUT -qF -- "$4" && [ "$RC" -ne 0 -o -n "$OUT" ] && seen OUT -q 'BLOCKED'; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$4' ($1), got rc=$RC: $OUT"; fi
+  if seen OUT -qF -- "$4" && [ "$RC" -ne 0 -o -n "$OUT" ] && seen OUT -q 'BLOCKED'; then { pass=$((pass+1)); echo "ok    expected BLOCK naming '$4' ($1)"; }; else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$4' ($1), got rc=$RC: $OUT"; fi
 }
 expect_allow() {  # <what> <agent> <command>
   run "$2" "$3"
-  if [ "$RC" -eq 0 ] && ! seen OUT -q 'BLOCKED'; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW ($1), got rc=$RC: $OUT"; fi
+  if [ "$RC" -eq 0 ] && ! seen OUT -q 'BLOCKED'; then { pass=$((pass+1)); echo "ok    expected ALLOW ($1)"; }; else fail=$((fail+1)); echo "FAIL: expected ALLOW ($1), got rc=$RC: $OUT"; fi
 }
 
 # --- two cycles' specs staged side by side
@@ -64,7 +64,8 @@ expect_block 'spec-amend has no ledger' spec-amend "git -C $C commit -m '467: x'
 echo changed > "$C/rust/a.rs"; git -C "$C" add rust/a.rs
 expect_block 'a code file' spec-cycle "cd $C && git commit -m '467 T32: aligned'" 'rust/a.rs'
 seen_log=$(cat "$W"/log/* 2>/dev/null)
-seen seen_log -q '"outside-own-feature"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a refusal is not in the guard log"; }
+# Asserts WHO_MAY_WRITE_WHERE.spec_commits_own_feature.
+seen seen_log -q '"outside-own-feature"' && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a refusal is not in the guard log"; }
 
 # --- 477 T33: a spec-cycle in flight in the coordinator's tree; the main session's broad add or commit takes none of its edits
 git -C "$C" reset -q --hard
@@ -118,7 +119,8 @@ echo filed > "$C/specs/open/features/467-guard-hook-correctness/spec.md"
 expect_allow 'the session after the command' '' "ls"
 expect_allow 'the session'"'"'s own edit, the command ended' '' "git -C $C add -A"
 seen_log=$(cat "$W"/log/* 2>/dev/null)
-seen seen_log -q '"another-agent-s-edit"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a sweep refusal is not in the guard log"; }
+# Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
+seen seen_log -q '"another-agent-s-edit"' && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a sweep refusal is not in the guard log"; }
 # --- 477 T512: a spec agent's commit of its own paths carries no British spelling outside a quotation (488's pass copies failed
 # lane-467's make quick); the word built here, so this file carries none bare
 # Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.

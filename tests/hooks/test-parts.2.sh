@@ -6,7 +6,7 @@
 set -u
 P="$(cd "$(dirname "$0")" && pwd)/parts.sh"
 pass=0 fail=0
-check() { if eval "$2"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
+check() { if eval "$2"; then pass=$((pass + 1)); echo "ok    $1"; else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
 D=$(mktemp -d)
 trap 'pkill -P $$ 2>/dev/null; rm -rf "$D"' EXIT
 
@@ -27,6 +27,29 @@ check "a directory of the form before T101 stays" '[ -d "$H/tmp/karo-hooks-suite
 check "the run removes its own" '[ "$(ls -A "$H/tmp" | wc -l)" -eq 3 ] && [ "$(cat "$H/w/ok.rc")" = ok ]'
 # feature 451 T153: each suite leaves its span and exit, `<t0> <t1> <rc>`, for make hooks-test's one Phase-writer call
 check "a suite leaves its span for the Phase line" 'read -r a b c < "$H/w/ok.span" && [ "$c" = 0 ] && awk -v a="$a" -v b="$b" "BEGIN { exit !(b >= a && a > 1e9) }"'
+# Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+# S3366: its slowest cases beside the span: by the lines of its log, a Rust run from its own start, red cases too; by parts.sh where it deals parts
+cat > "$H/said.sh" <<'SAID'
+#!/bin/sh
+echo '1. a heading'; sleep 0.9; echo '  ok      the slow one'; echo 'ok    quick'; sleep 0.4; echo 'FAIL: the red one'
+sleep 1.5; echo 'running 1 test'; echo 'test a::b ... ok'; echo '      wanted [ok x]'
+SAID
+cat > "$H/dealt.sh" <<DEALT
+#!/usr/bin/env bash
+PASS=0 FAIL=0
+. "$P"
+case_a() { sleep 0.5; echo "ok    in a"; }; case_b() { echo "ok    in b"; echo "\${KARO_SUITE_CASES:-unset}" > "$H/seen"; }
+CASES=(case_a case_b); run_parts 2
+DEALT
+chmod +x "$H/said.sh" "$H/dealt.sh"
+for s in said dealt; do TMPDIR="$H/tmp" bash "$H/hookrun.sh" "$H/w" "$H/g" $s $s.sh sha; done
+check "a suite's slowest cases, three, the slowest first" '[ "$(head -n 2 "$H/w/said.cases" | cut -f2 | paste -sd,)" = "the slow one,the red one" ] && [ "$(wc -l < "$H/w/said.cases")" = 3 ]'
+check "a Rust run's first case is timed from the run's start" '! awk "\$1 >= 1.4" "$H/w/said.cases" | grep -q a::b'
+check "a suite dealt into parts times its own cases" '[ "$(cut -f2 "$H/w/dealt.cases" | paste -sd,)" = "case_a,case_b" ] && awk "NR == 1 { exit !(\$1 >= 0.5) }" "$H/w/dealt.cases"'
+check "a case hands its runner's file to none of its own" '[ "$(cat "$H/seen")" = unset ]'
+# a suite whose passes are silent has no case to time
+unsaid=$(for f in "$(dirname "$P")"/test-*.sh; do grep -qE "(echo|printf) .{0,3}(ok |ok  *%s)|^run_parts |guard-cases\.sh" "$f" || echo "${f##*/}"; done)
+check "every suite says each case that passed (silent: $unsaid)" '[ -z "$unsaid" ]'
 TMPDIR="$H/tmp2" bash "$H/hookrun.sh" "$H/w" "$H/g" slow slow.sh sha &
 pid=$!
 for _ in $(seq 100); do [ -n "$(ls -A "$H/tmp2")" ] && break; timeout 0.05 tail -f /dev/null; done
@@ -168,7 +191,7 @@ if unshare -Urm sh -c 'mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-use
   check "a suite's TMPDIR is a tmpfs of its own" '[ "${fstype:-}" = tmpfs ] && [ "${mnt:-}" = own ] && [ "$(cat "$F8/w/fs.rc")" = ok ]'
   check "at the same path it had on the disk" 'case ${tdir:-} in "$F8/tmp/karo-hooks-suite-fs-p"*) true ;; *) false ;; esac'
   check "the suite runs as the caller, a read-only file refusing its write" '[ "${u:-}" = "$(id -u)" ] && [ "${g:-}" = "$(id -g)" ] && [ "${wr:-}" = refused ]'
-  check "nothing of it is left on the disk, nor a listing beside the work files" '[ -z "$(ls -A "$F8/tmp")" ] && [ -z "$(ls -A "$F8/w" | grep -v "^fs\.\(rc\|log\|s\|span\|took\)$")" ]'
+  check "nothing of it is left on the disk, nor a listing beside the work files" '[ -z "$(ls -A "$F8/tmp")" ] && [ -z "$(ls -A "$F8/w" | grep -v "^fs\.\(rc\|log\|s\|span\|cases\|took\)$")" ]'
   J=leak f8run
   check "the leak pin sees inside the tmpfs: a leaked file and karo-tmp's entry named, the passed-over directory not" '[ "$(cat "$F8/w/leak.rc")" = FAIL ] && grep -q "^LEAK: the suite left leaked-file karo-tmp/kept-inside  *in its TMPDIR" "$F8/w/leak.log"'
   rm -f "$F8/fs.out"; f8run KARO_TESTS_TMPFS=0

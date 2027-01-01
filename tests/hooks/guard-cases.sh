@@ -26,7 +26,8 @@ cargo=${KARO_GUARD_CARGO:-cargo}; [ -z "${KARO_GUARD_CARGO:-}" ] && [ -x "$real/
 t0=${EPOCHREALTIME/,/.}
 build_slot_cargo "$cargo"
 BUILD_SLOT_TARGET=$CARGO_TARGET_DIR/debug HOME=$BUILD_SLOT_HOME build_slot_take "${tree##*/} (pid $$): cargo test -p karo_guard --lib $*" "" "$tree" karo_guard guard-cases
-"$cargo" test -q --manifest-path "$tree/rust/Cargo.toml" -p karo_guard --lib -- "$@"
+# not -q: a line a test, which hookrun.sh times (S3366)
+"$cargo" test --manifest-path "$tree/rust/Cargo.toml" -p karo_guard --lib -- "$@"
 rc=$?
 build_slot_drop
 gate=$(build_slot_writer "$CARGO_TARGET_DIR" "${KARO_TOOLS_DIR:-$real/.cache/l7r-tools}")

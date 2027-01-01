@@ -132,9 +132,10 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	  "$$root/tests/hooks/hookrun.sh" --sweep "$$gitdir"; xargs -P $(HOOKS_JOBS) -L1 -a "$$work/todo" "$$root/tests/hooks/hookrun.sh" --swept "$$work" "$$gitdir" || true; \
 	  if [ -s "$$work/close" ]; then while read -r b sha js; do "$$root/tests/hooks/hookrun.sh" --close "$$work" "$$gitdir" "$$b" "$$sha" $$js; done < "$$work/close"; fi; \
 	  stage=suite-checks; since=$$(date +%s.%N); \
-	  : "EACH SUITE'S PHASE LINE, ONE CALL FOR ALL (feature 451 T153; the GM 2026-11-22: \"make the hook suites measure their time so they won't be missing\"): hookrun.sh leaves each job's span, and the one Phase writer writes them all in one process (one a suite cost 6.9 s for 57, 2026-11-20); they feed the task time breakdown (make task-time, 451 T243)"; \
+	  : "EACH SUITE'S PHASE LINE, ONE CALL FOR ALL (feature 451 T153; the GM 2026-11-22: \"make the hook suites measure their time so they won't be missing\"): hookrun.sh leaves each job's span, and the one Phase writer writes them all in one process (one a suite cost 6.9 s for 57, 2026-11-20); they feed the task time breakdown (make task-time, 451 T243); --cases hands over each suite's slowest cases (S3366), and a gate built before it knew the word writes nothing and is asked without"; \
 	  spans=$$(for f in "$$work"/*.span; do [ -f "$$f" ] || continue; read -r a b c < "$$f"; id=$$(basename "$$f" .span); kl=$$(cat "$$work/$$id.kept" 2>/dev/null); printf 'suite:%s:%s:%s:%s%s ' "$$a" "$$b" "$$c" "$$id" "$${kl:+:$$kl}"; done); \
-	  [ -z "$$spans" ] || "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$root" --src hooks $$picking $$spans >/dev/null 2>&1 || true; \
+	  [ -z "$$spans" ] || "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$root" --src hooks --cases "$$work" $$picking $$spans >/dev/null 2>&1 \
+	    || "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$root" --src hooks $$picking $$spans >/dev/null 2>&1 || true; \
 	  for rc in "$$work"/*.rc; do \
 	    [ -f "$$rc" ] || continue; \
 	    b=$$(basename "$$rc" .rc); \

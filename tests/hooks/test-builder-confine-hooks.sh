@@ -26,11 +26,11 @@ run() {  # run <agent or ""> <tool> <tool_input json>
 }
 expect_block() {  # <agent> <tool> <input> <words>
   run "$1" "$2" "$3"
-  if [ "$RC" -eq 2 ] && grep -qF -- "$4" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$4', got rc=$RC for: $2 $3"; fi
+  if [ "$RC" -eq 2 ] && grep -qF -- "$4" <<< "$OUT"; then { pass=$((pass+1)); echo "ok    expected BLOCK naming '$4' for: $2 $3"; }; else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$4', got rc=$RC for: $2 $3"; fi
 }
 expect_allow() {
   run "$1" "$2" "$3"
-  if [ "$RC" -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $2 $3 ($OUT)"; fi
+  if [ "$RC" -eq 0 ]; then { pass=$((pass+1)); echo "ok    expected ALLOW for: $2 $3"; }; else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $2 $3 ($OUT)"; fi
 }
 w() { jq -nc --arg f "$1" '{file_path:$f,content:"x"}'; }
 b() { jq -nc --arg c "$1" '{command:$c}'; }
@@ -100,14 +100,14 @@ bg() { jq -nc --arg c "$1" '{command:$c,run_in_background:true}'; }
 for c in 'crate-checks:timeout 170 make crate-checks <the same arguments>' 'lint-fix:timeout 170 make lint-fix <the same arguments>'; do
   run a1 Bash "$(bg "cd $T && make ${c%%:*} CRATE=rust/guard")"
   if [ "$RC" -eq 0 ] && grep -qF '"run_in_background":false' <<< "$OUT" && grep -qF -- "${c#*:}" <<< "$OUT"; then
-    pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the foreground rewrite of ${c%%:*}, got rc=$RC: $OUT"; fi
+    { pass=$((pass+1)); echo "ok    expected the foreground rewrite of ${c%%:*}"; }; else fail=$((fail+1)); echo "FAIL: expected the foreground rewrite of ${c%%:*}, got rc=$RC: $OUT"; fi
 done
 for who in a1 ""; do
   run "$who" Bash "$(bg "cd $T && make plan-section T=T06")"
-  [ "$RC" -eq 0 ] && ! grep -qF 'updatedInput' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: '$who' plan-section rewritten: $OUT"; }
+  [ "$RC" -eq 0 ] && ! grep -qF 'updatedInput' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: '$who' plan-section rewritten: $OUT"; }
 done
 run "" Bash "$(bg "cd $T && make crate-checks CRATE=rust/guard")"
-[ "$RC" -eq 0 ] && ! grep -qF 'updatedInput' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the main session rewritten: $OUT"; }
+[ "$RC" -eq 0 ] && ! grep -qF 'updatedInput' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: the main session rewritten: $OUT"; }
 
 # --- 477 T413: a call that only sleeps while its plan review is unanswered names make wait-reply; a wait on a process passes, and
 # once the review's notification has come the sleep passes
@@ -179,10 +179,10 @@ lane() {  # lane <command> <timeout>: the call of a runner-started builder, whic
 }
 lane "cd $T && timeout 170 make builder-checks CRATE=rust/guard" 590000
 if [ "$RC" -eq 0 ] && grep -qF '"timeout":240000' <<< "$OUT" && grep -qF 'this wait is cut to 240 s' <<< "$OUT"; then
-  pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wait cut to 240 s, got rc=$RC: $OUT"; fi
+  { pass=$((pass+1)); echo ok line $LINENO; }; else fail=$((fail+1)); echo "FAIL: expected the wait cut to 240 s, got rc=$RC: $OUT"; fi
 lane "cd $T && timeout 590 bash /tmp/470-t06-run.sh" 600000
 if [ "$RC" -eq 2 ] && grep -qF 'this call may end 600 s after its message began' <<< "$OUT"; then
-  pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the long wait refused, got rc=$RC: $OUT"; fi
+  { pass=$((pass+1)); echo ok line $LINENO; }; else fail=$((fail+1)); echo "FAIL: expected the long wait refused, got rc=$RC: $OUT"; fi
 rm -f "$W/s.jsonl"
 
 # --- 497 T09: a light builder's build is refused, its documents' checks pass; the registry names a light tree for the same brief
@@ -193,7 +193,7 @@ expect_block a1 Bash "$(b 'cargo check')" '`cargo` compiles'
 expect_allow a1 Bash "$(b 'make builder-checks CRATE=rust/guard')"
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
-[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+[ $? -eq 0 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
 echo "test-builder-confine-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

@@ -38,6 +38,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
+      "file": "rust/gate/crates/measure_session/src/measure/event_log/phase.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.clock_read`"
     },
@@ -170,6 +174,7 @@
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure/src/measure/builders_table.rs",
     "rust/gate/crates/measure/src/measure/builders_table/tests.rs",
+    "rust/gate/crates/measure_session/src/measure/event_log/phase.rs",
     "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
     "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
     "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
@@ -193,6 +198,7 @@
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/rustc/src/rustc/tests/asleep.rs",
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/new_slow.rs",
     "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
     "rust/gate/crates/rustc_base/src/why.rs",
     "rust/gate/crates/rustc_base/src/why/tests.rs",
@@ -209,8 +215,10 @@
     "scripts/gates/last-run.sh",
     "scripts/hooks/lib/build-slot.sh",
     "scripts/make/measure.mk",
+    "tests/hooks/hookrun.sh",
     "tests/hooks/test-karo-gate.5.sh",
-    "tests/hooks/test-last-run-hooks.sh"
+    "tests/hooks/test-last-run-hooks.sh",
+    "tests/hooks/test-parts.2.sh"
   ],
   "names": [
     {
@@ -304,6 +312,14 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S3102"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S3366"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -488,6 +504,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S2403"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S3366"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -978,6 +998,14 @@
       "name": "537 T10"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-31/s3366-slowest-cases/results.md",
+      "name": "S3366"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-31/s3366-slowest-cases/slowest.py",
+      "name": "S3366"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": ".claude/workflows/close-out.js"
     },
@@ -1144,6 +1172,10 @@
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
+      "file": "rust/gate/crates/measure_session/src/measure/event_log/phase.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
@@ -1284,6 +1316,10 @@
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/new_slow.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
@@ -1352,11 +1388,19 @@
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
+      "file": "tests/hooks/hookrun.sh",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
     },
     {
       "file": "tests/hooks/test-last-run-hooks.sh",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     }
   ]

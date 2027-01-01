@@ -25,11 +25,11 @@ run() {  # run <command-string> -> sets RC and OUT
 }
 expect_block() {  # <command> <words the refusal holds>
   run "$1"
-  if [ "$RC" -eq 2 ] && grep -qF -- "$2" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$2', got rc=$RC for: $1"; fi
+  if [ "$RC" -eq 2 ] && grep -qF -- "$2" <<< "$OUT"; then { pass=$((pass+1)); echo "ok    expected BLOCK naming '$2' for: $1"; }; else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$2', got rc=$RC for: $1"; fi
 }
 expect_allow() {
   run "$1"
-  if [ "$RC" -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $1"; fi
+  if [ "$RC" -eq 0 ]; then { pass=$((pass+1)); echo "ok    expected ALLOW for: $1"; }; else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $1"; fi
 }
 
 # --- blocked: a builder's tree made by hand (2026-11-26's form), under any name, the landing tree's included
@@ -104,7 +104,7 @@ expect_allow "pkill -f 'sleep 300'"
 unset BUILDER_POOL_PROC
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
-[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+[ $? -eq 0 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
 echo "test-builder-pool-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

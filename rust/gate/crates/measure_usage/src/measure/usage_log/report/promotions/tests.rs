@@ -417,6 +417,11 @@ fn a_test_step_has_the_slowest_tests_that_its_own_log_names() {
     let out = laid::laid(&[&a, &b], (0.0, 5.0), log);
     let slowest = |n: usize| &out[0]["under"][n]["detail"]["slowest"];
     assert_eq!([slowest(0), slowest(1)], [&json!("t::x 3 s"), &json!("")]);
+    // its own line goes before the log
+    let mut own = step("rust/a");
+    own.row = json!({"slowest": [{"name": "t::y", "secs": 2.0}, {"name": "t::z", "secs": 0.5}]});
+    let out = laid::laid(&[&own], (0.0, 5.0), log);
+    assert_eq!(out[0]["detail"]["slowest"], "t::y 2.000 s, t::z 0.500 s");
 }
 
 fn write(dir: &Path, page: &str, text: &str) {

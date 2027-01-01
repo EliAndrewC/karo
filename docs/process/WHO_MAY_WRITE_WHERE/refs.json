@@ -858,6 +858,10 @@
     },
     {
       "file": "tests/hooks/test-spec-commit-hooks.sh",
+      "rule": "WHO_MAY_WRITE_WHERE.agent_edits_not_swept"
+    },
+    {
+      "file": "tests/hooks/test-spec-commit-hooks.sh",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     }
   ]

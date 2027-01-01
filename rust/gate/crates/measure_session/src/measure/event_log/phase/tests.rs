@@ -384,6 +384,35 @@ fn each_span_s_line_holds_its_own_processor_seconds() {
     assert_eq!(last, 1);
 }
 
+// Catches a suite's line without the slowest cases its runner left, another suite's put on it, and a field on a line of a suite that left none.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn a_suite_s_line_names_its_own_slowest_cases() {
+    let d = crate::checks::scratch("measure-phase-door-cases");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let left = "1.500\tthe lock: held\nno time\nx\ty\n";
+    std::fs::write(d.join("a.sh.cases"), left).unwrap();
+    let root = d.display().to_string();
+    let words = [
+        "--root",
+        &root,
+        "--src",
+        "hooks",
+        "--make",
+        "x",
+        "--cases",
+        &root,
+        "suite:1:2:0:a.sh",
+        "suite:3:4:0:b.sh",
+    ];
+    let said = super::cli(&args(&words), Rooted::with(".", &[]).reader());
+    assert_eq!(said.code, 0);
+    let of = |name: &str| lines(&d).into_iter().find(|l| l["name"] == name).unwrap();
+    let want = serde_json::json!([{"name": "the lock: held", "secs": 1.5}]);
+    assert_eq!(of("a.sh")["slowest"], want);
+    assert!(of("b.sh")["slowest"].is_null());
+}
+
 // Catches a tool build's line that names its crates and not why each was compiled, though its launcher handed over cargo's log.
 #[test]
 fn the_build_line_says_why_each_crate_was_compiled() {

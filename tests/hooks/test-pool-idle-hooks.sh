@@ -34,11 +34,11 @@ run() {  # run <final message> [extra json fields] -> sets RC and OUT
 }
 expect_block() {  # <what the case is> <words the block holds> [message]
   run "${3:-The builders are running.}"
-  if grep -qF -- '"decision":"block"' <<< "$OUT" && grep -qF -- "$2" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$2' ($1), got rc=$RC: $OUT"; fi
+  if grep -qF -- '"decision":"block"' <<< "$OUT" && grep -qF -- "$2" <<< "$OUT"; then { pass=$((pass+1)); echo "ok    expected BLOCK naming '$2' ($1)"; }; else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$2' ($1), got rc=$RC: $OUT"; fi
 }
 expect_allow() {  # <what the case is> [message] [extra json fields]
   run "${2:-The builders are running.}" "${3:-{\}}"
-  if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW ($1), got rc=$RC: $OUT"; fi
+  if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then { pass=$((pass+1)); echo "ok    expected ALLOW ($1)"; }; else fail=$((fail+1)); echo "FAIL: expected ALLOW ($1), got rc=$RC: $OUT"; fi
 }
 
 # --- 477 T633: the pool rule's demand retired - a free tree, one tree held (under the count of 3) and an open task that overlaps
@@ -51,7 +51,8 @@ expect_allow 'a POOL_IDLE_OK over the pick' $'Stopping for now.\nPOOL_IDLE_OK: n
 # --- the pool's pause (468 T140, make pool-pause): the stop says nothing, the pass recorded
 printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$CM/pool-hold.json"
 expect_allow 'the pool paused'
-grep -rqs '"rule": *"pool-paused"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the pause's pass is not in the guard log"; }
+# Asserts POOL_TREES_KEPT_BUSY.pause_silences.
+grep -rqs '"rule": *"pool-paused"' "$W/log" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: the pause's pass is not in the guard log"; }
 rm -f "$CM/pool-hold.json"
 # --- the soft cap's pause (477 T401, make pool-pause SOFT_CAP=1): it stands while the account's cap is at the figure it was made
 # at; raised above it, the Stop takes it out, its line printed with no block, once (the cap's state where USAGE_CAP_DIR names it)
@@ -61,17 +62,17 @@ printf '{"a": {"cap": 60}}\n' > "$USAGE_CAP_DIR/caps.json"
 expect_allow 'the soft cap paused'
 printf '{"a": {"cap": 85}}\n' > "$USAGE_CAP_DIR/caps.json"
 run 'The builders are running.'
-if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'pause lifted (the cap now 85%)' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the lift said with no block, got rc=$RC: $OUT"; fi
-grep -qs '"paused"' "$CM/pool-hold.json" && { fail=$((fail+1)); echo "FAIL: the lifted pause is still in the file"; } || pass=$((pass+1))
+if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'pause lifted (the cap now 85%)' <<< "$OUT"; then { pass=$((pass+1)); echo ok line $LINENO; }; else fail=$((fail+1)); echo "FAIL: expected the lift said with no block, got rc=$RC: $OUT"; fi
+grep -qs '"paused"' "$CM/pool-hold.json" && { fail=$((fail+1)); echo "FAIL: the lifted pause is still in the file"; } || { pass=$((pass+1)); echo ok line $LINENO; }
 run 'The builders are running.'
-grep -qF 'pause lifted' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the lift said twice: $OUT"; } || pass=$((pass+1))
+grep -qF 'pause lifted' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the lift said twice: $OUT"; } || { pass=$((pass+1)); echo ok line $LINENO; }
 # its week reset: lifted at the cap it was made at (S916)
 # Asserts COORDINATOR_KEPT_AWAKE.pause_holds_wake.
 # Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 printf '{"tasks": [], "paused": {"reason": "the weekly soft cap (60%%) is reached", "utc": "t", "soft_cap": {"account": "a", "usage": 61, "cap": 60, "resets": 1000}}}\n' > "$CM/pool-hold.json"
 printf '{"a": {"cap": 60}}\n' > "$USAGE_CAP_DIR/caps.json"
 run 'The builders are running.'
-if ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'pause lifted (the account'"'"'s week has reset)' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the reset's lift said with no block, got rc=$RC: $OUT"; fi
+if ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'pause lifted (the account'"'"'s week has reset)' <<< "$OUT"; then { pass=$((pass+1)); echo ok line $LINENO; }; else fail=$((fail+1)); echo "FAIL: expected the reset's lift said with no block, got rc=$RC: $OUT"; fi
 rm -f "$CM/pool-hold.json" "$USAGE_CAP_DIR/caps.json"; unset USAGE_CAP_DIR
 # --- allowed: a builder or any subagent
 expect_allow 'a subagent' 'done' '{"agent_id": "a1b2"}'
@@ -99,28 +100,28 @@ pre() {  # pre <command> -> sets RC and OUT
   RC=$?
 }
 pre "make -C $C -s lane-wait"
-[ "$RC" -eq 2 ] && grep -qF 'a make lane-wait of this clone already runs (pid 12)' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a second lane-wait is not refused naming the first's pid, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'a make lane-wait of this clone already runs (pid 12)' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a second lane-wait is not refused naming the first's pid, got rc=$RC: $OUT"; }
 pre "LANE_WAIT_OK=\"the first one is stuck\" make -C $C -s lane-wait"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: LANE_WAIT_OK with its reason does not pass a second lane-wait, got rc=$RC: $OUT"; }
-grep -rqs '"rule": *"lane-wait-again-ok"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the second lane-wait's escape is not in the guard log"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: LANE_WAIT_OK with its reason does not pass a second lane-wait, got rc=$RC: $OUT"; }
+grep -rqs '"rule": *"lane-wait-again-ok"' "$W/log" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: the second lane-wait's escape is not in the guard log"; }
 pre "LANE_WAIT_OK=x make -C $C -s lane-wait"
-[ "$RC" -eq 2 ] && grep -qF 'LANE_WAIT_OK with no reason given' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a bare LANE_WAIT_OK passes a second lane-wait, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'LANE_WAIT_OK with no reason given' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a bare LANE_WAIT_OK passes a second lane-wait, got rc=$RC: $OUT"; }
 rm "$P/12/cwd"; ln -s /elsewhere "$P/12/cwd"
 pre "make -C $C -s lane-wait"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a lane-wait is refused while only another tree's runs, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a lane-wait is refused while only another tree's runs, got rc=$RC: $OUT"; }
 rm -r "$P/12"
 pre "make -C $C -s lane-wait"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the first lane-wait is refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: the first lane-wait is refused, got rc=$RC: $OUT"; }
 # 477 T548: the clone's watchdog running (its lock held), a lane-wait beside it is refused - the watchdog steps the same wait
 exec 9>"$CM/karo-lane/watchdog.lock"; flock -n 9
 pre "make -C $C -s lane-wait"
-[ "$RC" -eq 2 ] && grep -qF 'the watchdog of this clone runs and steps the lane' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a lane-wait beside a running watchdog is not refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'the watchdog of this clone runs and steps the lane' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a lane-wait beside a running watchdog is not refused, got rc=$RC: $OUT"; }
 # 494 T44: a hand start of the clone's make watchdog while its lock is held is refused before it launches; its stop passes
 # Asserts COORDINATOR_KEPT_AWAKE.one_wake_up.
 pre "make -C $C watchdog"
-[ "$RC" -eq 2 ] && grep -qF 'the watchdog of this clone already runs' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a second make watchdog is not refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'the watchdog of this clone already runs' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a second make watchdog is not refused, got rc=$RC: $OUT"; }
 pre "make -C $C watchdog-stop REASON=\"rightly idle now\""
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT"; }
 flock -u 9; exec 9>&-
 printf '{"event": "landed", "batch": "461-1"}\n' >> "$CM/karo-lane/lane.jsonl"
 expect_allow 'the batch landed'
@@ -136,28 +137,28 @@ printf '{"agentType":"spec-cycle","description":"483 amendment: the GM pilot rev
 jq -nc '{type: "user", message: {role: "user", content: "Feature 483 in /t: amend its spec"}}' > "$SA/agent-a483.jsonl"
 SC='TREE=/t FEATURE=483 WHAT=round 2'
 cycle spec-cycle "$SC"
-[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 483 already has a spec-cycle running (agent a483, "483 amendment: the GM pilot review"' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a second spec-cycle on 483 is not refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 483 already has a spec-cycle running (agent a483, "483 amendment: the GM pilot review"' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a second spec-cycle on 483 is not refused, got rc=$RC: $OUT"; }
 cycle spec-amend 'Feature 483 in /t: draft it'
-[ "$RC" -eq 2 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-amend beside 483's spec-cycle is not refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a spec-amend beside 483's spec-cycle is not refused, got rc=$RC: $OUT"; }
 cycle spec-cycle "$SC"$'\nSPEC_CYCLE_OK: x'
-[ "$RC" -eq 2 ] && grep -qF 'SPEC_CYCLE_OK with no reason given' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a bare SPEC_CYCLE_OK passes, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'SPEC_CYCLE_OK with no reason given' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a bare SPEC_CYCLE_OK passes, got rc=$RC: $OUT"; }
 cycle spec-cycle "$SC"$'\nSPEC_CYCLE_OK: its agent was stopped by hand'
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: SPEC_CYCLE_OK with its reason is refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: SPEC_CYCLE_OK with its reason is refused, got rc=$RC: $OUT"; }
 for c in "spec-cycle|TREE=/t FEATURE=484 WHAT=x|" "spec-amend|Feature 483 in /t|a483" "spec-fidelity|$SC|"; do
   IFS='|' read -r k p a <<< "$c"
   cycle "$k" "$p" "$a"
-  [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: expected ALLOW ($c), got rc=$RC: $OUT"; }
+  [ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo "ok    expected ALLOW ($c)"; } || { fail=$((fail+1)); echo "FAIL: expected ALLOW ($c), got rc=$RC: $OUT"; }
 done
 printf '{"agentType":"spec-cycle","description":"483 amendment: the GM pilot review","finished":true}' > "$SA/agent-a483.meta.json"
 cycle spec-cycle "$SC"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after 483's finished one is refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a spec-cycle after 483's finished one is refused, got rc=$RC: $OUT"; }
 # a cycle that `make spec-cycle` asked for stands on 485: the session's own is refused beside it, and passes once the ask is gone
 mkdir -p "$CM/karo-spec-cycle/asks"; echo '{}' > "$CM/karo-spec-cycle/asks/485.json"
 beside() { OUT=$(jq -nc --arg t "$W/s/sess.jsonl" --arg c "$CM/.." '{hook_event_name: "PreToolUse", tool_name: "Agent", transcript_path: $t, cwd: $c, tool_input: {subagent_type: "spec-cycle", prompt: "TREE=/t FEATURE=485 WHAT=x"}}' | "$HOOK" pretool 2>&1); RC=$?; }
 beside
-[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 485 already has a cycle by `make spec-cycle` standing' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle beside the program's on 485 is not refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 485 already has a cycle by `make spec-cycle` standing' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a spec-cycle beside the program's on 485 is not refused, got rc=$RC: $OUT"; }
 rm -r "$CM/karo-spec-cycle"; beside
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after the program's cycle is refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a spec-cycle after the program's cycle is refused, got rc=$RC: $OUT"; }
 # --- 477 T332: a SendMessage resuming a finished drafter of a feature is refused while another drafter of that feature runs
 # Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 send() {  # send <to> <message> [agent_id] -> sets RC and OUT
@@ -165,19 +166,19 @@ send() {  # send <to> <message> [agent_id] -> sets RC and OUT
   RC=$?
 }
 send a483 'round 2: apply the verdict'
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: resuming 483's finished drafter with no other running is refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: resuming 483's finished drafter with no other running is refused, got rc=$RC: $OUT"; }
 printf '{"agentType":"spec-cycle","description":"483 second cycle"}' > "$SA/agent-a483b.meta.json"
 jq -nc '{type: "user", message: {role: "user", content: "TREE=/t FEATURE=483 WHAT=round 2"}}' > "$SA/agent-a483b.jsonl"
 send a483 'round 2: apply the verdict'
-[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 483 already has a spec-cycle running (agent a483b, "483 second cycle"' <<< "$OUT" && grep -qF 'resuming spec-cycle a483 would draft beside it' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: resuming 483's drafter beside a running one is not refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 483 already has a spec-cycle running (agent a483b, "483 second cycle"' <<< "$OUT" && grep -qF 'resuming spec-cycle a483 would draft beside it' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: resuming 483's drafter beside a running one is not refused, got rc=$RC: $OUT"; }
 send a483 $'round 2\nSPEC_CYCLE_OK: x'
-[ "$RC" -eq 2 ] && grep -qF 'SPEC_CYCLE_OK with no reason given' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a bare SPEC_CYCLE_OK on a resume passes, got rc=$RC: $OUT"; }
+[ "$RC" -eq 2 ] && grep -qF 'SPEC_CYCLE_OK with no reason given' <<< "$OUT" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a bare SPEC_CYCLE_OK on a resume passes, got rc=$RC: $OUT"; }
 send a483 $'round 2\nSPEC_CYCLE_OK: the other one was stopped by hand'
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: SPEC_CYCLE_OK with its reason on a resume is refused, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: SPEC_CYCLE_OK with its reason on a resume is refused, got rc=$RC: $OUT"; }
 for c in "a483|round 2|a483b" "a483b|go on|" "amissing|go on|" "../x|go on|"; do
   IFS='|' read -r to m a <<< "$c"
   send "$to" "$m" "$a"
-  [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: expected ALLOW ($c), got rc=$RC: $OUT"; }
+  [ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo "ok    expected ALLOW ($c)"; } || { fail=$((fail+1)); echo "FAIL: expected ALLOW ($c), got rc=$RC: $OUT"; }
 done
 rm "$SA/agent-a483b.meta.json" "$SA/agent-a483b.jsonl"
 # --- 461 T152: the lane's hold (make lane-hold), as 477 T750 reads it: a deliberate stop. A passing Stop under it prints the hold's
@@ -186,7 +187,7 @@ rm "$SA/agent-a483b.meta.json" "$SA/agent-a483b.jsonl"
 # Asserts LANE_HOLD_RELEASED.stale_bound, LANE_HOLD_RELEASED.standing_bound and LANE_HOLD_RELEASED.reminded_once.
 expect_said() {  # <what the case is> <words the line holds> [message]
   run "${3:-The builders are running.}"
-  if [ "$RC" -eq 0 ] && ! grep -qF -- '"decision"' <<< "$OUT" && grep -qF -- "$2" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected a pass saying '$2' ($1), got rc=$RC: $OUT"; fi
+  if [ "$RC" -eq 0 ] && ! grep -qF -- '"decision"' <<< "$OUT" && grep -qF -- "$2" <<< "$OUT"; then { pass=$((pass+1)); echo "ok    expected a pass saying '$2' ($1)"; }; else fail=$((fail+1)); echo "FAIL: expected a pass saying '$2' ($1), got rc=$RC: $OUT"; fi
 }
 hold() { printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$1" > "$CM/karo-lane/hold.json"; }
 # the hold is placed now in every case, so each rendered message reads the same ("0 min") whenever the suite runs; a stale hold is
@@ -203,7 +204,7 @@ printf '{"event": "done", "handed_in": true, "detail": "461 T12", "commit": "%s"
 expect_said 'a young hold with a hand-in waiting holds no stop' '1 hand-in(s) waiting under it'
 LANE_HOLD_STALE_S=0 expect_block 'hand-ins waiting under a hold past the stale bound: reminded' "pool-idle: a deliberate stop has stood past its reminder bound: the lane is HELD (0 min, by the tree c: the hand landing of T101), 1 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release. Said once: if it is over, release it; if not, end the turn again"
 LANE_HOLD_STALE_S=0 expect_said '...once' 'a deliberate stop: the lane is HELD'
-grep -rqs '"rule": *"lane-held-remind"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the hold's reminder is not in the guard log"; }
+grep -rqs '"rule": *"lane-held-remind"' "$W/log" && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: the hold's reminder is not in the guard log"; }
 rm -f "$CM/karo-lane/deliberate-reminded.json"
 DELIBERATE_STOP_REMIND_S=0 expect_block 'a hold past the reminder bound: reminded' 'a deliberate stop has stood past its reminder bound'
 # released: the hand-in waiting with no wait running holds the Stop again, the lane rule's own block
@@ -217,16 +218,16 @@ expect_allow 'released: nothing said'
 printf '%s\n' '{"type":"assistant","message":{"usage":{"input_tokens":250000}}}' > "$W/s1.jsonl"
 HO=$(jq -nc --arg t "$W/s1.jsonl" '{session_id: "s1", transcript_path: $t}')
 run 'Done.' "$HO"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a Stop past 200k is held, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a Stop past 200k is held, got rc=$RC: $OUT"; }
 printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$CM/pool-hold.json"
 run 'Done.' "$HO"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a paused Stop past 200k is held, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a paused Stop past 200k is held, got rc=$RC: $OUT"; }
 rm -f "$CM/pool-hold.json"
-[ -s "$CM/karo-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
+[ -s "$CM/karo-handover/session.json" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
 printf '# handover\n' > "$W/h1.md"
 printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" > "$CM/karo-handover/log.jsonl"
 OUT=$(printf '{"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"}' | "$HOOK" SessionStart 2>&1); RC=$?
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a start after /clear is handed a handover, got rc=$RC: $OUT"; }
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: a start after /clear is handed a handover, got rc=$RC: $OUT"; }
 # --- 477 T385: an open owed item with nothing to wake the session holds the Stop naming the wait; the wait running, the escape and
 # every item done pass
 printf '{"note": "land T384", "when": "T384 reaches develop", "state": "open"}\n' > "$CM/karo-owed.jsonl"
@@ -242,7 +243,7 @@ expect_allow 'every owed item done'
 rm "$CM/karo-owed.jsonl"
 unset POOL_IDLE_PROC
 printf '{}' | "$HOOK" stop >/dev/null 2>&1
-[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+[ $? -eq 0 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
 echo "test-pool-idle-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

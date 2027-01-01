@@ -39,6 +39,13 @@ fn slowest(log: &str, of: &str) -> Option<String> {
     own.find_map(|l| Some(l.split_once("its slowest tests: ")?.1.to_owned()))
 }
 
+// The slowest cases of a suite or tests of a crate that its own line names, as the attempt's log words them; none for a line of before S3366.
+fn named(row: &Value) -> Option<String> {
+    let each = row["slowest"].as_array()?.iter();
+    let each = each.map(|c| format!("{} {:.3} s", c["name"].as_str().unwrap_or("?"), secs(c)));
+    Some(each.collect::<Vec<_>>().join(", "))
+}
+
 // The crates that a build compiled, the longest first where the log has their times.
 fn units(row: &Value) -> Vec<Value> {
     let mut all: Vec<Value> = row["units"].as_array().cloned().unwrap_or_default();
@@ -56,7 +63,7 @@ fn within(s: &Step, span: (f64, f64)) -> f64 {
 fn step(s: &Step, (span, log): ((f64, f64), &str)) -> Value {
     let detail = json!({"code": s.code, "compiled": s.row["compiled"].as_u64(), "crates": s.row["crates"].as_array().map_or(0, Vec::len),
         "units": units(&s.row), "again": s.row["again"], "same": s.row["same"], "git": s.row["git_starts"].as_u64().unwrap_or(0),
-        "log": s.row["log"].as_str().unwrap_or_default(), "slowest": slowest(log, &s.name).unwrap_or_default()});
+        "log": s.row["log"].as_str().unwrap_or_default(), "slowest": named(&s.row).or_else(|| slowest(log, &s.name)).unwrap_or_default()});
     let more =
         json!({"kind": s.kind, "name": s.name, "failed": i32::from(s.failed()), "detail": detail});
     node("step", within(s, span), more)

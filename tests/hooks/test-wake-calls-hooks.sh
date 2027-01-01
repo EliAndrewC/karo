@@ -36,11 +36,11 @@ run() {  # run <agent or ""> <event> <tool_use_id>
 }
 expect_notice() {  # <agent> <id> <words>
   run "$1" PreToolUse "$2"
-  if [ "$RC" -eq 0 ] && grep -qF -- "$3" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected a notice naming '$3', got rc=$RC: $OUT"; fi
+  if [ "$RC" -eq 0 ] && grep -qF -- "$3" <<< "$OUT"; then { pass=$((pass+1)); echo "ok    expected a notice naming '$3'"; }; else fail=$((fail+1)); echo "FAIL: expected a notice naming '$3', got rc=$RC: $OUT"; fi
 }
 expect_quiet() {  # <agent> <id>
   run "$1" PreToolUse "$2"
-  if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected no notice for $2, got rc=$RC: $OUT"; fi
+  if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then { pass=$((pass+1)); echo "ok    expected no notice for $2"; }; else fail=$((fail+1)); echo "FAIL: expected no notice for $2, got rc=$RC: $OUT"; fi
 }
 
 # --- a long wake is told nothing of its count: the notice past 4 turns is retired (S139)
@@ -52,7 +52,7 @@ expect_quiet "" u6
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over.
 transcript 9
 run "" PreToolUse u9
-if [ "$RC" -eq 2 ] && grep -qF 'make task-add FORM=file BUGFIX="<showstopper' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the ninth command refused, got rc=$RC: $OUT"; fi
+if [ "$RC" -eq 2 ] && grep -qF 'make task-add FORM=file BUGFIX="<showstopper' <<< "$OUT"; then { pass=$((pass+1)); echo ok line $LINENO; }; else fail=$((fail+1)); echo "FAIL: expected the ninth command refused, got rc=$RC: $OUT"; fi
 transcript 8
 expect_quiet "" u8
 transcript 5
@@ -60,7 +60,7 @@ transcript 5
 # --- the Stop's line
 # Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 run "" Stop ""
-if grep -qs '"src":"coordinator-wake"' "$W"/events/*.jsonl && grep -qs '"turns":5' "$W"/events/*.jsonl; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wake's Phase line, got: $(cat "$W"/events/*.jsonl 2>&1)"; fi
+if grep -qs '"src":"coordinator-wake"' "$W"/events/*.jsonl && grep -qs '"turns":5' "$W"/events/*.jsonl; then { pass=$((pass+1)); echo ok line $LINENO; }; else fail=$((fail+1)); echo "FAIL: expected the wake's Phase line, got: $(cat "$W"/events/*.jsonl 2>&1)"; fi
 
 # --- a message typed mid-turn
 # Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
@@ -80,7 +80,7 @@ mid() {  # mid <with a line of text after it: 1 or "">
 mid 1
 expect_notice "" v2 'GM MESSAGE (13:25Z, mid-turn): \"leaving for work\". If no line of yours has acknowledged it yet'
 run "" PreToolUse v2
-grep -qF 'GM MESSAGE' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the same message told twice: $OUT"; } || pass=$((pass+1))
+grep -qF 'GM MESSAGE' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the same message told twice: $OUT"; } || { pass=$((pass+1)); echo ok line $LINENO; }
 
 # --- a clone with no pool passes, and an empty input
 # Asserts TOOL_CALLS_BATCHED.wake_count_logged.
@@ -88,7 +88,7 @@ rm "$C/.git/builder-pool.json"
 expect_quiet "" u5
 
 printf '{}' | "$HOOK" PreToolUse >/dev/null 2>&1
-[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+[ $? -eq 0 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
 echo "test-wake-calls-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

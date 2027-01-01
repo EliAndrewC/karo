@@ -300,6 +300,25 @@ fn a_builder_s_run_says_the_line_and_ends_red_only_where_it_refuses() {
     }
 }
 
+// Catches a green run inside its bound whose line names no slowest test, a later program's tests left out, and the quickest kept for the slowest.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn a_test_line_names_the_slowest_tests_of_all_the_programs() {
+    let (root, world) = slow_one("0.300");
+    let said = "test b ... ok <0.400s>\ntest c ... ok <0.001s>\ntest d ... ok <0.002s>\ntest result: ok. 3 passed\n";
+    fakes::binary(&world.target.join("a-it"), "three more tests", |_| {
+        fakes::says(0, said)
+    });
+    let exes = ["a-lib", "a-it"].map(|e| world.target.join(e).display().to_string());
+    let manifest = world.root.join("rust/a/Cargo.toml");
+    run_told(&world, &Job::whole(&manifest, exes.to_vec()));
+    let rows = super::phases::phases(&root);
+    let test = rows.iter().find(|l| l["step"] == "test").unwrap();
+    let want = [("b", 0.4), ("high", 0.3), ("d", 0.002)]
+        .map(|(name, secs)| serde_json::json!({"name": name, "secs": secs}));
+    assert_eq!(test["slowest"], serde_json::json!(want));
+}
+
 // A world whose `rust/a` has one new test that takes `took`, alone too, in the first of its two programs, under the goal `rust-test`.
 fn slow_one(took: &str) -> (TempDir, Held<World>) {
     let (root, mut world) = built("one");

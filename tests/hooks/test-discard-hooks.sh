@@ -25,8 +25,8 @@ run() {  # run <command-string> -> sets RC; the hook sees $TMP as its cwd
     | (cd "$TMP" && "$HOOK" pretool >/dev/null 2>&1)
   RC=$?
 }
-expect_block() { run "$1"; if [ "$RC" -eq 2 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK, got rc=$RC for: $1"; fi; }
-expect_allow() { run "$1"; if [ "$RC" -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $1"; fi; }
+expect_block() { run "$1"; if [ "$RC" -eq 2 ]; then { pass=$((pass+1)); echo "ok    expected BLOCK for: $1"; }; else fail=$((fail+1)); echo "FAIL: expected BLOCK, got rc=$RC for: $1"; fi; }
+expect_allow() { run "$1"; if [ "$RC" -eq 0 ]; then { pass=$((pass+1)); echo "ok    expected ALLOW for: $1"; }; else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $1"; fi; }
 
 # GUARD_EDIT_OK: feature 165 - A MERGE OWN CONFLICT-RESOLUTION VERB IS NOT A DISCARD (the GM ruling,
 # 2026-08-30, on measured evidence: one of this guard five recorded firings was a `git checkout
@@ -46,8 +46,8 @@ mrun() {  # the same shape as run(), against the merge fixture
     | (cd "$MRG" && "$HOOK" pretool >/dev/null 2>&1)
   RC=$?
 }
-mblock() { mrun "$1"; if [ "$RC" -eq 2 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK, got rc=$RC for: $1"; fi; }
-mallow() { mrun "$1"; if [ "$RC" -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $1"; fi; }
+mblock() { mrun "$1"; if [ "$RC" -eq 2 ]; then { pass=$((pass+1)); echo "ok    expected BLOCK for: $1"; }; else fail=$((fail+1)); echo "FAIL: expected BLOCK, got rc=$RC for: $1"; fi; }
+mallow() { mrun "$1"; if [ "$RC" -eq 0 ]; then { pass=$((pass+1)); echo "ok    expected ALLOW for: $1"; }; else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $1"; fi; }
 
 # --- a merge's own sides
 # Asserts UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes.
@@ -159,9 +159,9 @@ expect_allow 'rm -r /karo/.git/karo-tmp-kept/top'
 
 # --- allowed: wrong mode, or no command at all
 printf '{"tool_input":{"command":"git checkout -- dirty.py"}}' | (cd "$TMP" && "$HOOK" posttool >/dev/null 2>&1)
-[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: posttool mode should be a no-op"; }
+[ $? -eq 0 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: posttool mode should be a no-op"; }
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
-[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+[ $? -eq 0 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
 echo "test-discard-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

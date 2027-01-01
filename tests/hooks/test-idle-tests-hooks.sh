@@ -9,9 +9,9 @@ set -u
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HOOK="$(cd "$(dirname "$0")" && pwd)/idle-tests-hooks.sh"
 pass=0 fail=0
-ok() { pass=$((pass+1)); }
+ok() { pass=$((pass+1)); echo "ok    ${1:-line ${BASH_LINENO[0]}}"; }
 bad() { fail=$((fail+1)); echo "FAIL: $1"; return 1; }
-check() { if eval "$2"; then ok; else bad "$1"; fi; }
+check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
 # WHAT A TIMER WAS DOING WHEN A WAIT FOR IT RAN OUT (451 T104): a red wait names each clone's arming, its timer's liveness and the
 # timer's own log, so the next red says which it was - a timer still waiting, or one gone with no record (the torn read of its
 # state file, fixed in the guard by the same task, left exactly that and nothing to tell it by).

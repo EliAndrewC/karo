@@ -257,18 +257,21 @@ pub(super) fn timed(lines: &[String]) -> Vec<(f64, &str)> {
         .collect()
 }
 
+// `most`, the slowest tests of a crate's programs so far, with those of one more program's per-test `lines`: the slowest first.
+pub(super) fn keep_slowest(most: &mut Vec<(f64, String)>, lines: &[String]) {
+    most.extend(timed(lines).into_iter().map(|(t, n)| (t, n.to_owned())));
+    most.sort_by(|a, b| b.0.total_cmp(&a.0));
+    most.truncate(SLOWEST);
+}
+
 // The `SLOW` line naming the slowest of a run's per-test `lines` (`split`) in full, slowest first; none where it printed none.
 pub(super) fn slowest(lines: &[String]) -> String {
-    let mut timed = timed(lines);
-    if timed.is_empty() {
+    let mut most = Vec::new();
+    keep_slowest(&mut most, lines);
+    if most.is_empty() {
         return String::new();
     }
-    timed.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let named: Vec<String> = timed
-        .iter()
-        .take(SLOWEST)
-        .map(|(t, n)| format!("{n} {t:.3} s"))
-        .collect();
+    let named: Vec<String> = most.iter().map(|(t, n)| format!("{n} {t:.3} s")).collect();
     format!("{SLOW}: its slowest tests: {}\n", named.join(", "))
 }
 

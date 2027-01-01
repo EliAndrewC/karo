@@ -541,7 +541,8 @@ UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GI
 mkdir -p "$WORK/$ID.bin"; rm -f "$WORK/$ID.claude-calls"
 rm -rf "$WORK/$ID.waits"; mkdir -p "$WORK/$ID.waits"   # the suite's waits for a compiler place (527 T07)
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> %s\nexit 0\n' "'$WORK/$ID.claude-calls'" > "$WORK/$ID.bin/claude"; chmod +x "$WORK/$ID.bin/claude"
-UNSYNCED_GIT+=("PATH=$WORK/$ID.bin:$PATH" KARO_TEST=1 "KARO_SUITE_WAITS=$WORK/$ID.waits")
+UNSYNCED_GIT+=("PATH=$WORK/$ID.bin:$PATH" KARO_TEST=1 "KARO_SUITE_WAITS=$WORK/$ID.waits" "KARO_SUITE_CASES=$WORK/$ID.parts")
+rm -f "$WORK/$ID.parts" "$WORK/$ID.cases"
 UNSYNCED_GIT+=('GIT_SSH_COMMAND=hookrun_no_ssh() { echo "hookrun: a suite ran ssh ($1) - no fixture may reach the network; name a missing local remote, file://<dir>/<name>.git (469 T12)" >&2; return 255; }; hookrun_no_ssh')
 # A SUITE'S TMPDIR IS A TMPFS (feature 473 T08), as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs,
 # its WHY and measurements there): the suite runs in a user and mount namespace of its own (`unshare -Urm`) with a tmpfs mounted OVER
@@ -580,6 +581,10 @@ else
   setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 fi
 SUITE_PID=$! T0=${EPOCHREALTIME/[.,]/}
+# EACH CASE TIMED BY ITS LINE (S3366): a reader beside the suite notes when each line of its log came. The suite writes to the log itself, never
+# through a pipe, which a process it left running would hold open. `tail` goes with the suite, having read what was written last.
+{ tail -n +1 -s 0.05 -f --pid="$SUITE_PID" "$WORK/$ID.log" | while IFS= read -r line; do printf '%s %s\n' "${EPOCHREALTIME/[.,]/}" "$line"; done > "$WORK/$ID.lines"; } < /dev/null > /dev/null 2>&1 &
+LINES_READ=$!
 rm -f "$WORK/$ID.timedout"; TIMED_OUT=""
 # the watchdog's TERM trap kills its own sleep (470 T31): a trap of `exit 0` alone left the sleep reparented to init before the
 # runner's `pkill -P` could find it, one `sleep 1200` a suite run for 20 minutes - 558 to 625 of them at once, past half of pids.max
@@ -622,6 +627,16 @@ awk -v a="$t0" -v b="$t1" 'BEGIN { printf "%.1f", b - a }' > "$WORK/$ID.s"
 # feature 451 T153: the suite's span and exit beside it, `<t0> <t1> <rc>`, which `make hooks-test` hands to the one Phase writer in ONE
 # call after the fan-out (`karo-gate measure event-log phase`), so each suite's minutes reach `make where-time` as hook suites and feed the task time breakdown (`make task-time`, 451 T243)
 printf '%s %s %s\n' "$t0" "$t1" "$rc" > "$WORK/$ID.span"
+# PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+# its three slowest cases beside it, `<seconds><tab><case>`, for the same call: a case's time runs from the verdict before it to its own, so what
+# was set up for it counts; a suite dealt into parts has timed its own (parts.sh). A run of Rust tests begins at cargo's word, after its compile.
+wait "$LINES_READ" 2>/dev/null
+if [ -s "$WORK/$ID.parts" ]; then cat "$WORK/$ID.parts"
+else awk -v was="$T0" '{ at = $1; sub(/^[0-9]+ /, "") }
+  /^running [0-9]+ tests?$/ { was = at }
+  /^ *(ok|FAIL:?) +[^ ]/ || /^test .* \.\.\. (ok|FAILED)$/ { sub(/^ *(ok|FAIL:?|test) +/, ""); gsub(/\t/, " "); printf "%.3f\t%s\n", (at - was) / 1000000, substr($0, 1, 160); was = at }' "$WORK/$ID.lines"
+fi | sort -rn | head -n 3 > "$WORK/$ID.cases"
+rm -f "$WORK/$ID.lines" "$WORK/$ID.parts"
 # feature 449 T125: kept beside the suite's stamp, pass or fail, so the next run starts the longest suites first
 mkdir -p "$GITDIR/hooks-test" && cp "$WORK/$ID.s" "$GITDIR/hooks-test/$ID.s"
 # GUARD_EDIT_OK: feature 449 T205 - THE LAUNCHERS' SOURCES, EXPANDED ONCE: a launcher given the run's fresh binary

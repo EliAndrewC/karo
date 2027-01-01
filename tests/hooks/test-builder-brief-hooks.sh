@@ -29,11 +29,11 @@ run() {  # run <subagent_type> <prompt> -> sets RC and OUT
 }
 expect_block() {  # <type> <prompt> <words the refusal holds>
   run "$1" "$2"
-  if [ "$RC" -eq 2 ] && grep -qF -- "$3" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$3', got rc=$RC for: $2"; fi
+  if [ "$RC" -eq 2 ] && grep -qF -- "$3" <<< "$OUT"; then { pass=$((pass+1)); echo "ok    expected BLOCK naming '$3' for: $2"; }; else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$3', got rc=$RC for: $2"; fi
 }
 expect_allow() {
   run "$1" "$2"
-  if [ "$RC" -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $2"; fi
+  if [ "$RC" -eq 0 ]; then { pass=$((pass+1)); echo "ok    expected ALLOW for: $2"; }; else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $2"; fi
 }
 M="BUILDER-BRIEF 451 T334"
 
@@ -128,7 +128,7 @@ send() {  # send <message> -> sets RC and OUT
 }
 expect_send() {  # <rc> <message> [<words the refusal holds>]
   send "$2"
-  if [ "$RC" -eq "$1" ] && grep -qF -- "${3:-}" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected rc=$1 '${3:-}', got rc=$RC for SendMessage: $2"; fi
+  if [ "$RC" -eq "$1" ] && grep -qF -- "${3:-}" <<< "$OUT"; then { pass=$((pass+1)); echo "ok    expected rc=$1 '${3:-}' for SendMessage: $2"; }; else fail=$((fail+1)); echo "FAIL: expected rc=$1 '${3:-}', got rc=$RC for SendMessage: $2"; fi
 }
 SENT="$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only."
 expect_send 2 "$SENT" "builder-reuse is"$'\n'"fresh (make tiers)"
@@ -157,11 +157,11 @@ expect_allow builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only."
 R="$(cd "$(dirname "$0")/../.." && pwd)"
 for c in ":0" "BUILDER_COVER=0:0" "BUILDER_COVER=1:1"; do
   said=$(env -u MAKEFLAGS -u MAKELEVEL -u BUILDER_COVER make -s -n -C "$R" builder-checks CRATE=rust/guard ${c%:*} 2>&1)
-  if [ "$(grep -c 'rust cover' <<< "$said")" = "${c#*:}" ] && bash -n <<< "$said" 2>/dev/null; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: builder-checks ${c%:*}: expected ${c#*:} coverage step(s), whole shell"; fi
+  if [ "$(grep -c 'rust cover' <<< "$said")" = "${c#*:}" ] && bash -n <<< "$said" 2>/dev/null; then { pass=$((pass+1)); echo "ok    builder-checks ${c%:*}: expected ${c#*:} coverage step(s), whole shell"; }; else fail=$((fail+1)); echo "FAIL: builder-checks ${c%:*}: expected ${c#*:} coverage step(s), whole shell"; fi
 done
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
-[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+[ $? -eq 0 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
 echo "test-builder-brief-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

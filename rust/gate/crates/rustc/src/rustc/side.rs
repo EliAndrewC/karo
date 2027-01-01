@@ -281,6 +281,7 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
             };
             let (stdout, tests) = only::read_of(world.only_of(manifest), &ran.stdout);
             ran.stdout = stdout;
+            alive::keep_slowest(&mut slow.slowest, &tests);
             if again {
                 ran = again::once(world, manifest, ran, |names| {
                     let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {

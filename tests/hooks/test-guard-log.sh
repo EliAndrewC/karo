@@ -36,7 +36,7 @@ fires() {
   OUT=$(cd "$AT" && env GUARD_LOG_DIR="$log" "$@" "$HERE/$g.sh" "$mode" <<< "$payload" 2>&1)
   for ((n = 0; n <= ${WAIT:-0} * 10; n++)); do
     if cat "$log"/*.json 2>/dev/null | jq -es --arg g "${g%-hooks}" --arg e "$event" --arg r "$rule" \
-      'any(.[]; .guard == $g and .event == $e and .rule == $r)' >/dev/null; then PASS=$((PASS+1)); return; fi
+      'any(.[]; .guard == $g and .event == $e and .rule == $r)' >/dev/null; then PASS=$((PASS+1)); echo "ok    $g: $event, $rule"; return; fi
     [ "${WAIT:-0}" -gt 0 ] && sleep 0.1
   done
   # a guard that develop's kept one does not have yet, in promotion's check tree, which compiles none: no case of it ran (S3116)
@@ -49,7 +49,7 @@ fires() {
 # entry_holds <label> <jq test> [jq args]: the log of the last case holds one entry, and the test is true of it
 entry_holds() {
   local label=$1 test=$2; shift 2
-  if cat "$LOG"/*.json 2>/dev/null | jq -es "$@" "length == 1 and (.[0] | $test)" >/dev/null; then PASS=$((PASS+1)); return; fi
+  if cat "$LOG"/*.json 2>/dev/null | jq -es "$@" "length == 1 and (.[0] | $test)" >/dev/null; then PASS=$((PASS+1)); echo "ok    $label"; return; fi
   FAIL=$((FAIL+1)); printf 'FAIL  %s: its log holds: %s\n' "$label" "$(cat "$LOG"/*.json 2>/dev/null)"
 }
 # call <tool> <tool_input json> [more fields json]: a tool call's payload, in the directory $AT
@@ -247,7 +247,7 @@ WAIT=30
 fires scratch-sweep-hooks swept scratch-sweep prompt '{"session_id": "t"}' SCRATCH_SWEEP_STATE="$T/sweep/state" SCRATCH_SWEEP_ROOT="$T/sweep/claude" SCRATCH_SWEEP_PROC="$T/sweep/proc"
 
 # Asserts GUARD_MESSAGE_TERSE.review_owed.
-if [ -s "$T/messages/messages.jsonl" ] && { [ -z "$CORPUS" ] || [ ! -e "$CORPUS/messages.jsonl" ]; }; then PASS=$((PASS+1))
+if [ -s "$T/messages/messages.jsonl" ] && { [ -z "$CORPUS" ] || [ ! -e "$CORPUS/messages.jsonl" ]; }; then PASS=$((PASS+1)); echo "ok    no rendering of these payloads in the store of reviewed wordings"
 else FAIL=$((FAIL+1)); echo "FAIL  a rendering of this suite's own payloads reached the store of reviewed wordings ($CORPUS)"; fi
 
 echo "test-guard-log: $PASS passed, $FAIL failed"

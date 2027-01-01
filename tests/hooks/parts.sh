@@ -11,7 +11,17 @@
 # one after another, in this shell.
 # GUARD_EDIT_OK: feature 383 amendment 4 - adding an operation: the parallel runner, shared by every split guard suite.
 
+# timed_case <case> <file>: the case run, and its seconds and name added to the file, where one is named (hookrun.sh's KARO_SUITE_CASES, S3366):
+# the parts' output is shown only once all have ended, so the runner cannot time a case by its lines
+timed_case() {
+  local from=${EPOCHREALTIME/[.,]/} us
+  "$1"
+  [ -n "$2" ] || return 0
+  us=$((${EPOCHREALTIME/[.,]/} - from)); printf '%d.%03d\t%s\n' $((us / 1000000)) $((us / 1000 % 1000)) "$1" >> "$2"
+}
+
 run_parts() {
+  local cases=${KARO_SUITE_CASES:-}; unset KARO_SUITE_CASES   # this suite's alone, never one's that a case runs
   local parts=${1:-4} k c w best p f
   # PARTS_MAX caps the parts: `make hooks-test` runs up to HOOKS_JOBS suites at once, and eight suites of eight parts each hit
   # the containers' shared 10 GB memory cap on the first run (2026-10-17: memguard killed another session's process, and a
@@ -19,7 +29,7 @@ run_parts() {
   [ -n "${PARTS_MAX:-}" ] && [ "$parts" -gt "$PARTS_MAX" ] && parts=$PARTS_MAX
   [ -n "${PARTS_CASES:-}" ] && read -r -a CASES <<< "$PARTS_CASES"
   if [ "$parts" -le 1 ]; then
-    for c in "${CASES[@]}"; do "$c"; done
+    for c in "${CASES[@]}"; do timed_case "$c" "$cases"; done
     return 0
   fi
   # W goes on an exit, an interrupt or a TERM too (feature 449 T101), beside whatever EXIT trap the suite set: appended to it, never
@@ -43,7 +53,7 @@ run_parts() {
     [ -n "${PART[k]}" ] || continue
     ( T=$(mktemp -d -p "$W"); trap 'rm -rf "$T"' EXIT; export GUARD_LOG_DIR="$T/guard-log" HOME=$T; PASS=0; FAIL=0
       declare -F part_env >/dev/null && part_env
-      for c in ${PART[k]}; do "$c"; echo "@@reported $c"; done
+      for c in ${PART[k]}; do timed_case "$c" "$cases"; echo "@@reported $c"; done
       echo "$PASS $FAIL" > "$W/$k.counts"; rm -rf "$T" ) > "$W/$k.log" 2>&1 &
     PIDS+=($!)
   done

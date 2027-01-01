@@ -183,3 +183,15 @@
 - **Rejected**: the lines already written mended: they age out of the reports' windows.
 - **Measurements**: `measurements/2026-12-31/537-t10-filing-starts/results.md`.
 - **Reopens**: a `:start` line of minutes whose command was asked for seconds before its end.
+
+## A suite's line and a test program's line name their three slowest (2026-12-31, S3366, `parts_with_total`)
+
+- **Weighed**: a first attempt at this trouble: `make promotion-report` (S3354) told a suite or a crate's tests as one figure. **The cause**: a
+  suite's case times were kept nowhere, and a crate's were said only where a program ran past its bound (`alive::slowest`).
+- **Taken**: `slowest` on the step's line, three of them with their seconds. A suite's cases are timed by when each line of its log came, read
+  beside it, so no suite keeps a clock of its own; the suites that were silent on a pass now say each one. A suite dealt into parts shows its output at
+  the end, so `parts.sh` times its cases.
+- **Rejected**: the suite's output through a pipe that stamps it: a process the suite leaves running holds the pipe open, and the runner would wait on it.
+- **Rejected**: the times of a crate run through `cargo test`: libtest gives them only under `RUSTC_BOOTSTRAP`, which cargo would compile the crate anew for.
+- **Measurements**: `measurements/2026-12-31/s3366-slowest-cases/results.md`.
+- **Reopens**: a slow suite whose three named cases are a small part of its time.

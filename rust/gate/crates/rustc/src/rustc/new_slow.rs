@@ -127,11 +127,13 @@ fn timed(
     })
 }
 
-// Of a crate's run: its new tests of 100 ms or more and the tests that a busy machine let by, for its `test` line, and whether one is refused.
+// Of a crate's run: its new tests of 100 ms or more, the tests that a busy machine let by and the slowest of all its tests
+// (`alive::keep_slowest`), for its `test` line, and whether one is refused.
 #[derive(Default)]
 pub(super) struct Slow {
     pub(super) high: Vec<String>,
     pub(super) spared: Vec<Value>,
+    pub(super) slowest: Vec<(f64, String)>,
     pub(super) refused: bool,
 }
 

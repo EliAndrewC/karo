@@ -40,6 +40,10 @@
 // WHICH CRATES, AND WHY EACH: the same lines carry `units` (`rustc_base`'s `why.rs`), a red build's too.
 //
 // PROCESS: GATE_TIME_ATTRIBUTED.suspend_told
+// WHICH TESTS WERE SLOWEST: a `test` line of built programs run directly (`side.rs`) has `slowest`, the three slowest of the crate's
+// tests, each its name and seconds, whether or not the run went past its bound. A run through `cargo test` has none: its programs are
+// given no word for the times, which a stable toolchain takes only under a variable that would compile them anew.
+//
 // WHETHER THE MACHINE SLEPT: a line whose span holds a suspend says its seconds, `asleep` (`event_log_hooks/asleep.rs`), and the run's
 // output says it at the step's end ([`suspended`]).
 //
@@ -432,6 +436,11 @@ fn write<P: AsRef<Path>>(
     }
     if !slow.spared.is_empty() {
         row.insert("slow_spared".into(), json!(slow.spared));
+    }
+    if !slow.slowest.is_empty() {
+        let each = slow.slowest.iter();
+        let each = each.map(|(secs, name)| json!({"name": name, "secs": secs}));
+        row.insert("slowest".into(), each.collect());
     }
     compiled.write(&mut row);
     if let Some(cpu) = spent::since(began) {
