@@ -30,3 +30,12 @@ Worked out on 2026-12-31, before the next trial, by `step-estimate`: `measuremen
 | checks | 6 | the lint beside the ordinary tests' build 5, the rest under 1 |
 | hand-in | 3 | the message and the calls 2, the commit and the queue 0.5 |
 | the piece | 80 to 83, 1.4 minutes | the sum, none of them side by side |
+
+### 538 Questions: Overhaul, design (docs/process/question-lists/overhaul.md)
+
+How to answer: docs/process/question-lists/answering.md. Asked: 1, 2.
+
+1. **Should it be done to all of them, and what will it cost?**
+   - **Answer**: <one or two sentences naming what you saw>
+2. **What counts as a fault, and when do the trials stop?**
+   - **Answer**: <one or two sentences naming what you saw>
