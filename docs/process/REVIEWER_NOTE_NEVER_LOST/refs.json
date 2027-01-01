@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
@@ -207,6 +211,7 @@
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
@@ -259,6 +264,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
       "name": "docs/process/reviewer-notes.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -881,6 +890,10 @@
     {
       "file": "Makefile",
       "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
       "file": "docs/process/process-idents/part-1.md",

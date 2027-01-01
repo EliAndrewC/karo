@@ -493,6 +493,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/why.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/CLAUDE.md",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
@@ -667,6 +668,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S3375"
     },
     {
@@ -684,6 +689,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S3603"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S3622"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",

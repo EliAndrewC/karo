@@ -170,3 +170,19 @@
 - **Rejected**: the builders over the time as a figure that judges: 50 stretches of two hours a side to show a fifth, and the power limit moves it.
 - **Measurements**: `measurements/2027-01-01/s3493-fixed-compile/results.md`.
 - **Reopens**: a fixed compile timed by hand over an hour that is a third or more off what `make fixed-compile` says of it.
+
+## What the reviewer notes still asked of the counts (2027-01-01, S3622, `judged_by_kind`, `trial_looked_at`)
+
+- **Weighed**: a further attempt after 529 T11 and S3370, not enough because left by plan: each met the main ask of RN-197, RN-241 and RN-252, and S3429 ruled on the rest.
+  **The cause**: the marks named a rule and not the sheet where the figures stand.
+- **Taken**: what was asked of each step up is on `.settings/sheets/builders.md`: memory and kills, the processor's stall beside the cores in use, the wait for a
+  place, and builds with no further place to take. Its `make tier-counts`
+  prints the conflicts met at the hand-in. They explain a trial and do not judge it.
+- **Taken**: of 37 times a limit was lowered since 2026-11-28, 34 stood as high again later. The other three each followed the GM's word or question. None of the 11 since 2026-12-24, when a bug under load was first ruled to keep the
+  load on, gives a kill or a crash as its reason.
+- **Rejected**: "never a reason to hold builders", of the week's usage (RN-197): the GM's later words put the token spend first (2026-12-28), and the counts were lowered for it. What
+  stands is that the soft cap is theirs.
+- **Rejected**: the turns an hour of builders and sessions beside each trial (RN-241): turns are what work costs, and the price of a finished task is on every sheet.
+- **Rejected**: the processor's use parted between compiles, tests and hooks at each trial (RN-252): `make step-times` lists the steps by what they take, each day.
+- **Measurements**: `measurements/2027-01-01/s3622-limits-lowered/results.md`.
+- **Reopens**: a trial whose answer turned on something the sheet does not name.

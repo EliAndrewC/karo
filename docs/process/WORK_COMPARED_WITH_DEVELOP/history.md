@@ -119,3 +119,12 @@
 - **Taken**: `main_name_refused` as it stands, and a `NAMES MAIN:` mark: the usage log holds a promotion's repair under main.
 - **Rejected**: the scan asked of each builder: S2642 refused it, since such a red stops no other work.
 - **Reopens**: the scan naming code that compares work with main.
+
+## The line that reopens where a tree starts is read, and is passed (2027-01-01, S3622, `starts_at_develop`)
+
+- **Weighed**: a further attempt after 461 T134, not enough because nothing enforced the rule: its line, one conflict with work `develop` did not yet hold among 100 landed
+  tasks, had no command and was never read. **The cause**: the trigger names an event, which no tool looks for.
+- **Taken**: the line read by `make tier-counts`: 50 conflicts met at 201 hand-ins on 2026-12-29, 33 at 159, 48 at 139, and 23 at 170 on 2027-01-01 to 15:29Z. A task met twice counts twice, and not
+  every conflict is with work that `staging` alone held, so the figure is at most. The start is weighed again by S3640; until then it stays.
+- **Rejected**: a start at `staging` now: nobody has counted how many trees would have started on a red.
+- **Reopens**: S3640's answer.

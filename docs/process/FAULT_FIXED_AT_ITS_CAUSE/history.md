@@ -126,3 +126,11 @@
 - **Rejected**: a check that refuses a suite with no names: many ask for none, and five repairs in one night came of one move of names.
 - **Measurements**: `measurements/2026-12-31/S3316-suites-without-names/results.md`.
 - **Reopens**: a repair that has to give a suite its names.
+
+## What a crash avoided would have cost is not asked (2027-01-01, S3622, `load_kept_until_mended`)
+
+- **Weighed**: a further attempt after 530 T20 and 530 T26, not enough because left by plan: both left RN-255's look back at each lowered count undone. **The cause**: nothing listed the lowerings.
+- **Taken**: they are listed, and `DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at` has them read again. Of the 11 since this rule came, none names a kill or a crash.
+- **Rejected**: whoever lowers a count says what the failure avoided would have cost. The GM did not ask it, the exception already names its urgent work, and a cost that never came could only be guessed.
+- **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md`.
+- **Reopens**: a count lowered after a kill or a crash with neither a bug sought nor urgent work named.

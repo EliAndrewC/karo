@@ -138,3 +138,16 @@
 - **Rejected**: the two spans of `compared` and the looks by kind: a figure there names no step, and two caps 1.1 apart are not compared anyway.
 - **Measurements**: `measurements/2027-01-01/s3607-who-goes-by-the-speed/results.md`.
 - **Reopens**: a fifth of the steps told as computing not going by the speed, or steps often told of two kinds on two days.
+
+## The look takes in limits once lowered, numbers fixed in the code and lines never read (2027-01-01, S3622, `standing_things_looked_at`)
+
+- **Weighed**: a further attempt after S2166, S3370 and S3427, not enough because a case was left: the look passed over a structural decision whose alternatives are priced
+  (RN-027), a number still fixed in the code (RN-222) and a limit lowered for strain and never raised (RN-197, RN-241, RN-255). **The cause**: its kinds were
+  taken from what eight notes had left, and these rests were ruled on later.
+- **Taken**: three more things to list, in the same look. The GM asked for the first two and for the count's part: that a structural choice can be reviewed and measured, that settings changed with
+  no task are "a generalized part of its whole thing", and that in the long run the reviewer handles the builder count. Answers RN-027 with `standing_things_looked_at`. Answers RN-197
+  with `standing_things_looked_at`. Answers RN-222 with `standing_things_looked_at`. Answers RN-241 with `standing_things_looked_at`. Answers RN-255 with `standing_things_looked_at`.
+- **Taken**: two of the lists looked at now. Where a builder's tree starts is past its line, filed as S3640; no limit stands low for strain alone.
+- **Rejected**: a question of the daily review: it reads what a day's steps took, and these change by the month.
+- **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md`.
+- **Reopens**: a limit, a fixed number or a structural choice found by hand to be out of date after a look had passed it.

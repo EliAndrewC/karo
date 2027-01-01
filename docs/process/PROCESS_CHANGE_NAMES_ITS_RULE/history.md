@@ -170,3 +170,12 @@
 - **Rejected**: one diff from before the build half to the tree: what others landed since in the same files would be asked about.
 - **Measurements**: `measurements/2027-01-01/s3557-closing-halves/results.md`.
 - **Reopens**: a closing half handed in unasked whose build half altered a function citing a rule.
+
+## An edit to what a ruling governs already names the ruling (2027-01-01, S3622, `earlier_attempts_printed`, `cited_rules_asked`)
+
+- **Weighed**: a further attempt after 530 T03 and S3370, not enough because other: RN-063 asks that a change which brings back what a ruling removed is caught by a tool, and its mark named the lists' questions
+  alone. **The cause**: the rules that do it came after that mark was written.
+- **Taken**: no rule changes. A builder is shown the earlier decisions of the rule their task names, and is asked of each rule cited by a function they alter; the setting that says what promotion checks names
+  the GM's rulings in its row of `.settings/knobs.json`. Answers RN-063 with `earlier_attempts_printed`.
+- **Rejected**: a refusal of every edit to what a ruling governs: most such edits keep to it. Builders' steps alone are refused (`BUILDER_STEP_WEIGHED.taken_out_stays_out`), as lint had come back there three times.
+- **Reopens**: something else that the GM ruled out brought back without their words.

@@ -124,3 +124,11 @@
   review of any change that is not small rests on that verdict.
 - **Measurements**: `measurements/2027-01-01/s3603-joint-reviews/results.md`.
 - **Reopens**: a small change let go that landed with a fault the joint review had found in it.
+
+## A figure is read again by its first user only where something rests on it (2027-01-01, S3622, `analysis_read_by_another`)
+
+- **Weighed**: a further attempt after S3370, not enough because a case was left: RN-063 ends with "a measurement's figure is a claim to be re-read by its first consumer", and its mark named no rule on that.
+  **The cause**: the session wrote it under a note about lint.
+- **Taken**: no rule changes: what the GM or a setting will rest on is read by another before it is handed in, sooner than by its first user. Answers RN-063 with `analysis_read_by_another`.
+- **Rejected**: the same of every figure by whoever quotes it: that work would be done once for each reader.
+- **Reopens**: a wrong figure acted on that came from a measurement excused as a plain one.

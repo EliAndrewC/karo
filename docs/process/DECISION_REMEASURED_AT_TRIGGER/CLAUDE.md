@@ -75,8 +75,9 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
   their rules and figures, and names at most one thing a change that nobody thought to measure, with a command that would show it. It
   measures nothing itself. `make process-looks` runs the command, one that only reads, and files a task only where the number is past its line.
 - `standing_things_looked_at`: what already stands is looked at again every 30 days (GUESS), by the `date` trigger here: settings that
-  work against each other, structural decisions with no priced alternative, mechanisms with no audit entry, paths left behind by a switch,
-  figures that are a GUESS, builders' steps never asked whether a later stage could do them once, agreed rules not carried to every
+  work against each other, structural decisions with no priced alternative or whose line for reopening was never read, mechanisms with no audit entry, paths left behind by a switch,
+  figures that are a GUESS, numbers changed more than once and still fixed in the code, limits on how much runs at once (the builder count with them) lowered and not as high since, with the
+  figure and the cause each was lowered on (`lowered.py` of `SETTING_CHANGED_WITHOUT_TASK`), builders' steps never asked whether a later stage could do them once, agreed rules not carried to every
   place, and things that hide a fault in place of mending it (question 3 of `docs/process/question-lists/aim.md`), sought first among the limits,
   waits and retries of `.settings/knobs.json`, and hooks, reviews and standing duties that cost more than comes of them, worst first. Each list is made whole by the last look's `commands.txt`, its worst few are filed or declined
   with the reason, and the date is moved on. A look that files nothing worth doing ends them: the trigger is taken out.

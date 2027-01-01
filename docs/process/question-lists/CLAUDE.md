@@ -11,7 +11,8 @@ On a question's **From** line, `RN-<number>` says where the question came from, 
 only where it does.
 
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at -->
-These lists are asked of new work. What stood before them is looked at every 30 days, by that rule, which asks question 3 of `aim.md` of it.
+These lists are asked of new work. What stood before them is looked at every 30 days, by that rule, which asks question 3 of `aim.md` of it
+and lists, among others, limits lowered and never raised again and numbers still fixed in the code.
 
 `make question-misses` prints what the GM had to correct himself and the serious bugs that got past our checks, with the question of these lists
 that should have caught each: read a question's rows before you reword it. The daily helper does so by itself, and adds a question that only

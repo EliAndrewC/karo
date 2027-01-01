@@ -142,3 +142,13 @@
 - **Rejected**: the agent shown every card: some 100 pages a bundle. Whoever takes up a `PARTIAL` looks for the other rule.
 - **Measurements**: `measurements/2027-01-01/s3621-ten-notes/results.md`.
 - **Reopens**: `note-mark-check` ruling more than 2 of the ten `PARTIAL` or `MISSED` on the marks as they stand now (a GUESS).
+
+## The seven notes on looking again at settings are each adopted or declined (2027-01-01, S3622, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3429 and S3539, not enough because left by plan: S3429 ruled on the marks and left what was unanswered to this task. **The cause**: a mark
+  named the rule that answers a note's main ask, and the rest was not held against the other rules.
+- **Taken**: RN-027, RN-197, RN-222, RN-241 and RN-255 adopted in the look at standing things. RN-063 and RN-252 were answered already, by rules and a sheet their marks did not name. What is declined of
+  each has its reason in the decision it belongs to.
+- **Rejected**: asking the GM first: where their own words ask for something, it is adopted or their later words settle it; the rest is the session's text.
+- **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md`.
+- **Reopens**: `note-mark-check` ruling one of the seven `PARTIAL` or `MISSED` on the same words.
