@@ -458,7 +458,10 @@ case ${1:-} in
   done
   [ -z "$red" ] || { printf '%s: %s is red%s - fix the suite first\n' "$say" "$T" "$(case $say in guard-messages) printf ', so none of its wordings is judged' ;; esac)"; exit 1; }
   guard_said after
-  printf '%s: %s green (%s s)\n' "$say" "$T" "$(awk '{ s += $1 } END { printf "%.1f", s }' "$W"/*.s)"
+  # its seconds, a wait for a compiler place left out as in the times kept: make builder-checks holds them to the bar
+  # GUARD_EDIT_OK: 535 T07 - the seconds this line says leave the waits out; nothing refused changes
+  # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused
+  printf '%s: %s green (%s s)\n' "$say" "$T" "$(cat "$W"/*.took 2>/dev/null | awk '{ s += $1 } END { printf "%.1f", s }')"
   exit 0 ;;
 --stored)
   # that guard's renderings in the store, copied into <out> for `karo-guard messages check|owed` to judge alone: a stale rendering of
@@ -721,7 +724,8 @@ if [ "$rc" -ne 0 ] && [ -z "$TIMED_OUT$left" ] && unhad=$(grep -m1 -oF -e "karo-
   printf 'ok' > "$WORK/$ID.rc"; : > "$WORK/other-build"; exit 0
 fi
 if [ "$rc" -eq 0 ]; then
-  secs $((took - waited_all)); keep_green "$GITDIR" "$ID" "$S"
+  # GUARD_EDIT_OK: 535 T07 - the green time kept beside the job too, for --suite's line
+  secs $((took - waited_all)); printf '%s\n' "$S" > "$WORK/$ID.took"; keep_green "$GITDIR" "$ID" "$S"
   # feature 451 T281: the rendering goes to the TREE's store (HOOKS_MESSAGES, `karo-guard messages store`; one in the common git
   # directory was every worktree's, each tree's run replacing the others' renderings) and, named by the key the job ran at, beside
   # the SHARED stamp, where a tree that skips the suite on this stamp fills its own store from it (`karo-guard messages gather`).

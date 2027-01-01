@@ -87,5 +87,8 @@ is a GUESS, taken over from the repository's limit for local test workers, which
 
 `long_suite_split` stops at a suite whose shards make no run shorter, since shards that save nothing only repeat their setup. The shards
 are `test-<name>.<k>.sh`, with no whole `test-<name>.sh` beside them: that, or a shard no guard on the roster owns, fails the run, and
-the message names the fix. The suite counts as green when every shard is. About 20 s is a GUESS that no measurement set, and each shard's
+the message names the fix. The suite counts as green when every shard is. A bar comes from what each suite's own cases test (the GM, 2026-12-31: a target is to come from what is being tested), and each shard's
 last seconds are in `<git common dir>/hooks-test/<guard>.<k>.s`.
+
+`long_suite_refused` is the GM's wish of 2026-12-31, that "our mechanical checks kind of detect when these kinds of things get really long and stop that from happening". A
+suite is judged alone and by its calm time because a run past its bar may only mean that the machine was busy. The builder's run is kept to a guard's own files because a wider one was taken out for its minutes.

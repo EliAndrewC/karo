@@ -100,3 +100,11 @@
 - **Taken**: the header of `tests/hooks/expected-suites.sh` says who asks, and when: before the hand-in. The builder of a new suite reports `NOT met` and asks the session to run the estimate in the builder's tree.
 - **Rejected**: lines written by the builder: whoever has seen the suite's time writes no count. A task filed for the lines, with the suite handed in before them: each new suite would land with no bar.
 - **Reopens**: another new suite lands with no expected time.
+
+## A builder runs a changed guard's suite again, each held to its own bar (2026-12-31, S3407, `long_suite_split`, `long_suite_refused`)
+
+- **Weighed**: a further attempt after S3368, not enough because other: nothing then named a slow suite.
+- **Taken**: on the GM's word, quoted in the step's row of `builder-steps.json`, the run of 535 T07 comes back. The flat bar of 20 s does not: a suite's
+  bar comes from its expected time (535 plan D7), and the setting `suite-bar-s` stays out.
+- **Rejected**: naming slow suites at promotion alone, with no builders' step: the GM decided on the builders' run.
+- **Reopens**: the GM's word, or 535 T08's weighing of what the lone runs add to a builder's wait.

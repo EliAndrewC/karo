@@ -20,6 +20,8 @@ reads = ["tests/hooks/", "Makefile", "scripts/", ".claude/settings.json", ".clau
 readers = [
   "guards::case_tables::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts",
   "guards::case_tables::the_r6_corpus_replayed",
+  "suite_tools::suites::tests::every_suite_of_the_list_is_there",
+  "suite_tools::suites::tests::the_runner_says_an_older_build_in_these_words",
   "tests::every_guard_has_its_link_and_its_suite",
   "tests::every_guard_has_its_row_in_the_firing_log_suite",
   "tests::the_wakeup_guard_and_its_marker_stand_together",

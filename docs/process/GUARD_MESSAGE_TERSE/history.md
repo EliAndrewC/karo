@@ -135,3 +135,9 @@
 - **Weighed**: a first attempt at this trouble. **The cause**: the step that ran it was refused by its reader and is taken out.
 - **Taken**: the card says promotion runs it. The reasons: `BUILDER_STEP_WEIGHED`, its entry of the same day.
 - **Reopens**: what reopens that entry.
+
+## The card says again that `make builder-checks` runs a changed guard's suite (2026-12-31, S3407, `review_owed`)
+
+- **Weighed**: a further attempt after S3368, not enough because other: the step it removed the words for is back on the GM's word.
+- **Taken**: the card names it, reversing S2462 for a changed guard's own suite alone. The reasons: `BUILDER_STEP_WEIGHED`, its entry of the same day.
+- **Reopens**: what reopens that entry.

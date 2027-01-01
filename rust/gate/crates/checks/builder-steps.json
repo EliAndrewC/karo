@@ -1900,19 +1900,41 @@
     },
     {
       "step": "builder-checks: scripts/hooks/karo-guard.sh",
-      "does": "where the change touches a guard's suite, its script or its own Rust module, runs that suite, up to 4 at once, and names one that takes over 20 s alone; anywhere else, two git questions",
+      "does": "where the change touches a guard's suite, its script or its own Rust module, runs that suite, up to 4 at once, and names one that alone takes over its bar, 3 times (GUESS) its own expected time and at least 1 s (GUESS) more; anywhere else, two git questions",
       "catches": "a promotion red for a suite whose own files the change edited; and a suite grown past its bar, named while its author is at work",
-      "seen": "8 of 114 promotion runs in 1.05 days red so, 12 reds of 11 suites; in 4 of the 8 another suite was red as well. so the step could have spared 4. 13 of 93 suites past 20 s at their fastest run (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md)",
-      "minutes_day": 0,
+      "seen": "8 of 114 promotion runs in 1.05 days red so, 12 reds of 11 suites; in 4 of the 8 another suite was red as well. so the step could have spared 4. 64 of 94 suites past their own bars at their fastest run (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/order.tsv); the reds (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md)",
+      "minutes_day": 24.7,
       "gb_min_day": 0,
-      "waited": "not measured",
-      "measured": "0: taken out",
-      "later": "promotion runs each changed guard's suite once (make hooks-changed, in check-tier-checks), and a red is repaired there; one whose guard's Rust the kept tools lack waits for a later promotion. A suite grown slow is named by nobody until S3407",
-      "approved": "taken out by S3368, after its reader refused it (builder-step-check-2026-12-31T191207Z)",
+      "waited": "blocking",
+      "measured": "measured 2027-01-01 by S3368 with step.py: 24.7 waited minutes a day over 13 runs. Before that a GUESS from 2026-12-31: the suites that 90 commits of 1.06 days would have owed, at each one's middle time in the event log, 4 at once (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md). Not in it: the lone run of a suite past its bar, a suite run again after an edit of its own files, a guard built first, and the memory. S2462's run, owed by any change of a guard, took 496 minutes over 354 runs on 2026-12-28 and 238 over 158 on 12-29",
+      "later": "Promotion runs these suites, and a red there holds everyone while a repair is made. That a suite has grown slow is no red there, and only its author can mend it cheaply. On reds alone it does no better than break even, 58 minutes a day at most against 24.7 and what is not in them; naming a slow suite, which the GM asked, is in neither. 535 T08 weighs the step on what it really takes before it refuses anything",
+      "approved": "the plan of feature 535, D4, on the GM's words in returned",
       "logged": [
         "builder-checks:suites"
       ],
-      "state": "out"
+      "until": "for good",
+      "faults": {
+        "what": "a promotion red only for suites whose own files, guard's script or guard's own module it changed, so a repair the step could spare",
+        "count": 4,
+        "days": 1.05,
+        "when": "without",
+        "min_each": 15.2,
+        "from": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md"
+      },
+      "runs_day": 13,
+      "returned": "the GM 2026-12-31: \"making it so that our mechanical checks kind of detect when these kinds of things get really long and stop that from happening\"; the GM 2026-12-31, about 6:30 PM ET: \"25 minutes of waiting per day doesn't seem like that much, to be honest. [...] That doesn't seem like a big downside.  Are you **sure** we shouldn't just do the test time measurement in the builders?\"",
+      "should": 0.45,
+      "should_sum": {
+        "1 run of the changed suite, at the median expected time of 95 suites": 0.42,
+        "3 git questions and 1 start of the program (GUESS)": 0.03
+      },
+      "takes": 98,
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-31T191207Z",
+        "on": "2026-12-31",
+        "key": "0913f1f7fdf277c0"
+      }
     },
     {
       "step": "make guard-messages",

@@ -5,8 +5,8 @@
 #                  event log since 2026-12-28. The machine was loaded all that while, so a time may be more than the suite takes alone. It only goes down.
 #   anything else  why it can be no faster, answered against the usual causes: a sleep, a wait that runs out, a program started where a
 #                  value would do, a larger number than the case needs. Its time is raised only with a new reason.
-# A task that brings a suite within its bar takes its line out (F535, plan D5). No check reads this file since S3368 took the builder's run out; it is
-# the record that the check of F535 FR-007 and FR-010 starts from.
+# A task that brings a suite within its bar takes its line out (F535, plan D5). Read by rust/guard/src/suite_tools/suites/judge.rs, which
+# holds a suite listed here to the longer of this time and its bar (`make builder-checks`).
 agent-model-hooks 2.4 standing
 agent-prefix-hooks 2.5 standing
 agent-stall-hooks 2.1 standing

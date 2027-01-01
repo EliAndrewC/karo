@@ -166,3 +166,9 @@
 - **Rejected**: a reading: it measures nothing.
 - **Measurements**: `measurements/2026-12-31/s3422-steps-without-a-row/results.md`.
 - **Reopens**: the day's telling naming one of the ten again.
+
+## The builder's run of a changed guard's suite comes back (2026-12-31, S3407, `row_judged`, `taken_out_stays_out`)
+
+- **Weighed**: a further attempt after S3368, not enough because other: its reader refused the step as one taken out before, which only the GM's words may bring back.
+- **Taken**: the GM gave them; the row holds them, dated. The cost they were told: 24.7 waited minutes a day over 13 runs.
+- **Reopens**: the GM's word, or 535 T08's weighing.

@@ -172,7 +172,7 @@ tools_command_same() {
 tools_own() {
   case $1:${2:-} in
     karo-guard:--only) TOOLS_OWN_IN=("rust/guard/*/guards/${3//-/_}*") ;;
-    karo-guard:messages|karo-guard:deps|karo-guard:trace) TOOLS_OWN_IN=(rust/guard/src) ;;  # the suites' runner asks these over any guard
+    karo-guard:messages|karo-guard:deps|karo-guard:trace|karo-guard:suites) TOOLS_OWN_IN=(rust/guard/src) ;;  # the suites' runner asks these over any guard
     karo-guard:*) TOOLS_OWN_IN=(rust/guard ':(exclude)rust/guard/shared') ;;
     *) if engine_by_bin "$1" "${TOOLS_OWN_TREE:-}"; then TOOLS_OWN_IN=("$ENGINE_FOLDER")  # an engine, asked by a suite alone (`suite_kept`)
       elif kept_by_bin "$1" "${TOOLS_OWN_TREE:-}"; then TOOLS_OWN_IN=("${KEPT_PATHS[0]}")
