@@ -481,3 +481,44 @@ fn a_miss_that_a_later_change_to_the_rule_mended_is_not_checked() {
     let (f, its_own) = look("looks-other", &[other], "N 0");
     assert!(its_own && f["stands"] == "damage");
 }
+
+// Would catch a figure passed without a compile that the library would refuse, or that holds no group.
+// Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn a_figure_passed_uncompiled_compiles_and_holds_a_group() {
+    let uncompiled = [
+        "RUNS ([0-9.]+)",
+        "(?s).*steps-walked ([0-9]+)",
+        r"turns refused \| [0-9.]+ \| ([0-9.]+)",
+        r"saving: \d+ filed, .* \(([0-9.]+)%\)",
+        r"target \| plan-section \|[^|]*\| ([0-9]+)",
+        "([0-9]+)  files git tracks",
+    ];
+    for pattern in uncompiled {
+        assert!(super::plain_around_a_number(pattern), "{pattern}");
+        let built = karo_text::regex::build(pattern).unwrap();
+        assert!(built.captures_len() > 1, "{pattern}");
+    }
+    let compiled = [
+        "N [0-9]",
+        "([0-9]+",
+        "( ([0-9]+)",
+        "a{2,1} ([0-9]+)",
+        r"\q ([0-9]+)",
+        "* ([0-9]+)",
+        "[ ([0-9]+)",
+        "([0-9]+) )",
+        r"\([0-9]+)",
+        "a+ ([0-9]+)",
+        "x ([0-9]+)\\",
+    ];
+    for pattern in compiled {
+        assert!(!super::plain_around_a_number(pattern), "{pattern}");
+    }
+    assert!(
+        super::holds_a_group(r"(\w+) ran")
+            && !super::holds_a_group("(")
+            && !super::holds_a_group("N")
+    );
+}

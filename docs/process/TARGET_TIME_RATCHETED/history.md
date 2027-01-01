@@ -143,3 +143,15 @@
 - **Rejected**: every run of a crate that the task did not change: a needless build of one is what the figure is for.
 - **Measurements**: `measurements/2027-01-01/s3457-trials/results.md`.
 - **Reopens**: a look whose reader finds a trial in one of the two figures that edited a file which stands, or a task's work under Trials.
+
+## The whole-tree citation check compiles no declaration pattern and no pattern for a plain figure (2027-01-01, S3519, `quick_on_the_run`)
+
+- **Weighed**: a further attempt after S3514, not enough because a case was left: it left the compiles of `looks::form` and
+  `measurement::comment`. **The cause**: a pattern compiled to answer what reading its text, or the line, answers.
+- **Taken**: `measurement::declares` reads a declaration by hand (`a_declaration_is_read_as_the_pattern_read_it`). `looks::holds_a_group`
+  passes a figure that is words around one number group, each piece whole by itself, and compiles any other
+  (`a_figure_passed_uncompiled_compiles_and_holds_a_group`), so no pattern that does not compile passes, which is what S3514 refused.
+- **Rejected**: the compiled patterns remembered: S3492 found 382 distinct of 570, and the declaration patterns differ by their item.
+- **Rejected**: the command pattern of `suite::calls` changed: it is compiled once a run, and S3514's reason against a rewrite by hand holds.
+- **Measurements**: `measurements/2027-01-01/s3519-compiles/results.md`.
+- **Reopens**: the later look's ratio to `md-size` above 125, as for S3514.

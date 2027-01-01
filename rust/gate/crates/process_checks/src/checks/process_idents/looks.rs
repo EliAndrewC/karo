@@ -67,6 +67,42 @@ fn over(t: &Value, last: usize) -> bool {
     last >= LOOKS.len() || (by_agent && last >= READ_AT)
 }
 
+// Whether `pattern` is words around one number group, each piece of them whole by itself, so that it compiles and holds a group.
+// A pattern of any other shape is answered false, and is compiled to be asked.
+fn plain_around_a_number(pattern: &str) -> bool {
+    let pattern = pattern.strip_prefix("(?s).*").unwrap_or(pattern);
+    let Some((before, after)) = ["([0-9.]+)", "([0-9]+)"]
+        .iter()
+        .find_map(|group| pattern.split_once(group))
+    else {
+        return false;
+    };
+    [before, after].into_iter().all(|mut rest| {
+        while let Some(c) = rest.chars().next() {
+            let whole = [r"\d+", ".*", "[^|]*", "[0-9.]+"]
+                .iter()
+                .find_map(|piece| rest.strip_prefix(piece))
+                .or_else(|| {
+                    let escaped = rest.strip_prefix('\\')?;
+                    escaped.strip_prefix(|e| r"|.()[]$*+?".contains(e))
+                });
+            let plain = !r"\.^$*+?()[]{}|".contains(c);
+            match whole.or_else(|| plain.then(|| &rest[c.len_utf8()..])) {
+                Some(left) => rest = left,
+                None => return false,
+            }
+        }
+        true
+    })
+}
+
+// Whether `pattern` compiles and holds a group for the number. Most figures are plain words around it, and compiling each of them
+// was a thirteenth of the whole-tree check's work.
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+fn holds_a_group(pattern: &str) -> bool {
+    plain_around_a_number(pattern) || regex::build(pattern).is_ok_and(|r| r.captures_len() > 1)
+}
+
 // What the trigger `t` lacks of its form, in words; none where it is whole. `alone` is whether no trigger of another kind stands beside it.
 #[must_use]
 pub fn form(t: &Value, alone: bool) -> Option<String> {
@@ -104,7 +140,7 @@ pub fn form(t: &Value, alone: bool) -> Option<String> {
     let faults = FIGURES.into_iter().filter_map(|name| {
         let f = &t["figures"][name];
         let read = !words(f, "target").is_empty()
-            && regex::build(words(f, "figure")).is_ok_and(|r| r.captures_len() > 1)
+            && holds_a_group(words(f, "figure"))
             && (f["above"].is_number() != f["below"].is_number());
         if !f["clock"].is_null() && !f["clock"].is_boolean() {
             return Some(format!("figures.{name}: clock true, where it is a clock time, or false"));

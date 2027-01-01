@@ -91,9 +91,32 @@ pub(super) fn check(
     }
 }
 
+// Whether `line` declares `item`: after `const`, `static`, `fn` or `let`, or opening the line, an `export` before it or not, with
+// an assignment after it. Read by hand: a pattern naming the item was compiled for each value.
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+fn declares(line: &str, item: &str) -> bool {
+    let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '_');
+    line.match_indices(item).any(|(at, _)| {
+        let (before, after) = (&line[..at], &line[at + item.len()..]);
+        let spaced = before.ends_with(char::is_whitespace);
+        let before = before.trim();
+        let ends = word(item.chars().next_back()) != word(after.chars().next());
+        let keyword = ["const", "static", "fn", "let"].iter().any(|k| {
+            before
+                .strip_suffix(k)
+                .is_some_and(|rest| !word(rest.chars().next_back()))
+        });
+        let opens = before.is_empty() || (before == "export" && spaced);
+        let after = after.trim_start();
+        let assigns = ["=", ":=", "?=", "+="]
+            .iter()
+            .any(|op| after.starts_with(op));
+        (spaced && keyword && ends) || (opens && assigns)
+    })
+}
+
 // The comment lines above the item `at` names (`<file>:<item>[#<n>]`), its attributes passed over; None where the file or item
-// cannot be read, or the file nowhere says "measured": the comment is asked for that word alone, and the declaration's pattern,
-// compiled for each value, was a tenth of the whole-tree check's work.
+// cannot be read, or the file nowhere says "measured": the comment is asked for that word alone.
 // PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
 fn comment(root: &Path, at: &str) -> Option<String> {
     let (file, item) = at.split_once(':')?;
@@ -104,16 +127,8 @@ fn comment(root: &Path, at: &str) -> Option<String> {
     if !windows.any(|w| w.eq_ignore_ascii_case(word)) {
         return None;
     }
-    let decl = karo_text::regex::build(&format!(
-        r"\b(?:const|static|fn|let)\s+{}\b|^\s*(?:export\s+)?{}\s*[:?+]?=",
-        fancy_regex::escape(item),
-        fancy_regex::escape(item)
-    ))
-    .ok()?;
     let lines: Vec<&str> = text.lines().collect();
-    let found = lines
-        .iter()
-        .position(|l| l.contains(item) && decl.is_match(l).unwrap_or(false))?;
+    let found = lines.iter().position(|l| declares(l, item))?;
     let above = lines[..found]
         .iter()
         .rev()
@@ -139,4 +154,50 @@ fn bullets(text: &str) -> Vec<String> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::declares;
+
+    // Would catch the reading by hand taking or passing over a line the pattern it replaced did not.
+    // Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+    #[test]
+    fn a_declaration_is_read_as_the_pattern_read_it() {
+        let lines = [
+            "const CAP: u32 = 3;",
+            "pub(super) static CAP: u32 = 3;",
+            "fn CAP() {}",
+            "    let CAP = 3;",
+            "let  CAP;",
+            "constCAP = 3",
+            "unconst CAP",
+            "a.const CAP",
+            "const CAPS: u32 = 3;",
+            "const MY_CAP: u32 = 3;",
+            "CAP=3",
+            "  CAP := 3",
+            "CAP ?= 3",
+            "CAP += 3",
+            "CAP: 3",
+            "CAP 3",
+            "export CAP=3",
+            "  export   CAP = 3",
+            "exportCAP=3",
+            "x export CAP=3",
+            "x CAP=3",
+            "CAPS=3",
+            "CAP == 3",
+            "uses CAP here, const CAP",
+            "",
+        ];
+        let pattern = karo_text::regex::build(
+            r"\b(?:const|static|fn|let)\s+CAP\b|^\s*(?:export\s+)?CAP\s*[:?+]?=",
+        )
+        .unwrap();
+        for line in lines {
+            let (got, want) = (declares(line, "CAP"), pattern.is_match(line).unwrap());
+            assert_eq!(got, want, "{line:?}");
+        }
+    }
 }

@@ -210,6 +210,14 @@
       "citation": "# PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/measurement.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/measurement.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
     },
@@ -443,6 +451,8 @@
     "rust/gate/crates/pace/src/pace/usual.rs",
     "rust/gate/crates/pace/src/pace/walk.rs",
     "rust/gate/crates/process_checks/Cargo.toml",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/measurement.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
@@ -609,6 +619,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3514"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3519"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1183,6 +1197,10 @@
       "name": "S3514"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3519"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",
       "name": ".settings/pace.json"
     },
@@ -1257,6 +1275,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3514-one-pass/results.md",
       "name": "S3514"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3519-compiles/results.md",
+      "name": "S3519"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -1914,6 +1936,14 @@
     },
     {
       "file": "rust/gate/crates/process_checks/Cargo.toml",
+      "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
+      "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {

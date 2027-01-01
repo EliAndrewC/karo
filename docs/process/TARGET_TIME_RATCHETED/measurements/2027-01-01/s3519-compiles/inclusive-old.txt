@@ -1,0 +1,5 @@
+13,254,600,321 (100.0%)  PROGRAM TOTALS
+   708,037,084 ( 5.34%)  ???:karo_text::regex::build
+   429,501,144 ( 3.24%)  ???:karo_gate_process_checks::checks::process_idents::looks::form
+   428,027,614 ( 3.23%)  ???:karo_gate_process_checks::checks::process_idents::measurement::check
+   270,240,459 ( 2.04%)  ???:karo_gate_process_checks::checks::process_idents::tested::suite::calls
