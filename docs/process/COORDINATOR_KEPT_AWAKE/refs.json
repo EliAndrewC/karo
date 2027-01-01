@@ -106,6 +106,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.runner_takes_step`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/sweep.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
@@ -1384,6 +1388,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1509"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1634"
     },
     {
@@ -1436,6 +1444,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3512"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3521"
     },
     {
@@ -1461,6 +1473,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "501 T34"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "535 T35"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "537 T27"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
@@ -2696,6 +2716,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3512"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S3521"
     },
     {
@@ -2893,6 +2917,22 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3485-closed-once/results.md",
       "name": "S3485"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3512-report-ticks/results.md",
+      "name": "S3186"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3512-report-ticks/results.md",
+      "name": "S3512"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3512-report-ticks/results.md",
+      "name": "535 T35"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3512-report-ticks/results.md",
+      "name": "537 T27"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3522-handed-on/results.md",
@@ -3901,8 +3941,16 @@
       "rule": "COORDINATOR_KEPT_AWAKE.runner_takes_step"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.runner_takes_step"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs",

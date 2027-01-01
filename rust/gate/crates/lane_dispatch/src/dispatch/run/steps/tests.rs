@@ -217,3 +217,32 @@ fn a_fix_up_its_light_builder_gives_back_is_briefed_again() {
     assert!(line.contains(why), "{line}");
     assert!(line.ends_with("batch lane-9 red"), "{line}");
 }
+
+// Would catch the tick of a task the builder's own hand-in ticked run from the coordinator's tree, where it is refused and wakes the
+// session (S3512); and one skipped that no hand-in ticked: a task it leaves open, another feature's, another tree's or an earlier one.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn a_tick_the_hand_in_made_is_taken_without_running_it() {
+    let (t, common) = repo("s3512-ticked");
+    let message = "x\n\nBuilt here: T3 - y\nCompletes: T1\nLeaves open: T2 -> T9";
+    git(t.path(), &["commit", "-q", "--allow-empty", "-m", message]);
+    let sha = git(t.path(), &["rev-parse", "HEAD"]);
+    for (utc, tree) in [(NOW, "/pool/b1"), ("2026-12-25T11:00:00Z", "/pool/b2")] {
+        let line = json!({"utc": utc, "event": "done", "handed_in": true, "tree": tree, "detail": "537 T1,T2", "also": ["T3"], "commit": sha});
+        karo_gate_task_tree::builder_tree::log_in(&common, &line);
+    }
+    let sh = t.path().join("shell");
+    karo_gate_core::write_executable(&sh, "#!/bin/sh\necho refused; exit 1\n");
+    let env = |k: &str| (k == SHELL).then(|| sh.to_string_lossy().into_owned());
+    let taken = |tree: &str, words: &str| {
+        let d = json!({"task": "537 T1,T2", FIELD: tree, "utc": SENT});
+        let step = format!("make tick {words} NOTE=\"v\"");
+        super::take(&common, &env, NOW, &d, &step).is_ok()
+    };
+    assert!(taken("/pool/b1", "F=537 T=T1"));
+    assert!(taken("/pool/b1", "F=537 T=T1,T3"));
+    assert!(!taken("/pool/b1", "F=537 T=T2"));
+    assert!(!taken("/pool/b1", "F=537 T=T1,T4"));
+    assert!(!taken("/pool/b1", "F=535 T=T1"));
+    assert!(!taken("/pool/b2", "F=537 T=T1"));
+}

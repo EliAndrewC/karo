@@ -14,8 +14,9 @@
 
 use std::path::Path;
 
+use karo_gate_core::record::repo::git_out;
 use karo_lane::lane_log::kept;
-use karo_queue::builder_queue::{light::BACK, repairs};
+use karo_queue::builder_queue::{light::BACK, policy::completes, repairs};
 use karo_queue::handout::idle::stopped::report_name;
 use serde_json::{json, Value};
 
@@ -153,9 +154,58 @@ pub fn take(
 ) -> Result<(), String> {
     match of(words) {
         None => Err("no step the runner takes".to_owned()),
+        // run from the coordinator's tree before the hand-in has landed, it would be refused (S3512)
+        // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
+        Some(Step::Make(hand)) if ticked_by_hand_in(common, d, &hand) => Ok(()),
         Some(Step::Make(hand)) => launch::release(common, env, &hand),
         Some(Step::Rust) => rust(common, now, d),
     }
+}
+
+// Whether `hand` is a `make tick` of tasks the hand-in of dispatch line `d`'s builder has ticked: each `T=` task of its `F=` is
+// one that a hand-in from its tree since it started completes, or builds inside it. A task the hand-in's message leaves open is not.
+fn ticked_by_hand_in(common: &Path, d: &Value, hand: &str) -> bool {
+    let Some(words) = hand.strip_prefix("make tick F=") else {
+        return false;
+    };
+    let mut words = words.split_whitespace();
+    let (feature, tasks) = (
+        words.next(),
+        words.next().and_then(|w| w.strip_prefix("T=")),
+    );
+    let (Some(feature), Some(tasks)) = (feature, tasks) else {
+        return false;
+    };
+    let since = started_at(d);
+    let mut ticked: Vec<(String, String)> = Vec::new();
+    for l in kept::pool_lines(common, &["\"done\""]).iter() {
+        let at = l["utc"].as_str().and_then(karo_os::iso::parse);
+        let own_line = l["event"] == "done"
+            && l["handed_in"] == true
+            && l["tree"] == d[FIELD]
+            && report::of_task(l, d)
+            && at.is_some_and(|t| t >= since);
+        let detail = l["detail"].as_str().and_then(|t| t.split_once(' '));
+        let (true, Some((host, held)), Some(commit)) = (own_line, detail, l["commit"].as_str())
+        else {
+            continue;
+        };
+        let message = git_out(common, &["log", "-1", "--format=%B", commit]);
+        let held: Vec<String> = held.split(',').map(str::to_owned).collect();
+        let mut done = completes::ticked(host, &held, &message);
+        // one that completes none of its own leaves what it built inside to its host's tick
+        if !done.is_empty() {
+            let also = l["also"].as_array().into_iter().flatten();
+            done.extend(also.filter_map(Value::as_str).map(str::to_owned));
+        }
+        ticked.extend(done.iter().map(|t| {
+            let (f, id) = karo_text::names::own(host, t);
+            (f.to_owned(), id.to_owned())
+        }));
+    }
+    tasks
+        .split(',')
+        .all(|t| ticked.iter().any(|(f, id)| f == feature && id == t))
 }
 
 // The tasks of dispatch line `d` made a Rust builder's and its light tree freed, what work it holds kept (`back::given`).

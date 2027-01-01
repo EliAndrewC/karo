@@ -83,3 +83,14 @@
 - **Rejected**: `dated` skipping notes: a task of its own is refused alike.
 - **Measurements**: `measurements/2027-01-01/s3229-no-day/results.md`.
 - **Reopens**: a filing of the runner's refused for want of an answer again.
+
+## A report's tick that its builder's hand-in made counts as taken, and is not run (2027-01-01, S3512, `woken_only_to_act`)
+
+- **Weighed**: a further attempt after S1509, not enough because a plain bug: the runner ran every tick a report named, also one whose box the
+  hand-in had closed in a commit not yet landed. **The cause**: the coordinator's tree lacks that commit and its plan review, so `make tick` refused.
+- **Taken**: the tasks a hand-in closed are read from the pool's `done` line and its commit's message (`ticked_by_hand_in` in `steps.rs`); a
+  task the message leaves open is still ticked by the step.
+- **Rejected**: every tick of a handed-in builder counted as taken: a task left open by `Leaves open:` would lose its tick unsaid.
+- **Rejected**: telling builders not to ask: 537 T27 and 535 T35 asked it on 2027-01-01 with the hand-in's tick already made.
+- **Measurements**: `measurements/2027-01-01/s3512-report-ticks/results.md`.
+- **Reopens**: a wake for a refused tick of a handed-in task, or a task left open that no one ticked.
