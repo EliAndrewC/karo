@@ -424,3 +424,24 @@ fn a_ledger_that_cannot_be_read_is_refused_as_that() {
     assert!(refused(&got, &format!("  {file}: ")) && refused(&got, "UTF-8"));
     assert!(refused(&got, "LEDGER_LINT_OK=") && !refused(&got, "short of a cell"));
 }
+
+// Would catch: a folder of no repository given no git directory, or the settings a hook suite sets read wrongly.
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.commit_told.
+#[test]
+fn a_plain_folder_keeps_its_own_git_directory_and_the_settings_are_read() {
+    let (_dir, at, _tree) = world("ledger-env");
+    let plain = karo_os::tempdir::TempDir::new("ledger-plain");
+    assert_eq!(super::common_of(plain.path()), plain.path().join(".git"));
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_input": {"command": "true"}}),
+    };
+    karo_text::env::unset("KARO_GUARD_TREE");
+    assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
+    karo_text::env::set("KARO_GUARD_TREE", &at);
+    karo_text::env::set("KARO_LEDGER_OWED_WAIT_SECS", "5");
+    let got = decide(&e, &Session::from_input(&e.input));
+    karo_text::env::unset("KARO_GUARD_TREE");
+    karo_text::env::unset("KARO_LEDGER_OWED_WAIT_SECS");
+    assert!(got.is_empty(), "{got:?}");
+}

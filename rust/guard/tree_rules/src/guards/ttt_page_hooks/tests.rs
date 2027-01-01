@@ -140,3 +140,11 @@ fn the_refusal_names_the_text_form_and_the_escape_states_its_reason() {
     };
     assert!(decide(&event, &Session::from_input(&event.input)).is_empty());
 }
+
+// Would catch: a `<<` that opens no here-document swallowing the command after it, which then shows a page unseen.
+// Asserts REPORT_TO_GM_READS_ALONE.no_line_asked_about.
+#[test]
+fn a_here_document_with_no_word_takes_no_lines() {
+    let (bare, bodies) = super::bodies("echo \"<<$x\"\nls");
+    assert!(bodies.is_empty() && bare.contains("ls"), "{bare}");
+}

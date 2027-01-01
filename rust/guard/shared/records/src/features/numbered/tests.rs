@@ -207,3 +207,14 @@ fn a_record_is_no_kind() {
         assert_eq!(kind(path), want, "{path}");
     }
 }
+
+// Would catch: a link or a path that names no feature rewritten as though it did.
+#[test]
+fn a_path_under_specs_that_names_nothing_stands() {
+    for text in [
+        "[it](specs/open/standalone-tasks/123-x)",
+        "see specs/open/standalone-tasks/123-x",
+    ] {
+        assert_eq!(human(text), text);
+    }
+}

@@ -170,6 +170,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -306,6 +310,7 @@
     "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/src/lib.rs",
+    "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/gate.mk",
@@ -415,6 +420,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T08"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T15"
     },
     {
@@ -440,6 +449,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T29"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T31"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -1075,6 +1088,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T08"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T24"
     },
     {
@@ -1088,6 +1105,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T29"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T31"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
@@ -1674,6 +1695,10 @@
     {
       "file": "rust/guard/src/lib.rs",
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "scripts/gates/static-run.sh",

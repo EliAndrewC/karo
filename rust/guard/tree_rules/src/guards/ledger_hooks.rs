@@ -232,8 +232,10 @@ fn owed(root: &Path, ledger: &Path, c: &Ctx) -> String {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
-    let tree =
-        std::env::var("KARO_GUARD_TREE").map_or_else(|_| here.clone(), karo_base::kept_tree::files);
+    // PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+    // read by the reader a test can leave unset, so that the crate's own tests run both ways
+    let tree = karo_text::env::opt("KARO_GUARD_TREE")
+        .map_or_else(|| here.clone(), karo_base::kept_tree::files);
     let projects = Path::new(&std::env::var("HOME").unwrap_or_default()).join(".claude/projects");
     judge(
         event,

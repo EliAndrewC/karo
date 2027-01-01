@@ -31,6 +31,8 @@ fn a_text_is_given_with_the_projects_names_in_it() {
 fn a_name_not_given_fits_nothing() {
     let given = filled(&names(), "{folders.cakes}/a.rs", str::to_owned);
     assert_eq!(given, "no-name-given/folders.cakes/a.rs");
+    let file = filled(&names(), "{files.absent}", str::to_owned);
+    assert_eq!(file, "no-name-given/files.absent");
 }
 
 // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.

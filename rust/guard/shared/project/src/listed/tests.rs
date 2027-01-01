@@ -109,3 +109,17 @@ fn a_line_an_older_list_lacks_is_its_checkouts_or_an_error() {
     put(&shop, &file("checks"), "weigh = \"weigh\"\n");
     assert_eq!(from("weigh"), Ok(Some(shop.clone())));
 }
+
+// Catches a program that failed told without its list, its command or why.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_program_that_failed_is_told_with_its_list() {
+    let lint = Listed {
+        name: "lint".to_owned(),
+        command: "ruff check".to_owned(),
+        list: "/shop/list.toml".into(),
+        top: "/shop".into(),
+    };
+    let said = "the project's `lint` (`ruff check`, in /shop/list.toml) failed: no such file";
+    assert_eq!(lint.failed("no such file"), said);
+}

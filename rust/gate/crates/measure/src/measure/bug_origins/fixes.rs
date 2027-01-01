@@ -381,3 +381,41 @@ fn finished_tasks(
     }
     out.into_values().collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use karo_gate_core::ci::fixtures::{git, put, repo};
+
+    // Would catch: a ticked line before any commit counted, or a line taken out and put back read as a tick.
+    // Asserts NEW_TASKS_COUNTED_BY_KIND.origins_backfilled.
+    #[test]
+    fn a_box_of_no_commit_is_passed_over_and_one_taken_out_is_no_tick() {
+        let log = format!(
+            "+- [x] S1 early\n{MARK}abc\n-- [x] S2 moved\n+- [x] S2 moved\n+- [x] S3 new\n"
+        );
+        let got = ticked(&log);
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].1.keys().collect::<Vec<_>>(), ["S3"]);
+    }
+
+    // Would catch: a task finished twice in a window counted twice.
+    // Asserts NEW_TASKS_COUNTED_BY_KIND.origins_backfilled.
+    #[test]
+    fn a_task_ticked_twice_is_one_task() {
+        let dir = repo("fixes-twice");
+        let file = "specs/closed/standalone-tasks/S1.md";
+        let text = "---\nid: S1\ntitle: one\ntype: Lane\n---\n";
+        for step in 0..3 {
+            if step == 1 {
+                std::fs::remove_file(dir.join(file)).unwrap();
+            } else {
+                put(&dir, file, text);
+            }
+            git(&dir, &["add", "-A"]);
+            git(&dir, &["commit", "-qm", "S1: a step"]);
+        }
+        let done = finished_tasks(&dir, "HEAD", &HashMap::new(), &History::default());
+        assert_eq!(done.len(), 1, "{done:?}");
+    }
+}

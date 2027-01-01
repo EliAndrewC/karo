@@ -72,6 +72,8 @@
     "rust/gate/crates/core/src/origin.rs",
     "rust/gate/crates/core/src/regresses.rs",
     "rust/gate/crates/measure/src/measure/bug_origins.rs",
+    "rust/gate/crates/measure/src/measure/bug_origins/fixes.rs",
+    "rust/gate/crates/measure/src/measure/bug_origins/reviews.rs",
     "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
     "rust/gate/crates/measure/src/measure/task_origins.rs",
     "rust/gate/crates/measure/src/measure/task_origins/read.rs",
@@ -193,6 +195,14 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/bug_origins.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins/fixes.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins/reviews.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
     },
     {

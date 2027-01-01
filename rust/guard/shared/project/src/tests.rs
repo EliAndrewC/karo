@@ -218,3 +218,15 @@ fn only_another_checkout_that_names_otherwise_is_another_s() {
     project(&dir.path().join("own"), "[folders]\ndata = \"moved\"\n");
     assert!(!own.are_another_s(&dir.path().join("own")));
 }
+
+// Would catch: a value made once for the shop and once for the project mixed up, a warning lost, or a tree that is not there taken for
+// another's.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_kept_value_is_made_once_and_warnings_are_said_by_line() {
+    let kept = crate::Kept::new(|| 7);
+    assert_eq!((*kept, *kept), (7, 7));
+    assert_eq!(crate::lines_of(&["a".to_owned(), "b".to_owned()]), "a\nb\n");
+    let dir = TempDir::new("project-gone");
+    assert!(!Names::at(dir.path()).are_another_s(&dir.path().join("gone")));
+}

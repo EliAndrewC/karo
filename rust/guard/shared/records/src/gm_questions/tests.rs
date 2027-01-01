@@ -217,3 +217,19 @@ fn a_question_is_due_by_its_level_the_day_and_his_return() {
     assert!(!at(Urgent, -5.0, Some(0.1), 3.5, not));
     assert!(!at(Urgent, -5.0, Some(0.1), 0.2, his));
 }
+
+// Would catch: a list that cannot be locked written all the same, or a tree of no layout asked for a coordinator.
+// Asserts GM_REVIEW_AFTER_LANDING.one_list_outside_git.
+#[test]
+fn a_lock_that_cannot_be_made_is_said_and_a_plain_tree_brings_its_own_rows() {
+    let (d, common) = world("gm-lock");
+    sync(d.path()).unwrap();
+    // the coordinator's tree, named by the pool's registry, is the one read from then on
+    let pool = r#"{"trees": [{"tree": "/nowhere", "tasks": ["coordinator"]}]}"#;
+    std::fs::write(common.join("builder-pool.json"), pool).unwrap();
+    sync(d.path()).unwrap();
+    std::fs::remove_file(common.join(format!("{FILE}.lock"))).unwrap();
+    std::fs::create_dir_all(common.join(format!("{FILE}.lock"))).unwrap();
+    let why = sync(d.path()).unwrap_err();
+    assert!(why.contains(FILE), "{why}");
+}

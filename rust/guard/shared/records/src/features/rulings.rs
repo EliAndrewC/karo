@@ -340,10 +340,11 @@ pub fn append(d: &Path, row: &Value, line: &str) -> Result<PathBuf, String> {
     let said = |why: String| format!("{}: {why}", to.display());
     let io = |e: std::io::Error| said(e.to_string());
     let lock = match karo_text::layout::common_dir(d) {
-        Some(common) => karo_os::tool::flock_within(&common.join("karo-rulings.lock"), WAIT)
-            .map_err(io)?
-            .map(Some)
-            .ok_or_else(|| said(format!("the rulings' lock was held for {WAIT} s")))?,
+        Some(common) => {
+            let got = karo_os::tool::flock_within(&common.join("karo-rulings.lock"), WAIT);
+            let got = got.map_err(io)?;
+            Some(super::review_record::locked(got, "the rulings' lock", WAIT).map_err(said)?)
+        }
         None => None,
     };
     let done = written(d, &to, line).map_err(io);

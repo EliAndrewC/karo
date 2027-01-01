@@ -589,3 +589,20 @@ fn a_broken_list_of_projects_is_told() {
     let got = run("ls", &c, &m, "sid");
     assert!(matches!(&got[..], [Answer::Notice(n)] if n.contains("projects.toml")));
 }
+
+// Catches a command that cannot reach the main checkout by its folder judged by that name too.
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+#[test]
+fn a_name_the_command_does_not_hold_is_not_judged() {
+    let (m, _c) = tree("two-names");
+    let at = m.display();
+    std::fs::create_dir_all(m.join(".settings/project")).unwrap();
+    let list = format!("shared = \"/laptop-elsewhere\"\nfactory = \"karo\"\nother = \"\"\n\n[projects.karo]\npath = \"{at}\"\nfolder = \"karo\"\n");
+    std::fs::write(m.join(".settings/project/projects.toml"), list).unwrap();
+    karo_text::env::set("KARO_GUARD_TREE", &*m);
+    let names = karo_hooks::worked::Worked::here().names(&at.to_string());
+    let got = run("ls", &m, &m, "sid");
+    karo_text::env::unset("KARO_GUARD_TREE");
+    assert_eq!(names, [at.to_string(), "/laptop-elsewhere/karo".to_owned()]);
+    assert!(got.is_empty(), "{got:?}");
+}

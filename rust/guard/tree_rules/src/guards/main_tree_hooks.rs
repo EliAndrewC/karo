@@ -130,16 +130,15 @@ pub(crate) fn judge(
     // PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused
     // by each name the command can reach it by; what one name moved is judged by the next as moved
     for name in &names {
-        if *name != main && !mentions(&input, name) {
-            continue;
-        }
-        let mut v = tree_judge(&input, name, clone, home);
-        if v.verdict == "refuse" || linked(&mut v, &names, &worked) {
-            return refused(&v, name);
-        }
-        if v.verdict == "rewrite" {
-            input["tool_input"]["command"] = json!(v.command);
-            moved = Some((v, name));
+        if *name == main || mentions(&input, name) {
+            let mut v = tree_judge(&input, name, clone, home);
+            if v.verdict == "refuse" || linked(&mut v, &names, &worked) {
+                return refused(&v, name);
+            }
+            if v.verdict == "rewrite" {
+                input["tool_input"]["command"] = json!(v.command);
+                moved = Some((v, name));
+            }
         }
     }
     let mut out = Vec::new();

@@ -48,3 +48,10 @@ fn the_tools_own_project_builds_where_its_launchers_do() {
         assert!(held, "{launcher}");
     }
 }
+
+// Catches this project's builds looked for outside the home it is asked of.
+// Asserts DISK_SWEPT_BY_AGE.only_under_root.
+#[test]
+fn this_project_s_builds_are_under_the_home() {
+    assert_eq!(named(Path::new("/h")), Some(Path::new("/h").join(TOOLS)));
+}

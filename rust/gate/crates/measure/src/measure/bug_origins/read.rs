@@ -60,6 +60,12 @@ pub fn small(root: &Path, model: &str, prompt: &str) -> Option<String> {
     short_reads::ask(root, &by, SYSTEM, prompt)
 }
 
+// [`small`] by the model set for the clone holding `root`: the reader `make bug-origins` asks.
+pub fn live(root: &Path) -> impl Fn(&str) -> Option<String> + '_ {
+    let model = model(root);
+    move |prompt| small(root, &model, prompt)
+}
+
 // The letter of the commit at `place`.
 fn letter(place: usize) -> char {
     ('A'..='Z').nth(place).unwrap_or('Z')

@@ -865,3 +865,134 @@ fn no_made_commit_has_the_empty_tree_s_id() {
     let empty = super::read::tree_id(&super::state::Tree::new());
     assert_ne!(super::write::made_id(0), empty);
 }
+
+// Would catch: a question in a shape it answers only in part given a wrong answer, where git has one of its own.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+fn the_rarer_forms_are_answered_as_git_answers_them() {
+    let held = top("rarer");
+    let at = held.as_str();
+    let ask = |words: &str| run(at, &words.split(' ').collect::<Vec<_>>());
+    let put = |name: &str, text: &str| std::fs::write(Path::new(at).join(name), text).unwrap();
+    ask("init -q -b main");
+    put("f.md", "1\n");
+    ask("add -A");
+    ask("commit -qm one");
+    let one = ask("rev-parse HEAD").out;
+    put("msg", "two by file\n");
+    let two = ask(&format!("commit-tree HEAD^{{tree}} -p {one} -F msg")).out;
+    assert_eq!(ask(&format!("log -1 --format=%s {two}")).out, "two by file");
+    assert!(ask(&format!("update-ref refs/heads/main {two} {one}")).ok());
+    assert!(!ask(&format!("update-ref refs/heads/main {one} {one}")).ok());
+    assert_eq!(ask("for-each-ref --points-at no-such-rev").code, 129);
+    assert!(!ask(&format!("diff {one} {two}")).out.contains("fatal"));
+    assert_eq!(ask("rev-list --topo-order HEAD -- f.md").out, one);
+    let alone = ask("commit-tree HEAD^{tree} -m alone").out;
+    assert_eq!(ask(&format!("merge-base --octopus {one} {alone}")).code, 1);
+    ask(&format!("checkout -q {one}"));
+    assert!(ask("worktree list").out.contains("(detached HEAD)"));
+    let sides = [Some("b\n"), None];
+    for base in sides {
+        for ours in sides {
+            let name = format!("s{}{}.md", base.is_some(), ours.is_some());
+            stage(Path::new(at), &name, [base, ours, None]);
+        }
+    }
+    stage(Path::new(at), "ours.md", [None, None, Some("t\n")]);
+    stage(Path::new(at), "du.md", [Some("b\n"), None, Some("t\n")]);
+    let status = ask("status --porcelain").out;
+    for row in [
+        "UD strue",
+        "DD struefalse.md",
+        "AU sfalsetrue.md",
+        "UA ours.md",
+        "DU du.md",
+    ] {
+        assert!(status.contains(row), "{row}: {status}");
+    }
+}
+
+// Would catch: the table another crate reaches these answers by left dating nothing or sharing nothing, or a linked tree that misses
+// a file its checkout has just written.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
+#[test]
+fn the_seam_s_table_dates_and_shares_and_a_linked_tree_sees_new_files() {
+    let held = top("seam");
+    let at = held.as_str();
+    run(at, &["init", "-q", "-b", "main"]);
+    let mut made = 0;
+    (super::HELD.dated)(Some(5_000), &mut || {
+        run(at, &["commit", "-q", "--allow-empty", "-m", "x"]);
+        made += 1;
+    });
+    assert_eq!(
+        (made, run(at, &["show", "-s", "--format=%ct", "HEAD"]).out),
+        (1, "5000".to_owned())
+    );
+    (super::HELD.sharing)()();
+    run(at, &["worktree", "add", "-q", "--detach", "w"]);
+    let tree = format!("{at}/w");
+    assert!(run(&tree, &["rev-parse", "HEAD"]).ok());
+    std::fs::write(Path::new(at).join("new.md"), "new\n").unwrap();
+    let id = run(at, &["hash-object", "-w", "new.md"]).out;
+    run(at, &["add", "-A"]);
+    run(at, &["commit", "-qm", "new"]);
+    assert_eq!(run(&tree, &["cat-file", "-p", &id]).out, "new");
+    assert!(!run(&tree, &["cat-file", "-p", &"0".repeat(40)]).ok());
+    let written = run(at, &["write-tree"]).out;
+    assert!(run(&tree, &["ls-tree", "--name-only", &written])
+        .out
+        .contains("new.md"));
+    // a text that only a commit holds, found among others and one that two files share
+    let files = [
+        ("one.md", "same\n"),
+        ("two.md", "same\n"),
+        ("zed.md", "only committed\n"),
+    ];
+    for (name, text) in files {
+        std::fs::write(Path::new(at).join(name), text).unwrap();
+    }
+    run(at, &["add", "-A"]);
+    run(at, &["commit", "-qm", "three"]);
+    let zed = run(at, &["rev-parse", "HEAD:zed.md"]).out;
+    for (name, _) in files {
+        std::fs::remove_file(Path::new(at).join(name)).unwrap();
+    }
+    run(at, &["add", "-A"]);
+    run(at, &["commit", "-qm", "gone"]);
+    let row = format!("100644 {zed}\tback.md\0");
+    let set = given(Path::new(at), &["update-index", "-z", "--index-info"], &row);
+    assert!(set.is_some());
+    assert_eq!(run(at, &["show", ":back.md"]).out, "only committed");
+}
+
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+#[should_panic(expected = "-X")]
+fn a_side_it_does_not_know_stops_the_test() {
+    super::pick::favoring(&["ours"]);
+}
+
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+#[should_panic(expected = "three merge bases")]
+fn a_merge_over_three_bases_stops_the_test() {
+    let held = top("three-bases");
+    let at = held.as_str();
+    let ask = |words: &str| run(at, &words.split(' ').collect::<Vec<_>>());
+    ask("init -q -b main");
+    ask("commit -q --allow-empty -m base");
+    for name in ["a", "b", "c"] {
+        ask(&format!("checkout -q -b {name} main"));
+        std::fs::write(Path::new(at).join(name), name).unwrap();
+        ask("add -A");
+        ask(&format!("commit -qm {name}"));
+    }
+    for (side, first, others) in [("x", "a", ["b", "c"]), ("y", "b", ["a", "c"])] {
+        ask(&format!("checkout -q -b {side} {first}"));
+        for other in others {
+            ask(&format!("merge -q --no-edit {other}"));
+        }
+    }
+    ask("merge -q --no-edit x");
+}

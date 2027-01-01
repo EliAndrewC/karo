@@ -100,8 +100,10 @@ fn a_branch_is_listed_once_a_reading() {
         None
     })));
     let again = (count(), started.get());
+    // the counter itself counts: a question put to it is one
+    let _ = karo_os::spawn::given(&std::process::Command::new("true"), "");
     karo_os::spawn::answering(before);
-    assert_eq!(again, (1, 0));
+    assert_eq!((again, started.get()), ((1, 0), 1));
     put(&d, "specs/open/features/002-b/spec.md", OPEN_SPEC);
     assert!(git(&["add", "-A"]).ok());
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
@@ -710,4 +712,17 @@ fn a_standalone_task_that_moved_is_found_where_it_is_now() {
     // out of the standalone tasks and back among them
     assert_eq!(path("S6"), "specs/open/standalone-tasks/S9.md");
     assert_eq!(path("S9"), "specs/open/standalone-tasks/S9.md");
+}
+
+// Would catch: a kept path that stands where it says sent to another place.
+// Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
+#[test]
+fn a_kept_path_that_stands_is_itself() {
+    let t = TempDir::new("lookup-kept");
+    put(t.path(), "specs/open/features/001-a/spec.md", OPEN_SPEC);
+    let kept = "specs/open/features/001-a";
+    assert_eq!(dir_at(t.path(), kept), t.path().join(kept));
+    assert_eq!(word("abc.x"), None);
+    let nul = super::at::entries_at(t.path(), "main", "a\0b");
+    assert!(nul.unwrap_err().starts_with("git cannot list main: "));
 }

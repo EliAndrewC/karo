@@ -242,10 +242,10 @@ fn call(tree: &Path, cwd: &Path, cmd: &str, file: &str) -> Vec<Answer> {
         judge(e, &Session::from_input(&e.input), &tree, "/h")
     };
     for a in ask(&e) {
-        let Answer::OnPass(w) = a else {
-            panic!("{a:?}")
-        };
-        (w.apply)(&w.with);
+        assert!(matches!(a, Answer::OnPass(_)), "{a:?}");
+        if let Answer::OnPass(w) = a {
+            (w.apply)(&w.with);
+        }
     }
     let at = tree.join(file);
     std::fs::write(&at, "new\n").unwrap();

@@ -103,3 +103,31 @@ fn feature_in(path: &str) -> &str {
     let after = path.rsplit_once("features/").map_or("", |(_, p)| p);
     number(after.split('/').next().unwrap_or_default())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use karo_gate_core::ci::fixtures::{git, put, repo};
+
+    // Would catch: a verdict of the common record or of a landed one not counted as a review of its task.
+    // Asserts NEW_TASKS_COUNTED_BY_KIND.origins_backfilled.
+    #[test]
+    fn a_verdict_in_either_record_is_a_review() {
+        let dir = repo("reviews-read");
+        let record = "{\"tasks\": {\"T01\": {\"verdict\": \"CLEAR\"}, \"T02\": {}}}";
+        put(&dir, &format!(".git/{DIR}/529-x.json"), record);
+        put(&dir, &format!(".git/{DIR}/note.txt"), "no record");
+        put(
+            &dir,
+            "specs/closed/features/530-y/archive/plan-review/001.json",
+            record,
+        );
+        git(&dir, &["add", "-A"]);
+        git(&dir, &["commit", "-qm", "a"]);
+        let got = Reviews::read(&dir, &dir.join(".git"), "HEAD");
+        for name in ["529 T01", "530 T01"] {
+            assert_eq!(got.of(Some(name)), "reviewed", "{name}");
+        }
+        assert_eq!(got.of(Some("529 T02")), "none on record");
+    }
+}

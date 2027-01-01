@@ -75,7 +75,7 @@ impl Names {
     #[must_use]
     pub fn at(root: &Path) -> Self {
         let (names, said) = found(&[root.to_path_buf()]);
-        said.iter().for_each(|line| eprintln!("{line}"));
+        eprint!("{}", lines_of(&said));
         names
     }
 
@@ -247,6 +247,11 @@ impl<T> std::ops::Deref for Kept<T> {
     }
 }
 
+// `said`, a line each.
+fn lines_of(said: &[String]) -> String {
+    said.iter().map(|line| format!("{line}\n")).collect()
+}
+
 // The names of the project this process works in, read once.
 pub fn here() -> &'static Names {
     if testkit::open() {
@@ -256,7 +261,7 @@ pub fn here() -> &'static Names {
     HERE.get_or_init(|| {
         let told = ["CLAUDE_PROJECT_DIR", "KARO_GATE_TREE"].map(std::env::var_os);
         let (names, said) = found(&places(std::env::current_dir().ok(), told));
-        said.iter().for_each(|line| eprintln!("{line}"));
+        eprint!("{}", lines_of(&said));
         names
     })
 }

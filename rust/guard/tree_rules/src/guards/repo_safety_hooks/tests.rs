@@ -239,3 +239,17 @@ fn a_quoted_git_is_read_as_git() {
         assert_eq!(v(cmd), None, "{cmd}");
     }
 }
+
+// Would catch: a push that names no remote refused without saying that every remote is judged.
+// Asserts HOST_REPO_NO_GIT_WRITES.git_write_refused.
+#[test]
+fn a_push_naming_no_remote_is_told_so() {
+    karo_os::log::quiet();
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Bash", "tool_input": {"command": "git -C /host-l7r-repo push"}}),
+    };
+    let got = decide(&e, &Session::from_input(&e.input));
+    let held = matches!(&got[..], [Answer::Refuse(t)] if t.contains("naming no remote"));
+    assert!(held, "{got:?}");
+}

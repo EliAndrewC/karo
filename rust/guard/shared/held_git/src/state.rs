@@ -412,11 +412,11 @@ impl Repo {
                 self.restore_staged(from, rev, &w.paths)
             }
             "reset" => self.reset(w),
-            "restore" => {
+            // `restore`, the last that `known` lets come here
+            _ => {
                 let named = [&w.free[..], &w.paths].concat();
                 self.restore_staged(from, "HEAD", &named)
             }
-            _ => panic!("the test's git in memory does not know `git {words:?}`"),
         }
     }
 

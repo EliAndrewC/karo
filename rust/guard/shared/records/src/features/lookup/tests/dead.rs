@@ -67,3 +67,17 @@ fn a_task_on_staging_alone_is_not_nowhere() {
     assert!(!nowhere(&d, "S5"));
     assert!(dead_waits(&d).is_empty());
 }
+
+// Would catch: a wait on a feature nothing holds, or a task of one, taken as found, or a faulty file read for its waits.
+// Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
+#[test]
+fn a_word_of_a_feature_nothing_holds_is_nowhere() {
+    let t = repo(
+        "dead-nowhere",
+        &[("specs/open/features/001-a/spec.md", "# A\n")],
+    );
+    for word in ["F999", "F999.T01"] {
+        assert!(nowhere(&t, word), "{word}");
+    }
+    assert!(crate::features::lookup::waited_on("no header").is_empty());
+}

@@ -194,3 +194,22 @@ fn every_listed_path_and_the_shared_folder_are_places() {
     assert_eq!(places.len(), projects.all().len() + 1);
     assert!(projects.all().iter().all(|p| places.contains(&p.path)));
 }
+
+// Catches a place in no project compared by its spelling, and a folder or a list that cannot be written passed over in silence.
+// Asserts NO_MACHINE_PATH_IN_CODE.no_machine_constant.
+#[test]
+fn places_outside_are_compared_and_a_failed_write_is_told() {
+    let (_dir, top) = world("projects-unwritten");
+    assert_eq!(resolve(Path::new("")), PathBuf::from(""));
+    let projects = Projects::of_tree(&top).unwrap();
+    assert!(projects.same(Path::new("/nowhere/a"), Path::new("/nowhere/./a")));
+    let shop = top.join("shop");
+    let refused = || add(&top, ["shop", shop.to_str().unwrap(), "shop"], &["true"]).unwrap_err();
+    let folder = top.join("shared/shop");
+    std::fs::write(&folder, "").unwrap();
+    assert!(refused().contains("shared/shop: "));
+    std::fs::remove_file(&folder).unwrap();
+    let read_only = std::os::unix::fs::PermissionsExt::from_mode(0o400);
+    std::fs::set_permissions(list(&top), read_only).unwrap();
+    assert!(refused().contains("projects.toml: "));
+}

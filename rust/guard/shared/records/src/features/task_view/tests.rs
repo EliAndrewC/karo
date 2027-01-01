@@ -479,3 +479,61 @@ fn a_standalone_task_s_own_lines_are_read_from_its_file_alone() {
     assert_eq!(open_own_at(&read, &ids(&["S1", "T1"])), None);
     assert_eq!(karo_os::held::makes().get("task files"), None);
 }
+
+// Would catch: a reader of a feature's open tasks that misses its files, in the tree or at a revision, or a text added to another file.
+// Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
+#[test]
+fn a_feature_s_open_tasks_are_its_lines_and_its_files() {
+    let home = "specs/open/features/498-x";
+    let t = tree(home);
+    let d = t.path().join(home);
+    assert!(adds_to("tasks.md") && adds_to("plan.md") && !adds_to("spec.md"));
+    assert_eq!(added("spec.md", "kept".to_owned(), &of_dir(&d)), "kept");
+    assert!(added("plan.md", "# Plan\n".to_owned(), &of_dir(&d)).contains("Why it is."));
+    let open = open_tasks(&d);
+    let held = open.contains("the parser") && open.contains("bare");
+    assert!(held, "{open}");
+    assert!(own_text(&d, "T06").contains("title: the parser"));
+    assert_eq!(own_text(&d, "T01"), "");
+    let root = t.path().to_string_lossy().into_owned();
+    for words in [
+        &["init", "-q"][..],
+        &["add", "-A"],
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-qm",
+            "a",
+        ],
+    ] {
+        assert!(karo_os::testkit::git::run(&root, words).ok(), "{words:?}");
+    }
+    let read = |_: &str| Some(String::new());
+    let at = open_tasks_at(&read, t.path(), "HEAD", &format!("{home}/"));
+    assert!(at.contains("the parser"), "{at}");
+    assert!(of_revision(t.path(), "HEAD", &[]).is_empty());
+    hold_own(&d, &["T06"]);
+}
+
+// Would catch: a task refused in a directory that owes no type, or a directory that cannot be made passing as a task reopened.
+// Asserts TASK_IS_ITS_OWN_FILE.malformed_reported.
+#[test]
+fn a_task_of_no_owed_type_is_opened_and_a_blocked_folder_is_said() {
+    let t = TempDir::new("task-view-untyped");
+    let d = t.path().join("498-x");
+    let path = open_new(&d, "T01", "a title", "").unwrap();
+    assert!(!std::fs::read_to_string(&path).unwrap().contains("type:"));
+    let file = of_dir(&d).remove(0);
+    assert!(reopen_withdrawn(&path, &file)
+        .unwrap_err()
+        .starts_with(&path.display().to_string()));
+    let mut mode = std::fs::metadata(&path).unwrap().permissions();
+    mode.set_readonly(true);
+    std::fs::set_permissions(&path, mode).unwrap();
+    assert!(set_field(&path, "bugfix", "yes")
+        .unwrap_err()
+        .contains("F498.T01.md"));
+}

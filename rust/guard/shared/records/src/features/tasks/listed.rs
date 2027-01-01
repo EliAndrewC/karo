@@ -303,11 +303,20 @@ pub(super) fn read(
     rev: &str,
     rels: &[impl AsRef<str>],
 ) -> Option<HashMap<String, Option<String>>> {
+    read_named(
+        dir,
+        rev,
+        &rels.iter().map(AsRef::as_ref).collect::<Vec<_>>(),
+    )
+}
+
+// [`read`], in one body for every type its names come in.
+fn read_named(dir: &Path, rev: &str, rels: &[&str]) -> Option<HashMap<String, Option<String>>> {
     let files = files(dir, rev, rels.len())?;
     let mut texts: HashMap<&str, Arc<str>> = HashMap::new();
     let mut asked: Vec<&str> = Vec::new();
     kept(|k| {
-        for id in rels.iter().filter_map(|r| files.get(r.as_ref())) {
+        for id in rels.iter().filter_map(|r| files.get(*r)) {
             match k.texts.get(id) {
                 Some(t) => _ = texts.insert(id, Arc::clone(t)),
                 None => asked.push(id),
@@ -330,7 +339,7 @@ pub(super) fn read(
         });
     }
     let text = |r: &str| texts.get(files.get(r)?.as_str()).map(|t| t.to_string());
-    let read = rels.iter().map(AsRef::as_ref);
+    let read = rels.iter().copied();
     Some(read.map(|r| (r.to_owned(), text(r))).collect())
 }
 

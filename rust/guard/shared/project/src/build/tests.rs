@@ -29,10 +29,14 @@ fn put(top: &Path, rel: &str, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
+fn every(_: &str) -> bool {
+    true
+}
+
 // Why the files `paths`, each written first, may not pass where every package is tested, "" where they may.
 fn why(top: &Path, paths: &[&str]) -> String {
     paths.iter().for_each(|p| put(top, p, "x\n"));
-    refused(top, paths.iter().copied(), |_| true).unwrap_or_default()
+    refused(top, paths.iter().copied(), every).unwrap_or_default()
 }
 
 // Catches a line of the file read as another kind, or a folder of `other` passed over for an ending of `code`.
@@ -136,7 +140,7 @@ fn a_kind_that_no_setting_knows_is_refused_and_a_known_one_passes() {
     let many = ["a.jl", "b.jl", "c.jl", "d.jl", "e.jl", "f.jl", "g.jl"];
     assert!(why(top, &many).contains("e.jl (+2 more)"));
     // one that the change took away
-    assert_eq!(refused(top, ["gone.jl"].into_iter(), |_| true), None);
+    assert_eq!(refused(top, ["gone.jl"].into_iter(), every), None);
     // code of a known kind that no package the tools test holds
     let loose = refused(top, ["shop/till.py", "README.md"].into_iter(), |_| false).unwrap();
     assert!(loose.starts_with("shop/till.py is code"), "{loose}");
@@ -296,4 +300,15 @@ fn a_step_is_the_rust_runner_s_where_the_project_says_so_or_has_it_run_the_tests
     );
     let rust = Build::read(&rust, top).unwrap();
     assert!(rust.by_runner("test") && rust.by_runner("compile"));
+}
+
+// Catches a file that every package hangs on passed over as settling no build, and this process's own project read as one that says nothing.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_shared_file_settles_the_build_and_this_project_says_its_own() {
+    let text = SNAKE.replace("[package]", "[package]\nshared = [\"uv.lock\"]");
+    let build = Build::read(&text, Path::new("/shop")).unwrap();
+    assert!(build.settles_build("uv.lock") && build.settles_build("a/pyproject.toml"));
+    assert!(!build.settles_build("a/x.py"));
+    assert!(!here().package.marker.is_empty());
 }

@@ -3680,6 +3680,10 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
     },
     {

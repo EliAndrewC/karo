@@ -89,7 +89,9 @@ pub fn tree(root: &Path) -> BTreeMap<String, String> {
     if !paths.is_empty() {
         // a path with no blob, a deleted one, is "?" alone: the edits of the others are still seen (S1821)
         let asks: Vec<&str> = paths.iter().map(String::as_str).collect();
-        let ids = blobs::kept(root, &asks).unwrap_or_else(|_| vec![None; asks.len()]);
+        // where no blob can be kept, each path is "?" alone
+        let mut ids = blobs::kept(root, &asks).unwrap_or_default();
+        ids.resize(asks.len(), None);
         let ids = ids
             .into_iter()
             .map(|id| id.unwrap_or_else(|| "?".to_owned()));

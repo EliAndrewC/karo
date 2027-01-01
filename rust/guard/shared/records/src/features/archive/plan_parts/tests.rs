@@ -457,11 +457,14 @@ fn a_decisions_part_named_by_hand_is_read_in_after_the_paragraph_naming_it() {
 #[test]
 fn a_hand_named_part_stands_beside_the_list_and_a_roll_over_numbers_past_it() {
     let read_of = |head: String| {
-        move |rel: &str| match rel {
-            PLAN => Some(head.clone()),
-            "plan/decisions-01-d1.md" => Some("## D1\n".to_owned()),
-            "plan/decisions-02-d2.md" => Some("<!-- Part 2 -->\n\n## D2\n\n".to_owned()),
-            _ => None,
+        move |rel: &str| {
+            let files = [
+                (PLAN, head.as_str()),
+                ("plan/decisions-01-d1.md", "## D1\n"),
+                ("plan/decisions-02-d2.md", "<!-- Part 2 -->\n\n## D2\n\n"),
+            ];
+            let found = files.iter().find(|(name, _)| *name == rel);
+            found.map(|(_, text)| (*text).to_owned())
         }
     };
     let beside = format!(

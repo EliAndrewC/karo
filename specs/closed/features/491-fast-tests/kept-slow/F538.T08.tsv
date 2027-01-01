@@ -1,0 +1,7 @@
+# 538 T08: this task's tests kept at 10 ms or more. Milliseconds: libtest's own by make builder-checks, one run, 2027-01-01, load 3.8 to 6.7
+test	crate	status	ms	why
+features::tasks::listed::tests::many_names_are_read_as_git_reads_them_and_a_moved_branch_is_seen	rust/guard/shared/records	kept	18	the reading of many names at a commit, and again once its branch has moved, is what is tested
+measure::bug_origins::tests::two_writers_are_ordered_and_the_one_not_named_is_turned_down	rust/gate/crates/measure	kept	38	which of two commits wrote a mend's lines is read from a history of four commits and two promotions
+measure::bug_origins::fixes::tests::a_task_ticked_twice_is_one_task	rust/gate/crates/measure	kept	18	a task file made, taken out and made again needs three commits
+measure::bug_origins::reviews::tests::a_verdict_in_either_record_is_a_review	rust/gate/crates/measure	kept	14	one of the two records is read from a commit
+measure::bug_origins::tests::each_mend_since_the_day_names_the_commit_that_wrote_the_bug_and_is_read_once	rust/gate/crates/measure	kept	75	stood before this task, which changed only the reader it is given

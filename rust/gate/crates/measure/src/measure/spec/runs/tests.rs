@@ -242,6 +242,25 @@ mod e2e {
         let mut out = String::new();
         assert_eq!(triage_price(&root, &mut out), Ok(0));
         assert_eq!(out, "{}\n");
+        // a commit of the window that changed the claims index is read by the process kept open
+        let claims = karo_project::text("{files.claims-index}");
+        for (day, index) in [("2026-10-05", "{}"), ("2026-10-06", "{\"k\": {}}")] {
+            put(&root, claims, index);
+            let on = |args: &[&str]| git_at(&root, &format!("{day}T00:00:00Z"), args);
+            on(&["add", claims]);
+            on(&[
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-qm",
+                day,
+            ]);
+        }
+        let mut priced = String::new();
+        assert_eq!(triage_price(&root, &mut priced), Ok(0));
+        assert_eq!(priced, "{}\n");
         assert!(py_eq(&json!(1), &json!(1.0)) && py_eq(&json!(true), &json!(1)));
         assert!(py_eq(&json!([1, {"a": 1}]), &json!([1.0, {"a": true}])));
         assert!(!py_eq(&json!([1]), &json!([1, 2])) && !py_eq(&json!({"a": 1}), &json!({"b": 1})));

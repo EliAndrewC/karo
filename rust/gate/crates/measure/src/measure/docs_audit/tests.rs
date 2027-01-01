@@ -149,3 +149,19 @@ fn a_task_s_own_file_cites_a_page_only_while_it_is_open() {
         assert!(said.contains(line), "{line} not in:\n{said}");
     }
 }
+
+// Would catch: a path that only opens with an excluded one's letters left out, or a sibling's relative link to a page not found.
+#[test]
+fn only_what_is_under_an_excluded_path_is_excluded_and_a_sibling_link_is_found() {
+    assert!(super::excluded("a/b/c", "a/b") && !super::excluded("a/bc", "a/b"));
+    let at = |file: &str| (file.to_owned(), 1);
+    let hits = [(
+        "](page.md)".to_owned(),
+        [at("docs/other.md"), at("docs/page.md"), at("else/x.md")].into(),
+    )];
+    let cite = super::Citations {
+        hits: hits.into_iter().collect(),
+        open: std::collections::HashSet::new(),
+    };
+    assert_eq!(cite.linked("docs/page.md"), "docs/other.md");
+}

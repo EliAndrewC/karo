@@ -16,3 +16,16 @@ pub fn review(dir: &Path, text: impl AsRef<str>) {
     std::fs::create_dir_all(to.parent().unwrap_or(dir)).unwrap();
     std::fs::write(to, text.as_ref()).unwrap();
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Would catch: a test's review record laid where no reader looks.
+    #[test]
+    fn a_review_is_laid_where_it_is_read() {
+        let t = karo_os::tempdir::TempDir::new("testkit-review");
+        review(t.path(), "{}");
+        assert_eq!(std::fs::read_to_string(path(t.path())).unwrap(), "{}");
+    }
+}

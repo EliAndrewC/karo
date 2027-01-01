@@ -240,3 +240,22 @@ fn a_whole_id_is_the_task_its_spaced_form_names() {
     assert_eq!(first(&JUDGED, "a pass (F529.T04, the rule)"), "529 T04");
     assert_eq!(first(&JUDGED, "a pass (standalone S7, the rule)"), "S7");
 }
+
+// Would catch: a rule named in a field that is not in the form lost, or the command answering outside a repository or with words.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted.
+#[test]
+fn a_loose_field_still_names_its_rules_and_the_command_says_what_it_cannot_do() {
+    assert_eq!(
+        super::cited("about A_B.c_d, loosely (E.f)"),
+        ["A_B.c_d", "E.f"]
+    );
+    let dir = world();
+    assert_eq!(super::cli(&["x".to_owned()], dir.path()).code, 2);
+    assert_eq!(super::cli(&[], dir.path()).code, 0);
+    // what cannot be read is said, never counted as holding none
+    let got = super::answered(Err("no specs".to_owned()));
+    assert_eq!(
+        (got.code, got.stderr.as_str()),
+        (1, "process-changes: no specs\n")
+    );
+}

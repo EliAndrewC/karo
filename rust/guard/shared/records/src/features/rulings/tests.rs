@@ -388,3 +388,14 @@ fn the_rulings_open_at_the_last_line_that_is_the_heading() {
         assert_eq!(super::opens(text), at, "{text:?}");
     }
 }
+
+// Catches a ruling refused where no repository holds its directory: there is no lock to ask for there.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task.
+#[test]
+fn a_ruling_is_written_outside_a_repository() {
+    let t = world("bare");
+    std::fs::remove_dir_all(t.join(".git")).unwrap();
+    let (row, line) = ruling("t", "2026-12-24T10:00:00Z");
+    let at = append(&t.join(X), &row, &line).unwrap();
+    assert!(std::fs::read_to_string(at).unwrap().contains(&line));
+}

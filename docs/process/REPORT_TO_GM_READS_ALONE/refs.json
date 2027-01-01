@@ -591,6 +591,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks/tests.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.no_line_asked_about"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks/tests.rs",
       "rule": "REPORT_TO_GM_READS_ALONE.text_form_for_models"
     },
     {

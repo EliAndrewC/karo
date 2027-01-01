@@ -152,3 +152,13 @@ fn a_ledger_whose_staging_fails_says_so() {
     let why = super::covered(t.path(), OPEN, CLOSED).unwrap_err();
     assert!(why.contains("git add") && why.contains("index.lock"));
 }
+
+// Would catch: a folder that cannot be made passing as a feature moved.
+// Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
+#[test]
+fn a_folder_that_cannot_be_made_is_said() {
+    let t = TempDir::new("shelf-blocked");
+    put(&t, "closed", "a file");
+    let why = moved(t.path(), OPEN, "closed/features", NAME).unwrap_err();
+    assert!(why.starts_with("closed/features: "), "{why}");
+}

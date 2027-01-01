@@ -184,3 +184,16 @@ fn an_id_is_held_past_its_zeros() {
     assert!(holds(["T006"], "T6"));
     assert!(!holds(["T06a"], "T6"));
 }
+
+// Would catch: a word listed twice, a field with no words written empty, or a new field standing before the id.
+#[test]
+fn words_are_listed_once_each_in_their_field() {
+    let mut t = turned("498", &task("T06", "- [ ] T06 the title\n", ""), &ids());
+    let words = |w: &[&str]| w.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
+    t.list("touches", &words(&[""]));
+    assert!(!t.written().contains("touches"));
+    t.list("touches", &words(&["a", "a"]));
+    t.list("touches", &words(&["b", "a"]));
+    assert_eq!(t.field("touches"), "a, b");
+    assert_eq!(t.written().lines().nth(3), Some("touches: a, b"));
+}

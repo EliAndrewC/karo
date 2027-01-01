@@ -47,6 +47,12 @@ pub(super) fn entries(dir: &Path) -> Vec<(String, bool)> {
         .collect()
 }
 
+// [`ls_tree`] of one word, for a test of its failure to start.
+#[cfg(test)]
+pub(super) fn entries_at(dir: &Path, rev: &str, word: &str) -> Result<Vec<(String, bool)>, String> {
+    ls_tree(dir, rev, &[word])
+}
+
 // `git ls-tree -z <words>` under `dir`, the revision `rev` among the words: each entry's path, with whether it is a directory.
 fn ls_tree(dir: &Path, rev: &str, words: &[&str]) -> Result<Vec<(String, bool)>, String> {
     let mut git = Command::new("git");

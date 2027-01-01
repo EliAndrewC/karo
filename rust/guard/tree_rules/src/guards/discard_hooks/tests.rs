@@ -556,3 +556,17 @@ fn a_decision_s_generated_list_is_no_work() {
         assert!(super::loses(&format!(" M {path}"), false, false), "{path}");
     }
 }
+
+// Would catch: a desk's command that deletes nothing refused as a deletion.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+#[test]
+fn a_desk_command_that_deletes_nothing_passes() {
+    let at = repo("desk-keeps");
+    karo_text::env::set(
+        karo_lane_facts::agent::ENV,
+        karo_lane_facts::agent::desk::DESK,
+    );
+    let got = run("git status", &at);
+    karo_text::env::unset(karo_lane_facts::agent::ENV);
+    assert!(got.is_empty(), "{got:?}");
+}

@@ -173,3 +173,20 @@ fn a_size_row_refused_the_index_says_so() {
         size_row::moved(t.path(), "999-scratch", "998-y")
     });
 }
+
+// Would catch: a place past the parts lost, or a series with no head series asked to roll one.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
+#[test]
+fn a_place_past_the_last_part_is_in_the_file_and_a_series_with_no_head_stands_alone() {
+    let plan = &super::super::plan_parts::SERIES;
+    let text = format!("# Plan\n\n{}\nplan/1.md\n{}\n", plan.mark, plan.end);
+    let none = |_: &str| None;
+    let past = text.len() + 10_000;
+    assert_eq!(none("no file"), None);
+    assert_eq!(
+        plan.locate(&text, &none, past).map(|(f, _)| f),
+        Some(plan.file.to_owned())
+    );
+    let head = &super::super::plan_parts::HEAD;
+    assert_eq!(head.split_room("999-x", "# Plan\n", 0), None);
+}

@@ -178,11 +178,11 @@ fn each_mend_since_the_day_names_the_commit_that_wrote_the_bug_and_is_read_once(
     let home = w.dir.join(".git").join(DIR);
     let kept = std::fs::read_to_string(home.join("2026-12-25/no-bug.tsv")).unwrap();
     assert_eq!(kept, "S4\tit wrote it\n");
-    let caught_up = ask(&w.dir, &[], &|_| None);
+    let caught_up = ask(&w.dir, &[], &knowing);
     let none_new = "nothing reached develop since 2026-12-26T10:00:00Z";
     assert!(caught_up.stdout.contains(none_new), "{caught_up:?}");
-    // a reader that answers nothing would fail each that is read again
-    let again = ask(&w.dir, &["--since", "2026-12-25"], &|_| None);
+    // each already read is passed over, not asked again
+    let again = ask(&w.dir, &["--since", "2026-12-25"], &knowing);
     let unread = "+ 4 read before + 0 no bug's mend + 0 failed";
     assert!(again.stdout.contains(unread), "{again:?}");
 }
@@ -364,4 +364,40 @@ fn a_read_of_a_fix_keeps_its_tokens() {
     assert_eq!(said.as_deref(), Some("r"));
     let kept = karo_lane_facts::short_reads::kept(&tree.join(".git"));
     assert!(kept.len() == 1 && kept[0].1.contains_key("m"));
+    assert_eq!(super::read::live(tree.path())("p").as_deref(), Some("r"));
+}
+
+// Would catch: the writers of a mend's lines given in no order, one not named as brought lost, or a fix with no code read as code.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.origins_backfilled.
+#[test]
+fn two_writers_are_ordered_and_the_one_not_named_is_turned_down() {
+    let dir = repo("bug-origins-two");
+    let root: &Path = &dir;
+    let page = "a.md";
+    let one = commit(root, "S1: words", &[(page, "first words\n---\n")]);
+    let two = commit(
+        root,
+        "S2: more words",
+        &[(page, "first words\n---\nmore words\nmost words\n")],
+    );
+    promote(root, "2026-12-24T10:00:00Z");
+    let fixed = task("S3", "bugfix: yes\n", "");
+    let mend = commit(
+        root,
+        "S3: other words",
+        &[(page, "new\n---\n"), (&closed("S3"), &fixed)],
+    );
+    let dashes = commit(root, "a rule gone", &[(page, "new\n")]);
+    promote(root, "2026-12-25T10:00:00Z");
+    let read = |_: &str| {
+        Some("{\"bug\": true, \"brought\": [\"A\"], \"sure\": \"sure\", \"why\": \"w\"}".to_owned())
+    };
+    let said = ask(root, &["--since", "2026-12-25"], &read);
+    assert_eq!(said.code, 0, "{said:?}");
+    let three = json_of(root, "2026-12-25/S3.json");
+    assert_eq!(three["brought_by"][0]["commit"], two.as_str(), "{three}");
+    assert_eq!(three["turned_down"], serde_json::json!([one]), "{three}");
+    let written = super::blame::written(root, &mend, false, &[]);
+    assert_eq!(written.values().map(Vec::len).sum::<usize>(), 3);
+    assert!(super::blame::written(root, &dashes, false, &[]).is_empty());
 }

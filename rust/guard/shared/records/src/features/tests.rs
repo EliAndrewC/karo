@@ -852,3 +852,17 @@ fn another_tree_s_edit_holds_past_develop_and_not_on_it() {
     git(&at, &["update-ref", "refs/heads/develop", "HEAD"]);
     assert!(holding(&d).unwrap().is_empty());
 }
+
+// Would catch: a directory whose name has no number shown as an empty one in the hand-in it is told to run.
+// Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
+#[test]
+fn a_directory_with_no_number_is_shown_whole() {
+    let (_d, at) = repo("holding-named");
+    let d = at.join("specs/open/features/abc");
+    put(&d, "tasks/F1.T01.md", "no header\n");
+    git(&at, &["add", "-A"]);
+    commit_all(&at, "base");
+    mark(&at, &at, "abc", "T01", "2026-12-24T10:00:00Z");
+    let held = holding(&d).unwrap();
+    assert!(held[0].contains("F=abc "), "{held:?}");
+}

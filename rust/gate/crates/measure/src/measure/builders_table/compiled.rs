@@ -350,3 +350,36 @@ impl Crates {
         out
     }
 }
+
+#[cfg(test)]
+mod unread_tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt as _;
+
+    // Would catch: a log that cannot be opened ending the reading, or a compiled unit that is no crate of ours counted as called for.
+    #[test]
+    fn a_log_that_cannot_be_opened_and_a_unit_of_no_crate_are_passed_over() {
+        let t = karo_os::tempdir::TempDir::new("compiled-unread");
+        let log = t.join("a.jsonl");
+        std::fs::write(&log, "{}\n").unwrap();
+        std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0)).unwrap();
+        assert_eq!(read(t.path(), &[("b1", 0.0, 1.0)]), vec![Vec::new()]);
+        let line = Line {
+            step: "build".to_owned(),
+            make: "rust-test".to_owned(),
+            run: None,
+            span: (0.0, 1.0),
+            count: Some(1),
+            units: Some(vec![Unit {
+                name: "not-ours".to_owned(),
+                kind: "lib".to_owned(),
+                content: "c".to_owned(),
+            }]),
+        };
+        let crates = Crates {
+            dirs: HashMap::new(),
+            deps: HashMap::new(),
+        };
+        assert_eq!(crates_of(&[&line], &crates, None), (1, 0));
+    }
+}

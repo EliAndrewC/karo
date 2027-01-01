@@ -103,3 +103,10 @@ fn a_new_part_goes_back_to_the_record_it_came_from() {
     let got = less(&read(&before), &read(&after), &["T06".to_owned()]);
     assert_eq!(got.files[REVIEW], before.get(REVIEW).cloned());
 }
+
+// Would catch: a record that cannot be read taken for one to leave out, its new parts' entries lost.
+#[test]
+fn a_live_record_that_cannot_be_read_is_taken_as_empty() {
+    let none = |_: &str| None;
+    assert_eq!(super::live(&none, &none, &[]), None);
+}

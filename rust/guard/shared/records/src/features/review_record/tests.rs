@@ -188,3 +188,20 @@ fn the_rounds_of_a_rule_judged_alone_count_from_the_arbiter_s_accept() {
     assert_eq!(count(&rows), 1);
     assert!(alone_rounds(&json!({}), "T1").is_empty());
 }
+
+// Would catch: a held lock passed as got, a block dropped that is not there, or an earlier one kept twice for one text.
+#[test]
+fn a_lock_not_got_is_said_and_a_dropped_block_is_kept_once() {
+    assert_eq!(
+        locked(None, "its lock", 2.0).err(),
+        Some("its lock was held for 2 s".to_owned())
+    );
+    let mut record = json!({"blocks": {}});
+    drop_kept(&mut record, ("blocks", "sha256"), "D1");
+    assert_eq!(record, json!({"blocks": {}}));
+    for _ in 0..2 {
+        record["blocks"]["D1"] = entry("a", "CLEAR");
+        drop_kept(&mut record, ("blocks", "sha256"), "D1");
+    }
+    assert_eq!(earlier(&record, "blocks", "D1"), [entry("a", "CLEAR")]);
+}

@@ -487,3 +487,19 @@ fn a_task_taken_out_of_a_part_drops_its_entry_and_an_emptied_part_goes() {
         .unwrap()
         .contains(&name));
 }
+
+// Would catch: a part of a record that is JSON opened with a Markdown header line, which no reader of it could parse.
+// Asserts PLAN_READ_BY_SECTION.part_numbers.
+#[test]
+fn a_json_part_carries_no_header_line() {
+    let t = TempDir::new("archive-json-part");
+    let mut index = json!({"parts": {}, "tasks": {}});
+    let cut = vec![(
+        "T1".to_owned(),
+        "T1".to_owned(),
+        Vec::new(),
+        "{}".to_owned(),
+    )];
+    let written = place(t.path(), &mut index, "999-x", "review.json", cut).unwrap();
+    assert_eq!(std::fs::read_to_string(t.join(&written[0])).unwrap(), "{}");
+}

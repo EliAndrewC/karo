@@ -559,7 +559,12 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         return super::reply(String::new(), "usage: make process-changes\n".to_owned(), 2);
     }
     let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
-    match report(root, &common) {
+    answered(report(root, &common))
+}
+
+// The command's reply to what `report` gave.
+fn answered(report: Result<String, String>) -> crate::Reply {
+    match report {
         Ok(md) => super::reply(md, String::new(), 0),
         Err(why) => super::reply(String::new(), format!("process-changes: {why}\n"), 1),
     }

@@ -163,3 +163,13 @@
   after the mends, to confirm) on its screen line, at the head of its page and in its checklist. Every task, not only the four told whole.
 - **Rejected**: refusing a fourth run: a run with lines still open has to go, and F538.T27 already says the order from the third.
 - **Reopens**: a task over 3 in the log that a report of its stretch does not name.
+
+## A closure no test could call gives way to a plain line as the lines of five crates are tested (2027-01-01, 538 T08, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T02, not enough because left by plan (a step of a job cut into steps): this is piece 8 of 13,
+  the 210 lines of `records`, `measure`, `project`, `held_git` and `tree_rules`. **The cause**: the lines landed before each crate was held
+  to its own tests.
+- **Taken**: a test for each line that can be reached. Where a closure ran only for a real process, its work went to a plain function
+  (`lines_of`, `locked`, `answered`), or the variable is read by `karo_text::env::opt`, which a test can leave unset (`ledger_hooks.rs`).
+- **Rejected**: the lines that came after the list tested here too: they are filed as F538.T31, so that this piece ends.
+- **Reopens**: the next validation lists more than 10 lines of these five crates that neither F538.T31 nor a later task holds.

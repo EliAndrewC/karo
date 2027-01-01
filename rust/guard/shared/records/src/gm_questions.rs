@@ -198,9 +198,10 @@ fn add(common: &Path, events: &[Value]) -> Result<(), String> {
 // Runs `f` with the list under `common` locked, so that no two writers take one id or add one old row twice.
 fn locked<T>(common: &Path, f: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
     let p = common.join(format!("{FILE}.lock"));
-    let lock = std::fs::File::create(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+    let said = |e: std::io::Error| format!("{}: {e}", p.display());
+    let lock = std::fs::File::create(&p).map_err(said)?;
     // the lock is let go with its file, at the end of this function
-    os_lock::asked(&lock, os_lock::LOCK_EX).map_err(|e| format!("{}: {e}", p.display()))?;
+    os_lock::asked(&lock, os_lock::LOCK_EX).map_err(said)?;
     f()
 }
 

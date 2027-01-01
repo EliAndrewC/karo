@@ -48,6 +48,7 @@ fn text(read: Option<HashMap<String, Option<String>>>, rel: &str) -> Option<Stri
 // a lacked file answered with a text.
 #[test]
 fn many_names_are_read_as_git_reads_them_and_a_moved_branch_is_seen() {
+    // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
     let t = TempDir::new("specs-listed");
     let root = t.path();
     run(root, &["init", "-q", "-b", "main"]);
@@ -72,8 +73,23 @@ fn many_names_are_read_as_git_reads_them_and_a_moved_branch_is_seen() {
     assert_eq!(
         text(read(root, "main", few), "open/features/9-x/tasks/F9.T1.md").as_deref(),
         Some("two\n"),
-        "few names over a kept listing, the branch moved"
     );
+    // what is made of a listed root is made once; with another reader's words, anew
+    assert!(nothing().lock().unwrap().all().next().is_none());
+    let made = Cell::new(0);
+    let read_it = |rev: &str| {
+        made.set(made.get() + 1);
+        rev.to_owned()
+    };
+    assert_eq!(of_root(root, "no-such-rev", "w", read_it), "no-such-rev");
+    let named = ["open/features/9-x/tasks/F9.T1.md"];
+    assert_eq!(
+        text(read(root, "main", &named), named[0]).as_deref(),
+        Some("two\n")
+    );
+    let first = of_root(root, "main", "w", read_it);
+    assert_eq!(of_root(root, "main", "w", read_it), first);
+    assert_eq!((is_id(&first), made.get()), (true, 2));
 }
 
 // Two commits, each of one spec file, `turn one` and `turn two`: git's answers for them given on this thread.
@@ -123,6 +139,7 @@ fn over_turns(read: impl FnOnce(&Path)) -> (usize, usize) {
 // Would catch: a commit asked by its id listed for a few names, or read from another commit's listing.
 #[test]
 fn a_commit_is_listed_for_many_names_alone() {
+    // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
     let [(one, first), (two, _)] = TURNS;
     let rels = many();
     let asked = over_turns(|dir| {
@@ -135,7 +152,6 @@ fn a_commit_is_listed_for_many_names_alone() {
         assert_eq!(
             text(at(one, 1), "open/features/9-x/tasks/F9.T1.md").as_deref(),
             Some(first),
-            "the listed commit"
         );
     });
     assert_eq!(asked, (1, 1));

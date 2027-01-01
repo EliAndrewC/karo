@@ -150,10 +150,7 @@ fn later(name: &str, args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     match Some(name) {
         // which commit brought each bug that was mended, caught up from its last run
-        Some("bug-origins") => {
-            let model = bug_origins::read::model(root);
-            bug_origins::cli(rest, root, &|p| bug_origins::read::small(root, &model, p))
-        }
+        Some("bug-origins") => bug_origins::cli(rest, root, &bug_origins::read::live(root)),
         // what follows the tasks we finish, by where each new task comes from
         Some("task-origins") => task_origins::cli(rest, root, now_secs()),
         // what the read bar of a builder's call does
@@ -282,6 +279,9 @@ mod tests {
             .code
         };
         assert_eq!(ask(&["runstats"]), 2);
+        for refused in ["trials", "task-time", "bug-origins"] {
+            assert_eq!(ask(&[refused, "--nope"]), 2, "{refused}");
+        }
         assert_eq!(ask(&["sampler", "status"]), 2);
         assert_eq!(ask(&["guard-log", "--dir", &there]), 0);
         assert_eq!(ask(&["review-yield"]), 0);

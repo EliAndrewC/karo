@@ -9,6 +9,7 @@
 //
 // Outside a repository there is no common directory: the file beside the plan is the record.
 
+use std::fs::File;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
@@ -115,8 +116,8 @@ pub fn store(dir: &Path, was: &Value, now: &Value) -> Result<(), String> {
         return std::fs::write(&to, printed(now)).map_err(|e| said(e.to_string()));
     }
     let lock = karo_os::tool::flock_within(&to.with_extension("lock"), WAIT)
-        .map_err(|e| said(e.to_string()))?
-        .ok_or_else(|| said(format!("its lock was held for {WAIT} s")))?;
+        .map_err(|e| said(e.to_string()))?;
+    let lock = locked(lock, "its lock", WAIT).map_err(said)?;
     let written = written(dir, &to, was, now).map_err(said);
     karo_os::tool::flock_released(&lock);
     written
@@ -218,6 +219,14 @@ fn put(record: &mut Value, (map, field): (&str, &str), key: &str, entry: &Value)
         record[EARLIER][map][key] = Value::Array(kept);
     }
     record[map][key] = entry.clone();
+}
+
+// The lock `got`, or that `whose` was held for the `wait` seconds given to it.
+pub(super) fn locked(got: Option<File>, whose: &str, wait: f64) -> Result<File, String> {
+    match got {
+        Some(lock) => Ok(lock),
+        None => Err(format!("{whose} was held for {wait} s")),
+    }
 }
 
 // `record[map][key]` taken out, and kept under [`EARLIER`]: a block one tree's plan no longer has may stand in another's.

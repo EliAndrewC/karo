@@ -312,3 +312,12 @@ fn a_record_that_counted_refused_calls_is_read_again() {
     std::fs::write(&keep, kept.to_string()).unwrap();
     assert!(turn_end(&tr, &crons).is_empty());
 }
+
+// Would catch: a call that schedules nothing and starts no loop taken to change either.
+// Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read.
+#[test]
+fn another_skill_changes_nothing() {
+    let mut seen = super::Seen::default();
+    super::absorb_ran(&tool("Skill", &json!({"skill": "other"})), &mut seen);
+    assert!(!seen.live && seen.prompts.is_empty());
+}
