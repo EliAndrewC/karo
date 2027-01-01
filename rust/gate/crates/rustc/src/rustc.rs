@@ -47,6 +47,7 @@ mod listed;
 mod lone;
 mod manifests;
 mod named;
+mod names;
 mod new_slow;
 mod nice;
 mod once;
@@ -92,10 +93,6 @@ const USAGE_LOG_TOOL: &str = "rust_checks";
 fn re(pattern: &str) -> Regex {
     karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
-
-static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0-9a-f]{16}E"));
-// Where a generic's name, instantiated nowhere, holds its parameters' placeholders in place of types.
-static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| re(r"p+E"));
 
 // Where everything runs, read once from the environment.
 pub struct World {
@@ -164,7 +161,8 @@ fn own(words: &[&str]) -> Vec<String> {
 
 // PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
 // Each file's lines that no test ran, and the first line of each function that no test called: the one reader of the coverage floor. A
-// closure never called counts though its line runs, as it does in llvm-cov's own `--fail-under-lines` summary.
+// closure never called counts though its line runs, as it does in llvm-cov's own `--fail-under-lines` summary. A generic function
+// is listed only where no build of it ran (`names.rs`).
 fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
     let mut lines: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
     let mut calls: BTreeMap<(String, u32, String), u64> = BTreeMap::new();
@@ -179,11 +177,7 @@ fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
         } else if let Some((n, name)) = line.strip_prefix("FNDA:").and_then(|r| r.split_once(',')) {
             if let Some(at) = starts.get(name) {
                 let slot = calls
-                    .entry((
-                        path.clone(),
-                        *at,
-                        BUILD_HASH.replace_all(name, "").into_owned(),
-                    ))
+                    .entry((path.clone(), *at, names::function_of(name)))
                     .or_default();
                 *slot = (*slot).max(n.parse().unwrap_or(0));
             }
@@ -196,25 +190,8 @@ fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
             }
         }
     }
-    // A copy of the crate built into its own tests' dependencies names each generic it never instantiates with placeholders (`p`),
-    // and holds instantiations only its own callers would call. None says anything of a generic that an instantiation on that line
-    // ran.
-    let ran_somewhere: Vec<(&String, u32, &str)> = calls
-        .keys()
-        .filter_map(|(p, at, name)| {
-            let found = PLACEHOLDER.find(name).ok().flatten()?;
-            Some((p, *at, &name[..found.start()]))
-        })
-        .filter(|(p, at, stem)| {
-            calls
-                .iter()
-                .any(|((q, l, other), n)| *n > 0 && q == *p && l == at && other.starts_with(stem))
-        })
-        .collect();
-    for ((p, at, name), n) in &calls {
-        let ran =
-            |(q, l, stem): &(&String, u32, &str)| *q == p && l == at && name.starts_with(stem);
-        if *n == 0 && !ran_somewhere.iter().any(ran) {
+    for ((p, at, _), n) in &calls {
+        if *n == 0 {
             lines.entry(p.clone()).or_default().insert(*at);
         }
     }

@@ -22,6 +22,8 @@ resolver = "2"
 # build that has one, itself included; `checks`' test `guard_deps/feature_sets.rs` fails, with the line to add, on a crate that does not.
 [workspace.dependencies]
 fancy-regex = "0.14"
+# reads a symbol of the coverage report apart from the types it was built for (`karo_gate_rustc`)
+rustc-demangle = "0.1"
 serde = "1"
 # A TRANSCRIPT'S MARKED LINES FOUND IN ONE PASS (feature 462 T621): `make task-time` finds the words `read_subagents` reads for by
 # `memmem` finders over each transcript's whole text (`measure/where_time/columns/marked.rs`). Already in the lock as the guard's and

@@ -251,6 +251,36 @@ fn an_unused_generic_copy_says_nothing_of_a_generic_that_ran() {
     );
 }
 
+// Catches the lines of a generic listed as unrun for its build for a second type, which no test calls, and a closure that nothing ran let
+// through beside one that ran.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn a_generic_run_for_one_type_is_run_and_a_closure_nothing_ran_is_listed() {
+    let str_one = "_RINvCsAAA_3lib4bothReEB2_";
+    let bool_one = "_RINvCsBBB_3lib4bothbEB2_";
+    let ran = "_RNCINvCsAAA_3lib4bothReE0B6_";
+    let unrun = "_RNCINvCsBBB_3lib4bothbE0B6_";
+    let other = "_RNCINvCsAAA_3lib4bothReEs_0B6_";
+    let text = format!("SF:/c/src/lib.rs\nFN:7,{str_one}\nFN:7,{bool_one}\nFN:8,{ran}\nFN:8,{unrun}\nFN:9,{other}\nFNDA:2,{str_one}\nFNDA:0,{bool_one}\nFNDA:2,{ran}\nFNDA:0,{unrun}\nFNDA:0,{other}\nDA:7,2\nDA:8,2\nDA:9,2\nend_of_record\n");
+    assert_eq!(
+        lcov_missed(&text),
+        BTreeMap::from([("/c/src/lib.rs".to_owned(), vec![9])])
+    );
+}
+
+// Catches a name cut wrongly: a function type's arrow taken to close the arguments, or the type a method is on left out with them.
+#[test]
+fn a_function_is_named_without_the_types_it_was_built_for() {
+    let named = super::names::function_of;
+    assert_eq!(named("_RINvCsAAA_3lib4bothFEuEB2_"), "lib::both");
+    assert_eq!(
+        named("_RINvCsAAA_3lib4bothFEINtB2_3BoxReEEB2_"),
+        "lib::both"
+    );
+    assert_eq!(named("_RNvMCsAAA_3libNtB2_1S1m"), "<lib::S>::m");
+    assert_eq!(named("unknown"), "unknown");
+}
+
 #[test]
 fn no_crate_is_no_work_and_nothing_is_kept_outside_a_repository() {
     let empty = scratch("rustc-empty");

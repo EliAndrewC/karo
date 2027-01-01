@@ -106,6 +106,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/names.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/uncounted.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -244,6 +248,7 @@
     "rust/gate/crates/rustc/src/rustc/cover/red.rs",
     "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
     "rust/gate/crates/rustc/src/rustc/kept/run_key.rs",
+    "rust/gate/crates/rustc/src/rustc/names.rs",
     "rust/gate/crates/rustc/src/rustc/tests.rs",
     "rust/gate/crates/rustc/src/rustc/tests/assertline.rs",
     "rust/gate/crates/rustc/src/rustc/tests/assertline/mend.rs",
@@ -341,6 +346,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S3394"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S3395"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -617,6 +626,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/process_claims/src/process/each.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -1008,6 +1021,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "S3395"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T02"
     },
     {
@@ -1073,6 +1090,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/s1066-uncounted/results.md",
       "name": "S1066"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/s3395-generics/results.md",
+      "name": "S3395"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/CLAUDE.md",
@@ -1367,6 +1388,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/kept/run_key.rs",
       "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/names.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests.rs",

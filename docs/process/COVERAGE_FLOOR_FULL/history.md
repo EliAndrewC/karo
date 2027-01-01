@@ -116,3 +116,15 @@
 - **Rejected**: a first coverage run to renew the list: step 4's run tells what the list lacks, once the tests are written.
 - **Measurements**: `measurements/2027-01-01/538-t26-page/results.md`.
 - **Reopens**: a later piece's report names one of the three again.
+
+## A generic function that ran for one type is not listed for its build for another (2027-01-01, S3395, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after S3324, not enough because a case was left: `lcov_missed` skipped the copy built for no type (`p`),
+  and a copy built for a second type was still listed, as `kept` in `tier_counts.rs`. **The cause**: the report names a generic once for
+  each type it is built for, and the reader counted each name as a function.
+- **Taken**: each symbol is read by `rustc_demangle` and its generic arguments left out (`names.rs`); a function is listed where no name
+  of it ran. A closure keeps its number, so one nothing ran is still listed.
+- **Rejected**: counting a line as run where any symbol on it ran: a closure nothing ran would pass on a line that runs.
+- **Rejected**: a parser of our own for the symbols: `rustc_demangle` is the compiler's own reading of them.
+- **Measurements**: `measurements/2027-01-01/s3395-generics/results.md`.
+- **Reopens**: a function a test of its crate runs still listed for its types, or a closure or method nothing ran passed over.

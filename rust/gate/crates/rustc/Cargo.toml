@@ -30,6 +30,8 @@ karo_project = { path = "../../../guard/shared/project" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 karo_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }
+# a function's name in the coverage report, read apart from the types it was built for (`names.rs`)
+rustc-demangle = { workspace = true }
 
 [dev-dependencies]
 karo_gate_core = { path = "../core", features = ["testkit"] }
