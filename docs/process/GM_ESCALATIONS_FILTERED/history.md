@@ -75,3 +75,15 @@
 - **Rejected**: no `NUMBER` where a read's effort is not known: no line before this keeps it, so the hours of the complaint would have none.
 - **Reopens**: a way found to lower the figure with work still at high, such as a program starting it in a terminal, or the GM raising it again while it
   stands within its bar.
+
+## Every wake of a hook counts as fired at a message, but those known by their opening to be about none (2027-01-01, S3079, `complaint_proved`)
+
+- **Weighed**: a further attempt after S2926, not enough because a case was left: a wake counted only where its first line held one of two phrases, so the Stop
+  checks moved to a wake that opens "the text just sent" took its figure from 4.33 to 0.00 with the same labels drawn. **The cause**: what was unknown passed.
+- **Taken**: `complaint_proved` served: the default turned round. A short list, each opening with its reason, in `shown.rs` of `lane_facts`; a listed wake that names
+  a message sent counts all the same, and every one left out is printed by its start.
+- **Taken**: a hook's quiet words that name no message, where one was written again after them, are named beside the figure.
+- **Rejected**: those quiet words in the figure: no program can tell why the message was written, and 20 of the 25 in a week are a job's end.
+- **Rejected**: the openings `A WAITER IS SPINNING`, `BLOCKED` and `RESTARTED` on the list: the first two count as a Stop held for work undone does, and the third came once.
+- **Measurements**: `measurements/2027-01-01/s3079-wakes/results.md`.
+- **Reopens**: a way found to lower the figure with hooks firing as often, or a check found under a listed opening.

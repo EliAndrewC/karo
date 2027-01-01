@@ -264,7 +264,7 @@ screen-drawn:  ## [project] everything drawn on the GM's screen that they did no
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog screen-drawn
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-messages-held: ## [project] each hook that fired at a message the session had sent the GM, a Stop held or a later wake about it: when, by which check, the message and what was written next; then `HELD <Stops refused> OF_GM <the GM's messages>` and of each rule how often it refused and after how many the session changed something, the count by check, the checks of the week before that fired none, what each hook read, the messages written again with no firing recorded, and `NUMBER <firings an hour> WORK <messages sent>` (S2926)   SINCE=<utc> [UNTIL=<utc>, now]
+messages-held: ## [project] each hook that fired at a message the session had sent the GM, a Stop held or a later wake, each but those that open as known to be about no message: when, by which check, the message and what was written next; then `HELD <Stops refused> OF_GM <the GM's messages>` and of each rule how often it refused and after how many the session changed something, the count by check, the checks of the week before that fired none, what each hook read, the wakes not counted, each by its start, the messages written again with no firing recorded and the quiet words before them, and `NUMBER <firings an hour> WORK <messages sent>` (S2926)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog messages-held
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved

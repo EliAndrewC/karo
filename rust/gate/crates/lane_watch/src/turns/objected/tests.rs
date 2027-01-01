@@ -42,8 +42,8 @@ fn last(said: &str) -> &str {
 const NO_FIX: &str =
     "NO FIX NAMED: your last message to the GM states this:\n  It is slow.\nTell him now";
 
-// Would catch a hold or a late wake left out, two hooks at one message counted as one, one in the GM's own turn left out, the watchdog's wake
-// counted, or a wake laid to the last message where it quotes an earlier one.
+// Would catch a hold or a late wake left out, two hooks at one message counted as one, one in the GM's own turn left out, a listed wake
+// counted or not printed, or a wake laid to the last message where it quotes an earlier one.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn each_hook_that_fires_at_a_message_counts() {
@@ -60,8 +60,8 @@ fn each_hook_that_fires_at_a_message_counts() {
             at(4, queued),
             at(5, from("human")),
             at(6, wrote("Yes.")),
-            at(7, woke("watchdog: a tree is free, says your last message")),
-            at(8, woke("Memory watch (automatic): all is well")),
+            at(7, woke("watchdog: a tree is free, it is b1")),
+            at(8, woke("Memory watch (automatic notice): all is well")),
             at(9, sent(JOB)),
         ],
     );
@@ -72,14 +72,17 @@ fn each_hook_that_fires_at_a_message_counts() {
             "2026-12-25T12:02:00 held QUESTION UNFILTERED: at \"Sorry. It is slow.\"; then \"No answer is owed.\"",
             "2026-12-25T12:03:00 woken NO FIX NAMED: at \"Sorry. It is slow.\"; then \"S1 mends it.\"",
             "2026-12-25T12:04:00 woken NO FIX NAMED: at \"Sorry. It is slow.\"; then nothing before the GM's next word",
+            "NOT COUNTED 2026-12-25T12:07:00: watchdog: a tree is free, it is b1",
+            "NOT COUNTED 2026-12-25T12:08:00: Memory watch (automatic notice): all is well",
             "HELD 1 OF_GM 2",
             "RULE 2 DID 0: NO FIX NAMED",
             "RULE 1 DID 0: QUESTION UNFILTERED",
             "BY CHECK: NO FIX NAMED 2; QUESTION UNFILTERED 1",
             "SILENT, fired in the 7 days before and not in these hours: none",
             "READ, of 0 turns' ends: none; by the model that reads messages, 0 reads",
-            "OTHER WAKES, about no message by their words, not counted: Memory watch 1; watchdog 1",
+            "OTHER WAKES, known by their opening to be about no message, not counted: Memory watch (automatic notice 1; watchdog: 1",
             "WRITTEN AGAIN with nothing come between, not counted: 0",
+            "QUIET WORDS that open on no message, come before one written again, not counted: none",
             "3 firings at 1 of 4 messages, 25.0% of them, in 1.0 hours",
             "NUMBER 3.00 WORK 4",
         ]
@@ -109,9 +112,63 @@ fn a_message_written_again_is_seen_with_no_label() {
     let again = "AGAIN 2026-12-25T12:02:00: Two.\n  then: Three, / in full.\n";
     let held = told.starts_with(&format!("{fired}{again}HELD 0 OF_GM 0\nBY CHECK: "));
     assert!(held, "{told}");
-    let held_2 = told.contains("not counted: 1\n1 firings at 1 of 4");
+    let held_2 = told.contains("not counted: 1\nQUIET WORDS that open on no message, come before one written again, not counted: finished-run 1\n1 firings at 1 of 4");
     assert!(held_2, "{told}");
     assert_eq!(last(&told), "NUMBER 1.00 WORK 4");
+}
+
+// Would catch a check that escapes the count by its words: moved to a wake that opens anew, under a name nobody knows, or under a listed
+// opening while it speaks of a message.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_wake_counts_whatever_it_says_but_for_the_listed_openings() {
+    let of = |tag: &str, wakes: &[&str]| {
+        let mut records = vec![at(1, ended("It is slow."))];
+        records.extend(wakes.iter().map(|w| at(2, woke(w))));
+        said(tag, &records)
+    };
+    let told = of(
+        "objected-any",
+        &[
+            "the text just sent names no fix",
+            "SOME NEW CHECK: x",
+            "watchdog: a tree is free\nand your last message names no fix",
+            "a tree is free: watchdog: x",
+        ],
+    );
+    let by = "\nBY CHECK: SOME NEW CHECK 1; a tree is free 1; the text just sent names no fix 1; watchdog 1\n";
+    assert!(told.contains(by), "{told}");
+    assert_eq!(last(&told), "NUMBER 4.00 WORK 1");
+    let listed = karo_lane_facts::shown::ABOUT_NO_MESSAGE;
+    let told = of(
+        "objected-listed",
+        &listed.map(|l| &*format!("{l} x").leak()),
+    );
+    for l in listed {
+        let line = format!("NOT COUNTED 2026-12-25T12:02:00: {l} x\n");
+        assert!(told.contains(&line), "{line}: {told}");
+    }
+    assert_eq!(last(&told), "NUMBER 0.00 WORK 1");
+}
+
+// Would catch the change that made the number worthless on 2026-12-30: every Stop check moved to the background wake, its words opening "the text
+// just sent", with the same labels drawn and the same messages written again.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn checks_moved_to_a_wake_and_reworded_lower_nothing() {
+    let of = |tag: &str, fire: &dyn Fn(&str) -> Value| {
+        let mut records = Vec::new();
+        for (n, c) in (1..).zip(["NO FIX NAMED", "OFFER UNFILTERED", "OWED, DUE"]) {
+            records.extend([at(n, ended("It is slow.")), at(n, fire(c))]);
+        }
+        last(&said(tag, &records)).to_owned()
+    };
+    let as_it_was = of("objected-as-was", &|c| held(&format!("{c}: x")));
+    let moved = of("objected-moved", &|c| {
+        woke(&format!("the text just sent: {c}"))
+    });
+    assert_eq!(as_it_was, "NUMBER 3.00 WORK 3");
+    assert_eq!(moved, as_it_was);
 }
 
 // Would catch a check taken out or loosened that lowers the figure with nothing said of it.

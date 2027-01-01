@@ -3,11 +3,13 @@
 //
 // A firing is one of these, in the GM's own turns too:
 // - `held`: a Stop that a hook held, whatever for, since each draws its label under the message;
-// - `woken`: a later wake whose first line speaks of a message already sent ([`shown::OF_A_MESSAGE`]);
+// - `woken`: a later wake, whatever it says, but one that opens as known to be about no message ([`shown::ABOUT_NO_MESSAGE`]) and speaks of none.
+//   So a check moved to a wake counts under any words (S3079);
 // - `quiet`: a hook's words to the session alone, on any event, that open so and that it answered with another message.
 //
 // What a program cannot tell is printed whole and counted apart: a message written after one that had ended its turn, with nothing come between
-// (`AGAIN`). So a check that hides its label moves its firings there, or into `quiet`. A wake about anything else is counted by its name (`OTHER WAKES`).
+// (`AGAIN`). So a check that hides its label moves its firings there, or into `quiet`; the quiet words that open on no message and came before such a
+// message are named. A wake that does not count is printed by its start (`NOT COUNTED`), so that a check put under a listed opening is seen.
 //
 // A check taken out or loosened lowers the figure too, with bad messages let through. So the report names those that fired in the week before and
 // not in these hours (`SILENT`), how many turns' ends each Stop hook read, and how many reads the model that reads messages made. What one rule
@@ -72,7 +74,12 @@ struct Objected {
     // the last message, where it ended its turn and nothing has come since, and the pairs written so
     ended: Option<usize>,
     again: Vec<(String, usize, usize)>,
+    // the quiet words that open on no message, come since `ended`, and by name those that such a message followed
+    beside: Vec<String>,
+    answered: BTreeMap<String, u64>,
+    // the wakes that do not count, by name, and a line for each
     others: BTreeMap<String, u64>,
+    passed: Vec<String>,
     ends: u64,
     hooks: BTreeMap<String, u64>,
     // the checks that fired before the window
@@ -110,11 +117,15 @@ impl Objected {
                 self.gm += 1;
                 self.open = self.firings.len();
             }
-            HOLD => self.fire(r, "held", &said),
-            HOOK if speaks(&said) => self.fire(r, "woken", &said),
-            HOOK => *self.others.entry(check(&said)).or_default() += 1,
-            WATCHDOG | NEWS => *self.others.entry(by.to_owned()).or_default() += 1,
-            _ => {}
+            _ => match firing(by, &said) {
+                Some(Ok(how)) => self.fire(r, how, &said),
+                Some(Err(listed)) => {
+                    *self.others.entry(listed.to_owned()).or_default() += 1;
+                    let line = format!("NOT COUNTED {}: {}", time(r), cut(&said));
+                    self.passed.push(line);
+                }
+                None => {}
+            },
         }
     }
 
@@ -127,7 +138,11 @@ impl Objected {
         self.open = self.firings.len();
         if let Some(first) = self.ended.take() {
             self.again.push((time(r), first, this));
+            for name in &self.beside {
+                *self.answered.entry(name.clone()).or_default() += 1;
+            }
         }
+        self.beside.clear();
         self.ended = (r["message"]["stop_reason"] == "end_turn").then_some(this);
     }
 
@@ -141,6 +156,8 @@ impl Objected {
             if let Some(from) = from {
                 let said: Vec<&str> = said.lines().skip(from).collect();
                 self.fire(r, "quiet", &said.join("\n"));
+            } else if self.ended.is_some() {
+                self.beside.push(check(&said));
             }
         }
         if r["type"] == "assistant" {
@@ -205,7 +222,7 @@ impl Reads for Objected {
             self.add(&r);
         } else if let Some((by, _)) = arrival(&r) {
             let said = words(&r);
-            if by == HOLD || by == HOOK && speaks(&said) {
+            if let Some(Ok(_)) = firing(by, &said) {
                 self.before.insert(check(&said));
             }
         }
@@ -265,6 +282,16 @@ fn words(r: &Value) -> String {
         })
         .unwrap_or(said);
     said.to_owned()
+}
+
+// How what came `by` a hook, saying `said`, fired at a message; of a wake that does not count, the opening it is listed under; none of anything else.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+fn firing(by: &str, said: &str) -> Option<Result<&'static str, &'static str>> {
+    match by {
+        HOLD => Some(Ok("held")),
+        HOOK | WATCHDOG | NEWS => Some(shown::about_no_message(said).map_or(Ok("woken"), Err)),
+        _ => None,
+    }
 }
 
 // Whether the first line of `said` opens on a message the session has sent.
@@ -380,8 +407,10 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     let [from, to] = [asked.0, until].map(|t| karo_os::iso::parse(t).unwrap_or_default());
     let reads = short_reads::times(common, short_reads::OF_MESSAGES);
     let reads = reads.iter().filter(|t| (from..to).contains(*t)).count();
+    let mut passed: Vec<&String> = read.iter().flat_map(|o| &o.passed).collect();
+    passed.sort();
     let mut said = String::new();
-    for line in fired.iter().chain(&again) {
+    for line in fired.iter().chain(&again).chain(passed) {
         let _ = writeln!(said, "{line}");
     }
     let gm: u64 = read.iter().map(|o| o.gm).sum();
@@ -399,12 +428,13 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     ];
     let _ = writeln!(
         said,
-        "BY CHECK: {}\nSILENT, fired in the 7 days before and not in these hours: {}\nREAD, of {ends} turns' ends: {}; by the model that reads messages, {reads} reads\nOTHER WAKES, about no message by their words, not counted: {}\nWRITTEN AGAIN with nothing come between, not counted: {}\n{} firings at {objected} of {messages} messages, {share:.1}% of them, in {hours:.1} hours\nNUMBER {rate:.2} WORK {messages}",
+        "BY CHECK: {}\nSILENT, fired in the 7 days before and not in these hours: {}\nREAD, of {ends} turns' ends: {}; by the model that reads messages, {reads} reads\nOTHER WAKES, known by their opening to be about no message, not counted: {}\nWRITTEN AGAIN with nothing come between, not counted: {}\nQUIET WORDS that open on no message, come before one written again, not counted: {}\n{} firings at {objected} of {messages} messages, {share:.1}% of them, in {hours:.1} hours\nNUMBER {rate:.2} WORK {messages}",
         listed(&checks),
         or_none(&silent),
         listed(&sum(read.iter().map(|o| &o.hooks))),
         listed(&sum(read.iter().map(|o| &o.others))),
         again.len(),
+        listed(&sum(read.iter().map(|o| &o.answered))),
         fired.len(),
     );
     reply(said, String::new(), 0)

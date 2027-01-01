@@ -13,10 +13,34 @@ const MARKS: [&str; 4] = ["ANSWER:", "CHANGED:", "FAULT:", "QUESTION:"];
 pub const HELD_WORDS: &str = "nothing you write in it is shown to them";
 
 // How a check speaks, in its first line, of a message the session has sent already: every text that wakes the session about one says the first
-// (the tests of `lapse.rs` and `setting.rs` hold them to it), and a Stop held says the second. `make messages-held` tells by them a wake
-// about a message from any other (S2926).
+// (the tests of `lapse.rs` and `setting.rs` hold them to it), and a Stop held says the second. `make messages-held` knows by them a hook's quiet
+// words about a message (S2926), and a wake that speaks of one under an opening of [`ABOUT_NO_MESSAGE`].
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 pub const OF_A_MESSAGE: [&str; 2] = ["your last message", "your final message"];
+
+// How a wake opens that is known to be about no message, and why it is: `make messages-held` counts every other one as fired at a message, so that a
+// check moved to a wake, or worded anew, still counts (S3079). One is added here with its reason, never to bring that figure down.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+pub const ABOUT_NO_MESSAGE: [&str; 5] = [
+    // what a helper found out for the GM
+    "watchdog: news for the GM:",
+    // the state of the lane, its trees and the owed list
+    "watchdog:",
+    // the watchdog itself has stopped
+    "watchdog-guard:",
+    // the laptop's memory, from a hook of the GM's own
+    "Memory watch (automatic notice",
+    // what others wrote on GitHub, from a hook of the GM's own
+    "Issue watch - new activity",
+];
+
+// The opening of [`ABOUT_NO_MESSAGE`] that a wake saying `said` has; none where it has none, or speaks of a message on any line.
+#[must_use]
+pub fn about_no_message(said: &str) -> Option<&'static str> {
+    let speaks = OF_A_MESSAGE.iter().any(|m| said.contains(m));
+    let mut listed = ABOUT_NO_MESSAGE.into_iter();
+    listed.find(|o| !speaks && said.trim_start().starts_with(o))
+}
 
 // How the session's one line on a wake opens: whether it was needed.
 // PROCESS: GM_ESCALATIONS_FILTERED.wake_said
