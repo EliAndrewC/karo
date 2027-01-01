@@ -375,6 +375,9 @@ case ${1:-} in
   # make exports its command line's SUITE= (and BUNDLE=) to the recipe: a suite that runs `make guard-messages` in a fixture
   # (test-parts.3.sh) took its SUITE branch and failed 2 cases, as HOOKS_OWN did there (464 T116)
   unset SUITE BUNDLE
+  # nor the read recorder of a run around this one (r816): its root is that run's tree, so a fixture's suite was kept a trace of files there,
+  # fresh after any edit of its own; a suite run by itself keeps none
+  unset HOOKS_SHIM HOOKS_ROOT
   ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; G="$ROOT/scripts/hooks/karo-guard.sh"
   jobs=$("$0" --jobs "$ROOT/tests/hooks" "$T" | awk '{ $1 = ""; print substr($0, 2) }')
   case $jobs in
