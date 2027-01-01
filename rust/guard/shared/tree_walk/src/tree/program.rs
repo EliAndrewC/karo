@@ -610,6 +610,43 @@ pub fn joined(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> bool) -> O
     joins::folded(&without_text(&code(body)), dir, wanted)
 }
 
+// The names `from shutil import` and `from os import` bring in that write where [`UNREAD_WRITERS`] would read `shutil.x` or `os.x`.
+const IMPORTED: [(&str, &[&str]); 2] = [
+    ("shutil", &["copy", "copy2", "copytree", "copyfile", "move"]),
+    ("os", &["replace", "rename", "renames"]),
+];
+
+// Whether one of [`IMPORTED`]'s writers, imported by name (`as` another too, the names in brackets or not), is called bare.
+fn imported_writer(mask: &str) -> bool {
+    IMPORTED.iter().any(|(module, writers)| {
+        let from = format!("from {module} import ");
+        mask.match_indices(&from).any(|(i, _)| {
+            let rest = mask[i + from.len()..].trim_start();
+            let names = match rest.strip_prefix('(') {
+                Some(r) => r.split(')').next(),
+                None => rest.split(['\n', ';']).next(),
+            };
+            names.unwrap_or_default().split(',').any(|entry| {
+                let mut words = entry.split_whitespace();
+                let Some(writer) = words.next().filter(|w| writers.contains(w)) else {
+                    return false;
+                };
+                called_bare(mask, words.nth(1).unwrap_or(writer))
+            })
+        })
+    })
+}
+
+// Whether `name` is called on its own: a whole word, no `.` before it, a parenthesis after it.
+fn called_bare(mask: &str, name: &str) -> bool {
+    mask.match_indices(name).any(|(i, _)| {
+        !mask[..i].ends_with(|c: char| word(c) || c == '.')
+            && mask[i + name.len()..]
+                .trim_start_matches([' ', '\t'])
+                .starts_with('(')
+    })
+}
+
 // Whether a program writes a path it computes: the target of a write `Program::writes` reads (`open(X, <w, a or x>)`, `X.write_text(`,
 // `X.write_bytes(`) holding a name, or a method write whose receiver it cannot read (`a.b.write_text(`) - so a directory the program
 // names can hold that write (`R = pathlib.Path("research")`, `p = R / path`, `p.write_text(..)`, or
@@ -621,11 +658,15 @@ pub fn joined(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> bool) -> O
 pub fn writes_computed(body: &str) -> bool {
     let body = without_text(body);
     let unread = |text: &str| UNREAD_WRITERS.iter().any(|w| text.contains(w));
-    if !body.contains("open(") && !body.contains(".write_") && !unread(&body) {
+    if !body.contains("open(")
+        && !body.contains(".write_")
+        && !unread(&body)
+        && !imported_writer(&body)
+    {
         return false;
     }
     let p = Program::new(&body);
-    if unread(&p.mask) || dotted_open_writes(&p) {
+    if unread(&p.mask) || imported_writer(&p.mask) || dotted_open_writes(&p) {
         return true;
     }
     let methods = p

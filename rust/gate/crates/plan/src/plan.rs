@@ -304,7 +304,7 @@ fn push_holds(root: &Path, range: &str) -> Vec<Value> {
 }
 
 // The usage line `answer` gives for words it does not take.
-pub(super) const USAGE: &str = "usage: karo-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix keep-landed <commit> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists[=<part>]] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | shape <feature> [end] | cited-rules [<landed tasks>]\n";
+pub(super) const USAGE: &str = "usage: karo-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | request-split <feature> | hand-fix keep <commit> <answers> | hand-fix keep-landed <commit> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists[=<part>]] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | shape <feature> [end] | cited-rules [<landed tasks>]\n";
 
 #[expect(
     clippy::too_many_lines,

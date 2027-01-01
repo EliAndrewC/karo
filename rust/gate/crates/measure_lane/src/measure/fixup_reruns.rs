@@ -260,11 +260,13 @@ fn rows(out: &mut String, b: &Batch, lane: &Path, holds: &dyn Fn(&str, &str) -> 
         .as_ref()
         .map(|r| logs::shards(&read(&r.log)))
         .unwrap_or_default();
-    let _ = writeln!(
-        out,
-        "  kept suites at the red attempt: {}",
+    // a red `hooks-test` ends before it prints its `ran` line, which leaves the kept suites no price
+    let priced = if red_ran.is_empty() && !hooks.kept.is_empty() {
+        "- (its log has no `hooks-test: ran` line)".to_owned()
+    } else {
         spent(logs::priced(&red_ran, &hooks.kept))
-    );
+    };
+    let _ = writeln!(out, "  kept suites at the red attempt: {priced}");
     let checks: Vec<Check> = logs::checks(&text);
     let each: Vec<String> = checks
         .iter()

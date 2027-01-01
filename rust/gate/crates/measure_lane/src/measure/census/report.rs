@@ -191,7 +191,7 @@ fn lanes(out: &mut String, looks: &[(f64, Value)]) {
         let v = &seen[key];
         let rs: Vec<u64> = v.iter().map(|(_, r)| *r).collect();
         let most = rs.iter().copied().max().unwrap_or(0);
-        let lane = key.2.contains("lane");
+        let lane = key.2.split_whitespace().next() == Some("lane");
         if !lane {
             others.push(most);
         }

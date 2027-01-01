@@ -457,3 +457,17 @@ fn the_live_pause_waits_out_the_seconds_it_is_given() {
     super::nap(0.01);
     assert!(began.elapsed() >= std::time::Duration::from_millis(10));
 }
+
+// Catches a process listed as a lane one because some later argument holds `lane`.
+#[test]
+fn only_a_first_argument_of_lane_is_a_lane_process() {
+    let text =
+        serde_json::json!({"t": "2026-11-29T20:00:00Z", "every": 2.0, "procs": [], "lanes": [
+            {"pid": 5, "comm": "karo-gate", "args": "measure lane-rows", "rss_kb": 10},
+            {"pid": 6, "comm": "karo-gate", "args": "lane --work", "rss_kb": 10},
+        ]})
+        .to_string();
+    let out = report::render(&text);
+    let held = !out.contains("measure lane-rows") && out.contains("lane --work");
+    assert!(held, "{out}");
+}

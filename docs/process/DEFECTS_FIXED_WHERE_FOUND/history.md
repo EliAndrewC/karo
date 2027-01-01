@@ -82,3 +82,13 @@
 - **Taken**: four exceptions stand in place of five.
 - **Rejected**: leaving the fifth, which cites a retired rule.
 - **Reopens**: an agent that reviews code and may not change it.
+
+## The twelve kept small faults were mended or struck, and the route's time stated (2027-01-01, S3428, `cost_is_no_reason_to_leave`)
+
+- **Weighed**: a first attempt at making the fixes 528 T80 kept: one task for all of them, against one task each. **The cause**: a builder's
+  whole route priced every fix above its worth to an audit.
+- **Taken**: one task: nine mended, three struck with their code gone, the list emptied. A fix of 1 or 2 code lines took a median 9.9
+  minutes to hand-in and 15.2 to `develop`, against the GM's ten seconds and a minute at most; the figure is reported, no step changed.
+- **Rejected**: a task each: twelve times the route that the complaint is about.
+- **Measurements**: `specs/open/standalone-tasks/measurements/S3428-small-fix-times.md`.
+- **Reopens**: a known small defect kept again on a list rather than as a task, or dropped for its cost.

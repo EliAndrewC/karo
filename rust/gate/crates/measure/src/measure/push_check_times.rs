@@ -61,7 +61,10 @@ pub fn report(rows: &[Value], load_now: f64) -> (String, f64) {
         let check = r["check"].as_str().unwrap_or("");
         match r.get("wall_s").and_then(Value::as_f64) {
             Some(wall) => {
-                total += wall;
+                // the one-process run is the same checks again
+                if check != crate::push::ONE_PROCESS {
+                    total += wall;
+                }
                 let _ = writeln!(out, "{wall:6.2} s  exit {}  {check}", r["exit"]);
             }
             None => {

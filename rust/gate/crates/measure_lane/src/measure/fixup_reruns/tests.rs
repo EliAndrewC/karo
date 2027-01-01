@@ -132,7 +132,7 @@ lane-3  repair r11  fixed cccc
   runner build: bbbbbbbbbb (T203 yes, T222 no)
   minutes: red attempt -, fix-up re-run 3
   hooks-test: 1 kept, - run, - unchanged; ran 0 shards, 0.0 suite-s, longest 0.0 s
-  kept suites at the red attempt: 0 shards, 0.0 suite-s, longest 0.0 s
+  kept suites at the red attempt: - (its log has no `hooks-test: ran` line)
   rust-checks run/unchanged/kept: -
   rust cover s: build -, tests and reports -, whole -
   next batch's first gate: lane-4: no red in a kept crate or suite

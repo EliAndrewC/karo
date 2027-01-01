@@ -300,6 +300,47 @@ fn clone_name(repo: &str, bare: bool) -> Option<String> {
     })
 }
 
+// The long options of the subcommands that take one abbreviated (`--fil=F`), as git 2.53.0's `--git-completion-helper-all` lists them,
+// `=` after one that takes a value; `config`'s are its subcommands' together.
+const ABBREVIATED: [(&str, &str); 3] = [
+    ("config", "--global --system --local --worktree --file= --blob= --type= --bool --int --bool-or-int --bool-or-str --path --expiry-date --all --regexp --value= --fixed-value --url= --comment= --append --default= --null --name-only --show-origin --show-scope --show-names --includes --add --replace-all --get --get-all --get-regexp --get-urlmatch --get-color --get-colorbool --list --unset --unset-all --rename-section --remove-section --edit"),
+    ("bugreport", "--diagnose --output-directory= --suffix="),
+    ("diagnose", "--output-directory= --suffix= --mode="),
+];
+
+// `args` with each long option of [`ABBREVIATED`] written whole, a value written with `=` made a word of its own. A prefix two
+// options share is left as written, as git refuses it.
+fn whole_options<'a>(sub: &str, args: &[&'a str]) -> Vec<&'a str> {
+    let known = ABBREVIATED
+        .iter()
+        .find(|(s, _)| *s == sub)
+        .map_or("", |k| k.1);
+    let (mut out, mut dashed) = (Vec::new(), false);
+    for &a in args {
+        dashed |= a == "--";
+        let (name, value) = a.split_once('=').map_or((a, None), |(n, v)| (n, Some(v)));
+        let all = || {
+            known
+                .split(' ')
+                .map(|o| (o.trim_end_matches('='), o.ends_with('=')))
+        };
+        let mut may = all().filter(|(o, _)| o.starts_with(name));
+        let one = match (may.next(), may.next()) {
+            (Some(one), None) => Some(one),
+            _ => all().find(|(o, _)| *o == name),
+        };
+        match one.filter(|_| !dashed && name.starts_with("--")) {
+            Some((o, true)) => {
+                out.push(o);
+                out.extend(value);
+            }
+            Some((o, false)) if value.is_none() => out.push(o),
+            _ => out.push(a),
+        }
+    }
+    out
+}
+
 // Where one of the twelve subcommands outside `GIT_WRITES` writes: None for any other; else each write, `Some(word)` a path it names
 // (relative to where git runs), `None` where git runs - empty for a form that writes only `.git` or nothing. What each form writes is
 // git 2.53.0's own behavior, seen by running it in a scratch repository:
@@ -324,6 +365,7 @@ fn clone_name(repo: &str, bare: bool) -> Option<String> {
 // - `fetch` (`--dry-run` and `-n`, which is `--no-tags`, included), `notes`, `update-ref` and `symbolic-ref` write `.git` alone
 //   in every form, so they reach `git_output`, which finds no write for them.
 pub(super) fn git_tree(sub: &str, args: &[&str]) -> Option<Vec<Option<String>>> {
+    let args = &whole_options(sub, args)[..];
     let valued = git_valued(sub);
     // `bisect start`'s revisions stand before its `--`, its pathspecs after
     let before = args.split(|a| *a == "--").next().unwrap_or(args);
@@ -403,8 +445,8 @@ fn config_file(
     Some(file.to_owned())
 }
 
-// The value of the first of `names` given, written `--name=value` or `--name value`. Only the whole name is read, though `config` and
-// `bugreport` also take an abbreviation (`--fil=F`).
+// The value of the first of `names` given, written `--name=value` or `--name value`; an abbreviation is written whole before
+// (`whole_options`).
 fn option_value<'a>(args: &[&'a str], names: &[&str]) -> Option<&'a str> {
     args.iter().enumerate().find_map(|(k, a)| {
         names.iter().find_map(|n| {
@@ -420,13 +462,15 @@ fn option_value<'a>(args: &[&'a str], names: &[&str]) -> Option<&'a str> {
 // directory: the diff options' `--output` (`diff`, `diff-tree`, `diff-files`, `diff-index`, `range-diff`, `rev-list`, and `log`,
 // `show`, `whatchanged` through them), `archive`'s `-o`/`--output`, `format-patch`'s `-o`/`--output-directory` (else the files land
 // where it runs, unless `--stdout`), `bundle create`'s file, `bugreport`'s and `diagnose`'s `-o`/`--output-directory`. Only the whole
-// name is read: the diff options, `archive` and `format-patch` refuse an abbreviation (`--outpu=`); `bugreport` takes one, and is then
-// placed where git runs.
+// name is read for the diff options, `archive` and `format-patch`, which refuse an abbreviation (`--outpu=`); `bugreport` and
+// `diagnose` take one (`whole_options`).
 #[expect(
     clippy::option_option,
     reason = "three answers: no write, a write where git runs, a write where a word names"
 )]
 fn git_output<'a>(sub: &str, args: &[&'a str]) -> Option<Option<&'a str>> {
+    let whole = whole_options(sub, args);
+    let args = &whole[..];
     let value = |names: &[&str]| option_value(args, names);
     if let Some(file) = value(&["--output"]) {
         return Some(Some(file));

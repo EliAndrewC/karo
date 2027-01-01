@@ -629,6 +629,10 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.computed_write_counted"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
       "rule": "HOOK_EVENTS_LOGGED.program_writes_named"
     },
     {

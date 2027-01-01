@@ -210,6 +210,16 @@ fn error_name(e: &std::io::Error) -> &'static str {
     }
 }
 
+// Puts a feature's measurements file back, a failed write named among `failures`.
+fn restore(path: &Path, original: &str, failures: &mut Vec<String>) {
+    if let Err(why) = std::fs::write(path, original) {
+        failures.push(format!(
+            "  FAIL   NOT PUT BACK: {} keeps a re-run's values ({why})",
+            path.display()
+        ));
+    }
+}
+
 // Runs one command and returns its failures, its reports and, where it gave no figure, why. The feature's file is put back to `original`
 // first, so that no command sees what the one before it wrote.
 fn one(
@@ -219,7 +229,11 @@ fn one(
     original: &str,
     recorded: &Value,
 ) -> (Vec<String>, Vec<String>, Vec<String>) {
-    let _ = std::fs::write(path, original);
+    let mut unput = Vec::new();
+    restore(path, original, &mut unput);
+    if !unput.is_empty() {
+        return (unput, Vec::new(), Vec::new());
+    }
     if let Some(why) = refused(command) {
         return (Vec::new(), Vec::new(), vec![why]);
     }
@@ -285,7 +299,7 @@ fn rerun(dir: &Path, root: &Path) -> (Vec<String>, Vec<String>, Vec<String>) {
         reports.extend(r);
         skipped.extend(s);
     }
-    let _ = std::fs::write(&path, original);
+    restore(&path, &original, &mut failures);
     (failures, reports, skipped)
 }
 

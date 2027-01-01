@@ -116,3 +116,15 @@ fn the_cli_keeps_the_json_it_is_asked_to() {
     .collect();
     assert_eq!(cli(&args, &root, &root).code, 1);
 }
+
+// Catches the total counting the checks twice: the one-process run and each check's own.
+#[test]
+fn the_total_leaves_out_the_one_process_run() {
+    let rows = [
+        json!({"check": crate::push::ONE_PROCESS, "wall_s": 9.0, "exit": 0}),
+        json!({"check": "a", "wall_s": 1.0, "exit": 0}),
+    ];
+    let (out, total) = report(&rows, 0.0);
+    let held = (total - 1.0).abs() < f64::EPSILON && out.contains(crate::push::ONE_PROCESS);
+    assert!(held, "{out}");
+}

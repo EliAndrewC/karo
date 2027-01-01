@@ -5,7 +5,7 @@
 use std::cell::OnceCell;
 
 use super::argv;
-use super::parse::{mask, name, split, word};
+use super::parse::{binds_in, mask, name, split, word};
 use super::{
     ARGV_BEFORE, OPEN_AFTER, OPEN_BEFORE, PATH_AFTER, PATH_BEFORE, SPEC_BEFORE, VALUE_BEFORE,
 };
@@ -124,8 +124,11 @@ fn wrapper_run(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
     else {
         return false;
     };
+    if binds_in(mask, n) != 1 {
+        return false;
+    }
     let mut bound = bindings(mask, n);
-    let (Some((at, v)), None) = (bound.next(), bound.next()) else {
+    let Some((at, v)) = bound.next() else {
         return false;
     };
     let run = v

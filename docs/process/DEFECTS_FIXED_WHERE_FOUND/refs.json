@@ -102,11 +102,19 @@
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/open/standalone-tasks/measurements/S3428-small-fix-times.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "name": "S27"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "name": "S2629"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "S3428"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
@@ -135,6 +143,10 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "name": "532 T34"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "docs/process/reviewer-notes/small-fixes.md"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
@@ -171,6 +183,10 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "S3428"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",

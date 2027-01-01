@@ -310,7 +310,7 @@ fn a_manifest_gives_its_name_and_dependencies() {
     let text = "[package]\nname = \"g\"\nversion = \"0.1.0\"\n\n[dependencies]\n# a note\nga = { path = \"a\" }\ngb.workspace = true\n\n[dev-dependencies]\ngc = \"1\"\n";
     let (name, deps) = manifest(text);
     assert_eq!(name, "g");
-    assert_eq!(deps.into_iter().collect::<Vec<_>>(), ["ga", "gb.workspace"]);
+    assert_eq!(deps.into_iter().collect::<Vec<_>>(), ["ga", "gb"]);
 }
 
 fn crate_of(dir: &str, name: &str, deps: &[&str]) -> Crate {

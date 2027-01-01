@@ -709,3 +709,9 @@ fn decide_names_each_of_its_steps() {
     let refused = walked(|| assert_eq!(run(&root, &["decide", "376", "T05"]).code, 2));
     assert_eq!(refused.last().unwrap(), "decide:size");
 }
+
+// Catches a verb `answer` takes and the usage line does not name.
+#[test]
+fn the_usage_line_names_request_split() {
+    assert!(super::USAGE.contains("| request-split <feature> |"));
+}

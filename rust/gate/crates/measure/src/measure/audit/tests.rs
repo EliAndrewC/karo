@@ -311,7 +311,7 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
             " by what the plan gate held (each record's `held` list, never its reason) - 9 records\n",
             "       2  held not recorded (a record before 451 T262)\n",
             "       1  nothing held\n",
-            "       1  a plan or its review record missing, no block listed\n",
+            "       1  no block listed (a plan or review record missing, a tier review's hold, an owed close-out)\n",
             "       2  at a push: blocks held, of ticked tasks or outside every task\n",
             "       3  at a tick: blocks held, of the asked task, of tasks ticked before it or outside every task\n",
             "  PLAN_REVIEW_OK escapes at a tick by the task asked (each record's `task`, 474 T12) - 5 records\n",

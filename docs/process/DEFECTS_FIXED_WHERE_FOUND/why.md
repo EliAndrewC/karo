@@ -14,9 +14,9 @@ knowledge is lost and the defect stays.
   session could not rebuild without tracing the defect again.
 - **`cost_is_no_reason_to_leave`: a small fix skipped for its overhead shows that the process is at fault, not the fix.** If small faults
   are left because any fix is a burden, the tools only get worse. The cure is to make a small fix cheap.
-  - It decides that the fix will be made, not when. The record is an open task. The one other is a list kept for the process reviewer,
-    `docs/process/reviewer-notes/small-fixes.md`, which holds twelve defects as they were filed. Each had been a task, and the GM had it moved
-    there. A defect newly found does not go on it: `filed_same_turn` holds, since only he has taken a filed defect off the open tasks.
+  - It decides that the fix will be made, not when. The record is an open task. The one other there has been is a list kept for the process reviewer,
+    `docs/process/reviewer-notes/small-fixes.md`, where the GM had twelve filed defects moved; it was emptied on 2027-01-01, nine mended
+    and three struck with their code gone. A defect newly found goes on no such list: `filed_same_turn` holds.
   - A task that repeats another, or that names no defect, holds nothing to keep and is closed.
   - Nothing refuses a breach: `make task-withdraw` asks for a reason and does not judge it.
 - **`end_named`: nothing mechanical can see a defect that was noticed and not mentioned**, so the question is put where the work ends.

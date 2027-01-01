@@ -2,7 +2,9 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{cli, compare, error_name, float, py_str, refused, rerun, shlex, DELETED_CODE};
+use super::{
+    cli, compare, error_name, float, py_str, refused, rerun, restore, shlex, DELETED_CODE,
+};
 
 fn feature(root: &Path, name: &str, entries: &Value) -> std::path::PathBuf {
     let d = root.join("specs/open/features").join(name);
@@ -184,4 +186,17 @@ fn float_and_the_errors_read_as_python_named_them() {
         error_name(&std::io::Error::from(std::io::ErrorKind::Other)),
         "OSError"
     );
+}
+
+// Catches a measurements file left holding a re-run's values with nothing said.
+#[test]
+fn a_file_that_cannot_be_put_back_fails_the_run() {
+    let dir = crate::checks::scratch("figures-put-back");
+    let mut failures = Vec::new();
+    restore(&dir, "{}", &mut failures);
+    let held = failures.len() == 1 && failures[0].contains("NOT PUT BACK");
+    assert!(held, "{failures:?}");
+    failures.clear();
+    restore(&dir.join("m.json"), "{}", &mut failures);
+    assert!(failures.is_empty());
 }

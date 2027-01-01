@@ -227,3 +227,31 @@ fn a_git_subcommand_that_writes_only_git_or_nothing_is_no_write() {
         assert!(git_writes(none, &m).is_empty(), "{none}");
     }
 }
+
+// Catches an option git takes abbreviated read as no write, or its value read as an operand of a read.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
+#[test]
+fn an_abbreviated_git_option_is_read_as_the_whole_one() {
+    let (_d, m, _c) = mirror("git-abbrev");
+    let at = |cmd: &str| -> Vec<Option<String>> {
+        walk(cmd, Some(&m), &m, "/home/u")
+            .targets
+            .into_iter()
+            .map(|t| t.path)
+            .collect()
+    };
+    for (cmd, file) in [
+        ("git config --fil=/tmp/f a.b c", "/tmp/f"),
+        ("git config --fil /tmp/f a.b c", "/tmp/f"),
+        ("git config set --fil=/tmp/f a.b c", "/tmp/f"),
+        ("git config --remove-s --fil /tmp/f a", "/tmp/f"),
+        ("git bugreport --output-dir=/tmp/r", "/tmp/r"),
+        ("git diagnose --o /tmp/r", "/tmp/r"),
+    ] {
+        assert_eq!(at(cmd), [Some(file.to_owned())], "{cmd}");
+    }
+    // a read stays one, and `--fi` is `--file` or `--fixed-value`, which git refuses
+    for none in ["git config --fil /tmp/f a.b", "git config --fi=/tmp/f a.b"] {
+        assert!(at(none).is_empty(), "{none}");
+    }
+}

@@ -347,6 +347,9 @@ fn row_command(tree: &Path, row: &Row, root: &Path) -> Command {
     command
 }
 
+// The name of the timing row that runs every check in one process.
+pub const ONE_PROCESS: &str = "push checks (one process)";
+
 // The push's rows as the push's timing measures them: the whole run in one process, then each row as a process of its own. A row
 // the clone cannot run is named with no command. One the push would skip on this delta is timed all the same, since what is
 // measured is what the checks cost.
@@ -354,7 +357,7 @@ fn row_command(tree: &Path, row: &Row, root: &Path) -> Command {
 pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
     let mut whole = karo_os::kept_build::start(tree);
     whole.arg("push-checks").arg(root).current_dir(root);
-    let mut rows = vec![("push checks (one process)".to_owned(), Some(whole))];
+    let mut rows = vec![(ONE_PROCESS.to_owned(), Some(whole))];
     let table = table(root).unwrap_or_else(|why| {
         eprintln!("{why}: the project's rows are not timed");
         CHECKS.to_vec()

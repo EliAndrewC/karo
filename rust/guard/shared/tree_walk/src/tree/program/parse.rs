@@ -158,6 +158,40 @@ pub(super) fn trimmed(text: &str, (from, to): (usize, usize)) -> (usize, usize) 
     (start, start + s.trim().len())
 }
 
+// How many times `n` is bound in `mask`: assigned (`n =`, `n +=`, `n :=`, and `n: type =` opening a statement or a parameter), or
+// named after `def`, `class`, `for`, `as`, `import`, `global` or `nonlocal`. A keyword argument `n=` is counted too, which can only
+// leave a name unplaced; a comparison is none.
+pub(super) fn binds_in(mask: &str, n: &str) -> usize {
+    mask.match_indices(n)
+        .filter(|&(i, _)| {
+            let (before, after) = (&mask[..i], &mask[i + n.len()..]);
+            if before.ends_with(|c: char| word(c) || c == '.') || after.starts_with(word) {
+                return false;
+            }
+            let prior = before.trim_end().rsplit(|c: char| !word(c)).next();
+            let after = after.trim_start();
+            let rest = after
+                .trim_start_matches(['+', '-', '*', '/', '%', '&', '|', '^', '@', '<', '>', ':']);
+            let ops = &after[..after.len() - rest.len()];
+            matches!(
+                prior,
+                Some("def" | "class" | "for" | "as" | "import" | "global" | "nonlocal")
+            ) || (rest.starts_with('=') && !rest.starts_with("==") && !matches!(ops, "<" | ">"))
+                || annotated(before, after)
+        })
+        .count()
+}
+
+// Whether the name between `before` and `after` opens `n: type = value`.
+fn annotated(before: &str, after: &str) -> bool {
+    let head = before.trim_end_matches([' ', '\t']);
+    let opens = head.is_empty() || head.ends_with(['\n', ';', '(', ',']);
+    let Some((kind, value)) = after.strip_prefix(':').and_then(|a| a.split_once('=')) else {
+        return false;
+    };
+    opens && !value.starts_with('=') && !kind.contains(['\n', ';', '(', ')', ':', '{', '}'])
+}
+
 impl<'a> Program<'a> {
     pub(super) fn new(text: &'a str) -> Self {
         let mut p = Program {
@@ -221,27 +255,9 @@ impl<'a> Program<'a> {
         })
     }
 
-    // How many times `n` is bound in a span: assigned (`n =`, `n +=`, `n :=`), or named after `def`, `class`, `for`, `as`,
-    // `import`, `global` or `nonlocal`. A keyword argument `n=` and a comparison `n != x`, `n <= x` or `n >= x` are counted too,
-    // which can only leave a name unplaced.
+    // How many times `n` is bound in a span ([`binds_in`]).
     pub(super) fn binds(&self, (from, to): (usize, usize), n: &str) -> usize {
-        self.mask[from..to]
-            .match_indices(n)
-            .filter(|&(i, _)| {
-                let (before, after) = (&self.mask[..from + i], &self.mask[from + i + n.len()..]);
-                if before.ends_with(|c: char| word(c) || c == '.') || after.starts_with(word) {
-                    return false;
-                }
-                let prior = before.trim_end().rsplit(|c: char| !word(c)).next();
-                let rest = after.trim_start().trim_start_matches([
-                    '+', '-', '*', '/', '%', '&', '|', '^', '@', '<', '>', ':', '!',
-                ]);
-                matches!(
-                    prior,
-                    Some("def" | "class" | "for" | "as" | "import" | "global" | "nonlocal")
-                ) || (rest.starts_with('=') && !rest.starts_with("=="))
-            })
-            .count()
+        binds_in(&self.mask[from..to], n)
     }
 
     // The functions the program defines once, each with its parameters and its body.

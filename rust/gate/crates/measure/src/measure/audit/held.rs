@@ -44,7 +44,7 @@ impl Class {
         match self {
             Self::NotRecorded => "held not recorded (a record before 451 T262)",
             Self::Nothing => "nothing held",
-            Self::NoBlock => "a plan or its review record missing, no block listed",
+            Self::NoBlock => "no block listed (a plan or review record missing, a tier review's hold, an owed close-out)",
             Self::Push => "at a push: blocks held, of ticked tasks or outside every task",
             Self::Tick => "at a tick: blocks held, of the asked task, of tasks ticked before it or outside every task",
         }

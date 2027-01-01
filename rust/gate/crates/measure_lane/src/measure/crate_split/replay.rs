@@ -41,7 +41,8 @@ pub fn manifest(text: &str) -> (String, BTreeSet<String>) {
         if line.starts_with('[') {
             section = line;
         } else if let Some((key, value)) = line.split_once('=') {
-            let key = key.trim();
+            // `x.workspace = true` is the dependency `x`
+            let key = key.split('.').next().unwrap_or(key).trim();
             if section == "[package]" && key == "name" && name.is_empty() {
                 value.trim().trim_matches('"').clone_into(&mut name);
             } else if section == "[dependencies]" && !key.is_empty() && !key.starts_with('#') {

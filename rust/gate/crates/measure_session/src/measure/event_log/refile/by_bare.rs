@@ -16,8 +16,6 @@
 // task is kept and the writer's `fallback` mark dropped. A moved line's task is its new log's feature's, so a second run leaves it.
 
 use std::collections::{BTreeSet, HashMap};
-use std::io::{BufRead, BufReader};
-use std::path::Path;
 
 use serde_json::{Map, Value};
 
@@ -79,7 +77,7 @@ fn told(facts: &mut Facts, e: &Map<String, Value>) -> Option<String> {
         .entry(sid.clone())
         .or_insert_with(|| super::by_builder::subagents(&facts.projects, &sid))
         .clone()?;
-    let mut text = prompt(&dir.join(format!("agent-{aid}.jsonl")));
+    let mut text = karo_event_log::agents::prompt_text(&dir.join(format!("agent-{aid}.jsonl")));
     let files: Vec<String> = super::re(r"(/[\w./-]*/scratchpad/[\w./-]+\.(?:md|txt))")
         .captures_iter(&text)
         .map_while(std::result::Result::ok)
@@ -109,22 +107,6 @@ fn by_prompt(facts: &mut Facts, task: &str, text: &str) -> Option<String> {
         (Some(one), None) => Some(one),
         _ => None,
     }
-}
-
-// The text of a transcript's first record, its prompt; "" where none is read. The same reading as the guard's
-// `karo_event_log::agents::prompt_text`.
-fn prompt(transcript: &Path) -> String {
-    let mut first = String::new();
-    if let Ok(file) = std::fs::File::open(transcript) {
-        let _ = BufReader::new(file).read_line(&mut first);
-    }
-    let record: Value = serde_json::from_str(&first).unwrap_or(Value::Null);
-    let content = &record["message"]["content"];
-    content
-        .as_str()
-        .or_else(|| content.as_array()?.iter().find_map(|b| b["text"].as_str()))
-        .unwrap_or_default()
-        .to_owned()
 }
 
 // The answers so far, by task id: the one feature that has it, or none.

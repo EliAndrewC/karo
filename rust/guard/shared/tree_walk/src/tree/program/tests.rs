@@ -523,3 +523,62 @@ fn triple_quoted_text_is_blanked_as_the_pattern_blanked_it() {
         assert_eq!(scan, old, "{text:?}");
     }
 }
+
+// Catches a comparison counted as a binding (the root left unplaced) and an annotated rebinding missed (the root placed at its old
+// value).
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
+#[test]
+fn a_comparison_binds_nothing_and_an_annotated_assignment_binds() {
+    let named = |body: &str| all_program_names(body, Some("/w"), true, true, &rs);
+    for compared in ["root != 'x'", "root <= 'x'", "root >= 'x'"] {
+        let body = format!("root = 'b/'\nassert {compared}\nopen(root + 'a.rs', 'w')");
+        assert!(named(&body).contains(&"/w/b/a.rs".to_owned()), "{body}");
+    }
+    for rebound in ["root: str = 'b/'", "x = 1; root: 'list[str]' = 'b/'"] {
+        let body = format!("root = 'c/'\n{rebound}\nopen(root + 'a.rs', 'w')");
+        assert!(!named(&body).contains(&"/w/c/a.rs".to_owned()), "{body}");
+    }
+}
+
+// Catches a wrapper rebound after a `;`, by a `def` or by a `for` still taken for bound once, its literals read as run.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
+#[test]
+fn a_rebound_subprocess_wrapper_no_longer_passes() {
+    let named = |rebind: &str| {
+        let body =
+            format!("git = lambda *a: subprocess.run(['git', *a])\n{rebind}\ngit('add', 'a.rs')");
+        all_program_names(&body, Some("/w"), true, false, &rs)
+    };
+    assert!(named("x = 1").is_empty());
+    for rebind in [
+        "x = 1; git = print",
+        "def git(*a): pass",
+        "for git in fs: pass",
+    ] {
+        assert_eq!(named(rebind), ["/w/a.rs"], "{rebind}");
+    }
+}
+
+// Catches a writer imported by name and called bare read as no computed write, and a method or another name taken for one.
+// Asserts HOOK_EVENTS_LOGGED.computed_write_counted.
+#[test]
+fn a_writer_imported_by_name_is_a_computed_write() {
+    for body in [
+        "from shutil import copy2\ncopy2(a, d)",
+        "from shutil import rmtree, copy\ncopy (a, d)",
+        "from shutil import copy2 as cp\ncp(a, d)",
+        "from shutil import (\n    move,\n)\nmove(a, d)",
+        "from os import rename\nif x: rename(a, d)",
+    ] {
+        assert!(writes_computed(body), "{body}");
+    }
+    for body in [
+        "from copy import deepcopy\ny = deepcopy(x)",
+        "from shutil import copy\ny = d.copy()\nz = deepcopy(x)",
+        "import copy\ny = copy.copy(x)",
+        "from shutil import rmtree\ncopy(a)",
+        "from os import path\npath(a)",
+    ] {
+        assert!(!writes_computed(body), "{body}");
+    }
+}
