@@ -46,3 +46,13 @@
 - **Taken**: of the notes that waited for this (S3630): Answers RN-076 with `kinds_apart`. Answers RN-110 with `kinds_apart`.
   Answers RN-129 with `kinds_apart`. Answers RN-240 with `regression_tagged`, in part: how a fault was found is S3589's.
 - **Reopens**: over a fifth of a week's filings `unknown` or not told, or another origin that the four do not hold.
+
+## The card says what a landing red is, and the bar (2027-01-01, S3649, `kinds_apart`)
+
+- **Weighed**: a further attempt after S1222, not enough because a case was left: the card was silent on a lint red, which the GM named as a thing apart, and on the bar. **The cause**: the
+  mark of each note named the rule for its main ask, and nobody held the rest against it.
+- **Taken**: both said on the card, as they were so already: a repair of a batch is no task in `make task-origins`, `make task-add` refuses a trivial title, and that report prints the bar.
+  Answers RN-075 with `kinds_apart`. Answers RN-110 with `kinds_apart`. Answers RN-246 with `kinds_apart`.
+- **Rejected**: a fifth origin for a lint red: it would count what is no task.
+- **Rejected**: the kinds set anew by the daily review: the four are the GM's own of 2026-12-23 (RN-246). They are gone over every 30 days instead.
+- **Reopens**: a lint or format red that became a task of its own and was counted as a follow-up.

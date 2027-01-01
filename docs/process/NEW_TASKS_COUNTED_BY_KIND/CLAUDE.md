@@ -8,6 +8,11 @@ New tasks are counted by where they came from, never as one number set against t
 - `kinds_apart`: every task says where it comes from, in the field `origin` of its file: `new` work decided on, an `old` fault, one a
   `recent` task brought in, or what a task left `unfinished`, the last two naming it. A cause given tells it; every other filing by hand is
   asked `ORIGIN=`, and `unknown` is an answer. `make task-origins` counts by it; filed stands against finished with the origins beside, as no verdict.
+  - A red at a landing that is no defect, as a lint, a wording or a format, is none of the four: the batch's fix-up mends it and it is no task, so no figure
+    here holds it. `make task-add` refuses it as a task (`trivial.rs`).
+  - The bar is the GM's: of follow-ups for every ten tasks finished, one is very good and the effort to go under it not worth it, near ten is the trouble, and
+    with more than ten the work never catches up.
+  - The four are gone over every 30 days, by `DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at`.
 - `origins_backfilled`: which commit brought each bug that was mended is looked up afterwards, by `make bug-origins`, which catches up from
   its last run. No filing and no mend is asked for it.
 

@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at -->"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at -->"
+    },
+    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at -->"
     },
@@ -297,6 +301,8 @@
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/NEW_TASKS_COUNTED_BY_KIND/CLAUDE.md",
+    "docs/process/NEW_TASKS_COUNTED_BY_KIND/refs.json",
     "docs/process/NO_LOCAL_BRANCHES/refs.json",
     "docs/process/NO_POLLING/assessments/2026-12-25/assessor.md",
     "docs/process/NO_POLLING/assessments/2026-12-25/author.md",
@@ -313,6 +319,8 @@
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/left.py",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/lowered.py",
@@ -398,6 +406,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -534,6 +546,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3640"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3649"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
@@ -1114,6 +1130,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3610"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3649"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -4402,6 +4422,10 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
     {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/CLAUDE.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
+    },
+    {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
@@ -4428,6 +4452,14 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/left.py",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/lowered.py",

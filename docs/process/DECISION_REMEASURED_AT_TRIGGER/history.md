@@ -164,3 +164,14 @@
 - **Rejected**: the temperature alone: it stood at 81 to 82 C under both caps of S3486.
 - **Rejected**: a row for every hour: on a day that moved little it is 24 lines that say one thing.
 - **Reopens**: a report whose slow hours a reader had to lay beside `make sampler-report` by hand.
+
+## The look takes in faults left in reports, and the kinds of new task (2027-01-01, S3649, `standing_things_looked_at`)
+
+- **Weighed**: a further attempt after S3622, not enough because a case was left: what the notes on the count of tasks asked was ruled on later. **The cause**: the look's kinds
+  come from the notes, and each batch of rulings brings its own.
+- **Taken**: two more things to list. The GM said the reviewer "might need to periodically assess the categories for itself". Answers RN-076 with `standing_things_looked_at`. Answers RN-110
+  with `standing_things_looked_at`. And nobody looked for a fault told in a report and never filed: 2 in 392 parts left in three days. Answers RN-067 with `standing_things_looked_at`.
+- **Rejected**: a question of the daily checklist: its agent sees the figures of `make task-origins` alone, and the kinds change by the month.
+- **Rejected**: a hand-in refused where a part left names no task: 42 of the 44 such parts were no fault.
+- **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md`.
+- **Reopens**: a look that finds over 1 in 20 of the parts left to be faults with no task (a GUESS): then the hand-in asks it.

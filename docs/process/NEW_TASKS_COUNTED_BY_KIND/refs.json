@@ -60,6 +60,10 @@
   ],
   "named_by": [
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/CLAUDE.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
@@ -96,6 +100,10 @@
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
       "name": "S3630"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
+      "name": "S3649"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
@@ -138,6 +146,10 @@
       "name": "S1222"
     },
     {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
+      "name": "S3649"
+    },
+    {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
       "name": "S1222"
     },
@@ -163,6 +175,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/CLAUDE.md",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
     {
       "file": "docs/process/question-lists/task-handling.md",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"

@@ -76,3 +76,12 @@
 - **Taken**: RN-245, whose rest S3621 closed without naming, is marked on S3655.
 - **Rejected**: the four set back to addressed here, or sent again with the records added: that changes what the judge is shown, which S3652 decides for all.
 - **Reopens**: a run of the agent on the same marks that differs on more than 2 notes in 10 (a GUESS).
+
+## The five notes on the kinds of new task are each adopted, answered or declined (2027-01-01, S3649, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3630 and S3636, not enough because left by plan: S3636 judged the marks and left what was unanswered to this task. **The cause**: a mark names the rule for a
+  note's main ask, and the agent sees nothing else.
+- **Taken**: of 6 rests, 2 adopted in the look at standing things, 3 answered already, two of them now said on the card, and 1 declined. No rest that the GM's own words ask for is declined.
+- **Rejected**: the agent run again here: a builder writes the marks and does not judge them, and S3652 settles first what it is shown.
+- **Measurements**: `measurements/2027-01-01/s3649-five-notes/results.md`.
+- **Reopens**: `note-mark-check` ruling one of the five `PARTIAL` or `MISSED` on the same words.

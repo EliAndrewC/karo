@@ -199,8 +199,8 @@ too: when a setting is changed, a wait is typed into a script of your own, or th
 - **What happened**: one night 94 tasks were filed and 175 closed. That looks like progress, but fewer may be open because less
   breaks, or because less is filed. The GM calls the ratio important and easy to game.
 - **It would have caught**: a ratio given alone.
-- **From**: RN-001, RN-002, RN-013, RN-020, RN-048, RN-067, RN-068, RN-075, RN-112, RN-136, RN-150, RN-171. Answers RN-067.
-  Answers RN-075.
+- **From**: RN-001, RN-002, RN-013, RN-020, RN-048, RN-067, RN-068, RN-075, RN-112, RN-136, RN-150, RN-171, RN-246. Answers RN-067.
+  Answers RN-075. Answers RN-246.
 
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
 ## 11. What would someone who sees only its words take to be so?

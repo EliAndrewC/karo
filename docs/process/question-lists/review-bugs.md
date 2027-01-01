@@ -3,7 +3,7 @@
 Load this file when: you are the `process-review` agent and your prompt names the checklist `bugs`, or you change one of its questions.
 
 Written on 2027-01-01 (F537.T25) from the GM's words of 2026-12-31: "do we end up filing new bugs faster than we can close them" and "how many new bugs get filed for every 10 bugs fixed". The GM has not gone through it. No task carries it.
-Every bar here is a GUESS, but for one: of follow-ups for every ten tasks, one is very good and near ten is trouble (RN-246).
+Every bar here is a GUESS, but for one: of follow-ups for every ten tasks, one is very good and near ten is trouble (RN-246). Answers RN-246.
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes -->
 
