@@ -44,7 +44,7 @@ DEALT
 chmod +x "$H/said.sh" "$H/dealt.sh"
 for s in said dealt; do TMPDIR="$H/tmp" bash "$H/hookrun.sh" "$H/w" "$H/g" $s $s.sh sha; done
 check "a suite's slowest cases, three, the slowest first" '[ "$(head -n 2 "$H/w/said.cases" | cut -f2 | paste -sd,)" = "the slow one,the red one" ] && [ "$(wc -l < "$H/w/said.cases")" = 3 ]'
-check "a Rust run's first case is timed from the run's start" '! awk "\$1 >= 1.4" "$H/w/said.cases" | grep -q a::b'
+check "a Rust run's first case is timed from the run's start" '! awk "\$1 >= 1.4 && /a::b/ { hit = 1 } END { exit !hit }" "$H/w/said.cases"'
 check "a suite dealt into parts times its own cases" '[ "$(cut -f2 "$H/w/dealt.cases" | paste -sd,)" = "case_a,case_b" ] && awk "NR == 1 { exit !(\$1 >= 0.5) }" "$H/w/dealt.cases"'
 check "a case hands its runner's file to none of its own" '[ "$(cat "$H/seen")" = unset ]'
 # a suite whose passes are silent has no case to time
@@ -158,9 +158,9 @@ check "the stub records its call in the work directory" '[ "$(cat "$H/w/cl.claud
 # Asserts CHECK_PROVEN_TO_FIRE.escape_spares_its_test.
 # S2160: NO SUITE READS THE SESSION'S FEATURE - a builder exports its own, which stands over the one a suite's fixture names
 # (test-checks-hooks.sh, 2 of 27 red under it, 2026-12-27). The case beside it keeps an ordinary variable reaching the suite.
-printf '#!/bin/sh\nenv | grep -E "^(SPECIFY_FEATURE|SPECIFY_FEATURE_DIRECTORY|KARO_FEATURE_DIRECTORY|KARO_EVENTS_DIR|S2160_KEPT)=" > "%s"\n' "$H/ft.out" > "$H/ft.sh"; chmod +x "$H/ft.sh"
-rm -f "$H/ft.out"; env -u HOOKS_SHIM SPECIFY_FEATURE=140-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/140-x KARO_FEATURE_DIRECTORY=specs/open/features/140-x KARO_EVENTS_DIR="$H/ev" S2160_KEPT=1 TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ft ft.sh sha
-check "a suite reads no feature the session exported, and any other variable of it" '[ "$(cat "$H/ft.out" 2>/dev/null)" = S2160_KEPT=1 ]'
+printf '#!/bin/sh\nenv | grep -E "^(SPECIFY_FEATURE|SPECIFY_FEATURE_DIRECTORY|KARO_FEATURE_DIRECTORY|KARO_EVENTS_DIR|KARO_DESK_SCRATCH|S2160_KEPT)=" > "%s"\n' "$H/ft.out" > "$H/ft.sh"; chmod +x "$H/ft.sh"
+rm -f "$H/ft.out"; env -u HOOKS_SHIM SPECIFY_FEATURE=140-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/140-x KARO_FEATURE_DIRECTORY=specs/open/features/140-x KARO_EVENTS_DIR="$H/ev" KARO_DESK_SCRATCH=/tmp/desk-1 S2160_KEPT=1 TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ft ft.sh sha
+check "a suite reads no feature and no desk scratch the session exported, and any other variable of it" '[ "$(cat "$H/ft.out" 2>/dev/null)" = S2160_KEPT=1 ]'
 
 # Asserts CHECK_PROVEN_TO_FIRE.escape_spares_its_test.
 # S2850: A SUITE STARTED BY ITS PATH READS NO MORE OF THE SESSION THAN ONE UNDER hookrun.sh: every name either file unsets, set above a
