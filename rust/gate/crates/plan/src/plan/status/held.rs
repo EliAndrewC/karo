@@ -243,7 +243,7 @@ pub(super) fn owed_in(
             // was the removed block a block of the task's unfilled stub (`template::stub_block`, the test `make task-withdraw` removes a
             // section by)? Its earlier text unread - no kept text, no history at its digest - it is not known to be one, and is owed
             let stub_of = |gone: &str, t: &str| {
-                let was = layout.have.get(gone);
+                let was = layout.have().get(gone);
                 let was = was.and_then(|e| earlier_text(e, gone, history));
                 was.is_some_and(|text| super::super::template::stub_block(t, &text))
             };

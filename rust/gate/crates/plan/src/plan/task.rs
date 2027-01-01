@@ -22,8 +22,8 @@ fn read(path: &Path) -> String {
     super::once::text(path)
 }
 
-fn review_of(dir: &Path) -> Value {
-    super::once::record(dir).as_ref().clone()
+fn review_of(dir: &Path) -> std::rc::Rc<Value> {
+    super::once::record(dir)
 }
 
 // (the active feature's directory, its active task): this tree's started-task mark (`features::marks::of_tree`: its own newest, never

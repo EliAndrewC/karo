@@ -651,3 +651,20 @@ fn decide_dispatches_the_rule_of_each_task_built_inside_the_section() {
     );
     assert_eq!(asks(&closed), (true, false));
 }
+
+// Would catch the feature's own record, 16 MB for the standalone tasks, read and parsed again for a count of what its caller holds parsed, and
+// a second verdict that another feature's record keeps left out of the count.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart, CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn the_second_reads_are_counted_of_the_record_handed_and_the_others_kept() {
+    let (_tmp, dir, _) = reviewed("T10");
+    let here = review_record::path(&dir);
+    std::fs::create_dir_all(here.parent().unwrap()).unwrap();
+    std::fs::write(&here, json!({SECONDS: {"T1": {}, "T2": {}}}).to_string()).unwrap();
+    let held = json!({SECONDS: {"T1": {}}});
+    assert_eq!(super::pairs(&dir, &held, SECONDS), 1);
+    let beside = json!({SECONDS: {"T5": {}, "T6": {}}}).to_string();
+    std::fs::write(here.with_file_name("999-other.json"), beside).unwrap();
+    assert_eq!(super::pairs(&dir, &held, SECONDS), 3);
+    assert_eq!(super::pairs(&dir, &json!({}), SECONDS), 2);
+}

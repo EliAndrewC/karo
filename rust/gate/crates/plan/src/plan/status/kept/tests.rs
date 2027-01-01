@@ -49,6 +49,10 @@ fn each_tree_reads_the_verdict_on_the_text_it_holds() {
             "tasks": {"T05": [bath]},
         },
         "block_reviews": [{"verdict": "BLOCKED"}],
+        "process_rules": {"T05": {}},
+        "rule_rounds": [{}],
+        "second_reads": {"T05": {}},
+        "second_plan_reads": {"T05": {"verdict": "CLEAR"}},
     });
     let path = review_record::path(&dir);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -60,9 +64,10 @@ fn each_tree_reads_the_verdict_on_the_text_it_holds() {
     assert_eq!(read["tasks"]["T05"]["verdict"], "CLEAR");
     assert_eq!(read["tasks"]["T09"], json!({}));
     assert!(read["tasks"].get("T08").is_none());
-    // the entries kept beside it are not copied, nor the rounds before, which the record as it is written has
+    // the fields no judge of a text asks are not copied: the record as it is written has them
     // Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
-    assert!(read.get("earlier").or(read.get("block_reviews")).is_none());
+    let fields: Vec<&String> = read.as_object().unwrap().keys().collect();
+    assert_eq!(fields, ["blocks", "tasks", "second_plan_reads"]);
     let as_written = super::super::super::once::written_record(&dir);
     assert_eq!(as_written["block_reviews"], own["block_reviews"]);
     // the block another tree added is no removal of this one's; one this tree's own commit held is

@@ -117,6 +117,7 @@ pub(super) fn slim_record(review: &Value) -> Value {
     if !out.contains_key("blocks") && text_of(review, "plan_text").is_some() {
         let when = review.get("reviewed").cloned().unwrap_or(json!(""));
         let converted: Map<String, Value> = reviewed_blocks(review)
+            .into_owned()
             .into_iter()
             .map(|(k, e)| {
                 (

@@ -38,7 +38,7 @@
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
@@ -47,6 +47,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
@@ -109,9 +117,13 @@
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
     "rust/gate/crates/plan/src/plan/once.rs",
     "rust/gate/crates/plan/src/plan/once/tests.rs",
+    "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
+    "rust/gate/crates/plan/src/plan/rule_first/alone/tests.rs",
     "rust/gate/crates/plan/src/plan/sections.rs",
+    "rust/gate/crates/plan/src/plan/status.rs",
     "rust/gate/crates/plan/src/plan/status/kept.rs",
     "rust/gate/crates/plan/src/plan/status/kept/tests.rs",
+    "rust/gate/crates/plan/src/plan/status/tests.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
     "rust/guard/shared/lane/src/lane_log/kept.rs",
     "rust/guard/shared/lane/src/lane_log/kept/tests.rs",
@@ -199,6 +211,10 @@
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S3645"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "516 T01"
     },
     {
@@ -240,6 +256,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
       "name": "S3629"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "S3645"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s1956-kept-program/ask.py",
@@ -390,6 +410,22 @@
       "name": "S3629"
     },
     {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3645-ask-record/results.md",
+      "name": "S3604"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3645-ask-record/results.md",
+      "name": "S3629"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3645-ask-record/results.md",
+      "name": "S3645"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3645-ask-record/results.md",
+      "name": "S3659"
+    },
+    {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
       "name": "S1111"
     },
@@ -500,7 +536,19 @@
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
@@ -509,6 +557,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/kept/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {

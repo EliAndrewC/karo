@@ -51,6 +51,10 @@ fn a_joint_review_holds_the_tasks_its_faults_name() {
     let table = fault("Tasks", "T25 to T29 have no row, T28 none", "S3458 waits");
     let faults = [within, fault("T28 Aim 3", "counts again", "why"), table];
     assert_eq!(held(&of_rows(&[row(&KEYS, &faults)])), ["T28"]);
+    // the same of a record that keeps earlier entries, as the standalone tasks' does: its rounds are read where they are written
+    let mut kept = of_rows(&[row(&KEYS, &faults)]);
+    kept["earlier"] = json!({"blocks": {}, "tasks": {}});
+    assert_eq!(held(&kept), ["T28"]);
     // named by its reasons alone
     let faults = [fault("T28 Aim 3", "counts", "the same in T27")];
     assert_eq!(held(&of_rows(&[row(&KEYS, &faults)])), ["T27", "T28"]);

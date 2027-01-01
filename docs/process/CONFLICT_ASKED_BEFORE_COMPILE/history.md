@@ -195,3 +195,18 @@
   once. Counted by its tests, not timed: a build of the old program ran past the minutes a task has for trials.
 - **Rejected**: a higher limit: it is not to be raised.
 - **Reopens**: more than 5 of 100 asks passed over for time.
+
+## An ask counts the second reads without parsing its record again, and copies of it only what a judge asks (2027-01-01, S3645, `hand_in_question`)
+
+- **Weighed**: a further attempt after S3629, not enough because a case was left: the count of second reads, asked of one task in five, parsed
+  the standalone tasks' 16 MB record once more beside the parse the ask holds; and a plain bug: S3629 left the rounds out of the record at its
+  texts while `small_blocked` read them there. **The cause**: a reader of what is held gets, or makes, a copy of it, and what a copy leaves out is
+  written at the copy and not at its readers.
+- **Taken**: `alone::pairs` counts the record it is handed; `kept::AS_WRITTEN` names the fields left to the record as written, now 11 of its
+  14 MB; a judgment shares the record's blocks (`Layout::have`, `reviewed_blocks`); `blocked::holds` reads the rounds as written.
+  366 of an ask's 3,133 million instructions were that second parse, by the old program's count; the new program is not timed: its build ran
+  past the minutes a task has for trials.
+- **Rejected**: a higher limit: it is not to be raised.
+- **Rejected**: work on the digests, 330 million of the count: callgrind counts them without the CPU's SHA instructions (S3588).
+- **Measurements**: `measurements/2027-01-01/S3645-ask-record/results.md`.
+- **Reopens**: more than 5 of 100 asks passed over for time.

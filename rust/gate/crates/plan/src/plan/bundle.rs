@@ -921,7 +921,8 @@ pub(super) fn delta_prompt(
         .filter(|(k, ..)| keys.contains(k))
         .map(|(k, b, _)| (k, b))
         .collect();
-    let have = reviewed_blocks(&review_of(spec_dir));
+    let review = review_of(spec_dir);
+    let have = reviewed_blocks(&review);
     let history = History::new(&plan, "HEAD");
     let removed: Vec<&str> = keys
         .iter()

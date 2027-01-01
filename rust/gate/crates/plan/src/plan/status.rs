@@ -2,6 +2,7 @@
 // a block added or changed since its CLEAR verdict is owed: with one verdict for the whole plan, an edit anywhere would send every earlier
 // decision to be judged again.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::rc::Rc;
@@ -143,23 +144,19 @@ pub(super) fn section_current(
 
 // `{key: {sha256, verdict}}` the record holds: its `blocks`, or, for an older record that keeps the whole plan's text and one verdict on
 // it, that verdict on each block.
-pub(super) fn reviewed_blocks(review: &Value) -> Map<String, Value> {
+pub(super) fn reviewed_blocks(review: &Value) -> Cow<'_, Map<String, Value>> {
     if let Some(have) = review.get("blocks").and_then(Value::as_object) {
-        return have.clone();
+        return Cow::Borrowed(have);
     }
     let Some(text) = text_of(review, "plan_text") else {
-        return Map::new();
+        return Cow::Owned(Map::new());
     };
     let verdict = review.get("verdict").cloned().unwrap_or(Value::Null);
-    blocks(text)
-        .into_iter()
-        .map(|(k, body, _)| {
-            (
-                k,
-                json!({"sha256": block_digest(&body), "verdict": verdict, "text": body}),
-            )
-        })
-        .collect()
+    let made = blocks(text).into_iter().map(|(k, body, _)| {
+        let entry = json!({"sha256": block_digest(&body), "verdict": verdict, "text": body});
+        (k, entry)
+    });
+    Cow::Owned(made.collect())
 }
 
 // The recorded entries under their headings' stems, each heading's stem taken once.
@@ -207,7 +204,8 @@ pub(super) fn block_status(
     done: &str,
 ) -> (Vec<String>, Vec<String>) {
     let splits = Splits::of(|| [sections_once(plan), sections_once(done)]);
-    let layout = Layout::of(review, plan, &task_sections(plan), done);
+    let have = json!({"blocks": reviewed_blocks(review).into_owned()});
+    let layout = Layout::of(&Rc::new(have), plan, &task_sections(plan), done);
     let ruled = |t: &str| ruled.contains(t);
     block_status_of(plan, &layout, &ruled, history, done, &splits, &|_| true)
 }
@@ -224,7 +222,7 @@ fn block_status_of(
     splits: &Splits<'_>,
     wanted: &dyn Fn(&str) -> bool,
 ) -> (Vec<String>, Vec<String>) {
-    let have = &layout.have;
+    let have = layout.have();
     let (mut owed, mut blocked) = (Vec::new(), Vec::new());
     let empty = json!({});
     let recorded = std::cell::OnceCell::new();
@@ -349,7 +347,7 @@ fn removed_blocks(
 ) -> Vec<String> {
     let now_blocks = &layout.blocks;
     let gone: Vec<(&String, &Value)> = layout
-        .have
+        .have()
         .iter()
         .filter(|(k, e)| *k != "preamble" && e.is_object() && !layout.offsets.contains_key(*k))
         .filter(|(k, _)| wanted(&format!("{REMOVED}{k}")))
@@ -467,7 +465,9 @@ pub(super) fn tick_held(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>
 // task's own (its first heading opens with the id) or a heading that only names it, the plan's blocks, each one's offset, and the tasks
 // plan-done.md holds a heading of.
 pub(super) struct Layout {
-    have: Map<String, Value>,
+    review: Rc<Value>,
+    // the recorded blocks made of an older record, which has no map of them; else empty
+    made: Map<String, Value>,
     spans: Vec<(String, bool, (usize, usize))>,
     blocks: Rc<Vec<Block>>,
     offsets: BTreeMap<String, usize>,
@@ -475,7 +475,14 @@ pub(super) struct Layout {
 }
 
 impl Layout {
-    fn of(review: &Value, plan: &str, sections: &BTreeMap<String, String>, done: &str) -> Self {
+    // The recorded blocks, the record's own map of them where it has one: shared, not copied.
+    // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+    fn have(&self) -> &Map<String, Value> {
+        let own = self.review.get("blocks").and_then(Value::as_object);
+        own.unwrap_or(&self.made)
+    }
+
+    fn of(review: &Rc<Value>, plan: &str, sections: &BTreeMap<String, String>, done: &str) -> Self {
         let places = Places::of(plan);
         let spans = sections
             .iter()
@@ -488,7 +495,11 @@ impl Layout {
         let blocks = blocks_once(plan);
         let offsets = blocks.iter().map(|(k, _, at)| (k.clone(), *at)).collect();
         Self {
-            have: reviewed_blocks(review),
+            review: Rc::clone(review),
+            made: match reviewed_blocks(review) {
+                Cow::Borrowed(_) => Map::new(),
+                Cow::Owned(made) => made,
+            },
             spans,
             blocks,
             offsets,

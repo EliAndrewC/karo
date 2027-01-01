@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::rc::Rc;
 
-use karo_records::features::review_record::{path, EARLIER, KEYED};
+use karo_records::features::review_record::{path, EARLIER, KEYED, RULES, RULE_ROUNDS, SECONDS};
 use serde_json::Value;
 
 use super::super::sections::{block_digest, blocks_once, digest, sections_once};
@@ -23,8 +23,10 @@ const AT_TEXTS: &str = "review record";
 const AS_TEXT: &str = "review text";
 pub(in super::super) const RECORD_MADE: [&str; 3] = [WRITTEN, AT_TEXTS, AS_TEXT];
 
-// The rounds before, of every task: a field of the record that no verdict is taken from.
-const ROUNDS: &str = "block_reviews";
+// The fields no reader of a record at its texts asks: what is kept beside it, the rounds before, which are on no one text, and what was ruled of
+// the process rules. They are read of the record as it is written ([`written`]), and are 11 of the standalone tasks' 14 MB (S3588, S3629, S3645).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+const AS_WRITTEN: [&str; 5] = [EARLIER, "block_reviews", RULES, RULE_ROUNDS, SECONDS];
 
 // `dir`'s record as it is written, parsed once a held call for the readers of a task's own rows and for [`reviewed`]: `make decide`
 // parsed its 13 MB four times more, 1.4 of its 7.6 billion instructions (S2789). The text itself is let go once parsed, held by no reader:
@@ -81,12 +83,10 @@ pub(in super::super) fn at_texts(own: Read, texts: impl FnOnce() -> [Rc<String>;
     Some(read)
 }
 
-// `own` but for the entries kept beside it, which no reader of a record at its texts asks, and the rounds before, which are on no one text and
-// are read of the record as it is written ([`written`]): copied, they were a fifth and a third of the standalone tasks' record (S3588, S3629).
-// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+// `own` but for the fields of [`AS_WRITTEN`].
 fn judged_fields(own: &Value) -> Value {
     let fields = own.as_object().into_iter().flatten();
-    let but = fields.filter(|(k, _)| *k != EARLIER && *k != ROUNDS);
+    let but = fields.filter(|(k, _)| !AS_WRITTEN.contains(&k.as_str()));
     Value::Object(but.map(|(k, v)| (k.clone(), v.clone())).collect())
 }
 

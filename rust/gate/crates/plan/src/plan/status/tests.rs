@@ -1,7 +1,8 @@
 // What a feature owes, block by block.
 
 use karo_gate_core::ci::fixtures::{plan_files, task_files};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 
 use serde_json::{json, Value};
 
@@ -9,7 +10,7 @@ use super::super::history::History;
 use super::super::record::record;
 use super::super::sections::{block_digest, digest, task_sections};
 use super::super::tests::{current, feature, git, narrow_bad, narrow_ok, within, PLAN, PLAN_TASKS};
-use super::{block_status, judge, owed, section_clear, task_current, REMOVED};
+use super::{block_status, judge, owed, section_clear, task_current, Layout, REMOVED};
 use crate::checks::scratch;
 
 fn none() -> BTreeSet<String> {
@@ -800,4 +801,16 @@ fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
 fn no_review_stands_where_no_plan_does() {
     let dir = scratch("no-plan");
     assert!(!super::review_stands(&dir, &["T05".to_owned()], ""));
+}
+
+// Catches the recorded blocks, 2,800 of the standalone tasks, copied for a judgment, and an older record's single verdict unread by it.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn a_judgment_shares_the_record_s_own_blocks() {
+    let layout = |review: &Rc<Value>| Layout::of(review, "", &BTreeMap::new(), "");
+    let review = Rc::new(json!({"blocks": {"## A": {"verdict": "CLEAR"}}}));
+    let own = review["blocks"].as_object().unwrap();
+    assert!(std::ptr::eq(layout(&review).have(), own));
+    let older = Rc::new(json!({"plan_text": "## A\n\nx\n", "verdict": "CLEAR"}));
+    assert_eq!(layout(&older).have()["## A"]["verdict"], "CLEAR");
 }

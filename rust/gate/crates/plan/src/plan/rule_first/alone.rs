@@ -213,22 +213,21 @@ const EVERY: u32 = 5;
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart
 const PAIRS: usize = 100;
 
-// The second verdicts, those of `map`, kept in every feature's record beside that of `spec_dir`.
-fn pairs(spec_dir: &Path, map: &str) -> usize {
+// The second verdicts, those of `map`, kept in every feature's record: `record`, that of `spec_dir`, as it is parsed already, and those beside it.
+// WHY: the standalone tasks' record, 16 MB, was parsed once more for this count, 366 of an ask's 3,133 million instructions (S3645).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+fn pairs(spec_dir: &Path, record: &Value, map: &str) -> usize {
+    let count = |r: &Value| r[map].as_object().map(serde_json::Map::len);
     let here = review_record::path(spec_dir);
     let all = here.parent().and_then(|d| std::fs::read_dir(d).ok());
     let texts = all.into_iter().flatten().flatten().filter_map(|f| {
-        let json = f.path().extension().is_some_and(|e| e == "json");
+        let json = f.path().extension().is_some_and(|e| e == "json") && f.path() != here;
         // the records are large, and most hold none
         let text = json.then(|| std::fs::read_to_string(f.path()).ok())??;
         text.contains(map).then_some(text)
     });
-    let kept = |t: String| {
-        serde_json::from_str::<Value>(&t).ok()?[map]
-            .as_object()
-            .map(serde_json::Map::len)
-    };
-    texts.filter_map(kept).sum()
+    let kept = |t: String| count(&serde_json::from_str(&t).ok()?);
+    count(record).unwrap_or(0) + texts.filter_map(kept).sum::<usize>()
 }
 
 // The name by whose number `task` is drawn for a second read: the first it had, where it was judged before it was moved, so that a move draws no
@@ -255,7 +254,7 @@ pub(in crate::plan) fn drawn(
 ) -> bool {
     divides(drawn_by(record, task), every)
         && record[map][task].is_null()
-        && pairs(spec_dir, map) < most
+        && pairs(spec_dir, record, map) < most
 }
 
 // Was the rule of `task` cleared on the answers `sha` by a plan review, as each was before it had an agent of its own?

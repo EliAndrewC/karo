@@ -184,13 +184,13 @@ fn hosted_in(
     let splits = super::status::splits_of(&text, history);
     // an archived host's verdict may stand in the review's parts, read for that host alone
     let review = if archived {
-        karo_records::features::archive::review(
+        Rc::new(karo_records::features::archive::review(
             &karo_records::features::archive::files(dir),
             super::status::reviewed_text(dir),
             &host,
-        )
+        ))
     } else {
-        super::once::record(dir).as_ref().clone()
+        super::once::record(dir)
     };
     // the last archived section, where closed task files follow it, ends in the blank line `with_sections` parts them by, which its review
     // never read (527 T23's hand-in, refused 2026-12-25): judged as it stands, then without that line
