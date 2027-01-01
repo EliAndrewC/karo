@@ -18,6 +18,10 @@
 //
 // A WAIT IS COUNTED TOO, `tail --pid` on a script known for either: both kinds run in the background and are waited on there.
 //
+// SO IS ANY `tail --pid` WHILE A COUNTED CALL IS LEFT RUNNING ([`Seen::left`]), whatever it names: S3464 waited 15 minutes on its callgrind runs
+// by a bare pid, and none was counted. The call is left running where its result says it went to the background, and ends at the
+// transcript's notice of that task; a pid file a counted call wrote is known by its name. A wait that runs a slow check is that check's.
+//
 // PROCESSOR SECONDS ARE A CLOCK TOO ([`CLOCKS`]): S2431's builder waited 7.7 minutes on two scripts that read `getrusage`, none of them seen.
 //
 // THE LOAD IS SAID ONCE ([`load_note`]), at a builder's first timed trial begun with the load above the cores: S2431's builder timed the same
@@ -90,6 +94,25 @@ static RUN: Lazy = Lazy::new(
         build(r"(?:(?:^|[;&|({=])|\b(?:bash|sh|perl|python3?|do|then|time)(?:[ \t]+-\S+)*|\btimeout(?:[ \t]+-\S+)*[ \t]+\w+|(?:^|[\s;])\w+=\S*)[ \t]*$")
             .expect("the run script's pattern")
     },
+);
+
+// What the result of a call says where it was left running, its task's id.
+static LEFT: Lazy = Lazy::new(
+    |t| t.contains("background"),
+    || {
+        build(r"(?:running in|moved to the) background[^\n]*?\bID: (\w+)")
+            .expect("the left call's pattern")
+    },
+);
+// The notice that a task ended, its id.
+static ENDED: Lazy = Lazy::new(
+    |t| t.contains("<task-id>"),
+    || build(r"<task-id>(\w+)</task-id>").expect("the ended task's pattern"),
+);
+// A file that is given the pid of what was just started.
+static PID_FILE: Lazy = Lazy::new(
+    |t| t.contains("$!"),
+    || build(r#"\$!["']?\s*>+\s*["']?([^\s;&|'"]+)"#).expect("the pid file's pattern"),
 );
 
 // A wait on a process by its pid.
@@ -220,6 +243,10 @@ struct Seen {
     looked: BTreeSet<String>,
     // whether a manifest of the tree stands at a setting the builder gave it
     raised: bool,
+    // the background tasks a counted call was left in, not yet told ended
+    left: BTreeSet<String>,
+    // the pid files counted calls wrote
+    pids: BTreeSet<String>,
 }
 
 impl Seen {
@@ -230,6 +257,8 @@ impl Seen {
             clocked: BTreeSet::new(),
             looked: BTreeSet::new(),
             raised: false,
+            left: BTreeSet::new(),
+            pids: BTreeSet::new(),
         }
     }
 
@@ -315,15 +344,16 @@ impl Seen {
         let text = strip_heredocs(cmd);
         let body = strip_quotes(&text);
         self.look(&body);
-        (self.held == Held::Trials && FORM.is_match(&body))
+        (WAIT.is_match(&text)
+            && (!self.left.is_empty() || self.pids.iter().any(|p| waits(&text, p))))
+            || (self.held == Held::Trials && FORM.is_match(&body))
             || body.contains(CALLGRIND)
             || targets.iter().any(|t| t == "callgrind")
             || waits(&text, REPLAY)
             || waits(&text, "callgrind")
-            || self
-                .scripts
-                .iter()
-                .any(|p| runs(&body, p) || waits(&text, p))
+            || self.scripts.iter().any(|p| {
+                runs(&body, p) || waits(&text, p) || (text.contains("bash -c") && runs(&text, p))
+            })
     }
 }
 
@@ -413,7 +443,10 @@ fn waited(own: &Path, seen: &mut Seen) -> Vec<(f64, f64)> {
     let (mut open, mut spans) = (Vec::new(), Vec::new());
     let file = std::fs::File::open(own).into_iter();
     for line in file.flat_map(|f| BufReader::new(f).lines().map_while(Result::ok)) {
-        if !line.contains("\"tool_use\"") && (open.is_empty() || !line.contains("\"tool_result\""))
+        let ends = !seen.left.is_empty() && line.contains("<task-id>");
+        if !ends
+            && !line.contains("\"tool_use\"")
+            && (open.is_empty() || !line.contains("\"tool_result\""))
         {
             continue;
         }
@@ -422,15 +455,30 @@ fn waited(own: &Path, seen: &mut Seen) -> Vec<(f64, f64)> {
             continue;
         };
         let content = row.pointer("/message/content").and_then(Value::as_array);
+        // a notice of an ended task stands in a row of its own
+        for ended in ENDED
+            .captures_iter(field(&row, "content"))
+            .map_while(Result::ok)
+        {
+            seen.left.remove(&ended[1]);
+        }
         for part in content.into_iter().flatten() {
             let (id, input) = (field(part, "id"), &part["input"]);
             seen.wrote(input);
-            if seen.counts(field(input, "command")) {
+            let cmd = field(input, "command");
+            if seen.counts(cmd) {
+                for file in PID_FILE.captures_iter(cmd).map_while(Result::ok) {
+                    seen.pids.insert(file[1].to_owned());
+                }
                 open.push((id.to_owned(), at));
             }
             let of = field(part, "tool_use_id");
             if let Some(n) = open.iter().position(|(id, _)| id == of) {
                 spans.push((open.remove(n).1, at));
+                let said = part["content"].to_string();
+                if let Some(c) = LEFT.captures(&said) {
+                    seen.left.insert(c[1].to_owned());
+                }
             }
         }
     }

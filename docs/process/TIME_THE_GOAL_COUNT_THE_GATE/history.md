@@ -1,3 +1,12 @@
+## A trial left running, waited on by a bare pid (2027-01-01, S3501)
+
+- **Weighed**: a further attempt after S2449, S2453 and S3081, not enough because each knew a wait by the name in its command: S3464 waited 15 minutes on
+  its callgrind runs by `tail --pid` with a number, and F534.T12 and S2608 by a pid file and `fuser`; none was counted.
+- **Taken**: while a counted call is left in the background and no notice of its end stands in the transcript, every `tail --pid` that runs no slow check
+  counts; so does one naming a pid file a counted call wrote, and a timing script started inside `bash -c`.
+- **Rejected**: the pid traced to its process: a past wait's process is gone by the time the minutes are added up.
+- **Reopens**: a builder found past 10 minutes on a trial waited on in another form, or a refusal of a wait on something that was no trial.
+
 ## A build made for a trial, callgrind, and a task's second builder (2026-12-28, S2449)
 
 - **Weighed**: a further attempt after S2365 and S2453, not enough because of what their guard did not see: a program built for a trial by `make rust-test`

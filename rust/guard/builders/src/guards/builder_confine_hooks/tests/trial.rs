@@ -3,6 +3,9 @@
 
 use serde_json::{json, Value};
 
+use karo_os::tempdir::TempDir;
+
+use super::super::trial::{minutes, Held};
 use super::{put, refusal, world, Answer, World};
 
 // The builder's transcript: its brief, then each call of `calls`, its input with the minute it began and the minute it ended.
@@ -421,4 +424,93 @@ fn the_first_timed_trial_begun_above_the_cores_is_told_the_load_once() {
     assert!(noted(&said).is_some_and(|t| t.contains("100000.50")));
     assert!(refusal(&said).is_none());
     assert!(noted(&w.bash(CPU)).is_none(), "told once");
+}
+
+// The minutes counted at `cmd`, a builder's transcript holding each row of `rows`: a call (its input, the minutes it began and ended,
+// what it said) or, with no input, a notice at its first minute that the task `said` ended. None where `cmd` is not counted.
+fn counted(rows: &[(Option<Value>, u32, u32, &str)], cmd: &str) -> Option<f64> {
+    let dir = TempDir::new("trial-left");
+    let mut out = Vec::new();
+    let at = |m: u32| format!("2026-12-28T08:{m:02}:00.000Z");
+    for (n, (input, from, to, said)) in rows.iter().enumerate() {
+        let Some(input) = input else {
+            let notice = format!("<task-notification>\n<task-id>{said}</task-id>");
+            out.push(
+                json!({"type": "queue-operation", "timestamp": at(*from), "content": notice})
+                    .to_string(),
+            );
+            continue;
+        };
+        let call =
+            json!({"type": "tool_use", "id": format!("t{n}"), "name": "Bash", "input": input});
+        out.push(
+            json!({"type": "assistant", "timestamp": at(*from), "message": {"content": [call]}})
+                .to_string(),
+        );
+        let result =
+            json!({"type": "tool_result", "tool_use_id": format!("t{n}"), "content": said});
+        out.push(
+            json!({"type": "user", "timestamp": at(*to), "message": {"content": [result]}})
+                .to_string(),
+        );
+    }
+    let own = dir.path().join("a/b/own.jsonl");
+    put(&own, &out.join("\n"));
+    minutes(&own, Held::Trials, cmd, ("470", "T06")).map(|(spent, _)| spent)
+}
+
+// Catches S3464's 15 minutes: callgrind runs left running and waited on by a bare pid, none of it counted. The waits count until the notice
+// that the task ended, and not after it.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn a_wait_by_a_bare_pid_on_a_trial_left_running_is_counted() {
+    let start = Some(sh(
+        "for s in old new; do make callgrind BIN=$s & done; wait",
+    ));
+    let left = "Command running in background with ID: bv83. Output is being written to: /tmp/x";
+    let moved =
+        "did not complete within its 120s timeout and was moved to the background (ID: bj8p).";
+    let bare = "timeout 115 tail --pid=2662089 -f /dev/null";
+    let mut rows = vec![(start.clone(), 0, 0, left), (Some(sh(bare)), 1, 12, moved)];
+    assert_eq!(counted(&rows, bare), Some(11.0));
+    // another's wait runs its own slow check
+    assert_eq!(
+        counted(&rows, "tail --pid=5 -f /dev/null; make builder-checks"),
+        None
+    );
+    rows = vec![
+        (start, 0, 0, left),
+        (None, 2, 2, "bv83"),
+        (None, 2, 2, "bj8p"),
+        (Some(sh(bare)), 3, 20, "ok"),
+    ];
+    assert_eq!(counted(&rows, bare), None);
+}
+
+// Catches a wait on a trial the builder itself left running with `&`, which no result says: by the pid file its call wrote, F534.T12's
+// scripts started inside `bash -c` among them.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn a_wait_by_the_pid_file_of_a_detached_trial_is_counted() {
+    let detached = Some(sh(
+        "nohup make callgrind > log 2>&1 & echo $! > /tmp/470-t06-c.pid",
+    ));
+    let named = "timeout 100 tail --pid=$(cat /tmp/470-t06-c.pid) -f /dev/null";
+    assert_eq!(
+        counted(
+            &[(detached, 0, 0, "ok"), (Some(sh(named)), 1, 13, "ok")],
+            named
+        ),
+        Some(12.0)
+    );
+    let inside = Some(sh(
+        "nohup bash -c 'bash /tmp/470-t06-tri.sh 1' > log & echo $! > /tmp/470-t06-t.pid",
+    ));
+    let its = "timeout 100 tail --pid=$(cat /tmp/470-t06-t.pid) -f /dev/null";
+    let rows = [
+        (Some(sh(WRITES)), 0, 1, "ok"),
+        (inside, 1, 1, "ok"),
+        (Some(sh(its)), 2, 13, "ok"),
+    ];
+    assert_eq!(counted(&rows, its), Some(12.0));
 }
