@@ -31,9 +31,10 @@ fn task_of_file(path: &str) -> Option<String> {
 
 // The open task that bears `title` already, by its file's path in the tree `root` or on `staging`.
 fn titled(root: &Path, title: &str) -> Option<String> {
-    let whole = format!("title: {title}");
+    let forms = karo_records::features::task_file::forms(&format!("title: {title}"));
     let ask = |staged: bool| {
-        let words = ["grep", "-n", "-F", "-e", &whole];
+        let mut words = vec!["grep", "-n", "-F"];
+        words.extend(forms.iter().flat_map(|f| ["-e", f.as_str()]));
         let said = crate::git(root, &[&words[..], &on(staged), &["--", OPEN]].concat()).1;
         String::from_utf8_lossy(&said).lines().find_map(|l| {
             let mut parts = l
@@ -41,7 +42,7 @@ fn titled(root: &Path, title: &str) -> Option<String> {
                 .unwrap_or(l)
                 .splitn(3, ':');
             let (path, _, text) = (parts.next()?, parts.next()?, parts.next()?);
-            (text == whole).then(|| path.to_owned())
+            forms.iter().any(|f| f == text).then(|| path.to_owned())
         })
     };
     ask(false).or_else(|| ask(true))

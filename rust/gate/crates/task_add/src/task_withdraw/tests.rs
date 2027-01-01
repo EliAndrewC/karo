@@ -50,7 +50,7 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     let said = cli_with(&words(&["9001", "T10,T11 T12"]), &root, WHY, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let date = utc_text(now_secs())[..10].to_owned();
-    let ended = format!("withdrawn: {date}: {WHY}\n");
+    let ended = format!("withdrawn: '{date}: {WHY}'\n");
     for (id, title) in [
         ("T10", "a duplicate"),
         ("T11", "no defect"),
@@ -783,7 +783,7 @@ fn a_worked_task_is_withdrawn_by_the_commit_on_develop_that_built_it() {
     let said = by(&sha[..12]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let text = std::fs::read_to_string(root.join(T02_CLOSED)).unwrap();
-    let named = format!("{WHY} (built by {})\n", &sha[..10]);
+    let named = format!("{WHY} (built by {})'\n", &sha[..10]);
     assert!(text.contains(&named), "{text}");
     let kept = karo_records::features::archive::plan_parts::full(&d) + &text;
     assert!(kept.contains("filled"), "{kept}");

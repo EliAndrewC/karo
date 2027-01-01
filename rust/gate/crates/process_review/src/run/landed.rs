@@ -78,9 +78,11 @@ pub fn asks(step: &Value, tail: bool) -> Vec<String> {
 fn closed(place: &Place<'_>, mark: &str) -> Option<(String, f64)> {
     let develop = karo_project::text("{branches.develop}");
     let dir = home(Kind::Standalone).replacen("/open/", "/closed/", 1);
-    let header = format!("watch: {mark}");
-    let found =
-        (place.git)(&["grep", "-l", "-x", "-F", "-e", &header, develop, "--", &dir]).ok()?;
+    let forms = karo_records::features::task_file::forms(&format!("watch: {mark}"));
+    let mut words = vec!["grep", "-l", "-x", "-F"];
+    words.extend(forms.iter().flat_map(|f| ["-e", f.as_str()]));
+    words.extend([develop, "--", &dir]);
+    let found = (place.git)(&words).ok()?;
     let path = found.lines().last()?.split_once(':')?.1.to_owned();
     let added = (place.git)(&[
         "log",

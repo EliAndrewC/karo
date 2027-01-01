@@ -118,6 +118,7 @@ fn closed(common: &Path) -> Result<Vec<(String, String)>, String> {
         let mut parts = l.splitn(5, ':').skip(1);
         let mut part = || parts.next().unwrap_or_default().trim();
         let (path, line, field, value) = (part(), part(), part(), part());
+        let value = karo_records::features::task_file::unquoted(value);
         let id = path.rsplit('/').next().and_then(|f| f.strip_suffix(".md"));
         let Some(id) = id.filter(|i| is_id(i)) else {
             continue;

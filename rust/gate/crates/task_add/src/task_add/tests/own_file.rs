@@ -609,7 +609,7 @@ fn a_filing_names_each_of_its_steps() {
 #[test]
 fn a_title_that_an_open_task_bears_is_refused_unless_the_filer_says_it_is_another() {
     let (_dir, root) = world("own-file-twice");
-    let title = "the same words twice";
+    let title = "`the same words` twice";
     let (first, _) = file(&root, &[], title, &[KIND]);
     assert_eq!(first.code, 0, "{}", first.stderr);
     let home = root.join(STANDALONE);
@@ -624,7 +624,7 @@ fn a_title_that_an_open_task_bears_is_refused_unless_the_filer_says_it_is_anothe
         assert_eq!(count(), was, "{of}");
     };
     refused("in the tree");
-    let (longer, _) = file(&root, &[], "the same words twice over", &[KIND]);
+    let (longer, _) = file(&root, &[], "`the same words` twice over", &[KIND]);
     assert_eq!(longer.code, 0, "{}", longer.stderr);
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "filed"]);

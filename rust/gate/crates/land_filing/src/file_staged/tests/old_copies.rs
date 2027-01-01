@@ -180,11 +180,13 @@ fn a_feature_s_closed_task_and_a_moved_one_do_not_come_back_and_one_opened_again
         ),
     ]);
     git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
+    // one copy written since a header is quoted, the other before
+    let quoted = "---\nid: F451.T10\ntitle: 'done work'\n---\n";
     let six = task_file(HOME, "T6");
     let moved = "---\nid: F451.T5\ntitle: moved work\n---\n";
     committed(
         &w,
-        &[(&ten, text), (&five, moved), (&six, moved)],
+        &[(&ten, quoted), (&five, moved), (&six, moved)],
         "a hand merge's copies",
     );
     let (to, told) = dropped(&w.root, *STAGING, &w.rev("HEAD")).unwrap();

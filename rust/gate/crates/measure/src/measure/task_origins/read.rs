@@ -306,7 +306,8 @@ fn tasks(
         };
         let (closed, own) = all.entry(id.to_owned()).or_default();
         *closed = path.contains("/closed/");
-        own.entry(key).or_insert(value.trim());
+        let value = karo_records::features::task_file::unquoted(value.trim());
+        own.entry(key).or_insert(value);
     }
     let task = |(id, (closed, own)): (String, (bool, HashMap<&str, &str>))| {
         let of = |key: &str| own.get(key).copied();
@@ -437,7 +438,7 @@ pub mod tests {
         let log = format!(
             "@@50\n\nspecs/closed/features/5-x/tasks/F5.T1.md\n@@10\n\nspecs/open/features/5-x/tasks/F5.T1.md\nspecs/open/features/5-x/tasks/F5.T2.md\nspecs/open/features/5-x/plan.md\n@@20\n\nspecs/open/features/5-x/tasks/closed/F5.T1.md\n@@30\n\n{turned}@@40\n\nspecs/open/standalone-tasks/S9.md\n"
         );
-        let fields = "develop:specs/closed/features/5-x/tasks/F5.T1.md:3:title: one: and more\n\
+        let fields = "develop:specs/closed/features/5-x/tasks/F5.T1.md:3:title: 'one: and more'\n\
              develop:specs/closed/features/5-x/tasks/F5.T1.md:4:bugfix: yes\n\
              develop:specs/closed/features/5-x/tasks/F5.T1.md:30:bugfix: no\n\
              develop:specs/open/standalone-tasks/S9.md:3:moved-from: F5.T2\n\

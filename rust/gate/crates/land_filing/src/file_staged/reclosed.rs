@@ -13,11 +13,13 @@ use karo_text::names::STANDALONE;
 use super::super::unfinished::{git, lines};
 use super::must;
 
-// The header's `title:` line of `path` at `rev`, none where it holds no such file.
+// The header's title of `path` at `rev`, none where it holds no such file.
 fn title(tree: &Path, rev: &str, path: &str) -> Result<Option<String>, String> {
     let (rc, text) = git(tree, &["show", &format!("{rev}:{path}")])?;
-    let line = text.lines().find(|l| l.starts_with("title:"));
-    Ok(line.filter(|_| rc == 0).map(str::to_owned))
+    let title = text.lines().find_map(|l| l.strip_prefix("title:"));
+    // one copy may have it quoted and the other, written before S3730, bare
+    let title = title.map(|t| karo_records::features::task_file::unquoted(t.trim()));
+    Ok(title.filter(|_| rc == 0).map(str::to_owned))
 }
 
 // A task's file: its feature's directory name ("" for a standalone task), its file's name, and whether it is the closed one.

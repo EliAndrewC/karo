@@ -363,4 +363,7 @@ fn a_value_yaml_would_refuse_is_written_quoted_and_read_back() {
     let both = written(&[("title", "it's: \"x\"")], "");
     assert_eq!(split(&both).unwrap().0, [("title", "it\u{2019}s: \"x\"")]);
     assert_eq!(unquoted("\"a\" or \"b\""), "\"a\" or \"b\"");
+    // a search for the whole line finds it in a file of either day
+    assert_eq!(forms("watch: a: b"), ["watch: a: b", "watch: 'a: b'"]);
+    assert_eq!(forms("watch: a"), ["watch: a"]);
 }

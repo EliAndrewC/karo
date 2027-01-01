@@ -9,7 +9,7 @@ fn closed_tasks(w: &World) {
     for (id, more) in [
         ("S20", "figure: turns"),
         ("S21", "figure: turns-an-hour"),
-        ("S22", "figure: none: no figure counts it"),
+        ("S22", "figure: 'none: no figure counts it'"),
         (
             "S23",
             "figure: turns\nverify: DONE. Withdrawn 2026-12-20: not needed",

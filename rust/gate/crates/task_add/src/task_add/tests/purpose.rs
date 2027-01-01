@@ -33,7 +33,7 @@ fn a_task_of_the_gm_s_words_says_what_it_is_for_at_the_head_of_its_file() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let text = wrote.moved[0].after.clone().unwrap();
     let head: Vec<&str> = text.lines().take(12).collect();
-    assert!(head.contains(&&*format!("purpose: {WHOLE}")), "{text}");
+    assert!(head.contains(&&*format!("purpose: '{WHOLE}'")), "{text}");
 }
 
 // Would catch the header of a SECTION= file held to less than `PURPOSE=` is, its field written twice or called misspelled, and a text that
@@ -59,7 +59,7 @@ fn a_draft_is_read_for_the_gm_s_words_and_its_own_field_is_held_to_the_same() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stderr.contains("misspelled"), "{}", said.stderr);
     let text = wrote.moved[0].after.clone().unwrap();
-    assert_eq!(text.matches("purpose: to see").count(), 1, "{text}");
+    assert_eq!(text.matches("purpose: 'to see").count(), 1, "{text}");
 }
 
 // Would catch a filing that does not name the GM asked for it, a program's own refused for it, and a no with its reason not taken.

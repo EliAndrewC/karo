@@ -133,7 +133,7 @@ fn a_late_note_becomes_a_file_beside_its_task_s() {
     let read = |p: &Path| std::fs::read_to_string(p).unwrap();
     assert_eq!(read(&d.join("tasks/F9001.T02.md")), host(""));
     let own =
-        format!("---\nid: F9001.T02a\ntitle: a slip\ndescription: {title}\ntype: Lane\nresearch: rendering\n---\n\n");
+        format!("---\nid: F9001.T02a\ntitle: a slip\ndescription: '{title}'\ntype: Lane\nresearch: rendering\n---\n\n");
     assert_eq!(read(&new), own);
     let staged = karo_gate_core::ci::fixtures::git(&dir, &["ls-files"]);
     assert!(staged.contains("tasks/F9001.T02a.md"), "{staged}");

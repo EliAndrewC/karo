@@ -39,7 +39,7 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
         done.stdout
     );
     let kept = read(&root, "F9001.T02a.md");
-    let title = "title: a quote\ndescription: a quote (folded into T02 late, b4 held T02";
+    let title = "title: a quote\ndescription: 'a quote (folded into T02 late, b4 held T02";
     assert!(kept.contains(title), "{kept}");
     // the note that is not late stays in the ticked task's file, and the late one stands there no more
     let rode = read(&root, "closed/F9001.T02.md");
@@ -82,7 +82,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
     let short: String = sha.chars().take(10).collect();
     let kept = read(&root, "F9001.T02a.md");
-    let title = format!("title: a slip\ndescription: a slip (folded into T02 late, filed after T02's hand-in {short}:");
+    let title = format!("title: a slip\ndescription: \"a slip (folded into T02 late, filed after T02's hand-in {short}:");
     assert!(kept.contains(&title), "{kept}");
     let rode = read(&root, "closed/F9001.T02.md");
     assert!(

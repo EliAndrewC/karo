@@ -81,8 +81,13 @@ fn own_of(d: &Path, task: &str) -> Vec<(String, String)> {
     let rel = path.strip_prefix(d).unwrap_or(&path).display().to_string();
     ["title: ", "description: "]
         .iter()
-        .filter_map(|key| text.lines().enumerate().find(|(_, l)| l.starts_with(key)))
-        .map(|(at, line)| (format!("{rel}:{}", at + 1), line.to_owned()))
+        .filter_map(|key| {
+            let mut lines = text.lines().enumerate();
+            let (at, value) = lines.find_map(|(at, l)| Some((at, l.strip_prefix(key)?)))?;
+            // the quotes a header's value is written in are nobody's words, and its writer may have turned an apostrophe to stand in them
+            let value = karo_records::features::task_file::unquoted(value).replace('\u{2019}', "'");
+            Some((format!("{rel}:{}", at + 1), format!("{key}{value}")))
+        })
         .collect()
 }
 
