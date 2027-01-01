@@ -120,6 +120,13 @@ impl Lights {
 
     // The line of `task` of feature `key`, its box first; none where it has none.
     pub(super) fn line_of(&self, key: &str, task: &str) -> Option<String> {
+        // a standalone task's from its own file, no other's line made for it (S3558)
+        // PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
+        let alone = key == karo_text::names::STANDALONE;
+        let own = || super::policy::run::line_of(&self.clone, &format!("{key} {task}"));
+        if let Some(line) = alone.then(own).flatten() {
+            return Some(line);
+        }
         let mut texts = self.texts.borrow_mut();
         let lines = texts
             .entry(key.to_owned())

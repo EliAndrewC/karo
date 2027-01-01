@@ -156,18 +156,13 @@ fn ticked(clone: &std::path::Path, reads: &super::super::Reads, name: &str) -> b
     let Some(dir) = super::dir_of(clone, key) else {
         return false;
     };
-    // gathered once a ranking: each hold and pass of a feature asks, and the standalone tasks' text is thousands of lines
+    // a standalone task's from its own file, no other's read for it (S3558)
+    if key == karo_text::names::STANDALONE {
+        return super::run::mark_in(&dir, task) == super::run::Mark::Ticked;
+    }
+    // gathered once a ranking: each hold and pass of a feature asks
     let done = crate::builder_queue::memo::kept("ticked boxes", &dir, || {
-        // tasks-done.md is read where tasks.md is (`staging`'s where the clone has it), as [`facts_in`] reads them
-        let open = reads.spec(&dir, karo_records::features::tasks::OPEN);
-        let text = open + "\n" + &reads.done(&dir);
-        let boxes = text.lines().map(str::trim_start).filter_map(|l| {
-            l.strip_prefix("- [x] ")
-                .or_else(|| l.strip_prefix("- [X] "))
-                .and_then(|l| l.split_whitespace().next())
-                .map(str::to_owned)
-        });
-        std::rc::Rc::new(boxes.collect::<std::collections::HashSet<String>>())
+        std::rc::Rc::new(crate::builder_queue::facts::facts_in(&dir, reads).ticked)
     });
     done.contains(task)
 }

@@ -129,7 +129,7 @@ pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>)
             }
             let f = features.entry(key).or_insert_with(|| Listed::read(g, key));
             // a name with no box on a branch read yet is still left to do; only a ticked one is not
-            f.open.iter().any(|t| t == id) || f.mark(g, id) == Mark::Absent
+            f.open.iter().any(|t| t == id) || f.mark(id) == Mark::Absent
         })
         .cloned()
         .collect();
@@ -171,10 +171,6 @@ struct Listed {
     open: Vec<String>,
     // Its directory as [`mark`] finds it (a feature only `staging` holds too), none where there is no such feature.
     dir: Option<std::path::PathBuf>,
-    // Its tasks, every part, as [`mark`] reads them.
-    tasks: String,
-    // Its archived tasks, read at the first name its tasks do not hold.
-    done: std::cell::OnceCell<String>,
 }
 
 impl Listed {
@@ -186,25 +182,12 @@ impl Listed {
             .map(|d| open_boxes(d, g.reads).into_iter().map(|(t, _)| t).collect())
             .unwrap_or_default();
         let dir = own.or_else(|| staged_dir(g.clone, key));
-        let tasks = dir.as_deref().map_or_else(String::new, |d| {
-            g.reads.spec(d, karo_records::features::tasks::OPEN)
-        });
-        Self {
-            open,
-            dir,
-            tasks,
-            done: std::cell::OnceCell::new(),
-        }
+        Self { open, dir }
     }
 
     // [`mark`] of its task `id`.
-    fn mark(&self, g: &Ground, id: &str) -> Mark {
-        let Some(d) = &self.dir else {
-            return Mark::Absent;
-        };
-        let line = task_line(&self.tasks, id)
-            .or_else(|| task_line(self.done.get_or_init(|| g.reads.done(d)), id));
-        mark_of(line.as_deref())
+    fn mark(&self, id: &str) -> Mark {
+        self.dir.as_deref().map_or(Mark::Absent, |d| mark_in(d, id))
     }
 }
 
@@ -240,10 +223,26 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
     let Some(d) = feature_dir(clone, key) else {
         return Mark::Absent;
     };
-    if let Some(own) = own_file(&d, id) {
-        return if own.open { Mark::Open } else { Mark::Ticked };
+    mark_in(&d, id)
+}
+
+// [`mark`] of the task `id` of the directory `d`: a standalone one by its own file alone, no other's line made for it (S3558).
+// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
+pub(super) fn mark_in(d: &Path, id: &str) -> Mark {
+    if !alone(d) {
+        return mark_of(boxes_of(d).get(id).map(String::as_str));
     }
-    mark_of(boxes_of(&d).get(id).map(String::as_str))
+    match own_file(d, id) {
+        Some(own) if own.open => Mark::Open,
+        Some(_) => Mark::Ticked,
+        None => Mark::Absent,
+    }
+}
+
+// Whether `d` is the standalone tasks' home and `staging` stands, where each task is a file of its own.
+fn alone(d: &Path) -> bool {
+    let (clone, _) = karo_records::features::spec_dir::tree_of(d);
+    karo_records::features::lookup::is_home_dir(d) && karo_os::work_base::tiered(&clone)
 }
 
 // What the task `name` (`462 T533`) says of itself under `clone`, read where [`mark`] reads its box: its line, and the text of its own
@@ -294,8 +293,7 @@ pub(super) fn own_file(
     id: &str,
 ) -> Option<std::sync::Arc<karo_records::features::task_file::Listed>> {
     let (clone, _) = karo_records::features::spec_dir::tree_of(d);
-    let home = karo_records::features::lookup::is_home_dir(d);
-    (home && karo_os::work_base::tiered(&clone))
+    alone(d)
         .then(|| karo_records::features::task_view::standalone_own(&clone, *STAGING, id))
         .flatten()
 }
@@ -510,20 +508,10 @@ pub(super) fn unticked(
     first: &[String],
     passed: &mut Vec<Passed>,
 ) -> Vec<(usize, String)> {
-    let mut features: std::collections::BTreeMap<&str, Listed> = std::collections::BTreeMap::new();
     let mut out = Vec::new();
     for (n, name) in first.iter().enumerate() {
         let (key, id) = name.split_once(' ').unwrap_or_default();
-        // a standalone task's box is its own file's folder, as [`mark`] reads it: no other task's line is made for it
-        let own = feature_dir(g.clone, key).and_then(|d| own_file(&d, id));
-        let ticked = own.map_or_else(
-            || {
-                let f = features.entry(key).or_insert_with(|| Listed::read(g, key));
-                f.mark(g, id) == Mark::Ticked
-            },
-            |f| !f.open,
-        );
-        if ticked {
+        if mark(g.clone, name) == Mark::Ticked {
             continue;
         }
         if g.uncarried.contains(&format!("{key}-{id}")) {

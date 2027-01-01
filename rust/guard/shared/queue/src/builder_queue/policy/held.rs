@@ -676,8 +676,18 @@ fn newest_rev(clone: &Path) -> &'static str {
 // commit, and the walk goes through every folder.
 pub(super) fn crates(clone: &Path) -> Arc<Crates> {
     static CRATES: Lasting<Arc<Crates>> = Lasting::new();
+    static TOPS: lasting::Stamped<Option<String>> = lasting::Stamped::new();
+    // what stands at the top but the folders that hold no code, each by its object's id: a hand-in that files a task moves none (S3558)
+    // PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
     let tip = || karo_os::ref_tips::id(clone, newest_rev(clone));
-    CRATES.get((clone, lasting::held()), tip, || {
+    let tops = || {
+        let build = karo_project::build::of(clone);
+        let all = git_ok(clone, &["ls-tree", &tip()?])?;
+        let of = |l: &&str| l.split_once('\t').is_some_and(|(_, d)| !no_code(&build, d));
+        Some(all.lines().filter(of).map(|l| format!("{l}\n")).collect())
+    };
+    let print = || (*TOPS.get(clone, tip, tops)).clone();
+    CRATES.get((clone, lasting::held()), print, || {
         Arc::new(Crates::newest(clone))
     })
 }

@@ -155,3 +155,15 @@
 - **Taken**: 86 of the 118 are left, which nothing either task said or had changed foretold, most of them passages of Rust sources. Filed as S3561.
 - **Measurements**: `measurements/2027-01-01/s3413-changed-so-far/results.md`.
 - **Reopens**: a place left empty because every ready task waits on a changed file, or a pair handed out beside a change of the file it names.
+
+## A page that no move touched is not read again for a pick (2027-01-01, S3558, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S3538, not enough because a case was left: it took away the passes over the logs, and a pick that ranks a moved task in, and the holds, still read pages the move had not touched.
+  **The cause**: an answer kept by a branch's tip, or for one ranking, ends at every hand-in, though that moves one file or two of some 2,800.
+- **Taken**: the coordinator's own rulings kept while their files' sizes and times stand, and the crates while no top folder of code moves.
+- **Taken**: a standalone task's box read from its own file for the holds, the priority, the run list and the light tasks, and a folder's files found in an ordered listing.
+- **Taken**: the pool's briefs and the lane's too-early moves sorted once and added to (`Grown`), and the rulings of a revision as S3469 keeps them, which landed meanwhile.
+- **Rejected**: the gathered work itself carried over a move and corrected: each of its steps would need a correction of its own, as S3496 found.
+- **Rejected**: the log passes the filing folded in: they go over rows already parsed, and did not appear in the profile.
+- **Measurements**: `measurements/2027-01-01/s3558-pages-kept/results.md`: a pick that ranks a task in takes 31% to 39% fewer instructions, the holds 13% to 35%, the answers the same. The programs of git it starts are left: S3579.
+- **Reopens**: a task briefed or held by the runner that a command's own ranking, over the same records, would have otherwise.

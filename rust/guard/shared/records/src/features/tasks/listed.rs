@@ -10,6 +10,7 @@
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::ops::Bound;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -23,8 +24,20 @@ use karo_os::ref_tips;
 // PROCESS: GUESS
 pub const LIST_FROM: usize = 48;
 
-// Each file of a spec root, its path from there to its object's id.
-type Files = HashMap<String, String>;
+// Each file of a spec root, its path from there to its object's id: in order, so that a folder's are found without the others, as a pick asks
+// for them for every open feature (S3558).
+type Files = BTreeMap<String, String>;
+
+// The files of `files` whose paths open with one of `dirs`.
+fn within<'a>(
+    files: &'a Files,
+    dirs: &'a [String],
+) -> impl Iterator<Item = (&'a String, &'a String)> + 'a {
+    dirs.iter().flat_map(|d| {
+        let from = files.range::<str, _>((Bound::Included(d.as_str()), Bound::Unbounded));
+        from.take_while(move |(p, _)| p.starts_with(d.as_str()))
+    })
+}
 
 // A listing with the id of the tree it lists.
 type Listing = (String, Arc<Files>);
@@ -225,13 +238,10 @@ pub(super) fn own(path: &str) -> Option<String> {
 pub(in crate::features) fn under(dir: &Path, rev: &str, dirs: &[String]) -> Option<Vec<String>> {
     let own: Vec<String> = dirs.iter().map(|d| own(d)).collect::<Option<_>>()?;
     let files = files(dir, rev, 0)?;
-    let within = |p: &&String| own.iter().any(|d| p.starts_with(d.as_str()));
-    let mut found: Vec<String> = files
-        .keys()
-        .filter(within)
-        .map(|p| format!("specs/{p}"))
-        .collect();
+    let found = within(&files, &own).map(|(p, _)| format!("specs/{p}"));
+    let mut found: Vec<String> = found.collect();
     found.sort_unstable();
+    found.dedup();
     Some(found)
 }
 
@@ -240,10 +250,10 @@ pub(in crate::features) fn under(dir: &Path, rev: &str, dirs: &[String]) -> Opti
 pub(in crate::features) fn stamp(dir: &Path, rev: &str, dirs: &[String]) -> Option<String> {
     let own: Vec<String> = dirs.iter().map(|d| own(d)).collect::<Option<_>>()?;
     let files = listing(dir, rev, &root(dir, rev)?, true)?;
-    let within = |p: &String| own.iter().any(|d| p.starts_with(d.as_str()));
-    let found = files.iter().filter(|(p, _)| within(p));
-    let mut found: Vec<String> = found.map(|(p, id)| format!("{p} {id}\n")).collect();
+    let found = within(&files, &own).map(|(p, id)| format!("{p} {id}\n"));
+    let mut found: Vec<String> = found.collect();
     found.sort_unstable();
+    found.dedup();
     (!found.is_empty()).then(|| found.concat())
 }
 

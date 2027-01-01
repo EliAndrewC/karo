@@ -229,6 +229,9 @@ fn a_revision_is_read_as_the_disk_is() {
     );
     assert_eq!(text(&x).lines().count(), 3);
     assert_eq!(text_at(&root, "HEAD", "498"), text(&x));
+    // what a reader keeps the text by: the files it was read from, every one there
+    let read = files(&x);
+    assert!(read.len() > 1 && read.iter().all(|f| f.is_file()));
     assert_eq!(text_at(&root, "HEAD", "499"), "");
     let at = found_at(&root, "HEAD", "498", "ask:498-T06-b");
     assert!(at.is_some());

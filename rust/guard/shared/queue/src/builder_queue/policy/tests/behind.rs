@@ -269,3 +269,45 @@ fn a_tree_that_stands_behind_sees_a_fix_on_staging_worked() {
         assert!(waits("T21"));
     });
 }
+
+// Would catch: a standalone task's hold lifted while its own file stands open, or kept once that is closed.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_hold_on_a_standalone_task_ends_as_its_own_file_is_closed() {
+    let (_dir, clone) = world("held-own", "");
+    let common = clone.join(".git");
+    task(&clone, "open", "S1", "");
+    commit(&clone, &BOTH);
+    let held = ["standalone S1".to_owned()];
+    karo_lane::pool_hold::set(&common, &held, "the GM's go", "t").unwrap();
+    let left = || {
+        let _ = ranked(&clone, "");
+        karo_lane::pool_hold::recorded(&common).len()
+    };
+    assert_eq!(left(), 1);
+    close(&clone, "S1");
+    commit(&clone, &BOTH);
+    assert_eq!(left(), 0);
+}
+
+// Would catch: a ruling just written in the coordinator's tree, on no branch yet, passed over by the runner, which keeps what it read there.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_ruling_written_in_the_tree_is_seen_by_the_runner_at_once() {
+    use crate::builder_queue::readings::holds::held;
+    let (_dir, clone) = world("ruled-own", "");
+    let file = clone.join("specs/open/features/9102-held/arbiter.jsonl");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    crate::builder_queue::lasting::RUNNER.set(true);
+    assert_eq!(held(&clone, "9102-held"), None);
+    let rule = |what: &str, utc: &str| {
+        let row = serde_json::json!({"trigger": "ask:set-down-9102", "ruling": "accept", "what": what, "utc": utc});
+        let was = std::fs::read_to_string(&file).unwrap_or_default();
+        std::fs::write(&file, format!("{was}{row}\n")).unwrap();
+        held(&clone, "9102-held")
+    };
+    let holds = rule("Start no new task.", "2026-12-01");
+    assert_eq!(holds.as_deref(), Some("ask:set-down-9102"));
+    assert_eq!(rule("Go on with the work.", "2026-12-02"), None);
+    crate::builder_queue::lasting::RUNNER.set(false);
+}

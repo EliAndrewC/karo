@@ -103,8 +103,8 @@ fn rows_of(path: &str, text: &str) -> String {
     }
 }
 
-// Every file of the feature `home` that holds a ruling as `at` has it, from the root, with its rows: the old file first.
-fn held(at: At, home: &Feature) -> Vec<(String, String)> {
+// The files of the feature `home` a ruling may stand in as `at` has it, by their directory from the root: the old file first.
+fn places(at: At, home: &Feature) -> Vec<(String, Vec<String>)> {
     let named = |dir: String, form: &str| {
         let mut names = at.files_of(&dir).unwrap_or_default();
         names.retain(|n| n.ends_with(form));
@@ -117,15 +117,31 @@ fn held(at: At, home: &Feature) -> Vec<(String, String)> {
     let alone = lookup::is_home(&home.name);
     let tasks = At::task_dirs((!alone).then_some(home));
     dirs.extend(tasks.into_iter().map(|(dir, _)| named(dir, ".md")));
+    dirs.retain(|(_, names)| !names.is_empty());
+    dirs
+}
+
+// The files [`text`] of the directory `d` reads, for a reader that keeps it while none of them moves.
+#[must_use]
+pub fn files(d: &Path) -> Vec<PathBuf> {
+    let (root, home) = home_of(d);
+    let dirs = places(At::Tree(&root), &home).into_iter();
+    dirs.flat_map(|(dir, names)| names.into_iter().map(move |n| format!("{dir}/{n}")))
+        .map(|p| root.join(p))
+        .collect()
+}
+
+// Every file of the feature `home` that holds a ruling as `at` has it, from the root, with its rows: the old file first.
+fn held(at: At, home: &Feature) -> Vec<(String, String)> {
     let mut out = Vec::new();
-    for (dir, names) in dirs.iter().filter(|(_, names)| !names.is_empty()) {
+    for (dir, names) in places(at, home) {
         let paths: Vec<String> = names.iter().map(|n| format!("{dir}/{n}")).collect();
         let kept = match at {
             At::Rev(repo, rev) => listed::rows(repo, rev, &paths, &rows_of),
             At::Tree(_) => None,
         };
         let rows = kept.unwrap_or_else(|| {
-            let mut texts = at.texts(dir, names);
+            let mut texts = at.texts(&dir, &names);
             let text = |n: &String| texts.remove(n).flatten().unwrap_or_default();
             let read = names.iter().map(text).zip(&paths);
             read.map(|(text, path)| rows_of(path, &text).into())

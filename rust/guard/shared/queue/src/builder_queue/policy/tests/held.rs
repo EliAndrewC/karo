@@ -791,10 +791,10 @@ fn a_line_s_paths_are_written_as_named_where_the_clone_holds_them() {
 }
 
 // Would catch: every folder walked for the clone's crates at each pick of the runner, a crate a commit brought not known, and a command
-// that keeps them.
+// that keeps them; and all of them read again for a hand-in that files a task (S3558).
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn the_runner_keeps_the_clone_s_crates_while_its_head_stands() {
+fn the_runner_keeps_the_clone_s_crates_while_no_folder_of_code_moves() {
     use crate::builder_queue::policy::held::crates;
     let (_dir, clone) = world("held-crates", "");
     let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
@@ -809,7 +809,15 @@ fn the_runner_keeps_the_clone_s_crates_while_its_head_stands() {
     crate::builder_queue::lasting::RUNNER.set(true);
     assert!(same());
     let was = crates(&clone);
-    commit();
+    let put = |path: &str| {
+        let path = clone.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "x\n").unwrap();
+        commit();
+    };
+    put("specs/open/standalone-tasks/S9.md");
+    assert!(std::sync::Arc::ptr_eq(&was, &crates(&clone)));
+    put("rust/a/src/new.rs");
     assert!(!std::sync::Arc::ptr_eq(&was, &crates(&clone)));
 }
 

@@ -34,6 +34,7 @@ fn a_line_is_light_by_its_tags_and_never_by_its_prose() {
     }
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     let dir = TempDir::new("queue-light");
@@ -45,6 +46,13 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     karo_os::testkit::tasks::put(&spec, "# Tasks\n\n- [ ] T1 [kind: docs/tooling] a\n- [ ] T2 [kind: docs/tooling] b\n- [ ] T3 [kind: local/tooling] c\n");
     let read = || Lights::new(dir.path(), &common);
     assert!(read().takes("497", &ids(&["T1", "T2"])));
+    // a standalone task by its own file, and none where no file is its
+    let home = dir.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let own = "---\nid: S5\ntitle: a\ntype: Lane\nkind: docs/tooling\n---\n\nx\n";
+    std::fs::write(home.join("S5.md"), own).unwrap();
+    assert!(read().takes("standalone", &ids(&["S5"])));
+    assert!(!read().takes("standalone", &ids(&["S6"])));
     // at a light count of 0 no task is light
     record(&common, 0);
     assert!(!read().takes("497", &ids(&["T1", "T2"])));

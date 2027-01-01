@@ -27,6 +27,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use super::re;
+use crate::builder_queue::lasting::{self, Stamped};
 use karo_base::state::field;
 
 // The words of a ruling that holds a feature's new work: no new, other or further task starts, or the feature set down.
@@ -65,7 +66,7 @@ fn read_newest(root: &Path, feature: &str) -> Option<Value> {
     // one not yet committed stands in the tree alone, and a tree that nobody moves lacks those `staging` took since
     // PROCESS: TASK_TICK_BRANCH.waits_read_develop
     let home = karo_records::features::spec_dir::dir(root, feature);
-    let own = karo_records::features::rulings::text(&home);
+    let own = own_rulings(&home);
     let text = own + &crate::builder_queue::facts::rulings_staged(root, feature);
     let log: Vec<Value> = text
         .lines()
@@ -85,6 +86,20 @@ fn read_newest(root: &Path, feature: &str) -> Option<Value> {
     newest
         .filter(|n| matches!(field(n, "ruling"), "continue" | "accept"))
         .cloned()
+}
+
+// The rulings in the coordinator's tree of the directory `home`, kept in the lane's runner while no file of them moves: the standalone tasks' are
+// some 2,800 files, each read again for every pick (S3558).
+// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
+fn own_rulings(home: &Path) -> String {
+    static OWN: Stamped<String> = Stamped::new();
+    let print = || {
+        let files = karo_records::features::rulings::files(home);
+        let files: Vec<&Path> = files.iter().map(std::path::PathBuf::as_path).collect();
+        Some(lasting::stats(&files))
+    };
+    let read = || karo_records::features::rulings::text(home);
+    OWN.get(home, print, read).to_string()
 }
 
 // The trigger of the ruling that holds `feature`'s new work, or None. Kept for a ranking, each walk of which asks it of every

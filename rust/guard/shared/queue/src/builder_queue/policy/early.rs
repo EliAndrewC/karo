@@ -15,9 +15,10 @@
 // minutes, and each builder stops for the same reason.
 
 use std::cell::{OnceCell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::Path;
 
+use karo_lane::lane_log::tail::grown::Grown;
 use karo_records::features::gm_word;
 use karo_records::features::tasks::{all_ticked, TextsAt};
 use serde_json::{json, Value};
@@ -147,13 +148,13 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
     // the pool's briefs, read once and only where the log holds a move
     let briefs = OnceCell::new();
     let moved = moves(lines);
-    let asked: HashSet<&str> = moved.iter().filter_map(|m| m["task"].as_str()).collect();
     let briefed = |m: &Value, name: &str| {
         let common = super::super::common_of(clone);
         let read = || {
             let log = common.join(karo_text::names::POOL_LOG);
             let rows = karo_lane::lane_log::kept::rows_kept(&log, &common, &["\"brief\""]);
-            last_briefs(&rows, &asked)
+            static BRIEFED: Grown<Briefed> = Grown::new();
+            BRIEFED.of(&rows, add_brief)
         };
         briefed_since(m, briefs.get_or_init(read), name)
     };
@@ -200,24 +201,19 @@ fn stopped(m: &Value) -> &'static str {
     }
 }
 
-// When each task of `asked` was last briefed (epoch seconds), by its name, in the pool log's lines `briefs`. A lane repair's brief names the tasks it
-// repairs, and is none of theirs. Gathered in one pass: asked move by move, each looked through every brief again (S2720).
-fn last_briefs(briefs: &[Value], asked: &HashSet<&str>) -> HashMap<String, f64> {
-    let mut last = HashMap::new();
-    for l in briefs
-        .iter()
-        .filter(|l| l["event"] == "brief" && l["repair"].is_null())
-    {
-        let holder = l["detail"].as_str().and_then(|d| d.split_once(' '));
-        let Some((key, ids)) = holder else { continue };
-        let names = ids.split(',').map(|id| format!("{key} {id}"));
-        let mut names = names.filter(|n| asked.contains(&**n)).peekable();
-        // the time read only of a brief of one asked
-        if let Some(at) = names.peek().and_then(|_| at(l)) {
-            last.extend(names.map(|n| (n, at)));
-        }
+// When each task was last briefed (epoch seconds), by its name.
+type Briefed = HashMap<String, f64>;
+
+// The pool log's line `l` taken into `last`. A lane repair's brief names the tasks it repairs, and is none of theirs. Gathered in one pass: asked
+// move by move, each looked through every brief again (S2720).
+fn add_brief(last: &mut Briefed, _: usize, l: &Value) {
+    if l["event"] != "brief" || !l["repair"].is_null() {
+        return;
     }
-    last
+    let holder = l["detail"].as_str().and_then(|d| d.split_once(' '));
+    if let Some(((key, ids), at)) = holder.zip(at(l)) {
+        last.extend(ids.split(',').map(|id| (format!("{key} {id}"), at)));
+    }
 }
 
 // Whether the task `name` was last briefed after move `m`: its hold was an earlier builder's.
@@ -277,7 +273,13 @@ fn standing_kept(common: &Path, clone: &Path, now: f64) -> Vec<Lapsing> {
     };
     let mut held = HELD.get((clone, lasting::held()), print, || {
         let token = format!("\"{EARLY}\"");
-        let lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]);
+        // the moves among the lane's lines, which grow by two a minute, are sorted out once (S3558)
+        // PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
+        static MOVES: Grown<Vec<Value>> = Grown::new();
+        let rows = karo_lane::lane_log::kept::rows_kept(&lane, common, &[token.as_str()]);
+        let lines = MOVES.of(&rows, |to, _, l| {
+            to.extend((l["move"] == EARLY).then(|| l.clone()));
+        });
         standing_in(&lines, clone, now)
     });
     // the bound of a hold that names nothing ends at a second, not with the minute
