@@ -415,7 +415,9 @@ fn merged(a: &mut Asked, root: &Path) {
         "",
     );
     a.steps(&dir, "log --format=%s HEAD^..HEAD");
-    let since = ["log", "--first-parent", "--format=%s", "--since=@1", &both];
+    // (nine digits at least, as every live caller's: git reads a shorter number as a day of the month, and `@1` left out every commit on the 1st)
+    let at = "--since=@1000000000";
+    let since = ["log", "--first-parent", "--format=%s", at, &both];
     a.one(&dir, &since, "");
     // a tree named, and a commit of it written on two parents
     a.steps(&dir, &format!("rev-parse {both}^{{tree}}"));
