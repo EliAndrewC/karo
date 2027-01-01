@@ -906,10 +906,6 @@
       "name": "S3324"
     },
     {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "538 T01"
-    },
-    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -984,6 +980,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "444 T34"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
+      "name": "538 T01"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/results/2026-12-22T05-53-56Z/markers.txt",
