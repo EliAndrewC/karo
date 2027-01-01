@@ -25,6 +25,7 @@ fn a_reader_of_each_kind_with_no_row_fails_and_a_row_clears_it() {
         "p.endswith('.py')\n",
         "p.suffix == '.rs'\n",
         "code = compile(src, 'x', 'exec')\n",
+        "compile(src, 'x', 'exec')\n",
         "find . -name '*.py'\n",
         "p.suffix == '.py'\n",
     ] {
@@ -46,7 +47,7 @@ fn a_dotted_compile_a_mention_in_specs_and_another_kind_of_file_are_not_readers(
     put(
         &dir,
         "scripts/x.py",
-        "R = re.compile('x')\nthing.compile('x')\n",
+        "R = re.compile('x')\nthing.compile('x')\nmy_compile('x')\n",
     );
     put(&dir, "specs/1/y.py", "import ast\n");
     // a measurement record under docs/ is no tool
@@ -60,6 +61,16 @@ fn a_dotted_compile_a_mention_in_specs_and_another_kind_of_file_are_not_readers(
     put(&dir, "pool/legacy/a.py", "import ast\n");
     commit(&dir);
     assert_eq!(say(&dir), Vec::<String>::new());
+}
+
+// would catch a new reader passed by the check a builder runs before adding it (S3530)
+#[test]
+fn a_reader_git_does_not_track_yet_is_read() {
+    let dir = repo("untracked");
+    put(&dir, INVENTORY, "");
+    commit(&dir);
+    put(&dir, "scripts/new.py", "import ast\n");
+    assert_eq!(say(&dir).len(), 1);
 }
 
 #[test]

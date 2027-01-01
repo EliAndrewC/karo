@@ -29,14 +29,15 @@ fn pattern(text: &str) -> Regex {
 }
 
 // What marks a reader: Python's syntax tree imported, a `.py` glob or suffix test, a `.rs` one. Compiled once a process, since compiling
-// them at each call was a large part of a test's time.
+// them at each call was a large part of a test's time. No lookaround in them: one lookbehind put its whole pattern on the backtracking
+// engine over every shell file, most of a run's seconds (S3530).
 static READS: std::sync::LazyLock<[Regex; 3]> = std::sync::LazyLock::new(|| {
     [
         pattern(
             r"(?m)^\s*(?:import\s+(?:ast|tokenize|inspect|symtable)\b|from\s+(?:ast|tokenize|inspect|symtable)\s+import\b)",
         ),
         pattern(
-            r#"["']\*\.py["']|endswith\(\s*["']\.py["']|suffix\s*==\s*["']\.py["']|-name\s+['"]\*\.py['"]|(?<![.\w])compile\("#,
+            r#"["']\*\.py["']|endswith\(\s*["']\.py["']|suffix\s*==\s*["']\.py["']|-name\s+['"]\*\.py['"]|(?:^|[^.\w])compile\("#,
         ),
         pattern(
             r#"["']\*\.rs["']|endswith\(\s*["']\.rs["']|suffix\s*==\s*["']\.rs["']|-name\s+['"]\*\.rs['"]"#,
@@ -168,8 +169,13 @@ pub(super) fn fnmatches(text: &str, glob: &str) -> bool {
     glob[g..].iter().all(|c| *c == '*')
 }
 
+// A file git does not track yet is read too: a builder asks this before adding the work's new files.
 fn problems(root: &Path) -> Vec<String> {
-    let listed = git_text(root, &["ls-files"]);
+    let mut listed = git_text(root, &["ls-files"]);
+    listed.push_str(&git_text(
+        root,
+        &["ls-files", "--others", "--exclude-standard"],
+    ));
     let files: Vec<&str> = listed.split_whitespace().collect();
     let inventory = std::fs::read_to_string(root.join(INVENTORY)).ok();
     let have = inventory.as_deref().map(keys).unwrap_or_default();

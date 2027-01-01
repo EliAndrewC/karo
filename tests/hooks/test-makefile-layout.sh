@@ -488,6 +488,23 @@ g -C "$Q" rm -qf "$PR"
 rm -r "$Q/tests" "$Q/scripts/hooks" "$Q/.settings/project"
 steps '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
+# S3530: would catch either scan met first at promotion (check-5083, check-5131), and one asked where nothing it reads changed
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
+signals() { case ",$ASKED," in *",check tool-signals,"*) true ;; *) false ;; esac; }
+tooling() { case ",$ASKED," in *",check rust-tooling,"*) true ;; *) false ;; esac; }
+echo a > "$Q/zz.md"; steps ''
+ok "a document alone: neither tool-signals nor rust-tooling" '[ "$RC" = 0 ] && ! signals && ! tooling'
+rm "$Q/zz.md"; echo a > "$Q/zz.py"; g -C "$Q" add zz.py; steps '1 check rust-tooling'
+ok "a Python file: rust-tooling alone, and its red stops the run" '[ "$RC" != 0 ] && tooling && ! signals && stops'
+g -C "$Q" rm -qf zz.py; mkdir -p "$Q/.claude"; echo a > "$Q/.claude/settings.json"; g -C "$Q" add .claude; steps '1 check tool-signals'
+ok "the hooks' settings: tool-signals alone, and its red stops the run" '[ "$RC" != 0 ] && signals && ! tooling && stops'
+g -C "$Q" rm -qf .claude/settings.json
+for own in tool_signals:tool-signals rust_tooling:rust-tooling; do
+  F="$Q/rust/gate/crates/checks/src/checks/${own%:*}.rs"; mkdir -p "${F%/*}"; echo a > "$F"; g -C "$Q" add "$F"; steps "1 check ${own#*:}"
+  ok "the tree changed ${own#*:}: its red shown and not counted" '[ "$RC" = 0 ] && ! stops && case $OUT in *"${own#*:} (above) does not count here"*) true ;; *) false ;; esac'
+  g -C "$Q" rm -qf "$F"
+done
+
 # S2502: the test run tells a change of comments itself, so it is started on the build there is, named to it alone. Would catch one that
 # compiles or waits for a tool first, the tree's own build refused to a builder who asks for it, and a red that hides which build judged.
 older() { case $OUT in *"is a build without what this tree"*) true ;; *) false ;; esac; }

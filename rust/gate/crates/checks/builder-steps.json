@@ -2051,6 +2051,64 @@
         "make tiers"
       ],
       "state": "out"
+    },
+    {
+      "step": "builder-checks: check tool-signals",
+      "until": "for good",
+      "does": "where the work changes a file of scripts/ or rust/, a Makefile, a make file or the settings, reads the tool files and asks that each records its runs and that the names recorded are the registry's",
+      "catches": "a tool with no record, or a recorded name the registry lacks, met first at promotion",
+      "seen": "10 promotions red by it and at most one other name in 30 days, 12-02 to 12-31 (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3530-scan-cost/results.md)",
+      "minutes_day": 8,
+      "gb_min_day": 0.5,
+      "runs_day": 600,
+      "waited": "parallel",
+      "shown": "the recipe starts it beside the other quick checks and waits for all; process-idents' middle run beside it is 2.37 s over 725 runs of 2027-01-01",
+      "measured": "GUESS: the seconds of one run by hand on 2027-01-01, on about the runs a day of its neighbors",
+      "later": "A red here stops the whole batch from reaching develop, which every builder waits on; the writer mends it in a line.",
+      "approved": "S3530, the scans S3498 left to promotion; no verdict yet",
+      "logged": [
+        "builder-checks:check:tool-signals"
+      ],
+      "faults": {
+        "what": "a batch red by tool-signals",
+        "count": 10,
+        "days": 30,
+        "when": "without",
+        "min_each": 20,
+        "from": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3530-scan-cost/results.md"
+      },
+      "should": 0.4,
+      "should_sum": "a start of the gate 0.05, some 3,000 files read 0.2, five patterns over them 0.15 (GUESS)",
+      "takes": 0.8
+    },
+    {
+      "step": "builder-checks: check rust-tooling",
+      "until": "for good",
+      "does": "where the work changes a shell, Python, Rust or make file, asks that each reader of such files and each recipe running a tool has its row",
+      "catches": "a new reader or recipe with no row in rust-tooling.md, met first at promotion",
+      "seen": "6 promotions red by it and at most one other name in 30 days, 12-02 to 12-31 (docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3530-scan-cost/results.md)",
+      "minutes_day": 6,
+      "gb_min_day": 0.5,
+      "runs_day": 600,
+      "waited": "parallel",
+      "shown": "the recipe starts it beside the other quick checks and waits for all; process-idents' middle run beside it is 2.37 s over 725 runs of 2027-01-01",
+      "measured": "GUESS: the seconds of one run by hand on 2027-01-01, on about the runs a day of its neighbors",
+      "later": "A red here stops the whole batch from reaching develop, which every builder waits on; the writer mends it in a line.",
+      "approved": "S3530, the scans S3498 left to promotion; no verdict yet",
+      "logged": [
+        "builder-checks:check:rust-tooling"
+      ],
+      "faults": {
+        "what": "a batch red by rust-tooling",
+        "count": 6,
+        "days": 30,
+        "when": "without",
+        "min_each": 20,
+        "from": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3530-scan-cost/results.md"
+      },
+      "should": 0.3,
+      "should_sum": "a start of the gate 0.05, some 220 files of 7 MB read and matched 0.15, two git listings 0.1 (GUESS)",
+      "takes": 0.6
     }
   ]
 }

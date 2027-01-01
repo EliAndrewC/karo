@@ -113,6 +113,8 @@ CHECKS_HELD = rust/gate/crates/checks rust/gate/crates/process_checks ':(exclude
 RUNNER_HELD = rust/gate/crates/rustc rust/gate/crates/comments ':(exclude,glob)**/tests/**'
 FEATURE_SETS =rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs
 PIPE_RACE = rust/gate/crates/checks/src/checks/pipe_race.rs
+TOOL_SIGNALS = rust/gate/crates/checks/src/checks/tool_signals.rs rust/gate/crates/core/src/measure/tool_inventory.rs
+RUST_TOOLING = rust/gate/crates/checks/src/checks/rust_tooling.rs
 # the kinds of file most work adds, each merged by its kind (`by_kind`, rust/gate/crates/core/src/merge_rules.rs), left out as pathspecs: where
 # the work adds no other file, merge-rules is not started
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder
@@ -126,7 +128,7 @@ SPANS_TOLD = s=$$KARO_STEP_SPANS; unset KARO_STEP_SPANS; [ ! -s "$$s" ] || q mea
 # PROCESS: BUILDER_STEP_WEIGHED.row_judged
 # THE SCANS THAT COMPILE NOTHING AND RAN IN make hooks-test ALONE (S3498), asked where a file under tests/ or scripts/ changed:
 # pipe-race, and hookrun.sh --orphans over the roster of hooks-test. Met first at promotion they reddened 3 of 6 batches on
-# 2027-01-01 (r812, r813, r815).
+# 2027-01-01 (r812, r813, r815). tool-signals and rust-tooling are asked too (S3530), each where a file it reads changed.
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
 # ESCAPE RECORDED ELSEWHERE: LAST_RUN_OK
 builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - in a held tree, where CRATE= is given, refused at once where the work conflicts with staging's tip in a file of code as its hand-in would (scripts/gates/meets-staging.sh; STAGING_CONFLICT_OK="<reason>" goes on), and asks what the hand-in would refuse as the tree stands, red for a fault in its files, what its message or plan owes only told (S3518), then, unless the whole change is comments and documents (485 T58), each crate's tests that reach what the delta changed and its declared readers of the tree - the whole crate where the change cannot be followed (its manifest, build.rs, a data file, a line no rule names); the correctness tier runs each changed crate whole (489 T80) -; a crate built on one of them is neither compiled nor tested here, the develop-to-main gate building and testing every crate (516 T03, T19; one you doubt: make rust-test CRATE= ONLY=), all reported, red if any is - before any of those every check that compiles nothing, a red among them ending the run with nothing compiled (497 T36): process-idents' problems naming the delta's files (a setting uncited, a citation without its summary, a stale baseline row; 477 T292), the lists of the touched idents written, and md-size, and where tests/ or scripts/ changed pipe-race and the suites on no hooks-test roster (S3498), each asked of a karo-gate there is, none built or waited for (516 T21), the test run reading the tree beside them and compiling only once they are green; each green is kept for exactly the files it read, which make builder-done confirms, and with no CRATE= the checks that compile nothing run alone (516 T01) - the function length and the 1,000-line bar are lint, promotion's - lint (BUILDER_LINT=1, which only a lint-repair brief names, 464 T153) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage: a builder writes its tests aiming at 100% and never measures it, the landing tier does (489 T69, the GM 2026-12-18, reversing 477 T678); last, once all else is green, a changed guard's own suite, one past its bar named (535 T07); every other hook suite runs once at the landing's gate over the batch (451 T308)   [CRATE="<dir> ..."]
@@ -153,13 +155,19 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- rust/gate/crates/core/src/make_files.rs && printf 'builder-checks: make-lists (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; the core crate'"'"'s tests ask its lists of the tree'"'"'s own code\n' >&2; }; }; \
 	asks_merges() { [ -z "$$(git -C "$$top" diff --no-renames --diff-filter=A --name-only "$${b:-HEAD}" $$held -- $(MERGED_BY_KIND))" ] || q check merge-rules --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: merge-rules --delta skipped - this tree'"'"'s karo-gate predates it (S3315)\n'; } \
 	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- rust/gate/crates/core/src/merge_rules.rs && printf 'builder-checks: merge-rules (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; land_carry'"'"'s tests ask it by the tree'"'"'s own code\n' >&2; }; }; \
+	moved() { [ -n "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- "$$@")" ]; }; \
+	own_check() { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- "$$@"; }; \
+	asks_signals() { ! moved scripts rust Makefile '*.mk' .claude/settings.json .settings || q check tool-signals --root "$$top" \
+	  || { own_check $(TOOL_SIGNALS) && printf 'builder-checks: tool-signals (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; promotion asks it of a fresh build\n' >&2; }; }; \
+	asks_tooling() { ! moved rust Makefile '*.mk' '*.sh' '*.py' || q check rust-tooling --root "$$top" \
+	  || { own_check $(RUST_TOOLING) && printf 'builder-checks: rust-tooling (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; promotion asks it of a fresh build\n' >&2; }; }; \
 	asks_scans() { [ -n "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- tests scripts)" ] || return 0; s=0; \
 	  q check pipe-race --root "$$top" || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(PIPE_RACE) && printf 'builder-checks: pipe-race (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; promotion asks it of a fresh build\n' >&2; } || s=1; \
 	  [ ! -f "$$top/tests/hooks/hookrun.sh" ] || make -s --no-print-directory -C "$$top" hooks-orphans || s=1; \
 	  return $$s; }; \
 	n=0; quick() { [ -n "$$held" ] || held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || rc=1; \
 	$(if $(filter 1,$(BUILDER_AUDIT_REGISTER)),"$$g" check audit-register --delta "$$top" || rc=1;,printf 'builder-checks: audit-register runs at the landing tier (the push table of make land, the develop-to-main promotion), not here (462 T592, the GM 2026-11-29; BUILDER_AUDIT_REGISTER=1 runs it here)\n';) \
-	d=$$(mktemp -d) || exit 1; each="$${once:-} hand size idents features lists merges scans"; \
+	d=$$(mktemp -d) || exit 1; each="$${once:-} hand size idents features lists merges scans signals tooling"; \
 	for k in $$each; do { "asks_$$k" > "$$d/$$k.out" 2> "$$d/$$k.err"; echo $$? > "$$d/$$k"; } & done; wait; \
 	for k in $$each; do cat "$$d/$$k.out"; cat "$$d/$$k.err" >&2; [ "$$(cat "$$d/$$k" 2>/dev/null)" = 0 ] || rc=1; done; \
 	o=$$(cat "$$d/idents.out"); rm -rf "$$d"; \

@@ -116,3 +116,16 @@
 - **Rejected**: `js` in `tests/hooks/seen.sh` for every suite: each suite's own work is its own task, and an edit of that file runs them all again.
 - **Measurements**: `measurements/2027-01-01/535-t39-guard-file/results.md`.
 - **Reopens**: the suite turns red by chance in `scripted`, or its least green run is above 1.2 s.
+
+## A builder meets `check tool-signals` and `check rust-tooling` in `make builder-checks` too, each where a file it reads changed (2027-01-01, S3530, `suite_on_no_roster_refused`)
+
+- **Weighed**: a further attempt after S3498, not enough because a case was left by choice: these two scans stayed in `make hooks-test`
+  alone for their cost, and check-5083 and check-5131 were theirs. **The cause** of the cost: a lookbehind in `rust_tooling.rs` put a whole
+  pattern on the backtracking engine, 64% of the run's instructions.
+- **Taken**: the lookbehind is written without one, which about halves the CPU time, and `make builder-checks` asks each scan, beside its
+  other quick checks, where the delta holds a file of a kind that scan reads.
+- **Taken**: `rust-tooling` reads files git does not track yet, as `pipe-race` does: a builder asks before adding.
+- **Rejected**: asking them of every run: a change of documents alone can turn neither red.
+- **Rejected**: asking `tool-signals` only where a changed line names the usage log: the recipe would hold a second copy of the check's patterns.
+- **Measurements**: `measurements/2027-01-01/s3530-scan-cost/results.md`.
+- **Reopens**: a promotion red by `check-tool-signals` or `rust-tooling` for a change whose builder ran `make builder-checks`.
