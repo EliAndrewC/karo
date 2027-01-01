@@ -90,6 +90,8 @@ The GM's ruling of 2027-01-01, 10:29 AM ET, changes two bullets of D1 (T01, done
   read beside what each should take, which FR-010 asks the judgment to say: the session answers for these.
 - Where the trials use up every piece, the `**Trial**:` line names F538.T16, so that the last coverage run still goes out.
 
+**Mended.** D6 pieces used up: the Tasks table now calls the last coverage run F538.T16, as D6 does, and says that it is this plan's T03. No decision changed.
+
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2027-01-01 (feature 375 FR-044) -->
 ## The design gate, question 1
 
@@ -116,7 +118,7 @@ The GM's ruling of 2027-01-01, 10:29 AM ET, changes two bullets of D1 (T01, done
 | T27, T28, T29 All the gaps are filled in one go | FR-018 | the next trial's coverage runs stand beside trial 3's 19, each past the second with its reason; a validation's fix-up gets the same output | before the next trial |
 | **THE TRIALS END** | FR-010 | the judgment of the last trial stands in `shape.md` with its evidence; no word from the GM is waited for | a trial that D6 lets through; T30 in force |
 | The pieces left of S3381 to S3393 | FR-001 | each crate's lines are tested | the trials' end |
-| T03 The last coverage run, and the minutes of every piece | SC-008 | none of the listed lines is untested; each piece's minutes beside 101 and the expected time | the pieces |
+| F538.T16 (T03 elsewhere in this plan) The last coverage run, and the minutes of every piece | SC-008 | none of the listed lines is untested; each piece's minutes beside 101 and the expected time | the pieces |
 
 - **Side by side**: S3400, S3408, S3409, S3410 and T01. S3408 and T01 may both touch how tasks are handed out; where they do, T01 goes second.
 - **Also side by side**: D3's estimate, which needs no code.
