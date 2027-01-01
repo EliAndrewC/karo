@@ -27,3 +27,14 @@ No line a side wrote is missing from a merged file, but for the lists of `waits-
 copied them to another place (S2236, S1530): now they are left where the copy is, and a passage only partly copied stops. The second took any words that
 stood twice for such a copy, which could lose a line (found by the plan review; no recorded case): a copy is now one the other side added to the base, and lines are counted. All 14 of the 45 that passed by
 the old rules still pass.
+
+**The look mended (S3689, 2027-01-01).** `stops.py` called a note lost that the hand-in's tick had taken out into a task of its own. Such a note now counts as
+present where a file the same landing added holds its whole words with `(folded into <task> late, `. Read before and after the same day:
+
+| from | task files settled | lacked a line, before | lack a line, now |
+|---|---|---|---|
+| 2027-01-01T13:43:34Z (S2579's look) | 1 | 1 (S3647) | 0 |
+| 2026-12-25T00:00:00Z | 58 | 11 | 6 |
+
+The 5 taken off are S1870, S1991, S1992, S2014 and S3647, each with its `S<n>a` file read by hand. The 6 left (T28, T33, T35, S1526, S1539, S148) are of 2026-12-25
+and 26, before S2579's merge, and hold no split note; what became of their lines was not read. With the host's name in the search made wrong, S3647 is counted again.

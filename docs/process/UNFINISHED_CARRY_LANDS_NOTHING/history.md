@@ -160,3 +160,14 @@
 - **Rejected**: two shapes, one stop each, where nobody had to choose: S3591. The other 3 are a choice.
 - **Measurements**: `measurements/2027-01-01/s2579-task-files/results.md`.
 - **Reopens**: a merged task's file lacks a line one side wrote, or says one thing twice.
+
+## The look at merged task files follows a late note into the task split off for it (2027-01-01, S3689, `task_file_by_id`)
+
+- **Weighed**: a further attempt after S2579, not enough because of a plain bug in its look script: at S3647's hand-in it called a folded-in note lost. **The cause**:
+  the script read the one file the task landed in, while the tick takes a note folded in late out into `S<n>a`.
+- **Taken**: `stops.py` counts such a note as present where a task file the same landing added holds its whole words and names the host it was folded into.
+  Since 2026-12-25 the figure reads 6 in place of 11: the 5 taken off are all the split notes there were (S1870, S1991, S1992, S2014, S3647).
+- **Rejected**: any line of an added task file: each new file carries the same form's lines, and one of them would stand in for a line that was lost.
+- **Rejected**: the merged commit read in place of what landed: a line lost between the two would go unseen.
+- **Measurements**: `measurements/2027-01-01/s2579-task-files/results.md`.
+- **Reopens**: the look calls a line lost that stands in the landing, or passes over one that does not.
