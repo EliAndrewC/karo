@@ -1,7 +1,7 @@
 # 538-coverage-overhaul: Overhaul
 
 **Phase**: trials
-**Trial**: T02
+**Trial**: T08
 **The GM's go**: 2027-01-01, "do one trial at a time in sequence, where between trials, you fix up anything that seems to be wrong, and then after there's nothing left, you can proceed at that point with rolling out the whole remainder of the coverage tasks"
 **Ready to roll out**:
 
@@ -68,6 +68,10 @@ T01, written before it starts: about 1.6 minutes. Its crate `rust/guard/builders
 T02, written before it starts: about 1.7 minutes for 211 lines in 4 crates. Start 5 s, reading 8, writing 53 (7,400 tokens), one coverage build 8, its tests 20.5 (`command_rules`
 alone, `task_brief` 4.6 beside it; `still-owed/times.tsv`), checks 6, hand-in 3. The three checks: `command_rules` has 1 crate built on it, `task_brief` 20, `round_marks` 24,
 `process_claims` 35, and the piece runs only its own four; one coverage run, a second where a line is left; 1.3 GHz at a cap of 25 W, 8 builders beside it. Not in it: waits for a place.
+
+T08, written before it starts: about 1.9 minutes for 210 lines in 5 crates. Start 5 s, reading 8, writing 53, one coverage build 10 (GUESS: `records` first, the others on it), its tests 26
+(`held_git`, 25.9 in a run of many, the others beside it; `still-owed/times.tsv`), checks 6, hand-in 3. The three checks: `records` has 79 of 89 crates built on it, the most of any piece, and
+the run must build none but the piece's own five; one run; 1.28 GHz at 11:32 AM ET. At 0.6 GHz the 45 s of computing double: 2.6 minutes. Not in it: waits for a place.
 
 ### 538 Questions: Overhaul, design (docs/process/question-lists/overhaul.md)
 
