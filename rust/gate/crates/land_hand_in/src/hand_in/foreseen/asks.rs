@@ -77,7 +77,7 @@ fn undercut(f: &Found, tree: &Path) -> String {
 }
 
 // The tree of the hand-in at `cwd`; none where no builder holds it.
-fn held(cwd: &Path) -> Result<Option<Found>, String> {
+pub(super) fn held(cwd: &Path) -> Result<Option<Found>, String> {
     let top = karo_gate_task_base::place::repo_root(cwd);
     let common = common_of(cwd)?;
     let hold = builder_pool::read(&common)

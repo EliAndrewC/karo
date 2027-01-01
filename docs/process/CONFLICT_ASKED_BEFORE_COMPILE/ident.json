@@ -17,7 +17,8 @@
     {
       "kind": "event",
       "case": "a hand-in that passed where this refused, or STAGING_CONFLICT_OK taken in more than 5 of the last 50 landed tasks"
-    }
+    },
+    {"kind": "looks", "task": "S2433", "rule": "documents_told", "past_cases": "caught 9 of 9, stopped 0 of 14", "figures": {"works": {"target": "look-script SCRIPT=docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/stops.py ARGS={start}", "figure": "compiled after with no edit of code ([0-9.]+)", "above": 1, "before": 9, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/stops.py ARGS={start}", "figure": "asked for a green after one of them ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/stops.py ARGS={start}", "figure": "compiled nothing after a stop ([0-9.]+)", "below": 1, "clock": false}}}
   ],
   "enforcement": [
     {

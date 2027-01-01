@@ -2,8 +2,16 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
@@ -28,6 +36,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/placing.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/cited_rules.rs",
@@ -111,6 +123,10 @@
     },
     {
       "file": "scripts/gates/meets-staging.sh",
+      "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
       "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.silence_refused"
     },
     {
@@ -124,6 +140,10 @@
     {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
     }
   ],
   "named_by": [
@@ -138,9 +158,13 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
+    "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/placing.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/onto_staging.rs",
     "rust/gate/crates/plan/src/plan/cited_rules.rs",
     "rust/gate/crates/plan/src/plan/cited_rules/tests.rs",
     "rust/gate/crates/plan/src/plan/inside.rs",
@@ -167,6 +191,14 @@
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S2034"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S2433"
+    },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "S2502"
@@ -270,6 +302,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
       "name": "scripts/gates/meets-staging.sh"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "S2433"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
@@ -394,6 +430,74 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
       "name": "529 T15"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S1111"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S1368"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S1413"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S1499"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S1536"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S1677"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S2077"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S2195"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S2333"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S2374"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S2433"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S2535"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "S3106"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/results.md",
+      "name": "529 T18"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S2433-stop-compiles/stops.py",
+      "name": ".tooling/logs"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3567-ask-time/results.md",
@@ -606,6 +710,14 @@
   ],
   "rules": [
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
     },
@@ -660,6 +772,14 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/placing.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/onto_staging.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/cited_rules.rs",
@@ -751,6 +871,10 @@
     },
     {
       "file": "scripts/gates/meets-staging.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
@@ -766,8 +890,16 @@
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
     },
     {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
+    },
+    {
       "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",

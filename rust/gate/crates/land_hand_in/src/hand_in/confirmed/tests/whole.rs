@@ -128,7 +128,10 @@ fn brought_asks_its_green(resumed: bool) {
     landed(&second(&t02));
     let args = ["T01".to_owned(), "9001".to_owned()];
     let bring = || super::super::super::onto_staging::run(&args, &t01, Named::default());
-    nothing_done(&root, &bring(), 2, "STOPPED");
+    let said = bring();
+    nothing_done(&root, &said, 2, "STOPPED");
+    assert!(!said.stderr.contains("no check again"));
+    assert_eq!(settled(&t01), 0);
     put(&t01, file, "fn ours() {}\nfn theirs() {}\n");
     git(&t01, &["add", "--", file]);
     if !resumed {
@@ -148,6 +151,56 @@ fn brought_asks_its_green(resumed: bool) {
     if resumed {
         landed(&handed(&t01, &clear));
     }
+}
+
+// The exit of `meets-staging settled` in `tree`: 4 where `make builder-checks` is to compile nothing.
+fn settled(tree: &Path) -> i32 {
+    super::super::super::foreseen::cli(&["settled".to_owned()], tree).code
+}
+
+// Would catch a builder left to compile again after a conflict in documents, by its own checks or by `ONTO_STAGING=1`, as 10 of 52 did; and
+// code edited since the stop let past its green, a stop in a tree that moved off its base taken for one, and a tree with no stop.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.documents_told.
+#[test]
+fn a_stop_in_documents_alone_owes_no_compile_and_neither_does_the_tree_brought_onto_staging() {
+    let (_dir, root, t01, t02) = world("confirmed-settled");
+    let (file, page) = ("rust/one/src/lib.rs", "docs/process/X/a.jsonl");
+    put(&t01, file, "fn ours() {}\n");
+    put(&t01, page, "{\"ours\": 1}\n");
+    green(&t01, &["one"]);
+    assert_eq!((settled(&root), settled(&t01)), (0, 0));
+    put(&t02, page, "{\"theirs\": 1}\n");
+    green(&t02, &[]);
+    landed(&second(&t02));
+    let said = handed(&t01, &clear);
+    nothing_done(&root, &said, 2, "STOPPED");
+    has(&said.stderr, "so it asks for no check again");
+    assert_eq!(settled(&t01), 4);
+    put(&t01, page, "{\"ours\": 1}\n{\"theirs\": 1}\n");
+    git(&t01, &["add", "--", page]);
+    assert_eq!(settled(&t01), 4);
+    let edited_and_back = || {
+        put(&t01, file, "fn edited() {}\n");
+        assert_eq!(settled(&t01), 0);
+        put(&t01, file, "fn ours() {}\n");
+        assert_eq!(settled(&t01), 4);
+    };
+    edited_and_back();
+    let base = files(&t01).join("9001-T01.base");
+    let was = std::fs::read_to_string(&base).unwrap();
+    std::fs::write(&base, "another").unwrap();
+    assert_eq!(settled(&t01), 0);
+    std::fs::write(&base, was).unwrap();
+    // brought onto `staging` all the same, its crates keep their green and only the quick checks are owed
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let said = super::super::super::onto_staging::run(&args, &t01, Named::default());
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    has(&said.stdout, "its crates keep the green");
+    has(&why(&t01), "run `make builder-checks` with no CRATE=");
+    green(&t01, &[]);
+    edited_and_back();
+    assert_eq!(why(&t01), "");
+    landed(&handed(&t01, &clear));
 }
 
 // Would catch a hand-in that asks for the crates again after a plan section was written while they were tested: the quick checks alone.

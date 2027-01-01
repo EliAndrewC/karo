@@ -4,12 +4,14 @@ A builder's work that conflicts with `staging`, or gets no answer whether it doe
   the refusal prints, the conflicts resolved, then the same make again.
 - `documents_told`: a conflict in documents alone, by the paths a hand-in asks no compile for (`docs/` but its settings, `specs/`, the logs, any
   `.md`), is told in one line and refuses nothing; the hand-in stops on it, and it is resolved there. One file of code among them refuses.
+  No compile follows a stop: where no code was edited since, `make builder-checks CRATE=` runs the checks that compile nothing and ends, and a
+  tree brought onto `staging` by `ONTO_STAGING=1` keeps its crates' greens. `LAST_RUN_OK="<reason>"` compiles, and `make rust-test` is not stopped.
 - `hand_in_question`: what is asked is what the hand-in would stop on: the tree's whole work, uncommitted edits and new files with it, by
   the hand-in's own merge rules. A conflict those rules resolve is none. Nothing in the tree moves.
 - `handed_in_trees_asked`: only a tree a builder holds and hands in onto `staging` is asked. A tree no task holds, a batch's
   fix-up and an integrate repair are not.
 - `resolution_tested`: a tree already resolving a conflict is told of a new one in one line by `make rust-test` and `make crate-checks`,
-  which go on. `make builder-checks` refuses there too. A tree is resolving from the stop of its `make builder-done`, `ONTO_STAGING=1` or
+  which go on. `make builder-checks` refuses there too, but where it compiles nothing (`documents_told`). A tree is resolving from the stop of its `make builder-done`, `ONTO_STAGING=1` or
   not, until a later run of it ends: the conflicts resolved, or even staged, do not end it.
 - `silence_refused`: no answer in `LIMIT`, 10 s (a GUESS), refuses all three makes, in a tree already resolving a conflict too, saying what
   the time went to. Instead: the

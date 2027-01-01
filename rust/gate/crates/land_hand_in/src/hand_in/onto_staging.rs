@@ -26,7 +26,7 @@ use karo_text::builder_pool;
 
 use super::super::branches::short;
 use super::super::unfinished::lines;
-use super::{fixup, integrate, io, must, none, run_named, said, staging, Hand, Named};
+use super::{confirmed, fixup, integrate, io, must, none, run_named, said, staging, Hand, Named};
 
 // The variable `make builder-done` passes the ask in.
 pub(super) const VAR: &str = "ONTO_STAGING";
@@ -96,6 +96,9 @@ pub fn left(hand: &Hand) -> Result<Reply, String> {
     let on = recorded(hand)?;
     let check = if crates.is_empty() {
         "it changes no package".to_owned()
+    } else if hand.spared {
+        confirmed::carry(&hand.tree, &crates)?;
+        "its crates keep the green they had before the stop, and nothing is to be compiled: make builder-checks with no CRATE=, then hand it in".to_owned()
     } else {
         format!("check it there: make builder-checks CRATE=\"{}\" (a crate staging split or renamed leaves code naming the old one with no conflict)", crates.join(" "))
     };

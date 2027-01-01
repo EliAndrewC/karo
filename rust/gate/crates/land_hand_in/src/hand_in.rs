@@ -422,6 +422,8 @@ struct Hand<'a> {
     tries: usize,
     // Whether the work standing applied is a carried commit's, its first pass already answered.
     carried: bool,
+    // Whether the work only brought onto `staging` owes no compile there: a hand-in of it stopped first, and its greens stand.
+    spared: bool,
     // What the resolver named on the resume.
     named: Named<'a>,
 }
@@ -636,6 +638,7 @@ fn hand_of<'a>(f: &'a Found, named: Named<'a>) -> Result<Hand<'a>, String> {
         reading: None,
         tries: 0,
         carried: false,
+        spared: false,
         named,
     })
 }

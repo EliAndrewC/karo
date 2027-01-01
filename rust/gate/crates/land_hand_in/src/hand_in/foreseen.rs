@@ -1,5 +1,5 @@
 // The conflict a hand-in would stop on, refused before a builder compiles (exit [`CONFLICT`]): `karo-gate meets-staging refuse|compile`
-// (`asks`, the hand-in's other questions: `foreseen/asks.rs`),
+// (`asks`, the hand-in's other questions: `foreseen/asks.rs`; `settled`, whether a stopped hand-in asks any compile: [`settled`]),
 // which `scripts/gates/meets-staging.sh` asks for `make builder-checks` (`refuse`) and for `make rust-test` and `make crate-checks`
 // (`compile`). A builder who met it at the hand-in had tested its work already, and tested it again after. `compile` lets one case by,
 // in one line: a conflict the tree is resolving already, whose resolution is to be tested though `staging` has moved again meanwhile.
@@ -37,8 +37,8 @@ use super::super::branches::{self, short, STAGING};
 use super::super::carry::foresee;
 use super::super::unfinished::{git_apart, lines};
 use super::{
-    common_of, confirmed, git, kept_work, must, onto_staging, said, scratch_ref, since_base,
-    staging,
+    common_of, confirmed, git, hand_of, kept_work, must, onto_staging, said, scratch_ref,
+    since_base, staging, Named,
 };
 
 // The exit where the work conflicts, apart from a usage error's and a failure's: only this one stops the checks.
@@ -53,8 +53,12 @@ const SHOWN: usize = 5;
 // PROCESS: GUESS
 const NAMED: usize = 200;
 
+// The exit where the hand-in asks no compile of what the tree holds, so that `make builder-checks` makes none.
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told
+const SETTLED: i32 = 4;
+
 const USAGE: &str =
-    "usage: karo-gate meets-staging refuse|compile|asks   (scripts/gates/meets-staging.sh asks it)\n";
+    "usage: karo-gate meets-staging refuse|compile|asks|settled   (scripts/gates/meets-staging.sh asks it)\n";
 
 // The file each step of the ask is written to as it begins, `<seconds since 1970> <step>`: the script that asks ends an ask past its time
 // and says from it what the time went to. None where it is not named.
@@ -100,6 +104,9 @@ pub(super) fn cli_at(args: &[String], cwd: &Path, steps: &Steps) -> Reply {
     if matches!(args, [form] if form == "asks") {
         return asks::cli(cwd, steps);
     }
+    if matches!(args, [form] if form == "settled") {
+        return settled(cwd, steps).unwrap_or_else(|why| said(why, 1));
+    }
     let refuse = match args {
         [form] if form == "refuse" => true,
         [form] if form == "compile" => false,
@@ -115,6 +122,25 @@ pub(super) fn cli_at(args: &[String], cwd: &Path, steps: &Steps) -> Reply {
         // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on
         Err(why) => said(format!("meets-staging: not asked whether this work conflicts with staging, the checks go on: {}\n", lines(&why).join(" | ")), 0),
     }
+}
+
+// Exit [`SETTLED`] where the tree's hand-in stopped and no code was edited since without a green: it goes on with no check, so a compile
+// before it is for nothing. Ten builders of 52 made one after a conflict in documents alone (S2433).
+fn settled(cwd: &Path, steps: &Steps) -> Result<Reply, String> {
+    steps.begin("the tree's hold, the pool's log and the tasks' refs");
+    let none = said(String::new(), 0);
+    let Some(f) = asks::held(cwd)? else {
+        return Ok(none);
+    };
+    let hand = hand_of(&f, Named::default())?;
+    steps.begin("what was edited since the stop");
+    // a stop is resumed only on the base it was left on
+    let base = std::fs::read_to_string(hand.file("base")).unwrap_or_default();
+    let resumes = hand.sha.is_empty() || base.trim() == must(&hand.tree, &["rev-parse", "HEAD"])?;
+    if !resumes || !confirmed::settled(&hand, None)? {
+        return Ok(none);
+    }
+    Ok(said("meets-staging: nothing is compiled - no code was edited since this tree's hand-in stopped, so it asks for no compile: resolve what it named, then run the same make builder-done again (to compile all the same: LAST_RUN_OK=\"<reason>\" on this make)\n".to_owned(), SETTLED))
 }
 
 fn met(cwd: &Path, steps: &Steps) -> Result<Option<Met>, String> {

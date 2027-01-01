@@ -4,6 +4,8 @@
 # ask it after (the GM, 2026-12-23: "that is the point at which we should check for a merge conflict"; 2026-12-24: "prior to running any
 # compilation within a builder"). A conflict exits 3, the one exit that stops the make. `refuse` is make builder-checks'; `compile`, make
 # rust-test's and make crate-checks', lets a tree by that is resolving a conflict already, so that its resolution can be tested.
+# `settled` asks another thing: whether the tree's stopped hand-in asks any compile of what it holds. Exit 4 where it does not, and make
+# builder-checks then compiles nothing (S2433). Only a tree that holds a stop, or a green carried past one, starts the program for it.
 # The answer is rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs'. No build is made or waited for, and what cannot be asked - no build
 # there is, one older than the question, git failing - is one line, exit 0. AN ANSWER THAT DOES NOT COME IN LIMIT IS A REFUSAL TOO (the
 # GM, 2026-12-24): it says what the time went to, for the coordinating session to mend. The limit is not to be raised.
@@ -24,7 +26,11 @@ ask=$gate
   ask="$kept/scripts/gates/karo-gate.sh"
 
 # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
-if [ -n "${STAGING_CONFLICT_OK:-}" ] && [ "${1:-}" != asks ]; then
+if [ "${1:-}" = settled ]; then
+  # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told
+  own=$(git rev-parse --absolute-git-dir) || exit 0
+  compgen -G "$own/karo-hand-in/*.left" > /dev/null || grep -qs -- ' --carried ' "$own/builder-green" || exit 0
+elif [ -n "${STAGING_CONFLICT_OK:-}" ] && [ "${1:-}" != asks ]; then
   if ! printf '%s' "$STAGING_CONFLICT_OK" | KARO_GATE_AS_BUILT=1 "$gate" escape reason-ok > /dev/null; then
     echo "meets-staging: STAGING_CONFLICT_OK needs a reason of two words or more" >&2
     exit 3
@@ -65,11 +71,12 @@ rc=$?
 [ -z "$used" ] || cpu_said "$used"
 [ -z "${KARO_STEP_SPANS:-}" ] || printf 'meets-staging:%s:%s:%s%s\n' "$began" "${EPOCHREALTIME/,/.}" "$rc" "${CPU_SAID:+::$CPU_SAID}" >> "$KARO_STEP_SPANS"
 case $rc in
-  0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
+  0 | 3 | 4) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
   124)
     # each step's seconds, from its line to the next one's
     went=$({ echo "$began starting the program"; cat "$steps"; echo "${EPOCHREALTIME/,/.} end"; } |
       LC_ALL=C awk '{ at = $1; $1 = ""; if (NR > 1) printf "%s%s %.1f s", (NR > 2 ? "," : ""), step, at - was; was = at; step = $0 }')
+    [ "${1:-}" != settled ] || { echo "meets-staging: not answered in $LIMIT s whether the stopped hand-in asks a compile, so one is made" >&2; exit 0; }
     # the hand-in's questions asked ahead stop nothing by being slow: the hand-in asks them itself
     [ "${1:-}" != asks ] || { echo "meets-staging: the hand-in's questions were not answered in $LIMIT s, the checks go on. The time went to:$went" >&2; exit 0; }
     cat >&2 <<EOF
@@ -80,7 +87,7 @@ EOF
     exit 3
     ;;
   # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on
-  *) [ "${1:-}" = asks ] && what="the hand-in's questions" || what="whether this work conflicts with staging"
+  *) case ${1:-} in asks) what="the hand-in's questions" ;; settled) what="whether the stopped hand-in asks a compile" ;; *) what="whether this work conflicts with staging" ;; esac
     echo "meets-staging: not asked $what (exit $rc), the checks go on: ${said%%$'\n'*}" >&2 ;;
 esac
 exit 0

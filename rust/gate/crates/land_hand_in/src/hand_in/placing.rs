@@ -219,6 +219,7 @@ pub(super) fn resume(
     // read before the rules resolve what they can: what they write is no edit of the builder's
     // work only brought onto `staging` is not handed in: it is compiled after, and the hand-in asks its green then
     let untested = if hand.named.bring {
+        hand.spared = confirmed::settled(hand, work)?;
         None
     } else {
         confirmed::edited(hand, work)?
@@ -294,7 +295,16 @@ fn ended_at(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply
             }
             committed(hand, first, began)
         }
-        Applied::Conflict(stops) => Ok(settled(hand.f, began, said(format!("hand-in: STOPPED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, with a conflict no rule resolves: {} - resolve by hand each path not marked \"its rule would resolve it\" and `git -C {tree} add -- <path>` it (those marked are resolved by their rule when this runs again); the work is kept at {REFS}{}; then run it again: {again}\n", stops.join(", "), hand.key), 2))),
+        Applied::Conflict(stops) => {
+            let paths = stops.iter().filter_map(|s| s.split(" (").next());
+            // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told
+            let last = if !hand.named.bring && paths.into_iter().all(confirmed::document) {
+                "documents alone conflict, so it asks for no check again: run none, and no ONTO_STAGING=1\n"
+            } else {
+                ""
+            };
+            Ok(settled(hand.f, began, said(format!("hand-in: STOPPED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, with a conflict no rule resolves: {} - resolve by hand each path not marked \"its rule would resolve it\" and `git -C {tree} add -- <path>` it (those marked are resolved by their rule when this runs again); the work is kept at {REFS}{}; then run it again: {again}\n{last}", stops.join(", "), hand.key), 2)))
+        }
         Applied::Refused(why) => {
             hand.undo()?;
             Ok(settled(hand.f, began, said(format!("hand-in: refused - nothing applied: {why}; the work is back in the tree uncommitted, on its old base\n"), 2)))

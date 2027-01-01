@@ -54,10 +54,14 @@ const KEEPER: &str = "scripts/gates/last-run.sh";
 // The word that marks a green of the crates' tests alone, `make crate-checks`'.
 const TESTS: &str = "--tests";
 
+// The word that marks a green carried over a stop: the crates were green before it, and the work met `staging` since.
+const CARRIED: &str = "--carried";
+
 // One green: the tree the checks read, whether the checks that compile nothing were among them, and the crates tested.
 struct Green {
     tree: String,
     quick: bool,
+    carried: bool,
     crates: Vec<String>,
 }
 
@@ -80,8 +84,9 @@ fn greens(tree: &Path) -> Result<Vec<Green>, String> {
         Some(Green {
             tree: words.next()?.to_owned(),
             quick: !line.contains(TESTS),
+            carried: line.contains(CARRIED),
             crates: words
-                .filter(|w| *w != TESTS)
+                .filter(|w| !w.starts_with("--"))
                 .map(|w| named(tree, w))
                 .collect(),
         })
@@ -288,7 +293,7 @@ pub(super) fn leave(hand: &Hand) -> Result<(), String> {
     if !hand.files.is_dir() || at.exists() {
         return Ok(());
     }
-    let left = if hand.named.bring {
+    let left = if hand.named.bring && !hand.spared {
         BROUGHT.to_owned()
     } else {
         kept_work::snapshot(&hand.tree)?
@@ -342,6 +347,30 @@ pub(super) fn edited(hand: &Hand, kept: Option<&str>) -> Result<Option<String>, 
         return Ok(Some(suites_untested(&suites)));
     }
     Ok(red(&hand.tree))
+}
+
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told
+// Whether a hand-in of what the tree holds asks no compile: it stopped here, and what was edited since is no code or is green ([`edited`]); or the
+// green carried past such a stop ([`carry`]) is of the code as it stands.
+pub(super) fn settled(hand: &Hand, kept: Option<&str>) -> Result<bool, String> {
+    let left = std::fs::read_to_string(left_at(hand)).unwrap_or_default();
+    if !left.is_empty() {
+        return Ok(left != BROUGHT && edited(hand, kept)?.is_none());
+    }
+    let Some(last) = greens(&hand.tree)?.into_iter().find(|g| g.carried) else {
+        return Ok(false);
+    };
+    let now = kept_work::tree_of(&hand.tree, kept)?;
+    Ok(code(&hand.tree, &last.tree, &now)?.is_empty() && red(&hand.tree).is_none())
+}
+
+// The green of `crates` kept for what the tree holds now, which a stop's settled work was brought to. Its documents are not vouched for.
+pub(super) fn carry(tree: &Path, crates: &[String]) -> Result<(), String> {
+    let now = kept_work::snapshot(tree)?;
+    let at = git_dir(tree)?.join(GREENS);
+    let mut all = std::fs::read_to_string(&at).unwrap_or_default();
+    all += &format!("{now} {TESTS} {CARRIED} {}\n", crates.join(" "));
+    io(std::fs::write(at, all))
 }
 
 #[cfg(test)]

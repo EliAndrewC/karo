@@ -625,6 +625,22 @@ for target in rust-test crate-checks; do
   echo 0 > "$T/meets"; rm -f "$T/steps"; run "$Q" "$target" CRATE=rust/gate
   ok "...and past what is only told" '[ "$RC" = 0 ] && told && [ -s "$T/steps" ]'
 done
+# S2433: would catch a compile made after a stop that owes none, the quick checks lost with it, a reason that no longer compiles, and the
+# question asked of a tree with no stop
+# Asserts CONFLICT_ASKED_BEFORE_COMPILE.documents_told.
+echo 4 > "$T/meets"; rm -f "$T/met"; steps ''
+ok "with no stop the tree is not asked whether its hand-in owes a compile" '[ "$RC" = 0 ] && ! grep -q settled "$T/met" && [ "$ASKED" = "$QUICK,$BUILT" ]'
+mkdir -p "$Q/.git/karo-hand-in"; : > "$Q/.git/karo-hand-in/t.left"; steps ''
+ok "a stop that owes no compile: the quick checks alone, green" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK" ] && told'
+steps '' LAST_RUN_OK="testing it on the tip"
+ok "...and a stated reason compiles" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ]'
+steps '1 check md-size'
+ok "...a red among the quick checks is red still" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ]'
+echo 2 > "$T/meets"; rm -f "$T/met"; steps ''
+ok "one that no build can say owes none: the crate is compiled" '[[ $(head -n 1 "$T/met") = *settled ]] && [ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ]'
+echo 124 > "$T/meets"; steps ''
+ok "no answer in its time is said, and no word that none is owed" 'case $OUT in *"not answered in 10 s whether the stopped hand-in asks a compile"*) true ;; *) false ;; esac'
+rm -rf "$Q/.git/karo-hand-in"
 # the copy kept with develop's tools build answers a linked tree of the repository it serves, the tree's own launcher not started (S8: its
 # look for a build that fits took 7 to 10 s of the 10); would catch it asked for another repository's tree, or a store with no build waited on
 K="$T/kept/good"; mkdir -p "$K/scripts/gates"; g -C "$Q" worktree add -q --detach "$T/linked"

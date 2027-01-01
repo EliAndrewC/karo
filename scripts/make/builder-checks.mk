@@ -88,6 +88,9 @@
 # their full checks, and 7 of those compiled and tested again. make rust-test and make crate-checks refuse it too, any
 # compile being one its resolution owes again (the GM, 2026-12-24), but in a tree that is resolving one already (scripts/gates/meets-staging.sh).
 # One in documents alone, whose resolution owes none, is told in a line (S2034).
+# WHERE A STOPPED HAND-IN ASKS NO COMPILE, NONE IS MADE (S2433): the checks that compile nothing run alone. A builder that wants one test
+# there takes make rust-test, which is not stopped.
+# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told
 # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
 # A GREEN THAT STILL STANDS IS SAID, AND NOTHING RUNS (S2230): with no CRATE=, where nothing moved since the checks that compile nothing
 # were green, or only open tasks' own files, or a task was filed (S2484). The hand-in confirms by the same script, so no run is owed before it.
@@ -173,7 +176,9 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	o=$$(cat "$$d/idents.out"); rm -rf "$$d"; \
 	case "$$o" in *"written: "*) held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || rc=1 ;; esac; }; \
 	told() { [ $$rc -eq 0 ] || { printf 'builder-checks: stopped before compiling - no test has run; mend every red above, then run this again (497 T36)\n' >&2; exit 1; }; }; \
-	once='$(if $(strip $(CRATE)),meets,)'; case '$(if $(strip $(CRATE)),tests,none)' in none) quick; told; printf 'builder-checks: no CRATE= named, so nothing was compiled or tested - each changed crate needs its own green: make builder-checks CRATE="<crate dir> ..."\n' ;; \
+	once='$(if $(strip $(CRATE)),meets,)'; kind='$(if $(strip $(CRATE)),tests,none)'; \
+	$(if $(strip $(CRATE)),$(if $(strip $(LAST_RUN_OK) $(filter 1,$(BUILDER_LINT))),,"$(TOOLS_AT)/scripts/gates/meets-staging.sh" settled; [ $$? -ne 4 ] || kind=settled;),) \
+	case "$$kind" in settled) once=; quick; told; exit 0 ;; none) quick; told; printf 'builder-checks: no CRATE= named, so nothing was compiled or tested - each changed crate needs its own green: make builder-checks CRATE="<crate dir> ..."\n' ;; \
 	*) exec 3>&1; for step in "test --reaching" $(if $(filter 1,$(BUILDER_LINT)),lint,); do case "$$step" in \
 	*--reaching) a=$${r:-1}; [ -z "$${KARO_GATE_OWN_BUILD:-}" ] || a=; v=$$(mktemp) || exit 1; export KARO_CHECKS_WROTE="$$v.wrote"; { quick >&3; echo "$$rc $$held" > "$$v"; case "$$rc$$o" in 0*"written: "*) printf '%s\n' "$$o" | sed -n 's/^check-process-idents: written: \([^ ]*\).*/\1/p' > "$$v.wrote"; echo go again ;; 0*) echo go ;; esac; } \
 	  | KARO_GATE_RUN_AS_BUILT="$$a" KARO_PICK_TREE="$$held $$top" "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") --after /dev/fd/4 4<&0 < /dev/null; t=$$?; read -r rc held < "$$v" || rc=1; rm -f "$$v" "$$v.wrote"; told; \

@@ -114,6 +114,26 @@ fn a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_
     assert!(changed.contains(&LIB.to_owned()) && !changed.contains(&"b.txt".to_owned()));
 }
 
+// A hand-in stopped by another's line in a document it edits too, its code untouched since: the stop says that no check is owed, and the
+// tree brought onto `staging` all the same is told that its crates keep their green. Would catch a builder sent to compile there.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.documents_told.
+#[test]
+fn a_hand_in_stopped_on_a_document_alone_sends_nobody_to_compile() {
+    let w = with_crate("flow-onto-document", "fn x() {}\n");
+    let page = "docs/process/X/a.jsonl";
+    let tip = on_staging(&w, "another's", &[(page, "{\"theirs\": 1}\n")]);
+    put(&w.tree, LIB, "fn mine() {}\n");
+    put(&w.tree, page, "{\"mine\": 1}\n");
+    let said = done(&w, &[("MSG", MSG)]).stderr;
+    assert!(said.contains("so it asks for no check again"), "{said}");
+    put(&w.tree, page, "{\"theirs\": 1}\n{\"mine\": 1}\n");
+    git(&w.tree, &["add", "--", page]);
+    let said = brought(&w);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert!(said.stdout.contains("keep the green"), "{}", said.stdout);
+    held_at(&w, &tip);
+}
+
 // The tree brought there stands on its task branch at a commit of `staging` with none of its own. A sweep that reads the hand-in refs while
 // the tree stands detached for a moment, as the hand-in detaches it, takes the branch for a carried hand-in. Deleting it once the tree
 // stands on the branch again would leave the tree's HEAD on no commit and its hand-in dead. So every sweep deletes through

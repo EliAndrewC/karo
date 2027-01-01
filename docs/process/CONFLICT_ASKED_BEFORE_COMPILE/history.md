@@ -112,3 +112,17 @@
 - **Rejected**: fields found by the indent of the record as it is printed: less to pass over, but a broken field that nobody asks would no longer be seen.
 - **Measurements**: `measurements/2027-01-01/S3669-ask-fields/results.md`.
 - **Reopens**: more than 5 of 100 asks passed over for time.
+
+## No compile is made after a hand-in's stop where no code was edited since (2027-01-01, S2433, `documents_told`)
+
+- **Weighed**: a further attempt after S2034, not enough because nothing enforced the rule: the hand-in asked no compile after a stop on documents,
+  and neither the stop nor `make builder-checks` said so. Of 93 such stops 9 were followed by a compile with no edit of code, 33 in all.
+  `ONTO_STAGING=1` after a stop also dropped the greens the work had. **The cause**: what the hand-in would ask was known to the hand-in alone.
+- **Taken**: `confirmed::settled`, the hand-in's own question of a resume, asked by `meets-staging.sh settled` before `make builder-checks` compiles, in a
+  tree that holds a stop; the stop says that no check is owed; `confirmed::carry` keeps the greens past `ONTO_STAGING=1`. It holds for any stop, one on
+  code too once its resolution is green. An exception to S2034's `unbroken` line of none: a stated `LAST_RUN_OK` compiles.
+- **Rejected**: the stop's words alone: a builder acts on its own habit of checks, as 8 of the 9 did.
+- **Rejected**: `ONTO_STAGING=1` refused after a stop: it is also how a builder leaves the stop, to change its work or find it built already.
+- **Rejected**: `make rust-test` stopped too: it is how one test is tried on `staging`'s tip, and none of the 9 made it in place of the checks.
+- **Measurements**: `measurements/2027-01-01/S2433-stop-compiles/results.md`.
+- **Reopens**: a hand-in that asks for a green after `make builder-checks` compiled nothing, or a promotion red for work whose checks were passed over so.
