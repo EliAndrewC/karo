@@ -363,6 +363,8 @@
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
@@ -1773,6 +1775,14 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
