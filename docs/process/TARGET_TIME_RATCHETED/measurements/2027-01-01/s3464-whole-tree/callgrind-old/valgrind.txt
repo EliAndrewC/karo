@@ -1,0 +1,28 @@
+==1956927== Callgrind, a call-graph generating cache profiler
+==1956927== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1956927== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==1956927== Command: /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate check process-idents
+==1956927== 
+==1956927== For interactive control, run 'callgrind_control -h'.
+==1956927== brk segment overflow in thread #1: can't grow to 0x8c65000
+==1956927== (see section Limitations in user manual)
+==1956927== NOTE: further instances of this message will not be shown
+==1956927== 
+==1956927== Process terminating with default action of signal 15 (SIGTERM)
+==1956927==    at 0x8E27922: __syscall_cancel_arch (syscall_cancel.S:56)
+==1956927==    by 0x8E1B42B: __internal_syscall_cancel (cancellation.c:49)
+==1956927==    by 0x8E1B806: __futex_abstimed_wait_cancelable64 (futex-internal.c:57)
+==1956927==    by 0x8E20EF8: __pthread_clockjoin_ex (pthread_join_common.c:67)
+==1956927==    by 0x81D6A20: std::sys::pal::unix::thread::Thread::join (in /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate)
+==1956927==    by 0x6D35C14: std::thread::JoinInner<T>::join (in /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate)
+==1956927==    by 0x6CD0387: <core::iter::adapters::flatten::FlatMap<I,U,F> as core::iter::traits::iterator::Iterator>::next (in /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate)
+==1956927==    by 0x6CF3D36: <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter (in /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate)
+==1956927==    by 0x6DB32DA: std::thread::scoped::scope (in /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate)
+==1956927==    by 0x6C92A07: karo_gate_process_claims::process::each::each (in /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate)
+==1956927==    by 0x6E64252: karo_gate_process_checks::checks::process_idents::ident::read (in /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate)
+==1956927==    by 0x6E75FAA: karo_gate_process_checks::checks::process_idents::judge_for (in /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate)
+==1956927== 
+==1956927== Events    : Ir
+==1956927== Collected : 7905974228
+==1956927== 
+==1956927== I   refs:      7,905,974,228
