@@ -15,8 +15,8 @@
 //   and that part is ended only by its own parent. A kill at the bound can cut a rustc mid-write, after which that crate may fail to
 //   link, so build first, then load: the usage says so, and `stale.rs` heals such a link once.
 // - WHAT RE-RUNS. A plain `make rust-test` runs nothing once its crate's green stands, and an `ONLY=` run reads that green, or its own
-//   from the loop before (`only.rs`), so later loops would run nothing and count green. Give it `FRESH=1 REASON=`, or run the test
-//   binary itself.
+//   from the loop before (`only.rs`), so later loops would run nothing and count green; with `FRESH=1 REASON=` each loop starts the
+//   tools and may compile. Build once and run the test binary itself: a builder's loop of the check is refused (S3499).
 // - THE COUNTS. A run's exit other than 0 is red, but one ended by the bound or by the caller's going is CUT, counted apart. Each
 //   run's output goes to `c<copy>-l<loop>.log` in a directory of its own under the temporary directory; the green runs' logs are
 //   removed at the end. The exit is 1 where any run was red, else 0.
@@ -52,7 +52,7 @@ const PER_CORE: usize = 3;
 const GRACE_S: f64 = 10.0;
 // A burner: a shell's busy loop, one core.
 const BURNER: &str = "while :; do :; done";
-const USAGE: &str = "usage: make under-load CMD=\"<command>\" COPIES=<n> LOOPS=<n> MAX_MINUTES=<m> [BURNERS=<n>] - runs CMD in COPIES copies at once, each LOOPS times, beside BURNERS busy loops, all ended at MAX_MINUTES whatever the caller does; build first (a kill at the bound can cut a rustc), and give a make rust-test FRESH=1 REASON= so each loop runs again (ONLY= reads a standing green and runs nothing)\n";
+const USAGE: &str = "usage: make under-load CMD=\"<command>\" COPIES=<n> LOOPS=<n> MAX_MINUTES=<m> [BURNERS=<n>] - runs CMD in COPIES copies at once, each LOOPS times, beside BURNERS busy loops, all ended at MAX_MINUTES whatever the caller does; build first and give CMD the built test program, not make rust-test, which starts the tools and may compile at every loop; MAX_MINUTES from LOOPS x one run's minutes\n";
 
 // What was asked.
 #[derive(Debug, Clone, PartialEq)]

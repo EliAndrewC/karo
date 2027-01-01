@@ -27,8 +27,12 @@
 // THE LOAD IS SAID ONCE ([`load_note`]), at a builder's first timed trial begun with the load above the cores: S2431's builder timed the same
 // program at 15.7 to 45.3 s under a load of 23 to 37 on 22 cores.
 //
+// A PROOF BY REPETITION is counted too, and refused where each run of it is a whole check (`trial/repeat.rs`, S3499).
+//
 // WHO IS HELD, by the task file's `type` ([`held`]): a speed-up's builder to its trials and replays together, any other to its replays
 // alone, a measurement's to neither, since such runs are its job. The escape, recorded: [`TOKEN`] in the command.
+
+pub(crate) mod repeat;
 
 use std::collections::BTreeSet;
 use std::io::{BufRead as _, BufReader};
@@ -144,10 +148,13 @@ static SCRIPT: Lazy = Lazy::new(
     |t| t.contains(".sh") || t.contains(".py") || t.contains(".pl"),
     || build(r"[^\s;&|<>()=]+\.(?:sh|py|pl)\b").expect("the script's pattern"),
 );
-// The directory a command goes to first.
+// The directory a command goes to first, an escape or another assignment before it or none.
 static CD: Lazy = Lazy::new(
     |t| t.contains("cd "),
-    || build(r"(?:^|[;&|\n])[ \t]*cd[ \t]+([^\s;&|]+)").expect("the directory's pattern"),
+    || {
+        build(r#"(?:^|[;&|\n])[ \t]*(?:\w+=(?:"[^"]*"|\S*)[ \t]+)*cd[ \t]+([^\s;&|]+)"#)
+            .expect("the directory's pattern")
+    },
 );
 
 // What a builder's minutes are added up of.
@@ -266,7 +273,7 @@ impl Seen {
     // arguments it starts alone: most are edits, and the section or the test they write may show a timed command, S2345's did.
     fn keep(&mut self, path: &str, text: &str) {
         let name = path.rsplit('/').next().unwrap_or_default();
-        let (timed, callgrind) = if name.ends_with(".py") || name.ends_with(".pl") {
+        let (timed, other) = if name.ends_with(".py") || name.ends_with(".pl") {
             let argument = |q: &str| text.contains(&format!("{q}{CALLGRIND}{q}"));
             (
                 CLOCKS.iter().any(|c| text.contains(c)),
@@ -274,9 +281,12 @@ impl Seen {
             )
         } else {
             let own = strip_heredocs(text);
-            (FORM.is_match(&own), own.contains(CALLGRIND))
+            (
+                FORM.is_match(&own),
+                own.contains(CALLGRIND) || repeat::counted(&own),
+            )
         };
-        if name.contains(REPLAY) || callgrind || (timed && self.held == Held::Trials) {
+        if name.contains(REPLAY) || other || (timed && self.held == Held::Trials) {
             self.scripts.insert(path.to_owned());
         }
         if timed && self.held == Held::Trials {
@@ -337,6 +347,9 @@ impl Seen {
         if self.builds(cmd) && self.held == Held::Trials {
             return true;
         }
+        if repeat::counted(cmd) {
+            return true;
+        }
         let targets = invoked(cmd);
         if targets.iter().any(|t| SLOW.contains(&t.as_str())) {
             return false;
@@ -361,6 +374,7 @@ impl Seen {
 // file nor the transcript is read.
 pub(crate) fn may_count(cmd: &str) -> bool {
     FORM.is_match(cmd)
+        || repeat::may(cmd)
         || WAIT.is_match(cmd)
         || cmd.contains("callgrind")
         || cmd.contains("rust-test")
@@ -501,7 +515,7 @@ pub(crate) fn refusal(who: &str, held: Held, spent: f64) -> String {
     let pass = format!("{TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command.");
     if held == Held::Replays {
         return format!(
-            "BLOCKED (builder-confine): {who} has waited {spent:.0} minutes on replays over past cases and callgrind runs, and {MOST_MIN:.0} is the most for all of a task's together.\n\nDecide on the cases judged so far, and say in the section or report how many of how many they are. Need the rest? Leave it running and do the plan section and the tests meanwhile, then read its output without waiting. Need another replay? Name a sample of the cases first, and have one process judge them all, not a start for each.\n\nNo replay, or one the change cannot be decided without: {pass}"
+            "BLOCKED (builder-confine): {who} has waited {spent:.0} minutes on replays over past cases, callgrind runs and repeated tests, and {MOST_MIN:.0} is the most for all of a task's together.\n\nDecide on the cases judged so far, and say in the section or report how many of how many they are. Need the rest? Leave it running and do the plan section and the tests meanwhile, then read its output without waiting. Need another replay? Name a sample of the cases first, and have one process judge them all, not a start for each. A test repeated to prove a fix? Give the count so far, and file the rest as a task (`make task-add`).\n\nNo replay, or one the change cannot be decided without: {pass}"
         );
     }
     let (load, cores) = load();

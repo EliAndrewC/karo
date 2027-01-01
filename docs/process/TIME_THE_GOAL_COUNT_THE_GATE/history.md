@@ -1,3 +1,16 @@
+## A proof by repetition is held like a trial, and never of a whole check (2027-01-01, S3499)
+
+- **Weighed**: a further attempt after S2453 and S3501, not enough because a proof by repetition is neither a timing nor a replay, and its task no speed-up:
+  F536.T01's builder ran `make rust-test` 20 to 26 times in each of five stretches, about 138 of 227 minutes, each run with new text in the test file and so a compile.
+  **The cause**: nothing asked for a count and minutes, and the help of `make under-load` itself advised a `make rust-test` at every loop.
+- **Taken**: a counted loop of a slow check is refused before it starts; the built test program is repeated by `make under-load`, which takes no call without
+  a count and a bound; those repeats add to the 10 minutes, and what would pass them is filed as a task, run after the hand-in.
+- **Rejected**: a line on the fix builders' page: few fixes want it, and S3213 took such a line off.
+- **Rejected**: every loop of a check: 20 of the 42 loops of four days (62,155 builder Bash calls) follow one check to its end, each asking for its words `goes on`.
+- **Rejected**: any loop with a `break` let by, which the plan review found would pass 25 runs of a check, each a compile.
+- **Rejected**: seeing a loop inside a Python script: it is told from text badly.
+- **Reopens**: a builder found past 10 minutes on repeats of one check that no refusal met, or a refusal of a loop that repeated none.
+
 ## A trial left running, waited on by a bare pid (2027-01-01, S3501)
 
 - **Weighed**: a further attempt after S2449, S2453 and S3081, not enough because each knew a wait by the name in its command: S3464 waited 15 minutes on

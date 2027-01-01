@@ -431,8 +431,17 @@ fn trial_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
     }
     let b = caller(&event.input)?;
     let held = trial::held(&b.home, &b.feature, &b.task)?;
-    let (spent, begins) = trial::minutes(&b.own, held, cmd, (&b.feature, &b.task))?;
     let who = format!("{} {}", b.feature, b.task);
+    if trial::repeat::compiles(cmd) {
+        let text = trial::repeat::refusal(&who);
+        return unless_figured(event, session, cmd, "repeat-compiles", text);
+    }
+    let (spent, begins) = trial::minutes(&b.own, held, cmd, (&b.feature, &b.task))?;
+    let ahead = trial::repeat::bound(cmd);
+    if spent <= trial::MOST_MIN && spent + ahead > trial::MOST_MIN {
+        let text = trial::repeat::over(&who, spent, ahead);
+        return unless_figured(event, session, cmd, "repeat-minutes", text);
+    }
     if spent <= trial::MOST_MIN {
         let note = begins.then(|| trial::load_note(&who, &b.own)).flatten()?;
         log::fire(
@@ -447,6 +456,31 @@ fn trial_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
     }
     let text = trial::refusal(&who, held, spent);
     let rules = ["trial-ok", "TRIAL_OK-no-reason", "trial-minutes"];
+    unless_escaped(event, session, (cmd, trial::TOKEN), rules, text)
+}
+
+// The refusal `text` of a repeat, recorded under `rule`, unless the trials' escape passes it with its count and minutes as the reason.
+fn unless_figured(
+    event: &Event,
+    session: &Session,
+    cmd: &str,
+    rule: &str,
+    text: String,
+) -> Option<Vec<Answer>> {
+    let bare = matches!(escape_or_refuse(cmd, trial::TOKEN), Escape::Escaped(why) if !trial::repeat::figured(&why));
+    if bare {
+        let none = "TRIAL_OK-no-figures";
+        log::fire(
+            "builder-confine",
+            "blocked",
+            cmd,
+            none,
+            &event.input,
+            session,
+        );
+        return Some(vec![Answer::Refuse(text)]);
+    }
+    let rules = ["trial-ok", "TRIAL_OK-no-reason", rule];
     unless_escaped(event, session, (cmd, trial::TOKEN), rules, text)
 }
 

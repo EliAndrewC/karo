@@ -43,7 +43,11 @@ A speed change aims at time, and the count of work is what refuses
   A replay over past cases, in any task but a measurement, is held to the same 10 minutes and refused alike: where all the cases would take
   longer, a sample is named beforehand and the section says how many of how many; one process judges them all, not a start for each; and it runs beside
   the plan section and the tests, its output read once it is there. The guard knows a replay by a script's name that holds `replay`, and counts a wait on one by its pid;
-  callgrind it holds as a replay, in any task but a measurement. A speed-up's `make rust-test` counts while a Cargo.toml stands with an `opt-level` its builder gave it;
+  callgrind it holds as a replay, in any task but a measurement.
+  So it does a proof by repetition, one test run many times: it starts with its count and its minutes written, by `make under-load` on the test
+  program built once, and what would pass the 10 minutes is filed as a task and run after the hand-in. A counted loop of a whole check is
+  refused before it starts, and so is a `MAX_MINUTES` past what is left of the 10; `TRIAL_OK="<runs> x <minutes> = <minutes>: <why>"` passes
+  either, its figures with it. A loop that follows one check to its end, asking for its words `goes on`, is none. A speed-up's `make rust-test` counts while a Cargo.toml stands with an `opt-level` its builder gave it;
   `make builder-checks` never does.
 - `own_tool_runs_multiplied`: whoever measures multiplies, before a tool or script of the task's own is run over past data, the runs the task will
   need by the minutes of one, timed on a short window (`measurements.md`, question 2). Past 10 minutes in all (a GUESS) the tool is made quick

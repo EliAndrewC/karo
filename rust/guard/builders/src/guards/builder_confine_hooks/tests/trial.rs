@@ -9,7 +9,7 @@ use super::super::trial::{minutes, Held};
 use super::{put, refusal, world, Answer, World};
 
 // The builder's transcript: its brief, then each call of `calls`, its input with the minute it began and the minute it ended.
-fn ran(w: &World, calls: &[(Value, u32, u32)]) {
+pub(super) fn ran(w: &World, calls: &[(Value, u32, u32)]) {
     let own = std::fs::read_to_string(w.base.join("s/subagents/agent-a1.jsonl")).unwrap();
     ran_as(
         w,
@@ -45,7 +45,7 @@ fn ran_as(w: &World, name: &str, brief: &str, calls: &[(Value, u32, u32)]) {
 }
 
 // The builder's task file, of the type `kind`.
-fn typed(w: &World, kind: &str) {
+pub(super) fn typed(w: &World, kind: &str) {
     let file = w.tree.join("specs/open/features/470-x/tasks/F470.T06.md");
     put(
         &file,
@@ -53,7 +53,7 @@ fn typed(w: &World, kind: &str) {
     );
 }
 
-fn sh(cmd: &str) -> Value {
+pub(super) fn sh(cmd: &str) -> Value {
     json!({ "command": cmd })
 }
 

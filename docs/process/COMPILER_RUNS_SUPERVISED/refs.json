@@ -94,6 +94,10 @@
       "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/trial/repeat.rs",
+      "citation": "// PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
       "file": "rust/guard/builders/src/guards/builder_memory_hooks/loops.rs",
       "citation": "// PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
     },
@@ -148,6 +152,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/trial/repeat.rs",
     "rust/guard/builders/src/guards/builder_memory_hooks/loops.rs",
     "rust/guard/shared/lane_facts/src/busy_loops.rs",
     "scripts/make/rust.mk"
@@ -745,6 +750,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/trial/repeat.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
     },
     {
