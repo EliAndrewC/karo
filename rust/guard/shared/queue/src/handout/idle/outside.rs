@@ -41,13 +41,19 @@ pub fn designated_over(common: &Path) -> Option<Set> {
 // The set over `clone`, whose git common directory is `common`; kept where `held`, by the lane's runner, which asks this of its stopped trees
 // some eight times a pass. The print is the one a sweep keeps its ranking by (`policy::sweep`): not the logs, which move at every start and
 // change here only what the set waits for. A hold the log alone tells of is read within
-// [`kept::HELD_SECS`].
+// [`kept::HELD_SECS`]. Once the branch moved it is the set of the ranking the thread's sweep keeps, with what moved taken in (S3497), and is
+// made whole only where no such ranking stands: a hand-in moves the branch every minute or two, and the whole walk reads every feature.
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub(crate) fn over(common: &Path, clone: &Path, held: bool) -> Option<Set> {
     static SET: Lasting<Option<Set>> = Lasting::new();
     let refs = [*STAGING, *DEVELOP];
     let files = || policy::sweep::files(common).collect::<Vec<_>>();
     let print = || lasting::print(clone, &refs, &files());
-    SET.get((clone, held), print, || designated::standing(clone))
+    let given = || {
+        let (begun, set) = policy::sweep::set(clone, &memo::reading(common))?;
+        Some((begun, Some(set)))
+    };
+    SET.get_or((clone, held), print, given, || designated::standing(clone))
 }
 
 // [`trees`] for the ranking over the ground `g`, whose set is `all`.

@@ -19,7 +19,7 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
@@ -91,6 +91,7 @@ const STARTS_MOVE: [&str; 6] = [
 // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 #[derive(Clone)]
 struct Asked {
+    clone: PathBuf,
     head: Option<String>,
     // The commits of [`TIPS`], none for one that is no branch here.
     tips: Vec<Option<String>>,
@@ -124,6 +125,7 @@ impl Asked {
             *crate::builder_queue::staging_start::DEVELOP,
         ];
         Self {
+            clone: clone.to_path_buf(),
             head: git_ok(clone, &["rev-parse", "HEAD"]),
             tips: tips
                 .iter()
@@ -146,7 +148,15 @@ impl Asked {
     // What moved since a ranking was made over `self`, where it still stands at `now` but for that; none where it does not. A repair
     // gone is no new work: a tree took it, or it was answered.
     fn moved(&self, now: &Self, clone: &Path) -> Option<Moved> {
-        let same = self.head == now.head
+        (self.head == now.head)
+            .then(|| self.moved_past(now, clone))
+            .flatten()
+    }
+
+    // [`Asked::moved`] whether the clone's `HEAD` moved or not, what its commits changed of the specs taken in as a branch's are: for a reader of
+    // the designated work's set. What else that reads of a commit (a knob, a fix's ruling) waits out the ranking's time, as everywhere here.
+    fn moved_past(&self, now: &Self, clone: &Path) -> Option<Moved> {
+        let same = self.clone == now.clone
             && self.files == now.files
             && self.early == now.early
             && named(self.designated.as_ref()) == named(now.designated.as_ref())
@@ -155,8 +165,10 @@ impl Asked {
             return None;
         }
         let mut moved = Moved::default();
-        for (was, is) in self.tips.iter().zip(&now.tips).filter(|(a, b)| a != b) {
-            let range = [was.as_deref()?, is.as_deref()?];
+        let tips = self.tips.iter().zip(&now.tips);
+        let head = std::iter::once((&self.head, &now.head));
+        for (was, is) in tips.chain(head).filter(|(a, b)| a != b) {
+            let range = [was.as_deref()?.trim(), is.as_deref()?.trim()];
             let diff = ["diff", "--name-status", "--no-renames"];
             let said = git_ok(clone, &[&diff[..], &range, &["--", "specs"]].concat())?;
             let of = changes(&said)?;
@@ -327,6 +339,18 @@ pub(super) fn ranked(clone: &Path, logs: &Reading, rank: impl FnOnce() -> Rankin
         .get()
         .and_then(|m| given(&shared, m, &asked, clone, logs));
     kept.unwrap_or_else(|| make(&shared, (begun, asked), rank))
+}
+
+// The designated work's set over `clone` by the ranking this thread's [`Sweep`] keeps, with what moved since taken in, and when that ranking was
+// begun; none where none stands. It ranks nothing: a stopped builder's tree asks the set alone, before any pick.
+pub(crate) fn set(clone: &Path, logs: &Reading) -> Option<(Instant, super::designated::Set)> {
+    let m = SWEEP.with_borrow(|s| s.as_ref()?.made.get())?;
+    if m.at.elapsed().as_secs() >= super::kept::HELD_SECS {
+        return None;
+    }
+    let moved = m.asked.moved_past(&Asked::read(clone, logs), clone)?;
+    let set = super::ranked::set_anew(m.ranking.set?, &moved, clone, logs)?;
+    Some((m.begun, set))
 }
 
 // `rank`'s ranking over `asked`, kept in `shared`.

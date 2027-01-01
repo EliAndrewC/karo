@@ -189,16 +189,9 @@ pub(super) fn anew(
         .partition(|d| karo_records::features::lookup::is_home_dir(d));
     reads.preload(&of);
     reads.preload_open(&home);
-    let mut only = moved.anew.clone();
-    for d in &dirs {
-        let k = super::super::key_of(d);
-        if features.contains(&k) {
-            let open = open_boxes(d, &reads).into_iter();
-            only.extend(open.map(|(id, _)| format!("{k} {id}")));
-        }
-    }
     // the designated work takes in what moved alone, not what is ranked in for it
-    let turned = only.clone();
+    let turned = turned(moved, &dirs, &reads);
+    let mut only = turned.clone();
     only.extend(tied(&r, &turned, &keys, clone, &reads));
     let held = std::mem::take(&mut r.held);
     let mut ground = Ground {
@@ -226,14 +219,8 @@ pub(super) fn anew(
         super::super::memo::kept("unqueued", clone, || names.collect::<Vec<String>>());
     }
     put_forward(&mut ground, &common, "");
-    let line_of = |n: &str| {
-        let (k, id) = n.split_once(' ')?;
-        let open = open_boxes(&dir_of(clone, k)?, &reads).into_iter();
-        open.into_iter().find(|(t, _)| t == id).map(|(_, l)| l)
-    };
-    let standing = karo_lane::pool_hold::designated::read(&common);
-    if let Some((set, d)) = r.set.take().zip(standing) {
-        let set = designated::taken(set, &d, (&moved.closed, &turned), &line_of, &common);
+    let set = r.set.take();
+    if let Some(set) = set.and_then(|s| set_with(s, (&moved.closed, &turned), clone, &reads)) {
         designated::given(clone, &set);
     }
     let stays = |n: &String| !only.contains(n) && !features.contains(&key(n));
@@ -273,6 +260,62 @@ pub(super) fn anew(
         owed: r.owed,
         ..new
     }
+}
+
+// The tasks `moved` as a kept ranking takes them in: each that moved itself, and each open one of a feature whose own pages moved, by `dirs`,
+// the directories of what moved.
+fn turned(
+    moved: &super::sweep::Moved,
+    dirs: &[PathBuf],
+    reads: &super::super::Reads,
+) -> BTreeSet<String> {
+    let mut out = moved.anew.clone();
+    for d in dirs {
+        let k = super::super::key_of(d);
+        if moved.features.contains(&k) {
+            let open = open_boxes(d, reads).into_iter();
+            out.extend(open.map(|(id, _)| format!("{k} {id}")));
+        }
+    }
+    out
+}
+
+// The designated work's `set` with the tasks `closed` let go and those `turned` taken in by their boxes as `reads` has them; none where nothing is
+// designated any more.
+fn set_with(
+    set: designated::Set,
+    (closed, turned): (&BTreeSet<String>, &BTreeSet<String>),
+    clone: &Path,
+    reads: &super::super::Reads,
+) -> Option<designated::Set> {
+    let common = super::super::common_of(clone);
+    let d = karo_lane::pool_hold::designated::read(&common)?;
+    let line_of = |n: &str| {
+        let (k, id) = n.split_once(' ')?;
+        let open = open_boxes(&dir_of(clone, k)?, reads).into_iter();
+        open.into_iter().find(|(t, _)| t == id).map(|(_, l)| l)
+    };
+    let of = (closed, turned);
+    Some(designated::taken(set, &d, of, &line_of, &common))
+}
+
+// The set of a kept ranking with what `moved` taken in as [`anew`] takes it in, for a reader that asks no work of it (S3497): only the open
+// boxes of what moved are read.
+pub(super) fn set_anew(
+    set: designated::Set,
+    moved: &super::sweep::Moved,
+    clone: &Path,
+    logs: &karo_lane::lane_wake::Reading,
+) -> Option<designated::Set> {
+    let _memo = super::super::memo::Scope::begin();
+    let reads = super::super::Reads::over(clone, logs);
+    let key = |n: &String| n.split(' ').next().unwrap_or_default().to_owned();
+    let keys: BTreeSet<String> = moved.anew.iter().map(key).collect();
+    let keys = keys.union(&moved.features);
+    let dirs: Vec<PathBuf> = keys.filter_map(|k| dir_of(clone, k)).collect();
+    reads.preload_open(&dirs);
+    let turned = turned(moved, &dirs, &reads);
+    set_with(set, (&moved.closed, &turned), clone, &reads)
 }
 
 // The tasks of `r` that did not move but are ranked in with the tasks `moved`, of features `keys`, since a wait ties them: each that a moved

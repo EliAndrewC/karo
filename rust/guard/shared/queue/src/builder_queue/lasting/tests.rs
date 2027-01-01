@@ -39,6 +39,31 @@ fn an_answer_lapses_whatever_its_print_says() {
     assert_eq!(ask(3), 3);
 }
 
+// Would catch: an answer made from another kept for a time of its own, past that other's, or asked for while the kept one stands.
+#[test]
+fn an_answer_given_from_another_lapses_with_it() {
+    let (kept, at) = (Lasting::new(), std::path::Path::new("/r"));
+    let now = std::time::Instant::now();
+    let ask = |p: &str, given: Option<(u64, u8)>| {
+        let from = |(secs, v)| {
+            (
+                now.checked_sub(std::time::Duration::from_secs(secs))
+                    .unwrap(),
+                v,
+            )
+        };
+        kept.get_or(
+            (at, true),
+            || Some(p.to_owned()),
+            || given.map(from),
+            || 1_u8,
+        )
+    };
+    assert_eq!((ask("a", Some((5, 2))), ask("a", Some((5, 3)))), (2, 2));
+    assert_eq!(ask("b", Some((super::HELD_SECS, 4))), 4);
+    assert_eq!(ask("b", None), 1);
+}
+
 // Would catch: a print that a new commit, a moved branch or a line added to a file leaves the same, or one given where git answers nothing.
 #[test]
 fn a_print_moves_with_the_commit_a_branch_and_a_file() {

@@ -207,6 +207,7 @@ fn a_hand_in_that_only_closes_its_task_keeps_the_ranking_less_that_task() {
 #[test]
 fn a_priority_that_moved_and_a_passed_task_that_may_start_are_ranked_in() {
     let first = |tasks: &[&str]| Asked {
+        clone: PathBuf::new(),
         head: None,
         tips: Vec::new(),
         first: tasks.iter().map(|t| (*t).to_owned()).collect(),
@@ -664,6 +665,113 @@ fn a_pick_is_given_the_standing_ranking_while_the_next_is_made() {
     make(&shared, (Instant::now(), asked()), || r.clone());
     make(&shared, begun, none);
     assert_eq!(pick(&none), names(&r.work));
+}
+
+// Catches the runner walking every feature for the designated work's set each time the branch moves, while its sweep keeps a ranking that holds
+// it (S3497); a set so taken that lets in or leaves out a task otherwise than the whole walk; and one given past the ranking's own time, of
+// another clone or after `make designate`.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches, POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_moved_branch_leaves_the_runner_the_set_of_its_kept_ranking() {
+    use super::super::designated::{standing, WALKED};
+    use crate::builder_queue::lasting::RUNNER;
+    use crate::handout::idle::outside::over;
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let boxes = |key: &str, lines: &str| {
+        let of = clone.join("specs/open/features").join(key);
+        let _ = std::fs::remove_dir_all(of.join("tasks"));
+        karo_os::testkit::tasks::put(&of, lines);
+    };
+    let staged = || {
+        let git = |args: &[&str]| crate::testkit::git(&clone, args);
+        git(&["add", "-A", "specs"]);
+        let tree = git_ok(&clone, &["write-tree"]).unwrap();
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let made = ["commit-tree", "-p", "HEAD", "-m", "moved", tree.trim()];
+        let made = git_ok(&clone, &[&who[..], &made].concat()).unwrap();
+        git(&["update-ref", "refs/heads/staging", made.trim()]);
+    };
+    let turn = |turn: &dyn Fn(&mut Designated)| {
+        designated::change(&common, |d| turn(d.get_or_insert_default())).unwrap();
+    };
+    let (home, other) = ("462-efficiency-backlog", "470-dep");
+    boxes(home, "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n");
+    boxes(other, "- [ ] T1 a\n- [ ] T2 b\n");
+    std::fs::write(
+        clone.join("specs/open/features/470-dep/spec.md"),
+        "# s\n\n**Status**: Open\n",
+    )
+    .unwrap();
+    staged();
+    turn(&|d| d.names = vec!["462 T1".to_owned(), "462 T2".to_owned(), "470".to_owned()]);
+    RUNNER.set(true);
+    let whole = || super::super::ranked_in(&clone, "", &Reading::new(common.clone()));
+    let pick = || drop(ranked(&clone, &Reading::new(common.clone()), whole));
+    // the set as the runner has it, which is the whole walk's, and how many whole walks it took
+    let ask = || {
+        let before = WALKED.get();
+        let got = over(&common, &clone, true).unwrap();
+        let walks = WALKED.get() - before;
+        assert_eq!(got, standing(&clone).unwrap());
+        (walks, got)
+    };
+    let sweep = Sweep::begin();
+    assert_eq!(ask().0, 1, "no ranking yet");
+    pick();
+    // one closed, one filed that came of a member, and one filed in a feature designated whole
+    boxes(
+        home,
+        "- [x] T1 one\n- [ ] T2 two\n- [ ] T3 three\n- [ ] T4 four\n",
+    );
+    boxes(other, "- [ ] T1 a\n- [ ] T2 b\n- [ ] T3 c\n");
+    designated::filed(&common, "462 T4", &["462 T2".to_owned()], None).unwrap();
+    staged();
+    let (walks, set) = ask();
+    assert_eq!(walks, 0);
+    let members: Vec<&str> = set.members.iter().map(|m| &*m.name).collect();
+    assert_eq!(members, ["462 T2", "462 T4", "470 T1", "470 T2", "470 T3"]);
+    // a page of the feature's own
+    std::fs::write(
+        clone.join("specs/open/features/470-dep/spec.md"),
+        "# s\n\nmore\n\n**Status**: Open\n",
+    )
+    .unwrap();
+    staged();
+    assert_eq!(ask().0, 0);
+    // the coordinator's own commit, which ends the ranking itself
+    boxes(
+        home,
+        "- [ ] T2 two\n- [ ] T3 three\n- [ ] T4 four\n- [ ] T5 five\n",
+    );
+    designated::filed(&common, "462 T5", &["462 T4".to_owned()], None).unwrap();
+    staged();
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let commit = ["commit", "-q", "-m", "moved"];
+    crate::testkit::git(&clone, &[&who[..], &commit].concat());
+    let (walks, set) = ask();
+    assert!(walks == 0 && set.member("462 T5").is_some());
+    // what the GM names anew is walked whole, and so is a ranking past its time
+    turn(&|d| d.names = vec!["462 T3".to_owned()]);
+    assert_eq!(ask().0, 1);
+    pick();
+    boxes(home, "- [ ] T3 three\n");
+    staged();
+    assert!(set_of(&clone).is_some() && set_of(&clone.join("x")).is_none());
+    dated(|made| {
+        let back = std::time::Duration::from_secs(kept::HELD_SECS);
+        made.at = made.at.checked_sub(back).unwrap();
+    });
+    assert!(set_of(&clone).is_none());
+    assert_eq!(ask().0, 1);
+    drop(sweep);
+    assert!(set_of(&clone).is_none());
+    RUNNER.set(false);
+}
+
+// What [`set`] gives of `clone`, read by this clone's own records.
+fn set_of(clone: &Path) -> Option<(Instant, super::super::designated::Set)> {
+    set(clone, &Reading::new(clone.join(".git")))
 }
 
 // The ranking this thread's sweep holds, changed by `f`.

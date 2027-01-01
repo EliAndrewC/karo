@@ -299,8 +299,17 @@ pub fn cut_off(clone: &Path, was: &Designated, now: &Designated) -> Vec<String> 
         .collect()
 }
 
+#[cfg(test)]
+thread_local! {
+    // How many whole walks this test's thread made.
+    // PROCESS: NONE
+    pub static WALKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 // [`set`] of the record `d` over the clone `clone`, its files and logs read here.
 fn set_over(clone: &Path, d: &Designated) -> Set {
+    #[cfg(test)]
+    WALKED.set(WALKED.get() + 1);
     let common = common_of(clone);
     let reads = Reads::of(clone, &common);
     // each hand-in's feature is asked below, for its open boxes alone: read in one git call, not one and more apiece

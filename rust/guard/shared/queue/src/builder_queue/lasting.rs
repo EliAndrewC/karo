@@ -39,6 +39,18 @@ impl<T: Clone> Lasting<T> {
         print: impl FnOnce() -> Option<String>,
         read: impl FnOnce() -> T,
     ) -> T {
+        self.get_or((at, held), print, || None, read)
+    }
+
+    // [`Lasting::get`], where a kept answer that no longer stands is first asked of `given`: one made from another, with when that other was
+    // begun, from which its own time runs.
+    pub fn get_or(
+        &self,
+        (at, held): (&Path, bool),
+        print: impl FnOnce() -> Option<String>,
+        given: impl FnOnce() -> Option<(Instant, T)>,
+        read: impl FnOnce() -> T,
+    ) -> T {
         let Some(print) = held.then(print).flatten() else {
             return read();
         };
@@ -48,7 +60,7 @@ impl<T: Clone> Lasting<T> {
         let last = kept().get(at).filter(stands).map(|m| m.2.clone());
         // read with nothing locked: another thread asks another place, or this one, meanwhile
         last.unwrap_or_else(|| {
-            let v = super::memo::afresh(read);
+            let (made, v) = super::memo::afresh(|| given().unwrap_or_else(|| (made, read())));
             kept().insert(at.to_path_buf(), (made, print, v.clone()));
             v
         })

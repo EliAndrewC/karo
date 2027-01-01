@@ -120,3 +120,14 @@
 - **Rejected**: the repairs and the holds here too: theirs are passes over the logs, another change, S3538.
 - **Measurements**: `measurements/2027-01-01/s3523-moved-alone/results.md`: a median of 0.59 processor seconds a pick after such a move, 1.05 before.
 - **Reopens**: a task briefed that a command's own ranking, over the same records, would have held back.
+
+## The designated work's set is the kept ranking's, corrected by what moved (2027-01-01, S3497, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S3439 and S850, not enough because a case was left: both kept the set while nothing moved, and `staging` moves every minute or so.
+  **The cause**: the runner made the set twice, once in each ranking and once for the trees of stopped builders, which asked every feature again at each move.
+- **Taken**: once the branch moved, the set of the ranking the sweep keeps, with what moved let in or taken off as the ranking in does it (S3403). It lapses with that ranking.
+- **Taken**: a move of the coordinator's `HEAD`, which ends the ranking, does not end the set: what its commits changed of the specs is taken in as a branch's is.
+- **Rejected**: a set corrected by itself, beside the ranking's: it is walked whole again at its 60 s in any case, and two corrections could come apart.
+- **Rejected**: an edited member's waits walked at once: what an edited member newly waits on comes in with the next whole ranking, some 30 s later, as for the picks.
+- **Measurements**: `measurements/2027-01-01/s3497-designated-set/results.md`: 0.5 processor seconds of an unoptimized build where the whole walk took 6.5.
+- **Reopens**: a member's stopped builder passed over as outside the designated work for more than a minute.
