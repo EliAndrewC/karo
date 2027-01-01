@@ -942,8 +942,8 @@ fn the_third_run_is_sorted_by_the_command_the_record_shares() {
 // the process-drift step's own cases
 mod drift;
 
-// a feature at the task cap, and one task a source file
-mod cap;
+// a closed feature, and one task a source file
+mod successor;
 
 // the text written after the last format run
 mod closing;

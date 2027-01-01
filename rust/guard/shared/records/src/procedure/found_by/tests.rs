@@ -44,7 +44,7 @@ fn the_open_lines_are_those_named_and_those_the_conversion_found() {
         &d.join("specs/open/features/487-z"),
         "- [ ] T12 the session's\n",
     );
-    // a feature at its cap has its filings in its successor, or in that one's (522 T92: 522 T41 and T89 one fault); their ring ends
+    // a closed feature has its filings in its successor, or in that one's (522 T92: 522 T41 and T89 one fault); their ring ends
     put(&d, "open/features/485-x/spec.md", "**Successors**: 488\n");
     put(
         &d,

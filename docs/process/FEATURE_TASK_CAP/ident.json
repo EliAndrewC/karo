@@ -1,32 +1,21 @@
 {
   "label": "RULED",
-  "summary": "A feature holds fewer than 100 tasks: a full one stays open and takes no more, and its next tasks go to a successor",
-  "values": [
-    {"name": "TASK_CAP", "value": 100, "date": "2026-12-16", "measurement": null, "at": "rust/guard/shared/records/src/features.rs:TASK_CAP"},
-    {"name": "TASK_FILL", "value": 50, "date": "2026-12-16", "measurement": null, "at": "rust/guard/shared/records/src/features.rs:TASK_FILL"}
-  ],
+  "summary": "An open feature takes any number of tasks; a closed one takes none, and a task moved keeps its old reference",
   "triggers": [
-    {
-      "kind": "event",
-      "case": "the GM's answer on whether the cap stays (RN-199); or, of the last 500 landed tasks, more than 20% filed in features that filled while under 200 KB, or more than 5% whose filing needed a successor's claim of over 30 minutes of session time (each figure a GUESS)"
-    }
+    {"kind": "looks", "task": "S3440", "rule": "task_cap", "past_cases": "not settled: the rule refuses nothing, so there is no past case it would catch or stop", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3440-no-cap/sizes.py", "figure": "successors of features still open: ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3440-no-cap/sizes.py", "figure": "open tasks in closed features: ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3440-no-cap/sizes.py", "figure": "tasks past the 99th of an open feature: ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
+    {"kind": "event", "case": "a feature's files are found read whole by a tool or an agent, at a cost that grows with its tasks"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "make task-add (rust/gate/crates/task_add/src/task_add/cap.rs and closed.rs) refuses the filing and names where the task goes"},
-    {"kind": "tool", "what": "make task-move (rust/gate/crates/task_add/src/task_add/task_move.rs) fills the successors and writes the map that rust/guard/shared/records/src/features/moved.rs reads"}
+    {"kind": "tool", "what": "make task-add (rust/gate/crates/task_add/src/task_add/closed.rs) refuses a filing in a closed feature and names where the task goes"},
+    {"kind": "tool", "what": "make task-move (rust/gate/crates/task_add/src/task_add/task_move.rs) moves the tasks and writes the map that rust/guard/shared/records/src/features/moved.rs reads"}
   ],
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "each large feature's tasks, bytes and successors, counted by the commands of measurements/results/, against the thresholds of the trigger"
+      "what": "the successors open features name, the open tasks left in closed ones and the tasks held past a 99th, by measurements/2026-12-31/s3440-no-cap/sizes.py"
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/guard/shared/records/src/features/tests.rs", "why": "the feature reader's state rule, tags, status words and what holds a landing, which state nothing of how many tasks a feature holds"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/tests/cap.rs", "why": "how an ordinal is spelled in the refusal"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs", "why": "how the move gathers, rewrites and copies what a task carries, plumbing no card rule states"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs", "why": "how the move gathers, rewrites and copies what a task carries, plumbing no card rule states"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/claimed.rs", "why": "what a move that stops says of the successors it claimed, which no card rule states"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs", "why": "how the move runs the claim's script"}
+    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs", "why": "how the move gathers, rewrites and copies what a task carries, plumbing no card rule states"}
   ]
 }

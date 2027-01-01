@@ -74,7 +74,7 @@ fn held(old: &Value, new: &mut Value, m: &Settled) -> Vec<String> {
         }
     }
     let whole = old.iter().find(|h| h["name"] == m.closing.as_str());
-    for (o, _) in m.taken.iter().flatten() {
+    for (o, _) in &m.taken {
         let Some((f, n)) = m.moved.get(&id_key(o)) else {
             continue;
         };

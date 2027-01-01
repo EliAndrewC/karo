@@ -3,3 +3,5 @@
 - The bounds: the ids are read from the files of one tree, so an id reserved, or standing on another branch alone, is not counted and
   a feature the tool calls full may show a few short of 99. The bytes are today's and not those at the last task filed, and say nothing of
   who read them. A refusal of `make task-add` is not counted, and neither is the time a successor took to claim.
+- `2026-12-31/s3440-no-cap/`: whether features are still split with no cap: the successors open features name, the open tasks left in closed
+  features, and the tasks held past a 99th, by `sizes.py`.

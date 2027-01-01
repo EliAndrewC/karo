@@ -12,7 +12,7 @@
 //   open task that waited on it in words alone (`after T5`) gets the wait in its header, as those words read only its own feature.
 //
 // REFUSED, nothing written: a task that is no open file there, one that a builder's tree or a waiting hand-in holds, whose work would come
-// back under the old id, and a feature that is closed or full, as `make task-add` refuses it.
+// back under the old id, and a feature that is closed, as `make task-add` refuses it.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -84,17 +84,13 @@ pub(super) fn cli(args: &[String], root: &Path, env: Env) -> Reply {
     let stay: BTreeSet<String> = every.map(|b| id_key(&b.id)).filter(|k| *k != key).collect();
     let repairs = karo_queue::builder_queue::repairs::open;
     let s = Settings {
-        fill: usize::MAX,
-        cap: usize::MAX,
         date: utc_text(now_secs())[..10].to_owned(),
         open_repairs: common.as_deref().map_or_else(Vec::new, repairs),
         common,
         stay,
         one: true,
-        // never asked: one task goes whole into the feature named
-        claim: &super::unclaimed,
     };
-    finished(root, &d, answered(run(root, &d, &[to], &s)), env)
+    finished(root, &d, answered(run(root, &d, &to, &s)), env)
 }
 
 // Whether `task` may go from the first of `dirs` to the second, by what stands in the tree and in the git common directory; else the
@@ -118,9 +114,9 @@ fn may_move(
     if is_home_dir(to) {
         return Ok(());
     }
-    super::super::cap::refusal(to).map_or(Ok(()), |mut full| {
-        full.stderr = full.stderr.replacen("task-add:", "task-move:", 1);
-        Err(full)
+    super::super::closed::refusal(to).map_or(Ok(()), |mut no| {
+        no.stderr = no.stderr.replacen("task-add:", "task-move:", 1);
+        Err(no)
     })
 }
 
@@ -135,7 +131,7 @@ pub(super) fn settled(root: &Path, d: &Path, m: &Settled, out: &mut String) -> R
     wrote.push(super::MAP.to_owned());
     let records = ["tasks.md"].into_iter().chain(FILES);
     for name in records {
-        for home in [d].into_iter().chain(m.dirs.iter().map(PathBuf::as_path)) {
+        for home in [d, &m.dir] {
             let at = home.join(name);
             let path = at.strip_prefix(root).unwrap_or(&at);
             wrote.push(path.to_string_lossy().into_owned());

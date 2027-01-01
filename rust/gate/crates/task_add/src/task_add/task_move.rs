@@ -1,10 +1,9 @@
 // PROCESS: FEATURE_TASK_CAP.moved_only_at_close
 //
-// `make task-move F=<closing> [TO="<successor> ..."]`: a closing feature's open tasks carried into its successors, so that the feature can
-// close while its work goes on under new numbers. It is for a feature that is to be closed. One at its cap is not: it stays open and only
-// stops taking tasks.
+// `make task-move F=<closing> [TO=<successor>]`: a closing feature's open tasks carried into its successor, so that the feature can close while
+// its work goes on under new numbers. It is for a feature that is to be closed.
 //
-// WHAT IT CARRIES, each open task once ([`gather`]), in the lane's order ([`fill::ordered`]):
+// WHAT IT CARRIES, each open task once ([`gather`]), in the lane's order ([`ordered`]):
 // - ITS FILE, whole (`tasks/F477.T241.md`), under its new id and name, with its header's waits renamed, `moved-from: F477.T241` and every
 //   bare reference qualified ([`rewrite::own_file`]);
 // - ITS REVIEW RECORD, under its text's new digest where it matched the old one, so that the plan gate finds a matching record and the
@@ -16,11 +15,10 @@
 // - A MAP LINE of `specs/task-map.tsv`, old to new with the date, by which a reader follows an old reference. A map that does not read,
 //   or a line that would close a loop, is refused before the feature's files are written.
 //
-// THE FILL ([`fill`]): the successors are filled in turn, and while tasks remain a further one is claimed by `make claim`, with a copy of
-// the first successor's request.md.
+// WHERE THEY GO: one successor takes every task (S3440), since a feature may hold any number. `TO=` names it; else it is the last that the
+// closing spec's `**Successors**:` line names whose own spec is not Closed.
 //
-// TO THE STANDALONE TASKS (`TO=standalone`, 498 T12): a general feature's open tasks become `S<n>.md`. There is
-// no cap; a task that a builder's tree or a waiting hand-in holds stays ([`held`]); and the old file, with its review, is taken out, since the
+// TO THE STANDALONE TASKS (`TO=standalone`, 498 T12): a general feature's open tasks become `S<n>.md`. A task that a builder's tree or a waiting hand-in holds stays ([`held`]); and the old file, with its review, is taken out, since the
 // map says where it went.
 //
 // ONE TASK (`T=<id> F=<feature|standalone> TO=<feature|standalone>`): [`one`]. The rest of its feature stays, and stays open.
@@ -35,20 +33,19 @@ use std::path::{Path, PathBuf};
 use karo_base::sha256;
 use karo_os::plan_text::{blocks, task_sections};
 use karo_records::features::archive::plan_parts;
-use karo_records::features::archive::{request, stage_paths};
+use karo_records::features::archive::stage_paths;
 use karo_records::features::lookup::{is_home_dir, place_of};
 use karo_records::features::task_view;
 use karo_records::features::tasks::{done_text, id_key};
-use karo_records::features::{moved, review_record, successors, TASK_CAP, TASK_FILL};
+use karo_records::features::{moved, review_record, successors};
 use karo_text::py_text::is_task;
 use serde_json::{json, Value};
 
-use super::id::{count, next_id, next_standalone, reserve};
+use super::id::{next_id, next_standalone, reserve};
 use crate::closing_report;
 use crate::tick::{repo_root, spec_dir, Env};
 use crate::{now_secs, raised, reply, utc_text, write_file, Reply};
 
-pub(crate) mod fill;
 pub(crate) mod gather;
 mod holds;
 pub(crate) mod one;
@@ -58,18 +55,15 @@ mod ruled;
 
 use rewrite::Moved;
 
-const USAGE: &str = "usage: make task-move F=<closing feature> [TO=\"<successor> ...\"] - the successors default to the closing spec's **Successors**: line\n       make task-move T=<task> F=<feature or standalone> TO=<feature or standalone> - that task alone\n";
+const USAGE: &str = "usage: make task-move F=<closing feature> [TO=<successor>] - the successor defaults to the last open one of the closing spec's **Successors**: line\n       make task-move T=<task> F=<feature or standalone> TO=<feature or standalone> - that task alone\n";
 
 // The map of moved tasks. It stands outside every feature directory, so that it is read whichever of them close.
 // PROCESS: FEATURE_TASK_CAP.old_reference_followed
 pub const MAP: &str = "specs/task-map.tsv";
 
-// What a move is run with, apart so that a test can set it: the fill and the cap ([`TASK_FILL`] and [`TASK_CAP`] in the command), the
-// date written on the map and the old files, the git common directory whose `pool-hold.json` is rewritten (none: no run list or hold),
-// and how a further successor is claimed, from its slug to its new directory.
-pub struct Settings<'a> {
-    pub fill: usize,
-    pub cap: usize,
+// What a move is run with, apart so that a test can set it: the date written on the map and the old files, and the git common
+// directory whose `pool-hold.json` is rewritten (none: no run list or hold).
+pub struct Settings {
     pub date: String,
     pub common: Option<PathBuf>,
     // The lane's open repair entries, the only ones [`records`] renames.
@@ -78,7 +72,6 @@ pub struct Settings<'a> {
     pub stay: BTreeSet<String>,
     // one named task alone ([`one`]): whole into the one feature given, its old file taken out, the waits that name it renamed
     pub one: bool,
-    pub claim: &'a dyn Fn(&str) -> Result<PathBuf, String>,
 }
 
 // The feature number of a spec directory `d` (`477` of `F477`).
@@ -92,24 +85,6 @@ pub(crate) fn dir_name(d: &Path) -> String {
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned()
-}
-
-// The slug of a further successor, the `n`-th after the first successor `first`: `lane-builder-followups-2` gives `-3`, `-4`; a slug with
-// no number gives `-2`, `-3`.
-pub(crate) fn further_slug(first: &Path, n: usize) -> String {
-    let name = first
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
-    let slug = name.split_once('-').map_or(name.as_str(), |(_, s)| s);
-    let (base, at) = match slug.rsplit_once('-') {
-        Some((b, k)) if !k.is_empty() && k.bytes().all(|c| c.is_ascii_digit()) => {
-            (b, k.parse().unwrap_or(1))
-        }
-        _ => (slug, 1),
-    };
-    format!("{base}-{}", at + n)
 }
 
 // `n` ids from `first` on, kept at its width (`T07` gives `T07`, `T08`).
@@ -166,6 +141,18 @@ fn renamed(v: &Value, closing: &str, moved: &Moved) -> Value {
     }
 }
 
+// The tasks of `open` (the closing feature's open ids, in the order [`gather`] read them) in the lane's order: `run`'s ids first, then the
+// rest, each once.
+fn ordered(open: &[String], run: &[String]) -> Vec<String> {
+    let mut seen: BTreeSet<&String> = BTreeSet::new();
+    run.iter()
+        .chain(open)
+        .filter(|t| open.contains(t))
+        .filter(|t| seen.insert(t))
+        .cloned()
+        .collect()
+}
+
 // The map's text with each `(old, new)` added, or why it cannot be. The map is read as it stands, each line is asked whether it would
 // close a loop, and the new text is read again, so that the move never writes a map its readers cannot read.
 fn mapped(map: &str, lines: &[(String, String)], date: &str) -> Result<String, String> {
@@ -205,29 +192,12 @@ fn is_of(recorded: &str, text: &str, sha: fn(&str) -> String) -> bool {
         .any(|t| sha(t) == recorded)
 }
 
-// The files a further successor `d` starts with: the first successor's request.md with its `request/` parts, and an empty plan
-// for the move to fill.
-fn started(d: &Path, first: &Path) -> Result<(), String> {
-    let text = std::fs::read_to_string(first.join(request::REQUEST)).unwrap_or_default();
-    write_file(&d.join(request::REQUEST), text.as_bytes())?;
-    for part in request::parts(first) {
-        let to = d.join(request::DIR);
-        let copied = std::fs::create_dir_all(&to)
-            .and_then(|()| std::fs::copy(&part, to.join(part.file_name().unwrap_or_default())));
-        copied.map_err(|e| format!("{}: {e}", part.display()))?;
-    }
-    write_file(
-        &d.join("plan.md"),
-        format!("# Implementation Plan: feature {}\n\n", number(d)).as_bytes(),
-    )
-}
-
-// What the move has settled before it writes: the closing feature's number, its tasks and where each goes.
+// What the move has settled before it writes: the closing feature's number, its tasks, the successor and the id each takes there.
 struct Settled {
     closing: String,
     found: gather::Found,
-    dirs: Vec<PathBuf>,
-    taken: Vec<Vec<(String, String)>>,
+    dir: PathBuf,
+    taken: Vec<(String, String)>,
     moved: Moved,
     // the waits between two features, by the key of the task that waits ([`rewrite::crossing`])
     crossing: BTreeMap<String, Vec<String>>,
@@ -242,42 +212,8 @@ struct OldPlan {
     answers: BTreeMap<String, String>,
 }
 
-// The successors a move of feature `closing` into `n` of them fills: those named, `to`, then the further ones claimed and started.
-fn with_claimed(
-    to: &[PathBuf],
-    n: usize,
-    closing: &str,
-    s: &Settings,
-) -> Result<Vec<PathBuf>, String> {
-    let mut dirs = to.to_vec();
-    for k in 1..=n.saturating_sub(to.len()) {
-        let first = to.first().ok_or("task-move: no successor named")?;
-        let dir = (s.claim)(&further_slug(first, k)).map_err(|e| stopped(closing, to, &dirs, e))?;
-        dirs.push(dir.clone());
-        started(&dir, first).map_err(|e| stopped(closing, to, &dirs, e))?;
-    }
-    Ok(dirs)
-}
-
-// What a move of feature `closing` into `to` says when `why` stops it before any task is written: `why` alone where `dirs` holds no
-// more than `to`, and otherwise the successors it claimed, which stand, with the rerun that fills them.
-fn stopped(closing: &str, to: &[PathBuf], dirs: &[PathBuf], why: String) -> String {
-    let claimed = &dirs[to.len()..];
-    if claimed.is_empty() {
-        return why;
-    }
-    let names: Vec<String> = claimed.iter().map(|d| dir_name(d)).collect();
-    let numbers: Vec<String> = dirs.iter().map(|d| number(d)).collect();
-    format!(
-        "task-move: refused, no task moved - {why}\nClaimed before it stopped, and standing empty: {}. That mended, fill what stands: make task-move F={closing} TO=\"{}\"",
-        names.join(", "),
-        numbers.join(" ")
-    )
-}
-
-// The move of `d` into `to` settled: every box gathered, the tasks filled into the named successors and those it claims, and every new
-// id taken before any text is rewritten, so that a reference to a task which another successor took is qualified to it.
-fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
+// The move of `d` into `to` settled: every box gathered, and every new id taken before any text is rewritten.
+fn settle(d: &Path, to: &Path, s: &Settings) -> Result<Settled, String> {
     let closing = number(d);
     let mut found = gather::gather(d, &done_text(d).unwrap_or_default());
     let all = found.open.clone();
@@ -286,7 +222,6 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     let left: Moved = staying
         .map(|b| (id_key(&b.id), (closing.clone(), b.id.clone())))
         .collect();
-    let home = to.first().is_some_and(|t| is_home_dir(t));
     if !found.refused.is_empty() {
         let named = found.refused.join("\n  ");
         return Err(format!(
@@ -294,53 +229,37 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
         ));
     }
     let open: Vec<String> = found.open.iter().map(|b| b.id.clone()).collect();
-    let open = fill::ordered(&open, &run_list(s.common.as_deref(), &closing));
-    let shares = if home || s.one {
-        Ok(vec![open.len()])
-    } else {
-        let held: Vec<usize> = to.iter().map(|t| count(t)).collect::<Result<_, _>>()?;
-        fill::assign(open.len(), &held, fill::limit(s.fill, s.cap))
-    };
-    let shares = shares.map_err(|e| format!("task-move: refused, nothing written - {e}"))?;
-    let dirs = with_claimed(to, shares.len(), &closing, s)?;
-    let mut moved: Moved = BTreeMap::new();
-    let mut taken: Vec<Vec<(String, String)>> = Vec::new();
-    let mut open = open.into_iter();
-    for (dir, share) in dirs.iter().zip(&shares) {
-        let olds: Vec<String> = open.by_ref().take(*share).collect();
-        let news = match olds.len() {
-            0 => Vec::new(),
-            n if home => {
-                let first = next_standalone(&place_of(dir).0, dir);
-                let first: usize = first[1..].parse().unwrap_or(1);
-                (first..first + n).map(|k| format!("S{k}")).collect()
-            }
-            n => ids_from(
-                &next_id(dir).map_err(|e| stopped(&closing, to, &dirs, e))?,
-                n,
-            ),
-        };
-        for (o, n) in olds.iter().zip(&news) {
-            moved.insert(id_key(o), (number(dir), n.clone()));
+    let olds = ordered(&open, &run_list(s.common.as_deref(), &closing));
+    let news = match olds.len() {
+        0 => Vec::new(),
+        n if is_home_dir(to) => {
+            let first = next_standalone(&place_of(to).0, to);
+            let first: usize = first[1..].parse().unwrap_or(1);
+            (first..first + n).map(|k| format!("S{k}")).collect()
         }
-        taken.push(olds.into_iter().zip(news).collect());
-    }
+        n => ids_from(&next_id(to)?, n),
+    };
+    let taken: Vec<(String, String)> = olds.into_iter().zip(news).collect();
+    let moved: Moved = taken
+        .iter()
+        .map(|(o, n)| (id_key(o), (number(to), n.clone())))
+        .collect();
     let mut stands = left;
     stands.extend(moved.clone());
     let crossing = rewrite::crossing(&all, &closing, &stands);
     Ok(Settled {
         closing,
         found,
-        dirs,
+        dir: to.to_owned(),
         taken,
         moved,
         crossing,
     })
 }
 
-// The move of the closing feature at `d` into `to` (its named successors, in order): what it printed, or why it stopped; an
-// error that says `refused` comes before the features' records are changed, and `nothing written` only where no successor was claimed.
-pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String, String> {
+// The move of the closing feature at `d` into `to`, its successor: what it printed, or why it stopped; an error that says
+// `refused` comes before anything is written.
+pub fn run(root: &Path, d: &Path, to: &Path, s: &Settings) -> Result<String, String> {
     let refused = |e: String| format!("task-move: refused, nothing written - {e}");
     let map = root.join(MAP);
     let was = std::fs::read_to_string(&map).unwrap_or_default();
@@ -352,22 +271,11 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     }
     let m = settle(d, to, s)?;
     let map_lines: Vec<(String, String)> = m
-        .dirs
+        .taken
         .iter()
-        .zip(&m.taken)
-        .flat_map(|(dir, pairs)| {
-            pairs
-                .iter()
-                .map(|(o, n)| (rewrite::said(&m.closing, o), rewrite::said(&number(dir), n)))
-        })
+        .map(|(o, n)| (rewrite::said(&m.closing, o), rewrite::said(&number(to), n)))
         .collect();
-    let text = mapped(&was, &map_lines, &s.date).map_err(|e| {
-        if m.dirs.len() > to.len() {
-            stopped(&m.closing, to, &m.dirs, e)
-        } else {
-            refused(e)
-        }
-    })?;
+    let text = mapped(&was, &map_lines, &s.date).map_err(refused)?;
     let plan = plan_parts::full(d);
     let review = review_record::value(d).unwrap_or_default();
     let open = m.found.open.iter().map(|b| (b.id.as_str(), b.id.as_str()));
@@ -383,18 +291,15 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
         Some(common) => holds::carried(common, &m).map_err(refused)?,
         None => Vec::new(),
     };
-    for k in 0..m.dirs.len() {
-        carry_into(&m, &old, k, &mut out)?;
-    }
-    let copied = records::copied(d, &m.dirs, &m.moved)?;
-    let taken_out = s.one || to.first().is_some_and(|t| is_home_dir(t));
+    carry(&m, &old, &mut out)?;
+    let copied = records::copied(d, to, &m.moved)?;
+    let taken_out = s.one || is_home_dir(to);
     closed(d, &m.found, &m.moved, (&s.date, taken_out))?;
     unreviewed(d, &m.moved, taken_out)?;
     let mut repaired = 0;
     if let Some(common) = &s.common {
         karo_lane::lane_log::write::edited(common, &mut |t: &str| {
-            let (new, n) =
-                records::repairs_text(t, &dir_name(d), &s.open_repairs, &m.moved, &m.dirs);
+            let (new, n) = records::repairs_text(t, &dir_name(d), &s.open_repairs, &m.moved, to);
             repaired = n;
             new
         })?;
@@ -446,10 +351,10 @@ fn staged(dir: &Path, names: &[String]) -> Result<(), String> {
     stage_paths(dir, &names)
 }
 
-// The `k`-th successor's share written into it - each task's file, its review record, its ids
+// The tasks written into the successor - each task's file, its review record, its ids
 // reserved - its lines said on `out`.
-fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<(), String> {
-    let (dir, pairs) = (&m.dirs[k], &m.taken[k]);
+fn carry(m: &Settled, old: &OldPlan, out: &mut String) -> Result<(), String> {
+    let (dir, pairs) = (&m.dir, &m.taken);
     if pairs.is_empty() {
         return Ok(());
     }
@@ -625,30 +530,7 @@ pub(super) fn held(common: &Path, num: &str) -> BTreeSet<String> {
     out
 }
 
-// A further successor claimed by `make claim` from the repository at `root`: the directory it made.
-fn claim_in(root: &Path, slug: &str) -> Result<PathBuf, String> {
-    let mut gate = karo_os::kept_build::start(root);
-    let out = gate
-        .args(["claim", "--", slug])
-        .current_dir(root)
-        .output()
-        .map_err(|e| format!("{}: {e}", gate.get_program().display()))?;
-    // where `make claim` made it, open or closed
-    let made = karo_records::features::feature_dirs(&root.join("specs"))
-        .into_iter()
-        .find(|p| {
-            p.file_name()
-                .is_some_and(|n| n.to_string_lossy().ends_with(&format!("-{slug}")))
-        });
-    made.ok_or_else(|| {
-        format!(
-            "make claim SLUG={slug} made no directory: {}",
-            String::from_utf8_lossy(&out.stderr)
-        )
-    })
-}
-
-// `karo-gate task-move <closing> [<successor> ...]`, or `--one <task> <from> <to>`, from `cwd`.
+// `karo-gate task-move <closing> [<successor>]`, or `--one <task> <from> <to>`, from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &|k| std::env::var(k).ok())
@@ -672,54 +554,46 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
             2,
         );
     };
-    let named: Vec<String> = if args.len() > 1 {
-        args[1..]
-            .iter()
-            .flat_map(|a| a.split_whitespace().map(str::to_owned))
-            .collect()
-    } else {
-        successors(&std::fs::read_to_string(d.join("spec.md")).unwrap_or_default())
-    };
-    let mut to = Vec::new();
-    for n in &named {
-        match spec_dir(&root, n) {
-            Some(t) => to.push(t),
-            None => {
-                return reply(
-                    String::new(),
-                    format!("task-move: no single feature {n} for the successor {n}\n"),
-                    2,
-                )
-            }
+    let named = args[1..].join(" ");
+    let to = match named.trim() {
+        "" => {
+            let all = successors(&std::fs::read_to_string(d.join("spec.md")).unwrap_or_default());
+            super::closed::last_open(&root, &all).cloned()
         }
-    }
-    if to.is_empty() {
-        return reply(String::new(), format!("task-move: {feature} names no successor - TO=\"<successor> ...\", or its spec's **Successors**: line\n{USAGE}"), 2);
-    }
+        one => Some(one.to_owned()),
+    };
+    let Some(to) = to else {
+        return reply(String::new(), format!("task-move: {feature} names no successor whose spec is not Closed - TO=<successor>, or its spec's **Successors**: line\n{USAGE}"), 2);
+    };
+    let Some(to) = spec_dir(&root, &to) else {
+        return reply(
+            String::new(),
+            format!(
+                "task-move: no single feature `{to}` for the successor: one takes every task\n"
+            ),
+            2,
+        );
+    };
     let mut locks = Vec::new();
-    for t in std::iter::once(&d).chain(&to) {
+    for t in [&d, &to] {
         match super::lock(&root, t, env) {
             Ok(held) => locks.push(held),
             Err(refused) => return refused,
         }
     }
-    let claim = |slug: &str| claim_in(&root, slug);
     let common = karo_text::layout::common_dir(&root);
     let open_repairs = common
         .as_deref()
         .map_or_else(Vec::new, karo_queue::builder_queue::repairs::open);
     let s = Settings {
-        fill: TASK_FILL,
-        cap: TASK_CAP,
         date: utc_text(now_secs())[..10].to_owned(),
         open_repairs,
         stay: match &common {
-            Some(common) if to.iter().any(|t| is_home_dir(t)) => held(common, &number(&d)),
+            Some(common) if is_home_dir(&to) => held(common, &number(&d)),
             _ => BTreeSet::new(),
         },
         common,
         one: false,
-        claim: &claim,
     };
     finished(&root, &d, answered(run(&root, &d, &to, &s)), env)
 }
@@ -742,13 +616,6 @@ fn finished(root: &Path, d: &Path, mut moved: Reply, env: Env) -> Reply {
         }
     }
     moved
-}
-
-// How a move that fills no second successor claims one.
-pub(crate) fn unclaimed(slug: &str) -> Result<PathBuf, String> {
-    Err(format!(
-        "no successor {slug} is claimed: this move has one place to go"
-    ))
 }
 
 // What a move printed, or why it stopped, as the command answers.

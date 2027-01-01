@@ -20,8 +20,8 @@ fn a_conversion_s_hand_in_files_its_close_out_whose_own_hand_in_ticks_both() {
 }
 
 // A conversion whose close-out stands in its feature's successor points there, files no second one, and the one hand-in from there
-// ticks the conversion in its own feature. That a feature at its cap has it filed there is `task_add`'s to try, on the function that
-// files it (`task_add/tests/cap.rs`).
+// ticks the conversion in its own feature. That a closed feature has it filed there is `task_add`'s to try, on the function that
+// files it (`task_add/tests/closed.rs`).
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.

@@ -184,10 +184,10 @@ fn a_ledger_row_moved_whole_to_another_month_file_is_in_scope() {
     }
 }
 
-// A finding filed in the successor of a feature at its cap writes the successor's plan as well as its tasks: each is in scope as the
+// A finding filed in the successor of a closed feature writes the successor's plan as well as its tasks: each is in scope as the
 // feature's own is, and its spec and another feature's records are not.
 #[test]
-fn a_full_feature_s_successor_s_records_are_in_scope() {
+fn a_closed_feature_s_successor_s_records_are_in_scope() {
     let dir = karo_os::tempdir::TempDir::new("scope-successor");
     let put = |path: &str, text: &str| {
         let at = dir.path().join(path);

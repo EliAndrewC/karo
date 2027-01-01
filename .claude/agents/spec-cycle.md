@@ -27,9 +27,7 @@ carries:
 - `HEADING=<the request.md section that holds the GM's words>`;
 - `TASK=<T<n>>` where the amendment serves a task of the feature (optional);
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->
-<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->
-- for a new feature's first spec, its `**Approved**:` and `**Affects**:` lines verbatim (an overflow feature's, claimed by `make task-move` or at the
-  task cap: `**Approved**: overflow of <its predecessor's number> (the GM, 2026-12-18)`, 489 T53).
+- for a new feature's first spec, its `**Approved**:` and `**Affects**:` lines verbatim.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 

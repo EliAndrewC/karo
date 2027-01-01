@@ -665,12 +665,14 @@ fn filed(
         .unwrap_or_else(|| " FORM=file".to_owned());
     let released = super::tree_of(root, &on_command, &said.title)?;
     super::twice::twice(root, &said.title, env).map_or(Ok(()), Err)?;
+    // a closed feature alone is refused, however many tasks an open one holds
+    // PROCESS: FEATURE_TASK_CAP.task_cap
     if let Some(refused) = home
         .number
         .as_ref()
-        .and_then(|_| super::cap::refusal(&home.d))
+        .and_then(|_| super::closed::refusal(&home.d))
     {
-        return Err(super::cap::or_standalone(
+        return Err(super::closed::or_standalone(
             refused,
             &asks.standalone(&said.waits_on),
         ));

@@ -302,7 +302,6 @@
     "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
-    "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
@@ -990,10 +989,6 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

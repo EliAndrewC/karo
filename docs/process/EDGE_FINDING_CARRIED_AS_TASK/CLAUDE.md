@@ -6,7 +6,7 @@ at hand is `DEFECTS_FIXED_WHERE_FOUND`'s. The rules as they stood until then:
 - `edge_carried`: when a batch's own tier review is recorded, each finding classed `edge` is filed as a task tied to its commit, under its
   change's feature, and deferred to that task. It holds nothing and draws no fix-up. A trivial one is folded into the next fix-up's
   list.
-- `closed_to_standalone`: where that feature takes no task - it is closed, at its cap of tasks or not there - the finding is filed as a
+- `closed_to_standalone`: where that feature takes no task - it is closed or not there - the finding is filed as a
   standalone task instead. So is a finding that no one feature's change drew.
 - `others_in_place`: `scope`, `redo` and `interface` findings, and every red of the gate, hold the batch and are fixed in place.
 - `prose_held_back`: a `prose` finding is fixed in place too, until the GM rules that it is carried. The reason is the trial's guard:

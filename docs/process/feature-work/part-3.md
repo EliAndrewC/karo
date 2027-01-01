@@ -21,7 +21,6 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   `staging`, `develop` and the task branches are the tools' (`docs/process/worktrees.md`).
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open -->
-<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last -->
 - Open work lives in `specs/` only, as features and standalone tasks ([part-1.md](part-1.md), "A standalone task or a feature"). **A feature is filed only
   with the GM's approval** (feature 377, GM 2026-10-10, `F377/request.md`, "The GM's request (verbatim, 2026-10-10, session "Karo research")"): propose it in the turn's FINAL message, never only mid-stream, and prefer extending and reopening the
@@ -29,7 +28,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   without asking; a reopen that LANDS open needs the approval too (amendment 1: the count of features with open work
   never grows without the GM). Once the GM says yes, the `spec.md` carries
   `**Approved**: the GM, YYYY-MM-DD, "<their words, verbatim>"`; from 377 on, a commit staging a new feature without
-  it, or with words the GM did not write in the session, is refused (the hook `feature-approval-hooks`, `rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs`). An overflow feature, a successor of one at its task cap, carries `**Approved**: overflow of <its number> (the GM, 2026-12-18)` instead (the GM, 2026-12-18; 489 T53). Ask `make
+  it, or with words the GM did not write in the session, is refused (the hook `feature-approval-hooks`, `rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs`). Ask `make
   open-features` what is open: filed, planned, in progress. Each spec names what it touches in an `**Affects**:` line (tags from
   `.tooling/affects.json`: the karo kinds, tooling, research, ...), and its stage - `now`, `village`, `town`, `provincial city`,
   `capital` - is derived as the earliest among its tags (`BY=affects` groups by tag, `AFFECTS=<tag>` lists only that tag's; `CHECK=1`, run at the push, holds it). Everything owed when a tier is scripted is ONE feature, that tier's placeholder

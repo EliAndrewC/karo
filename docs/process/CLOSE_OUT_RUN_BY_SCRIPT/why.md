@@ -5,7 +5,7 @@ turns, and a small agent of the right type is enough for each judgment and for a
   tree refuses the separate tick and filing.
   - The conversion's own builder never takes it, because every task starts a fresh builder; no check refuses it by name, and no source says
     why the line is drawn there.
-  - It stands in the conversion's feature, or in the last successor with room where that feature is full; with none, the hand-in is
+  - It stands in the conversion's feature, or in the last open successor where that feature is closed; with none, the hand-in is
     refused, naming how to claim one.
 - `order_is_code`: the order never changes, so no judgment is lost in fixing it as code.
   A workflow script reaches no shell, so each command still needs an agent; that agent is told to judge nothing, so that no
@@ -41,6 +41,6 @@ turns, and a small agent of the right type is enough for each judgment and for a
     owed repair.
   - The builder of the conversion often files a fault first, in its own words, so an agent compares the open tasks by meaning. The open
     tasks of the feature's successors are read too.
-  - A filing refused because the feature is full or closed is made again in the successor the refusal names.
+  - A filing refused because the feature is closed is made again in the successor the refusal names.
 - `own_reds_stop`: a red outside what the close-out may edit is one it cannot mend, so stopping on it gains nothing.
   - Between fix rounds the check reads what an edit of a few lines can move; the whole tree is judged once, before the filing.

@@ -44,7 +44,7 @@ pub fn elsewhere(common: &Path, feature: &str, task: &str) -> Option<String> {
 }
 
 // The open close-out task of `task` of feature `feature` as `staging` holds it, with the feature it stands in: a successor's, where
-// the conversion's own feature was at its task cap (`close_out::keys`).
+// the conversion's own feature was closed (`close_out::keys`).
 #[must_use]
 pub fn own_task(clone: &Path, feature: &str, task: &str) -> Option<(String, String)> {
     close_out::keys(clone, feature).into_iter().find_map(|k| {

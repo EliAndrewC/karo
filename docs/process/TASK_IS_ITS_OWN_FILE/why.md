@@ -5,7 +5,7 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   - A list of tasks written into `tasks.md` by hand is no task to any tool: `line_not_read`, below, names each such line, and its writer
     files it. It was once taken as lines, with no check to refuse it.
   - A note filed too late under a task becomes a file of its own at that task's tick, as its host is one.
-- `standalone_task`: a feature is for work with a real goal and an end. General improvements have neither, so a spec and a task cap would
+- `standalone_task`: a feature is for work with a real goal and an end. General improvements have neither, so a spec would
   be overhead for them. The refusal with neither `F=` nor `FORM=file` keeps a forgotten `F=` from making one.
   - The tools take the folder of the open standalone tasks as if it were a feature, so one road works both kinds. No listing of the
     features holds it.

@@ -87,3 +87,12 @@
 - **Taken**: `hidden_task` as it stands. A closed feature may still hold a box in its `tasks.md`, which `make gm-reviewed` ticks, and the
   box is no work.
 - **Reopens**: no closed feature left with a box.
+
+## No overflow line, as no feature is full (2026-12-31, S3440, `approval_quoted`)
+
+- **Weighed**: a further attempt after 489 T53, not enough because other: its case is gone. The overflow line kept, or taken out with the cap on
+  a feature's tasks that it answered to. **The cause**: the line stood only where the feature it named had filed 99 tasks, and no cap makes an overflow any more.
+- **Taken**: `overflow_line` out. Every new feature needs the GM's words, a successor of a closing feature too. The 14 specs that carry the line
+  are closed and are held already, so no commit asks them again.
+- **Rejected**: the line kept with no count behind it: any session could then file a feature by naming another.
+- **Reopens**: a successor of a feature he asked to close is refused though he approved the close.

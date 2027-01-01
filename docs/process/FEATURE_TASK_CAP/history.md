@@ -104,3 +104,18 @@
 - **Weighed**: a first attempt: the filing by a program with nobody to run the command, which was given none. **The cause**: 534 T02 took out the one program that filed so.
 - **Taken**: that exception out. The programs that file today run `make task-add` itself, and were given the command already.
 - **Reopens**: a program that is misled by a command in a refusal.
+
+## The cap on a feature's tasks is taken out (2026-12-31, S3440, `task_cap`)
+
+- **Weighed**: a further attempt after 489 T02, 489 T05, 498 T12 and S1872, not enough because other: the cap was a precaution until someone had
+  looked, and 498 T12 freed the general features alone. S2167 found no effect of size (1.06 times the tokens a task, 0.83 to 1.33) and did
+  not rule one out. The cap kept, its number raised, or the cap
+  taken out with what only it needed. **The cause**: a limit set as a precaution, before a task was a file of its own, outlived what it guarded against.
+- **Taken**: the cap out, decided on the GM's words of 2026-12-31: "If ripping it out will save time and tokens then we can do that [...]
+  What do you recommend?" With it go `full_left_open`, `successor_part_filled` and, of
+  `FEATURE_FILED_WITH_GM_APPROVAL`, the overflow line, since no feature is full. A closed feature still takes no task.
+- **Taken**: `one_successor_takes_all`. The move of a closing feature goes into one successor, the last open one its spec names.
+- **Rejected**: a higher number alone: `make task-move` would still share tasks out at 50 a successor and claim further ones, and the
+  count, the fill and the overflow approval would be kept and tested for a case that cannot come up.
+- **Measurements**: `measurements/2026-12-31/s3440-no-cap/results.md`.
+- **Reopens**: a tool or an agent found reading a feature's files whole, at a cost that grows with its tasks.

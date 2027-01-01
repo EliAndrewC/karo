@@ -13,7 +13,7 @@
 // (`alive.rs`) sees. The close-out's own brief again (a restart) passes. There is no escape, as `run_held.rs` has none: the
 // close-out's report, or its stop, frees the tree.
 //
-// A ROUND FILED IN A SUCCESSOR: where the procedure task's feature is at the task cap or Closed, the close-out files its round in
+// A ROUND FILED IN A SUCCESSOR: where the procedure task's feature is Closed, the close-out files its round in
 // the successor and names the procedure task with its feature, `CLOSE_OUT=<feature>:T<n>`, the line reading `of <feature> T<n>:`.
 // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 

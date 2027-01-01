@@ -5,7 +5,7 @@
 // brief lifts none, so the hold ends by itself after [`HELD_S`].
 //
 // A CONVERSION'S HAND-IN FILES ITS OWN CLOSE-OUT ([`filed`]): a docs task of the conversion's feature, or of its successor where that
-// one is at its cap or Closed; a standalone conversion's is a standalone task, which no cap holds. One that stands already is used, so a second hand-in files no second.
+// one is Closed; a standalone conversion's is a standalone task. One that stands already is used, so a second hand-in files no second.
 
 use std::path::Path;
 
@@ -14,7 +14,7 @@ use karo_records::features::lookup::is_home_dir;
 use karo_records::features::task_view;
 use karo_records::procedure::close_out;
 
-use super::{cap, id, lock, strip, Env};
+use super::{closed, id, lock, strip, Env};
 
 // GUESS: how long a fix round waits for its close-out's brief, its next command, before the ranking offers it: a day.
 // PROCESS: GUESS
@@ -46,11 +46,11 @@ pub(super) fn held(
 
 // The open close-out task of `task`, the conversion of `ident`, in feature `number` at `d` of the tree `root`: the one filed already,
 // else one filed now as a file of its own, with no text, and joined to the run list as `task`'s follow-up. It gives the task's feature, its id and
-// what to say of a filing. Where the feature is at its cap or Closed the last of its successors with room takes the task.
+// what to say of a filing. Where the feature is Closed the last of its open successors takes the task.
 //
 // # Errors
-// A filing lock, the task's file or the hold file, where one cannot be had or written; the cap's own refusal, where no successor stands
-// with room.
+// A filing lock, the task's file or the hold file, where one cannot be had or written; the closed feature's own refusal, where no successor stands
+// open.
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task
 pub fn filed(
     (root, d): (&Path, &Path),
@@ -62,24 +62,24 @@ pub fn filed(
     if let Some(own) = close_out::open_task(root, number, task) {
         return Ok((own, String::new()));
     }
-    // the standalone tasks have no cap
-    let full = if is_home_dir(d) {
+    // the standalone tasks never close
+    let closed = if is_home_dir(d) {
         None
     } else {
-        cap::refusal(d)
+        closed::refusal(d)
     };
-    let Some(full) = full else {
+    let Some(refused) = closed else {
         return put((root, d), number, (number, task, ident), utc);
     };
     for (home, at) in close_out::homes(root, number).into_iter().skip(1).rev() {
         let _there = lock(root, &at, env).map_err(|r| r.stderr)?;
-        if cap::refusal(&at).is_none() {
+        if closed::refusal(&at).is_none() {
             return put((root, &at), &home, (number, task, ident), utc);
         }
     }
     Err(format!(
         "the close-out of {number} {task} has nowhere to be filed - {}",
-        full.stderr
+        refused.stderr
     ))
 }
 

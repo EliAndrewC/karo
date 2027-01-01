@@ -95,7 +95,7 @@ fn the_standalone_tasks_records_are_a_standalone_conversion_s() {
 }
 
 // Catches a feature's conversion refused for a finding it filed as a standalone task, by the command `make task-add` prints where the
-// feature is full; and the home's other files let in with it.
+// feature is closed; and the home's other files let in with it.
 // Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn a_standalone_task_s_file_is_a_feature_conversion_s_record_too() {

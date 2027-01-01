@@ -5,12 +5,10 @@
 // message he wrote in this session. Nor may a push land a closed feature open, or hide a task under a closed status line, without
 // the same.
 //
-// There is no escape: the GM's approval is the way through. Two kinds of spec give it in another form. That of an issue
-// gm-assistant filed for him quotes his standing words ([`standing`]). That of an overflow feature, the successor of one at its
-// task cap, carries the overflow line in place of a quote ([`overflow`]).
+// There is no escape: the GM's approval is the way through. One kind of spec gives it in another form: that of an
+// issue gm-assistant filed for him quotes his standing words ([`standing`]).
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::Write as _;
 use std::path::Path;
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
@@ -28,8 +26,6 @@ use karo_os::tool::{ask, ask_gate_within, Said};
 use karo_os::transcript::norm;
 use karo_records::features::{gm_box_alone, only_gm_open, BOX, CLOSING, STATUS};
 use karo_text::spelled::{names, script_at};
-
-pub mod overflow;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -84,15 +80,12 @@ fn long_enough(q: &str) -> bool {
     norm(q).split(' ').count() >= MIN_WORDS
 }
 
-// Spec-lint's approval check, the backstop at the push: nothing where the text holds a well-formed approval line, the GM's words
-// or an overflow's, else `no-line` or `short`. The transcript, which the guard also reads at a commit, is not there at the push.
+// Spec-lint's approval check, the backstop at the push: nothing where the text holds a well-formed approval line, else `no-line` or `short`. The transcript, which the guard also reads at a commit, is not there at the push.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.form_at_push
 #[must_use]
 pub fn form_problem(text: &str) -> &'static str {
     let found = quotes(text);
-    if overflow::predecessor(text).is_some() {
-        ""
-    } else if found.is_empty() {
+    if found.is_empty() {
         "no-line"
     } else if found.iter().any(|q| long_enough(q)) {
         ""
@@ -225,21 +218,12 @@ pub(crate) fn judge_staging<'m>(
             continue;
         }
         let text = text_of(&top, &rel, worktree);
-        // the overflow line is judged first, so that one that stands costs no read of the transcript
-        let over = overflow::asked(&text, &top, &found[1], worktree);
-        if over == Some("") {
-            continue;
-        }
         let bad = problem(&text, messages());
         let request = Path::new(&rel).with_file_name("request.md");
         let waived = bad == "not-found"
             && standing(&text, &text_of(&top, &request.to_string_lossy(), worktree));
         if !bad.is_empty() && !waived {
-            let kind = match over {
-                Some(why) if bad == "no-line" => why,
-                _ => bad,
-            };
-            out.push((kind.to_owned(), rel));
+            out.push((bad.to_owned(), rel));
         }
     }
     out
@@ -546,8 +530,6 @@ fn why_kind(kind: &str) -> String {
         "no-line" => "no approval line".to_owned(),
         "short" => "the approval quote is under three words - a bare \"yes\" approves nothing".to_owned(),
         "not-found" => "the quoted words are in no message the GM wrote in this session".to_owned(),
-        "overflow-unnamed" => "is no successor of the feature its overflow line names - no specs/task-map.tsv line moves a task from there to here, nor does that spec's **Successors**: line name it".to_owned(),
-        "overflow-under-cap" => format!("the feature its overflow line names holds fewer than {} tasks, so it is not full", karo_records::features::TASK_CAP - 1),
         "reopened" => "closed before, and this push lands it OPEN".to_owned(),
         "reopened-not-found" => "reopened and left open; the approval line it adds quotes words the GM did not write in this session".to_owned(),
         "hidden-open" => "an unticked task added under a status line that still says closed".to_owned(),
@@ -585,12 +567,6 @@ fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {
     }
     if kinds.contains("not-found") {
         text += "\nAn issue gm-assistant filed for the GM (request.md opens \"# Request: EliAndrewC/karo#N\") is approved by\nhis standing words (2026-10-18) - quote them on the line:\n  **Approved**: the GM, 2026-10-18, \"you should treat features that I have asked to be filed as automatic approval\"\n";
-    }
-    if bad
-        .iter()
-        .any(|(k, _)| !k.starts_with("reopened") && !k.starts_with("hidden-open"))
-    {
-        let _ = write!(text, "\nA successor of a feature at its task cap, claimed by make task-move or named on that spec's **Successors**:\nline, needs no new approval:\n  {}\n", overflow::FORM);
     }
     text + &format!(
         "\nA feature is filed only when the GM says to. Ask the GM in this session, in your\n\

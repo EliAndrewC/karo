@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->"
     },
     {
-      "file": ".claude/agents/spec-cycle.md",
-      "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->"
-    },
-    {
       "file": "docs/process/feature-work/part-1.md",
       "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->"
     },
@@ -27,10 +23,6 @@
     },
     {
       "file": "docs/process/feature-work/part-1.md",
-      "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->"
-    },
-    {
-      "file": "docs/process/feature-work/part-1.md",
       "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last -->"
     },
     {
@@ -40,10 +32,6 @@
     {
       "file": "docs/process/feature-work/part-3.md",
       "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open -->"
-    },
-    {
-      "file": "docs/process/feature-work/part-3.md",
-      "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->"
     },
     {
       "file": "docs/process/feature-work/part-3.md",
@@ -68,10 +56,6 @@
     {
       "file": "rust/gate/crates/author/src/claim.rs",
       "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
-    },
-    {
-      "file": "rust/gate/crates/author/src/claim.rs",
-      "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
     },
     {
       "file": "rust/gate/crates/author/src/claim.rs",
@@ -144,18 +128,6 @@
     {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs",
       "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.new_features_only"
-    },
-    {
-      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/overflow.rs",
-      "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL"
-    },
-    {
-      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/overflow.rs",
-      "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
-    },
-    {
-      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/overflow.rs",
-      "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
     }
   ],
   "named_by": [
@@ -194,7 +166,6 @@
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs",
-    "rust/guard/shared/hooks/src/guards/feature_approval_hooks/overflow.rs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/unreached.rs",
@@ -204,6 +175,10 @@
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/history.md",
       "name": "S1536"
+    },
+    {
+      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/history.md",
+      "name": "S3440"
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/history.md",
@@ -264,10 +239,6 @@
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
       "name": "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs"
-    },
-    {
-      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
-      "name": "specs/task-map.tsv"
     }
   ],
   "rules": [
@@ -278,10 +249,6 @@
     {
       "file": ".claude/agents/spec-cycle.md",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
-    },
-    {
-      "file": ".claude/agents/spec-cycle.md",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -329,10 +296,6 @@
     },
     {
       "file": "docs/process/feature-work/part-1.md",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
-    },
-    {
-      "file": "docs/process/feature-work/part-1.md",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.proposed_last"
     },
     {
@@ -342,10 +305,6 @@
     {
       "file": "docs/process/feature-work/part-3.md",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.landed_open"
-    },
-    {
-      "file": "docs/process/feature-work/part-3.md",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
     },
     {
       "file": "docs/process/feature-work/part-3.md",
@@ -373,10 +332,6 @@
     },
     {
       "file": "rust/gate/crates/author/src/claim.rs",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
-    },
-    {
-      "file": "rust/gate/crates/author/src/claim.rs",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.proposed_last"
     },
     {
@@ -384,10 +339,6 @@
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
     },
     {
-      "file": "rust/gate/crates/author/src/claim/tests.rs",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.form_at_push"
     },
@@ -428,20 +379,12 @@
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.new_features_only"
     },
     {
-      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/overflow.rs",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
-    },
-    {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved"
-    },
-    {
-      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.form_at_push"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
@@ -454,10 +397,6 @@
     {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.new_features_only"
-    },
-    {
-      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
@@ -476,10 +415,6 @@
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.new_features_only"
     },
     {
-      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/push.rs",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
-    },
-    {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests/unreached.rs",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
     },
@@ -514,10 +449,6 @@
     {
       "file": "tests/hooks/test-feature-approval-hooks.sh",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.new_features_only"
-    },
-    {
-      "file": "tests/hooks/test-feature-approval-hooks.sh",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
     }
   ]
 }

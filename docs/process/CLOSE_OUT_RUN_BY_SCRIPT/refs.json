@@ -366,10 +366,10 @@
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/at_once.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/base.rs",
-    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/cap.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/successor.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
     "rust/guard/shared/paths/src/coordinator.rs",
     "rust/guard/shared/records/src/procedure/close_out.rs",
@@ -3318,10 +3318,6 @@
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
     },
     {
-      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/cap.rs",
-      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
-    },
-    {
       "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
     },
@@ -3339,6 +3335,10 @@
     },
     {
       "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/successor.rs",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
     },
     {

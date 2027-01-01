@@ -1,5 +1,5 @@
 // The close-out workflow's filings on a dry run: the code faults of one source file are filed as one task, and a filing refused because
-// its feature is at the task cap or Closed is made again in the successor the refusal names, so that no fault is left unfiled.
+// its feature is Closed is made again in the successor the refusal names, so that no fault is left unfiled.
 
 use serde_json::{json, Value};
 
@@ -20,13 +20,16 @@ const FIVE: [(&str, &str); 5] = [
 const SAFE: &str = "DRIFTED - x; fix: code; effect: a safe write is refused";
 const STEP: &str = "drift1 code 1 file";
 
-// `make task-add`'s refusal of a filing in 485: `why` as `task_add/cap.rs` words the cap and `task_add/closed.rs` a Closed feature
+// `make task-add`'s refusal of a filing in 485, as `task_add/closed.rs` words it
 fn refused(why: &str, into: &str) -> Value {
     json!({"ok": false, "line": format!("task-add: refused, nothing written - {why}. File it in a successor its spec's **Successors**: line names - {into} - `make task-add F={into}` (the last one whose spec is not Closed, 489 D1)")})
 }
 
-fn full(into: &str) -> Value {
-    refused("485-x holds 99 tasks (every id it has filed, open, done or withdrawn), so this would be its 100th: TASK_CAP is 100 (489 D2, FR-001)", into)
+fn closed(into: &str) -> Value {
+    refused(
+        "485-x's spec Status closes it (Closed): a Closed feature takes no task (489 FR-010)",
+        into,
+    )
 }
 
 fn five() -> Value {
@@ -117,54 +120,51 @@ fn a_standalone_conversion_s_fault_is_a_standalone_task() {
     assert_eq!(filings(&calls).len(), 1);
 }
 
-// Refused at the cap, or as Closed, the filing is made again in the successor named, and every later one is made there.
+// Refused as Closed, the filing is made again in the successor named, and every later one is made there.
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
-fn a_filing_refused_at_the_cap_goes_to_the_successor() {
+fn a_filing_refused_goes_to_the_successor() {
     let first = drifted(&[("a.rs::f#X", SAFE), ("b.rs::g#X", SAFE)]);
     let known = "DRIFTED - known (486 T3): x; fix: code; effect: the same";
     let second = drifted(&[("a.rs::f#X", known)]);
-    let closed = refused("485-x's spec Status closes it (Closed): a Closed feature takes no task, whatever its count (489 FR-010)", "486");
-    for no in [full("486"), closed] {
-        let over = json!({
-            STEP: [no], "drift1 code 1 file in 486": [{"line": "T3"}],
-            "drift1 code 2 file": [{"line": "T4"}],
-        });
-        let (result, calls) = drift_run(&json!([first, second]), &over);
-        ends(&result, "; fallback none");
-        let again = prompt_of(&calls, "runner drift1 code 1 file in 486");
-        has(&again, "make task-add F=486 KIND=");
-        // the successor's line names the feature whose close-out found it
-        has(&again, "process-drift in 485 T136's");
-        let next = prompt_of(&calls, "runner drift1 code 2 file");
-        has(&next, "make task-add F=486 KIND=");
-        // the id stands with its feature: to the second pass, whose `known` mark settles it, in history.md and in the result
-        has(
-            &prompt_of(&calls, "process-drift drift2"),
-            "a.rs::f#X (486 T3)",
-        );
-        let named = prompt_of(&calls, "runner drift1 naming");
-        has(&named, "filed as 486 T3, 486 T4.");
-        assert_eq!(filings(&calls).len(), 3);
-        has(&result, "for the close: 486 T3 486 T4;");
-    }
+    let over = json!({
+        STEP: [closed("486")], "drift1 code 1 file in 486": [{"line": "T3"}],
+        "drift1 code 2 file": [{"line": "T4"}],
+    });
+    let (result, calls) = drift_run(&json!([first, second]), &over);
+    ends(&result, "; fallback none");
+    let again = prompt_of(&calls, "runner drift1 code 1 file in 486");
+    has(&again, "make task-add F=486 KIND=");
+    // the successor's line names the feature whose close-out found it
+    has(&again, "process-drift in 485 T136's");
+    let next = prompt_of(&calls, "runner drift1 code 2 file");
+    has(&next, "make task-add F=486 KIND=");
+    // the id stands with its feature: to the second pass, whose `known` mark settles it, in history.md and in the result
+    has(
+        &prompt_of(&calls, "process-drift drift2"),
+        "a.rs::f#X (486 T3)",
+    );
+    let named = prompt_of(&calls, "runner drift1 naming");
+    has(&named, "filed as 486 T3, 486 T4.");
+    assert_eq!(filings(&calls).len(), 3);
+    has(&result, "for the close: 486 T3 486 T4;");
     // the same id in the feature itself is another task, so it settles nothing
     let other = known.replace("486 T3", "485 T3");
-    let over = json!({STEP: [full("486")], "drift1 code 1 file in 486": [{"line": "T3"}]});
+    let over = json!({STEP: [closed("486")], "drift1 code 1 file in 486": [{"line": "T3"}]});
     let one = drifted(&[("a.rs::f#X", SAFE)]);
     let again = drifted(&[("a.rs::f#X", &other)]);
     let (_, calls) = drift_run(&json!([one, again]), &over);
     assert_eq!(filings(&calls).len(), 3);
 }
 
-// a successor full in its turn is passed to its own; a refusal naming none, or one already tried, stops at the filing
+// a successor closed in its turn is passed to its own; a refusal naming none, or one already tried, stops at the filing
 #[test]
 fn a_filing_no_successor_takes_stops_at_its_step() {
     let found = json!([drifted(&[("a.rs::f#X", SAFE)])]);
-    let over = |last: Value| json!({STEP: [full("486")], "drift1 code 1 file in 486": [full("487")], "drift1 code 1 file in 487": [last]});
+    let over = |last: Value| json!({STEP: [closed("486")], "drift1 code 1 file in 486": [closed("487")], "drift1 code 1 file in 487": [last]});
     let (result, _) = drift_run(&found, &over(json!({"line": "T5"})));
     has(&result, "for the close: 487 T5;");
-    let (result, calls) = drift_run(&found, &over(full("486")));
+    let (result, calls) = drift_run(&found, &over(closed("486")));
     has(&result, "STOPPED at step 4");
     has(&result, "rerun: 'drift1 code 1 file in 487'");
     assert_eq!(filings(&calls).len(), 3);
@@ -179,7 +179,7 @@ fn a_filing_no_successor_takes_stops_at_its_step() {
 #[test]
 fn a_resume_files_only_the_faults_not_filed_before_it() {
     let args = json!({"filed": [format!("485 T99 {HOOKS}::(file)#X")]});
-    let over = json!({STEP: [full("486")], "drift1 code 1 file in 486": [{"line": "T7"}]});
+    let over = json!({STEP: [closed("486")], "drift1 code 1 file in 486": [{"line": "T7"}]});
     let (result, calls) = drift_run_with(&args, &json!([five()]), &over);
     ends(&result, "; fallback none");
     let cmd = prompt_of(&calls, "runner drift1 code 1 file in 486");
@@ -197,15 +197,15 @@ fn a_resume_files_only_the_faults_not_filed_before_it() {
     assert!(ok && calls.is_empty(), "{result}");
 }
 
-// A fix round refused at the cap is filed, briefed, handed in and taken in the successor, its CLOSE_OUT= naming the procedure task with
+// A fix round refused is filed, briefed, handed in and taken in the successor, its CLOSE_OUT= naming the procedure task with
 // its feature.
 #[test]
-fn a_fix_round_refused_at_the_cap_is_the_successor_s_to_the_end() {
+fn a_refused_fix_round_is_the_successor_s_to_the_end() {
     let owed = "PLAN REVIEW OWED\nMSG: m\nDISPATCH:\nspec-fidelity MODE 4";
     let again = format!("{FILE} in 486");
     let brief = "process-format fix round 1 brief";
     let run = |filed: &Value, asked: &Value| {
-        let steps = json!({FILE: [full("486")], again.as_str(): [filed], brief: [asked]});
+        let steps = json!({FILE: [closed("486")], again.as_str(): [filed], brief: [asked]});
         let scene = json!({"apply": [1], "builder": [owed], "runner": steps});
         scene_run(&json!({}), "", &scene)
     };
@@ -240,7 +240,7 @@ fn a_fix_round_refused_at_the_cap_is_the_successor_s_to_the_end() {
 #[test]
 fn a_text_round_s_builder_is_told_where_a_fault_is_filed() {
     let found = drifted(&[("a.rs::f#X", SAFE), ("b.rs::g#X", "MISLABELED - y")]);
-    let over = json!({STEP: [full("486")], "drift1 code 1 file in 486": [{"line": "T3"}]});
+    let over = json!({STEP: [closed("486")], "drift1 code 1 file in 486": [{"line": "T3"}]});
     let (_, calls) = drift_run(&json!([found]), &over);
     let sent = prompt_of(&calls, "builder process-drift fix round");
     has(&sent, "make task-add F=486 KIND=local/tooling");

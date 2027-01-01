@@ -55,7 +55,7 @@ pub fn task_for(text: &str, feature: &str, task: &str) -> Option<String> {
 }
 
 // The features a close-out of one of `feature`'s conversions may stand in: its own, first, then the successors its spec under `root`
-// names, theirs and so on, nearest first, each once: a successor at its own task cap names the next.
+// names, theirs and so on, nearest first, each once: a successor closed itself names the next.
 #[must_use]
 pub fn keys(root: &Path, feature: &str) -> Vec<String> {
     let mut all = vec![feature.to_owned()];

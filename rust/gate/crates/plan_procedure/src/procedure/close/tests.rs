@@ -778,7 +778,7 @@ fn an_archived_task_is_closed_out_with_its_close_out_task() {
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
-    // its close-out task, open in the successor of a feature at its cap, takes the same record
+    // its close-out task, open in its feature's successor, takes the same record
     let own = karo_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     task_files(&dir, "- [ ] T05 the bath\n");
     let next = root.join("specs/open/features/376-y");

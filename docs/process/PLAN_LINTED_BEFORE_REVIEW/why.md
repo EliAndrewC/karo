@@ -56,7 +56,7 @@ judgment.
   the answer is `none`, or when it says `fixed here` or `not a defect`. Any other item defers, and gives its reason after
   `Not fixed here:` and `Filed as T<n>`, and where an open task waits on it `lands before T<m>`, the two ids different and each a box of `tasks.md` or `tasks-done.md`. An item
   naming such an id is judged as a deferral whatever else it says. A task of another feature is written with its feature's number
-  before it and read from that feature's boxes, since a feature past its task cap files its follow-ups in its successor; a task that
+  before it and read from that feature's boxes, since a closed feature files its follow-ups in its successor; a task that
   was moved is read where it went, and a closed feature's tasks are not read. Instead: fix it in the task, or `make task-add` and
   write the form. Till 2026-12-30 every deferral owed an order, and most of the escape's reasons said that
   no task waits on the follow-up (history.md).

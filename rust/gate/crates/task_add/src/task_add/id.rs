@@ -52,10 +52,9 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
     Ok(format!("T{:0width$}", top + 1))
 }
 
-// How many tasks the feature of `d` holds, for the cap: the distinct ids [`next_id`] reads, open, done or withdrawn, less those the task
+// How many tasks the feature of `d` holds, for the question of its shape: the distinct ids [`next_id`] reads, open, done or withdrawn, less those the task
 // map (`specs/task-map.tsv`) records as moved out of it. A moved task's withdrawn box stays, but the task is its successor's. A map
 // that does not read moves nothing here.
-// PROCESS: FEATURE_TASK_CAP.task_cap
 pub(super) fn count(d: &Path) -> Result<usize, String> {
     let (digits, reserved) = held(d)?;
     let mut ids: std::collections::BTreeSet<u128> = digits

@@ -23,7 +23,7 @@ In full: `docs/process/feature-work.md`; each decision with its numbers: `docs/p
 - Before it changes what a task under way is for, it answers question 3 of `docs/process/question-lists/aim.md` of the new aim, in the message or file
   that changes it: does this take the cause away, or go round it?
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
-  approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none.
+  approved by the asking.
 <!-- PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.told_on_course, WORK_PRICED_BEFORE_START.stop_past_price -->
 - **A feature's price is told to the GM before it starts**, in points of the week. Hold the spend against it and the share done, tell them as soon as
   it is on course to pass it, and at one and a half times it hand out no more until they have spoken (`docs/process/WORK_PRICED_BEFORE_START/`).

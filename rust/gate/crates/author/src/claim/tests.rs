@@ -59,7 +59,6 @@ fn mirror(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf, PathBuf) {
 }
 
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
-// Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
 #[test]
 fn a_claim_takes_one_past_every_source_and_records_itself() {
     let (_dir, m, a) = mirror("claim-next");
@@ -80,10 +79,7 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
     // the guard is named as it is registered, not by a shell file that is gone
     assert!(done
         .stderr
-        .contains("no commit will take it (the hook feature-approval-hooks);"));
-    assert!(done
-        .stderr
-        .contains("**Approved**: overflow of <predecessor's number>"));
+        .contains("no commit will take it (the hook feature-approval-hooks)."));
     assert_eq!(
         std::fs::read_to_string(a.join(".tooling/feature.json")).unwrap(),
         "{\n  \"feature_directory\": \"specs/open/features/105-new-thing\"\n}\n"
