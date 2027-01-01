@@ -359,6 +359,8 @@
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
     "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
@@ -1506,6 +1508,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S3440"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S3464"
     },
     {
@@ -1601,6 +1607,10 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "rule": "TARGET_TIME_RATCHETED.quick_net_of_load"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "rule": "TARGET_TIME_RATCHETED.past_figure_worked"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",

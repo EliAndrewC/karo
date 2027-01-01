@@ -585,6 +585,7 @@
     "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/why.md",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
@@ -3503,6 +3504,34 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S3310"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S3337"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S3339"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S3340"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S3341"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S3361"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S3412"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "name": "486 T08"
     },
     {
@@ -3568,6 +3597,18 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "name": "532 T97"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "534 T06"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "535 T07"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "538 T14"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T06-51-51Z/commands.txt",
