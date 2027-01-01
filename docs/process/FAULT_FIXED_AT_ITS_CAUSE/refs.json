@@ -324,6 +324,10 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "S2510"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
       "name": "S2697"
     },
     {
@@ -348,7 +352,19 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "S3471"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "S3503"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
       "name": "530 T20"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "538 T20"
     }
   ],
   "rules": [
