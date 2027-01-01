@@ -111,6 +111,55 @@ fn a_slow_tail_is_judged_by_what_its_slow_runs_lose() {
     assert_eq!(w.last()["filed"][0]["by"], by);
 }
 
+// Catches a mend of a slow tail that swings by more than it lost called no help, and taken out, while the swing still holds the mend's own fall;
+// one that is never settled; and a reading that is not settled counted among those that stop the runs.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn a_figure_that_varies_too_much_is_read_again_until_it_is_settled() {
+    // what is read at last, and what is said of it
+    for (figure, said) in [
+        ("NUMBER 0 VARIES 0", "; it helped\n"),
+        ("NUMBER 5 VARIES 6", "; it did not help\n"),
+    ] {
+        let w = landed_task("review-unsettled", DAY_ONE, "NUMBER 0 VARIES 6");
+        // the last run before the 17 days are over, which a slow tail's 14 stretches of three days take to come after the landing
+        for now in [LATER, "2027-01-18T11:00:00Z"] {
+            w.prints(&format!("tasks {now}"), "TEXT=a-page");
+            w.begin(now);
+            assert!(w.page().contains("; not settled, as it varies too much"));
+            w.answer("T1: FINE no\nT2: FINE no", 5, false);
+            assert_eq!(w.last()["closed"], true);
+        }
+        let rows = crate::run::rows(&w.dir.path().join("git"));
+        let set = w
+            .with(|p| crate::run::settings::Settings::read(&p.tree))
+            .unwrap();
+        assert!(!landed::stopped(&set, &rows));
+        w.prints("step-times STEP=a", figure);
+        w.begin("2027-01-18T12:00:00Z");
+        assert!(w.page().contains(said));
+    }
+}
+
+// Catches a whole mend said to fall short, its promise opening with a word or naming no number.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn a_promise_is_read_by_the_number_in_it() {
+    for (should, said) in [
+        ("about 2 s", "; it helped\n"),
+        ("about 1 s for a day", "less than was promised"),
+        ("some tenths", "; it helped\n"),
+    ] {
+        let w = landed_task("review-promise", DAY_ONE, "NUMBER 2 VARIES 0.3");
+        let rows = w.read("git/karo-lane/process-review.jsonl");
+        let promised = rows.replace("\"should\":\"0.3 s\"", &format!("\"should\":\"{should}\""));
+        assert_ne!(rows, promised);
+        w.write("git/karo-lane/process-review.jsonl", &promised);
+        w.begin(LATER);
+        assert!(w.page().contains(said));
+    }
+}
+
 // Catches the form or the words of it read wrongly.
 // Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
 #[test]

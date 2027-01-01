@@ -12,6 +12,8 @@
   "judged": 10,
   "look-after-hours": 48,
   "look-tail-after-hours": 96,
+  "varies-too-much": 0.5,
+  "settled-after-hours": 408,
   "steps": "step-times TEXT=1",
   "sizes": "docs/process/question-lists/expected-times.md",
   "estimates": ".settings/step-estimates.json",

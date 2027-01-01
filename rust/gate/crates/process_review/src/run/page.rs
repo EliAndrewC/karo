@@ -137,10 +137,14 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
             && l["after"].as_f64()
                 > l["should"]
                     .as_str()
-                    .and_then(|s| s.split_whitespace().next()?.parse().ok());
+                    .and_then(|s| s.split_whitespace().find_map(|w| w.parse().ok()))
+                    .or(l["after"].as_f64());
         let said = match (helped, short) {
             (true, true) => "it helped, by less than was promised",
             (true, false) => "it helped",
+            _ if l["helped"].is_null() => {
+                "not settled, as it varies too much to tell yet: it is read again at the next run"
+            }
             _ => "it did not help",
         };
         let _ = writeln!(out, "- {} for `{}`: {} s before, {} s now, {} s from day to day, promised {}; {cost:.2} points of the week; {said}", l["task"].as_str().unwrap_or_default(), l["step"].as_str().unwrap_or_default(), l["before"], l["after"], l["varies"], l["should"].as_str().unwrap_or("nothing"));

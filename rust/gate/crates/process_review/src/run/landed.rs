@@ -1,6 +1,8 @@
 // WHETHER A TASK THAT A RUN FILED HELPED: once it has stood on `develop` for `look-after-hours` (`look-tail-after-hours` where its slow runs were the matter), its step's figure is read again by the command it was
 // filed with. One whose figure fell by no more than it varies from day to day did not help, and goes to the cause reader, whose `OUT`
-// files its removal.
+// files its removal. Where the figure varies by more than `varies-too-much` of what it was, hardly any mend could be told from that, and the
+// reading after the landing still holds the mend's own fall: such a one is not settled (`helped` is null) and is read again at each run, until
+// `settled-after-hours`, when every day that the reading is taken over comes after the landing.
 // PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
 
 use karo_records::features::lookup::{home, Kind};
@@ -22,7 +24,7 @@ pub fn judged(
             .filter_map(move |r| r[field].as_array())
             .flatten()
     };
-    let known = |mark: &Value| list("landed").any(|l| l["mark"] == *mark);
+    let known = |mark: &Value| list("landed").any(|l| l["mark"] == *mark && !l["helped"].is_null());
     let now = karo_os::iso::parse(now).unwrap_or_default();
     let (mut out, mut untold) = (Vec::new(), Vec::new());
     for f in list("filed")
@@ -50,7 +52,12 @@ pub fn judged(
             continue;
         };
         let was = f["figure"].as_f64().unwrap_or_default();
-        out.push(json!({"task": task, "mark": f["mark"], "step": f["step"], "tail": f["tail"], "before": was, "after": is, "varies": varies, "should": f["should"], "helped": was - is > varies, "tokens": spent(place, &task)}));
+        let helped = was - is > varies;
+        let unsettled = !helped
+            && varies > was * set.number("varies-too-much")
+            && now - at < set.number("settled-after-hours") * 3600.0;
+        let helped = (!unsettled).then_some(helped);
+        out.push(json!({"task": task, "mark": f["mark"], "step": f["step"], "tail": f["tail"], "before": was, "after": is, "varies": varies, "should": f["should"], "helped": helped, "tokens": spent(place, &task)}));
     }
     (out, untold)
 }
@@ -116,6 +123,7 @@ pub fn stopped(set: &Settings, all: &[Value]) -> bool {
         .iter()
         .filter_map(|r| r["landed"].as_array())
         .flatten()
+        .filter(|l| !l["helped"].is_null())
         .collect();
     let last = landed.iter().rev().take(n);
     n > 0 && landed.len() >= n && last.filter(|l| l["helped"] == false).count() * 2 > n

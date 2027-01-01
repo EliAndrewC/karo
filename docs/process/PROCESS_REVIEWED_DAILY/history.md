@@ -105,3 +105,16 @@
 - **Taken**: a removal withdrawn because its rule is gone still reads as taken out: the change is gone, by another's hand.
 - **Rejected**: an outcome of its own for a withdrawn mend: every other caller treats the two alike, and the report's four words would be five.
 - **Reopens**: `look.py` in `measurements/2026-12-31/f537-t20-removals/` counts a change called taken out whose removal was withdrawn.
+
+## A figure that varies too much is read again until it can be told (2026-12-31, F537.T21, `run_after_a_days_tasks`)
+
+- **Weighed**: a further attempt after F537.T15, not enough because a case was left: its results name 4 of 20 tails that vary by more than they lose, so that a fall to 0 s is called no help. **The cause**: how far
+  a figure varies is read after the landing, over 14 stretches that still hold the days before it, the mend's own fall among them.
+- **Taken**: where a figure did not fall by more than it varies, and varies by more than half of what it was (`varies-too-much`, a GUESS), the page says `not settled`, and the next run reads it again. It counts neither as a help nor as none.
+- **Taken**: 408 hours after the landing (`settled-after-hours`) it is judged whatever it varies by. A tail's 14 stretches of three days reach back 16 days, so by then none of them comes from before. A tail that still
+  swings so has its slow runs still, and did not get better. A longer `tail.days` in `.settings/step-times.json` needs more.
+- **Rejected**: to wait only where it varies by more than the whole loss: a fall from 3,521 to 200 s with 3,400 from day to day would still be called no help.
+- **Rejected**: to wait 17 days with every task: one on a steady figure that did not help would stand two weeks longer.
+- **Rejected**: to keep how far it varied when it was filed, and judge by that: for those 4 it was more than the loss then too.
+- **Measurements**: `measurements/2026-12-31/f537-t21-tail-varies/results.md`.
+- **Reopens**: a task called no help after 17 days whose slow runs are found to be gone, or one still `not settled` after that.
