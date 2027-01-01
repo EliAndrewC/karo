@@ -15,8 +15,17 @@ source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PASS=0; FAIL=0
 T=$(mktemp -d); T=$(cd "$T" && pwd -P)
-# the watchdog and the sweep that two of the guards start are detached; both work in $T alone, and the watchdog ends after one pass
-cleanup() { local p; p=$(cat "$T/stall/pid" 2>/dev/null); [ -n "$p" ] && kill "$p" 2>/dev/null; rm -rf "$T"; }
+# the watchdog and the sweeps that two of the guards start are detached, and the watchdog's pass is a process of its own, which outlived a kill of
+# the watchdog alone and wrote `stall/leaked` again once $T was gone (r819): so every process of this world, known by its HOME, is ended, and
+# has gone, before $T is removed. The reader's own HOME is another, or it would find itself.
+cleanup() {
+  local n p
+  for ((n = 0; n < 300; n++)); do
+    p=$(env HOME=/ grep -lzxF "HOME=$T/home" /proc/[0-9]*/environ 2>/dev/null); [ -n "$p" ] || break
+    p=${p//\/proc\//}; kill ${p//\/environ/} 2>/dev/null; sleep 0.1
+  done
+  rm -rf "$T"
+}
 trap cleanup EXIT
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 source "$HERE/makefile.sh"  # names_in_tests
