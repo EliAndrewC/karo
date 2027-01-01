@@ -26,3 +26,7 @@ The GM's words this feature comes from.
 - The session let the 13 pieces go after the first trial, on its own reading, with the causes known and not mended. No checklist stopped it: that is a
   fault of the procedure for overhauls, and one of the things this feature is to mend.
 - The checklists under test: `docs/process/question-lists/overhaul.md`, `speed-ups.md`, `slow-run.md`, `expected-times.md`.
+
+## The GM, 2027-01-01, about 9:55 AM ET (verbatim): what is to be closed on their return
+
+> I would hope that by the time I get back, we would have closed out 535, 536, 537, and 538.

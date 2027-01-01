@@ -47,3 +47,7 @@ And as for sampling your messages to me, we've already been doing that in a diff
 - A figure past its line files a task that mends the change or takes it out; nothing is rolled back by itself. Nobody asks what the misses have in common.
 - `make trials` keeps the same of a setting's change, `make question-misses` of the GM's own corrections.
 - Whether a task compiles too often for the lines it changes belongs to the checklist for tasks. Warm builders are struck, by his words above.
+
+## The GM, 2027-01-01, about 9:55 AM ET (verbatim): what is to be closed on their return
+
+> I would hope that by the time I get back, we would have closed out 535, 536, 537, and 538.

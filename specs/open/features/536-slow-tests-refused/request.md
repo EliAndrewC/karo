@@ -33,3 +33,7 @@ reports; it refuses nothing. Feature 491 made the tests fast once.
 Near it: S1638 (a slow new test is named, not refused), S3073 (lane_tier's slow tests), S972 (the slow tests moved to a later stage, which the rule forbids). The machine is often loaded, and a test
 timed beside others can read several times too long (parallel to serial 8.0 times at the 90th percentile at loads of 50 to 100, F491), so what is refused must be timed fairly.
 A step added to every builder is weighed first (BUILDER_STEP_WEIGHED).
+
+## The GM, 2027-01-01, about 9:55 AM ET (verbatim): what is to be closed on their return
+
+> I would hope that by the time I get back, we would have closed out 535, 536, 537, and 538.
