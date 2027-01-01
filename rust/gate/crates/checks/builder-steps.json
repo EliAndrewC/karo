@@ -216,7 +216,13 @@
       },
       "should": 0.5,
       "should_sum": "a start of the gate 0.05, some 500 shell files read 0.2, a start of make 0.15, the roster read and the suites' names compared 0.1 (GUESS)",
-      "takes": 0.8
+      "takes": 0.8,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2027-01-01T070243Z",
+        "on": "2027-01-01",
+        "key": "a0ee619087a53c70"
+      }
     },
     {
       "step": "builder-checks: check process-idents",
