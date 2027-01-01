@@ -1309,6 +1309,10 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
+      "name": "tests/hooks/test-karo-gate.6.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
       "name": "S1921"
     },
     {
