@@ -86,6 +86,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/early.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/empty.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.empty_place_logged`"
     },
@@ -1036,6 +1040,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1916"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2744"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S2942"
     },
     {
@@ -1101,6 +1113,14 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3579"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "532 T23"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "535 T04"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
@@ -2773,6 +2793,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S2725"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S2744"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",

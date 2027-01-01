@@ -170,3 +170,53 @@ fn an_open_end_with_no_wait_read_is_not_held() {
     assert!(of("1 T1", Some(&waits)).is_some());
     assert!(of("1 T1 (repair r9)", Some(&waits)).is_none());
 }
+
+// A builder the context cap stopped is not held, whatever time it wrote. Would catch 532 T23 and 535 T04, each held four hours as
+// stopped too early.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_stop_at_the_context_cap_is_not_held() {
+    for s in [
+        "stopped before building was finished, at the context cap (301k tokens)",
+        "stopped before building was finished, NOT met: the builder reached its context cap",
+        "S2868: NOT met: 5 judged; stopped at the context cap, nothing handed in, not before 2026-12-30T03:30Z",
+    ] {
+        assert_eq!(of("532 T23", Some(&state(s))), None, "{s}");
+    }
+    let waits = state("stopped before building was finished, at the context cap, until S128 lands");
+    assert_eq!(
+        of("532 T23", Some(&waits)).unwrap()["after"],
+        "standalone S128"
+    );
+}
+
+// One cut short is owed another builder: at the cap, or with a handoff and work outside `specs/` and nothing awaited. One that
+// wrote its spec line alone, or names a landing, a time or the GM's word, is not.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_builder_cut_short_is_told_from_one_that_stopped_too_early() {
+    let (_t, common) = crate::dispatch::stand::repo("s2744-cut");
+    let tree = common.parent().unwrap();
+    let env = |_: &str| None;
+    let at = restart::At {
+        common: &common,
+        env: &env,
+        now: "2027-01-01T00:00:00Z",
+    };
+    let d = json!({"task": "532 T23", FIELD: tree, "utc": "2020-01-01T00:00:00Z"});
+    let cut = |s: &str| cut_short(at, &d, Some(&state(s)));
+    let capped = "stopped before building was finished, at the context cap";
+    assert!(cut(capped) && !cut("NOT met: at the context cap"));
+    assert!(!cut(&format!("{capped}, until S128 lands")));
+    assert!(!cut(&format!("{capped}; it needs the GM's word")));
+    assert!(!cut_short(at, &d, None));
+    let plain = "stopped before building was finished";
+    std::fs::create_dir_all(common.join("karo-handoffs")).unwrap();
+    std::fs::write(common.join("karo-handoffs/532-T23-notes.md"), "notes").unwrap();
+    std::fs::create_dir_all(tree.join("specs")).unwrap();
+    std::fs::write(tree.join("specs/T23.md"), "rule-confirmed").unwrap();
+    assert!(!cut(plain));
+    std::fs::write(tree.join("early.rs"), "work").unwrap();
+    assert!(cut(plain));
+    assert!(!cut(&format!("{plain}, not before 2027-01-02T00:00Z")));
+}

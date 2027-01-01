@@ -90,9 +90,9 @@ A LANDING YOUR WORK WAITS ON that `develop` does not hold is never waited out or
 <!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->
 - With no green run (stopped before building, already built), the report is `STATE:`, `NOT BUILT:`, `FOR THE SESSION:` lines, the
-  final message `STATE:`, `FOR THE SESSION:`, `REPORT: <path>`. Work that can only wait (`NOT met: <what is open>`), or a stop not
-  for `already built`, ends STATE with `, not before <YYYY-MM-DDTHH:MMZ>` or `, until S128 lands`, else it is held four hours or
-  briefed again at once; leave `<git common dir>/karo-handoffs/<feature>-<task>-notes.md`.
+  final message `STATE:`, `FOR THE SESSION:`, `REPORT: <path>`. Only work that truly waits ends STATE with `, until S128 lands` or
+  `, not before <YYYY-MM-DDTHH:MMZ>`, a time at which something named happens. A stop at the context cap says `at the context
+  cap`, needs no time and is briefed again at once; leave `<git common dir>/karo-handoffs/<feature>-<task>-notes.md`.
 - A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
   its one dispatch is a defined check (the plan review).
 - Plan sections are read by `make plan-section T=<task[,task]>` alone; a unit of one by `STEP=<n>` or `HEADING="<its opening text>"`.

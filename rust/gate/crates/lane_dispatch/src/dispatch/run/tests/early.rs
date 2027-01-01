@@ -48,3 +48,26 @@ fn a_builder_that_stopped_too_early_leaves_its_task_held_off() {
     assert_eq!(held.len(), 1);
     assert_eq!(held[0].why, "its run-list builder stopped before building (too early, not before 2999-01-01T00:00Z): held off not before 2999-01-01T00:00:00Z");
 }
+
+// 532 T23's STATE line: its task gets no hold, and its end owes another builder though its report asks nothing. Would catch it held
+// off four hours as stopped too early.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_builder_stopped_at_its_context_cap_is_not_held_off() {
+    let (t, common) = repo("s2744-ended");
+    let proc = t.path().join("proc");
+    let report = common.join("karo-reports/532-T23.md");
+    std::fs::create_dir_all(common.join("karo-reports")).unwrap();
+    std::fs::write(&report, "STATE: stopped before building was finished, at the context cap (301k tokens)\nFOR THE SESSION: nothing owed\n").unwrap();
+    let mv = json!({"move": DISPATCHED, "task": "532 T23", "run": "u", "pid": 4242, "agent_log": "/a/23.log", FIELD: "/pool/b5", "marker": "run-532-T23", "report": report.to_string_lossy()});
+    log::append(&common, "2026-12-29T01:00:00Z", moves::MOVE, &mv).unwrap();
+    let env = crate::dispatch::tests::no_env;
+    let made = ended(&common, &env, "2026-12-29T01:42:00Z", &proc);
+    let lines = log::read(&common).to_vec();
+    assert!(!lines.iter().any(|l| l["move"] == EARLY));
+    assert!(lines
+        .iter()
+        .any(|l| l["move"] == ENDED && l["owes"] == true));
+    let said = made[0]["line"].as_str().unwrap();
+    assert!(said.contains("nothing awaited"), "{said}");
+}

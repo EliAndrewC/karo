@@ -91,3 +91,14 @@
 - **Taken**: `pool_hold.rs` refuses a blank `CATEGORY=` by its origin, before any lift, hold or listing.
 - **Rejected**: a refusal beside `CLEAR=1` alone: a hold or listing with a blank category is a mistake too.
 - **Reopens**: a hold lifted by a command whose words naming what to lift came out blank.
+
+## A builder cut short is not one that stopped too early (2027-01-01, S2744, `too_early_held_off`)
+
+- **Weighed**: a further attempt after S1916, not enough because of a left case: it briefs a capped builder again, but the hold is read
+  first and `resume` is never asked. **The cause**: the hold was read from the words `stopped before building` alone, which a builder
+  the context cap stopped writes of work it had begun (532 T23, 2026-12-29; 535 T04, 2026-12-31, each held four hours).
+- **Taken**: `early::cut_short`: at the context cap, or with no time named, a handoff and work outside `specs/`; a landing or the GM's
+  word named still holds. Its end owes another builder though its report asks nothing. The builders' page asks a time of true waits only.
+- **Rejected**: a handoff alone: every stop before building leaves a notes file. Any change in the tree: every builder writes a line
+  in its task's file under `specs/` before its first edit.
+- **Reopens**: a builder cut short that is held off, or one that stopped too early briefed again at once.

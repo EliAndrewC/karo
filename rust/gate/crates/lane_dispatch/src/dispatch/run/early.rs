@@ -9,6 +9,10 @@
 // in the forms below. One that names nothing is briefed again at once, as any stop is. Its work stays in the tree it holds, where it is
 // briefed again once the hold ends (the queue crate's `handout::idle::stopped`).
 //
+// NEITHER IS A BUILDER CUT SHORT ([`cut_short`], S2744): one that stopped at its context cap did not stop too early, whatever STATE
+// says and whatever time it writes, and nor did one that left a handoff and unfinished work with no time or landing named. Each is
+// briefed again at once. A landing or a word of the GM's named holds it all the same.
+//
 // The move names the task and the reason, and what the STATE says will lift the hold, where it says so: `not before <utc>`
 // (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair, several of them listed (`after`), each landed once
 // `develop` holds it; a bare `T<n>` is of the task's own feature. It keeps how the
@@ -19,12 +23,21 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use karo_queue::builder_queue::policy::early::{reads, AND, BUILT, EARLY, READS};
+use karo_records::features::gm_word;
 
+use super::{handed_off, restart};
 use crate::dispatch::builder::FIELD;
 use crate::{log, moves};
 
 // The words of a STATE that say its builder stopped before building.
 const STOPPED: &str = "stopped before building";
+// The words of one that say its builder was stopped by its context cap, not by its own judgment.
+const CAPPED: [&str; 4] = [
+    "at the context cap",
+    "at its context cap",
+    "reached the context cap",
+    "reached its context cap",
+];
 // The words of one that say it stopped with something open.
 const NOT_MET: &str = "not met";
 
@@ -62,14 +75,61 @@ pub fn freed(common: &Path, now: &str, d: &Value) -> String {
     }
 }
 
+// The STATE of report `text`.
+fn state_of(text: &str) -> Option<&str> {
+    let mut lines = text.lines();
+    lines
+        .find_map(|l| l.trim().strip_prefix("STATE:"))
+        .map(str::trim)
+}
+
+// Whether the lowercased STATE `lower` says the context cap stopped its builder.
+fn capped(lower: &str) -> bool {
+    CAPPED.iter().any(|w| lower.contains(w))
+}
+
+// Whether the STATE of report `text`, of the builder of dispatch line `d`, says `stopped before building` of a builder that was cut
+// short: no landing and no word of the GM's is named, and either the context cap stopped it, or it names no time, left a handoff
+// and left work in its tree. Its end owes another builder, whatever its FOR THE SESSION field says.
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
+#[must_use]
+pub(super) fn cut_short(at: restart::At<'_>, d: &Value, text: Option<&str>) -> bool {
+    let Some(state) = text.and_then(state_of) else {
+        return false;
+    };
+    let lower = state.to_ascii_lowercase();
+    let Some(from) = lower.find(STOPPED).map(|i| i + STOPPED.len()) else {
+        return false;
+    };
+    let name = d["task"].as_str().unwrap_or_default();
+    if lower.contains("already built")
+        || super::asks::says_handed_in(state, "handed in:")
+        || gm_word::said(state)
+        || !after(name, &state[from..]).is_empty()
+    {
+        return false;
+    }
+    capped(&lower)
+        || (until(&lower[from..]).is_none()
+            && handed_off::left(at, d).is_some()
+            && worked(Path::new(d[FIELD].as_str().unwrap_or_default())))
+}
+
+// Whether tree `tree` holds a change not committed outside `specs/`, where every builder writes a line before its first edit.
+fn worked(tree: &Path) -> bool {
+    let mut ask = std::process::Command::new("git");
+    ask.arg("-C").arg(tree);
+    ask.args(["status", "--porcelain", "--untracked-files=all", "--"]);
+    ask.args([".", ":(exclude)specs"]);
+    karo_gate_core::spawn::output(&mut ask)
+        .is_ok_and(|o| o.status.success() && !o.stdout.is_empty())
+}
+
 // The [`EARLY`] move report `text` makes of task `name`, none where its STATE does not say it stopped before building or built and
 // waits ([`waiting`]), or says it was already built or handed in.
 #[must_use]
 pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
-    let state = text?
-        .lines()
-        .find_map(|l| l.trim().strip_prefix("STATE:"))?
-        .trim();
+    let state = state_of(text?)?;
     // ASCII alone, so that a place found in it is the same place in `state`
     let lower = state.to_ascii_lowercase();
     // one that handed in may tell of such a stop as its own work (S163)
@@ -81,7 +141,8 @@ pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
     let from = stopped.or_else(|| waiting(name, &lower))?;
     let until = until(&lower[from..]);
     let after = after(name, &state[from..]);
-    if built && until.is_none() && after.is_empty() {
+    let waits = !after.is_empty() || gm_word::said(state);
+    if (built && until.is_none() && after.is_empty()) || (capped(&lower) && !waits) {
         return None;
     }
     let why: String = state[from..]

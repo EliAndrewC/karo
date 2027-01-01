@@ -241,6 +241,9 @@ fn ended_until(
     made
 }
 
+// What an end owes whose builder was cut short ([`early::cut_short`]) and asked the session nothing.
+const CUT_SHORT: &str = "it was stopped with its work unfinished and nothing awaited";
+
 // A run-list builder's end as its report is read, before its task is briefed again.
 struct End<'a> {
     d: &'a Value,
@@ -301,8 +304,12 @@ impl<'a> End<'a> {
             let read = (text.as_deref(), empty.is_some());
             (owed, turned) = steps::taken(common, env, now, d, read);
         }
-        // held off, not briefed again at once; one now a Rust builder's is offered at once
-        let early = !turned && early::held(common, name, text.as_deref());
+        // held off, not briefed again at once; one now a Rust builder's is offered at once, and one cut short is owed another
+        let cut = !turned && early::cut_short(at, d, text.as_deref());
+        if cut && owed.is_none() {
+            owed = Some(CUT_SHORT.to_owned());
+        }
+        let early = !turned && !cut && early::held(common, name, text.as_deref());
         // one held off that asks nothing is left to its hold: its end wakes no one
         owed = owed.filter(|_| !(early && text.as_deref().is_some_and(asks::nothing_asked)));
         // the tree is asked, not the report: one with nothing changed goes back though its end still asks the session something (S3194)
