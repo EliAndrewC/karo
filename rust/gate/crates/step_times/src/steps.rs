@@ -99,10 +99,11 @@ fn reply(said: Result<String, (String, i32)>) -> Reply {
 // # Errors
 // The settings could not be read, or the days not be written.
 pub fn gathered(place: &Place<'_>, now: f64, again: Option<i64>) -> Result<Steps, String> {
-    let set = Settings::read(&place.tree)?;
+    let (set, instead) = Settings::read_or_of(&place.tree, page::branch(), place.git)?;
     let today = day::number(now);
     let (all, mut left) = kept(place, &set, today, again)?;
     let (mut estimates, faults) = settings::estimates(&place.tree, &set);
+    left.extend(instead);
     left.extend(faults);
     let mut rows: BTreeMap<String, Vec<Row>> = BTreeMap::new();
     for r in all {

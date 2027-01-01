@@ -74,3 +74,13 @@
 - **Rejected**: every step with a `name` told apart: a hook suite or a tool's build is one kind of work on another object, and one estimate fits it.
 - **Measurements**: `measurements/2026-12-31/f537-t16-static-checks/results.md`.
 - **Reopens**: a check's name takes a changing value that is no option's, so that steps of one run each pile up; or another step is called unclear for holding different work.
+
+## Settings that develop's program cannot read give way to develop's own (2026-12-31, F537.T17, `run_after_a_days_tasks`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the lane's runner works in the coordinator's tree, at staging, with develop's build of the program. A change that takes a field out of `.settings/step-times.json` changes the
+  file there hours before the program, and a program that lacks a field it needs reads nothing. Seen at 22:09Z that day by hand, after 4866bf879c; no run of the runner's own is known to have met it.
+- **Taken**: where the tree's file cannot be read, `make step-times` reads the one on develop, which is of the same commit as the program or close to it, and a `LEFT` line says so.
+- **Rejected**: a default for a missing field: each field taken out would need one in the program that stands on develop already, and a limit nobody wrote would raise flags.
+- **Rejected**: a run put off until its steps can be read: a day's flags would wait for a promotion, which nothing in them needs.
+- **Rejected**: develop's file always: a builder who changes a limit would not see what it does.
+- **Reopens**: a daily run says `skipped: the steps' own times:` with a field or a form of `.settings/step-times.json` as the reason.

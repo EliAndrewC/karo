@@ -50,6 +50,10 @@
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t17-settings-ahead/look.sh",
+      "citation": "# PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t23-sentences-lost/look.sh",
       "citation": "# PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind"
     },
@@ -148,6 +152,10 @@
     {
       "file": "rust/gate/crates/step_times/src/steps/read.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/settings.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {
       "file": "rust/gate/crates/step_times/src/steps/settings.rs",
@@ -335,6 +343,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T17"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T23"
     },
     {
@@ -484,6 +496,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T16"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T17"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -2737,6 +2753,10 @@
     },
     {
       "file": "rust/gate/crates/step_times/src/steps/settings.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/settings.rs",
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     },
     {
@@ -2758,6 +2778,10 @@
     {
       "file": "rust/gate/crates/step_times/src/steps/tests/forms_tests.rs",
       "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests/forms_tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {
       "file": "rust/gate/crates/step_times/src/steps/tests/forms_tests.rs",

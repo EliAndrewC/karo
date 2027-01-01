@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use super::super::day::{begins, name};
-use super::{no_git, stamp, World, DAY};
+use super::{limits, no_git, stamp, World, DAY, FILE};
 
 // The flags that `text` lists.
 fn flags(text: &str) -> Vec<Value> {
@@ -246,4 +246,35 @@ fn what_cannot_be_read_or_kept_is_said() {
     std::fs::remove_dir_all(w.at("git")).unwrap();
     w.put("git", "a file");
     assert!(w.asked(&[], &no_git).stderr.starts_with("step-times: "));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+// Would catch a daily run with no flags while the tree's settings lack a field that develop's program needs, develop's settings read where the tree's
+// own do, and a file that neither can give passed over.
+#[test]
+fn settings_ahead_of_the_program_give_way_to_develops() {
+    let w = World::unsampled("steps-ahead");
+    let develops = |words: &[&str]| match words {
+        ["show", "develop:.settings/step-times.json"] => Ok(limits().to_string()),
+        _ => no_git(words),
+    };
+    let instead = "the settings on develop were read instead";
+    let own = w.asked(&["TEXT=1"], &develops);
+    assert_eq!(own.code, 0);
+    assert!(!own.stdout.contains(instead));
+    let mut ahead = limits();
+    ahead["tail"].as_object_mut().unwrap().remove("runs");
+    w.put(&format!("tree/{FILE}"), &ahead.to_string());
+    let said = w.asked(&["TEXT=1"], &develops);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert!(said.stdout.contains("missing field `runs`"));
+    assert!(said.stdout.contains(instead));
+    // all else as with the tree's own
+    let rest = said.stdout.lines().filter(|l| !l.contains(instead));
+    assert!(rest.eq(own.stdout.lines()));
+    for git in [&no_git as &dyn Fn(&[&str]) -> _, &|_| Ok("{}".to_owned())] {
+        let none = w.asked(&["TEXT=1"], git);
+        assert_eq!(none.code, 1);
+        assert!(none.stderr.contains("missing field `runs`"));
+    }
 }

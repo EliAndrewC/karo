@@ -143,7 +143,36 @@ impl Settings {
     pub fn read(tree: &Path) -> Result<Self, String> {
         let at = karo_text::settings_dir::at(tree, FILE);
         let text = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
-        serde_json::from_str(&text).map_err(|e| format!("{FILE}: {e}"))
+        Self::of(&text)
+    }
+
+    fn of(text: &str) -> Result<Self, String> {
+        serde_json::from_str(text).map_err(|e| format!("{FILE}: {e}"))
+    }
+
+    // The tree's settings; where this program cannot read them, those on `branch`, and the words that say so. The lane's runner has the build of that
+    // branch and stands in a tree ahead of it, so a field that a change took out is missing there until the change is on `branch` too.
+    // PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
+    //
+    // # Errors
+    // Neither could be read: why the tree's could not.
+    pub fn read_or_of(
+        tree: &Path,
+        branch: &str,
+        git: &dyn Fn(&[&str]) -> Result<String, String>,
+    ) -> Result<(Self, Option<String>), String> {
+        let why = match Self::read(tree) {
+            Ok(set) => return Ok((set, None)),
+            Err(why) => why,
+        };
+        let theirs = git(&["show", &format!("{branch}:{FILE}")]).and_then(|t| Self::of(&t));
+        match theirs {
+            Ok(set) => Ok((
+                set,
+                Some(format!("{why}: the settings on {branch} were read instead")),
+            )),
+            Err(_) => Err(why),
+        }
     }
 }
 

@@ -110,7 +110,7 @@ fn landed(place: &Place<'_>, step: &str, since: i64) -> Value {
     json!({"in_all": said.lines().count(), "naming_it": names})
 }
 
-fn branch() -> &'static str {
+pub(super) fn branch() -> &'static str {
     karo_project::text("{branches.develop}")
 }
 
