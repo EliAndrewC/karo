@@ -56,6 +56,9 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   start. Each is taken (`ADD=`) or left with a reason (`LEAVE=`), and what is neither stays in the listing, by name. One filed later is named to the
   session once.
   Below the soft cap the session and its helpers add a follow-up or a fix of this kind without asking the GM; above it he names each task.
+- `wishes_outside_said`: while `make designate` stands, each open task that came of the GM's words and has stood two days (a GUESS), neither designated,
+  held nor in a tree, is named to the session once, with their words where it quotes them, to be taken, held with why it waits, or withdrawn; under a pause, once that
+  ends. `make designate` lists them, and the daily review's page gives their count.
 - `out_of_work_checked`: when no builder is at work, nothing queued can start and promotion is empty, the session itself is woken once, and again
   only after a builder has worked since; and once when some places stand empty with nothing to start, again only after the work ran out whole and all were filled. The line names
   `docs/process/question-lists/out-of-work.md`: each goal the GM set, kept in their words by `make goals`, is held against what was done, and

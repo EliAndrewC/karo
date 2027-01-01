@@ -79,6 +79,7 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   choice a name is.
 - **`designated_for_a_goal`, `designated_short_said`: named from titles, a set missed ten tasks that served its goal, and empty places went
   unsaid** (2026-12-28). A task too many is left out with a word; one missed is never seen. Said once a set: a wake costs the usage being saved.
+- **`wishes_outside_said`: nothing looked at what no designation held** (`history.md`).
 - **`out_of_work_checked`: an empty queue does not show that the work is done** (`history.md`, 2026-12-31), and the session, not its helper, judges that.
 - **`run_list`: a chosen set is worked in the GM's order without pausing the pool and briefing each task by hand.** A listed
   task is named whatever the ranking puts first. An owed lane repair goes first, its task listed or not: it is the lane's own work, never the

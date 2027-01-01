@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 
 use karo_gate_core::Reply;
 use karo_lane_facts::machine_load::processor;
+use karo_queue::builder_queue::policy::wishes;
 use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
@@ -238,7 +239,7 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
     let carried = carried::taken(&before);
     let at = |t: &str| karo_os::iso::parse(t).unwrap_or_default();
     let processor = processor::told(&place.common, (at(from), at(now)));
-    json!({"run": now, "n": 0, "since": from, "processor": processor, "reports": read, "items": items, "missing": missing, "total": total, "landed": landed, "skipped": skipped, "carried": carried, "limit": set.number("tokens"), "seconds": began.elapsed().as_secs()})
+    json!({"run": now, "n": 0, "since": from, "processor": processor, "reports": read, "items": items, "missing": missing, "total": total, "landed": landed, "skipped": skipped, "carried": carried, "wishes": wishes::standing(&place.common, at(now)), "limit": set.number("tokens"), "seconds": began.elapsed().as_secs()})
 }
 
 // What one finding loses, on one scale for all: the largest share among the lines it is about. A question names many, and their sum is no loss of its

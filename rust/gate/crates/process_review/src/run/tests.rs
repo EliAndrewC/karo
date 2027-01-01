@@ -520,6 +520,21 @@ fn the_page_says_near_its_top_how_fast_the_processor_was_let_run() {
     }
 }
 
+// Would catch: the count of the GM's wishes that nobody designated left off the page, or given where the whole queue is handed out.
+// Asserts POOL_TREES_KEPT_BUSY.wishes_outside_said.
+#[test]
+fn the_page_counts_the_wishes_nobody_designated() {
+    let w = World::new("review-wishes");
+    w.begin(NOW);
+    assert!(!w.page().contains("Wishes of the GM's"));
+    let set = super::Settings::read(w.dir.path()).unwrap();
+    let mut row = w.last();
+    row["wishes"] = json!(["standalone S1", "standalone S2"]);
+    let page = super::page::text(&set, &[row]);
+    let held_2 = page.contains("designated nor held: 2. standalone S1, standalone S2\n");
+    assert!(held_2, "{page}");
+}
+
 // Catches a question that names step lines weighed as losing nothing, its figures read as line numbers, and one that names no line put last.
 // Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
 #[test]

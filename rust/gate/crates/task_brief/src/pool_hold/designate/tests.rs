@@ -1,7 +1,7 @@
 // `make designate`: the set named, changed, listed and ended; the GM's words lifting a hold, a pause left standing, and a run list never
 // beside it.
 
-use karo_gate_core::ci::fixtures::{put, task_files};
+use karo_gate_core::ci::fixtures::{git, put, task_files};
 use karo_lane::pool_hold::{self, designated};
 use karo_os::tempdir::TempDir;
 
@@ -366,4 +366,24 @@ fn a_task_under_way_finishes_until_it_is_dropped_by_name() {
     let gone = ask(&root, &drop("9001 T05"));
     assert!(!gone.contains("T05 (under way"), "{gone}");
     assert!(designated::read(&common).unwrap().finishing.is_empty());
+}
+
+// Would catch: a listing that leaves out the wishes of the GM's that stand outside it.
+// Asserts POOL_TREES_KEPT_BUSY.wishes_outside_said.
+#[test]
+fn a_listing_names_the_wishes_outside_it() {
+    let (_dir, root) = world("designate-wishes");
+    let text = "---\nid: S1\ntitle: t\ntype: Lane\npurpose: to see it\n---\n\ntext\n";
+    put(&root, "specs/open/standalone-tasks/S1.md", text);
+    assert!(
+        ask(&root, &work("9001 T01")).contains("designate: 0 task(s) that came of the GM's words")
+    );
+    // days old by its commit, in 2020
+    karo_held_git::dated(Some(1_577_836_800), || {
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "x"]);
+        git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    });
+    let listed = ask(&root, &work("9001 T01"));
+    assert!(listed.contains("neither started, designated nor held, so nobody will start them: standalone S1 (not their words: to see it)"), "{listed}");
 }

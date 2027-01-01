@@ -116,3 +116,17 @@
 - **Rejected**: a place kept empty for the ranked task: only the paths are wanted, and any other task may take the place.
 - **Measurements**: `measurements/2027-01-01/s3617-clear-way/results.md`.
 - **Reopens**: builders' places empty for this rule in more than a tenth of the lane log's lines on empty places, or a ranked task behind a later start.
+
+## A wish of the GM's left outside the designated work is said once (2027-01-01, S3480, `wishes_outside_said`)
+
+- **Weighed**: a further attempt after S2287 (`BUILDER_SCHEDULING_POLICY.priority_asked`), not enough because a case was left: it puts what the GM called out first among the
+  tasks handed out, and a designation hands out none outside it. After 531 T02 (`COORDINATOR_KEPT_AWAKE`), which stopped the wakes over work outside the set, and the word of a
+  wish forgotten there with them: this says each once ever, after two days, several in a line. After S2455 (`GM_ESCALATIONS_FILTERED`), a count, which puts no task before the session. `designated_for_a_goal` names a later task that serves the designation's goal, and no other. **The cause**: S2510,
+  filed 2026-12-28, and S1222, filed 2026-12-23, were in no designation, and no reader looked at what stood outside one.
+- **Taken**: a task came of the GM's words where its file has a `purpose`, which a filing of theirs is asked for, or where its text quotes them, names a day they spoke or says what they asked, or where a note of theirs waits on it; never one that a program of ours filed (`watch`). The two cases had
+  no `purpose`, and the reader of fresh priorities (`called_out.rs`) finds neither.
+  Read over `staging` on 2027-01-01: 51 such tasks stood, 2 of them no wish (S1050, S985); the 31 others that name the GM or a note of theirs (`RN-<n>`) were read, and ask nothing in their name. Only the GM's own words stand in quotation marks; a purpose or title is marked `not their words`.
+- **Taken**: the answer is a designation, a hold, which names its reason and its end, or a withdrawal: no new place for a reason.
+- **Rejected**: said again until answered: each wake costs the session a turn, and the listing and the review's count stay.
+- **Rejected**: the same under a run list: each filing is held until its end, so nothing stands unheld there.
+- **Reopens**: the GM asking a second time for a task that stood outside the designated work, or over half of those named being no wish.

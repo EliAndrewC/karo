@@ -755,7 +755,7 @@ fn handed(
     let lights = karo_lane::tiers::lights(common);
     let left = (filled.why.as_str(), filled.open);
     // what no start waits for, each given whether the sweep wrote a line so far
-    let notices: [&dyn Fn(bool) -> Vec<Value>; 7] = [
+    let notices: [&dyn Fn(bool) -> Vec<Value>; 8] = [
         &|_| never::said(common, now),
         // a listed or designated task the brief refuses as built, passed over by the walk, is said once
         &|moved| built::said(common, now, moved),
@@ -764,6 +764,7 @@ fn handed(
         // what is left to start is read once the free trees are filled
         &|_| dry::said(common, now, lights, keyed),
         &|moved| short::said(common, now, (lights, keyed), moved),
+        &|_| wishes::said(common, now, keyed),
         // a listed or designated task the ranking sets aside for its size, which no brief of the runner's reaches
         &|moved| sized::said(common, now, moved),
         // and the places still empty, with why the sweep began no more
@@ -865,6 +866,8 @@ pub mod dry;
 mod never;
 // the designated work running short, and a later task that serves its goal
 pub mod short;
+// the GM's wishes that nobody designated, each said once
+pub mod wishes;
 // out of work, said to the session once with the check of the goals it owes
 pub mod spent;
 // a builder that stopped before building, its task held off

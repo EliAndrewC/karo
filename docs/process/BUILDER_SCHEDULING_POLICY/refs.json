@@ -373,6 +373,7 @@
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history/02.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history/03.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history/05.md",
@@ -5587,6 +5588,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",

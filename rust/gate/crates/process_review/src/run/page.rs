@@ -189,6 +189,12 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
     for s in words(&first["skipped"]) {
         let _ = writeln!(out, "- skipped: {s}");
     }
+    // the count of the GM's wishes that nobody designated; none where the whole queue is handed out
+    // PROCESS: POOL_TREES_KEPT_BUSY.wishes_outside_said
+    if first["wishes"].is_array() {
+        let all = words(&first["wishes"]);
+        let _ = writeln!(out, "\nWishes of the GM's open for two days or more, neither started, designated nor held: {}. {}", all.len(), all.join(", "));
+    }
     reports_told(first, &mut out);
     if list(&first["carried"]).next().is_some() {
         out += "\n## Carried from the run before\n\n";

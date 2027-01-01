@@ -1039,6 +1039,7 @@ dependencies = [
  "karo_lane_facts",
  "karo_os",
  "karo_project",
+ "karo_queue",
  "karo_records",
  "karo_text",
  "serde_json",

@@ -126,6 +126,7 @@ pub mod queued;
 pub mod run;
 pub mod sweep;
 pub mod unpromoted;
+pub mod wishes;
 // the class tags' reading, the lane crate's
 pub use karo_lane::class_tags::{
     blocking, bugfix, detection, labels, measurement, BLOCKING_TAG, BUGFIX_TAG, DETECTION_TAG,

@@ -22,6 +22,7 @@ use karo_queue::builder_queue::policy::designated::{cut_off, names, standing, Se
 use karo_queue::builder_queue::policy::goal;
 use karo_queue::builder_queue::policy::queued::holds;
 use karo_queue::builder_queue::policy::run::{feature, mark, Mark};
+use karo_queue::builder_queue::policy::wishes;
 use karo_queue::builder_queue::{memo, policy, readings};
 use serde_json::json;
 
@@ -481,6 +482,8 @@ fn members(p: &Pool, set: &Set, out: &mut String) {
     if !stood.is_empty() {
         let _ = writeln!(out, "designate: open [blocking] tasks and those a label puts next (make labels) outside it, which stood before: {} - make designate ADD= takes one in", stood.join(", "));
     }
+    let waiting = wishes::waiting(&p.clone, set, karo_os::iso::now());
+    let _ = writeln!(out, "designate: {}", wishes::said(&waiting));
 }
 
 #[cfg(test)]

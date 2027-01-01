@@ -113,6 +113,22 @@ pub fn startable(mut all: Vec<Serving>, r: &Ranking) -> Vec<Serving> {
 #[must_use]
 pub fn found(clone: &Path, goal: &str) -> Vec<Serving> {
     let words = words(goal);
+    let mut out = open_tasks(clone);
+    // a task's own file says which of its words are the title and the description; a line in a list is read whole
+    out.retain(|(_, title, own)| {
+        hit(&words, title) || own.as_ref().is_some_and(|t| hit(&words, &lines(t)))
+    });
+    out.into_iter()
+        .map(|(name, title, _)| Serving {
+            name,
+            title,
+            waits: None,
+        })
+        .collect()
+}
+
+// Each open task of `clone`: its name, its title with the description, and its own file where it has one; read where the ranking reads them.
+pub(super) fn open_tasks(clone: &Path) -> Vec<(String, String, Option<task_file::TaskFile>)> {
     let mut out = Vec::new();
     let staged = karo_os::work_base::tiered(clone);
     let at = if staged {
@@ -147,18 +163,9 @@ pub fn found(clone: &Path, goal: &str) -> Vec<Serving> {
         })
         .0
         {
-            // a task's own file says which of its words are the title and the description; a line in a list is read whole
-            let (title, more) = own
-                .remove(&id)
-                .map_or_else(|| (line, String::new()), |t| (t.words(), lines(&t)));
-            if !hit(&words, &title) && !hit(&words, &more) {
-                continue;
-            }
-            out.push(Serving {
-                name: format!("{key} {id}"),
-                title,
-                waits: None,
-            });
+            let own = own.remove(&id);
+            let title = own.as_ref().map_or(line, task_file::TaskFile::words);
+            out.push((format!("{key} {id}"), title, own));
         }
     }
     out
