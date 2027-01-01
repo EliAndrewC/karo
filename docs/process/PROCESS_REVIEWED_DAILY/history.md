@@ -93,3 +93,17 @@
 - **Rejected**: a word of its own for the shell's spans: a gate built before refuses or ignores either form. Such a gate writes a tool build's line without its processor seconds until it is built again.
 - **Measurements**: `measurements/2027-01-01/s3684-disk-written/results.md`: 5,001,216 bytes told of 5,000,000 written, and 50.6 MiB for the build of one test program.
 - **Reopens**: over a fifth of the small changes with known processor seconds have no disk written; or the disk's own count for an hour is over twice what the lines of that hour add up to.
+
+## Each one-line change is held to the GM's minute by the daily checklist (2027-01-01, S3687, `checklist_read_cheaply`)
+
+- **Weighed**: a further attempt after S3655 and S3681, not enough because a question was missing: both left the minutes to T8, whose mean of 6 passes a day of one-word fixes at 5 each. **The cause**: the GM's minute stood in a
+  heading of a table and no question asked it.
+- **Taken**: his words, "less than a minute at the absolute most", are of "the one word that's missing from a help message", and he speaks of "one-line changes". So they hold changes of 1 or 2 code lines, a line put in place of
+  another counting as two (a GUESS), and not all of up to 10.
+- **Taken**: each such change is held to it and no mean, since he says at the most. The program counts those not under it and tells where their minutes went (`costs.rs`); question T12 of `review-tasks.md` judges them.
+  Answers RN-245 with `checklist_read_cheaply`.
+- **Taken**: past it with an open task that names the cause is `FINE`, as in T11, since today each one is past it and one cause needs one task.
+- **Rejected**: a limit of 1 for `work-min-to-10` in `.settings/pace.json`: it would hold a change of 10 lines to words said of one word.
+- **Rejected**: a size of its own there, `work-min-to-2`: a limit there is held to a mean, and it would take these tasks out of `work-min-to-10`, by which earlier changes were judged.
+- **Measurements**: `measurements/2027-01-01/s3687-one-line/results.md`.
+- **Reopens**: T12 called wrong three runs running with nothing owed; or the GM says which changes his minute covers.

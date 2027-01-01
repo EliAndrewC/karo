@@ -126,6 +126,14 @@
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/costs.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/costs.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/limits.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure"
     },
@@ -489,6 +497,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S3684"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "S3687"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -869,6 +881,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "S3684"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "S3687"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -3585,6 +3601,38 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3684-disk-written/results.md",
       "name": "S3684"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3687-one-line/results.md",
+      "name": "specs/open/standalone-tasks/measurements/S3428-small-fix-times.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3687-one-line/results.md",
+      "name": "S1866"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3687-one-line/results.md",
+      "name": "S3168"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3687-one-line/results.md",
+      "name": "S3428"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3687-one-line/results.md",
+      "name": "S3652"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3687-one-line/results.md",
+      "name": "S3687"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3687-one-line/results.md",
+      "name": "S3707"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3687-one-line/results.md",
+      "name": "535 T29"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",

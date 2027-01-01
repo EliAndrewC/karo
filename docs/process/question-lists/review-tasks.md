@@ -7,7 +7,7 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
 
 The report is the text of `make ttt` with `FULL=1`, then THE FIGURES WITH A LIMIT, by `make pace JUDGE=review-tasks`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
-the page has under `tasks`. Then answer these eleven, each with the number it rests on, or the step.
+the page has under `tasks`. Then answer these twelve, each with the number it rests on, or the step.
 
 - **T1. Do several of the numbered lines, or of the steps that the page only names, have one thing in common?** The same step under several make goals, the same tool, the same day it began.
   - `WRONG` where three or more do and no open task is named beside them: name what they share. The one cause is worth more than the lines.
@@ -42,13 +42,21 @@ the page has under `tasks`. Then answer these eleven, each with the number it re
     reports kept from 2026-12-31 and 2027-01-01, and the middle 126,000 and 129,000.
   - **From**: RN-020, S3655. Answers RN-020.
 - **T11. Has a small change come to cost much beside its minutes?** The table `What each change of 1 to 10 code lines cost`, at the end: its turns, tokens, builds, processor seconds, memory and disk written. T8
-  judges the minutes. These are the day's real small tasks, a standing test of the route: one that is dear shows a procedure to mend, whatever its title.
+  and T12 judge the minutes. These are the day's real small tasks, a standing test of the route: one that is dear shows a procedure to mend, whatever its title.
   - `WRONG` where the middle is over 25 turns, 1.5 million tokens, 3 builds, 150 processor seconds or 1.5 GiB; or where one task is over 60 turns, 5 million tokens, 8 builds, 600 processor seconds or 4 GiB. Name
     each cost past its bar, both numbers, and the task. Past a bar with an open task that names the cause: `FINE`, with that task.
   - Disk written has no bar yet (S3684): name its middle and its highest, and judge nothing by it.
   - A cost that is `unknown` is passed over and named as such, never called `FINE`. `UNTOLD` where the table is missing. With no small task that day: `FINE`, and say so.
   - The bars are GUESSES, from one day: on 2027-01-01 the middle of 21 tasks was 21 turns, 1.9 million tokens, 2 builds, 78 s and 0.70 GiB, and the eight of fewest turns took 10 to 15 of them and 0.4 to 1.4 million tokens.
   - **From**: RN-245, S3681. Answers RN-245.
+- **T12. Was each one-line change done in under a minute?** The last part, `Changes of 1 or 2 code lines`: how many were not, which, and where their minutes went. The GM, of a missing word in a help message: the builder is done within
+  "10 seconds or something", "less than a minute at the absolute most". So each one is held to it and no mean is: T8's limit would pass a day of them at 5 minutes each.
+  - `WRONG` where one or more were not under the minute: give how many of how many, the shortest, and the largest part of where their minutes went. What they share is the finding, never one task's title. With an open task that
+    names that part as its cause: `FINE`, with that task.
+  - `FINE` where no such change finished, or all were under it. `UNTOLD` where the part is missing, or no such change has known minutes: say how many are unknown.
+  - 1 or 2 lines is a GUESS for a one-word fix: a line put in place of another counts as two. Among them are changes whose cause had to be searched for, or whose
+    work was in documents; a word changed in a document alone, which has no code lines, is not. On 2027-01-01 it was 5 of 5, the shortest 5.6 minutes.
+  - **From**: RN-245, S3687. Answers RN-245.
 
 **Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): crates compiled again for nothing, compiles that answered no edit, checks that came back red, turns of the model, waits
 for a command of the builder's own. Seen in passing, they are no finding.

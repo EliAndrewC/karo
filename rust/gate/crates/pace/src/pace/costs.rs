@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 
 use super::finished::Done;
 use super::lines::Line;
+use super::minutes;
 
 // The costs in the order of the table: the name of each in a look's row, its heading, and its places after the point.
 // PROCESS: NONE - how a table is laid out
@@ -29,6 +30,12 @@ const COSTS: [(&str, &str, usize); 7] = [
     ("disk", "written to disk, GiB, at least", 2),
 ];
 const UNKNOWN: &str = "unknown";
+// The most code lines of a change that the GM's words on a one-word fix are held to: one line put in place of another counts as two.
+// PROCESS: GUESS
+const ONE_LINE: u64 = 2;
+// The minutes that such a change stays under: "less than a minute at the absolute most" (the GM, 2026-12-23, RN-245).
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+const AT_MOST: f64 = 1.0;
 // PROCESS: NONE - the bytes of a GiB
 const GIB: f64 = 1_073_741_824.0;
 
@@ -68,7 +75,8 @@ pub fn of(d: &Done, size: usize, lines: &[&Line], memory: &BTreeMap<String, f64>
         .chain([d.name()])
         .filter_map(|n| memory.get(&n).copied());
     json!({"task": d.name(), "size": size, "minutes": d.clock.as_ref().map(|c| c.work), "turns": d.turns,
-        "tokens": d.tokens.map(|t| t / 1e6), "builds": builds, "cpu": cpu, "memory": held.reduce(f64::max), "disk": wrote.map(|b| b / GIB)})
+        "tokens": d.tokens.map(|t| t / 1e6), "builds": builds, "cpu": cpu, "memory": held.reduce(f64::max), "disk": wrote.map(|b| b / GIB),
+        "figures": d.clock.as_ref().map(|c| &c.parts)})
 }
 
 // The table of the small changes of the look `row`, the most minutes first, with the middle of each cost; empty where the look was not asked for them.
@@ -111,5 +119,37 @@ pub fn part(row: &Value) -> String {
         "| the middle of those known | | {} |",
         middles.join(" | ")
     );
+    out + &one_line(&tasks)
+}
+
+// The changes of one line among `tasks`, the most minutes first, each held to the GM's minute: one at it or over is past it, however low the mean.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+fn one_line(tasks: &[&Value]) -> String {
+    let mut out = format!("\n## Changes of 1 or {ONE_LINE} code lines, each held to the GM's minute for a one-word fix\n\n");
+    let of = tasks.iter().copied();
+    let of: Vec<&Value> = of
+        .filter(|t| t["size"].as_u64() <= Some(ONE_LINE))
+        .collect();
+    let timed = |t: &&Value| t["minutes"].is_number();
+    let (timed, untimed): (Vec<&Value>, Vec<&Value>) = of.into_iter().partition(timed);
+    let min = |t: &Value| t["minutes"].as_f64().unwrap_or_default();
+    let past: Vec<&Value> = timed
+        .iter()
+        .copied()
+        .filter(|t| min(t) >= AT_MOST)
+        .collect();
+    let _ = writeln!(
+        out,
+        "Not under {AT_MOST} minute at work: {} of {}; minutes unknown: {}.",
+        past.len(),
+        timed.len(),
+        untimed.len()
+    );
+    let named = |t: &&Value| format!("{} {:.1}", t["task"].as_str().unwrap_or_default(), min(t));
+    if !past.is_empty() {
+        let each: Vec<String> = past.iter().map(named).collect();
+        let _ = writeln!(out, "\nThose, in minutes: {}", each.join(", "));
+        out += &minutes::went_to(&past);
+    }
     out
 }

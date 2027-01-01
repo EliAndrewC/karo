@@ -84,6 +84,9 @@ fn each_small_change_is_told_with_what_it_cost() {
             && said.contains("most memory of its tree, GiB")
     );
     let (_, table) = said.split_once("| task | lines | ").unwrap();
+    let (table, one_line) = table.split_once("\n\n## ").unwrap();
+    // the one of 11 minutes has 3 lines, the other no minutes
+    assert!(one_line.ends_with("at work: 0 of 0; minutes unknown: 1.\n"));
     let rows: Vec<&str> = table.lines().skip(2).collect();
     assert_eq!(
         rows,
@@ -95,4 +98,32 @@ fn each_small_change_is_told_with_what_it_cost() {
         "{said}"
     );
     assert!(!asked(&w, AT_WORK[1].0).contains("lines cost"));
+}
+
+// Would catch a day of one-line changes at 5 minutes each that passes because the mean of all small ones is under 6, one at the very minute let
+// through, a larger change held to it, and one named with no word of where its minutes went.
+// Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
+#[test]
+fn each_one_line_change_is_held_to_the_minute_the_gm_named() {
+    let w = World::new("pace-one-line");
+    for (id, lines, wall) in [
+        ("S1", 1, 0.9),
+        ("S2", 2, 1.0),
+        ("S3", 2, 5.0),
+        ("S4", 3, 5.0),
+    ] {
+        let text = format!("let x = {id};\n").repeat(lines);
+        w.file(&format!("rust/gate/low/src/{id}.rs"), &text);
+        w.commit(&format!("{id}: low"));
+        let minutes = json!({"wall": wall, "by": {"compile": wall}, "unattributed": 0.0});
+        row(&w, id, &json!({"turns": 5, "minutes": minutes}));
+    }
+    let said = asked(&w, AT_WORK[0].0);
+    let (_, one_line) = said.split_once("one-word fix\n\n").unwrap();
+    assert!(
+        one_line.starts_with(
+            "Not under 1 minute at work: 2 of 3; minutes unknown: 0.\n\nThose, in minutes: standalone S3 5.0, standalone S2 1.0\n\nWhere their minutes went, a task of that size: compile-min 3.0, "
+        ),
+        "{said}"
+    );
 }
