@@ -4,6 +4,7 @@
 
 use std::fmt::Write as _;
 
+use karo_lane_facts::machine_load::LOW_W;
 use serde_json::{json, Value};
 
 use super::day::{self, count, fine, round, Row};
@@ -14,6 +15,10 @@ use super::{Place, Steps};
 // The days over which a figure's change from day to day is told, and those a step's own page shows.
 // PROCESS: GUESS
 const SHOWN: usize = 14;
+// How many times as long the processor takes at a low power cap: a median of 0.65 GHz at 17.5 W beside 1.38 at 25, under like load (docs/process/
+// DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3486-power-caps).
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+const LOW_TIMES: f64 = 2.1;
 // The landings that a slower step names.
 // PROCESS: NONE - how much a page prints
 const LANDED: usize = 3;
@@ -41,12 +46,56 @@ fn standing(steps: &Steps) -> Vec<(&String, &Flag)> {
     all
 }
 
+// The share of `rows`' judged runs that ran at a low power cap; none where no line of them says.
+fn low_share(rows: &[&Row]) -> Option<f64> {
+    let known = rows.iter().filter_map(|r| Some((r.low?, r.judged)));
+    let (low, all) = known.fold((0, 0), |(a, b), (low, all)| (a + low, b + all));
+    (all > 0).then(|| count(low) / count(all))
+}
+
+// Whether the power cap may be all that is behind the flag `f`: half or more of the runs it rests on ran at a low one, and what they are held
+// against did not. A step slower than its own week, or a run slower than the day's usual one, is held against runs that may have had the same cap,
+// and then the cap explains nothing. One past its estimate is marked only as far as the cap could have put it there. Too quick, none is.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+fn low_cap(steps: &Steps, step: &str, f: &Flag) -> bool {
+    let rows = &steps.rows[step];
+    let now = || judged(steps, rows).next_back();
+    let most = |share: Option<f64>| share.is_some_and(|s| s >= 0.5);
+    let other = |share: Option<f64>| share.is_some_and(|s| s < 0.5);
+    match f.kind {
+        Kind::Below => false,
+        Kind::Tail => {
+            let of = last(rows, steps.day, steps.set.tail.days);
+            let low: usize = of.iter().filter_map(|r| r.low_slow).sum();
+            let slow: usize = of.iter().map(|r| r.slow).sum();
+            low > 0 && low * 2 >= slow && other(low_share(&of.iter().collect::<Vec<_>>()))
+        }
+        Kind::Slower => {
+            let week = judged(steps, rows).filter(|r| {
+                let day = day::named(&r.day).unwrap_or_default();
+                (f.since - steps.set.slower.week..f.since).contains(&day)
+            });
+            let week: Vec<&Row> = week.collect();
+            now().is_some_and(|r| most(low_share(&[r]))) && other(low_share(&week))
+        }
+        Kind::Above => now().is_some_and(|r| {
+            let estimate = steps.estimates.get(step);
+            let takes = of_one(r, estimate).unwrap_or_default() / LOW_TIMES;
+            let top = estimate.map_or(0.0, |e| steps.set.sizes[e.size].1);
+            most(low_share(&[r])) && takes < steps.set.above.ended * top
+        }),
+    }
+}
+
 // One flag as the daily run takes it.
 pub(super) fn told(steps: &Steps, place: &Place<'_>, tasks: &str, step: &str, f: &Flag) -> Value {
     let rows = &steps.rows[step];
     let estimate = steps.estimates.get(step);
     let now = judged(steps, rows).next_back().or(rows.last());
     let mut out = json!({"step": step, "flag": f.kind.word(), "since": day::name(f.since), "loss_s": round(f.loss)});
+    if low_cap(steps, step, f) {
+        out["low_cap"] = json!(true);
+    }
     if let Some(now) = now {
         out["runs"] = json!(now.runs);
         out["figure"] = json!(now.median);
@@ -265,6 +314,12 @@ pub fn table(steps: &Steps, place: &Place<'_>) -> String {
         ];
         let cells: Vec<String> = cells.iter().map(|k| plain(&v[*k])).collect();
         let _ = writeln!(out, "| {} |", cells.join(" | "));
+        if v["low_cap"] == true {
+            let _ = writeln!(
+                more,
+                "- {step}: LOW POWER CAP - half or more of the runs behind this flag ran at {LOW_W} W or less, where the processor is half as fast or slower, and what they are held against did not: no task for it alone"
+            );
+        }
         if f.kind == Kind::Tail {
             let _ = writeln!(
                 more,

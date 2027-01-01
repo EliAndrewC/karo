@@ -5,17 +5,18 @@
 // What is read is the time work waits, from the memory sampler's lines, never the load average, which counts what waits for the disk too. It
 // is the host's figure or our own container's, whichever is higher: what others run slows us as much, and the alarm says whose it is.
 //
-// An overload is noted in [`FILE`] once its figures are in the watchdog's log ([`EVENT`]), so that a look cut short is made again a minute on.
-// The note holds the alarm's line, given at each check until the watch has handed it on ([`handed`]): the child that reads may be killed between.
+// An overload is noted in [`NOTE`] once its figures are in the watchdog's log ([`EVENT`]), so that a look cut short is made again a minute on.
+// The note holds the alarm's line, given at each check until the watch has handed it on ([`super::noted`]): the child that reads may be killed between.
 //
 // PROCESS: COORDINATOR_KEPT_AWAKE.overload_answered
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use karo_gate_core::Reply;
 use serde_json::{json, Value};
 
+use super::noted::Note;
 use super::{record, reply, stamp, Finding};
 use crate::locks;
 
@@ -27,7 +28,10 @@ pub const EVENT: &str = "overload";
 pub const ANSWER: &str = "overload-answer";
 // The overload under way or the last, in the lane's directory: its start, the last minute past a line, the alarm's line and
 // whether it was handed on.
-const FILE: &str = "overload.json";
+pub(super) const NOTE: Note = Note {
+    kind: KIND,
+    file: "overload.json",
+};
 
 // The waits read, each with its field in a sample, its words, its line in per cent of the time and that line's knob. The lines are near the
 // 95th percentile of a week's samples (50.0, 19.8, 4.1), and catch the three overloads known
@@ -119,11 +123,7 @@ fn said(means: &[f64; 3], lines: &[f64; 3]) -> String {
     each.join(", ")
 }
 
-fn file(common: &Path) -> PathBuf {
-    karo_text::names::lane_dir(common).join(FILE)
-}
-
-fn samples(common: &Path) -> String {
+pub(super) fn samples(common: &Path) -> String {
     super::hooks::tail(&common.join(karo_gate_memory::memuse::SAMPLES))
 }
 
@@ -135,37 +135,6 @@ pub struct Reads<'a> {
     pub who: &'a dyn Fn() -> String,
 }
 
-fn kept(common: &Path) -> Value {
-    let text = std::fs::read_to_string(file(common)).unwrap_or_default();
-    serde_json::from_str(&text).unwrap_or_default()
-}
-
-fn put(common: &Path, note: &Value) -> std::io::Result<()> {
-    karo_os::file_swap::put(&file(common), note.to_string().as_bytes())
-}
-
-// Notes that the alarm was handed on, so that no later check gives it again. One that cannot be noted is given again.
-// PROCESS: COORDINATOR_KEPT_AWAKE.overload_answered
-pub fn handed(common: &Path) {
-    let mut note = kept(common);
-    note["said"] = json!(true);
-    let _ = put(common, &note);
-}
-
-fn finding(line: &str, from: f64) -> Finding {
-    Finding {
-        kind: KIND,
-        line: line.to_owned(),
-        evidence: json!({"from": stamp(from)}),
-    }
-}
-
-// The alarm of `note` again, where it was not handed on.
-fn unsaid(note: &Value) -> Option<Finding> {
-    let line = note["line"].as_str().filter(|_| note["said"] == false)?;
-    Some(finding(line, note["from"].as_f64()?))
-}
-
 // The finding at `now`, where the machine is overloaded and was not within the last hour, or its alarm was not yet handed on.
 #[must_use]
 pub fn found(r: &Reads, now: f64) -> Option<Finding> {
@@ -175,14 +144,14 @@ pub fn found(r: &Reads, now: f64) -> Option<Finding> {
     let lines = WAITS.map(|(_, _, line, k)| knob(k, line));
     let means = means(&samples(r.common), now, length)?;
     if !means.iter().zip(&lines).any(|(m, l)| m >= l) {
-        return unsaid(&kept(r.common));
+        return NOTE.unsaid(&NOTE.kept(r.common));
     }
-    let mut note = kept(r.common);
+    let mut note = NOTE.kept(r.common);
     if note["last"].as_f64().is_some_and(|t| now - t <= QUIET_S) {
         note["last"] = json!(now);
         // one that cannot be noted is said again an hour on, and costs the watch nothing
-        let _ = put(r.common, &note);
-        return unsaid(&note);
+        let _ = NOTE.put(r.common, &note);
+        return NOTE.unsaid(&note);
     }
     let (waits, who) = (said(&means, &lines), (r.who)());
     let line = format!(
@@ -195,8 +164,8 @@ pub fn found(r: &Reads, now: f64) -> Option<Finding> {
     // one whose record or note cannot be written is made again at the next check, and not said each minute unrecorded
     record(r.common, &row).ok()?;
     let note = json!({"from": now, "last": now, "line": line, "said": false});
-    put(r.common, &note).ok()?;
-    Some(finding(&line, now))
+    NOTE.put(r.common, &note).ok()?;
+    Some(NOTE.finding(&line, now))
 }
 
 // The overloads of `log`, each with what its answer says was done, where it has one.

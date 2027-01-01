@@ -163,7 +163,7 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog.rs",
-      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned, COORDINATOR_KEPT_AWAKE.overload_answered"
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned, COORDINATOR_KEPT_AWAKE.overload_answered, COORDINATOR_KEPT_AWAKE.low_cap_told"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog.rs",
@@ -338,8 +338,32 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
-      "file": "rust/gate/crates/lane_watch/src/watchdog/orphan.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+      "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/noted.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.overload_answered, COORDINATOR_KEPT_AWAKE.low_cap_told"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/orphan.rs",
@@ -358,8 +382,8 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
-      "file": "rust/gate/crates/lane_watch/src/watchdog/overload.rs",
-      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.overload_answered"
+      "file": "rust/gate/crates/lane_watch/src/watchdog/orphan.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/overload.rs",
@@ -1170,6 +1194,9 @@
     "rust/gate/crates/lane_watch/src/watchdog/line/live/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/line/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/low_cap/tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/noted.rs",
     "rust/gate/crates/lane_watch/src/watchdog/orphan.rs",
     "rust/gate/crates/lane_watch/src/watchdog/orphan/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/overload.rs",
@@ -1396,6 +1423,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3432"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3486"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -3793,6 +3824,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.overload_answered"
     },
     {
@@ -3974,6 +4009,22 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/noted.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.low_cap_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/noted.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.overload_answered"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/orphan.rs",

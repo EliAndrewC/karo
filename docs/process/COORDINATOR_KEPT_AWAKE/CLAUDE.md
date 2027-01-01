@@ -93,6 +93,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   all work 20% for the disk or 5% for memory, the session at work or not, with who uses them by kind, program and task. An hour (GUESS) under
   all three ends it. Answered from `docs/process/question-lists/overload.md` by `make overload DID= WHY=`; it lowers nothing itself. No hold
   silences it; no escape: `DID=none` says it was wrong.
+- `low_cap_told`: the watchdog also says, once a stretch, that the processor's power cap has stood at 20 W or less for 4 in 5 of the last 20 minutes (GUESSES) while work ran, the session at work or not, so that
+  the GM is told at once that the ice pack under the laptop has probably warmed up. An hour (GUESS) without it ends a stretch. From 12 to 8 AM by their clock (GUESS) it says nothing; after them, one line for the morning
+  report with the hours the cap was low. No hold silences it; no escape.
 - `promotion_idle`: the watchdog also says, then each 10 minutes (GUESS), that changes wait on `staging` with no batch in test for 3
   minutes (GUESS), and what the runner does. Time held on purpose, by a hold or a repair in work, is not
   counted. No other alarm says it; no escape.

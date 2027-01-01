@@ -23,6 +23,9 @@ Your prompt names the page, the reports' texts and the findings, each by its num
 
 1. **Is the number right?** Get it again from its source: `make step-times STEP=<name>` where that target stands, else the step's own lines in `/karo/.git/karo-events/*.jsonl`
    (`"ev":"Phase"`, by `make`, `step`, `t0`, `t1`) or `/karo/.git/karo-lane/lane.jsonl`. A count that is wrong is itself a finding: the task mends the count.
+   <!-- PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged -->
+   One marked `LOW POWER CAP` rests on hours in which the laptop's heat held the processor to half its speed or less, which a night without an ice pack does and is no fault: it is
+   `NOTHING` unless another finding shows the same cause at full speed, and a task for such steps alone is not filed.
 2. **What does the step do in that time?** Now read its code, and one slow run beside a quick one. Look for what has been behind it before: the same thing read or
    compiled twice, a program started a hundred times where once would do, a whole tree or log read for a small part of it, no index, nothing kept from the last run, a real wait inside
    a test, one thing after another that need not wait.

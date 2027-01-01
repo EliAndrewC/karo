@@ -303,6 +303,7 @@ impl World<'_> {
             (None, None)
         };
         let times = machine_load::times(before.as_ref(), since.as_ref());
+        let cap = machine_load::caps_apart(before.as_ref(), since.as_ref());
         // the figure `name` as its command prints it, counted from the time `from`
         let read = |name: &str, from: &str| {
             let f = &one.trigger["figures"][name];
@@ -318,8 +319,9 @@ impl World<'_> {
             let mut row = f.clone();
             if clocked(name) {
                 how = clock::weighed(how, f, n, times, x.unwrap_or_default());
+                how = clock::capped(how, f, n, cap);
                 row["clock"] = json!(true);
-                row["load"] = json!({"before": before.map(|l| l.kept()), "now": since.map(|l| l.kept()), "times": times.map(|t| (t * 100.0).round() / 100.0),
+                row["load"] = json!({"before": before.map(|l| l.kept()), "now": since.map(|l| l.kept()), "times": times.map(|t| (t * 100.0).round() / 100.0), "cap_times": cap.map(|c| (c * 100.0).round() / 100.0),
                     "said": machine_load::compared(before.as_ref(), since.as_ref())});
             }
             if let Some(error) = scatter::beside(&out, words(f, "figure")) {

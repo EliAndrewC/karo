@@ -569,6 +569,37 @@ fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
     assert!(git(&w.t.path().join("none"), &["log"]).is_err());
 }
 
+// Catches tasks built at half the processor's speed set among the others with no word, a task that no sample covers put on a side, and a split told
+// where all were built alike.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn the_figures_are_split_by_the_power_cap_the_tasks_were_built_under() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let root = root.ancestors().nth(4).unwrap().to_path_buf();
+    let limits = limits::read(Settings::Tree(&root)).unwrap();
+    let task = |cap: Value, moved: f64| json!({"cap_w": cap, "figures": {MOVED: moved}});
+    let tasks = [
+        task(json!(17.5), 60.0),
+        task(json!(18.0), 30.0),
+        task(json!(25.0), 9.0),
+        task(Value::Null, 900.0),
+    ];
+    let mut row = json!({"tasks": tasks});
+    row["by_cap"] = super::by_cap::read(&row, &limits);
+    assert_eq!(
+        row["by_cap"],
+        json!({"low": 2, "high": 1, "figures": {MOVED: [45.0, 9.0]}})
+    );
+    let said = super::by_cap::part(&row);
+    let held = said.contains("2 tasks were built at 20 W or less and 1 above it");
+    assert!(held, "{said}");
+    let held_2 = said.ends_with(&format!("| {MOVED} | 45.0 | 9.0 |\n"));
+    assert!(held_2, "{said}");
+    let alike = json!({"tasks": tasks[..2]});
+    assert_eq!(super::by_cap::read(&alike, &limits), Value::Null);
+    assert_eq!(super::by_cap::part(&alike), "");
+}
+
 // Catches a crate that stands on the one asked for only through another, or only by its tests, left out of its count, and a word that names no
 // crate answered with a count of none.
 // Asserts TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered.

@@ -59,7 +59,7 @@ pub const TURNS: u64 = 3;
 pub const STANDING_S: f64 = 1800.0;
 // The findings that wake the session at once: an agent's start that it alone can make, an urgent question of the GM's not yet put
 // to them, a priority of theirs that is lost, a standstill of `develop` its helper did not end, news for them that has
-// waited its time, and the watchdog's guard gone an hour ([`super::kept`]), which the end of the session's own turn alone starts again.
+// waited its time, a power cap that stays low, which they alone can mend, and the watchdog's guard gone an hour ([`super::kept`]), which the end of the session's own turn alone starts again.
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 pub const AT_ONCE: &[&str] = &[
     "dispatch",
@@ -68,6 +68,7 @@ pub const AT_ONCE: &[&str] = &[
     super::kept::NEWS,
     stuck::STUCK,
     super::guard::KIND,
+    super::low_cap::KIND,
 ];
 // How many helpers may work together: each holds a session's memory, and a day's wakes came three at a time only in its busiest minutes.
 // PROCESS: GUESS

@@ -56,14 +56,16 @@ pub fn behind<'a>(of: &'a [Value], id: &str) -> Vec<&'a Value> {
         .collect()
 }
 
-// The steps that got slower and of which the cause reader's `row` says that nothing is owed: their time now is their past from here on.
+// The steps that got slower and of which the cause reader's `row` says that nothing is owed: their time now is their past from here on. One whose runs the
+// heat held back is left out, since the time of those hours is no measure of the step.
 #[must_use]
 pub fn nothing(of: &[Value], row: &Value) -> Vec<String> {
     let causes = row["causes"].as_array().into_iter().flatten();
     let ids = causes
         .filter(|c| c["kind"] == "NOTHING")
         .flat_map(|c| words(&c["of"]));
-    let slower = ids.filter_map(|id| item(of, &id).filter(|i| i["flag"] == "slower"));
+    let slower = ids
+        .filter_map(|id| item(of, &id).filter(|i| i["flag"] == "slower" && i["low_cap"] != true));
     slower
         .filter_map(|i| i["step"].as_str().map(str::to_owned))
         .collect()
@@ -93,6 +95,11 @@ fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
                 if !items.contains(&i) {
                     items.push(i);
                 }
+            }
+            // a slow step of hours in which the processor was held back says nothing of the step: no task for such steps alone
+            // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+            if !items.is_empty() && items.iter().all(|i| i["low_cap"] == true) {
+                continue;
             }
             items.sort_by(|a, b| share(b, of).total_cmp(&share(a, of)));
             let mut t = json!({"title": c["title"], "now": c["now"], "should": c["should"], "by": c["by"], "why": c["why"]});

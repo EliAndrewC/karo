@@ -55,6 +55,9 @@ fn numbered(i: &Value) -> String {
         "nobody waited"
     };
     let _ = write!(out, "; a day loses {} s, {waited}", i["loss_s"]);
+    if i["low_cap"] == true {
+        out += "; LOW POWER CAP: half or more of its runs behind this had a processor held back by its heat, so no task is filed for it alone";
+    }
     if !word("by").is_empty() {
         let _ = write!(out, "; what is to fall is the number of `{}`", word("by"));
     }

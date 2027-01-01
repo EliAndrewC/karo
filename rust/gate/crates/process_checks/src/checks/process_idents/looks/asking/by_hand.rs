@@ -187,11 +187,13 @@ fn taken(w: &World, v: &mut Value) -> Result<String, String> {
     ))
 }
 
-// Whether the load may stand as the reason why the figure `f` was not judged: it did move, and a miss would be no damage that goes on, as for a
+// Whether the load may stand as the reason why the figure `f` was not judged: it did move, or the power cap did, and a miss would be no damage that goes on, as for a
 // figure a tool reads (`clock.rs`).
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 fn excusable(f: &Value) -> bool {
-    f["ongoing"] != true && machine_load::moved(f["load"]["times"].as_f64()).is_some()
+    let load = &f["load"];
+    let moved = machine_load::moved(load["times"].as_f64()).is_some();
+    f["ongoing"] != true && (moved || load["cap_times"].is_number())
 }
 
 // The figure `name` of the look `r` as the answer `a` has it, filed where its miss stands.
@@ -398,7 +400,9 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
 - `nothing`: no occasion for what it counts has come since the change: refusals of a check's edits, say, while no check ran. A 0 is then
   neither good nor a miss. Ask it of every 0. `how` names the log that shows the occasions, and the last one's time. Where one did come, judge the count.
 - `cannottell`: a time whose load stands beside it below, where that load moved and could alone have put it on this side of its line. Not
-  for one far past its line, nor one marked as ongoing damage.
+  for one far past its line, nor one marked as ongoing damage. Also, however far it is, a time beside which TWO POWER CAPS stands: a miss where
+  the cap is the lower one now, or a pass where it is the higher, since the processor ran at another speed. Times you read yourself under two
+  caps are never set against each other: read both at one cap, or say `cannottell` and name the two.
 - `unread`: it could not be measured. `how` says why. `value` is null.
 
 ## The figures

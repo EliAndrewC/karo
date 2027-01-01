@@ -57,7 +57,9 @@ pub mod judge;
 pub mod kept;
 pub mod line;
 pub mod looks;
+pub mod low_cap;
 pub mod needless;
+pub mod noted;
 pub mod nothing_left;
 pub mod orphan;
 pub mod overload;
@@ -97,8 +99,13 @@ pub const ACT_KNOB: &str = "LANE_WATCHDOG_ACT_S";
 const HANDOVER_S: f64 = 30.0;
 
 // The findings that wait for no quiet moment of the session.
-// PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned, COORDINATOR_KEPT_AWAKE.overload_answered
-const AT_WORK_TOO: [&str; 3] = [progress::DEVELOP, progress::stuck::STUCK, overload::KIND];
+// PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned, COORDINATOR_KEPT_AWAKE.overload_answered, COORDINATOR_KEPT_AWAKE.low_cap_told
+const AT_WORK_TOO: [&str; 4] = [
+    progress::DEVELOP,
+    progress::stuck::STUCK,
+    overload::KIND,
+    low_cap::KIND,
+];
 
 // One watch, with what it reads and calls handed in so that a test can drive it.
 pub struct Watch<'a> {
@@ -257,7 +264,7 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         if found.is_empty() {
             continue;
         }
-        let full = found.iter().any(|f| f.kind == overload::KIND);
+        let given: Vec<&str> = found.iter().map(|f| f.kind).collect();
         if w.unattended {
             hand_on(w.common, now, &found)?;
         }
@@ -266,9 +273,7 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         } else {
             (w.desk)(now, found)?
         };
-        if full {
-            overload::handed(w.common);
-        }
+        noted::handed(w.common, &given);
         if !woke.is_empty() {
             return woken(w.common, now, idle, woke);
         }
@@ -366,6 +371,7 @@ fn lane_stalls(
         who: &who,
     };
     found.extend(overload::found(&reads, at));
+    found.extend(low_cap::found(common, env, at));
     found.extend(needless::found(&events_dir(common), &log, at));
     found.extend(served::found(&events_dir(common), &log, at));
     found.extend(effort::found(common, env("HOME").as_deref(), &log));

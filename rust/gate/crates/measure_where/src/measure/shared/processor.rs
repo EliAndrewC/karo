@@ -1,4 +1,4 @@
-// How fast the processor is let run: its cores' speed, its temperature, the power it may draw and the time it was throttled, for the memory
+// How fast the processor is let run: its cores' speed, its temperature, its fans' speed, the power it may draw and the time it was throttled, for the memory
 // sampler's lines and a gate's run record alike. The firmware lowers the power limit as the package warms, so the same work takes more
 // processor seconds, which the load does not show. Every figure is one read of a small `/sys` file, and one the host does not expose is
 // left out, never guessed.
@@ -138,6 +138,21 @@ pub fn limit_w(sys: &Path) -> Option<f64> {
         .map(|uw| uw / 1e6)
 }
 
+// The speed of the faster fan, rpm, by the laptop's own driver: `dell_ddv`, or `dell_smm`, which shows the same. It is found by its name, since the
+// number of a sensor's directory may change from one start to the next. With the limit it tells a hot machine, which the temperature hides: it
+// stood at 81 C under 17 W at 6,700 rpm and under 25 W at 4,500.
+#[must_use]
+pub fn fan_rpm(sys: &Path) -> Option<f64> {
+    let all = sorted_children(&sys.join("class/hwmon"), |n| n.starts_with("hwmon"));
+    ["dell_ddv", "dell_smm"].iter().find_map(|driver| {
+        let named = |hw: &&PathBuf| read(&hw.join("name")).is_some_and(|n| n.trim() == *driver);
+        all.iter().filter(named).find_map(|hw| {
+            let fans = sorted_children(hw, |n| n.starts_with("fan") && n.ends_with("_input"));
+            fans.iter().filter_map(|f| number(f)).reduce(f64::max)
+        })
+    })
+}
+
 // The figures of a sampler's line, each under its name there. `pkg_throttle_ms` is a counter since the machine started, as the line's stalls
 // are, so that a sample missed loses nothing: the time since any earlier line is the difference.
 #[must_use]
@@ -148,6 +163,7 @@ pub fn sampled(sys: &Path) -> Map<String, Value> {
         ("cpu_ghz", mean_ghz(sys).map(Value::from)),
         ("cpu_temp_c", Some(cpu_temp_c(sys))),
         ("cpu_limit_w", limit_w(sys).map(Value::from)),
+        ("fan_rpm", fan_rpm(sys).map(Value::from)),
         ("pkg_throttle_ms", throttled),
     ] {
         if let Some(value) = value.filter(|v| !v.is_null()) {

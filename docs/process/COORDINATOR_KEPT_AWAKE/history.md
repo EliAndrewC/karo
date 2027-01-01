@@ -116,3 +116,13 @@
 - **Rejected**: a helper's hand `git commit` refused without its filing: the two among these cases were a `spec-cycle`'s and a `spec-amend`'s, which file at their end.
 - **Rejected**: a hold at each new commit whose filing stopped too: S3494 mends the stop, and another hold tells nothing new.
 - **Reopens**: work of the session's own, or of a helper that ended, off `staging` for two hours with no hold over it.
+
+## A low power cap is told the GM once a stretch, and not at night (2027-01-01, S3486, `low_cap_told`)
+
+- **Weighed**: a first attempt at this trouble. On 2026-12-31 the cap stood at 17 W from 8:00 to 11:20 PM, the ice pack being warm, and was found by hand from a session's own log. **The cause**: the GM
+  alone can change the pack, and nothing told them it was warm; the temperature, 81 C in both cases, hides it.
+- **Taken**: a finding of the watchdog that wakes the session at once and not by the desk, since only the session writes to the GM. 4 in 5 samples, for the cap is raised for some minutes at a time in such a stretch.
+- **Taken**: nothing from 12 to 8 AM, when a low cap is expected; one line after it.
+- **Taken**: the note by which an overload is said once is now `noted.rs`, which both use.
+- **Rejected**: the finding held to the temperature, or to the fan: the first does not tell the two apart, the second is said beside the cap.
+- **Reopens**: a notice of which the GM says that the pack was cold, or an evening's low cap of which they first heard from someone else.

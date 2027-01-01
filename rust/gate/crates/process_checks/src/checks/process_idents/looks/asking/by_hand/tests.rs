@@ -372,6 +372,10 @@ fn a_time_left_to_a_person_is_read_with_its_load() {
     assert!(left(&c.common()).is_empty());
     let mut f = records(&c.dir)[0]["figures"]["works"].clone();
     assert!(excusable(&f));
+    // the cap alone is a reason too, and the reader is told so
+    let apart = json!({"load": {"times": 1.0, "cap_times": 0.7}});
+    assert!(excusable(&apart) && !excusable(&json!({"load": {"times": 1.0, "cap_times": null}})));
+    assert!(page.contains("a time beside which TWO POWER CAPS stands"));
     f["ongoing"] = json!(true);
     assert!(!excusable(&f));
 }

@@ -12,7 +12,9 @@ use super::answers::is_id;
 use super::figures::{Of, Spent, EACH};
 use super::limits::Limit;
 use super::minutes;
-use super::{git, mends, promotion, refusals, refused, slower, standing, stood, turns, walk};
+use super::{
+    by_cap, git, mends, promotion, refusals, refused, slower, standing, stood, turns, walk,
+};
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
 // PROCESS: GUESS
@@ -265,6 +267,7 @@ pub fn text(
     if let Some(load) = row["load"].as_str() {
         let _ = writeln!(out, "\nBefore a time here is laid to a task: {load}");
     }
+    out += &by_cap::part(row);
     for l in limits.iter().filter(|l| !row["past"][&l.name].is_null()) {
         out += &figure(common, (row, spent), l, before);
     }

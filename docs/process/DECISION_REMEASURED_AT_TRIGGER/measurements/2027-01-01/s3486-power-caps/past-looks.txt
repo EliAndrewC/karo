@@ -1,0 +1,8 @@
+S3368 works 2027-01-01T00:48:33Z good 50.0 20.3 W to 24.6 W
+S2715 works 2026-12-30T00:05:43Z good 0.5 18.1 W to 20.5 W
+S2715 unbroken 2026-12-30T00:05:43Z good 1.2 18.1 W to 20.5 W
+S2261 works 2026-12-28T16:14:05Z good 14.3 19.6 W to 21.7 W
+S3377 works 2027-01-01T00:48:33Z good 50.0 20.3 W to 24.6 W
+S3403 works 2027-01-01T04:58:23Z good None 17.7 W to 21.2 W
+F538.T20 unbroken 2027-01-01T06:00:13Z good 9.0 21.2 W to 25.0 W
+113 clock figures judged by a look, 86 with caps on record both sides, 7 that the rule calls cannottell

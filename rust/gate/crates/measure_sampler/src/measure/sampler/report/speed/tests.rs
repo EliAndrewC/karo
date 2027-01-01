@@ -18,7 +18,7 @@ fn the_speed_heat_limit_and_throttling_of_a_window_are_one_line() {
     let none = said(std::slice::from_ref(&old));
     assert!(none.contains("no speed in these samples"), "{none}");
     let at = |t: f64, ghz: f64, ms: u32| {
-        let row = json!({"cpu_ghz": ghz, "cpu_temp_c": 80.0 + ghz, "pkg_throttle_ms": ms});
+        let row = json!({"cpu_ghz": ghz, "cpu_temp_c": 80.0 + ghz, "pkg_throttle_ms": ms, "fan_rpm": 4500});
         (t, row)
     };
     let one = said(&[at(10.0, 1.0, 100)]);
@@ -37,6 +37,7 @@ fn the_speed_heat_limit_and_throttling_of_a_window_are_one_line() {
         "speed 3.00 GHz at the mean (median 3.00, 1.00 to 6.00)",
         "temperature 83 C at the mean (median 83, 81 to 86)",
         "sustained power limit not on record",
+        "faster fan 4500 rpm at the mean",
         "the package throttled 57 ms",
     ] {
         assert!(got.contains(wanted), "{wanted}: {got}");

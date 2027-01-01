@@ -4,6 +4,8 @@
 // A run's time is first divided by how many times as long the machine's load made it ([`machine_load::slowed`], over the minutes it ran in). One
 // past the trusted slowdown, or with no sample, is counted and not judged: the quiet minutes of a busy day still tell what a step takes.
 //
+// The processor's speed is not taken out: a line says instead how many of its runs, and of its slow ones, ran under a low power cap ([`capped`]).
+//
 // A slow run is one many times the usual that is also past what its step was estimated to take for the amount it was of: where most runs have nothing
 // to do, ten times the usual one is far less than the real work needs. The estimate is the one that stood when the day was added.
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
@@ -11,7 +13,7 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use karo_lane_facts::machine_load;
+use karo_lane_facts::machine_load::{self, Load, LOW_W};
 use karo_os::guard_times::{Counted, SLOT_S};
 use serde::{Deserialize, Serialize};
 
@@ -52,6 +54,11 @@ pub struct Row {
     // the runs many times the median and past the estimate, of those whose load can be taken out, and the seconds they took over the larger of the two
     pub slow: usize,
     pub slow_s: f64,
+    // of the judged runs and of the slow ones, those at a low power cap; none in a line written before S3486
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub low: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub low_slow: Option<usize>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub slowest: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -111,13 +118,19 @@ pub fn at_part(of: &mut [f64], part: f64) -> Option<f64> {
 }
 
 // How many times as long the load made what ran from `from` to `to`; none where no sample stands for its minutes.
-fn slowdown((from, to): (f64, f64), load: &BTreeMap<i64, f64>) -> Option<f64> {
+fn slowdown((from, to): (f64, f64), load: &BTreeMap<i64, Load>) -> Option<f64> {
     let minute = machine_load::minute;
     let met: Vec<f64> = load
         .range(minute(from)..=minute(to))
-        .map(|(_, l)| *l)
+        .map(|(_, l)| l.cpu)
         .collect();
     (!met.is_empty()).then(|| machine_load::slowed(met.iter().sum::<f64>() / count(met.len())))
+}
+
+// Whether what ran over `span` ran under a power cap of [`LOW_W`] or less, at the mean.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+fn capped(span: (f64, f64), load: &BTreeMap<i64, Load>) -> bool {
+    machine_load::cap_over(load, &[span]).is_some_and(|w| w <= LOW_W)
 }
 
 // The most seconds that a run of these amounts may take by the estimate of its step, one that counts no such amount being of one; 0 with no estimate.
@@ -134,7 +147,7 @@ fn expected(estimate: Option<&Estimate>, of: &[(Rc<str>, f64)], set: &Settings) 
 #[must_use]
 pub fn rows(
     runs: &[Run],
-    load: &BTreeMap<i64, f64>,
+    load: &BTreeMap<i64, Load>,
     estimates: &BTreeMap<String, Estimate>,
     set: &Settings,
 ) -> Vec<Row> {
@@ -153,7 +166,7 @@ pub fn rows(
 fn row(
     (day, step): (i64, &str),
     runs: &[&Run],
-    load: &BTreeMap<i64, f64>,
+    load: &BTreeMap<i64, Load>,
     estimate: Option<&Estimate>,
     set: &Settings,
 ) -> Row {
@@ -184,6 +197,7 @@ fn row(
             per.entry(word.to_string()).or_default().push(s / n);
         }
     }
+    let low = |r: &Run| capped((r.from, r.to), load);
     let cpu: Vec<f64> = runs.iter().filter_map(|r| r.cpu).collect();
     Row {
         day: name(day),
@@ -208,6 +222,8 @@ fn row(
                 .map(|(r, s)| s - expected(estimate, &r.of, set).max(median.unwrap_or_default()))
                 .sum(),
         ),
+        low: Some(well.iter().filter(|(r, _)| low(r)).count()),
+        low_slow: Some(slow.iter().filter(|(r, _)| low(r)).count()),
         slowest: slow
             .iter()
             .take(NAMED)
@@ -224,10 +240,11 @@ fn row(
 #[must_use]
 pub fn counted_rows(
     counted: &[Counted],
-    load: &BTreeMap<i64, f64>,
+    load: &BTreeMap<i64, Load>,
     estimates: &BTreeMap<String, Estimate>,
     set: &Settings,
 ) -> Vec<Row> {
+    let low = |c: &Counted| capped((c.from, c.from + f64::from(SLOT_S) - 1.0), load);
     let mut slots: BTreeMap<i64, Option<f64>> = BTreeMap::new();
     let mut by: BTreeMap<(i64, &str, &str), Vec<(&Counted, Option<f64>)>> = BTreeMap::new();
     for c in counted {
@@ -248,6 +265,8 @@ pub fn counted_rows(
         let mut clean: Vec<(&Counted, f64)> = clean.collect();
         clean.sort_by(|a, b| b.1.total_cmp(&a.1));
         let mut secs: Vec<(f64, usize)> = clean.iter().map(|(c, s)| (*s, runs(c))).collect();
+        let all_low = clean.iter().filter(|(c, _)| low(c));
+        let all_low = all_low.map(|(c, _)| runs(c)).sum();
         let median = at_part_of_runs(&mut secs, 0.5);
         let usual = median.unwrap_or_default();
         let due = expected(estimate_of(estimates, &step), &[], set);
@@ -273,6 +292,14 @@ pub fn counted_rows(
             waited: 1.0,
             slow: clean.iter().map(|(c, _)| runs(c)).sum(),
             slow_s: if clean.is_empty() { 0.0 } else { slow_s },
+            low: Some(all_low),
+            low_slow: Some(
+                clean
+                    .iter()
+                    .filter(|(c, _)| low(c))
+                    .map(|(c, _)| runs(c))
+                    .sum(),
+            ),
             slowest: clean
                 .iter()
                 .take(NAMED)

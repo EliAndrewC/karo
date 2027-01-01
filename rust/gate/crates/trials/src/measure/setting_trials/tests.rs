@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane_facts::machine_load::Load;
 use karo_lane_facts::watch_filing::waiting;
 use karo_os::iso::epoch;
 use serde_json::{json, Value};
@@ -451,6 +452,30 @@ fn a_spoiled_trial_keeps_its_figures_is_not_judged_and_tells_nobody() {
     assert!(line["figures"]["all"]["word"].is_string());
     let listed = w.ask(DUE, &["list", "--set", "builders"]).stdout;
     assert!(listed.contains("| NOT JUDGED: spoiled by places 5 to 6"));
+}
+
+// Catches a value kept or taken back by hours at two power caps, as `compiler-places` went from 13 to 10, and one judged by its price alone, which
+// no cap moves, left unjudged.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn a_trial_over_two_power_caps_is_not_judged() {
+    let at = |watts: f64| Load {
+        watts,
+        capped: 9,
+        ..Load::default()
+    };
+    let (high, low) = (at(20.8), at(17.5));
+    let by = |f: Figure, then: &Load| {
+        super::look::caps_spoil(&vec![(f, Err(String::new()))], Some(then), Some(&low))
+    };
+    assert!(by(Figure::All, &high)
+        .is_some_and(|w| w.starts_with("TWO POWER CAPS, 20.8 W before and 17.5 W now")));
+    assert_eq!(by(Figure::Price, &high), None);
+    assert_eq!(by(Figure::All, &low), None);
+    let next = super::look::cannot_say(13.0, Some(&high), Some(&low)).unwrap();
+    let held = next.starts_with("NEXT VALUE: CANNOT SAY from 13, for TWO POWER CAPS");
+    assert!(held, "{next}");
+    assert_eq!(super::look::cannot_say(13.0, Some(&low), Some(&low)), None);
 }
 
 // Catches a look that loses a trial it was cut short on, or writes one twice.

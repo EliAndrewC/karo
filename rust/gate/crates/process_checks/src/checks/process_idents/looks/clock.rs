@@ -65,6 +65,28 @@ pub(super) fn weighed(how: Stands, f: &Value, n: usize, times: Option<f64>, x: f
     }
 }
 
+// How a clock time that stands as `how` at look `n` is judged, where the mean power cap since the change is `cap` times that of before, and the
+// two are apart: a miss under a lower cap, or a pass under a higher one, is neither. No distance is far, since the speed of the processor more than
+// doubles between two caps. The two misses that the load does not excuse are left as they are here too.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+pub(super) fn capped(how: Stands, f: &Value, n: usize, cap: Option<f64>) -> Stands {
+    let Some(faster) = cap.map(|c| c > 1.0) else {
+        return how;
+    };
+    // a figure that must stay below its line is made worse by a slower processor, one that must stay above it better
+    let slow_misses = f["above"].is_number();
+    let moved = match how {
+        Stands::Missed => n < LOOKS.len() && faster != slow_misses,
+        Stands::Good => faster == slow_misses,
+        _ => false,
+    };
+    if moved {
+        Stands::CannotTell
+    } else {
+        how
+    }
+}
+
 // What the trigger `t` lacks at its hand-in: whether each figure that reads as a clock time is one, all of them named at once.
 #[must_use]
 pub fn owed(t: &Value) -> Option<String> {

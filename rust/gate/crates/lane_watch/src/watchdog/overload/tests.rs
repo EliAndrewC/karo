@@ -5,7 +5,8 @@ use std::path::Path;
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{cli, found, handed, means, tally, Reads, KIND};
+use super::{cli, found, means, tally, Reads, KIND};
+use crate::watchdog::noted::handed;
 use crate::watchdog::{lines, stamp};
 
 const NOW: f64 = 1_798_776_000.0;
@@ -69,7 +70,7 @@ fn an_overload_is_said_once_with_who_uses_the_machine() {
     assert_eq!(found(&r, NOW + 10.0), Some(f.clone()));
     samples(t.path(), NOW + 20.0, [0.0; 3], [1.0; 3]);
     assert_eq!(found(&r, NOW + 20.0), Some(f));
-    handed(t.path());
+    handed(t.path(), &[KIND]);
     assert_eq!(found(&r, NOW + 30.0), None);
     // it lasts, and fifty minutes of less do not end it
     for more in [60.0, 3_000.0, 6_000.0] {

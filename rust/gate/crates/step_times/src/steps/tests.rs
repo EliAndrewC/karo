@@ -11,6 +11,7 @@ use super::read::stamp;
 use super::settings::{estimates, fits, Estimate, Settings, FILE};
 use super::{cli, day, Place};
 
+mod cap_tests;
 mod flags_tests;
 mod forms_tests;
 mod line_tests;

@@ -45,10 +45,11 @@ pub fn line(rows: &[(f64, &Map<String, Value>)], gap_s: f64) -> String {
         // from 0, since an empty sum of floats is -0 and prints so
         .fold(0.0, |all, rise| all + rise);
     format!(
-        "  processor, over the {held} samples that hold it: {}; {}; {}; the package throttled {throttled:.0} ms. Processor seconds times speed is nearly the work done, but for waits on memory (docs/process/measurement/part-3.md, section 8)\n",
+        "  processor, over the {held} samples that hold it: {}; {}; {}; {}; the package throttled {throttled:.0} ms. Processor seconds times speed is nearly the work done, but for waits on memory (docs/process/measurement/part-3.md, section 8)\n",
         told("speed", "cpu_ghz", "GHz", 2),
         told("temperature", "cpu_temp_c", "C", 0),
         told("sustained power limit", "cpu_limit_w", "W", 1),
+        told("faster fan", "fan_rpm", "rpm", 0),
     )
 }
 

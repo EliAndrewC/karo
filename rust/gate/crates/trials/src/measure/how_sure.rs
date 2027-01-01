@@ -13,7 +13,7 @@ use std::path::Path;
 
 use karo_gate_core::record::args::{parse_with, Parsed, Spec};
 use karo_gate_core::record::repo::git_out;
-use karo_lane_facts::machine_load;
+use karo_lane_facts::machine_load::{self, Load};
 use karo_os::iso::{epoch, utc};
 use karo_text::layout::common_git_dir;
 
@@ -284,8 +284,25 @@ pub(super) fn settings_moved(root: &Path, (from, to): Period, format: &str) -> S
     git_out(root, &words)
 }
 
-// What the word cannot say: whether the work was alike, and what else changed.
-fn beside(root: &Path, before: &[Period], after: &[Period], all: &[HandIn]) -> String {
+// What stands above the word where the two sides stood at two power caps and `figure` goes with the processor's speed, as the price and the reds do not.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+fn not_compared(figure: Figure, then: Option<&Load>, now: Option<&Load>) -> String {
+    let caps = machine_load::two_caps(then, now);
+    let caps = caps.filter(|_| !matches!(figure, Figure::Price | Figure::Reds));
+    caps.map_or_else(String::new, |c| {
+        format!("**NOT COMPARED**, and the word below is no answer: {c}.\n\n")
+    })
+}
+
+// What the word cannot say: that `figure` was taken at two power caps, where it goes with the processor's speed, said above the word; and whether
+// the work was alike, and what else changed.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+fn beside(
+    root: &Path,
+    figure: Figure,
+    (before, after): (&[Period], &[Period]),
+    all: &[HandIn],
+) -> (String, String) {
     let every = || before.iter().chain(after);
     let span = (
         every().map(|p| p.0).fold(f64::INFINITY, f64::min),
@@ -295,14 +312,17 @@ fn beside(root: &Path, before: &[Period], after: &[Period], all: &[HandIn]) -> S
         .filter(|m| !m.is_empty())
         .unwrap_or_else(|| "- none\n".to_owned());
     let load = |of: &[Period]| machine_load::over(&common_git_dir(root), of);
-    let busy = machine_load::compared(load(before).as_ref(), load(after).as_ref());
-    format!(
+    let (then, now) = (load(before), load(after));
+    let busy = machine_load::compared(then.as_ref(), now.as_ref());
+    let caps = not_compared(figure, then.as_ref(), now.as_ref());
+    let beside = format!(
         "\n## Say beside it: was the work alike, and what else changed\n\n{}{}\n{busy}\n\n\
          Settings committed from the first start to the last end (say of each whether it bears on the figure, and the same of the code that landed):\n\n{moved}\n\
          Where the sides are not alike, or something else changed, try the two values by turns.\n",
         alike("before", before, all),
         alike("after", after, all),
-    )
+    );
+    (caps, beside)
 }
 
 // The hand-ins of the log that fall in any of `periods`, each marked as compiled or not.
@@ -438,7 +458,8 @@ fn periods(p: &Parsed, ask: &mut Ask, root: &Path) -> Result<String, String> {
         let least = longest(&before).max(longest(&after)) * told.longer();
         told.text += &known.needed(told.matters, least);
     }
-    Ok(told.text + &pool::unpriced(&all) + &beside(root, &before, &after, &all))
+    let (caps, beside) = beside(root, figure, (&before, &after), &all);
+    Ok(caps + &told.text + &pool::unpriced(&all) + &beside)
 }
 
 // Before a trial: what a run of each length can show.

@@ -582,6 +582,22 @@ fn a_steady_pool_gives_the_other_three_words_and_the_settings_that_moved() {
     }
 }
 
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a word given with no warning over two sides at two power caps, and the reds, which no cap moves, called not compared.
+#[test]
+fn two_sides_at_two_power_caps_are_called_not_compared() {
+    let at = |watts: f64| karo_lane_facts::machine_load::Load {
+        watts,
+        capped: 9,
+        ..Default::default()
+    };
+    let (high, low) = (at(25.0), at(17.5));
+    let said = |f: Figure| super::not_compared(f, Some(&high), Some(&low));
+    assert!(said(Figure::All).starts_with("**NOT COMPARED**, and the word below is no answer: TWO POWER CAPS, 25.0 W before and 17.5 W now"));
+    assert_eq!(said(Figure::Price) + &said(Figure::Reds), "");
+    assert_eq!(super::not_compared(Figure::All, Some(&low), Some(&low)), "");
+}
+
 #[test]
 fn a_settings_commit_inside_the_span_is_listed() {
     let root = scratch("how-sure-settings");

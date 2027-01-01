@@ -1,6 +1,6 @@
 use karo_os::iso;
 
-use super::{compared, moved, over, times, words, Load};
+use super::{cap_over, caps_apart, compared, minutes, moved, over, times, words, Load};
 
 fn load(cpu: f64) -> Load {
     Load {
@@ -167,7 +167,7 @@ fn each_minute_has_the_mean_of_its_own_samples() {
     let got = super::minutes(&d, (at("02:00:00"), at("03:00:00")));
     let first = super::minute(at("02:00:59"));
     assert_eq!(
-        got.into_iter().collect::<Vec<_>>(),
+        got.into_iter().map(|(m, l)| (m, l.cpu)).collect::<Vec<_>>(),
         [(first, 15.0), (first + 1, 6.0)]
     );
     assert!(super::minutes(&d.join("none"), (0.0, 1.0)).is_empty());
@@ -244,4 +244,64 @@ fn a_log_is_read_for_two_past_stretches_and_no_line_twice() {
     // the second stretch begins where the first is still read
     let near = spans(&[("10T07", "10T08"), ("10T11", "10T13")]);
     assert!(own[..2].iter().all(|l| count(&near, l) == 1));
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch the two windows by which `compiler-places` went from 13 to 10 set against each other: the commonest cap of both was near 18 W, and
+// one of them held 25 W for 218 of its 571 samples. And a span with no cap on record said to stand at another, or its cap said as 0 W.
+#[test]
+fn two_spans_at_two_power_caps_are_not_compared() {
+    let d = karo_os::testkit::dir("machine-load-caps");
+    let dir = d.join("karo-events/samples");
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut text = String::new();
+    let mut put = |hour: u32, caps: &[(&str, u32)]| {
+        let mut at = 0;
+        for (cap, n) in caps {
+            for _ in 0..*n {
+                text += &format!("{{\"utc\":\"2027-01-01T{hour:02}:{:02}:{:02}Z\",{cap}\"own\":{{\"cpu_some\":[0,10.0,0]}}}}\n", at / 60, at % 60);
+                at += 5;
+            }
+        }
+    };
+    let (high, low, lower) = (
+        "\"cpu_limit_w\":25.0,",
+        "\"cpu_limit_w\":18.0,",
+        "\"cpu_limit_w\":17.5,",
+    );
+    put(0, &[(high, 218), (low, 308), (lower, 45)]);
+    put(2, &[(lower, 321), ("\"cpu_limit_w\":34.0,", 2)]);
+    put(4, &[(low, 100), ("", 10)]);
+    put(6, &[("", 10)]);
+    std::fs::write(dir.join("mem-samples.jsonl"), text).unwrap();
+    let hour = |h: f64| {
+        let from = iso::epoch("2027-01-01T00:00:00Z") + h * 3600.0;
+        over(&d, &[(from, from + 3600.0)])
+    };
+    let (mixed, slow, near, none) = (hour(0.0), hour(2.0), hour(4.0), hour(6.0));
+    let said = compared(mixed.as_ref(), slow.as_ref());
+    assert!(said.contains(", under a power cap of 20.6 W at the mean (18 W in 308, 25 W in 218 of 571 samples); now: "), "{said}");
+    assert!(said.contains("(17.5 W in 321, 34 W in 2 of 323 samples); TWO POWER CAPS, 20.6 W before and 17.6 W now at the mean: times of the two are not compared"), "{said}");
+    assert!(caps_apart(mixed.as_ref(), slow.as_ref()).is_some_and(|t| t < 1.0));
+    assert!(caps_apart(slow.as_ref(), mixed.as_ref()).is_some_and(|t| t > 1.0));
+    // near enough, and not on record
+    assert_eq!(caps_apart(slow.as_ref(), near.as_ref()), None);
+    assert!(compared(slow.as_ref(), near.as_ref()).ends_with("too near to matter."));
+    assert_eq!(caps_apart(mixed.as_ref(), none.as_ref()), None);
+    assert_eq!(caps_apart(None, slow.as_ref()), None);
+    assert!(words(none.as_ref()).ends_with("for memory 0.0%"));
+    assert_eq!(slow.unwrap().kept()["watts"], 17.6);
+    assert_eq!(none.unwrap().kept().get("watts"), None);
+    // by the minute, for the spans of one task
+    let from = iso::epoch("2027-01-01T00:00:00Z");
+    let each = minutes(&d, (from, from + 8.0 * 3600.0));
+    let cap = |a: f64, b: f64| {
+        cap_over(
+            &each,
+            &[(from + a * 60.0, from + b * 60.0), (from, from - 9.0)],
+        )
+    };
+    assert_eq!(cap(0.0, 5.0), Some(25.0));
+    assert_eq!(cap(360.0, 361.0), None);
+    assert!(cap(17.0, 20.0).is_some_and(|w| w > 18.0 && w < 25.0));
 }

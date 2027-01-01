@@ -68,6 +68,9 @@ research work, which goes on with no builder.
 `make tasks-landed SINCE= UNTIL=` prints the seven figures: tasks landed an hour in all, compiled, documentation and research, the middle
 minutes of a compiled task, the price of a finished task and the reds of a hundred handed in. Two sides are compared by `make how-sure MATTERS=2 BEFORE= AFTER= COUNTS="<old> <new>"`, once with each `FIGURE=`.
 
+- **Before any of it, the power cap**: where the processor's mean power cap was 1.1 times apart or more between the two sides, a trial that tasks landed judge is NOT JUDGED, and `make how-sure` says NOT COMPARED above its
+  word. Ask again by hand over hours of both sides at one cap (`make sampler-report` prints a span's), and open no other trial meanwhile. The price and the reds do not go with the speed and are judged all the same.
+  <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load -->
 - **No kind put first**: the total judges. Where it is not WORSE but compiled tasks or their minutes (`FIGURE=compiled`, `FIGURE=minutes`)
   are, that is a squeeze and not a gain, and is told as one. Where that word is CANNOT TELL and either got worse by the smallest difference or
   more, the command prints A POSSIBLE SQUEEZE, and it is told as that: the higher value still stands. Few trials are long enough to be surer.

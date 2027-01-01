@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
-use karo_lane_facts::machine_load;
+use karo_lane_facts::machine_load::{self, Load};
 use karo_text::names::lane_dir;
 use serde_json::{json, Map, Value};
 
@@ -304,6 +304,25 @@ fn figures_of(place: &Place, sheet: &Sheet, first: f64, sides: &Sides) -> Result
         .collect())
 }
 
+// That the two sides stood at two power caps, where tasks landed judge the sheet of `figures`: how many land goes with the processor's speed, and
+// the price of one does not.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+pub(super) fn caps_spoil(
+    figures: &Figures,
+    then: Option<&Load>,
+    since: Option<&Load>,
+) -> Option<String> {
+    let landed = figures.iter().any(|(f, _)| *f == Figure::All);
+    machine_load::two_caps(then, since).filter(|_| landed)
+}
+
+// What is said in place of a next value from `now` on, where the two sides stood at two power caps.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+pub(super) fn cannot_say(now: f64, then: Option<&Load>, since: Option<&Load>) -> Option<String> {
+    let caps = machine_load::two_caps(then, since)?;
+    Some(format!("NEXT VALUE: CANNOT SAY from {now}, for {caps}."))
+}
+
 // The next value of a setting that stands at `now` and came there `from`, by its sheet's `lines`.
 fn next_of(
     place: &Place,
@@ -331,11 +350,15 @@ pub fn asked(place: &Place, setting: &str, spans: (Period, Period)) -> Result<St
     let now = next::number(&json!(now)).ok_or_else(|| format!("{setting} is no number"))?;
     let from = last.and_then(|s| next::number(&s["from"])).unwrap_or(now);
     let sides = Sides::of(place, &rows, &sheet, spans);
+    let of = |side: &[Period]| machine_load::over(&place.common, side);
+    let (then, since) = (of(&sides.before), of(&sides.after));
+    let load = machine_load::compared(then.as_ref(), since.as_ref());
     let figures = figures_of(place, &sheet, spans.0 .0, &sides)?;
     let next = next_of(place, &lines, (from, now), &sides, &figures);
     Ok(format!(
-        "{}\n{}",
-        text(&next, "said"),
+        "{}\n{load}\n{}",
+        cannot_say(now, then.as_ref(), since.as_ref())
+            .unwrap_or_else(|| text(&next, "said").to_owned()),
         left_out(&sides.stood)
     ))
 }
@@ -373,6 +396,9 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
     let (changes, mut spoiled) = changes(rows, set, &sheet);
     let moves = conditions::validation(&place.common);
     spoiled.extend(validation_turned(&sheet, &moves, (before, after)));
+    let of = |side: &[Period]| machine_load::over(&place.common, side);
+    let (then, since) = (of(&sides.before), of(&sides.after));
+    spoiled.extend(caps_spoil(&figures, then.as_ref(), since.as_ref()));
     let verdict = verdict(&figures, &first);
     let unread = (!spoiled.is_empty())
         .then(|| format!("spoiled by {}", spoiled.join("; ")))
@@ -399,8 +425,7 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
     }
     lacks.extend(kept(place, &sheet, set, &Side::After(before, after))?);
     // said and not judged by: the load a setting brings is part of what its trial is to show
-    let of = |side: &[Period]| machine_load::over(&place.common, side);
-    let load = machine_load::compared(of(&sides.before).as_ref(), of(&sides.after).as_ref());
+    let load = machine_load::compared(then.as_ref(), since.as_ref());
     let stood: Vec<String> = sides.stood.iter().map(|p| hours(*p)).collect();
     let asks_fixed = sheet.commands.iter().any(|c| c.starts_with(fixed::COMMAND));
     let fixed = asks_fixed

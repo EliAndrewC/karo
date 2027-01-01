@@ -355,6 +355,29 @@ fn a_step_found_to_do_more_is_estimated_again_and_one_that_got_slower_is_let_be(
     assert_eq!(kept[0]["raised"][0]["more"], "it also knows the links");
 }
 
+// Catches a task filed for a step that only a processor held back by its heat made slow, one withheld whose other step ran at full speed, and the slow
+// time of such hours taken as what the step takes from then on.
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+#[test]
+fn a_step_slow_under_a_low_power_cap_alone_gets_no_task() {
+    let w = World::new("review-cap");
+    let low = |step: &str, kind: &str, loss: u32| {
+        flag(step, kind, loss).replacen('{', "{\"low_cap\":true,", 1)
+    };
+    w.prints(
+        "steps",
+        &(low("a", "above", 40) + &low("b", "slower", 30) + &flag("c", "above", 20)),
+    );
+    w.begin(NOW);
+    w.answer("1: WRONG slow\n2: WRONG slow\n3: WRONG slow", 5, false);
+    let said = task("1", "the cap alone") + "2: NOTHING a hot night\n" + &task("3", "a real one");
+    w.answer(&said, 5, false);
+    assert_eq!(w.filed().len(), 1, "{:?}", w.filed());
+    assert!(w.filed()[0].contains("a real one"));
+    assert_ne!(w.last()["nothing"], json!(["b"]));
+    assert!(w.page().contains("LOW POWER CAP"));
+}
+
 // Catches a run begun while it is off, words of the command misread, and a run that never closed called whole.
 // Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
 #[test]

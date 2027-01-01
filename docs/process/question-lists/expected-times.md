@@ -59,6 +59,12 @@ test the same kind of thing; another, shown those lines and the names of the kin
    - **SETTLED BY**: each suite starts what it is the suite of at least once for real, as it is started in use, so that the decisions asked inside are known to be the ones used. That one start stands under "once" of its
      first group, unless a case of the suite starts it already.
 
+## When a logged time is set beside an estimate
+
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load -->
+Whoever does it names the processor's power cap while it ran (`make sampler-report`): at 17.5 W the processor is half as fast as at 25 W. A time taken at 20 W or less says nothing against an estimate that 2.1 times as fast
+would have kept. `make step-times` marks such a flag `low_cap` itself.
+
 ## When an estimate may be raised
 
 Only for something the step was found to accomplish that its sentence left out. Never because the step is slow, was always slow, or is hard to make faster,

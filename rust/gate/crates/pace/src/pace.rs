@@ -24,6 +24,7 @@ use std::process::Command;
 
 use karo_gate_core::scatter;
 use karo_gate_core::Reply;
+use karo_lane_facts::machine_load;
 use karo_lane_facts::watch_filing::Filing;
 use karo_text::names::lane_dir;
 use serde_json::{json, Value};
@@ -31,6 +32,7 @@ use serde_json::{json, Value};
 pub mod answers;
 pub mod before;
 mod busy;
+pub mod by_cap;
 pub mod changed;
 pub mod crates;
 pub mod figures;
@@ -212,6 +214,7 @@ fn look(
     let mut tasks = Vec::new();
     let mut walked = Vec::new();
     let mut worked_on = Vec::new();
+    let caps = machine_load::minutes(&place.common, (since - lines::BACK_S, now));
     for d in &done {
         let (commit, files) = d.change(&commits, &closings);
         let own = tree.changed(&files);
@@ -228,6 +231,8 @@ fn look(
         let of = work.figures(&read, &mut spent);
         let mine: Vec<_> = read.iter().chain(&beside).filter(|l| work.has(l)).collect();
         walked.extend(walk::Walked::of(d, &mine));
+        let ran: Vec<(f64, f64)> = mine.iter().map(|l| (l.from, l.to)).collect();
+        let cap = machine_load::cap_over(&caps, &ran);
         worked_on.extend(mine);
         let code = files.iter().filter(|f| !f.starts_with("specs/")).count();
         let past: Vec<&str> = limits
@@ -235,7 +240,7 @@ fn look(
             .filter(|l| of.get(l.name.as_str()).is_some_and(|v| *v > l.at(code)))
             .map(|l| l.name.as_str())
             .collect();
-        tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "lines": lines.code, "test_lines": lines.tests(), "size": lines.size(), "figures": of, "past": past}));
+        tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "lines": lines.code, "test_lines": lines.tests(), "size": lines.size(), "figures": of, "past": past, "cap_w": cap}));
     }
     let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
     let from_then = refusals::from(looks, &from.0);
@@ -280,6 +285,7 @@ fn look(
         (steps, &worked_on),
         (since, now)
     ));
+    row["by_cap"] = by_cap::read(&row, limits);
     row["refused"] = refused::read(walk::listed(settings).ok().as_deref(), now);
     row["refusals"] = held;
     row["repeats"] = refusals::repeats(&place.make, &place.tree, looks, &from.1);

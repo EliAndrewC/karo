@@ -1,0 +1,98 @@
+// Flags on the days that the processor was held to a low power cap.
+
+use serde_json::{json, Value};
+
+use super::super::day::begins;
+use super::{stamp, World, DAY};
+
+impl World {
+    // A sample every ten minutes of the last 14 days, at the cap that `cap` gives for its day and its place in the day.
+    fn capped(&self, cap: impl Fn(i64, i64) -> f64) {
+        let mut all = String::new();
+        for day in DAY - 14..DAY {
+            for n in 0..144_i32 {
+                let (at, cap) = (begins(day) + 600.0 * f64::from(n), cap(day, n.into()));
+                all += &format!(
+                    "{{\"utc\":\"{}\",\"cpu_limit_w\":{cap},\"own\":{{\"cpu_some\":[0,0.0,0]}}}}\n",
+                    stamp(at)
+                );
+            }
+        }
+        self.put("git/karo-events/samples/mem-samples.jsonl", &all);
+    }
+
+    // The flags by their step and kind, with whether each is marked.
+    fn marked(&self) -> Vec<(String, String, bool)> {
+        let text = self.says(&["TEXT=1", "AGAIN=2026-02-01"]);
+        let all = text.lines().filter_map(|l| l.strip_prefix("FLAG "));
+        let all = all.map(|l| serde_json::from_str::<Value>(l).unwrap());
+        let word = |v: &Value, k: &str| v[k].as_str().unwrap().to_owned();
+        let mut all: Vec<_> = all
+            .map(|v| (word(&v, "step"), word(&v, "flag"), v["low_cap"] == true))
+            .collect();
+        all.sort();
+        all
+    }
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch a step taken for slower that only the laptop's heat slowed, one marked though the days before it stood at the same cap, one so far past
+// its estimate that no cap explains it let off, and a step too quick marked at all.
+#[test]
+fn a_flag_is_marked_where_the_cap_alone_may_have_raised_it() {
+    let mut w = World::new("steps-cap");
+    let own = |make: &str| json!({"make": make});
+    for d in DAY - 9..DAY {
+        let late = d >= DAY - 3;
+        w.runs(d, 50, if late { 3.0 } else { 1.0 }, &own("rise"));
+        // the last hours of a day hold its slow runs
+        w.runs(d, 140, 0.5, &own("tenth"));
+        w.runs(d, 50, 7.0, &own("over"));
+        w.runs(d, 50, 90.0, &own("far"));
+        w.runs(d, 50, 0.01, &own("quick"));
+    }
+    let evening = |d: i64, n: i64| {
+        json!({"ev": "Phase", "src": "shop", "step": "knead", "make": "tenth", "code": 0, "run": 9_000 + n, "sid": "s",
+        "t0": stamp(begins(d) + 600.0 * (130.0 + f64::from(i32::try_from(n).unwrap()))), "t1": stamp(begins(d) + 600.0 * (130.0 + f64::from(i32::try_from(n).unwrap())) + 40.0),
+        "t": stamp(begins(d) + 600.0 * (130.0 + f64::from(i32::try_from(n).unwrap())) + 40.0)}).to_string()
+    };
+    for d in DAY - 3..DAY {
+        w.events.extend((0..4).map(|n| evening(d, n)));
+    }
+    w.write();
+    let row = |step: &str, size: &str| json!({"step": step, "size": size, "per": "run"});
+    let all = [
+        row("rise:knead", "some seconds"),
+        row("tenth:knead", "some tenths"),
+        row("over:knead", "about 1 s"),
+        row("far:knead", "about 1 s"),
+        row("quick:knead", "about 1 s"),
+    ];
+    w.put("tree/conf/guesses.json", &json!(all).to_string());
+    let want = |rise: bool, tenth: bool, over: bool| {
+        [
+            ("far:knead", "above", false),
+            ("over:knead", "above", over),
+            ("quick:knead", "below", false),
+            ("rise:knead", "slower", rise),
+            ("tenth:knead", "tail", tenth),
+        ]
+        .map(|(s, f, m)| (s.to_owned(), f.to_owned(), m))
+        .to_vec()
+    };
+    // low since the step got slower, and all day
+    w.capped(|d, _| if d >= DAY - 3 { 17.5 } else { 25.0 });
+    assert_eq!(w.marked(), want(true, false, true));
+    assert!(w.says(&[]).contains("- rise:knead: LOW POWER CAP - half or more of the runs behind this flag ran at 20 W or less"));
+    // as low in the week before
+    w.capped(|_, _| 17.5);
+    assert_eq!(w.marked(), want(false, false, true));
+    // low in the evenings alone, when the slow runs ran
+    w.capped(|_, n| if n >= 129 { 17.5 } else { 25.0 });
+    assert_eq!(w.marked(), want(false, true, false));
+    // at no low cap, and with no cap on record
+    w.capped(|_, _| 25.0);
+    assert_eq!(w.marked(), want(false, false, false));
+    w.samples(|_| 0.0);
+    assert_eq!(w.marked(), want(false, false, false));
+}

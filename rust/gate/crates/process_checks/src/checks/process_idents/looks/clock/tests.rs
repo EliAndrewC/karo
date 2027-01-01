@@ -157,3 +157,47 @@ fn a_look_keeps_the_load_beside_a_time_and_files_no_miss_of_the_load_s() {
     let want = " CLOCKED 2 UNTOLD 1 LOADLESS 0 SPEEDLESS 1 ";
     assert!(count.contains(want), "{count}");
 }
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a miss of a processor held to half its speed filed as the change's, a pass of a faster one credited to it, one that the cap speaks
+// against let off, and ongoing damage or the last look's miss kept quiet.
+#[test]
+fn a_time_under_another_power_cap_is_neither_a_miss_nor_a_pass() {
+    use Stands::{CannotTell, Damage, Good, Missed};
+    let (above, below) = (json!({"above": 3}), json!({"below": 3}));
+    let (slower, faster) = (Some(0.7), Some(1.4));
+    for (how, f, n, cap, want) in [
+        (Missed, &above, 1, slower, CannotTell),
+        (Good, &above, 1, faster, CannotTell),
+        (Missed, &above, 1, faster, Missed),
+        (Good, &above, 1, slower, Good),
+        (Missed, &below, 1, faster, CannotTell),
+        (Good, &below, 1, slower, CannotTell),
+        (Missed, &below, 1, slower, Missed),
+        (Missed, &above, 1, None, Missed),
+        (Missed, &above, super::LOOKS.len(), slower, Missed),
+        (Damage, &above, 1, slower, Damage),
+    ] {
+        assert_eq!(super::capped(how, f, n, cap), want, "{f} {n} {cap:?}");
+    }
+    // and by a look: as busy before as since, at 25 W before and 17.5 since
+    let mut t = trigger("T1");
+    t["figures"]["works"]["clock"] = json!(true);
+    t["figures"]["works"]["ongoing"] = Value::Null;
+    let dir = world("looks-cap", &[t]);
+    sampled(&dir, &[(-2.0, 6.0), (2.0, 6.0)]);
+    let at = dir.join(".git/karo-events/samples/mem-samples.jsonl");
+    let text = std::fs::read_to_string(&at).unwrap();
+    let text = text
+        .replacen("\"own\"", "\"cpu_limit_w\":25.0,\"own\"", 1)
+        .replace("Z\",\"own\"", "Z\",\"cpu_limit_w\":17.5,\"own\"");
+    std::fs::write(at, text).unwrap();
+    super::super::tests::at(&dir, 3.0, "N 5").unwrap();
+    let works = records(&dir).pop().unwrap()["figures"]["works"].clone();
+    assert_eq!(works["stands"], "cannottell");
+    assert_eq!(works["load"]["cap_times"], 0.7);
+    assert_eq!(works["load"]["before"]["watts"], 25.0);
+    let said = works["load"]["said"].as_str().unwrap();
+    let held = said.contains("TWO POWER CAPS, 25.0 W before and 17.5 W now");
+    assert!(held, "{said}");
+}

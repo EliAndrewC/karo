@@ -74,3 +74,11 @@
 - **Rejected**: counting every line that names crates. `kept-read` names all 88 that were looked at, so a run that tested one would be let take 44 times its estimate.
 - **Measurements**: `measurements/2027-01-01/f537-t27-other-lines/results.md`: slow runs of `promotion:rust-changed` 22 to 2 in four days; one flag gone, no new one.
 - **Reopens**: a run of these steps is found slow by hand that bears no flag because its crates were counted too many.
+
+## A flag that a low power cap alone may have raised is marked and files no task (2027-01-01, S3486, `wide_gap_flagged`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: a run's load is taken out of its time and the processor's speed is not, so a night without an ice pack reads as slower steps.
+- **Taken**: a day's line says how many of its judged and its slow runs ran at 20 W or less. A flag is marked where half or more of its runs did and what they are held against did not.
+- **Rejected**: every flag with such runs marked: some half of all samples are at 20 W or less, so a real slowdown would be filed by nobody (the plan review).
+- **Rejected**: the time put right by the speed: S2330 asks whether it may be.
+- **Reopens**: a step found slow by hand whose flag was marked.
