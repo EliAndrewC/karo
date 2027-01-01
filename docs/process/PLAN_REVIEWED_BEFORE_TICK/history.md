@@ -132,3 +132,15 @@
 - **Taken**: no rule changes: what the GM or a setting will rest on is read by another before it is handed in, sooner than by its first user. Answers RN-063 with `analysis_read_by_another`.
 - **Rejected**: the same of every figure by whoever quotes it: that work would be done once for each reader.
 - **Reopens**: a wrong figure acted on that came from a measurement excused as a plain one.
+
+## What the reviews find is counted by class at the look every 30 days (2027-01-01, S3650, `review_kept_by_its_finds`)
+
+- **Weighed**: a further attempt after S2587, not enough because nothing enforced the rule: it gave the bars to whoever had counted, and named nobody to count, nor when. **The cause**: each count of
+  what reviews find was made for one question and ended with it.
+- **Taken**: the count at the look every 30 days, by a script, with the refusals that name a harm read and sorted. The GM asked that the process reviewer have "metrics available which perform those
+  kinds of classifications", and that it "can periodically review" the audit's figures. Answers RN-048 with `review_kept_by_its_finds`. Answers RN-212 with `review_kept_by_its_finds`.
+- **Taken**: nothing ends on the first count: of 493 reviews of four days, 36 in 100 refused something with a harm. Those of tasks of type Review found none in 21 runs since 2026-12-27, too few to end them.
+- **Taken**: the question left open since S3426 is answered as far as the record goes: 5 of 158 tasks with a filing checklist alone brought a later fault, 71 of 766 reviewed ones. So the checklist stays.
+- **Rejected**: a field for the four classes in each verdict: every review would pay for what one look in 30 days reads, and the field `harm` already tells the two kinds the bars need, near enough.
+- **Measurements**: `measurements/2027-01-01/s3650-finds-by-class/results.md`.
+- **Reopens**: a look that leaves the count out, or one whose reader sorts over half of the refusals with a harm as the scope alone (a GUESS).

@@ -139,14 +139,19 @@
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/02.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3464-whole-tree/pairs.txt",
     "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3492-parsed-once/pairs.txt",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
@@ -180,6 +185,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "docs/process/question-lists/reviews.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "docs/process/question-lists/speed-ups.md"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
@@ -227,6 +236,10 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3466"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "S3484"
     },
     {
@@ -252,6 +265,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "S3630"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3650"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
@@ -384,6 +401,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "name": "S3528"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "S3650"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
@@ -3242,6 +3263,10 @@
     {
       "file": ".claude/agents/round-arbiter.md",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md",
+      "rule": "REVIEWER_CALIBRATION.step_judged_by_numbers"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",

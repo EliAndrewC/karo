@@ -100,3 +100,16 @@
 - **Taken**: of the notes that waited for S3426 (S3630): Answers RN-100 with `step_judged_by_numbers`. Answers RN-184 with
   `step_judged_by_numbers`. Answers RN-244 with `step_judged_by_numbers`.
 - **Reopens**: a step put OUT whose faults then did harm twice in 30 days (a GUESS).
+
+## New words that are to find more faults are a step too, and the rule says which cases serve (2027-01-01, S3650, `step_judged_by_numbers`)
+
+- **Weighed**: a further attempt after S3528, not enough because a case was left: it called a page's wording no step, where the GM's trial is of "different versions of these prompts and checklists"; and how
+  a case is set up stood in the records of S3426, S3462 and S3466 alone. **The cause**: the rule was written to settle who decides on a trial's result, not how a trial is made.
+- **Taken**: what is a step told by what its words are for, and four things asked of its cases and of what comes after. The copy cut at its commit, the sound cases and cases that the step was not written from were in
+  use already (S3462). Answers RN-244 with `step_judged_by_numbers`.
+- **Taken**: of RN-206, its two rests were answered already. The check whether the work is what he asked for was tried on the words of that day, 2 of 2 refused with the example, and past clear verdicts were read again (S3426). A
+  change made for speed, or to the process, gives its figure before and after with a line, and `make process-looks` files a task past it
+  (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`; question 8 of `docs/process/question-lists/speed-ups.md`). Answers RN-206 with `too_lenient`.
+- **Rejected**: a bar that stops the landing on that figure: a timing swings with the load, and the bar was the session's proposal, not the GM's words.
+- **Rejected**: `make reviewer-step` refusing a sheet without such cases: two trials were made so far, and both had them.
+- **Reopens**: a trial whose cases break one of the four, and whose word was acted on.

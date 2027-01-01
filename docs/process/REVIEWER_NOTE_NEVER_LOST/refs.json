@@ -10,6 +10,10 @@
       "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3429-marked-as-met/results.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
@@ -237,12 +241,15 @@
     "docs/process/NEW_TASKS_COUNTED_BY_KIND/refs.json",
     "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PROCESS_REVIEWED_DAILY/history.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
@@ -301,6 +308,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
       "name": "docs/process/reviewer-notes.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -589,6 +600,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "S3649"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S3650"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
@@ -1059,6 +1074,10 @@
     {
       "file": "Makefile",
       "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",

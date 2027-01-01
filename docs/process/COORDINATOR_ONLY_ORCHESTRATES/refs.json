@@ -404,7 +404,7 @@
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-3.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-4.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
-    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/04.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DECISION_SELF_ASSESSED/history.md",
     "docs/process/DECISION_SELF_ASSESSED/refs.json",
@@ -1696,7 +1696,7 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
     },
     {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/04.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     },
     {

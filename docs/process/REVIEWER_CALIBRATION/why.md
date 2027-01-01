@@ -59,3 +59,5 @@ is a GUESS: no measurement has set one, and `ident.json` holds each with its `me
   pages judge the same ones. Minutes are set against minutes alone: no rate between tokens and time is set (`NO_SINGLE_MEASURE_IS_THE_AIM`), so points of the week
   stand apart. A `gain` of 0.2, which 20 cases can show, and the 0.25 of `HARSH_WORDING` for plans sent back are GUESSes to start from, written
   by each trial for itself.
+  - The GM described the trial on 2026-12-23: a tree at the point where the builder was working, "different versions of these prompts and checklists", and afterwards "how well it seems to be working
+    into the future". Cases from before the rewrite "might not respond to the same prompts"; its features closed on 2026-12-25. Cases that a step was written from show only that it fits them.

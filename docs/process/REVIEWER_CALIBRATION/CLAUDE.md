@@ -22,7 +22,11 @@ A reviewer's adversarialness is read by one measure for every reviewer, too hars
   mending saved a week than builders wait for it; or the share of sound plans sent back risen past its line. Faults of another
   kind count, in the minutes alone, where 2 or more were looked up and seen to do harm. CANNOT TELL, and the page left as it is: not OUT, but
   under `min_runs` runs on sound plans. Else TAKEN. Points of the week are told apart and outweigh nothing; the GM is told the price of a step TAKEN at a point a week or more.
-  That it changes what the reviewer does is no reason to ask them. A step they asked for in words stands on those, and a page's wording is no step.
+  That it changes what the reviewer does is no reason to ask them. A step they asked for in words stands on those. Words of a page or of a checklist that are to
+  make a reviewer find more, or other, faults are a step; words that only say the same more plainly are none.
+  Its cases: `model-trial prepare` lays each in a copy of the repository cut at the commit the reviewer read, which holds no later fix; the change is from after 2026-12-25, when the
+  process decisions had been rewritten; and half of the known ones or more (a GUESS) are faults that nobody wrote the step from. A step TAKEN carries a `looks` trigger, with the new bugs of
+  `make task-origins` for every ten tasks as a figure.
   This rule acts on a trial's runs, on no reading above.
 
   `"lines"`, before: `{"step": "", "known": ["<case>", ..], "sound": ["<case>", ..], "gain": 0.2, "sent_back_at_most": 0.25, "faults": {"what": "", "count": 14, "days": 7,

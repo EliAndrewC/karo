@@ -9,6 +9,7 @@
     {"name": "LENIENT_REGRESSIONS", "value": 1, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/review_ledger/src/reviews/calibration.rs:LENIENT_REGRESSIONS"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3650", "rule": "step_judged_by_numbers", "minor": "wording: says what a step is and which cases serve; no tool changes"},
     {"kind": "landings", "count": 100, "since": "2026-12-07"},
     {"kind": "looks", "task": "S3528", "rule": "step_judged_by_numbers", "past_cases": "caught 1 of 1, stopped 0 of 0", "figures": {"works": {"by_hand": "the session: questions put to the GM since the landing, in the records of their questions and in the drafts given to escalation-check, that ask whether a step goes into a reviewer's prompt or out of it, where a trial of it had run; 1 on 2027-01-01 (S3462's), above 0 is a miss", "no_command": "whether a question is about a reviewer's step is read in its words", "clock": false}, "unbroken": {"by_hand": "the session: the GM's messages since the landing that say a reviewer's step was taken, or refused, which they wanted to be asked about; 0 before, above 0 is a miss", "no_command": "whether a message says so is read in its words", "clock": false}, "used": {"target": "bash-calls PATTERN=reviewer-step.FILE= SINCE={start}", "figure": "([0-9]+) distinct commands", "below": 1, "before": 0, "clock": false}}}
   ],

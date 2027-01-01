@@ -9,6 +9,9 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `review_kept_by_its_finds`: any review or check agent, of a plan or of anything else, stays for a sort of work while a serious fault is found in
   5% or more of its runs there, or an edge case in 20% or more. Under both it ends for that sort, or is narrowed to where it finds them. Whoever has
   counted it does as the bars say and tells the GM, and does not ask. Where he asked for that check in his own words, he is told with them beside it.
+  The count is made at the look every 30 days (`DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at`): `finds.py` (`measurements/2027-01-01/s3650-finds-by-class/`) for plan
+  reviews, by type of task, and `make review-yield` for the rest. Its refusals with a harm, or 24 drawn of them, are read and sorted: an edge case added, the
+  way of doing it done over, something others build on changed, the scope alone. The same look sets how often tasks with a filing checklist alone brought a later fault beside the reviewed ones.
 - `harm_earns_a_round`: a reviewer of a plan or of a process rule says of each decision it refuses what would go wrong if the work shipped as
   it is, and for whom, in the field `harm`. One with no harm named is fixed and gone on from: `make decide` and `make plan-delta` refuse until
   the section says how on a line `**Mended.** <its name>: <how, or why it stands>`, which `make wait-reply FORM=plan-review` prints with a

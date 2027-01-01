@@ -94,6 +94,7 @@
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
@@ -136,6 +137,10 @@
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3426-past-faults/results.md"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
       "name": "docs/process/feature-work/part-1.md"
     },
     {
@@ -157,6 +162,10 @@
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
       "name": "S3125"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "S3426"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",

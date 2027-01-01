@@ -85,3 +85,13 @@
 - **Rejected**: the agent run again here: a builder writes the marks and does not judge them, and S3652 settles first what it is shown.
 - **Measurements**: `measurements/2027-01-01/s3649-five-notes/results.md`.
 - **Reopens**: `note-mark-check` ruling one of the five `PARTIAL` or `MISSED` on the same words.
+
+## The four notes on the reviews themselves are each adopted or answered (2027-01-01, S3650, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3630 and S3636, not enough because left by plan: S3636 judged the marks and left what was unanswered to this task. **The cause**: a mark names the rule for a
+  note's main ask, and the agent sees nothing else.
+- **Taken**: RN-048, RN-212 and RN-244 adopted, as the GM's own words ask; RN-206 answered already, but for a bar that stops a landing, which is declined. The reasons stand in the histories of
+  `PLAN_REVIEWED_BEFORE_TICK` and `REVIEWER_CALIBRATION`.
+- **Rejected**: the agent run again here: a builder writes the marks and does not judge them, and S3652 settles first what it is shown.
+- **Measurements**: `docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md`.
+- **Reopens**: `note-mark-check` ruling one of the four `PARTIAL` or `MISSED` on the same words.

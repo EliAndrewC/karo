@@ -81,7 +81,8 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
   figures that are a GUESS, numbers changed more than once and still fixed in the code, limits on how much runs at once (the builder count with them) lowered and not as high since, with the
   figure and the cause each was lowered on (`lowered.py` of `SETTING_CHANGED_WITHOUT_TASK`), builders' steps never asked whether a later stage could do them once, agreed rules not carried to every
   place, and things that hide a fault in place of mending it (question 3 of `docs/process/question-lists/aim.md`), sought first among the limits,
-  waits and retries of `.settings/knobs.json`, hooks, reviews and standing duties that cost more than comes of them, faults that a builder's report left with no task
+  waits and retries of `.settings/knobs.json`, hooks, reviews and standing duties that cost more than comes of them, what each review finds
+  (`PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds`), faults that a builder's report left with no task
   (`left.py` of `REVIEWER_NOTE_NEVER_LOST`), and the kinds by which new tasks are counted (`NEW_TASKS_COUNTED_BY_KIND.kinds_apart`): does one hold unlike things, or is one missing, worst first. Each list is made whole by the last look's `commands.txt`, its worst few are filed or declined
   with the reason, and the date is moved on. A look that files nothing worth doing ends them: the trigger is taken out.
 - `landing_is_a_ticked_box`: a task has landed when its box is ticked on `develop` (`origin/main` where there is no `develop`), or its own

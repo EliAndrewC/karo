@@ -106,6 +106,7 @@ off, and lets the faults in the rest go by. So it needs a day on which the revie
 <!-- PROCESS: REVIEWER_CALIBRATION.step_judged_by_numbers -->
 **A step put into a reviewer's prompt, or taken out**, is settled by numbers and by nothing else here, nor by the GM: write them down before the runs and
 call `make reviewer-step FILE=` before and after (`REVIEWER_CALIBRATION.step_judged_by_numbers`). Its word, TAKEN, OUT or CANNOT TELL, is the answer.
+New words meant to make it find more, a checklist's too, are such a step, and the rule says which cases serve.
 
 - **SETTLED BY**: three past mistakes of the kind it is for, at least one of which no part of it was written from. For each, the sentence
   in its instructions that asks for it. This is done on paper.
@@ -122,7 +123,7 @@ call `make reviewer-step FILE=` before and after (`REVIEWER_CALIBRATION.step_jud
   compared minutes that were not alike. No check has been tried on that trial since.
 - **It would have caught**: the shorter reading, which was in fact tried first and turned down. And whether any later change to the plan
   review would stop the lint trial.
-- **From**: RN-041, RN-128, RN-184, RN-206; declined: escalation-sonnet, escalation-narrow-bundle. Answers RN-041.
+- **From**: RN-041, RN-128, RN-184, RN-206; declined: escalation-sonnet, escalation-narrow-bundle. Answers RN-041. Answers RN-244.
 
 ## 6. Does it pass everything, fault everything, or fault what harms nothing?
 

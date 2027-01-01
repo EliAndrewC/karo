@@ -105,6 +105,8 @@
   compilers, and why the build work misfired".
 - **Rejected**: a second reviewer: he asked not to make the reviews costlier on one case. Whether the sentence would have caught it is to be
   tried on his words of that day, which the process reviewer holds.
+- **Taken**: corrected 2027-01-01: it was tried (S3426). With the example `spec-fidelity` refused that plan 2 of 2 times, without it 0 of 2
+  (`docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3426-past-faults/results.md`).
 - **Reopens**: a spec ruled FAITHFUL whose work he finds to be another thing than he asked for.
 
 ## The later rounds are told it too (2026-12-27, 530 T25)
