@@ -541,7 +541,8 @@ build_slot_writer() {
 # and BUILD_SLOT_LENT, the drop's count, as `--tokens-lent`, on the build's own line (`rebuilt`, `tokens_lent`); a gate binary built
 # before them is asked again with `--wide` alone, then with neither. WHY NO KEPT BUILD RAN (499 T84): BUILD_SLOT_KEPT_WHY, the launcher's
 # reason (`tool-command.sh`'s `tools_beside`), as `--kept-why`, the line's `kept_why`, asked with them. THE LINE IT STOOD IN (S1860):
-# BUILD_SLOT_LINE, `_build_slot_join`'s, as `--line`, on the wait's own line, asked with them.
+# BUILD_SLOT_LINE, `_build_slot_join`'s, as `--line`, on the wait's own line, asked with them. THE CRATES IT WAS OF (537 T28): BUILD_SLOT_CRATES, as
+# `--crates`, the line's `crates`, asked with them.
 build_slot_phase() {
   local gate=$1 root=$2 t0=$3 code=$4 name=$5 owner=${6:-} task=${7:-} step=${8:-tool-build} spans=() nested=()
   [ -n "$gate" ] && [ -x "$gate" ] || return 0
@@ -555,6 +556,7 @@ build_slot_phase() {
   [ -n "${BUILD_SLOT_CARGO_JSON:-}" ] && built=(--cargo-json "$BUILD_SLOT_CARGO_JSON")
   [ -n "${BUILD_SLOT_LENT:-}" ] && built+=(--tokens-lent "$BUILD_SLOT_LENT")
   [ -n "${BUILD_SLOT_KEPT_WHY:-}" ] && built+=(--kept-why "$BUILD_SLOT_KEPT_WHY")
+  [ -n "${BUILD_SLOT_CRATES:-}" ] && built+=(--crates "$BUILD_SLOT_CRATES")
   [ -n "$BUILD_SLOT_T0" ] && [ -n "${BUILD_SLOT_LINE:-}" ] && built+=(--line "$BUILD_SLOT_LINE")
   [ "${#built[@]}" -gt 0 ] \
     && "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" "${wide[@]}" "${built[@]}" < /dev/null > /dev/null 2>&1 && return 0

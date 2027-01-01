@@ -5,7 +5,7 @@
 //
 // ```text
 // karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>]
-//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--cases <dir>] [--finding <line>]...
+//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--crates <dirs>] [--line <line>] [--cpu <s>[,<s>]...] [--cases <dir>] [--finding <line>]...
 //     <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
 // ```
 //
@@ -19,7 +19,7 @@
 // - `--wide` puts its words on each line as `wide`: why a tool build was told to take a wide slot (`build_slot_tell` in `build-slot.sh`).
 // - `--finding`, repeated, puts its lines on each line as `findings`, in order: the first findings of a red `make static` step
 //   (`scripts/gates/static-run.sh`). A call without one writes no `findings`.
-// - `--cargo-json`, `--tokens-lent` and `--kept-why` go on the call's last line alone, which is the build's own: `build_slot_phase`
+// - `--cargo-json`, `--tokens-lent`, `--kept-why` and `--crates` go on the call's last line alone, which is the build's own: `build_slot_phase`
 //   writes the span of its wait for a slot first.
 // - `--cargo-json <file>` becomes `rebuilt`, the targets cargo compiled, so that what a build cost can be read against what it had to
 //   compile. It reads the `compiler-artifact` lines with `"fresh": false` of cargo's `--message-format=json-render-diagnostics` output,
@@ -30,6 +30,8 @@
 // - `--tokens-lent <n>` becomes `tokens_lent`: the most compiler tokens the build's jobserver broker lent at once, past its first.
 // - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-command.sh`),
 //   by which `make tool-builds` classes such builds.
+// - `--crates "<dir> ..."` becomes `crates`, the list of the crates a build was of, as the lines of a test and a lint have it: `make step-times` holds a
+//   run to its estimate times as many.
 // - `--cpu <s>[,<s>]...` becomes `cpu`, the processor seconds each span used, one for each span in its order, the last ones left out where nobody measured theirs (`scripts/gates/last-run.sh`).
 // - `--cases <dir>` becomes `slowest` on the line of each span whose name has a file `<name>.cases` there, a line `<seconds><tab><case>` each:
 //   the slowest cases of a guard suite, as `tests/hooks/hookrun.sh` leaves them, in the form of a test run's `slowest`.
@@ -48,7 +50,7 @@ use super::super::reply;
 use crate::Reply;
 
 // What a call that cannot be read is answered with.
-pub const USAGE: &str = "usage: karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--cases <dir>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
+pub const USAGE: &str = "usage: karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--crates <dirs>] [--line <line>] [--cpu <s>[,<s>]...] [--cases <dir>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
 
 // A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
@@ -74,8 +76,16 @@ fn span(word: &str) -> Option<Span> {
 pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
         (None, None, None, None, None, Vec::new());
-    let (mut wide, mut cargo_json, mut lent, mut kept_why, mut line, mut cpu, mut cases) =
-        (None, None, None, None, None, None, None);
+    let (
+        mut wide,
+        mut cargo_json,
+        mut lent,
+        mut kept_why,
+        mut line,
+        mut cpu,
+        mut cases,
+        mut crates,
+    ) = (None, None, None, None, None, None, None, None);
     let mut nested = false;
     let mut findings: Vec<Value> = Vec::new();
     let mut it = args.iter();
@@ -102,6 +112,7 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
             "--tokens-lent" => &mut lent,
             "--kept-why" => &mut kept_why,
             "--line" => &mut line,
+            "--crates" => &mut crates,
             "--cpu" => &mut cpu,
             "--cases" => &mut cases,
             word => {
@@ -131,6 +142,7 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
     build.extend(kept_why.map(|w| ("kept_why".to_owned(), Value::from(w))));
+    build.extend(crates.map(|c| ("crates".to_owned(), c.split_whitespace().collect())));
     let make = make.unwrap_or_else(|| {
         karo_base::make::outermost_goal(Path::new("/proc"), std::process::id()).unwrap_or_default()
     });

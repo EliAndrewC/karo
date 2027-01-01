@@ -61,4 +61,16 @@ fn a_value_of_no_known_kind_is_named() {
 fn a_line_of_bytes_passes_over_a_field_that_holds_an_object() {
     let v: Line = serde_json::from_slice(br#"{"map":{"a":{"b":1}},"n":2}"#).unwrap();
     assert_eq!(v.number("n"), Some(2.0));
+    assert!(v.said("map").is_none() && v.items("map").is_empty());
+}
+
+// Would catch the crates of a large build cut to the eight that a list of words is cut to.
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+#[test]
+fn every_object_of_a_list_is_kept_by_its_texts() {
+    let made = vec![r#"{"what":"rye","secs":1.5,"with":["a"]}"#; 20].join(",");
+    let v: Line = serde_json::from_str(&format!("{{\"made\":[{made}]}}")).unwrap();
+    let one = super::super::line::Item::from([("what".to_owned(), "rye".to_owned())]);
+    assert_eq!(v.items("made"), vec![one; 20]);
+    assert_eq!((v.length("made"), v.words("made").len()), (Some(20), 0));
 }

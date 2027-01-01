@@ -32,7 +32,7 @@ fn limits() -> Value {
         "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
         "events": {"leave-out": ["note *", "call make:errand"], "each": {"step": "bake", "field": "loaves", "as": "loaf", "unless": "part"}, "apart": {"steps": ["stall *:taste"], "field": "what"},
             "whole": "all", "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": ["loaves", 1], "* of one or two loaves": ["loaves", 2]},
-            "worked": {"field": "loaves", "steps": ["bake"], "stages": [["mend", "patch"], ["", "fair"]]}, "in-common": ["clone", "code"]},
+            "worked": {"field": "loaves", "steps": ["bake", "trim:cut"], "stages": [["mend", "patch"], ["", "fair"]], "built": {"field": "made", "name": "what", "why": "for", "only": ["with *"]}}, "in-common": ["clone", "code"]},
         "hooks": {"whole": ["Stop"], "guards": ["Stop"]}, "stages": {"taste": "tasting"}, "in-another": ["make:*", "loaf:*"]
     })
 }
@@ -172,6 +172,10 @@ fn the_tracked_settings_read_whole() {
     let uncounted = |e: &&Estimate| e.per.ends_with(" crates") && e.per.contains(" two ");
     let uncounted = all.values().filter(uncounted);
     assert!(uncounted.into_iter().all(|e| e.amount.is_some()));
+    // F537.T28: a build's estimate is for a changed crate, and that of a joined lint for a family of them
+    for step in ["rust:tool-build", "lint-fix:lint-joined"] {
+        assert!(all[step].amount.is_some(), "{step}");
+    }
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.

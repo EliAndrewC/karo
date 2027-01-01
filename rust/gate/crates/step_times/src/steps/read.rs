@@ -21,7 +21,7 @@ use serde_json::Value;
 use super::day::count;
 use super::line::{peek, Line};
 use super::settings::{fits, Settings};
-use super::worked::{By, Command, Part, Worked};
+use super::worked::{self, By, Command, Part, Worked};
 
 // The event logs' folder, under the git common directory.
 const EVENTS: &str = "karo-events";
@@ -162,11 +162,8 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
     runs.retain(|r| r.to >= from && r.to < until);
     worked.told();
     for run in runs.iter_mut().filter(|r| r.of.is_empty()) {
-        if let Some(n) = worked.count(&run.by, (run.from, run.to)) {
-            run.of = amounts(set, &mut words, |f| {
-                (f == set.events.worked.field).then_some(n)
-            });
-        }
+        let n = worked.count(&run.by, (run.from, run.to));
+        run.of = amounts_of(set, &mut words, n);
     }
     Read {
         runs,
@@ -186,6 +183,11 @@ fn amounts(
         Some((words.of(word), (count(held(field)?) / holds).max(1.0)))
     });
     all.collect()
+}
+
+// The amounts of a run of `n` of what the settings have work counted by; none where nothing tells how many.
+fn amounts_of(set: &Settings, words: &mut Words, n: Option<usize>) -> Vec<(Rc<str>, f64)> {
+    amounts(set, words, |f| n.filter(|_| f == set.events.worked.field))
 }
 
 // When `file` was last written, in UTC seconds.
@@ -314,6 +316,11 @@ impl Reader<'_> {
                 make,
             );
         }
+        // after the followed run was told of its parts: building the tool that does a work is none of it
+        if run.of.is_empty() {
+            let n = worked::built(&self.set.events.worked.built, v);
+            run.of = amounts_of(self.set, &mut self.words, n);
+        }
         if own == self.set.events.whole && !run.id.is_empty() {
             self.once(format!("{step} {} {}", v.text("clone"), run.id), run);
         } else {
@@ -326,7 +333,9 @@ impl Reader<'_> {
         let by = &self.set.events.worked;
         let whole = v.text("step") == self.set.events.whole;
         let n = v.length(&by.field);
-        let n = n.filter(|_| by.steps.iter().any(|s| s == v.text("step")));
+        let (make, own) = (v.text("make"), v.text("step"));
+        let is = |s: &String| s == own || s.split_once(':') == Some((make, own));
+        let n = n.filter(|_| by.steps.iter().any(is));
         let part = n.map(|n| {
             let names = v.words(&by.field).iter();
             let names = names.map(|w| self.words.of(w)).collect();

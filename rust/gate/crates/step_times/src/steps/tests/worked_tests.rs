@@ -93,6 +93,28 @@ fn a_call_is_of_what_the_run_it_sat_through_worked_on() {
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch `make:format` counted as of nothing (run 2783929): the line of the whole command ends before the formatter begins. Also the crates of
+// another session's run in the same minute counted.
+#[test]
+fn a_call_is_of_what_was_done_in_it_outside_any_whole() {
+    let mut w = World::new("steps-worked-bare-call");
+    for loaf in ["rye", "oat", "bun", "pie"] {
+        let other = json!({"run": 2, "sid": "other"});
+        w.events.extend([
+            baked("dough", 605.0, loaf, &json!({})),
+            baked("dough", 605.0, &format!("{loaf}2"), &other),
+        ]);
+    }
+    w.events.extend([
+        line("dough", "all", (600.0, 601.0), &json!({})),
+        json!({"ev": "PostToolUse", "t": moment(begins(DAY - 1) + 620.0), "sid": "s", "id": "a", "make": "dough", "ms": 20000}).to_string(),
+    ]);
+    w.write();
+    w.says(&[]);
+    assert_eq!(per(&w.kept(), "make:dough"), Some(10.0));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch `promotion:rust-changed` of 33 crates held to the time of two, one that counts the run before it or the crates of two trees together, and a
 // repair's run counted by the tier's own command.
 #[test]
@@ -135,4 +157,64 @@ fn a_stage_is_of_what_its_command_worked_on_meanwhile() {
     let kept = w.kept();
     assert_eq!(per(&kept, "tasting:salt"), Some(40.0));
     assert_eq!(per(&kept, "tasting:sugar"), Some(24.0));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the case of F537.T28: a build of nine changed crates held to the time of one. Also what was made only because of another counted as changed, a
+// library and its program counted as two, and the tool's own build counted to the followed command that it was made for.
+#[test]
+fn a_build_is_of_what_it_made_for_a_reason_of_its_own() {
+    let mut w = World::new("steps-worked-built");
+    let made = |what: &str, why: &str| json!({"what": what, "for": why});
+    let nine: Vec<Value> = (0..9)
+        .map(|i| made(&format!("pan{i}"), "file x"))
+        .chain([
+            made("pan0", "file x"),
+            made("lid", "with pan0"),
+            json!({"what": "old"}),
+        ])
+        .collect();
+    w.events.extend([
+        line("dough", "forge", (0.0, 30.0), &json!({"made": nine})),
+        line(
+            "fair",
+            "forge",
+            (0.0, 30.0),
+            &json!({"made": [made("lid", "with pan0")]}),
+        ),
+        line(
+            "feast",
+            "forge",
+            (0.0, 30.0),
+            &json!({"made": nine, "loaves": ["rye"]}),
+        ),
+        line("oven", "forge", (0.0, 30.0), &json!({"made": nine})),
+    ]);
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    assert_eq!(per(&kept, "dough:forge"), Some(6.667));
+    assert_eq!(per(&kept, "fair:forge"), None);
+    assert_eq!(per(&kept, "feast:forge"), Some(30.0));
+    assert_eq!(per(&kept, "oven:forge"), Some(6.667));
+    assert_eq!(per(&kept, "make:oven"), None);
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch `make:format` of many crates held to the time of one, and a step that one command alone is counted by counted in any other.
+#[test]
+fn a_step_may_count_for_one_command_alone() {
+    let mut w = World::new("steps-worked-one");
+    let loaves = json!({"loaves": ["rye", "oat", "bun", "pie"]});
+    for make in ["trim", "fair"] {
+        w.events.extend([
+            line(make, "cut", (1.0, 2.0), &loaves),
+            line(make, "all", (0.0, 30.0), &json!({})),
+        ]);
+    }
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    assert_eq!(per(&kept, "trim:all"), Some(15.0));
+    assert_eq!(per(&kept, "fair:all"), None);
 }

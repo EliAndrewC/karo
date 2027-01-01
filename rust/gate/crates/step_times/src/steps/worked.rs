@@ -5,6 +5,9 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::rc::Rc;
 
+use super::line::Line;
+use super::settings::{fits, Built};
+
 // By what a run finds the lines of its command.
 #[derive(Debug, Clone)]
 pub enum By {
@@ -83,8 +86,10 @@ impl Worked {
             By::Call(make, sid) => {
                 let own = self.of(make).filter(|c| c.sid == *sid);
                 many(own.flat_map(|c| {
-                    let met = c.wholes.iter().filter(|w| w.0 <= to && w.1 >= from);
-                    met.flat_map(|w| c.within(*w))
+                    let met = c.wholes.iter().copied();
+                    let met = met.filter(|w| w.0 <= to && w.1 >= from);
+                    // the program that did the work may write no line of a whole command, as the formatter does
+                    met.chain([(from, to)]).flat_map(|w| c.within(w))
                 }))
             }
             By::Stage(make) => {
@@ -99,6 +104,19 @@ impl Worked {
             }
         }
     }
+}
+
+// How many a build's line says were made for a reason of their own; none where it says so of none. A change to one crate has all that stand on it
+// made too, and the time estimated for a changed crate holds those.
+#[must_use]
+pub fn built(by: &Built, v: &Line) -> Option<usize> {
+    let own = v.items(&by.field).iter().filter_map(|made| {
+        let why = made.get(&by.why)?;
+        let only = by.only.iter().any(|f| fits(f, why));
+        made.get(&by.name).filter(|_| !only)
+    });
+    // a library and its program are of one name
+    Some(own.collect::<BTreeSet<_>>().len()).filter(|n| *n > 0)
 }
 
 // The crates of `parts`, each counted once. A long list keeps only some of its names, so there are at least as many as the longest holds.

@@ -20,8 +20,10 @@
     "whole": "run",
     "followed": ["builder-checks", "rust-test"],
     "about": ["run-start", "run-keep"],
-    "amounts": {"a crate": ["crates", 1], "a changed crate": ["crates", 1], "* of one or two crates": ["crates", 2]},
-    "worked": {"field": "crates", "steps": ["test", "lint", "cover-run"], "stages": [["repair", "promotion-fix"], ["", "check-tier"]]},
+    "amounts": {"a crate": ["crates", 1], "a changed crate": ["crates", 1], "* of one or two crates": ["crates", 2], "a family of crates": ["crates", 3]},
+    "worked": {"field": "crates", "steps": ["test", "lint", "cover-run", "format:format", "lint-fix:lint-fix", "lint-fix:lint-joined", "rust-compiles:check"],
+      "stages": [["repair", "promotion-fix"], ["", "check-tier"]],
+      "built": {"field": "units", "name": "crate", "why": "why", "only": ["dep *", "none: same", "UnitDependencyInfoChanged"]}},
     "in-common": ["clone", "make", "code", "name", "drive", "wide", "sid"]
   },
   "hooks": {"whole": ["Stop", "SubagentStop", "UserPromptSubmit"], "guards": ["Stop", "SubagentStop"]},

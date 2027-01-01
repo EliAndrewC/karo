@@ -7,12 +7,16 @@ use std::fmt;
 use serde::de::{IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 
-// A field: a list by its length and its words, up to [`WORDS`].
+// An object by those of its fields that are texts.
+pub type Item = BTreeMap<String, String>;
+
+// A field: a list by its length, its words, up to [`WORDS`], and its objects.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Field {
     Text(String),
     Number(f64),
-    List(usize, Vec<String>),
+    List(usize, Vec<String>, Vec<Item>),
+    Object(Item),
     Other,
 }
 
@@ -60,24 +64,30 @@ impl<'de> Visitor<'de> for Fields {
     }
 
     fn visit_seq<A: SeqAccess<'de>>(self, mut of: A) -> Result<Field, A::Error> {
-        let (mut n, mut words) = (0, Vec::new());
-        while n < WORDS {
+        let (mut n, mut words, mut items) = (0, Vec::new(), Vec::new());
+        while words.len() < WORDS {
             match of.next_element::<Field>()? {
                 Some(Field::Text(word)) => words.push(word),
+                Some(Field::Object(item)) => items.push(item),
                 Some(_) => {}
-                None => return Ok(Field::List(n, words)),
+                None => return Ok(Field::List(n, words, items)),
             }
             n += 1;
         }
         while of.next_element::<IgnoredAny>()?.is_some() {
             n += 1;
         }
-        Ok(Field::List(n, words))
+        Ok(Field::List(n, words, items))
     }
 
     fn visit_map<A: MapAccess<'de>>(self, mut of: A) -> Result<Field, A::Error> {
-        while of.next_entry::<IgnoredAny, IgnoredAny>()?.is_some() {}
-        Ok(Field::Other)
+        let mut item = Item::new();
+        while let Some((key, v)) = of.next_entry::<String, Field>()? {
+            if let Field::Text(text) = v {
+                item.insert(key, text);
+            }
+        }
+        Ok(Field::Object(item))
     }
 }
 
@@ -111,7 +121,7 @@ impl Line {
     #[must_use]
     pub fn length(&self, field: &str) -> Option<usize> {
         match self.0.get(field) {
-            Some(Field::List(n, _)) => Some(*n),
+            Some(Field::List(n, ..)) => Some(*n),
             _ => None,
         }
     }
@@ -120,7 +130,16 @@ impl Line {
     #[must_use]
     pub fn words(&self, field: &str) -> &[String] {
         match self.0.get(field) {
-            Some(Field::List(_, words)) => words,
+            Some(Field::List(_, words, _)) => words,
+            _ => &[],
+        }
+    }
+
+    // The objects of a list.
+    #[must_use]
+    pub fn items(&self, field: &str) -> &[Item] {
+        match self.0.get(field) {
+            Some(Field::List(_, _, items)) => items,
             _ => &[],
         }
     }

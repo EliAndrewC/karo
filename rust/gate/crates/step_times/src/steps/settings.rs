@@ -117,13 +117,24 @@ pub struct Events {
     pub in_common: Vec<String>,
 }
 
-// What tells how many of `field` a whole command worked on where its own line does not: the lines of these `steps`. A stage's line names no
+// What tells how many of `field` a whole command worked on where its own line does not: the lines of these `steps`, each by its name alone or as `<command>:<step>`. A stage's line names no
 // command: it is the first of `stages` whose field the line has, an empty one being had by all.
 #[derive(Debug, Deserialize)]
 pub struct WorkedBy {
     pub field: String,
     pub steps: Vec<String>,
     pub stages: Vec<(String, String)>,
+    pub built: Built,
+}
+
+// What a build's line says it compiled, where it has not the field of [`WorkedBy`]: the list `field` holds an object for each thing made, with its
+// `name` and the reason `why` it was made. One made only because of another, its reason in one of the forms `only`, is not counted.
+#[derive(Debug, Deserialize)]
+pub struct Built {
+    pub field: String,
+    pub name: String,
+    pub why: String,
+    pub only: Vec<String>,
 }
 
 // The step told apart by what stands in one of its fields: `<as>:<each>`, unless the line has the field `unless`.

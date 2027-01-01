@@ -280,7 +280,7 @@ fn wide_says_why_on_each_line() {
 }
 
 // A tool build's own line, the call's last, names the targets cargo compiled (its JSON's `compiler-artifact` lines not fresh, once each,
-// a build script by its package's directory) and the most tokens its broker lent; the slot-wait line before it carries neither, nor does
+// a build script by its package's directory), the most tokens its broker lent and the crates it was of; the slot-wait line before it carries none, nor does
 // a call without them.
 #[test]
 fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
@@ -327,6 +327,7 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
     let with = [
         &base[..],
         &["--cargo-json", &json, "--tokens-lent", "5"],
+        &["--crates", "rust/a rust/b"],
         &spans[..],
     ]
     .concat();
@@ -337,7 +338,9 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
         (&wait["rebuilt"], &wait["tokens_lent"]),
         (&Value::Null, &Value::Null)
     );
+    assert_eq!(wait["crates"], Value::Null);
     let built = got.iter().find(|l| l["step"] == "tool-build").unwrap();
+    assert_eq!(built["crates"], serde_json::json!(["rust/a", "rust/b"]));
     let want: Value = serde_json::json!(["karo_gate_core", "guard/build", "karo-gate"]);
     assert_eq!(
         (&built["rebuilt"], &built["tokens_lent"]),

@@ -82,3 +82,16 @@
 - **Rejected**: every flag with such runs marked: some half of all samples are at 20 W or less, so a real slowdown would be filed by nobody (the plan review).
 - **Rejected**: the time put right by the speed: S2330 asks whether it may be.
 - **Reopens**: a step found slow by hand whose flag was marked.
+
+## A tool build is of the crates that had a reason of their own (2027-01-01, F537.T28, `wide_gap_flagged`)
+
+- **Weighed**: a further attempt after F537.T27, not enough because a case was left: it filed ten steps estimated by the crate that had no count as this. **The cause**: one amount could be read from one field, `crates`, and a tool build's line tells its
+  crates in another, `units`; a format's and a lint-fix's lines were not among those counted for their command; the lane's compile check named none at all.
+- **Taken**: a line without `crates` is of the different crates in the list that the setting `built` names, those left out whose reason is only another crate. The estimate is for a changed crate, and holds what stands on it.
+- **Taken**: a step may count for one command alone, `format:format`. Counted everywhere, the format of a whole gate would make each gate one of 90 crates.
+- **Taken**: a call is also of what its session's lines within it name, in no whole command: the formatter writes no line of a whole, so `make:format` had still no count.
+- **Taken**: `make rust-compiles` writes the crates it checked; `a family of crates` is three, as its estimate reckons.
+- **Rejected**: every crate that a build made, its `rebuilt`. One edit low in the tree makes up to 87 again, and such a build, the dear one, would be let take 87 times its estimate.
+- **Rejected**: a tool build counted to the followed command it stood in. The tasks' own crates are that command's amount, and not those of the tool.
+- **Measurements**: `measurements/2027-01-01/f537-t28-tool-builds/results.md`: slow runs of `rust:tool-build` 194 to 165 in four days; no flag changed.
+- **Reopens**: a tool build is found slow by hand that bears no flag because its crates were counted too many, or cargo words its reasons otherwise.
