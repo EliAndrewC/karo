@@ -159,6 +159,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round"
     },
     {
@@ -216,6 +224,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
@@ -562,6 +574,7 @@
     "rust/gate/crates/plan/src/plan/tests/shared.rs",
     "rust/gate/crates/plan/src/plan/tests/show.rs",
     "rust/gate/crates/plan/src/plan/tests/stub.rs",
+    "rust/gate/crates/plan/src/plan/tests/stub/filed.rs",
     "rust/gate/crates/plan/src/plan/tests/withdrawn.rs",
     "rust/gate/crates/task_add/src/task_add/checklist.rs",
     "rust/gate/crates/task_add/src/task_add/tests/checklist.rs",
@@ -652,6 +665,14 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S3566"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "451 T462"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "461 T44"
     },
     {
@@ -709,6 +730,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "534 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "535 T14"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -1481,6 +1506,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S3546"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S3566"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -4063,6 +4092,14 @@
       "name": "S2633"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3566-stub-verdicts/results.md",
+      "name": "S3566"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3566-stub-verdicts/verdicts.py",
+      "name": "specs/open"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
       "name": ".settings/sheets/model-and-effort.md"
     },
@@ -4922,6 +4959,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round"
     },
     {
@@ -5191,6 +5232,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/tests/stub.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/stub/filed.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/stub/filed.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests/withdrawn.rs",

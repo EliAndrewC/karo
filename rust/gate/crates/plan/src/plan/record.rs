@@ -221,6 +221,10 @@ fn task_judged(
         .into_iter()
         .filter(|t| *t != task && sections.get(*t) == Some(&section))
         .collect();
+    // PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
+    if unwritten(&section).contains(task) {
+        return refused(format!("{task}'s section is the unfilled `make task-add` stub, or its filed details alone - nobody has written what a verdict would judge; it owes its first review once written"));
+    }
     let sha = text_of(review, "section_sha256")
         .filter(|s| !s.is_empty())
         .or(text_of(review, "plan_sha256"))
@@ -359,8 +363,11 @@ pub(super) fn record(
     let earlier = review_record::value(spec_dir).unwrap_or(json!({}));
     let kept = slim_record(&json!({"tasks": earlier.get("tasks").cloned().unwrap_or(json!({}))}));
     let day = when.map_or_else(today, str::to_owned);
+    let keys = all.iter().map(|(k, ..)| k.clone()).collect();
+    let written = written_only(keys, &text, &BTreeSet::new());
     let per_block: Map<String, Value> = all
         .into_iter()
+        .filter(|(k, ..)| written.contains(k))
         .map(|(k, b, _)| {
             (
                 k,
@@ -550,7 +557,11 @@ fn judged_blocks(
         .or_insert(json!({}))
         .as_object_mut()
         .unwrap_or_else(|| unreachable!("blocks is an object"));
-    for (key, sha) in named {
+    // a stub's block gets no verdict, whoever was handed it: the round's row alone names it
+    // PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
+    let keys: Vec<String> = named.keys().cloned().collect();
+    let written = written_only(keys, &text, &BTreeSet::new());
+    for (key, sha) in named.iter().filter(|(k, _)| written.contains(k)) {
         if let Some(gone) = key.strip_prefix(REMOVED) {
             // a CLEAR removal drops the block's verdict, but not where the plan still holds a block under the same key: the removal
             // of a stub's text is no review of the filled block that took its heading

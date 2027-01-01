@@ -7,6 +7,8 @@
 
 use std::path::Path;
 
+// What opens the details in a task's file. No heading: the words before the heading of its section are what a plan review is shown as asked.
+use karo_gate_plan::plan::template::DETAILS as OPENS;
 use karo_records::features::task_file::{self, DESCRIPTION};
 use karo_records::features::task_words;
 use karo_text::task_parts;
@@ -14,9 +16,6 @@ use karo_text::task_parts;
 use super::{one_line, own_file::refusal};
 use crate::tick::Env;
 use crate::Reply;
-
-// What opens the details in a task's file. No heading: the words before the heading of its section are what a plan review is shown as asked.
-const OPENS: &str = "**Details.**\n\n";
 
 // `title` with the description of the filing by `words` from `cwd`, as a line has the two.
 //

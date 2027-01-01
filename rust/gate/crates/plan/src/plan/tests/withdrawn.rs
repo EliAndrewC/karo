@@ -5,6 +5,7 @@
 // names it and has no other owner is still answered for - and so is a removed block that was filled in. The task's own tick and the push
 // answer for them; a later tick, which cites none of these, is asked none.
 
+use super::super::sections::{block_digest, blocks};
 use super::super::template::stubs;
 use super::super::tick_gate;
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
@@ -30,6 +31,15 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
         0
     );
+    // an older record: it holds the stub's blocks CLEAR, which none does now (S3566)
+    let record = karo_records::features::review_record::path(&dir);
+    let mut held: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&record).unwrap()).unwrap();
+    for (key, body, _) in blocks(&whole_plan(&dir)) {
+        held["blocks"][key.as_str()] =
+            serde_json::json!({"sha256": block_digest(&body), "verdict": "CLEAR"});
+    }
+    karo_records::features::testkit::review(&dir, held.to_string());
     // T06 withdrawn: its stub gone from the plan, its box ticked with the dated word
     let left = template.replace(&stub, "");
     plan_files(&dir, &left);

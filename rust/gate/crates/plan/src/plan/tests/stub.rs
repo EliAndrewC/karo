@@ -226,3 +226,5 @@ fn a_stub_with_the_older_column_is_still_a_stub() {
         .iter()
         .all(|s| s.contains("| pool manifests moved |")));
 }
+
+mod filed;

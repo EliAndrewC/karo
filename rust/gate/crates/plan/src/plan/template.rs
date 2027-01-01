@@ -276,6 +276,22 @@ fn bare(text: &str) -> &str {
     text
 }
 
+// What opens a task's details in its file, under no heading: `make task-add` writes them, and a plan's reader puts them under `### <id> (<title>)`.
+pub const DETAILS: &str = "**Details.**\n\n";
+
+// Whether `block`, a heading line and the text under it, is a task's filed details: what was asked, and nothing of its plan. A
+// `**Small change.**` line or an approach written under them is the plan's.
+#[must_use]
+pub fn details_block(block: &str) -> bool {
+    let under = block.split_once('\n').map_or("", |(_, under)| under);
+    under.trim_start().starts_with(DETAILS.trim_end()) && !decides(block)
+}
+
+// Whether `block` holds what opens a section's own words: an approach, or a small change's line.
+pub(super) fn decides(block: &str) -> bool {
+    block.contains("**Approach**") || super::checklist::says_small_change(block)
+}
+
 // One block of a stub's wordings, cut where the task's id stands.
 struct StubBlock(Vec<String>);
 

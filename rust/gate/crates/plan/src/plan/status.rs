@@ -107,12 +107,15 @@ pub(super) fn section_current(
     history: Option<&History>,
     splits: &Splits<'_>,
 ) -> bool {
+    // a CLEAR on a stub, recorded before none was, answers neither for the stub nor for what is written in its place
+    // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+    let stub = |text: &str| unwritten(text).contains(task);
     let empty = json!({});
     let entry = review
         .get("tasks")
         .and_then(|t| t.get(task))
         .unwrap_or(&empty);
-    if text_of(entry, "verdict") != Some("CLEAR") {
+    if text_of(entry, "verdict") != Some("CLEAR") || stub(section) {
         return false;
     }
     let recorded = text_of(entry, "section_sha256").unwrap_or("");
@@ -125,6 +128,9 @@ pub(super) fn section_current(
     let Some(earlier) = kept.or_else(|| history?.section(task, recorded)) else {
         return false;
     };
+    if stub(&earlier) {
+        return false;
+    }
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing
     let earlier = strip_archive(&earlier);
     let section = super::questions::with_later(&earlier, &strip_archive(section));
@@ -220,6 +226,7 @@ fn block_status_of(
     let (mut owed, mut blocked) = (Vec::new(), Vec::new());
     let empty = json!({});
     let recorded = std::cell::OnceCell::new();
+    let blank = std::cell::OnceCell::new();
     for (key, body, at) in layout.blocks.iter().filter(|(k, ..)| wanted(k)) {
         #[cfg(test)]
         BLOCKS.with(|n| n.set(n.get() + 1));
@@ -251,7 +258,10 @@ fn block_status_of(
             let was = stubs::less_gone_lines(&was, &current);
             let title = heading_text(key);
             let own = leading_task(&title);
+            // what is left of a stub, or written in its place, is no typo of a text somebody wrote
+            let stub = |t| super::template::stub_block(t, earlier.as_deref().unwrap_or(""));
             let forgiven = earlier.is_some()
+                && !own.is_some_and(stub)
                 && (typo_only(&was, &current)
                     || own.is_some_and(|t| {
                         typo_only(&repointed(&was, &current, t, splits), &current)
@@ -263,7 +273,11 @@ fn block_status_of(
         }
         match text_of(entry, "verdict") {
             Some("BLOCKED") => blocked.push(key.clone()),
-            Some("CLEAR") => {}
+            // a stub's block in a section nobody has written is owed by its own task whatever was recorded of it
+            Some("CLEAR")
+                if !matches!(leading_tasks(&heading_text(key))[..], [t]
+                    if (super::template::stub_block(t, body) || super::template::details_block(body))
+                        && blank.get_or_init(|| unwritten(plan)).contains(t)) => {}
             _ => owed.push(key.clone()),
         }
     }
@@ -272,20 +286,29 @@ fn block_status_of(
 }
 
 // The tasks whose own blocks are, every one, a block of the task's unfilled `make task-add` stub ([`super::template::stub_block`]):
-// sections nobody has written. A bundle's heading is no task's stub, and one block written makes the whole section written.
+// sections nobody has written. A bundle's heading is no task's stub, and one block written makes the whole section written. What stands over
+// the stub in the task's own file (its details, a note of a task folded in) is what was asked and no writing of the section: the plan's
+// reader puts it under `### <id> (<title>)`, alone where the stub was taken out and nothing written. So the first of the task's blocks, ahead of its stub, counts for nothing unless it opens an
+// approach or says a small change (`template::decides`). F535.T14's made its unfilled section read as written (2027-01-01, S3566).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 #[must_use]
 pub fn unwritten(plan: &str) -> BTreeSet<String> {
-    let mut own: BTreeMap<String, bool> = BTreeMap::new();
+    // (every block but the first a stub's, a stub's block or the filed details seen)
+    let mut own: BTreeMap<String, (bool, bool)> = BTreeMap::new();
     for (key, body, _) in blocks(plan) {
         let title = heading_text(&key);
         if let [task] = leading_tasks(&title)[..] {
             let stub = super::template::stub_block(task, &body);
-            *own.entry(task.to_owned()).or_insert(true) &= stub;
+            own.entry(task.to_owned())
+                .and_modify(|(all, any)| (*all, *any) = (*all && stub, *any || stub))
+                .or_insert_with(|| {
+                    let asked = !super::template::decides(&body);
+                    (stub || asked, stub || super::template::details_block(&body))
+                });
         }
     }
     own.into_iter()
-        .filter(|(_, s)| *s)
+        .filter(|(_, (all, any))| *all && *any)
         .map(|(t, _)| t)
         .collect()
 }

@@ -97,3 +97,15 @@
   hand-in read them beside the tree, as the tick read them already.
 - **Rejected**: every closing half sent to review: a build half of comments or documents alone lands no code.
 - **Reopens**: a closing half let off its review over a build half's code.
+
+## A task's details over its unfilled stub are no writing of its section (2027-01-01, S3566, `blocks_judged`)
+
+- **Weighed**: a further attempt after 451 T462, not enough because a case was left: the round arbiter's accept marked F535.T14's unfilled
+  section CLEAR. **The cause**: a task that is a file of its own holds its details, or a folded note, over the stub, and the plan's reader puts
+  them under a heading of the task's, which `unwritten` took for a written block. 207 open tasks hold such words.
+- **Taken**: that first block counts for nothing unless it opens an approach or says a small change. No recorder gives an unwritten section
+  a verdict, and a CLEAR already recorded on a stub answers for nothing.
+- **Rejected**: a command that takes a verdict back: 117 blocks of stubs held one, and each would have to be found and named.
+- **Rejected**: the details known by their opening word alone: 90 of the 207 open with a folded note or another.
+- **Measurements**: `measurements/2027-01-01/s3566-stub-verdicts/results.md`.
+- **Reopens**: a section somebody wrote told that it is the unfilled stub.
