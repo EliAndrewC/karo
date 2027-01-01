@@ -16,7 +16,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `paths_written_at_filing`: a filing with no `FILES=` has the paths its title and description name written as its `touches`, and its filer is told.
 - `unread_wait_refused`: a task line's `(waits: ...)` clause in no form the tools read is refused by `make task-add`, which prints the
   forms and writes nothing, and by spec-lint. A wait that leads back to its own task, straight or through others, is refused by `make task-add`,
-  `make builder-done`, its `WAITS=` too, and `make file-staged`.
+  `make builder-done`, its `WAITS=` too, and `make file-staged`. One that stands all the same (halves written apart, a hold on a feature, a stopped
+  builder's report) the runner tells once.
 - `day_held_at_filing`: a task that must wait for a day is filed with `NOT_BEFORE=<UTC time>`, which `make task-add` writes as its line's `(waits: <time>)`.
   A filing by hand whose title says `waits till`, `not before` or a coming date is asked for it; `NOT_BEFORE=no` where it waits for none.
 - `need_held_at_filing`: a filing by hand whose title, description or details say it is built on, needs or comes after a task still open, which

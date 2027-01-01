@@ -29,7 +29,7 @@ impl Dead {
     }
 }
 
-fn staging() -> String {
+pub(super) fn staging() -> String {
     karo_project::text("refs/heads/{branches.staging}").to_owned()
 }
 
@@ -86,7 +86,7 @@ pub fn waited_on(text: &str) -> Vec<String> {
 }
 
 // Where the open tasks of the tree `root` are read: `staging` where it can be read, else the tree itself.
-fn newest<'a>(root: &'a Path, staging: &'a str) -> At<'a> {
+pub(super) fn newest<'a>(root: &'a Path, staging: &'a str) -> At<'a> {
     let staged = At::Rev(root, staging);
     if staged.listed().is_ok() {
         staged
@@ -101,11 +101,8 @@ pub fn round_filed(root: &Path, id: &str, on: &[String]) -> Option<String> {
     super::round(newest(root, &staging()), id, on)
 }
 
-// Every dead wait of the open task files, as `staging` holds them where it can be read, else the tree `root`.
-#[must_use]
-pub fn dead_waits(root: &Path) -> Vec<Dead> {
-    let staging = staging();
-    let at = newest(root, &staging);
+// Each open task file as `at` holds it: its id and the words of its `waits-on`.
+pub(super) fn open_waits(at: At) -> Vec<(String, Vec<String>)> {
     let mut homes = vec![standalone_home()];
     let listed = at.listed().unwrap_or_default();
     homes.extend(listed.into_iter().filter(|f| f.folder == Folder::Open));
@@ -123,12 +120,24 @@ pub fn dead_waits(root: &Path) -> Vec<Dead> {
             let texts = at.texts(&dir, &names);
             for name in &names {
                 let text = texts.get(name).cloned().flatten().unwrap_or_default();
-                for on in waited_on(&text) {
-                    if nowhere(root, &on) {
-                        let task = name.trim_end_matches(".md").to_owned();
-                        out.push(Dead { task, on });
-                    }
-                }
+                let task = name.trim_end_matches(".md").to_owned();
+                out.push((task, waited_on(&text)));
+            }
+        }
+    }
+    out
+}
+
+// Every dead wait of the open task files, as `staging` holds them where it can be read, else the tree `root`.
+#[must_use]
+pub fn dead_waits(root: &Path) -> Vec<Dead> {
+    let staging = staging();
+    let mut out = Vec::new();
+    for (task, waits) in open_waits(newest(root, &staging)) {
+        for on in waits {
+            if nowhere(root, &on) {
+                let task = task.clone();
+                out.push(Dead { task, on });
             }
         }
     }

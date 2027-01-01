@@ -1,7 +1,7 @@
 // A wait that leads back to its own task, told apart from one that ends.
 
 use super::repo;
-use crate::features::lookup::{round, At};
+use crate::features::lookup::{round, standing_rounds, At};
 
 const ALONE: &str = "specs/open/standalone-tasks";
 
@@ -45,4 +45,46 @@ fn a_wait_that_leads_back_to_its_task_is_named_with_its_way() {
     for (id, w) in [("S3", "S4"), ("S10", "S5"), ("S8", "S7")] {
         assert_eq!(on(id, w), None, "{id} {w}");
     }
+}
+
+// Would catch: two halves that met on `staging` unnamed, one round named once for each task of it, a wait no file holds (a hold's, a
+// report's) left out, or a task that only waits on a round named in it.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+#[test]
+fn every_standing_round_is_named_once() {
+    let d = repo(
+        "standing",
+        &[
+            (&format!("{ALONE}/S1.md"), &waiting("S1", "S2")),
+            (&format!("{ALONE}/S2.md"), &waiting("S2", "S1")),
+            (&format!("{ALONE}/S3.md"), &waiting("S3", "S1")),
+            (&format!("{ALONE}/S4.md"), &waiting("S4", "")),
+            ("specs/open/features/3-a/spec.md", "# A\n"),
+            (
+                "specs/open/features/3-a/tasks/F3.T1.md",
+                &waiting("F3.T1", "S4"),
+            ),
+        ],
+    );
+    let said = |more: &[(String, Vec<String>)]| -> Vec<String> {
+        let found = standing_rounds(&d, more).into_iter();
+        found.map(|r| r.said).collect()
+    };
+    let first = "S1 waits on S2, which waits on S1";
+    assert_eq!(said(&[]), [first]);
+    let held = [("S4".to_owned(), vec!["F3".to_owned()])];
+    assert_eq!(
+        said(&held),
+        [
+            "F3.T1 waits on S4, which waits on F3, which waits on F3.T1",
+            first
+        ]
+    );
+    // a whole feature held on another: each of its open tasks waits
+    let whole = [
+        ("F3".to_owned(), vec!["S4".to_owned()]),
+        ("S4".to_owned(), vec!["F3.T1".to_owned()]),
+    ];
+    let found = standing_rounds(&d, &whole);
+    assert_eq!(found[0].tasks, ["F3.T1", "S4"]);
 }

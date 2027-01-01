@@ -1,6 +1,6 @@
 // Each form a reason takes, as `make builder-next` printed it on 2026-12-24, and what it waits for.
 
-use super::{awaits, Awaits};
+use super::{awaits, held_until, Awaits};
 
 #[test]
 fn a_reason_names_the_tasks_it_waits_for() {
@@ -87,4 +87,17 @@ fn a_task_held_off_until_another_lands_waits_on_it() {
     let repair =
         "its run-list builder stopped with it built (waits): held off until 505 T03, r7 land";
     assert_eq!(awaits("519", repair), Awaits::Other);
+}
+
+// Would catch a wait on a task lost where the report also names a time or a lane repair, so a round through it is never told.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+#[test]
+fn the_tasks_a_hold_names_are_read_with_a_time_or_a_repair_beside_them() {
+    let why =
+        |end: &str| format!("its run-list builder stopped before building (x): held off {end}");
+    let both = why("not before 2027-01-01T00:00Z and until 505 T03, standalone S9, r7 land");
+    assert_eq!(held_until("519", &both), ["505 T03", "standalone S9"]);
+    assert_eq!(held_until("519", &why("until F505.T03 lands")), ["505 T03"]);
+    assert!(held_until("519", &why("not before 2027-01-01T00:00Z")).is_empty());
+    assert!(held_until("519", "on hold, make pool-hold (waiting)").is_empty());
 }

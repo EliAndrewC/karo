@@ -44,3 +44,38 @@ fn never_said_once_for_each_set() {
     waiting(t.path(), "S9");
     assert_eq!(said(&common, NOW).len(), 2);
 }
+
+// Would catch a round that met on `staging` left unsaid, said at each sweep, or one a hold closes passed over.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+// SLOW: commits to a real repository, whose `staging` the sweep reads the round from
+#[test]
+fn a_standing_round_is_said_once() {
+    let (t, common) = repo("s3706-round");
+    waiting(t.path(), "S2");
+    put(
+        t.path(),
+        "specs/open/standalone-tasks/S2.md",
+        "---\nid: S2\ntitle: t\nwaits-on: S1\n---\n",
+    );
+    git(t.path(), &["add", "-A"]);
+    git(t.path(), &["commit", "-qm", "r"]);
+    git(t.path(), &["branch", "-f", "staging"]);
+    assert_eq!(said(&common, NOW).len(), 2);
+    let woke = take_unread_split(&common);
+    let held = woke[0].0.contains("S1 waits on S2, which waits on S1");
+    assert!(held, "{woke:?}");
+    assert!(said(&common, NOW).is_empty());
+    waiting(t.path(), "");
+    assert_eq!(said(&common, NOW).len(), 1);
+    waiting(t.path(), "S2");
+    assert_eq!(said(&common, NOW).len(), 2);
+}
+
+// Would catch a hold's or a report's names read as no task, so its round is missed, or a lane repair read as one.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+#[test]
+fn a_held_name_is_worded_as_a_wait_words_it() {
+    let words = ["468 T108", "standalone-tasks S12", "468", "S7", "r224"].map(super::word);
+    let words: Vec<&str> = words.iter().map(|w| w.as_deref().unwrap_or("-")).collect();
+    assert_eq!(words, ["F468.T108", "S12", "F468", "S7", "-"]);
+}

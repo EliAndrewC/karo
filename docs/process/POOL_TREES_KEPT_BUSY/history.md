@@ -86,3 +86,14 @@
 - **Rejected**: no wait where both files say what they touch: 12 of 25 stopped. None where they serve two different rules: 15 of 48.
 - **Measurements**: `measurements/2027-01-01/s3683-serves-alone/results.md`.
 - **Reopens**: places empty beside such waits for over 2% of the time (GUESS), or the share of such pairs that stop falling near the others' 2%.
+
+## The runner tells once of each round of waits that stands (2027-01-01, S3706, `unread_wait_refused`)
+
+- **Weighed**: a first attempt at this trouble: S2747 refuses a round where one writer closes it and left one written apart to S3706. **The
+  cause**: each check at writing reads one writer's tree (`wait_rounds::introduced`), and a hold or a stopped builder's report is in no task file.
+- **Taken**: the sweep that tells a wait on nothing also reads every round that stands on `staging`, the waits of `make pool-hold ON=F<n>`
+  and of a report's `until <task> lands` with it (`lookup::standing_rounds`), and wakes the session once a round.
+- **Rejected**: a red of the snapshot: it would hold every batch for two tasks.
+- **Rejected**: lifting a wait by itself: which of the two is wrong is a judgment.
+- **Measurements**: `measurements/2027-01-01/s3706-standing-rounds/results.md`.
+- **Reopens**: a round that stood with no `run-round` line naming it, or one told twice while it stood.

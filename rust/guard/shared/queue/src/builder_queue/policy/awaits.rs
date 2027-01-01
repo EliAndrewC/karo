@@ -61,6 +61,22 @@ pub fn awaits(key: &str, why: &str) -> Awaits {
     }
 }
 
+// The tasks a task held off is held until, by the reason `why`, whether or not a time stands with them: such a hold ends only once
+// both have come, so the wait on the tasks stands before the time and after it ([`awaits`] calls the whole a wait on nothing owed).
+#[must_use]
+pub fn held_until(key: &str, why: &str) -> Vec<String> {
+    let Some((_, end)) = why.split_once("): held off ") else {
+        return Vec::new();
+    };
+    let on = end
+        .strip_prefix("until ")
+        .or_else(|| end.split_once(" and until ").map(|(_, on)| on))
+        .and_then(|e| e.strip_suffix(" lands").or_else(|| e.strip_suffix(" land")));
+    // a lane repair named beside them is no task, and drops none of them
+    let named = on.into_iter().flat_map(|o| o.split(super::early::AND));
+    named.filter_map(|n| task(key, n)).collect()
+}
+
 // What a task held off once its builder stopped before building waits for (`super::early`): a time to come, or the tasks it is held until.
 fn held_off(key: &str, end: &str) -> Awaits {
     if end.starts_with("not before ") {
