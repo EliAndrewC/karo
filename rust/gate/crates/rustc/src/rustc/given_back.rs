@@ -184,6 +184,14 @@ fn past_the_cache(target: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
+// Where `world`'s tree keeps libraries: its target directory, and each coverage directory's under it (`cover::cover_dir`).
+fn targets(world: &World) -> impl Iterator<Item = PathBuf> {
+    let beside = std::fs::read_dir(&world.target);
+    let beside = beside.into_iter().flatten().flatten();
+    let cover = beside.filter(|e| e.file_name().to_string_lossy().starts_with("cover-"));
+    std::iter::once(world.target.clone()).chain(cover.map(|e| e.path().join("target")))
+}
+
 // The libraries of a task's tree compiled past the cache that are none of the task's `own` crates and that `notes` tell of, taken away, so
 // that cargo asks the cache for them: with them the short lane's keys, which say that they stand. `task` names the task as the tree was
 // handed to it, none for a tree that is asked at each run.
@@ -194,7 +202,7 @@ pub(super) fn given_back(
     own: &dyn Fn() -> String,
 ) {
     let began = karo_event_log::guards::event_log_hooks::began();
-    let mut found = past_the_cache(&world.target);
+    let mut found: Vec<PathBuf> = targets(world).flat_map(|t| past_the_cache(&t)).collect();
     // the usual run ends here, or at the next: nothing is read of the crates
     if found.is_empty() {
         return;

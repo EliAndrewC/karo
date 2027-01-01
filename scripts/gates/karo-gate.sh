@@ -829,8 +829,8 @@ elif stale; then
   # listing, `coord lines`) were 6% of the week's 12,700 make targets (`.git/tool-usage.jsonl`, 2026-11-13 to 20), too few for the risk.
   # A BUILD INSIDE A COVER RUN (feature 451 T247): a crate's coverage tests run with the cover's environment, and one that calls this
   # launcher after a gate source edit rebuilt the tool inside it - instrumented, so every later call dropped a default_*.profraw where it
-  # ran (21 hook-suite tests failed on their fixture clones, 2026-11-25). The flag rides RUSTC_WORKSPACE_WRAPPER (`rustc/cover.rs`'
-  # `workspace_only` moves it out of RUSTFLAGS), so clearing RUSTFLAGS alone keeps it (a toy workspace under that wrapper, 2026-11-25):
+  # ran (21 hook-suite tests failed on their fixture clones, 2026-11-25). The flag rides a compiler wrapper (`rustc/cover/instrument.rs`
+  # moves it out of RUSTFLAGS), so clearing RUSTFLAGS alone keeps it (a toy workspace under that wrapper, 2026-11-25):
   # the build clears every variable `cargo llvm-cov show-env` sets and every flag or wrapper channel cargo reads, and the tool's own
   # flags come from `.cargo/config.toml`, as outside a cover run.
   plain=(RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_BUILD_RUSTFLAGS RUSTDOCFLAGS CARGO_ENCODED_RUSTDOCFLAGS RUSTC_WORKSPACE_WRAPPER

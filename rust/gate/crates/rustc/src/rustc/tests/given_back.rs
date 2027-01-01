@@ -139,6 +139,24 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     assert_eq!(place.after(&world, ""), whole[4..]);
 }
 
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a coverage directory passed over: a library an earlier task compiled there keeps every crate built on it from the cache (538 T41).
+#[test]
+fn a_coverage_directory_gives_up_its_own_copy_too() {
+    let place = Place::new();
+    let world = place.world();
+    let a = Place::built(&world, "karo_a", &[]);
+    let since = SystemTime::UNIX_EPOCH;
+    noted(&place.notes(), &place.root, [&a].into_iter(), since);
+    let cover = world.target.join("cover-joined/target");
+    std::fs::create_dir_all(&cover).unwrap();
+    std::fs::rename(world.target.join("debug"), cover.join("debug")).unwrap();
+    let library = cover.join("debug/deps/libkaro_a-12.rlib");
+    assert!(library.exists());
+    given_back(&world, &place.notes(), None, &String::new);
+    assert!(!library.exists());
+}
+
 // Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first, RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches the change and every crate's text read at each run of a task (S2373); and a library kept though a note of it has come since the
 // last asking, or though the tree is another task's by now.

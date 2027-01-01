@@ -288,6 +288,49 @@ fn a_run_of_the_tests_builds_with_the_cache_and_tests_without_it() {
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a coverage build that asks the cache nothing, as every one did until 538 T41; one that names the tree's ordinary directory to it,
+// whose libraries then hold another path than every other's, or that gives a test program the shared wrapper; and a variable of the report's left, which the cache puts in every key.
+#[test]
+fn a_coverage_build_has_the_cache_over_its_own_directory() {
+    let place = Place::new(0, SERVED);
+    // promotion's run, whose tree has no crates of a task's own to ask git for
+    place.held(&["check"], "t1");
+    let cargo = |c: &fakes::Call| {
+        if c.opens("llvm-cov show-env") {
+            let flags = "export RUSTFLAGS='-C link-arg=x -C instrument-coverage'\n";
+            return fakes::says(
+                0,
+                &format!("{flags}CARGO_LLVM_COV=1\nLLVM_PROFILE_FILE=p\n"),
+            );
+        }
+        if c.opens("test --no-run") {
+            let names = [
+                "RUSTC_WRAPPER",
+                "KARO_COVER_LIBRARIES",
+                "KARO_COVER_PROGRAMS",
+                "SCCACHE_BASEDIRS",
+                "CARGO_LLVM_COV",
+                "RUSTFLAGS",
+            ];
+            let said = names.map(|n| c.var(n));
+            fakes::noted(c.beside, "told", &said.join("|"));
+        }
+        fakes::says(0, "")
+    };
+    let world = fakes::world_of(&place.root, cargo);
+    let shared = place.shared();
+    let world = world.map(|w| World { shared, ..w });
+    let manifest = place.root.join("rust/a/Cargo.toml");
+    let work = crate::rustc::cover::cover_dir(&world, &manifest);
+    std::fs::create_dir_all(&work).unwrap();
+    crate::rustc::cover::covered_each(&world, &[&manifest], None);
+    let (work, root) = (work.display(), place.root.display());
+    let want = format!("{work}/instrument.sh|{work}/target/{WRAPPER}||{root}:{work}/target||");
+    let told = std::fs::read_to_string(world.target.join("told")).unwrap();
+    assert_eq!(told.lines().next(), Some(want.as_str()));
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a library left with its tree's path in it, whose bytes then differ from every other tree's and miss for all built on it: by a
 // later build that goes without the wrapper, by one made before there was a wrapper, or by a wrapper that drops the compiler's words.
 #[test]

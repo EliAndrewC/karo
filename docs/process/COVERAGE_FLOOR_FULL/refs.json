@@ -110,6 +110,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cover/instrument.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache, COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/cover/order.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -246,6 +250,7 @@
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
@@ -289,6 +294,7 @@
     "rust/gate/crates/rustc/src/rustc/assertline.rs",
     "rust/gate/crates/rustc/src/rustc/assertline/mend.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
+    "rust/gate/crates/rustc/src/rustc/cover/instrument.rs",
     "rust/gate/crates/rustc/src/rustc/cover/order.rs",
     "rust/gate/crates/rustc/src/rustc/cover/part.rs",
     "rust/gate/crates/rustc/src/rustc/cover/red.rs",
@@ -401,6 +407,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T39"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T41"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -1180,6 +1190,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T41"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T42"
     },
     {
@@ -1269,6 +1283,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t33-once/results.md",
       "name": "538 T33"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t41-first-build/results.md",
+      "name": "538 T41"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t42-checks/results.md",
@@ -1465,6 +1483,10 @@
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/refs.json",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
       "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
     },
@@ -1638,6 +1660,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/cover/instrument.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {

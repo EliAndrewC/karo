@@ -16,6 +16,7 @@ use super::{
     stale, tests_tmp, Ran, World,
 };
 
+pub(super) mod instrument;
 mod order;
 pub(super) mod part;
 mod past;
@@ -23,43 +24,6 @@ mod red;
 pub(super) mod tries;
 pub(super) use past::{errors, WORDS as PAST_RED};
 use red::Step;
-
-// The flags `show-env` adds to RUSTFLAGS for coverage. Every crate of the workspace is built with them, and that build is kept from run
-// to run: `llvm-cov clean` would compile each crate from scratch every time.
-const COVERAGE_FLAGS: [&str; 3] = [
-    "-C instrument-coverage",
-    "--cfg=coverage",
-    "--cfg=trybuild_no_target",
-];
-
-// Coverage instruments the workspace's own crates only. `show-env`'s RUSTFLAGS would instrument every crate the build compiles, the
-// outside ones too, though the report counts only the workspace's lines; and an instrumented regex engine makes the tests that scan the
-// whole tree many times slower. So the coverage flags move out of RUSTFLAGS into a `RUSTC_WORKSPACE_WRAPPER` that adds them, which
-// cargo calls for the workspace's crates alone, and the rest of RUSTFLAGS (the linker, rust-lld) is left to every crate. `script` is
-// written only where its text would change, and always at the same path, so it never moves a build's key.
-pub(super) fn workspace_only(env: &mut BTreeMap<String, String>, script: &Path) {
-    let Some(flags) = env.get("RUSTFLAGS").cloned() else {
-        return;
-    };
-    let added: Vec<&str> = COVERAGE_FLAGS
-        .iter()
-        .copied()
-        .filter(|f| flags.contains(f))
-        .collect();
-    let rest = COVERAGE_FLAGS.iter().fold(flags, |f, c| f.replace(c, ""));
-    let rest: Vec<&str> = rest.split_whitespace().collect();
-    let text = format!("#!/bin/sh\nexec \"$@\" {}\n", added.join(" "));
-    if std::fs::read_to_string(script).ok().as_deref() != Some(text.as_str()) {
-        let _ = std::fs::write(script, &text);
-        let _ =
-            std::fs::set_permissions(script, std::os::unix::fs::PermissionsExt::from_mode(0o755));
-    }
-    env.insert("RUSTFLAGS".to_owned(), rest.join(" "));
-    env.insert(
-        "RUSTC_WORKSPACE_WRAPPER".to_owned(),
-        script.display().to_string(),
-    );
-}
 
 static NAME: LazyLock<Regex> = LazyLock::new(|| re(r#"(?m)^name\s*=\s*"([^"]+)""#));
 
@@ -70,7 +34,7 @@ pub(super) fn package_name(manifest: &Path) -> Option<String> {
 }
 
 // The environment of a coverage directory's build: its build directory, `show-env`'s coverage settings, and the coverage flags moved to
-// the workspace's own crates (`workspace_only`). Asked once for each directory: each crate's run adds its own.
+// the crates' test programs (`instrument.rs`). Asked once for each directory: each crate's run adds its own.
 fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, String> {
     let manifest_arg = manifest.display().to_string();
     let target = work.join("target");
@@ -105,7 +69,7 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
             );
         }
     }
-    workspace_only(&mut env, &work.join("instrument.sh"));
+    instrument::tests_alone(&mut env, work);
     env
 }
 
@@ -242,6 +206,7 @@ fn build(
     } else {
         super::slot::around_as(world, "cover-build", group, &args, &mut env)
     };
+    instrument::wrap(world, &args, &mut env);
     let at = karo_event_log::guards::event_log_hooks::began();
     let held = super::phase::opened(world, "cover-build", group, at);
     let mut ask = || run_in(Some(&world.root), &world.cargo, &args, &env);

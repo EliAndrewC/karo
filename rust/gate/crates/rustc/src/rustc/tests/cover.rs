@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use super::super::cover::{uncovered_each, workspace_only};
+use super::super::cover::{instrument::tests_alone, uncovered_each};
 use super::fakes::{self, errs, lcov_cargo, says, world_of, Call};
 use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with, Ran, World};
 
@@ -10,42 +10,36 @@ mod e2e;
 mod past;
 mod tries;
 
-// Coverage instruments the workspace's crates only: the coverage flags leave RUSTFLAGS, the rest stays for every crate, and a
-// wrapper cargo calls for the workspace's crates alone adds them; written once, and left be while its text is the same; no RUSTFLAGS,
-// nothing done.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a flag of coverage's left in RUSTFLAGS, where it is every library's; a wrapper written again at each run; and what was built under
+// other flags kept, which cargo cannot tell from what these build.
 #[test]
-fn coverage_instruments_the_workspace_s_crates_only() {
-    let dir = scratch("rustc-cover-wrapper");
-    let script = dir.join("instrument.sh");
-    let lld = "-C link-arg=-fuse-ld=lld";
-    let shown = || {
-        BTreeMap::from([(
-            "RUSTFLAGS".to_owned(),
-            format!("{lld} -C instrument-coverage --cfg=coverage --cfg=trybuild_no_target"),
-        )])
+fn coverage_s_flags_leave_the_build_for_a_wrapper_and_what_others_built_goes() {
+    let work = scratch("rustc-cover-wrapper");
+    let (script, debug) = (work.join("instrument.sh"), work.join("target/debug"));
+    let given = |flags: &str| {
+        std::fs::create_dir_all(&debug).unwrap();
+        let mut env = BTreeMap::from([("RUSTFLAGS".to_owned(), format!("-C link-arg=x {flags}"))]);
+        tests_alone(&mut env, &work);
+        env
     };
-    let mut env = shown();
-    workspace_only(&mut env, &script);
-    assert_eq!(env["RUSTFLAGS"], lld);
-    assert_eq!(env["RUSTC_WORKSPACE_WRAPPER"], script.display().to_string());
-    let text = std::fs::read_to_string(&script).unwrap();
-    assert_eq!(
-        text,
-        "#!/bin/sh\nexec \"$@\" -C instrument-coverage --cfg=coverage --cfg=trybuild_no_target\n"
+    let env = given("-C instrument-coverage --cfg=coverage");
+    let want = (
+        "KARO_COVER_WRAPPER".to_owned(),
+        script.display().to_string(),
     );
-    assert!(
-        std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&script).unwrap().permissions())
-            & 0o111
-            != 0
-    );
+    assert_eq!(env, BTreeMap::from([want]));
+    assert!(!debug.exists());
     let before = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1);
     let file = std::fs::File::options().write(true).open(&script).unwrap();
     file.set_modified(before).unwrap();
-    workspace_only(&mut shown(), &script);
+    given("-C instrument-coverage --cfg=coverage");
     let after = std::fs::metadata(&script).unwrap().modified().unwrap();
-    assert_eq!(after, before, "not written again");
+    assert!(after == before && debug.exists(), "not written again");
+    given("-C instrument-coverage");
+    assert!(!debug.exists());
     let mut none = BTreeMap::new();
-    workspace_only(&mut none, &script);
+    tests_alone(&mut none, &work);
     assert!(none.is_empty());
 }
 

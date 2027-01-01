@@ -54,6 +54,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cover/instrument.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache, COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/fill.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -170,11 +174,14 @@
     "rust/gate/crates/plan/src/plan/sections/digests.rs",
     "rust/gate/crates/plan/src/plan/sections/digests/tests.rs",
     "rust/gate/crates/review_worlds/Cargo.toml",
+    "rust/gate/crates/rustc/src/rustc/cover/instrument.rs",
     "rust/gate/crates/rustc/src/rustc/fill.rs",
     "rust/gate/crates/rustc/src/rustc/given_back.rs",
     "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
     "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs",
     "rust/gate/crates/rustc/src/rustc/shared.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/cover/e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
     "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
@@ -202,6 +209,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/CLAUDE.md",
       "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t41-first-build/results.md"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -342,6 +353,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "534 T04"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "538 T41"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/01.md",
@@ -1966,6 +1981,10 @@
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
@@ -2046,6 +2065,10 @@
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cover/instrument.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/fill.rs",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -2059,6 +2082,14 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover/e2e.rs",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {

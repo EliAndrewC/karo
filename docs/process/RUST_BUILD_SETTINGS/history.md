@@ -160,3 +160,11 @@
 - **Rejected**: an `allow` over a crate: it hides the finding.
 - **Measurements**: `measurements/2027-01-01/standalone-s3357-gate-lint/results.md`.
 - **Reopens**: a wrong result that a mend here brought, such as a split function doing its steps otherwise.
+
+## A coverage build asks the shared cache too (2027-01-01, 538 T41, `unchanged_from_cache`)
+
+- **Weighed**: a further attempt after S1527, S1947 and S2118, not enough because a case was left: each took the builds of tests and tools, and none
+  looked at coverage's, of whose 1,070 crates on 2027-01-01 the cache served none. **The cause**: they were compiled with other flags.
+- **Taken**: coverage instruments test programs alone, and its libraries are asked of the cache, and given up for the cache's copy, as the ordinary ones are.
+- **Measurements**: `docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t41-first-build/results.md`.
+- **Reopens**: a coverage build served under 60 of 100 (a GUESS) of the libraries it has no build of.

@@ -6,7 +6,7 @@
 // WHO FILLS IT: promotion. Its tree's builds go through the cache, and once its tests are green, before `develop` moves, it compiles the
 // libraries no test of the batch asked for (`fill.rs`). So `develop`'s tip, which trees are handed out at, stands in the cache whole.
 //
-// WHO READS IT: every wide build (`cargo test --no-run`, `cargo check`) of a tree a task holds. A build that found nothing cost 14% more
+// WHO READS IT: every wide build (`cargo test --no-run`, `cargo check`) of a tree a task holds, coverage's too (`cover/instrument.rs`). A build that found nothing cost 14% more
 // CPU (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/results.md`), so the crates the task
 // changed, and those built on them, are compiled past it ([`own_crates`]): no other tree has them. A changed test file is no change of
 // its library. A build that runs its tests has no wrapper, which they would read as theirs; nor has a tree no task holds, but for
@@ -282,10 +282,20 @@ impl Shared {
         args: &[String],
         env: &mut BTreeMap<String, String>,
     ) -> bool {
+        self.one_path_in(world, &world.target, args, env)
+    }
+
+    fn one_path_in(
+        &self,
+        world: &World,
+        target: &Path,
+        args: &[String],
+        env: &mut BTreeMap<String, String>,
+    ) -> bool {
         if self.cache.is_none() || !only_compiles(args) {
             return false;
         }
-        let Some(wrapper) = one_path(&world.root, &world.target) else {
+        let Some(wrapper) = one_path(&world.root, target) else {
             return false;
         };
         env.insert(WRAPS.to_owned(), wrapper.display().to_string());
@@ -294,15 +304,26 @@ impl Shared {
 
     // [`Self::one_path`], and the cache with it where the call is a build and no lint.
     pub(super) fn wrap(&self, world: &World, args: &[String], env: &mut BTreeMap<String, String>) {
+        self.wrap_in(world, &world.target, args, env);
+    }
+
+    // [`Self::wrap`] for a build in `target`, a coverage directory's (`cover/instrument.rs`).
+    pub(super) fn wrap_in(
+        &self,
+        world: &World,
+        target: &Path,
+        args: &[String],
+        env: &mut BTreeMap<String, String>,
+    ) {
         let Some(cache) = self.cache.as_ref().filter(|_| {
             // both are asked: a lint has the wrapper alone
-            self.one_path(world, args, env) && builds(args)
+            self.one_path_in(world, target, args, env) && builds(args)
         }) else {
             return;
         };
         if let Some(server) = cache.server.get_or_init(|| cache.start()) {
             env.extend(cache.settings(server));
-            env.extend(for_tree(&world.root, &world.target));
+            env.extend(for_tree(&world.root, target));
             env.insert(CACHE.to_owned(), cache.exe.display().to_string());
             env.insert(OWN.to_owned(), cache.own(world).to_owned());
         }

@@ -21,7 +21,7 @@ changed on a timed trial of both sides, the compile and the run.
   A test run says `BUILT TWICE` where a crate's own build compiles again what its family's joined build had made, naming the library and
   the features that differ. It is a line, never a red.
 - `unchanged_from_cache`: a library is compiled once for all trees. Promotion's builds go into one compiler cache (sccache, pinned), and after its
-  green tests, before `develop` moves, it compiles the libraries they did not need. Each build in a tree a task holds, a builder's own tool too, takes from the
+  green tests, before `develop` moves, it compiles the libraries they did not need. Each build in a tree a task holds, a builder's own tool and coverage's too, takes from the
   cache every crate the task did not change; the crates it changed, and those built on them, go past it. Promotion's second tree, where `develop` is asked a
   failed test, takes every crate from it. Every compile of such a tree writes one path for the tree and its target directory, so that trees' libraries are the same.
   A library a task compiled for itself is given up, as a later run begins, once the task no longer changes it and promotion has noted that its text stands in the cache.

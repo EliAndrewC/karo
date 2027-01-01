@@ -112,3 +112,15 @@
 - **Rejected**: new tests timed by the coverage run: a reason added above a test moves no key, so the next run would not see it.
 - **Measurements**: `measurements/2027-01-01/538-t42-checks/results.md`.
 - **Reopens**: a task's checks compile over 5 crates in the ordinary folder that its coverage took, or refuse a test as slow that the ordinary build does not.
+
+## Only a crate's test program is built for coverage, so its dependencies come from the shared cache (2027-01-01, 538 T41, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T33, not enough because a case was left: it found that new numbers, and no sweep, made `measure`'s
+  coverage run compile 27 crates, and mended nothing there. Trial 5 met it again: 24 crates, 562 s. **The cause**: coverage's flags were on every
+  library of ours, though only a crate's own test program is counted, so no library was the one the shared compiler cache holds.
+- **Taken**: the flags go to a compile of tests alone (`cover/instrument.rs`), and a coverage build asks the cache as any other. 43 crates in 564
+  processor seconds became 67 in 145, 65 of them served, with the same answer.
+- **Rejected**: instrumented libraries compiled by promotion into the cache: a second compile of every library at each promotion, for a count nobody reads.
+- **Rejected**: coverage in the tree's ordinary folder: cargo cannot tell an instrumented test program from a plain one.
+- **Measurements**: `measurements/2027-01-01/538-t41-first-build/results.md`.
+- **Reopens**: under 60 of 100 libraries served in coverage builds (a GUESS), or a coverage red that lists a library line its crate's tests ran.
