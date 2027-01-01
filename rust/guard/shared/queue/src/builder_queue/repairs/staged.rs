@@ -118,7 +118,8 @@ impl<'a> Ancestry<'a> {
 }
 
 // The commits [`hold_open`] and [`main_open`] will ask of the entry `e`, each with its branch; none for one that `answered` says a done
-// or moot line answers. `took` is the lane's `take-main` lines, in its order ([`take_mains`]).
+// or moot line answers. `took` is the lane's `take-main` lines, in its order ([`super::sorted::Lane::take_mains`]), whose thousands of other lines are
+// too many to walk for each entry.
 pub(super) fn asks(
     e: &Value,
     took: &[&Value],
@@ -154,12 +155,6 @@ pub(super) fn asks(
             }
         }
     }
-}
-
-// The `take-main` lines of `lane`, in its order. [`asks`] and [`main_open`] read nothing else of the lane, whose thousands of lines are
-// too many to walk again for each entry.
-pub(super) fn take_mains(lane: &[Value]) -> Vec<&Value> {
-    lane.iter().filter(|l| l["event"] == "take-main").collect()
 }
 
 // Whether `e` is a `hold` entry.

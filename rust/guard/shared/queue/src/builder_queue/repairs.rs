@@ -67,6 +67,7 @@ use serde_json::Value;
 
 pub use karo_lane::repair_type::{Repair, FILE, FIXUP, INTEGRATE, REFUSED};
 use karo_text::builder_pool::Tree;
+use sorted::{Lane, Pool};
 
 // One line of an integrate repair's REST (the task tree crate's `dones/rest.rs` writes them): the change `sha` applied onto the builder's tree
 // uncommitted and stacked, through `make carry-stacked`. Through make, because the make-only guard refuses a builder's Bash call of
@@ -104,49 +105,10 @@ fn done_of(l: &Value) -> Option<(&str, Vec<String>)> {
     Some((feature, tasks.split(',').map(str::to_owned).collect()))
 }
 
-// A done or moot line of the pool's log with the fields every entry asks of every line, looked up once: a ranking asked them of each line
-// again for each of some hundred entries, a twentieth of its work (S1810).
-struct Answer<'a> {
-    line: &'a Value,
-    commit: Option<&'a str>,
-    utc: Option<&'a str>,
-    handed_in: bool,
-}
-
-// The pool's [`Answer`]s in the log's order, and the first of them that names each commit.
-struct Answers<'a> {
-    lines: Vec<Answer<'a>>,
-    first: std::collections::HashMap<&'a str, usize>,
-}
-
-impl<'a> Answers<'a> {
-    fn of(dones: &[&'a Value]) -> Self {
-        let answer = |line: &'a Value| Answer {
-            line,
-            commit: line["commit"].as_str(),
-            utc: line["utc"].as_str(),
-            handed_in: line["handed_in"] == true,
-        };
-        let lines: Vec<Answer> = dones.iter().map(|d| answer(d)).collect();
-        let mut first = std::collections::HashMap::new();
-        for (i, l) in lines.iter().enumerate() {
-            if let Some(c) = l.commit {
-                first.entry(c).or_insert(i);
-            }
-        }
-        Self { lines, first }
-    }
-
-    // The first line naming the commit `c`.
-    fn first(&self, c: &str) -> Option<&Answer<'a>> {
-        self.first.get(c).map(|i| &self.lines[*i])
-    }
-}
-
 // Sets on `r`, an arbiter's repair, what its builder reads: its ruling's row in the clone, and the
 // attempt files of the batch's `stop` line for that trigger (space-joined there). The row is the last one holding `trigger`, as
 // `checks::arbiter::rulings_of` reads it, named by its file and line - the feature's directory where none holds it.
-fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
+fn ruled(r: &mut Repair, common: &Path, lane: &Lane, feature: &str) {
     // the coordinator's tree, where the ruling is recorded
     let clone = karo_text::layout::Layout::from_common(common).coordinator();
     // the asked feature's file first (`checks::arbiter::asked_feature`), where the arbiter files the ruling, then the change's own
@@ -178,14 +140,12 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     };
     r.ruling = homes.find_map(row_in).unwrap_or_else(none);
     r.clone = clone.display().to_string();
+    let stop = |l: &&Value| {
+        l["event"] == "stop" && l["why"] == "arbiter" && l["trigger"] == r.attempt.as_str()
+    };
     r.attempts = lane
-        .iter()
-        .find(|l| {
-            l["event"] == "stop"
-                && l["why"] == "arbiter"
-                && l["batch"] == r.batch.as_str()
-                && l["trigger"] == r.attempt.as_str()
-        })
+        .batch(&r.batch)
+        .find(stop)
         .and_then(|l| l["attempts"].as_str())
         .unwrap_or_default()
         .split_whitespace()
@@ -194,35 +154,21 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
 }
 
 // A BATCH'S FIX-UP ENTRY `e`, where it is open (the module's doc): unanswered, its batch awaiting its fix-up, the batch's ref still
-// at the `fixup` line's base. Its changes are the batch's as carried. `batches` are the lane's lines by their batch, in the log's
-// order ([`by_batch`]).
-fn fixup(
-    common: &Path,
-    e: &Value,
-    lane: &[Value],
-    batches: &std::collections::BTreeMap<&str, Vec<&Value>>,
-    dones: &[&Value],
-) -> Option<Repair> {
+// at the `fixup` line's base. Its changes are the batch's as carried. `answers` are the done and moot lines
+// that name the entry. Its lines are read before they are copied: nearly every entry of the ledger is answered.
+fn fixup(common: &Path, e: &Value, lane: &Lane, answers: &[&Value]) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
     let batch = e["batch"].as_str()?;
-    let own: Vec<Value> = batches
-        .get(batch)
-        .into_iter()
-        .flatten()
-        .map(|l| (*l).clone())
-        .collect();
-    if karo_lane::lane_log::state_of(&own) != karo_lane::lane_log::BatchState::Fixing {
-        return None;
-    }
     let asking = |l: &&Value| l["event"] == FIXUP && l["repair"] == id;
-    let ask = own.iter().rev().find(asking)?;
+    let ask = lane.batch(batch).rev().find(asking)?;
     let (base, at) = (ask["base"].as_str()?, ask["ref"].as_str()?);
     // a done line answers the ask whose base its commit is not: a fix-up owed again on its own commit (the lane's `fixup/late.rs`)
     // stays open though that commit's done line names the entry
-    if dones
-        .iter()
-        .any(|d| d["repair_of"] == id && d["commit"] != base)
-    {
+    if answers.iter().any(|d| d["commit"] != base) {
+        return None;
+    }
+    let own: Vec<Value> = lane.batch(batch).cloned().collect();
+    if karo_lane::lane_log::state_of(&own) != karo_lane::lane_log::BatchState::Fixing {
         return None;
     }
     // `karo_os::spawn` tries a failed start again
@@ -251,8 +197,8 @@ fn fixup(
         base: base.to_owned(),
         at: at.to_owned(),
         refused: text(REFUSED),
-        folded: folded::into(common, lane, id),
-        linted: linted::of(common, lane, id),
+        folded: folded::into(common, lane.lines(), id),
+        linted: linted::of(common, lane.lines(), id),
         ..Repair::default()
     })
 }
@@ -261,10 +207,10 @@ fn fixup(
 // line names them. A change whose done line is of a feature other than the entry's, `key`, names its tasks `<feature>:<task>`: the
 // entry is filed under its first change's feature, and a bare id there would name this feature's task of the same number. A change
 // that is a lane repair's hand-in (`main r<n>`) gives r<n>'s own entry's tasks, read from `own` ([`members`]).
-fn tasks_of(changes: &[String], dones: &Answers, e: &Value, key: &str, own: &Own) -> Vec<String> {
+fn tasks_of(changes: &[String], dones: &Pool, e: &Value, key: &str, own: &Own) -> Vec<String> {
     let mut tasks: Vec<String> = Vec::new();
     for c in changes {
-        let Some((feature, named)) = dones.first(c).and_then(|d| done_of(d.line)) else {
+        let Some((feature, named)) = dones.first(c).and_then(done_of) else {
             continue;
         };
         for (feature, t) in members(&key_of(feature), named, own) {
@@ -325,7 +271,7 @@ fn members(f: &str, named: Vec<String>, own: &Own) -> Vec<(String, String)> {
 // task, or one naming none of the entry's tasks answers it whole. The correctness tier's later ejection JOINS the open repair (the
 // lane's `snapshot/red.rs`), so an entry's tasks can grow after its builder was briefed: that builder's hand-in answers what it was
 // briefed for, and the entry stays open for the rest, never closed over a change no one repaired. `answers` are the done and moot
-// lines naming the entry in `repair_of`, in the log's order ([`by_repair`]).
+// lines naming the entry in `repair_of`, in the log's order.
 fn unanswered(tasks: Vec<String>, answers: &[&Value], key: &str) -> Option<Vec<String>> {
     if answers.is_empty() {
         return Some(tasks);
@@ -352,28 +298,6 @@ fn unanswered(tasks: Vec<String>, answers: &[&Value], key: &str) -> Option<Vec<S
     (!left.is_empty()).then_some(left)
 }
 
-// The lines of `dones` answering each repair (their `repair_of`), in the log's order, gathered in one pass for speed.
-fn by_repair<'a>(dones: &[&'a Value]) -> std::collections::BTreeMap<&'a str, Vec<&'a Value>> {
-    let mut by: std::collections::BTreeMap<&str, Vec<&Value>> = std::collections::BTreeMap::new();
-    for d in dones {
-        if let Some(r) = d["repair_of"].as_str() {
-            by.entry(r).or_default().push(d);
-        }
-    }
-    by
-}
-
-// The lane's lines by their `batch`, in the log's order, gathered in one pass for speed.
-fn by_batch(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
-    let mut by: std::collections::BTreeMap<&str, Vec<&Value>> = std::collections::BTreeMap::new();
-    for l in lane {
-        if let Some(b) = l["batch"].as_str() {
-            by.entry(b).or_default().push(l);
-        }
-    }
-    by
-}
-
 // A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
 fn key_of(feature: &str) -> String {
     karo_text::names::key_of(feature)
@@ -388,18 +312,6 @@ fn names(tasks: &[String], key: &str, feature: &str, t: &str) -> bool {
     } else {
         tasks.iter().any(|x| *x == format!("{feature}:{t}"))
     }
-}
-
-// Each repair's `eject` lines of the lane's log `lane`, in the log's order, gathered in one pass, not a scan of the log an entry.
-fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
-    let mut ejects_of: std::collections::BTreeMap<&str, Vec<&Value>> =
-        std::collections::BTreeMap::new();
-    for l in lane.iter().filter(|l| l["event"] == "eject") {
-        if let Some(r) = l["repair"].as_str() {
-            ejects_of.entry(r).or_default().push(l);
-        }
-    }
-    ejects_of
 }
 
 // The open repair entries under the git common directory `common`, every one (the module's OPEN), in the order filed.
@@ -450,7 +362,7 @@ pub fn open_with(common: &Path, ticks: &mut karo_records::features::tasks::Texts
     }
     // the logs shared, as the offer's own reading shares them: a runner asks this at every sweep, and a copy of both was 200 MB
     let read = super::memo::reading(common);
-    open_in(common, ticks, entries, read.lane(), read.pool())
+    open_in(ticks, entries, &read)
 }
 
 #[cfg(test)]
@@ -460,62 +372,51 @@ thread_local! {
     pub(crate) static OPENED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// [`open_with`] over the repair `entries`, the lane's log `lane` and the pool's log `pool` as the caller parsed them, so that a
-// ranking parses neither twice. `entries` is never empty: each caller answers none before it reads a log.
+// [`open_with`] over the repair `entries` and the two logs as the caller's reading `read` has them, so that a ranking parses neither twice.
+// `entries` is never empty: each caller answers none before it reads a log.
 fn open_in(
-    common: &Path,
     ticks: &mut karo_records::features::tasks::TextsAt,
     entries: Vec<Value>,
-    lane: &[Value],
-    pool: &[Value],
+    read: &karo_lane::lane_wake::Reading,
 ) -> Vec<Repair> {
     #[cfg(test)]
     OPENED.set(OPENED.get() + entries.len());
-    // a `moot` line answers its entry as a done line's `repair_of` does, every kind alike (rule 2)
-    let dones: Vec<&Value> = pool
-        .iter()
-        .filter(|l| l["event"] == "done" || l["event"] == karo_lane::lane_log::MOOT)
-        .collect();
-    let answers_of = by_repair(&dones);
+    let common = read.common();
+    let (lane, pool) = read.logs();
+    let (lane, pool) = (Lane::of(lane), Pool::of(pool));
+    let answered = |id: &str| pool.answered(id);
     // every commit the entries below ask of a branch, answered in one read a branch
     let mut asks = Vec::new();
-    let took = staged::take_mains(lane);
-    let batches = by_batch(lane);
+    let took = lane.take_mains();
     for e in &entries {
-        staged::asks(e, &took, &|id| answers_of.contains_key(id), &mut asks);
+        staged::asks(e, &took, &answered, &mut asks);
         // answered first: whether it is a red alone batch's reads the lane's log
-        let answered = answers_of.contains_key(e["repair"].as_str().unwrap_or_default());
-        if !answered && alone::is(e, &batches) {
-            asks.extend(alone::ask(e, &batches));
+        if !answered(e["repair"].as_str().unwrap_or_default()) && alone::is(e, &lane) {
+            asks.extend(alone::ask(e, &lane));
         }
     }
     let known = staged::Ancestry::of(common, &asks);
     let mut out = Vec::new();
-    let ejects_of = ejects_by_repair(lane);
-    let own = own_of(&entries);
     let at = Reading {
         common,
-        lane,
-        dones: &Answers::of(&dones),
-        answers_of: &answers_of,
-        ejects_of: &ejects_of,
-        own: &own,
+        lane: &lane,
+        pool: &pool,
+        own: &own_of(&entries),
     };
     for e in entries {
         if e["kind"] == FIXUP {
-            out.extend(fixup(common, &e, lane, &batches, &dones));
+            let id = e["repair"].as_str().unwrap_or_default();
+            out.extend(fixup(common, &e, &lane, &pool.answers(id)));
             continue;
         }
-        // a `why` `main` entry is filed with no eject line and no task (`staged.rs`). It and the next two kinds ask for their
-        // answer by repair, for speed, not by a pass over the done lines for each entry
-        let answered = |id: &str| answers_of.contains_key(id);
+        // a `why` `main` entry is filed with no eject line and no task (`staged.rs`)
         if staged::is_main(&e) {
             out.extend(staged::main_open(&known, &e, &took, &answered));
             continue;
         }
         // a red alone batch's entry is filed with no eject line: nothing is ejected (`alone.rs`)
-        if alone::is(&e, &batches) {
-            out.extend(alone::open(&known, &e, &batches, &answered));
+        if alone::is(&e, &lane) {
+            out.extend(alone::open(&known, &e, &lane, &answered));
             continue;
         }
         // a `why` `hold` entry is filed with no eject line by design (`staged.rs`)
@@ -532,10 +433,8 @@ fn open_in(
 // What every ejected entry of one reading of the logs asks ([`ejected_open`]).
 struct Reading<'a> {
     common: &'a Path,
-    lane: &'a [Value],
-    dones: &'a Answers<'a>,
-    answers_of: &'a std::collections::BTreeMap<&'a str, Vec<&'a Value>>,
-    ejects_of: &'a std::collections::BTreeMap<&'a str, Vec<&'a Value>>,
+    lane: &'a Lane,
+    pool: &'a Pool,
     own: &'a Own,
 }
 
@@ -546,7 +445,7 @@ fn ejected_open(
     e: &Value,
 ) -> Option<Repair> {
     let id = e["repair"].as_str().unwrap_or_default();
-    let ejects: Vec<&Value> = at.ejects_of.get(id).cloned().unwrap_or_default();
+    let ejects = at.lane.ejects(id);
     let changes: Vec<String> = ejects
         .iter()
         .filter_map(|l| l["change"].as_str().map(str::to_owned))
@@ -557,9 +456,9 @@ fn ejected_open(
     let feature = e["feature"].as_str().unwrap_or_default();
     let key = key_of(feature);
     // a joined entry is answered task by task: its tasks now are the ones its hand-ins left
-    let answers = at.answers_of.get(id).map_or(&[][..], Vec::as_slice);
-    let tasks = unanswered(tasks_of(&changes, at.dones, e, &key, at.own), answers, &key)?;
-    if superseded(at.dones, &changes, &ejects, &tasks, &key) {
+    let own = tasks_of(&changes, at.pool, e, &key, at.own);
+    let tasks = unanswered(own, &at.pool.answers(id), &key)?;
+    if superseded(at.pool, &changes, &ejects, &tasks, &key) {
         return None;
     }
     // 4. LANDED: asked only of an entry rules 1-3 left open, and never of an arbiter's or of one whose eject found its tasks
@@ -595,7 +494,7 @@ fn ejected_open(
     if r.why == "arbiter" {
         ruled(&mut r, at.common, at.lane, feature);
     }
-    r.revert = staged::revert_of(&r, at.lane);
+    r.revert = staged::revert_of(&r, at.lane.lines());
     Some(r)
 }
 
@@ -603,20 +502,18 @@ fn ejected_open(
 // last of its `ejects` lines where no done line names them, so that a hand-in made while the batch was still open, before the
 // eject, supersedes it as one made after does.
 fn superseded(
-    dones: &Answers,
+    dones: &Pool,
     changes: &[String],
     ejects: &[&Value],
     tasks: &[String],
     key: &str,
 ) -> bool {
-    let own = changes.iter().filter_map(|c| dones.first(c)?.utc).max();
-    let last = own.or_else(|| ejects.iter().filter_map(|l| l["utc"].as_str()).max());
-    dones.lines.iter().any(|d| {
-        d.handed_in
-            && d.utc > last
-            && !d.commit.is_some_and(|c| changes.iter().any(|x| x == c))
-            && done_of(d.line).is_some_and(|(f, ts)| ts.iter().any(|t| names(tasks, key, f, t)))
-    })
+    let utc = |l: &'_ Value| l["utc"].as_str().map(str::to_owned);
+    let own = changes.iter().filter_map(|c| utc(dones.first(c)?)).max();
+    let last = own.or_else(|| ejects.iter().filter_map(|l| utc(l)).max());
+    let ours = |d: &Value| changes.iter().any(|c| d["commit"] == c.as_str());
+    let mut of = tasks.iter().flat_map(|t| dones.hand_ins(key, t));
+    of.any(|d| utc(d) > last && !ours(d))
 }
 
 // The open entries sorted into what a fresh builder can take and what is passed over (the module's last list), `held` the pool's
@@ -673,6 +570,7 @@ pub(crate) fn offer_in(held: &[Tree], read: &karo_lane::lane_wake::Reading) -> O
 }
 
 mod runner;
+mod sorted;
 pub use runner::open_read;
 pub(crate) use runner::runner_owned_read;
 pub use runner::{

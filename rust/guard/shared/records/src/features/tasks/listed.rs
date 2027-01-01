@@ -231,6 +231,18 @@ pub(in crate::features) fn under(dir: &Path, rev: &str, dirs: &[String]) -> Opti
     Some(found)
 }
 
+// What tells the files anywhere under the directories `dirs` of `rev`'s spec root from others: each one's path and its object's id, in
+// order. The same for as long as none of them moves, whatever else does; none where git lists no `rev` or there is no such file.
+pub(in crate::features) fn stamp(dir: &Path, rev: &str, dirs: &[String]) -> Option<String> {
+    let own: Vec<String> = dirs.iter().map(|d| own(d)).collect::<Option<_>>()?;
+    let files = listing(dir, rev, &root(dir, rev)?, true)?;
+    let within = |p: &String| own.iter().any(|d| p.starts_with(d.as_str()));
+    let found = files.iter().filter(|(p, _)| within(p));
+    let mut found: Vec<String> = found.map(|(p, id)| format!("{p} {id}\n")).collect();
+    found.sort_unstable();
+    (!found.is_empty()).then(|| found.concat())
+}
+
 // The files `rels` of `rev`'s spec root under `dir`, each `None` where it holds none; none at all where the call is to ask git by name:
 // it asks few names with no listing kept, or git gave no listing.
 pub(super) fn read(

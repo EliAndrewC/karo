@@ -32,6 +32,7 @@ use serde_json::{Map, Value};
 use super::follow::Mark;
 use shelf::Shelved;
 
+pub mod grown;
 mod shelf;
 
 // Whether this process keeps its logs parsed ([`enable`]).
@@ -53,6 +54,10 @@ static KEPT: Mutex<BTreeMap<PathBuf, Kept>> = Mutex::new(BTreeMap::new());
 pub struct Rows {
     values: Shelved,
     built: Arc<Built>,
+    // The kept log these are the first rows of, the same one until it is parsed from its start again; none for rows that are not kept.
+    log: Option<Arc<()>>,
+    // Whether the last of them is the log's unended line, which the next reading may have otherwise.
+    unended: bool,
 }
 
 // The `built_on` lists taken out of the rows, by row: each commit's text once, and a list as its commits' numbers.
@@ -146,6 +151,8 @@ impl From<Vec<Value>> for Rows {
         Self {
             values: values.into(),
             built: Arc::default(),
+            log: None,
+            unended: false,
         }
     }
 }
@@ -303,6 +310,8 @@ fn with_last(rows: Arc<Rows>, unended: &str) -> Arc<Rows> {
     Arc::new(Rows {
         values: values.into(),
         built,
+        log: rows.log.clone(),
+        unended: true,
     })
 }
 
@@ -325,6 +334,11 @@ fn whole(file: &Path) -> Arc<Rows> {
     if log.is_some() && std::fs::metadata(file).is_ok_and(|m| m.len() >= SHORT as u64) {
         let mut rows = Arc::default();
         let read = grown(&mut Mark::default(), &mut rows, file);
+        // no later reading adds to these
+        let rows = Arc::new(Rows {
+            log: None,
+            ..Arc::unwrap_or_clone(rows)
+        });
         return with_last(rows, &read.unwrap_or_default().1);
     }
     let text = std::fs::read_to_string(file).unwrap_or_default();
@@ -344,6 +358,8 @@ fn whole(file: &Path) -> Arc<Rows> {
             *rows = Arc::new(Rows {
                 values: own.values.with(added),
                 built: own.built,
+                log: None,
+                unended: false,
             });
             *was = text;
         }
@@ -432,6 +448,8 @@ fn grown(mark: &mut Mark, rows: &mut Arc<Rows>, file: &Path) -> Option<(bool, St
     if !more.is_empty() {
         let was = Arc::unwrap_or_clone(std::mem::take(rows));
         *rows = Arc::new(Rows {
+            log: was.log.or_else(|| Some(Arc::default())),
+            unended: false,
             values: was.values.with(more),
             built,
         });

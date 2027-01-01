@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 use super::passed::Passed;
 use super::run::{mark, said_of, Mark};
 use crate::builder_queue::branches::DEVELOP;
-use crate::builder_queue::lasting::{self, Lasting};
+use crate::builder_queue::lasting::{self, Lasting, Stamped};
 
 // The `move` the lane's runner logs for a run-list builder that stopped before building (the module's doc).
 pub const EARLY: &str = "run-early";
@@ -102,7 +102,10 @@ impl<'a> Landings<'a> {
         // an open box here is open on `develop` too, and asks no git
         mark(self.clone, name) == Mark::Ticked
             && name.split_once(' ').is_some_and(|(key, id)| {
-                all_ticked(&mut self.develop.borrow_mut(), &[id.to_owned()], key)
+                static TICKED: Stamped<bool> = Stamped::new();
+                let read = || all_ticked(&mut self.develop.borrow_mut(), &[id.to_owned()], key);
+                let tip = || karo_os::ref_tips::id(self.clone, *DEVELOP);
+                *TICKED.get(&self.clone.join(name), tip, read)
             })
     }
 

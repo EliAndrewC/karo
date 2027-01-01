@@ -131,3 +131,14 @@
 - **Rejected**: an edited member's waits walked at once: what an edited member newly waits on comes in with the next whole ranking, some 30 s later, as for the picks.
 - **Measurements**: `measurements/2027-01-01/s3497-designated-set/results.md`: 0.5 processor seconds of an unoptimized build where the whole walk took 6.5.
 - **Reopens**: a member's stopped builder passed over as outside the designated work for more than a minute.
+
+## The logs are sorted once and added to, not gone through at each pick (2027-01-01, S3538, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S3523, not enough because a case was left: it ranked a moved task in from its own file, and the repairs asked beside it still went through both logs.
+  **The cause**: an answer kept by a log's size ends with each line added, and a hand-in adds one to both logs in the second it frees its place, so some 110,000 lines were sorted again for two.
+- **Taken**: what a reader makes of a log's rows kept with how many rows it was made of, the rows added since put to it alone (`Grown`): the repairs' lines, those the runner owns, and the hand-ins.
+- **Taken**: a feature's box lists kept while its own pages on `staging` stand, and what `develop` ticks while `develop` stands, for the holds that wait for a feature's task.
+- **Rejected**: the open repairs themselves carried from one pick to the next: an entry closes by a later hand-in of its task, a moved branch or a tick, and each would need its own correction.
+- **Rejected**: an index by the lines' event alone: 6,270 done and 8,626 owed lines would still be gone through each time.
+- **Measurements**: `measurements/2027-01-01/s3538-logs-added-to/results.md`: the repairs a median of 37 processor milliseconds, 320 before; a pick with nothing to rank in 28, 344 before. The holds are not shown to be much quicker, and a pick that ranks a task in still takes some 300: S3558.
+- **Reopens**: a repair offered or passed over by the runner that a command, reading the logs whole, has otherwise.

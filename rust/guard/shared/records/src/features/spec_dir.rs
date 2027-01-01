@@ -230,6 +230,18 @@ pub fn places(name: &str, file: &str) -> [String; 3] {
     HOMES.map(|home| format!("specs/{}", held(home, &format!("{name}/{file}"))))
 }
 
+// What tells the pages of the feature named `name` as `rev` holds them from others ([`tasks::listed`]): a reader of them alone may keep
+// what it made while this stands, over every move of the revision that touches none of them. None where it cannot be said.
+#[must_use]
+pub fn stamp(tree: &Path, rev: &str, name: &str) -> Option<String> {
+    tasks::listed::stamp(tree, rev, &places(name, ""))
+}
+
+// What `read` gives, and whether git answered each reading of a revision under it: what was made over one that failed is not to be kept.
+pub fn answered<T>(read: impl FnOnce() -> T) -> (T, bool) {
+    tasks::listed::whole(read)
+}
+
 // The path from the spec root of `rel` (`<a feature's name>/<file>`) under `home`, one of [`HOMES`]: the standalone tasks' folder stands
 // beside `features/`, where a feature stands in it.
 fn held(home: &str, rel: &str) -> String {

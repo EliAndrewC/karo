@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::tail::Rows;
+use super::tail::{grown::Grown, Rows};
 use super::DoneLines;
 
 // The lines of `file` holding one of `tokens` (as [`super::lines_with`] keeps them), parsed in order; the index of them kept under
@@ -70,15 +70,20 @@ const DONE_LINES_FOLD: &str = "done-lines-2";
 // The fold of the pool's log under `common`, its `done` lines and the briefs' kinds, over only the lines appended since the last reading
 // of any process ([`karo_base::kept_file::folded`]).
 #[must_use]
-pub fn done_lines(common: &Path) -> DoneLines {
+pub fn done_lines(common: &Path) -> Arc<DoneLines> {
+    static DONE: Grown<DoneLines> = Grown::new();
     let log = common.join(karo_text::names::POOL_LOG);
-    karo_base::kept_file::folded(
+    // from the rows themselves where they are kept: the state on disk is over a megabyte, parsed and written again at each line added
+    if super::tail::on() {
+        return DONE.of(&super::tail::rows(&log), |made, _, l| made.fold(l));
+    }
+    Arc::new(karo_base::kept_file::folded(
         &log,
         common,
         DONE_LINES_FOLD,
         &super::DONE_LINES_READ,
         DoneLines::fold,
-    )
+    ))
 }
 
 // The lines of the lane's log under `common` that settle whether a change is ejected and name its repair ([`super::ejected_task`]).

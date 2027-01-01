@@ -34,7 +34,7 @@ pub struct Reading {
     waiting: OnceCell<Vec<HandIn>>,
     batches: OnceCell<Vec<Batch>>,
     hand_ins: OnceCell<Vec<HandIn>>,
-    done_lines: OnceCell<DoneLines>,
+    done_lines: OnceCell<Arc<DoneLines>>,
     owned: OnceCell<Vec<(String, &'static str)>>,
     runners: OnceCell<(BTreeSet<String>, Vec<Repair>)>,
     repairs: OnceCell<Vec<Value>>,

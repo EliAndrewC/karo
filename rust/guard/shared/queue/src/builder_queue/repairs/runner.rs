@@ -1,9 +1,10 @@
 // THE REPAIRS THE LANE'S RUNNERS OWN: the entries the queue's offer and the pool-idle guard pass over as the runner's, and the
 // trees its builders hold outside the builder count. `repairs` re-exports every public name.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use karo_lane::lane_log::tail::{grown::Grown, Rows};
 use serde_json::Value;
 
 use super::super::lasting::{self, Lasting};
@@ -61,7 +62,7 @@ pub(crate) fn runner_owned_read(
 type Owned = Vec<(String, &'static str)>;
 
 // [`runner_owned_in`] over `read`, kept in the lane's runner while the lane's log, the briefs under way and the runners' locks stand: each
-// of its picks asks it, and it goes through the whole log.
+// of its picks asks it.
 fn owned_kept(common: &Path, read: &karo_lane::lane_wake::Reading) -> Owned {
     static OWNED: Lasting<Owned> = Lasting::new();
     let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
@@ -71,11 +72,12 @@ fn owned_kept(common: &Path, read: &karo_lane::lane_wake::Reading) -> Owned {
         Some(format!("{} {briefs:?} {locks:?}", lasting::stats(&[&log])))
     };
     if !lasting::held() {
-        return runner_owned_in(common, read.lane());
+        return runner_owned_in(common, &read.logs().0);
     }
     // over a reading begun now, since `read` may be older than the print
     OWNED.get((common, true), print, || {
-        runner_owned_in(common, crate::builder_queue::memo::reading(common).lane())
+        let read = crate::builder_queue::memo::reading(common);
+        runner_owned_in(common, &read.logs().0)
     })
 }
 
@@ -91,22 +93,55 @@ thread_local! {
     pub(crate) static OWNED_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it, where the runner dispatches: its one caller,
-// [`runner_owned_read`], has asked that already.
-pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)> {
-    #[cfg(test)]
-    OWNED_READS.set(OWNED_READS.get() + 1);
-    let mut last: std::collections::BTreeMap<&str, bool> = std::collections::BTreeMap::new();
-    for l in lane.iter().filter(|l| l["event"] == "owed") {
-        if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {
-            last.insert(r, l[karo_lane::lane_wake::agent::MOVED] == true);
+// What the lane's log says of who owns its repairs, line by line, kept in the lane's runner as the log grows ([`Grown`]).
+#[derive(Clone, Default)]
+struct Owes {
+    // Each repair an `owed` line names, and whether the last such line is moved.
+    last: BTreeMap<String, bool>,
+    // The repairs whose lint head start ended.
+    linted: BTreeSet<String>,
+    // Each fix-up asked, its batch before it, until an UNBUILT `owed` line of its batch.
+    heads: Vec<(String, String)>,
+    // The repair of each taking of main that met a conflict.
+    conflicts: Vec<String>,
+}
+
+impl Owes {
+    fn add(&mut self, _: usize, l: &Value) {
+        let event = l["event"].as_str().unwrap_or_default();
+        if event == "owed" && l["why"] == FIXUP_UNBUILT {
+            self.heads.retain(|(b, _)| l["batch"] != b.as_str());
+        }
+        let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) else {
+            return;
+        };
+        let r = r.to_owned();
+        match event {
+            "owed" => {
+                let moved = l[karo_lane::lane_wake::agent::MOVED] == true;
+                self.last.insert(r, moved);
+            }
+            linted::EVENT => drop(self.linted.insert(r)),
+            super::FIXUP => {
+                let batch = l["batch"].as_str().unwrap_or_default();
+                self.heads.push((batch.to_owned(), r));
+            }
+            "take-main" if l.get("conflict").is_some() => self.conflicts.push(r),
+            _ => {}
         }
     }
-    let mut out: Vec<(String, &'static str)> = last
-        .iter()
-        .filter(|(_, moved)| **moved)
-        .map(|(r, _)| ((*r).to_owned(), RUNNER_OWNS))
-        .collect();
+}
+
+// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it, where the runner dispatches: its one caller,
+// [`runner_owned_read`], has asked that already.
+pub(super) fn runner_owned_in(common: &Path, lane: &Rows) -> Vec<(String, &'static str)> {
+    static OWES: Grown<Owes> = Grown::new();
+    #[cfg(test)]
+    OWNED_READS.set(OWNED_READS.get() + 1);
+    let owes = OWES.of(lane, Owes::add);
+    let moved = owes.last.iter().filter(|(_, moved)| **moved);
+    let mut out: Vec<(String, &'static str)> =
+        moved.map(|(r, _)| (r.clone(), RUNNER_OWNS)).collect();
     // a repair whose brief the runner has under way is the runner's before its moved `owed` line, which is written minutes after
     // the brief has taken its tree
     for r in karo_lane::lane_wake::briefing::under_way(common) {
@@ -115,50 +150,25 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
         }
     }
     // a fix-up the runner is making its lint head start for is the runner's from its `fixup` line: no `owed` line names it until
-    // the head start ends (its `linted` line)
-    let linted: std::collections::BTreeSet<&str> = lane
-        .iter()
-        .filter(|l| l["event"] == linted::EVENT)
-        .filter_map(|l| l["repair"].as_str())
-        .collect();
-    // and only while the lane's runner lives and until an UNBUILT `owed` line of its batch: a runner dead or stopped (`NOW=1`) in
-    // the middle of a head start writes neither line naming the repair, and the UNBUILT line names only the batch
-    let mut heads: Vec<(&str, &str)> = Vec::new();
-    for l in lane {
-        if l["event"] == "fixup" {
-            if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {
-                heads.push((l["batch"].as_str().unwrap_or_default(), r));
-            }
-        } else if l["event"] == "owed" && l["why"] == FIXUP_UNBUILT {
-            heads.retain(|(b, _)| l["batch"] != *b);
-        }
-    }
+    // the head start ends (its `linted` line). And only while the lane's runner lives and until an UNBUILT `owed` line of its batch: a
+    // runner dead or stopped (`NOW=1`) in the middle of a head start writes neither line naming the repair, and the UNBUILT line names
+    // only the batch
     let mut lane_lives = None;
-    for (_, r) in heads {
-        if !last.contains_key(r)
-            && !linted.contains(r)
+    for (_, r) in &owes.heads {
+        if !owes.last.contains_key(r)
+            && !owes.linted.contains(r)
             && !out.iter().any(|(o, _)| o == r)
             && *lane_lives.get_or_insert_with(|| karo_lane_facts::runner::runner_lives(common))
         {
-            out.push((r.to_owned(), RUNNER_OWNS));
+            out.push((r.clone(), RUNNER_OWNS));
         }
     }
     // the lock asked once, and only where a taking's conflict no owed line names is found
     let mut lives = None;
-    for l in lane
-        .iter()
-        .filter(|l| l["event"] == "take-main" && l.get("conflict").is_some())
-    {
-        let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) else {
-            continue;
-        };
-        if last.contains_key(r) {
-            continue;
-        }
-        if *lives.get_or_insert_with(|| {
-            karo_lane_facts::runner::lock_held(common, karo_lane::lane_wake::CHECK_LOCK)
-        }) {
-            out.push((r.to_owned(), RUNNER_DUE));
+    let held = || karo_lane_facts::runner::lock_held(common, karo_lane::lane_wake::CHECK_LOCK);
+    for r in &owes.conflicts {
+        if !owes.last.contains_key(r) && *lives.get_or_insert_with(held) {
+            out.push((r.clone(), RUNNER_DUE));
         }
     }
     out
@@ -270,7 +280,7 @@ fn runners_open(read: &karo_lane::lane_wake::Reading, keys: &BTreeSet<String>) -
     let common = read.common();
     let mut ticks =
         karo_records::features::tasks::TextsAt::new(common, karo_os::work_base::of(common));
-    open_in(common, &mut ticks, entries, read.lane(), read.pool())
+    open_in(&mut ticks, entries, read)
 }
 
 // [`open`](super::open) over the reading `read`, built at its first ask and kept in it, since the runners' trees and the ranking's
@@ -289,6 +299,6 @@ pub fn open_read(read: &karo_lane::lane_wake::Reading) -> &[Repair] {
         }
         let mut ticks =
             karo_records::features::tasks::TextsAt::new(common, karo_os::work_base::of(common));
-        open_in(common, &mut ticks, entries, read.lane(), read.pool())
+        open_in(&mut ticks, entries, read)
     })
 }

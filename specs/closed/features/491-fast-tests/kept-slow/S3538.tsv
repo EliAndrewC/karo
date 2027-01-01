@@ -1,0 +1,4 @@
+# S3538: the tests of what the runner keeps over a branch's move, kept at 10 ms or more. Milliseconds: make rust-test, 2027-01-01, load 12 to 40; the second alone from its built binary, the best of five (90 to 540), load 47.
+test	crate	status	ms	why
+builder_queue::policy::early::tests::a_hold_on_a_feature_s_task_ends_once_develop_ticks_it	rust/guard/shared/queue	kept	53	moves real staging and develop branches, whose objects are what the answers are kept by
+features::spec_dir::tests::a_feature_s_stamp_moves_with_its_own_pages_alone	rust/guard/shared/records	kept	90	moves a real branch, whose objects' ids are what is tested

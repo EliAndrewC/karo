@@ -337,3 +337,33 @@ fn the_wanted_files_of_a_feature_are_read_at_a_revision() {
     assert_eq!(got, HashMap::from(want));
     assert_eq!(read("specs/closed/features/498-y"), HashMap::new());
 }
+
+// Would catch: what a reader made of a feature's pages kept past a change of one of them, or made again for a move that touched another's.
+#[test]
+fn a_feature_s_stamp_moves_with_its_own_pages_alone() {
+    // a real repository: the one in memory lists no tree by its id
+    let clone = karo_os::testkit::clone_at("spec-dir-stamp");
+    let root: &Path = &clone;
+    let git = |args: &[&str]| {
+        let who = ["-C", ".", "-c", "user.name=t", "-c", "user.email=t@t"];
+        let mut git = std::process::Command::new("git");
+        let done = git.current_dir(root).args(who).args(args).status();
+        assert!(done.unwrap().success());
+    };
+    let commit = |rel: &str, text: &str| {
+        mk(root, rel.rsplit_once('/').unwrap().0);
+        std::fs::write(root.join(rel), text).unwrap();
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "x"]);
+    };
+    let own = || stamp(root, "HEAD", "461-lane");
+    commit("specs/open/features/461-lane/tasks.md", "- [ ] T1 a\n");
+    let first = own();
+    assert!(first.is_some());
+    commit("specs/open/features/4610-other/tasks.md", "- [ ] T1 b\n");
+    assert_eq!(own(), first);
+    commit("specs/open/features/461-lane/tasks.md", "- [x] T1 a\n");
+    assert_ne!(own(), first);
+    assert_eq!(stamp(root, "HEAD", "462-none"), None);
+    assert_eq!(answered(|| 1), (1, true));
+}

@@ -19,7 +19,7 @@
 use serde_json::Value;
 
 use super::staged::{Ancestry, MAIN_KEY};
-use super::Repair;
+use super::{Lane, Repair};
 pub use karo_lane::repair_type::ALONE_WHYS as WHYS;
 
 // Where the clone last fetched main: a snapshot on it has landed.
@@ -27,19 +27,16 @@ pub use karo_lane::repair_type::ALONE_WHYS as WHYS;
 static ORIGIN_MAIN: karo_project::Kept<&str> =
     karo_project::Kept::new(|| karo_project::text("refs/remotes/origin/{branches.main}"));
 
-// The lane's lines by their batch ([`super::by_batch`]).
-type Batches<'a> = std::collections::BTreeMap<&'a str, Vec<&'a Value>>;
-
 // The snapshot of the `batch` line of the alone batch `batch` among the lane's lines `lane`; none where it formed otherwise.
-fn formed(lane: &Batches, batch: &str) -> Option<String> {
-    let mut own = lane.get(batch)?.iter();
-    own.find(|l| l["event"] == "batch")
+fn formed(lane: &Lane, batch: &str) -> Option<String> {
+    lane.batch(batch)
+        .find(|l| l["event"] == "batch")
         .filter(|l| l["alone"] == true)
         .map(|l| l["snapshot"].as_str().unwrap_or_default().to_owned())
 }
 
 // Whether `e` is an alone batch's red entry (WHICH ENTRY, above).
-pub(super) fn is(e: &Value, lane: &Batches) -> bool {
+pub(super) fn is(e: &Value, lane: &Lane) -> bool {
     e["kind"] == super::INTEGRATE
         && WHYS.iter().any(|w| e["why"] == *w)
         && formed(lane, e["batch"].as_str().unwrap_or_default()).is_some()
@@ -50,7 +47,7 @@ pub(super) fn is(e: &Value, lane: &Batches) -> bool {
 pub(super) fn open(
     known: &Ancestry,
     e: &Value,
-    lane: &Batches,
+    lane: &Lane,
     answered: &dyn Fn(&str) -> bool,
 ) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
@@ -79,6 +76,6 @@ pub(super) fn open(
 
 // The commit [`open`] asks of `origin/main` for the alone entry `e`, where it asks one: the caller asks all of them in one read
 // ([`Ancestry`]).
-pub(super) fn ask(e: &Value, lane: &Batches) -> Option<(&'static str, String)> {
+pub(super) fn ask(e: &Value, lane: &Lane) -> Option<(&'static str, String)> {
     formed(lane, e["batch"].as_str().unwrap_or_default()).map(|s| (*ORIGIN_MAIN, s))
 }

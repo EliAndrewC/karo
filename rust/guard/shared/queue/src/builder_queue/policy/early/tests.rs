@@ -186,3 +186,36 @@ fn the_runner_keeps_the_holds_until_the_log_a_branch_or_the_time_moves() {
     assert_eq!(held(end + 10.0), ["499 T3"]);
     assert!(held(end + 30.0).is_empty());
 }
+
+// Would catch: the runner reading every list of a feature a hold waits for again after a move of `staging` that touched none of them, or a
+// hold kept past its task's landing because the lists, or what `develop` ticks, were kept over their own move.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_hold_on_a_feature_s_task_ends_once_develop_ticks_it() {
+    lasting::RUNNER.set(true);
+    let clone = karo_os::testkit::clone_at("early-feature");
+    let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let put = |feature: &str, text: &str, branches: &[&str]| {
+        let dir = clone.join("specs/open/features").join(feature);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("tasks.md"), text).unwrap();
+        git(&["add", "-A"]);
+        git(&[&who[..], &["commit", "-q", "-m", "tasks"]].concat());
+        for b in branches {
+            git(&["update-ref", *b, "HEAD"]);
+        }
+    };
+    let (staging, develop) = (*karo_text::names::STAGING, *DEVELOP);
+    let m = json!({"event": "move", "move": EARLY, "utc": AT, "task": "462 T9", "after": "461 T1"});
+    let held = || standing_in(std::slice::from_ref(&m), &clone, at(AT)).len();
+    put("461-lane", "- [ ] T1 one\n", &[staging, develop]);
+    assert_eq!(held(), 1);
+    put("463-other", "- [ ] T1 other\n", &[staging]);
+    assert_eq!(held(), 1);
+    put("461-lane", "- [x] T1 one\n", &[staging]);
+    assert_eq!((held(), held()), (1, 1));
+    git(&["update-ref", develop, "HEAD"]);
+    assert_eq!((held(), held()), (0, 0));
+    lasting::RUNNER.set(false);
+}

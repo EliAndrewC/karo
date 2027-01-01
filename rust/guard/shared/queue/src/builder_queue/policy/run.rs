@@ -10,6 +10,7 @@
 use std::path::Path;
 
 // the reader of a box's line whatever its mark, and staging's branch, for [`mark`]
+use super::super::lasting::Stamped;
 use super::super::light::Lights;
 use super::super::staging_start::{task_line, task_lines, STAGING};
 use super::designated::{self, Member, Set};
@@ -333,14 +334,23 @@ pub(in crate::builder_queue) fn line_of(clone: &Path, name: &str) -> Option<Stri
 }
 
 // The box lines of the feature directory `d` by their tasks' ids, a task's line in `tasks.md` before one in its archive. Kept a ranking: each
-// standalone task a wait names asked for all of them again, every task's file read each time.
-fn boxes_of(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>> {
-    crate::builder_queue::memo::kept("box lines", d, || {
+// standalone task a wait names asked for all of them again, every task's file read each time. And a feature's in the lane's runner while its
+// pages on `staging` stand: each hold that waits for a feature's task asks for them after every move of `staging` (S3538).
+fn boxes_of(d: &Path) -> std::sync::Arc<std::collections::HashMap<String, String>> {
+    static BOXES: Stamped<std::collections::HashMap<String, String>> = Stamped::new();
+    let stamp = || {
+        let (clone, _) = karo_records::features::spec_dir::tree_of(d);
+        let staged = karo_os::work_base::tiered(&clone);
+        let name = staged.then(|| karo_records::features::spec_dir::name(d))?;
+        karo_records::features::spec_dir::stamp(&clone, *STAGING, &name)
+    };
+    let read = || {
         let open = crate::builder_queue::facts::spec_text(d, karo_records::features::tasks::OPEN);
         let mut lines = task_lines(&crate::builder_queue::facts::done_text(d));
         lines.extend(task_lines(&open));
-        std::rc::Rc::new(lines)
-    })
+        lines
+    };
+    crate::builder_queue::memo::kept("box lines", d, || BOXES.get(d, stamp, read))
 }
 
 // What a box's `line` reads: open, ticked, or no line at all.

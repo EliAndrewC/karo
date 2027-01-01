@@ -1,4 +1,4 @@
-use super::{print, Lasting};
+use super::{print, Lasting, Stamped, RUNNER};
 use karo_os::testkit::clone_at;
 
 // Would catch: an answer made again at each ask, one kept past a change of what it is read from, or kept where the asker is no runner or git
@@ -125,4 +125,35 @@ fn the_tips_move_with_each_branch_and_are_none_without_one() {
     put(*super::DEVELOP);
     let third = super::tips(&clone).unwrap();
     assert!(first != second && second != third);
+}
+
+// Would catch: an answer read from a revision's own objects made again though none moved, or kept past their move, or kept by a command, or
+// made under a git that gave no stamp and kept.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn an_answer_is_kept_by_its_stamp_in_the_runner_alone() {
+    let (kept, made) = (Stamped::new(), std::cell::Cell::new(0));
+    let clone = clone_at("stamped");
+    let ask = |stamp: Option<&str>| {
+        let read = || {
+            made.set(made.get() + 1);
+            made.get()
+        };
+        *kept.get(&clone, || stamp.map(str::to_owned), read)
+    };
+    assert_eq!((ask(Some("a")), ask(Some("a"))), (1, 2));
+    RUNNER.set(true);
+    assert_eq!((ask(Some("a")), ask(Some("a"))), (3, 3));
+    assert_eq!((ask(Some("b")), ask(Some("b"))), (4, 4));
+    assert_eq!((ask(None), ask(Some("b"))), (5, 4));
+    // one made while git failed to read a revision
+    let failed = || karo_records::features::tasks::all_text_at(&clone.join("none"), "HEAD", "1");
+    let of = Stamped::new();
+    let read = |text: &str| {
+        let stamp = || Some("c".to_owned());
+        let of = of.get(&clone, stamp, || format!("{text}{}", failed()));
+        of.to_string()
+    };
+    assert_eq!((read("x"), read("y")), ("x".to_owned(), "y".to_owned()));
+    RUNNER.set(false);
 }

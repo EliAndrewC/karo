@@ -90,3 +90,21 @@ fn a_hand_in_s_questions_are_answered_the_same_from_the_kept_lines() {
     assert_eq!(same(), (2, None, Some(String::new()), 2));
     assert_eq!(pool_lines(common, &["\"done\""]).len(), 2);
 }
+
+// Would catch: the lane's runner reading its kept logs' hand-ins otherwise than a command reads them off the disk, or missing one added since.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_runner_s_done_lines_are_a_command_s() {
+    let dir = karo_os::tempdir::TempDir::new("kept-done-lines");
+    let log = dir.path().join(karo_text::names::POOL_LOG);
+    let brief = r#"{"event": "brief", "tree": "/b1", "detail": "461 T1", "kind": "build-half"}"#;
+    let done = r#"{"event": "done", "tree": "/b1", "detail": "461 T1", "commit": "aa", "handed_in": true}"#;
+    let more = r#"{"event": "done", "tree": "/b2", "detail": "461 T2", "commit": "bb", "handed_in": true}"#;
+    std::fs::write(&log, format!("{brief}\n{done}\n")).unwrap();
+    let command = super::done_lines(dir.path());
+    crate::lane_log::tail::enable();
+    assert_eq!(super::done_lines(dir.path()), command);
+    assert!(command.hand_ins(false)[0].build_half);
+    std::fs::write(&log, format!("{brief}\n{done}\n{more}\n")).unwrap();
+    assert_eq!(super::done_lines(dir.path()).hand_ins(false).len(), 2);
+}
