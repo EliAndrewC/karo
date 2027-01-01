@@ -434,10 +434,16 @@ impl Repo {
         fails(0)
     }
 
-    pub fn restore_staged(&mut self, from: &str, words: &[&str]) -> Said {
+    // `restore --staged <path>...` and `reset <rev> -- <path>...`: the paths as `rev` has them, in the index alone.
+    pub fn restore_staged(&mut self, from: &str, rev: &str, words: &[&str]) -> Said {
         let specs = self.specs(from, words).unwrap();
+        let held = match self.files_at(from, rev) {
+            Some(tree) => tree.into_owned(),
+            None if rev == "HEAD" => Tree::new(),
+            None => return refused(128, format!("fatal: invalid reference: {rev}")),
+        };
         self.index.retain(|p, _| !under(&specs, p));
-        let held = self.head_tree().into_iter();
+        let held = held.into_iter();
         self.index.extend(held.filter(|(p, _)| under(&specs, p)));
         fails(0)
     }

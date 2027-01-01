@@ -1,5 +1,5 @@
 // A staged path the index holds stale, an earlier HEAD's copy with HEAD's own on disk, is put right and stops no filing; any other
-// staged path is somebody's, and stops it as before. On the real git, whose index is the question.
+// staged path is somebody's, and stops it as before: on the real git, which alone keeps a mode and quotes a name.
 
 use karo_gate_core::ci::fixtures::{git, put};
 
@@ -12,8 +12,7 @@ const NEW: &str = "specs/open/standalone-tasks/S6.md";
 const TASK: &str = "---\nid: S5\ntitle: five\ntype: Lane\n---\n";
 
 // A clone whose HEAD changed `NOTE` and added `NEW`, one commit past `staging`.
-fn world(tag: &str) -> World {
-    let w = World::on_git(tag, UNSET);
+fn world(w: World) -> World {
     put(&w.root, NOTE, TASK);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the first note"]);
@@ -42,7 +41,7 @@ fn index_left_behind(w: &World) {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick.
 #[test]
 fn an_index_left_at_an_earlier_commit_s_copy_stops_no_filing() {
-    let w = world("file-staged-stale");
+    let w = world(World::new("file-staged-stale", UNSET));
     index_left_behind(&w);
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -56,7 +55,7 @@ fn an_index_left_at_an_earlier_commit_s_copy_stops_no_filing() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick.
 #[test]
 fn a_path_somebody_staged_still_stops_the_filing() {
-    let w = world("file-staged-not-stale");
+    let w = world(World::on_git("file-staged-not-stale", UNSET));
     let staged_as = |text: &str, on_disk: &str| {
         put(&w.root, NOTE, text);
         git(&w.root, &["add", NOTE]);

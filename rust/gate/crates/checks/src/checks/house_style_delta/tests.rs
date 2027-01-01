@@ -40,16 +40,15 @@ fn a_word_this_change_wrote_is_named_with_its_line_and_an_untracked_file_is_scan
 fn an_untracked_file_is_scanned_to_its_end_whatever_its_size() {
     // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let dir = base("large");
-    let filler = "a plain line of nothing\n".repeat(100_000);
+    let filler = format!("{}\n", "x".repeat(1_000)).repeat(2_001);
     std::fs::write(
         dir.join("large.md"),
         format!("{filler}a fresh centre here\n"),
     )
     .unwrap();
-    std::fs::write(dir.join("large-clean.md"), &filler).unwrap();
     let found = findings(&dir);
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].starts_with("large.md:100001: 'centre'"));
+    assert!(found[0].starts_with("large.md:2002: 'centre'"));
 }
 
 #[test]

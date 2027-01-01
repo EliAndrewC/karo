@@ -154,6 +154,7 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/guides.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/ledger.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/one_writer.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/plan.rs",
     "rust/gate/crates/land_filing/src/guides.rs",
     "rust/gate/crates/land_filing/src/guides/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/plan.rs",
@@ -499,6 +500,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/one_writer.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/plan.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {
       "file": "rust/gate/crates/land_filing/src/guides.rs",

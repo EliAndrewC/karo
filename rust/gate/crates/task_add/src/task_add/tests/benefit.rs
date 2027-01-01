@@ -26,43 +26,35 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     let add = |w: &[&str], title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(w), &root, title, &env_of(env))
     };
-    // a [perf] title and PERF=1, each with no BENEFIT=: refused, nothing written, the form named
-    for (w, title) in [
-        (&["9001"][..], "[perf] a faster loop"),
-        (&["9001", "--performance"][..], "a faster gate"),
-    ] {
-        let r = add(w, title, &[]);
-        assert_eq!(r.code, 2, "{}", r.stderr);
-        assert!(
-            r.stderr.contains("BENEFIT=\"<n> min/day, <source>\""),
-            "{}",
-            r.stderr
-        );
-        assert!(r.stderr.contains("BENEFIT_OK=\"<reason>\""), "{}", r.stderr);
-    }
+    // a [perf] title with no BENEFIT=: refused, nothing written, the form named
+    let r = add(&["9001"], "[perf] a faster loop", &[]);
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    let form = "BENEFIT=\"<n> min/day, <source>\"";
+    assert!(r.stderr.contains(form), "{}", r.stderr);
+    assert!(r.stderr.contains("BENEFIT_OK=\"<reason>\""), "{}", r.stderr);
     assert_eq!(super::listed(&root), "");
-    // a malformed estimate is refused naming what is wrong
-    let r = add(
-        &["9001"],
-        "[perf] a faster loop",
-        &[("TASK_BENEFIT", "lots, GUESS")],
-    );
-    assert_eq!(r.code, 2);
-    assert!(
-        r.stderr.contains("no unit after the number"),
-        "{}",
-        r.stderr
-    );
-    // given beside a title carrying its own field: refused, one estimate asked for
-    let r = add(
-        &["9001"],
-        "[perf] [benefit: 2 min/day, GUESS] a faster loop",
-        &[("TASK_BENEFIT", "30 min/day, GUESS")],
-    );
-    assert_eq!(r.code, 2);
-    assert!(r
-        .stderr
-        .contains("BENEFIT= given, and the title carries its own"));
+    // PERF=1 the same, a malformed estimate, and one given beside a title's own, each asked of what refuses it
+    let own = "[perf] [benefit: 2 min/day, GUESS] a faster loop";
+    for (title, performance, given, why) in [
+        ("a faster gate", true, "", form),
+        (
+            "[perf] a faster loop",
+            false,
+            "lots, GUESS",
+            "no unit after the number",
+        ),
+        (
+            own,
+            false,
+            "30 min/day, GUESS",
+            "BENEFIT= given, and the title carries its own",
+        ),
+    ] {
+        let env = env_of(&[("TASK_BENEFIT", given)]);
+        let r = super::super::benefit(title, performance, &env).unwrap_err();
+        assert_eq!(r.code, 2);
+        assert!(r.stderr.contains(why), "{}", r.stderr);
+    }
     // given, it is written after the line's leading tags
     let r = add(
         &["9001"],

@@ -9,20 +9,26 @@
 pub const INDEX_LOCK_TRIES: u32 = 100;
 // PROCESS: GUESS
 pub const INDEX_LOCK_PAUSE_MS: u64 = 100;
-// A test that holds the lock for good waits the tries out, so tests take few.
+// A test that holds the lock for good waits the tries out, so tests take few, each after a pause of a millisecond.
 // PROCESS: NONE
 const TRIES_IN_TESTS: u32 = 3;
+
+// How many times a refused command is run, and the milliseconds before each further one.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+fn patience() -> (u32, u64) {
+    if karo_gate_core::program::real() {
+        (INDEX_LOCK_TRIES, INDEX_LOCK_PAUSE_MS)
+    } else {
+        (TRIES_IN_TESTS, 1)
+    }
+}
 
 // The exit code, stdout and stderr of the git command `run` starts, started again while another process holds the tree's index lock. Git
 // takes that lock before it changes anything, so a command refused for it has done nothing.
 pub fn past_lock(
     run: impl Fn() -> Result<std::process::Output, String>,
 ) -> Result<(i32, String, String), String> {
-    let tries = if karo_gate_core::program::real() {
-        INDEX_LOCK_TRIES
-    } else {
-        TRIES_IN_TESTS
-    };
+    let (tries, pause) = patience();
     let mut tried = 1;
     loop {
         let out = run()?;
@@ -33,7 +39,7 @@ pub fn past_lock(
             return Ok((out.status.code().unwrap_or(-1), said, err));
         }
         tried += 1;
-        std::thread::sleep(std::time::Duration::from_millis(INDEX_LOCK_PAUSE_MS));
+        std::thread::sleep(std::time::Duration::from_millis(pause));
     }
 }
 

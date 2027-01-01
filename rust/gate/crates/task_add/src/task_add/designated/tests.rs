@@ -41,35 +41,33 @@ fn what_puts_a_filing_in_is_written_down_and_said() {
     };
     designated::change(&common, |was| *was = Some(d)).unwrap();
     let outside = "is outside the designated work and waits until it ends";
-    let plain = file(&[], "unrelated", &[]);
-    assert!(plain.contains(outside) && plain.contains("OF="), "{plain}");
-    let detected = file(&["--detection"], "a stall missed", &[]);
-    assert!(detected.contains(outside), "{detected}");
     let needed = file(&[], "needed", &[("TASK_OF", "9001 T01")]);
     assert!(needed.contains("is in the designated work\n"), "{needed}");
-    let blocking = file(&["--blocking"], "stops all work", &[]);
+    // the rest asked of what the filing asks, by the line it has written
+    let mut next = 80;
+    let mut line = |words: &str| {
+        next += 1;
+        super::marked(&common, &root, (&format!("9001 T{next}"), words), &[]).unwrap()
+    };
+    let plain = line("unrelated");
+    assert!(plain.contains(outside) && plain.contains("OF="), "{plain}");
+    let detected = line("[detection] a stall missed");
+    assert!(detected.contains(outside), "{detected}");
+    let blocking = line("[blocking] stops all work");
     assert!(blocking.contains("in the designated work, a new showstopper"));
-    let stopped = file(&["--bugfix"], "the lane's runner stopped", &[]);
+    let stopped = line("[bugfix] the lane's runner stopped");
     assert!(stopped.contains("a new showstopper"), "{stopped}");
-    let line = file(&["--bugfix"], "the status line miscounts", &[]);
-    assert!(line.contains("in the designated work, new, and its label weighs next"));
-    let wish = file(&[], "the status line names the day", &[]);
+    let label = line("[bugfix] the status line miscounts");
+    assert!(label.contains("in the designated work, new, and its label weighs next"));
+    let wish = line("the status line names the day");
     assert!(wish.contains(outside), "{wish}");
     assert!(pool_hold::read(&common).is_empty());
     assert_eq!(designated::read(&common).unwrap().marks.len(), 3);
-    let lost = file(
-        &["--bugfix"],
-        "work is lost",
-        &[("TASK_BUGFIX", "critical 2026-12-27")],
-    );
+    let lost = line("[bugfix] [severity: critical 2026-12-27] work is lost");
     let joined = "in the designated work, a new bug, its severity critical";
     assert!(lost.contains(joined), "{lost}");
     // a lesser one is written down, so that it joins if it is found to be worse
-    let small = file(
-        &["--bugfix"],
-        "a word is wrong",
-        &[("TASK_BUGFIX", "minor 2026-12-27")],
-    );
+    let small = line("[bugfix] [severity: minor 2026-12-27] a word is wrong");
     assert!(small.contains(outside), "{small}");
     assert_eq!(designated::read(&common).unwrap().marks.len(), 5);
     // from the tree of a lane repair

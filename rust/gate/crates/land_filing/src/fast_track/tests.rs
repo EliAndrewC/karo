@@ -142,27 +142,15 @@ fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stan
 // Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
 fn a_new_files_mode_goes_onto_develop_with_it() {
-    let (_d, root) = tiers_in(karo_gate_land_base::testkit::repo("fast-track-mode"));
-    let start = git(&root, &["rev-parse", *DEVELOP]);
-    let tip = on(&root, &start, &[("rust/x.rs", "fn x() {}\n")]);
-    put(&root, "specs/open/features/453-z/spec.md", NEW_SPEC);
-    karo_gate_core::write_executable(&root.join("specs/open/features/453-z/run.sh"), "echo\n");
+    let (_d, root) = karo_gate_land_base::testkit::repo("fast-track-mode");
+    let run = "specs/open/features/453-z/run.sh";
+    put(&root, run, "");
+    karo_gate_core::write_executable(&root.join(run), "echo\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "a feature"]);
-    let to = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", *STAGING, &to]);
-    git(&root, &["update-ref", *DEVELOP, &start]);
-    let said = filed(&root, &tip, &to).unwrap();
-    assert!(matches!(said, Track::Moved { .. }), "{said:?}");
-    let entry = git(
-        &root,
-        &[
-            "ls-tree",
-            *DEVELOP,
-            "--",
-            "specs/open/features/453-z/run.sh",
-        ],
-    );
+    // what lays a filing's files onto `develop`, its tip here the commit before
+    let laid = super::spec_files::with_files(&root, "HEAD~1", "HEAD", &[run.to_owned()]).unwrap();
+    let entry = git(&root, &["ls-tree", &laid, "--", run]);
     assert!(entry.starts_with("100755 "), "{entry}");
 }
 

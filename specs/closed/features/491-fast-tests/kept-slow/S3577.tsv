@@ -1,0 +1,15 @@
+# S3577: the tests it added or changed that take 10 ms or more, each under the 100 ms at which a unit test is rewritten. Milliseconds: one reading by make builder-checks or make test-times, 2027-01-01, each alone, the machine's load taken out
+test	status	ms	why
+file_staged::tests::held::a_directory_held_back_is_filed_once_its_spec_is_reviewed_and_the_clone_is_then_under_staging	kept	88	three filings, each resting on what the one before left held
+file_staged::tests::stale::a_path_somebody_staged_still_stops_the_filing	kept	78	the real git, which alone keeps a mode and quotes a name
+file_staged::tests::plan::a_filing_rolls_over_a_file_that_a_commit_of_the_clone_carried_past_the_bar	kept	56	one filing, which starts a shell as the project's own program
+file_staged::tests::plan::a_filing_has_the_project_roll_its_file_past_the_bar_over_into_its_parts	kept	37	the same
+file_staged::tests::own_paths::another_agent_s_draft_stands_through_a_replay_and_one_that_stops	kept	45	two filings: that the draft is left is seen only after each
+file_staged::tests::own_paths::a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft_alone	kept	44	three filings, the same draft left and then named
+file_staged::tests::withdrawn::a_feature_s_withdrawn_task_s_move_is_filed	kept	36	one withdrawal and one filing of it
+file_staged::tests::stale::an_index_left_at_an_earlier_commit_s_copy_stops_no_filing	kept	16	one filing over a stale index
+file_staged::tests::the_clone_s_head_is_filed_from_a_scratch_tree_beside	kept	14	two filings, from a tree beside the clone
+carry::keyed::tests::tree::gitattributes_names_the_driver_of_each_keyed_file	kept	52	git lists the repository's own files and says their drivers
+task_add::designated::tests::what_puts_a_filing_in_is_written_down_and_said	kept	50	two whole filings, and the record they write asked ten times
+task_add::tests::compiler::a_task_with_code_keeps_its_kind_and_a_disagreement_is_said	kept	30	two whole filings: that the command says the note
+checks::house_style_delta::tests::an_untracked_file_is_scanned_to_its_end_whatever_its_size	kept	60	2,000,000 bytes read: the size at which the scan once stopped

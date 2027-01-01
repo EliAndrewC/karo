@@ -124,13 +124,9 @@ fn rolls(w: &World, alone: &str) {
     git(&w.root, &["update-ref", *STAGING, "HEAD"]);
 }
 
-// A rolling file of the project's past the md-size bar: the filing has the project's program roll it over - the file it commits, and one a
-// commit of the clone carried, in a commit of its own - and files the parts it names.
-#[test]
-fn a_filing_has_the_project_roll_its_file_past_the_bar_over_into_its_parts() {
-    let w = with_a_foreign_draft("file-staged-backfill-roll");
-    rolls(&w, "");
-    put(&w.root, BACKFILL_MD, &backfill_of(3));
+// A commit of the clone's that holds the backfill with `n` lines, and its feature's spec.
+fn with_backfill(w: &World, n: usize) {
+    put(&w.root, BACKFILL_MD, &backfill_of(n));
     let spec = "specs/open/features/413-amounts/spec.md";
     put(
         &w.root,
@@ -139,6 +135,23 @@ fn a_filing_has_the_project_roll_its_file_past_the_bar_over_into_its_parts() {
     );
     git(&w.root, &["add", "--", BACKFILL_MD, spec]);
     git(&w.root, &["commit", "-qm", "the backfill"]);
+}
+
+// The length of the backfill's part `n` at `staging`'s tip.
+fn part_of(w: &World, n: usize) -> usize {
+    let part = BACKFILL_MD.replace(".md", &format!("/{n}.md"));
+    let at = format!("{STAGING}:{part}", STAGING = *STAGING);
+    git(&w.root, &["show", &at]).len()
+}
+
+// A rolling file of the project's past the md-size bar: the filing has the project's program roll it over - the file it
+// commits - and files the parts it names.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
+#[test]
+fn a_filing_has_the_project_roll_its_file_past_the_bar_over_into_its_parts() {
+    let w = with_a_foreign_draft("file-staged-backfill-roll");
+    rolls(&w, "");
+    with_backfill(&w, 3);
     let whole = backfill_of(40);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
     put(&w.root, BACKFILL_MD, &whole);
@@ -152,32 +165,24 @@ fn a_filing_has_the_project_roll_its_file_past_the_bar_over_into_its_parts() {
     assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: specs/open/features/413-amounts/backfill/44.md")), "{}", said.stdout);
     let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{BACKFILL_MD}")]);
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    let part = |n: usize| {
-        let part = BACKFILL_MD.replace(".md", &format!("/{n}.md"));
-        git(
-            &w.root,
-            &["show", &format!("{STAGING}:{part}", STAGING = *STAGING)],
-        )
-        .len()
-    };
-    assert!(part(44) > MD_BOUND / 2);
-    // a commit of the clone carrying it past the bar again: rolled over in a commit of its own before the filing
-    let now = std::fs::read_to_string(w.root.join(BACKFILL_MD)).unwrap();
-    let more: String = backfill_of(60)
-        .lines()
-        .skip(44)
-        .map(|l| [l, "\n"].concat())
-        .collect();
-    put(&w.root, BACKFILL_MD, &format!("{now}{more}"));
-    git(&w.root, &["add", "--", BACKFILL_MD]);
-    git(&w.root, &["commit", "-qm", "more lines"]);
+    assert!(part_of(&w, 44) > MD_BOUND / 2);
+    the_draft_stands(&w);
+}
+
+// The same of a file that a commit of the clone carried past the bar: rolled over in a commit of its own before the filing.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
+#[test]
+fn a_filing_rolls_over_a_file_that_a_commit_of_the_clone_carried_past_the_bar() {
+    let w = with_a_foreign_draft("file-staged-backfill-carried");
+    rolls(&w, "");
+    with_backfill(&w, 40);
     with_task(&w.root, "T02");
     let said = file(&w.root, "451 T02 filed", &own("T02"), None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) in a commit of its own")), "{}", said.stdout);
     let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{BACKFILL_MD}")]);
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    assert!(part(40) > MD_BOUND / 2);
+    assert!(part_of(&w, 44) > MD_BOUND / 2);
     the_draft_stands(&w);
 }
 

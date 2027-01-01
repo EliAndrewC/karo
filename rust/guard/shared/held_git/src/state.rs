@@ -407,9 +407,15 @@ impl Repo {
             "config" => self.setting(w),
             "checkout" => self.checkout(from, w),
             "reset" if w.has("--merge") => self.reset_merge(),
-            "reset" if !w.paths.is_empty() => self.restore_staged(from, &w.paths),
+            "reset" if !w.paths.is_empty() => {
+                let rev = w.free.first().unwrap_or(&"HEAD");
+                self.restore_staged(from, rev, &w.paths)
+            }
             "reset" => self.reset(w),
-            "restore" => self.restore_staged(from, &[&w.free[..], &w.paths].concat()),
+            "restore" => {
+                let named = [&w.free[..], &w.paths].concat();
+                self.restore_staged(from, "HEAD", &named)
+            }
             _ => panic!("the test's git in memory does not know `git {words:?}`"),
         }
     }

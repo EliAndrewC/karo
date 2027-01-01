@@ -19,14 +19,17 @@ fn runs(refusals: usize, why: &str) -> (i32, usize) {
     (super::past_lock(run).unwrap().0, ran.get())
 }
 
+// Catches a test that waits as long as a program does, and a program that gives up as soon as a test.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_git_command_that_meets_the_index_lock_is_run_again_until_it_is_let_go() {
     assert_eq!(runs(2, LOCKED), (0, 3));
     // held for good, it is given up
     assert_eq!(runs(usize::MAX, LOCKED), (1, 3));
+    assert_eq!(super::patience(), (3, 1));
     // a program of the gate waits longer than a test does
-    let program = karo_gate_core::program::as_program(|| runs(4, LOCKED));
-    assert_eq!(program, (0, 5));
+    let program = karo_gate_core::program::as_program(super::patience);
+    assert_eq!(program, (100, 100));
     // any other refusal is said at once
     assert_eq!(runs(1, "fatal: bad revision"), (1, 1));
 }

@@ -85,12 +85,16 @@ fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_fi
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("nothing new"), "{}", said.stdout);
     assert_eq!(w.rev(*STAGING), tip);
-    // a later filing beside the held drafts still files
-    with_task(&w.root, "T11");
-    let said = file(&w.root, "file T11", &super::own("T11"), None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(holds_task(&w.root, *STAGING, "T11"));
-    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
+}
+
+// Catches a draft held back for good, or one let through with another whose spec is reviewed.
+// Asserts SPEC_VERDICT_READ_ONCE.one_reader.
+// Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
+#[test]
+fn a_directory_held_back_is_filed_once_its_spec_is_reviewed_and_the_clone_is_then_under_staging() {
+    let w = drafted("file-staged-held-reviewed");
+    let said = file(&w.root, "file it", &super::own("T10"), None);
+    assert!(said.stdout.contains("held back"), "{}", said.stdout);
     // 467's spec-cycle records FAITHFUL: it is filed, 468 still held
     put(&w.root, "specs/open/features/467-a/spec.md", FAITHFUL_SPEC);
     git(&w.root, &["commit", "-qam", "467: round 1 FAITHFUL"]);
@@ -118,7 +122,7 @@ fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_fi
         .trim(),
         "0"
     );
-    assert!(holds_task(&w.root, *STAGING, "T11"));
+    assert!(holds_task(&w.root, *STAGING, "T10"));
 }
 
 #[test]
@@ -611,6 +615,7 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that
 // The commits a filing counts are those whose change `staging` lacks by content: the draft's, held still, and the one just committed - the
 // same two at every filing while the hold lasts. A count of `staging..HEAD` would grow at each, since a held filing leaves the clone's own
 // commits beside `staging`'s copies of them.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
     let w = drafted("file-staged-held-count");
@@ -621,18 +626,17 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
         "{}",
         said.stdout
     );
-    for id in ["T11", "T12", "T13"] {
-        with_task(&w.root, id);
-        let said = file(&w.root, &format!("file {id}"), &super::own(id), None);
-        assert_eq!(said.code, 0, "{}", said.stderr);
-        assert!(
-            said.stdout
-                .contains("2 commit(s) of the clone, one just committed, filed onto"),
-            "{id}: {}",
-            said.stdout
-        );
-    }
-    // by reachability the clone's HEAD stands ahead of staging by its own commits since the hold alone - the draft's and the four filings'
+    // once more: a count of every commit since the hold would say three
+    with_task(&w.root, "T11");
+    let said = file(&w.root, "file T11", &super::own("T11"), None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("2 commit(s) of the clone, one just committed, filed onto"),
+        "{}",
+        said.stdout
+    );
+    // by reachability the clone's HEAD stands ahead of staging by its own commits since the hold alone - the draft's and the two filings'
     // - no merge among them, the clone never moved
     let ahead = git(
         &w.root,
@@ -642,7 +646,7 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
             &format!("{STAGING}..HEAD", STAGING = *STAGING),
         ],
     );
-    assert_eq!(ahead.trim(), "5");
+    assert_eq!(ahead.trim(), "3");
 }
 
 // A landing's filing (`file_rows`, which `rows_filed.rs`, `pool_filed.rs` and `carry_filed.rs` of `rust/gate/crates/land_run/src/` file by)

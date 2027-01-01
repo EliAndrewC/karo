@@ -29,8 +29,8 @@ pub(super) fn the_draft_stands(w: &World) {
 }
 
 // A filing commits only the coordinator's own paths (a feature's tasks.md and request.md, the reviewer notes, the review ledger) and those
-// FILES names; any other uncommitted path is left as it stands, named in one notice - through a fast-forward, a replay and a replay that
-// stops. A filing that took every tracked change would sweep up a half-written file of another agent at work in the same clone.
+// FILES names; any other uncommitted path is left as it stands, named in one notice - through a fast-forward, and in the next
+// test a replay and a replay that stops. A filing that took every tracked change would sweep up a half-written file of another agent at work in the same clone.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft_alone() {
@@ -57,6 +57,22 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
     assert!(said.stdout.contains(SPEC_MD), "{}", said.stdout);
     the_draft_stands(&w);
+    // named in FILES, the draft is filed
+    let said = file(&w.root, "346: the spec", &[SPEC_MD.to_owned()], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!said.stdout.contains("left uncommitted"), "{}", said.stdout);
+    assert_eq!(
+        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
+        SPEC_MD
+    );
+    assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
+}
+
+// The same where a hand-in moved the tip: through a replay, and through one that stops.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+#[test]
+fn another_agent_s_draft_stands_through_a_replay_and_one_that_stops() {
+    let w = with_a_foreign_draft("file-staged-foreign-replay");
     // a tip a hand-in moved: replayed, the clone moved onto it by a checkout that carries the draft untouched
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     with_task(&w.root, "T11");
@@ -83,19 +99,6 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
         "the clone's code"
     );
     the_draft_stands(&w);
-    // named in FILES, the draft is filed
-    git(
-        &w.root,
-        &["merge", "-q", "--no-edit", "-X", "theirs", *STAGING],
-    );
-    let said = file(&w.root, "346: the spec", &[SPEC_MD.to_owned()], None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(!said.stdout.contains("left uncommitted"), "{}", said.stdout);
-    assert_eq!(
-        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        SPEC_MD
-    );
-    assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
 }
 
 // A standalone task's file is filed with no FILES, as a feature's task file is: its plan section, filled by the session, would else be left

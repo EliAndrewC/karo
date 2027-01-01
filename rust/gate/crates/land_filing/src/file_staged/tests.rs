@@ -592,9 +592,10 @@ fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone
 
 // The filing a handout starts beside itself (`land --file-beside`): the clone's own commit on `staging`, the clone untouched, no tree of
 // a builder's taken. Catches one that works in the clone, or that stands no scratch tree and says nothing.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn the_clone_s_head_is_filed_from_a_scratch_tree_beside() {
-    let w = World::on_git("file-staged-beside", UNSET);
+    let w = World::new("file-staged-beside", UNSET);
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, "docs/own.md", "own\n");
     git(&w.root, &["add", "-A"]);

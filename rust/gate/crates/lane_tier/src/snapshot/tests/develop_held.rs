@@ -16,7 +16,7 @@ fn takes(w: &World, branch: &str, file: &str, text: &str) {
 }
 
 fn with_hand_in(tag: &str) -> World {
-    let (w, _origin) = with_origin(World::real(tag));
+    let (w, _origin) = with_origin(World::new(tag));
     handed_in(&w, "T01", "T01 an ordinary task", "x.txt");
     w
 }

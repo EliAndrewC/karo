@@ -77,8 +77,14 @@ fn each_kind_passed_as_merged_has_a_rule_of_the_carry() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn gitattributes_names_the_driver_of_each_keyed_file() {
-    let paths = tracked();
-    let paths: Vec<&str> = paths.lines().collect();
+    let all = tracked();
+    // git is asked of those alone that a line for the driver could match, whose last word is a file's whole name
+    let lines = std::fs::read_to_string(root().join(".gitattributes")).unwrap();
+    let lines = lines.lines().filter_map(|l| l.strip_suffix(" merge=keyed"));
+    let names: Vec<&str> = lines.filter_map(|l| l.rsplit('/').next()).collect();
+    assert!(names.iter().all(|n| !n.contains(['*', '?', '['])));
+    let could = |p: &&str| is_keyed(p) || names.iter().any(|n| p.rsplit('/').next() == Some(n));
+    let paths: Vec<&str> = all.lines().filter(could).collect();
     let named = drivers(&root(), &paths).unwrap();
     let keyed = paths.iter().filter(|p| is_keyed(p)).count();
     assert!(keyed > 9, "{keyed}");

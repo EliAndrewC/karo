@@ -4,6 +4,7 @@
 use karo_gate_core::ci::fixtures::put;
 use karo_gate_core::ci::fixtures::task_files;
 
+use super::super::compiler;
 use super::env_of;
 use super::{landed, quick_repo, words};
 
@@ -106,6 +107,7 @@ fn a_filing_with_an_answer_missing_is_refused_and_nothing_written() {
 fn a_task_with_code_keeps_its_kind_and_a_disagreement_is_said() {
     let coded = "a change of rust/gate/a.rs, .settings/knobs.json in its comments alone";
     let docs = "[kind: docs/map] a page";
+    let root = karo_os::tempdir::TempDir::new("task-add-compiler-asked");
     for (title, env, note) in [
         (FIX, &[CODE, SHORT][..], ""),
         (FIX, &[MIXED, SHORT], ""),
@@ -124,18 +126,17 @@ fn a_task_with_code_keeps_its_kind_and_a_disagreement_is_said() {
         // a light tree takes a measurement already, and a note files no task
         ("[kind: local/map] measure the wells", &[], ""),
     ] {
-        let (said, tasks) = filed(title, env);
-        assert_eq!(said.code, 0, "{title} {env:?}: {}", said.stderr);
-        assert!(tasks.contains(&format!("- [ ] T02 {title}")), "{tasks}");
-        assert!(
-            said.stderr.contains(note),
-            "{title} {env:?}: {}",
-            said.stderr
-        );
-        let notes = ["compiler", "light tree", "keeps its kind"];
-        let silent = !notes.iter().any(|n| said.stderr.contains(n));
-        assert_eq!(note.is_empty(), silent, "{title} {env:?}: {}", said.stderr);
+        let asked = compiler::asked(title, &root, &env_of(env), false);
+        let (kept, said) = asked.unwrap_or_else(|r| panic!("{title} {env:?}: {}", r.stderr));
+        assert_eq!(kept, title, "{env:?}");
+        assert!(said.contains(note), "{title} {env:?}: {said}");
+        assert_eq!(note.is_empty(), said.is_empty(), "{title} {env:?}: {said}");
     }
+    // the command says the note and files the line
+    let (said, tasks) = filed(FIX, &[NONE, MIXED]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stderr.contains(coded), "{}", said.stderr);
+    assert!(tasks.contains(&format!("- [ ] T02 {FIX}")), "{tasks}");
     let (said, _) = filed("a note", &[("TASK_FOLD_INTO", "T01")]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("folded into T01"), "{}", said.stdout);

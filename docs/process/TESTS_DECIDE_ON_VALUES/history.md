@@ -142,3 +142,17 @@
 - **Rejected**: a bar in instructions: 565 million took 55 ms in one test and 600 million 142 ms in another, which starts programs.
 - **Measurements**: `measurements/2027-01-01/s3350-slow-tests/results.md`.
 - **Reopens**: over 9 tests of `task_add` at 100 ms by `make test-times`, or a filing's question unasked because a condition kept its pattern from the title.
+
+## The slow tests that no list named ask the git in memory, or the function that decides (2027-01-01, S3577, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S3350, not enough because it was left by plan: it found 59 more slow tests beside its list and filed them. **The cause**: a
+  test copied a fixture on the real git though the one in memory answers it, as `develop_held` did after S3073 had taken that crate off the real
+  git; or one test told a long story, filing four or five times.
+- **Taken**: `slow_test_rewritten`, unchanged, for 20 of the 59: all of `land_filing`, `task_add` and `develop_held`, and three in `land_carry` and `checks`. The
+  other 39 and two found since are S3590.
+- **Taken**: the git in memory reads the revision of `reset <rev> -- <paths>`, held to the real git in its `e2e` script.
+- **Rejected**: a real-git test kept "since its refusals are the question": the git in memory refuses an add of a deleted path in the same words, and the
+  fault of S1879 put back turns the test red.
+- **Rejected**: a file's mode on the git in memory, which keeps none: that test stays on the real git and asks the one function that lays the files.
+- **Measurements**: `measurements/2027-01-01/s3577-unlisted-slow-tests/results.md`.
+- **Reopens**: over 6 tests of `land_filing` at 100 ms by `make test-times`, or a fault of a filing that the real git shows and the git in memory hides.

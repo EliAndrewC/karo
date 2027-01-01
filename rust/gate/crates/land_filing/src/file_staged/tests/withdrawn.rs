@@ -1,4 +1,5 @@
-// A withdrawn task's move and a deleted path that FILES names, each filed in one run, on the real git: its refusals are the question.
+// A withdrawn task's move and a deleted path that FILES names, each filed in one run. The git in memory
+// refuses a path that matches nothing as the real one does.
 
 use karo_gate_core::ci::fixtures::{git, put, task_file};
 use karo_gate_task_add::task_withdraw;
@@ -13,7 +14,7 @@ const TASK: &str = "---\nid: S5\ntitle: five\ntype: Lane\n---\n";
 
 // A clone whose `staging` and HEAD hold the open standalone tasks S5 and S6.
 fn world(tag: &str) -> World {
-    let w = World::on_git(tag, UNSET);
+    let w = World::new(tag, UNSET);
     put(&w.root, OPEN, TASK);
     put(
         &w.root,
@@ -34,8 +35,8 @@ fn withdraw(w: &World, feature: &str, task: &str) {
 
 // The paths HEAD's commit changed, a move said as its two ends.
 fn changed(w: &World) -> String {
-    let show = ["show", "--format=", "--name-status", "--no-renames", "HEAD"];
-    git(&w.root, &show)
+    let diff = ["diff", "--name-status", "--no-renames", "HEAD~1", "HEAD"];
+    git(&w.root, &diff)
 }
 
 // Catches a filing that adds a kept path once as the clone's own and again as `FILES`': git refuses the second add of a deletion, "did not
@@ -85,7 +86,7 @@ fn a_withdrawn_standalone_task_s_move_is_filed() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick.
 #[test]
 fn a_feature_s_withdrawn_task_s_move_is_filed() {
-    let w = World::on_git("file-staged-withdrawn-feature", UNSET);
+    let w = World::new("file-staged-withdrawn-feature", UNSET);
     with_task(&w.root, "T10");
     let open = task_file(HOME, "T10");
     git(&w.root, &["add", &open]);
