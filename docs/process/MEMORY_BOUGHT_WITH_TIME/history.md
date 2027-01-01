@@ -114,3 +114,14 @@
 - **Rejected**: rows of a type of their own: over a hundred places read them as they are.
 - **Measurements**: `measurements/2027-01-01/s1003-kept-rows/results.md`.
 - **Reopens**: S3570 reads a runner at more than 100 MB two hours after its start (a GUESS), or memguard ends one.
+
+## The runner lets go of settled work's lines (2027-01-01, S3569)
+
+- **Weighed**: a further attempt after S1003, not enough because a case was left: it cut finished checks by age, and the lines of tasks, repairs, batches
+  and holds stayed for good, since readers ask the last of each whatever its age: 143.9 MB of heap.
+- **Taken**: past the cut, a line goes where a later line of the same log closes what it speaks of (`rust/guard/shared/lane/src/lane_log/tail/slim/settled.rs`), and the cut stands three
+  days back in place of seven (`OLD_S` in `slim.rs`, a GUESS, changed there): 96.4 MB.
+- **Rejected**: an age alone: the daily review counts finished tasks over 14 days, and a hold or a repair can stand longer than any margin.
+- **Rejected**: the old hand-ins: whether one is superseded or on `main` is asked of every hand-in of the log.
+- **Measurements**: `measurements/2027-01-01/s3569-settled-rows/results.md`.
+- **Reopens**: S3570 reads a runner at more than 100 MB two hours after its start (a GUESS), or a reader asks a line that is gone.

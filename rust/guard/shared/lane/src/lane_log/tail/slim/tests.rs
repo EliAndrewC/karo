@@ -79,7 +79,7 @@ fn a_runner_leaves_out_the_old_lines_of_finished_checks() {
     assert_eq!(rows(&file).to_vec(), stays);
 }
 
-// Would catch: the last move of `develop` or its snapshot left out after a week without one, so that what came before it reads as after it
+// Would catch: the last move of `develop` or its snapshot left out after days without one, so that what came before it reads as after it
 // and the next snapshot has no number to follow; and lines left out of a log with no such move.
 #[test]
 fn the_last_move_of_develop_bounds_the_cut() {
@@ -100,8 +100,8 @@ fn the_last_move_of_develop_bounds_the_cut() {
         end.clone(),
     ];
     assert_eq!(of(&idle), at(9));
-    assert_eq!(of(&[cut_of(28), move_of(29), end.clone()]), at(23));
-    assert_eq!(of(&[cut_of(30), move_of(30)]), at(23));
+    assert_eq!(of(&[cut_of(28), move_of(29), end.clone()]), at(27));
+    assert_eq!(of(&[cut_of(30), move_of(30)]), at(27));
     assert_eq!(of(&[move_of(29), end.clone()]), None);
     assert_eq!(of(&[cut_of(29), end]), None);
     assert!(!old(&move_of(10), "2026-12-10T00:00:00Z"));
@@ -120,5 +120,5 @@ fn a_torn_line_is_passed() {
     );
     let text = std::fs::read_to_string(&file).unwrap();
     std::fs::write(&file, format!("{text}{{\"utc\": \"20")).unwrap();
-    assert_eq!(cut(&file).as_deref(), Some("2026-12-22T00:00:00Z"));
+    assert_eq!(cut(&file).as_deref(), Some("2026-12-26T00:00:00Z"));
 }

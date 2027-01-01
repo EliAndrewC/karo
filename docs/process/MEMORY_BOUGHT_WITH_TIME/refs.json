@@ -123,6 +123,10 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "rust/guard/shared/lane/src/lane_log/tail/slim/settled.rs"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "scripts/gates/placed/own-script"
     },
     {
@@ -256,6 +260,18 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3504-own-scripts/results.md",
       "name": "S3504"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3569-settled-rows/results.md",
+      "name": "S1003"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3569-settled-rows/results.md",
+      "name": "S3569"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3569-settled-rows/results.md",
+      "name": "S3570"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/looks.jsonl",

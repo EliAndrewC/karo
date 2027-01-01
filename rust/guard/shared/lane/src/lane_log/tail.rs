@@ -17,7 +17,7 @@
 // objects it copies; the token readers' objects come without it, and [`Rows::built_on`] gives it for a row of [`rows`]. The pool's log
 // carries no such list since ([`super::built`]): only its older lines do.
 //
-// A few other long lists are kept so too, and a runner's rows lack the finished checks' old lines ([`slim`]).
+// A few other long lists are kept so too, and a runner's rows lack the old lines of finished checks and settled tasks ([`slim`]).
 //
 // The kept rows are most of a runner's memory, so a runner about to wait minutes on a check, with nothing reading the logs meanwhile, drops
 // them ([`release`]); its next reading parses the files whole once.
@@ -457,17 +457,17 @@ fn grown(mark: &mut Mark, rows: &mut Arc<Rows>, file: &Path) -> Option<(bool, St
     let mut more = Vec::new();
     let (mut from, mut built) = (rows.len(), Arc::clone(&rows.built));
     let (mut afresh, mut cut) = (false, None);
-    let ages = kept_here(file) && file.ends_with(karo_text::names::LANE_LOG);
+    let ages = kept_here(file);
     let unended = mark.follow(file, &mut |line| {
         let Some(line) = line else {
             (from, built, afresh) = (0, Arc::default(), true);
-            cut = ages.then(|| slim::cut(file)).flatten();
+            cut = ages.then(|| slim::Cut::of(file)).flatten();
             return;
         };
         let Some((mut v, list)) = object(line) else {
             return;
         };
-        if cut.as_ref().is_some_and(|cut| slim::old(&v, cut)) {
+        if cut.as_mut().is_some_and(|cut| cut.out(&v)) {
             return;
         }
         let row = from + more.len();
