@@ -112,3 +112,13 @@
 - **Rejected**: one look for both, kept between the two calls: a kept file to make, name and clear away, for the build lines that are still read twice.
 - **Measurements**: `measurements/2027-01-01/f537-t32-one-look/results.md`. The calls after the change are not timed on develop's build; its `look.py` reads them from the daily runs.
 - **Reopens**: a run that takes over 130 s for its reports (a GUESS: the 57 to 67 s without these calls, and one whole look), or a checklist left without its figures.
+
+## A promotion is in the figures of the stretch in which it was over, as a validation is (2027-01-01, F537.T31, `checklist_read_cheaply`)
+
+- **Weighed**: a further attempt after F537.T07, not enough because a case was left: it mended this for validations and filed it for promotions. **The cause**: `promotions.rs` took a promotion by its beginning and told only those over by the end, so one over the line between two daily runs was in neither.
+- **Taken**: a stretch has in its figures the promotions that were over in it, also one begun before it, told whole from its own beginning. One still under way at the end is named as in no figure, as before.
+- **Taken**: the wait before a promotion is told by the stretch in which that promotion began, whole. It was lost too where the line fell in it.
+- **Rejected**: cutting a promotion at the line, a part told by each: its whole time, by which it is ranked and judged, would then stand in neither.
+- **Rejected**: naming one that began before and never reached `develop`: every later report would name it again. The stretch in which it began does.
+- **Measurements**: `measurements/2027-01-01/f537-t31-spanning/results.md`: of the two daily runs so far, the second did not count `check-5131`.
+- **Reopens**: `look.py` beside it prints a promotion in no report.

@@ -106,6 +106,10 @@
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure"
     },
@@ -336,6 +340,8 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/review.rs",
     "rust/gate/crates/measure/src/measure/task_origins.rs",
     "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
     "rust/gate/crates/pace/src/pace.rs",
     "rust/gate/crates/pace/src/pace/limits.rs",
     "rust/gate/crates/pace/src/pace/page.rs",
@@ -493,6 +499,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T30"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T31"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -853,6 +863,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T30"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T31"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -3303,6 +3317,10 @@
       "name": "537 T30"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/f537-t31-spanning/results.md",
+      "name": "537 T31"
+    },
+    {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/f537-t32-one-look/results.md",
       "name": "534 T14"
     },
@@ -3795,6 +3813,14 @@
     {
       "file": "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
       "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/pace/src/pace.rs",

@@ -37,7 +37,7 @@
 <body>
 <h1>How long each promotion took, {{ from|date }} to {{ to|date }}</h1>
 <p>A promotion takes the finished work that has gathered on <code>staging</code>, checks it, and puts it onto <code>develop</code>. Its time runs from the moment
-the work was taken to the moment <code>develop</code> held it. All times of day are UTC.</p>
+the work was taken to the moment <code>develop</code> held it; one begun before this report's start is told whole, if it was over by its end. All times of day are UTC.</p>
 <p>{{ count }} promotions reached <code>develop</code>, {{ sum|clock }} added up. For {{ t(idle.secs) }}, in {{ idle.count }} stretches, a change was ready and no promotion was running; a change
 counts as ready from the time it was committed.
 {% if open %}<br>Begun and not on <code>develop</code> by the end of this report, so in no figure: {% for o in open %}<code>{{ o.id }}</code>{{ "." if loop.last else ", " }}{% endfor %}{% endif %}</p>

@@ -568,6 +568,15 @@ fn the_command_writes_a_page_and_gives_its_text_by_name() {
         ask(&["--root", &root, "--text", name], tmp.path()).stdout,
         "first 2\n\nthe rest 40.0 s"
     );
+    // begun before the stretch: its compile, logged before it too, is told with it
+    let late = [&window[..3], &["2026-12-31T02:28:30Z"], &window[4..]].concat();
+    let late = ask(&late, tmp.path()).stdout;
+    assert!(late.starts_with("first 1\n"), "{late}");
+    let name = &page::both_forms(&late, "promotion-report");
+    assert_eq!(
+        ask(&["--root", &root, "--text", name], tmp.path()).stdout,
+        "first 1\n\nthe rest 40.0 s"
+    );
     assert_eq!(
         ask(&["--root", &root, "--text", "gone"], tmp.path()).code,
         1
@@ -618,6 +627,41 @@ fn the_processor_is_told_over_the_whole_stretch() {
     std::fs::write(samples.join("mem-samples.jsonl"), lines).unwrap();
     assert!(said("2026-12-31T23:00:00Z").starts_with("1.00 GHz 1.0 of 2.0 25.0 W 17.5 W\n"));
     assert!(said("2026-12-31T02:00:00Z").starts_with("1.40 GHz 0.0 of 1.0\n"));
+}
+
+// Would catch a promotion that spans the line between two stretches told by neither or by both, one over as the first ends told twice, one never over
+// told by each later stretch, and the wait before a promotion lost where the line falls in it.
+// Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
+#[test]
+fn of_two_stretches_one_has_each_promotion_in_its_figures() {
+    let ids = |v: &Value, of: &str| -> Vec<String> {
+        let each = v[of].as_array().unwrap().iter();
+        each.map(|p| read::text(&p["id"])).collect()
+    };
+    let none = |_: &[String], _: f64| Vec::new();
+    let first = |p: &Promotion| Some(p.from - 120.0);
+    let of = |lo: f64, hi: f64| report((SAMPLE.0, &[]), (DAY + lo, DAY + hi), &first, &none);
+    let (start, end) = (7200.0, 9006.0); // check-2
+    let whole = of(0.0, 86_400.0);
+    // the line within check-2, at its end, at its beginning, and in the wait before it
+    for (line, before) in [(8000.0, 1), (end, 2), (start, 1), (start - 60.0, 1)] {
+        let (one, two) = (of(0.0, line), of(line, 86_400.0));
+        let counts = (one["count"].as_u64(), two["count"].as_u64());
+        assert_eq!(counts, (Some(before), Some(2 - before)), "{line}");
+        for what in ["secs", "count"] {
+            let sum = told_of(&one, what) + told_of(&two, what);
+            assert!(near(&whole["idle"][what], sum), "{line} {what}");
+        }
+    }
+    assert_eq!(ids(&of(0.0, 8000.0), "open"), ["check-2"]);
+    assert_eq!(ids(&of(8000.0, 10_000.0), "told"), ["check-2"]);
+    // a stretch wholly within it names it, and one never over is named where it began alone
+    assert_eq!(ids(&of(8000.0, 8100.0), "open"), ["check-2"]);
+    assert_eq!(ids(&of(20_000.0, 30_000.0), "open"), [""; 0]);
+}
+
+fn told_of(v: &Value, what: &str) -> f64 {
+    v["idle"][what].as_f64().unwrap()
 }
 
 // Would catch a red with no repair told as a builder's work, and a repair whose run is not back yet left out.

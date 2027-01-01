@@ -151,10 +151,24 @@ pub(super) fn whole(p: &Promotion, ranks: &[&str], steps: &[Step], made: &[Repai
         "together": together(&[p]), "sum": parts.iter().map(told::secs).sum::<f64>(), "parts": parts})
 }
 
-// How long changes waited with no promotion under way: `first` has when the first change of each promotion was committed.
-fn idle(all: &[Promotion], first: &dyn Fn(&Promotion) -> Option<f64>) -> Value {
+// The promotions that a report on the span tells: those begun in it, and those begun before it that reached `develop` in it or later. Of stretches
+// that follow one another exactly one so has each in its figures, that in which it was over; by its beginning alone, one that spans the line between
+// two was in neither's.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+fn within(p: &Promotion, (lo, hi): (f64, f64)) -> bool {
+    p.from < hi && (p.from >= lo || p.to > Some(lo))
+}
+
+// How long changes waited with no promotion under way, before each of the promotions `all` that began in the span: a wait over the line between two
+// stretches is so told whole by the one in which it ended. `first` has when the first change of each promotion was committed.
+fn idle(
+    all: &[Promotion],
+    (lo, hi): (f64, f64),
+    first: &dyn Fn(&Promotion) -> Option<f64>,
+) -> Value {
     let (mut secs, mut count) = (0.0, 0);
-    for two in all.windows(2) {
+    let own = all.windows(2);
+    for two in own.filter(|two| two[1].from >= lo && two[1].from < hi) {
         let (Some(end), Some(waited)) = (two[0].to, first(&two[1])) else {
             continue;
         };
@@ -274,7 +288,7 @@ pub(super) fn stands_out(done: &[&Promotion], steps: &[Step]) -> Value {
         "long": long(&own), "long_times": LONG.0, "long_secs": LONG.1})
 }
 
-// Every value that the templates have, of the promotions of the lane's log `lines` that began in the span, and of which reached `develop` in it.
+// Every value that the templates have, of the promotions of the lane's log `lines` that are [`within`] the span.
 // `mend` tells the repairs of the promotions told, from a time on.
 fn report(
     (lines, steps): (&str, &[Step]),
@@ -283,8 +297,8 @@ fn report(
     mend: &dyn Fn(&[String], f64) -> Vec<Repaired>,
 ) -> Value {
     let mut all = read::promotions(lines);
-    all.retain(|p| p.from >= lo && p.from < hi);
-    let idle = idle(&all, first);
+    let idle = idle(&all, (lo, hi), first);
+    all.retain(|p| within(p, (lo, hi)));
     let ended = |p: &&Promotion| p.to.is_some_and(|to| to <= hi);
     let mut done: Vec<&Promotion> = all.iter().filter(ended).collect();
     let open = all.iter().filter(|p| !ended(p));
@@ -411,10 +425,12 @@ fn run(
     let common = common_of(root)?;
     let (lo, hi) = as_page::span(since, until, now)?;
     let lines = lane_log(&common)?;
-    let mut steps = read::steps(&common, (lo, hi));
-    lay_again(&mut steps, (&common, None), (lo, hi), again)?;
     let mut all = read::promotions(&lines);
-    all.retain(|p| p.from >= lo && p.from < hi);
+    all.retain(|p| within(p, (lo, hi)));
+    // one begun before the span is told from its own beginning
+    let logs = (all.iter().map(|p| p.from).fold(lo, f64::min), hi);
+    let mut steps = read::steps(&common, logs);
+    lay_again(&mut steps, (&common, None), logs, again)?;
     let first = committed(root, &all);
     let first = |p: &Promotion| first.get(&p.id).copied();
     let mend = |ids: &[String], from: f64| repairs(root, &common, home, ids, (from, hi));
