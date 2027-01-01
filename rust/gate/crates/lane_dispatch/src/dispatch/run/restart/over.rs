@@ -144,8 +144,13 @@ pub fn count(common: &Path) -> Reply {
     let [go, split, stop, none] = [CONTINUE, SPLIT, STOP, NONE].map(gave);
     let all = go + split + stop + none;
     let over = lines.iter().filter(|l| is(l, OVERRIDE)).count();
-    let unstarted = |l: &&Value| is(l, BRIEFED) && l["started"] == false;
-    let failed = lines.iter().filter(unstarted).count();
+    // each grant once, however often it was tried: by what its last try came to
+    let tried: std::collections::HashMap<_, _> = lines
+        .iter()
+        .filter(|l| is(l, BRIEFED))
+        .map(|l| (l["of"].as_str(), l["started"] == false))
+        .collect();
+    let failed = tried.values().filter(|f| **f).count();
     let mut out = format!(
         "{all} review{}: {go} CONTINUE, {split} SPLIT, {stop} STOP, {none} with no verdict; {over} overridden; {failed} granted but not started; {} running\n",
         if all == 1 { "" } else { "s" },

@@ -296,18 +296,43 @@ fn a_continue_whose_tree_was_taken_or_briefed_by_hand_wakes_the_session_with_why
     ungranted(&by_hand, "was briefed by hand since its builder ended");
 }
 
-// The same where its brief is refused, and the report is put back.
+// The same where its brief is refused, and the report is put back; it is tried again once the wait has passed, the session not
+// woken twice, and started once the refusal is gone. Would catch a refused grant read as carried out, which left the task
+// standing in its held tree until a hand brief (S3701).
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_continue_whose_brief_is_refused_wakes_the_session_with_why() {
     let mut h = held("t98-refused", "477 T16; NOT met: 2 tests still red");
+    let good = h.cmd.clone();
     h.cmd = "echo 'builder-brief: refused - the memory line'; exit 2".to_owned();
     spend(&h);
     asked(&h);
     let _ = reviewed_at(&h, GO, "2026-12-14T09:01:00Z");
     let w = woke(&h.common);
-    assert!(w.len() == 1 && w[0].contains("the memory line"), "{w:?}");
+    let told = w.len() == 1 && w[0].contains("the memory line") && w[0].contains("tries it again");
+    assert!(told, "{w:?}");
     assert!(h.report.is_file());
+    let tries = || moves_named(&h.common, "restart-brief").len();
+    // not before the wait has passed
+    let _ = reviewed_at(&h, GO, "2026-12-14T09:01:30Z");
+    assert_eq!(tries(), 1);
+    // the runner's own brief logged by the refused try is no hand's
+    let l = json!({"utc": "2026-12-14T09:01:00Z", "event": "brief", "tree": h.tree});
+    std::fs::write(h.common.join(karo_text::names::POOL_LOG), format!("{l}\n")).unwrap();
+    let _ = reviewed_at(&h, GO, "2026-12-14T09:03:00Z");
+    assert_eq!(tries(), 2);
+    assert!(woke(&h.common).is_empty());
+    let count = over::count(&h.common).stdout;
+    assert!(count.contains("1 granted but not started"), "{count}");
+    // the refusal gone: the dispatch's kept command is what is run again
+    let log = h.common.join("karo-lane/lane.jsonl");
+    let lines = std::fs::read_to_string(&log).unwrap();
+    let mended = lines.replace(&json!(h.cmd).to_string(), &json!(good).to_string());
+    std::fs::write(&log, mended).unwrap();
+    let _ = reviewed_at(&h, GO, "2026-12-14T09:05:00Z");
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 2);
+    let count = over::count(&h.common).stdout;
+    assert!(count.contains("0 granted but not started"), "{count}");
 }
 
 // A task's attempts are counted across the run lists they ran under: an override carried out under a list set again since does not

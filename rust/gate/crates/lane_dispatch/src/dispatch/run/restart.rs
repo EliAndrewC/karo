@@ -12,7 +12,9 @@
 // - [`BRIEFED`]: what a CONTINUE or an override came to ([`grants`]).
 //
 // A CONTINUE is briefed again in its tree, with the review's notes on its RESUME line. Anything else leaves the tree held and
-// wakes the session with the reasons, so a review that fails never restarts a task. Every step is read from the log, so a runner
+// wakes the session with the reasons, so a review that fails never restarts a task. A grant whose brief is refused stays owed
+// (S3701): it is tried again once [`super::RETRY_S`] has passed, the session woken at the first refusal alone, until it starts or
+// something ends it (the run list, the tree, a hand brief). Every step is read from the log, so a runner
 // started after one was killed between two of them goes on from where it stood.
 //
 // A reply counts as NONE where it gives two different verdicts, none of the words, or no reason. That is a decision no
@@ -26,7 +28,7 @@ use std::path::{Path, PathBuf};
 use karo_records::features::task_view;
 use serde_json::{json, Value};
 
-use super::{resume, said, DISPATCHED, ENDED, RESUMES, WHY};
+use super::{resume, said, DISPATCHED, ENDED, RESUMES, RETRY_S, WHY};
 use crate::dispatch::builder::{carried, FIELD};
 use crate::dispatch::{outputs, reap};
 use crate::{log, moves};
@@ -447,12 +449,17 @@ fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
     made
 }
 
-// The CONTINUE verdicts and the overrides of `lines` still to be carried out: no later line says what one came to, or resumes the
-// builder it speaks of.
+// The field of a [`BRIEFED`] move whose brief was refused: its grant is still owed.
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
+const RETRY: &str = "retry";
+
+// The CONTINUE verdicts and the overrides of `lines` still to be carried out: no later line says what one came to (a refused brief
+// comes to nothing), or resumes the builder it speaks of.
 fn owed_briefs(lines: &[Value]) -> Vec<&Value> {
     let grant = |l: &Value| is(l, OVERRIDE) || (is(l, VERDICT) && l["verdict"] == CONTINUE);
     let carried_out = |x: &Value, of: &Value| {
-        (is(x, BRIEFED) && x["of"] == *of) || (is(x, DISPATCHED) && x["resumes"] == *of)
+        (is(x, BRIEFED) && x["of"] == *of && x[RETRY] != true)
+            || (is(x, DISPATCHED) && x["resumes"] == *of)
     };
     lines
         .iter()
@@ -464,21 +471,30 @@ fn owed_briefs(lines: &[Value]) -> Vec<&Value> {
 }
 
 // Carries out each CONTINUE and override owed ([`owed_briefs`]): its task is briefed again in its held tree on the review's
-// words, or the session is woken and told why not. One [`BRIEFED`] move each.
+// words, or the session is woken and told why not. One [`BRIEFED`] move each try. One whose brief was refused under
+// `LANE_RUN_RETRY_S` ago waits.
 fn grants(at: At<'_>) -> Vec<Value> {
     let lines = log::read(at.common);
     let Some(program) = crate::dispatch::program(at.env, cfg!(test)) else {
         return Vec::new();
     };
+    let retry_s = crate::locks::knob(at.env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
+    let clock = karo_os::iso::parse(at.now).unwrap_or(0.0);
     let mut made = Vec::new();
     for g in owed_briefs(&lines) {
+        let refused = lines
+            .iter()
+            .rfind(|l| is(l, BRIEFED) && l["of"] == g["of"] && l[RETRY] == true);
+        if refused.is_some_and(|r| clock - super::started_at(r) < retry_s) {
+            continue;
+        }
         let name = text(g, "task");
         let by = if is(g, OVERRIDE) {
             "the session's override"
         } else {
             "the restart review's CONTINUE"
         };
-        let got = granted(at, &program, &lines, g);
+        let got = granted(at, &program, &lines, (g, refused.is_some()));
         let mut mv = json!({"move": BRIEFED, "task": name, "of": g["of"], "by": g["move"], "started": got.is_ok()});
         let mut owed = json!({"why": WHY, "task": name});
         match got {
@@ -487,11 +503,21 @@ fn grants(at: At<'_>) -> Vec<Value> {
                 owed["line"] = json!(line);
                 owed[karo_lane::lane_wake::INFO] = json!(true);
             }
-            Err(why) => {
-                let again = hand(g);
+            Err((why, retry)) => {
+                let again = if retry {
+                    "the runner tries it again while its tree stands held".to_owned()
+                } else {
+                    hand(g)
+                };
                 let line = format!("lane: {name} not briefed again on {by} - {why}; {again}");
                 owed["line"] = json!(line);
                 mv["why"] = json!(why);
+                mv[RETRY] = json!(retry);
+                // a refusal met again is logged and wakes no one
+                if retry && refused.is_some() {
+                    made.extend(log::written(at.common, at.now, moves::MOVE, &mv));
+                    continue;
+                }
             }
         }
         made.extend(said(at.common, at.now, &owed, &mv));
@@ -499,18 +525,26 @@ fn grants(at: At<'_>) -> Vec<Value> {
     made
 }
 
-// Briefs again the builder the grant `g` speaks of; the resume's number.
+// Briefs again the builder the grant `g` speaks of, `refused` where an earlier try of it was; the resume's number.
 //
 // # Errors
 //
-// Why none was made: the lane's log holds no dispatch of it, the run list is gone or (for a CONTINUE) was set again since, its
-// tree is no longer its task's or was briefed by hand since the builder's end, or the brief itself was refused.
-fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usize, String> {
+// Why none was made, and whether it is to be tried again: the lane's log holds no dispatch of it, the run list is gone or (for a
+// CONTINUE) was set again since, its tree is no longer its task's or was briefed by hand since the builder's end (none of these
+// tried again), or the brief itself was refused (tried again).
+fn granted(
+    at: At<'_>,
+    program: &str,
+    lines: &[Value],
+    (g, refused): (&Value, bool),
+) -> Result<usize, (String, bool)> {
+    let ends = |why: String| (why, false);
     let d = lines
         .iter()
         .find(|l| is(l, DISPATCHED) && l["agent_log"] == g["of"])
-        .ok_or("the lane's log holds no dispatch of it")?;
-    let run = karo_lane::pool_hold::run::dispatching(at.common).ok_or("no run list stands")?;
+        .ok_or_else(|| ends("the lane's log holds no dispatch of it".to_owned()))?;
+    let run = karo_lane::pool_hold::run::dispatching(at.common)
+        .ok_or_else(|| ends("no run list stands".to_owned()))?;
     let over = is(g, OVERRIDE);
     if !over && d["run"] != run.utc.as_str() {
         let why = if run.stands_in() {
@@ -518,21 +552,25 @@ fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usiz
         } else {
             "the run list was set again while it was reviewed"
         };
-        return Err(why.to_owned());
+        return Err(ends(why.to_owned()));
     }
     let tree = text(d, FIELD);
     if !resume::holds(at.common, d) {
-        return Err(format!("its tree {tree} is no longer its task's"));
+        return Err(ends(format!("its tree {tree} is no longer its task's")));
     }
     let end = |l: &&Value| is(l, ENDED) && l["agent_log"] == d["agent_log"];
     let since = lines.iter().find(end).map_or(0.0, super::started_at);
     let by_hand = log::pool(at.common).iter().any(|l| {
-        l["event"] == "brief" && l["tree"] == tree.as_str() && super::started_at(l) > since
+        // a refused try may have logged the runner's own brief, its builder then not started: a hand's alone counts after one
+        l["event"] == "brief"
+            && l["tree"] == tree.as_str()
+            && super::started_at(l) > since
+            && (!refused || l["hand"] == true)
     });
     if by_hand {
-        return Err(format!(
+        return Err(ends(format!(
             "its tree {tree} was briefed by hand since its builder ended"
-        ));
+        )));
     }
     let n = resume::attempted(lines, d);
     let on = if over {
@@ -546,5 +584,7 @@ fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usiz
     };
     let why = text(g, "why");
     let on = format!("past the runner's own {RESUMES}, {on}. THE REVIEW: {why}");
-    resume::brief(at, program, d, (&run.utc, n), &on).map(|_| n)
+    resume::brief(at, program, d, (&run.utc, n), &on)
+        .map(|_| n)
+        .map_err(|why| (why, true))
 }
