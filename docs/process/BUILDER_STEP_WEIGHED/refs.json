@@ -2213,6 +2213,14 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/faults.py"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/step.py"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "rust/gate/crates/checks/builder-steps.json"
     },
     {
@@ -2502,6 +2510,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "S3213"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S3368"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",

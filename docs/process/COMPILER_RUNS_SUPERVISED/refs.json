@@ -466,6 +466,10 @@
       "name": "S1198"
     },
     {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/looks.jsonl",
+      "name": "S3402"
+    },
+    {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-no-history.md",
       "name": "451 T336"
     },

@@ -102,6 +102,7 @@
     ".tooling/logs/review-ledger/2026-12-108.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",

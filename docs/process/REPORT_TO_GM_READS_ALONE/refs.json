@@ -57,6 +57,7 @@
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/CLAUDE.md",
+    "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/question-lists/lane.md",
     "docs/process/question-lists/measurements.md",
@@ -332,7 +333,27 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": ".settings/report-parts.html.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": ".settings/report-parts.txt.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": ".settings/validation-report.html.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": ".settings/validation-report.txt.jinja"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
       "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/validations"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
@@ -357,6 +378,10 @@
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
       "name": "S3380"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "534 T09"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/results/2026-12-30T20-34-14Z/commands.txt",
@@ -391,6 +416,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/CLAUDE.md",
       "rule": "REPORT_TO_GM_READS_ALONE.text_form_for_models"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/refs.json",
