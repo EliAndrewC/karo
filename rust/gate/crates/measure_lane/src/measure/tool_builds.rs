@@ -138,7 +138,7 @@ pub fn report(
     let left = leftovers(input, &rows, trees);
     let runs = kept::read(&input.projects, window);
     let out = format!(
-        "== the builder trees' tool builds\n{}== builds of a tool the task had not changed (the bar: none)\n{}== such builds a builder gave a reason for (OWN_BUILD_OK)\n{}== rows D and E by class\n{}== why each '{LEFT}' build found no kept build\n{}== the kept-build runs the transcripts carry\n{}",
+        "== the builder trees' tool builds\n{}== builds of a tool the task had not changed (the bar: none)\n{}== such builds with a reason (OWN_BUILD_OK, or a command develop did not hold yet)\n{}== rows D and E by class\n{}== why each '{LEFT}' build found no kept build\n{}== the kept-build runs the transcripts carry\n{}",
         count::table(&builds),
         count::needless(&builds),
         count::reasoned(&builds),

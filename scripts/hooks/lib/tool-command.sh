@@ -3,7 +3,7 @@
 # those build on (`tools_closure`), and the kept build that holds them all as a builder's tree has them (`tools_command_same`).
 # AND WHAT A BUILDER'S TREE RUNS BY IT (moved here at the same bar, r789): which trees are a builder's (`tools_builder_tree`), whether one
 # edited the code of the tool it asks for (`tools_own`, `tools_code_edited`, `tools_spare_build`), and the kept build it is given
-# (`tools_kept_any`, `tools_beside`).
+# (`tools_kept_any`, `tools_kept_later`, `tools_beside`).
 # Whoever adds a command, or a crate to one, changes this file; which build a call runs is `tool-source.sh`'s (`tools_which`), whose
 # `tools_same`, `tools_may`, `tools_stamp` and their like the functions here call.
 
@@ -235,11 +235,13 @@ tools_code_edited() {
 tools_spare_build() { tools_builder_tree "$1" && ! tools_code_edited "$@"; }
 
 # tools_unchanged_why <why no kept build ran>: the `kept_why` of a build `tools_spare_build` names, with the reason its builder gave
-# (OWN_BUILD_OK). `make tool-builds` counts one with a reason apart, and the coordinator's watchdog says only one with none.
+# (OWN_BUILD_OK), or else TOOLS_NOT_YET, why there was no kept build to take (`tools_kept_later`). `make tool-builds` counts one with a
+# reason apart, and the coordinator's watchdog says only one with none.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
 tools_unchanged_why() {
   # ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
   local reason=${OWN_BUILD_OK:-}
+  [ -n "${reason//[[:space:]]/}" ] || reason=${TOOLS_NOT_YET:-}
   reason=${reason//[[:cntrl:]]/ }
   if [ -n "${reason// /}" ]; then printf '%s (tool unchanged, built for: %s)\n' "$1" "$reason"; else printf '%s (tool unchanged)\n' "$1"; fi
 }
@@ -257,17 +259,45 @@ tools_typed_spare() {
 # Because if there are bugs, then we will catch them at promotion. ... Unless we are modifying the code for a tool itself, we do not
 # rebuild the tool in a builder"): karo-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
 # other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests.
-# THE ONE CASE THAT BUILDS: a command the kept build does not know (`tools_unknown`), a task's that adds one and calls it.
+# WHAT BUILDS: a command the kept build does not know (`tools_unknown`) that the task itself adds, or that `tools_kept_later` finds in no build of develop's.
 # What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 tools_kept_any() {
-  local tree=$1 name=$2 sha
+  local tree=$1 name=$2 clone=$3 sha
+  TOOLS_NOT_YET=
   tools_builder_tree "$tree" || return 1
   tools_newest "$tree" "$name" "$3" || tools_use "$3" "$name"
   [ -n "$TOOLS_BIN" ] || return 1
   tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
   shift 3
-  ! tools_unknown "$tree" "$sha" "$name" "$@" || { TOOLS_BIN= TOOLS_BESIDE_WHY="the kept build has no $TOOLS_WORD"; return 1; }
+  ! tools_unknown "$tree" "$sha" "$name" "$@" || tools_kept_later "$tree" "$name" "$clone" "$@"
+}
+
+# tools_kept_later <tree> <name> <clone> <word>...: `tools_kept_any` where the kept build nearest HEAD lacks a command (TOOLS_WORD). A task
+# that changed the tool's own code builds: the command may be its own. Any other has the command from its base, so TOOLS_BIN is develop's last
+# build where that one has it, its refresh waited for where its tip holds the command and is not built yet. WHY (S2470): three of the six such
+# builds of 2026-12-31 and 2027-01-01, 327 of their 452 s, were made while develop's own build of the same command was still to come. TOOLS_NOT_YET, for
+# `tools_unchanged_why`: develop's tip lacks the command too (a tree handed out at staging), so no kept build could have spared this one.
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+tools_kept_later() {
+  local tree=$1 name=$2 clone=$3 word=$TOOLS_WORD d sha i
+  shift 3
+  TOOLS_BIN= TOOLS_BESIDE_WHY="the kept build has no $word"
+  ! tools_code_edited "$tree" "$name" "${GATE_AREA:-}" "$@" || return 1
+  # PROCESS: GUESS - two waits: a build cut for a newer tip is followed by one that is not cut (`tools_refresh`)
+  for i in 1 2 3; do
+    tools_run
+    for d in "$TOOLS_RUN" "$TOOLS/good"; do
+      tools_first "$d/commit"; sha=$TOOLS_LINE
+      [ -n "$sha" ] && tools_kept "$sha" && [ -x "$TOOLS/good.$sha/$name" ] && ! tools_unknown "$tree" "$sha" "$name" "$@" || continue
+      TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
+    done
+    tools_develop "$clone"
+    [ -n "$TOOLS_WANT" ] || return 1
+    if tools_unknown "$tree" "$TOOLS_WANT" "$name" "$@"; then TOOLS_NOT_YET="develop has no $word yet"; return 1; fi
+    [ "$i" != 3 ] && [ -z "${HOOK:-}" ] && tools_develop_owed || return 1
+    tools_develop_built "$clone" "$tree"
+  done
 }
 
 # tools_unknown <tree> <sha> <name> <word>...: true where the command, its subcommand or a flag among <word>... is named in the tool's OWN

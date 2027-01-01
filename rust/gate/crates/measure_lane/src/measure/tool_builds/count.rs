@@ -46,7 +46,7 @@ pub struct Build {
     pub kept_why: String,
     // The task had not changed the tool's code, so no builder was to build it.
     pub unchanged: bool,
-    // The reason its builder gave for such a build (`OWN_BUILD_OK=`); empty where none was given.
+    // The reason for such a build: its builder's (`OWN_BUILD_OK=`), or the launcher's, that develop did not hold the command yet; else empty.
     pub reason: String,
 }
 
@@ -214,7 +214,7 @@ pub fn needless(builds: &[Build]) -> String {
     out
 }
 
-// Such builds that their builders gave a reason for: a row a day (UTC), so that too many show, and under it a row for each task and reason.
+// Such builds that had a reason: a row a day (UTC), so that too many show, and under it a row for each task and reason.
 #[must_use]
 pub fn reasoned(builds: &[Build]) -> String {
     let mut days: BTreeMap<&str, BTreeMap<(&str, &str), Vec<&Build>>> = BTreeMap::new();

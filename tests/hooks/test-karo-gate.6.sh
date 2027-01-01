@@ -535,6 +535,25 @@ is "...a blank reason is none" "own build asked (tool unchanged)" "$(OWN_BUILD_O
 btree; mkdir -p "$L/rust/gate/crates/rustc"; echo n > "$L/rust/gate/crates/rustc/new.rs"
 is "the Phase line: the tree's own build asked" "own build asked" "$(KARO_GATE_OWN_BUILD=1 why rust y)"
 is "the setting, over an edit of its own crate: the tree's own" "cheap y" "$(answer)"
+# A COMMAND THE TREE HAS FROM ITS BASE, which the nearest kept build lacks (S2470): `suites` and `--planted` came to builders' trees with a
+# landing, and six compiled the tool while develop's build of it was still to come. Would catch a tool its task left alone built there
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+words=rust/gate/crates/rustc/src/words.rs
+was=$(git -C "$C" for-each-ref --format="update %(refname) %(objectname)" refs/heads/develop refs/heads/staging)
+git -C "$C" update-ref refs/heads/staging develop; moved staging 'refs/heads/staging^0' s32 "$words" '"recount"'
+btree staging; shared_edit
+is "a command staging alone has: built, its Phase line saying that develop lacks it" \
+  'the kept build has no "recount" (tool unchanged, built for: develop has no "recount" yet)' "$(why rust recount)"
+is "...that build answered" "cheap recount" "$(answer)"
+develop v32 "$words" '"recount"'; btree staging; shared_edit
+is "develop has it, its build not made yet, a hook's query: waits for none" own "$(HOOK=1 nearest rust recount)"
+is "...any other call: develop's build waited for, none its own" "develop v32 karo-rust recount 0" "$(lgate rust recount) $(owns)"
+btree staging; shared_edit d
+is "...that build kept, though HEAD does not hold its commit: it runs at once" "develop v32 karo-rust recount 0" "$(nearest rust recount) $(owns)"
+develop v33 "$words" '"recount" "again"'; btree; shared_edit; git -C "$C" rev-parse develop > "$TOOLS/failed"
+is "develop's build of it failed: built, no reason given for it" 'the kept build has no "again" (tool unchanged)' "$(why rust again)"
+# (the branches and the kept builds as they stood, for the sections after)
+rm "$TOOLS/failed"; rm -rf "$TOOLS/good.$(git -C "$C" rev-parse develop^)"; git -C "$C" update-ref -d refs/heads/staging; git -C "$C" update-ref --stdin <<< "$was"; laid v31
 # 12. A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64): a builder's tree that edited another crate runs a kept build that holds
 # the command's own crates and all they build on - 23 rebuilds, 1,857 s, 2026-12-17 and 18 - silently, being the same code. The crates
 # are those the gate's dispatch runs for it: a task command the lane's, every command the dispatch, the close check's cohort and claims

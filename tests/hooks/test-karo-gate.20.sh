@@ -144,7 +144,10 @@ git -C "$B" commit -qam own; is "its commit, on neither branch" "l7r-embed debug
 
 # 6. none kept: a call waits for the build and runs it; where that fails it is refused, and no tree compiles one
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; built > /dev/null
-is "none kept: waited for" "l7r-embed tool2 x" "$(gate "$L" embed x)"
+# (asked by a builder's own build too, of a program its task left alone, S2470: one built the map project's guards a minute before develop's
+# build of them began, 2026-12-29; the plain call is the next case's)
+git -C "$B" checkout -q --detach develop
+is "none kept: waited for" "l7r-embed tool2 x" "$(KARO_GATE_OWN_BUILD=1 gate "$B" embed x)"
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; move rust/gate/src/main.rs; exec 8> "$TOOLS/lock"; flock 8; built > /dev/null
 is "none kept and the refresh still at work: not waited for" "l7r-embed tool2 x,$(tip)" "$(timeout 200 "$L/scripts/gates/karo-gate.sh" embed x 2> "$TMP/err" < /dev/null 8>&-),$(at l7r-embed)"
 exec 8>&-; settle; refresh
@@ -168,7 +171,12 @@ mkdir -p "$B/rust/shop/two_words/src" "$B/.settings/project"; echo 'fn a() {}' >
 printf '[package]\nname = "karo_shop_two_words"\n[dependencies]\nkaro_gate = { path = "../../gate" }\n' > "$B/rust/shop/two_words/Cargo.toml"; pkg karo_shop_two_words 0.1.0 >> "$B/rust/Cargo.lock"
 echo 'owed = "scripts/gates/karo-gate.sh project rust/shop/two_words reviews owed"' > "$B/.settings/project/reviews.toml"
 is "not on develop yet: the builder's tree builds its own" "karo-shop-two-words debug1 reviews x,debug karo-shop-two-words" "$(gate "$B" project rust/shop/two_words reviews x),$(built)"
-git -C "$B" add -A; git -C "$B" commit -qm shop; git -C "$M" merge -q --ff-only "$(git -C "$B" rev-parse HEAD)"; side
+git -C "$B" add -A; git -C "$B" commit -qm shop
+# (S2470: from a base at staging, its task having changed nothing of it)
+printf '#!/usr/bin/env bash\ngrep -qx -e --kept-why <(printf "%%s\\n" "$@") && printf "%%s\\n" "$@" > "%s/why"\n' "$TMP" > "$TMP/why-gate"; chmod +x "$TMP/why-gate"
+git -C "$M" branch -qf staging "$(git -C "$B" rev-parse HEAD)"; rm -rf "$TMP/t-${B##*/}"; KARO_TOOL_PHASE_GATE="$TMP/why-gate" gate "$B" project rust/shop/two_words x > /dev/null
+is "on staging alone: built, its Phase line saying that develop lacks it" "no kept build (tool unchanged, built for: develop has no karo-shop-two-words yet)" "$(grep "tool unchanged" "$TMP/why")"
+built > /dev/null; git -C "$M" merge -q --ff-only "$(git -C "$B" rev-parse HEAD)"; side
 is "on develop: built with the others and kept" "tool karo-shop-two-words,$(tip)" "$(built | tr , '\n' | grep shop),$(at karo-shop-two-words)"
 for t in "$M" "$L" "$K" "$B"; do is "${t##*/} runs the kept one" "karo-shop-two-words tool1 reviews x" "$(gate "$t" project rust/shop/two_words reviews x)"; done
 is "a hook's ask too" "karo-shop-two-words tool1 x" "$(KARO_GATE_HOOK=1 gate "$L" project rust/shop/two_words x)"

@@ -10,7 +10,7 @@
 # minutes (docs/process/worktrees.md, "The three branches and the switch").
 #
 # WHO STILL COMPILES (`tools_which`, below; the GM, 2026-12-24: "We don't want everyone to compile their own version"): develop's refresh,
-# and beside it a builder's tree for a command or flag that only its own code has, a call that asks by
+# and beside it a builder's tree for a command or flag that its task adds or develop does not hold yet (`tools_kept_later`), a call that asks by
 # `KARO_GATE_OWN_BUILD=1` or `KARO_GUARD_OWN_BUILD=1`, a suite's fixture (the target and cargo seams), and a checkout whose tools are off.
 # Every other call, a print-fresh among them, runs develop's kept copy; tests/hooks/test-one-build.sh lists the places. PROMOTION'S CHECK
 # TREE COMPILES NO TOOL AT ALL: a command that copy does not know is left to validation there (`tools_left`). A BUILDER'S TREE
@@ -125,7 +125,7 @@ else
     tools_side_base tools_side_on_base tools_side_names tools_side_all_kept tools_side_owed tools_side_any tools_side_lib tools_side_start tools_crate_at tools_crates_ask \
     tools_side_wait tools_side_slot tools_side_compile tools_side_lay tools_side_passes tools_side_build
   tools_half tool-command tools_paperwork tools_crate_of tools_closure tools_outside tools_command_paths tools_command_same tools_own tools_area_own tools_code_edited \
-    tools_spare_build tools_unchanged_why tools_typed_spare tools_kept_any tools_unknown tools_beside_kept tools_beside tools_beside_take
+    tools_spare_build tools_unchanged_why tools_typed_spare tools_kept_any tools_kept_later tools_unknown tools_beside_kept tools_beside tools_beside_take
 fi
 
 # the four that every start, or every start in a builder's or the coordinator's tree, asks: here, so that it reads neither half for them (535 T32)
@@ -440,9 +440,15 @@ tools_wait_said() {
 # the refresh holds it on through any newer develop: the tree leaves once its own commit's build is kept. Where the lock comes free with
 # the build still owed, the refresh runs here, at develop's tip as it then stands, so an older tip never replaces a newer good build.
 tools_develop_wait() {
-  local clone=$1 tree=$2 lib us=${EPOCHREALTIME/[.,]/} at end=$((SECONDS + ${KARO_TOOLS_WAIT_SECS:-1800}))
+  local clone=$1 tree=$2
   shift 2
   tools_develop_owed && tools_unedited "$tree" "$TOOLS_WANT" "$@" || return 1
+  tools_develop_built "$clone" "$tree"
+}
+
+# tools_develop_built <clone> <tree>: that wait itself, for a build of develop's tip that is owed (`tools_develop_owed`)
+tools_develop_built() {
+  local clone=$1 tree=$2 lib us=${EPOCHREALTIME/[.,]/} at end=$((SECONDS + ${KARO_TOOLS_WAIT_SECS:-1800}))
   tools_lib "$clone"; lib=$TOOLS_LIB
   echo "karo-gate: waiting for the shared build of develop's tools, ${TOOLS_WANT:0:10}, in place of this tree's own (489 T67)" >&2
   while at=$SECONDS; tools_develop_owed && [ "$at" -lt "$end" ]; do

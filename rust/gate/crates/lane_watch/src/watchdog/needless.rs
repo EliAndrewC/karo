@@ -2,7 +2,8 @@
 // `scripts/hooks/lib/tool-command.sh`), so such a build is a path past that rule, and the bar is none. On 2026-12-25 there were 52 in eight
 // hours, and nobody saw them until the GM asked. Each build's `Phase` line in the event logs says it, by the end of its `kept_why`.
 //
-// A build its builder gave a reason for (`OWN_BUILD_OK=`) ends otherwise and is never said: `make tool-builds` counts those apart.
+// A build its builder gave a reason for (`OWN_BUILD_OK=`), or of a command that develop did not hold yet, ends otherwise and is never said:
+// `make tool-builds` counts those apart.
 //
 // Found once: a check reads the builds that ended since the last line of the watchdog's log that holds any, and [`WINDOW_S`] back at most. It
 // wakes nobody: what took the build past the kept one is a task's to find, and promotion's runner files that task ([`super::filing`]).

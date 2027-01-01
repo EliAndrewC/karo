@@ -388,8 +388,13 @@ if [ "$TOOLS_WHICH" = builder ] && [ -n "${KARO_GATE_OWN_BUILD:-}${KARO_GATE_PRI
   SPARE=1  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
   [ -z "${KARO_GATE_OWN_BUILD:-}" ] || echo "karo-gate: KARO_GATE_OWN_BUILD is passed over: this task has not changed the code of ${BIN##*/}, so a kept build runs; make rust-test CRATE=<dir> tries a changed library" >&2
   unset KARO_GATE_OWN_BUILD
-  # the search and browser programs are kept in a place of their own
-  if [ -n "$SIDE" ]; then tools_use "$TOOLS_CLONE" "$SHARED"; [ -z "$TOOLS_BIN" ] || TOOLS_WHICH=kept; fi
+  # the search and browser programs are kept in a place of their own; where none is kept yet and develop holds the
+  # program, its build is on its way and is waited for (S2470)
+  if [ -n "$SIDE" ]; then
+    tools_use "$TOOLS_CLONE" "$SHARED"; tools_develop "$TOOLS_CLONE"
+    [ -n "$TOOLS_BIN$HOOK" ] || ! tools_side_owed "$TOOLS_CLONE" "$SHARED" "$TOOLS_WANT" || tools_kept_wait "$SHARED" || :
+    [ -z "$TOOLS_BIN" ] || TOOLS_WHICH=kept
+  fi
 fi
 if [ "$TOOLS_WHICH" = kept ]; then
   # a light tree and a paperwork one stand at older commits: the kept build their sources match goes first, the match kept in the
@@ -906,6 +911,8 @@ elif stale; then
   # diagnostics still rendered to stderr), on the Phase line as `rebuilt` (499 T55)
   # (a build of a tool its task did not change says so there, with its builder's reason: `make tool-builds` and the watchdog read it)
   why=${TOOLS_BESIDE_WHY:-}
+  # (a program of its own place that develop does not hold yet: no kept build could have been run)
+  [ -z "$SIDE" ] || [ -z "${TOOLS_CLONE:-}" ] || tools_crate_at "$TOOLS_CLONE" "$TOOLS_WANT" "${SIDE_PATHS[0]}" || TOOLS_NOT_YET="develop has no $SHARED yet"
   ! declare -F tools_spare_build > /dev/null || [ -z "${TOOLS_CLONE:-}" ] || ! tools_spare_build "$TREE" "$SHARED" "$GATE_AREA" "$@" || why=$(tools_unchanged_why "${why:-no kept build}")
   BUILD_SLOT_KEPT_WHY=$why BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"
   [ ! -s "$err" ] || cat "$err" >&2
