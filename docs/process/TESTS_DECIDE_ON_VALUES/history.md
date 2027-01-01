@@ -75,3 +75,14 @@
 - **Rejected**: `needed` asked less often: the live log keeps under one line in a hundred, so nothing is slow there, and the wait would hold more memory.
 - **Measurements**: `measurements/2026-12-31/f538-t18-lane-watch/results.md`.
 - **Reopens**: a wait that reads its whole log at a poll, or keeps it, with this test green; or the crate's coverage run above 14 processor seconds in the median.
+
+## A batch's whole run stands once on the real git, its other roads on the git in memory (2027-01-01, 538 T17, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S2346, not enough because a case was left: it gave `lane_batch` the git in memory and left `lane_snapshot` the real one
+  for all that the two share. **The cause**: the cap of five tests on the real git had seven roads of a batch folded into one test, run one after another.
+- **Taken**: `slow_test_rewritten`, unchanged. `placed` shows one batch whole on real git and `make`. The six other roads are each a test in `batches.rs`, on the
+  ground that `lane_batch` already gave them; no assertion is dropped.
+- **Rejected**: the seven split on the real git: past the cap, and the same programs started. `stream` and `fixup` moved too: each shows what git
+  alone does, and the longest is now 0.9 s.
+- **Measurements**: `measurements/2027-01-01/f538-t17-lane-snapshot/results.md` - the slowest test 3.2 to 0.9 s; the coverage clock not read.
+- **Reopens**: the crate's coverage tests above 15 s alone at a load under 66, or a fault in one of the six roads that real git shows and the git in memory hides.

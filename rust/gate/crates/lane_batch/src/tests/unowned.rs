@@ -1,6 +1,6 @@
 // The unowned row's roads over a repository held in memory: a snapshot batch refused on what no change of it wrote, one case a road. What each
 // road decides is tested on values beside its module (`run/unowned/`, `run/spec_taken/`); here its readers and actors run between
-// the step and the resume, on the git in memory and [`super::ground`]'s `make`. They stand in this crate alone, whose lines they drive, not in the step's
+// the step and the resume, on the git in memory and [`super::held_ground`]'s `make`. They stand in this crate alone, whose lines they drive, not in the step's
 // (`karo_gate_lane_snapshot`), whose own tests take the rest.
 
 use karo_gate_core::ci::fixtures::{commit, git, held_repo as repo};
@@ -13,13 +13,10 @@ use karo_gate_lane_batch::run::unowned;
 use karo_gate_lane_batch::run::unowned::develop::{REFORMED, WAIT};
 use serde_json::{json, Value};
 
+use super::held_ground::PART;
 use super::tests::world::world;
 use super::tests::{lane_of, open, World};
 use super::{resume, step};
-
-// The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`RED_LINES` of
-// `lane_snapshot/src/run/tests/world.rs`).
-pub(super) const PART: &str = "specs/open/features/461-x/archive/refuse.md";
 
 // A row on [`PART`], a file the session filed, as a first pass prints it.
 const TAKEN: &str = "push-checks: /specs/open/features/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> KIND=<kind>/<domain> TITLE=...`, which takes the next free id";

@@ -1,7 +1,7 @@
 // The batch run on a scratch world: the main checkout, a bare `origin`, the coordinator's tree (the clone) and the lane's tree
 // under its `.worktrees/` in the pool's registry and two pool trees, the landing a stand-in `make land` in the clone's own Makefile
 // that pushes and, as the real one does, ticks nothing (TASK_TICK_BRANCH.landing_ticks_nothing). What the run decides is tested
-// beside the code on descriptions held in memory; here stand the tests that need a repository. `karo_gate_lane_batch` runs these
+// beside the code on descriptions held in memory; here stand the tests that need a repository, on real git in `e2e` and on the git in memory in `batches`. `karo_gate_lane_batch` runs these
 // files too (its `whole_run`), for the run they drive is its own: so they name every crate in full, never by `crate::`.
 
 use std::fmt::Write as _;
@@ -129,5 +129,24 @@ pub(super) fn open(w: &World) -> Batch {
     log::batches(&w.lane()).pop().filter(Batch::open).unwrap()
 }
 
+// The lane's log lines of `event`, in order.
+fn of(w: &World, event: &str) -> Vec<Value> {
+    w.lane()
+        .into_iter()
+        .filter(|x| x["event"] == event)
+        .collect()
+}
+
+fn tip(w: &World, name: &str) -> String {
+    git(&w.clone, &["rev-parse", name])
+}
+
+fn tree_holds(w: &World, rev: &str, path: &str) -> bool {
+    git(&w.clone, &["ls-tree", "--name-only", "-r", rev])
+        .lines()
+        .any(|p| p == path)
+}
+
+mod batches;
 mod e2e;
 mod snapshot;

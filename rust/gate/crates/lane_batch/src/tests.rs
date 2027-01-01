@@ -8,8 +8,12 @@ mod whole_run {
     use karo_gate_lane_batch::run::*;
     use karo_gate_lane_snapshot::run::{resume, step};
 
+    // both grounds of the step's worlds are this one here
+    mod ground {
+        pub(super) use super::held_ground::ground;
+    }
     #[path = "../../../lane_batch/src/tests/held.rs"]
-    mod ground;
+    mod held_ground;
     mod tests;
     #[path = "../../../lane_batch/src/tests/unowned.rs"]
     mod unowned;

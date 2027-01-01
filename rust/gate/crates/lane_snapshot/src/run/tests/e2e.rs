@@ -4,14 +4,6 @@
 
 use super::*;
 
-// The lane's log lines of `event`, in order.
-fn of(w: &World, event: &str) -> Vec<Value> {
-    w.lane()
-        .into_iter()
-        .filter(|x| x["event"] == event)
-        .collect()
-}
-
 mod fixup;
 mod layout;
 mod placed;
