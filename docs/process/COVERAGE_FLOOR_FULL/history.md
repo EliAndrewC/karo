@@ -115,6 +115,7 @@
 - **Taken**: each on the page where the work meets it. An old list is read at its own commit by `git show`, which needs no run.
 - **Rejected**: a first coverage run to renew the list: step 4's run tells what the list lacks, once the tests are written.
 - **Measurements**: `measurements/2027-01-01/538-t26-page/results.md`.
+- **Taken**: of the notes judged again (S3625): Answers RN-096 with `direct_route_unasked`. Answers RN-096 with `landing_tier_only`.
 - **Reopens**: a later piece's report names one of the three again.
 
 ## A generic function that ran for one type is not listed for its build for another (2027-01-01, S3395, `own_lines_own_tests`)

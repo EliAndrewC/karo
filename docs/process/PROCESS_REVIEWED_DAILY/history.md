@@ -99,6 +99,8 @@
 - **Rejected**: a report of its own: `make ttt` has the figures, and the review reads it already.
 - **Rejected**: that T9 leads the findings: S3633 puts right which findings the reader of causes is asked of.
 - **Measurements**: `../REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md`: `WRONG` on the report of 2026-12-31 (40 in 100 of the minutes, and no question named it), `FINE` on the next.
+- **Taken**: of the notes judged again (S3625): Answers RN-074 with `checklist_read_cheaply`. Answers RN-195 with `checklist_read_cheaply`.
+  Answers RN-250 with `checklist_read_cheaply`. Answers RN-239 with `short_changes_asked`.
 - **Reopens**: T9 called wrong three runs running with nothing owed; or the GM finds a bottleneck that a run's T9 passed.
 
 ## Each checklist's call for its figures reads only what those figures need (2027-01-01, F537.T32, `one_judge_a_figure`)

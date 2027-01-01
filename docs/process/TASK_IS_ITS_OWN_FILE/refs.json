@@ -289,6 +289,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
@@ -629,6 +631,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
       "name": "S2665"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
+      "name": "S3625"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history/02.md",
@@ -3255,6 +3261,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.severity_said"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",

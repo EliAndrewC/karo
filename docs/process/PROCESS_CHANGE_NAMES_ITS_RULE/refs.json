@@ -587,6 +587,7 @@
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/why.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",
@@ -935,6 +936,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S3622"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S3625"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -5272,6 +5277,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/02.md",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
     {

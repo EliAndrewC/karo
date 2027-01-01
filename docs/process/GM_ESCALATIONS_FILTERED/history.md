@@ -62,6 +62,8 @@
 - **Rejected**: every held question read with the earlier messages: in the trial one that was rightly held passed 4 times in 4.
 - **Rejected**: a check put off to a later wake, or its words changed so that it is not counted: the GM wants them rarely needed, not hidden.
 - **Measurements**: `measurements/2027-01-01/s3596-firings/results.md`.
+- **Taken**: of the notes judged again (S3625): Answers RN-058 with `lapse_mended`. Answers RN-229 with `correction_names_question`.
+  Answers RN-229 with `complaint_proved`. Answers RN-239 with `complaint_proved`.
 - **Reopens**: over 0.4 firings an hour over a day, or a sentence passed by the earlier messages that they do not answer.
 
 ## The number of agents at high effort sees work that no agent's name stands on (2027-01-01, S3018, `complaint_proved`)

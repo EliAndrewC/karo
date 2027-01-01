@@ -384,6 +384,7 @@
     "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
     "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/looks.jsonl",
@@ -584,6 +585,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3509"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3625"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
@@ -1798,6 +1803,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
       "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
+      "rule": "TASK_USAGE_LOGGED.spend_by_rule"
     },
     {
       "file": "docs/process/audits/usage-log-sweep.md",

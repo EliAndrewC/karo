@@ -181,4 +181,5 @@
 - **Taken**: validation's lint of what changed is that project's lint over all of its packages, since its command takes no commit to start from.
 - **Rejected**: every red read from the answer, Rust's too: its Phase lines tell a file no test reaches from a failed run, and the answer does not.
 - **Measurements**: `measurements/2026-12-31/s3265-validation-answers/validation.py`.
+- **Taken**: of the notes judged again (S3625): Answers RN-096 with `develop_asked_first`.
 - **Reopens**: a change put out for a red of another language that `main` has too.

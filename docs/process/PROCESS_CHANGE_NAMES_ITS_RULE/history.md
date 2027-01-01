@@ -160,6 +160,7 @@
 - **Rejected**: asked of a first attempt too: its fix is asked for its other sites by `fix.md`, and the six stand at 4.9% of the tokens against 5%.
 - **Rejected**: asked of a hand fix: question 5 of its checklist asks for every site already.
 - **Measurements**: `measurements/2026-12-31/s2188-tried-again/results.md`.
+- **Taken**: of the notes judged again (S3625): Answers RN-229 with `block_asked`. Answers RN-229 with `every_case_counted`.
 - **Reopens**: further attempts that listed every case tried again as often as before, or counts written with no search run.
 
 ## A closing half is asked of the code its build half committed (2027-01-01, S3557, `cited_rules_asked`)

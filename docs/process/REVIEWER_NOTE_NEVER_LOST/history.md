@@ -162,3 +162,13 @@
 - **Rejected**: the agent run again on the new marks: a builder writes them and does not judge them.
 - **Measurements**: `measurements/2027-01-01/s3623-five-notes/results.md`.
 - **Reopens**: `note-mark-check` ruling one of the five `PARTIAL` or `MISSED` on the same words.
+
+## Of what eight notes still asked of landings, builders, tests and faults, one part was missing (2027-01-01, S3625, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3429, S3621 and S3622, not enough because left by plan: S3429 judged the marks and left these eight to this task. **The cause**: as S3621 found, a mark names
+  the rule for a note's main ask, and the agent sees nothing else.
+- **Taken**: 19 parts held against the cards and lists: 17 answered by a rule the mark did not name, 1 adopted (RN-195, question 5 of `docs/process/rust-code.md`), 1 declined (RN-250). Each mark names the rules now.
+- **Taken**: RN-239 is marked `unmeasured` and not `full`: the GM's own complaint that work they named waits is still open in `make complaints`.
+- **Rejected**: asking the GM: what is declined is the session's text, and the one rest that restates their words is adopted.
+- **Measurements**: `measurements/2027-01-01/s3625-eight-notes/results.md`.
+- **Reopens**: `note-mark-check` ruling more than 2 of the eight `PARTIAL` or `MISSED` on the marks as they stand now (a GUESS).

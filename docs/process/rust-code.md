@@ -28,8 +28,11 @@ No tool asks these; whoever writes the code or reviews it does. Each names the d
 4. **Is a long function long for one thing it does, or for several?** The cap is no call for small functions: cutting a design too small
    harms it more than length does. <!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap -->
    <!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->
-5. **Does a unit test start a program, or need gigabytes of memory?** An integration test that heavy is a one-off, run by hand, and never in the
-   checks. <!-- PROCESS: TESTS_DECIDE_ON_VALUES.heavy_test_one_off -->
+5. **Does each new or changed test decide on values alone?** One that only a real program can answer stands in its module's `e2e`, with a comment
+   saying why nothing could stand in for it. One that needs gigabytes of memory is a one-off, run by hand, and never in the checks. How long
+   each took, the run itself says.
+   <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->
+   <!-- PROCESS: TESTS_DECIDE_ON_VALUES.heavy_test_one_off -->
    <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
    <!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->
    <!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->

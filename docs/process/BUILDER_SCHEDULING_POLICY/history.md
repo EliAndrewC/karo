@@ -22,6 +22,9 @@
 - **Taken**: `first_at_every_wait` passes over a held name: by number, measurements held to a date would fill its 8 places.
 - **Rejected**: the order made at each read: the first 8 names are read below the crate that knows a number, at every compile that waits. Follow-ups kept right
   behind their task: most of the list's head on 2026-12-30 was follow-ups that save little.
+- **Taken**: of the notes judged again (S3625): Answers RN-058 with `stopped_bugfix_blocking`. Answers RN-058 with `rank_order`.
+- **Rejected**: a report of when each piece of work the GM named was filed, worked, landed and live (RN-239, S3625): the GM asked that it not wait, and `make passed-over` lists what started
+  before a weightier task. Their complaint that it does wait is open, as the third of `make complaints`, and is closed only by a number.
 - **Reopens**: a name of the GM's found behind another's, or a task he named in words that carries neither quote, mark nor `PRIORITY=first` found low on the list.
 
 ## Labels carry weights the GM sets by a command, and the status line's rule is one of them (2026-12-30, S3177, `label_weighted`, `status_line_bug_next`)

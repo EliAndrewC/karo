@@ -206,6 +206,8 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
@@ -358,6 +360,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S3518"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S3625"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -1224,6 +1230,14 @@
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/CLAUDE.md",
       "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
+      "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",

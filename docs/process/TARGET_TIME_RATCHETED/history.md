@@ -103,4 +103,7 @@
 - **Rejected**: `crates-tests-slower` and `hook-suites-slower` taken out too: `make step-times` raised no flag for the one crate that the first had named, and has all suites as one step.
 - **Rejected**: a closed speed task judged by the daily run where its figure went there: this look files one left unanswered, by a program.
 - **Measurements**: `measurements/2027-01-01/537-t06-one-judge/results.md`.
+- **Taken**: of the notes judged again (S3625): Answers RN-074 with `finished_tasks_looked_at`. Answers RN-159 with `finished_tasks_looked_at`.
+  Answers RN-195 with `finished_tasks_looked_at`. Answers RN-250 with `finished_tasks_looked_at`.
+- **Rejected**: compiler runs for each request held to one (RN-250, S3625): a change in five crates rightly makes several. The runs that were needless have limits of their own here.
 - **Reopens**: a figure with two judges or none, or a fault found by hand that the walk would have named and no step-times flag did.

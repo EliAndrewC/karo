@@ -362,6 +362,7 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/results.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
@@ -539,6 +540,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3573"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3625"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1776,6 +1781,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

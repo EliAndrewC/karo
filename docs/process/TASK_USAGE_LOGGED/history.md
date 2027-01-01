@@ -101,4 +101,5 @@
 - **Taken**: what a build compiled again is counted once where two lines have one beginning, as a stopped coverage group has.
 - **Rejected**: `cover-build` added to `Line::makes` or to the steps that `lines::read` gives: `make pace` reads both, and holds builds alone to its limits.
 - **Measurements**: `measurements/2027-01-01/s3415-cover-again/results.md`.
+- **Taken**: of the notes judged again (S3625): Answers RN-159 with `spend_by_rule`. Answers RN-159 with `week_and_hours_logged`.
 - **Reopens**: coverage compiles served by the shared cache, or a look's miss on any of the three figures of the S3415 trigger.

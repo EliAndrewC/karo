@@ -80,3 +80,14 @@
 - **Rejected**: the scan of `/proc` under `lane_dispatch`'s tests mended here: its switch stands in `karo_queue`, on which 20 crates are built (S3619).
 - **Measurements**: `measurements/2027-01-01/s3590-listed-slow-tests/results.md`; no fault was planted.
 - **Reopens**: over 3 tests of `plan` at 100 ms by `make test-times`, or a fault that one of the 41 would have caught in its old form.
+
+## Whoever writes a test is asked why it needs the real program (2027-01-01, S3625, `real_git_tests_kept_few`)
+
+- **Weighed**: a further attempt after 491 D4, S2301 and S1638, not enough because a question was missing: they count the tests on the real git and name a slow new one, and RN-195 also has the GM ask for "a checklist and some like sanity checks that get
+  applied by the builders". **The cause**: question 5 of `docs/process/rust-code.md` asked only whether a unit test starts a program, and question 9 of `checks.md` is put to tasks on a check alone.
+- **Taken**: question 5 asks it of each new or changed test, with the comment that the rule already wants. The checks stay as they are: the time by `slow_new_test_named`, the count by this rule's cap.
+  Answers RN-195 with `real_git_tests_kept_few`.
+- **Rejected**: a step of every builder's for it: the run already speaks where a test is slow or past the cap, and most tasks write no such test.
+- **Rejected**: a count of the exceptions taken, watched apart: the lists of them stand in the code with a reason each, and the daily review and the four-hourly look read the tests' time.
+- **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md`.
+- **Reopens**: a new test on a real program, its comment missing or naming no reason, where values would have done.

@@ -10,6 +10,7 @@
 - **Rejected**: the trigger kept for its third look: no pair can be added, so it can say nothing of the mended page.
 - **Rejected**: a check that refuses such a trigger: that a sample is full stands in the code that draws it. Of the 869 triggers standing on
   2026-12-30, searched for figures over pairs, a first so many or a fixed time, no other had its miss mended by a later change.
+- **Taken**: of the notes judged again (S3625): Answers RN-239 with `process_change_looked_at`.
 - **Reopens**: a miss filed by a look on cases that an earlier look had read and a landed change had mended.
 
 ## Every reader of the load takes it only over the hours in which steps ran (2026-12-30, S3210, `time_judged_with_load`)

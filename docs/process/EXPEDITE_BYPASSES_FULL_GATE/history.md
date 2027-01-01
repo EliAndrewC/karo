@@ -95,6 +95,7 @@
   runs whether validation is on or not. His question of this day may bear on it, so the session tells him it is there.
 - **Rejected**: an ident of its own beside this one: two decisions would then say how an urgent fix goes, and the old one would hold a single
   line for `main`. Promotion held until the skipped check has run: a failed build of the tools would hold back its own mend.
+- **Taken**: of the notes judged again (S3625): Answers RN-058 with `mends_what_stops_it`.
 - **Reopens**: a fix put on `develop` so that was no mend of what stopped promotion; or a skipped check still owed a day after its fix went in.
 
 ## The hand-in lands nothing on `main` itself (2026-12-28, S2275)
