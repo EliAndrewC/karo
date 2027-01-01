@@ -675,10 +675,12 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/early.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/launch.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/open.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/pace.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/account.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/agentless.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_words.rs",
@@ -907,6 +909,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3320"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3351"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2422,6 +2428,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3351"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S3364"
     },
     {
@@ -2783,6 +2793,22 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3310-out-of-work/results.md",
       "name": "S3310"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3351-first-task/firsts.py",
+      "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3351-first-task/results.md",
+      "name": "specs/open/features/532-factory-own-project/sample-run.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3351-first-task/results.md",
+      "name": "S3351"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3351-first-task/results.md",
+      "name": "532 T37"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3364-need-unsaid/asked.py",
@@ -4179,6 +4205,14 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/open.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -4197,6 +4231,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/account.rs",
       "rule": "POOL_TREES_KEPT_BUSY.named_started_together"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/agentless.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs",

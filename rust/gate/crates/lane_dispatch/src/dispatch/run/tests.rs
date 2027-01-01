@@ -614,6 +614,7 @@ mod empty;
 mod finished;
 mod launch;
 mod misses;
+mod new_project;
 mod open;
 mod owed;
 mod pace;

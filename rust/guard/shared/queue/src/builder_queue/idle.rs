@@ -228,7 +228,8 @@ fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranke
 // builder short of its count with no tree free, and the walk quiet. Where the Rust trees of `trees` are fewer than `builders` plus
 // one for each tree outside the count - a repair's or fix-up's ([`repairs::runner_held_in`] over `read`), or one held idle with no
 // builder in it (`handout::idle`) - a new tree is room: the take makes it, its cap passing over those trees as well
-// (`builder_tree.rs`'s `over_cap`). A pool that never made a Rust tree has no room: no builder of its clone is the pool's.
+// (`builder_tree.rs`'s `over_cap`). A clone with no pool has no room ([`poolless`]);
+// a pool with no tree in it yet, as a project just added has, has room for its first.
 #[must_use]
 pub fn fix_room(
     read: &karo_lane::lane_wake::Reading,
@@ -236,7 +237,10 @@ pub fn fix_room(
     builders: usize,
 ) -> bool {
     let rust: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
-    if !rust.is_empty() && rust.len() < builders {
+    if poolless(read.common(), trees) {
+        return false;
+    }
+    if rust.len() < builders {
         return true;
     }
     // the repairs, the Stop's slowest read, asked only where the trees held could make room
@@ -247,6 +251,16 @@ pub fn fix_room(
     let theirs = repairs::runner_held_in(read, &rust);
     let outside = theirs.len() + held_idle(read, &rust, &theirs);
     outside > 0 && rust.len() < builders + outside
+}
+
+// Whether the clone under `common`, whose builders' trees are `trees`, has no pool: it never made a Rust tree, and its registry names no
+// coordinator's tree. A project just added names one and has no builder's tree yet, so its first task takes a new one (S3351).
+#[must_use]
+pub fn poolless(common: &Path, trees: &[karo_text::builder_pool::Tree]) -> bool {
+    trees.iter().all(karo_text::builder_pool::Tree::light)
+        && !karo_text::builder_pool::read_all(common)
+            .iter()
+            .any(karo_text::builder_pool::Tree::coordinator)
 }
 
 // The builders' trees of `trees` held where they reach `builders`, none under it: the lane's runners' own are left out

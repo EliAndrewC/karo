@@ -160,6 +160,28 @@ fn wired_in(file: &str) {
     assert!(said.stderr.contains("`make other`"), "{}", said.stderr);
 }
 
+// Catches an entry asked of a project for each agent of the tools it links, in the tree and over a past delta, and a link that stays inside
+// the tree passed over with them.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.agent_file.
+#[test]
+fn an_agent_file_linked_from_another_project_is_asked_no_entry() {
+    let dir = base("agent-linked");
+    let link = |to: &str, name: &str| {
+        let at = dir.join(".claude/agents").join(name);
+        std::os::unix::fs::symlink(to, at).unwrap();
+    };
+    link("/tools/source/.claude/agents/builder.md", "builder.md");
+    let said = judged(&dir);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    link("a.md", "near.md");
+    let named = |text: &str| (text.contains("near.md"), text.contains("builder.md"));
+    assert_eq!(named(&judged(&dir).stderr), (true, false));
+    commit(&dir);
+    let past = super::range(&dir, "HEAD^", "HEAD", false);
+    let past = format!("{}{}", past.stdout, past.stderr);
+    assert_eq!(named(&past), (true, false), "{past}");
+}
+
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.agent_file.
 #[test]
 fn an_agent_file_added_is_refused() {
