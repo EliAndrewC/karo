@@ -338,14 +338,6 @@
       "name": "S3406"
     },
     {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "533 T04"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "533 T08"
-    },
-    {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/calls.py",
       "name": "S2953"
     },

@@ -83,14 +83,6 @@
       "name": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs"
     },
     {
-      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/ident.json",
-      "name": "533 T02"
-    },
-    {
-      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/ident.json",
-      "name": "533 T04"
-    },
-    {
       "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/looks.jsonl",
       "name": "533 T02"
     },

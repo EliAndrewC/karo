@@ -213,14 +213,6 @@
       "name": "tests/hooks/test-builder-memory-hooks.sh"
     },
     {
-      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
-      "name": "533 T01"
-    },
-    {
-      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
-      "name": "533 T04"
-    },
-    {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
       "name": "S1059"
     },
