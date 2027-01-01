@@ -11,6 +11,7 @@ use karo_gate_land_filing::file_staged::{file_beside, file_from};
 use karo_gate_task_add::task_add::wrote::{Moved, Wrote};
 use karo_records::features::archive::{plan_parts, MD_BOUND};
 
+use super::again::door;
 use super::{World, DEVELOP, SPEC, STAGING};
 
 // The file of the open task `id`, titled `title`.
@@ -75,9 +76,8 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
         stderr: String::new(),
         code: 0,
     };
-    // its own door a stand-in: the filing below is the next `make file-staged COMMITTED=1`'s, run for real
-    let gate = w.root.parent().unwrap().join("gate.sh");
-    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    // filed by its own door, then the next `make file-staged COMMITTED=1`
+    let gate = door(&w);
     let said = crate::filing::at_once::filed(c, (kept, wrote), true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(git(c, &["diff", "--cached", "--name-only"]), "");

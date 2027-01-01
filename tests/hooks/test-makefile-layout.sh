@@ -579,7 +579,10 @@ mkdir -p "$Q/scripts/hooks/lib" "$Q/tests/hooks" "$Q/.settings/project"; cp "$SR
 printf '[lists]\npush-gates = []\ngated-route-gates = []\n' > "$Q/.settings/project/names.toml"
 printf '#!/usr/bin/env bash\necho "guard $1" >> "%s/steps"\n[ "$(git cat-file -t "$3")" = tree ] || exit 9\nexit "$(cat "%s/suites" 2>/dev/null || echo 0)"\n' "$T" "$T" > "$Q/scripts/hooks/karo-guard.sh"
 chmod +x "$Q/scripts/hooks/karo-guard.sh"; : > "$T/exits"; steps ''
-suited() { local a=${ASKED/,check merge-rules/}; [ "${a/,check pipe-race/}" = "$QUICK,$BUILT$1" ]; }   # the scans of a change under scripts/ run too
+suited() { # the scans of a change under scripts/ run too, each left out of the comparison
+  local a=$ASKED k; for k in merge-rules pipe-race tool-signals rust-tooling; do a=${a/,check $k/}; done
+  [ "$a" = "$QUICK,$BUILT$1" ]
+}
 ok "asked once the crates are green, and the green kept" '[ "$RC" = 0 ] && suited ",guard suites" && [ -s "$GREEN" ]'
 echo 1 > "$T/suites"; rm -f "$GREEN"; steps ''
 ok "a red suite: red, and no green" '[ "$RC" != 0 ] && suited ",guard suites" && [ ! -e "$GREEN" ]'

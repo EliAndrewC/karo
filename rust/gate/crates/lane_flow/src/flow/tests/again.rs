@@ -3,10 +3,14 @@
 // again, puts a note in the task as the one after it begins, on `staging` too, with nothing left uncommitted in the coordinator's tree. The filing program is a stand-in for `make task-add`'s
 // own writing; what commits its file and puts it on `staging` is the lane's.
 
-use std::path::Path;
+use std::os::unix::process::ExitStatusExt as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
 
 use karo_gate_core::ci::fixtures::{git, put};
 use karo_gate_core::Reply;
+use karo_gate_land_filing::file_staged::file_committed;
 use karo_gate_task_add::task_add::wrote::{Moved, Wrote};
 
 use super::{World, DEVELOP, STAGING, WORK};
@@ -14,6 +18,28 @@ use super::{World, DEVELOP, STAGING, WORK};
 pub(super) const TASK: &str = "specs/open/standalone-tasks/S5.md";
 
 const SAID: &str = "rust-checks: AGAIN {\"crate\":\"notes\",\"passed\":[\"t::held\"],\"failed\":[],\"first\":\"\",\"second\":\"\",\"load\":\"1 1 1\",\"left\":[]}\n";
+
+// The filing's door, `make file-staged COMMITTED=1`, as the steps that commit in the coordinator's tree start it: the filing itself, run in
+// this process, since the step asks `staging` afterwards for what it committed and a stand-in that files nothing is refused (S3494).
+pub(super) fn door(w: &World) -> PathBuf {
+    let gate = w.root.parent().unwrap().join("gate.sh");
+    let at = gate.clone();
+    let before = karo_os::spawn::answering(None);
+    let answers = move |cmd: &Command, input: &str| {
+        if cmd.get_program() != at.as_os_str() {
+            return before.as_ref().and_then(|b| b(cmd, input));
+        }
+        assert!(cmd.get_args().eq(["land", "--file-staged"]));
+        let said = file_committed(cmd.get_current_dir().unwrap(), None);
+        Some(Output {
+            status: ExitStatus::from_raw(said.code << 8),
+            stdout: said.stdout.into(),
+            stderr: said.stderr.into(),
+        })
+    };
+    karo_os::spawn::answering(Some(Rc::new(answers)));
+    gate
+}
 
 // What `make task-add` does with `words` in the coordinator's tree `c`: S5's file written from its section, or a note put in it, committed
 // and put on `staging` as the lane does it.
@@ -49,10 +75,7 @@ pub(super) fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
         stderr: String::new(),
         code: 0,
     };
-    let kept = crate::filing::at_once::filed(c, (reply, wrote), true, gate);
-    let filed = karo_gate_land_filing::file_staged::file_committed(c, None);
-    assert_eq!(filed.code, 0, "{}\n{}", filed.stdout, filed.stderr);
-    kept
+    crate::filing::at_once::filed(c, (reply, wrote), true, gate)
 }
 
 // Another change on `staging`, `name`, for a batch more: its commit.
@@ -70,8 +93,7 @@ pub(super) fn another(w: &World, name: &str) -> String {
 #[test]
 fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
     let w = World::handed("flow-again");
-    let gate = w.root.parent().unwrap().join("gate.sh");
-    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let gate = door(&w);
     karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
         karo_os::testkit::says(said.code, &said.stdout)
@@ -112,8 +134,7 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
 #[test]
 fn a_test_mended_on_staging_since_its_run_is_not_filed_again() {
     let w = World::handed("flow-again-mended");
-    let gate = w.root.parent().unwrap().join("gate.sh");
-    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let gate = door(&w);
     karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
         karo_os::testkit::says(said.code, &said.stdout)
@@ -157,8 +178,7 @@ fn a_test_mended_on_staging_since_its_run_is_not_filed_again() {
 fn a_note_is_filed_past_an_index_left_at_an_earlier_note() {
     let w = World::new("flow-index-left");
     let c = &w.coordinator;
-    let gate = w.root.parent().unwrap().join("gate.sh");
-    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let gate = door(&w);
     let section = w.root.parent().unwrap().join("section.md");
     std::fs::write(&section, "---\ntype: Lane\n---\n\nWhy.\n").unwrap();
     let note = |n: &str| {

@@ -7,15 +7,14 @@ use karo_gate_lane_watch::turns;
 use karo_lane_facts::busy_day;
 use serde_json::json;
 
-use super::again::{file, TASK};
+use super::again::{door, file, TASK};
 use super::{handed, World, STAGING};
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
 #[test]
 fn a_busy_day_s_task_goes_from_the_count_of_turns_to_staging() {
     let w = World::new("flow-busy-day");
-    let gate = w.root.parent().unwrap().join("gate.sh");
-    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let gate = door(&w);
     karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
         karo_os::testkit::says(said.code, &said.stdout)
