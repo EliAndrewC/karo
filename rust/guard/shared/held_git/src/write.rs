@@ -54,6 +54,12 @@ fn words_in(at: &Path) -> String {
 // PROCESS: NONE.
 static MADE: AtomicUsize = AtomicUsize::new(0);
 
+// The id of the `n`th of them. Tagged, since a bare 0 hashes as an empty list does, which is the empty tree's id: an index emptied and
+// written as a tree was then read back as the first commit made, every file of it (S3576).
+pub(super) fn made_id(n: usize) -> String {
+    id_of(&("made", n))
+}
+
 impl Repo {
     // The repositories with no commit below the top that no rule leaves out.
     pub(super) fn bare_below(&self) -> Vec<String> {
@@ -243,7 +249,7 @@ impl Repo {
     // A commit of `tree` on `parents`, no ref moved: its id. Its time is [`crate::dated`]'s, or now.
     pub fn made(&mut self, parents: Vec<String>, tree: Tree, message: String) -> String {
         // no two are alike in any repository: a fetch tells the commits of two apart by their ids
-        let id = id_of(&MADE.fetch_add(1, Ordering::Relaxed));
+        let id = made_id(MADE.fetch_add(1, Ordering::Relaxed));
         let when = super::now();
         self.commits.push(Arc::new(Commit {
             id: id.clone(),

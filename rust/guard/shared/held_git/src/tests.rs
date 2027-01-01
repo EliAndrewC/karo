@@ -857,3 +857,11 @@ fn a_change_in_one_tree_is_every_other_tree_s_but_for_its_own_refs() {
     assert_eq!(tip(a, "refs/worktree/own"), tip(a, "HEAD"));
     assert_eq!(tip(b, "refs/worktree/own"), "");
 }
+
+// Would catch an emptied index read back as a commit's whole tree, which the first commit a test program made was (S3576).
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn no_made_commit_has_the_empty_tree_s_id() {
+    let empty = super::read::tree_id(&super::state::Tree::new());
+    assert_ne!(super::write::made_id(0), empty);
+}

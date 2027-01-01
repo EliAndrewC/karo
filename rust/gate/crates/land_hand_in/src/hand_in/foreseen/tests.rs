@@ -219,7 +219,7 @@ fn a_tasks_file_its_rule_cannot_settle_is_told_and_a_deleted_file_refuses() {
     git(&tree, &["checkout", "--", TASKS_MD]);
     std::fs::remove_file(tree.join(CODE)).unwrap();
     let said = ask(&tree, "refuse");
-    assert_eq!(said.code, CONFLICT);
+    assert_eq!(said.code, CONFLICT, "{}", said.stderr);
     has(&said.stderr, &format!("  {CODE} ("));
 }
 
