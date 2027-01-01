@@ -65,16 +65,39 @@ fn program(words: &[String]) -> &str {
     first.rsplit('/').next().unwrap_or_default()
 }
 
+// Whether the process at `at` carries the session `sid`.
+fn of_session(at: &Path, sid: &str) -> bool {
+    let mark = format!("{SESSION}={sid}");
+    let env = std::fs::read(at.join("environ")).unwrap_or_default();
+    env.split(|b| *b == 0).any(|v| v == mark.as_bytes())
+}
+
+// What the session's own shells now run under `proc`, each its command line and the text of each script it names. A job that is to wake the
+// session is no quiet job, so the lane keeps nothing of it, and a Stop was refused over #945 while the script that closes it ran
+// (2027-01-01T02:25Z). The process is read and not the Stop's list, whose command may name the script by a variable.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
+pub(super) fn shells(proc: &Path, sid: &str) -> Vec<String> {
+    let of_shell = |w: &[String]| ["bash", "sh"].contains(&program(w));
+    let mine =
+        commands(proc).filter(|(at, w)| !sid.is_empty() && of_shell(w) && of_session(at, sid));
+    mine.flat_map(|(_, words)| {
+        let named = words
+            .iter()
+            .filter(|w| w.starts_with('/') && w.ends_with(".sh"));
+        let mut texts: Vec<String> = named
+            .filter_map(|w| std::fs::read_to_string(w).ok())
+            .collect();
+        texts.push(words.join(" "));
+        texts
+    })
+    .collect()
+}
+
 // A headless `claude` that the session `sid` started; none for a payload with no session.
 fn hand_session(proc: &Path, sid: &str) -> Option<String> {
-    let mark = format!("{SESSION}={sid}");
-    let theirs = |at: &Path| {
-        let env = std::fs::read(at.join("environ")).unwrap_or_default();
-        env.split(|b| *b == 0).any(|v| v == mark.as_bytes())
-    };
     commands(proc)
         .filter(|(_, w)| !sid.is_empty() && program(w) == "claude" && w.iter().any(|x| x == "-p"))
-        .find(|(at, _)| theirs(at))
+        .find(|(at, _)| of_session(at, sid))
         .and_then(|(at, _)| Some(at.file_name()?.to_string_lossy().into_owned()))
 }
 
@@ -101,12 +124,15 @@ pub(super) fn scripted(command: &str, targets: &[&str]) -> bool {
         .split(|c: char| c.is_whitespace() || ";&|()'\"".contains(c))
         .filter(|w| w.starts_with('/') && w.ends_with(".sh"))
         .filter_map(|w| std::fs::read_to_string(w).ok())
-        .any(|text| {
-            text.lines().any(|l| {
-                let run = make::targets(l);
-                targets.iter().any(|t| run.contains(*t))
-            })
-        })
+        .any(|text| runs(&text, targets))
+}
+
+// Whether a line of the script `text` makes one of `targets`.
+pub(super) fn runs(text: &str, targets: &[&str]) -> bool {
+    text.lines().any(|l| {
+        let run = make::targets(l);
+        targets.iter().any(|t| run.contains(*t))
+    })
 }
 
 #[cfg(test)]

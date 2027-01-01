@@ -144,3 +144,20 @@
   test of it could name a real tree again.
 - **Measurements**: `measurements/2027-01-01/s3565-review-returned/results.md`.
 - **Reopens**: a refusal over a review that was not dispatched, or findings told to the GM unfiltered because they wrote after the review came back.
+
+## The session is told at the GM's prompt what its answer must hold, and a sentence that points back is read with what it points to (2027-01-01, S3596, `complaint_proved`, `question_filtered`, `lapse_mended`, `one_off_owed`)
+
+- **Weighed**: a further attempt after S3340 and S3339, not enough because a case was left: S3340 tells how a message is written once it is refused or after a summary,
+  and S3339 stopped the second hold of an item, not the first. **The cause**: of the 10 firings since the last mends, 7 were right, and the session had been told hours
+  before; two were a reader given one message alone, and one a check that did not see the session's own script at work.
+- **Taken**: one line after each prompt of the GM's own, of what the refused messages lacked: the reason of a question, asked again too; the fix beside each fault; what
+  catches a slip the next time; a setting's page before a view on it.
+- **Taken**: a held sentence that points back is ruled on again with the twelve messages before it. A read that fails leaves it held.
+- **Taken**: an owed item that a background shell of the session's own closes is in hand, as one that an agent or a quiet job has: the Stop was refused over #945 while
+  the script that closes it ran, since a job that is to wake the session is no quiet job and nothing looked for it. The check on unfiled work sees a filing script so too.
+- **Rejected**: an item told at the next call once its condition comes true: #945 had been named at three prompts before the Stop (the plan's reviewer).
+- **Rejected**: the five lines at each prompt: four times the words, and they stay in the conversation for every later call.
+- **Rejected**: every held question read with the earlier messages: in the trial one that was rightly held passed 4 times in 4.
+- **Rejected**: a check put off to a later wake, or its words changed so that it is not counted: the GM wants them rarely needed, not hidden.
+- **Measurements**: `measurements/2027-01-01/s3596-firings/results.md`.
+- **Reopens**: over 0.4 firings an hour over a day, or a sentence passed by the earlier messages that they do not answer.

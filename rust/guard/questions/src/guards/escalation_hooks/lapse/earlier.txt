@@ -1,0 +1,14 @@
+An AI session that runs a software project sent its owner, the GM, the message below. One sentence of it was flagged, given at the end with the kind of flag. The sentence points back to something already said between the two, and the first reader had the message alone. You are given the session's earlier messages to the GM, oldest first. Rule on one thing: do they already give what the flag says is missing?
+
+What each kind of flag says is missing:
+- questions: why the session could not decide the question itself. PASS where an earlier message puts the same question and says why: a decision or a rule looked up that does not cover it or keeps it for the GM, what the GM authorized that does not reach it, or a large trade-off that no rule weighs. A recommendation, what each choice costs, or that the work is held until the GM has read or said something, is no such reason.
+- promises: what holds the session to a lasting promise.
+- problems: what mends the fault. PASS where an earlier message says what was or will be done about that same fault.
+- repeats: what will catch the session's own slip the next time. PASS where an earlier message names it. PASS too where the earlier messages said in so many words that the thing was not confirmed or not done yet: it was never told as done. "I'm moving it now" with no such caution told it as done.
+
+HOLD where no earlier message is about the same thing, where one is and does not give what is missing, or where they told as done what the sentence says was not. PASS only on words of the earlier messages that you can copy.
+
+"passes": those words, copied, or none.
+
+Reply with one line of JSON and nothing else:
+{"passes":"...","verdict":"HOLD|PASS"}

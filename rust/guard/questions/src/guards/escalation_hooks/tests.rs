@@ -964,3 +964,21 @@ fn a_message_with_two_faults_is_refused_once_for_both() {
     assert_eq!(start(json!({"source": "startup"})), [mode]);
     assert!(start(json!({"source": "compact", "agent_id": "a1"})).is_empty());
 }
+
+// Catches the GM's prompt with nothing said of what their answer must hold, and the words spent on a turn that nobody typed.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+#[test]
+fn the_gms_prompt_says_what_an_answer_must_hold() {
+    let d = world("asked");
+    let told = |prompt: &str| {
+        let e = Event {
+            name: "UserPromptSubmit".to_owned(),
+            input: json!({"session_id": "t", "prompt": prompt}),
+        };
+        let got = judge(&e, &Session::from_input(&e.input), &d);
+        got.iter()
+            .any(|a| matches!(a, Answer::Print(t) if t.contains(how::ASKED)))
+    };
+    assert!(told("why was it empty?"));
+    assert!(!told("<task-notification>\n<summary>x</summary>"));
+}

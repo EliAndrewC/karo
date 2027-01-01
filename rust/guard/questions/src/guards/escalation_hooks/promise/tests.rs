@@ -484,7 +484,11 @@ fn a_prompt_names_the_due_items() {
             name: "UserPromptSubmit".to_owned(),
             input: json!({"session_id": "t", "prompt": "go", "agent_id": agent}),
         };
-        judge(&e, &Session::from_input(&e.input), &d)
+        crate::guards::escalation_hooks::how::but_asked(judge(
+            &e,
+            &Session::from_input(&e.input),
+            &d,
+        ))
     };
     assert!(prompt("").is_empty());
     run(&d, &["owe", "file the deadlock", "T125 lands"]);

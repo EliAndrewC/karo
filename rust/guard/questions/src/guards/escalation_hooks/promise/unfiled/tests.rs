@@ -198,6 +198,16 @@ fn a_running_filing_passes() {
     std::os::unix::fs::symlink(&*d, proc.join("7/cwd")).unwrap();
     karo_text::env::set(karo_os::session::PROC_ENV, proc.display().to_string());
     assert_eq!(idle(&d), "");
+    // and a shell of the session's that runs a script with one, still at a step before it, though the harness's list names it by a variable
+    let script = d.join("../late.sh");
+    std::fs::write(&script, "sleep 9\nmake -s file-staged MSG=x\n").unwrap();
+    let argv = format!("bash\0{}", script.display());
+    std::fs::write(proc.join("7/cmdline"), argv).unwrap();
+    std::fs::write(proc.join("7/environ"), "CLAUDE_CODE_SESSION_ID=u").unwrap();
+    let named = json!([{"id": "b1", "type": "shell", "command": "bash $J/late.sh"}]);
+    assert!(!stop(&d, "Done.", &named).is_empty());
+    std::fs::write(proc.join("7/environ"), "CLAUDE_CODE_SESSION_ID=t").unwrap();
+    assert_eq!(stop(&d, "Done.", &named), "");
     // so is a quiet job at work, whatever it runs just now; its failure is the session's or a helper's to mend
     let quiet = ["karo-gate", "lane", karo_lane::quiet_job::FLAG, "j"].join("\0");
     std::fs::write(proc.join("7/cmdline"), quiet).unwrap();

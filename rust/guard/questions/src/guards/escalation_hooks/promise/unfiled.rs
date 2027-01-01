@@ -307,6 +307,9 @@ pub(crate) fn rule(
     let proc = carried::proc();
     if karo_lane::quiet_job::running(layout.common(), &proc)
         || carried::makes(&proc, &tree, &FILERS)
+        || carried::shells(&proc, field(input, "session_id"))
+            .iter()
+            .any(|text| carried::runs(text, &FILERS))
     {
         return None;
     }

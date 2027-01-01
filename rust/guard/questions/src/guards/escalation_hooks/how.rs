@@ -13,6 +13,13 @@ pub(super) const HOW: &str = "How a message to the GM is written:
 - Work put off is filed in the same turn (`make task-add`, `make owe` for a one-off), and a lasting promise names what holds it
 - \"Done\" is said only of what was measured or looked at, and names it";
 
+// What the GM's own prompt is followed by: the checks that still fired at messages once the list above was told (S3596), in the words of what those
+// messages lacked. The list is not said there, since each prompt's words stay in the conversation and are paid for at every call after.
+// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+pub(super) const ASKED: &str = "Before you send the GM your answer: a question says why you could not decide it, asked again too; each fault, cause or slip you name has its \
+fix or task beside it, and a slip what catches the next; what a setting should be is said after its page and `make settled SET=<setting>`.";
+
 // The refusals of one Stop as one, with the list at its end where any of them judges the message.
 // PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
 pub(super) fn refused_once(judged: bool, answers: Vec<Answer>) -> Vec<Answer> {
@@ -59,6 +66,13 @@ pub(super) fn at_start(event: &Event) -> Vec<Answer> {
         return vec![Answer::Print(HOW.to_owned())];
     }
     Vec::new()
+}
+
+// `answers` to a prompt without the line that ends the GM's own.
+#[cfg(test)]
+pub(crate) fn but_asked(mut answers: Vec<Answer>) -> Vec<Answer> {
+    answers.retain(|a| *a != Answer::Print(ASKED.to_owned()));
+    answers
 }
 
 #[cfg(test)]

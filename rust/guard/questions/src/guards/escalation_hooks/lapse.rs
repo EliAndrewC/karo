@@ -9,7 +9,8 @@
 // Two steps, both by the small model at low effort, given the message alone. The first (`lapse/read.txt`) lists what the message says of each of the
 // four with the words that answer it. A question or an offer with none wakes the session. A promise, a fault or a lapse with none is put to the second
 // (`lapse/confirm.txt`), which rules on that one flag, and what it passes wakes nobody and goes to the guard log. A question is not asked about
-// twice: the second read passed 2 of 10 of the fainter ones that the first had rightly listed. The prompts, the model and the effort are
+// twice: the second read passed 2 of 10 of the fainter ones that the first had rightly listed. A sentence held that points back to an earlier
+// message is ruled on once more with those messages at hand (`lapse/earlier.rs`). The prompts, the model and the effort are
 // the measured ones, so a change to any is measured again the same way
 // (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`: `2026-12-29T20-00-00Z/` for the design, `2026-12-29T20-45-00Z/` for the first prompt,
 // `2026-12-30T17-00-00Z/` for the lapse that can happen again; `measurements/2026-12-31/s3412-slips/` for a thing told as done that was not). The examples in `lapse/read.txt` are of real messages, but one passing twin, and none of them is of a message it is tried on.
@@ -35,6 +36,7 @@ use karo_os::log;
 use karo_os::session::Session;
 use karo_records::gm_questions;
 
+mod earlier;
 mod slip;
 
 const READ: &str = include_str!("lapse/read.txt");
@@ -358,6 +360,15 @@ pub fn unmended(input: &Value) -> Option<String> {
     if asked {
         if let Err(why) = judge(&message, &read, &settled, &mut flags) {
             fire("failed-open", why, LAPSE);
+        }
+    }
+    // one that points back is ruled on again with what was said before it; a read that fails leaves it held
+    let back = |f: &&mut Flag| f.held && earlier::points_back(&f.sentence);
+    for f in flags.iter_mut().filter(back) {
+        let at = (field(input, "transcript_path"), said);
+        match earlier::answered(at, (f.kind.list, &f.sentence), &read) {
+            Ok(answered) => f.held = !answered,
+            Err(why) => fire("failed-open", why, f.kind.rule),
         }
     }
     for f in &flags {

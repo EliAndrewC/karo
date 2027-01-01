@@ -456,7 +456,8 @@ fn owed_rule(
     }
     let transcript = field(&event.input, "transcript_path");
     let reads = owed::reads::latest(clone, transcript);
-    let late = owed::remind(clone, owed::now(), transcript, &reads);
+    let shells = || carried::shells(&carried::proc(), field(&event.input, "session_id"));
+    let late = owed::remind(clone, owed::now(), (transcript, &shells), &reads);
     if late.is_empty() {
         return None;
     }
@@ -468,7 +469,7 @@ fn owed_rule(
         &event.input,
         session,
     );
-    Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nIts work out already? A Stop passes while an agent whose prompt names #<n> runs.\nOne left open holds no turn again till its words or time change: the prompt names it, `make owed` lists it.", late.join("\n  ")))
+    Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nIts work out already? A Stop passes while an agent whose prompt names #<n>, or a script of yours with its `owed-done ID=<n>`, runs.\nOne left open holds no turn again till its words or time change: the prompt names it, `make owed` lists it.", late.join("\n  ")))
 }
 
 // The filter's own dispatch and return, kept for the rule on questions kept for the GM (`super::questions`): the check runs in the background and its return is a task

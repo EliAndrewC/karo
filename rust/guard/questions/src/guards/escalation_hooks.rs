@@ -872,6 +872,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         (!lines.is_empty())
             .then(|| Answer::Print(lines.join("\n")))
             .into_iter()
+            .chain(his.then(|| Answer::Print(how::ASKED.to_owned())))
             .chain(woken::said(prompt).map(Answer::Show))
             .collect()
     } else {

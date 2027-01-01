@@ -12,7 +12,9 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
   others one whose words may ask, offer, promise or own a slip. Not read for it: a question `escalation-check` read this turn, or one named by the id of a kept
   or an `urgent` question. A model reads. What
   the GM keeps for himself, told as his, is no question (what goes on his list of work, a pause of his, a plan for his comments, a talk to come). Each refusal that
-  judges a message, and each summary of the conversation, is followed by the five lines on how one is written. No escape: where they are wrong, do nothing and say
+  judges a message, and each summary of the conversation, is followed by the five lines on how one is written, and each prompt of the GM's own by one
+  on what the answer must hold. A sentence held that points back ("still open from my last message") is ruled on again with the earlier messages, which
+  may hold its reason or its fix. No escape: where they are wrong, do nothing and say
   nothing of it.
 - `offer_significant`: an offer to undo or change what is decided is read as a question is, and says why the session could not settle it; else tell the
   decision as made. A line on the usage cap that asks for a new number is no offer. No escape.
@@ -23,7 +25,8 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
 - `one_off_owed`: a turn that puts a one-off off (`I'll amend X once it lands`) is held until `make owe NOTE= WHEN=` has it on the owed
   list. It passes where a background job or agent, a hand session it started or a task filed that turn carries the work. Already done:
   `make stop-pass RULE=owed WHY=`, the reason under 100 characters (GUESS). An item past its date holds one Stop, an hour (GUESS) or more after it was written, and another only once its words or
-  time change; every prompt's lines name it, however many are due, until `make owed-done ID=`; no escape. A filing put off is held too: file it in that turn, since `make owe` refuses it
+  time change; every prompt's lines name it, however many are due, until `make owed-done ID=`; no escape. None is held while an agent, a
+  quiet job or a shell of the session's that names or closes it runs. A filing put off is held too: file it in that turn, since `make owe` refuses it
   (`COORDINATOR_KEPT_AWAKE.wait_for_conditions`).
 - `gm_news_kept`: a helper's `GM:` line (`COORDINATOR_KEPT_AWAKE.desk_answers_first`) is written on the owed list by the runner and wakes nobody;
   `GM NOW:`, for work that stands still, is written there and then wakes the session. News on a matter already there, by half (GUESS) of the

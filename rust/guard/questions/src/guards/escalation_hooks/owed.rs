@@ -138,10 +138,15 @@ fn running(transcript: &str) -> Vec<String> {
 
 // The due open items written, or last named, a hold interval or more before `now`, but those a Stop was already held over as they now
 // stand, which the prompt's lines go on naming, and those a running agent of the session at
-// `transcript` or a quiet job holds ([`AtWork`]): each is marked named at `now` and returned as its line. The transcript is read only once an
+// `transcript`, a quiet job or one of its own `shells` holds ([`AtWork`]): each is marked named at `now` and returned as its line. The transcript is read only once an
 // item would be named. Which conditions hold is `reads`' to say, so that a Stop waits for no git run and no log.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
-pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) -> Vec<String> {
+pub(crate) fn remind(
+    clone: &Path,
+    now: u64,
+    (transcript, shells): (&str, &dyn Fn() -> Vec<String>),
+    reads: &Reads,
+) -> Vec<String> {
     let items = list(clone);
     let hold = hold_minutes() * 60;
     let capped = capped(clone);
@@ -157,7 +162,8 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) ->
         {
             continue;
         }
-        let work = at_work.get_or_insert_with(|| AtWork::of(&dir(clone), running(transcript)));
+        let work = at_work
+            .get_or_insert_with(|| AtWork::of(&dir(clone), running(transcript)).beside(shells()));
         if work.takes(i + 1, field(row, "note")) {
             continue;
         }

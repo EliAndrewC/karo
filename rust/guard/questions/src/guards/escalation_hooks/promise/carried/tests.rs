@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{by, makes, scripted};
+use super::{by, makes, scripted, shells};
 use karo_hooks::protocol::Event;
 use karo_os::session::PROC_ENV;
 
@@ -87,4 +87,42 @@ fn a_filing_is_found_detached_or_in_a_script() {
     assert!(!scripted(&run(&quiet), &targets));
     assert!(!scripted(&run(&d.join("gone.sh")), &targets));
     assert!(!scripted("bash file.sh", &targets));
+}
+
+// Catches a Stop refused over an item whose own script runs in the background and closes it at its end (#945, 2027-01-01T02:25Z), and one let
+// by for another session's shell, a script that names another item, or a program that is no shell.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
+#[test]
+fn an_item_is_in_hand_while_a_shell_of_the_sessions_closes_it() {
+    use crate::guards::escalation_hooks::owed::{reads::Reads, remind};
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new("guard-carried-shell");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let row = json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": "538: start the trial", "when": "1970-01-01T00:00", "state": "open", "reminded": 0});
+    let late = |argv: &str, env: &str| {
+        std::fs::write(d.join(".git/karo-owed.jsonl"), format!("{row}\n")).unwrap();
+        let proc = d.join("proc");
+        let _ = std::fs::remove_dir_all(&proc);
+        process(&proc, 31, argv, env, &d);
+        let mine = || shells(&proc, "s1");
+        let now = 86_400 * 30;
+        remind(&d, now, ("", &mine), &Reads::default()).len()
+    };
+    let script = |name: &str, text: &str| {
+        let at = d.join(name);
+        std::fs::write(&at, text).unwrap();
+        format!("bash {}", at.display())
+    };
+    let go = script(
+        "go.sh",
+        "make -s pool-hold\nmake -s owed-done ID=1 | tail -1\n",
+    );
+    let other = script("other.sh", "make -s owed-done ID=12\n");
+    let mine = "A=1 CLAUDE_CODE_SESSION_ID=s1";
+    assert_eq!(late(&go, mine), 0);
+    assert_eq!(late("/bin/bash -c make owed-done ID=1", mine), 0);
+    assert_eq!(late(&other, mine), 1);
+    assert_eq!(late(&go, "CLAUDE_CODE_SESSION_ID=s10"), 1);
+    assert_eq!(late("less ID=1", mine), 1);
+    assert!(shells(&d.join("proc"), "").is_empty());
 }

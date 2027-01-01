@@ -539,3 +539,68 @@ fn a_view_in_a_turn_the_gm_did_not_start_is_held_and_nothing_else_is_read_there(
     assert!(words.starts_with("SETTING'S PAGE UNREAD"), "{words}");
     assert_eq!(calls.borrow().len(), 2);
 }
+
+// Catches a question held for want of a reason that the session's message before it gave, as on 2026-12-31T23:17Z; one let by that the earlier
+// messages do not answer, or whose read failed; and a read spent on a sentence that points back to nothing.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn a_sentence_that_points_back_is_ruled_on_with_the_earlier_messages() {
+    let ask = "Still open from my last message: at promotion or before?";
+    let listed = |s: &str| json!({"questions": [{"sentence": s, "why": "none"}]}).to_string();
+    let went = |sentence: &str, before: &[Value], third: String| {
+        let mut all = before.to_vec();
+        all.extend([typed("and?"), ended(sentence)]);
+        let d = world(&all);
+        let calls = model(vec![listed(sentence), third]);
+        let said = unmended(&stop(&d, sentence));
+        let asked = calls.borrow();
+        let back = asked
+            .iter()
+            .filter(|c| c[1].starts_with("THE EARLIER MESSAGES:"));
+        (
+            said.is_some(),
+            back.map(|c| c[1].clone()).collect::<Vec<_>>(),
+        )
+    };
+    let before = [
+        ended("first"),
+        typed("why?"),
+        ended("Rule R keeps it for you."),
+    ];
+    let (held, back) = went(ask, &before, second("PASS"));
+    assert!(!held);
+    let given = format!("THE EARLIER MESSAGES:\nfirst\n\n-----\n\nRule R keeps it for you.\n\nTHE MESSAGE:\n{ask}\n\nTHE FLAG: questions\nTHE SENTENCE:\n{ask}");
+    assert_eq!(back, [given]);
+    assert!(went(ask, &before, second("HOLD")).0);
+    assert!(went(ask, &before, "no JSON".to_owned()).0);
+    // nothing was said before it, or what was is longer than a read is given
+    assert_eq!(went(ask, &[], second("PASS")), (true, Vec::new()));
+    let long = [ended(&"a ".repeat(20_001)), ended(&"b ".repeat(20_001))];
+    assert_eq!(went(ask, &long, second("PASS")).1.len(), 1);
+    assert_eq!(
+        went("Shall I?", &before, second("PASS")),
+        (true, Vec::new())
+    );
+}
+
+// Catches words that point back unread as such, and an ordinary sentence taken for one.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn the_words_that_point_back() {
+    for s in [
+        "**S3462 overloaded the machine,** as we discussed.",
+        "the two small records I said were on their way in are stuck",
+        "My earlier question stands.",
+        "Still waiting on you: the cache",
+    ] {
+        assert!(super::earlier::points_back(s), "{s}");
+    }
+    for s in [
+        "Shall I?",
+        "The first review started late, and I should have told you then.",
+    ] {
+        assert!(!super::earlier::points_back(s), "{s}");
+    }
+}

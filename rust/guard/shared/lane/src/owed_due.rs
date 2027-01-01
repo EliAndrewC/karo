@@ -172,6 +172,13 @@ impl AtWork {
         Self { scripts, briefs }
     }
 
+    // The same with `scripts` that run beside the lane's quiet jobs: those of the session's own shells.
+    #[must_use]
+    pub fn beside(mut self, scripts: Vec<String>) -> Self {
+        self.scripts.extend(scripts);
+        self
+    }
+
     // Whether some of it takes on the item `id` whose words are `note`. A brief does by the number alone, since an item's words are shared
     // with unrelated prompts; a script by its number, or where it closes an owed item and names the task that `note` opens with
     // (`503 T54: ...`).

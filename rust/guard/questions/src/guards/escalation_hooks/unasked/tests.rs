@@ -155,7 +155,8 @@ impl Told {
     }
 
     fn prompt(&self, words: &str) -> Vec<Answer> {
-        self.event("UserPromptSubmit", json!({"prompt": words}))
+        let got = self.event("UserPromptSubmit", json!({"prompt": words}));
+        crate::guards::escalation_hooks::how::but_asked(got)
     }
 }
 

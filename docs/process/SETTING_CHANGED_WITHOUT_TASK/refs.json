@@ -42,6 +42,10 @@
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher -->"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.view_from_the_page -->"
+    },
+    {
       "file": "docs/process/question-lists/checks.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->"
     },
@@ -237,6 +241,7 @@
     ".settings/sheets/compiler-places.md",
     ".settings/sheets/general.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/instructions/main-session.md",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/CLAUDE.md",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
@@ -1050,6 +1055,10 @@
     {
       "file": ".settings/sheets/general.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.view_from_the_page"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",

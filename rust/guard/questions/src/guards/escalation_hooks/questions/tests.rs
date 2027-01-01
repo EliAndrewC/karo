@@ -253,7 +253,7 @@ fn the_hooks_hand_him_the_list_on_his_return_and_refuse_an_answer_without_it() {
         judge(&event, &Session::from_input(&event.input), &root)
     };
     let prompt = json!({"session_id": "t", "prompt": "I'm back. S77 looks fine."});
-    let got = hook("UserPromptSubmit", prompt);
+    let got = crate::guards::escalation_hooks::how::but_asked(hook("UserPromptSubmit", prompt));
     let words = [
         "THE GM IS BACK",
         "Q1 (normal; waits on it: S78): which wall is his?",

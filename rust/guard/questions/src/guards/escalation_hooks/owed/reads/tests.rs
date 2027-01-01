@@ -149,11 +149,11 @@ fn the_stop_goes_by_the_kept_reading_of_a_condition_and_reads_a_date_itself() {
         folded
     });
     std::fs::write(d.join(".git/karo-owed.jsonl"), text).unwrap();
-    let late = remind(&d, 1_000_000, "", &latest(&d, ""));
+    let late = remind(&d, 1_000_000, ("", &Vec::new), &latest(&d, ""));
     assert_eq!(late.len(), 1);
     assert!(late[0].starts_with("#2 dated"), "{late:?}");
     make(&d, "");
-    let late = remind(&d, 1_000_000, "", &latest(&d, ""));
+    let late = remind(&d, 1_000_000, ("", &Vec::new), &latest(&d, ""));
     assert_eq!(late.len(), 1);
     assert!(late[0].starts_with("#1 held"), "{late:?}");
 }

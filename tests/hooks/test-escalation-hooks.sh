@@ -115,7 +115,7 @@ echo "14. a DEFERRED ONE-OFF is held until it is on the owed list, and an open i
 # GUARD_EDIT_OK: feature 461 T143 - new cases for the promise check and the owed list
 # through the shim, as every case is: it names this tree's binary by the real home, which a direct call under hooks-test's moved HOME does not
 owe_cmd() { ( cd "$FIX" && "$HOOK" "$@" 2>&1 ); }
-prompt_call() { printf '{"session_id":"t1","prompt":"go"}' | ( cd "$FIX" && "$HOOK" prompt 2>/dev/null ); }
+prompt_call() { printf '{"session_id":"t1","prompt":"go"}' | ( cd "$FIX" && "$HOOK" prompt 2>/dev/null ) | grep -v '^Before you send the GM your answer:'; }   # but the line that ends each prompt of the GM's, which a Rust test holds
 turn_starts() { printf '{"type":"user","timestamp":"%s","message":{"content":"<task-notification>"}}\n' "$1" >> "$TR"; }
 said_mid() { jq -nc '{type:"assistant",message:{content:[{type:"text",text:$ARGS.positional[0]}]}}' --args -- "$1" >> "$TR"; }
 export KARO_OWED_NOW=1000000   # 1970-01-12T13:46:40Z
