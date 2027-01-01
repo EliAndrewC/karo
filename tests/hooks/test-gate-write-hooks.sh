@@ -5,6 +5,7 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/gate-write-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
 LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
@@ -49,6 +50,7 @@ echo "1. no gate running: nothing is refused"
 # Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 check "an Edit with no gate running" 0 "$(run "$R" "$EDIT")"
 check "a commit with no gate running" 0 "$(run "$R" "$COMMIT")"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 echo "2. this tree's make done running"
 # Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.

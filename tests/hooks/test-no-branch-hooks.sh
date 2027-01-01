@@ -4,6 +4,7 @@
 # that put a --selftest in check-duplicate-defs.py).
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/no-branch-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 # GUARD_EDIT_OK: feature 168 - fixtures never reach the real firing log (see feature 162 T16).
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
@@ -28,6 +29,7 @@ expect_allow() {
 # Asserts NO_LOCAL_BRANCHES.hand_branch_refused.
 expect_block 'git checkout -b 017-new-feature'
 expect_block 'git checkout -B 017-new-feature'
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 expect_block 'git switch -c 017-new-feature'
 expect_block 'git switch -C 017-new-feature'
 expect_block 'git switch --create 017-new-feature'

@@ -14,6 +14,7 @@ source "$HERE/fresh-gate.sh"; name_fresh_gate "the guard log's session name"  # 
 source "$HERE/uncited-scripts.sh"  # uncited_scripts <dest>: scripts/ copied into a fixture with no process decision cited (S1933)
 source "$HERE/makefile.sh"  # names_in_tests
 HOOK=$HERE/clone-sync-hooks.sh
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 SYNC=$HERE/../../scripts/sync-with-main.sh
 # GUARD_EDIT_OK: feature 168 - clone-sync-hooks.sh now RECORDS its five refusals, so this suite
 # writes into a throwaway log rather than the session's real one; otherwise `make audit`'s census
@@ -91,6 +92,7 @@ OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/README.md"}}'
       | CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "non-clone path ignored" 0 $?
 
 run pretool sid-me miscellaneous a.txt;        check "canonical clone, clean, at tip, unclaimed" 0 "$RC"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 # ---- transcript-first name resolution (GUARD_EDIT_OK: new test cases, GM 2026-08-27) -----------
 # /clear mints a new session_id; the sessions json is rewritten asynchronously, the transcript's

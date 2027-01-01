@@ -3,6 +3,7 @@
 # (GUARD_EDIT_OK: the companion of a NEW guard, feature 143)
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/agent-stall-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 ok() { pass=$((pass+1)); echo "ok    ${1:-line ${BASH_LINENO[0]}}"; }
 bad() { fail=$((fail+1)); echo "FAIL: $1"; }
@@ -33,6 +34,7 @@ grep -q "TaskStop" <<<"$out" && ok || bad "the report says what to do"
 # Asserts AGENT_STALL_REPORTED.stall_reported.
 out=$(printf '{"transcript_path":"%s/sess.jsonl","session_id":"sess"}' "$TMP" | "$HOOK" prompt)
 grep -q "STALLED stall1" <<<"$out" && ok || bad "prompt mode finds the session's subagents dir"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 # --- 6. prompt mode is silent with no stalls
 # Asserts AGENT_STALL_REPORTED.stall_reported.
 rm "$D/agent-stall1.jsonl"; out=$(printf '{"transcript_path":"%s/sess.jsonl"}' "$TMP" | "$HOOK" prompt)

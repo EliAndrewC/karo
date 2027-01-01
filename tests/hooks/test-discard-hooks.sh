@@ -5,6 +5,7 @@
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 HOOK="$(cd "$(dirname "$0")" && pwd)/discard-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 # GUARD_EDIT_OK: feature 168 - this guard records its firings now, so the suite writes its fixtures to
 # a throwaway log. A census polluted by its own tests answers nothing, and that has happened once (24
@@ -59,6 +60,7 @@ git -C "$MRG" merge side >/dev/null 2>&1 || true
 # ...and INSIDE one, picking a side is resolution, not a discard
 mallow 'git checkout --ours -- f.txt'
 mallow 'git checkout --theirs -- f.txt'
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 mallow 'git restore --ours f.txt'
 # ...but only of a file in conflict: `.` reaches mine.txt too, and git writes the staged copy over its edit (519 T70)
 mblock 'git checkout --ours .'

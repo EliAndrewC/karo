@@ -52,6 +52,7 @@ agent t1 | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 0 ] && ok "the first quote-check on 0105 is dispatched" || no "first dispatch" "rc=$rc $(cat "$T/err")"
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t1","tool_input":{},"tool_response":{"status":"async_launched","agentId":"ag1"}}))' "$C" | "$H/checks-hooks.sh" launched; rc=$?
 [ "$rc" = 0 ] && ok "its launch is recorded, exit 0" || no "launched" "rc=$rc"
+HOOK="$H/checks-hooks.sh" guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 edit "about 10 by 8 ft" "about 10 by 8 feet"; rc=$?
 [ "$rc" = 2 ] && grep -q "frozen while its checks run" "$T/err" && ok "IT FIRES: an Edit to 0105 while its check runs is refused" || no "the frozen edit went through" "rc=$rc"
 agent t2 | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?

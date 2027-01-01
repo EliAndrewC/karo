@@ -8,6 +8,7 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/builder-stop-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
 T=$(mktemp -d); export GUARD_LOG_DIR="$T/guard-log"
 trap 'rm -rf "$T"' EXIT
@@ -53,6 +54,7 @@ stop general-purpose "done" main
 stop spec-fidelity "done"
 # Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 [ -z "$OUT" ] && [ "$RC" = 0 ] && ok "a defined agent" || no "a defined agent" "rc=$RC $OUT"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 stop general-purpose 'handoff written. STOP_OK="the context cap is near"'
 # Asserts BUILDER_STOPS_READY_TO_LAND.escapes_apart.
 [ -z "$OUT" ] && [ "$RC" = 0 ] && ok "STOP_OK with a reason" || no "STOP_OK" "rc=$RC $OUT"

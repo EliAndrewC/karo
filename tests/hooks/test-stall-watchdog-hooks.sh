@@ -9,6 +9,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
 HOOK="$HERE/stall-watchdog-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
 T=$(mktemp -d)
 PIDS=()
@@ -96,6 +97,7 @@ check "a pending AskUserQuestion is not a stall" no "$(has "$OUT" name-question)
 check "ten minutes of quiet is not a stall" no "$(has "$OUT" name-recent)"
 check "the active dispatcher and parker are not stalls" "no no" "$(has "$OUT" 'stalled name-disp') $(has "$OUT" 'stalled name-parker')"
 check "every action is a line in the watchdog's log" 5 "$(wc -l < "$T/state/log")"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 echo "--- 2. once per stall: a second pass rings and nudges nothing more; new activity is a new stall ---"
 # --- 2. once per stall: a second pass rings and nudges nothing more; new activity is a new stall ---

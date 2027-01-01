@@ -45,6 +45,7 @@ run "git add -A"
 seen OUT -q "tracked.md" && seen OUT -q "untracked.md" && ok "...naming the tracked one AND the untracked one" || no "the files are not named"
 run "git commit -am wip"
 [ "$RC" -eq 2 ] && ok "git commit -am is blocked too" || no "commit -am not blocked" "(rc=$RC)"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 run "git add clean.md"
 [ "$RC" -eq 0 ] && ok "...but naming only a CLEAN path passes - it judges what would be staged" || no "a clean path was blocked" "(rc=$RC)"
 

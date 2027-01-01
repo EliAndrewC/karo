@@ -49,6 +49,7 @@ run "git commit -m rows"
 [ "$RC" -eq 2 ] && ok "a short row blocks the commit" || no "not blocked" "(rc=$RC)"
 seen OUT -q "line 7" && ok "...naming the row by line" || no "no line named" "$OUT"
 seen OUT -q "make review-cost" && ok "...and the command that fills the cost" || no "no command named"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 run "git -C $FIX commit -m rows"
 [ "$RC" -eq 2 ] && ok "a commit through git -C is read the same" || no "git -C missed" "(rc=$RC)"
 git -C "$FIX" reset -q

@@ -52,6 +52,7 @@ run "make static"
 [ "$RC" -eq 2 ] && seen OUT -q 'T06 of 451-x has run `make static` 2 times' && ok "two runs before: the third is refused" || no "the third passed" "(rc=$RC: $OUT)"
 seen OUT -q 'make quick' && seen OUT -q 'STATIC_OK="<reason: 2+ words, 8+ characters>"' && ok "...naming the edit loop (no crate in this delta) and the escape" || no "the refusal names no check" "($OUT)"
 [ -n "$(ls "$GUARD_LOG_DIR" 2>/dev/null)" ] && ok "...and the firing is logged" || no "no guard-log record"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 run "make rust-test CRATE=rust/guard && make static"
 [ "$RC" -eq 2 ] && ok "a make static after another target is read" || no "the second target passed" "(rc=$RC)"
 

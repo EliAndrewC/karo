@@ -7,6 +7,7 @@
 # checkout the layout resolver's answer (no CLONE_MAIN).
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/builder-pool-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
@@ -36,6 +37,7 @@ expect_allow() {
 # Asserts BUILDER_TREES_FROM_POOL.made_by_pool and WHO_MAY_WRITE_WHERE.pool_trees.
 expect_block "git -C $K worktree add --detach $D/b7 HEAD" 'make builder-tree T=<task>'
 expect_block "git worktree add -q --detach $D/land HEAD" 'make builder-tree T=<task>'
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 expect_block "cd $K && git worktree add ../b7" 'make builder-tree T=<task>'
 # --- blocked: a pool tree, or its build cache, removed or moved by hand
 # Asserts BUILDER_TREES_FROM_POOL.removed_by_pool and WHO_MAY_WRITE_WHERE.pool_trees.

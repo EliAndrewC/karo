@@ -4,6 +4,7 @@
 # one more job in a turn that a job's end opened is refused within 30 minutes; a call already in the background, a subagent and a clone with no pool pass. Red when the guard is deleted: no rewrite.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/foreground-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
@@ -35,6 +36,7 @@ expect "a slow target's notice names it" '.additionalContext | contains("`make w
 run "" '{"command":"git log","timeout":500000}'
 expect "a foreground call is capped" '.updatedInput.timeout == 5000'
 expect "the cap's notice names the cap and the knob" '.additionalContext | contains("capped at 5 s (to change: make tiers SET=coordinator-foreground-s=")'
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 run "" '{"command":"git log"}'
 expect "a call with no timeout is capped, told once" '.updatedInput.timeout == 5000 and (has("additionalContext") | not)'
 run "" '{"command":"git log","timeout":4000}'

@@ -82,6 +82,7 @@ out=$(agent spec-fidelity "MODE 2: SPECIFICATION REVIEW of specs/open/features/3
 [ "$(state 301-fixture)" = "round=1 snapshot=yes" ] && ok "...and left a snapshot at round 1" || no "no snapshot after the first dispatch" "($(state 301-fixture))"
 logged first-round && ok "...recorded permitted/first-round" || no "first-round not recorded"
 [ -d "$FIX/.git/review-round/301-fixture/snapshot" ] && ok "...under the clone's .git" || no "the state is not under .git"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 echo "3. the second dispatch is REWRITTEN into MODE 3 with the verdict and the diff"
 # Asserts LATER_ROUND_READS_DIFF.later_round_rewritten.

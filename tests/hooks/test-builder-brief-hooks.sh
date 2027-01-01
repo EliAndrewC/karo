@@ -9,6 +9,7 @@
 # layout resolver's answer (no CLONE_MAIN).
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/builder-brief-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
@@ -42,6 +43,7 @@ M="BUILDER-BRIEF 451 T334"
 BRIEF="Build feature 451 task T334 in the pool worktree $T (work ONLY there). Another builder is in $D/b2."
 expect_block '' "$BRIEF" 'make builder-brief T=T334 F=451 KIND=fix|measurement|build-half|closing-half'
 expect_block general-purpose "$BRIEF" 'has no BUILDER-BRIEF line'
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 expect_block claude "$BRIEF" 'make builder-brief T=T334 F=451'
 # --- blocked: the marker and the escape only MENTIONED, as this task's own brief did
 # Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.

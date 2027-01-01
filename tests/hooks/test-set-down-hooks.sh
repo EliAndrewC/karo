@@ -39,6 +39,7 @@ printf '{"feature": "385-x", "task": "T02", "utc": "2026-10-18T23:00:00Z"}\n' > 
 rc=$(stop)
 [ "$rc" = 2 ] && grep -qF "T02 [touches: none] the next thing" "$T/err" && grep -q 'make set-down F=385 WHY=' "$T/err" && ok "refused with the next step" || no "refused" "rc=$rc $(cat "$T/err")"
 ls "$GUARD_LOG_DIR" >/dev/null 2>&1 && ok "the refusal is recorded in the guard log" || no "guard log"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 echo "3. work still running lets the turn end; reported back, it does not"
 # Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.

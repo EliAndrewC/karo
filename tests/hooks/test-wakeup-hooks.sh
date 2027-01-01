@@ -9,6 +9,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/wakeup-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 T=$(mktemp -d)
 GUARD_LOG_DIR="$T/log"; export GUARD_LOG_DIR
 HOOK_ERR="$T/err"
@@ -69,6 +70,7 @@ wake_call "$T/plain.jsonl" "fallback while the agent runs" "$WAKE_PROMPT"; rc=$?
 [ "$rc" -eq 2 ] && ok "refused outside /loop" || no "not refused outside /loop" "(rc=$rc)"
 grep -q "wakes this session by itself" "$HOOK_ERR" && ok "...saying background work wakes the session by itself" || no "the refusal does not say why it is unneeded"
 grep -q "CronCreate" "$HOOK_ERR" && ok "...and naming CronCreate for a reminder the GM asked for" || no "the refusal does not name the reminder route"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 wake_call "$T/plain.jsonl" 'WAKEUP_OK="a deliberate format measurement"' "$WAKE_PROMPT"; rc=$?
 [ "$rc" -eq 2 ] && ok "there is no escape: a WAKEUP_OK token changes nothing" || no "a WAKEUP_OK token let a fallback through" "(rc=$rc)"
 wake_call "$T/live.jsonl" "pacing the loop" "$LOOP_PROMPT"; rc=$?

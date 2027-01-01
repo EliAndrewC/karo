@@ -8,6 +8,7 @@ set -u
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HOOK="$(cd "$(dirname "$0")" && pwd)/pool-idle-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
@@ -46,6 +47,7 @@ expect_allow() {  # <what the case is> [message] [extra json fields]
 pool '["T5"]'
 expect_allow 'a free tree and an open task'
 expect_allow 'a bare SCHED_OK' 'SCHED_OK:'
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 expect_allow 'a bare POOL_IDLE_OK' 'POOL_IDLE_OK:'
 expect_allow 'a POOL_IDLE_OK over the pick' $'Stopping for now.\nPOOL_IDLE_OK: nothing else can be briefed'
 # --- the pool's pause (468 T140, make pool-pause): the stop says nothing, the pass recorded

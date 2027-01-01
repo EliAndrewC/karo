@@ -77,7 +77,7 @@ echo "1. a run of serial single-call turns blocks at the threshold"
 # Asserts TOOL_CALLS_BATCHED.run_refused.
 # Asserts TOOL_CALLS_BATCHED.bare_read_counted.
 setup
-serial_turn; check "turn 1 allowed" ok $?
+(unset KARO_SHIM_PROGRAM; serial_turn); check "turn 1 allowed" ok $?  # by the launcher; every other call asks the guard alone (535 T24)
 serial_turn; check "turn 2 allowed" ok $?
 serial_turn; check "turn 3 allowed" ok $?
 serial_turn; check "turn 4 BLOCKED (streak hit 3)" blocked $?
@@ -334,6 +334,7 @@ if [ -n "${CASES:-}" ]; then
   for c in $CASES; do "$c"; echo "@@reported $c"; done
   echo "@@counts $PASS $FAIL"; exit 0
 fi
+guard_named  # before the parts, which ask the guard itself (535 T24)
 SUITE_PARTS=${SUITE_PARTS:-4}
 if [ "$SUITE_PARTS" -le 1 ]; then
   for c in "${ALL_CASES[@]}"; do "$c"; done

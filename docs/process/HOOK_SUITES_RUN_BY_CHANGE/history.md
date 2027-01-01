@@ -107,3 +107,14 @@
 - **Rejected**: shorter waits in `karo-guard`: each shows that something does not happen past a limit, and a shorter one turns red under load.
 - **Measurements**: `measurements/2027-01-01/535-t23-three-suites/results.md`.
 - **Reopens**: a fault of a landing gets past a case that now shares its landing, or the middle green runs of `parts.3` and `land-tooling` add up to more than 200 s (a GUESS; 262 before).
+
+## The other 35 guard suites ask the guard itself after their first cases (2027-01-01, 535 T24, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T10 and 535 T12, not enough because left by plan (a step of a job cut into steps): they gave `guard_named` to nine suites and left the rest to this task. **The cause**: the start of the
+  launcher at every case, some 0.29 processor seconds where the guard is 0.007. every case: 35 found by `look.py`, 35 mended, 0 filed.
+- **Taken**: `guard_named` in the 35, after the first cases of each, which stay real starts of the launcher; in `batching-hooks`, whose cases run in parts, the first turn starts it. The 35 went from 665 processor seconds to 223
+  under `make suite-lines`, and no case is taken out.
+- **Rejected**: a check that refuses a suite without `guard_named`: `look.py` counts them at the look, and a new suite's cost is asked by `make expected-suites`.
+- **Rejected**: `guard_named` in `scratch-sweep-hooks` and the four suites of `guard-cases.sh`: the first tries the launcher, the four start it once or never.
+- **Measurements**: `measurements/2027-01-01/535-t24-other-suites/results.md`.
+- **Reopens**: a fault of the launcher, or of a guard under it, gets past the first cases of these suites; or the 35 suites' middle green runs add up to more than 350 s (a GUESS; 588 before).

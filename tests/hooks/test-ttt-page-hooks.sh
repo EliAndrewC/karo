@@ -4,6 +4,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/ttt-page-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -26,6 +27,7 @@ says() { case "$OUT" in *"$2"*) printf 'ok    %s\n' "$1"; PASS=$((PASS+1));; *) 
 # Asserts REPORT_TO_GM_READS_ALONE.text_form_for_models.
 bash_call "cat $D/$N.html";                           check "a cat of a page is refused" 2 "$RC"
 says "the refusal names the text of that very page" "make ttt TEXT=$N"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 file_call "$D/$N.html";                               check "a Read of a page is refused" 2 "$RC"
 says "the Read's refusal names it too" "make ttt TEXT=$N"
 # --- What shows none of it.

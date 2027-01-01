@@ -96,6 +96,7 @@ check "stagger differs between names ($a vs $b)" '[ "$a" != "$b" ]'
 # Asserts IDLE_SESSION_RUNS_TESTS.main_never.
 hook stop "$MAIN"
 check "stop in main arms nothing" '[ "$RC" -eq 0 ] && [ ! -f "$GA/idle-tests.json" ]'
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 # --- 3. arm, no-op re-arm, disarm kills the timer
 # Asserts IDLE_SESSION_RUNS_TESTS.stop_arms.

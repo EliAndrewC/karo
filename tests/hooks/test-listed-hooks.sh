@@ -3,6 +3,7 @@
 # Run: tests/hooks/test-listed-hooks.sh   (exit 0 = all green)
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export GUARD_LOG_DIR="$T/log"
@@ -27,6 +28,7 @@ does 'grep -q "\"command\":\"ls\"" && { echo "not here" >&2; exit 2; }'
 run a "$LS"; is "it refuses" "2 not here" "$RC $OUT"
 does 'exit 0'
 run a "$LS"; is "it lets a call go on" "0 " "$RC $OUT"
+HOOK="$HERE/listed-hooks.sh" guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 echo "2. one that gives no answer is said, and the call goes on"
 # Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said

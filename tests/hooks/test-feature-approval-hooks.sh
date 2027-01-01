@@ -70,6 +70,7 @@ run "printf '**Approved**: x\n' >> specs/open/features/378-widget-cache/spec.md 
 git -C "$FIX" add -A >/dev/null 2>&1
 run "git commit -m wip"
 [ "$RC" -eq 2 ] && ok "git commit of the staged spec is blocked too" || no "commit not blocked" "(rc=$RC)"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 run "git -C $FIX commit -qm wip"
 [ "$RC" -eq 2 ] && ok "...also as git -C <dir> commit" || no "git -C commit not blocked" "(rc=$RC)"
 clean

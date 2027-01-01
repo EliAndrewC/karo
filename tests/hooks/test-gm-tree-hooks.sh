@@ -6,6 +6,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/gm-tree-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PASS=0; FAIL=0
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -30,6 +31,7 @@ says() { case "$OUT" in *"$2"*) printf 'ok    %s\n' "$1"; PASS=$((PASS+1));; *) 
 file_call Edit "$G/setting/economics.md";              check "Edit in the main tree is refused" 2 "$RC"
 says "the refusal names the clone route" "gm-assistant clone"
 says "the refusal names the issue route" "issue_watch.py open"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 file_call Write "$G/docs/l7r-style.md";                check "Write in the main tree is refused" 2 "$RC"
 file_call NotebookEdit "$G/x.ipynb";                   check "NotebookEdit in the main tree is refused" 2 "$RC"
 file_call Edit "$G/.clones/money/setting/economics.md"; check "Edit in a gm-assistant clone passes" 0 "$RC"

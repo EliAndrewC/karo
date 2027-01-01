@@ -4,6 +4,7 @@
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 HOOK="$(cd "$(dirname "$0")" && pwd)/wake-calls-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h" KARO_EVENTS_DIR="$W/events"
@@ -47,6 +48,7 @@ expect_quiet() {  # <agent> <id>
 # Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 transcript 6
 expect_quiet "" u6
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 # --- a hunt by hand past the setting: the ninth command in a row refused with the one that hands it over
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over.

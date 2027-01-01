@@ -5,6 +5,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/builder-memory-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
@@ -36,6 +37,7 @@ silent() { [ "$RC" -eq 0 ] && [ -z "$OUT" ]; }
 run a1 PostToolUse; ok silent
 left
 run "" PostToolUse; ok silent
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 run a9 PostToolUse; ok silent
 # --- the tree's own builder, told once
 # Asserts BUILDER_MEMORY_WARNED.warned_at_next_call.

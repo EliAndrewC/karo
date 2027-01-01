@@ -12,6 +12,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # GUARD_EDIT_OK: feature 252 - AGENT_MODEL_HOOK lets the proof-of-firing run this suite against a MUTATED copy
 # of the guard (its refusal removed) and watch it go red, without touching the real file.
 HOOK="${AGENT_MODEL_HOOK:-$HERE/agent-model-hooks.sh}"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
@@ -42,6 +43,7 @@ grep -q 'to read, fetch, translate or extract' "$T/err" && grep -q 'for anything
 logged no-model && ok "...recorded blocked/no-model" || no "no-model not recorded"
 dispatch '{"prompt":"no type at all","description":"x"}'
 [ "$(rc)" -eq 2 ] && ok "an omitted subagent_type is the general-purpose agent, and is refused" || no "an omitted type was allowed" "(rc=$(rc))"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 dispatch '{"subagent_type":"Explore","prompt":"find the callers","description":"x"}'
 [ "$(rc)" -eq 2 ] && ok "a built-in type with no agent file (Explore) is refused" || no "Explore was allowed" "(rc=$(rc))"
 dispatch '{"subagent_type":"general-purpose","model":"","prompt":"an empty model is no model","description":"x"}'

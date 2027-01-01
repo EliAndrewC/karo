@@ -9,6 +9,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="${AGENT_PREFIX_HOOK:-$HERE/agent-prefix-hooks.sh}"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
@@ -40,6 +41,7 @@ $SHARED"
 grep -q ".claude/agents" "$T/err" && ok "...the refusal names the agent-file fix" || no "the agent file is not named" "$(cat "$T/err")"
 grep -qi "START of the prompt\|put the shared text first\|shared text FIRST" "$T/err" && no "...it still says to put the shared text first" || ok "...and never says to put it first (research R16)"
 logged repeated-block && ok "...recorded" || no "not recorded"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 dispatch s1 modal-form "$SHARED
 Judge the well's pop-up."
 [ "$(rc)" -eq 2 ] && ok "the same block FIRST is refused too - a launch prompt has no cache breakpoint" || no "a block placed first was allowed" "(rc=$(rc))"

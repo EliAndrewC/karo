@@ -5,6 +5,7 @@
 # plan-section; (499 T20) its whole read of a file over the bar is refused naming the ranged read. Red when the guard is deleted: every expect_block then exits 0.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/builder-confine-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
@@ -38,6 +39,7 @@ b() { jq -nc --arg c "$1" '{command:$c}'; }
 # --- blocked: the session's clone, by the Write tool and the shell (a builder's cwd is reset there), and the git dir's other state
 expect_block a1 Write "$(w "$C/rust/x.rs")" "write $T/rust/x.rs"
 expect_block a1 Bash "$(b 'echo x > notes.txt')" "cd $T && <command>"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 expect_block a1 Write "$(w "$C/.git/builder-pool.json")" 'builder-confine'
 expect_block a1 Bash "$(b 'echo x > notes.txt  # BUILDER_CONFINE_OK')" 'with no reason'
 # 477 T232: a git write standing in the clone, and one on a line after a cd that may fail (477 T226's builder, 2026-12-08)

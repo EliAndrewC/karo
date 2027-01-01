@@ -10,6 +10,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/makefile.sh"  # names_in_tests
 # feature 449 T012: the guard is Rust - the link `event-log-hooks.sh` beside this suite runs `karo-guard --only event-log-hooks`
 HOOK="$HERE/event-log-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 # the soft cap's state (471 T15) read from an empty scratch directory, never the session's own, whose caps would add their lines
@@ -43,6 +44,7 @@ rc=$?
 [ "$(field ev)" = PreToolUse ] && [ "$(field cat)" = tests ] && [ "$(field make)" = quick ] && [ "$(field id)" = tu1 ] \
   && ok "a make quick is a test, its target and tool_use_id kept" || no "quick test" "$(last)"
 [ -n "$(field t)" ] && [ "$(field sid)" = s1 ] && ok "time and session on the line" || no "time and session" "$(last)"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Bash","tool_use_id":"tu2","tool_input":{"command":"make test-file FILE=tests/x.py"}}'
 [ "$(field cat)" = tests ] && ok "make test-file is a test" || no "test file" "$(last)"

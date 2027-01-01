@@ -11,6 +11,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="${WORKFLOW_HOOK:-$HERE/workflow-hooks.sh}"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 PREFIX="$HERE/agent-prefix-hooks.sh"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
@@ -52,6 +53,7 @@ wf "$(script "export const meta = {name: 'x', description: 'y'}
 const r = await agent('summarize the file', {label: 'a'})")"
 [ "$(rc)" -eq 2 ] && grep -q 'no agentType' "$T/err" && grep -q '35k' "$T/err" && ok "an untyped agent() is refused, naming the ~35k first write" || no "an untyped agent() went" "(rc=$(rc)) $(head -3 "$T/err")"
 logged untyped && ok "...recorded" || no "not recorded"
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 wf "$(script "// GP_OK: a deliberate general stage
 const r = await agent('summarize the file', {label: 'a', model: 'sonnet'})")"
 [ "$(rc)" -eq 0 ] && ok "GP_OK with a reason, and a model, passes" || no "the escape was refused" "(rc=$(rc)) $(head -3 "$T/err")"

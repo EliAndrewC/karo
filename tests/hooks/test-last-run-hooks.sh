@@ -5,6 +5,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/last-run-hooks.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
@@ -40,6 +41,7 @@ ran() { [ "$(wc -l < "$W/count")" -eq "$1" ]; }
 ok [ "$(asked 'make rust-test CRATE=a | grep one')" = one ]
 ok [ "$(asked 'make rust-test CRATE=a | grep two')" = two ]
 ok ran 1
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 run a1 PostToolUse posttool 'make rust-test CRATE=a | grep two'
 ok says 'last-run: not run again'
 ok says 'LAST_RUN_OK='

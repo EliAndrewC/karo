@@ -44,6 +44,7 @@ setup
 run "$(bash_ev 'python3 -m pytest test_settlement.py -q -k \"kura_side or punishment\"')"; check "the subset run itself is allowed" ok $?
 run "$(bash_ev 'make done')"; check "make done goes through after it" ok $?
 run "$(edit_ev '/karo/.worktrees/x/rust/a.rs')"; check "an edit is not the guard's" ok $?
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 teardown
 
 echo "2. the GATE_OK escape hatch"

@@ -50,6 +50,7 @@ setup
 run "$(bash_ev 'make done FULL=1')"; check "the first measurement is allowed" ok $?
 run "$(edit_ev '/karo/rust/phases/src/ways/tests.rs')"
 run "$(bash_ev 'make done FULL=1')"; check "the SECOND is BLOCKED" blocked $?
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 grep -q "Measure ONCE" "$HOOK_ERR" && { echo "  ok    the message says what to do instead"; PASS=$((PASS+1)); } || { echo "  FAIL  message unhelpful"; FAIL=$((FAIL+1)); }
 grep -q "make quick" "$HOOK_ERR" && { echo "  ok    the message names the cheap loop"; PASS=$((PASS+1)); } || { echo "  FAIL  message does not name make quick"; FAIL=$((FAIL+1)); }
 # ...AND THE COMMAND THAT ANSWERS THE BLOCKED QUESTION. A session reaching for `make done FULL=1` a third time

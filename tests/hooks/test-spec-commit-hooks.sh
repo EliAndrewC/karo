@@ -43,6 +43,7 @@ echo changed > "$C/specs/open/features/467-guard-hook-correctness/spec.md"; echo
 git -C "$C" add -A
 expect_block 'the other cycle swept in' spec-amend "git -C $C commit -m '467: the amendment'" 'specs/open/features/470-other/spec.md'
 expect_block 'the limited commit named' spec-amend "git -C $C commit -m '467: the amendment'" '-- specs/open/features/467-guard-hook-correctness/'
+guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
 expect_block 'spec-cycle too' spec-cycle "git -C $C commit -m '467 T32: aligned'" 'specs/open/features/470-other/spec.md'
 expect_block 'the escape bare' spec-amend "SPEC_COMMIT_OK= git -C $C commit -m '467: x'" 'SPEC_COMMIT_OK'
 # 498 T21: no directory to name - a feature not in the tree, a message that opens with none - is said in words, never as a path
