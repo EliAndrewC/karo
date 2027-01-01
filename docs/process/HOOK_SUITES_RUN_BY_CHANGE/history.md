@@ -129,3 +129,13 @@
 - **Rejected**: asking `tool-signals` only where a changed line names the usage log: the recipe would hold a second copy of the check's patterns.
 - **Measurements**: `measurements/2027-01-01/s3530-scan-cost/results.md`.
 - **Reopens**: a promotion red by `check-tool-signals` or `rust-tooling` for a change whose builder ran `make builder-checks`.
+
+## The six suites cut by 535 T11 are counted again, and all six stay past their bars (2027-01-01, 535 T38, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T28, not enough because left by plan (a step of a job cut into steps): it counted the four suites of 535 T13 and filed these six. **The cause**: 535 T11 took cases out and left `tests/hooks/expected-suites.tsv` counting them, for the recount starts agents and a builder may not. every case: 6 found by `git log be3aad61ad9..HEAD -- tests/hooks/test-*.sh` and the Details of F535.T28, 6 mended, 0 filed.
+- **Taken**: the lines of the six written anew by `make expected-suites SUITE="<the six>"`, which a session ran. Should take, old sum to new, and least green time: `context-cap-hooks` 0.38 to 0.16 s, 1.7 s; `escalation-hooks` 0.35 to 0.25 s, 2.6 s;
+  `finished-run-hooks` 0.19 to 0.07 s, 4.2 s; `make-only-hooks` 1.02 to 0.75 s, 6.0 s; `karo-gate.13` 0.97 to 2.16 s, 24.6 s; `karo-gate.8` 0.63 to 2.05 s, 21 s. None changes sides, so each keeps its line in `tests/hooks/slow-suites.txt`.
+  The two launcher suites have fewer cases and a larger sum: the agents now give their cases starts of the launcher and the shell where the old lines gave a decision.
+- **Taken**: in `tests/hooks/slow-suites.txt` the reasons of `karo-gate.8` and `project-tools` name F535.T25 for what is left, where they named F535.T20, which is closed; those of `karo-gate.6` and `parts.3` say that F535.T32 and F535.T26 are done.
+- **Rejected**: the larger sums of the two launcher suites put back by hand: whoever has seen the times writes no need (535 plan D7).
+- **Reopens**: a later cut of a suite lands and its lines still count the cases that went.

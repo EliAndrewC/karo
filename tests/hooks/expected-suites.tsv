@@ -75,13 +75,12 @@ conflict-marker-hooks	6	decision 1	-	Which text counts as a conflict (markers at
 conflict-marker-hooks	4	decision 1	copy 1, git 1	Whether the command's escape passes only with a reason and is recorded, and a mere mention of it is let be.
 conflict-marker-hooks	3	decision 1	-	Whether commands that neither add nor commit pass.
 conflict-marker-hooks	4	decision 1, git 1	copy 1, git 2	Whether the scan of tracked files fails on a committed conflict, naming the file, and passes a clean tree and this repository.
-context-cap-hooks	7	decision 1	launcher 1	Whether a tool call of a builder past the context cap is refused naming its handoff, and a builder under it, the main session and a defined agent pass.
-context-cap-hooks	10	decision 1	copy 1	Whether a builder past the cap can still write its own or its brief's handoff file through every guard, and no other file.
-context-cap-hooks	9	decision 1	make 1	Whether the escape with a reason, or a permit granted by make context-ok, lets a builder past the cap, and a bare escape or a missing agent id does not.
-context-cap-hooks	8	decision 1	-	Whether a message resuming a builder is refused when it is past the cap or its task is done, and passes otherwise or with the escape.
-context-cap-hooks	17	decision 1	-	Whether a builder with a stop point is refused claims checks, forks and sub-agents and told of that split in its handoff message, while other dispatches pass.
-context-cap-hooks	79	decision 1	copy 1	Which commands and tools a builder just past the cap may still use to finish its stop point, including where a redirect may write, and that all else is refused and recorded.
-context-cap-hooks	4	decision 1.3, git 1	copy 1, git 1	Whether a code builder deep in its context with no edit in its tree is told so once, and one that has edited or is below the mark is not.
+context-cap-hooks	7	decision 1	program 1	Whether a builder's call past the context cap, or past the wrap-up ceiling, is refused, naming its handoff and next step and logging the firing, and whether an escape with a reason passes and is recorded.
+context-cap-hooks	10	decision 1	-	Whether a builder past the cap may still write the handoff that is its own or that its brief names, alone and past every guard, with a pass recorded, while other files stay refused and the refusal names the brief's handoff.
+context-cap-hooks	8	decision 1.5, git 0.25	copy 1	Whether resuming a builder past the cap is refused and recorded, and whether the escape or a granted permit lets the resume and the builder's next call through, the permit being written to the tree's git directory and a grant with no agent named printing its usage.
+context-cap-hooks	3	decision 1	-	Whether a code builder's dispatch of a claims or judging agent is refused and recorded, and passes with a stated reason.
+context-cap-hooks	12	decision 1	-	Which calls of a builder between the cap and the ceiling pass (the stop point's steps and reads) and which are refused, including a redirect into a source file, with both outcomes recorded and the refusal saying what is left.
+context-cap-hooks	1	decision 1, git 1	copy 1	Whether a code builder far into its context that has edited nothing in its tree is told so while its call passes.
 coordinator-hooks	15	decision 2	launcher 1	Whether the main session's write of a spec, plan, code or other held file, its script over the lane's logs, or its carry into its own clone is refused, naming the right way to do it, both by this guard and with every guard on the call.
 coordinator-hooks	3	decision 1	-	Whether an edit of a request file, a subagent's code edit and a small document edit are let through.
 coordinator-hooks	10	decision 1	-	Whether an escape with a reason lets the refused command through and a bare escape token is refused.
@@ -94,14 +93,14 @@ discard-hooks	38	decision 1, git 1	copy 1, git 2	Whether the guard refuses each 
 discard-hooks	8	decision 1, git 1	copy 1, git 3	Whether the guard refuses removing a worktree that holds modified or untracked files, and lets through removing a clean one, listing worktrees, quoting the command or giving a discard reason.
 discard-hooks	6	decision 1	-	Whether the guard refuses a desk helper's deletion of anything but its own scratch, even with a reason, and lets through deletion of that scratch or the same deletion from a session that is no such helper.
 discard-hooks	2	decision 1	-	Whether the guard does nothing for an event of another kind or an empty input.
-escalation-hooks	24	decision 2	launcher 1, copy 1	Whether a review dispatched by the main session, and not by a sub-agent, holds its Stop once after the review returns with findings left open, until the filter is dispatched or a stated escape disposes of it, with other agents and tools arming nothing and each acting branch recorded.
-escalation-hooks	44	decision 1.3	-	Whether the owed list in the repository takes, refuses, lists and closes items, and whether the Stop and prompt hooks hold or name a one-off put off without an entry, a due item or news for the GM, while next steps, filings done in the turn, work a running agent holds and reasoned passes go through.
-escalation-hooks	11	decision 1, git 0.3	copy 1, git 3	Whether a Stop is held when the final message says work is under way with nothing running, or when a tree has filings that staging lacks, with the filing named, and passes when real work or the filing is running or a reasoned pass was given.
-escalation-hooks	6	decision 1.5	-	Whether questions kept for the GM, a task held for them whose waits have landed, and the open question list on their return are named to the session or required in its final message, without being demanded again once named.
-escalation-hooks	3	decision 1	-	Whether a final message that only asks, offers, promises a standing change or speaks of a defect, an estimate or a landing passes the Stop.
-escalation-hooks	18	decision 1.5	-	What follows when, by a stand-in model's reading, a message admits a lapse or gives a view on an unread setting, or the GM corrects or complains: whether the session is woken or a Stop held, and what is kept on record, refused, named at a later prompt or dropped.
-escalation-hooks	1	decision 1	-	What the prompt hook says on a turn the GM did not start, including what a hook's wake shows them, and that their own prompt gets none of it.
-escalation-hooks	3	decision 0.5, shell 0.5	-	Whether the suite starts clear of a lane runner's marker, and the Stop hook is silent outside a git tree.
+escalation-hooks	1	shell 1	program 1	Whether a lane runner's marker is kept out of the suite's own environment.
+escalation-hooks	12	decision 2	-	Whether a session's review dispatch requires its findings to be filtered, so that a turn's end is refused once after the review returns, while a builder's own review does not and an escape with a reason disarms it and is recorded.
+escalation-hooks	2	decision 1	-	Whether a turn's final message that leaves out a question kept for the GM since their last message is refused, naming that question and no other.
+escalation-hooks	5	decision 2	copy 1	Whether a one-off put off in a turn is held until it is on the owed list in the fixture's repository, whether the next prompts name what is owed, and whether the GM's answer closes an item of news for them.
+escalation-hooks	5	decision 1, git 0.8, make 0.2	copy 1	Whether putting off a filing is refused unless a reason is given, whether make owe hands on the command as written, and whether a turn's end is held while commits with filings are missing from staging.
+escalation-hooks	1	decision 1	-	Whether a final message saying work is under way is held when nothing of the session is running.
+escalation-hooks	9	decision 1.5	-	Whether an admitted lapse with no fix wakes the session, and whether the GM's corrections and complaints are kept on record, tied to a real question or a test or dropped by them, and a correction's page is named to the session once.
+escalation-hooks	1	decision 1	-	Whether a wake from a hook shows the GM what came.
 event-log-hooks	12	decision 1	launcher 1, copy 1	Whether each tool call is logged silently with its time, session and the right category, make target and task.
 event-log-hooks	4	decision 2	-	Whether an edit's line keeps digests that show a reversal, and a ruling is owed, naming its author, only on a file that checks have rounds on.
 event-log-hooks	6	decision 1	-	Whether agent dispatches, launches, returns and prompts are logged with their type, ids and category.
@@ -111,13 +110,10 @@ feature-approval-hooks	16	decision 1	copy 1, git 1	Whether an approval passes on
 feature-approval-hooks	13	decision 1, copy 0.5, git 3	copy 1, git 2	Which specs count as newly filed (not edits, renames, merges or old numbers), and whether the staged or working copy is judged.
 feature-approval-hooks	4	decision 1	copy 1, git 1	Whether an overflow successor passes without the GM's words only when a move claimed it or its predecessor at the task cap names it.
 feature-approval-hooks	20	decision 1, git 3	copy 2, git 3	Whether a push that leaves a closed feature open, or adds hidden work to one, is refused unless the GM's words approve it, and what the refusal advises.
-finished-run-hooks	24	decision 1	launcher 1, copy 1	Whether a finished run or background make of the tree is told once, with its result and age, without blocking, and nothing is said where there is none.
-finished-run-hooks	13	decision 1	-	Whether a turn's end is refused while an unwatched make process runs in the tree, what the refusal says to do, and that a command token cannot escape it.
-finished-run-hooks	19	decision 1	-	Whether a running make that the harness tracks, a waiter watches or that ends in no verdict lets the turn end, and a waiter on another file does not.
-finished-run-hooks	10	decision 2	-	Whether a run already named is not refused again when its child processes change or another run finishes.
-finished-run-hooks	6	decision 1	-	Whether a run in a nested or similarly named tree is left to that tree.
-finished-run-hooks	14	decision 1	-	Whether a waiter process in this tree that watches a file with no live writer is reported without blocking, and live or other trees' waiters are not.
-finished-run-hooks	15	decision 1	-	Whether a run started by another session or a still-running builder or sub-agent lets the turn end, and is refused once its starter has stopped.
+finished-run-hooks	12	decision 1.2	program 1	Whether a run recorded or launched in the background that has ended is reported once, with its result, age or error and as no longer running, including beside a live run, and nothing is said where there is none.
+finished-run-hooks	15	decision 1.2	-	Whether the end of a turn is refused once, with what to do, while a live make in the tree has nothing watching its log, and passes silently where a waiter watches that log, no command text escaping the refusal.
+finished-run-hooks	7	decision 1	-	Whether a process waiting on a log that nothing writes any more is found and reported at turn end without blocking it, and one whose log is still held open is not.
+finished-run-hooks	2	decision 1	-	Whether the guard's list of targets that hold a turn reads, and each of them is a target of the Makefile.
 foreground-hooks	7	decision 1	launcher 1	Whether the main session's slow wait is moved to the background and other foreground calls are capped with a notice, while shorter and background calls are left alone.
 foreground-hooks	5	decision 1	-	Whether a filing is turned into a quiet job, except beside a make whose result is needed, which is recorded with its reason.
 foreground-hooks	3	decision 1	-	Whether one more job in a turn that a job's end opened is refused, in the background or foreground.
@@ -170,13 +166,16 @@ karo-gate.12	4	launcher 1	copy 1	Whether a build that starts the account's real 
 karo-gate.12	2	launcher 1	-	Whether a build given a test's substitute compiler tool takes no place and no pool share.
 karo-gate.12	5	launcher 1	-	With a scratch directory for build places, whether a real compiler tool still draws on the machine's pool and a substitute stays wholly in the scratch one.
 karo-gate.12	6	program 1	copy 1	Whether the compile check of carried crates holds a pool place and its directory's turn, checks each crate with its tests, stops at the first failure and logs its result under the right tree.
-karo-gate.13	13	decision 1, git 1	copy 2, git 2, launcher 2	Whether a second tree with the same sources, asking for any of the tools (an engine and the guard among them), is served the first tree's build, with its own file list and build id, and compiles nothing.
-karo-gate.13	3	decision 1, git 1	copy 1, make 1	What the shared log of asks records as the make goal and task of an ask, from a plain branch, a task branch under a make and a detached HEAD.
-karo-gate.13	16	decision 1, git 1	copy 1	Which changes to a file on disk (lockfile, manifest, compiled-in pin, source, test, toolchain, comment) make a program build anew and which leave the kept build in use.
-karo-gate.13	15	decision 2	copy 1, program 2	What the shared refresh builds and keeps, and what a call does while another build of the same program runs or while it is in line for a build slot or compiler token: whether it waits, takes the other's build or builds its own, and what it marks.
-karo-gate.13	20	decision 1, git 0.5	copy 1, program 1	Which builds are left unkept, unserved or unasked of the store (unlisted or moving sources, compiler flags, a failing store or build), what reason the log gives for each, and where a detached build runs.
-karo-gate.13	8	decision 1	-	Which kept builds in the store on disk are rebuilt or evicted when one is cut short, as their last use, count and keep settings change.
-karo-gate.13	11	decision 1	git 1	Whether the real tree's build keys and launchers cover every file its tools compile in, and whether engines and kept programs named in a project's settings table are keyed, listed and counted as a tree's own work.
+karo-gate.13	13	decision 1	launcher 1, copy 2	Whether a tree with the same sources as another takes that tree's kept build of each tool, as its own and without building again.
+karo-gate.13	3	decision 1, git 0.3	-	Whether the log of asks for a kept build names the make goal and the task or branch they came from.
+karo-gate.13	12	decision 2	copy 1	Which changes to sources, tests, lockfile, manifest, toolchain or a pinned file make a new build owed, and which leave the kept one serving.
+karo-gate.13	4	decision 1, shell 1, copy 1	-	Whether the shared refresh keeps all three tools, building only the one missing, and ends with its reason where a library of its own is missing.
+karo-gate.13	11	decision 2, shell 1, copy 1, wait 0.5	-	Whether a call waits for the same build already compiling, builds itself where that one fails, and takes another's finished build while it is still waiting for a place or turn at a compiler, without holding that other tree up.
+karo-gate.13	20	decision 1, shell 0.7, copy 0.5, wait 0.1	-	Whether a build that cannot safely be kept or served (a source outside the key or moved mid-build, a compiler flag, a store that fails, a failed or overlong build) is run, refused or rebuilt with the reason logged, and whether a build left running stands clear of its caller's folders.
+karo-gate.13	8	decision 1.2, shell 0.2	-	Whether a damaged kept build is built again, which kept builds are removed by how lately and how many are kept, and whether a test setup with no tools directory leaves no store.
+karo-gate.13	2	decision 2	copy 2	Whether a comment in a manifest over a build taken from another tree owes no new one and a changed word does.
+karo-gate.13	2	decision 1	-	Whether every file the real tree's tools compile in is in their build key and among the sources their launchers look at.
+karo-gate.13	9	decision 1.3	copy 1	Whether engines and kept programs named only in a project's table are keyed, listed and owned from their entries there, edits included, and a program the table lacks has no sources.
 karo-gate.14	11	decision 1, launcher 0.3	copy 1, launcher 1	Which area's program answers each verb, and which programs are built on first call or after an edit of one area's crate in a file on disk.
 karo-gate.14	5	launcher 1	copy 1	Whether a call handed a kept karo-gate runs it or builds the tree's own area program, when the tree asks for its own build or no kept build answers.
 karo-gate.14	3	decision 1	copy 1, git 1	Whether the area programs are stored under separate keys and served unbuilt to a fresh target and a second tree.
@@ -255,10 +254,11 @@ karo-gate.6	11	git 4, decision 2	copy 1, git 3	Whether a start after an edit ask
 karo-gate.7	7	git 1, decision 1	copy 1, git 1, launcher 1	What a scratch paperwork tree is told when no shared build can serve it: refused with the copy to run named, a hook's query skipped, and nothing compiled.
 karo-gate.7	5	git 1, decision 1	copy 1, git 1	Whether a paperwork tree with a kept shared build runs it for itself rather than the coordinator's, records the match, and still uses the good build after an edit.
 karo-gate.7	1	git 1, decision 1	copy 1	Whether an unmarked hand tree with the tools off runs its own build.
-karo-gate.8	12	git 2, decision 1	copy 1, git 2, launcher 1	Whether a change to files that a scratch tree's binary was not built from, committed or not, runs the existing binary with no build and brings its recorded identity and time up to date.
-karo-gate.8	14	git 1, decision 1	copy 1, git 1	Whether a build is owed after an edit to a listed source, manifest, lockfile or compiler configuration, including after a failed build or one edited while it ran.
-karo-gate.8	19	decision 1	copy 1	Whether a manifest or configuration edit is judged by what it says: comments and spacing owe nothing, while changed words, unreadable text, build scripts, new manifests or a missing record owe a build.
-karo-gate.8	4	decision 1	copy 1	Whether a missing source, missing source list, missing build start or another tree's list forces a build.
+karo-gate.8	12	launcher 1, git 0.5, copy 0.5	copy 1	Whether a change to a file the binary was not built from, committed or not, runs the existing binary with no build, its recorded identity and time brought up to date.
+karo-gate.8	8	launcher 1, shell 1, copy 0.5	copy 1	Whether an edit of a listed source, manifest, lockfile or compiler configuration, or a failed build before, makes the next call build.
+karo-gate.8	15	decision 1	copy 1	Whether a manifest or compiler configuration is judged by what it says, so that comments and white space owe no build, while a changed word, a new file, a missing record or a text that cannot be read surely does.
+karo-gate.8	4	launcher 1, shell 1, copy 0.5	-	Whether a source list that cannot vouch for the binary (a source gone, no list, no record of the build's start, another tree's paths) makes it build.
+karo-gate.8	2	launcher 1.5, shell 1	copy 1	Whether a source edited while its build runs is built again on the next call, and only once.
 karo-gate.9	6	git 1, decision 1	copy 1, git 2, launcher 1	Whether a scratch tree under a git directory, including one merging a record, runs the build that started the filing, for itself, with nothing compiled.
 karo-gate.9	5	git 1, decision 1	copy 1, git 1	What the scratch tree does once the starting build is gone: it uses the kept good build, and with none it refuses, or skips a hook's query, without compiling.
 karo-gate.9	2	git 0.5, decision 1	copy 1	Whether a like-named tree outside the git directory compiles its own, and a command's build is named to what it starts.
@@ -304,13 +304,13 @@ main-tree-hooks	5	decision 1	launcher 1	Whether a shell command that would write
 main-tree-hooks	10	decision 1	-	Whether a command that names the mirror, gives an escape with no reason, has no usable tree or cannot be rewritten is refused, naming the cause and how to read the mirror.
 main-tree-hooks	4	decision 1	-	Whether a write that lands outside the mirror, and a command with a reasoned escape, are allowed and left unchanged.
 main-tree-hooks	8	decision 1	-	Whether the guard log holds each kind of rewrite, refusal and escape, with the session, tree, tool, command and verdict on an entry.
-make-only-hooks	28	decision 1	launcher 1	Whether commands that bypass make or its controls (bare tools, override variables, a foreign makefile, a variable set twice) are refused, and their compliant or look-alike forms pass.
-make-only-hooks	24	decision 1	-	Whether ordinary commands and mentions pass, while running a project binary directly is refused with the make target to use.
-make-only-hooks	82	decision 1	-	Whether a shell command that writes, copies over or removes a guard file is refused unless properly excused, while reads, suites, scratch copies, mentions and a builder's own sources pass.
-make-only-hooks	4	decision 1, git 0.5	copy 1, git 2	Whether a refusal names a make target, and whether asking for a tree's own tool build is refused unless that tool's code changed or a reason is given.
-make-only-hooks	11	decision 1	-	Whether a direct run of a program that a make target wraps is rewritten into that target, and otherwise refused with the reason.
-make-only-hooks	14	make 1	-	Whether free text and path lists given to a make target reach its tool unchanged, with nothing run by the shell, and empty or missing messages are refused with the fix.
-make-only-hooks	6	decision 0.2	make 1	Whether what the Makefile, messages and agent files name exists: every script a recipe runs, every gate phase, phony target and quoted make command has a rule, and a project without a review tree is refused verification.
+make-only-hooks	10	decision 1, git 0.1	program 1, copy 1	Whether a command that goes round make (a bare tool, an override, a forged makefile, the guard's binary, a tool build of an unchanged tool in a builder's tree) is refused, naming the target where that is checked.
+make-only-hooks	2	decision 1	-	Whether ordinary commands pass.
+make-only-hooks	3	decision 1	-	Whether a shell command that writes a guard file is refused, and passes with a stated reason.
+make-only-hooks	1	decision 1	-	Whether a command that a make target wraps is rewritten into that target.
+make-only-hooks	12	make 0.8	copy 1	Whether free text handed to a make target, with shell and make characters, paths or several lines, reaches its tool unchanged with none of it run, in a throwaway repository and by the Makefile's own text.
+make-only-hooks	3	make 1	-	Whether a make target refuses an empty or missing message, or a project with no review tree, naming what to do.
+make-only-hooks	5	decision 1	-	Whether every script, phase, declared target and make command that the Makefile, guard messages and agent files name exists, and whether that last check fires on a dead name in a scratch tree and passes mere mentions.
 makefile-layout	8	make 1	copy 1, git 2	Whether make refuses to run in the main checkout, naming where work belongs, and runs in a tree or under the override.
 makefile-layout	8	make 1, git 1	copy 1, git 2	What a builder's hand-in does: it must go to the coordinator's tree, place the report only after a real accepted hand-in, and be refused when the coordinator cannot be resolved.
 makefile-layout	16	make 1	copy 3	Whether another project, with or without its own Makefile, makes its targets by the shared tools plus its own, gets none of this project's, and an unlisted repository gets none.

@@ -41,8 +41,8 @@ karo-gate.23 7.5 standing
 karo-gate.25 13.4 real builds that take, wait for and give back real locks, each the thing tested; traced, at a load of 41 (535 T22, T34)
 karo-gate.4 6.8 standing
 karo-gate.5 47.8 thirteen whole fake builds, twelve real launches, refreshes, and waits for a slot or a token that only a run proves; traced, at a load of 23 (535 T22, T36)
-karo-gate.6 60.1 88 starts of the launcher, each named with what only it shows in starts.tsv of 535 T36, and twelve real refreshes; traced, at a load of 25; a cheaper start is F535.T32's (535 T22, T34, T36)
-karo-gate.8 21.2 a start of the gate's launcher for each case that asks whether a build is owed; its cost is F535.T20's (535 T11)
+karo-gate.6 60.1 88 starts of the launcher, each named with what only it shows in starts.tsv of 535 T36, and twelve real refreshes; traced, at a load of 25; a start was made cheaper by F535.T32 after that trace (535 T22, T34, T36)
+karo-gate.8 21.2 a start of the gate's launcher for each case that asks whether a build is owed; what is left of it is F535.T25's (535 T11, T38)
 karo-guard 53.3 some 190 real starts of the guard's launcher, which is what it tests; a start's cost is S3535's, and its waits show that nothing happens past a limit (535 T23)
 karo-hook 10.5 standing
 land-tooling 12.9 some twenty-five real landings in scratch repositories, each some sixty starts of git, the gate and the shell; one green run at a load of 34, 0.9 s above its bar (535 T23)
@@ -54,11 +54,11 @@ measure-hooks 10.8 standing
 no-branch-hooks 5.8 standing
 no-poll-hooks 3.8 real processes and their descriptors (writer-alive.sh, own-make) and a wait really run to its ceiling (535 T13)
 parts.2 22.0 the runner of every suite, in bash: about 100 real starts of hookrun.sh, each at a third of its old price since 535 T26 (half the suite's processor time), and runs that wait out a bound, already side by side (535 T12, T13)
-parts.3 29.2 some forty runs of the real recipe by make, one for each kind of run and each thing make itself does; about half run a suite, which is hookrun.sh's cost, F535.T26's; since the cut the least of three green runs is 38.5 s, at a load of 33 (535 T35)
+parts.3 29.2 some forty runs of the real recipe by make, one for each kind of run and each thing make itself does; about half run a suite, which is hookrun.sh's cost, cut since by F535.T26; since the cut the least of three green runs is 38.5 s, at a load of 33 (535 T35)
 plan-gate 2.7 standing
 pool-idle-hooks 5.1 standing
 project-suites 7.9 the launchers' starts inside a project's own runs, which are F535.T25's (535 T11)
-project-tools 39.1 real starts of the launcher and builds beside them; the start's cost is F535.T20's, the polls F535.T25's (535 T11)
+project-tools 39.1 real starts of the launcher and builds beside them; what is left of a start and the polls are F535.T25's (535 T11)
 review-gate 14.1 some 550 asks of the gate, to be made in one by F535.T18 (535 T11)
 review-round-hooks 10.6 standing
 set-down-hooks 7.6 standing
