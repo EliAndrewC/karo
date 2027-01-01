@@ -322,7 +322,7 @@ cat > "$Q/scripts/gates/karo-gate.sh" <<EOF
 [ "\$1" != check ] || echo "\${KARO_GATE_AS_BUILT:-}" >> "$T/handed"
 case "\$1 \${2:-}" in "check "*) echo "\${KARO_TREE_READ:-}" >> "$T/read" ;; "rust test") echo "\${KARO_TREE_READ:-none} \${KARO_PICK_TREE:-}" > "$T/picked"; echo "\${KARO_GATE_RUN_AS_BUILT:-none}" > "$T/runner" ;; esac
 # the hand-in's questions (S3518) are an ask of their own, with an answer of their own
-[ "\$1 \${2:-}" != "meets-staging asks" ] || { echo "\$*" >> "$T/hand-asked"; echo "the hand-in's questions"; exit "\$(cat "$T/hand" 2>/dev/null || echo 0)"; }
+[ "\$1 \${2:-}" != "meets-staging asks" ] || { echo "\$*" >> "$T/hand-asked"; [ ! -e "\$KARO_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow question" >> "\$KARO_MEETS_STEPS"; echo "the hand-in's questions"; exit "\$(cat "$T/hand" 2>/dev/null || echo 0)"; }
 [ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$KARO_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$KARO_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
@@ -579,6 +579,9 @@ for red in 1 2; do
 done
 echo 124 > "$T/meets"; steps ''
 ok "no answer in its time is a refusal, which says what the time went to" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && case $OUT in *"not answered in 10 s. The time went to: starting the program "*" s, a slow step "*" s"*"the coordinating session must look"*) true ;; *) false ;; esac'
+# S3567: would catch questions passed over with nothing to say where their seconds went
+echo 0 > "$T/meets"; echo 124 > "$T/hand"; steps ''; rm "$T/hand"
+ok "the hand-in's questions out of time go on, and say what the time went to" '[ "$RC" = 0 ] && case $OUT in *"questions were not answered in 10 s, the checks go on. The time went to: starting the program "*" s, a slow question "*" s"*) true ;; *) false ;; esac'
 for target in rust-test crate-checks; do
   echo 3 > "$T/meets"; rm -f "$T/met" "$T/steps"; run "$Q" "$target" CRATE=rust/gate
   ok "make $target refuses it too, nothing compiled" '[ "$RC" != 0 ] && told && [ ! -e "$T/steps" ] && [ "$(cat "$T/met")" = "meets-staging compile" ]'

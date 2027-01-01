@@ -12,7 +12,7 @@ use karo_gate_task_tick::tick::{foreseen, spec_dir};
 use karo_text::builder_pool;
 
 use super::super::{common_of, confirmed, missed_by, must, said, staged};
-use super::CONFLICT;
+use super::{Steps, CONFLICT};
 
 const RED: &str = "what make builder-done would refuse as the tree stands - mend each:\n";
 const TOLD: &str =
@@ -90,21 +90,28 @@ fn held(cwd: &Path) -> Result<Option<Found>, String> {
 
 // The answer of `meets-staging asks` at `cwd`.
 // PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
-pub(super) fn cli(cwd: &Path) -> Reply {
+pub(super) fn cli(cwd: &Path, steps: &Steps) -> Reply {
+    steps.begin("the tree's hold, the pool's log and the tasks' refs");
     let f = match held(cwd) {
         Ok(Some(f)) => f,
         Ok(None) => return said(String::new(), 0),
         Err(why) => return said(format!("hand-in's questions not asked: {why}\n"), 0),
     };
     let tree = f.tree().to_path_buf();
+    steps.begin("the faults of the tree's files");
     let mut red = f.file_faults();
+    steps.begin("the files its checks never read");
     red.extend(confirmed::unknown_held(&tree).unwrap_or_default());
     // in words of their own: nothing was refused, and the message asked here is not the builder's
+    steps.begin("the guard files");
     let guard = f.guard_unsaid().map(|_| GUARD.to_owned());
     let mut told: Vec<String> = guard.into_iter().collect();
+    steps.begin("the message's missed-by line");
     let owed = missed_by::refused(&f, &tree);
     told.extend(owed.map(|why| why.replace("hand-in: refused - nothing done: ", "")));
+    steps.begin("the tick");
     told.extend(tick(&f, &tree));
+    steps.begin("the GM's notes");
     told.extend(Some(undercut(&f, &tree)).filter(|n| !n.is_empty()));
     let mut out = String::new();
     if !red.is_empty() {

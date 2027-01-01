@@ -26,6 +26,10 @@
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
     },
     {
+      "file": "rust/gate/crates/task_tick/src/tick.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
       "file": "scripts/gates/meets-staging.sh",
       "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
     },
@@ -58,6 +62,7 @@
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+    "rust/gate/crates/task_tick/src/tick.rs",
     "scripts/gates/meets-staging.sh",
     "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
@@ -109,6 +114,14 @@
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S3518"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S3567"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "516 T01"
     },
     {
@@ -126,6 +139,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
       "name": "scripts/gates/meets-staging.sh"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "S3567"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s1956-kept-program/ask.py",
@@ -216,6 +233,10 @@
       "name": "529 T15"
     },
     {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3567-ask-time/results.md",
+      "name": "S3567"
+    },
+    {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
       "name": "S1111"
     },
@@ -292,6 +313,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
       "file": "scripts/gates/meets-staging.sh",

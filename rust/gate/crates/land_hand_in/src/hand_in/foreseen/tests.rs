@@ -458,6 +458,29 @@ fn the_hand_ins_own_questions_are_asked_ahead() {
     handed_out(&root, &tree);
     put(&tree, CODE, "// of a\nfn a() {}\nfn b() {}\n");
     assert_eq!(ask(&tree, "asks").code, 0);
+    // S3567: an ask that runs out of time says which of its questions took it
+    let at = _dir.join("steps");
+    std::fs::write(&at, "").unwrap();
+    let words = ["asks".to_owned()];
+    assert_eq!(cli_at(&words, &tree, &Steps(Some(at.clone()))).code, 0);
+    let text = std::fs::read_to_string(&at).unwrap();
+    let named: Vec<&str> = text
+        .lines()
+        .filter_map(|l| l.split_once(' '))
+        .map(|r| r.1)
+        .collect();
+    assert_eq!(
+        named,
+        [
+            "the tree's hold, the pool's log and the tasks' refs",
+            "the faults of the tree's files",
+            "the files its checks never read",
+            "the guard files",
+            "the message's missed-by line",
+            "the tick",
+            "the GM's notes",
+        ]
+    );
     put(&tree, CODE, "// of a\nfn b() {}\nfn a() {}\n");
     let said = ask(&tree, "asks");
     assert_eq!(said.code, CONFLICT);

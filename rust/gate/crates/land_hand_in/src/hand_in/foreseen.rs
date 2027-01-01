@@ -98,7 +98,7 @@ impl Met {
 // [`cli`], its steps written by `steps`.
 pub(super) fn cli_at(args: &[String], cwd: &Path, steps: &Steps) -> Reply {
     if matches!(args, [form] if form == "asks") {
-        return asks::cli(cwd);
+        return asks::cli(cwd, steps);
     }
     let refuse = match args {
         [form] if form == "refuse" => true,

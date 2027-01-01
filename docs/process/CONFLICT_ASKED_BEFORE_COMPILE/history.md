@@ -126,3 +126,14 @@
 - **Weighed**: `make builder-checks` told by the test run whether code changed, which it learns only after this ask; or the ask made wherever `CRATE=` is given.
 - **Taken**: the second, `conflict_refused` changed. At most 10 of 2,183 runs in three days were of comments alone, and one that conflicts is stopped by its hand-in all the same.
 - **Reopens**: a builder whose change was of comments alone, refused here for a conflict its hand-in then resolved unasked.
+
+## The questions asked ahead of a hand-in read each file once, and one out of time says where it went (2027-01-01, S3567, `hand_in_question`)
+
+- **Weighed**: a further attempt after S3518, not enough because of a plain bug: its questions asked the tick's refusal with no read held,
+  though the tick holds them, and 23.3 of 100 asks ran out of 10 s. **The cause**: what a caller of the tick's judgment must hold for it to
+  be cheap is not held by the judgment itself.
+- **Taken**: `foreseen` holds its reads, and a timed-out ask of the questions tells each step's seconds. 11.9 to 17.8 s before and 6.5 to
+  8.2 s after, three asks each, at load 31 to 38.
+- **Rejected**: a higher limit: it is not to be raised. The tick's question left out of the ask: it is what hand-ins are refused for.
+- **Measurements**: `measurements/2027-01-01/S3567-ask-time/results.md`.
+- **Reopens**: more than 5 of 100 asks passed over for time.

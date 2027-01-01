@@ -161,18 +161,23 @@ pub fn foreseen(
     changed: &[String],
     (env, repair): (Env, Option<&str>),
 ) -> Vec<String> {
-    let mut out = Vec::new();
-    for task in tasks {
-        let of = (root, dir, task.as_str(), "asked ahead of the hand-in");
-        let mut ask = pass_ask(of, env, (tasks, &[]), Section::HandIn);
-        ask.changed = Some(changed.to_vec());
-        ask.repair = repair.map(str::to_owned);
-        // a question that cannot be asked is left to the tick itself
-        if let Ok((why, _)) = refusal::refusal(&ask, false, false) {
-            out.extend((!why.is_empty()).then_some(why));
+    // it reads the plan as many times as the tick does and writes none of it, so each file is read once (S3567: unheld, the
+    // plan's review gate alone took 9 of the ask's 10 s)
+    // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+    karo_gate_plan::plan::held_reads(|| {
+        let mut out = Vec::new();
+        for task in tasks {
+            let of = (root, dir, task.as_str(), "asked ahead of the hand-in");
+            let mut ask = pass_ask(of, env, (tasks, &[]), Section::HandIn);
+            ask.changed = Some(changed.to_vec());
+            ask.repair = repair.map(str::to_owned);
+            // a question that cannot be asked is left to the tick itself
+            if let Ok((why, _)) = refusal::refusal(&ask, false, false) {
+                out.extend((!why.is_empty()).then_some(why));
+            }
         }
-    }
-    out
+        out
+    })
 }
 
 // The first pass's [`Ask`] of `task` of `dir` in a landing of `tasks` beside `batch`.

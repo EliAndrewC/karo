@@ -63,11 +63,11 @@ rc=$?
 case $rc in
   0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
   124)
-    # the hand-in's questions asked ahead stop nothing by being slow: the hand-in asks them itself
-    [ "${1:-}" != asks ] || { echo "meets-staging: the hand-in's questions were not answered in $LIMIT s, the checks go on" >&2; exit 0; }
     # each step's seconds, from its line to the next one's
     went=$({ echo "$began starting the program"; cat "$steps"; echo "${EPOCHREALTIME/,/.} end"; } |
       LC_ALL=C awk '{ at = $1; $1 = ""; if (NR > 1) printf "%s%s %.1f s", (NR > 2 ? "," : ""), step, at - was; was = at; step = $0 }')
+    # the hand-in's questions asked ahead stop nothing by being slow: the hand-in asks them itself
+    [ "${1:-}" != asks ] || { echo "meets-staging: the hand-in's questions were not answered in $LIMIT s, the checks go on. The time went to:$went" >&2; exit 0; }
     cat >&2 <<EOF
 meets-staging: refused before compiling - whether this work conflicts with staging was not answered in $LIMIT s. The time went to:$went
 The check is too slow, and not your work: put these two lines in your report, since the coordinating session must look at it.
