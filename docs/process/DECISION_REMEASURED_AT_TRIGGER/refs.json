@@ -202,6 +202,14 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/gate/crates/step_times/src/steps/read.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
@@ -455,6 +463,7 @@
     "rust/gate/crates/process_review/src/run/page.rs",
     "rust/gate/crates/process_review/src/run/tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/spent.rs",
     "rust/gate/crates/step_times/src/steps/page.rs",
     "rust/gate/crates/step_times/src/steps/read.rs",
     "rust/gate/crates/step_times/src/steps/tests/cap_tests.rs",
@@ -604,6 +613,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3658"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3670"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -1316,6 +1329,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3658"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3670"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -4006,6 +4023,14 @@
       "name": "S3658"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3670-lint-and-cover-read/results.md",
+      "name": "S3670"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3670-lint-and-cover-read/told.py",
+      "name": "S3670"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3679-hook-rows/results.md",
       "name": "S3679"
     },
@@ -5049,6 +5074,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/spent.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {

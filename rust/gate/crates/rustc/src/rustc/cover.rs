@@ -465,19 +465,19 @@ pub(super) fn covered_each(
             s.spawn(|| {
                 while let Some(job) = next(&queue) {
                     let (manifest, lcov, ran, own_said, step) = run_job(world, job);
-                    let read = karo_event_log::guards::event_log_hooks::began();
-                    let held = super::phase::opened(world, READ, &[&manifest], read);
-                    let missed = missed(world, &manifest, &lcov, (&ran, step));
-                    // kept now, not when the last crate ends: a run killed before then loses no crate that had passed (S3526)
-                    let covered = covers
-                        .lock()
-                        .unwrap_or_else(std::sync::PoisonError::into_inner)
-                        .remove(&manifest);
-                    if let Some(covered) = covered {
-                        covered.ended(&missed.0);
-                    }
-                    drop(held);
-                    super::phase::wrote_long(world, READ, &[&manifest], read);
+                    let its = std::slice::from_ref(&manifest);
+                    let missed = super::phase::stretch_beside(world, READ, its, || {
+                        let missed = missed(world, &manifest, &lcov, (&ran, step));
+                        // kept now, not when the last crate ends: a run killed before then loses no crate that had passed (S3526)
+                        let covered = covers
+                            .lock()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner)
+                            .remove(&manifest);
+                        if let Some(covered) = covered {
+                            covered.ended(&missed.0);
+                        }
+                        missed
+                    });
                     let one = (manifest, own_said, missed);
                     done.lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner)

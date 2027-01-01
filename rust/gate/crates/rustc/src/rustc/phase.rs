@@ -21,7 +21,8 @@
 //   `kept-read` (`kept.rs`: every source hashed for the kept keys, which a run that picked its tests did at its pick) and `unwired`
 //   (`unwired.rs`: the crates searched for a file that no `mod` line names) and, under `--own` alone, `own-pick` (`changed.rs`): what a run
 //   does before its first build is told; and at a run's two ends `shared-began` (`given_back.rs`), `times-back` and `times-kept`
-//   (`kept/same_code.rs`) and `cache-stop` (`shared.rs`). Each is written only from [`UNSAID`] on, with its processor seconds, `cpu`. `cover-read` (`cover.rs`) is a crate's coverage report read, without `cpu`.
+//   (`kept/same_code.rs`) and `cache-stop` (`shared.rs`). Each is written only from [`UNSAID`] on, with its processor seconds, `cpu`.
+//   `cover-read` (`cover.rs`) is a crate's coverage report read, its `cpu` the one thread's that read it.
 //   Under a check or a test run the readers book them as the checks' own steps, `lock-wait` to no category.
 //   They may overlap the lines of the checks that compile nothing, which run beside the pick. WHY: with no line of theirs, a builder's checks
 //   showed nothing between `comment-form` and `slot-tell`, a median 10 s and up to 11 minutes.
@@ -37,8 +38,9 @@
 // build leaves the run after it fresh, and a red pass's diagnostics stay rendered on stderr.
 //
 // WHAT A STEP USED: the line of a step that ran programs - `build`, `check`, `cover-build`, `cover-run`, `test`, a joined call's
-// `lint-joined` - says their processor seconds, `cpu` (`spent.rs`), so that a slow one is told from a waiting one. A `lint` line has none,
-// since its passes may have run on other threads. A step of [`ALONE`], which has the program to itself, says what the whole process used.
+// `lint-joined` - says their processor seconds, `cpu` (`spent.rs`), so that a slow one is told from a waiting one. A `lint` line has its
+// passes' together, each read on the thread that ran it, and the clock seconds of those passes, `worked`: where passes of many crates take turns
+// (`lint/wide.rs`) most of a crate's span is others' passes, and by it a lint would be told as waiting. A step of [`ALONE`], which has the program to itself, says what the whole process used.
 // `shared-build` says its server's own.
 //
 // WHICH CRATES, AND WHY EACH: the same lines carry `units` (`rustc_base`'s `why.rs`), a red build's too.
@@ -57,7 +59,7 @@
 // no clippy lint from a line without the field.
 
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -112,6 +114,9 @@ pub(super) fn compiled(stdout: &str) -> Option<usize> {
 pub(super) struct Compiled {
     pub(super) count: Option<usize>,
     pub(super) units: Vec<Value>,
+    // of a lint's passes: the processor seconds of their programs, none where none ran, and the clock seconds of the passes
+    pub(super) cpu: Option<f64>,
+    pub(super) worked: Option<f64>,
 }
 
 impl Compiled {
@@ -119,6 +124,7 @@ impl Compiled {
         Self {
             count: compiled(&ran.stdout).filter(|_| ran.code == 0),
             units: karo_gate_rustc_base::why::units(&ran.stdout),
+            ..Self::default()
         }
     }
 
@@ -126,6 +132,9 @@ impl Compiled {
     pub(super) fn and(mut self, more: Self) -> Self {
         self.count = self.count.zip(more.count).map(|(a, b)| a + b);
         self.units.extend(more.units);
+        let sum = |a: Option<f64>, b| a.into_iter().chain(b).reduce(|a, b| a + b);
+        self.cpu = sum(self.cpu, more.cpu);
+        self.worked = sum(self.worked, more.worked);
         self
     }
 
@@ -149,6 +158,16 @@ pub(super) fn counted(mut ran: Ran) -> (Ran, Compiled) {
         .filter(|l| serde_json::from_str::<Value>(l).map_or(true, |v| v.get("reason").is_none()))
         .map(|l| format!("{l}\n"))
         .collect();
+    (ran, count)
+}
+
+// A lint's pass run by `go` on this thread, [`counted`], with what its programs used and how long it took.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+pub(super) fn pass(go: impl FnOnce() -> Ran) -> (Ran, Compiled) {
+    let (began, clock) = (SystemTime::now(), Instant::now());
+    let (ran, mut count) = counted(go());
+    count.cpu = spent::since(began);
+    count.worked = Some(clock.elapsed().as_secs_f64());
     (ran, count)
 }
 
@@ -265,20 +284,6 @@ pub(super) fn wrote<P: AsRef<Path>>(
     );
 }
 
-// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
-// `wrote`, for a green reading that took as long as the world says a line from ([`UNSAID`]). It says no processor seconds: what runs beside it on
-// other threads is counted with it ([`used`]), so it is no [`stretch`].
-pub(super) fn wrote_long<P: AsRef<Path>>(
-    world: &World,
-    step: &str,
-    manifests: &[P],
-    began: SystemTime,
-) {
-    if began.elapsed().unwrap_or_default() >= world.unsaid {
-        wrote(world, step, manifests, began, 0);
-    }
-}
-
 // The processor seconds this process and the children it has waited for have used so far; none where the system does not say.
 fn used() -> Option<f64> {
     spent::of(Path::new("/proc/self/stat"))
@@ -294,6 +299,26 @@ pub(super) fn stretch<T>(
     step: &str,
     manifests: &[PathBuf],
     go: impl FnOnce() -> T,
+) -> T {
+    told(world, step, manifests, (used, go))
+}
+
+// A [`stretch`] beside which other threads of this process work: its processor seconds are those of the thread it runs on.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+pub(super) fn stretch_beside<T>(
+    world: &World,
+    step: &str,
+    manifests: &[PathBuf],
+    go: impl FnOnce() -> T,
+) -> T {
+    told(world, step, manifests, (|| Some(spent::here()), go))
+}
+
+fn told<T>(
+    world: &World,
+    step: &str,
+    manifests: &[PathBuf],
+    (used, go): (impl Fn() -> Option<f64>, impl FnOnce() -> T),
 ) -> T {
     let (began, before) = (karo_event_log::guards::event_log_hooks::began(), used());
     let held = opened(world, step, manifests, began);
@@ -346,6 +371,9 @@ pub(super) fn wrote_lint(
     let mut fields = serde_json::Map::new();
     fields.insert("crates".into(), json!([shown(world, manifest)]));
     compiled.write(&mut fields);
+    for (name, secs) in [("cpu", compiled.cpu), ("worked", compiled.worked)] {
+        fields.extend(secs.map(|s| (name.to_owned(), json!(spent::rounded(s)))));
+    }
     fields.insert("drive".into(), json!(drive(world)));
     if let Some(lints) = lints {
         fields.insert("lints".into(), json!(lints));

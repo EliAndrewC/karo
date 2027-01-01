@@ -304,6 +304,7 @@ fn a_crate_s_answer_joins_its_red_passes_words_under_the_first_one_s_code() {
     let of = |count: Option<usize>| Compiled {
         count,
         units: vec![serde_json::json!(count)],
+        ..Compiled::default()
     };
     let ran = |code: i32, said: &str| Ran {
         code,

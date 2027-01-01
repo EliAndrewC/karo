@@ -278,6 +278,8 @@ fn the_reading_of_a_coverage_report_has_its_line_where_it_is_long() {
     let (ran, read) = (of("cover-run"), of("cover-read"));
     assert_eq!(read["crates"], ran["crates"]);
     assert!(read["t0"].as_str() >= ran["t1"].as_str(), "{lines:?}");
+    // its own thread's, so never more than its span has
+    assert!(read["cpu"].is_f64(), "{read}");
 }
 
 #[test]

@@ -138,7 +138,7 @@ pub(super) fn told(world: &World, words: &[&str], manifest: &Path, kept: &Kept) 
 }
 
 // One pass, in the small lane, told by its own key (`inputs`: the run's content ids; where there are none, or none was read, the pass is
-// told wide), its compiles counted (`phase::counted`). [`ASKED`] is added after the key is made from the pass's words, so it does
+// told wide), its compiles and seconds counted (`phase::pass`). [`ASKED`] is added after the key is made from the pass's words, so it does
 // not change the key.
 fn pass(
     world: &World,
@@ -150,7 +150,7 @@ fn pass(
         .filter(|k| !k.git_dir.is_empty())
         .map_or_else(Told::wide, |k| told(world, words, manifest, k));
     let counted = [words, &ASKED].concat();
-    phase::counted(told.lane_with(world, &counted, manifest, &STRICT))
+    phase::pass(|| told.lane_with(world, &counted, manifest, &STRICT))
 }
 
 // The lint of `manifest`'s crate: every pass in order, and their one answer ([`joined`]).

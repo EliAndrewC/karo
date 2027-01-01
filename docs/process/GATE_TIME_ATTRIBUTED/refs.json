@@ -107,10 +107,6 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
-      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
-    },
-    {
-      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.suspend_told"
     },
     {

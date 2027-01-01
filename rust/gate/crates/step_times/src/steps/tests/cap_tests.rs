@@ -150,6 +150,36 @@ fn the_speed_excuses_a_step_that_computes_alone() {
 }
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a crate's lint told as waiting, where the passes of other crates took most of its span.
+#[test]
+fn a_step_that_took_turns_is_told_by_the_seconds_it_worked() {
+    let mut w = World::new("steps-kind-turns");
+    w.runs(
+        DAY - 1,
+        5,
+        20.0,
+        &json!({"make": "turns", "cpu": 3.6, "worked": 4.0}),
+    );
+    w.runs(
+        DAY - 1,
+        5,
+        20.0,
+        &json!({"make": "waits", "cpu": 0.2, "worked": 4.0}),
+    );
+    w.write();
+    w.capped(|_, _| 25.0);
+    w.says(&["TEXT=1"]);
+    let kept = w.kept();
+    let of = |step: &str| kept.iter().find(|r| r.step == step).unwrap();
+    let (turns, waits) = (of("turns:knead"), of("waits:knead"));
+    assert_eq!(
+        (turns.kind, waits.kind),
+        (Some(Kind::Computes), Some(Kind::Waits))
+    );
+    assert_eq!(turns.longest, 20.0);
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
 // Would catch a guard that computes told as of unknown kind with a slow processor's time in it, one that waits put right by the speed, and a guard of an
 // older tree, whose counts say no processor seconds, told as either.
 #[test]

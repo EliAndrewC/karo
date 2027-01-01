@@ -71,7 +71,7 @@ fn pass(
     env.insert("CARGO_TARGET_DIR".to_owned(), dir.display().to_string());
     env.insert(slot::MARK.to_owned(), "1".to_owned());
     env.extend(carried.iter().cloned());
-    phase::counted(run_in(Some(&world.root), &world.cargo, &all, &env))
+    phase::pass(|| run_in(Some(&world.root), &world.cargo, &all, &env))
 }
 
 // A crate's passes, as far as they have ended: its first start, and each pass's outcome in order.

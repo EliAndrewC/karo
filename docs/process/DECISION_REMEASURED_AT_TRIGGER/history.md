@@ -152,3 +152,16 @@
 - **Taken**: every listing closes with `<n> firing(s)`, an empty one with `0 firing(s)`. All 4 live looks that list with no `COUNT=` are reached.
 - **Rejected**: the old words kept above the count: nothing reads them, and the count says the same.
 - **Reopens**: a look at a `guard-log` figure that is `unread` though the command ran.
+
+## A crate's lint and the reading of its coverage report say their processor seconds (2027-01-01, S3670, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3638, not enough because left by plan: it mended 128 of 130 steps and filed these two. **The cause**: each runs beside other
+  threads of its program, so the process's count is not the step's, and nobody read the thread's own.
+- **Taken**: a lint's passes are each read on the thread that ran them (`phase.rs`'s `pass`) and added up; the report's reading says its own thread's seconds and
+  those of the programs it started (`stretch_beside`).
+- **Taken**: a lint line says the clock seconds of its passes too, `worked`, and `make step-times` tells its kind by those: side by side a crate's span is mostly
+  other crates' passes, and by the span one that computes would be told as one that waits.
+- **Rejected**: the span cut to the passes: `make ttt` and the lane place a lint by when it began and ended.
+- **Rejected**: the process's own count: three passes at once would each be given the others'.
+- **Measurements**: `measurements/2027-01-01/s3670-lint-and-cover-read/results.md`.
+- **Reopens**: a line that says more seconds than the machine's cores have, or a lint told as waiting that computes.

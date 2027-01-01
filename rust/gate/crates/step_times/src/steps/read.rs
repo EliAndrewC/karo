@@ -50,6 +50,8 @@ pub struct Run {
     pub red: bool,
     pub waited: bool,
     pub cpu: Option<f64>,
+    // how much of `secs` went to its own work, where its line says so: other work took turns with it for the rest
+    pub worked: Option<f64>,
     // what finds it again in its log
     pub id: Arc<str>,
     // for each of the settings' amounts, how many times as long as one of it the run may take, one at the least
@@ -522,6 +524,7 @@ impl<'a> Reader<'a> {
         let part = Run {
             step,
             cpu: run.cpu.filter(|_| !nested),
+            worked: None,
             secs: run.to - run.from,
             ..run.clone()
         };
@@ -616,6 +619,7 @@ impl<'a> Reader<'a> {
             red: v.number("code").is_some_and(|c| c != 0.0),
             waited,
             cpu: v.number("cpu"),
+            worked: v.number("worked"),
             id: self.words.of(&v.said("run").unwrap_or_default()),
             of,
             fields,
@@ -661,6 +665,7 @@ impl<'a> Reader<'a> {
                     red,
                     waited: false,
                     cpu,
+                    worked: None,
                     id: Arc::clone(&id),
                     of: Vec::new(),
                     fields: Vec::new(),
@@ -720,6 +725,7 @@ impl<'a> Reader<'a> {
                     red: false,
                     waited: true,
                     cpu,
+                    worked: None,
                     id: self.words.of(session),
                     of: Vec::new(),
                     fields,

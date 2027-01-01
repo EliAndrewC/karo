@@ -137,7 +137,7 @@ fn kind(runs: &[&Run], load: &BTreeMap<i64, Load>) -> Kind {
     Kind::of(runs.iter().filter_map(|r| {
         // the wait alone, which is in every step's time
         let met = slowdown((r.from, r.to), load, Kind::Waits)?;
-        Some((r.cpu?, r.secs / met))
+        Some((r.cpu?, r.worked.unwrap_or(r.secs) / met))
     }))
 }
 
