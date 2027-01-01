@@ -71,7 +71,9 @@ pub fn owed(
 }
 
 // Whether STATE `state` says by `words` (`handed in`, or `handed in:` with its commit) that its builder handed in: one that says `not
-// handed in: S2834 was reverted` (S2839, 2026-12-29) did not, and was read as done, its tree left with no one to take it up.
+// handed in: S2834 was reverted` (S2839, 2026-12-29) did not, and was read as done, its tree left with no one to take it up. So do
+// `nothing is handed in` and `no commit handed in`: the denial is looked for past the words that may stand between.
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 pub(super) fn says_handed_in(state: &str, words: &str) -> bool {
     let lower = state.to_lowercase();
@@ -79,8 +81,8 @@ pub(super) fn says_handed_in(state: &str, words: &str) -> bool {
         let mut before = lower[..at]
             .split_whitespace()
             .rev()
-            .skip_while(|w| *w == "yet");
-        !matches!(before.next(), Some("not" | "never" | "nothing"))
+            .skip_while(|w| matches!(*w, "yet" | "is" | "was" | "been" | "be" | "commit"));
+        !matches!(before.next(), Some("not" | "never" | "nothing" | "no"))
     })
 }
 

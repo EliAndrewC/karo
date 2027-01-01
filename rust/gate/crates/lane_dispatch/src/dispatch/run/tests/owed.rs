@@ -140,10 +140,20 @@ fn a_task_the_pool_s_log_has_closed_owes_nothing_where_its_report_asks_nothing()
         ((before, "done", "/b5"), met, none, true),
         ((at, "done", "/b0"), met, none, true),
         ((at, "release", "/b7"), met, none, true),
+        // S3439's: the tree's last task left its `done` there after this builder's dispatch line was stamped
+        (
+            (at, "done", "/b8"),
+            "STATE: stopped at the context cap, uncommitted",
+            "FOR THE SESSION: nothing owed",
+            true,
+        ),
     ];
     let mut pool = String::new();
     for (n, ((utc, event, tree), state, field, _)) in (1..).zip(cases) {
-        let line = json!({"utc": utc, "event": event, "tree": tree});
+        // the pool's line names its own task, but for the last case, another's
+        let of = if n == 8 { 1 } else { n };
+        let line =
+            json!({"utc": utc, "event": event, "tree": tree, "detail": format!("477 T{of}")});
         let _ = writeln!(pool, "{line}");
         let report = reports.join(format!("477-T{n}.md"));
         std::fs::write(&report, format!("{state}\n{field}\n")).unwrap();

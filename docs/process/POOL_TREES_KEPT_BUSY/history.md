@@ -85,3 +85,14 @@
 - **Rejected**: the parts made ahead by `sweep::warm`: the move and the free place come in one second.
 - **Measurements**: `measurements/2027-01-01/s3496-moved-branch/results.md`. The pick after such a move still takes some 0.9 of 1.4 processor seconds: S3523.
 - **Reopens**: a task briefed that a command's own ranking, over the same records, would have held back; or every hold lifted at once.
+
+## A builder is closed by its own task's line in the pool's log, not by its tree's (2027-01-01, S2328, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S2848 and S2566, not enough because of a plain bug and a case left: `closed` took any `done` in the tree since
+  the dispatch line's stamp, which comes before the brief takes the tree; and `nothing is handed in` read as a hand-in. **The cause**: a builder's
+  end is matched to its evidence by tree and by words, not by task.
+- **Taken**: a pool line counts only where its `detail` names the task, for `done`, `withdrawn` and `light-back` alike; the denial is looked for past `is`, `commit` and the like.
+- **Rejected**: the dispatch line stamped after the brief: the stamp is also where a builder's report and handoffs are counted from.
+- **Rejected**: a word of its own for a stop at the context cap: its STATE never said `handed in`.
+- **Measurements**: `measurements/2027-01-01/s2328-false-hand-in/results.md`.
+- **Reopens**: a builder logged as handed in whose task has no hand-in.

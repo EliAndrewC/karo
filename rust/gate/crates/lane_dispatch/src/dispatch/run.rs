@@ -464,11 +464,11 @@ fn withdrawals(common: &Path) -> Vec<Value> {
 }
 
 // When the task of dispatch line `d` was withdrawn in its tree, in epoch seconds: the last of `pool`'s withdrawals there since
-// the builder started, which are its own because a tree has one launched builder at a time; none where none was.
+// the builder started, of its own task ([`report::of_task`]); none where none was.
 fn withdrawn_at(pool: &[Value], d: &Value) -> Option<f64> {
     let start = started_at(d);
     pool.iter()
-        .filter(|l| l["tree"] == d[FIELD])
+        .filter(|l| l["tree"] == d[FIELD] && report::of_task(l, d))
         .filter_map(|l| l["utc"].as_str().and_then(karo_os::iso::parse))
         .filter(|t| *t >= start)
         .reduce(f64::max)

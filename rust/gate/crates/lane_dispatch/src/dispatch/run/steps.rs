@@ -181,6 +181,7 @@ pub fn turned_back(common: &Path, d: &Value) -> bool {
         .any(|l| {
             l["event"] == BACK
                 && l["tree"] == d[FIELD]
+                && super::report::of_task(l, d)
                 && l["utc"]
                     .as_str()
                     .and_then(karo_os::iso::parse)

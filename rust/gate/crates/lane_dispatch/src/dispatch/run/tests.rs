@@ -170,6 +170,31 @@ fn a_report_owes_nothing_only_where_it_handed_in_and_says_nothing_owed() {
     );
 }
 
+// Would catch a builder that handed nothing in read as done for the words between its denial and `handed in`, and one that did hand in
+// read as not: STATE lines of the reports kept by 2027-01-01.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_state_that_denies_the_hand_in_is_not_handed_in() {
+    for denied in [
+        "built, not handed in; NOT met: the review",
+        "past its context cap, so nothing is handed in",
+        "nothing changed here, no commit handed in",
+        "it has not yet been handed in",
+        "stopped at the context cap, tests and hand-in still owed",
+    ] {
+        let held = !crate::dispatch::run::asks::says_handed_in(denied, "handed in");
+        assert!(held, "{denied}");
+    }
+    for done in [
+        "the tree is handed in",
+        "nothing is handed in by a light one; STOP POINT met; handed in: task/x",
+        "uncommitted there; handed in",
+    ] {
+        let held_2 = crate::dispatch::run::asks::says_handed_in(done, "handed in");
+        assert!(held_2, "{done}");
+    }
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_started_in_its_tree()

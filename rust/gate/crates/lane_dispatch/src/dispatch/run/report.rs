@@ -50,12 +50,26 @@ pub fn finished(pool: &[Value], d: &Value, report: &str) -> bool {
     since(pool, d, &["done"]) || stops(report)
 }
 
-// Whether `pool` holds one of `events` for the tree of dispatch line `d` since its builder started.
+// Whether the pool's line `l` is of a task of dispatch line `d`: its `detail` names the feature and one of the ids, or it has none. A
+// dispatch line is stamped before its brief takes the tree, so the task that had the tree until then leaves its `done` and `release`
+// there after that stamp, and S3439's stopped builder was read as handed in by S3447's (2027-01-01).
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
+pub(super) fn of_task(l: &Value, d: &Value) -> bool {
+    let Some(detail) = l["detail"].as_str() else {
+        return true;
+    };
+    let (feature, ids) = super::restart::feature_ids(detail);
+    let (own, own_ids) = super::restart::feature_ids(d["task"].as_str().unwrap_or_default());
+    feature == own && ids.split(',').any(|i| own_ids.split(',').any(|o| o == i))
+}
+
+// Whether `pool` holds one of `events` of the task of dispatch line `d`, in its tree, since its builder started.
 fn since(pool: &[Value], d: &Value, events: &[&str]) -> bool {
     let start = started_at(d);
     pool.iter().any(|l| {
         l["event"].as_str().is_some_and(|e| events.contains(&e))
             && l["tree"] == d[FIELD]
+            && of_task(l, d)
             && l["utc"]
                 .as_str()
                 .and_then(karo_os::iso::parse)
