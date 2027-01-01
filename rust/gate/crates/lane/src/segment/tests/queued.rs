@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use crate::asks::tests::{commit, point, repo, tip};
+use crate::asks::tests::{commit, point, repo, tip, HELD};
 use serde_json::json;
 
 use super::{hand_in, lines, local, pool_log, segment, BATCH_AT};
@@ -198,4 +198,47 @@ fn a_hand_in_on_develop_is_told_apart_from_one_in_use() {
     assert_eq!(said(), Some(used));
     std::fs::remove_file(root.join(".git/running")).unwrap();
     assert_eq!(said(), None, "no build is known");
+}
+
+// Would catch: git asked of every hand-in there ever was at each making of the line (S3360: 3,500 of them, to count 293), and a landed, an
+// ejected or a superseded one then counted as queued.
+// Asserts STATUS_SEGMENT_KEPT.refresh_beside, STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time.
+#[test]
+fn git_is_asked_of_the_waiting_hand_ins_alone() {
+    let dir = repo("lane-segment-queued-asked");
+    let root = dir.path();
+    staged(root);
+    let names = ["T1", "T2", "T3", "T3", "T4", "T5"];
+    let all = names.map(|t| hand_in(root, &format!("494 {t}")));
+    let [landed, ejected, _, newer, on_main, waits] = &all;
+    point(root, "refs/remotes/origin/main", on_main);
+    // `origin/main` holds what came before it here, so the landed and the ejected one are told apart by the log alone
+    lines(
+        root,
+        &[
+            json!({"utc": BATCH_AT, "event": "landed", "batch": "lane-1", "landed": [landed]}),
+            json!({"utc": BATCH_AT, "event": "eject", "batch": "lane-1", "change": ejected, "repair": "r1"}),
+        ],
+    );
+    point(root, "refs/heads/staging", waits);
+    point(root, "refs/heads/develop", on_main);
+    HELD.take();
+    assert_eq!(
+        segment(root),
+        "promotion: 1 queued · validation queue empty\n"
+    );
+    let asked = HELD.take();
+    let of = |rev: &str| {
+        asked
+            .iter()
+            .filter(|(r, _)| r == rev)
+            .map(|(_, c)| c.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        of("origin/main"),
+        [[newer, on_main, waits].map(String::clone)]
+    );
+    assert_eq!(of("refs/heads/develop"), [[waits.clone()]]);
+    assert_eq!(waiting(root), "1 waiting (1 for promotion)");
 }

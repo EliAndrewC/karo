@@ -12,6 +12,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
+use karo_records::features::lookup::is_home;
+
 pub use karo_lane::lane_log::{
     batches, hand_ins, lines_of, names, on_lane, state, state_of, states, superseded, Batch,
     BatchState, HandIn, HandInState, Mentions, World,
@@ -129,13 +131,18 @@ pub fn landed_given(
         .filter(|h| !h.tasks.is_empty() && !out.contains(&h.commit))
         .collect();
     let owned: Vec<Vec<(String, String)>> = asked.iter().map(|h| h.owned()).collect();
-    let keys: Vec<&str> = owned.iter().flatten().map(|(f, _)| f.as_str()).collect();
+    // a standalone task is ticked by its file's folder, and none of the home's thousands of files is read for it
+    let features = owned.iter().flatten().map(|(f, _)| f.as_str());
+    let keys: Vec<&str> = features.filter(|f| !is_home(f)).collect();
     texts.prefetch(&keys);
     // one pass of each feature's tasks, however many hand-ins ask of it
     let mut ticked: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
     for (h, owned) in asked.into_iter().zip(&owned) {
         // each task in its own feature's tasks.md: a repair spanning features names another's as `<feature>:<task>`
         let all = owned.iter().all(|(f, t)| {
+            if is_home(f) {
+                return texts.ticks(f, t);
+            }
             ticked
                 .entry(f.as_str())
                 .or_insert_with(|| karo_records::features::tasks::ticked_ids(texts.get(f)))

@@ -140,3 +140,15 @@
 - **Rejected**: a longer quiet after a brief, which the task asked for: that quiet stood already, and the gap lies before the brief.
 - **Measurements**: `measurements/2026-12-31/s3361-handover/results.md`.
 - **Reopens**: `its builder died` said of a builder with a recorded stop, or a tree left out for longer than the grace with nobody in it.
+
+## A line made afresh asks git of the hand-ins that wait, not of all there were (2027-01-01, S3360, `refresh_beside`)
+
+- **Weighed**: a further attempt after 470 T162, S1248, S2378, S3313, S3318 and S3349, not enough because a case was left, which S3318 named:
+  a making after a line that its queues are read from. **The cause**: not the parse of the logs, as the task had it. The queues asked git of
+  5,731 commits to find 300 waiting, the queued count had the hand-ins' messages printed twice, and `karo_os::known::keep` searched that
+  answer once for each commit asked: 5.92 of a making's 13.80 billion instructions.
+- **Taken**: the logs and refs say first which hand-ins wait, and git is asked of those alone; a standalone task is read as ticked by its
+  file's folder; the messages are read once a count; an answer too long to keep is not searched.
+- **Rejected**: a print of its own for each kept answer: a hand-in moves every one of them, and the work stays as it was when made.
+- **Measurements**: `measurements/2027-01-01/s3360-waiting-alone/results.md`. The new program is not timed.
+- **Reopens**: the line naming a queue that `make lane` does not, or a making with nothing kept still above 7 processor seconds.

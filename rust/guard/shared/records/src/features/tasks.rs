@@ -244,7 +244,7 @@ impl TextsAt {
 
     // Whether `rev` holds task `id` of feature `key` ticked, by its own box, the task map left aside. A standalone task is ticked by its
     // file's folder, so its folder is listed and no file read: the home's 1,400 files are 11 git runs and 6.6 MB of text.
-    fn ticks(&mut self, key: &str, id: &str) -> bool {
+    pub fn ticks(&mut self, key: &str, id: &str) -> bool {
         if !super::lookup::is_home(key) {
             return archived(self.get(key), id);
         }

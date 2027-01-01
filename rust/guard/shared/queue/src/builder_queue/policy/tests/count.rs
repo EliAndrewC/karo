@@ -127,3 +127,22 @@ fn a_list_s_count_stands_through_a_pool_line_no_queue_is_read_from() {
     grow(r#"{"event":"brief","tree":"/b1","detail":"462 T01"}"#);
     assert_eq!(now(&clone), 1, "made again");
 }
+
+// Would catch: the messages of every hand-in read twice for one count, once for the designated work and once for the count (S3360).
+// Asserts STATUS_SEGMENT_KEPT.refresh_beside.
+#[test]
+fn a_count_of_designated_work_reads_the_hand_ins_messages_once() {
+    use super::designated::designate;
+    use crate::builder_queue::policy::on_main::LOGS;
+    let (_dir, clone) = handed_in(
+        "count-messages",
+        "- [ ] T06 handed in\n- [ ] T07 waits for a builder\n",
+        &[("T06", "462 T06: whole\n"), ("T09", "462 T09: another\n")],
+    );
+    designate(&clone, &["462 T06", "462 T07"], &[]);
+    LOGS.set(0);
+    assert_eq!((now(&clone), LOGS.get()), (1, 1));
+    // nothing is kept past the count
+    std::fs::remove_file(clone.join(".git").join(FILE)).unwrap();
+    assert_eq!((now(&clone), LOGS.get()), (1, 2));
+}

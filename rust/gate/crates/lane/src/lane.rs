@@ -487,8 +487,8 @@ fn said(common: &Path, cwd: &Path, asks: &dyn Asks) -> Reply {
 }
 
 // WHAT `make lane` READS OF THE HAND-INS, from the clone `common` and what git says of its refs: the hand-ins on the lane, what `origin/main`
-// holds of them, the batches and every hand-in's subject. `make lane` and the status segment's queues ([`stage_queues`]) share this one
-// reading, so the segment's `<m> queued` is always `make lane`'s `<m> for validation`.
+// holds of them, the batches and every hand-in's subject. The status segment's queues ([`stage_queues`]) are read of the waiting alone, by the
+// same states and the same [`Queued`], so the segment's `<m> queued` is always `make lane`'s `<m> for validation`.
 struct Reading {
     tips: Tips,
     // The tools' branch as `make lane` names it, and its full ref.
@@ -505,21 +505,12 @@ struct Reading {
 }
 
 impl Reading {
+    // NAMES MAIN: says where main itself stands
     fn read(common: &Path, asks: &dyn Asks) -> Self {
         let pool = crate::log::pool(common);
         let all = log::hand_ins(&pool);
         let lane = log::read(common);
         let batches = log::batches(&lane);
-        Self::over(asks, (lane, pool), (all, batches))
-    }
-
-    // [`Reading::read`] over the lane's log and the pool's as the caller read them, the pool's hand-ins `all` and the lane's `batches`.
-    // NAMES MAIN: says where main itself stands
-    fn over(
-        asks: &dyn Asks,
-        (lane, pool): (Arc<Rows>, Arc<Rows>),
-        (all, batches): (Vec<log::HandIn>, Vec<log::Batch>),
-    ) -> Self {
         // Git was most of this command's time, so every ref `make lane` reads comes from one `for-each-ref`: the hand-in refs (the done
         // refs and the task branches), the tools' branch and the correctness tier's two.
         let (name, rev) = *crate::built::TOOLS_REF;
@@ -586,33 +577,7 @@ impl Reading {
             .filter(|(_, s)| *s == HandInState::Waiting)
             .map(|(h, _)| h.commit.clone())
             .collect();
-        let staged = karo_os::work_base::tiered(common);
-        let held = staged.then(|| {
-            asks.held(
-                karo_project::text("refs/heads/{branches.develop}"),
-                &commits,
-            )
-            .0
-        });
-        let promoted = held
-            .as_ref()
-            .map(|h| commits.iter().filter(|c| h.contains(*c)).count());
-        let on_staging = held
-            .as_ref()
-            .map(|h| {
-                commits
-                    .iter()
-                    .filter(|c| !h.contains(*c))
-                    .cloned()
-                    .collect()
-            })
-            .unwrap_or_default();
-        Queued {
-            waiting: commits.len(),
-            promoted,
-            on_develop: held.unwrap_or_default(),
-            on_staging,
-        }
+        Queued::of(&commits, common, asks)
     }
 }
 
@@ -630,7 +595,26 @@ struct Queued {
     on_staging: Vec<String>,
 }
 
-// THE STATUS SEGMENT'S TWO QUEUES, from one [`Reading`]: `validation` the hand-ins waiting that `develop` holds, `promotion` the commits of
+impl Queued {
+    // The hand-ins waiting, of the `commits` given, told apart by what `develop` holds.
+    fn of(commits: &[String], common: &Path, asks: &dyn Asks) -> Self {
+        let staged = karo_os::work_base::tiered(common);
+        let develop = karo_project::text("refs/heads/{branches.develop}");
+        let held = staged.then(|| asks.held(develop, commits).0);
+        let (on_develop, on_staging): (Vec<String>, Vec<String>) =
+            held.as_ref().map_or_else(Default::default, |h| {
+                commits.iter().cloned().partition(|c| h.contains(c))
+            });
+        Self {
+            waiting: commits.len(),
+            promoted: held.map(|_| on_develop.len()),
+            on_develop: on_develop.into_iter().collect(),
+            on_staging,
+        }
+    }
+}
+
+// THE STATUS SEGMENT'S TWO QUEUES: `validation` the hand-ins waiting that `develop` holds, `promotion` the commits of
 // those on `staging` alone - each a hand-in, never a filing, a merge or an ejection's revert.
 #[derive(serde::Serialize, serde::Deserialize)]
 pub(crate) struct Stages {
@@ -649,14 +633,23 @@ pub(crate) fn stage_queues(
     reused.get("stages", "", || stages_read(asks, logs))
 }
 
-// [`stage_queues`] read now.
+// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside
+// [`stage_queues`] read now. `make lane` asks git of every hand-in the lane ever had, to show each with its subject. The queues need those waiting
+// alone, and `origin/main` can only take a hand-in from among them, so it is asked of the few hundred that the logs and the refs read as
+// waiting and not of thousands (S3360).
+// NAMES MAIN: says where main itself stands
 fn stages_read(asks: &dyn Asks, logs: &karo_lane::lane_wake::Reading) -> Stages {
-    let common = logs.common();
-    let (lane, pool) = logs.logs();
-    let batches = karo_lane::lane_log::batch_states(&lane);
-    let all = logs.hand_ins().to_vec();
-    let r = Reading::over(asks, (lane, pool), (all, batches));
-    let q = r.queued(common, asks);
+    let refs = Tips(asks.refs(&[REFS, *TASK_BRANCHES])).hand_ins();
+    let lane = logs.lane();
+    let batches = karo_lane::lane_log::batch_states(lane);
+    let mut waiting = karo_lane::lane_log::waiting_over(logs.hand_ins(), &refs, lane, &batches);
+    let shas =
+        |of: &[log::HandIn]| -> Vec<String> { of.iter().map(|h| h.commit.clone()).collect() };
+    let main = karo_project::text("origin/{branches.main}");
+    let (held, _) = asks.held(main, &shas(&waiting));
+    let on_main = log::landed_given(&held, &mut asks.tasks(), &waiting, lane);
+    waiting.retain(|h| !on_main.contains(&h.commit));
+    let q = Queued::of(&shas(&waiting), logs.common(), asks);
     Stages {
         validation: q.promoted.unwrap_or(q.waiting),
         promotion: q.on_staging,

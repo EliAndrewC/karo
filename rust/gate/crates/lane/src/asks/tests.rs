@@ -190,6 +190,12 @@ fn parents(told: &Value, sha: &str) -> Vec<String> {
         .collect()
 }
 
+thread_local! {
+    // Each revision [`Told`] was asked for on this thread, with the commits asked of it.
+    // PROCESS: NONE (a test build's record)
+    pub(crate) static HELD: std::cell::RefCell<Vec<(String, Vec<String>)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 // The answers for the directory `.0`, whose clone is the nearest one above it that [`repo`] made. A bounded wait for a runner to
 // start or end is no wait: a test that starts one waits for it itself.
 pub(crate) struct Told<'a>(pub(crate) &'a Path);
@@ -227,6 +233,7 @@ impl Asks for Told<'_> {
 
     // A commit is held where one of its subject is, so that a hand-in carried under another sha is found, as the real one finds it.
     fn held(&self, rev: &str, commits: &[String]) -> (BTreeSet<String>, BTreeMap<String, String>) {
+        HELD.with_borrow_mut(|h| h.push((rev.to_owned(), commits.to_vec())));
         let told = self.told();
         let subject = |sha: &str| found(&told, sha)["subject"].as_str().map(str::to_owned);
         let there: BTreeSet<String> = history(&told, rev)

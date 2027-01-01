@@ -544,6 +544,11 @@ fn lacks(answer: &Output) -> bool {
 // `answer` kept for `asked` where git gave one: it exited 0, said that one commit is no ancestor of another, or that a path is not in a
 // commit ([`lacks`]), which is kept for `wording` alone.
 pub(crate) fn keep(asked: Question, wording: &str, answer: &Output) {
+    // first, since what follows searches the answer once for each id asked: 6 thousand million instructions for a log of 3,500 commits (S3360)
+    let asks: usize = asked.1.iter().map(String::len).sum();
+    if asks + answer.stdout.len() > LONGEST {
+        return;
+    }
     let out = String::from_utf8_lossy(&answer.stdout);
     let missing: Vec<&str> = out.lines().filter(|l| l.ends_with(" missing")).collect();
     let batch = asked.1.len() == 1 && !missing.is_empty();
@@ -567,7 +572,7 @@ pub(crate) fn keep(asked: Question, wording: &str, answer: &Output) {
         asked.1[0] == "merge-base" && answer.status.code() == Some(1),
     );
     let given = lacks || (answer.status.success() || no) && answer.stderr.is_empty();
-    if to_come || passed {
+    if to_come || passed || !given {
         return;
     }
     let asked = if lacks || batch {
@@ -575,10 +580,6 @@ pub(crate) fn keep(asked: Question, wording: &str, answer: &Output) {
     } else {
         asked
     };
-    let asks: usize = asked.1.iter().map(String::len).sum();
-    if !given || asks + answer.stdout.len() > LONGEST {
-        return;
-    }
     KEPT.with_borrow_mut(|k| {
         if k.len() >= MOST {
             k.clear();

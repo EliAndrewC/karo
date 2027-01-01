@@ -35,6 +35,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::rc::Rc;
 
 // the branch refs stand in `builder_queue::branches`, so the facts and repairs name no policy module
 pub use crate::builder_queue::branches::{DEVELOP, MAIN};
@@ -448,20 +449,7 @@ pub(super) fn read_from(
         })
         .collect();
     let commits: Vec<&String> = ours.iter().map(|h| &h.commit).collect();
-    let words = [
-        "log",
-        "--no-walk=unsorted",
-        "--ignore-missing",
-        "--format=%H%x00%B%x1e",
-    ];
-    // of no commit named, git would print `HEAD`'s
-    let printed = (!commits.is_empty()).then(|| git(clone, &words, &commits));
-    let log = printed.flatten().unwrap_or_default();
-    let messages: BTreeMap<String, String> = log
-        .split('\x1e')
-        .filter_map(|m| m.trim_start().split_once('\0'))
-        .map(|(h, b)| (h.to_owned(), b.to_owned()))
-        .collect();
+    let messages = messages(clone, &commits);
     // an EJECTED hand-in is on no branch, though an eject by revert leaves the commit in the ancestry; a moot answers its
     // repair's eject, so the mooted hand-in on staging is owed its promotion
     let lane = unmooted(lane, pool);
@@ -474,6 +462,41 @@ pub(super) fn read_from(
         owed(&ours, &open, &messages, &at, &spans, &known),
         left(&ours, &open, &messages, &at),
     )
+}
+
+// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside
+// The message of each of `commits` the clone holds, by its sha: read once a memo's scope, since the designated work and the status line's
+// queued count ask it of the same thousands of commits (S3360).
+fn messages(clone: &Path, commits: &[&String]) -> Rc<BTreeMap<String, String>> {
+    // of no commit named, git would print `HEAD`'s
+    if commits.is_empty() {
+        return Rc::default();
+    }
+    let words = [
+        "log",
+        "--no-walk=unsorted",
+        "--ignore-missing",
+        "--format=%H%x00%B%x1e",
+    ];
+    let shas: String = commits.iter().map(|c| c.as_str()).collect();
+    let of = karo_base::kept_file::fnv(shas.as_bytes());
+    let asked = clone.join(format!("{}@{of:016x}", commits.len()));
+    crate::builder_queue::memo::kept("hand-ins' messages", &asked, || {
+        #[cfg(test)]
+        LOGS.set(LOGS.get() + 1);
+        let log = git(clone, &words, commits).unwrap_or_default();
+        let each = log
+            .split('\x1e')
+            .filter_map(|m| m.trim_start().split_once('\0'));
+        Rc::new(each.map(|(h, b)| (h.to_owned(), b.to_owned())).collect())
+    })
+}
+
+#[cfg(test)]
+thread_local! {
+    // How many times this test's thread had git print the messages.
+    // PROCESS: NONE (a test build's counter)
+    pub(super) static LOGS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 // `open` with the open boxes (by `open_of`) of every other feature a task of `ours` or a `Leaves open:` line of its `messages`

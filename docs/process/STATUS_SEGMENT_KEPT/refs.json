@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane/src/lane.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment.rs",
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside"
     },
@@ -62,6 +66,10 @@
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.empty_says_why"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
       "file": "scripts/statusline-segment",
       "citation": "# PROCESS: STATUS_SEGMENT_KEPT.kept_line_shown"
     },
@@ -77,6 +85,7 @@
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/audits/status-segment-kept.md",
+    "rust/gate/crates/lane/src/lane.rs",
     "rust/gate/crates/lane/src/segment.rs",
     "rust/gate/crates/lane/src/segment/active.rs",
     "rust/gate/crates/lane/src/segment/kept.rs",
@@ -86,9 +95,12 @@
     "rust/gate/crates/lane/src/segment/reused/tests.rs",
     "rust/gate/crates/lane/src/segment/tests/active.rs",
     "rust/gate/crates/lane/src/segment/tests/kept.rs",
+    "rust/gate/crates/lane/src/segment/tests/queued.rs",
     "rust/gate/crates/lane/src/segment/tests/reused.rs",
     "rust/gate/crates/lane/src/segment/tests/script.rs",
     "rust/gate/crates/lane/src/segment/why.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs",
     "scripts/statusline-segment"
   ],
   "names": [
@@ -150,6 +162,10 @@
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S3360"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
       "name": "S3361"
     },
     {
@@ -203,6 +219,10 @@
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
       "name": "S3349"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "S3360"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
@@ -263,6 +283,10 @@
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2026-12-31/s3361-handover/results.md",
       "name": "S3361"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/2027-01-01/s3360-waiting-alone/results.md",
+      "name": "S3360"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/looks.jsonl",
@@ -371,6 +395,10 @@
   ],
   "rules": [
     {
+      "file": "rust/gate/crates/lane/src/lane.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment.rs",
       "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
     },
@@ -455,6 +483,10 @@
       "rule": "STATUS_SEGMENT_KEPT.waits_when_empty"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment/tests/queued.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/tests/reused.rs",
       "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
     },
@@ -473,6 +505,14 @@
     {
       "file": "rust/gate/crates/lane/src/segment/why.rs",
       "rule": "STATUS_SEGMENT_KEPT.empty_says_why"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
     },
     {
       "file": "scripts/statusline-segment",

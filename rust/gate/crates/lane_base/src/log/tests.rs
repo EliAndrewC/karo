@@ -158,6 +158,28 @@ fn a_hand_in_is_landed_by_its_commit_its_ticks_or_its_repair_s_commit() {
     assert_eq!(by, [(A.to_owned(), "r1".to_owned())]);
 }
 
+// Would catch: a standalone task's hand-in whose file `origin/main` has closed read as waiting, or one still open there as landed.
+#[test]
+fn a_standalone_task_is_landed_by_its_file_s_folder() {
+    let dir = held_repo("lane-log-landed-standalone");
+    let root = dir.path();
+    for file in [
+        "specs/closed/standalone-tasks/S1.md",
+        "specs/open/standalone-tasks/S2.md",
+    ] {
+        karo_gate_core::ci::fixtures::put(root, file, "---\ntitle: a task\n---\n");
+    }
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "c"]);
+    let pool = [
+        done("t1", "standalone S1", A),
+        done("t2", "standalone S2", B),
+        done("t3", "standalone S1,S2", C),
+    ];
+    let landed = super::landed_on(root, "HEAD", &super::hand_ins(&pool), &[]);
+    assert_eq!(landed, [A.to_owned()].into());
+}
+
 #[test]
 fn a_batch_s_flaky_lines_are_listed_and_its_suites_counted_once() {
     assert_eq!(super::flaky_rows(&[]), "");
