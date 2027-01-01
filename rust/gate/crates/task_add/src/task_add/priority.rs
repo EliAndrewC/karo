@@ -10,8 +10,7 @@
 //   the quote holds one of [`WORDS`], and where it quotes him of the last days or names a message of his of then, whatever the words
 //   ([`called_out::fresh`]): what he noticed enough to call out goes first, behind owed repairs and `[blocking]` work alone.
 //
-// Not asked: a close-out's fix round (`CLOSE_OUT=`), which its close-out alone briefs and which so takes no place. A note under another box (`FOLD_INTO=`) is asked, and the
-// place is that box's.
+// A note under another box (`FOLD_INTO=`) is asked too, and the place is that box's.
 
 use karo_gate_core::record::repo::utc_now;
 use karo_gate_task_brief::pool_hold::run::prioritize;
@@ -74,13 +73,6 @@ fn not_no(title: &str, now: f64) -> Option<String> {
 pub(super) fn asked(title: &str, env: Env) -> Result<Place, Reply> {
     let given = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
     let said = given("TASK_PRIORITY");
-    let closing = !given("TASK_CLOSE_OUT").is_empty();
-    if closing && matches!(said.as_str(), "" | "no") {
-        return Ok(Place::Unasked);
-    }
-    if closing {
-        return Err(refusal("PRIORITY= gives a close-out's fix round no place: its close-out briefs it. Leave PRIORITY= out"));
-    }
     let (word, reason) = said.split_once(':').unwrap_or((&said, ""));
     match (word.trim(), reason.trim()) {
         ("first", "") => Ok(Place::First),

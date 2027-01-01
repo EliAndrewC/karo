@@ -104,8 +104,8 @@ UNBUILT = $(if $(KARO_GATE_OWN_BUILD),,KARO_GATE_TOOLS=1 KARO_GATE_STALE_OK=1)
 # PROCESS: BUILDER_TREES_FROM_POOL.task_left_out
 # THE TASK LEFT OUT IS THE TREE'S OWN (S2903): these targets are about the task a builder's tree is held for, so one run there with no T=
 # or no F= takes them from the pool's registry, and the tool says which it took. Not here, since their T= is another task or their F= alone
-# means something: land, land-batch, builder-brief, builder-tree and its kin, task-move, prioritize, claims-carry, found-by, task-time's
-# and procedure-*, whose tree is held for the close-out and not for the task T= names. A run of any other goal beside them takes nothing.
+# means something: land, land-batch, builder-brief, builder-tree and its kin, task-move, prioritize, claims-carry, and
+# task-time's. A run of any other goal beside them takes nothing.
 OWN_TASK_GOALS = decide plan-section builder-done verify tick task-start task-unstart task-withdraw task-tag approach-withdraw section-sha
 OWN_FEATURE_GOALS = plan-delta
 OWN_GOALS := $(if $(filter-out $(OWN_TASK_GOALS) $(OWN_FEATURE_GOALS),$(MAKECMDGOALS)),,$(MAKECMDGOALS))

@@ -16,11 +16,6 @@
 
 use std::path::Path;
 
-use crate::features::lookup;
-
-pub mod close_out;
-pub mod found_by;
-
 // The tag's opening; it closes at the next `]`.
 pub const OPEN: &str = "[procedure: ";
 
@@ -31,7 +26,8 @@ pub const DIR: &str = "docs/process/procedures";
 // PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named
 pub const PARTS: [&str; 3] = ["Opening check", "Working checklist", "Close-out"];
 
-// The command a `replaces: plan review` file's close-out names: it records the close-out as the plan review's verdict is recorded.
+// The command a `replaces: plan review` file's close-out names, to record the close-out as the plan review's verdict is recorded. No
+// command writes that record now: the first such procedure brings its own (S3515).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 // PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review
 pub const RECORDER: &str = "make procedure-close";
@@ -203,96 +199,6 @@ pub fn check(root: &Path) -> Result<Vec<String>, Vec<String>> {
     } else {
         Err(refused)
     }
-}
-
-// A conversion's own records in its feature's directory. Make targets write them, so they are in a conversion's scope by path alone;
-// besides these, only the directories of [`FEATURE_RECORD_DIRS`] are. `make task-add` writes the task's line and its plan section, the
-// archiving of finished tasks the two `-done` files, and `make arbiter-ruled` the row that rules on the close-out's own asks, beside
-// its task or in `rulings/`.
-pub const FEATURE_RECORDS: &[&str] = &[
-    "tasks.md",
-    "plan.md",
-    crate::features::archive::PLAN_DONE,
-    crate::features::archive::TASKS_DONE,
-    crate::features::rulings::OLD,
-];
-
-// The directories in a feature's directory whose every file is a conversion's own record: the rulings', the parts plan.md and tasks.md
-// roll over into, and the archive's. [`conversion_records`] lists each with a closing `/`.
-pub const FEATURE_RECORD_DIRS: &[&str] = &[
-    crate::features::rulings::FOLDER,
-    crate::features::archive::plan_parts::DIR,
-    crate::features::tasks::DIR,
-    crate::features::archive::DIR,
-];
-
-// A conversion's own records outside its feature, each written by the checks a builder passes before its hand-in: the process claims
-// triage's index and the blocks file its save writes beside it, then the research claims triage's index and the pages it
-// judged at. [`process_records`] adds the project's own.
-static PROCESS_RECORDS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
-    vec![
-        "docs/process/claims-index.json",
-        "docs/process/claims-blocks.json",
-        karo_project::text("{files.claims-index}"),
-        karo_project::text("{files.claims-pages}"),
-    ]
-});
-
-// [`PROCESS_RECORDS`], and those that the project's settings name: the procedure sections' words that the triage judged at, and the triages it
-// skipped.
-fn process_records() -> impl Iterator<Item = &'static str> {
-    let named = ["section-words", "triage-skips"].into_iter();
-    let project = named.filter_map(|key| karo_project::here().file(key));
-    PROCESS_RECORDS.iter().copied().chain(project)
-}
-
-// Every own record of a conversion whose feature's directory is `dir`, that directory's path from the tree's root where it stands
-// ([`crate::features::spec_dir::rel`]), as paths from the root; [`is_conversion_record`] knows them by the feature's name in either
-// layout. The brief's opening check and the close-out's diff check read this one list, so the two hold one scope. A directory of
-// [`FEATURE_RECORD_DIRS`] ends in `/`.
-// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
-#[must_use]
-pub fn conversion_records(dir: &str) -> Vec<String> {
-    FEATURE_RECORDS
-        .iter()
-        .map(|f| format!("{dir}/{f}"))
-        .chain(FEATURE_RECORD_DIRS.iter().map(|d| format!("{dir}/{d}/")))
-        .chain(process_records().map(str::to_owned))
-        .collect()
-}
-
-// The file `path` is in the directory of the feature named `feature`, in either layout; none where it is in no such directory. The
-// standalone tasks' home is a feature here (`standalone-tasks`), its files those that stand in its folder.
-#[must_use]
-pub fn file_in<'a>(feature: &str, path: &'a str) -> Option<&'a str> {
-    if lookup::is_home(feature) {
-        let home = lookup::standalone_home().path;
-        return path.strip_prefix(&home)?.strip_prefix('/');
-    }
-    let read = lookup::read(path).filter(|r| r.unit == lookup::Unit::Feature(feature))?;
-    Some(read.file)
-}
-
-// Whether `path` (from the tree's root, a closing `/` ignored) is one of the [`conversion_records`] of the feature named
-// `feature`, in either layout: a record itself, a records directory, or a file under one. A standalone task's file, open or closed,
-// is a record of every conversion's: `make task-add` files a finding there where the feature is closed.
-// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
-#[must_use]
-pub fn is_conversion_record(feature: &str, path: &str) -> bool {
-    let path = path.trim_end_matches('/');
-    let today = karo_text::logs_dir::today(path);
-    if process_records().any(|p| p == today) {
-        return true;
-    }
-    let task = |r: lookup::PathRead| matches!(r.unit, lookup::Unit::Standalone(_));
-    if lookup::read(path).is_some_and(task) {
-        return true;
-    }
-    let Some(file) = file_in(feature, path) else {
-        return false;
-    };
-    let top = file.split('/').next().unwrap_or_default();
-    FEATURE_RECORDS.contains(&file) || FEATURE_RECORD_DIRS.contains(&top)
 }
 
 // `title` with the tag of procedure `name` written after its leading bracketed tags, as the kind tag is.

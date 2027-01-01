@@ -4,45 +4,21 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "close-out-runner takes over half of the tokens in more than half of the last 20 close-outs, or verdict-apply sets aside over half of the findings in as many; or the last old-layout decision is converted"
+      "case": "process decisions stand in an old layout again, more of them than a builder would take one by one"
     }
   ],
-  "enforcement": [
-    {
-      "kind": "tool",
-      "what": ".claude/workflows/close-out.js holds the order, the branches, what goes to a builder, what is filed and which red stops it"
-    },
-    {
-      "kind": "tool",
-      "what": "make builder-done files the close-out, ticks the conversion with it and refuses a conversion's work outside its scope (rust/gate/crates/land_hand_in/src/hand_in/closing.rs and procedure.rs)"
-    },
-    {
-      "kind": "tool",
-      "what": "make procedure-close records nothing while the close-out's own uncommitted work holds a file outside its scope (rust/gate/crates/plan_procedure/src/procedure/close/held.rs)"
-    },
-    {
-      "kind": "tool",
-      "what": "make process-format-bundle and make claims-bundle OLD= put the old decision beside the new text, and make claims-checked refuses a code fault that quotes no decision"
-    }
-  ],
+  "enforcement": {
+    "none": "retired: no conversion is left, and the script, its agents and its commands were taken out (S2629)"
+  },
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the token tables of measurements/*/citation-trials/, read by awk for close-out-runner's share of each close-out, recorded under measurements/results/"
+      "what": "the decisions still in the old layout, by git ls-files 'docs/process/*/decision.md'; recorded under measurements/results/"
     }
   ],
-  "untested_by_design": [
-    {"tests": "rust/gate/crates/process_claims/src/process/tests.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/process_claims/src/process/tests/converted.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/process_claims/src/process/tests/ident.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/process_claims/src/process/tests/layouts.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/process_claims/src/process/tests/summary.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs", "why": "which hand-in asks for a plan section, PLAN_REVIEWED_BEFORE_TICK's to state"},
-    {"tests": "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs", "why": "the opening check's refusals of a verdict or a call it cannot read"},
-    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs", "why": "how the check matches an ident's values and refuses a bad call"},
-    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs", "why": "the old history carried in the bundle, a source of its entries' reasons, not the old rules"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs", "why": "the hold that keeps the lane's runner off a fix round the close-out briefs itself"},
-    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs", "why": "how a brief carries and checks any procedure, not the close-out"},
-    {"tests": "rust/guard/shared/records/src/procedure/close_out.rs", "why": "how a close-out's task line is written, read and looked for in a feature and its successors, a parser"}
-  ]
+  "retired": {
+    "date": "2027-01-01",
+    "replaced_by": "DECISION_FILES_HELD_TO_FORMAT",
+    "why": "taken out by S2629: no decision.md is left to convert and no task tagged for the procedure is open, so the script, three agents, a crate and six make targets had no use; three of its rules go on at the decision that replaces it"
+  }
 }

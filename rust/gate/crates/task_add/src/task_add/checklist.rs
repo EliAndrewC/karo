@@ -8,7 +8,7 @@
 // checklist would stand, its section says so in one line, and a filing that gives them all the same is refused, so that no answer is
 // written twice.
 //
-// Not asked: a note under another box (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`), which the saved workflow files; a task
+// Not asked: a note under another box (`FOLD_INTO=`); a task
 // whose procedure's opening check stands in the review's place; a SECTION= file that carries the checklist;
 
 use std::path::Path;
@@ -52,10 +52,9 @@ pub(super) fn asked(
     };
     let read = |name: &str| strip(&one_line(&env(name).unwrap_or_default())).to_owned();
     let answers = ["TASK_FIGURES", "TASK_POPULATION", "TASK_BEFORE"].map(read);
-    let elsewhere = ["TASK_FOLD_INTO", "TASK_CLOSE_OUT"]
-        .iter()
-        .any(|name| !read(name).is_empty());
-    if elsewhere || carries(&std::fs::read_to_string(section).unwrap_or_default()) {
+    if !read("TASK_FOLD_INTO").is_empty()
+        || carries(&std::fs::read_to_string(section).unwrap_or_default())
+    {
         return Ok(String::new());
     }
     if answers.iter().all(String::is_empty) {

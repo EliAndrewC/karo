@@ -22,10 +22,6 @@
       "citation": "<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file -->"
     },
     {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "citation": "<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.run_by_hand -->"
-    },
-    {
       "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
       "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
     },
@@ -125,7 +121,6 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/for-other-projects.md",
-    "docs/process/procedures/process-decision-conversion.md",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/blind.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
@@ -291,10 +286,6 @@
     {
       "file": ".claude/agents/decision-quiz-writer.md",
       "rule": "DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file"
-    },
-    {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.run_by_hand"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",

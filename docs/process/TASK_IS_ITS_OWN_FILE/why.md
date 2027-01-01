@@ -20,9 +20,8 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
 - `type_owed`: the type is there to pick tasks by, and one task without it is missed by every such pick.
   - The move of `specs/` labeled every task then open, so every open task owes one. That a finished one owes none is unexplained, no source giving a
     reason.
-  - A tool that files a task cannot be asked, so it gives the type itself. Three have an answer in
-    what the task is: one for owed research claims is `Map`, where the list puts the claims; a conversion's close-out is `Rule text`, as
-    it names a process decision; a late note takes its host's type, being part of that work.
+  - A tool that files a task cannot be asked, so it gives the type itself. Two have an answer in
+    what the task is: one for owed research claims is `Map`, where the list puts the claims; a late note takes its host's type, being part of that work.
   - A line from a tree cut before the move, with no sign, lands without a type and is listed as malformed: refusing it would hold a
     landing with nobody to ask, and a guessed type would look right.
 - `subject_asked`: Speed-up and Move say what is done to a thing. Filed alone, the thing's own questions are never asked: 8 of the 181 tasks
@@ -33,10 +32,10 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
 - `speed_up_asked`: a speed-up is asked questions no other type is, what the work should take among them, and one filed as only a Hook or
   a Check never meets them. The page of types said so already, but nothing showed it at the filing.
   - It is asked and not guessed, since most lines that speak of minutes tell what a fault cost and are no speed-up.
-  - A program's filing cannot answer, so a close-out's filings carry their `SPEEDUP=no` with them.
+  - A program's filing cannot answer, so its filings carry their `SPEEDUP=no` with them.
 - `tokens_asked`: the GM's words, "Is `token-efficiency` a type of task and/or feature label? It should be". Such work was filed as a
   Speed-up or by its subject alone, and was never asked whose tokens it saves or what is lost where less is read.
-  - A program's `SPEEDUP=no` answers this too: a close-out's title, a failed test's name and a figure the watchdog quotes are its own words,
+  - A program's `SPEEDUP=no` answers this too: a failed test's name and a figure the watchdog quotes are its own words,
     and it has nobody to ask.
   - A step or a wait less is fewer turns, and its task seldom says so: five such were missed by a search for the tasks that save tokens.
 - `compiler_asked`: only a task whose line says so goes to a builder that compiles nothing, and the kind on the line was whatever its filer

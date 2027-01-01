@@ -53,12 +53,10 @@ fn a_filing_gets_what_its_project_says_of_its_research() {
     assert_eq!(of(&words, (false, true)), boxed);
     let told = std::fs::read_to_string(root.join("asked/told")).unwrap();
     assert_eq!(told, "{\"words\":\"physical\",\"asked\":true}");
-    // one whose own text says it, a close-out's round and a note are asked nothing
+    // one whose own text says it, and a note are asked nothing
     let plain = filed("rendering", "");
     assert_eq!(of(&[], (true, false)), plain);
-    for var in ["TASK_CLOSE_OUT", "TASK_FOLD_INTO"] {
-        assert_eq!(of(&[(var, "T01")], hand), plain);
-    }
+    assert_eq!(of(&[("TASK_FOLD_INTO", "T01")], hand), plain);
     for (script, why) in [
         ("echo '{\"field\": 1}'", "`filed` answered {"),
         ("echo broke >&2; exit 1", "failed, exit 1: broke"),

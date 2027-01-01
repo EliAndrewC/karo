@@ -648,9 +648,6 @@ mod asks;
 mod benefit;
 mod change;
 mod checklist;
-// CLOSE_OUT=: a close-out's fix round, held from the run list
-mod close_out;
-mod close_out_filings;
 mod closed;
 mod compiler;
 mod concurrent;

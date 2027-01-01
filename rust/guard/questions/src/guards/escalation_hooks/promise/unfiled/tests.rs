@@ -184,7 +184,7 @@ fn a_running_filing_passes() {
             false,
         ),
         (
-            json!({"id": "w1", "type": "workflow", "name": "close-out"}),
+            json!({"id": "w1", "type": "workflow", "name": "check-wave"}),
             false,
         ),
     ] {
@@ -381,8 +381,8 @@ fn another_tree_is_not_judged() {
     assert!(!got.contains("main's own"), "{got}");
 }
 
-// An agent that commits in the tree passes what its own work writes - its feature's directory, the logs under `.tooling/logs/`, a
-// verdict-apply's decision directories - and nothing beside it.
+// An agent that commits in the tree passes what its own work writes - its feature's directory, the logs under
+// `.tooling/logs/` - and nothing beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_running_agent_passes_its_own_work_alone() {
@@ -405,11 +405,10 @@ fn a_running_agent_passes_its_own_work_alone() {
     );
     let other = of("a3", "spec-cycle", "496: drop a step", "go");
     let count = of("a4", "measure-reader", "494: a count", "go");
-    let verdicts = of("a5", "verdict-apply", "apply the verdict", "go");
     commit(&d, "- [ ] T02 two\n", "494 T02: its line");
     assert_eq!(stop(&d, "Done.", &mine), "");
     assert_eq!(stop(&d, "Done.", &prompted), "");
-    for tasks in [&other, &count, &verdicts] {
+    for tasks in [&other, &count] {
         let got = stop(&d, "Done.", tasks);
         assert!(got.contains("494 T02: its line"), "{tasks}: {got}");
     }
@@ -447,12 +446,11 @@ fn a_running_agent_passes_its_own_work_alone() {
     let got = stop(&d, "Done.", &mine);
     assert!(got.contains("495 T01: filed"), "{got}");
     assert!(!got.contains("494 T02"), "{got}");
-    // a decision's directory is a verdict-apply's
+    // a decision's directory is no agent's own
     git(&d, &["update-ref", KEPT, "HEAD"]);
     write(&d, "docs/process/SOME_IDENT/why.md", "x\n");
     git(&d, &["add", "docs"]);
-    git(&d, &["commit", "-q", "-m", "a verdict applied"]);
-    assert_eq!(stop(&d, "Done.", &verdicts), "");
+    git(&d, &["commit", "-q", "-m", "a decision reworded"]);
     assert!(!stop(&d, "Done.", &mine).is_empty());
 }
 

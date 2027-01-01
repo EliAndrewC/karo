@@ -62,7 +62,7 @@ fn the_live_form_takes_the_launcher_of_the_tree_it_was_started_from() {
     assert!(!is_gate(Path::new("/x/other")));
 }
 
-// Catches `make land` or `make procedure-take` looking for the tools' scripts in a project that holds none (No such file), and a tree
+// Catches `make land` looking for the tools' scripts in a project that holds none (No such file), and a tree
 // with its own gates losing them to the running build's.
 // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
 #[test]

@@ -23,14 +23,6 @@
     "when": "",
     "where": ""
   },
-  "close-out-runner": {
-    "model": "sonnet",
-    "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
-    "tried": "no",
-    "when": "",
-    "where": ""
-  },
   "complaint-count": {
     "model": "opus",
     "effort": "low",
@@ -81,14 +73,6 @@
   },
   "escalation-check": {
     "model": "opus",
-    "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
-    "tried": "no",
-    "when": "",
-    "where": ""
-  },
-  "fix-reader": {
-    "model": "sonnet",
     "effort": "low",
     "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
     "tried": "no",
@@ -267,14 +251,6 @@
     "model": "sonnet",
     "effort": "low",
     "why": "it only reads and retells what a step is for; low effort as every agent; its 320 sentences read by the builders of 537 T03, 14 of the 261 used mended or written by hand",
-    "tried": "no",
-    "when": "",
-    "where": ""
-  },
-  "verdict-apply": {
-    "model": "sonnet",
-    "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""

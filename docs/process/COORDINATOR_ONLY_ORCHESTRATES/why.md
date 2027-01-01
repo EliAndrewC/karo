@@ -153,7 +153,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   `other_writes` or `git_writes` holds, no case is known: the route is the agent or a builder, a code fix a ruling orders
   included.
 - **`tip_takes` and `conflict_repairs`: what the tools ask passes by its own rule.** These merges (`make file-staged`'s of
-  `staging`, sync-in's of `develop`, `make procedure-take`'s) and their conflicts' repairs are routes the tools themselves name,
+  `staging`, sync-in's of `develop`) and their conflicts' repairs are routes the tools themselves name,
   so they are no misuse for the escape count to record. A merge of an integration branch puts nothing on any branch but the tree's
   own, so it is no carry; it is read by the revision's name, which the routes print, so a sha or any other ref is a carry still. A
   conflicted file's repair finishes a merge already passed or escaped, so it owes no second reason; git's own unmerged list says

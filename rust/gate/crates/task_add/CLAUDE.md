@@ -9,7 +9,7 @@ joins the run list or is held from it.
 
 In `src/task_add/`:
 
-- What a task gets: `id.rs` (the next free id, over every tree and branch), `kind.rs`, `procedure.rs` (also what a conversion touches),
+- What a task gets: `id.rs` (the next free id, over every tree and branch), `kind.rs`, `procedure.rs`,
   `rank.rs`, `severity.rs` (how bad a bug is), `priority.rs` (its place on the priority's list), `waits.rs`, `needs.rs` (the open task its words say it is built on),
   `touched.rs` (the paths its words name), `checklist.rs` (what a measurement or a documents task answers).
 - What refuses a filing: `closed.rs` (a closed feature), `trivial.rs`, `twice.rs` (a title an open task bears),
@@ -21,7 +21,7 @@ In `src/task_add/`:
 - `own_file.rs`: the file of its own that every filing makes.
 - `factory.rs`: `FACTORY=1`, a fault of the tools found in another project, filed in the project that holds them.
 - Why a filed task is, or is not, on the run list: `hold_filed_as` (`rust/guard/shared/lane/src/pool_hold.rs`), which `task_add.rs` calls.
-  `parents.rs`: whose follow-up it is. `close_out.rs`: a close-out's fix round, held from the run list.
+  `parents.rs`: whose follow-up it is.
 - `task_move.rs` and `task_move/`: `make task-move`, a closing feature's open tasks carried into its successor. `gather.rs` reads them,
   `rewrite.rs` renumbers their text, `records.rs` copies the rulings and repairs that name them, `ruled.rs` the
   verdicts on their process rules.

@@ -220,80 +220,36 @@ fn a_named_or_file_script_is_read() {
     assert!(say(&json!({"scriptPath": wave}), &d, &ctx).starts_with("ARGS"));
 }
 
-// The saved close-out workflow, by name or by its file, dispatches the close-out's own defined types and no other; the same calls
-// inline, or in another saved script, still fall under the GUARDED rule.
+// A saved script is held as an inline one is, by its name and by its file: a defined type, or one computed at run time, is refused, and a
+// stand-in on `general-purpose` needs its SESSION_MODEL reason, read behind an escaped line break too, where no word boundary stands,
+// and ended by the next escape. Would catch a saved workflow let past the rules by its name, as the close-out's once was.
 // Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 // Asserts AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused.
 #[test]
-fn the_saved_close_out_runs_its_own_defined_types_alone() {
-    let (d, ctx) = world("close-out", "exit 2");
-    let calls =
-        "agent(p, {agentType: 'process-format'}); agent(p, {agentType: 'verdict-apply'});\n\
-                 agent(p, {agentType: 'close-out-runner'}); agent(p, {agentType: 'builder'})";
-    std::fs::write(d.join(".claude/workflows/close-out.js"), calls).unwrap();
-    std::fs::write(d.join(".claude/agents/close-out-runner.md"), "x").unwrap();
+fn a_saved_script_is_held_as_an_inline_one() {
+    let (d, ctx) = world("saved", "exit 2");
     std::fs::write(d.join(".claude/agents/process-format.md"), "x").unwrap();
-    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "");
-    let file = d.join(".claude/workflows/close-out.js");
-    assert_eq!(say(&json!({"scriptPath": file}), &d, &ctx), "");
-    assert_eq!(script(calls, &d, &ctx), "GUARDED process-format");
-    // A fix round's plan review, which its builder cannot dispatch inside the workflow, is the close-out's own call.
-    let review = format!("{calls}\nagent(dispatch, {{ agentType: 'spec-fidelity', label }})");
-    std::fs::write(d.join(".claude/agents/spec-fidelity.md"), "x").unwrap();
-    std::fs::write(d.join(".claude/workflows/close-out.js"), &review).unwrap();
-    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "");
-    assert_eq!(script(&review, &d, &ctx), "GUARDED process-format");
-    std::fs::write(d.join(".claude/workflows/close-out.js"), calls).unwrap();
-    std::fs::write(d.join(".claude/workflows/other.js"), calls).unwrap();
+    let file = d.join(".claude/workflows/saved.js");
+    let held = |text: &str| {
+        std::fs::write(&file, text).unwrap();
+        let by_name = say(&json!({"name": "saved"}), &d, &ctx);
+        assert_eq!(by_name, say(&json!({"scriptPath": file}), &d, &ctx));
+        by_name
+    };
+    let typed = held("agent(p, {agentType: 'process-format'})");
+    assert_eq!(typed, "GUARDED process-format");
+    assert_eq!(held("agent(p, {agentType: t})"), "GUARDED ?");
+    let stand_in = |words: &str| {
+        held(&format!(
+            "agent(`${{as}}{words}`, {{ agentType: 'general-purpose' }})"
+        ))
+    };
     assert_eq!(
-        say(&json!({"name": "other"}), &d, &ctx),
-        "GUARDED process-format"
+        stand_in("\\nSESSION_MODEL: judges the step as its agent"),
+        "MARKED"
     );
-    // a type the close-out does not dispatch is refused there too, and a type computed at run time
-    std::fs::write(
-        d.join(".claude/workflows/close-out.js"),
-        "agent(p, {agentType: 'quote-check'})",
-    )
-    .unwrap();
-    assert_eq!(
-        say(&json!({"name": "close-out"}), &d, &ctx),
-        "GUARDED quote-check"
-    );
-    std::fs::write(
-        d.join(".claude/workflows/close-out.js"),
-        "agent(p, {agentType: t})",
-    )
-    .unwrap();
-    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "GUARDED ?");
-    // Its fallback for a type the session lacks is general-purpose: the runner on its reading tier, a judgment on the session's
-    // model by its SESSION_MODEL reason on a line of its own. Both are admitted; the judgment's stand-in without that reason is
-    // not. The reason is read behind an escaped line break too, where no word boundary stands, and ends at the next escape.
-    let fallback = "agent(as, { agentType: 'general-purpose', model: 'sonnet', effort: 'medium', label })\n\
-                    agent(`${as}\nSESSION_MODEL: judges the close-out step as its defined agent`, { agentType: 'general-purpose', label })";
-    std::fs::write(
-        d.join(".claude/workflows/close-out.js"),
-        "agent(`${as}\\nSESSION_MODEL: judges the step as its agent`, { agentType: 'general-purpose' })",
-    )
-    .unwrap();
-    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "MARKED");
-    std::fs::write(
-        d.join(".claude/workflows/close-out.js"),
-        "agent(`${as}\\nSESSION_MODEL: x\\nmore words`, { agentType: 'general-purpose' })",
-    )
-    .unwrap();
-    assert!(say(&json!({"name": "close-out"}), &d, &ctx).starts_with("MODEL "));
-    std::fs::write(
-        d.join(".claude/workflows/close-out.js"),
-        format!("{calls}\n{fallback}"),
-    )
-    .unwrap();
-    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "MARKED");
-    std::fs::write(
-        d.join(".claude/workflows/close-out.js"),
-        "agent(as, { agentType: 'general-purpose', label })",
-    )
-    .unwrap();
-    assert!(say(&json!({"name": "close-out"}), &d, &ctx).starts_with("MODEL "));
+    assert!(stand_in("\\nSESSION_MODEL: x\\nmore words").starts_with("MODEL "));
+    assert!(stand_in("").starts_with("MODEL "));
 }
 
 fn wave(units: &Value) -> Value {
@@ -727,26 +683,6 @@ fn a_refused_builder_s_call_is_told_by_its_prompt_s_opening() {
     );
 }
 
-// The saved close-out.js itself, as the repository holds it, passes the guard by name and by its file. So a change to the script
-// that the guard refuses fails here, in its builder's checks, and not at the session's launch.
-// Asserts AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused.
-#[test]
-fn the_repositorys_close_out_passes_the_guard() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../..")
-        .canonicalize()
-        .unwrap();
-    let ctx = Ctx {
-        root: root.clone(),
-        settings: root.join(".claude/settings.json"),
-    };
-    let file = root.join(".claude/workflows/close-out.js");
-    for input in [json!({"name": "close-out"}), json!({"scriptPath": file})] {
-        let got = say(&input, &root, &ctx);
-        assert!(got.is_empty() || got == "MARKED", "{got}");
-    }
-}
-
 // A comment is no call, though its words may say "an agent() of its type"; a call's own comment still carries its marker, and
 // `//` inside a string is no comment.
 #[test]
@@ -767,23 +703,4 @@ fn a_comment_is_no_call() {
         script(open, &d, &ctx),
         "UNTYPED agent('it\\'s /* x', {label: 'a'})"
     );
-}
-
-// A resume runs by scriptPath, from the run's persisted copy, so the saved close-out's text from any file is the close-out's, its
-// own types admitted; a copy whose text differs is any other script.
-// Asserts AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused.
-#[test]
-fn the_saved_close_out_s_text_from_another_file_is_the_close_out() {
-    let (d, ctx) = world("persisted", "exit 0");
-    let calls =
-        "agent(p, {agentType: 'process-format'}); agent(p, {agentType: 'close-out-runner'})";
-    std::fs::write(d.join(".claude/workflows/close-out.js"), calls).unwrap();
-    std::fs::write(d.join(".claude/agents/close-out-runner.md"), "x").unwrap();
-    std::fs::write(d.join(".claude/agents/process-format.md"), "x").unwrap();
-    let persisted = d.join("persisted.js");
-    std::fs::write(&persisted, calls).unwrap();
-    assert_eq!(say(&json!({"scriptPath": persisted}), &d, &ctx), "");
-    std::fs::write(&persisted, format!("{calls};")).unwrap();
-    let other = say(&json!({"scriptPath": persisted}), &d, &ctx);
-    assert_eq!(other, "GUARDED process-format");
 }

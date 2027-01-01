@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first -->"
     },
     {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last -->"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`"
     },
@@ -238,7 +234,6 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/conversion-sites.md",
-    "docs/process/procedures/process-decision-conversion.md",
     "docs/process/question-lists/checks.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
@@ -1096,10 +1091,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
-    },
-    {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",

@@ -11,15 +11,12 @@
 // test that stood is not read again because its code gained a citation: of 143 so refused in eleven hours, one came to name a rule of
 // the decision (S2736). The whole check asks the form of the entries and of the names, and no test for a rule.
 //
-// A test that names a card's rule on no `Asserts` line is refused, whatever entry covers it. A builder who converts a decision
-// may change a test file only where the file cites the decision, tests code that cites it or states a rule of it on an `Asserts` line
-// (`karo_gate_comments::ident_scope`, whose `asserted` is read here too). If a bare name passed here, the hand-in could refuse the file as
-// out of scope. A comment that only mentions a rule and does not test it must name the decision alone, without `.<rule>`.
+// A test that names a card's rule on no `Asserts` line is refused, whatever entry covers it. A rule is found by that line
+// alone (`karo_gate_comments::ident_scope`'s `asserted`). A comment that only mentions a rule and does not test it must name the decision alone, without `.<rule>`.
 //
 // The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its rules'
 // files), never from the stored `refs.json`. A file that names the ident on `Asserts` lines alone is no such code file. In a builder's tree that file stays as the base had it until the hand-in writes it again,
-// so a test the work had just brought in would pass unread. `karo_gate_comments::test_files` finds them, as it does for a conversion's
-// scope: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
+// so a test the work had just brought in would pass unread. `karo_gate_comments::test_files` finds them: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
 // guard's file, one under the `src/guards/` of a crate of `rust/guard/` or of the project's own guards, its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};

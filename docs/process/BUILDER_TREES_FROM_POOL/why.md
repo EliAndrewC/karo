@@ -27,8 +27,8 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   disk every gate needs: on 2026-12-19 a landing batch stopped at the disk floor, 14.0 GB free, while three free trees, two of them past the
   count, held 55 GB of cache. The floor (`KARO_DISK_FLOOR_GB`) is 15 GB, a GUESS: three warm gate runs side by side, one measured at 4.56 GB
   of new files on 2026-11-22. So each time a tree comes free, and before a runner of the lane or the correctness tier stops at that floor,
-  the pool drops every builder's tree past its cap, never a tool's reserved one, a light tree, which holds no build cache, or one a
-  close-out holds (the count set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s; trees taken in the registry's order) that is
+  the pool drops every builder's tree past its cap, never a tool's reserved one or a light tree,
+  which holds no build cache (the count set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s; trees taken in the registry's order) that is
   free, has no uncommitted path, stands at a commit `staging` or `develop` holds, and has no process or launched builder in it, the longest
   idle first; no source gives a reason for these limits. The reason is written to the pool's log, and the runner asks the floor again, and
   stops only if it still fails. The price is a cold tree for the next builder that needs one past the cap, 14 to 30 minutes of its first
@@ -50,12 +50,6 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   stopped merge into `staging`, which the release puts back; a tree git cannot read counts as carrying work. The watchdog looks only at a
   tree held ten minutes (a GUESS), `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s figure. Where the builder's end owed the session something,
   the lane's log has said so already and nothing more is said; any other tree with no live builder is that rule's finding.
-- **`close_out_holds_tree`: a tree the registry reads free would be handed out under its close-out**, whose record is not yet committed,
-  and a second close-out's work there would mix with the first's. The hold stands in a file beside the registry, `close-out-holds.json`,
-  and outlasts the closed task's landing. A tree already held by a task whose own work is that close-out takes no second hold, and a tool's
-  tree or one outside the pool takes none, as neither is handed out. `make procedure-take` holds the tree before it asks whether the
-  take may run, so a take refused drops that hold: the close-out never began, and nothing would free the tree. A hold older than the
-  ask stands, since a close-out under way asks again as it resumes.
 - **`removed_by_pool`'s exception: the layout migration's rollback.** `make layout-restore STEP=trees` removes pool trees by
   design, warm or not, since it puts back the layout from before them. It is no way to give a tree's disk back: that is the
   drop.
@@ -101,6 +95,5 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   then vouched for a text nothing had compiled. The file system's own time of a file's last change, which no command sets, tells such a time.
 - **`task_left_out`: the registry knows which task a tree is for, and a refusal for the want of it cost a turn.** Most of the calls refused named
   the task and left out its feature. A target whose `T=` names another task than the tree's, such as `make prioritize`, or whose `F=` left
-  out has a meaning of its own, takes nothing: a wrong task taken is worse than a refusal. So do the close-out's `procedure-*`, since the tree
-  is held for the close-out and their `T=` is the task it closes. The kept output of a plan review asked again counts the tree's hold among
+  out has a meaning of its own, takes nothing: a wrong task taken is worse than a refusal. The kept output of a plan review asked again counts the tree's hold among
   what it was asked of, or a tree handed on at the same commit would be given the answer of the task before.

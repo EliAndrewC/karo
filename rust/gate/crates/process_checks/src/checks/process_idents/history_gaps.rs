@@ -1,6 +1,5 @@
 // `check process-idents --history-gaps <IDENT>` (`make process-history-gaps IDENT=`): the task ids that the ident's citing code
-// names and its history does not. A builder who converts a decision weighs each in a history entry or notes that it changed no rule
-// (`docs/process/procedures/process-decision-conversion.md`). It lists and refuses nothing, because whether a task changed a rule
+// names and its history does not. Whoever rewrites a decision's files weighs each in a history entry or notes that it changed no rule. It lists and refuses nothing, because whether a task changed a rule
 // takes judgment: the rule `history_on_change` is the `process-format` agent's.
 //
 // The code read is each file that `refs.json` lists as citing the ident, and its tests: a `<stem>.rs`'s `<stem>/tests.rs` and every

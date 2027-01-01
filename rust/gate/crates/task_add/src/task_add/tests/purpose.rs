@@ -3,7 +3,7 @@
 use karo_gate_core::ci::fixtures::put;
 
 use super::super::purpose::asked;
-use super::super::speed_up::CLOSE_OUT;
+use super::super::speed_up::FAILED_TEST;
 use super::own_file::{changed, file, put_lists, refused, world, KIND};
 use crate::tests::env_of;
 
@@ -70,7 +70,7 @@ fn only_a_filer_s_task_that_names_the_gm_is_asked() {
         let env = [("TASK_PURPOSE", purpose), ("TASK_SPEEDUP", no)];
         asked((title, ""), None, &env_of(&env))
     };
-    for (title, no) in [("the GMT clock is read once", ""), (SAID, CLOSE_OUT)] {
+    for (title, no) in [("the GMT clock is read once", ""), (SAID, FAILED_TEST)] {
         assert_eq!(said(title, "", no), Ok(String::new()), "{title}");
     }
     let spoken = "the accounts the GM has are all read";

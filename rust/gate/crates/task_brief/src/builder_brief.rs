@@ -85,8 +85,6 @@ struct Ask<'a> {
     load: bool,
     // The lane's repair entry it serves, `REPAIR=` as `make builder-next` prints it: `r<n>`, or empty.
     repair: &'a str,
-    // `CLOSE_OUT=`, the procedure task whose close-out briefs this fix round (`close_out.rs`), or empty.
-    close_out: &'a str,
     // `SWEEP=1`: the coordinator's hint that the task reads as a sweep, printed under the SHAPE line.
     sweep: bool,
     // The procedure its task line's tag names, its opening check passed; none for the default.
@@ -125,7 +123,6 @@ fn args_of(a: &Ask) -> String {
         ("CRATE", a.crates),
         ("BLOCKS", a.blocks),
         ("LOAD", load),
-        ("CLOSE_OUT", a.close_out),
     ]
     .iter()
     .filter(|(_, v)| !v.is_empty() && !v.contains(['"', '$', '`', '\\', '\n']))
@@ -167,9 +164,6 @@ fn logged(
     // the runner's own brief, so its next brief of the same repair (a restart) reads the tree as its own
     if env.lane_agent {
         line[RUNNER] = json!(true);
-    }
-    if env.close_out {
-        line[close_out::FIELD] = json!(a.close_out);
     }
     line["reuse"] = json!(reuse.word());
     if hand {
@@ -573,7 +567,6 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         blocks: arg(6),
         load: !arg(7).is_empty(),
         repair: arg(8),
-        close_out: arg(9),
         sweep,
         procedure: None,
         plan: None,
@@ -647,22 +640,10 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     let taken_up = repair.is_some() && earlier.as_ref().is_some_and(own);
     // A `why` `main` repair is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
-    let (name, mut all) = match spec_of(&clone, &key, main, env.staged) {
+    let (name, all) = match spec_of(&clone, &key, main, env.staged) {
         Ok(read) => read,
         Err(why) => return refused(why),
     };
-    // a close-out's round filed and committed in its own tree alone is put onto staging, then read there
-    let unfiled = |t: &&String| {
-        let own = || waits::own_line(cwd, &clone, &key, t);
-        task_line(&all, t).is_none() && own().is_some_and(|(_, _, committed)| committed)
-    };
-    if !a.close_out.is_empty() && bundle.iter().any(|t| unfiled(&t)) {
-        match close_out::filed(cwd, &clone, env) {
-            Ok(note) => notes.push_str(&note),
-            Err(why) => return refused(why),
-        }
-        all = spec_of(&clone, &key, main, env.staged).map_or(all, |(_, now)| now);
-    }
     let mut lines = Vec::new();
     // a batch's fix-up reads no task's line: its tasks are the batch's, another feature's among them (the module's doc)
     let read = if a.kind == repairs::FIXUP || main {
@@ -713,27 +694,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
             None => {}
         }
     }
-    // a close-out's fix round passes the pick and the count, its tree held for the close-out (`close_out.rs`)
-    let closing = match close_out::asked(
-        (a.close_out, a.kind, repair.is_some()),
-        &key,
-        &bundle,
-        (&all, &common),
-        (&clone, env.staged),
-        &mut notes,
-    ) {
-        Ok(c) => c,
-        Err(why) => return refused(why),
-    };
-    let env = &close_out::env(env, closing);
-    // its close-out's own commits are filed onto staging first, where they stand in a tree no handout files
-    if closing {
-        match close_out::filed(cwd, &clone, env) {
-            Ok(note) => notes.push_str(&note),
-            Err(why) => return refused(why),
-        }
-    }
-    // the procedure a task line's tag names, its opening check run before the tree is taken
+    // the procedure a task line's tag names, refused before the tree is taken
     let ran = if a.kind != repairs::FIXUP && !main {
         let of = procedure::Of {
             clone: &clone,
@@ -741,10 +702,6 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
             key: &key,
             kind: a.kind,
             task: a.task,
-            common: &common,
-            projects: &env.config.join("projects"),
-            first: repair.is_none() && sources_of(&common, &key, &bundle).is_none(),
-            repair: repair.is_some(),
         };
         match procedure::of(&of, &lines, &mut notes) {
             Ok(p) => p,
@@ -773,7 +730,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     // Where a line is read from `staging` and the tree's start, `develop`, lacks it yet, the builder is told where to read it; not
     // where the tree starts at `staging`'s tip, which holds it.
     let at_staging =
-        closing || builder_tree::staging_start_waiting(&clone, &key, &bundle, &env.waits).is_some();
+        builder_tree::staging_start_waiting(&clone, &key, &bundle, &env.waits).is_some();
     // A task, no repair, whose tree would start at a `develop` lacking its line is refused, its wait named, as the ranking passes
     // it over. So is one whose line names a target only staging holds, its wait that hand-in's promotion (a target handed in is no
     // new mechanism).
@@ -827,9 +784,8 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
     // The policy is asked before the tree is taken, so a refused departure holds no tree. It is not asked for a `main` repair,
     // which no task's class or feature ranks and until whose answer no hand-in reaches staging whole; nor for any repair or fix-up
-    // the lane owes, which `repair_of` found open and which is its batch's critical path, first of all; nor for a close-out's
-    // round.
-    let departed = if main || repair.is_some() || closing {
+    // the lane owes, which `repair_of` found open and which is its batch's critical path, first of all.
+    let departed = if main || repair.is_some() {
         None
     } else {
         // the runner's own brief: under its marker, or a process of its that holds the task's turn (`run_held::enter`)
@@ -877,8 +833,8 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         let _ = writeln!(notes, "builder-brief: NOTE - the build half's handoff {} is not written yet; the closing half reads it first", handoff.display());
     }
     let sources = sources_of(&common, &key, &bundle);
-    // a repair's builder mends a red, and a close-out's round what its reviewer found: neither chooses a rule
-    let ruled = if repair.is_some() || closing {
+    // a repair's builder mends a red and chooses no rule
+    let ruled = if repair.is_some() {
         String::new()
     } else {
         rule::line((&tree, &common), (&key, &bundle), &lines)
@@ -957,11 +913,9 @@ mod handoffs;
 pub mod offered;
 // a task whose line names its standing evidence of being built
 mod built;
-// a close-out's fix round briefed by the close-out
-mod close_out;
 mod departure;
-// a task's procedure, its tag, file and opening check; its ident rule is read by task-add too
-pub mod procedure;
+// a task's procedure, its tag and its file
+mod procedure;
 mod repair_fit;
 mod repair_lines;
 pub(crate) mod repair_of;

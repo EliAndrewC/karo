@@ -17,7 +17,7 @@
   {
     "reason": "a text for people, a record's subject or a prompt, which the reading by Rust's strings does not tell as one (Q15)",
     "paths": [
-      ".claude/workflows/close-out.js", "rust/gate/crates/measure_session/src/measure/stepback_bundle.rs", "rust/gate/crates/plan/src/plan/lint.rs",
+      "rust/gate/crates/measure_session/src/measure/stepback_bundle.rs", "rust/gate/crates/plan/src/plan/lint.rs",
       "rust/gate/crates/plan/src/plan/template.rs", "rust/guard/questions/src/guards/escalation_hooks/lapse/read.txt",
       "rust/guard/session/src/guards/agent_model_rule.txt", "scripts/make/rust.mk", "scripts/make/upkeep.mk"
     ]

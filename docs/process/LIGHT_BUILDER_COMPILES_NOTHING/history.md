@@ -131,3 +131,10 @@
 - **Measurements**: of the 57 `light-back` lines of the pool's log on 2026-12-26, 3 are of tasks that changed record files and documents alone:
   S81, S1464 and S154, all of 2026-12-25 (the files of each line's kept commit).
 - **Reopens**: a crate compiles in a file of `research/`, or a change of the record taken so is ejected.
+
+## No kind of task exempt from being turned back (2027-01-01, S2629)
+
+- **Weighed**: `conversion_not_turned_back` held for the conversion of a process decision, and none is left to do.
+- **Taken**: the rule is out. A task that rewrites a decision's files is turned back as any other where it needs code.
+- **Rejected**: keeping it for such rewrites: nothing marks one apart from another documents task.
+- **Reopens**: a rewrite of a decision turned back for a fault of the code it only exposed.

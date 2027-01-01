@@ -767,6 +767,6 @@ fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
 #[test]
 fn the_baseline_is_judged_from_by_each_of_its_names() {
     let names = karo_text::settings_dir::names(super::BASELINE);
-    assert!(names.len() == 3 && names.iter().all(|n| super::judged_from(n)));
-    assert!(!super::judged_from(".settings/knobs.json"));
+    assert!(names.len() == 3 && names.iter().all(|n| super::is_baseline(n)));
+    assert!(!super::is_baseline(".settings/knobs.json"));
 }

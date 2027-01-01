@@ -47,10 +47,6 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
-      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
-    },
-    {
-      "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
     },
     {
@@ -60,14 +56,6 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.built_times_kept"
-    },
-    {
-      "file": "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
-      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
-    },
-    {
-      "file": "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
-      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
@@ -136,10 +124,6 @@
     {
       "file": "scripts/hooks/lib/put-back.sh",
       "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.put_back_file_compiled"
-    },
-    {
-      "file": "scripts/make/plans.mk",
-      "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
     },
     {
       "file": "scripts/make/trees.mk",
@@ -230,7 +214,6 @@
     "docs/process/audits/four-line-change.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/process/process-format.md",
     "docs/process/worktrees/part-3.md",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs",
@@ -244,7 +227,6 @@
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",
     "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
-    "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
     "rust/gate/crates/task_tree/src/builder_tree/left_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/new_project.rs",
@@ -257,7 +239,6 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/built_times.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/built_times/e2e.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs",
-    "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/cover.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs",
@@ -267,7 +248,6 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
     "rust/gate/crates/task_tree/src/dones/tests/reheld.rs",
-    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/chill.rs",
@@ -278,7 +258,6 @@
     "rust/guard/shared/text/src/given_times.rs",
     "scripts/gates/last-run.sh",
     "scripts/hooks/lib/put-back.sh",
-    "scripts/make/plans.mk",
     "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-builder-pool-hooks.sh",
@@ -357,6 +336,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S1986"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S2629"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -581,10 +564,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -1994,10 +1973,6 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
-    },
-    {
-      "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
     },
     {
@@ -2007,10 +1982,6 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
       "rule": "BUILDER_TREES_FROM_POOL.built_times_kept"
-    },
-    {
-      "file": "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
@@ -2063,14 +2034,6 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
-    },
-    {
-      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
-    },
-    {
-      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
@@ -2171,10 +2134,6 @@
     {
       "file": "scripts/hooks/lib/put-back.sh",
       "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
-    },
-    {
-      "file": "scripts/make/plans.mk",
-      "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
     },
     {
       "file": "scripts/make/trees.mk",

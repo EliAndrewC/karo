@@ -70,33 +70,6 @@ pub(crate) static WAVE_JOBS: karo_project::Kept<Vec<&str>> = karo_project::Kept:
 });
 const WAVE: &str = "check-wave";
 
-// THE SAVED CLOSE-OUT. `.claude/workflows/close-out.js` runs a procedure task's close-out: each judgment is one of these defined
-// types and each branch a condition on its structured verdict. Its prompts name bundle paths printed mid-run, so they are never
-// known before the run, as those of check-wave are. It may dispatch these types alone, whether it is run by name, by its file or
-// by a file that holds its text (a resume's persisted copy). An inline script, or any other file, that names one other than
-// `builder` still falls under the GUARDED rule. The stopping rule and the round caps that the Agent guards hold are conditions of
-// the script's own.
-//
-// Spec-fidelity is here for the plan review of a fix round's builder, which has no Agent tool inside the workflow. It takes one
-// round, and a BLOCKED stops the close-out, so the round hook's rewriting of later rounds is never needed there.
-// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused
-const CLOSE_OUT: &str = "close-out";
-const CLOSE_OUT_TYPES: &[&str] = &[
-    "close-out-runner",
-    "process-format",
-    "verdict-apply",
-    // Read-only: it reads the facts that the set-aside findings lack, between two applies.
-    "fix-reader",
-    "claims-triage",
-    "process-drift",
-    "round-arbiter",
-    "builder",
-    "spec-fidelity",
-    "plan-review",
-    // The process rule of a fix round, judged beside its plan review.
-    "rule-check",
-];
-
 fn re(pattern: &str) -> Regex {
     karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
@@ -279,11 +252,10 @@ fn short(call: &str) -> String {
         .replace('\n', " ")
 }
 
-// Why an inline or file script is refused, or "". `own` holds the defined types that the script may dispatch in spite of the
-// GUARDED rule: the saved close-out's list for that script, none for any other.
+// Why an inline or file script is refused, or "".
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused
-fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
+fn script_verdict(script: &str, root: &Path) -> String {
     if calls(script, &WORKFLOW_CALL)
         .iter()
         .any(|c| found(&NAMES_WAVE, c))
@@ -309,9 +281,6 @@ fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
                 Some(m) => return format!("SESSION {} {m} {}", builder_brief::AGENT, short(&call)),
                 None => continue,
             }
-        }
-        if kind.as_deref().is_some_and(|k| own.contains(&k)) {
-            continue;
         }
         if let Some(k) = kind.as_ref().filter(|k| *k == "?" || ours.contains(k)) {
             return format!("GUARDED {k}");
@@ -644,24 +613,7 @@ pub(crate) fn verdict(event: &Event, ctx: &Ctx) -> String {
             why
         };
     }
-    let close_out = realpath(
-        &ctx.root
-            .join(".claude/workflows")
-            .join(format!("{CLOSE_OUT}.js")),
-    );
-    // By its file, or by any file that holds its text: a resume runs by scriptPath, from the run's persisted copy. A copy whose
-    // text differs is any other script.
-    let saved = |p: &str| {
-        let text = std::fs::read_to_string(p).unwrap_or_default();
-        realpath(Path::new(p)) == close_out
-            || (!text.is_empty() && std::fs::read_to_string(&close_out).ok() == Some(text))
-    };
-    let own: &[&str] = if name == CLOSE_OUT || (!path.is_empty() && saved(path)) {
-        CLOSE_OUT_TYPES
-    } else {
-        &[]
-    };
-    script_verdict(&script_of(event, ctx), &ctx.root, own)
+    script_verdict(&script_of(event, ctx), &ctx.root)
 }
 
 // The script a Workflow call runs: its file, its saved workflow's or its inline text ("" where a file cannot be read).

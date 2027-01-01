@@ -63,8 +63,9 @@ fn named(text: &str) -> Vec<String> {
     all.map(|c| c[1].to_owned()).collect()
 }
 
-// Would catch a brief, the builder's rules for a light tree or a procedure's checklist naming a target the guard refuses there: the
+// Would catch a brief or the builder's rules for a light tree naming a target the guard refuses there: the
 // check it names then runs on no light hand-in, though the builder was told to run it.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 #[test]
 fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
     let (dir, root) = world("brief-light-commands");
@@ -91,15 +92,10 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
     ] {
         assert!(rules.contains(end), "{end}: {rules}");
     }
-    let mut sent = vec![
+    let sent = [
         ("the brief".to_owned(), brief),
         ("light.md".to_owned(), rules.to_owned()),
     ];
-    for name in karo_records::procedure::check(&top).unwrap() {
-        let read = karo_records::procedure::find(&top, &name).unwrap().unwrap();
-        let [_, checklist, _] = read.parts;
-        sent.push((name, checklist));
-    }
     for (by, text) in &sent {
         for target in named(text) {
             let refused = karo_base::light_builds::BUILDS.contains(&target.as_str());
@@ -110,7 +106,7 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
         }
     }
     let all: Vec<String> = sent.iter().flat_map(|(_, text)| named(text)).collect();
-    for target in ["builder-checks", "builder-done", "doc-checks"] {
+    for target in ["builder-checks", "builder-done"] {
         assert!(all.iter().any(|t| t == target), "{target}: {all:?}");
     }
 }

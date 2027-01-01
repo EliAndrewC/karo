@@ -1,6 +1,5 @@
 // WHICH TASKS A LIGHT BUILDER TAKES, one whose tree compiles nothing: a task whose line says its change compiles nothing - the kind
-// tag `docs` (`karo_os::change_kind`), the process-decision conversion's `[procedure: ...]` tag (`karo_records::procedure`) or a
-// measurement ([`line`]) - and nothing else read from the prose, so a line with none of them is a Rust builder's. A bundle is light
+// tag `docs` (`karo_os::change_kind`) or a measurement ([`line`]) - and nothing else read from the prose, so a line with none of them is a Rust builder's. A bundle is light
 // where every one of its tasks is.
 //
 // A TASK TURNED BACK STAYS BACK: a hand-in from a light tree that holds more than documents and comments is refused, and a
@@ -15,7 +14,6 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use karo_records::procedure::close_out::NAME as CLOSE_OUT;
 use karo_text::builder_pool::{Tree, LIGHT_NAME};
 use karo_text::layout::Layout;
 
@@ -23,22 +21,19 @@ use super::staging_start::{task_lines, STAGING};
 
 // The pool log's event for a light task turned back to the Rust builders: its `feature` and `tasks`.
 pub const BACK: &str = "light-back";
-// The procedure whose tasks change documents and the comments citing them.
-pub const CONVERSION: &str = "process-decision-conversion";
 // The kind tag's word for documents and records.
 const DOCS: &str = "docs";
 // The kind tag of the research record's work.
 pub const RESEARCH: &str = "docs/map";
 
-// Whether a task's `line` says its change compiles nothing: its kind tag `docs`, the conversion's procedure tag, or a measurement
+// Whether a task's `line` says its change compiles nothing: its kind tag `docs`, or a measurement
 // (read as the policy's class reads one and briefed KIND=measurement, `karo_lane_facts::builder_brief::measurement`), whatever its kind tag,
 // which names the kind of its follow-up's change: a measurement runs develop's tools on records, and one that needs a build hands
 // back and is turned back ([`BACK`]).
 #[must_use]
 pub fn line(line: &str) -> bool {
     let docs = matches!(karo_os::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
-    docs || karo_records::procedure::of(line) == Some(Ok(CONVERSION.to_owned()))
-        || karo_lane_facts::builder_brief::measurement(line).is_some()
+    docs || karo_lane_facts::builder_brief::measurement(line).is_some()
 }
 
 // The light builders' count recorded in a test's clone, beside whatever its record holds.
@@ -97,18 +92,6 @@ impl Lights {
     #[must_use]
     pub fn pick(&self, pick: &crate::handout::Pick) -> bool {
         self.takes(&pick.key, &pick.tasks)
-    }
-
-    // Whether any of `tasks` of feature `key` converts a process decision or closes a conversion out, read at any light count: the
-    // hand-in turns none of them back.
-    #[must_use]
-    pub fn converts(&self, key: &str, tasks: &[String]) -> bool {
-        tasks.iter().any(|t| {
-            let (key, t) = karo_text::names::own(key, t);
-            self.line_of(key, t)
-                .and_then(|l| karo_records::procedure::of(&l))
-                .is_some_and(|p| p.is_ok_and(|n| n == CONVERSION || n == CLOSE_OUT))
-        })
     }
 
     // Whether every one of `tasks` of feature `key` is research, its kind tag [`RESEARCH`], read at any light count.

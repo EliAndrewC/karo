@@ -10,7 +10,7 @@
 //
 // Any filing that gives PERF=1 is tagged `[perf]` too ([`tagged`]).
 //
-// Not asked: a note under another box (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`); a box already marked `[blocking]` or `[detection]`; a fix that is `[perf]`.
+// Not asked: a note under another box (`FOLD_INTO=`); a box already marked `[blocking]` or `[detection]`; a fix that is `[perf]`.
 
 use karo_gate_core::change_kind::of;
 use karo_queue::builder_queue::perf::performance;
@@ -26,9 +26,7 @@ const PERF: &str = "[perf]";
 // `title` with the class mark its kind implies, or the refusal; `perf` where PERF=1 was given.
 pub(super) fn asked(title: &str, perf: bool, env: Env) -> Result<String, Reply> {
     let given = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
-    let elsewhere = ["TASK_FOLD_INTO", "TASK_CLOSE_OUT"]
-        .iter()
-        .any(|name| !given(name).is_empty());
+    let elsewhere = !given("TASK_FOLD_INTO").is_empty();
     let answered =
         [blocking, detection, bugfix].iter().any(|is| is(title)) || given("TASK_BLOCKING") == "0";
     let perf = perf || performance("", title, "");

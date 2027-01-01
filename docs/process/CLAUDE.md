@@ -44,4 +44,4 @@ goes, and on reviews, in work done by Claude Code. Take the reasoning and measur
 <!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
 - `procedures/` - a task whose line says `[procedure: <name>]` follows the file of that name.
 - `question-lists/` - the questions worth asking of each type of work (its own index): when you answer, attach or write one.
-- `conversion-*.md` - parts of the procedure `process-decision-conversion`, which names each at its step.
+- `conversion-sites.md` - which places state a decision's rule, and how each is cited.

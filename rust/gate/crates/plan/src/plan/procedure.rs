@@ -1,5 +1,5 @@
 // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW: its line tags a procedure (`[procedure: <name>]`, [`karo_records::procedure`]) whose
-// file says `replaces: plan review`. Its plan review is judged on its close-out record, the row `make procedure-close` writes into
+// file says `replaces: plan review`. Its plan review is judged on its close-out record, the row its recorder (`make procedure-close`; none is built now) writes into
 // plan review record (`"as": "procedure"`), never on a CLEAR verdict: the plan crate's judgment ([`super::status`]) holds the tick, the
 // push and the landing's first pass (`karo-gate plan decided`) until that row is written, and leaves the task's own section out of every
 // block it owes (`make plan-delta` bundles none of it). The builder-stop hold and the hand-in ask neither: the close-out's
@@ -33,22 +33,16 @@ pub(super) struct Replacing {
     pub number: String,
     // each such task and its procedure's name
     pub tasks: BTreeMap<String, String>,
-    // each close-out task and the conversion it closes (its feature and task): `make procedure-close` of the conversion records both
-    pub closes: BTreeMap<String, (String, String)>,
 }
 
 // Each task of `tasks` (feature `number`'s task lines) whose tag names a procedure under `root` that replaces the plan review, with
 // the procedure's name. A tag with no file, or a file the reader refuses, replaces nothing here: the task runs the default, its plan
 // review owed as any other's.
 pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
-    let mut closes = BTreeMap::new();
     let tasks = tasks
         .lines()
         .filter_map(|line| {
             let task = super::sections::boxed(line)?.1.to_owned();
-            if let Some(closed) = procedure::close_out::closes(line) {
-                closes.insert(task.clone(), closed);
-            }
             let name = procedure::of(line)?.ok()?;
             let found = procedure::find(root, &name).ok()??;
             (found.replaces == Replaces::PlanReview).then_some((task, name))
@@ -57,7 +51,6 @@ pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
     Replacing {
         number: number.to_owned(),
         tasks,
-        closes,
     }
 }
 
@@ -87,9 +80,7 @@ pub(super) fn closed(review: &Value, task: &str) -> bool {
 
 // What a hold says of `task`, one of `found`, its procedure `name` and its close-out unrecorded.
 pub(super) fn owed_reason(found: &Replacing, task: &str, name: &str) -> String {
-    let closes = found.closes.get(task);
-    let (number, closed) = closes.map_or((found.number.as_str(), task), |(f, t)| (f, t));
-    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md), then make procedure-close F={number} T={closed} FORMAT=<verdict file> TRIAGE=<claims-triaged reply>")
+    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md), then make procedure-close F={} T={task}", found.number)
 }
 
 // The hold on `task` of `spec_dir`: None where its line tags no procedure replacing the plan review, or its close-out is recorded.

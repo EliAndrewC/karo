@@ -22,10 +22,6 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->"
     },
     {
-      "file": ".claude/agents/verdict-apply.md",
-      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->"
-    },
-    {
       "file": "docs/instructions/builder-brief.md",
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
     },
@@ -149,7 +145,6 @@
   "named_by": [
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
-    ".claude/agents/verdict-apply.md",
     ".tooling/logs/review-ledger/2026-12-105.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
@@ -301,6 +296,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "S2621"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "S2629"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -651,10 +650,6 @@
     {
       "file": ".claude/agents/spec-cycle.md",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
-    },
-    {
-      "file": ".claude/agents/verdict-apply.md",
-      "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
     },
     {
       "file": "docs/instructions/builder-brief.md",

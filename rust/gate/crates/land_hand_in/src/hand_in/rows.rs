@@ -24,7 +24,7 @@ pub fn begun(tree: &Path, home: &str) -> Reading {
 
 // The hand-in's mark: the trailer put in the commit's message unless a write of the rows failed, by which the landing tells a
 // hand-in that carried its rows from one that did not, whose owed rows it files onto `staging` (`rows_filed.rs`). Its words are the
-// plan crate's, whose `make procedure-close` tells a hand-in from a session's commit by them.
+// plan crate's, which tells a hand-in from a session's commit by them.
 pub const MARK: &str = karo_gate_plan::plan::HAND_IN_MARK;
 
 // `message` with [`MARK`] as its last trailer where `wrote` (its writes all ran), else as it stands: on the trailer block where the

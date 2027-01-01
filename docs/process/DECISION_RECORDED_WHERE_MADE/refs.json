@@ -487,14 +487,6 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/lines.tsv",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/closing.rs"
-    },
-    {
-      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/lines.tsv",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs"
-    },
-    {
-      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/lines.tsv",
       "name": "rust/guard/command_rules/src/guards/no_poll_hooks.rs"
     },
     {

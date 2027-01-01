@@ -52,7 +52,6 @@ Each ask holds up every builder, so it has a row in `checks/builder-steps.json`;
 **The other ends**
 
 - `already_built.rs`: `ALREADY_BUILT=`, and a moot repair. `waiting.rs`: `WAITS=`.
-- `closing.rs`: a process decision's conversion, whose close-out is a task of its own.
 - `integrate.rs`: a repair of a merge or a revert.
 - `fixup.rs` and `fixup/`: a red batch's fix-up. `later.rs` waits for all the gate's failures, `merge.rs` merges the batch into `staging`,
   `ended.rs` takes one whose batch is gone, `claims.rs` refuses a message that says it closes a task.

@@ -221,7 +221,6 @@
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/also.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
@@ -787,10 +786,6 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs"
     },
     {
@@ -880,10 +875,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "499 T73"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "500 T62"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1310,10 +1301,6 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/also.rs",
       "rule": "TASK_TICK_BRANCH.held_elsewhere_refused"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
-      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",

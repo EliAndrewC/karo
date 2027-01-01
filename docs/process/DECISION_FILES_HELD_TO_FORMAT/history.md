@@ -152,3 +152,13 @@
 - **Rejected**: the check reading the other project's cards: its answer would follow that tree's branch and state.
 - **Rejected**: the cards copied back: two homes for one decision. Citing other decisions: none here says the same.
 - **Reopens**: a listed decision retired or renamed in the map project while cited here as before, which the list cannot see.
+
+## The rules the close-out left behind (2027-01-01, S2629)
+
+- **Weighed**: no old-layout decision is left, so the close-out of conversions is retired (`CLOSE_OUT_RUN_BY_SCRIPT`). Three of its rules are
+  held by reviews that go on, and one rule here was held by the conversion's brief alone.
+- **Taken**: `old_rules_kept`, `new_citations_judged` and `old_decision_names_the_side` stand here. `format_before_citations` is taken out: a
+  task that rewrites a decision, or adds citations to one, runs the default, with a plan review, and what it changes is judged as any change
+  is. `two_fix_rounds` loses the one run of a close-out's later text, and the format its `closing_run`.
+- **Rejected**: a brief that still asks for a passed review first: nothing marks such a task now, and none is open.
+- **Reopens**: a citation task whose review reports faults of an earlier rewrite.

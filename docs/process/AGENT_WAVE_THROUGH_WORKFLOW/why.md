@@ -34,11 +34,8 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
   dropped, so none of them holds a page.
 - **`defined_type_outside_refused`: a script's prompts may be built as it runs, where no guard can read them.** It covers every
   agent with a file in `.claude/agents/`, not only the types an `Agent` guard checks; no source explains that boundary. A type
-  computed at run time is refused for the same reason, and so is `check-wave` called from inside a script. The saved `close-out`
-  workflow is let through because its prompts name bundles printed during the run; the stopping rule and the caps are conditions of
-  its own script. It is known by its name, its file or a file holding its exact text, which a resumed run uses. `spec-fidelity` is
-  on its list since a fix round's builder has no `Agent` tool inside a workflow. `builder` passes in any script because it is the
-  one defined type with no check guards (bundle, owed, round caps) that a script would skip; its model is
+  computed at run time is refused for the same reason, and so is `check-wave` called from inside a script. `builder` passes in
+  any script because it is the one defined type with no check guards (bundle, owed, round caps) that a script would skip; its model is
   `docs/process/AGENT_MODEL_BY_WORK_KIND/`'s `scripts_held_alike`, and its brief `docs/process/BUILDER_BRIEF_FROM_TOOLING/`'s.
 - **`untyped_call_refused`: the default subagent loads every `CLAUDE.md` and every tool**, about 35k tokens written at its first request
   (the probe named under `wave_through_check_wave`).

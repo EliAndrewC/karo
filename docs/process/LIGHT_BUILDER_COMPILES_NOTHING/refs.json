@@ -7,10 +7,6 @@
     },
     {
       "file": "docs/instructions/builder/light.md",
-      "citation": "<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back -->"
-    },
-    {
-      "file": "docs/instructions/builder/light.md",
       "citation": "<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there -->"
     },
     {
@@ -40,10 +36,6 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
-      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust.rs",
@@ -104,6 +96,7 @@
     "rust/gate/crates/rustc/src/rustc/light.rs",
     "rust/gate/crates/rustc/src/rustc/tests/light.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
     "rust/gate/crates/task_tree/src/builder_tree/back.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/light.rs",
@@ -160,6 +153,10 @@
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "S1809"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S2629"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
@@ -281,10 +278,6 @@
     },
     {
       "file": "docs/instructions/builder/light.md",
-      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
-    },
-    {
-      "file": "docs/instructions/builder/light.md",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     },
     {
@@ -328,16 +321,8 @@
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
-      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
-      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust.rs",
@@ -361,6 +346,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     },
     {

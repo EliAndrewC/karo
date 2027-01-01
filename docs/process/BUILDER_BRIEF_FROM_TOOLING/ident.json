@@ -83,10 +83,6 @@
       "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
     },
     {
-      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/close_out.rs",
-      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
-    },
-    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
       "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
     },
@@ -164,10 +160,6 @@
     },
     {
       "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/closed.rs",
-      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
-    },
-    {
-      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs",
       "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
     },
     {

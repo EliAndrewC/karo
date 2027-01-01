@@ -17,12 +17,12 @@ reset shell needs:
 
 - `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/open/features/<feature>-*/`;
 - `ledger_by_tool`: such a commit of the review ledger, naming to `spec-cycle` `make ledger-owed ... COMMIT=`;
-- `agent_edits_not_swept`: the main session's `git add` or `git commit` whose paths take a file that a `spec-cycle`, `spec-amend`,
-  `close-out-runner` or `verdict-apply` has edited and nobody has committed. Instead: the session's own paths, named.
+- `agent_edits_not_swept`: the main session's `git add` or `git commit` whose paths take a file that a `spec-cycle` or
+  `spec-amend` has edited and nobody has committed. Instead: the session's own paths, named.
 
 **Given a tree of its own**, by `make paperwork-tree FOR=<dispatch>`:
 
-- `paperwork_own_tree`: an agent that only writes documents (a `spec-cycle` and its `spec-amend`, a `verdict-apply`, a close-out)
+- `paperwork_own_tree`: an agent that only writes documents (a `spec-cycle` and its `spec-amend`)
   commits in a tree made off `staging`'s tip for that one dispatch, and files from it by `make file-staged`. Once it has reported,
   `make paperwork-tree-drop` removes the tree, refused while it holds work `staging` lacks: file that first, or
   `REASON="<why>"`, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, drops it anyway; with less the refusal stands.

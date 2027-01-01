@@ -547,7 +547,6 @@ pub(super) fn run_named(
     if let Some(refusal) = also_elsewhere::refused(&f) {
         return refusal;
     }
-    closing::named(&mut f);
     stepped(&f, "found", began, 0);
     stretches::make_read(&f, began);
     let kept = karo_os::cpu::began();
@@ -694,7 +693,6 @@ mod based;
 mod changed;
 mod claims_owed;
 mod closed_reviews;
-mod closing;
 use based::base_now;
 mod committed;
 use committed::committed;

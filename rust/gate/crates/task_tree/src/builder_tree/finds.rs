@@ -9,7 +9,7 @@
 // So a release, and each step that cleans a held tree before its release, files each new task file and note of the tree: committed alone on `staging`'s tip through a scratch index, whatever else the tree
 // holds, and filed by the door that needs no clean tree (`land --file-beside`). A file so filed is taken out of the tree, or the next
 // handout would find it as parked work. One that could not be filed is left there, and said on the lane's log, which wakes the session.
-// Left alone: the held tasks' own files, a task `staging` has under any path, a close-out's tree, and a repository with no `staging`.
+// Left alone: the held tasks' own files, a task `staging` has under any path, and a repository with no `staging`.
 
 use std::path::{Path, PathBuf};
 
@@ -23,8 +23,7 @@ use serde_json::json;
 use super::base::door;
 use super::start::STAGING;
 use super::{
-    close_out, every_path, feature_key, git, holds, pin, stopped_merge, text, tree_git_dir, Env,
-    Pool,
+    every_path, feature_key, git, holds, pin, stopped_merge, text, tree_git_dir, Env, Pool,
 };
 
 // The `why` of its line on the lane's log.
@@ -50,7 +49,7 @@ struct Noted {
 
 // The finds in the held tree `t` filed: what was said on stdout and on stderr, both "" where it holds none.
 pub(super) fn of(p: &Pool, t: &Tree, env: &Env) -> (String, String) {
-    if !env.staged || close_out::holding(&p.common, &t.tree).is_some() {
+    if !env.staged {
         return (String::new(), String::new());
     }
     let rows = rows(&t.tree);

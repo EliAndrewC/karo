@@ -111,3 +111,11 @@
 - **Weighed**: its name kept in the list, or taken out. **The cause**: the review of a whole batch, which the words spoke of, is taken out, and its agent file with it.
 - **Taken**: out. The other four are held as before.
 - **Reopens**: an agent's uncommitted edits committed by the session.
+
+## The close-out's agents leave the two rules (2027-01-01, S2629)
+
+- **Weighed**: `agent_edits_not_swept` and `paperwork_own_tree` named the close-out, its runner and `verdict-apply`, which are retired with the
+  last conversion (`CLOSE_OUT_RUN_BY_SCRIPT`).
+- **Taken**: both hold for `spec-cycle` and `spec-amend` alone, the agents left that write documents.
+- **Rejected**: the names kept in case a close-out comes back: whoever brings it back from git brings its rows too.
+- **Reopens**: another agent that edits in the coordinator's tree.

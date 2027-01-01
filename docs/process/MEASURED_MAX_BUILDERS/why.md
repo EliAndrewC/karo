@@ -63,9 +63,9 @@ measured and recorded, and the figure itself is a setting.
   light only where each of its tasks is, since one Rust task in it needs a compile. Why the other two
   are told by their tags alone, never by the rest of the line, is unexplained. For the same reason the sampler's step
   leaves the light count alone. It has a limit of its own because nothing else bounds the set.
-  Three handouts take a light tree past it, as they pass the builder count, so that none waits longer for having a
-  light tree: an owed repair, the critical path of its batch; a task that builds its feature's open tooling fix, which the feature's
-  other hand-ins wait on; and a close-out's fix round, since each round whose brief was refused cost the main session a resume.
+  Two handouts take a light tree past it, as they pass the builder count, so that none waits longer for having a
+  light tree: an owed repair, the critical path of its batch; and a task that builds its feature's open tooling fix, which the feature's
+  other hand-ins wait on.
   The default of 2 is a GUESS: more than one was wanted, and two is the least that is.
 
 **The limits a builder can hit**, kept here beside `count_recorded` by hand: whoever adds a limit or takes one away changes this list. Each is

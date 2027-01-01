@@ -65,24 +65,21 @@ fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
 }
 
 // Each directory of `docs/process/`: an ident where its name is of an ident's form, refused where another name holds an `ident.json`.
-// `cited` is the tree's citations, read once a run and handed in, since each new-layout ident's references need them. Where `reach` is
-// one ident, that one alone is judged, the others read for what a citation of them is held to.
+// `cited` is the tree's citations, read once a run and handed in, since each new-layout ident's references need them.
 pub(super) fn read(
     root: &Path,
     cited: &[super::cite::Citation],
     reach: Reach<'_>,
     problems: &mut Vec<String>,
 ) -> BTreeMap<String, Ident> {
-    let (only, change, moves) = match reach {
-        Reach::Tree => (None, None, None),
-        Reach::One(one) => (Some(one.name), None, None),
-        Reach::Change(files, moves) => (None, Some(files), Some(moves)),
+    let (change, moves) = match reach {
+        Reach::Tree => (None, None),
+        Reach::Change(files, moves) => (Some(files), Some(moves)),
     };
     // whether its own files are judged, not only what a changed file says of it
     let inside = |n: &String| moves.is_none_or(|m| m.inside.contains(n));
     // whether an ident is judged, not only read for what the citations of it are held to
-    let asked =
-        |n: &String| only.is_none_or(|o| o == n) && moves.is_none_or(|m| m.judged.contains(n));
+    let asked = |n: &String| moves.is_none_or(|m| m.judged.contains(n));
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))
         .into_iter()
         .flatten()

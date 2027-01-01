@@ -126,3 +126,11 @@
 - **Taken**: the note by which an overload is said once is now `noted.rs`, which both use.
 - **Rejected**: the finding held to the temperature, or to the fan: the first does not tell the two apart, the second is said beside the cap.
 - **Reopens**: a notice of which the GM says that the pack was cold, or an evening's low cap of which they first heard from someone else.
+
+## A retired agent no longer passes the hold on a filing (2027-01-01, S2629, `wait_for_conditions`)
+
+- **Weighed**: the Stop's hold over unfiled work passed a decision's directory where a `verdict-apply` ran, an agent retired with the last
+  conversion (`CLOSE_OUT_RUN_BY_SCRIPT`).
+- **Taken**: `spec-cycle` and `spec-amend` alone pass what they write; a decision's directory is no running agent's own.
+- **Rejected**: leaving the name in place: a pass nothing uses is read as a rule in force.
+- **Reopens**: another agent that commits in the coordinator's tree.

@@ -223,3 +223,10 @@
 - **Taken**: the factory's record counts for both, each project given what the other's builders at work leave.
 - **Rejected**: a share fixed for each: a place would stand empty while the other project has work ready.
 - **Reopens**: builders of both past the recorded count.
+
+## Conversions and close-outs out of the counts (2027-01-01, S2629)
+
+- **Weighed**: a conversion was a light task by its tag, and a close-out's fix round passed both counts. Neither kind of work is left.
+- **Taken**: `light_counted_apart` and the count's exceptions name them no more.
+- **Rejected**: leaving the exceptions in place with nothing to use them.
+- **Reopens**: a kind of work whose builder another agent waits for inside one turn.

@@ -11,8 +11,8 @@ raw material for the short lists for hooks and measurements (T40, T41).
   sources add to them. One that keeps coming back has the better claim to a place on a short list.
 - **Sources**: an RN number is a reviewer note. "Declined" and "reversed" name a page of the audit register (`docs/process/audits/`):
   an idea turned down, or something in force that was later taken back. "Conversion", "verdict" and "sites" with a number are the
-  pitfalls, counted from the top, of `procedures/process-decision-conversion.md`, `procedures/verdict-apply.md` and
-  `conversion-sites.md`, which holds three moved out of the first.
+  pitfalls, counted from the top, of the conversion's two procedure pages, gone
+  since (S2629; git keeps them), and of `conversion-sites.md`, which holds three moved out of the first.
 
 | Where | New questions | Asked again |
 |---|---|---|

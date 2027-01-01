@@ -495,7 +495,7 @@ is "the Phase line: the tree's own build asked" "own build asked" "$(KARO_GATE_O
 # the command's own crates and all they build on - 23 rebuilds, 1,857 s, 2026-12-17 and 18 - silently, being the same code. The crates
 # are those the gate's dispatch runs for it: a task command the lane's, every command the dispatch, the close check's cohort and claims
 w="$M/.worktrees/dw"; git -C "$C" worktree add -q "$w" develop 2>/dev/null
-for k in plan plan_procedure task cohort claims measure; do
+for k in plan task cohort claims measure; do
   mkdir -p "$w/rust/gate/crates/$k"; echo a > "$w/rust/gate/crates/$k/lib.rs"
   printf '[package]\nname = "%s"\n\n[dependencies]\nkaro_gate_core = { path = "../core" }\n' "$k" > "$w/rust/gate/crates/$k/Cargo.toml"
 done

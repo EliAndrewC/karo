@@ -12,7 +12,7 @@
 // The builders the lane's runners start stand outside the count: such a brief (`env.lane_agent`) is never refused for it, and the tree
 // it then holds is not counted. A builder's start and its work between compiles are light, and its compiles and tests take the build
 // slots, so a busy machine holds it at its first compile; held at its start instead, a fix-up would wait for an ordinary builder's
-// hand-in, and the lane with it. A close-out's fix round (`env.close_out`) passes the count too.
+// hand-in, and the lane with it.
 //
 // There is no escape word: the count steps back up by itself as its readings allow (`make sampler` shows them), a hand-in frees a tree,
 // and `make builders-set` changes the recorded count. Each refusal at this count is a `count-refused` line of the pool's log; one at the
@@ -53,8 +53,7 @@ pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> 
 pub use karo_queue::handout::owed;
 
 // The refusal of a light tree while the light trees at work in `trees` reach their own count, the setting `builders-light`: asked of every light
-// handout, the lane's runner's too, since nothing else bounds the set. What passes the Rust count by `handout::passes` passes this one,
-// and so does a close-out's fix round.
+// handout, the lane's runner's too, since nothing else bounds the set. What passes the Rust count by `handout::passes` passes this one.
 // PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 pub(super) fn light_refusal(
     env: &Env,
@@ -67,7 +66,7 @@ pub(super) fn light_refusal(
     let lights = env.lights;
     let own = || {
         let holding: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();
-        env.close_out || handout::passes(common, || owed(common, &holding), feature, tasks)
+        handout::passes(common, || owed(common, &holding), feature, tasks)
     };
     if !handout::counted(held.len(), lights, own) {
         return None;
@@ -81,7 +80,7 @@ pub(super) fn light_refusal(
 }
 
 // The refusal of a new tree for `tasks` of `feature` while the builders' trees held in `trees` are at `env.builders` or past it and the
-// tasks do not pass the count (`handout::passes`); none otherwise, and none for the lane's runner's own brief or a close-out's.
+// tasks do not pass the count (`handout::passes`); none otherwise, and none for the lane's runner's own brief.
 // `common` is the pool's git common directory.
 // PROCESS: MEASURED_MAX_BUILDERS.refused_at_count
 #[must_use]
@@ -92,7 +91,7 @@ pub fn refusal(
     tasks: &[String],
     feature: &str,
 ) -> Option<Reply> {
-    if env.lane_agent || env.close_out {
+    if env.lane_agent {
         return None;
     }
     let held = held(common, &env.proc, trees);

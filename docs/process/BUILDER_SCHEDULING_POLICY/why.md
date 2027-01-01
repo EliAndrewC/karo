@@ -65,9 +65,7 @@ remember them. So the order is written down, every handout reads it, and a depar
   because a standing text once passed every later start. The reason holds to `GUARD_ESCAPE_STATES_REASON`'s floor. The runner's own brief
   is not asked: the walk that made it seconds before is this test (`history.md`, 2026-12-25). Each kind of tree has its own pick because a light tree cannot take
   Rust work: held to one pick, it stood idle while the Rust trees were full. A re-brief of tasks a tree already holds spends no free
-  builder. A close-out's fix round, briefed by the close-out with `make builder-brief CLOSE_OUT=<the procedure task>` (one `KIND=fix` task
-  whose line names a round of that task), is no departure either: the close-out waits on its builder inside one turn, so a round queued
-  behind the pick is a round never run. A pick that waits is quieted by its `waits-on` or a hold, so it is not escaped
+  builder. A pick that waits is quieted by its `waits-on` or a hold, so it is not escaped
   brief after brief. `make task-start` is held to the class pick alone (performance work or a process bugfix), not the features' forms: a
   start is no handout, its builder already briefed past the forms' test, so the one rule a start ever held, performance first, stays the
   class's. A start of the task its own pool tree is held for is not ranked again: its brief ranked it, and the pick may have moved since.

@@ -44,7 +44,6 @@
     ".claude/own-wakeup-guard",
     ".claude/settings.json",
     ".claude/workflows/check-wave.js",
-    ".claude/workflows/close-out.js",
     ".gitattributes",
     ".gitignore",
     ".tooling/affects.json",
@@ -122,7 +121,6 @@
     "rust/gate/crates/rustc/src/rustc/tests/again_check_4003.txt",
     "rust/gate/crates/rustc/src/rustc/tests/reach_scope.txt",
     "rust/gate/crates/semantic/src/npz/sample.npz",
-    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/harness.js",
     "rust/guard/command_rules/src/guards/context_cap_hooks/payloads.json",
     "rust/guard/shared/base/src/difflib_cases.json",
     "rust/guard/shared/check_rounds/src/checks/reply_none_beside_blocks.txt"

@@ -3,8 +3,7 @@
 // handout ([`landed_held`]).
 //
 // A task that needs what `staging` holds and `develop` lacks starts at `staging`'s tip instead
-// ([`staging_start_waiting`], whose module lists what says so; a `[blocking]` task always does), and so does a close-out's fix
-// round ([`CLOSE_OUT_START`]). The ranking of tasks asks the same rule (`karo_queue::builder_queue::staging_start`), so that it
+// ([`staging_start_waiting`], whose module lists what says so; a `[blocking]` task always does). The ranking of tasks asks the same rule (`karo_queue::builder_queue::staging_start`), so that it
 // passes over a task whose line `develop` lacks only where its tree would start at `develop`.
 
 use std::fmt::Write as _;
@@ -43,13 +42,6 @@ pub static STAGING: karo_project::Kept<&str> =
 // with it.
 pub use karo_queue::builder_queue::staging_start::staging_start_waiting;
 
-// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
-// Why a close-out's fix round starts at `staging`'s tip: the close-out's own commits, made in its tree, are filed onto `staging`
-// before the round's brief takes a tree (`filed` in `task_brief`'s `builder_brief/close_out.rs`), and `develop` lacks them until
-// a promotion. Started at `develop`, the round's builder would do those findings again, and its hand-in would conflict with them.
-pub const CLOSE_OUT_START: &str =
-    "a close-out's fix round, built on the commits its close-out filed onto staging, 500 T19";
-
 // The start `at` asks for `tasks` of `feature`: for none, `develop`'s tip - `staging`'s where
 // [`staging_start_waiting`] gives a reason (the brief's `WAITS=` read too); else the commit that ref names
 // (a fix-up's batch), or the refusal where it names none.
@@ -62,8 +54,7 @@ pub(super) fn start_of(
 ) -> Result<Start, Reply> {
     let Some(name) = at else {
         let sha = super::base::develop_tip(p).map_err(refused)?;
-        let why = staging_start_waiting(&p.clone, feature, tasks, &env.waits)
-            .or_else(|| env.close_out.then(|| CLOSE_OUT_START.to_owned()));
+        let why = staging_start_waiting(&p.clone, feature, tasks, &env.waits);
         let Some(why) = why else {
             return Ok(Start {
                 sha,

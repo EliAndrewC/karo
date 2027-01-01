@@ -46,8 +46,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `build_half_later`: a build half's hand-in owes no section nor the feature-close check; its closing half's does. Its code goes onto
   `staging` at that hand-in, its message leaving the task open;
 - `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone (a task's section: `TASK=`, `AS=plan-review`), with no escape, or, past the
-  round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by `make procedure-close` alone
-  (`RULED=<trigger>` waives scope); or by `make decide` and `make plan-delta`, once every finding it blocked for is mended and none
+  round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by its procedure's own
+  recorder, and none is built now; or by `make decide` and `make plan-delta`, once every finding it blocked for is mended and none
   named a harm (`harm_earns_a_round`);
 - `letter_alone_narrows`: a decision that can be read as the GM's words, and does another thing than they asked for, is ruled on as a
   narrowing, never passed as `within`; no escape;

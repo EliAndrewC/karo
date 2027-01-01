@@ -569,7 +569,6 @@ mod looks;
 mod measurement;
 mod named;
 mod new_layout;
-mod of_ident;
 mod own_rules;
 mod refresh;
 mod refs;

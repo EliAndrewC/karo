@@ -284,10 +284,6 @@
       "why": "a repair's REPAIR line and its brief's length; no work is ranked and no departure asked"
     },
     {
-      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/close_out.rs",
-      "why": "a_close_out_s_fix_round_is_briefed_past_the_pick_and_the_count_and_holds_its_tree asserts departure_refused's close-out boundary; the other, a malformed CLOSE_OUT= refused, is the close-out's own form - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
-    },
-    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
       "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
     },
@@ -352,10 +348,6 @@
       "why": "the filing checklist a measurement or docs filing is asked, PLAN_REVIEWED_BEFORE_TICK.blocks_judged's; asserts no rule of this card"
     },
     {
-      "tests": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
-      "why": "a close-out's fix round held from the run list until its brief, POOL_TREES_KEPT_BUSY.run_list's; asserts no rule of this card"
-    },
-    {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/closed.rs",
       "why": "a closed feature's filing, the filing's"
     },
@@ -397,7 +389,7 @@
     },
     {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
-      "why": "the procedure tag and what a conversion's file touches, the procedure's"
+      "why": "the procedure tag, the procedure's"
     },
     {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/programs.rs",

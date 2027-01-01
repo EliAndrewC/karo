@@ -94,8 +94,6 @@ pub mod stopped;
 pub mod held;
 // the work passed over with why, and the sizing's set-aside beside it
 pub mod passed;
-// a close-out under way elsewhere
-pub mod closing;
 // a task its run-list builder found too early, and one whose hand-in its feature's open tooling fix would refuse, passed over
 pub mod early;
 mod fix_wait;
@@ -971,7 +969,6 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
     passed::held_over(&mut out, g.clone, g.reads, g.held, &mut passed);
     unpromoted::held_back(&mut out, g, &mut passed); // a line its tree's start lacks
     fix_wait::held_back(&mut out, g, &mut passed); // a task waiting on its feature's tooling fix
-    closing::held_back(&mut out, g, &mut passed);
     repaired::held_back(&mut out, g, &mut passed); // a task whose repair waits for its promotion
     early::held_back(&mut out, g, &mut passed); // a task its builder found too early
     (out, passed)

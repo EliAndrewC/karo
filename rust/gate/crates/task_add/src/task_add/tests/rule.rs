@@ -3,7 +3,7 @@
 use karo_gate_core::ci::fixtures::put;
 
 use super::super::rule::asked;
-use super::super::speed_up::CLOSE_OUT;
+use super::super::speed_up::FAILED_TEST;
 use super::own_file::{changed, file, put_lists, refused, world, KIND};
 use crate::tests::env_of;
 
@@ -97,7 +97,7 @@ fn a_program_s_filing_is_unsettled_and_map_work_is_asked_nothing() {
     let said = |line: &str, env: &[(&str, &str)]| asked(&dir, line, None, &env_of(env)).unwrap();
     let unsettled = "unsettled";
     let tooling = "[kind: local/tooling] t";
-    assert_eq!(said(tooling, &[("TASK_SPEEDUP", CLOSE_OUT)]), unsettled);
+    assert_eq!(said(tooling, &[("TASK_SPEEDUP", FAILED_TEST)]), unsettled);
     assert_eq!(said("t", &[]), "");
     assert_eq!(said("[kind: local/map] t", &[]), "");
     // the word itself, as our own tools give it

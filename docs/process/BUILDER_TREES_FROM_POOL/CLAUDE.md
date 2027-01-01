@@ -15,8 +15,8 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
 **Done by the pool**, refusing nothing and so with no escape:
 
 - `shed_past_count`: as a tree comes free, and before a runner stops at the disk floor, each free, clean, unused tree past the
-  pool's cap - the builder count plus the knob `tree-spare` - is dropped with its cache, but for a light tree and one a close-out
-  holds. To keep more trees warm, raise either: `make builders-set N=<count>`, `make tiers SET=tree-spare=<n> REASON="<why>"`.
+  pool's cap - the builder count plus the knob `tree-spare` - is dropped with its cache, but for a light
+  tree. To keep more trees warm, raise either: `make builders-set N=<count>`, `make tiers SET=tree-spare=<n> REASON="<why>"`.
 
 - `built_times_kept`: across a hand-in, a park and the next handout, a source that holds again what it held at the hand-in has its time
   of then back, so cargo does not compile it again. Anything built in the tree meanwhile, or being built, leaves every new time.
@@ -37,7 +37,7 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
 
 - `coverage_kept_in_one`: a task tagged `[coverage]` (`coverage: yes` in its header, `make task-tag TAG=coverage`) is handed the one tree the
   setting `coverage-tree` names, whose coverage build is kept, and waits while another task holds it. Any other task takes that tree only
-  where no other is free, and `shed_past_count` never drops it. A lane's repair or a close-out's fix round may take any tree.
+  where no other is free, and `shed_past_count` never drops it. A lane's repair may take any tree.
 - `made_beside_busy`: a take that finds each free tree's launched builder still alive makes one more tree, up to the pool's cap; at the cap it
   is refused and the runner's next pass asks again. A repair's take is held to that cap here too.
 
@@ -51,9 +51,6 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
   tree is clean at its base, and otherwise logged and named for the builder to apply. No escape.
 - `ended_builders_tree_freed`: the watchdog frees, waking nobody, a held tree whose builder ended or whose repair is closed, where it has
   no live builder and carries no work. No escape.
-- `close_out_holds_tree`: a close-out holds the pool tree it runs in from its take to its record. No handout takes the tree; a
-  release leaves it where it stands; a second close-out is refused it. Instead: run the second in another tree, or wait for the first's
-  record. No escape; the hold of one that died is dropped by `make procedure-free F= T=`.
 
 **Passes**: a worktree made anywhere else, the removal of a tree no registry names, an `rm` or `mv` of single files of a cache
 or of anything inside a pool tree, a file moved into either, a mention, and a git call made inside a

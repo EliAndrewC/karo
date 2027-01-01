@@ -15,7 +15,5 @@ A light tree is a pool tree named `light<N>`, which has no build cache. Which ta
   Rust builder, whose tree starts with that work. Instead of writing code there, run `make builder-done` with the work as it stands; so
   too for a measurement that needs a build. With nothing to keep, or documents alone while the task still needs code, which a hand-in would
   take for the finished task, the report's `RUNNER: a Rust builder takes it` does the same: the runner keeps the work, frees the tree, and starts a lane repair or a fix-up again at once.
-- `conversion_not_turned_back`: a process-decision conversion, or a bundle holding one, that changes more is refused with nothing
-  done, its tree still held. Instead: take the code change out, file it with `make task-add` as a task of its own, and hand in the rest.
 
 No escape for any rule.

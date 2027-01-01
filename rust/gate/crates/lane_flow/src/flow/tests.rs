@@ -25,7 +25,6 @@ mod built_waits;
 mod busy_day;
 mod category;
 mod claims_owed;
-mod closing;
 mod complaints;
 mod copies;
 mod cut_call;

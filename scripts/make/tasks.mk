@@ -45,7 +45,6 @@ task-add: export TASK_BEFORE = $(BEFORE)
 task-add: export TASK_LANDS_CODE = $(LANDS_CODE)
 # PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart
 task-add: export TASK_DOCS_MINUTES = $(DOCS_MINUTES)
-task-add: export TASK_CLOSE_OUT = $(CLOSE_OUT)
 task-add: export TASK_TYPE = $(TYPE)
 task-add: export TASK_RESEARCH = $(RESEARCH)
 task-add: export TASK_SORT = $(SORT)
@@ -92,14 +91,13 @@ task-add:       ## [project] file a task with the next free id, as a file of its
 ##  BEFORE="<what waits for it>"  with FIGURES=
 ##  LANDS_CODE="<what of it needs a compiler>"|none  asked of any other filing, or answered by FILES=: none files it as docs, for a builder that compiles nothing
 ##  DOCS_MINUTES=<n>  how long the part that needs no compiler would take as a task of its own, filed apart from docs-apart-min (make tiers) on, S1539
-##  CLOSE_OUT=T<n>  a close-out's fix round of T<n>, held from the run list until make builder-brief CLOSE_OUT=T<n> takes it, 490 T62
-##  PROCEDURE=<name>  the procedure its builder runs, written [procedure: <name>] after the kind tag; a name with a docs/process/procedures/<name>.md, or one of research, implementation, tooling, documentation with none (the default runs), refused otherwise, 485 T02; process-decision-conversion's filing also names the ident's directory in its header's touches, 485 T18
+##  PROCEDURE=<name>  the procedure its builder runs, written [procedure: <name>] after the kind tag; a name with a docs/process/procedures/<name>.md, or one of research, implementation, tooling, documentation with none (the default runs), refused otherwise, 485 T02
 ##  RESEARCH=sources|physical|"physical, sources"|rendering  what research the task's own work does, asked of every filing: it searches the internet for new sources, and waits while research is put off; it decides something drawn and owes the boxes; neither, work on the record and the sources it holds, S1565
 ##  PERF=1  a performance task, its box tagged [perf] and the questions of docs/process/question-lists/speed-ups.md written into it, as TYPE="Speed-up" writes them, no SORT= asked, S1528
 ##  BUGFIX="<severity> <day it happened> [by <the task or commit that brought it in>]"  a process bugfix, its box tagged [bugfix], the scheduling policy's class, 461 FR-011, its severity the first that is true: showstopper (everyone is stopped or much slowed; [blocking] by itself), critical (work was lost, or a wrong result passed unseen; a bug of the status line is filed so at the least), major (it costs time or tokens again and again, or needs working round), minor (it cost little), theoretical (it never happened to us; no day), S2665
 ##  BLOCKING=1  a defect blocking the lane, a runner or the tools every session runs, its box tagged [blocking], ranked above every class, 461 T228; a KIND=local/ filing with no BUGFIX= is asked it, PERF=1 or BLOCKING=0 (neither), and a KIND=speed/ one is tagged [perf], 501 T23
 ##  DETECTION=1  a task closing a gap the session found by hand, its box tagged [detection], held by no filing hold (the pause, FILINGS=on, a run list's end: it joins the run list after make prioritize's names) and ranked first after an owed repair, its filing time kept for make lane, 477 T626. PERF=, BLOCKING= and DETECTION= each take 1 for yes, 0 or nothing for no, any other value refused, S86
-##  PRIORITY=first|"last: <reason>"|no  whether the GM's words call it a priority, asked of every box and FOLD_INTO= note but a close-out's: first puts it at the head of make prioritize's list, last on it by its number, no gives no place and is refused where its title, description or details quote him saying so, 511 T22, or quote any words of his of the last 7 days or name a message of his of then, S2287
+##  PRIORITY=first|"last: <reason>"|no  whether the GM's words call it a priority, asked of every box and FOLD_INTO= note: first puts it at the head of make prioritize's list, last on it by its number, no gives no place and is refused where its title, description or details quote him saying so, 511 T22, or quote any words of his of the last 7 days or name a message of his of then, S2287
 ##  BENEFIT="<n> min/day|turns/day, <source>"  a performance task's expected benefit, asked of every [perf] or PERF=1 filing, its rank within the class, 461 T220; of any other filing that names a cost in minutes, hours or tokens or a refused step of the builders, or whose TYPE= is Speed-up or Token-efficiency, what it will save, of tokens "<n> %/week, <source>", or BENEFIT=no:"<why>" where it saves nothing, S3189
 ##  BENEFIT_OK="<reason>"  for an unknown benefit, written [benefit: unknown, GUESS]
 ##  REGRESSES=<commit sha>|"<feature> T<n>"  a defect a change caused, written [regresses: <ref>], the mark make task-time's and make feature-report's regression rate counts, 471 T18
@@ -113,10 +111,6 @@ task-add:       ## [project] file a task with the next free id, as a file of its
 task-files:     ## [project] every task that is a file of its own, a line each: its id, open or closed, its title cut at 120 characters - a malformed file in its place, MALFORMED with its path and what is wrong (498 T06)   [F=<feature>, else the standalone ones and every feature's]
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" find --tasks $(if $(F),"$(F)",)
 
-.PHONY: found-by
-# PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
-found-by:       ## [project] the open tasks that may hold a code fault of a conversion, a line each, for its close-out: those NAMED= names, those of any open feature that name a file whose path it gives, and those whose line, or a finding folded into it, says the conversion found them, in its feature, that feature's successors or the standalone tasks, each a line of a tasks.md or a file of its own (498 T43)   F=<feature> T=T<n> [NAMED="T65,486 T3,S12"]
-	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" find --found-by "$(F)" "$(T)" "$(NAMED)"
 
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held

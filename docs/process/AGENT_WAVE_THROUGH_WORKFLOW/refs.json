@@ -83,10 +83,6 @@
     },
     {
       "file": "rust/guard/session/src/guards/workflow_hooks.rs",
-      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused"
-    },
-    {
-      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
       "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
     },
     {
@@ -202,6 +198,10 @@
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
       "name": "S1985"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "S2629"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",

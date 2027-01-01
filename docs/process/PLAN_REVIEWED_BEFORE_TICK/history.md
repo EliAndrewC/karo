@@ -204,3 +204,12 @@
 - **Taken**: a key `plan.md` no longer holds is passed over, both in the blocks read and in telling a review of the plan's own blocks alone; another task's block still stops it.
 - **Rejected**: a mend asked of the removed block: it has no text to clear.
 - **Reopens**: a mended review sent again, or a finding with a harm cleared by this.
+
+## The recorder of a procedure's close-out taken out (2027-01-01, S2629)
+
+- **Weighed**: `make procedure-close` wrote the row that stands for a procedure task's plan review. It checked a conversion's evidence alone,
+  and no conversion is left.
+- **Taken**: the command is gone; `reviewer_records` says that such a row is its procedure's own recorder's to write. The hold on the tick
+  stands, and meets nobody while no procedure stands.
+- **Rejected**: a recorder with no evidence to check, kept for a procedure not written yet.
+- **Reopens**: a procedure that replaces the plan review (S3515).

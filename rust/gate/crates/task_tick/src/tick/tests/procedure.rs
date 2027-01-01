@@ -201,36 +201,6 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     assert!(named, "{said}");
 }
 
-// `make tick` of a conversion closed out elsewhere (the rollout's script) ticks its open close-out task after it, on the row `make
-// procedure-close` wrote for both, so nothing is left to offer.
-#[test]
-fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
-    let dir = held_repo("procedure-closing");
-    let root = root_of(&dir);
-    for name in ["conv", "close-out"] {
-        put(&root, &format!("docs/process/procedures/{name}.md"), "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    }
-    let own = karo_records::procedure::close_out::title("9001", "T06", "X_Y");
-    task_files(
-        &root.join("specs/open/features/9001-x"),
-        format!("- [ ] T06 [procedure: conv] b\n- [ ] T07 {own}\n- [ ] T08 d\n"),
-    );
-    let row = json!({"verdict": "CLEAR", "as": "procedure"});
-    let rows = json!({"tasks": {"T06": row, "T07": row}});
-    karo_records::features::testkit::review(
-        &root.join("specs/open/features/9001-x"),
-        rows.to_string(),
-    );
-    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
-    let got = super::super::cli_with(&words(&["9001", "T06", "n"]), &root, &env);
-    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
-    let text =
-        karo_records::features::tasks::all_text(&root.join("specs/open/features/9001-x")).unwrap();
-    let ticked = |t: &str| karo_records::features::tasks::archived(&text, t);
-    assert!(ticked("T06") && ticked("T07") && !ticked("T08"), "{text}");
-    assert!(text.contains("T06 closed out, ticked after it"), "{text}");
-}
-
 // Would catch: a task ticked with a question of its lists unanswered, at a review tier that asks no plan section too; and a build half,
 // whose closing half answers, held for them.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.

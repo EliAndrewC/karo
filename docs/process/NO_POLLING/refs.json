@@ -26,10 +26,6 @@
       "citation": "<!-- PROCESS: NO_POLLING.busy_waits -->"
     },
     {
-      "file": "docs/process/procedures/close-out.md",
-      "citation": "<!-- PROCESS: NO_POLLING.workflow_waited_in_turn -->"
-    },
-    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
       "citation": "// PROCESS: `NO_POLLING.review_waited_by_reply`"
     },
@@ -249,8 +245,6 @@
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/for-other-projects.md",
     "docs/process/iteration-loop.md",
-    "docs/process/procedures/close-out.md",
-    "docs/process/procedures/process-decision-conversion.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
@@ -269,13 +263,10 @@
     "rust/gate/crates/plan/src/plan/lint/tests.rs",
     "rust/gate/crates/plan/src/plan/read_by_another/tests.rs",
     "rust/gate/crates/plan/src/plan/tests/checklist.rs",
-    "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/benefit.rs",
-    "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tools.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
     "rust/gate/crates/task_tick/src/wording/tests.rs",
@@ -351,10 +342,6 @@
     {
       "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
       "name": "498 T13"
-    },
-    {
-      "file": "docs/process/NO_POLLING/history.md",
-      "name": "docs/process/procedures/close-out.md"
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
@@ -585,10 +572,6 @@
     {
       "file": "docs/process/iteration-loop.md",
       "rule": "NO_POLLING.busy_waits"
-    },
-    {
-      "file": "docs/process/procedures/close-out.md",
-      "rule": "NO_POLLING.workflow_waited_in_turn"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",

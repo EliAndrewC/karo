@@ -71,8 +71,8 @@ pub fn subject(line: &str) -> String {
         .to_owned()
 }
 
-// A stand-in: a close-out stage of an agent type the session lacks runs as general-purpose (`standIn` in `.claude/workflows/close-out.js`),
-// its prompt opening with this line and the close-out's own `CLOSE-OUT ...` line after it. It judges as the agent it reads, so where that
+// A stand-in: a close-out stage of an agent type the session lacked ran as general-purpose, as past transcripts show (S2629 retired the
+// close-out), its prompt opening with this line and the close-out's own `CLOSE-OUT ...` line after it. It judges as the agent it reads, so where that
 // type is a check its pass owes the row the typed pass would (CHECK_PASS_OWES_LEDGER_ROW): logged under that type, with the next line as
 // its subject, which `make ledger-owed SUBJECT=` takes. Read only off a general-purpose agent's prompt, so a typed check is never logged as
 // another.

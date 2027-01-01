@@ -8,11 +8,14 @@ The format is `docs/process/process-format.md`, each standard named once there a
   `make builder-checks` mends itself, in the files a change holds: a decision's rule written with the decision's name in that
   decision's own files, which it writes bare, and parentheses in a `why.md` that hold task ids alone, which it cuts.
 - `two_fix_rounds`: a decision's review is run and fixed at most twice, and its third run is the last, its findings settled by
-  the format's stopping rule. Past it stand only a run the round arbiter rules and the one `closing_run` of a close-out's later text.
+  the format's stopping rule. Past it stands only a run the round arbiter rules.
 - `later_run_reads_change`: the first run judges the files whole. A later one is given the last verdict and what changed since, and
   judges that change and the last verdict's broken items alone.
-- `format_before_citations`: `make builder-brief` refuses the first brief of a conversion task on a decision already in the new
-  layout until a format review of it has passed. Instead: run the review, fix it, save the passing reply where the refusal says.
+- `old_rules_kept`: a decision that replaces a `decision.md` keeps its rules. The format review rules each old rule KEPT, CHANGED or LOST;
+  the last two are findings unless `history.md` records the ruling behind them.
+- `new_citations_judged`: every claim citing the decision that owes a check goes to `process-drift`, those a change adds included.
+- `old_decision_names_the_side`: where text and code differ, the code is at fault only if the old decision, or a ruling its history
+  records, is quoted against it. Otherwise the text is mended.
 - `tests_name_their_rule`: each test a change adds or edits, of the code citing a decision, names the rule it tests, that decision's or
   another's, on a comment line, `Asserts <IDENT>.<rule>.`, or is listed in that decision's `untested_by_design` with why. `make
   builder-checks` refuses any other. A test the change leaves as it stood, or moves, owes none, though its code gains a citation, nor

@@ -539,10 +539,6 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/close_out.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs"
     },
     {
@@ -632,10 +628,6 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closed.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
@@ -3208,10 +3200,6 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
       "name": "rust/gate/crates/tree/src/state/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",

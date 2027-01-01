@@ -58,10 +58,6 @@
     {
       "kind": "tool",
       "what": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs sizes a call's file reads against the knob builder-read-bar"
-    },
-    {
-      "kind": "checklist",
-      "what": "docs/process/conversion-reading.md and the conversion procedure's working checklist say how a conversion's sources are read"
     }
   ],
   "self_assessment": [

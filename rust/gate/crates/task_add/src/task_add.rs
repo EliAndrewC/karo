@@ -295,7 +295,7 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
-// `title` with every mark a filing writes on its line, and the note said where a conversion's bare ident was put in backticks. A mark
+// `title` with every mark a filing writes on its line, and the notes it says. A mark
 // refused is left out, and the next ones are asked of the line without it.
 fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (String, String) {
     let env = asks.env();
@@ -309,10 +309,9 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
     let known = kinded.is_ok();
     let m = asks.or(kinded, fields, || kind::stand_in(&m));
     let unnoted = |m: &str| (m.to_owned(), String::new());
-    let (m, note) = asks.or(procedure::written(&m, root, env), &[], || {
-        unnoted(&procedure::stand_in(&m, env))
-    });
-    // before the rank, which is asked by the kind, and after the procedure, by which a conversion is known
+    let tagged = procedure::written(&m, root, env);
+    let m = asks.or(tagged, &[], || procedure::stand_in(&m, env));
+    // before the rank, which is asked by the kind
     let coded = compiler::asked(&m, root, env, known);
     let (m, also) = asks.or(coded, &["LANDS_CODE", "DOCS_MINUTES"], || unnoted(&m));
     // before the benefit, since a speed filing is tagged [perf] here and is then asked for its benefit
@@ -323,7 +322,7 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
     let m = asks.or(waits::read(m.clone(), performance), &[], || m.clone());
     let m = if performance { rank::tagged(&m) } else { m };
     let m = asks.or(benefit(&m, performance, env), &["BENEFIT"], || m.clone());
-    (m, raised + &note + &also)
+    (m, raised + &also)
 }
 
 // The place in make prioritize's list that a filing asks for, `said` its title, description and details.
@@ -463,12 +462,12 @@ fn note(
     let at = (root.as_path(), d.as_path(), feature);
     let folded = fold::into::file(at, &into, title, (&lines, &quick_ok), (env, wrote));
     let mut said = priority::put((&root, &d), (&into, ""), &place, folded);
-    // the note that a conversion's bare ident was put in backticks
+    // the notes its marks say
     said.stderr.insert_str(0, &wrapped);
     Ok(said)
 }
 
-// A filing kept while the pool is paused, `make pool-hold FILINGS=on` stands or a run list stands, or a close-out's fix round: the task
+// A filing kept while the pool is paused, `make pool-hold FILINGS=on` stands or a run list stands: the task
 // held, or put on the run list, as it is filed, and that said. Where the hold cannot be written that is said too, and the filing is kept.
 fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply {
     let Some(common) = common_dir(root).filter(|_| said.code == 0) else {
@@ -501,22 +500,12 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
             let _ = writeln!(said.stderr, "task-add: {tid} filed, but not written into the designated work - {e}; make designate ADD=\"{number} {tid}\" takes it in");
         }
     }
-    // a close-out's fix round is held for the close-out's own brief and never joins the run list
-    let held = match close_out::held(&common, (&number, tid), &utc, env) {
-        Ok(None) if detection => karo_lane::pool_hold::detection::detected(
-            &common,
-            &format!("{number} {tid}"),
-            &utc,
-            kind,
-        )
-        .map(Some),
-        Ok(None) => karo_lane::pool_hold::hold_filed_as(
-            &common,
-            &format!("{number} {tid}"),
-            &utc,
-            (&parents, kind, tag.map(|t| t.domain)),
-        ),
-        closing => closing,
+    let name = format!("{number} {tid}");
+    let held = if detection {
+        karo_lane::pool_hold::detection::detected(&common, &name, &utc, kind).map(Some)
+    } else {
+        let of = (&parents[..], kind, tag.map(|t| t.domain));
+        karo_lane::pool_hold::hold_filed_as(&common, &name, &utc, of)
     };
     match held {
         Ok(Some(line)) => said.stdout.push_str(&line),
@@ -570,7 +559,6 @@ mod asks;
 mod change;
 mod checked;
 mod checklist;
-pub mod close_out;
 mod closed;
 pub mod compiler;
 pub mod coordinator;

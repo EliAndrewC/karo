@@ -1,14 +1,10 @@
-// Where the tests of a code file stand. The check `process-idents` reads the rules a card's tests assert from them ([`of`], in the
-// working tree), and a conversion's scope holds them beside the files citing its ident ([`at`], in a commit: `ident_scope.rs`), so
-// that its close-out may change a comment naming a rule in a test file too.
+// Where the tests of a code file stand. The check `process-idents` reads the rules a card's tests assert from them ([`of`]).
 //
 // They are a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
 // guard's file ([`guard`]) its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-
-use karo_gate_core::record::repo::{git_out, git_show};
 
 // The guard a file belongs to, by which its suite under `tests/hooks/` is named: the first name under `src/guards/` in any crate of
 // `rust/guard/` or in the package of the project's own guards, so that a guard moved to another crate keeps its suite.
@@ -45,25 +41,6 @@ pub fn of(root: &Path, code: &[String]) -> Vec<String> {
     found(&read, code)
 }
 
-// [`of`] as commit `rev` of the repository `root` holds them; none where git cannot read it.
-#[must_use]
-pub fn at(root: &Path, rev: &str, code: &[String]) -> Vec<String> {
-    let args = ["ls-tree", "-r", "-z", "--name-only", "--full-tree", rev];
-    let listed = git_out(root, &args);
-    let all: BTreeSet<&str> = listed.split('\0').collect();
-    let read = Read {
-        stands: &|rel| all.contains(rel),
-        text: &|rel| git_show(root, rev, rel),
-        under: &|dir| {
-            all.iter()
-                .filter(|p| p.ends_with(".rs") && Path::new(p).starts_with(dir))
-                .map(|p| (*p).to_owned())
-                .collect()
-        },
-    };
-    found(&read, code)
-}
-
 // Those of `files` that stand where the tests of `code` do, told by their paths alone, so that one deleted is told too. No file is read:
 // a code file's own `#[test]`s are not told.
 #[must_use]
@@ -82,7 +59,7 @@ pub fn among(files: &BTreeSet<&str>, code: &[String]) -> Vec<String> {
     found(&read, code)
 }
 
-// Whether [`of`] and [`at`] can name `path` at all: a Rust file, or a suite where the guards' stand. Any other is no code's test.
+// Whether [`of`] can name `path` at all: a Rust file, or a suite where the guards' stand. Any other is no code's test.
 #[must_use]
 pub fn may_be(path: &str) -> bool {
     Path::new(path).extension().is_some_and(|e| e == "rs") || path.starts_with("tests/hooks/")

@@ -114,53 +114,6 @@ fn a_closed_successor_is_passed_over_for_the_last_open_one() {
     assert!(super::told(&said).ends_with(" - 9002, 9003 - every one of them Closed: claim a further successor (`make claim SLUG=<slug>`) and record it on that line by a spec amendment (489 D3)\n"), "{}", said.stderr);
 }
 
-// A conversion's close-out is filed in its feature, or, where that is Closed, in the last successor that is open, and once only; with none
-// open it is refused, nothing written, the claim of a successor named.
-// Asserts FEATURE_TASK_CAP.closed_takes_none.
-#[test]
-fn a_close_out_is_filed_in_its_feature_or_in_the_last_open_successor() {
-    let spec = "# X\n\n**Status**: Open\n**Successors**: 9002, 9003\n";
-    let file = |root: &std::path::Path| {
-        let of = ("9001", "T01", "X_Y");
-        let utc = "2026-12-22T06:00:00Z";
-        let d = root.join("specs/open/features/9001-x");
-        super::super::close_out::filed((root, &d), of, utc, &env_of(&[]))
-    };
-    let (_dir, root) = feature_of("close-out-room", 120, spec);
-    let own = file(&root).unwrap().0;
-    assert_eq!(own, ("9001".to_owned(), "T121".to_owned()));
-
-    let (_dir, root) = feature_of(
-        "close-out-closed",
-        1,
-        &spec.replace("Open", "Done 2026-12-04"),
-    );
-    let before = super::listed(&root);
-    let why = file(&root).unwrap_err();
-    assert!(why.starts_with("the close-out of 9001 T01 has nowhere to be filed - task-add: refused, nothing written"), "{why}");
-    put(&root, "specs/open/features/9002-y/spec.md", "# Y\n");
-    task_files(&root.join("specs/open/features/9002-y"), "- [ ] T01 one\n");
-    put(
-        &root,
-        "specs/open/features/9003-z/spec.md",
-        "# Z\n\n**Status**: Withdrawn\n",
-    );
-    put(&root, "specs/open/features/9003-z/tasks.md", "");
-    let (own, said) = file(&root).unwrap();
-    assert_eq!(own, ("9002".to_owned(), "T02".to_owned()));
-    let task = std::fs::read_to_string(root.join("specs/open/features/9002-y/tasks/F9002.T02.md"))
-        .unwrap();
-    let fields = "kind: docs/tooling\nprocedure: close-out\nresearch: rendering\n";
-    let whole = task.contains(fields) && task.contains("title: the close-out of 9001 T01, ");
-    assert!(whole, "{task}");
-    assert!(
-        said.contains("9002 T02 filed, the close-out of 9001 T01"),
-        "{said}"
-    );
-    assert_eq!(file(&root).unwrap(), (own, String::new()));
-    assert_eq!(super::listed(&root), before);
-}
-
 // Would catch: a feature that takes no task leaving its filer with no command to run, one that loses a word given, and one refused in its
 // turn for the bare wait of its title.
 // Asserts FEATURE_TASK_CAP.standalone_named.

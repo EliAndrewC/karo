@@ -514,8 +514,7 @@ pub(super) fn for_delta(
     idents: &[&String],
     problems: &mut Vec<String>,
 ) -> Vec<Setting> {
-    let is_baseline = |f: &String| karo_text::settings_dir::named(f) == BASELINE;
-    if delta.iter().any(is_baseline) {
+    if delta.iter().any(|f| is_baseline(f)) {
         return judged(root, problems);
     }
     let changed: Vec<String> = delta.iter().filter(|f| read_here(f)).cloned().collect();
@@ -537,9 +536,9 @@ fn listed(root: &Path) -> Vec<Key> {
     rows(&std::fs::read_to_string(at).unwrap_or_default())
 }
 
-// Whether a change of `path` can move what the baseline is held to: a file whose settings are read, or the baseline itself.
-pub(super) fn judged_from(path: &str) -> bool {
-    karo_text::settings_dir::named(path) == BASELINE || read_here(path)
+// Whether `path` is the baseline, by any of its names.
+fn is_baseline(path: &str) -> bool {
+    karo_text::settings_dir::named(path) == BASELINE
 }
 
 // The files whose settings `ident`'s values name.
@@ -552,12 +551,6 @@ fn valued(root: &Path, ident: &str) -> BTreeSet<String> {
         .filter(|file| settings_file(file))
         .map(str::to_owned)
         .collect()
-}
-
-// The settings of the files that `ident`'s values name, for a run that judges its values and no baseline.
-pub(super) fn named_by(root: &Path, ident: &str) -> Vec<Setting> {
-    let files: Vec<String> = valued(root, ident).into_iter().collect();
-    in_files(root, &files)
 }
 
 // Whether `path` is a file whose settings and exits are read: no test file.

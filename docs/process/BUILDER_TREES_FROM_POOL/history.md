@@ -120,3 +120,10 @@
 - **Rejected**: validation's check in the same folder: its `land` tree keeps one of its own. Only 31 of 204 units, 53 of 2,311 s of processor,
   are libraries that two trees could share, and cargo judges our crates by the times of one tree's files.
 - **Reopens**: coverage tasks found waiting long for the tree, or validation checked out in a builder's tree.
+
+## A close-out's hold of its tree taken out (2027-01-01, S2629)
+
+- **Weighed**: `close_out_holds_tree` kept a tree from being handed out under the close-out of a conversion. No conversion is left.
+- **Taken**: the rule, its file `close-out-holds.json` and its commands are gone, with the close-out (`CLOSE_OUT_RUN_BY_SCRIPT`).
+- **Rejected**: keeping the hold for other work: nothing else ran in a tree the registry reads free.
+- **Reopens**: work that outlasts its task's landing in the tree it ran in.

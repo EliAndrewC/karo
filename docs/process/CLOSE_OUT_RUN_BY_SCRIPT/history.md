@@ -200,3 +200,13 @@
 - **Taken**: `order_is_code` as it stands. The step that writes a claims record commits it, or stages it in a held tree, and the triage
   asks for the claims citing the ident alone; the others stay owed, counted in what it prints.
 - **Reopens**: a resume stopped at its take by the claims records, or a claim given two answers by two close-outs.
+
+## Retired with the last conversion (2027-01-01, S2629)
+
+- **Weighed**: the card's own case for a second look had come: the last old-layout decision is converted. The close-out agents last ran on
+  2026-12-25, while three tasks of 2026-12-30 and 31 still changed `close-out.js`, and it stood past the bar of `check file-scale`.
+- **Taken**: the decision is retired and its code deleted. `old_rules_kept`, `new_citations_judged` and `old_decision_names_the_side`, which
+  the reviews of any decision's files still hold, go to `DECISION_FILES_HELD_TO_FORMAT`.
+- **Rejected**: keeping the code for a layout that may change again: it was built for that one change, and git keeps it. Splitting
+  `close-out.js` to meet the bar: work on a file nothing runs.
+- **Reopens**: process decisions in an old layout again, more than a builder would take one by one. The code is in git, before S2629's commit.

@@ -35,8 +35,7 @@ pub(super) fn asked(root: &Path, env: Env, (own, physical): (bool, bool)) -> Res
     if physical && !words.contains(FLAGGED) {
         words = format!("{words} {FLAGGED}").trim_start().to_owned();
     }
-    let none = |v: &&str| var(v).is_empty();
-    let asked = !own && ["TASK_CLOSE_OUT", "TASK_FOLD_INTO"].iter().all(none);
+    let asked = !own && var("TASK_FOLD_INTO").is_empty();
     let input = json!({"words": words, "asked": asked});
     let broken = |why: &str| raised("task-add", String::new(), "", why);
     match told(root, "filed", &input).map_err(|why| broken(&why))? {

@@ -22,14 +22,6 @@
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
     },
     {
-      "file": "docs/process/conversion-reading.md",
-      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->"
-    },
-    {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/list_parts.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
     },
@@ -224,9 +216,7 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/process/conversion-reading.md",
     "docs/process/for-other-projects.md",
-    "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
     "rust/gate/crates/measure_session/src/measure/builder_turns.rs",
@@ -266,10 +256,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/CLAUDE.md",
       "name": ".claude/agents"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/CLAUDE.md",
-      "name": "docs/process/conversion-reading.md"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -614,10 +600,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history/03.md",
       "name": "503 T65"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "docs/process/conversion-reading.md"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -1278,10 +1260,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
       "name": "499 T15"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
-      "name": ".claude/workflows/close-out.js"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
@@ -3089,14 +3067,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-25/s1048-read-bar-week/tables.txt",
-      "name": "docs/process/procedures/close-out.md"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-25/s1048-read-bar-week/tables.txt",
-      "name": "docs/process/procedures/process-decision-conversion.md"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-25/s1048-read-bar-week/tables.txt",
       "name": "docs/process/process-format.md"
     },
     {
@@ -3652,14 +3622,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
-    },
-    {
-      "file": "docs/process/conversion-reading.md",
-      "rule": "BUILDER_CONTEXT_CAP.conversion_reads_in_parts"
-    },
-    {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "rule": "BUILDER_CONTEXT_CAP.conversion_reads_in_parts"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/list_parts.rs",

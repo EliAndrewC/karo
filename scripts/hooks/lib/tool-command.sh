@@ -37,7 +37,7 @@ tools_crate_of() {
   TOOLS_ALSO=
   if [ "$1" = karo-rust ]; then TOOLS_CRATE=rust/gate/crates/rustc; return 0; fi
   case $2 in
-    plan) TOOLS_ALSO="rust/gate/crates/checks rust/gate/crates/plan_procedure" ;;
+    plan) TOOLS_ALSO=rust/gate/crates/checks ;;
     reviews) TOOLS_ALSO="rust/gate/crates/checkpoint rust/gate/crates/review_ledger rust/gate/crates/wait_reply" ;;
     lane|lane-step) TOOLS_ALSO=rust/gate/crates/task ;;
     measure) TOOLS_ALSO="rust/gate/crates/pace rust/gate/crates/process_review rust/gate/crates/split rust/gate/crates/step_times" ;;

@@ -3,11 +3,12 @@
   "summary": "A process decision's files keep to one written format, held by a check and by a reader who did not write them",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S2629", "rule": "old_rules_kept", "past_cases": "none: nothing is caught or stopped, code is taken out", "figures": {"works": {"target": "look-script SCRIPT=docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/names.py", "figure": "places naming a retired part ([0-9]+)", "above": 0, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/names.py", "figure": "open tasks tagged for a retired procedure ([0-9]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/names.py", "figure": "decisions in the new layout ([0-9]+)", "below": 200, "before": 204, "clock": false}}},
     {"kind": "event", "case": "over half of the last 10 third-run asks ruled continue; or, of the last 30 reviews, fewer than 1 in 10 with a finding acted on"}
   ],
   "enforcement": [
     {"kind": "tool", "what": "karo-gate check process-idents refuses a breach of a checked standard, a test that states no rule and a stale refs.json"},
-    {"kind": "tool", "what": "make builder-brief refuses a first conversion brief on a decision whose format review has not passed"},
+    {"kind": "tool", "what": "make process-format-bundle and make claims-bundle OLD= put the old decision beside the new text, and make claims-checked refuses a code fault that quotes no decision"},
     {"kind": "tool", "what": "make process-format-owed names the decisions owed a review, and make process-format-bundle writes what the process-format agent rules on"}
   ],
   "self_assessment": [
@@ -18,6 +19,11 @@
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/format.rs", "why": "each holds one standard of docs/process/process-format.md, which names it; the card states that the check holds them"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/refs.rs", "why": "what each list of refs.json holds and how it is compared, which docs/process/process-format.md's refs_generated and the module's header state"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/tested.rs", "why": "how a guard suite's cases are found and read, and a decision no code cites, a reader's corners no card rule states"},
-    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs", "why": "the rest of a procedure's opening check and what its brief carries, not the format review asked before it"}
+    {"tests": "rust/gate/crates/process_claims/src/process/tests.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, which no rule of this card states"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests/converted.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, which no rule of this card states"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests/ident.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, which no rule of this card states"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests/layouts.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, which no rule of this card states"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests/summary.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, which no rule of this card states"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs", "why": "the old history carried in the bundle, a source of its entries' reasons, not the old rules"}
   ]
 }

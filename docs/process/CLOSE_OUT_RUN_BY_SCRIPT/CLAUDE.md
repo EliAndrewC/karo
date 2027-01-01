@@ -1,7 +1,10 @@
 A conversion's close-out is a task of its own, run by a script that holds its order and gives each judgment to an agent
 
-A conversion rewrites a process decision's files; its close-out is the checks, fix rounds and record owed after its hand-in. The steps
-are in `docs/process/procedures/process-decision-conversion.md`, "Close-out".
+RETIRED 2027-01-01: the last decision in the old layout is converted, so no conversion is left to close out, and the script, its agents and
+its commands are gone (S2629). What a change does to a decision's files is `DECISION_FILES_HELD_TO_FORMAT`'s, where `old_rules_kept`,
+`new_citations_judged` and `old_decision_names_the_side` now stand. The rest as it stood until then:
+
+A conversion rewrites a process decision's files; its close-out is the checks, fix rounds and record owed after its hand-in.
 
 **Who runs it**
 
@@ -12,14 +15,6 @@ are in `docs/process/procedures/process-decision-conversion.md`, "Close-out".
 - `same_text_read_at_once`: reviews of the same text run at once; every fix, naming and filing waits its turn.
 - `scope_asked_at_hand_in`: a conversion's hand-in is refused, nothing done, while its work changes a file its close-out would refuse.
   The close-out's record asks the same of the close-out's own work. Instead: take the change out, and file it if it is needed.
-
-**What it judges**
-
-- `old_rules_kept`: the format review rules each rule of the replaced `decision.md` KEPT, CHANGED or LOST. The last two are findings unless
-  `history.md` records the ruling behind them.
-- `new_citations_judged`: every claim citing the ident that owes a check goes to `process-drift`, those the conversion added included.
-- `old_decision_names_the_side`: where text and code differ, the code is at fault only if the old decision, or a ruling its history
-  records, is quoted against it. Otherwise the text is mended.
 
 **What it does with a fault**
 

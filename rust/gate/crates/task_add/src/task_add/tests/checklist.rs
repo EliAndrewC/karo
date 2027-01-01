@@ -89,12 +89,8 @@ fn a_filing_whose_checklist_stands_elsewhere_is_not_asked_again() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(plan.matches("Filing checklist").count(), 1, "{plan}");
     assert_eq!(filed(DOCS, &[], "without.md").0.code, 2);
-    // a note under another box, a close-out's round, a procedure whose opening check stands in the review's place
-    for env in [
-        ("TASK_FOLD_INTO", "T01"),
-        ("TASK_CLOSE_OUT", "T01"),
-        ("TASK_PROCEDURE", "judged"),
-    ] {
+    // a note under another box, a procedure whose opening check stands in the review's place
+    for env in [("TASK_FOLD_INTO", "T01"), ("TASK_PROCEDURE", "judged")] {
         let (said, ..) = filed(DOCS, &[env], "");
         assert_eq!(said.code, 0, "{env:?}: {}", said.stderr);
     }

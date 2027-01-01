@@ -411,10 +411,10 @@ fn known(root: &Path, w: &World, ident: &str, cmd: &str, o: &mut Out) -> bool {
 }
 
 // `claims-bundle KIND=process IDENT=<IDENT>`: every claim citing `ident` that owes process-drift - new, its unit moved, a full check
-// owed - judged in one bundle, so that a conversion's close-out judges the citations it added, which a triage never shows. A claim owed
-// only a triage is left to `claims-triage` and counted. A decision nothing cites, as a retired one, owes nothing and is told so in the
-// words `.claude/workflows/close-out.js` reads; an ident that is no decision's, as a misspelled one, is refused.
-// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged
+// owed - judged in one bundle, so that the citations a task added are judged, which a triage never shows. A claim owed
+// only a triage is left to `claims-triage` and counted. A decision nothing cites, as a retired one, owes nothing and is told so;
+// an ident that is no decision's, as a misspelled one, is refused.
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.new_citations_judged
 fn by_ident(
     root: &Path,
     w: &World,
@@ -477,7 +477,7 @@ const OFF_BUNDLE: &str = "not a claim of this bundle";
 
 // Why a reply line cannot be recorded, or "" where it can. `grounded` says that the bundle held the decision as it stood before a
 // conversion: a `fix: code` must then name what decided it, unless its note opens with `known (`, for a finding filed already.
-// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.old_decision_names_the_side
 fn line_refused(line: &str, units: &Map<String, Value>, grounded: bool) -> String {
     if line.starts_with("UNCLAIMED ") {
         return "UNCLAIMED is no process verdict: an item with no citation is the settings rule's (plan D14)".to_owned();

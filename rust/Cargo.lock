@@ -433,7 +433,6 @@ dependencies = [
  "karo_gate_land_filing",
  "karo_gate_land_run",
  "karo_gate_plan",
- "karo_gate_plan_procedure",
  "karo_gate_process_checks",
  "karo_gate_review_ledger",
  "karo_gate_reviews",
@@ -988,25 +987,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "karo_gate_plan_procedure"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_check_rounds",
- "karo_gate_comments",
- "karo_gate_core",
- "karo_gate_plan",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
 name = "karo_gate_process_checks"
 version = "0.1.0"
 dependencies = [
@@ -1161,7 +1141,6 @@ dependencies = [
  "karo_gate_diffrun",
  "karo_gate_places",
  "karo_gate_plan",
- "karo_gate_plan_procedure",
  "karo_gate_process_claims",
  "karo_gate_program",
  "karo_gate_reviews",
@@ -1426,7 +1405,6 @@ dependencies = [
  "karo_gate_comments",
  "karo_gate_core",
  "karo_gate_plan",
- "karo_gate_plan_procedure",
  "karo_gate_reviews",
  "karo_gate_task_base",
  "karo_gate_task_tick",

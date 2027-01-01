@@ -16,9 +16,6 @@ fn ids(tasks: &[&str]) -> Vec<String> {
 #[test]
 fn a_line_is_light_by_its_tags_and_never_by_its_prose() {
     assert!(line("- [ ] T1 [kind: docs/tooling] reword the guide"));
-    assert!(line(
-        "- [ ] T2 [procedure: process-decision-conversion] convert `X`"
-    ));
     // a measurement, its kind tag the follow-up's, compiles nothing itself
     assert!(line(
         "- [ ] T7 [measurement] [kind: speed/tooling] the slot waits a day"
@@ -29,7 +26,7 @@ fn a_line_is_light_by_its_tags_and_never_by_its_prose() {
     for heavy in [
         "- [ ] T3 [kind: mechanism/tooling] a guard",
         "- [ ] T4 docs only, no Rust code",
-        "- [ ] T5 [procedure: verdict-apply] apply it",
+        "- [ ] T5 [procedure: conv] apply it",
         "- [ ] T6 [kind: nonsense] docs",
         "- [ ] T9 [kind: local/tooling] a check names a [measurement] tag",
     ] {
@@ -92,26 +89,6 @@ fn a_task_moved_since_it_was_turned_back_is_no_light_builder_s() {
     .unwrap();
     let takes = |t: &str| Lights::at(dir.path(), &common, 2).takes("497", &ids(&[t]));
     assert_eq!(["T1", "T2", "T3"].map(takes), [false, false, true]);
-}
-
-// A conversion's tag or its close-out's makes a conversion, whatever the kind tag, in a bundle or a repair's name of another feature
-// too, at a count of 0.
-#[test]
-fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
-    let dir = karo_os::tempdir::TempDir::new("queue-light-converts");
-    crate::testkit::no_repository(dir.path());
-    let spec = dir.path().join("specs/open/features/9001-x");
-    std::fs::create_dir_all(&spec).unwrap();
-    karo_os::testkit::tasks::put(&spec, "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X`\n- [ ] T03 [procedure: close-out] the close-out of 9001 T02\n");
-    let lights = Lights::at(dir.path(), dir.path(), 0);
-    let asks = |key: &str, t: &[&str]| {
-        let t: Vec<String> = t.iter().map(|t| (*t).to_owned()).collect();
-        lights.converts(key, &t)
-    };
-    assert!(asks("9001", &["T01", "T02"]) && asks("main", &["9001:T02"]));
-    assert!(!asks("9001", &["T01"]) && !asks("9001", &["T09"]));
-    // its close-out too
-    assert!(asks("9001", &["T03"]));
 }
 
 // A task filed onto `staging` alone, its feature's directory in no tree yet, is read there.

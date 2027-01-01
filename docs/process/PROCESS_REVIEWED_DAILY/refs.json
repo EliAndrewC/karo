@@ -1755,10 +1755,6 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
-      "name": "rust/gate/crates/plan_procedure"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/sentence-replies/page-09.md",
       "name": "rust/gate/crates/process_checks"
     },
     {
@@ -2212,10 +2208,6 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
       "name": "rust/gate/crates/plan"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",
-      "name": "rust/gate/crates/plan_procedure"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/steps.tsv",

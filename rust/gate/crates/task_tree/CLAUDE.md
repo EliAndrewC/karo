@@ -22,7 +22,7 @@ A tree given back or kept:
 
 - `occupied.rs` refuses to free a tree its builder works in. `park.rs` says which commit it rests at, `shed.rs` drops the trees past the count.
 - `back.rs`: a light tree's work turned back to the Rust builders. `stopped_merge.rs`: a fix-up's merge its builder still owes.
-- `close_out.rs`: a tree held for a close-out. `pushed.rs`: a tree whose work the push landed. `held.rs`: what a tree would lose.
+- `pushed.rs`: a tree whose work the push landed. `held.rs`: what a tree would lose.
 
 The rest: `standing.rs` (list, drop, adopt), `check.rs` (the correctness tier's own tree), `turn.rs` (the registry's lock), `env.rs` (what a run
 reads of the world outside). `layout.rs` and `layout/` are feature 463's move to the present branches and trees and its way back.

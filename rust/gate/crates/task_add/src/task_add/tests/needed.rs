@@ -3,7 +3,7 @@
 use karo_gate_core::ci::fixtures::put;
 
 use super::super::needed::asked;
-use super::super::speed_up::CLOSE_OUT;
+use super::super::speed_up::FAILED_TEST;
 use super::own_file::{changed, file, put_lists, refused, world, KIND};
 use crate::tests::env_of;
 
@@ -75,7 +75,7 @@ fn only_a_filer_s_speed_up_of_a_step_is_asked_and_both_halves_are_owed() {
     };
     let speed = "Lane, speed-up";
     assert!(said(speed, "", "").is_err());
-    let not_asked = [("Lane", ""), ("Map, Speed-up", ""), (speed, CLOSE_OUT)];
+    let not_asked = [("Lane", ""), ("Map, Speed-up", ""), (speed, FAILED_TEST)];
     for (types, no) in not_asked {
         assert_eq!(said(types, "", no), Ok(String::new()), "{types}");
     }

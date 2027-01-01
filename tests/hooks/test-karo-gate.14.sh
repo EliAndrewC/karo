@@ -125,7 +125,7 @@ arms() {
        verb != "" { l = $0; while (match(l, /[a-z_]+::/)) { w = substr(l, RSTART, RLENGTH - 2); if (w in of && !((verb, of[w]) in seen)) { seen[verb, of[w]]; got[verb] = got[verb] " " of[w] } l = substr(l, RSTART + RLENGTH) } }
        END { for (i = 1; i <= k; i++) print verbs[i] got[verbs[i]] }' "$PROGRAMS/rest/src/lib.rs"
 }
-read -r _ first < <(arms | grep '^plan '); is "the arms are read: plan's crates" "plan_procedure checks" "$first"
+read -r _ first < <(arms | grep '^plan '); is "the arms are read: plan's crates" "plan checks" "$first"
 while read -r verb crates; do
   is "$verb: every crate its arm calls is compared" "" "$( (missed "$verb" $crates) )"
 done < <(arms)

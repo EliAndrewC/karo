@@ -34,14 +34,8 @@ use karo_os::session::Session;
 use karo_os::tool::{ask, ask_git_private};
 use karo_tree_walk::tree::realpath;
 
-// The agents whose edits are recorded, each of which edits in the coordinator's tree: the two spec agents, a
-// procedure's close-out runner, and the close-out's verdict-apply step, which edits an ident's directory.
-const WRITERS: &[&str] = &[
-    "spec-cycle",
-    "spec-amend",
-    "close-out-runner",
-    "verdict-apply",
-];
+// The agents whose edits are recorded: the two spec agents, which edit in the coordinator's tree.
+const WRITERS: &[&str] = &["spec-cycle", "spec-amend"];
 const TOKEN: &str = "SWEEP_OK";
 // The record, one entry a file (a later edit replaces it), so it is bounded by the few files the agents edit.
 const RECORD: &str = "karo-agent-edits.json";

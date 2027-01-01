@@ -2222,10 +2222,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/plan_procedure"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/process_checks"
     },
     {
@@ -3427,14 +3423,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/gate/crates/tree/src/checks/tests.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",

@@ -51,7 +51,6 @@ fn env(dir: &Path) -> Env {
         session: String::new(),
         config: dir.join("config"),
         holder_ok: String::new(),
-        close_out: false,
         release_ok: String::new(),
         tools: dir.join("tools"),
         cgroup: dir.join("cgroup"),
@@ -624,7 +623,6 @@ fn ask_of(t: &str) -> super::Ask<'_> {
         blocks: "",
         load: false,
         repair: "r3",
-        close_out: "",
         sweep: false,
         procedure: None,
         plan: None,
@@ -643,7 +641,6 @@ mod develop;
 mod kind_blocks;
 mod repair_words;
 // a close-out's fix round briefed past the pick and the count, its tree held for the close-out
-mod close_out;
 // a lane repair briefed by REPAIR= alone
 mod featureless;
 mod light;

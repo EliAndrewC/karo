@@ -58,9 +58,8 @@ rule here is either one or a check that one runs. No one layer sees every case.
   `tick`) waits on nothing: it goes onto `staging` beside a running check, gate or landing. `make owe` refuses one its `WHAT=` or `NOTE=`
   names, printing the command to run now, but for a tick whose `WHEN=` is a condition, the one filing with an event to wait on. The Stop is
   held while the coordinator's tree holds a commit whose change `staging` lacks, or an edit of a file the coordinator keeps, and no filing
-  runs. It passes a commit a filing has already held back for what its directory owes, and what a running `spec-cycle`, `spec-amend`,
-  `tier-cycle` or `verdict-apply` agent writes, its own to file: its feature's directory and the records, a verdict-apply's decision
-  directories; the coordinator's work beside it is held. The
+  runs. It passes a commit a filing has already held back for what its directory owes, and what a running `spec-cycle` or
+  `spec-amend` agent writes, its own to file: its feature's directory and the records; the coordinator's work beside it is held. The
   escapes, `make stop-pass RULE=unfiled` for this hold, each recorded, are for a filing that truly waits, as on the GM's words. Its limit: a
   filing put off in words alone is only owed.
 - **`under_way_said_held`: a session does nothing between its turns.** Whoever reads otherwise waits for work no one is doing. Any agent or

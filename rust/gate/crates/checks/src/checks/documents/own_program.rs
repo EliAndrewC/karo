@@ -57,11 +57,6 @@ const READS: &[(&str, &str, &str)] = &[
         "the scripts beside it",
     ),
     (
-        "rust/gate/crates/plan_procedure/src/procedure/take.rs",
-        "scripts_for(",
-        "the scripts beside it",
-    ),
-    (
         "rust/gate/crates/lane/src/segment/reused.rs",
         "std::fs::metadata",
         "the file's metadata",

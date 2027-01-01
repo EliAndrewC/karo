@@ -16,8 +16,8 @@
 // is named in [`super::wrote::Wrote`] for the lane to commit. The tree's lock is held from before the file is written until it is kept or
 // gone, so a hand-in meanwhile waits and never takes it half checked ([`super::in_flight`]).
 //
-// It is told of a task it could fold into, held or put on the run list, and given its place on the priority's list. A conversion's
-// `touches` names the ident's directory, before `FILES=`; with no `FILES=`, any other's are the paths its words name (`touched.rs`).
+// It is told of a task it could fold into, held or put on the run list, and given its place on the priority's list. With no
+// `FILES=`, its `touches` are the paths its words name (`touched.rs`).
 // PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task
 // PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task
 

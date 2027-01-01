@@ -43,7 +43,7 @@ pub enum Form {
     // lead stripped as [`Form::SpecFidelity`]'s are, or that names one of them mid-sentence: bold, as `make plan-verdict` recorded it, or
     // behind the name of what was judged (`**S1783, round 2: CLEAR.**`).
     PlanReview,
-    // The forms from here to [`Form::Builder`] are for agents waited on by hand, those of a procedure's close-out and of a decision quiz:
+    // The forms from here to [`Form::Builder`] are for agents waited on by hand, those of a decision's checks and of a decision quiz:
     // `process-format`'s line opening `process-format: `, `process-drift`'s opening `process-drift: `, the claims triage's `TOUCHES `
     // line or a lone `NONE`, the round arbiter's JSON ruling (a line naming `"ruling"`), the quiz agents' report opening
     // `decision-quiz: ` and a fix round builder's headline opening `STATE:`.
@@ -58,8 +58,6 @@ pub enum Form {
     DecisionQuiz,
     // See [`Form::ProcessFormat`].
     Builder,
-    // The verdict-apply step's (`.claude/agents/verdict-apply.md`): its one reply line, opening `verdict-apply: `.
-    VerdictApply,
     // A workflow's result, awaited by the headless session that launched it. Its output file is no transcript: it stands empty while the
     // workflow runs, and the harness writes the whole result into it at the end, so any text in it is the reply.
     // PROCESS: NO_POLLING.workflow_waited_in_turn
@@ -68,7 +66,7 @@ pub enum Form {
 
 impl Form {
     // Every form's command-line name, as the usage line gives them.
-    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review|process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder|verdict-apply|workflow";
+    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review|process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder|workflow";
 
     // The form a command line names, None for an unknown one.
     #[must_use]
@@ -84,7 +82,6 @@ impl Form {
             "round-arbiter" => Some(Self::RoundArbiter),
             "decision-quiz" => Some(Self::DecisionQuiz),
             "builder" => Some(Self::Builder),
-            "verdict-apply" => Some(Self::VerdictApply),
             "workflow" => Some(Self::Workflow),
             _ => None,
         }
@@ -112,7 +109,6 @@ impl Form {
             Self::RoundArbiter => bare.contains("\"ruling\""),
             Self::DecisionQuiz => bare.starts_with("decision-quiz: "),
             Self::Builder => bare.starts_with("STATE:"),
-            Self::VerdictApply => bare.starts_with("verdict-apply: "),
             Self::Workflow => !bare.is_empty(),
         }
     }
@@ -385,6 +381,3 @@ pub fn cli(args: &[String]) -> Reply {
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(test)]
-mod close_out_dry;

@@ -10,15 +10,13 @@ that many. So each standard is written once, and something other than its author
   accepted is that a fault an early run missed may stand until a later edit is reviewed.
   - New ground is fixed unread because one more run would mostly report old text again; old text goes to the arbiter because the
     reviews before it had passed it.
-  - A close-out's later text gets a run of its own because no earlier run has read it: `closing_run`, in the format, gives the figures.
   - The rule is applied by whoever runs the review: no tool counts the runs of one made by hand.
 - `later_run_reads_change`: runs that each judge the whole keep reporting faults in text that has stood from the start: 65 of the 103
   findings of the third runs on ten decisions (measured 2026-12-16).
-- `format_before_citations`: the task's own close-out judges the directory whole, so an earlier rewrite's faults would come back as the
-  citation work's. One such first run found 7 broken items, all in the earlier text.
-  - It stops at the first brief: a fix round's or a repair's comes before the task's own close-out has run. A decision in the old layout
-    is not asked, since its conversion ends in the review.
-  - Passed means a reply with no finding, a third run whose findings are all new ground with their fix committed, or the arbiter's ruling.
+- `old_rules_kept`: a rewrite loses a rule without anyone deciding to. The old text is put beside the new because a reader of the new alone
+  cannot see what is gone. No decision is left in the old layout, so it now reads the decisions whose bundle still carries the file replaced.
+- `new_citations_judged`: the claims triage covers only claims whose decision text moved, so a citation a change adds would be read by nobody.
+- `old_decision_names_the_side`: a text that misreads working code must not turn into a task against the code.
 - `tests_name_their_rule`: what the tests assert is what the code does, and a behavior tested but never stated is one a reader of the
   decision gets wrong. A program checks it and not the agent, because the tests were 107 KB of one decision's 173 KB of review text, for
   this rule alone.

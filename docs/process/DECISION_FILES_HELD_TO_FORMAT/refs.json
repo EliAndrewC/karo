@@ -2,8 +2,16 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/process-drift.md",
+      "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.old_decision_names_the_side -->"
+    },
+    {
       "file": ".claude/agents/process-format.md",
       "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change -->"
+    },
+    {
+      "file": ".claude/agents/process-format.md",
+      "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.old_rules_kept -->"
     },
     {
       "file": ".claude/agents/process-format.md",
@@ -18,20 +26,12 @@
       "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->"
     },
     {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.format_before_citations -->"
-    },
-    {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->"
-    },
-    {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.two_fix_rounds -->"
+      "file": "docs/process/process-format.md",
+      "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change -->"
     },
     {
       "file": "docs/process/process-format.md",
-      "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change -->"
+      "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.old_rules_kept -->"
     },
     {
       "file": "docs/process/process-format.md",
@@ -94,8 +94,8 @@
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
-      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
-      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.old_rules_kept"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
@@ -114,13 +114,21 @@
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
-      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.format_before_citations"
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.new_citations_judged"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.old_decision_names_the_side"
     }
   ],
   "named_by": [
+    ".claude/agents/process-drift.md",
     ".claude/agents/process-format.md",
-    ".claude/workflows/close-out.js",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
@@ -128,6 +136,10 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/CLAUDE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
@@ -148,7 +160,6 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
-    "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PROCESS_CITATION_FORM/history.md",
@@ -166,7 +177,6 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/process-format.md",
     "docs/process/conversion-sites.md",
-    "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-format.md",
     "docs/process/process-idents/part-1.md",
     "rust/gate/crates/land_carry/src/eject_revert/lists.rs",
@@ -183,6 +193,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/own_rules.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/elsewhere.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/format.rs",
@@ -190,9 +201,11 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/own_rules.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/refs.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/tested.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
+    "rust/gate/crates/process_claims/src/process.rs",
+    "rust/gate/crates/process_claims/src/process/tests/converted.rs",
+    "rust/gate/crates/process_claims/src/process/tests/ident.rs"
   ],
   "names": [
     {
@@ -254,6 +267,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S2353"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S2629"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -381,11 +398,35 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/tested.rs"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
+      "name": "rust/gate/crates/process_claims/src/process/tests.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests/converted.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests/ident.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests/layouts.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests/summary.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "S2629"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
@@ -572,6 +613,34 @@
       "name": "S2736"
     },
     {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/names.py",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/names.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/names.py",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/names.py",
+      "name": "S2629"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/results.md",
+      "name": "S2629"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2027-01-01/s2629-retired-names/results.md",
+      "name": "S3515"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/CLAUDE.md",
+      "name": "S2629"
+    },
+    {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
       "name": ".settings/project/decisions-elsewhere.json"
     },
@@ -666,8 +735,16 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/process-drift.md",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.old_decision_names_the_side"
+    },
+    {
       "file": ".claude/agents/process-format.md",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change"
+    },
+    {
+      "file": ".claude/agents/process-format.md",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.old_rules_kept"
     },
     {
       "file": ".claude/agents/process-format.md",
@@ -678,32 +755,16 @@
       "rule": "DECISION_FILES_HELD_TO_FORMAT.two_fix_rounds"
     },
     {
-      "file": ".claude/workflows/close-out.js",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change"
-    },
-    {
-      "file": "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.format_before_citations"
-    },
-    {
       "file": "docs/process/conversion-sites.md",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
     },
     {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.format_before_citations"
-    },
-    {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
-    },
-    {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.two_fix_rounds"
+      "file": "docs/process/process-format.md",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change"
     },
     {
       "file": "docs/process/process-format.md",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change"
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.old_rules_kept"
     },
     {
       "file": "docs/process/process-format.md",
@@ -782,6 +843,10 @@
       "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.old_rules_kept"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
     },
@@ -814,16 +879,28 @@
       "rule": "DECISION_FILES_HELD_TO_FORMAT.specs_left_out"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.old_rules_kept"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/tested.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.format_before_citations"
+      "file": "rust/gate/crates/process_claims/src/process.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.new_citations_judged"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.format_before_citations"
+      "file": "rust/gate/crates/process_claims/src/process.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.old_decision_names_the_side"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process/tests/converted.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.old_decision_names_the_side"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process/tests/ident.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.new_citations_judged"
     }
   ]
 }

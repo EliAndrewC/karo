@@ -95,3 +95,12 @@
 - **Rejected**: only a file the conversion itself adds: the scope is told by path alone, and a standalone conversion's is not held to it.
 - **Taken**: `one_decision_in_scope`, its words unchanged: the file of any standalone task, open or closed, and nothing else in their home.
 - **Reopens**: a feature's conversion that changed a standalone task it neither filed nor finished.
+
+## The frame kept, the conversion's own rules out (2027-01-01, S2629)
+
+- **Weighed**: the one kind of task with a procedure, the conversion of a process decision, has ended, with its close-out. The GM agreed to
+  procedures for every kind of task (485's `request.md`, 2026-12-12).
+- **Taken**: the frame stands: `own_procedure_named`, `close_out_replaces_review`, `one_procedure_a_brief`, and `opening_check_first` for the
+  tag and the file. `one_decision_in_scope`, `ident_held_at_filing` and `queued_at_filing` are taken out: each held a conversion's line alone.
+- **Rejected**: dropping the frame too: that no procedure stands does not settle what he asked for. S3515 asks it.
+- **Reopens**: a procedure written for another kind, or S3515 ruled.

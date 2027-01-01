@@ -23,9 +23,7 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   on it, and its own tick holds its work to what it says. And a task the message leaves open adds none,
   since its own tick waits. A box already ticked is passed over, not refused: a lost swap's carry and a resume apply a commit
   that already holds its tick, and a filing may have ticked it. A build half ticks nothing: its message leaves
-  the task open, and its closing half's hand-in carries the tick. A close-out task's hand-in ticks the conversion it closes, read off the
-  close-out's task line so that no
-  builder can leave it out; a close-out run elsewhere ticks by `make tick`. Where the ticks close their feature, its report is written into
+  the task open, and its closing half's hand-in carries the tick. Where the ticks close their feature, its report is written into
   the same commit (`FEATURE_CLOSES_WITH_REPORT`'s). Two hand-ins ticking one `tasks.md` meet at the carry's rules as two edits
   of one file do, the pointer line a feature's first tick writes laid on each side so they differ in their boxes alone.
 - **`held_elsewhere_refused`: a box is not ticked under a builder at work on it.** That builder is told nothing, and builds on to a hand-in

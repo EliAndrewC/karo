@@ -23,21 +23,10 @@ fn a_workflows_result_ends_the_wait_and_an_empty_output_file_does_not() {
     assert!(said_.contains("run the same command again"), "{said_}");
     assert!(said_.contains("no notice wakes a headless"), "{said_}");
     assert!(!reply.exists());
-    let result = "{\n  \"agentCount\": 25,\n  \"result\": \"close-out 522 T04: recorded\"\n}";
+    let result = "{\n  \"agentCount\": 25,\n  \"result\": \"check-wave: 4 replies\"\n}";
     std::fs::write(&out, result).unwrap();
     let (said_, code) = await_reply(&out, &reply, form, zero, zero).unwrap();
     assert_eq!(code, 0, "{said_}");
     let saved = std::fs::read_to_string(&reply).unwrap();
     assert_eq!(saved, format!("{result}\n"));
-}
-
-// The close-out procedure once prescribed the wait's escape, and that one line made 1,001 of 1,897 escapes in eight days.
-// Asserts NO_POLLING.workflow_waited_in_turn.
-#[test]
-fn the_close_out_procedure_names_the_workflows_wait_and_no_escape() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let page = root.join("docs/process/procedures/close-out.md");
-    let says = std::fs::read_to_string(page).unwrap();
-    assert!(says.contains("make wait-reply FORM=workflow OUTPUT="));
-    assert!(!says.contains("POLL_OK"));
 }

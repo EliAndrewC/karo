@@ -1,12 +1,11 @@
-// What a hand-in asks of a task that runs a procedure: its opening check's questions, and that no file is out of its scope.
+// What a hand-in asks of a task that runs a procedure: its opening check's questions, and nothing of its close-out.
 
-use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::put;
 use karo_gate_task_tick::tick::Section;
 use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
-use super::super::procedure::{out_of_scope, unanswered};
-use super::super::run;
+use super::super::procedure::unanswered;
 
 // Would catch: a procedure task handed in with its questions open, which nobody is left to answer at its close-out.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
@@ -65,60 +64,4 @@ fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
     assert!(!got.contains("close-out is unrecorded"), "{got}");
     let tick = asked(Section::Owed);
     assert!(tick.contains("close-out is unrecorded"), "{tick}");
-}
-
-// The hand-in of a task whose procedure replaces the plan review is asked, before it does anything, the scope that its close-out will
-// ask for. A file outside it is refused by name and the work left as it stood. Once the file is taken out, the work is handed in, its
-// box left open. A resume is asked too, of what its builder added since the stop.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
-// Asserts CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in.
-#[test]
-fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
-    let (fx, tree) = super::at_hand_in("hand-in-procedure-scope");
-    put(&fx.root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    let home = "specs/open/features/449-x";
-    // in place of the fixture's own
-    std::fs::remove_dir_all(fx.root.join(home).join("tasks")).unwrap();
-    let line = "T1 [procedure: conv] `X_Y` converted";
-    karo_gate_core::ci::fixtures::tasks(&fx.root, home, &[line]);
-    git(&fx.root, &["add", "-A"]);
-    git(&fx.root, &["commit", "-qm", "the conversion filed"]);
-    git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
-    git(&tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
-    let args = ["T1".to_owned(), "449".to_owned()];
-    let msg = "449 T1: X_Y converted\n\nLeaves open: T1\n\nDecisions: none";
-    let hand_in = || run(&args, &tree, (msg, "", ""), &|a| super::pass(&fx.land, a));
-    let refused = |reason: &str| {
-        let said = hand_in();
-        super::nothing_done(
-            &fx.root,
-            &said,
-            2,
-            "hand-in: refused - nothing done: the work",
-        );
-        has(&said.stderr, reason);
-    };
-    karo_gate_core::ci::fixtures::tasks(&tree, home, &["T2 found and left"]);
-    let status = git(&tree, &["status", "--porcelain"]);
-    refused("T1: rust/held.rs is outside docs/process/X_Y/");
-    assert_eq!(git(&tree, &["status", "--porcelain"]), status);
-    // a work git cannot read refuses, never clears: here a repository inside the tree with no commit, which git cannot add
-    git(&tree, &["init", "-q", "rust/inner"]);
-    let unread = out_of_scope((&tree, None), "449", &args[..1]);
-    std::fs::remove_dir_all(tree.join("rust/inner")).unwrap();
-    let ok = unread.len() == 1 && unread[0].starts_with("T1: the work's scope could not be read: ");
-    assert!(ok, "{unread:?}");
-    // taken out, and stopped by a first pass: a file added meanwhile is refused on the resume
-    std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
-    let stop = run(
-        &args,
-        &tree,
-        (msg, "", ""),
-        &|_| vec!["a reason".to_owned()],
-    );
-    has(&stop.stderr, "refused by the first pass");
-    put(&tree, "rust/late.rs", "fn late() {}\n");
-    refused("T1: rust/late.rs is outside docs/process/X_Y/");
-    std::fs::remove_file(tree.join("rust/late.rs")).unwrap();
-    super::landed(&hand_in());
 }

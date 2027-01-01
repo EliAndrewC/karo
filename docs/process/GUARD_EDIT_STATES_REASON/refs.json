@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".claude/agents/verdict-apply.md",
-      "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
-    },
-    {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/results.md",
       "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after -->"
     },
@@ -223,7 +219,6 @@
     }
   ],
   "named_by": [
-    ".claude/agents/verdict-apply.md",
     ".tooling/logs/review-ledger/2026-12-100.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_REPORT_FIXED_FORMAT/refs.json",
@@ -1299,10 +1294,6 @@
     }
   ],
   "rules": [
-    {
-      "file": ".claude/agents/verdict-apply.md",
-      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
-    },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/02.md",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"

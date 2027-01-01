@@ -16,7 +16,7 @@ claims-coverage: ## [project] every unit with no research claim, a malformed cla
 claims-report: ## [project] the claims index: counts by verdict, every finding (drifted, needs research, mislabeled, unclaimed, undecided) and every UNRESEARCHED claim; DEFERRED findings, and a MISLABELED its claim's relabel answered (451 T221), are counted, not listed   [ALL=1 lists them]   [KIND=process: the process claims, PROCESS: citations, in docs/process/claims-index.json - 479 T15]
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" report $(if $(filter 1,$(ALL)),--all,) $(if $(KIND),--kind "$$KIND",)
 
-claims-triage: ## [project] the claims owed only a TRIAGE (a page they cite moved, the blocks they rest on stand): one bundle of the new or changed blocks for one agent   [OUT=<dir>]   [KIND=process: the process claims, PROCESS: citations, in docs/process/claims-index.json - 479 T15; IDENT=<IDENT>: those citing that decision alone, as its close-out asks, S1144]
+claims-triage: ## [project] the claims owed only a TRIAGE (a page they cite moved, the blocks they rest on stand): one bundle of the new or changed blocks for one agent   [OUT=<dir>]   [KIND=process: the process claims, PROCESS: citations, in docs/process/claims-index.json - 479 T15; IDENT=<IDENT>: those citing that decision alone, S1144]
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" triage $(if $(OUT),--out "$(abspath $(OUT))",) $(if $(IDENT),--ident "$(IDENT)",) $(if $(KIND),--kind "$$KIND",)
 
 claims-triaged: ## [project] record a triage reply: a claim it names (TOUCHES) is owed impl-drift, every other claim of the bundle is cleared   BUNDLE=<dir> REPLY=<file>   [KIND=process: the process claims, PROCESS: citations, in docs/process/claims-index.json - 479 T15]
@@ -71,7 +71,7 @@ process-untested-fold: ## [project] an ident's untested_by_design list in docs/p
 	@test -n "$(IDENT)" || { echo "usage: make process-untested-fold IDENT=<the ident>" >&2; exit 2; }
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check process-idents --fold-untested "$(IDENT)" "$$(git rev-parse --show-toplevel)"
 
-process-history-gaps: ## [project] history_on_change's mechanical half for the converting builder: each <feature> T<n> the files a new-layout ident's refs.json lists as citing it (their tests too: <stem>/tests.rs and <stem>/tests/; the Makefile and .md files left out, named) name that its history.md does not, each with the files naming it and its task line - each to weigh in an entry or call no change in the source notes; lists, refuses nothing; an old-layout ident, one with no directory or no refs.json exits 2 (485 T141, docs/process/procedures/process-decision-conversion.md)   IDENT=<the ident>
+process-history-gaps: ## [project] history_on_change's mechanical half for a builder who changes a decision: each <feature> T<n> the files a new-layout ident's refs.json lists as citing it (their tests too: <stem>/tests.rs and <stem>/tests/; the Makefile and .md files left out, named) name that its history.md does not, each with the files naming it and its task line - each to weigh in an entry or call no change in the source notes; lists, refuses nothing; an old-layout ident, one with no directory or no refs.json exits 2 (485 T141)   IDENT=<the ident>
 	@test -n "$(IDENT)" || { echo "usage: make process-history-gaps IDENT=<the ident>" >&2; exit 2; }
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check process-idents --history-gaps "$(IDENT)" "$$(git rev-parse --show-toplevel)"
 

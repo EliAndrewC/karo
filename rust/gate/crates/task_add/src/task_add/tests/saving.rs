@@ -4,7 +4,7 @@ use karo_gate_core::ci::fixtures::put;
 
 use super::super::asks::Asks;
 use super::super::saving::asked;
-use super::super::speed_up::{CLOSE_OUT, WATCHDOG};
+use super::super::speed_up::{FAILED_TEST, WATCHDOG};
 use super::own_file::{changed, file, put_lists, refused, world, AGAIN, KIND};
 use crate::tests::env_of;
 
@@ -145,7 +145,7 @@ fn a_cost_is_told_from_a_stretch_and_a_type_that_saves_takes_no_no() {
             "{denied}"
         );
         assert_eq!(told("a hook", types, &[], true), "");
-        for program in [CLOSE_OUT, WATCHDOG] {
+        for program in [FAILED_TEST, WATCHDOG] {
             let own = [("TASK_SPEEDUP", program)];
             assert_eq!(told("a hook", types, &own, false), "");
             let env = env_of(&[own[0], ("BENEFIT_OK", "the finding gives no size")]);

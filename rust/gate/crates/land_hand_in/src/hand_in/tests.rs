@@ -22,7 +22,6 @@ mod already_built;
 mod also;
 mod branch;
 mod built_times;
-mod closing;
 mod copied;
 mod fix;
 mod fixup;

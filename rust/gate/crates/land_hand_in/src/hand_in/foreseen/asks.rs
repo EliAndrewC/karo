@@ -10,7 +10,7 @@ use karo_gate_task_brief::builder_done::{self, Found, Words};
 use karo_gate_task_tick::tick::{foreseen, spec_dir};
 use karo_text::builder_pool;
 
-use super::super::{common_of, confirmed, missed_by, must, procedure, said, staged};
+use super::super::{common_of, confirmed, missed_by, must, said, staged};
 use super::CONFLICT;
 
 const RED: &str = "what make builder-done would refuse as the tree stands - mend each:\n";
@@ -86,7 +86,6 @@ pub(super) fn cli(cwd: &Path) -> Reply {
     let tree = f.tree().to_path_buf();
     let mut red = f.file_faults();
     red.extend(confirmed::unknown_held(&tree).unwrap_or_default());
-    red.extend(procedure::refused(&f, &tree, None));
     // in words of their own: nothing was refused, and the message asked here is not the builder's
     let guard = f.guard_unsaid().map(|_| GUARD.to_owned());
     let mut told: Vec<String> = guard.into_iter().collect();

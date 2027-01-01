@@ -10,7 +10,7 @@
     },
     {
       "kind": "event",
-      "case": "a hand-in refused because its tree was freed under it, work lost in a tree the watchdog freed, or a close-out's tree handed out under it"
+      "case": "a hand-in refused because its tree was freed under it, or work lost in a tree the watchdog freed"
     }
   ],
   "enforcement": [
@@ -24,7 +24,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs refuses a hand release of a tree in use, rehold.rs gives a freed one back to its tasks and close_out.rs keeps a close-out's hold, all beside it"
+      "what": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs refuses a hand release of a tree in use, and rehold.rs gives a freed one back to its tasks, both beside it"
     },
     {
       "kind": "tool",
@@ -43,10 +43,6 @@
     {"tests": "rust/guard/shared/text/src/builder_pool.rs::a_tree_of_another_project_has_that_project_in_its_build_name", "why": "how the build folder of a tree is named, which no rule of the card states"},
     {"tests": "rust/guard/shared/text/src/builder_pool.rs::the_plain_names_are_the_factorys", "why": "which project's build folders bear their trees' names alone, which no rule of the card states"},
     {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests/designated.rs", "why": "which held trees fill the builder count under make designate, POOL_TREES_KEPT_BUSY.designated_only, asserted there; how a tree is made is unchanged"},
-    {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs::a_close_out_s_hold_that_cannot_be_written_is_said_and_holds_nothing",
-      "why": "a close-out's hold whose file cannot be written: the error said, no tree made or removed"
-    },
     {
       "tests": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs::a_head_is_read_by_its_verb",
       "why": "a parser's corner: what a command's head is read as, no rule's outcome"

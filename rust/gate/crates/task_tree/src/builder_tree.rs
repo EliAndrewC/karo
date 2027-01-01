@@ -17,8 +17,6 @@
 //   its build cache left in place, and parked for the next holder (`park.rs`). Tasks holding no tree are a quiet exit 0, and `landed`
 //   exits 0 whatever happens, since a release never fails a landing. A held tree whose tasks are all ticked is named at each handout
 //   and left held: its builder may still be working there.
-// - `close-out <feature> <task>` and `close-out-free` (`make procedure-hold`, `procedure-free`): the tree a close-out runs in, held from
-//   its take to its record (`close_out.rs`).
 // - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size, and `LANDED` beside a held tree whose work
 //   `origin/main` holds.
 // - `pushed` (`scripts/sync-with-main.sh done`, after its push): each held tree whose work is on `origin/main` named with its release
@@ -59,7 +57,7 @@ pub use karo_gate_task_base::place::feature_key;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: karo-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | close-out <feature> <task> | close-out-free <feature> <task> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | check-develop [<commit>] | file-head | layout check [trees|cutover|park] | pause | unpause | left-out <tasks|feature> <feature> [<exported feature>]\n";
+const USAGE: &str = "usage: karo-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | check-develop [<commit>] | file-head | layout check [trees|cutover|park] | pause | unpause | left-out <tasks|feature> <feature> [<exported feature>]\n";
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = karo_text::names::POOL_LOG;
@@ -359,10 +357,10 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
 }
 
 // Whether a new tree would pass the builders' cap. The builders the lane's runners start stand outside it: their trees are not counted,
-// and a runner's brief (`env.lane_agent`) takes a new tree past a full pool, as a close-out's fix round does. A tree held idle, its
+// and a runner's brief (`env.lane_agent`) takes a new tree past a full pool. A tree held idle, its
 // builder ended, is not counted either.
 fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
-    !env.lane_agent && !env.close_out && at_count(p, trees, env)
+    !env.lane_agent && at_count(p, trees, env)
 }
 
 // Whether the builders' trees of `trees` that stand in the cap reach it. A repair's, one held idle and one left by work outside the
@@ -513,7 +511,7 @@ fn placed(p: &Pool, tree: &Path, env: &Env) -> String {
         })
 }
 
-// Whether the take passes over pool entry `t`: held, a tool's, of the other set (`light`), gone from disk, held by a close-out, or free
+// Whether the take passes over pool entry `t`: held, a tool's, of the other set (`light`), gone from disk, or free
 // with the runner's launched builder still working there (`busy` set). The last three are said in `notes`.
 fn passed_over(
     p: &Pool,
@@ -528,17 +526,6 @@ fn passed_over(
     }
     if !t.tree.is_dir() {
         let _ = writeln!(notes, "builder-tree: {} is in the pool and gone from disk - make builder-tree-drop TREE={} REASON=\"<why>\"", t.tree.display(), t.tree.display());
-        return true;
-    }
-    // PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree
-    if let Some(h) = close_out::holding(&p.common, &t.tree) {
-        let _ = writeln!(
-            notes,
-            "builder-tree: {} is free but held by {} since {} - passed over (500 T06)",
-            t.tree.display(),
-            h.holder(),
-            h.since
-        );
         return true;
     }
     if let Some(w) = launched::working(&p.common, &env.proc, &t.tree) {
@@ -587,7 +574,7 @@ fn take(
         return refusal;
     }
     let mut notes = landed_held(p, &trees);
-    // a light tree where the tasks' tags say they compile nothing, whatever asks: a brief, a repair's, a close-out's
+    // a light tree where the tasks' tags say they compile nothing, whatever asks: a brief or a repair's
     let lights = light::Lights::at(&p.clone, &p.common, env.lights);
     let light = lights.takes(feature, tasks);
     if let Some(refusal) = counted(p, env, &trees, (tasks, feature), light, &notes) {
@@ -596,9 +583,9 @@ fn take(
     let mut blocked = false;
     let mut busy = false;
     // PROCESS: BUILDER_TREES_FROM_POOL.coverage_kept_in_one
-    // the lane's repair of a coverage task (`at`) and a close-out's fix round are held to no one tree
+    // the lane's repair of a coverage task (`at`) is held to no one tree
     let kept = cover::kept(&p.common, &trees).filter(|_| !light);
-    let bound = at.is_none() && !env.close_out && lights.covers(feature, tasks);
+    let bound = at.is_none() && lights.covers(feature, tasks);
     for i in cover::order(&trees, kept.as_deref(), bound) {
         let tree = trees[i].tree.clone();
         if passed_over(p, (&trees[i], light), env, &mut notes, &mut busy) {
@@ -735,16 +722,8 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
         t.since.clone_from(&env.now);
         let gone = !t.tree.is_dir();
         let mut stood = None;
-        // a tree a close-out holds is left where it stands, its HEAD detached at its commit, unparked
-        let closing = close_out::holding(&p.common, &t.tree).map(|h| h.holder());
         let (lost, parked) = if gone {
             (Vec::new(), None)
-        } else if let Some(h) = &closing {
-            stood = task_branch::detached(&t.tree);
-            (
-                Vec::new(),
-                Some(format!("left where it stands, held by {h} (500 T06)")),
-            )
         } else {
             stopped_merge::put_back(&t.tree);
             stood = task_branch::detached(&t.tree);
@@ -862,13 +841,6 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             }
             r
         }
-        ("close-out", f) if !f.is_empty() && !arg(2).is_empty() => {
-            close_out::hold(&p, &feature_key(f), arg(2), env)
-        }
-        ("close-out-free", f) if !f.is_empty() && !arg(2).is_empty() => {
-            let since = arg(3).strip_prefix(close_out::SINCE);
-            close_out::free(&p, &feature_key(f), arg(2), since, env)
-        }
         ("list", _) => list(&p, env),
         ("pushed", _) => pushed::pushed(&p),
         ("drop", t) if !t.is_empty() => drop_tree(&p, t, env),
@@ -890,7 +862,6 @@ mod back;
 mod base;
 pub mod built_times;
 mod check;
-pub mod close_out;
 mod cold;
 pub mod count;
 pub(crate) mod credentials;
@@ -926,8 +897,8 @@ pub use back::{given, turned_back, unchanged, waiting};
 pub use base::record_crates;
 use cold::{make_cold, NO_CACHE};
 use standing::{adopt, drop_tree, lane_start, list};
+pub use start::staging_start_waiting;
 use start::{landed_held, start_of};
-pub use start::{staging_start_waiting, CLOSE_OUT_START};
 // `lock` is public so the lane's runner can launch a builder into a pool tree under the registry's turn
 use turn::briefing_turn;
 pub use turn::{lock, Lock};

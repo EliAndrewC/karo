@@ -1,10 +1,9 @@
 # The conversion's rule sites: found, cited, noted
 
-Load this file when: you run the `process-decision-conversion` procedure and are about to list and cite the sites of the
-decision's rules (its Working checklist's site step), or you judge whether a site was rightly left uncited.
+Load this file when: you list and cite the sites of a process decision's rules, or you judge whether a site was rightly left uncited.
 
-Moved out of `docs/process/procedures/process-decision-conversion.md` (495 T24, T25), which stood 16 bytes under the 20,000-byte
-bar. It stands here and not in `procedures/`, where every page is read as a procedure of three parts.
+It was written for the conversion of the old decisions, which ended by 2026-12-25 (S2629); what it says of a conversion holds for any
+task that writes a decision's files.
 
 <!-- PROCESS: PROCESS_CITATION_FORM.every_rule_site_cites -->
 <!-- PROCESS: PROCESS_CITATION_FORM.citation_bare -->
@@ -15,8 +14,7 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   -c`), then the lines of the files chosen (495 T61) - and write the list into the source notes, each site with its path and line,
   the rule it carries and whether it was cited before. A site that lacks one gets its citation in a comment, the bare `PROCESS:
   <IDENT>[.<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python, TOML or YAML file, a shell or Python script with no extension
-  known by its `#!` line, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope
-  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), several names on one line separated by commas, and no
+  known by its `#!` line, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), several names on one line separated by commas, and no
   summary follows it (485 T54, the GM 2026-12-15: "it's the wrong level of detail"): `check process-idents` (`summary.rs`) refuses
   a citation carrying its ident's summary, `make process-cite` strips every copy, and `make process-rule RULES="<IDENT>.<rule>"`
   prints what a bare citation names.
@@ -25,8 +23,7 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   the two rule citations `GATE_PREFLIGHT_FIRST` had, `(477 T409; PROCESS: ...)` in the Makefile and `derived_quick.rs`,
   read by no check and absent from its `refs.json`; a site already cited is checked in `refs.json`'s `citations`, not by grep.
 - Pitfall: a site in a file with no comment form (`.json`) cannot be cited: list it in the notes as uncited and say why,
-  and count it in the run's figures. A file of a kind `procedure/close/scope.rs`'s `opener` does not read is refused at the
-  close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
+  and count it in the run's figures. Any other kind of file is never left uncited.
 <!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
 - Pitfall: a site in a GUARD FILE (`karo_paths::guard_files::named`: the `src/` of every crate under `rust/guard/`
   but its tests, and each crate's `Cargo.toml`; any `Makefile` and `scripts/make/*.mk`; a `-hooks.sh` under `scripts/`; `karo-guard.sh`, `karo-kept.sh` and
@@ -42,7 +39,7 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   form alone and refused such a file as out of scope (495 T77, T80). A test that only mentions a rule names the decision without it.
 <!-- PROCESS: PROCESS_CITATION_FORM.owner_cited_first -->
 - Note each DUPLICATE - a rule another decision also records - in the source notes with both idents, and cite its site to
-  both, the owner's first, on one line or a line each: the close-out's scope holds a file that cites this ident. Where the
+  both, the owner's first, on one line or a line each. Where the
   owner is converted, name the duplicate for the GM's deduplication; where it is unconverted, file the note against the
   owner's conversion, `make task-add` naming both idents and the site, since the owner's directory is outside this task's
   scope (the GM expected such duplicates, `F486/request.md`, "The GM's words, 2026-12-13").

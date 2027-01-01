@@ -75,3 +75,10 @@
 - **Rejected**: guessing from the title whether the fault is the tools': a wrong guess loses the task in the other queue. A field of the
   file's header: no tool reads it yet.
 - **Reopens**: a fault of the tools found standing in another project's queue.
+
+## The close-out's exception out (2027-01-01, S2629)
+
+- **Weighed**: `fixed_here` let a close-out file the defects it found. The close-out is retired (`CLOSE_OUT_RUN_BY_SCRIPT`).
+- **Taken**: four exceptions stand in place of five.
+- **Rejected**: leaving the fifth, which cites a retired rule.
+- **Reopens**: an agent that reviews code and may not change it.

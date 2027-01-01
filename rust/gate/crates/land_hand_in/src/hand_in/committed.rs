@@ -31,7 +31,6 @@ struct Written {
     page: &'static str,
     generated: String,
     rows: String,
-    closing: String,
     message: String,
     // Git's tree of all the tree holds once these are written ([`by_reading`]).
     read: String,
@@ -137,9 +136,7 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let start = karo_os::cpu::began();
     // a late note this tree held beside its section, and so built, is handed in unmarked, to be archived with its task at the tick
     let unmarked = late::seen(hand)?;
-    // a conversion's close-out is filed as its own task, the conversion left open to it
-    let (message, closing) = super::closing::left(hand, hand.f.message())?;
-    let message = staged::left_open(hand.f, message);
+    let message = staged::left_open(hand.f, hand.f.message());
     // the feature's plan.md past the md-size bar is rolled over into its parts, which go into the commit
     let rolled = plan::rolled(&hand.tree, hand.f.feature(), hand.f.tasks())?;
     // a delta changing the Makefile carries its generated page, written again before the first pass reads it
@@ -183,7 +180,6 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
         page,
         generated,
         rows,
-        closing,
         message,
         read,
     })
@@ -315,11 +311,10 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
         page,
         generated,
         rows,
-        closing,
         ..
     } = w;
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{}{rows}{closing}{flagged}{others}{brought}{owing}{unclosed}{off}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{}{rows}{flagged}{others}{brought}{owing}{unclosed}{off}{}",
         made.ticked,
         hand.unmoved,
         kept.stdout

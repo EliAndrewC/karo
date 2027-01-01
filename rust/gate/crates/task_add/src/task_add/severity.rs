@@ -5,7 +5,7 @@
 //
 // A bug whose label weighs `next` (`karo_lane::class_tags::labels`; the status line's) is filed as critical, whatever lesser word was given, and the filer is told.
 //
-// Not asked: a note under another task and a close-out's fix round. A word given
+// Not asked: a note under another task. A word given
 // there is held to the same form.
 
 use std::path::Path;
@@ -25,9 +25,7 @@ pub(super) fn written(root: &Path, title: &str, asks: &mut Asks) -> (String, Str
     let env = asks.env();
     let given = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
     let said = given("TASK_BUGFIX");
-    let elsewhere = ["TASK_FOLD_INTO", "TASK_CLOSE_OUT"]
-        .iter()
-        .any(|name| !given(name).is_empty());
+    let elsewhere = !given("TASK_FOLD_INTO").is_empty();
     if !bugfix(title) || (said.is_empty() && elsewhere) {
         return (title.to_owned(), String::new());
     }

@@ -1,9 +1,7 @@
 // `make task-add` asks of a task whose words speak of time, processor time or memory whether it is a speed-up, and of one whose words speak
 // of tokens whether it saves them; it writes nothing until it is told, and counts what it asked and what was answered.
 
-use super::super::speed_up::{
-    asked, Answer, Ask, CLOSE_OUT, FAILED_TEST, SPEED_UP, TOKENS, WATCHDOG,
-};
+use super::super::speed_up::{asked, Answer, Ask, FAILED_TEST, SPEED_UP, TOKENS, WATCHDOG};
 use super::own_file::{changed, file, put_lists, refused, world, AGAIN, KIND};
 use crate::tests::env_of;
 
@@ -54,7 +52,7 @@ fn the_words_of_tokens_are_asked_about_and_the_compiler_s_and_an_escape_s_are_no
     assert!(bare.contains("(TOKENS=\"no\" is not that: no, a colon,"));
     // a filer's word on time says nothing of tokens, a program's says both
     assert!(no("TASK_SPEEDUP", why).is_err());
-    for program in [CLOSE_OUT, FAILED_TEST, WATCHDOG] {
+    for program in [FAILED_TEST, WATCHDOG] {
         assert_eq!(no("TASK_SPEEDUP", program), Ok(Answer::Program));
     }
 }
@@ -219,12 +217,10 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
     ];
     let (said, _) = file(&root, &[], title, &both);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    // a close-out's own no is no filer's, nor the no of promotion's runner
-    for program in [CLOSE_OUT, FAILED_TEST] {
-        let own = ("TASK_SPEEDUP", program);
-        let (said, _) = file(&root, &[], title, &[&lane[..], &[own, AGAIN]].concat());
-        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    }
+    // the no of promotion's runner is no filer's
+    let own = ("TASK_SPEEDUP", FAILED_TEST);
+    let (said, _) = file(&root, &[], title, &[&lane[..], &[own, AGAIN]].concat());
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     // one with no such word is not asked, nor counted
     let (said, _) = file(&root, &[], "the page opens", &lane);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -233,7 +229,6 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
         [
             "speed-up:asked",
             "speed-up:no",
-            "speed-up:program",
             "speed-up:program",
             "speed-up:yes"
         ]

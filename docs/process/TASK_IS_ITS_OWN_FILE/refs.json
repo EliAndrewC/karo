@@ -251,7 +251,6 @@
     }
   ],
   "named_by": [
-    ".claude/workflows/close-out.js",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_PRE_REVIEW/history.md",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
@@ -281,7 +280,6 @@
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
-    "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
@@ -3164,14 +3162,6 @@
     }
   ],
   "rules": [
-    {
-      "file": ".claude/workflows/close-out.js",
-      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
-    },
-    {
-      "file": ".claude/workflows/close-out.js",
-      "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
-    },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
       "rule": "TASK_IS_ITS_OWN_FILE.refused_in_one"

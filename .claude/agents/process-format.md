@@ -18,8 +18,8 @@ process-idents`; the rules marked `judged` are this agent's.
 <!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another -->
 <!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->
 Dispatch on each new-layout ident (`docs/process/<IDENT>/` holding `CLAUDE.md` and `why.md`) a delta adds or changes - `make
-process-format-owed` lists them: one agent an ident. A conversion's runs are dispatched by the saved `close-out` workflow
-(`.claude/workflows/close-out.js`); others by hand, or as a `check-wave` wave where there are four or more. `make
+process-format-owed` lists them: one agent an ident. They are dispatched
+by hand, or as a `check-wave` wave where there are four or more. `make
 process-format-bundle [IDENTS=<A,B>]` writes one bundle an ident and prints the dispatch lines. A fresh agent a bundle, never the
 session or builder that wrote the ident: the author reads what it meant, not what it wrote.
 Each pass is logged as a check pass, and its findings are rows of the review ledger
@@ -36,8 +36,7 @@ An ident is run at most three times, its third run's findings on text an earlier
 A LATER RUN's bundle (485 T131: its section `## LATER RUN of <IDENT>`) carries the previous run's verdict and the diff since:
 rule each judged rule on the text the diff adds or changes, and each BROKEN item of that verdict again - HOLDS where the fix
 answered it, BROKEN where it did not; text the diff leaves unchanged is context, and no finding of yours. A rule that neither
-the diff nor a previous BROKEN item touches is `<rule>: HOLDS` on its one line. A close-out's closing run (`closing_run`, 495 T22),
-on what it wrote after the last of the three, is judged as a later run.
+the diff nor a previous BROKEN item touches is `<rule>: HOLDS` on its one line.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 
@@ -86,7 +85,7 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
 - `history_on_change` - each change to a rule's behavior that the files show (a rule named for a later task, a figure or limit
   changed) has its `history.md` entry weighing it; a rule whose behavior the card or why.md states with no entry behind the
   change breaks it. The task-line check refuses a marked line (`changes <IDENT>.<rule>`); report what it cannot see.
-<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept -->
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.old_rules_kept -->
 - `old_rules_kept` - a converted ident's bundle holds "The old decision this directory replaced". List every rule that text states -
   each thing refused, let through, reset, counted, escaped or limited, a clause of one long table cell as much as a sentence -
   and find it in the new files. Rule each KEPT (the same cases, in whatever words), CHANGED (a case, a figure, a reach or an escape
@@ -131,7 +130,7 @@ FIX: <what the ident should say instead, or "cut">
 ```
 
 For `old_rules_kept`, first one line for each old rule - `old rule: "<its words>" - KEPT in <rule or file>` (or `CHANGED`, or `LOST`,
-with the history.md entry that records it, or `no entry`) - then, for EACH with no entry, a whole BROKEN block of its own (the close-out reads one finding a BROKEN line): AT the new file where the
+with the history.md entry that records it, or `no entry`) - then, for EACH with no entry, a whole BROKEN block of its own (one finding a BROKEN line): AT the new file where the
 rule stands or should stand, WORDS that file's words nearest it, WHY quoting the old words, FIX the old rule as the card should
 state it, with `why.md` saying where the code does otherwise. Each old rule with no entry counts as a finding.
 

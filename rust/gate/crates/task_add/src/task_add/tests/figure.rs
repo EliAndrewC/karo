@@ -3,7 +3,7 @@
 use karo_gate_core::ci::fixtures::put;
 
 use super::super::figure::asked;
-use super::super::speed_up::CLOSE_OUT;
+use super::super::speed_up::FAILED_TEST;
 use super::own_file::{changed, file, put_lists, refused, world, AGAIN, KIND};
 use crate::tests::env_of;
 
@@ -109,7 +109,7 @@ fn only_a_filer_s_speed_up_is_asked() {
     put(&dir, LIMITS, ROWS);
     assert!(said(speed, &[]).is_err());
     assert_eq!(said("Lane", &[]), Ok(String::new()));
-    let own = [("TASK_SPEEDUP", CLOSE_OUT)];
+    let own = [("TASK_SPEEDUP", FAILED_TEST)];
     assert_eq!(said(speed, &own), Ok(String::new()));
     // any task may name one
     let turns = [("TASK_FIGURE", "turns")];

@@ -540,47 +540,6 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
     assert_eq!(std::fs::read_to_string(&store).unwrap(), before);
 }
 
-// The close-out workflow's runner edits in the coordinator's tree as the spec agents do (a procedure's records), so the main session's broad add takes none of its uncommitted edits.
-// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
-#[test]
-fn the_close_out_runners_uncommitted_edit_is_held_from_the_sessions_broad_add() {
-    let r = repo("close-out");
-    let at = r.as_str();
-    agent_edits(
-        "close-out-runner",
-        "Write",
-        at,
-        "specs/open/features/477-a/tasks.md",
-    );
-    let got = main_runs(&format!("git -C {at} add -A"), at);
-    let ok = refused(
-        &got,
-        "None of the changed files is yours: drop this git add.",
-    );
-    assert!(ok, "{got:?}");
-}
-
-// The verdict-apply step edits an ident's directory in the coordinator's tree before its own commit, so the main session's broad
-// add takes none of its uncommitted edits either.
-// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
-#[test]
-fn the_verdict_apply_steps_uncommitted_edit_is_held_from_the_sessions_broad_add() {
-    let r = repo("verdict-apply");
-    let at = r.as_str();
-    agent_edits(
-        "verdict-apply",
-        "Edit",
-        at,
-        "specs/open/features/479-b/spec.md",
-    );
-    let got = main_runs(&format!("git -C {at} add -A"), at);
-    let ok = refused(
-        &got,
-        "None of the changed files is yours: drop this git add.",
-    );
-    assert!(ok, "{got:?}");
-}
-
 // Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 // Catches the session's `git commit -a` with no add in it passed over an agent's uncommitted edit, the `.git` entry itself recorded as a
 // file of the tree, a null background id read as a call moved there, and a store that cannot be written stopping the call.

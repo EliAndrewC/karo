@@ -4,7 +4,7 @@ Work starts from `develop` and is compared with it, with `staging` once handed i
   and names none itself: `karo_os::work_base` in a guard, `karo_gate_core::delta_base` in a gate's check, `scripts/gates/work-range.sh`
   in a script. The answer is `develop`; main only where the repository has no `develop`. `main_name_refused` alone enforces
   this: nothing refuses another branch named, or a file outside its directories.
-- `handed_in_from_staging`: the checks of a filing, a hand-in or a close-out read their delta from what `staging` lacks: the caller
+- `handed_in_from_staging`: the checks of a filing or a hand-in read their delta from what `staging` lacks: the caller
   names that commit in `KARO_DELTA_BASE`. A name that resolves to no commit narrows nothing. A `make task-add` narrows further: its
   checks read what it wrote, against the tree as it stood just before, so the uncommitted work beside it is not judged.
 - `landing_from_main`: what lands on main is judged against main, everything it lacks: the landing hands `KARO_DELTA_BASE` empty. Unset
@@ -16,7 +16,7 @@ Work starts from `develop` and is compared with it, with `staging` once handed i
   `staging`; no setting changes either.
 - `staging_start`: the tree starts at `staging`'s tip instead where the task needs what `staging` alone holds: its line is
   `[blocking]`, or names such a commit or a task whose hand-in is one; its brief's `WAITS=` waits on such a task; its own build half's
-  hand-in is there; it is among the first of `make prioritize` and `develop` lacks its line; or it is a close-out's fix round.
+  hand-in is there; or it is among the first of `make prioritize` and `develop` lacks its line.
   A task briefed again goes on in the tree it holds, wherever a new one would start, if that tree holds its line.
 - `light_waits_for_build`: a light builder's task that waits on a hand-in to the tools (its header, line or `WAITS=` says so,
   or it names a make target `staging` alone holds) is passed over, and refused by `make builder-brief`, until the tools' shared build holds

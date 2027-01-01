@@ -444,11 +444,10 @@ fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
     assert!(!stops, "disputed item stops it (477 T508)");
 }
 
-// Agents waited on by hand, a close-out's and a decision quiz's, are each known by their own reply form (the saved workflow waits on
-// none): `process-format`'s count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE` lines, the round arbiter's JSON ruling,
-// the decision quiz's report line and a fix round builder's `STATE:` headline. An interim stop of any of them is no reply.
+// Agents waited on by hand, a decision's checks and a decision quiz's, are each known by their own reply form: `process-format`'s count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE` lines, the round arbiter's JSON ruling,
+// the decision quiz's report line and a builder's `STATE:` headline. An interim stop of any of them is no reply.
 #[test]
-fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
+fn each_agent_waited_on_by_hand_is_known_by_its_reply_form() {
     let cases = [
         ("process-format", "BUNDLE: /x/b.md\nprocess-format: NO_POLLING - 2 finding(s)\nBROKEN why.md ..."),
         ("process-drift", "process-drift: 6 claims - IN-STEP 5, DRIFTED 1\nVERDICT k IN-STEP - ok"),
@@ -461,7 +460,7 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     ];
     let interim = [used("m1"), said("m2", INTERIM)].join("\n");
     for (name, reply) in cases {
-        let form = Form::named(name).expect("a close-out form (485 T56)");
+        let form = Form::named(name).expect("a form (485 T56)");
         let (got, early) = (
             final_reply(&transcript(reply), form),
             final_reply(&interim, form),
@@ -479,7 +478,7 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
         "decision-quiz",
         "builder",
     ] {
-        let form = Form::named(name).expect("a close-out form (485 T56)");
+        let form = Form::named(name).expect("a form (485 T56)");
         assert_eq!(final_reply(&transcript(musing), form), None, "{name}");
     }
     assert!(Form::NAMES.contains(
@@ -487,33 +486,9 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     ));
 }
 
-// The quiz agents' files must name the report line that a hand run's wait on them closes on. The saved workflow
-// `.claude/workflows/close-out.js` waits on no reply, since each agent() returns its structured verdict: it dispatches each of the
-// close-out's types by its literal name, takes the task in first and runs no decision quiz.
+// The quiz agents' files must name the report line that a hand run's wait on them closes on.
 #[test]
-fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report_line() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let script = std::fs::read_to_string(root.join(".claude/workflows/close-out.js")).unwrap();
-    for typ in [
-        "process-format",
-        "verdict-apply",
-        "fix-reader",
-        "claims-triage",
-        "process-drift",
-        "round-arbiter",
-        "builder",
-        "close-out-runner",
-        "spec-fidelity",
-    ] {
-        let call = format!("agentType: '{typ}'");
-        assert!(script.contains(&call), "close-out.js lacks {call}");
-    }
-    assert!(!script.contains("decision-quiz"));
-    let take = script.find("make procedure-take F=${F} T=${T}").unwrap();
-    assert!(take < script.find("make process-format-bundle").unwrap());
-    // a run after the first is built from the last run's verdict, so that it judges the changes since and that verdict's BROKEN items alone
-    assert!(script.contains(" PREVIOUS=${verdictFile(runNo - 1)}"));
-    assert!(!root.join(".claude/agents/close-out-cycle.md").exists());
+fn the_quiz_agents_name_their_report_line() {
     for name in [
         "decision-quiz-writer.md",
         "decision-quiz-reader.md",
@@ -522,28 +497,6 @@ fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report
         let says = agent(name).contains("`decision-quiz: ");
         assert!(says, "{name}: no report line (485 T56)");
     }
-}
-
-// A close-out run by hand waits on the verdict-apply step by its report line, `verdict-apply: <IDENT> - ...`, which the agent's file must
-// name; a sentence naming it in passing closes nothing.
-#[test]
-fn the_close_out_cycle_waits_on_the_verdict_apply_step_by_its_report_line() {
-    let form = Form::named("verdict-apply").expect("the apply step's form (485 T132)");
-    let reply = "verdict-apply: NO_POLLING - 2 applied, 0 set aside; committed abc1234";
-    let interim = [used("m1"), said("m2", INTERIM)].join("\n");
-    assert_eq!(
-        final_reply(&transcript(reply), form).as_deref(),
-        Some(reply)
-    );
-    assert_eq!(final_reply(&interim, form), None);
-    let musing = "I will reply with the verdict-apply: line once the edits are made.";
-    assert_eq!(final_reply(&transcript(musing), form), None);
-    assert!(Form::NAMES.contains("|verdict-apply|"));
-    assert!(agent("verdict-apply.md").contains("`verdict-apply: <IDENT> - "));
-    // the saved workflow dispatches the apply step as a typed stage of its own
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let script = std::fs::read_to_string(root.join(".claude/workflows/close-out.js")).unwrap();
-    assert!(script.contains("agentType: 'verdict-apply'"));
 }
 
 mod workflow;

@@ -2,15 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".claude/agents/close-out-runner.md",
-      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
-    },
-    {
       "file": ".claude/agents/spec-cycle.md",
-      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
-    },
-    {
-      "file": ".claude/agents/verdict-apply.md",
       "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
     },
     {
@@ -87,9 +79,7 @@
     }
   ],
   "named_by": [
-    ".claude/agents/close-out-runner.md",
     ".claude/agents/spec-cycle.md",
-    ".claude/agents/verdict-apply.md",
     ".tooling/logs/review-ledger/2026-12-107.md",
     "docs/instructions/any-session.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
@@ -223,15 +213,7 @@
   ],
   "rules": [
     {
-      "file": ".claude/agents/close-out-runner.md",
-      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
-    },
-    {
       "file": ".claude/agents/spec-cycle.md",
-      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
-    },
-    {
-      "file": ".claude/agents/verdict-apply.md",
       "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {

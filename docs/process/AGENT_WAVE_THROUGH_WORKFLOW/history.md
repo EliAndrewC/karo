@@ -109,3 +109,10 @@
   502 T60 stay as they were left.
 - **Rejected**: the pattern left: it passes a token whose reason cannot be recorded.
 - **Reopens**: a prompt whose true reason stood on the line below its token, refused, once.
+
+## No saved script sends defined agents of its own (2027-01-01, S2629, `defined_type_outside_refused`)
+
+- **Weighed**: the saved `close-out` workflow alone passed the rule, with a list of types, and it is retired (`CLOSE_OUT_RUN_BY_SCRIPT`).
+- **Taken**: the exception is gone from the guard and the card; a saved script is held as an inline one is.
+- **Rejected**: the exception kept for a later script: one with a real need states it and brings its own list.
+- **Reopens**: a saved workflow whose prompts are printed during its run, so that `check-wave` cannot carry them.

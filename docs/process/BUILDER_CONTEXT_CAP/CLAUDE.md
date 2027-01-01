@@ -31,5 +31,5 @@ A builder reads files in parts; past 300,000 tokens of context it may only write
   a day growing with the builders at work.
 - `wide_task_told`: a filing whose title names four or more Rust files or modules (a GUESS) is told by `make task-add` that such a task
   often fills a builder, and to file one task a module, or two, where the parts can land apart. A note: it refuses nothing, so no escape.
-- `conversion_reads_in_parts`: a builder converting a process decision reads its sources by search and writes each file once that
-  part's sources are read (`docs/process/conversion-reading.md`). An instruction: nothing refuses, so no escape.
+- `conversion_reads_in_parts`: a builder rewriting a process decision's files reads its sources by search and writes each file once that
+  part's sources are read. An instruction: nothing refuses, so no escape.

@@ -240,11 +240,11 @@ Two overlaps are worth knowing:
 
 **Procedures stay under a change kind**, as the GM asked on 2026-12-12 (485's request.md). A procedure is the steps of work already
 understood; a question list is what must be thought about. So a task runs at most one procedure, found through its kind, and is
-asked the questions of every type it has. The two procedures written so far both belong under `docs`:
+asked the questions of every type it has. The two written first, both under `docs`, are retired (S2629):
 
-- **Process-decision conversion** is for tasks of the type Rule text. Of the 19 finished conversion tasks, 18 were filed as `local`,
+- **Process-decision conversion** was for tasks of the type Rule text. Of the 19 finished conversion tasks, 18 were filed as `local`,
   though, so comparing the kinds would count their cost in the wrong place.
-- **Verdict-apply** is one step inside a conversion's close-out. It is never a task, so it carries no kind and no type.
+- **Verdict-apply** was one step inside a conversion's close-out. It was never a task, so it carried no kind and no type.
 
 The five sorts of task first named for 485 find their place as follows. Conversion is a procedure. Research and documentation are
 types (Research, Rule text). "Tooling" is half of the kind label already (`/tooling` or `/map`). "Implementation" is too wide for

@@ -15,8 +15,8 @@ A wave of four or more agents of one type runs as one check-wave workflow, which
 - `units_guarded`: each unit of a run, and each verify step it declares, meets every `Agent` guard before the run starts; one
   refusal refuses the whole run. Instead: fix or drop that unit and run again. The rule has no escape of its own; one that
   the refusing guard reads in an `Agent` prompt works in that unit's or step's prompt.
-- `defined_type_outside_refused`: a script of its own that dispatches a defined agent is refused, with no escape, unless it is the
-  saved `close-out` workflow with its own list of types, or the agent is `builder`. Instead: `check-wave` for a wave job; any other
+- `defined_type_outside_refused`: a script of its own that dispatches a defined agent is refused, with no escape, unless the
+  agent is `builder`. Instead: `check-wave` for a wave job; any other
   defined type by `Agent` calls from the session.
 - `untyped_call_refused`: an `agent()` call with no `agentType` is refused. Instead: name one. `GP_OK: <reason>` in the script,
   its reason held to the same floor, passes a deliberate untyped stage that only reads, and is recorded.

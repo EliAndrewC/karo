@@ -15,7 +15,7 @@ asks for an independent review of the plan.
     review's place. The tick, the push and the landing's first pass hold it until its close-out row is
     written (`procedure-close-owed`); once it is, its own section's blocks are owed no judgment and `make plan-delta` bundles
     none, and a push ticking two such tasks names each. The builder's stop and the hand-in ask nothing of it.
-    Do instead: the close-out, ended by `make procedure-close`.
+    Do instead: the close-out, ended by the procedure's own recorder. No procedure stands now.
 - **`small_change_unreviewed`: the review of a small change seldom finds anything.** Of 576 reviews of changes under 100 lines, 13 found
   something serious and 41 an edge case (from 50 to 99 lines alone, 6 and 22 of 216), under the GM's bars of 5% and 20%
   (`measurements/2026-12-26/s1836-review-by-size/results.md`). The finished diff is counted because nobody knows the size
@@ -99,20 +99,8 @@ asks for an independent review of the plan.
   Its limit: the gate checks that a review is RECORDED and CURRENT, never that it was good, and nothing tells one shell from another, so
   the declaration (`AS=spec-fidelity`) is recorded, not proven. A plan's review goes to the round arbiter after two rounds that blocked in a row, or past four on one subject,
   `ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped`'s cap and its basis; the arbiter's accept is then the verdict, or the tick would wait
-  on a CLEAR that no further round may give. A procedure task's row (`"as": "procedure"`) is written by `make procedure-close` alone,
-  its close-out task's row with it, once it has checked the close-out's evidence: the process-format reply clear under the stopping
-  rule (a third run passing when its findings are all new ground), or any round arbiter's ruling on the format trigger (`accept`,
-  `continue` or `process-fault`); the claims triage's reply; and the task's commits held to its opening check's scope, comment lines
-  alone outside the ident's directory, since a code change there is a guard's or a check's behavior, outside the conversion kind. The
-  records make targets write are in scope whatever they change: the feature's `tasks.md`, `plan.md` and
-  `arbiter.jsonl` with their parts and archives, the rulings of `rulings/`, and the claims triages' indexes (`FEATURE_RECORDS`, `FEATURE_RECORD_DIRS` and
-  `PROCESS_RECORDS` in `rust/guard/shared/records/src/procedure.rs`). The check knows a target's write from a hand edit by the path
-  alone, so a hand edit of one passes here; the hold on edits of a plan's text and the tick's checks of a task line stand behind it.
-  The task's commits are those whose subject opens with its id (a `(fix round N)` among them), read from where its branch left the
-  integration branches, merges aside. A refusal writes nothing, with no escape. One waiver stands: `RULED=<trigger>`, a round
-  arbiter's accept naming the task, waives the scope refusals of the files its ruling names by path, for a close-out refused on files
-  the arbiter has ruled on, recorded in the row; the format and triage stand, and nothing else waives the scope. Why the waiver takes
-  an `accept` alone, where the format verdict takes any ruling, is unexplained.
+  on a CLEAR that no further round may give. A procedure task's row (`"as": "procedure"`) is written by its
+  procedure's own recorder. The one there was, `make procedure-close`, went with the conversions it served.
 - **`cited_request_in_bundle`: the reviewer reads the bundle and nothing in the repository.** Its `request.md` is its own feature's,
   so a task filed from another feature's request would be judged without the GM's words it rests on, a narrowing of them ruled against
   the task line alone. The request comes whole, as `request-<n>.md`; where none is cited, none is added. A cited request that is
@@ -120,7 +108,7 @@ asks for an independent review of the plan.
 - **`escape_when_held`: an escape is read by what it stood aside.** `PLAN_REVIEW_OK="<reason>"`, its reason two words and eight
   characters, the floor every escape shares (`GUARD_ESCAPE_STATES_REASON`'s floor, a ruling, not measured), is for a plan whose review
   stands where the record cannot show it; at the push it opens every row owed. It opens a procedure task's `procedure-close-owed` too, recorded,
-  but the way through there is the close-out, ended by `make procedure-close`. A round
+  but the way through there is the close-out, ended by its recorder. A round
   arbiter's accept needs none, since its recording marks the blocks CLEAR. It is asked after the gate, so a reason carried from push
   to push where nothing is owed is told to drop it and written nowhere; an honored one goes to the guard log and the bypass records
   with each feature, rule and block held, which `make audit` lists.

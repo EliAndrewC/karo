@@ -1,5 +1,5 @@
 // `karo-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT |
-// --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..." | --of IDENT | --of-whole IDENT] [ROOT]`: the process decisions'
+// --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..."] [ROOT]`: the process decisions'
 // idents, their directories and every citation of them.
 //
 // A process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code cites
@@ -25,8 +25,6 @@
 // Under `--delta`, or where a base is named, a change under `specs/` alone is judged without reading the tree's citations and
 // settings (`specs_alone.rs`). The delta form also refuses a changed exit's bare citation of its decision, and the hand-in asks
 // which rule it changes (`exits.rs`).
-//
-// `--of` and `--of-whole` ask it of the one ident a close-out writes, any other task's problem passed over (`of_ident.rs`).
 //
 // The other modes print or write, and judge nothing. `--view` (`make guards`) prints what is enforced, each citing file with its
 // idents and what each `ident.json` gives (`view.rs`). `--refs <IDENT>` (`make process-refs`) writes one ident's generated
@@ -60,7 +58,6 @@ pub mod looks;
 mod measurement;
 mod named;
 mod named_files;
-mod of_ident;
 mod owed;
 mod own_rules;
 mod past_cases;
@@ -120,8 +117,6 @@ pub struct Verdict {
 #[derive(Clone, Copy)]
 enum Reach<'a> {
     Tree,
-    // what one ident's close-out asks between its rounds (`of_ident.rs`)
-    One(&'a of_ident::Only<'a>),
     // what these files' change can move (`refs.rs`'s `Scan::read`), the second the idents it can
     Change(&'a [String], &'a refs::Moves),
 }
@@ -307,10 +302,9 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
 
 // [`judge`], reading as much of the tree as `reach` says.
 fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<'_>) -> Verdict {
-    let (only, change, moves) = match reach {
-        Reach::One(only) => (Some(only), None, None),
-        Reach::Change(files, moves) => (None, Some(files), Some(moves)),
-        Reach::Tree => (None, None, None),
+    let (change, moves) = match reach {
+        Reach::Change(files, moves) => (Some(files), Some(moves)),
+        Reach::Tree => (None, None),
     };
     let mut problems = Vec::new();
     // read once here: the new-layout idents' references read the same citations
@@ -372,20 +366,17 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     }
     summary::citations(&cited, &idents, &mut problems);
     capture::check(root, change, &mut problems);
-    // the idents whose stated values are held to the code: a changed file's setting against every ident's, an ident's own where it is asked
-    let stated = |n: &&String| only.is_none_or(|o| o.name == n.as_str());
-    let found = match (only.filter(|o| !o.settings), change) {
-        (Some(o), _) => settings::named_by(root, o.name),
-        (None, Some(files)) => {
+    let found = match change {
+        Some(files) => {
             let asked = |n: &&String| moves.is_none_or(|m| m.judged.contains(*n));
             let reached: Vec<&String> = idents.keys().filter(asked).collect();
             settings::for_delta(root, files, &reached, &mut problems)
         }
-        (None, None) => settings::judged(root, &mut problems),
+        None => settings::judged(root, &mut problems),
     };
     settings::values(
         root,
-        &idents.keys().filter(stated).collect::<Vec<_>>(),
+        &idents.keys().collect::<Vec<_>>(),
         &found,
         &mut problems,
     );
@@ -393,7 +384,7 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     let main = owed::Main::new(root);
     for (name, i) in &idents {
         // a builder's own check prints nothing owed, and to count what has landed git reads weeks of develop's log
-        if i.retired.is_none() && only.is_none() && change.is_none() {
+        if i.retired.is_none() && change.is_none() {
             owed::due(
                 &main,
                 name,
@@ -617,8 +608,6 @@ const MODES: &[&str] = &[
     "--history-gaps",
     "--fold-untested",
     "--rule",
-    "--of",
-    "--of-whole",
 ];
 
 // The modes that take a name (an ident, a rule or a base) as their second argument.
@@ -629,8 +618,6 @@ const NAMED: &[&str] = &[
     "--history-gaps",
     "--fold-untested",
     "--rule",
-    "--of",
-    "--of-whole",
 ];
 
 // `check process-idents [--owed | --delta | ...] [ROOT]`: its arguments read, then the mode run.
@@ -686,7 +673,7 @@ fn parsed(args: &[String]) -> Result<(Option<&str>, Option<&str>, PathBuf), Outc
         || (named && cited.is_none())
     {
         return Err(Outcome::usage(
-            "usage: karo-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\" | --of IDENT | --of-whole IDENT] [ROOT]\n",
+            "usage: karo-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\"] [ROOT]\n",
         ));
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
@@ -701,10 +688,6 @@ fn named_mode(mode: Option<&str>, root: &Path, name: &str) -> Outcome {
         Some("--history-gaps") => history_gaps::run(root, name),
         Some("--fold-untested") => untested::run(root, name),
         Some("--rule") => expand::run(root, name),
-        // they write nothing, so all their asks for the untracked files can share one scan
-        Some(m @ ("--of" | "--of-whole")) => {
-            karo_base::untracked::held(|| of_ident::run(root, name, m == "--of-whole"))
-        }
         _ => rewrite::run(root, name),
     }
 }

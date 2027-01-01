@@ -61,7 +61,6 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 | `shared/records/src/features/task_view.rs` | (498 T07, T23) a task that is a file of its own read as a list's `line` and a plan's `section`, and written: `file_of` finds it, `set_field` a header's field, `notes_of` and `with_notes` its folded notes, `place_in` the file's line of a finding |
 | `shared/records/src/features/task_diff.rs` | (498 T23) `as_lines`: a `git log -p --no-renames` with a task's file added or removed read as its line added or removed; every reader of filings and ticks in git's history takes it |
 | `shared/records/src/features/work_type.rs` | (498 T37) the eleven types of work a task may be of: `of` a line by its signs, `named` as they are given, `owed_at` where an open task's file must have one, the features' new layout alone |
-| `shared/records/src/procedure/found_by.rs` | (498 T43) `open`: the open tasks that may hold a conversion's code faults, a line or a file of its own, for its close-out; `make found-by` prints them |
 | `shared/tree_walk/src/tree/reach.rs` | `reach` (S2089): what an `rm`, an `mv` or a copy reaches through a directory and does not name, for `make_only_hooks` (`reached.rs`) and `source_block_hooks` |
 | `shared/tree_walk/src/tree/last_word.rs` | `$_` (S2632): the last word of the command run before, for a `mkdir -p <dir>; cd $_`; unread where that command may have been skipped |
 | `shared/tree_walk/src/tree/git_run.rs` | `Walk::gits` (523 T59): each git command with the repository it lands in |

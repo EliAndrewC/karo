@@ -176,7 +176,6 @@ own decide T=T1; says "the feature alone left out" "asked [T1] [] []|ran plan de
 own decide T=T1 SPECIFY_FEATURE=9-x; says "the feature exported is handed on" "asked [T1] [] [9-x]|ran plan decide 9 T1"
 own task-move TO=8; says "a target whose T= is another task: nothing asked" ""
 ok "...and refused as before" '[ "$RC" != 0 ]'
-own procedure-hold; says "the close-out's own: nothing asked" ""
 : > "$T/held"
 own decide; says "a tree held for nothing: asked, nothing run" "asked [] [] []"
 ok "...and refused as before" '[ "$RC" != 0 ] && [[ $OUT == *"T=<task id> are required"* ]]'
@@ -238,7 +237,6 @@ called "reviews note-mark --take /x" note-mark TAKE=/x
 called "reviews note-mark --note RN-1 --state not-begun --as rule --touches y" note-mark NOTE=RN-1 STATE=not-begun AS=rule TOUCHES=y
 called "plan record 530 /x --as main" plan-verdict F=530 FILE=/x
 called "arbiter ruled t /x --as main" arbiter-ruled TRIGGER=t FILE=/x
-called "plan procedure-sort X /v $C/new.json" procedure-sort IDENT=X VERDICT=/v NEW=new.json
 AS=rule called "reviews note-mark --note RN-1 --as rule" note-mark NOTE=RN-1
 # every argument a `##` line names, against every name make or the Makefile sets when none is given; would catch a new variable or
 # argument that takes the other's name

@@ -18,17 +18,16 @@ The number of builders at once is a recorded setting, moved on what the machine 
 - `refused_at_count`: `make builder-tree` refuses a new tree, a free warm one too, while the builders' trees held are at or past the
   count kept filled. A tree the tasks already hold is handed back, and so is one freed from them by hand
   with work in it (`BUILDER_TREES_FROM_POOL.freed_work_held_again`). An owed lane repair, a task that
-  builds its feature's open tooling fix, a close-out's fix round and the lane's runner's own brief pass it.
+  builds its feature's open tooling fix, and the lane's runner's own brief pass it.
 - `idle_hold_uncounted`: a held tree whose builder has ended counts toward neither count until its task is briefed again. A run-list
   builder's keeps its place until the lane's runner has read the end, and one whose restart is under review unless the verdict is STOP
   or SPLIT.
 - `repair_tree_uncounted`: a tree held for a lane repair or fix-up is outside the builder count, whoever started its builder.
 - `cap_follows_count`: the pool's cap is built on the recorded count, never the stepped one, and on 4 (a GUESS) where none is recorded.
 - `light_counted_apart`: the light builders, who compile nothing, have a count of their own, the setting `builders-light`, 2 where
-  none is recorded (a GUESS); neither count takes from the other. A light task is one of kind `docs`, a process-decision conversion by
-  its `[procedure]` tag, or a measurement; every other is a Rust builder's, and a bundle is light only where each of its tasks is. At
-  it, `make builder-tree` refuses a light tree, but for an owed lane repair, a task that builds its feature's open tooling fix and a
-  close-out's fix round. To change it: `make tiers SET=builders-light=<n> REASON="<why>"`; 0 gives no task a light tree.
+  none is recorded (a GUESS); neither count takes from the other. A light task is one of kind `docs`
+  or a measurement; every other is a Rust builder's, and a bundle is light only where each of its tasks is. At
+  it, `make builder-tree` refuses a light tree, but for an owed lane repair and a task that builds its feature's open tooling fix. To change it: `make tiers SET=builders-light=<n> REASON="<why>"`; 0 gives no task a light tree.
 
 **Escape**: none for any rule. Instead: wait for a hand-in, which frees a tree, or change the setting.
 

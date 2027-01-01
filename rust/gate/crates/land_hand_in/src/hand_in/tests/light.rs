@@ -1,4 +1,4 @@
-// A light tree's hand-in takes documents, comments and deletions said to be safe. Code is turned back with the work kept; a conversion's code is only refused.
+// A light tree's hand-in takes documents, comments and deletions said to be safe. Code is turned back with the work kept.
 
 use std::path::{Path, PathBuf};
 
@@ -9,8 +9,7 @@ use karo_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::{
-    clear, commit, files, handed_at_head, handed_out, holds, landed, nothing_done, pool, register,
-    DONE, SCRATCH,
+    clear, commit, files, handed_at_head, handed_out, holds, landed, pool, register, DONE, SCRATCH,
 };
 
 const PAGE: &str = "docs/generated/make-targets.html";
@@ -113,20 +112,6 @@ fn code_from_a_light_tree_is_turned_back_with_its_work_kept() {
     );
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
     assert!(log.contains("\"light-back\""), "{log}");
-}
-
-// Asserts LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back.
-#[test]
-fn a_conversion_with_code_is_refused_and_keeps_its_tree() {
-    let (_dir, root, tree) = light(
-        "light-convert",
-        "[kind: docs/tooling] [rule: none: no rule is touched] [procedure: process-decision-conversion] convert `X`",
-    );
-    put(&tree, "rust/a.rs", "// one\nfn b() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    nothing_done(&root, &said, 2, "A conversion is not turned back: take that change out, file it as a task of its own (make task-add F=9001 ");
-    assert!(!holds(&root, KEPT));
-    assert_eq!(git(&tree, &["status", "--porcelain"]), "M rust/a.rs");
 }
 
 // A hand-in stopped on a conflict whose resolving brought code in: judged on the base it stopped on, once nothing is unmerged.

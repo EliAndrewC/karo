@@ -98,23 +98,14 @@ of run 3's 103 fell on text there from the start).
   bundle (`<git common dir>/karo-process-format/<UTC>/`), each file's section joined to one line: the words in that file of an
   earlier bundle, text an earlier run saw; the file there and the words not, text a fix wrote; the file in none, a file new to
   the bundle. WORDS standing whole in the third run's own text of the file are one passage, whatever quotations it holds; others
-  are split where one quotation is joined to the next, each passage classed alone. `make procedure-sort` does it, on
-  the reading `make procedure-close` holds the record to.
+  are split where one quotation is joined to the next, each passage classed alone. Whoever runs the review does it.
 - `new_ground_fixed`: a third-run finding on text a fix wrote or on a file new to the bundle is fixed, with no further run.
-  Where every finding is, that verdict is the passing one: `make procedure-close` takes it, and `make builder-brief`'s opening
-  check once each file it names has a commit written after its bundle (490 T51).
+  Where every finding is, that verdict is the passing one once each file it names has a commit written after its bundle (490 T51).
 - `old_text_to_arbiter`: the third run's findings on text an earlier run saw go to the round arbiter in one ask (`make arbiter-ask
   SUBJECT=<IDENT>-format WHY="<the findings>" FILES="<the verdicts>"`), whose ruling - continue, accept or process fault - binds;
   a fourth run only where it rules one.
-- `closing_run`: the text a close-out writes after its last run (a drift fix, the entry naming the faults it filed, the third run's
-  fixes) is judged by one more run before the record, where a file of the directory but `refs.json` differs from what the last
-  run read (`make process-format-bundle IDENTS=<IDENT> CHANGED=1 PREVIOUS=<that run's verdict file>`, which writes no bundle where
-  none does). It ends as a third run does, whatever its number: its new ground is fixed once, the rest goes to the arbiter, and no
-  run follows. WHY: 5 of the 12 findings of a later check of `BUILDER_TREES_FROM_POOL` stood in text its close-out wrote after
-  its last run (495 T22; measured 2026-12-19,
-  `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md`, section 6).
 
-## The conversion's source notes
+## The source notes of a rewrite
 
 <!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.source_notes_named -->
 
@@ -148,7 +139,7 @@ each says what breaks it.
   tooling. `check process-idents --delta` refuses one citing a new-layout ident bare - it names `<IDENT>.<rule>`, on the card - and
   `make builder-done` refuses the work until, for each decision whose exits it changes, `history.md` changes with it, naming the
   task, or MSG says `Rule unchanged: <IDENT> - <why>` (`process_idents/exits.rs` in `rust/gate/crates/process_checks/`).
-<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept -->
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.old_rules_kept -->
 - `old_rules_kept` (judged): a conversion keeps every rule of the `decision.md` it replaced. The bundle carries that file as it
   stood at the conversion's base commit, and the agent rules each old rule KEPT, CHANGED (its condition, its reach, its figure or
   its escape is another) or LOST (no file states it); a CHANGED or LOST one is BROKEN unless a `history.md` entry records the
@@ -157,7 +148,7 @@ each says what breaks it.
   Where git cannot give the old text no bundle is written, and a bundle that says neither is BROKEN. Scenario: the
   old decision lets "an engine edit or a commit" reset a streak and the card says an edit of a `.py` file does, the code never
   having been moved to the Rust engine; four runs passed it, none holding the old text (500 T85, from
-  500 T58). The converting builder's half is `decision_as_decided` in `docs/process/conversion-content-rules.md` (500 T84).
+  500 T58).
 - `reasons_sourced` (judged): each entry's reasons are taken from the source it names - the feature and task, the ruling, the
   GM's words by feature and task - never restated from memory. The bundle carries, under each entry's heading, the text of
   each source it names (or that none was found): `<feature> T<n>`'s task line, `<feature> D<n>`, `<feature> research R<n>`, `<feature>

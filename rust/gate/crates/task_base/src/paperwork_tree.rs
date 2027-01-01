@@ -1,5 +1,5 @@
-// A PAPERWORK DISPATCH'S OWN TREE. An agent that only writes documents - a spec-cycle, a spec-amend, the close-out workflow, a
-// verdict-apply - gets a worktree to commit in, so that the coordinator's tree is never shared. In a shared tree the two collide on git's
+// A PAPERWORK DISPATCH'S OWN TREE. An agent that only writes documents - a spec-cycle or a
+// spec-amend - gets a worktree to commit in, so that the coordinator's tree is never shared. In a shared tree the two collide on git's
 // lock and can lose commits when the tree moves, or the session has to hold back its own filings until the dispatch is done.
 //
 // `make paperwork-tree FOR=<dispatch>` makes `<main checkout>/.worktrees/paperwork-<dispatch>`, detached at `staging`'s tip, for that one

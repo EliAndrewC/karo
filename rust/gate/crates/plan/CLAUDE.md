@@ -27,5 +27,4 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | `cited_rules.rs` | the rules cited at the functions a change alters, asked about in one line; `make cited-rules`, the trial's figures |
 | `questions/answers/should.rs`, `speed_aims.rs` | a speed-up's sum asked for and told to its judge; `make speed-aims`, whether the sums hold |
 
-A task whose procedure replaces the plan review: `procedure.rs` judges it on its close-out. The verbs that write that close-out are the
-crate above, [`plan_procedure`](../plan_procedure/CLAUDE.md), which answers `karo-gate plan` and hands every other verb here.
+A task whose procedure replaces the plan review: `procedure.rs` judges it on its close-out. No command writes that close-out now.

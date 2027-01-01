@@ -182,10 +182,6 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
     {
-      "file": "rust/gate/crates/task_add/src/task_add/close_out.rs",
-      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
-    },
-    {
       "file": "rust/gate/crates/task_add/src/task_add/needs.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.need_held_at_filing`"
     },
@@ -760,7 +756,6 @@
     "rust/gate/crates/lane_watch/src/watchdog/tests/command_tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests/report_tests.rs",
     "rust/gate/crates/pace/src/pace/held_off.rs",
-    "rust/gate/crates/task_add/src/task_add/close_out.rs",
     "rust/gate/crates/task_add/src/task_add/designated/tests.rs",
     "rust/gate/crates/task_add/src/task_add/needs.rs",
     "rust/gate/crates/task_add/src/task_add/own_file.rs",
@@ -768,7 +763,6 @@
     "rust/gate/crates/task_add/src/task_add/task_move/holds.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/holds/tests.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs",
-    "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
     "rust/gate/crates/task_add/src/task_add/tests/needs.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/waits.rs",
@@ -4781,10 +4775,6 @@
       "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
     },
     {
-      "file": "rust/gate/crates/task_add/src/task_add/close_out.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
-    },
-    {
       "file": "rust/gate/crates/task_add/src/task_add/designated/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
@@ -4810,10 +4800,6 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
     {

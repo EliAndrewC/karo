@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
-      "file": ".claude/agents/fix-reader.md",
-      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
-    },
-    {
       "file": ".claude/agents/plan-review.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
@@ -35,10 +31,6 @@
     },
     {
       "file": ".claude/agents/spec-fidelity.md",
-      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
-    },
-    {
-      "file": ".claude/agents/verdict-apply.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
@@ -137,14 +129,12 @@
   "named_by": [
     ".claude/agents/analysis-read.md",
     ".claude/agents/escalation-check.md",
-    ".claude/agents/fix-reader.md",
     ".claude/agents/plan-review.md",
     ".claude/agents/rule-check.md",
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity-verify.md",
     ".claude/agents/spec-fidelity.md",
-    ".claude/agents/verdict-apply.md",
     ".tooling/logs/review-ledger/2026-12-99.md",
     "docs/instructions/agents/lookups-together.md",
     "docs/instructions/agents/single-lookup.md",
@@ -413,10 +403,6 @@
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {
-      "file": ".claude/agents/fix-reader.md",
-      "rule": "TOOL_CALLS_BATCHED.lookups_together"
-    },
-    {
       "file": ".claude/agents/plan-review.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
@@ -438,10 +424,6 @@
     },
     {
       "file": ".claude/agents/spec-fidelity.md",
-      "rule": "TOOL_CALLS_BATCHED.lookups_together"
-    },
-    {
-      "file": ".claude/agents/verdict-apply.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {

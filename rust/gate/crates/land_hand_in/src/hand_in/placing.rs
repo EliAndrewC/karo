@@ -17,7 +17,6 @@ pub(super) fn unready(
         let asked = [
             f.unready(),
             missed_by::refused(f, tree),
-            procedure::refused(f, tree, kept),
             confirmed::refused(tree, kept)?,
         ];
         let mut all: String = asked.into_iter().flatten().collect();
@@ -239,10 +238,7 @@ pub(super) fn resume(
         return outcome(hand, end, first);
     }
     let unsaid = || hand.f.guard_unsaid().filter(|_| !hand.named.bring);
-    let why = untested
-        .or_else(unsaid)
-        .or_else(|| procedure::refused(hand.f, &hand.tree, None));
-    if let Some(why) = why {
+    if let Some(why) = untested.or_else(unsaid) {
         return Ok(said(why, 2));
     }
     // the work stands resolved and verified on the base this hand-in stopped on, and a commit there is stale on arrival where the

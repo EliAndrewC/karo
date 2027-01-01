@@ -37,10 +37,10 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `labels_looked_at`: how rightly new tasks are typed is looked at from time to time. Once `filing-look-every` (1,000, a GUESS) tasks are
   filed since the last look, promotion's runner files the next as a task. Its builder types `filing-look-sample` (100, a GUESS) of them
   again by `make filing-labels`, which shows no label until it has, rules on each difference, and changes what a filing is asked, or
-  `types.md`, for a cause seen twice. The shares stand in `measurements.jsonl`. A close-out files a fault of code by the code it is in.
+  `types.md`, for a cause seen twice. The shares stand in `measurements.jsonl`.
 - `compiler_asked`: a filing says what of its task needs a compiler, and its kind is held to that answer and to the files it names:
   `LANDS_CODE="<what code>"` or `LANDS_CODE=none`, or `FILES=` alone. With neither it is refused. Where nothing needs one it is filed as
-  `docs`; where answer and files disagree it keeps its kind and the reply says so. A `docs` task, a measurement or a conversion is asked
+  `docs`; where answer and files disagree it keeps its kind and the reply says so. A `docs` task or a measurement is asked
   nothing, and is refused where it names code to land: file it as its code change. A `FOLD_INTO=` note is not asked.
 - `long_docs_apart`: a task any part of which needs a compiler is one task, unless the part that needs none would take `docs-apart-min`
   minutes or more (10, a GUESS), given by `DOCS_MINUTES=`: then the filing is refused. Instead: file that part first, as a `docs` task.

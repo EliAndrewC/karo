@@ -1,4 +1,4 @@
-// WHAT A FILING SAYS THE TASK TOUCHES, beside its `FILES=`: a conversion's own ident (`procedure.rs`), else, where neither `FILES=` nor its
+// WHAT A FILING SAYS THE TASK TOUCHES, beside its `FILES=`: where neither `FILES=` nor its
 // file's own header says, the paths its title and description name, so that the handout holds it apart from a task at work on them. They are
 // a guess, since a line may name a path as evidence alone, so the filer is told of them and how to say otherwise.
 // PROCESS: POOL_TREES_KEPT_BUSY.paths_written_at_filing
@@ -13,9 +13,6 @@ use crate::tick::Env;
 // The `touches` of the filing of `line`, `given` the text of its SECTION= file, "" where another says it or its words name no path; and
 // what its filer is told of paths read from its words.
 pub(super) fn asked(root: &Path, (line, given): (&str, &str), env: Env) -> (String, String) {
-    if let Some(ident) = super::procedure::touched(line) {
-        return (ident, String::new());
-    }
     let files = env("TASK_FILES").unwrap_or_default();
     // a header that does not read is refused where the file is composed
     let header = task_file::split(given).map_or(Vec::new(), |(fields, _)| fields);
@@ -57,7 +54,5 @@ mod tests {
         let header = "---\ntouches: docs/d.md\n---\n";
         assert_eq!(of(line, header, ""), nothing);
         assert_eq!(of("mend it", "", ""), nothing);
-        let conversion = "[procedure: process-decision-conversion] convert `SOME_RULE`";
-        assert_eq!(of(conversion, "", "").0, "docs/process/SOME_RULE");
     }
 }

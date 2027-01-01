@@ -4,7 +4,7 @@ finished work as unfinished. `develop` holds what promotion's checks ran green, 
 
 - `base_from_helper`: one helper leaves one place to be right. A repository with no `develop`, as a test's, has only main to compare with.
 - `handed_in_from_staging`: what stands on `staging` was checked as it was handed in or filed, so to read it again charges a filing
-  of a few lines for other tasks' work, and may refuse it for their fault. A close-out files onto `staging` too. A base that cannot be
+  of a few lines for other tasks' work, and may refuse it for their fault. A base that cannot be
   read must not make a check see less, so it falls back to the branch the helper gives. The work a filing is made beside has its own
   checks and its own hand-in; judged with the filing, it only sends checks that read a delta through the whole tree.
 - `landing_from_main`: everything main lacks is what the landing adds to it, so no narrower base will do. The empty value is said on
@@ -24,7 +24,7 @@ finished work as unfinished. `develop` holds what promotion's checks ran green, 
   and the task needs doing again. A `[blocking]` task repairs what `staging` holds; units of one feature in one crate use each other's
   test helpers and seldom name each other; a closing half changes its build half's code; a prioritized
   task waits for no promotion of its own filing, and where `develop` holds its line a place on the list is no need of `staging`'s code, whose
-  libraries the shared build cache seldom has; a close-out's own commits stand on `staging` before its fix round is briefed. A need that none of these says is not seen: name the task or the commit on the line, or
+  libraries the shared build cache seldom has. A need that none of these says is not seen: name the task or the commit on the line, or
   give the brief `WAITS=`.
 - `light_waits_for_build`: a tree at `staging`'s tip holds a command's source, and a Rust builder's builds it from there; a light tree
   compiles nothing and runs develop's build, which has the command only after the promotion and the build of it. Repairs and `[blocking]`

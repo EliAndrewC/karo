@@ -19,7 +19,7 @@
 // - a FILING RUNNING: a background shell of one of [`FILERS`], or of a script that makes one; a detached make of one, or the gate's own program at one,
 //   standing in the tree; or another process holding the tree's commit lock ([`LOCK`]);
 // - what a running AGENT THAT COMMITS THERE ([`AGENTS`]) writes, its own to file at its end ([`Agent::owns`]): its feature's
-//   directory, the records and saved measurements, or a verdict-apply's decision directories - never the coordinator's own work beside it;
+//   directory, the records and saved measurements - never the coordinator's own work beside it;
 // - what was made since a HELPER OF THE DESK now at work began ([`unfiled::helper_since`]), which files as it goes: 30 minutes at most, and held
 //   at the first Stop after its end. The session is told of it at its next call, and again as more is made, since work of its own may stand among it.
 // The coordinator's tree is the layout's, judged wherever in the repository the session stands as its turn ends (a `cd` switches
@@ -61,7 +61,7 @@ const STOP_S: f64 = 3600.0;
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];
 // The agents that edit and commit in the coordinator's tree, each filing at its end.
-const AGENTS: [&str; 3] = ["spec-cycle", "spec-amend", "verdict-apply"];
+const AGENTS: [&str; 2] = ["spec-cycle", "spec-amend"];
 // The tree's place beside a filing that held a directory back (`land_filing`'s `kept_ref::REF`), and the tree's commit lock
 // (`reviews`' `clone_lock::NAME`): written out here because the guard reaches neither crate.
 const KEPT: &str = "refs/worktree/karo-file-staged-kept";
@@ -74,9 +74,8 @@ fn files(task: &Value) -> bool {
     FILERS.iter().any(|t| run.contains(*t)) || carried::scripted(command, &FILERS)
 }
 
-// A running agent that commits in the tree: its kind, and its feature's directory name up to the number's dash (`494-`).
+// A running agent that commits in the tree: its feature's directory name up to the number's dash (`494-`).
 struct Agent {
-    kind: &'static str,
     feature: Option<String>,
 }
 
@@ -98,24 +97,22 @@ impl Agent {
         let meta = std::fs::read_to_string(file(".meta.json")).unwrap_or_default();
         let meta: Value = serde_json::from_str(&meta).unwrap_or_default();
         let is = |a: &str| field(task, "agent_type") == a || field(&meta, "agentType") == a;
-        let kind = AGENTS.into_iter().find(|a| is(a))?;
+        AGENTS.into_iter().find(|a| is(a))?;
         let prompt = prompt(&file(".jsonl"));
         let brief = format!("{}\n{prompt}", field(&meta, "description"));
         let found = FEATURE.captures(&brief);
         let number = found.and_then(|c| c.get(1).map(|m| m.as_str().to_owned()));
         let feature = number.map(|n| format!("{n}-"));
-        Some(Self { kind, feature })
+        Some(Self { feature })
     }
 
     // Whether `path` is this agent's own to write and file.
     fn owns(&self, path: &str) -> bool {
-        let decision = path.starts_with("docs/process/") && !coordinator::kept_path(path);
         let within = spec_dir::feature_of(path);
         let own = |f: &String| within.is_some_and(|(name, _)| name.starts_with(f));
         self.feature.as_ref().is_some_and(own)
             || karo_text::logs_dir::holds(path)
             || karo_text::measurements::unit(path).is_some()
-            || (self.kind == "verdict-apply" && decision)
     }
 }
 

@@ -11,7 +11,7 @@ use karo_text::layout::{Layout, Shape};
 
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "independent facts of the run's world (whether it files onto `staging`, the runner's brief, a close-out's), each read and tested apart"
+    reason = "independent facts of the run's world (whether it files onto `staging`, the runner's brief), each read and tested apart"
 )]
 #[derive(Clone)]
 pub struct Env {
@@ -67,9 +67,6 @@ pub struct Env {
     pub repair_hand: String,
     // The brief runs under the lane's runner (its marker `KARO_LANE_AGENT` set): the runner's own dispatch.
     pub lane_agent: bool,
-    // The brief is a close-out's fix round (`builder_brief/close_out.rs`), set by the brief alone once it is checked: its handout passes
-    // the builder count as the runner's does.
-    pub close_out: bool,
     // The session the brief is asked from (`CLAUDE_CODE_SESSION_ID`), whose live builders a hand brief may not brief over.
     pub session: String,
     // Claude Code's config directory (`CLAUDE_CONFIG_DIR`, else `~/.claude`), where that session's agents are kept.
@@ -146,7 +143,6 @@ impl Env {
             config: PathBuf::from(or("CLAUDE_CONFIG_DIR", &format!("{}/.claude", var("HOME")))),
             // ESCAPE RECORDED ELSEWHERE: HOLDER_OK
             holder_ok: var("HOLDER_OK"),
-            close_out: false,
             // ESCAPE RECORDED ELSEWHERE: RELEASE_OK
             release_ok: var("RELEASE_OK"),
             cgroup: PathBuf::from("/sys/fs/cgroup"),

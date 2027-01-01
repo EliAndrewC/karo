@@ -104,3 +104,10 @@
   CPU-seconds each. `staging`'s base stays where git cannot write them.
 - **Rejected**: a base from the tracked files alone: a file git does not track would still be read as the filing's.
 - **Reopens**: a fault in a builder's own code that its checks and its hand-in let through and a filing's checks would have found.
+
+## A close-out's fix round no case of its own (2027-01-01, S2629)
+
+- **Weighed**: `staging_start` named a close-out's fix round among the work that starts at `staging`. The close-out is retired.
+- **Taken**: the case is out of `staging_start`, and the close-out out of `handed_in_from_staging`.
+- **Rejected**: leaving the words, which would name a round nothing files.
+- **Reopens**: work whose own commits stand on `staging` before its builder is briefed.

@@ -84,8 +84,7 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   made in seconds, and `make file-staged` knows it by a mark the make target alone writes, never by its name: a worktree made by
   hand files nothing. The drop is refused over an uncommitted path, a commit whose content `staging` lacks, or the kept place of a
   held filing, since each would go with the tree. `REASON` drops it all the same: no source records a case it was made for, so
-  work worth keeping is filed first. It covers the agents that write documents alone; a builder has its pool tree,
-  and a close-out that is a builder's task, its `verdict-apply` with it, runs in the one held for that task.
-  Its limit: no guard refuses such an agent the coordinator's tree, which the `spec-cycle` and `verdict-apply` briefs still admit.
+  work worth keeping is filed first. It covers the agents that write documents alone; a builder has its pool tree.
+  Its limit: no guard refuses such an agent the coordinator's tree, which the `spec-cycle` brief still admits.
   The code falls short in one place: the refusal of the session's own write of a spec prints a dispatch naming the coordinator's
   tree, not a tree of the cycle's own, a fault filed to be mended.

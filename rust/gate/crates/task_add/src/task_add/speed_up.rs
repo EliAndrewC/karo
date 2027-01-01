@@ -11,7 +11,7 @@
 // Each is a row of the guard log (`make guard-log GUARD=task-add`), by which the question itself is judged: `speed-up:asked` for a filing
 // refused with it, and, once a task whose words show it is filed, `speed-up:no` or `speed-up:yes`; `tokens:` opens the other's. Each holds the task's title without its
 // tags, which an answer may change, so that a task asked is joined to its answer: a type or a no given before anyone asked
-// is told apart by having no `speed-up:asked` of its title. The no of the close-out workflow, of promotion's runner or of the watchdog is
+// is told apart by having no `speed-up:asked` of its title. The no of promotion's runner or of the watchdog is
 // `speed-up:program`.
 
 use std::sync::LazyLock;
@@ -89,11 +89,8 @@ static READ: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
-// The answer that each filing of the close-out workflow (`.claude/workflows/close-out.js`) carries, there being nobody to ask. It has a rule
-// of its own in the log, or the workflow's noes would count against the question.
-pub(super) const CLOSE_OUT: &str = "no: a close-out's own filing";
-
-// That of promotion's runner, for a test that failed and passed when run again (`rust/gate/crates/lane_tier/src/snapshot/again.rs`): the
+// The answer that each filing of promotion's runner carries, there being nobody to ask: it has a rule of its own in the log, or the runner's
+// noes would count against the question. It is filed for a test that failed and passed when run again (`rust/gate/crates/lane_tier/src/snapshot/again.rs`): the
 // test's name may speak of time or memory.
 pub(super) const FAILED_TEST: &str = "no: a failed test's own filing";
 
@@ -129,9 +126,9 @@ impl Answer {
     }
 }
 
-// Is the filing a program's own, told by the no it carries ([`CLOSE_OUT`], [`FAILED_TEST`])?
+// Is the filing a program's own, told by the no it carries ([`FAILED_TEST`])?
 pub(super) fn by_program(env: Env) -> bool {
-    speaks(env, &[CLOSE_OUT, FAILED_TEST])
+    speaks(env, &[FAILED_TEST])
 }
 
 // Is it the watchdog's ([`WATCHDOG`])?

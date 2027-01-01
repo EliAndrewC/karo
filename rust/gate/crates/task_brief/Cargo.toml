@@ -9,7 +9,7 @@ publish = false
 # change there runs them again. No `specs/`: the research boxes' test over every `specs/open/features/*/tasks.md` moved to `checks` (477 T121), so a
 # tick or `make task-add` leaves this crate's kept result standing.
 [package.metadata.karo]
-reads = ["Makefile", "scripts/make/", "docs/process/procedures/", "docs/instructions/builder/light.md"]
+reads = ["Makefile", "scripts/make/", "docs/instructions/builder/light.md"]
 # The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only the Makefile moved, it alone
 # runs - 1 of 537 tests, 0.08 s against 54.7 s whole (2026-12-09). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
 # outside it is refused by `make rust-test` until it is named here.
@@ -24,7 +24,6 @@ fancy-regex = { workspace = true }
 karo_gate_comments = { path = "../comments" }
 karo_gate_core = { path = "../core" }
 karo_gate_plan = { path = "../plan" }
-karo_gate_plan_procedure = { path = "../plan_procedure" }
 karo_gate_reviews = { path = "../reviews" }
 karo_gate_task_base = { path = "../task_base" }
 karo_gate_task_tree = { path = "../task_tree" }
