@@ -118,6 +118,10 @@ Apply these in order. An item that fails any one of them is a CUT, and you say w
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->
    **Whether to end or narrow a review or check agent** is answered so, its finds counted: serious faults in 5% of its runs keep it, or
    edge cases in 20%. CUT: the session does so and tells him, quoting any words of his that asked for that check.
+<!-- PROCESS: REVIEWER_CALIBRATION.step_judged_by_numbers -->
+   **Whether a step goes into a reviewer's prompt, or out of it,** is answered by `make reviewer-step`: numbers sealed before the runs. CUT, naming its word,
+   or that it was never asked: then the session asks it, and decides by it. That the step changes the reviewer's job is no reason to ask. KEEP only
+   the price, told and not asked, of a step TAKEN that costs a point of the week or more.
 3. **Does the GM's answer change what ships?** If the work lands the same either way, it is a line in
    a notes file, not a question. "Worth knowing" is not an escalation.
 4. **Is it asking whether a research finding APPLIES to a case, a form or a map?** ("Is a dispersed

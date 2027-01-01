@@ -48,3 +48,14 @@ is a GUESS: no measurement has set one, and `ident.json` holds each with its `me
 - **`acts_on_nothing`: a reading is reported, not acted on.** While every line is a GUESS, a reviewer sharpened or softened on
   a reading would be tuned on a guess; acting on nothing keeps a wrong line's cost to a misreading, not a mistuned reviewer.
   Instead of tuning a reviewer read too harsh or too lenient, read its findings by hand, and move a line only on a measurement.
+- **`step_judged_by_numbers`: what numbers can settle is not asked.** A trial of 2026-12-31 put a step of the plan review before 20 known faults, found no gain,
+  and put it to the GM all the same, since it "changes the reviewer's job". The GM, 2027-01-01 about 1:40 AM ET: "W.r.t. the plan reviews step, do not
+  we have existing threshold numbers which should be able to settle this? Do we need to update the instructions for this kind of thing to
+  refer to those numbers as the determinant?" So a builders' step and a reviewer's go by the same sum (`BUILDER_STEP_WEIGHED.worth_weighed`).
+  The lines are sealed before the runs, since a line chosen with the marks in view can be set to either side of them. The gain asked for, and whether the cases
+  named could show it at all, are settled then too, else OUT could be certain before the first run. That leaves a
+  small trial's chance standing: a step worth just that gain is often not shown on so few cases and falls OUT, and the command says so, a new trial on more cases being open to it. That price is taken, since each step of a
+  reviewer is paid at every review. The gain is read case by case, since both
+  pages judge the same ones. Minutes are set against minutes alone: no rate between tokens and time is set (`NO_SINGLE_MEASURE_IS_THE_AIM`), so points of the week
+  stand apart. A `gain` of 0.2, which 20 cases can show, and the 0.25 of `HARSH_WORDING` for plans sent back are GUESSes to start from, written
+  by each trial for itself.

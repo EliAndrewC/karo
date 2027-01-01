@@ -55,7 +55,7 @@ check? Then propose the change instead.
   it: no trial, no further trial and no more counting comes before it. Or **measure twice, cut once**: it costs real time or tokens, harms
   what others share, or is dear to undo, so it is measured before. A trial that a rule asks for is run once, at the rule's size (an agent on
   a cheaper model or effort: ten hard cases, twenty at most, `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`); a setting goes by
-  `SETTING_CHANGED_WITHOUT_TASK`. Then, of what is measured, before the start: the decision, the figure of what should get better and that of
+  `SETTING_CHANGED_WITHOUT_TASK`, a reviewer's step by `make reviewer-step`. Then, of what is measured, before the start: the decision, the figure of what should get better and that of
   at least one thing that must not get worse (`NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named`), and which answers lead to which choice.
   Also the tasks that wait for the result, and what it waits for itself. If nothing will be decided, it is not done. Where two things are
   compared, also the smallest difference that would matter, and how long a run must be to see it against the scatter:
@@ -69,8 +69,8 @@ check? Then propose the change instead.
   for now only, and say at what figure it is made again.
 - **What happened**: more builders at once were tried, and taken back over memory, not the figure meant to decide. They were held at 6 for a
   measurement nothing called for: 8 was one command to undo. A limit was to be set by costs we were bringing down (S1836). A cheaper setting
-  of one agent was tried on 60 cases, all set up at the start (S2644). The GM, 2026-12-29: "60 seems like way more than necessary." And three
-  messages to the GM planned more trials or counting before a guess-and-check change ([the cases](measurements-tried.md)).
+  of one agent was tried on 60 cases, all set up at the start (S2644). The GM, 2026-12-29: "60 seems like way more than necessary." Three
+  messages planned trials of guess-and-check changes ([cases](measurements-tried.md)).
 - **It would have caught**: each of these before it began, and most of the 60.
 - **From**: RN-072; the filing checklist's third item; rows 7, 35, 45, 51 and 58 of `make question-misses` (S2116, S3014, S3016). Answers RN-072. Answers RN-228.
 

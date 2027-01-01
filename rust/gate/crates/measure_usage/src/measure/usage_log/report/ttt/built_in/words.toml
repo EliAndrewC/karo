@@ -111,6 +111,7 @@ checks = "ending the checks"
 # A second word `look` marks one that only looks something up: two of them in one command are told as one, by `records` of `purposes`.
 [makes]
 how-sure = "asking how sure the comparison of two measurements is"
+reviewer-step = "judging a step of a reviewer's prompt by numbers set before the runs"
 callgrind = "profiling to find what is slow"
 figures = "running the recorded measurements again"
 question-misses = ["looking up what the GM had to correct", "look"]

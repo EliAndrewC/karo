@@ -68,6 +68,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend/tests.rs",
     "rust/gate/crates/task_add/src/task_add/designated.rs",
+    "rust/gate/crates/trials/src/measure/reviewer_step.rs",
     "rust/guard/shared/lane/src/pool_hold.rs",
     "rust/guard/shared/lane/src/pool_hold/came_of.rs",
     "rust/guard/shared/lane/src/pool_hold/came_of/tests.rs",

@@ -1,6 +1,6 @@
 A reviewer's adversarialness is read by one measure for every reviewer, too harsh or too lenient against GUESS lines
 
-**Run by** `make reviewer-calibration [JSON=1]` (`rust/gate/crates/review_ledger/src/reviews/calibration.rs`), by hand.
+**Run by** `make reviewer-calibration [JSON=1]` (`rust/gate/crates/review_ledger/src/reviews/calibration.rs`), by hand; `make reviewer-step FILE=` (`rust/gate/crates/trials/src/measure/reviewer_step.rs`), for a trial.
 
 - `one_ident`: this ident alone records a reviewer's calibration; a reviewer's own decision points here for it.
 - `too_harsh`: a reviewer reads too harsh above `HARSH_WORDING` (0.25) of its findings fixed with no visible change, or above
@@ -16,6 +16,19 @@ A reviewer's adversarialness is read by one measure for every reviewer, too hars
   process-owed` counts them and says when it is due.
 - `acts_on_nothing`: no reading tunes a reviewer while every line is a GUESS; the step that first acts on one (an agent file's
   instructions changed on it) is declared here before it acts.
+- `step_judged_by_numbers`: a step put into a reviewer's prompt, and one that stands there and is to be taken out, is judged by numbers written down before
+  the runs, never by the GM's leave. `make reviewer-step FILE=<its numbers.json, kept with the trial>` is called before the first run, when it seals
+  them, and after the last, when it gives the word; lines once sealed are not sealed again. OUT: no gain in the known faults caught that `make how-sure`'s sum calls BETTER; or no more minutes of
+  mending saved a week than builders wait for it; or the share of sound plans sent back risen past its line. Faults of another
+  kind count, in the minutes alone, where 2 or more were looked up and seen to do harm. CANNOT TELL, and the page left as it is: not OUT, but
+  under `min_runs` runs on sound plans. Else TAKEN. Points of the week are told apart and outweigh nothing; the GM is told the price of a step TAKEN at a point a week or more.
+  That it changes what the reviewer does is no reason to ask them. A step they asked for in words stands on those, and a page's wording is no step.
+  This rule acts on a trial's runs, on no reading above.
+
+  `"lines"`, before: `{"step": "", "known": ["<case>", ..], "sound": ["<case>", ..], "gain": 0.2, "sent_back_at_most": 0.25, "faults": {"what": "", "count": 14, "days": 7,
+  "min_each": 30, "from": "<the file that holds the three numbers>"}}`: `gain` is the smallest share more of the known faults that would matter, `faults` those of the kind in real work.
+  `"runs"`, after: `{"known": {"<case>": {"with": [1, 0], "without": [0, 0]}}, "sound": {<the same, 1 a plan sent back>}, "wait_min": <more that a builder waits a review>,
+  "reviews_week": 0, "points_week": 0, "harmful": <as "faults", or left out>}`, `with` the page that has the step.
 
 **No escape**: nothing is refused; the command reports.
 

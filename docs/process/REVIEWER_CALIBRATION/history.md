@@ -195,10 +195,25 @@
 - **Rejected**: calling it a gain in known faults: 3 runs of 40 to 2 is chance.
 - **Measurements**: `measurements/2026-12-31/s3462-search-step/results.md`.
 - **Reopens**: the GM's word on the step; if it is taken up, the MANIFEST that bars a plan with no code from reading the repository is mended with it.
-- **Corrected 2027-01-01**: the step is NOT taken up, and is not the GM's to weigh. The GM, 2027-01-01 about 1:40 AM ET: "W.r.t. the
+- **Taken**: corrected 2027-01-01: the step is NOT taken up, and is not the GM's to weigh. The GM, 2027-01-01 about 1:40 AM ET: "W.r.t. the
   plan reviews step, do not we have existing threshold numbers which should be able to settle this? Do we need to update the
   instructions for this kind of thing to refer to those numbers as the determinant?" They settle it: question 5 of
   `docs/process/question-lists/reviews.md` says a review changed because a mistake got past it "must find it", and it caught 2 of 20
   with the step and 2 of 20 without; and a builders' step is refused under `FEW` (2) counted faults
   (`BUILDER_STEP_WEIGHED.worth_weighed`), where one of the five finds has been seen to do harm. S3528 writes this into the instructions.
-- **Reopens**, in place of the line above: two or more finds of that kind seen to do harm in 30 days (a GUESS).
+- **Reopens**: in place of the line above, two or more finds of that kind seen to do harm in 30 days (a GUESS).
+
+## A reviewer's step is taken or refused by numbers sealed before its runs (2027-01-01, S3528, `step_judged_by_numbers`)
+
+- **Weighed**: a further attempt after S2587, not enough because a case was left: it settled by numbers whether a whole review stays
+  (`PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds`), not whether a step of one does, and S3462's step was put to the GM. **The cause**: each threshold was written for the one thing it was
+  measured on, and what stands beside it went to the GM.
+- **Taken**: the rule, `make reviewer-step`, which seals the lines and gives the word, and the places that name it: questions 5, 8 and 10 of the list for reviews, question 1 of the
+  list for measurements, and test 2 of `escalation-check`, which cuts such a question.
+- **Rejected**: `PLAN_REVIEWED_BEFORE_TICK` and `BUILDER_STEP_WEIGHED` as its place: the one ends a whole review by its finds in real work, the other weighs what every builder runs; neither
+  judges a reviewer by a trial, for which this decision is the one place (`one_ident`).
+- **Rejected**: the rule in words alone: each trial would reckon its own word, and nothing would show that the lines came before the runs.
+- **Rejected**: CANNOT TELL for a gain seen and not shown: a step has to show what it is for, since it is paid at every
+  review. OUT can so turn away a step that is worth having, which the command says; a new trial on more cases is open to it.
+- **Rejected**: new faults found counted as a gain in themselves: S3462's count of them only showed that the step was obeyed.
+- **Reopens**: a step put OUT whose faults then did harm twice in 30 days (a GUESS).

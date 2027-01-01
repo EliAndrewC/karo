@@ -55,6 +55,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("sampler") => sampler::cli(rest, root),
         // a live census of the compiler processes, ended at its window
         Some("how-sure") => how_sure::cli(rest, tool_yield::now()),
+        Some("reviewer-step") => reviewer_step::cli(rest, root, tool_yield::now()),
         Some("tasks-landed") => tasks_landed::cli(rest, tool_yield::now()),
         Some("trials") => {
             setting_trials::cli(rest, &setting_trials::Place::of(root), tool_yield::now())
@@ -207,7 +208,7 @@ fn later(name: &str, args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | usage-report | ttt | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | bash-calls | words-said | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
+const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | usage-report | ttt | compare | how-sure | reviewer-step | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | bash-calls | words-said | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
@@ -297,6 +298,7 @@ mod tests {
         assert_eq!(ask(&["tier-counts", "--nope"]), 2);
         assert_eq!(ask(&["compare"]), 2);
         assert_eq!(ask(&["how-sure"]), 2);
+        assert_eq!(ask(&["reviewer-step"]), 2);
         assert_eq!(ask(&["tasks-landed", "--nope"]), 2);
         assert_eq!(ask(&["census"]), 2);
         assert_eq!(ask(&["reads"]), 2);

@@ -103,6 +103,10 @@ off, and lets the faults in the rest go by. So it needs a day on which the revie
 
 ## 5. Would it catch the mistakes we know of, and say the same thing twice?
 
+<!-- PROCESS: REVIEWER_CALIBRATION.step_judged_by_numbers -->
+**A step put into a reviewer's prompt, or taken out**, is settled by numbers and by nothing else here, nor by the GM: write them down before the runs and
+call `make reviewer-step FILE=` before and after (`REVIEWER_CALIBRATION.step_judged_by_numbers`). Its word, TAKEN, OUT or CANNOT TELL, is the answer.
+
 - **SETTLED BY**: three past mistakes of the kind it is for, at least one of which no part of it was written from. For each, the sentence
   in its instructions that asks for it. This is done on paper.
 - **DEEPER WHEN**: one of the three has no such sentence, or the reviewer moves to a cheaper model or is given less to read. A missing
@@ -149,6 +153,8 @@ off, and lets the faults in the rest go by. So it needs a day on which the revie
 - **SETTLED BY**: the minutes and tokens of a usual run (`make review-cost AGENT=<agent id>`) and how many runs there were in a week; one
   sentence on what waits while it runs; and what a second round, or the next review of the same work, reads that was read before. For
   text every run is given, whether the part that never changes comes first.
+  For a step of its prompt: the minutes more that a builder waits and the points of the week, as `make reviewer-step` takes them; the minutes settle it with the
+  faults saved, and the points are told to the GM only where it is TAKEN and they come to one a week or more.
 - **DEEPER WHEN**: work waits for it, and it usually runs for more than five minutes (GUESS) or a second round starts from nothing. Then
   time one run in two parts, the reading and the judging, and say whether the same agent could go on, or be given the change alone.
 - **What happened**: four rounds took about 45 minutes. Each used two new agents, and each agent read everything again.
@@ -173,6 +179,7 @@ off, and lets the faults in the rest go by. So it needs a day on which the revie
 
 - **SETTLED BY**: its entry in the audit register: the figure as it is today, the figure that would mean "take it out" or "put it back", and
   the date someone looks. For a standing review, what was found the last time.
+  For a step of its prompt: the lines sealed before the runs, and the word of `make reviewer-step`.
   Then each value in the code of the work that someone may want changed later (a model's name, a count, a time, a switch), with the one
   command that changes it and compiles nothing, or that there is none. One with no such command is made a setting, or you say why nobody
   will want it changed (question 12 of `checks.md`).

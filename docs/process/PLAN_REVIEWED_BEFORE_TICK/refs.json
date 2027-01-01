@@ -452,6 +452,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/02.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -4618,6 +4619,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/why.md",

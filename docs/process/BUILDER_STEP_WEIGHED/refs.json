@@ -429,6 +429,7 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/why.md",
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
@@ -480,6 +481,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/order.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/order/tests.rs",
+    "rust/gate/crates/trials/src/measure/reviewer_step.rs",
     "rust/guard/shared/lane_facts/src/call_time.rs",
     "rust/guard/shared/lane_facts/src/call_time/tests.rs",
     "scripts/make/CLAUDE.md",
@@ -2652,6 +2654,10 @@
       "rule": "BUILDER_STEP_WEIGHED.worth_weighed"
     },
     {
+      "file": "docs/process/REVIEWER_CALIBRATION/why.md",
+      "rule": "BUILDER_STEP_WEIGHED.worth_weighed"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "rule": "BUILDER_STEP_WEIGHED.day_told"
     },
@@ -2946,6 +2952,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/run/order/tests.rs",
       "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/reviewer_step.rs",
+      "rule": "BUILDER_STEP_WEIGHED.worth_weighed"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/call_time.rs",
