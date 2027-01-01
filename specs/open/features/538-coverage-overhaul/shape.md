@@ -28,6 +28,9 @@ runs: 34.0 compiling (waits for further compiler places inside it), 0.6 waiting 
 spared: 14.2 minutes (two ordinary test runs, 11.0, whose tests the coverage run after them ran again; 1.6 for a coverage run over a `tests/` file, which it does not count; 1.6 for
 checks run again after the hand-in refused). The processor's median speed was 0.55 GHz, at a power cap of 17.5 W in 321 of 323 samples (S3486).
 
+Trial 2 (9:56 to 11:14 PM ET) ran wholly without an ice pack under the laptop: they ran out at about 8 PM and a new one went in at about 11:30 PM (session Host, 2027-01-01). With one the
+laptop holds 25 W under load, without one it falls to 17 W. **The next trial starts only at a power cap of 25 W or more** (`cpu_limit_w` of the sampler).
+
 **What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
 the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
 
