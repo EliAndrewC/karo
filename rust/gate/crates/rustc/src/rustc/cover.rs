@@ -368,6 +368,9 @@ fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String)
     (done, step)
 }
 
+// The step of reading a crate's report and keeping its result, after its `cover-run` line.
+const READ: &str = "cover-read";
+
 // A crate whose test binary is built: where, its coverage directory and environment.
 struct Job {
     manifest: PathBuf,
@@ -450,6 +453,8 @@ pub(super) fn covered_each(
             s.spawn(|| {
                 while let Some(job) = next(&queue) {
                     let (manifest, lcov, ran, own_said, step) = run_job(world, job);
+                    let read = karo_event_log::guards::event_log_hooks::began();
+                    let held = super::phase::opened(world, READ, &[&manifest], read);
                     let missed = missed(world, &manifest, &lcov, (&ran, step));
                     // kept now, not when the last crate ends: a run killed before then loses no crate that had passed (S3526)
                     let covered = covers
@@ -459,6 +464,8 @@ pub(super) fn covered_each(
                     if let Some(covered) = covered.filter(|_| missed.0.is_empty()) {
                         covered.keep();
                     }
+                    drop(held);
+                    super::phase::wrote_long(world, READ, &[&manifest], read);
                     let one = (manifest, own_said, missed);
                     done.lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner)

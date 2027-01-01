@@ -503,7 +503,8 @@
       "approved": "taken out, the GM 2026-12-18: \"builders are instructed to write unit tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled\" (489 T69)",
       "logged": [
         "builder-checks:cover-build",
-        "builder-checks:cover-run"
+        "builder-checks:cover-run",
+        "builder-checks:cover-read"
       ],
       "state": "out"
     },

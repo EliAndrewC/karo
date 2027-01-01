@@ -12,6 +12,7 @@
 "test-standing" = ["running tests already compiled", "the choice of the tests"]
 "cover-build" = ["compiling for coverage", "a turn to compile"]
 "cover-run" = ["running the tests with coverage", "the compile to end"]
+"cover-read" = ["reading the coverage reports for the lines no test runs", "the tests to end"]
 "tool-build" = ["building our own tools", "the edits to be saved"]
 "shared-build" = ["starting or stopping the shared compile cache", "the start or the end of the compile"]
 "shared-began" = ["clearing libraries that an earlier build made outside the shared cache", "a turn to compile"]
@@ -106,6 +107,7 @@ sizing = "working out what must be compiled"
 tests = "starting the tests"
 crates = "finding the crates to compile or test"
 checks = "ending the checks"
+reports = "reading the coverage reports"
 
 # WHAT EACH `make` COMMAND IS ASKED FOR. One that is not here is told by its own line of help. Those with the words of `ttt` are named beside them.
 # A second word `look` marks one that only looks something up: two of them in one command are told as one, by `records` of `purposes`.

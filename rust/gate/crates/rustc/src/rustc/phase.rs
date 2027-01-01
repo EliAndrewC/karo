@@ -8,7 +8,7 @@
 // - `slot-wait`: a cargo call's wait for a build slot (`slot.rs`), booked as waiting, ahead of the step whose span holds it.
 // - `link-heal`: a test build whose link was healed (`stale.rs`), its drop and its second build. It lies inside its `build` line's span
 //   and is booked to no category, so its seconds stay the build's and its lines are there to count.
-// - `slot-tell`: a build's telling (`kept/alone.rs`), a wide one's `wide` field its reasons. Booked to no category.
+// - `slot-tell`: a build's telling (`kept/alone.rs`), a wide one's `wide` field its reasons.
 // - `test-standing`: a red run of a crate's tests on a program that may be old (`standing.rs`), the crate then built and tested. Booked
 //   to no category, and charged to no change.
 // - `slot-small`: a build that took the small lane (`slot.rs`), its span its wait for the lane, its code 2 where the lane was held and
@@ -18,7 +18,8 @@
 //   `kept-read` (`kept.rs`: every source hashed for the kept keys, which a run that picked its tests did at its pick) and `unwired`
 //   (`unwired.rs`: the crates searched for a file that no `mod` line names) and, under `--own` alone, `own-pick` (`changed.rs`): what a run
 //   does before its first build is told; and at a run's two ends `shared-began` (`given_back.rs`), `times-back` and `times-kept`
-//   (`kept/same_code.rs`) and `cache-stop` (`shared.rs`). Each is written only from [`UNSAID`] on, with its processor seconds, `cpu`. Booked to no category, so their seconds stay their run's.
+//   (`kept/same_code.rs`) and `cache-stop` (`shared.rs`). Each is written only from [`UNSAID`] on, with its processor seconds, `cpu`. `cover-read` (`cover.rs`) is a crate's coverage report read, without `cpu`.
+//   Under a check or a test run the readers book them as the checks' own steps, `lock-wait` to no category.
 //   They may overlap the lines of the checks that compile nothing, which run beside the pick. WHY: with no line of theirs, a builder's checks
 //   showed nothing between `comment-form` and `slot-tell`, a median 10 s and up to 11 minutes.
 //
@@ -247,6 +248,20 @@ pub(super) fn wrote<P: AsRef<Path>>(
         (None, None, None, &Slow::default()),
         &Compiled::default(),
     );
+}
+
+// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+// `wrote`, for a green reading that took as long as the world says a line from ([`UNSAID`]). It says no processor seconds: what runs beside it on
+// other threads is counted with it ([`used`]), so it is no [`stretch`].
+pub(super) fn wrote_long<P: AsRef<Path>>(
+    world: &World,
+    step: &str,
+    manifests: &[P],
+    began: SystemTime,
+) {
+    if began.elapsed().unwrap_or_default() >= world.unsaid {
+        wrote(world, step, manifests, began, 0);
+    }
 }
 
 // The processor seconds this process and the children it has waited for have used so far; none where the system does not say.

@@ -377,7 +377,7 @@ fn each_phase_is_booked_to_its_category() {
     assert_eq!((r.loose, r.detached.len()), ((0, 0.0), 2));
     let text = render(&r, &[]);
     let header = text.contains(
-        "| tests | compile | waiting on a build slot | hook suites | map generation | gate |",
+        "| tests | compile | waiting on a build slot | the checks' own steps | hook suites | map generation | gate |",
     );
     assert!(header, "{text}");
 }
@@ -404,6 +404,31 @@ fn a_task_less_page_session_is_booked_under_the_task_then_active() {
         .map(|(k, t)| (k.as_str(), t.get(&"docs".to_owned())))
         .collect();
     assert_eq!(got, [("T7", 1200.0)]);
+}
+
+// Catches the small steps around a check's compiles and tests left with no kind, which were 7 of the 14.6 minutes of a coverage trial that no
+// record named (F538.T23); and the same steps of another command taken from it.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn a_check_s_own_steps_are_a_kind_and_those_of_another_command_are_not() {
+    let of = |src: &str, step: &str, make: &str| {
+        category(&ev(&json!({"src": src, "step": step, "make": make})))
+    };
+    for (src, step) in [
+        ("rust", "times-back"),
+        ("rust", "cover-read"),
+        ("gate", "run-start"),
+        ("check", "check:md-size"),
+    ] {
+        for make in ["rust-test", "rust-recheck", "builder-checks"] {
+            assert_eq!(of(src, step, make), Some(OWN_STEPS), "{step} {make}");
+        }
+        assert_eq!(of(src, step, "decide"), None, "{step}");
+    }
+    // one that holds others, a wait, and a step of no check
+    assert_eq!(of("rust", "shared-build", "rust-test"), None);
+    assert_eq!(of("rust", "lock-wait", "rust-test"), None);
+    assert_eq!(of("hand-in", "times-back", "rust-test"), None);
 }
 
 // Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.

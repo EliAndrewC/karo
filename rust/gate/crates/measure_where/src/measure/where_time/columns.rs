@@ -39,6 +39,7 @@ use super::super::events::{
     cmp_f, fixed, get, is, names, or_s, t_of, ts, Event, Lines, Raised, Tally, Word,
 };
 use super::super::feature_report::tables::OLD_FEATURE_STEP;
+use super::super::shared::cats::FIRST_TIER;
 use super::task_at;
 use kept_rows::Said;
 
@@ -49,6 +50,7 @@ pub const RUN_COLUMNS: &[&str] = &[
     // a wait on a build slot is split out of its run as compile is, so it needs a column here for its seconds to count in the
     // minutes
     SLOT_WAIT,
+    OWN_STEPS,
     "hook suites",
     "map generation",
     "gate",
@@ -372,6 +374,10 @@ impl Run {
 // shows what the slot costs beside the compile it spreads out.
 pub const SLOT_WAIT: &str = "waiting on a build slot";
 
+// What a check does around its compiles and tests: it starts, reads what is kept of the tree, writes it back and ends. Small at rest, and
+// minutes on a slow machine, so it is told apart from the tests it stands beside.
+pub const OWN_STEPS: &str = "the checks' own steps";
+
 // The scratch holds whose lines carry no `scratch` mark, and so read like real waits: (the tree's name, the first and last start,
 // UTC). The one known is a measurement's own scripted hold, whose four waits are the only `slot-wait` lines of that tree and span.
 const KNOWN_SCRATCH: [(&str, &str, &str); 1] = [(
@@ -406,7 +412,7 @@ const SCRATCH: &str = "a measurement's scratch slot hold";
 // The categories a phase is booked to, in order of precedence: a second that two phases hold goes to the earlier one. A wait on a
 // build slot is before all, because the step it was part of (a lint, a test build) spans it and is to hold only what ran. Compile
 // is next, since a hook suite or a map run that compiles is compiling; then the hook suites and map generation, before the tests
-// that hold them; and a landing's gate after all of those.
+// that hold them; and a landing's gate after all of those. A check's own steps are last: a compile or a test beside one is what it waited for.
 pub const PHASE_COLUMNS: &[&str] = &[
     SLOT_WAIT,
     "compile",
@@ -416,6 +422,7 @@ pub const PHASE_COLUMNS: &[&str] = &[
     "gate",
     "docs",
     "review",
+    OWN_STEPS,
 ];
 
 // PROCESS: GATE_TIME_ATTRIBUTED.time_by_piece
@@ -437,8 +444,49 @@ pub fn category(p: &Event) -> Option<&'static str> {
         ("land", "gate" | "cohort") => "gate",
         ("record", _) | ("page-session", "write") => "docs",
         ("page-session", _) => "review",
+        _ if own_step(&src, &step) && is_check(&or_s(p, "make")) => OWN_STEPS,
         _ => return None,
     })
+}
+
+// Whether `make` runs checks or tests, whose steps are told apart. A step of any other target (`make decide`'s start) stays that target's.
+#[must_use]
+pub fn is_check(make: &str) -> bool {
+    FIRST_TIER.contains(&make) || bucket_of(make) == "tests"
+}
+
+// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+// Whether a check's step is one of [`OWN_STEPS`]. Not among them: a step that holds others (`shared-build`), and a wait for another run's hold
+// of the folder (`lock-wait`).
+fn own_step(src: &str, step: &str) -> bool {
+    match src {
+        "check" => true,
+        "gate" => [
+            "run-start",
+            "make-start",
+            "tool-start",
+            "run-keep",
+            "green-tree",
+            "meets-staging",
+        ]
+        .contains(&step),
+        "rust" => [
+            "base",
+            "unwired",
+            "reach-pick",
+            "own-pick",
+            "slot-tell",
+            "kept-read",
+            "times-back",
+            "times-kept",
+            "shared-began",
+            "shared-back",
+            "cache-stop",
+            "cover-read",
+        ]
+        .contains(&step),
+        _ => false,
+    }
 }
 
 // (category, its spans) - one call's phases of one category, the form [`Split`] holds and is built from.

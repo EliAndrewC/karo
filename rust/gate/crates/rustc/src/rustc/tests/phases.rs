@@ -258,6 +258,28 @@ fn a_coverage_run_writes_its_family_s_build_and_each_crate_s_run() {
     );
 }
 
+// Catches the reading of a crate's coverage report left on no line, where a trial had a minute and a half with no name (F538.T23). That a short
+// one writes none, the steps of the test above show.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn the_reading_of_a_coverage_report_has_its_line_where_it_is_long() {
+    let (root, _, _) = kept_crates();
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
+    std::fs::write(world.target.join("lcov"), "").unwrap();
+    let timed = world.map(|w| World {
+        unsaid: Duration::ZERO,
+        ..w
+    });
+    let (done, lines) = during(&root, 0, || {
+        answer(&timed, "cover", &["rust/a".to_owned()], false)
+    });
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let of = |name: &str| lines.iter().find(|l| l["step"] == name).unwrap();
+    let (ran, read) = (of("cover-run"), of("cover-read"));
+    assert_eq!(read["crates"], ran["crates"]);
+    assert!(read["t0"].as_str() >= ran["t1"].as_str(), "{lines:?}");
+}
+
 #[test]
 fn a_failed_build_writes_its_build_and_no_run() {
     let (root, _, _) = kept_crates();

@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 
 use super::super::where_time::columns::ran::{self, Counts};
 use super::super::where_time::columns::spent::Tok;
-use super::super::where_time::columns::SLOT_WAIT;
+use super::super::where_time::columns::{OWN_STEPS, SLOT_WAIT};
 use super::book::{self, Cell, Key, Ledger, Pick};
 use super::sized::{Lines, Size};
 use super::turns::{Turns, Unbooked};
@@ -338,7 +338,7 @@ pub fn group(cat: &str) -> Option<&'static str> {
             || cat == "shell reads and file edits"
         {
             "code read/write"
-        } else if cat == "tests" || cat == "hook suites" {
+        } else if cat == "tests" || cat == "hook suites" || cat == OWN_STEPS {
             "tests"
         } else if cat == "compile" || cat == SLOT_WAIT {
             "compile"
@@ -357,7 +357,7 @@ pub fn group(cat: &str) -> Option<&'static str> {
 // How the groups are made up, printed above their tables.
 pub const GROUPING: &str = "Grouped from the report's own categories: builder thinking = every `builders:` row but its reading and \
      writing code; code read/write = `reading code` and `writing code` (builders' and the session's) and `shell reads and file \
-     edits`; tests = `tests` and `hook suites`; compile = `compile` and `waiting on a build slot`; review = the review agents' and \
+     edits`; tests = `tests`, `hook suites` and `the checks' own steps`; compile = `compile` and `waiting on a build slot`; review = the review agents' and \
      their commands' rows (plan review, claims round, record and pop-up checks, the GM's filter, other review agents, map and \
      building reviews, arbiter); session = every other `main session:` row; other = the rest (git, wait loops, programs, research \
      and page sessions, docs, waits). The GM's rows and a carry are left out: each % is of the task's working minutes.";

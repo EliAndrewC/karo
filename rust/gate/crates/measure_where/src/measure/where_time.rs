@@ -47,6 +47,7 @@ static BUCKET: karo_project::Kept<Vec<(&str, &str)>> = karo_project::Kept::new(|
         ("tests", "tests"),
         ("compile", "compile"),
         (columns::SLOT_WAIT, columns::SLOT_WAIT),
+        (columns::OWN_STEPS, columns::OWN_STEPS),
         // a phase's category (`columns::PHASE_COLUMNS`), split out of a call's gap as compile is
         ("hook suites", "hook suites"),
         ("map generation", "map generation"),
@@ -94,6 +95,7 @@ const COLUMNS: &[&str] = &[
     "tests",
     "compile",
     columns::SLOT_WAIT,
+    columns::OWN_STEPS,
     "hook suites",
     "map generation",
     "gate",

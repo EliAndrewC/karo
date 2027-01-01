@@ -1,5 +1,5 @@
 // The steps a builder's runs held, from the event logs' `Phase` lines: a check's wait on a build slot, its compile and its tests, by the
-// category `make task-time` books each to (`columns::category`); and the steps it books to none, a check's own, which
+// category `make task-time` books each to (`columns::category`); and the steps of no such work, a check's own, which
 // [`super::parts::held`] tells by name. And when each tool call began, from the hooks' `PreToolUse` lines: a transcript dates a call by the
 // message that sent it, so one sent behind a `make` in one message would be booked the whole wait for it.
 
@@ -11,7 +11,7 @@ use karo_os::iso;
 use serde_json::Value;
 
 use super::super::events::{or_s, ts, Event, Word};
-use super::super::where_time::columns::{category, scratch_wait};
+use super::super::where_time::columns::{category, scratch_wait, OWN_STEPS};
 use super::read::{written, Agent};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -20,7 +20,7 @@ pub struct Phase {
     // The tree it ran in.
     pub tree: PathBuf,
     pub span: (f64, f64),
-    // None for a check's step that `make task-time` books to its run.
+    // None for a check's step told by its name.
     pub cat: Option<&'static str>,
     // Its name and the make target it ran under; no name for a step told by none ([`named`]).
     pub step: Word,
@@ -51,7 +51,9 @@ fn phase(line: &str) -> Option<Phase> {
     if scratch_wait(&row) {
         return None;
     }
-    let (cat, step) = (category(&row), or_s(&row, "step"));
+    // a check's own step keeps its name here, which says more than their kind
+    let cat = category(&row).filter(|c| *c != OWN_STEPS);
+    let step = or_s(&row, "step");
     if cat.is_none() && !named(&or_s(&row, "src"), &step) {
         return None;
     }
@@ -159,6 +161,7 @@ mod tests {
             line(31, "shared-build", ""),
             line(31, "end", ",\"make\":\"builder-done\"").replace("\"rust\"", "\"hand-in\""),
             line(32, "format", ",\"make\":\"builder-checks\",\"run\":7"),
+            line(32, "times-back", ",\"make\":\"rust-test\""),
             line(33, "settle", "").replace("\"rust\"", "\"hand-in\""),
             "cut \"Phase\"".to_owned(),
         ];
@@ -177,9 +180,11 @@ mod tests {
             (Some("tests"), "test", "rust-test"),
             (None, "end", "builder-done"),
             (None, "format", "builder-checks"),
+            // told by its own name, not its kind
+            (None, "times-back", "rust-test"),
         ];
         assert_eq!(cats, want);
-        let one = load(&dir, since).phases.pop().unwrap();
+        let one = load(&dir, since).phases.swap_remove(4);
         assert_eq!(one.run, Some(7));
         assert_eq!((one.sid.as_str(), one.tree), ("s1", "/t/b2".into()));
         assert!((one.span.1 - one.span.0 - 30.0).abs() < f64::EPSILON);

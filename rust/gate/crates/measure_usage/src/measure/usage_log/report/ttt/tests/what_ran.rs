@@ -468,6 +468,19 @@ fn a_hand_in_by_a_script_is_told_as_one() {
     );
 }
 
+// Catches the stretches of a coverage run told as unaccounted for (F538.T23).
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_coverage_run_s_gaps_are_named() {
+    use super::super::names::gap;
+    assert_eq!(gap("cover-build", "cover-run"), Some("starting the tests"));
+    assert_eq!(
+        gap("cover-run", "times-kept"),
+        Some("reading the coverage reports")
+    );
+    assert_eq!(gap("cover-read", "green-tree"), Some("ending the checks"));
+}
+
 // THE GM, 2026-12-30 (S3124): "can you make the long lines easier to read", of some 40 lines that told a short gap by quoting the steps on its two
 // sides.
 // Catches a gap told by its neighbors, one that comes back with no name, a long one given the name of what takes a moment, and one over a

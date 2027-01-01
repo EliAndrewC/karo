@@ -195,3 +195,15 @@
 - **Rejected**: the times of a crate run through `cargo test`: libtest gives them only under `RUSTC_BOOTSTRAP`, which cargo would compile the crate anew for.
 - **Measurements**: `measurements/2026-12-31/s3366-slowest-cases/results.md`.
 - **Reopens**: a slow suite whose three named cases are a small part of its time.
+
+## The small steps around a check's compiles and tests are a kind of their own (2027-01-01, F538.T23, `parts_with_total`)
+
+- **Weighed**: a further attempt after S2893, S2940 and S3102, not enough because a case was left: each gave the steps lines or names, and `make
+  task-time` and `make where-time` still booked them to no kind, so 14.6 of a coverage trial's 58.8 minutes stood as unknown. **The cause**: the one
+  table of kinds (`category`) is a list, and a step added to the log is not put on it.
+- **Taken**: `the checks' own steps`, for the steps a check makes to start, read its tree and end, under a check's or a test's target alone. Reading a crate's
+  coverage report writes `cover-read`, since 1.5 minutes after the tests were on no line, where the code reads the reports. `rust-recheck` stands in the tests' row.
+- **Rejected**: a kind for each step: `make ttt` tells each by its name already, and a column of seconds each would hide the total that matters.
+- **Rejected**: a line for the other gaps: no one thing fills them, and every builder would pay for it (S2940).
+- **Measurements**: `specs/open/features/538-coverage-overhaul/measurements/2026-12-31/t23-unnamed-minutes/results.md`.
+- **Reopens**: over 8% of the checks' time of no kind by that folder's `unnamed.py`.

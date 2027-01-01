@@ -17,6 +17,7 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "static",
             "format",
             "rust-test",
+            "rust-recheck",
             "hooks-test",
             "counters-inert",
             "test-times",

@@ -75,6 +75,10 @@
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.time_by_piece"
     },
     {
@@ -96,6 +100,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
@@ -223,6 +231,10 @@
     "tests/hooks/test-parts.2.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/t23-unnamed-minutes/results.md"
+    },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S135"
@@ -376,6 +388,10 @@
       "name": "537 T10"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "538 T23"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
       "name": "docs/process/audits/compile-noop-threshold.md"
     },
@@ -501,6 +517,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/t23-unnamed-minutes/unnamed.py"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S1274"
     },
     {
@@ -514,6 +534,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "537 T10"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "538 T23"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
@@ -1255,6 +1279,10 @@
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
       "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
     },
     {
@@ -1280,6 +1308,10 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",

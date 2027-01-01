@@ -384,6 +384,7 @@ fn the_category_table_books_a_target_by_its_bucket() {
     for (target, want) in [
         ("static", "tests"),
         ("rust-test", "tests"),
+        ("rust-recheck", "tests"),
         ("hooks-test", "tests"),
         ("quick", "tests"),
         ("format", "tests"),

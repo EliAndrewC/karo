@@ -20,7 +20,7 @@ const BARE: &str = "bare";
 const WAITS: [&str; 2] = ["slot-wait", "lock-wait"];
 // Those beside them of which a second one is no work done again: they check nothing, but for `guard-cases`, the cases that a hook suite hands to
 // one program. Its line names the program and not the suite, so those of two suites read alike; the suite itself is counted.
-const KEEPING: [&str; 9] = [
+const KEEPING: [&str; 10] = [
     "slot-tell",
     "slot-small",
     "kept-read",
@@ -29,6 +29,7 @@ const KEEPING: [&str; 9] = [
     "shared-began",
     "shared-back",
     "cache-stop",
+    "cover-read",
     "guard-cases",
 ];
 
@@ -52,7 +53,7 @@ pub fn stage(s: &Step) -> &'static str {
         "push" | "after-push" => "push",
         _ if s.row["make"] == "lint-fix" => "fixes",
         "lint" => "lint",
-        "cover-run" | "cover-build" => "coverage",
+        "cover-run" | "cover-build" | "cover-read" => "coverage",
         "test" | "test-standing" | "build" => "tests",
         "suite" | "guard-cases" | "suite-pick" | "suite-checks" | "hooks-test" => "suites",
         _ if phase("rust lint") => "lint",

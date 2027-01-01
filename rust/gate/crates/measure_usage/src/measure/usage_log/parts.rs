@@ -19,14 +19,13 @@
 
 use std::collections::BTreeMap;
 
-use karo_event_log::guards::event_log_hooks::bucket_of;
 use serde_json::{json, Map, Value};
 
 use super::super::events::Word;
-use super::super::shared::cats::{is_wait, phase_cat, review_cat, run_cat, tool_cat, FIRST_TIER};
+use super::super::shared::cats::{is_wait, phase_cat, review_cat, run_cat, tool_cat};
 use super::super::shared::program::kept;
 use super::super::where_time::columns::spent::NO_MODEL;
-use super::super::where_time::columns::{minus, overlap, union, Run, Split};
+use super::super::where_time::columns::{is_check, minus, overlap, union, Run, Split};
 use super::activity;
 use super::phases::Phase;
 use super::read::{Agent, Call, Head, Tok};
@@ -269,11 +268,6 @@ fn builder(agent: &Agent, tree: &std::path::Path, phases: &[Phase]) -> (Vec<Laye
     }
     let compiles = split.iter().filter(|(cat, _)| *cat == "compile").count();
     (out, compiles)
-}
-
-// Whether `make` runs checks or tests, whose steps are told apart.
-fn is_check(make: &str) -> bool {
-    FIRST_TIER.contains(&make) || bucket_of(make) == TESTS
 }
 
 // What the checks of `agent` spent beside compiling, testing and waiting, by their steps `mine`: the named steps, then each run from its first
