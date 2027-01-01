@@ -260,7 +260,7 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
         }
         let of = |exe: &str, tmp: &Path, words: &[String], bound: &alive::Bound| {
             let mut env = env.clone();
-            tests_tmp(&mut env, tmp);
+            tests_tmp(&world.root, &mut env, tmp);
             run_seen(Some(dir), exe, words, &env, Some(bound))
         };
         let mut green = Vec::new();

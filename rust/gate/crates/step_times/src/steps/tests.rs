@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::day::{begins, name, Row};
 use super::read::stamp;
-use super::settings::{estimates, fits, Settings, FILE};
+use super::settings::{estimates, fits, Estimate, Settings, FILE};
 use super::{cli, day, Place};
 
 mod flags_tests;
@@ -29,7 +29,7 @@ fn limits() -> Value {
         "tail": {"times": 10, "runs": 3, "days": 3}, "in-common": {"slow": 0.8, "all": 0.5},
         "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
         "events": {"leave-out": ["note *", "call make:errand"], "each": {"step": "bake", "field": "loaves", "as": "loaf", "unless": "part"}, "apart": {"steps": ["stall *:taste"], "field": "what"},
-            "whole": "all", "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": "loaves"}, "in-common": ["clone", "code"]},
+            "whole": "all", "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": ["loaves", 1], "* of one or two loaves": ["loaves", 2]}, "in-common": ["clone", "code"]},
         "hooks": {"whole": ["Stop"], "guards": ["Stop"]}, "stages": {"taste": "tasting"}, "in-another": ["make:*", "loaf:*"]
     })
 }
@@ -163,6 +163,12 @@ fn the_tracked_settings_read_whole() {
             && set.slower.ended < set.slower.raised
             && set.below.ended > 1.0
     );
+    // F537.T26: nine estimates for one or two crates were counted by nothing
+    let tree = root.ancestors().nth(4).unwrap();
+    let (all, _) = estimates(tree, &set);
+    let uncounted = |e: &&Estimate| e.per.ends_with(" crates") && e.per.contains(" two ");
+    let uncounted = all.values().filter(uncounted);
+    assert!(uncounted.into_iter().all(|e| e.amount.is_some()));
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
@@ -230,9 +236,9 @@ fn a_moment_that_rounds_to_the_next_second_is_that_second() {
 #[test]
 fn the_larger_of_two_lines_amounts_is_kept_and_a_new_one_added() {
     let word = |w: &str| std::rc::Rc::<str>::from(w);
-    let mut of = vec![(word("a"), 2)];
-    super::read::most(&mut of, &[(word("a"), 1), (word("b"), 3)]);
-    assert_eq!(of, [(word("a"), 2), (word("b"), 3)]);
+    let mut of = vec![(word("a"), 2.0)];
+    super::read::most(&mut of, &[(word("a"), 1.0), (word("b"), 3.0)]);
+    assert_eq!(of, [(word("a"), 2.0), (word("b"), 3.0)]);
 }
 
 // Catches a flag of a step with no days given figures it does not have, and a row with no day that stops the judging.
@@ -264,6 +270,7 @@ fn a_flag_with_no_days_has_no_figures_and_days_that_do_not_read_raise_none() {
     let estimate = super::settings::Estimate {
         size: 2,
         per: String::new(),
+        amount: None,
     };
     let row: Row = serde_json::from_value(json!({"day": "never", "step": "a:b", "runs": 1, "judged": 1, "total": 1.0, "median": 1.0, "p90": 1.0, "longest": 1.0, "waited": 0.0})).unwrap();
     let told = super::flags::told(&[row], Some(&estimate), &[], &set());

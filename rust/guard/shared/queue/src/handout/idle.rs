@@ -17,11 +17,13 @@
 
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::Arc;
 
 use serde_json::Value;
 
 use karo_text::builder_pool::Tree;
 
+use crate::builder_queue::lasting::{self, Lasting};
 use crate::builder_queue::memo;
 
 pub mod answered;
@@ -224,12 +226,23 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
 
 // [`held_idle`] of the held trees `trees`, over the logs' lines read here.
 fn read_idle<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
-    let (lane, pool) = logs(common);
-    held_idle(common, proc, (&lane, &pool), trees)
+    let read = logs(common);
+    held_idle(common, proc, (&read.0, &read.1), trees)
 }
 
-// The lines of the lane's and the pool's logs under `common` that a hold is asked of.
-fn logs(common: &Path) -> (Vec<Value>, Vec<Value>) {
+// The lines of the lane's and the pool's logs under `common` that a hold is asked of, kept in the lane's runner while neither file moves.
+fn logs(common: &Path) -> Arc<(Vec<Value>, Vec<Value>)> {
+    static LINES: Lasting<Arc<(Vec<Value>, Vec<Value>)>> = Lasting::new();
+    let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
+    let print = || Some(lasting::stats(&[&lane, &pool]));
+    LINES.get((common, lasting::held()), print, || {
+        Arc::new(logs_read(common))
+    })
+}
+
+// [`logs`] read now.
+fn logs_read(common: &Path) -> (Vec<Value>, Vec<Value>) {
     let lane = karo_lane::lane_log::kept::lines_kept(
         &karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG),
         common,

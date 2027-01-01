@@ -67,9 +67,10 @@ pub fn kept<T: Clone + 'static>(what: &'static str, at: &Path, read: impl FnOnce
 // writes by what it read, where a reading kept since the ranking began may be older than what it is held against.
 pub fn afresh<T>(read: impl FnOnce() -> T) -> T {
     let _tips = Reading::begin();
-    let depth = DEPTH.replace(0);
+    let (depth, kept) = (DEPTH.replace(0), KEPT.take());
     let v = read();
     DEPTH.set(depth);
+    KEPT.set(kept);
     v
 }
 

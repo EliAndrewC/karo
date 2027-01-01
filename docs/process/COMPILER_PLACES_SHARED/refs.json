@@ -86,6 +86,10 @@
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/run.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
     },
@@ -235,6 +239,10 @@
     },
     {
       "file": "scripts/gates/rust-compiles.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "scripts/gates/rustc-placed.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {
@@ -394,6 +402,7 @@
     "docs/process/process-decisions/part-7.md",
     "rust/gate/crates/lane_batch/src/run/fixup/head.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/capped/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
     "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
@@ -408,6 +417,7 @@
     "rust/gate/crates/rustc/src/rustc/lint/wide.rs",
     "rust/gate/crates/rustc/src/rustc/nice.rs",
     "rust/gate/crates/rustc/src/rustc/once.rs",
+    "rust/gate/crates/rustc/src/rustc/run.rs",
     "rust/gate/crates/rustc/src/rustc/slot.rs",
     "rust/gate/crates/rustc/src/rustc/slot/ahead.rs",
     "rust/gate/crates/rustc/src/rustc/slot/critical.rs",
@@ -440,6 +450,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/stay.rs",
     "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs",
     "rust/gate/crates/rustc/src/rustc/tests/ticket.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/tmpfs.rs",
     "rust/gate/crates/rustc/src/rustc/tests/way.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",
     "rust/guard/shared/lane/src/compiler_places.rs",
@@ -449,6 +460,7 @@
     "rust/guard/shared/queue/src/handout.rs",
     "scripts/gates/placed/cargo",
     "scripts/gates/rust-compiles.sh",
+    "scripts/gates/rustc-placed.sh",
     "scripts/gates/scratch-build.sh",
     "scripts/hooks/lib/build-slot-pool.sh",
     "scripts/hooks/lib/build-slot.sh",
@@ -465,6 +477,10 @@
     "tests/hooks/test-placed-cargo.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "scripts/gates/rustc-placed.sh"
+    },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md"
@@ -528,6 +544,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S3448"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S3489"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -844,6 +864,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "S3448"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S3489"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
@@ -3842,6 +3866,10 @@
       "name": "S3409"
     },
     {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-01/standalone-s3489-wrapper/wrapper.py",
+      "name": "scripts/gates/rustc-placed.sh"
+    },
+    {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/looks.jsonl",
       "name": "S1680"
     },
@@ -3928,6 +3956,10 @@
       "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
       "file": "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
       "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
@@ -3974,6 +4006,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/once.rs",
       "rule": "COMPILER_PLACES_SHARED.one_wait_a_run"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/run.rs",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
@@ -4200,6 +4236,10 @@
       "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/tmpfs.rs",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/way.rs",
       "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
     },
@@ -4241,6 +4281,10 @@
     },
     {
       "file": "scripts/gates/rust-compiles.sh",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "scripts/gates/rustc-placed.sh",
       "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {

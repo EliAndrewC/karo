@@ -179,3 +179,16 @@
 - **Rejected**: every name held back counted: a builder that ended unread is among them, and its place is open.
 - **Measurements**: `measurements/2026-12-31/f538-t20-start-beside/results.md`.
 - **Reopens**: a start refused for a live builder in its tree, or a builder past the count beside a stopped task's start.
+
+## What a pick reads beside the kept ranking is kept too, each part by the files and branches it is read from (2027-01-01, S3439, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S3377 and S3403, not enough because a case was left: each kept the ranking, and what a pick reads beside it
+  was made again at every pick. **The cause**: a memo lasts one ranking, and the next pick is another; the launches, the two logs, the holds and the
+  runner's own repairs were each read whole again.
+- **Taken**: each such answer kept in the lane's runner alone, as S850 keeps the open repairs: its print the sizes and times of its files and the tips of
+  its branches, 60 s at most. It is made with the asker's own memo set aside, which may be older than the print.
+- **Taken**: two times read in microseconds as seconds, which ended the kept ranking's look at trees left outside the designated work never.
+- **Rejected**: the specs' parsed files kept from one reading to the next: some 18 MB twice over in a process that lives days, for about 0.3 s.
+- **Rejected**: prints of the log lines that matter alone: the lane's log grows by some two lines a minute, so its size and times do.
+- **Measurements**: `measurements/2027-01-01/s3439-pick-kept/results.md`. The first pick after `staging` moves still makes most of it again: S3496, S3497.
+- **Reopens**: a task briefed that a command's own ranking, over the same records, would have held back.

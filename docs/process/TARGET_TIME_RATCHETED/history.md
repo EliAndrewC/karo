@@ -95,3 +95,15 @@
 - **Rejected**: an hour's count of refusals: it reads low at night (the GM). A refusal answered by any words taken as one that changed something:
   "Waiting on the cap." or the like answered 16 of the 23 of 2026-12-30.
 - **Reopens**: a figure of the session's past its limit a day after its task reached `develop`, twice running.
+
+## The whole-tree citation check finds task ids by their marks and asks two patterns of less text (2027-01-01, S3464, `quick_on_the_run`)
+
+- **Weighed**: a further attempt after S2077, not enough because a case was left: it moved five parts of `process_idents` to searches by a fixed
+  mark and left the task-id pattern of `refs::names`, 25% of the whole tree's instructions on 2027-01-01 (`callgrind-old/`). **The cause**: a
+  pattern asked of all the text read, where a fixed mark says which few places can match.
+- **Taken**: `refs::ids` starts from an `S` or `T` before a digit; `the_marks_find_the_ids_the_pattern_finds` holds it to the pattern `ID`. The
+  escape pattern of `format::prose` is asked only of a line holding `_OK`, and that of `no_clone_words` only of one holding "lone".
+- **Rejected**: the `regex` crate for `ID`: a new dependency of the crate, and the pattern would still be asked of every line with a mark.
+- **Rejected**: the ids kept between runs: the check reads the whole tree, and everything it depends on would need naming (S2077).
+- **Measurements**: `measurements/2027-01-01/s3464-whole-tree/results.md`.
+- **Reopens**: the later look's ratio to `md-size` above 135, its value before this work.

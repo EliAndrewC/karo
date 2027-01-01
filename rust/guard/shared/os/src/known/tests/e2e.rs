@@ -34,11 +34,12 @@ fn what_the_files_answer_is_what_git_answers() {
     let common = main.join(".git");
     let below = linked.join("a/b");
     std::fs::create_dir_all(&below).unwrap();
-    let asks: [(&Path, &str); 20] = [
+    let asks: [(&Path, &str); 21] = [
         (&below, "rev-parse HEAD"),
         (&below, "rev-parse --git-common-dir --show-toplevel"),
         (&common.join("refs"), "rev-parse HEAD"),
         (&main, "rev-parse HEAD"),
+        (&linked, "rev-parse HEAD main refs/remotes/origin/main"),
         (&main, "rev-parse --verify main"),
         (&main, "rev-parse -q --verify origin/main^{commit}"),
         (&main, "rev-parse -q --verify refs/worktree/kept"),
@@ -63,4 +64,54 @@ fn what_the_files_answer_is_what_git_answers() {
         let said = told(&git(dir, words));
         assert_eq!(said, Some(real(dir, words)), "{} {words}", dir.display());
     }
+}
+
+// Would catch: a question whose answer is kept and whose next answer git would give otherwise, as the index, a ref and the work tree move.
+// Asserts TESTS_DECIDE_ON_VALUES.cheaper_form_sought.
+#[test]
+fn what_is_kept_is_what_git_answers_as_the_repository_moves() {
+    let t = TempDir::new("known-moves");
+    let top = t.path().canonicalize().unwrap();
+    let done = |words: &str| {
+        let said = git(&top, words).output().unwrap();
+        assert!(said.status.success(), "{words}: {said:?}");
+    };
+    let commit = "-c user.name=t -c user.email=t@t commit -q --allow-empty -m m";
+    done("init -q -b main --template=");
+    done(commit);
+    let asks = [
+        "write-tree",
+        "ls-files -z --cached --",
+        "diff --cached --name-status --no-renames",
+        "diff --cached -z --name-only HEAD -- a",
+        "show main:b",
+        "show HEAD:a",
+        "log -1 --format=%H%x09%at%x09%s HEAD",
+        "cat-file -e HEAD",
+    ];
+    // the steps that find an answer kept: the second ask of each state
+    let same = || {
+        for words in asks {
+            for _ in 0..3 {
+                let said = crate::spawn::output(&mut git(&top, words)).unwrap();
+                assert_eq!(said, git(&top, words).output().unwrap(), "{words}");
+            }
+            let asked = super::question(&git(&top, words)).unwrap();
+            let wording = format!("-C {} {words}", top.display());
+            let kept = super::super::kept(&asked, &wording).is_some();
+            // while `a` lies on disk alone, git's refusal speaks of the disk
+            assert!(kept || words == "show HEAD:a", "{words}");
+        }
+    };
+    std::fs::write(top.join("a"), "one").unwrap();
+    done("add a");
+    same();
+    std::fs::write(top.join("a"), "two").unwrap();
+    same();
+    done("add a");
+    same();
+    done(commit);
+    same();
+    done("rm -q -f a");
+    same();
 }
