@@ -28,7 +28,7 @@ fn limits() -> Value {
         "slower": {"raised": 1.5, "ended": 1.2, "week": 7, "week-least": 2, "loses": 10},
         "tail": {"times": 10, "runs": 3, "days": 3}, "in-common": {"slow": 0.8, "all": 0.5},
         "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
-        "events": {"leave-out": ["note *"], "each": {"step": "bake", "field": "loaves", "as": "loaf", "unless": "part"},
+        "events": {"leave-out": ["note *"], "each": {"step": "bake", "field": "loaves", "as": "loaf", "unless": "part"}, "apart": {"steps": ["stall *:taste"], "field": "what"},
             "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": "loaves"}, "in-common": ["clone", "code"]},
         "hooks": {"whole": ["Stop"], "guards": ["Stop"]}, "stages": {"taste": "tasting"}, "in-another": ["make:*", "loaf:*"]
     })

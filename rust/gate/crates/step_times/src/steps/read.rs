@@ -184,6 +184,23 @@ pub(super) fn most(of: &mut Vec<(Rc<str>, usize)>, more: &[(Rc<str>, usize)]) {
     }
 }
 
+// A command as a step's name, `check x --all` as `check-x-all`; none where it has no word. It ends with the first option: what follows is that
+// option's value, a commit say, and each would be a step of its own.
+// PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind
+fn worded(command: &str) -> Option<String> {
+    let mut words = Vec::new();
+    for word in command.split_whitespace() {
+        words.extend(
+            word.split(|c: char| !c.is_alphanumeric() && c != '_')
+                .filter(|w| !w.is_empty()),
+        );
+        if word.starts_with("--") {
+            break;
+        }
+    }
+    (!words.is_empty()).then(|| words.join("-"))
+}
+
 impl Reader<'_> {
     fn events(&mut self, log: &Path, from: f64) -> std::io::Result<()> {
         let day = stamp(from);
@@ -223,11 +240,18 @@ impl Reader<'_> {
             return;
         };
         let (make, src, own) = (v.text("make"), v.text("src"), v.text("step"));
-        let step = format!("{}:{own}", if make.is_empty() { src } else { make });
+        let command = if make.is_empty() { src } else { make };
+        let step = format!("{command}:{own}");
         let of = format!("{src} {step}");
         if own.is_empty() || self.set.events.leave_out.iter().any(|f| fits(f, &of)) {
             return;
         }
+        let apart = &self.set.events.apart;
+        let step = if apart.steps.iter().any(|f| fits(f, &of)) {
+            worded(v.text(&apart.field)).map_or(step, |w| format!("{command}:{w}"))
+        } else {
+            step
+        };
         // a session that was guessed at, by whom the tree is held, did not wait
         let waited = v.has("sid") && !v.has("fallback");
         let run = self.run(&step, v, (from, to), waited);

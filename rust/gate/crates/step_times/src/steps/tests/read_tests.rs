@@ -151,6 +151,41 @@ fn a_made_up_project_s_steps_are_read_from_its_own_logs() {
     );
 }
 
+// Asserts PROCESS_REVIEWED_DAILY.expected_time_blind.
+// Would catch different checks told as one step, which no expected time fits, and a step made of each value an option is given.
+#[test]
+fn a_step_of_many_checks_is_told_by_the_check() {
+    let mut w = World::new("steps-apart");
+    for (src, what, secs) in [
+        ("stall", "salt the_rye --all", 1.0),
+        ("stall", "salt the_rye --since a1b2", 2.0),
+        ("stall", "salt the_rye --since c3d4", 2.0),
+        ("stall", "crumb", 90.0),
+        ("stall", "--", 3.0),
+        ("stall", "", 3.0),
+        ("shelf", "crumb", 4.0),
+    ] {
+        let of = json!({"src": src, "step": "taste", "make": "market", "what": what});
+        w.runs(DAY - 1, 1, secs, &of);
+    }
+    w.write();
+    w.says(&["TEXT=1"]);
+    let kept = w.kept();
+    let told: Vec<(&str, usize, f64)> = kept
+        .iter()
+        .map(|r| (r.step.as_str(), r.runs, r.total))
+        .collect();
+    assert_eq!(
+        told,
+        [
+            ("market:crumb", 1, 90.0),
+            ("market:salt-the_rye-all", 1, 1.0),
+            ("market:salt-the_rye-since", 2, 4.0),
+            ("market:taste", 3, 10.0),
+        ]
+    );
+}
+
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch a busy machine told as a slower step, and a day judged whose load cannot be taken out.
 #[test]

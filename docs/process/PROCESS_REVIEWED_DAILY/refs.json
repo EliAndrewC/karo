@@ -143,6 +143,10 @@
     },
     {
       "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     },
     {
@@ -287,30 +291,6 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "docs/process/audits/hourly-step-back.md"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "docs/process/placement-checklist.md"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "docs/process/quiet-times.md"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "rust/gate/crates/checks/builder-steps.json"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "specs/open/features/537-process-reviewer/request.md"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "S2308"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S3238"
     },
     {
@@ -335,27 +315,11 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "537 T04"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T05"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "537 T06"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "537 T07"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T08"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "537 T11"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -367,15 +331,79 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "537 T18"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "name": "537 T19"
+      "name": "537 T16"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T23"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": ".settings/process-review.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "docs/process/audits/hourly-step-back.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "docs/process/quiet-times.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "specs/open/features/537-process-reviewer/request.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T02"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T06"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T07"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T11"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+      "name": "537 T19"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -452,6 +480,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T15"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T16"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -2298,6 +2330,10 @@
       "name": "537 T15"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t16-static-checks/results.md",
+      "name": "537 T16"
+    },
+    {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t23-sentences-lost/results.md",
       "name": "537 T23"
     },
@@ -2693,6 +2729,10 @@
     },
     {
       "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     },
     {
@@ -2726,6 +2766,10 @@
     {
       "file": "rust/gate/crates/step_times/src/steps/tests/line_tests.rs",
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests/read_tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
     },
     {
       "file": "rust/gate/crates/step_times/src/steps/tests/read_tests.rs",

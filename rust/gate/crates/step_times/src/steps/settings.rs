@@ -102,6 +102,7 @@ pub struct Events {
     // The lines that are no step: `<source> <step>`, a `*` standing for any words.
     pub leave_out: Vec<String>,
     pub each: Each,
+    pub apart: Apart,
     // The commands that one run of is followed over many calls: their time is from the first line of a run to its last.
     pub followed: Vec<String>,
     // The step before a followed run's first line and the one after its last, which name no run.
@@ -120,6 +121,13 @@ pub struct Each {
     #[serde(rename = "as")]
     pub called: String,
     pub unless: String,
+}
+
+// The steps, by the forms of [`Events::leave_out`], whose lines are of different work each, told apart by what `field` says: `<command>:<field's words>`.
+#[derive(Debug, Deserialize)]
+pub struct Apart {
+    pub steps: Vec<String>,
+    pub field: String,
 }
 
 // The events whose every run keeps its whole time, and those whose every guard keeps its own; of any other the guards count their times.

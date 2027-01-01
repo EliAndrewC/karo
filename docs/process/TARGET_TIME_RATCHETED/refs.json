@@ -335,7 +335,7 @@
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
     "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
-    "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+    "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
@@ -1450,7 +1450,7 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
