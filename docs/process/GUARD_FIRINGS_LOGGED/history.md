@@ -201,3 +201,15 @@
 - **Rejected**: a higher budget, or a withdrawal with nothing changed as S2660's: the next look would have been read by hand again.
 - **Measurements**: `docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md`.
 - **Reopens**: over 0.1 a builder by that script.
+
+## A new hook names the decision it asks for, and a hold says the same words once (2027-01-01, S3623, `refusals_budgeted`)
+
+- **Weighed**: a further attempt after 168 and the question list of 2026-12-22, not enough because a question was missing: the list asked of each firing whether it was needed, and not
+  of a new hook which decision it asks for, nor for a test of it. **The cause**: what a stop is for was judged from the log, after it was in use.
+- **Taken**: question 5 of `docs/process/question-lists/hooks.md` asks for that decision and for the test in which it is not open. Question 6 asks for the test that the same words hold a
+  turn's end once until what they name changes. Answers RN-070 with `act_logged`, which shows whether it is so.
+- **Rejected**: at most one hold a turn, whatever it says, the note's own design rule: the second of two may ask for another decision, as in 3 of the 5 turns with two holds. What
+  cost turns was the same words again: 30 of 147 holds from 2026-12-26 on stood in three turns, by two faults that S2461 and S3125 mended.
+- **Rejected**: the standing hooks asked both at once: one over its budget is asked the whole list by `refusals_budgeted`.
+- **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md`.
+- **Reopens**: the same words holding one turn three times or more.

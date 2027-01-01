@@ -5,3 +5,4 @@
 - `2026-12-04/470-t105-prompt-cache-order/` - what a headless launch puts before its cached text, and what each flag moves.
 - `2026-12-28/s2676-cold-starts/` - `firstcalls.py <from UTC> <to UTC>`: how much of its opening each kind's first call read from the cache, and why
   the cold ones were cold.
+- `2027-01-01/s3623-first-calls/` - the first of the 30-day readings of what each kind of launch reads from the cache, by the script above.

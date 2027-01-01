@@ -101,7 +101,8 @@ alone can make.
 
 - **SETTLED BY**: how many times it stepped in last week and how often its way round was used (`make guard-log`), with five of the
   firings read: what did each change? Also how often it stopped the same thing more than once in one session. For a new hook, how often it
-  would have fired over last week's work.
+  would have fired over last week's work. For a new hook or a new stop, also the decision it asks for, in one sentence, and the name
+  of the test in which that decision is not open and it says nothing.
 - **DEEPER WHEN**: it steps in more than ten times a day (GUESS), its way round is used for more than one firing in ten (GUESS),
   or one of the five asked for no decision. Then read 20 of them, or all if fewer.
 - **What happened**: 37 turns were forced in one morning, and about 14 of them needed no decision. The idle-builder hook later
@@ -114,7 +115,8 @@ alone can make.
 
 - **SETTLED BY**: the name of a test for each state in which the answer is impossible: every builder busy, memory short, the lane
   held, or something else waiting for this very answer. The name of a test that the same thing, also when put in other words, is
-  not refused again once it is answered. The line of its message that says how to get past it when it is wrong.
+  not refused again once it is answered. For one that holds the end of a turn, also the test that the same words hold it once, whatever
+  the session did about them, until what they name changes. The line of its message that says how to get past it when it is wrong.
 - **DEEPER WHEN**: a state has no test. Then write that test before the hook goes into use. There is nothing further to look at.
 - **What happened**: with every builder busy, the idle-builder hook asked for a task to be handed out. Once told why not, it asked
   about the next task.

@@ -309,6 +309,7 @@
     ".claude/agents/step-sentence.md",
     ".settings/CLAUDE.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/s3435-look.sh",
@@ -3720,6 +3721,10 @@
     },
     {
       "file": ".settings/CLAUDE.md",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     },
     {

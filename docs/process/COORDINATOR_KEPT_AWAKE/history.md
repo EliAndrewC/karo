@@ -154,3 +154,17 @@
   shells too. A shell that has run past `quiet_job::KEEPS` holds nothing, as all work on an item.
 - **Rejected**: a bound on the wake alone: the Stop's reading would differ from the wake's again, as `owed_due.rs` shows they did.
 - **Reopens**: a wake, Stop or prompt line over an item that a background shell of the session's was closing.
+
+## No alarm for every kind of run, and no count of alarms answered by waiting (2027-01-01, S3623, `progress_judged`)
+
+- **Weighed**: a further attempt after 501 T34 and S1639, not enough because a case was left: RN-238's reviewer asked whether every kind of run with a usual time has an alarm, within minutes, and how often
+  one was answered by waiting. Neither was answered. **The cause**: both entries weighed the promotion that the GM had asked about.
+- **Taken**: the alarm as it stands. The GM asked that a run of a couple of minutes that goes on "for over an hour and a half" fires one. Of 1,473 promotion checks from 2026-12-25 to
+  12-31 none passed an hour. Answers RN-238 with `slow_run_answered`.
+- **Rejected**: the 30 minutes lowered to 15: 61 runs passed 15 minutes and 7 passed 30, so up to eight times the alarms, each an answer owed, for runs that ended within 40 minutes.
+- **Rejected**: an alarm for each other kind of run: `still_command_said` tells of any command that does nothing, `compiled_twice_said` and `lane_stall_said` of a builder's check
+  and a hand-in. The daily review names each step whose slowest runs stand out (`PROCESS_REVIEWED_DAILY.wide_gap_flagged`). Runs past 30 minutes and three times their usual
+  time fell to few after 2026-12-26, and `make builder-checks` had none after 2026-12-28.
+- **Rejected**: a count of alarms answered by waiting: `slow_run_answered` takes no such answer, but asks for a cause and says the flag again until one is given.
+- **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md`.
+- **Reopens**: a run of any kind past an hour and three times its usual time that the GM finds first; or `builder-checks` among those of `long-runs.py` on three days of a week (a GUESS).

@@ -447,6 +447,7 @@
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/01.md",
@@ -459,6 +460,7 @@
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/TOOL_CALLS_BATCHED/history.md",
     "docs/process/TOOL_CALLS_BATCHED/ident.json",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
@@ -606,6 +608,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "S3494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S3623"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -1720,6 +1726,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",

@@ -100,3 +100,4 @@ marked GUESS has not been measured.
   `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2676-cold-starts/`, and mend that one.
 - **What happened**: trials of the check agents were started several in one second, and each wrote the same opening of up to 12,600 tokens (S2676).
 - **It would have caught**: those trials, when their scripts were written.
+- **From**: S2676; RN-071. Answers RN-071.

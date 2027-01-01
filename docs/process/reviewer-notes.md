@@ -19,9 +19,12 @@ coverage-bundle` (`karo_gate_core::quoted`), a pointer that finds no words refus
 the note keeps the item's id line and a pointer line.
 
 <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->
-**A record.** Since S3370 (2026-12-31) every note's mark says where it ended: met, a task, a question for the GM, or dropped with the reason. The 45 marked
-as met then are read a second time by S3429. Nobody has to read
+**A record.** Since S3370 (2026-12-31) every note's mark says where it ended: met, a task, a question for the GM, or dropped with the reason. Nobody has to read
 them to find work. `make note-mark NOTE=<id>` gives a new one its end.
+
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->
+**The second reading.** The 45 marked as met then were read again by `note-mark-check` (S3429, 2027-01-01): 15 met, 30 met in part. What was left of the 30 is
+answered or declined by S3621, S3622, S3623 and S3625, by subject, in the `history.md` of the decision each mark rests on.
 
 **Parts.** This file is split by its own headings into 21 parts, each within the 20,000-byte bar (484 T34); a message is read in the part that holds it. A new note goes at the end of the last part, or in a new part listed here once that one would pass the bar; its ledger row's `source` stays `docs/process/reviewer-notes.md`, whichever part holds it.
 

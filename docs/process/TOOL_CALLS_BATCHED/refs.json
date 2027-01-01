@@ -154,6 +154,8 @@
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/audits/citation-trials/519-T53.md",
@@ -183,6 +185,10 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
@@ -219,6 +225,10 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "S3156"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S3623"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",

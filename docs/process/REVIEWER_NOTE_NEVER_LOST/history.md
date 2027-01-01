@@ -152,3 +152,13 @@
 - **Rejected**: asking the GM first: where their own words ask for something, it is adopted or their later words settle it; the rest is the session's text.
 - **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md`.
 - **Reopens**: `note-mark-check` ruling one of the seven `PARTIAL` or `MISSED` on the same words.
+
+## The five notes on the session, its hooks, alarms and launches are each answered or declined (2027-01-01, S3623, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3429, not enough because left by plan: it judged the marks and left what was unanswered to this task. **The cause**: a mark names the rules its writer thought
+  of, and the agent sees no other.
+- **Taken**: RN-069 and RN-081 were answered already by rules their marks did not name. RN-070 and RN-071 adopted, as two sentences in the questions for a hook and a reading every 30 days.
+  RN-238's rest declined. The reasons stand in the decisions the marks rest on.
+- **Rejected**: the agent run again on the new marks: a builder writes them and does not judge them.
+- **Measurements**: `measurements/2027-01-01/s3623-five-notes/results.md`.
+- **Reopens**: `note-mark-check` ruling one of the five `PARTIAL` or `MISSED` on the same words.

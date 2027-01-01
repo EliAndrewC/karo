@@ -69,6 +69,8 @@
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/audits/coordinator-handover.md",
     "rust/gate/crates/measure_session/src/measure/handover.rs",
     "rust/gate/crates/measure_session/src/measure/handover/tests.rs",
@@ -86,6 +88,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
       "name": "docs/process/audits/coordinator-handover.md"
     },
     {
@@ -99,6 +105,10 @@
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
       "name": "S3396"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "S3623"
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",

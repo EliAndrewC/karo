@@ -141,3 +141,13 @@
 - **Taken**: `clone_kept::lacks` asks `staging` for each file after the filing, for `make task-add`, a setting and a ruling alike.
 - **Rejected**: a filing that holds something back ending red: it is the normal end while a spec is written, and each of its callers would stop on it.
 - **Reopens**: a task said filed that `staging` lacks, or one said not filed that it has.
+
+## The calls that held the session are in the guard log, and no wait is tied to its call (2027-01-01, S3623, `long_calls_leave_turn`)
+
+- **Weighed**: a further attempt after S1634, not enough because a case was left: it prints how long the GM's messages waited and not "which calls held the session", which RN-081's
+  reviewer was to say. **The cause**: the calls stand in another log, which the mark did not name.
+- **Taken**: nothing new. `make guard-log GUARD=foreground` lists each call moved off the session's turn at 5 s or from its start, with its command. So no call of the shell's holds a message longer
+  than that. Answers RN-081 with `long_calls_leave_turn`. Answers RN-069 with `hunt_handed_over`.
+- **Rejected**: a column in `make session-turns` that names the call a message waited behind: the GM asked for waits of "a single-digit number of seconds", and the day's median has been 4.1 to 6.9 s
+  since 2026-12-27, the longest 46.4 s. It would name calls that are cut short already.
+- **Reopens**: as S1634's entry says; or a wait over a minute, whose call is then looked up by hand.

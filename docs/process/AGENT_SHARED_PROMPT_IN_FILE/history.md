@@ -217,3 +217,15 @@
   pins it.
 - **Rejected**: every agent listed again: S2556 cut the list for what each one costs a builder's opening.
 - **Reopens**: a builder refused an agent its work needed.
+
+## What each kind of launch reads from the cache is read again every 30 days (2027-01-01, S3623, `unchanging_first`)
+
+- **Weighed**: a further attempt after 470 T105, S2676 and S1635, not enough because nothing enforced the rule: each measured the launches there were, and a launch added or changed since is
+  asked question 7 of the token list by its own builder alone. The GM called it "a hugely important thing for that to keep an eye on" (RN-071). **The cause**: no date
+  or count made the reading due again.
+- **Taken**: a `date` trigger, 30 days (GUESS), and S2676's `firstcalls.py` named in the self-assessment with its line. Answers RN-071 with `unchanging_first`.
+- **Taken**: the first reading: 836 of 1,209 starts warm, builders 83% and 72% read from the cache, 37 starts cold by an opening that differs and 7 by a wave. Nothing past the line.
+- **Rejected**: a figure the daily review reads: it takes code and a daily minute for what changes when a launch does.
+- **Rejected**: a guard that refuses a launch in another order: a text that changes cannot be told from one that does not by one launch.
+- **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2027-01-01/s3623-first-calls/results.md`.
+- **Reopens**: two readings in a row that find nothing (GUESS): then a longer time between them; or a launch in the wrong order that the GM finds first.

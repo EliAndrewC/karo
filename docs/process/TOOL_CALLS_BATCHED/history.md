@@ -204,3 +204,13 @@
 - **Rejected**: S3141's change taken back: its reason was sound, its count was not.
 - **Measurements**: `measurements/2026-12-30/s3156-first-turn/results.md`.
 - **Reopens**: `pairs.py` and `make ttt` telling different turns of one builder as joinable.
+
+## The calls of a wake are counted, and a long row of them is handed over (2027-01-01, S3623, `wake_count_logged`)
+
+- **Weighed**: a first attempt at this trouble: RN-069's reviewer asked how many calls a routine wake takes and whether the session sends them together, and its mark named no
+  rule that says so. **The cause**: the count and the batching rule were filed here, the note under the session's wakes.
+- **Taken**: nothing new. Answers RN-069 with `wake_count_logged`; `lookups_together` joins the calls and `COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over` ends a long row.
+  By a count of the transcript a wake took 5.6 calls on 2027-01-01; the note's own reader had 8.6 to 10.1 on 2026-12-02.
+- **Rejected**: a limit on the calls of a wake: the notice at a count was taken out by S139, as the session sent calls together less often after it than after other notices.
+- **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md`.
+- **Reopens**: a day's mean past 8 calls a wake (a GUESS).

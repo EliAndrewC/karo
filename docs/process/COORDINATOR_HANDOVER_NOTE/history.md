@@ -72,3 +72,14 @@
 - **Rejected**: denying `CronCreate`: two guards send a session to it. Limits named by their file alone: the file is not read at each start.
 - **Measurements**: `measurements/2026-12-31/s3396-first-turn/results.md`.
 - **Reopens**: a summary that lost a limit or a direction in force; or the first turn no smaller over the next three summaries.
+
+## The session's context is kept small by its window, with no restart past a size (2027-01-01, S3623, `handover_by_hand`)
+
+- **Weighed**: a further attempt after 477 T269 and S3238, not enough because other: both settled the matter, and neither said that it answers the GM's note on what the
+  session costs. **The cause**: the note's mark named the rules on wakes alone.
+- **Taken**: nothing new. The note's reviewer asked whether the session is "handed over before it bloats": the GM chose the summary over a restart on
+  2026-12-03, and the window was lowered on 2026-12-31. The mean context at a call was 430,000 to 590,000 tokens on 2026-12-02 and 147,262 on 2027-01-01.
+  Answers RN-069 with `handover_by_hand`.
+- **Rejected**: a daily count of the context in `make session-turns`: it prints the tokens read for each closed task, which a larger context raises.
+- **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md`.
+- **Reopens**: a day's mean context past 250,000 tokens again (a GUESS).
