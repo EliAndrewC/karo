@@ -23,6 +23,7 @@ use std::path::{Path, PathBuf};
 use karo_os::iso;
 use karo_text::builder_pool::is_light;
 use karo_text::layout::WORKTREES;
+use serde::Deserialize;
 use serde_json::Value;
 
 use crate::transcripts;
@@ -59,6 +60,15 @@ pub struct Read {
     pub since: f64,
 }
 
+// What is read of a transcript's line: the rest is passed over unkept (S3668).
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Said {
+    #[serde(rename = "agentSetting")]
+    agent: Value,
+    timestamp: Value,
+}
+
 // Whether `name` is a pool tree's: `b<N>` or `light<N>`.
 fn pooled(name: &str) -> bool {
     let number = name.strip_prefix('b').filter(|n| !n.is_empty());
@@ -70,9 +80,9 @@ fn started(path: &Path) -> Option<f64> {
     let lines = BufReader::new(std::fs::File::open(path).ok()?).lines();
     let lines = lines.take(HEAD).map_while(Result::ok);
     let (mut builder, mut from) = (false, None);
-    for line in lines.filter_map(|l| serde_json::from_str::<Value>(&l).ok()) {
-        builder = builder || line["agentSetting"] == BUILDER;
-        from = from.or_else(|| iso::parse(line["timestamp"].as_str()?));
+    for line in lines.filter_map(|l| serde_json::from_str::<Said>(&l).ok()) {
+        builder = builder || line.agent == BUILDER;
+        from = from.or_else(|| iso::parse(line.timestamp.as_str()?));
         if builder && from.is_some() {
             return from;
         }
@@ -92,8 +102,8 @@ fn ended(path: &Path) -> Option<f64> {
         file.read_to_end(&mut held).ok()?;
         let held = karo_text::lossy::owned(held);
         // the first line of them may be cut, and then does not parse
-        let lines = held.lines().rev().map(serde_json::from_str::<Value>);
-        let mut times = lines.filter_map(|l| iso::parse(l.ok()?["timestamp"].as_str()?));
+        let lines = held.lines().rev().map(serde_json::from_str::<Said>);
+        let mut times = lines.filter_map(|l| iso::parse(l.ok()?.timestamp.as_str()?));
         let last = times.next();
         if last.is_some() || from == 0 {
             return last;

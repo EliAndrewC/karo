@@ -159,6 +159,24 @@ fn a_file_from_outside_a_crate_is_a_new_text() {
     assert_eq!(of("again-in", "../src/lib.rs")[0], (2, 45.0));
 }
 
+// Catches a library that a task had taken on, which the manifests name no more, left out of what a crate stands on: for the crate that took it on, and for one over that.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_library_that_a_task_had_taken_on_is_under_what_stands_on_its_crate() {
+    let all = |kit: &str, why: &str| {
+        let mut all = over("a");
+        all[0]["why"] = json!(why);
+        all.push(lib("karo_kit", kit, 1.0));
+        all
+    };
+    let of = |tag, why| {
+        let first = ("S1", "b2", "build", all("k", "none"));
+        last(tag, &[first, ("S1", "b2", "build", all("l", why))])
+    };
+    assert_eq!(of("again-given", "dep karo_kit")[2], (2, 45.0));
+    assert_eq!(of("again-named", "none")[0], (2, 45.0));
+}
+
 // Catches a practice run's compile not held against what another tree had made before the run, whose lines stand in the shared logs alone, and a
 // build that stands in both logs counted as its own needless second. The crate has a dependency that a
 // feature alone turns on, as `karo_os` has `karo_git_seam`: catches what another tree made passed over since a tool's build tells no text of that.

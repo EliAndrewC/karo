@@ -334,8 +334,12 @@ fn one(
     let day = super::utc(since);
     let log = at.file_name().unwrap_or_default().to_string_lossy();
     stretch(at, (since, until), &mut |line| {
-        let read = wanted(line, (&day, compiles)).then(|| serde_json::from_slice::<Line>(line));
-        let Some(Ok(mut l)) = read else {
+        if !wanted(line, (&day, compiles)) {
+            return;
+        }
+        // asked once of the whole line whether it is good text, not of each of its some hundred words (S3668)
+        let text = std::str::from_utf8(line).unwrap_or_default();
+        let Ok(mut l) = serde_json::from_str::<Line>(text) else {
             return;
         };
         if let (Some(from), Some(to)) = (karo_os::iso::parse(&l.t0), karo_os::iso::parse(&l.t1)) {

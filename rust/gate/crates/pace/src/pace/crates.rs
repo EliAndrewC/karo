@@ -21,6 +21,8 @@ pub struct Crates {
     tests: BTreeMap<String, BTreeSet<String>>,
     // those with a program of their own, or tests beside their source, which link their library
     programs: BTreeSet<String>,
+    // the crates that [`Self::as_built`] gave a dependency that the manifests do not name
+    given: BTreeSet<String>,
     // every file under `rust/`
     files: Arc<HashSet<String>>,
 }
@@ -112,8 +114,14 @@ impl Crates {
                 &mut all.on
             };
             on.entry(u.name.clone()).or_default().insert(dep.to_owned());
+            all.given.insert(u.name.clone());
         }
         all
+    }
+
+    // The crates that [`Self::as_built`] gave a dependency. One that is none of them, and stands on none of them by the manifests, stands on what they say.
+    pub(super) fn given(&self) -> impl Iterator<Item = &str> {
+        self.given.iter().map(String::as_str)
     }
 
     // Whether `name`, or its tests where `tests`, names `dep` itself among its dependencies.

@@ -9,16 +9,20 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{BufRead as _, BufReader};
 use std::ops::Bound;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use karo_base::soft_cap::object;
 use karo_lane_facts::transcripts::{folders, life, once};
 use karo_lane_facts::{builder_brief, builder_brief::Marker};
-use serde::Deserialize;
-use serde_json::{json, Value};
+use memchr::memmem::Finder;
+use serde_json::Value;
 
 use super::super::events::ts;
 use super::beside;
 use super::rule_block::on_block;
+use rows::{lines, whole, Message, Row, Usage, Whole};
+
+pub mod rows;
 
 // How many of a transcript's rows are read for its prompt. GUESS, a margin: a headless session's prompt comes after six rows, and a
 // workflow agent's second text follows its first.
@@ -106,13 +110,13 @@ pub struct Tok {
 }
 
 impl Tok {
-    fn of(usage: &Value) -> Self {
-        let n = |k: &str| usage[k].as_i64().unwrap_or(0);
+    fn of(usage: &Usage) -> Self {
+        let n = |figure: &Value| figure.as_i64().unwrap_or(0);
         Self {
-            fresh: n("input_tokens"),
-            cache_write: n("cache_creation_input_tokens"),
-            cache_read: n("cache_read_input_tokens"),
-            output: n("output_tokens"),
+            fresh: n(&usage.input_tokens),
+            cache_write: n(&usage.cache_creation_input_tokens),
+            cache_read: n(&usage.cache_read_input_tokens),
+            output: n(&usage.output_tokens),
         }
     }
 
@@ -146,9 +150,9 @@ pub fn number(feature: &str) -> &str {
     feature.split('-').next().unwrap_or_default()
 }
 
-// A message's texts, its tool blocks left out.
-fn texts(message: &Value) -> Vec<&str> {
-    match &message["content"] {
+// The texts of a message's `content`, its tool blocks left out.
+fn texts(content: &Value) -> Vec<&str> {
+    match content {
         Value::String(t) => vec![t],
         Value::Array(blocks) => blocks.iter().filter_map(|b| b["text"].as_str()).collect(),
         _ => Vec::new(),
@@ -178,26 +182,28 @@ fn head_of(text: &str) -> Option<Head> {
 
 // Whether a transcript's row, not yet parsed, may hold a head ([`head_of`]) or be the first answer, where the reading ends. The rest, long
 // rows of instructions among them, are passed over unparsed: a sweep reads the opening of every transcript since its task began.
-fn may_tell(row: &str) -> bool {
-    ["assistant", builder_brief::MARKER, CLOSE_OUT]
-        .iter()
-        .any(|word| row.contains(word))
+fn may_tell(row: &[u8]) -> bool {
+    static WORDS: LazyLock<[Finder<'static>; 3]> =
+        LazyLock::new(|| ["assistant", builder_brief::MARKER, CLOSE_OUT].map(Finder::new));
+    WORDS.iter().any(|word| word.find(row).is_some())
 }
 
 // The head of the transcript at `path`, from its texts before the first answer.
 fn head(path: &Path) -> Head {
-    let Ok(file) = std::fs::File::open(path) else {
-        return Head::Other;
-    };
-    BufReader::new(file)
-        .lines()
-        .take(OPENING)
-        .map_while(Result::ok)
-        .filter(|l| may_tell(l))
-        .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
-        .take_while(|r| r["type"] != "assistant")
-        .find_map(|r| texts(&r["message"]).into_iter().find_map(head_of))
-        .unwrap_or(Head::Other)
+    let (mut found, mut left) = (None, OPENING);
+    lines(path, &mut |line| {
+        left -= 1;
+        let row = may_tell(line).then(|| serde_json::from_slice::<Whole>(line));
+        if let Some(Ok(row)) = row {
+            if row.kind == "assistant" {
+                return false;
+            }
+            let mut texts = texts(&row.message.content).into_iter();
+            found = texts.find_map(head_of);
+        }
+        found.is_none() && left > 0
+    });
+    found.unwrap_or(Head::Other)
 }
 
 // Every `.jsonl` under `dir` last written at or after `since`.
@@ -495,18 +501,8 @@ fn still_waited(text: &str) -> bool {
 pub fn result_text(block: &Value) -> String {
     match &block["content"] {
         Value::String(t) => t.clone(),
-        other => texts(&json!({ "content": other })).join("\n"),
+        other => texts(other).join("\n"),
     }
-}
-
-// What is read of a transcript's row. The rest, a result told a second time among it, is passed over unkept (S3613).
-#[derive(Default, Deserialize)]
-#[serde(default)]
-struct Row {
-    #[serde(rename = "type")]
-    kind: String,
-    timestamp: String,
-    message: Value,
 }
 
 // [`on_block`], or nothing in its place.
@@ -529,18 +525,23 @@ struct Rows {
 }
 
 impl Rows {
-    // A row of the user's side at `at`: the results of calls, a hand-in's told by `tree`.
-    fn user(&mut self, message: &Value, at: f64, tree: &str) {
-        let blocks = message["content"].as_array();
-        let blocks = blocks.into_iter().flatten();
+    // A row of the user's side at `at`, whose text is `line`: the results of calls, a hand-in's told by `tree`. What a result says is asked of one
+    // that failed, and once a hand-in was asked, so the row is read with its texts for those alone.
+    fn user(&mut self, message: &Message, line: &[u8], at: f64, tree: &str) {
+        let blocks = &message.content.0;
+        let asks = self.asked.is_some() || blocks.iter().any(|b| b.is_error == true);
+        let texts = if asks { whole(line) } else { Value::Null };
         let mut failed = false;
-        for b in blocks.filter(|b| b["type"] == "tool_result") {
-            failed |= b["is_error"] == true && !still_waited(&result_text(b));
-            let id = b["tool_use_id"].as_str().unwrap_or_default();
+        for (n, b) in blocks.iter().enumerate() {
+            if b.kind != "tool_result" {
+                continue;
+            }
+            failed |= b.is_error == true && !still_waited(&result_text(&texts[n]));
+            let id = b.tool_use_id.as_str().unwrap_or_default();
             if let Some(&i) = self.of_call.get(id) {
                 let call = &mut self.agent.calls[i];
                 call.t1 = Some(at);
-                call.handed_in = self.asked.is_some() && finished(&result_text(b), tree);
+                call.handed_in = self.asked.is_some() && finished(&result_text(&texts[n]), tree);
                 self.done |= call.handed_in;
             }
         }
@@ -549,10 +550,9 @@ impl Rows {
     }
 
     // A row of the model's side at `at`: its turn, its words and its calls.
-    fn assistant(&mut self, message: &Value, at: f64) {
-        let blocks = message["content"].as_array();
-        let blocks = || blocks.into_iter().flatten();
-        let Some(id) = message["id"].as_str() else {
+    fn assistant(&mut self, message: &Message, usage: &Usage, at: f64) {
+        let blocks = &message.content.0;
+        let Some(id) = message.id.as_str() else {
             return;
         };
         let next = self.agent.turns.len();
@@ -563,44 +563,41 @@ impl Rows {
                 id: id.to_owned(),
                 from: self.from.unwrap_or(at).min(at),
                 at,
-                model: message["model"].as_str().unwrap_or("unknown").to_owned(),
+                model: message.model.as_str().unwrap_or("unknown").to_owned(),
                 after_red: std::mem::take(&mut self.red),
                 ..Turn::default()
             });
         }
         let turn = &mut self.agent.turns[i];
         turn.to = turn.to.max(at);
-        turn.tok = turn.tok.most(Tok::of(&message["usage"]));
+        turn.tok = turn.tok.most(Tok::of(usage));
         // its output never read here, the headline alone tells: the hand-in is the last one asked
         if let Some(i) = self.asked.filter(|_| !self.done) {
-            self.done = blocks().filter_map(|b| b["text"].as_str()).any(headline);
+            self.done = blocks.iter().filter_map(|b| b.text.as_str()).any(headline);
             self.agent.calls[i].handed_in = self.done;
         }
-        for b in blocks() {
-            if let Some(text) = b["text"].as_str() {
+        for b in blocks {
+            if let Some(text) = b.text.as_str() {
                 self.words.push_str(text);
                 self.words.push('\n');
             }
-            if b["type"] != "tool_use" {
+            if b.kind != "tool_use" {
                 continue;
             }
-            let text = |k: &str| b[k].as_str().unwrap_or_default().to_owned();
-            let (tool, command) = (text("name"), said(&b["input"]));
-            turn.block += (self.block)(&said(&b["input"]), &b["input"]);
+            let text = |of: &Value| of.as_str().unwrap_or_default().to_owned();
+            let (tool, command) = (text(&b.name), said(&b.input));
+            turn.block += (self.block)(&command, &b.input);
             turn.uses.push((tool.clone(), command.clone()));
             if asks(&command) {
                 self.asked = Some(self.agent.calls.len());
             }
-            self.of_call.insert(text("id"), self.agent.calls.len());
+            self.of_call.insert(text(&b.id), self.agent.calls.len());
             self.agent.calls.push(Call {
-                id: text("id"),
+                id: text(&b.id),
                 tool,
-                wrote: script_text(&b["input"], &command),
+                wrote: script_text(&b.input, &command),
                 command,
-                description: b["input"]["description"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .to_owned(),
+                description: text(&b.input["description"]),
                 said: self.words.clone(),
                 t0: at,
                 ..Call::default()
@@ -622,7 +619,7 @@ fn read((path, head): &(PathBuf, Head), block: Block) -> Agent {
         turns: Vec::new(),
         calls: Vec::new(),
     };
-    let mut rows = Rows {
+    let mut of = Rows {
         agent,
         of_turn: HashMap::new(),
         of_call: HashMap::new(),
@@ -637,25 +634,23 @@ fn read((path, head): &(PathBuf, Head), block: Block) -> Agent {
         Head::Builder(m) => m.tree.display().to_string(),
         _ => String::new(),
     };
-    let lines = std::fs::File::open(path).map(|f| BufReader::new(f).lines());
-    for line in lines.into_iter().flatten().map_while(Result::ok) {
+    let sides = ["\"type\":\"assistant\"", "\"type\":\"user\""].map(Finder::new);
+    lines(path, &mut |line| {
         // the other rows, a third of the bytes, are never parsed
-        if !line.contains("\"type\":\"assistant\"") && !line.contains("\"type\":\"user\"") {
-            continue;
+        if sides.iter().all(|side| side.find(line).is_none()) {
+            return true;
         }
-        let Ok(row) = serde_json::from_str::<Row>(&line) else {
-            continue;
-        };
-        let Ok(at) = ts(&row.timestamp) else {
-            continue;
-        };
-        if row.kind == "user" {
-            rows.user(&row.message, at, &tree);
-        } else if row.kind == "assistant" && row.message["usage"].is_object() {
-            rows.assistant(&row.message, at);
+        let row: Row = serde_json::from_slice(line).unwrap_or_default();
+        if let Ok(at) = ts(&row.timestamp) {
+            match (row.kind.as_str(), &row.message.usage) {
+                ("user", _) => of.user(&row.message, line, at, &tree),
+                ("assistant", Some(usage)) => of.assistant(&row.message, usage, at),
+                _ => {}
+            }
         }
-    }
-    rows.agent
+        true
+    });
+    of.agent
 }
 
 // The agents of `found`, in the order they began, each message counted once: a session resumed into a new transcript opens with the

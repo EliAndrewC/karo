@@ -19,6 +19,7 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::path::Path;
+use std::rc::Rc;
 
 use super::before::{as_they_stood, sort, Apart, Outside};
 use super::crates::Crates;
@@ -35,8 +36,42 @@ pub type Kinds = [Took; 3];
 // A build: the session that ran it, and when it began, as its line writes it.
 pub type Build = (String, String);
 
-// Each library a tree has made, with its text.
-type Texts<'a> = HashMap<&'a str, (&'a str, Outside<'a>)>;
+// Each crate by its place in [`Texts`]: a name is looked up once, and not for each crate of each build that stands on it (S3668).
+#[derive(Default)]
+struct Places<'a>(HashMap<&'a str, usize>);
+
+impl<'a> Places<'a> {
+    fn of(&mut self, name: &'a str) -> usize {
+        let next = self.0.len();
+        *self.0.entry(name).or_insert(next)
+    }
+}
+
+// Each library a tree has made, by its place: its text and its file from outside as one hash.
+type Texts = Vec<Option<u64>>;
+
+// Our crates under one, each by its place, and whether it stands there whatever the features.
+type Under = Rc<[(usize, bool)]>;
+
+fn under<'a>(tree: &'a Crates, (name, tests): (&str, bool), places: &mut Places<'a>) -> Under {
+    let sure = tree.always_below(name, tests);
+    let all = tree.below(name, tests).into_iter();
+    let all = all.filter(|c| tree.ours(c));
+    all.map(|c| (places.of(c), sure.contains(c))).collect()
+}
+
+// The texts of `below` by `has` as one hash, and whether each that stands there whatever the features is told. Each text is a hash already, so they are
+// only put together in their order.
+fn stood_on(below: &[(usize, bool)], has: &[Option<u64>]) -> (u64, bool) {
+    let step = |(sum, whole): (u64, bool), (at, sure): &(usize, bool)| {
+        let text = has.get(*at).copied().flatten();
+        // any odd number does
+        let sum = sum.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let sum = sum.wrapping_add(text.unwrap_or_default());
+        (sum, whole && (text.is_some() || !sure))
+    };
+    below.iter().fold((0, true), step)
+}
 
 // One make of a crate, compiled or served.
 struct Made<'a> {
@@ -76,7 +111,8 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
     let mut texts: HashMap<(&str, bool), Texts> = HashMap::new();
     let mut aparts = [Apart::default(), Apart::default()];
     let mut made: HashMap<_, Vec<Made>> = HashMap::new();
-    let mut names = HashMap::new();
+    let mut places = Places::default();
+    let mut names: HashMap<_, Under> = HashMap::new();
     let builds = lines.iter().filter(|l| l.makes() || l.covers());
     for l in builds {
         let work = (l.tree(), &l.task);
@@ -88,32 +124,39 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
         let place = (l.tree(), l.covers());
         // a line's crates stand in the order they were done, which need not be that of who stands on whom
         for (name, text) in l.texts() {
-            let told = (text, apart.of(l.tree(), name, "lib"));
-            texts.entry(place).or_default().insert(name, told);
+            let mut told = DefaultHasher::new();
+            (text, apart.of(l.tree(), name, "lib")).hash(&mut told);
+            let (at, has) = (places.of(name), texts.entry(place).or_default());
+            has.resize(has.len().max(at + 1), None);
+            has[at] = Some(told.finish());
         }
         let has = texts.entry(place).or_default();
         for u in l.every().filter(|u| its.ours(&u.name)) {
             let (name, _, profile, features, text): Built = u.built();
             let sort = sort(u);
-            let below = names.entry((own, name, u.tests()));
-            let below = below.or_insert_with(|| {
-                let sure = its.always_below(name, u.tests());
-                let all = its.below(name, u.tests()).into_iter();
-                let all = all.filter(|c| its.ours(c));
-                all.map(|c| (c, sure.contains(c))).collect::<Vec<_>>()
+            let of = (name, u.tests());
+            let below = names.get(&(own, of)).map(Rc::clone);
+            let below = below.unwrap_or_else(|| {
+                let by_all = names.entry((None, of));
+                let by_all = by_all.or_insert_with(|| under(tree, of, &mut places));
+                // most crates of a work stand on what they do for everyone: only one over a crate that was given a dependency is asked again
+                let mut given = its.given().map(|c| (c, places.of(c)));
+                let moved = given.any(|(c, at)| c == name || by_all.iter().any(|b| b.0 == at));
+                let below = if moved {
+                    under(its, of, &mut places)
+                } else {
+                    Rc::clone(by_all)
+                };
+                names.insert((own, of), Rc::clone(&below));
+                below
             });
-            let (mut under, mut whole) = (DefaultHasher::new(), true);
-            for (c, sure) in &*below {
-                let text = has.get(c);
-                whole &= text.is_some() || !sure;
-                text.hash(&mut under);
-            }
+            let (under, whole) = stood_on(&below, has);
             let now = Made {
                 to: l.to,
                 tree: l.tree(),
                 task: &l.task,
                 own: (text, apart.of(l.tree(), name, sort)),
-                under: under.finish(),
+                under,
                 whole,
             };
             let what = (l.covers(), name, sort, profile, features);

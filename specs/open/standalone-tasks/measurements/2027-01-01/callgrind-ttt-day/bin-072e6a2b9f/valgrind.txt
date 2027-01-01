@@ -1,0 +1,14 @@
+==1555666== Callgrind, a call-graph generating cache profiler
+==1555666== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1555666== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==1555666== Command: /ext/builds/scratch/standalone-s3653-bins/new measure ttt --root . --since 2026-12-30T00:00Z --until 2026-12-31T00:00Z
+==1555666== 
+==1555666== For interactive control, run 'callgrind_control -h'.
+==1555666== brk segment overflow in thread #1: can't grow to 0x64a4000
+==1555666== (see section Limitations in user manual)
+==1555666== NOTE: further instances of this message will not be shown
+==1555666== 
+==1555666== Events    : Ir
+==1555666== Collected : 18566370090
+==1555666== 
+==1555666== I   refs:      18,566,370,090

@@ -300,8 +300,8 @@ fn answers<'a>(files: impl Iterator<Item = &'a PathBuf>) -> Answers {
     let mut out = HashMap::new();
     for text in files.filter_map(|f| std::fs::read_to_string(f).ok()) {
         let rows = text.lines().filter(|l| l.contains("\"tool_result\""));
-        for row in rows.filter_map(|l| serde_json::from_str::<Value>(l).ok()) {
-            let blocks = row["message"]["content"].as_array().into_iter().flatten();
+        for content in rows.map(|l| super::super::read::rows::whole(l.as_bytes())) {
+            let blocks = content.as_array().into_iter().flatten();
             for b in blocks.filter(|b| b["type"] == "tool_result") {
                 let id = b["tool_use_id"].as_str().unwrap_or_default().to_owned();
                 let said = super::super::read::result_text(b);

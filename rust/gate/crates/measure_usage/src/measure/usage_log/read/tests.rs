@@ -3,6 +3,7 @@
 use super::super::tests::{brief_at, put, result, row, said as prompt, tasks, turn_at, NOW};
 use super::*;
 use karo_os::tempdir::TempDir;
+use serde_json::json;
 
 fn names(found: &[&(PathBuf, Head)]) -> Vec<String> {
     let stem = |p: &Path| p.file_stem().unwrap().to_string_lossy().into_owned();
@@ -224,6 +225,21 @@ fn a_transcript_gives_its_turns_and_its_calls_with_their_ends() {
             (1, 0, 0, 1),
             &[("c4", "Agent", json!({}))],
         ),
+        // what it thought, and a message of no known form
+        row(
+            NOW + 55,
+            json!({"type": "assistant", "message": {"id": "m4", "usage": {"output_tokens": 7}, "content": [
+            {"type": "thinking", "thinking": "a \"type\":\"user\" in it", "signature": "x"}]}}),
+        ),
+        row(
+            NOW + 56,
+            json!({"type": "assistant", "message": {"id": "m9", "usage": {}, "content": 7}}),
+        ),
+        // the user's own words, one text
+        row(
+            NOW + 57,
+            json!({"type": "user", "message": {"content": "go on \"now\""}}),
+        ),
         // no id, no usage, no time, cut short
         row(NOW, json!({"type": "assistant", "message": {"usage": {}}})),
         row(NOW, json!({"type": "assistant", "message": {"id": "m9"}})),
@@ -251,7 +267,8 @@ fn a_transcript_gives_its_turns_and_its_calls_with_their_ends() {
         [
             ("m1", 0.0, 10.0, 12.0, false),
             ("m2", 20.0, 30.0, 30.0, true),
-            ("m3", 40.0, 50.0, 50.0, false)
+            ("m3", 40.0, 50.0, 50.0, false),
+            ("m4", 40.0, 55.0, 55.0, false)
         ]
     );
     assert_eq!((one.turns[0].tok.output, one.turns[0].tok.total()), (9, 15));

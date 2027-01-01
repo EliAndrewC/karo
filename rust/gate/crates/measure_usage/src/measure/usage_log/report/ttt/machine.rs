@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use serde::Deserialize;
+use memchr::memmem;
 use serde_json::{json, Value};
 
 use super::super::super::super::events::{fixed, ts};
@@ -29,37 +29,33 @@ fn at(line: &str) -> &str {
         .unwrap_or_default()
 }
 
-// What is read of a sample's line. The rest, each tree's memory and each program's, is most of it and is passed over unkept (S3613).
-#[derive(Default, Deserialize)]
-#[serde(default)]
-struct Row {
-    utc: String,
-    load1: Value,
-    cores: Value,
-    cur: Value,
-    cpu_ghz: Value,
-    host: Option<Host>,
+// What stands behind the first `name` in `text`.
+fn after<'a>(text: &'a str, name: &str) -> Option<&'a str> {
+    let at = memmem::find(text.as_bytes(), name.as_bytes())?;
+    Some(&text[at + name.len()..])
 }
 
-#[derive(Default, Deserialize)]
-#[serde(default)]
-struct Host {
-    cpu_some: Value,
-    io_full: Value,
+// The figure behind `name`, of a list the first; none where what stands there is no number.
+fn figure(text: &str, name: &str) -> Option<f64> {
+    let rest = after(text, name)?.trim_start_matches([' ', '[']);
+    rest.split([',', ']', '}']).next()?.trim().parse().ok()
 }
 
+// What is read of a sample's line, found by the names of its fields and never parsed: the rest, each tree's memory and each program's, is most of it
+// (S3668). The machine's own figures stand before those of any part of it by the same name. A line cut short gives nothing.
 fn sample(line: &str) -> Option<Sample> {
-    let row: Row = serde_json::from_str(line).ok()?;
-    let host = row.host.unwrap_or_default();
+    let whole = line.trim_end().ends_with('}');
+    let when = ts(at(line)).ok().filter(|_| whole)?;
+    let host = after(line, "\"host\":").unwrap_or_default();
     let of = [
-        row.load1.as_f64(),
-        row.cores.as_f64(),
-        row.cur.as_f64().map(|b| b / 1e9),
-        host.cpu_some[0].as_f64(),
-        host.io_full[0].as_f64(),
-        row.cpu_ghz.as_f64(),
+        figure(line, "\"load1\":"),
+        figure(line, "\"cores\":"),
+        figure(line, "\"cur\":").map(|b| b / 1e9),
+        figure(host, "\"cpu_some\":"),
+        figure(host, "\"io_full\":"),
+        figure(line, "\"cpu_ghz\":"),
     ];
-    Some((ts(&row.utc).ok()?, of))
+    Some((when, of))
 }
 
 impl Machine {
@@ -114,5 +110,36 @@ impl Machine {
             json!([name, {"all": said(whole, n, places), "builders": own}])
         };
         json!({"cores": said(whole, 1, 0), "each": each.map(of)})
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Catches the figure of a part of the machine, or of a program's own words, taken for the machine's; a figure that is none told as one; and a line cut
+    // short believed.
+    // Asserts TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
+    #[test]
+    fn a_sample_tells_the_machine_s_own_figures() {
+        let words = "sh -c '{\"load1\":99,\"host\":{\"cpu_some\":[99]}}'";
+        let parts = json!([{"cores": 3, "cur": 1, "cpu_some": [7.0], "io_full": [8.0]}]);
+        let line = json!({"utc": "1970-01-01T00:01:00Z", "top_args": words, "cur": 2_000_000_000_u64, "load1": 50.7, "cores": 22,
+            "cpu_ghz": null, "host": {"io_full": [0.25, 9.0], "cpu_some": [48.8, 1.0]}, "others": parts});
+        let line = line.to_string();
+        let want = [
+            Some(50.7),
+            Some(22.0),
+            Some(2.0),
+            Some(48.8),
+            Some(0.25),
+            None,
+        ];
+        assert_eq!(sample(&line), Some((60.0, want)));
+        assert_eq!(sample(&line[..line.len() - 1]), None);
+        let bare = json!({"utc": "1970-01-01T00:01:00Z", "load1": [], "others": parts});
+        let host = sample(&bare.to_string()).map(|s| (s.1[0], s.1[3], s.1[4]));
+        assert_eq!(host, Some((None, None, None)));
+        assert_eq!(sample("{\"load1\": 1}"), None);
     }
 }

@@ -903,6 +903,7 @@ dependencies = [
  "karo_project",
  "karo_records",
  "karo_text",
+ "memchr",
  "minijinja",
  "serde",
  "serde_json",
