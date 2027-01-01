@@ -28,6 +28,25 @@ fn slow(w: &World, hook: &str, note: &str) -> Filing {
     one
 }
 
+// Would catch a finding whose words say a day or `not before` refused by `make task-add` for want of `NOT_BEFORE`, as a task of its own
+// or as a note.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+// SLOW: three batches of the runner over a real repository
+#[test]
+fn a_finding_that_says_not_before_is_filed_as_waiting_for_no_day() {
+    let w = World::new("watched-day");
+    let filer = filer(&w);
+    batch(&w, 100.0, "rust/c/a.rs", "");
+    slow(&w, "a-hooks", "said `not before 21:07:00Z`, 2999-01-01");
+    batch(&w, 200.0, "rust/c/b.rs", "");
+    slow(&w, "a-hooks", "again not before 2999-01-01");
+    batch(&w, 300.0, "rust/c/c.rs", "");
+    assert_eq!(filer.count(), 2);
+    for n in 0..2 {
+        assert_eq!(filer.told(n, "TASK_NOT_BEFORE").unwrap(), "no");
+    }
+}
+
 // Would catch a finding filed by nobody, a second task for a hook that has one, and one taken off with no task made.
 // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]

@@ -291,6 +291,11 @@ fn note(dir: &Path, id: &str) -> Result<(), String> {
     at(&path, std::fs::write(&path, format!("{had}{id}\n")))
 }
 
+// A PROGRAM'S FILING WAITS FOR NO DAY, and says so: its title and note quote what was found, whose words may say `not before` or name a
+// day to come, and `make task-add` refuses such a title until it is told (`task_add::waits::dated`). S2751's look went unfiled for that.
+// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
+const NO_DAY: (&str, &str) = ("TASK_NOT_BEFORE", "no");
+
 // One filing: the program's words and its variables, and the task it goes into where that is open already.
 pub(super) struct Filing {
     pub(super) args: Vec<String>,
@@ -435,6 +440,7 @@ impl Filing {
         let mut words = vec!["env".to_owned()];
         words.extend(kept.map(str::to_owned));
         words.extend(self.env.iter().map(|(k, v)| format!("{k}={v}")));
+        words.push(format!("{}={}", NO_DAY.0, NO_DAY.1));
         words.push(gate.display().to_string());
         words.extend(self.args.iter().cloned());
         let words: Vec<&str> = words.iter().map(String::as_str).collect();
@@ -461,7 +467,8 @@ impl Filing {
     pub(super) fn command(&self) -> String {
         let quoted = |v: &str| v.replace('`', "\\`").replace('"', "\\\"");
         let mut words = vec!["make task-add".to_owned()];
-        for (k, v) in &self.env {
+        let env = self.env.iter().map(|(k, v)| (*k, v.as_str()));
+        for (k, v) in env.chain([NO_DAY]) {
             words.push(format!(
                 "{}=\"{}\"",
                 k.trim_start_matches("TASK_"),

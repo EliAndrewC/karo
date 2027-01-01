@@ -262,6 +262,7 @@ fn a_batch_s_outputs_stay_while_one_task_filed_from_it_is_open() {
 
 // Would catch a filing that failed and that nobody hears of, its outputs lost, or a batch held for it.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+// SLOW: a batch of the runner over a real repository, twice
 #[test]
 fn a_filing_that_fails_owes_its_command_and_keeps_its_outputs() {
     let w = World::new("again-owed");
@@ -286,6 +287,8 @@ fn a_filing_that_fails_owes_its_command_and_keeps_its_outputs() {
     for part in [
         "(exit 2: the last word)",
         "make task-add PRIORITY=\"no\" TITLE=\"\\`t.held\\` in rust/c",
+        // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+        "NOT_BEFORE=\"no\"",
         &format!("FORM=file SECTION=\"{}\"", section.display()),
     ] {
         assert!(line.contains(part), "{part}: {line}");
