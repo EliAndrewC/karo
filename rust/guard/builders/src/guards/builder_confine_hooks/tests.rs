@@ -201,10 +201,7 @@ fn its_own_tasks_large_scratch_on_the_repository_s_disk_passes_and_another_s_is_
     for other in ["builders/470-t07-replay", "470-t06-replay", "top/x"] {
         let said = w.write(&kept.join(other).join("a.txt"));
         let text = refusal(&said).expect(other);
-        assert!(
-            text.contains("/karo-tmp-kept/builders/470-t06-*`"),
-            "{text}"
-        );
+        assert!(text.contains("/karo-tmp-kept/builders/470-t06-*`"));
     }
 }
 
@@ -897,6 +894,7 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
             _ => None,
         })
     };
+    assert_eq!(given(&[Answer::Notice(String::new())]), None);
     let check = |timeout: u64| json!({"command": "timeout 170 make builder-checks CRATE=x", "timeout": timeout});
     let _runner = karo_lane_facts::agent::testkit::hook(true);
     // one call given 590 s is cut to 240; an id the transcript does not hold yet likewise
@@ -939,4 +937,43 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
     assert_eq!(given(&ask("zz", moved("lint-fix"))), Some(240_000));
     // a subagent's call is not the runner's
     assert!(w.ask("a1", "Bash", &check(590_000), &w.tree).is_empty());
+}
+
+// Catches a load read from no file where no knob names one, a call's time not found past a row with none, a name taken by a
+// pattern longer than it, and a quiet `sed` read as one that prints its whole file.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn the_small_readers_answer_what_their_callers_ask() {
+    karo_text::env::unset("KARO_LOADAVG");
+    let (load, cores) = super::trial::load();
+    assert!(load.parse::<f64>().is_ok() && cores > 0);
+    assert!(!super::whole::takes(&['a', '?'], &['a']));
+    let (parts, files) = super::whole::asked("sed", &["--quiet", "1,5p", "f"].map(str::to_owned));
+    assert_eq!((parts.len(), files), (1, vec!["f".to_owned()]));
+    let d = karo_os::tempdir::TempDir::new("message-began");
+    let own = d.path().join("own.jsonl");
+    let row = |at: &str| {
+        format!("{{{at}\"message\":{{\"id\":\"m\",\"content\":[{{\"type\":\"tool_use\",\"id\":\"u\"}}]}}}}\n")
+    };
+    std::fs::write(
+        &own,
+        row("") + &row("\"timestamp\":\"1970-01-01T00:00:07Z\","),
+    )
+    .unwrap();
+    assert_eq!(super::wait::message_began(&own, "u"), Some(7.0));
+}
+
+// Catches a builder of two tasks held to replays where one of them is a speed-up.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn one_speed_up_among_two_tasks_holds_the_builder_to_trials() {
+    let d = karo_os::tempdir::TempDir::new("held-two");
+    let tasks = d.path().join("specs/open/features/470-x/tasks");
+    std::fs::create_dir_all(&tasks).unwrap();
+    for (t, kind) in [("T01", "Bug"), ("T02", "Speed-up")] {
+        let text = format!("---\nid: F470.{t}\ntitle: t\ntype: {kind}\n---\n");
+        std::fs::write(tasks.join(format!("F470.{t}.md")), text).unwrap();
+    }
+    let held = super::trial::held(d.path(), "470", "T01,T02");
+    assert!(matches!(held, Some(super::trial::Held::Trials)));
 }

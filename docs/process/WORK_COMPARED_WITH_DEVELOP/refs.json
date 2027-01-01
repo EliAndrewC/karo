@@ -808,6 +808,10 @@
       "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
     },
     {
+      "file": "rust/guard/shared/os/src/work_base/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
       "file": "rust/guard/shared/project/src/text/tests/shell.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
     },

@@ -58,6 +58,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked"
     },
     {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/tiers.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -208,12 +212,14 @@
     "rust/gate/crates/checks/src/checks/coverage_marks.rs",
     "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
     "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
+    "rust/gate/crates/core/src/program/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/tiers.rs",
     "rust/gate/crates/rustc/src/rustc.rs",
     "rust/gate/crates/rustc/src/rustc/assertline.rs",
     "rust/gate/crates/rustc/src/rustc/assertline/mend.rs",
@@ -402,6 +408,14 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "534 T04"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T01"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T15"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -892,6 +906,10 @@
       "name": "S3324"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T01"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -1110,6 +1128,10 @@
       "rule": "COVERAGE_FLOOR_FULL.documents_tell_floor"
     },
     {
+      "file": "rust/gate/crates/core/src/program/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
       "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
     },
@@ -1132,6 +1154,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
       "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/tiers.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc.rs",

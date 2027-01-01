@@ -67,6 +67,15 @@ fn an_exec_that_failed_leaves_the_pipe_signal_ignored() {
     assert!(pipe_signal_ignored());
 }
 
+// Would catch the step the child runs passing an asker that is not its parent.
+#[test]
+fn the_child_s_own_step_refuses_an_asker_that_is_not_its_parent() {
+    assert_eq!(
+        super::tie(1 << 31)().unwrap_err().raw_os_error(),
+        Some(GONE)
+    );
+}
+
 // Catches a child whose asker ended before the signal was set, which the kernel would then never send: its start fails. Signal 0 sets
 // none, so this thread is left as it was. The signal's own arrival: `tool`'s `what_a_killed_asker_asked_ends_with_it`.
 #[test]

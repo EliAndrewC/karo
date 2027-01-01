@@ -178,9 +178,9 @@ fn booked(w: &World, from: f64, pieces: &[(f64, f64)]) -> Result<(Ledger, Ledger
     for at in pieces {
         read_to(&mut walks, &mut rest, at.1)?;
         for who in &order {
-            let Some(walk) = walks.get_mut(who) else {
-                continue;
-            };
+            let walk = walks
+                .get_mut(who)
+                .unwrap_or_else(|| unreachable!("each of the order walks"));
             let made = ix.segments(who, walk, at.1, !who.starts_with("s:"))?;
             let mut made = capped::split(made, who, &caps);
             let held = ix.segs.entry(who.clone()).or_default();

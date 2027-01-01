@@ -47,3 +47,28 @@ fn a_project_is_added_by_the_words_given() {
     let (code, _, why) = ask(&["shop", "", "shop"]);
     assert!(code == 1 && why.contains("another path or folder"), "{why}");
 }
+
+// Catches a project that could not be made ready told as ready, and one that `other` names told it still has to be named.
+#[test]
+fn a_project_other_names_is_not_told_to_be_named_and_an_unready_one_is_an_error() {
+    let dir = TempDir::new("project-add-other");
+    let top = dir.path().canonicalize().unwrap();
+    let list = top.join(".settings/project/projects.toml");
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    let at = top.display();
+    let text = format!("shared = \"{at}/shared\"\nfactory = \"tools\"\nother = \"shop\"\n[projects.tools]\npath = \"{at}/tools\"\nfolder = \"tools\"\n[projects.shop]\npath = \"{at}/shop\"\nfolder = \"store\"\n");
+    std::fs::write(&list, text).unwrap();
+    let ask = |tools: &std::path::Path| {
+        let args = ["shop".to_owned()];
+        cli(&args, &top, &["ln"], Some(tools))
+    };
+    let done = ask(&top.join("kept"));
+    assert!(
+        done.code == 0 && !done.stdout.contains("start once"),
+        "{}",
+        done.stdout
+    );
+    let why = super::unready("shop: added\n")("no git".to_owned());
+    let held = why.starts_with("shop: added\nit is not ready for a task: no git - ");
+    assert!(held, "{why}");
+}

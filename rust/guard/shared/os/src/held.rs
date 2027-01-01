@@ -74,7 +74,7 @@ pub fn read(path: &Path) -> Option<String> {
 pub fn made<T: 'static>(what: &'static str, dir: &Path, make: impl FnOnce() -> T) -> Rc<T> {
     let key = (what, dir.to_owned());
     let kept = MADE.with_borrow(|m| m.get(&key).cloned());
-    if let Some(kept) = kept.and_then(|k| k.downcast().ok()) {
+    if let Some(Ok(kept)) = kept.map(Rc::downcast) {
         return kept;
     }
     MAKES.with_borrow_mut(|n| *n.entry(what).or_default() += 1);

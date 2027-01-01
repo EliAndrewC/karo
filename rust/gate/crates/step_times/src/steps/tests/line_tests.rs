@@ -54,3 +54,11 @@ fn a_value_of_no_known_kind_is_named() {
     let read = super::super::line::Field::deserialize(BytesDeserializer::<Error>::new(b"x"));
     assert!(read.unwrap_err().to_string().contains("a value"));
 }
+
+// Would catch a line read from bytes, as the logs are, losing what follows a field that holds an object.
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+#[test]
+fn a_line_of_bytes_passes_over_a_field_that_holds_an_object() {
+    let v: Line = serde_json::from_slice(br#"{"map":{"a":{"b":1}},"n":2}"#).unwrap();
+    assert_eq!(v.number("n"), Some(2.0));
+}

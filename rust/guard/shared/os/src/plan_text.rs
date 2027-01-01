@@ -267,9 +267,18 @@ pub fn blocks(plan: &str) -> Vec<(String, String, usize)> {
 #[cfg(test)]
 mod tests {
     use super::{
-        blocks, built_here, headed_spans, leading_task, leading_tasks, ordered_sections,
+        blocks, built_here, headed_spans, leading_task, leading_tasks, led_spans, ordered_sections,
         section_places, task_sections, tasks_in, BUNDLE, TASK_ID,
     };
+
+    // Catches a section that runs into the next heading at its level, and a mention taken for a task's own heading.
+    #[test]
+    fn a_heading_led_by_a_task_spans_to_the_next_at_its_level() {
+        let plan = "## T01 a\n### more\n## About T02\n## T03\n";
+        let (first, last) = (plan.find("## About").unwrap(), plan.find("## T03").unwrap());
+        let want = [(vec!["T01"], (0, first)), (vec!["T03"], (last, plan.len()))];
+        assert_eq!(led_spans(plan), want);
+    }
 
     #[test]
     fn a_plan_reads_as_its_sections_and_blocks() {

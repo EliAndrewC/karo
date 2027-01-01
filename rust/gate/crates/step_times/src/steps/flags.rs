@@ -141,9 +141,9 @@ fn answer(told: &mut Told, days: &[Judged], pinned: &mut Option<(i64, f64)>, at:
 }
 
 fn against_estimate(told: &mut Told, days: &[Judged], size: usize, set: &Settings) {
-    let Some(now) = days.last() else {
-        return;
-    };
+    let now = days
+        .last()
+        .unwrap_or_else(|| unreachable!("asked after a day is added"));
     let last = &days[days.len().saturating_sub(set.above.of)..];
     // the flag as it stands, or a new one of the first of enough days past the line
     let next = |told: &Told, kind, past: &dyn Fn(f64) -> bool, ended: bool, loss: f64| {

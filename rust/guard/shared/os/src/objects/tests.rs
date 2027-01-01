@@ -42,6 +42,42 @@ fn ask(clone: &Path, names: &str) -> Option<String> {
     batch(clone, names.to_owned()).map(|b| String::from_utf8(b).unwrap())
 }
 
+// Would catch a body cut short taken for whole, and a git that said nothing taken for an answer.
+#[test]
+fn a_reply_cut_short_is_an_error() {
+    let read = |text: &str| {
+        let mut out = Vec::new();
+        let mut from = text.as_bytes();
+        super::reply(&mut from, &mut out)
+            .map(|()| out)
+            .map_err(|e| e.kind())
+    };
+    let eof = Err(std::io::ErrorKind::UnexpectedEof);
+    assert_eq!(read("a blob 2\nhi\n"), Ok(b"a blob 2\nhi\n".to_vec()));
+    assert_eq!(read("no missing\n"), Ok(b"no missing\n".to_vec()));
+    assert_eq!(read("a blob 10\nhi"), eof);
+    assert_eq!(read(""), eof);
+}
+
+// Would catch a reading that starts a git past the answer its caller gave, and a refusal taken for its output.
+#[test]
+fn a_reading_takes_the_answer_it_was_given() {
+    let reading = Reading::begin();
+    for (code, want) in [(0, Some("said".to_owned())), (256, None)] {
+        let before =
+            crate::spawn::answering(Some(std::rc::Rc::new(move |_: &Command, _: &str| {
+                Some(std::process::Output {
+                    status: std::os::unix::process::ExitStatusExt::from_raw(code),
+                    stdout: b"said".to_vec(),
+                    stderr: Vec::new(),
+                })
+            })));
+        assert_eq!(ask(Path::new("/nowhere"), "a\n"), want);
+        crate::spawn::answering(before);
+    }
+    drop(reading);
+}
+
 // The process ids of the gits kept.
 fn kept() -> Vec<u32> {
     OPEN.with_borrow(|o| o.values().map(|s| s.child.id()).collect())

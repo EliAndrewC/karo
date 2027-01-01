@@ -174,6 +174,16 @@ pub fn stamp(at: f64) -> String {
     utc(at.max(0.0) as u64)
 }
 
+// Each amount of `more` put into `of`, the larger of the two where both name it.
+pub(super) fn most(of: &mut Vec<(Rc<str>, usize)>, more: &[(Rc<str>, usize)]) {
+    for (word, n) in more {
+        match of.iter_mut().find(|(w, _)| w == word) {
+            Some((_, had)) => *had = (*had).max(*n),
+            None => of.push((Rc::clone(word), *n)),
+        }
+    }
+}
+
 impl Reader<'_> {
     fn events(&mut self, log: &Path, from: f64) -> std::io::Result<()> {
         let day = stamp(from);
@@ -270,12 +280,7 @@ impl Reader<'_> {
             (whole.to, whole.red) = (run.to, run.red);
         }
         whole.secs = whole.to - whole.from;
-        for (word, n) in &run.of {
-            match whole.of.iter_mut().find(|(w, _)| w == word) {
-                Some((_, had)) => *had = (*had).max(*n),
-                None => whole.of.push((Rc::clone(word), *n)),
-            }
-        }
+        most(&mut whole.of, &run.of);
     }
 
     // Each followed run from where its call began to where that ended. By the clock: the log holds the line before a run after those of the run.

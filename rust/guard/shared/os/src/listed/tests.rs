@@ -59,6 +59,8 @@ fn what_one_prints_is_told_and_any_other_exit_is_an_error() {
 #[test]
 fn one_that_gives_no_answer_in_its_time_is_ended_and_said() {
     let dir = project("listed-within", "echo = \"cat\"\nhangs = \"sleep 600\"\n");
+    // not as a suite's call, which starts the program with no limit
+    karo_text::env::set("KARO_LISTED_SUITE", "");
     let asked = |name, limit: f64| told_within(dir.path(), ("checks", name), "a.rs\n", limit);
     assert_eq!(asked("echo", 60.0), Ok(Some("a.rs".to_owned())));
     let why = asked("hangs", 0.05).unwrap_err();

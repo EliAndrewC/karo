@@ -217,3 +217,55 @@ fn estimates_are_read_by_the_name_of_their_size() {
         ["conf/guesses.json: `c:d` has no size of the settings"]
     );
 }
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+#[test]
+fn a_moment_that_rounds_to_the_next_second_is_that_second() {
+    assert_eq!(moment(1.9999), stamp(2.0));
+    assert!(moment(1.5).ends_with(".500Z"));
+}
+
+// Catches a line's amounts added up in place of the larger taken.
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+#[test]
+fn the_larger_of_two_lines_amounts_is_kept_and_a_new_one_added() {
+    let word = |w: &str| std::rc::Rc::<str>::from(w);
+    let mut of = vec![(word("a"), 2)];
+    super::read::most(&mut of, &[(word("a"), 1), (word("b"), 3)]);
+    assert_eq!(of, [(word("a"), 2), (word("b"), 3)]);
+}
+
+// Catches a flag of a step with no days given figures it does not have, and a row with no day that stops the judging.
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+#[test]
+fn a_flag_with_no_days_has_no_figures_and_days_that_do_not_read_raise_none() {
+    let place = Place {
+        common: PathBuf::from("/nowhere"),
+        tree: PathBuf::from("/nowhere"),
+        hooks: PathBuf::from("/nowhere"),
+        git: &no_git,
+    };
+    let steps = super::Steps {
+        set: set(),
+        estimates: std::collections::BTreeMap::new(),
+        rows: std::collections::BTreeMap::from([("a:b".to_owned(), Vec::new())]),
+        told: std::collections::BTreeMap::new(),
+        day: 0,
+        left: Vec::new(),
+    };
+    let flag = super::flags::Flag {
+        kind: super::flags::Kind::Tail,
+        since: 0,
+        loss: 1.0,
+        past: None,
+    };
+    let said = super::page::told(&steps, &place, "", "a:b", &flag);
+    assert!(said.get("runs").is_none() && said["step"] == "a:b");
+    let estimate = super::settings::Estimate {
+        size: 2,
+        per: String::new(),
+    };
+    let row: Row = serde_json::from_value(json!({"day": "never", "step": "a:b", "runs": 1, "judged": 1, "total": 1.0, "median": 1.0, "p90": 1.0, "longest": 1.0, "waited": 0.0})).unwrap();
+    let told = super::flags::told(&[row], Some(&estimate), &[], &set());
+    assert!(told.flags.is_empty());
+}

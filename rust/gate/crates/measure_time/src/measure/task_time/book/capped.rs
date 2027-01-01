@@ -23,8 +23,12 @@ pub(in super::super) type Window = (String, f64, f64);
 //
 // A line has no time that can be read.
 pub(in super::super) fn windows<'l>(stream: impl Into<Lines<'l>>) -> Result<Vec<Window>, Raised> {
+    windows_of(stream.into())
+}
+
+// [`windows`] of the lines.
+fn windows_of(stream: Lines<'_>) -> Result<Vec<Window>, Raised> {
     let lines: Vec<_> = stream
-        .into()
         .each()
         .filter(|e| is(e, "ev", "Phase") && is(e, "src", "soft-cap"))
         .collect();

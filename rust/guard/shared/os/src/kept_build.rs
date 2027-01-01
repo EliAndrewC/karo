@@ -159,6 +159,24 @@ mod tests {
     }
 
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // Catches a build's commit named for a tree that serves itself, and a tree that cannot be made absolute dropped.
+    #[test]
+    fn a_tree_with_no_launcher_is_told_and_served_by_the_running_commit() {
+        let d = crate::tempdir::TempDir::new("kept-serving");
+        std::fs::create_dir(d.path().join("good")).unwrap();
+        std::fs::write(d.path().join("good/commit"), "0123\n").unwrap();
+        karo_text::env::set("KARO_TOOLS_DIR", d.path());
+        assert_eq!(serving(d.path()).as_deref(), Some("0123"));
+        assert_eq!(
+            told(Path::new("")),
+            Some(("KARO_PROJECT_TREE", PathBuf::new()))
+        );
+        std::fs::create_dir_all(d.path().join("scripts/gates")).unwrap();
+        std::fs::write(d.path().join(LAUNCHER), "").unwrap();
+        assert_eq!(serving(d.path()), None);
+    }
+
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     // Catches a record search, page fetch or crop that dies in a project with no launcher of its own, and one that leaves a tree's own.
     #[test]
     fn a_project_with_no_scripts_is_served_by_the_build_that_started_the_program() {

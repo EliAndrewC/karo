@@ -144,9 +144,8 @@ fn kept(
     let dir = lane_dir(&place.common);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let lock = karo_os::tool::flock_within(&dir.join(LOCK), LOCK_S);
-    let Ok(Some(_held)) = lock else {
-        return Err("another call has been adding the days for two minutes: ask again".to_owned());
-    };
+    let busy = "another call has been adding the days for two minutes: ask again";
+    let _held = lock.ok().flatten().ok_or(busy)?;
     let at = dir.join(ROWS);
     let text = std::fs::read_to_string(&at).unwrap_or_default();
     let mut rows: Vec<Row> = text

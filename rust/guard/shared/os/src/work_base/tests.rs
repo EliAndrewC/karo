@@ -1,6 +1,22 @@
 use super::{handed_in, merge_base, of, word, DEVELOP, MAIN};
 use karo_text::names::STAGING;
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
+// Would catch a clone of the tiers read as a plain checkout.
+#[test]
+fn a_repository_is_tiered_once_it_has_staging() {
+    let clone = crate::testkit::memory_clone_at("work-tiered");
+    let at: &std::path::Path = &clone;
+    assert!(!super::tiered(at));
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    super::line(
+        at,
+        &[&who[..], &["commit", "-q", "--allow-empty", "-m", "m"]].concat(),
+    );
+    super::line(at, &["update-ref", *STAGING, "HEAD"]);
+    assert!(super::tiered(at));
+}
+
 // Asserts WORK_COMPARED_WITH_DEVELOP.base_from_helper and WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging.
 // Would catch work compared with main while `develop` stands, and a repository with no `develop` left with nothing to compare with.
 #[test]

@@ -264,6 +264,7 @@
     "rust/guard/shared/os/src/spawn/tests.rs",
     "rust/guard/shared/os/src/testkit/git.rs",
     "rust/guard/shared/os/src/testkit/git/tests.rs",
+    "rust/guard/shared/os/src/tool/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",
     "scripts/make/measure.mk"
   ],
@@ -3593,6 +3594,10 @@
     {
       "file": "rust/guard/shared/os/src/testkit/git/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "rust/guard/shared/os/src/tool/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
     },
     {
       "file": "scripts/make/measure.mk",

@@ -89,20 +89,25 @@ impl Session {
 
     // One reply, onto `out`: its head, and the body where the head gives a size (`<oid> <type> <size>`, else `<name> missing`).
     fn reply(&mut self, out: &mut Vec<u8>) -> io::Result<()> {
-        let from = out.len();
-        if self.replies.read_until(b'\n', out)? == 0 {
+        reply(&mut self.replies, out)
+    }
+}
+
+// [`Session::reply`], from `replies`.
+fn reply(replies: &mut impl io::BufRead, out: &mut Vec<u8>) -> io::Result<()> {
+    let from = out.len();
+    if replies.read_until(b'\n', out)? == 0 {
+        return Err(io::ErrorKind::UnexpectedEof.into());
+    }
+    let head = String::from_utf8_lossy(&out[from..]);
+    let size = head.trim_end().rsplit(' ').next().unwrap_or_default();
+    if let Ok(size) = size.parse::<u64>() {
+        // the body and the line end after it
+        if replies.take(size + 1).read_to_end(out)? as u64 <= size {
             return Err(io::ErrorKind::UnexpectedEof.into());
         }
-        let head = String::from_utf8_lossy(&out[from..]);
-        let size = head.trim_end().rsplit(' ').next().unwrap_or_default();
-        if let Ok(size) = size.parse::<u64>() {
-            // the body and the line end after it
-            if self.replies.by_ref().take(size + 1).read_to_end(out)? as u64 <= size {
-                return Err(io::ErrorKind::UnexpectedEof.into());
-            }
-        }
-        Ok(())
     }
+    Ok(())
 }
 
 // What `git cat-file --batch` under `dir` prints for `names`, a name a line, each line ended; none where git could not be asked.

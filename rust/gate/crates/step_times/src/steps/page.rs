@@ -42,7 +42,7 @@ fn standing(steps: &Steps) -> Vec<(&String, &Flag)> {
 }
 
 // One flag as the daily run takes it.
-fn told(steps: &Steps, place: &Place<'_>, tasks: &str, step: &str, f: &Flag) -> Value {
+pub(super) fn told(steps: &Steps, place: &Place<'_>, tasks: &str, step: &str, f: &Flag) -> Value {
     let rows = &steps.rows[step];
     let estimate = steps.estimates.get(step);
     let now = judged(steps, rows).next_back().or(rows.last());

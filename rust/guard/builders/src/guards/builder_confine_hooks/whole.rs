@@ -220,7 +220,7 @@ pub(super) fn globbed(path: &Path) -> Vec<PathBuf> {
 }
 
 // Whether the shell's pattern `pattern` - its `*`, `?` and `[...]` - takes the name `name`.
-fn takes(pattern: &[char], name: &[char]) -> bool {
+pub(super) fn takes(pattern: &[char], name: &[char]) -> bool {
     let Some((p, rest)) = pattern.split_first() else {
         return name.is_empty();
     };
@@ -246,7 +246,7 @@ fn takes(pattern: &[char], name: &[char]) -> bool {
 
 // The parts the program `program` prints of each file under `args`, and its operands; no part for a program that prints none, or
 // one this cannot size.
-fn asked(program: &str, args: &[String]) -> (Vec<Part>, Vec<String>) {
+pub(super) fn asked(program: &str, args: &[String]) -> (Vec<Part>, Vec<String>) {
     let mut options = Vec::new();
     let mut operands = Vec::new();
     // the options whose value is the next word

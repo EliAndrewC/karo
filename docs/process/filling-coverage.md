@@ -39,6 +39,10 @@ seconds and no coverage build.
 - **A line that is wrong is mended**, with its test.
 - **A line that sets something for the whole process**, or starts a program, is left as thin as it can be: lift what it decides into a function of values,
   and test that.
+- **A listed line that a test plainly runs, in a generic function** (`impl Into<..>`, `impl FnOnce`): each type or closure a caller hands in makes a copy,
+  and a copy only other crates use is never run. Move the body into a plain function the generic one calls.
+- **An integration test (`tests/`) counts for nothing here.** A line that sets a flag of the whole process: a library test that runs itself again as a
+  child (`karo_os::testkit::passes_in_time`).
 - **Nothing is marked out of the count.**
 
 ## What costs time for nothing

@@ -173,6 +173,34 @@ mod e2e {
     }
 }
 
+// Catches a program started past the answer given for it, one of `make` too, and a lock asked of the kernel past it.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
+#[test]
+fn a_given_answer_stands_in_for_make_and_for_the_lock() {
+    let before = crate::spawn::answering(Some(std::rc::Rc::new(|_: &Command, _: &str| {
+        Some(std::process::Output {
+            status: std::os::unix::process::ExitStatusExt::from_raw(0),
+            stdout: b"given\n".to_vec(),
+            stderr: Vec::new(),
+        })
+    })));
+    let d = crate::tempdir::TempDir::new("tool-given");
+    let said = super::ask(d.path(), "make", &["x"], "");
+    let file = std::fs::File::create(d.path().join("lock")).unwrap();
+    assert!(super::flock(&file, "-n"));
+    crate::spawn::answering(before);
+    assert_eq!((said.code, said.out.as_str()), (0, "given"));
+}
+
+// Catches a reader of no pipe that never ends.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
+#[test]
+fn no_pipe_collects_nothing() {
+    let none = super::collect(None::<std::io::Empty>);
+    none.reader.join().unwrap();
+    assert!(none.said.lock().unwrap().is_empty());
+}
+
 #[test]
 fn a_tool_asked_within_a_limit_answers_or_is_killed() {
     let limit = Duration::from_secs(5);

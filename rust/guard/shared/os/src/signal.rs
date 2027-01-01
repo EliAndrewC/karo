@@ -74,7 +74,12 @@ pub fn exec(c: &mut Command) -> std::io::Error {
 pub fn ends_with_asker(c: &mut Command) -> &mut Command {
     let asker = std::process::id();
     // SAFETY: between fork and exec `tied` makes two system calls and allocates nothing
-    unsafe { c.pre_exec(move || tied(asker, SIGTERM)) }
+    unsafe { c.pre_exec(tie(asker)) }
+}
+
+// What the child runs of [`ends_with_asker`] between fork and exec.
+fn tie(asker: u32) -> impl FnMut() -> std::io::Result<()> + Send + Sync + 'static {
+    move || tied(asker, SIGTERM)
 }
 
 // This process set to get `sig` when its parent ends; an error where `asker` is its parent no more, having ended before this was set.
