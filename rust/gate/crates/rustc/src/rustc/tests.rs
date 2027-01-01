@@ -97,6 +97,7 @@ mod tmpfs;
 mod twice;
 mod under_load;
 mod untested;
+mod waiting;
 mod way;
 
 // A load that draws a time out `ratio` times and leaves the processor as fast as ever.
@@ -163,6 +164,7 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         beside: Vec::new(),
         stay: crate::rustc::slot::stay::Stay::default(),
         together: crate::rustc::kept::twice::Together::default(),
+        broken: crate::rustc::waiting::Broken::default(),
         own: None,
         cover_next: false,
         read: None,
@@ -730,6 +732,7 @@ fn the_real_cargo_tests_a_real_crate() {
         beside: Vec::new(),
         stay: crate::rustc::slot::stay::Stay::default(),
         together: crate::rustc::kept::twice::Together::default(),
+        broken: crate::rustc::waiting::Broken::default(),
         own: None,
         cover_next: false,
         read: None,

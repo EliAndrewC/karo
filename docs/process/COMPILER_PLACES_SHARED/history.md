@@ -107,3 +107,16 @@
   one call for a family's strict passes no faster than a crate at a time.
 - **Measurements**: `measurements/2027-01-01/T19-joined-strict/looks.py`: 27 joined calls, 23 red, a median 99.7 s a crate.
 - **Reopens**: a lint fix over mostly green crates taking longer a crate than with the joined strict lint.
+
+## A crate built on a library that did not compile is not built (2027-01-01, S3275, `builds_joined_by_family`)
+
+- **Weighed**: a further attempt after S3409, not enough because a case was left: it told the error early and built the rest, and each crate
+  above the broken one was still asked alone and rebuilt, 22 red builds over 11 crates in 532 T52 (2026-12-31). **The cause**: a run kept
+  nothing of which library cargo had failed on, so each crate's ask found it again.
+- **Taken**: `waiting.rs` keeps the names of the `(lib)` failures cargo prints, and a crate whose build compiles one is red, told as waiting
+  on it, with no build. The broken crate keeps its own build line, by which the lane names it. Crates are asked after those below them.
+- **Rejected**: the crates told apart by which of them has no test binary after the build that goes on: it says nothing where nothing was
+  joined, and a killed compiler reads the same.
+- **Rejected**: a `(lib test)` failure counted too: no crate above is broken by another's tests.
+- **Measurements**: `measurements/2027-01-01/standalone-s3275-waiting/waiting.py`: 61 red builds of a crate above a red one from 2026-12-31.
+- **Reopens**: a crate told waiting that compiles once the library does not change, or a red build of a crate above a red one in the same run.

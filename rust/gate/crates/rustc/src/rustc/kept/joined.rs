@@ -115,6 +115,7 @@ fn built(world: &World, cmd: &str, group: &[Owed<'_>], told: &mut String) -> boo
         run_in(Some(&world.root), &world.cargo, &words, &env)
     });
     drop(held);
+    world.broken.noted(&ran.stderr);
     let count = phase::Compiled::of(&ran);
     phase::wrote_compiled(world, step, &crates, (began, ran.code), &count);
     if ran.code == 0 {
@@ -132,6 +133,7 @@ fn built(world: &World, cmd: &str, group: &[Owed<'_>], told: &mut String) -> boo
     let (words, _) = cargo_call(world, &past, crates[0], &[], None);
     let ran = run_in(Some(&world.root), &world.cargo, &words, &env);
     drop(slot);
+    world.broken.noted(&ran.stderr);
     let count = phase::Compiled::of(&ran);
     phase::wrote_compiled(world, step, &crates, (began, ran.code), &count);
     false
@@ -152,7 +154,7 @@ pub(in crate::rustc) fn keeping(tolds: &[&Told], go: &mut dyn FnMut() -> Ran) ->
 impl Verdict {
     // The crate's kept result as [`Verdict::ask`] reads it before any build: whether it stands, none where only its test binary can
     // say. A fresh run (`KARO_RUST_FRESH`) stands on nothing.
-    pub(super) fn standing(
+    pub(in crate::rustc) fn standing(
         world: &World,
         cmd: &str,
         manifest: &Path,

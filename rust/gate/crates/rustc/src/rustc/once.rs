@@ -16,14 +16,15 @@
 //
 // The stay is then closed, and every other crate is asked, which compiles nothing. A crate whose build is red is built once more, in
 // cargo's own words and healed where its link needs it (`rebuilt`), on the same place: it is the run's answer for that crate, and said at
-// once too, before any test, so that a run stopped early has told it.
+// once too, before any test, so that a run stopped early has told it. A crate built on a library that did not compile is neither asked
+// nor built (`waiting.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::kept::joined::{self, Owed};
 use super::kept::{Kept, Told, Verdict};
-use super::{across, phase, said, shown, stepped, test_built, Asked, Ran, World};
+use super::{across, phase, said, shown, stepped, test_built, waiting, Asked, Ran, World};
 
 // How many crates, each told alone, a run builds in turn in the short lane before it joins them (GUESS, a knob). They hold a lane place
 // no longer than a place each would, and a joined build would stand in the common line: four crates of 2 to 4 s each took 170 s joined,
@@ -91,11 +92,13 @@ pub(super) fn built<'a>(
         left.extend(all.flat_map(|(i, p)| p.found.iter().map(move |m| (i, m.clone(), true))));
     }
     left.sort_by_key(|(_, _, alone)| *alone);
+    let left = waiting::after_those_below(world, left, |(_, m, _)| m);
     let mut early: BTreeMap<(usize, PathBuf), One> = BTreeMap::new();
     for (i, manifest, _) in left {
         let one = asked(world, &parts[i], &manifest, true);
         // a run of one crate has its answer at once
-        if let Some(red) = one.2.as_ref().filter(|r| r.code != 0 && !only_one) {
+        let said_here = |r: &&Ran| r.code != 0 && !only_one && !waiting::waiting(&r.stderr);
+        if let Some(red) = one.2.as_ref().filter(said_here) {
             if unsaid(&red.stderr, &said) {
                 let dir = shown(world, &manifest);
                 let words = red.stderr.trim_end();
@@ -163,6 +166,15 @@ pub(super) fn standing<'a>(world: &World, part: Part<'a, '_>) -> Built<'a> {
 // standing before anything runs. With `compile` a `check` is made here too.
 fn asked(world: &World, part: &Part<'_, '_>, manifest: &Path, compile: bool) -> One {
     let (cmd, inputs) = (part.cmd, part.inputs);
+    if let Some(ran) = matches!(cmd, "test" | "check")
+        .then(|| world.broken.waits(world, manifest))
+        .flatten()
+    {
+        let (verdict, stands) = Verdict::standing(world, cmd, manifest, inputs);
+        if stands != Some(true) {
+            return ((verdict, false), None, Some(ran));
+        }
+    }
     let (mut verdict, stands) = Verdict::ask(world, cmd, manifest, inputs);
     if stands {
         return ((verdict, true), None, None);
@@ -192,6 +204,9 @@ fn asked(world: &World, part: &Part<'_, '_>, manifest: &Path, compile: bool) -> 
     } else {
         None
     };
+    if let Some(ran) = &done {
+        world.broken.noted(&ran.stderr);
+    }
     ((verdict, false), None, done)
 }
 

@@ -71,6 +71,7 @@ mod uncounted;
 mod under_load;
 mod untested;
 mod unwired;
+mod waiting;
 mod words;
 use cover::{covered_each, uncovered_each};
 use dead::dead_public;
@@ -139,6 +140,8 @@ pub struct World {
     stay: slot::stay::Stay,
     // What the run's joined builds named, for a crate's own build after one (`kept/twice.rs`).
     together: kept::twice::Together,
+    // The libraries that did not compile, whose crates above are not built (`waiting.rs`).
+    broken: waiting::Broken,
     // A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, `make static LINT_OWN=`, `changed.rs`): only the crates
     // whose own files changed since its merge base with HEAD are tested or linted. None for every other run.
     own: Option<String>,
@@ -834,6 +837,7 @@ fn world_in(tree: PathBuf, make: String) -> World {
         beside: Vec::new(),
         stay: slot::stay::Stay::default(),
         together: kept::twice::Together::default(),
+        broken: waiting::Broken::default(),
         own: None,
         cover_next: false,
         read: None,

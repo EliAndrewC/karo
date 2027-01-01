@@ -371,6 +371,7 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         beside: Vec::new(),
         stay: crate::rustc::slot::stay::Stay::default(),
         together: crate::rustc::kept::twice::Together::default(),
+        broken: crate::rustc::waiting::Broken::default(),
         own: None,
         cover_next: false,
         read: None,

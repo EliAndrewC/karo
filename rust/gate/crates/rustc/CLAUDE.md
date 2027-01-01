@@ -8,6 +8,7 @@
 | `rustc/words.rs` | a command or a flag: what each takes |
 | `rustc.rs` | the run itself: which crates, the lint, format, test and dead checks in turn |
 | `rustc/once.rs`, `kept/joined.rs` | which builds a run makes, joined or in turn, and that it waits for a compiler once (`slot/stay.rs`) |
+| `rustc/waiting.rs` | a crate not built because a library below it did not compile |
 | `rustc/said.rs` | what a run says of each crate, and the answer that closes it in the one form of every project's checks (`karo_project`'s `answer.rs`) |
 | `rustc/untested.rs` | a run refused for code that none of its crates holds, or of a kind the project's `build.toml` does not know |
 | `rustc/run.rs`, `side.rs` | how a test program or a cargo call is started; the crates' tests side by side |
