@@ -1,0 +1,3 @@
+# S3541: a lane test that now runs in a process of its own. Milliseconds: `make builder-checks`, 2027-01-01, load 4.5
+test	crate	ms before	ms after	why it is kept
+quiet_job::tests::a_filing_that_failed_in_a_script_that_went_on_wakes_the_session	rust/gate/crates/lane	73	82	real processes: a bash script running make and the job's stand-ins, the thing tested; it starts itself alone, since a program this process writes and runs fails "Text file busy" beside another test's fork

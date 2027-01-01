@@ -186,9 +186,13 @@ fn the_job_runs_its_script_keeps_its_output_and_leaves_a_failure_to_be_mended() 
 // try mends does not. A script the hook sent ([`karo_lane::quiet_job::FILING`]) also wakes it where it stopped
 // before any filing, its exit code lost in a pipe, and where it did more than file: a program may have written that into it unseen. The makes run a Makefile of the fixture's, as few as tell these apart, for each starts
 // half a dozen programs: `file-staged` fails until its second try, and always where the stand-in or the notes reach it.
+// It is held alone: `work` writes the stand-ins and runs them, and beside another test's fork that run fails "Text file busy".
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
 fn a_filing_that_failed_in_a_script_that_went_on_wakes_the_session() {
+    if !karo_gate_core::held_alone() {
+        return;
+    }
     let d = repo("quiet-job-unfiled");
     let common = d.path().join(".git");
     std::fs::create_dir_all(dir(&common)).unwrap();
@@ -204,6 +208,11 @@ fn a_filing_that_failed_in_a_script_that_went_on_wakes_the_session() {
         for left in ["unfiled", "unfiled.made", "unfiled.beside", "unfiled.slept"] {
             assert!(!dir(&common).join(format!("{id}.{left}")).exists());
         }
+        // shown by libtest where the test is red: what the shell said of each make
+        println!(
+            "{id}: {}",
+            std::fs::read_to_string(output(&common, id)).unwrap_or_default()
+        );
         let said = take_unread_split(&common);
         said.into_iter().map(|(line, _)| line).collect::<String>()
     };

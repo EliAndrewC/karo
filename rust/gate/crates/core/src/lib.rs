@@ -66,6 +66,20 @@ pub fn given_back(wait: impl FnOnce(&str) -> String) -> bool {
     after + 32 * 1024 < before
 }
 
+// Whether this test is to go on here: in a run of this test binary that holds it alone, where no other test's thread forks. A test
+// whose code writes a program and then runs it needs that: a child forked beside it holds the file open for writing until its exec,
+// and the run fails "Text file busy". Anywhere else the test is run so, and the answer is false.
+//
+// # Panics
+//
+// Where that run is not green.
+#[cfg(any(test, feature = "testkit"))]
+pub fn held_alone() -> bool {
+    let here = std::env::var_os(ALONE).is_some();
+    assert!(here || alone(std::thread::current().name().unwrap_or("main")));
+    here
+}
+
 // Set in the run [`alone`] makes, so that no copy makes another: libtest names a test's thread after it even on one thread, so the
 // thread's name alone does not tell a copy.
 #[cfg(any(test, feature = "testkit"))]
@@ -142,6 +156,14 @@ mod kit_tests;
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_test_held_alone_goes_on_in_a_run_of_its_own() {
+        if !super::held_alone() {
+            return;
+        }
+        assert!(std::env::var_os(super::ALONE).is_some());
+    }
+
     #[test]
     fn an_executable_is_written_whole() {
         let dir = crate::checks::scratch("core-exec");
