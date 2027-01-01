@@ -1,0 +1,4 @@
+# 538 T19: two tests of command_rules rewritten and still at 100 ms or more. Milliseconds: after, the calm time `make builder-checks` told on 2026-12-31 at a load of 43 to 78; before was not read by that timer
+test	crate	ms before	ms after	why it is kept
+guards::make_only_hooks::tests::guard_writes::a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file	rust/guard/command_rules	-	281	every guard file of the tree is asked of the lists, and four whole commands of one file of each kind: the lists are the question
+guards::make_only_hooks::tests::forms::every_shell_write_of_a_guard_file_is_refused	rust/guard/command_rules	-	184	every form a session writes with, each a whole command judged, on two files, and every held file by seven ways: each form was added for a miss

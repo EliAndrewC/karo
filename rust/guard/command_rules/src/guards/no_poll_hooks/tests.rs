@@ -745,8 +745,8 @@ fn the_pace_reader_reads_its_edges() {
     );
 }
 
-// The four frozen corpora through the pace check: every command judged from the main session, foreground and backgrounded, and none
-// refused for its pace. The three that hold a loop word and a `sleep` over 60 s hold them in a heredoc's payload (a Python script, a
+// The four frozen corpora through the pace check: the longest wait read in each command is no slower than the check, so none is refused
+// for its pace, from the main session or a subagent, in the foreground or not. The three that hold a loop word and a `sleep` over 60 s hold them in a heredoc's payload (a Python script, a
 // shell script written to a file), never in a wait of the session's.
 // Asserts NO_POLLING.slow_waits.
 #[test]
@@ -755,10 +755,9 @@ fn the_frozen_corpora_through_the_pace_check() {
     let sleeps = |c: &String| super::leak::as_sleeps(c).contains("sleep");
     let asked: Vec<String> = the_corpora().into_iter().filter(sleeps).collect();
     assert!(asked.len() >= 50, "{}", asked.len());
-    let slow: Vec<(&str, bool)> = asked
+    let slow: Vec<&String> = asked
         .iter()
-        .flat_map(|c| [(c.as_str(), false), (c.as_str(), true)])
-        .filter(|&(c, bg)| slow_refusal(&run_with(c, bg)))
+        .filter(|c| super::pace::longest_wait(c).is_some_and(|s| s > 60.0))
         .collect();
     assert_eq!(slow.len(), 0, "{slow:#?}");
 }

@@ -124,7 +124,12 @@ fn numbers_set(text: &str) -> Set {
 // The longest `sleep` inside a loop of the command, or of a string a shell runs from its `-c`, which the ceiling reaches too; a variable
 // is worked out where the command sets it. None where no loop sleeps.
 pub(super) fn longest_wait_sleep(cx: &Ctx) -> Option<f64> {
-    let body = strip_heredocs(&cx.cmd);
+    longest_wait(&cx.cmd)
+}
+
+// The same of a command's text alone.
+pub(super) fn longest_wait(cmd: &str) -> Option<f64> {
+    let body = strip_heredocs(cmd);
     let set = numbers_set(&body);
     let body = leak::as_sleeps(&QUOTED_VAR.replace_all(&body, "$1"));
     let inner: Vec<f64> = shell_strings(&body)

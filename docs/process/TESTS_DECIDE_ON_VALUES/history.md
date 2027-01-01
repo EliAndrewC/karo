@@ -161,3 +161,14 @@
 - **Rejected**: a ref that is not born, an unclear short name, or `HEAD^` worked out from the files: git has words of its own for them.
 - **Measurements**: `measurements/2026-12-31/s3425-known-answers/results.md`.
 - **Reopens**: an answer of `known.rs` that git would not have given; or refs kept in another form than files, which it leaves to git, so that the starts come back.
+
+## A sweep over every guard file asks the lists, and the whole commands are tried on one file of each kind (2026-12-31, 538 T19, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S3322, not enough because a case was left: it took the tests added from 2026-12-28 on, and these of `command_rules` are
+  older. **The cause**: a table tried as its whole product, every guard file by every form of a write, and git reading the whole tree for untracked files.
+- **Taken**: `slow_test_rewritten`, unchanged. Every guard file is asked of the pattern and the names that the guard judges by; the four forms are run on the
+  first file of each set of names. Every form of a write is tried on two files and every file by seven ways, in place of 798 pairs.
+- **Taken**: the recorded commands are asked of the function that reads the longest wait, and a repository of ten commits is made by one `fast-import`.
+- **Rejected**: the git in memory under the README tests of `by_merge`: it does not know `@{upstream}` or a stream of many commits, so it would be taught first.
+- **Measurements**: `measurements/2026-12-31/f538-t19-command-rules/results.md` - some 53 to 41 processor seconds a run; the clock not settled.
+- **Reopens**: the crate's coverage tests above 15 s alone at a load under 66, or a write of a guard file let through that the whole product would have shown.

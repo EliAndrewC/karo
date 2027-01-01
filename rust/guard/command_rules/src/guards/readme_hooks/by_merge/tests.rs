@@ -21,16 +21,41 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).into_owned()
 }
 
-// A commit on `branch`, begun from `from`, for each file and its text in turn.
-fn branch(dir: &Path, branch: &str, from: &str, files: &[(&str, &str)]) {
-    git(dir, &["checkout", "-q", "-B", branch, from]);
-    for (name, text) in files {
-        let path = dir.join(name);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
-        git(dir, &["add", "-A"]);
-        git(dir, &["commit", "-qm", name]);
+// The commits of `repo`, each as (its branch, the commit it stands on, a file, the text it leaves there or None where it is removed); a
+// commit is known by its place in the list, from 1.
+const COMMITS: &[(&str, usize, &str, Option<&str>)] = &[
+    ("base", 0, "a.md", Some("one\n")),
+    ("task", 1, "sub/README.md", Some("a session's\n")),
+    ("task", 2, "a.md", Some("two\n")),
+    ("clean", 1, "b.md", Some("b\n")),
+    ("work", 1, "c.md", Some("c\n")),
+    ("develop", 1, "docs/README.md", Some("the GM's\n")),
+    ("his", 6, "", None),
+    ("undone", 6, "docs/README.md", Some("ours\n")),
+    ("undone", 8, "docs/README.md", Some("the GM's\n")),
+    ("takes", 6, "docs/README.md", None),
+];
+
+// `COMMITS` as `git fast-import` reads them: one program for them all, where an `add` and a `commit` for each took most of these tests' time.
+fn stream() -> String {
+    let mut out = String::new();
+    for (k, (branch, on, file, text)) in COMMITS.iter().enumerate() {
+        if file.is_empty() {
+            out += &format!("reset refs/heads/{branch}\nfrom :{on}\n\n");
+            continue;
+        }
+        let from = match on {
+            0 => String::new(),
+            on => format!("from :{on}\n"),
+        };
+        let change = text.map_or_else(
+            || format!("D {file}\n"),
+            |t| format!("M 644 inline {file}\ndata {}\n{t}", t.len()),
+        );
+        out += &format!("commit refs/heads/{branch}\nmark :{}\n", k + 1);
+        out += &format!("committer t <t@t> 1767225600 +0000\ndata 1\nx\n{from}{change}\n");
     }
+    out
 }
 
 // A repository at `work`, whose `develop` holds the GM's `docs/README.md`: `his` stands where `develop` does, `task` holds a
@@ -39,31 +64,13 @@ fn repo(name: &str) -> TempDir {
     let dir = TempDir::new(name);
     let d = dir.path();
     git(d, &["init", "-q", "-b", "develop"]);
-    std::fs::write(d.join("a.md"), "one\n").unwrap();
-    git(d, &["add", "-A"]);
-    git(d, &["commit", "-qm", "base"]);
-    branch(
-        d,
-        "task",
-        "HEAD",
-        &[("sub/README.md", "a session's\n"), ("a.md", "two\n")],
-    );
-    branch(d, "clean", "develop", &[("b.md", "b\n")]);
-    branch(d, "work", "develop", &[("c.md", "c\n")]);
-    branch(d, "develop", "develop", &[("docs/README.md", "the GM's\n")]);
-    git(d, &["branch", "his"]);
-    branch(
-        d,
-        "undone",
-        "develop",
-        &[
-            ("docs/README.md", "ours\n"),
-            ("docs/README.md", "the GM's\n"),
-        ],
-    );
-    branch(d, "takes", "develop", &[]);
-    git(d, &["rm", "-q", "docs/README.md"]);
-    git(d, &["commit", "-qm", "gone"]);
+    let commits = d.join(".git/commits");
+    std::fs::write(&commits, stream()).unwrap();
+    let mut made = std::process::Command::new("git");
+    made.args(["fast-import", "--quiet"]).current_dir(d);
+    made.env_remove("GIT_DIR").env_remove("GIT_WORK_TREE");
+    made.stdin(std::fs::File::open(&commits).unwrap());
+    assert!(made.status().unwrap().success());
     git(d, &["checkout", "-q", "work"]);
     dir
 }
