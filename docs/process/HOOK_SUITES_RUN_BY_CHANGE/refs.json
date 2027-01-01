@@ -82,6 +82,10 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
       "file": "scripts/make/hooks-test.mk",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
     },
@@ -96,6 +100,10 @@
     {
       "file": "scripts/make/hooks-test.mk",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "scripts/make/hooks-test.mk",
@@ -171,6 +179,7 @@
     "scripts/gates/static-run.sh",
     "scripts/hooks/lib/engines.sh",
     "scripts/hooks/lib/tool-source.sh",
+    "scripts/make/builder-checks.mk",
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
     "tests/hooks/expected-rates.tsv",
@@ -185,6 +194,7 @@
     "tests/hooks/test-karo-gate.18.sh",
     "tests/hooks/test-karo-gate.6.sh",
     "tests/hooks/test-karo-guard.sh",
+    "tests/hooks/test-makefile-layout.sh",
     "tests/hooks/test-parts.1.sh",
     "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-parts.3.sh",
@@ -241,11 +251,23 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3448"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3498"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "451 T20"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "470 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "496 T31"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -2842,6 +2864,10 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
       "file": "scripts/make/hooks-test.mk",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
     },
@@ -2932,6 +2958,10 @@
     {
       "file": "tests/hooks/test-karo-guard.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "tests/hooks/test-parts.1.sh",

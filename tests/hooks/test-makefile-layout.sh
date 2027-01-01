@@ -461,6 +461,22 @@ MR="$Q/rust/gate/crates/core/src/merge_rules.rs"; mkdir -p "${MR%/*}"; echo a > 
 echo b > "$MR"; echo a > "$Q/zz.bin"; steps '1 check merge-rules'
 ok "the rules' own code edited: the red shown and not counted" '[ "$RC" = 0 ] && ! stops && case $OUT in *"merge-rules (above) does not count here"*) true ;; *) false ;; esac'
 rm "$Q/zz.bin"; g -C "$Q" checkout -q -- "$MR"
+# S3498: would catch a suite on no roster, or a pipe into grep, met first at promotion (r812, r813, r815), and the two asked of work that
+# changes nothing under tests/ or scripts/
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
+scans() { case ",$ASKED," in *",check pipe-race,"*) true ;; *) false ;; esac; }
+stray() { case $OUT in *"SUITE ON NO ROSTER: test-zz-stray.sh"*) true ;; *) false ;; esac; }
+echo a > "$Q/zz.md"; steps ''
+ok "nothing under tests/ or scripts/ changed: neither scan" '[ "$RC" = 0 ] && ! scans'
+rm "$Q/zz.md"; mkdir -p "$Q/tests/hooks" "$Q/scripts/hooks/lib"; cp "$SRC/tests/hooks/hookrun.sh" "$Q/tests/hooks/"; cp "$SRC/scripts/hooks/lib/engines.sh" "$Q/scripts/hooks/lib/"
+mkdir -p "$Q/.settings/project"; printf '[lists]\npush-gates = []\ngated-route-gates = []\n' > "$Q/.settings/project/names.toml"
+printf '#!/bin/sh\n' > "$Q/tests/hooks/test-zz-stray.sh"; steps ''
+ok "a new suite on no roster: named, and nothing compiled" '[ "$RC" != 0 ] && scans && stray && stops'
+rm "$Q/tests/hooks/test-zz-stray.sh"; printf '#!/bin/sh\n' > "$Q/tests/hooks/test-karo-hook.sh"; steps ''
+ok "...one the roster names passes" '[ "$RC" = 0 ] && scans && ! stray'
+steps '1 check pipe-race'
+ok "a pipe-race red stops the run" '[ "$RC" != 0 ] && scans && stops'
+rm -r "$Q/tests" "$Q/scripts/hooks" "$Q/.settings/project"
 steps '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 # S2502: the test run tells a change of comments itself, so it is started on the build there is, named to it alone. Would catch one that

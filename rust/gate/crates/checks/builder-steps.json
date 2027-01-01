@@ -191,6 +191,34 @@
       }
     },
     {
+      "step": "builder-checks: check pipe-race",
+      "until": "for good",
+      "does": "where the work changes a file under tests/ or scripts/, reads the shell files there for a pipe into an early-exit grep and asks the roster of make hooks-test which suites are on none (make hooks-orphans); anywhere else, one git question and no program",
+      "catches": "a shell line or a new suite that make hooks-test alone refused, met first at promotion as a red batch",
+      "seen": "3 of the 6 red batches from 02:24Z to 06:00Z on 2027-01-01: check-5140 (r812), check-5141 (r813), check-5146 (r815) (S3498's task file)",
+      "minutes_day": 10,
+      "gb_min_day": 0.5,
+      "runs_day": 600,
+      "waited": "blocking",
+      "measured": "GUESS: 1 s a run, both scans, on about the runs a day of its neighbors",
+      "later": "A red here stops the whole batch from reaching develop, which every builder waits on (wait-to-develop-min 34.5 against 15, the look of 2027-01-01T06:24Z); the writer mends it in a line.",
+      "approved": "S3498, asked by the look of 2027-01-01T06:24Z; no verdict yet",
+      "logged": [
+        "builder-checks:check:pipe-race"
+      ],
+      "faults": {
+        "what": "a batch red by a suite on no roster or a pipe into grep",
+        "count": 3,
+        "days": 1,
+        "when": "without",
+        "min_each": 20,
+        "from": "specs/open/standalone-tasks/S3498.md"
+      },
+      "should": 0.5,
+      "should_sum": "a start of the gate 0.05, some 500 shell files read 0.2, a start of make 0.15, the roster read and the suites' names compared 0.1 (GUESS)",
+      "takes": 0.8
+    },
+    {
       "step": "builder-checks: check process-idents",
       "until": "for good",
       "does": "reads the process decisions the change touches",

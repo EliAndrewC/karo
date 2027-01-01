@@ -137,3 +137,15 @@
 - **Rejected**: taking out the full-chain cases of `coordinator-hooks`: 535 T12's map marks them `stays`.
 - **Measurements**: `measurements/2027-01-01/535-t13-second-group-cut/results.md`.
 - **Reopens**: a fault that a moved case would have caught gets past the Rust tests, or the four suites' middle green runs add up to more than 12 s (a GUESS).
+
+## A builder meets the refusal of a suite on no roster in `make builder-checks`, not first at promotion (2027-01-01, S3498, `suite_on_no_roster_refused`)
+
+- **Weighed**: a further attempt after 496 T31, not enough because a case was left: the refusal ran in `make hooks-test` alone, which no
+  builder runs, so S3448's `test-placed-cargo.sh` passed its hand-in and reddened check-5146. **The cause**: a scan that compiles nothing
+  was asked at the landing tier only; `check pipe-race` was the same (r812, r813).
+- **Taken**: `make builder-checks` asks `make hooks-orphans` and `check pipe-race` where a file under `tests/` or `scripts/` changed; the
+  roster is written once, in `HOOKS_ROSTER_PATHS`.
+- **Rejected**: asking only where a `tests/hooks/test-*.sh` is added: a name taken off the roster orphans a suite too, and the ask is
+  under a second.
+- **Rejected**: expanding the roster in the recipe of `builder-checks`: the builder-step reader takes every script path there for a step.
+- **Reopens**: a promotion red by `suite-on-no-roster` or `pipe-race` for a change whose builder ran `make builder-checks`.

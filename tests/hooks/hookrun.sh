@@ -302,7 +302,7 @@ case ${1:-} in
   [ -z "$bad$stray" ] && exit 0
   for f in $stray; do
     printf '\n\033[1mSUITE ON NO ROSTER: %s - make hooks-test never runs it\033[0m\n' "$f"
-    n=${f#test-}; printf '  fix: ln -s guard-shim.sh tests/hooks/%s for a guard of that name, else add %s to the names in the hooks-test recipe (Makefile), or remove it\n' "$n" "${n%.sh}"
+    n=${f#test-}; printf '  fix: ln -s guard-shim.sh tests/hooks/%s for a guard of that name, else add %s to the names in HOOKS_ROSTER_PATHS (scripts/make/hooks-test.mk), or remove it\n' "$n" "${n%.sh}"
   done
   for f in $bad; do
     printf '\n\033[1mSHARD WITHOUT ITS SUITE: %s is a shard of %s, a suite no guard on the roster owns\033[0m\n' "$f" "${f%.*.sh}.sh"
