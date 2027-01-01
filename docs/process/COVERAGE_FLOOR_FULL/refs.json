@@ -984,6 +984,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
+      "name": "docs/process/filling-coverage.md"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
@@ -1029,6 +1033,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "538 T22"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
+      "name": "538 T24"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/results/2026-12-22T05-53-56Z/markers.txt",
