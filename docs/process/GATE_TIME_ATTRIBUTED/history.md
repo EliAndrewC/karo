@@ -171,3 +171,15 @@
   A reading of a check has a line from 0.05 s, `make builder-checks` still from 0.2 s.
 - **Rejected**: a line for a program that a test or another program starts: its seconds are the starter's, and a test run starts hundreds.
 - **Reopens**: a `make` of ours in a day's transcripts that ran over a second and has no line.
+
+## A command that another program asked for begins where it was asked (2026-12-31, 537 T10, `blocking_told_apart`)
+
+- **Weighed**: a further attempt after S2893 and S3102, not enough because a plain bug: both took a command's start from the outermost make above
+  it, and the coordinator's watchdog files tasks under a make that has run for hours. **The cause**: the make that stands above a command was
+  taken for the one that asked for it.
+- **Taken**: `asked_from` climbs past shells, makes and the command's own programs alone, for every command with steps. `make watchdog` writes
+  no `run` line, as `make lane` writes none. The rule stands as it was.
+- **Rejected**: long starts left out by each report: the log would stay wrong, and a start that is truly slow would go unseen.
+- **Rejected**: the lines already written mended: they age out of the reports' windows.
+- **Measurements**: `measurements/2026-12-31/537-t10-filing-starts/results.md`.
+- **Reopens**: a `:start` line of minutes whose command was asked for seconds before its end.
