@@ -224,3 +224,12 @@
   its stamp where it did. `test-karo-gate.6.sh` fails the copy and asks that the next call build again.
 - **Rejected**: `stale` comparing the binary with cargo's own output: one more look on every call, for a fault of one build's end.
 - **Reopens**: a tree's own build run as current with code older than the tree's.
+
+## A guard's build is kept for every run that asked for it (2027-01-01, main r828, `build_ends_with_run`)
+
+- **The cause**: `guard.run` held the newest run alone. In promotion-fix r828 `test-project-suites.sh` waited for a compiler place, its build
+  was gone after about 130 s, and it read "did not finish inside the 600 s limit". The same words stood in a red run at 07:47Z that day.
+- **Weighed**: a first attempt at this trouble. A test of two runs, the later one ended, was red on the old launcher.
+- **Taken**: `guard.run` lists each run that asked and is not gone; the build ends once all are.
+- **Rejected**: a run of the suite again until it is green, since any two suites that want the guard at once can meet it.
+- **Reopens**: a build of the guard ended while a run waits for it, or one that stands on with no run there.

@@ -132,7 +132,7 @@ HOOKS_FAILED_KEEP=3 krun "$K/w" "$K/g" red red.sh sha
 check "a job run by hand bounds them itself" '[ "$(ls "$B2"/*.log | wc -l)" -eq 3 ] && [ ! -e "$B2/20200101T000001Z-old-p1.log" ] && [ -f "$K/g/$(cat "$K/w/red.kept")" ]'
 TMPDIR="$K/tmp" bash "$K/hookrun.sh" --sweep "$K/nowhere"
 check "a sweep with no kept logs makes and removes nothing" '[ ! -e "$K/nowhere" ]'
-check "make hooks-test names the kept log in the FAIL line and the event line" 'grep -q "HOOK TESTS FAILED: %s%s.*whole log kept: " "$(dirname "$P")/../../scripts/make/hooks-test.mk" && grep -q "suite:%s:%s:%s:%s%s" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
+check "make hooks-test names the kept log in the FAIL line and the event line" 'grep -q "HOOK TESTS FAILED: %s%s.*whole log kept: " "$(dirname "$P")/../../scripts/make/hooks-test.mk" && grep -q "suite:%s:%s:%s:%s:%s " "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
 # GUARD_EDIT_OK: feature 449 T205 - hookrun.sh expands a launcher's `c-tree` lines (its sources' roots, written where the run's fresh
 # binary skipped the walk) into every path under them, as the walk's reads were recorded: a directory listed and stat'ed, a file
