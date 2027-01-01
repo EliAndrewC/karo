@@ -95,20 +95,18 @@ check? Then propose the change instead.
 ## 3. What exactly is being counted, and does the name say so?
 
 - **SETTLED BY**: one sentence saying what is counted and what is not, and three of the things counted, read by hand. That sentence is
-  laid beside the name the figure has wherever it is told to anyone. The name must not say more, or less. A message to the GM is one such
-  place: whoever writes it lays the name used there beside what was counted, and says of the number where it was read, or that it is a
-  guess. Each figure of time also says whether the work waits on it, it runs beside the work, or that was not measured; rows go by what
+  laid beside the name the figure has wherever it is told to anyone. The name must say no more and no less. In a message to the GM
+  too: whoever writes it lays the name used there beside what was counted, and says where the number was read, or that it is a guess. Each figure of time also says whether the work waits on it, it runs beside the work, or that was not measured; rows go by what
   the work waits on, and the kinds are never added ([part 1](../measurement/part-1.md), section 3; the GM, 2026-12-23, RN-243).
-  Of a tool whose report the GM is shown, also: one run read whole by [the rules for reports](../REPORT_TO_GM_READS_ALONE/CLAUDE.md), its words in a template, its text form for models.
+  **Of a tool whose report the GM is shown**, the answer also names the one run read whole by [the rules for reports](../REPORT_TO_GM_READS_ALONE/CLAUDE.md), and
+  any line in it that says its parent again, says that nothing happened, or sets side by side what overlapped; its words in a template, its text form for models.
   <!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about, REPORT_TO_GM_READS_ALONE.text_form_for_models -->
 - **DEEPER WHEN**: the result is a surprise, it makes someone or something look bad, or one of the three does not fit the
-  sentence. Then read about ten. Or the runs pass question 2's 10 minutes: then the sentence, with its three cases, stands in the plan section
+  sentence. Then read ten. Or the runs pass question 2's 10 minutes: then the sentence, with its three cases, stands in the plan section
   before the first long run, and that run waits for the plan review's word on it, where a review is owed.
-- **What happened**: a report's "compiles" left out the code checker's runs and the builds made in advance. The GM noticed, because it
-  showed fewer compiles than test runs. And the GM was told that three repairs had cost "perhaps 45 to 90 minutes", a guess beside
-  measured figures (question 7).
-- **It would have caught**: that report, when it was written; and that message, before it was sent.
-- **From**: RN-009, RN-142; the GM's "what we are measuring". Answers RN-009. Answers RN-060. Answers RN-131. Answers RN-142.
+- **What happened**: a report's "compiles" left out the code checker's runs and the builds made in advance. The GM was told a guess beside measured ones (question 7).
+- **It would have caught**: that report and that message, as written.
+- **From**: rows 22, 78, 87 in `make question-misses`; RN-009, RN-142; the GM's "what we are measuring". Answers RN-009. Answers RN-060. Answers RN-131. Answers RN-142.
 
 ## 4. Which cases were counted, out of how many, and what was left out?
 

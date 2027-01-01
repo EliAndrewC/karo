@@ -131,28 +131,30 @@ This is about task lists, briefs, reports and the files a builder is told to rea
 
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers -->
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
-A rule may keep tasks apart, or a limit may say how many run at once, how long something waits, or at what rate it goes.
+A rule may keep tasks apart, or a limit may say how many run at once, how long something waits, or at what rate it goes. Asked with no task
+too: when a setting is changed, a wait is typed into a script of your own, or the GM is told what runs out.
 
 - **SETTLED BY**: what `make builder-next` passes over now, and why, with five of those read: would each really have clashed? For a
-  limit, the thing that runs out, a reading showing that it does, and whether the number was measured or is a guess. A reading of memory
+  limit, the thing that runs out, a reading showing that it does, with its date and the setting it was taken at, and whether the number was measured or is a guess. What an
+  older reading ruled out, the disk say, is ruled out only near the setting it was read at. A reading of memory
   counts what is in use against the container's limit, not the host's, and without the page cache, which the kernel gives back when it is
   needed. Where one step uses up what runs out, that step is limited before a count of workers is lowered
   (`SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers`).
-  For a limit, a wait or a rate, also what it is counted in: what really passes, tasks finished say, or hours and days. One sentence on
-  whether it would mean the same on a quiet day as on a busy one.
-- **DEEPER WHEN**: one of the five would not have clashed, trees stand free while tasks wait, or the number is a guess or older than the
-  last change to what it limits. Then count over a day what the rule held back (`make pool-count` for the trees) against the clashes
+  For a limit, a wait or a rate, also what it is counted in: what really passes, tasks finished say, or hours. Would it mean the same on
+  a quiet day as on a busy one?
+- **DEEPER WHEN**: one of the five would not have clashed, trees stand free while tasks wait, or the number, or the reading behind it, is a guess, older
+  than the last change to what it limits, or from another setting. Then count over a day what the rule held back (`make pool-count` for the trees) against the clashes
   it prevented. A limit on builders is judged by tasks landed an hour, not by memory.
-  If it would not mean the same on both days, count it in what passes. Hours are kept only where time itself does the harm, as with a
-  run that hangs, and the answer says so.
-- **What happened**: one task that changed only comments made 90 others wait, with five of nine trees empty. The rule was there for a
-  reason: eight tasks had once run at once in one part of the code, and 5 of that night's 8 new faults came from there. Another
+  If not the same on both days, count it in what passes. Hours stay only where time itself does the harm, as with a run that hangs, and
+  the answer says so.
+- **What happened**: one task that changed only comments made 90 others wait, with five of nine trees empty. Another
   time new builders were refused 105 times in a week for lack of memory, though it was the compilers that used it.
-  And on 2026-12-28 harmful bugs were to wait no more than a day in the queue, though a day may see 76 tasks finished or 200. The GM had
-  it counted by tasks worked.
+  And harmful bugs were to wait no more than a day in the queue, though a day may see 76 tasks finished or 200. The GM had it
+  counted by tasks worked. And 30 seconds between two builders' starts was nobody's measurement; waiting for the disk, ruled out at 5 builders, was
+  not read again at 12; 9 compile places were kept on a trial from before the crates were split.
 - **It would have caught**: the 90, on the first day a task that only changed comments held a tree. The refusals too, as builders
-  were not what ran out. And the day, when the wait was first written down.
-- **From**: RN-017, RN-067, RN-072, RN-088, RN-102, RN-125, RN-154, RN-197, RN-209; reversed: builder-count-auto. Answers RN-124.
+  were not what ran out. And the day, when the wait was first written down; and the last three, if asked of a message and a script.
+- **From**: rows 19, 28 and 50 of `make question-misses`; RN-017, RN-067, RN-072, RN-088, RN-102, RN-125, RN-154, RN-197, RN-209; reversed: builder-count-auto. Answers RN-124.
   Answers RN-125.
 
 ## 8. Does the work that matters most go first, all the way through?
