@@ -62,15 +62,23 @@ pub(super) fn at_work(common: &Path) -> usize {
 // How many of the builders' places under `common` stand open now; none in a clone with no pool, which has no
 // builder's place, as `fix_room` reads it.
 pub(super) fn open(common: &Path) -> usize {
-    open_of(common, &karo_text::builder_pool::read(common))
+    open_of(
+        common,
+        &karo_text::builder_pool::read(common),
+        count(common),
+    )
 }
 
-// [`open`] by the registry as it read `trees`.
-pub(super) fn open_of(common: &Path, trees: &[Tree]) -> usize {
+// The recorded builder count under `common`.
+pub(super) fn count(common: &Path) -> usize {
+    karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)))
+}
+
+// [`open`] by the registry as it read `trees`, and the recorded count as it read `builders`.
+pub(super) fn open_of(common: &Path, trees: &[Tree], builders: usize) -> usize {
     if karo_queue::builder_queue::poolless(common, trees) {
         return 0;
     }
-    let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     builders.saturating_sub(filled(&Reading::new(common.to_path_buf()), trees))
 }
 

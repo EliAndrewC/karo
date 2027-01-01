@@ -9,7 +9,8 @@
 //
 // EMPTY is told by the line that the lane's runner last wrote of its empty places (`run-places`, `lane_dispatch`'s `run/empty.rs`), but for a
 // place whose next builder came within [`SOON_S`]. A line that tells how many tasks were held by each cause fills as many places by it: with one
-// task that overlaps and three places empty, one stood empty for the overlap. A longer time after a line that says no place is empty, or that one
+// task that overlaps and three places empty, one stood empty for the overlap. A task offered and not picked comes first, then one whose start was
+// refused: with one of these there, no overlap left the place empty. A line of before S3511 counts both as `refused`, and is read as offered. A longer time after a line that says no place is empty, or that one
 // was just freed, has no cause: a runner that stopped writes nothing, and its hours are never told as the change between two tasks. A line of before S3347 counts the overlaps alone.
 //
 // A TREE KEPT FOR A STOPPED TASK is no empty place, since its place goes to another builder: told apart.
@@ -80,6 +81,7 @@ enum Why {
     Gm,
     Held,
     Refused,
+    Offered,
     Untold,
     Silent,
     Other,
@@ -98,6 +100,7 @@ impl Why {
             Self::Gm => "gm",
             Self::Held => "held",
             Self::Refused => "refused",
+            Self::Offered => "offered",
             Self::Untold => "untold",
             Self::Silent => "silent",
             Self::Other => "other",
@@ -170,13 +173,15 @@ impl Said {
             left.map_or(0, |l| l.get(cause).copied().unwrap_or_default())
         };
         let overlaps = of("overlaps").max(self.held.len());
-        let mut out: Vec<_> = (0..overlaps).map(|n| (Why::Overlaps, path(n))).collect();
-        for (cause, why) in [
-            ("waits", Why::Waits),
-            ("gm", Why::Gm),
-            ("held", Why::Held),
-            ("refused", Why::Refused),
-        ] {
+        let told = self
+            .left
+            .as_ref()
+            .is_some_and(|l| l.contains_key("offered"));
+        let refused = if told { Why::Refused } else { Why::Offered };
+        let mut out = vec![(Why::Offered, None); of("offered")];
+        out.extend(vec![(refused, None); of("refused")]);
+        out.extend((0..overlaps).map(|n| (Why::Overlaps, path(n))));
+        for (cause, why) in [("waits", Why::Waits), ("gm", Why::Gm), ("held", Why::Held)] {
             out.extend(vec![(why, None); of(cause)]);
         }
         let rest = if self.left.is_some() {

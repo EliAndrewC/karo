@@ -627,7 +627,7 @@ fn handed(
     if let Some(why) = karo_lane::lane_hold::winding(common) {
         // a wait that can never end is a fault under a pause or a wind-down too
         made.extend(never::said(common, now));
-        made.extend(empty::said(common, now, (&why, 0), keyed));
+        made.extend(empty::said(common, now, (&why, 0, &[]), keyed));
         return (made, why);
     }
     made.extend(room_said(common, env, now));
@@ -683,7 +683,7 @@ fn handed(
         &|_| {
             let all = bound
                 .is_none()
-                .then(|| empty::said(common, now, left, keyed));
+                .then(|| empty::said(common, now, (left.0, left.1, &filled.back), keyed));
             all.unwrap_or_default()
         },
     ];

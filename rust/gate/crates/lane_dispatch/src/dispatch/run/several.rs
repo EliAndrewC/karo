@@ -46,6 +46,8 @@ pub struct Filled {
     pub open: usize,
     // The trees that stood free as the last pick was made ([`free`]).
     pub seen: Vec<PathBuf>,
+    // The tasks held back from the last pick: those whose start was refused ([`held_back`]), and the sweep's own starts.
+    pub back: Vec<String>,
 }
 
 // Why a sweep began no more where memory had no room for the next start, where nothing was picked, and where its starts were used up.
@@ -166,9 +168,11 @@ pub fn fill(
             why,
             open,
             seen,
+            back: Vec::new(),
         };
     };
     let at = karo_os::iso::parse(now).unwrap_or(0.0);
+    let mut back = Vec::new();
     let mut under = Under {
         names: Vec::new(),
         made: Vec::new(),
@@ -193,14 +197,14 @@ pub fn fill(
                     continue;
                 }
             }
-            let mut back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
+            back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
             back.extend(under.names.iter().cloned());
-            // read before the pick, so that a place freed since is not said to be one it found no task for
-            let trees = karo_text::builder_pool::read(common);
+            // read before the pick, so that a place freed since, or given by a raised count, is not said to be one it found no task for
+            let (trees, builders) = (karo_text::builder_pool::read(common), places::count(common));
             seen = free(common);
             let Some(picked) = pick(&back, &under.names) else {
                 // counted only where nothing was picked: the count reads every process and both logs, and a start need not wait for it
-                open = places::open_of(common, &trees);
+                open = places::open_of(common, &trees, builders);
                 if other.as_mut().is_some_and(|o| o.start(under.names.len())) {
                     continue;
                 }
@@ -232,6 +236,7 @@ pub fn fill(
         why,
         open,
         seen,
+        back,
     }
 }
 

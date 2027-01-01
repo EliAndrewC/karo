@@ -227,18 +227,22 @@ fn each_line_of_the_runner_s_gives_its_own_cause() {
     let old = whys(NO_TASK, &overlap, None, 2);
     assert_eq!(old, [Why::Overlaps, Why::Untold]);
     // a task a place, and no task for the rest
-    let left = json!({"overlaps": 1, "waits": 1, "gm": 1, "held": 1, "refused": 1});
-    let all = whys(NO_TASK, &overlap, Some(left.clone()), 6);
+    let left = json!({"overlaps": 1, "waits": 1, "gm": 1, "held": 1, "refused": 1, "offered": 1});
+    let all = whys(NO_TASK, &overlap, Some(left.clone()), 7);
     let each = [
+        Why::Offered,
+        Why::Refused,
         Why::Overlaps,
         Why::Waits,
         Why::Gm,
         Why::Held,
-        Why::Refused,
         Why::Nothing,
     ];
     assert_eq!(all, each);
-    assert_eq!(whys(NO_TASK, &overlap, Some(left), 1), [Why::Overlaps]);
+    assert_eq!(whys(NO_TASK, &overlap, Some(left), 1), [Why::Offered]);
+    // the line of 2027-01-01T02:51:48Z, of before S3511: no start had failed
+    let old = json!({"overlaps": 11, "waits": 14, "gm": 0, "held": 20, "refused": 48});
+    assert_eq!(whys(NO_TASK, &overlap, Some(old), 1), [Why::Offered]);
     // the template has the words of each, in full and in the table's few: of an unknown key it prints none
     let mut a = known().account(120, &[]).unwrap();
     let rest = [

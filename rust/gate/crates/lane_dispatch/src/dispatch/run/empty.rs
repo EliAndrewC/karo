@@ -4,8 +4,12 @@
 //
 // Where nothing could start, `held` names each task that overlaps one at work, with the task and the path it shares, so that a place
 // empty for an overlap is told from one empty for want of work. Under `make designate` the designated tasks alone are named. `left` counts
-// what each task not begun stands on: `overlaps`, `waits` (on another task), `gm` (his go), `held` (a time, a note, its size) or `refused`
-// (offered, and its start failed); none of them is work left to start. `make ttt` tells the empty minutes by these (S3347).
+// what each task not begun stands on: `overlaps`, `waits` (on another task), `gm` (his go), `held` (a time, a note, its size), `refused`
+// (its start failed, and it is held back for a while) or `offered` (ready, and not picked). `make ttt` tells the empty minutes by these (S3347).
+//
+// An offered task is not picked where its place or the task itself came free after the pick had looked, or where the walk found it built already.
+// Every such task was written as refused, and the report had builders that could not be started, 48 and 54 tasks on 2027-01-01, where no start had
+// failed: one place was the count's rise from 5 to 6 nine seconds into the pass, the other a builder's that ended within seconds of it (S3511).
 //
 // A sweep runs for most of a minute after its last pick, and a builder that hands in meanwhile frees a place no pick has looked at. "No
 // task can start" is said of the places that stood open at that pick alone: said of the others too, all 31 stretches read as designated work
@@ -34,12 +38,12 @@ pub const PLACES: &str = "run-places";
 // Why a place freed after the last pick stands empty.
 pub const FREED: &str = "freed since the sweep's last pick; the next sweep picks for it";
 
-// The move at `now` where it says something new, the sweep having begun no more starts for `why` with `open` places open at its last pick;
-// the line written.
+// The move at `now` where it says something new, the sweep having begun no more starts for `why` with `open` places open at its last pick
+// and the tasks `back` held back from it; the line written.
 pub(super) fn said(
     common: &Path,
     now: &str,
-    (why, open): (&str, usize),
+    (why, open, back): (&str, usize, &[String]),
     keyed: bool,
 ) -> Vec<Value> {
     let trees = karo_text::builder_pool::read(common);
@@ -56,7 +60,7 @@ pub(super) fn said(
     }
     let nothing = empty > 0 && !freed && why == NO_PICK;
     let (held, left) = if nothing {
-        (overlapped(common), Some(left(common)))
+        (overlapped(common), Some(left(common, back)))
     } else {
         (Vec::new(), None)
     };
@@ -113,16 +117,20 @@ fn overlapped(common: &Path) -> Vec<String> {
 }
 
 // How many tasks not begun stand on each thing that keeps them from starting, a light builder's left out: those of the run list or the
-// designated work, and with neither all that the ranking offers or passes over.
-fn left(common: &Path) -> Value {
+// designated work, and with neither all that the ranking offers or passes over. `back` is [`said`]'s.
+fn left(common: &Path, back: &[String]) -> Value {
     let clone = crate::git::pool_tree(common);
     let ranking = policy::kept::ranked(&clone, &Reading::new(common.to_path_buf()));
     let lights = Lights::new(&clone, common);
-    counted(&ranking, &|key, task| lights.takes(key, task))
+    counted(&ranking, back, &|key, task| lights.takes(key, task))
 }
 
 // [`left`] of the ranking `ranking`, `light` saying whether a task is a light builder's.
-fn counted(ranking: &policy::Ranking, light: &dyn Fn(&str, &[String]) -> bool) -> Value {
+fn counted(
+    ranking: &policy::Ranking,
+    back: &[String],
+    light: &dyn Fn(&str, &[String]) -> bool,
+) -> Value {
     let each = |key: &str, tasks: &str| -> Vec<String> {
         let ids = tasks.split(',').map(|t| format!("{key} {t}"));
         ids.collect()
@@ -139,7 +147,8 @@ fn counted(ranking: &policy::Ranking, light: &dyn Fn(&str, &[String]) -> bool) -
                 .collect()
         }
     };
-    let (mut overlaps, mut waits, mut gm, mut held, mut refused) = (0, 0, 0, 0, 0);
+    let (mut overlaps, mut waits, mut gm, mut held) = (0, 0, 0, 0);
+    let (mut refused, mut offered) = (0, 0);
     for name in names {
         let (key, id) = name.split_once(' ').unwrap_or_default();
         let key = key.to_owned();
@@ -147,7 +156,12 @@ fn counted(ranking: &policy::Ranking, light: &dyn Fn(&str, &[String]) -> bool) -
             continue;
         }
         let Some(why) = policy::run::left_out(ranking, &name) else {
-            refused += 1;
+            let of = if back.contains(&name) {
+                &mut refused
+            } else {
+                &mut offered
+            };
+            *of += 1;
             continue;
         };
         if why.starts_with("in flight") || why.starts_with("handed in") {
@@ -163,7 +177,7 @@ fn counted(ranking: &policy::Ranking, light: &dyn Fn(&str, &[String]) -> bool) -
         };
         *of += 1;
     }
-    json!({"overlaps": overlaps, "waits": waits, "gm": gm, "held": held, "refused": refused})
+    json!({"overlaps": overlaps, "waits": waits, "gm": gm, "held": held, "refused": refused, "offered": offered})
 }
 
 // Why the walk picked nothing for an empty place of `trees`.
@@ -172,6 +186,8 @@ fn unpicked(common: &Path, trees: &[Tree], keyed: bool) -> String {
         "the pool is paused"
     } else if !crate::offer::rust_room(common, trees) {
         "no tree is free and the pool may make none"
+    } else if karo_lane::clone_refused::standing(common).is_some() {
+        "every handout is refused, whatever the task (make builder-next says why)"
     } else {
         "no task can start: each ranked one waits, overlaps one at work, is at work or was refused (make builder-next names them)"
     };

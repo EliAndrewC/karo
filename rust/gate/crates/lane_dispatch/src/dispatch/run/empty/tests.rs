@@ -37,7 +37,7 @@ fn places_left_empty_are_said_once_with_their_reason_and_once_when_filled() {
     let (t, common) = repo("s1815-places");
     set(t.path(), BUILDER_COUNT, "3", BY).unwrap();
     let line = |why: &str| {
-        let made = said(&common, NOW, (why, 3), false);
+        let made = said(&common, NOW, (why, 3, &[]), false);
         made.first().map(|l| {
             (
                 l["empty"].as_u64().unwrap(),
@@ -62,11 +62,16 @@ fn places_left_empty_are_said_once_with_their_reason_and_once_when_filled() {
         line(NO_PICK).unwrap().1,
         "no tree is free and the pool may make none"
     );
+    // a tree free again, and every handout refused: no task is at fault
+    pool(&common, 3, 1);
+    karo_lane::clone_refused::record(&common, "builder-tree: no staging").unwrap();
+    let why = line(NO_PICK).unwrap().1;
+    assert!(why.starts_with("every handout is refused"), "{why}");
     karo_lane::pool_hold::pause(&common, "the GM", NOW).unwrap();
     assert_eq!(line(NO_PICK).unwrap().1, "the pool is paused");
     pool(&common, 3, 3);
     assert_eq!(line(NO_PICK), Some((0, String::new())));
-    assert_eq!(moves_named(&common, PLACES).len(), 5);
+    assert_eq!(moves_named(&common, PLACES).len(), 6);
 }
 
 // Builders that hand in while the sweep goes on past its last pick: their places are not said to have no task.
@@ -85,7 +90,13 @@ fn a_place_freed_after_the_last_pick_is_not_said_to_have_no_task() {
         };
         let filled = fill(&common, &|_| None, (NOW, 60.0), &pick, (1, None));
         assert_eq!((filled.why.as_str(), filled.open), (NO_PICK, 3 - held));
-        let made = said(&common, NOW, (&filled.why, filled.open), false).remove(0);
+        let made = said(
+            &common,
+            NOW,
+            (&filled.why, filled.open, &filled.back),
+            false,
+        )
+        .remove(0);
         let why = made["why"].as_str().unwrap().to_owned();
         (made["empty"].as_u64().unwrap(), why)
     };
@@ -93,6 +104,14 @@ fn a_place_freed_after_the_last_pick_is_not_said_to_have_no_task() {
     // one stood open at the pick and one was freed since: the first alone had no task
     let (n, why) = sweep(2, 1);
     assert!(n == 1 && why.starts_with("no task can start"), "{why}");
+    // a count raised while the pick looks gives a place it never saw (2027-01-01T02:51:57Z, S3511)
+    pool(&common, 3, 3);
+    let pick = |_: &[String], _: &[String]| {
+        set(t.path(), BUILDER_COUNT, "4", BY).unwrap();
+        None
+    };
+    let filled = fill(&common, &|_| None, (NOW, 60.0), &pick, (1, None));
+    assert_eq!((filled.why.as_str(), filled.open), (NO_PICK, 0));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
@@ -123,6 +142,8 @@ fn a_sweep_s_fill_says_why_it_began_no_more() {
     assert!(brief && refused.contains("no disk"), "{refused}");
     // the refused task is held back, so there is no pick
     assert_eq!(why(&env, "exit 2", 2), NO_PICK);
+    let held = fill(&common, &env, (NOW, 60.0), &|_, _| None, (1, None)).back;
+    assert_eq!(held, ["900 T1"]);
     set(t.path(), START_ROOM_MIB, "100", BY).unwrap();
     let cg = t.path().join("cg");
     std::fs::create_dir_all(&cg).unwrap();
@@ -194,7 +215,7 @@ fn a_sweep_says_the_places_it_left_and_a_wind_down_says_its_own_reason() {
 }
 
 // Would catch: a task counted under what another stands on, one at work or a light builder's counted as left, and a list's count that takes in the
-// work outside it.
+// work outside it; and a task offered and not picked counted as one whose start failed (S3511).
 // Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
 #[test]
 fn each_task_left_is_counted_by_what_it_stands_on() {
@@ -223,11 +244,20 @@ fn each_task_left_is_counted_by_what_it_stands_on() {
         ],
         ..Ranking::default()
     };
-    let of = |n: [usize; 5]| json!({"overlaps": n[0], "waits": n[1], "gm": n[2], "held": n[3], "refused": n[4]});
-    assert_eq!(counted(&ranking, &|_, _| false), of([1, 3, 1, 1, 2]));
+    let of = |n: [usize; 6]| json!({"overlaps": n[0], "waits": n[1], "gm": n[2], "held": n[3], "refused": n[4], "offered": n[5]});
+    assert_eq!(
+        counted(&ranking, &[], &|_, _| false),
+        of([1, 3, 1, 1, 0, 2])
+    );
+    // one whose start was refused is held back from the pick, and is no offered one
+    let back = ["900 T6".to_owned(), "900 T2".to_owned()];
+    assert_eq!(
+        counted(&ranking, &back, &|_, _| false),
+        of([1, 3, 1, 1, 1, 1])
+    );
     // a light builder's task is no work for a place
     let light = |_: &str, tasks: &[String]| tasks == ["T7"];
-    assert_eq!(counted(&ranking, &light), of([1, 3, 1, 1, 1]));
+    assert_eq!(counted(&ranking, &back, &light), of([1, 3, 1, 1, 1, 0]));
     let list = run::State {
         run: karo_lane::pool_hold::run::Run::default(),
         left: ["900 T1", "900 T2", "900 T5"].map(str::to_owned).to_vec(),
@@ -237,5 +267,5 @@ fn each_task_left_is_counted_by_what_it_stands_on() {
         run: Some(list),
         ..ranking
     };
-    assert_eq!(counted(&listed, &light), of([1, 0, 1, 0, 0]));
+    assert_eq!(counted(&listed, &[], &light), of([1, 0, 1, 0, 0, 0]));
 }

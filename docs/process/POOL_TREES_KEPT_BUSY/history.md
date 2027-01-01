@@ -96,3 +96,15 @@
 - **Rejected**: a word of its own for a stop at the context cap: its STATE never said `handed in`.
 - **Measurements**: `measurements/2027-01-01/s2328-false-hand-in/results.md`.
 - **Reopens**: a builder logged as handed in whose task has no hand-in.
+
+## A task offered and not picked is told apart from one whose start was refused (2027-01-01, S3511, `empty_place_logged`)
+
+- **Weighed**: a further attempt after S3347 and S2725, not enough because of a plain bug: S3347 counted every offered task as one whose start had
+  failed, and S2725 read the trees before the pick but the builder count after it. **The cause**: that a task is offered says nothing of a start,
+  and the lane's log of 2027-01-01 shows none that failed beside either count (48 at 02:51:48Z, 54 at 05:21:45Z). The first place came of the count
+  raised from 5 to 6 at 02:51:57Z, the second of a builder that ended at 05:21:42Z and was read as ended at 05:21:47Z.
+- **Taken**: `refused` is a task that the last pick held back, `offered` any other that is ready. `make ttt` tells these two first, since with one of them there
+  no overlap left the place empty. A line of before reads its `refused` as offered.
+- **Taken**: the count is read before the pick, as the trees are; a refusal that every handout meets is given as the reason.
+- **Rejected**: the builders at work counted before each pick too: it reads every process and both logs, and would hold back every start.
+- **Reopens**: `offered` above 0 on the line of a place that stays empty past five minutes (a GUESS): then the pick passes over a task that the ranking offers.
