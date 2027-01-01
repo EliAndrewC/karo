@@ -68,3 +68,9 @@ state = "eli"
 why = "the GM, 2027-01-01: builders use up the month's API credits first, one key then the other, then the plan"
 who = "Eli Courtwright"
 utc = "2027-01-01T15:52:40Z"
+
+[builders]
+state = "8"
+why = "restoring owed #974's setting (the GM, 2026-12-31: a trial of 8 builders): S3678's unfinished hook test set builders=4 in the real tree at 2027-01-01T22:14:58Z (commit b6ac4d7079), no one's decision"
+who = "Eli Courtwright"
+utc = "2027-01-01T22:20:44Z"
