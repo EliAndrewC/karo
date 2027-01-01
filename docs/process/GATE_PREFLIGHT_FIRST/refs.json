@@ -736,6 +736,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "tests/hooks"
     },
     {
@@ -873,6 +877,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S2956"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S3024"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
