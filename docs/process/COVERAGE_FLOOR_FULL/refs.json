@@ -150,6 +150,7 @@
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -233,6 +234,7 @@
     "rust/gate/crates/rustc_base/src/tests.rs",
     "rust/gate/crates/rustc_base/src/tests/reads.rs",
     "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
     "rust/gate/crates/tree/src/stamp.rs",
     "rust/gate/crates/tree/src/stamp/tests.rs",
     "rust/guard/Cargo.toml",
@@ -248,6 +250,10 @@
     "tests/hooks/test-static-run.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-31/s3422-steps-without-a-row/results.md"
+    },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "rust/gate/crates/rustc_base/src/tests/reads.rs"
@@ -322,6 +328,14 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S3328"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S3422"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "449 T72"
     },
     {
@@ -335,6 +349,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "468 T199"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "489 T69"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -1224,6 +1242,10 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {

@@ -247,11 +247,15 @@ fn logged(row: &Value) -> Vec<&str> {
         .collect()
 }
 
+// The parts of a hand-in named for the step beside them, whose lines lie outside that step's own (`phase.rs` of the landing's crate).
+// PROCESS: BUILDER_STEP_WEIGHED.day_told
+const OUTSIDE: [&str; 2] = ["builder-done:found:make", "builder-done:ready:kept"];
+
 // Whether `part`'s lines lie inside those of another of a row's `names`: `builder-done:tick:stage` inside `builder-done:tick`.
 // PROCESS: BUILDER_STEP_WEIGHED.day_told
 fn inside(part: &str, names: &[&str]) -> bool {
     let whole = |n: &&str| part.strip_prefix(*n).is_some_and(|r| r.starts_with(':'));
-    names.iter().any(whole)
+    !OUTSIDE.contains(&part) && names.iter().any(whole)
 }
 
 // What a row's step took: its log names' times together, a part inside another of them not added to it. Its runs are the lines of the first name alone, the step's own: the others are

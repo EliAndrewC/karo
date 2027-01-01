@@ -140,3 +140,12 @@
   `started()` of `core/src/program.rs` - the task asks for tests that start no program.
 - **Measurements**: `specs/open/standalone-tasks/measurements/2026-12-31/S3324-uncovered/results.md`.
 - **Reopens**: a line that no test runs is found that the reader no longer lists.
+
+## 2026-12-31: a builder's checks measure coverage on no setting (S3422)
+
+- **Weighed**: a further attempt after 489 T69, not enough because nothing enforced the rule: it left `BUILDER_COVER=1` as an opt-in, and S3328, no coverage
+  task, used it for 7 minutes on 2026-12-31. **The cause**: the recipe offered by a setting what the rule gives to the landing tier.
+- **Taken**: by `landing_tier_only`, unchanged: the setting leaves `make builder-checks`. A coverage red's repair runs `make crate-checks`, as before.
+- **Rejected**: the setting refused but for a coverage task: such a task has `make crate-checks`, so nobody is left whom it would serve.
+- **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-31/s3422-steps-without-a-row/results.md`.
+- **Reopens**: a `cover-run` line of `make builder-checks` in the log, or a builder of no coverage task that runs `make crate-checks` for its coverage.

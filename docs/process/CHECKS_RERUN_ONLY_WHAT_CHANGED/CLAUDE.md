@@ -27,7 +27,7 @@ In any run of a crate's tests:
   the same commit, is not picked for. `make rust-test ... FRESH=1 REASON="<why>"` runs despite any kept green, for one thought to
   rest on the machine's state.
 - `whole_left_to_coverage`: where a coverage run of the crate follows, any such green on this code leaves the crate's whole run to it,
-  if its tests are all unit tests. That is `make crate-checks`, and `make builder-checks` at `BUILDER_COVER=1`.
+  if its tests are all unit tests. That is `make crate-checks`.
 - `tree_readers_apart`: a crate may name, as `readers` in its `Cargo.toml`, its tests that read the repository's files. Where all its
   tests passed and only files it declares it reads have moved, those tests alone run, and their green stands for the crate. A test
   seen to name the tree but not listed refuses the run. Instead: add it to `readers`. No escape. Promotion does not compile a crate

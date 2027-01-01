@@ -47,8 +47,8 @@ step would cost them.
 GM: a builder writes tests that aim at 100% coverage and never runs with coverage on, promotion runs none either, and the builder
 coverage hook is off by default (`F489/request/03-2026-12-17-a-hook-never-compiles-the.md`,
 "2026-12-18: builder coverage was a misreading; lift the splits and the lane-test chain"). Its cost while it stood, 2026-12-17
-21:00Z to 12-18 15:16Z: 13,685 s, 22% of builders' compile, test and coverage seconds (RN-210). So `BUILDER_COVER` defaults to off,
-coverage is the landing tier's alone, and `BUILDER_COVER=1` is the opt-in. RN-210 weighs where coverage runs as a decision of its
+21:00Z to 12-18 15:16Z: 13,685 s, 22% of builders' compile, test and coverage seconds (RN-210). So coverage is the landing
+tier's alone; the opt-in `BUILDER_COVER=1` was taken out on 2026-12-31 (S3422). RN-210 weighs where coverage runs as a decision of its
 own.
 
 **AMENDED 2026-12-17 (477 T678; reversed above, kept for its figures) - a builder covers the crates it changed.** The reopening measurement came: 477 T672
@@ -75,7 +75,7 @@ whose holder is a builder's coverage build.
 **AMENDED 2026-12-18 (489 T61) - a crate's tests are not run twice for one builder's checks.** Of 13,179 s of checks rerun with no
 edit between (28 pairs, 2026-12-17T21:00Z to 12-18T15:16Z; from the `Phase` lines, slot waits included), 1,920 s
 was dependents' filtered tests already green. So a filtered run keeps its own green, never the crate's; and where a coverage step
-follows over the same crates (`make crate-checks`; `make builder-checks` at `BUILDER_COVER=1` alone, 489 T69), a crate a filtered run
+follows over the same crates (`make crate-checks`), a crate a filtered run
 was green on, on this code, leaves its whole run to that step, which runs every test of it (`rust/gate/crates/rustc/src/rustc/kept/part.rs`). Falsifier: a test red at a landing that its builder's checks passed over.
 
 **The amendment as the session recorded it (reversed, kept for its figures): the builder's closing step also runs coverage on the crates it changed** (recorded 2026-11-26 by the

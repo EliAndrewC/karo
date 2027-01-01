@@ -79,8 +79,9 @@ fn with_makefile(tag: &str) -> karo_os::tempdir::TempDir {
 mod e2e {
     use super::{checks, made, with_makefile};
 
-    // `make builder-checks` asks each crate it is given for the tests its change reaches, every test only where coverage follows, and it
+    // `make builder-checks` asks each crate it is given for the tests its change reaches, and runs no coverage whatever it is told; it
     // neither compiles nor tests a crate built on them: the develop-to-main gate does that once for a batch.
+    // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
     #[test]
     fn builder_checks_runs_the_tests_the_change_reaches() {
         let tested = |goal: &[&str]| -> Vec<String> {
@@ -88,15 +89,22 @@ mod e2e {
             let (_, calls) = made(dir.path(), "", goal);
             calls
                 .into_iter()
-                .filter(|c| c.starts_with("rust test ") || c.starts_with("rust check "))
+                .filter(|c| {
+                    ["rust test ", "rust check ", "rust cover "]
+                        .iter()
+                        .any(|s| c.starts_with(s))
+                })
                 .collect()
         };
         let crates = "--crate rust/a --crate rust/b";
         // the run is started beside the checks that compile nothing and waits on fd 4 for their word (`reaching.rs`)
         let reaching = format!("rust test --reaching {crates} --after /dev/fd/4");
-        assert_eq!(tested(&["builder-checks"]), [reaching]);
-        let covered = format!("rust test --cover-next {crates}");
-        assert_eq!(tested(&["builder-checks", "BUILDER_COVER=1"]), [covered]);
+        for goal in [
+            &["builder-checks"][..],
+            &["builder-checks", "BUILDER_COVER=1"],
+        ] {
+            assert_eq!(tested(goal), [reaching.as_str()]);
+        }
     }
 
     #[test]

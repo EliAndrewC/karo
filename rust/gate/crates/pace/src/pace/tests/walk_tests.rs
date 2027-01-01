@@ -240,11 +240,13 @@ fn the_server_and_what_runs_inside_another_step_are_no_steps() {
     let done = |name: &str, at| step(&w, "S2", ("builder-done", name), at, &json!({"run": 7}));
     done("write:lists", (300, 315));
     done("check:process-idents", (301, 313));
+    done("format", (302, 312));
     let look = w.look(T0);
     let steps = look["walk"]["steps"].as_array().unwrap();
     let named = |n: &str| steps.iter().any(|s| s["step"] == n);
     assert!(named("builder-done:write:lists"));
     assert!(!named("builder-done:check:process-idents") && !named("builder-checks:shared-build"));
+    assert!(!named("builder-done:format"));
     // the fifteen seconds of the step that ran the check, once
     assert_eq!(of(&look, walk::UNNAMED)["clock"], json!(305.0));
     let page = w.page(T0);

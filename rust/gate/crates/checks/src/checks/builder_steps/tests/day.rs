@@ -28,6 +28,7 @@ fn the_server_and_what_runs_inside_another_step_are_no_steps_of_the_day() {
     let log = [
         phase(day, "builder-checks", "shared-build", 20),
         phase(day, "builder-done", "check:process-idents", 4),
+        phase(day, "builder-done", "format", 4),
         phase(day, "builder-checks", "check:process-idents", 3),
         phase(day, "builder-done", "write:lists", 5),
     ];
@@ -257,6 +258,29 @@ fn a_part_inside_a_step_s_own_line_is_not_counted_twice() {
     assert!(table.lines().any(|l| l.contains(own)), "{table}");
     // the part has a row all the same
     assert!(!table.contains("unlisted"), "{table}");
+}
+
+// The make before a hand-in's first step and the work kept before its second lie outside both, and would be counted nowhere.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_hand_in_s_part_outside_its_step_is_added_to_it() {
+    let w = World::new("steps-outside");
+    let mut rows = w.rows();
+    rows[1]["logged"] = json!(["builder-done:found", "builder-done:found:make"]);
+    rows[2]["logged"] = json!(["builder-done:ready", "builder-done:ready:kept"]);
+    w.list(&rows);
+    let log = [
+        ("found", 10),
+        ("found:make", 5),
+        ("ready", 20),
+        ("ready:kept", 7),
+    ]
+    .map(|(s, mins)| phase("2026-12-22", "builder-done", s, mins));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
+    let table = w.ask(&["--cost", "2026-12-22"]).stdout;
+    for whole in ["15.0 min       1.0 stated", "27.0 min       1.0 stated"] {
+        assert!(table.lines().any(|l| l.contains(whole)), "{table}");
+    }
 }
 
 // A command one builder in many runs to measure was told of as a step with no row; it is printed as a reading and told of never, and one

@@ -18,6 +18,8 @@ const RECORDS: &str = "overlap";
 const SERVER: &str = "builder-checks:shared-build";
 // The checks a hand-in runs, each inside the step that asked for it (its part `lists`), whose seconds hold it already.
 const INSIDE: &str = "builder-done:check:";
+// The format program's own line in a hand-in, inside the part that started it (`tick:format`, or `end:format` where the hand-in stopped there).
+const FORMAT: &str = "builder-done:format";
 // The lines of a run's own first and last step, which `scripts/gates/last-run.sh` writes for every command it holds but a hand-in.
 const START: &str = "run-start";
 const KEEP: &str = "run-keep";
@@ -40,7 +42,7 @@ pub fn step(v: &Value) -> String {
 #[must_use]
 pub fn no_step(v: &Value) -> bool {
     let step = step(v);
-    v["src"] == RECORDS || step == SERVER || step.starts_with(INSIDE)
+    v["src"] == RECORDS || [SERVER, FORMAT].contains(&step.as_str()) || step.starts_with(INSIDE)
 }
 
 // A line's span, from its start to its end; none where it tells no time.

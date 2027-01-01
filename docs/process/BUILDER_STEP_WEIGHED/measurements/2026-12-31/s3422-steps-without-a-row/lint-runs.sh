@@ -1,0 +1,3 @@
+# Sums what each make lint-fix run took by step: processor seconds, wall seconds, crates, and how many runs ended red.
+grep -ahE '"t1":"2026-12-(29|30|31)' *.jsonl | grep -a '"make":"lint-fix"' | grep -a '"Phase"' > /tmp/standalone-s3422-lf
+jq -r '[.t1[0:10],.step,.code,(.cpu//-1),((.t1|sub("\\.[0-9]+Z";"Z")|fromdate)-(.t0|sub("\\.[0-9]+Z";"Z")|fromdate)),(.crates//[]|length),.task]|@tsv' /tmp/standalone-s3422-lf | awk -F'\t' '{k=$1" "$2" code"$3; n[k]++; if($4>=0){c[k]+=$4;m[k]++} w[k]+=$5; r[k]+=$6} END{for(k in n) printf "%-40s n=%d cpu=%.0f(of %d) wall=%.0f crates=%d\n",k,n[k],c[k],m[k],w[k],r[k]}' | sort

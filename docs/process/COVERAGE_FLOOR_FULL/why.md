@@ -81,8 +81,8 @@ decided to let off.
 
 - An uncovered line is a standard not yet met, not a wrong result, so it need not hold work others can build on. The run costs each
   builder time on its own path, while a red at the landing goes to the batch's fix-up and blocks no builder.
-- A builder still writes tests aiming at 100%. `make builder-checks CRATE="<dir>" BUILDER_COVER=1` measures it, an opt-in that no brief
-  names; no source gives the case it is for, and it lifts nothing from the refusal below. A builder sent to mend a coverage red runs `make
+- A builder still writes tests aiming at 100%. `make builder-checks` measures it on no setting: its opt-in,
+  `BUILDER_COVER=1`, was taken out after a builder of no coverage task used it. A builder sent to mend a coverage red runs `make
   crate-checks CRATE="<dir>"`, since coverage is what it mends.
 - A session's note with a builder's brief that asks for a coverage run is refused: drop the line. `COVERAGE_ASK_OK: <reason>` on a
   line of the notes passes the ask, and is recorded; a reason under the floor of `GUARD_ESCAPE_STATES_REASON.reason_floor`, two words,

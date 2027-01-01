@@ -228,14 +228,14 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
         assert_eq!(ran.status.code(), Some(0), "{words:?}: {err}");
         String::from_utf8(ran.stdout).unwrap()
     };
-    for cover in [&[][..], &["BUILDER_COVER=0"]] {
+    for cover in [&[][..], &["BUILDER_COVER=1"]] {
         let recipe = make(&[&["-n", "builder-checks"], cover].concat());
         assert!(recipe.contains("for step in \"test --reaching\""));
         for word in ["--cover-next", "rust cover"] {
             assert!(!recipe.contains(word), "{cover:?}: {word}");
         }
     }
-    make(&["builder-checks", "crate-checks", "BUILDER_COVER=1"]);
+    make(&["crate-checks"]);
     let calls = std::fs::read_to_string(&seen).unwrap();
     let of_tests = |l: &&str| l.starts_with("rust test") || l.starts_with("rust cover");
     let ran: Vec<&str> = calls.lines().filter(of_tests).collect();
@@ -243,7 +243,7 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
         "rust test --cover-next --crate rust/x",
         "rust cover --crate rust/x",
     ];
-    assert_eq!(ran, [each, each].concat(), "{calls}");
+    assert_eq!(ran, each, "{calls}");
 }
 
 // `compiler-places` is laid beside the tokens as it is recorded, so the next build reads it, and taken back the same way. A refused

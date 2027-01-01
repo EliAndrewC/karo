@@ -14,7 +14,8 @@
       "later": "It answers before the check begins, so nothing after the check can stand in for it. Without it each repeat runs whole, minutes each.",
       "approved": "stood since 2026-12-18 (489 T86, on the GM's words of that day) with no row of its own; its lines date from S2293, and the verdict below is its first (S2361)",
       "logged": [
-        "builder-checks:run-start"
+        "builder-checks:run-start",
+        "builder-checks:make-start"
       ],
       "logged_only": true,
       "should": 0.4,
@@ -338,7 +339,8 @@
         "builder-checks:times-kept",
         "builder-checks:cache-stop",
         "builder-checks:check",
-        "builder-checks:unwired"
+        "builder-checks:unwired",
+        "builder-checks:kept-read"
       ],
       "should": 5.2,
       "should_sum": "one changed crate of 0.8 MB, the middle and the mean of the 1,458 tested on 2026-12-28. Its test program compiled after an edit in one function 2.9: 2.3 whatever the size (cargo, the compiler, the link) and 0.75 a MB. Its picked tests run 2.3: 136 a run at the median (412 runs of two days) at 17 ms, the cheapest of the seven crates timed; the middle one takes 27. (The rates: the least of two runs of each of seven crates of 0.25 to 1.63 MB at a load of 17 to 33, S2528: docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2528-tests-row/results.md.) builder-checks:check, the compile alone where none of a crate's tests reach the change, stands in place of both: 4.3, by 0.9 and 4.3 a MB. A crate with no kept compile costs 5.5 and 10.2 a MB, 13.7; that, the libraries compiled under it, further changed crates and tests that start real git are what a run takes above the sum. Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.28 and take 0.55 since S2373; their own row was refused for its counts (ae44aca17cb1a3a7a), and S2409 acts on it. Nor builder-checks:unwired, the search for files no mod line names, which should take 0.04 for three crates (GUESS) and took 0.09 for two; its own row was refused, since promotion asks it too (a2ae208ea734f2d25), and S2423 acts on it",
@@ -465,7 +467,10 @@
       "measured": "0: taken out",
       "later": "validation measures it once for all",
       "approved": "taken out, the GM 2026-12-18: \"builders are instructed to write unit tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled\" (489 T69)",
-      "logged": [],
+      "logged": [
+        "builder-checks:cover-build",
+        "builder-checks:cover-run"
+      ],
       "state": "out"
     },
     {
@@ -536,7 +541,8 @@
       "later": "It finds which pool tree the named tasks hold, and every later step acts on that tree. Promotion sees only commits on `staging`, so it cannot find a tree not yet handed in.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
-        "builder-done:found"
+        "builder-done:found",
+        "builder-done:found:make"
       ],
       "should": 0.1,
       "should_sum": "a start 0.05, the tree's registry and the task's file read 0.02, some five git questions 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
@@ -562,7 +568,8 @@
       "later": "It refuses an unfinished merge, conflict markers, an empty tree or work with no green, while its builder still has the tree. Past it, ungreen work goes onto `staging` and turns a promotion red for the others in it.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
-        "builder-done:ready"
+        "builder-done:ready",
+        "builder-done:ready:kept"
       ],
       "should": 0.05,
       "should_sum": "some five git questions 0.03, the tree's last greens read 0.02 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
@@ -1036,7 +1043,8 @@
       "later": "The commit is made from the index, and the first pass and record writes change the tree after the first staging. Nothing later can add a file the builder's commit left out.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
-        "builder-done:tick:stage"
+        "builder-done:tick:stage",
+        "builder-done:end:stage"
       ],
       "should": 0.1,
       "should_sum": "the few files written since the last staging added by name 0.07, the staged names 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: its git calls by hand)",
@@ -1096,7 +1104,8 @@
       "later": "Promotion's coverage would find the line, with the whole batch waiting on its repair; and an unformatted commit turns the gate's format check red for the others.",
       "approved": "the GM, 2026-12-30: \"only 1 time when the task is handed in\"",
       "logged": [
-        "builder-done:tick:format"
+        "builder-done:tick:format",
+        "builder-done:end:format"
       ],
       "should": 0.15,
       "should_sum": {
@@ -1782,6 +1791,39 @@
         "on": "2026-12-28",
         "key": "9a511f8b1965f7a5"
       }
+    },
+    {
+      "step": "make lint-fix",
+      "until": "for good",
+      "does": "clippy's machine fixes, the format and the strict lint of the crates named; only a builder sent to mend lint, or a fix-up, is told to run it",
+      "catches": "a lint finding left in a crate its builder was sent to mend",
+      "seen": "16 runs on 2026-12-31 ended by naming findings still left, in the 3 tasks that ran it (the event log)",
+      "faults": {
+        "what": "a run that named findings still left to the builder sent to mend them",
+        "count": 16,
+        "days": 1,
+        "when": "caught",
+        "min_each": 41.9,
+        "from": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-31/s3422-steps-without-a-row/results.md"
+      },
+      "minutes_day": 477.3,
+      "gb_min_day": 136.3,
+      "runs_day": 31,
+      "waited": "blocking",
+      "measured": "2026-12-31, the 31 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-31): the day two tasks mended the lint of every crate; one run on 2026-12-30 and none on 2026-12-29",
+      "later": "Validation has already found the fault, or would. A builder sent to mend it must see its crates lint clean before the hand-in, or each finding left costs another validation round. Other builders run no lint.",
+      "approved": "no row before S3422; it stands in the fix-up's page and a lint repair's brief (468 T73, T93)",
+      "logged": [
+        "make lint-fix"
+      ],
+      "logged_only": true,
+      "should": 53,
+      "should_sum": {
+        "1 start of make and the program": 0.2,
+        "8 crates, the middle run's, fixed at 3.3 each (the rate of a crate's lint: GUESS from measured parts, S2311, 2026-12-28)": 26.4,
+        "the same 8 crates linted strictly at 3.3 each": 26.4
+      },
+      "takes": 274
     },
     {
       "step": "builder-checks: scripts/hooks/karo-guard.sh",

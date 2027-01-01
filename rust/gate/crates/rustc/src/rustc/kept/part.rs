@@ -5,8 +5,7 @@
 // build is asked, and any other words, a moved input or a fresh run (`KARO_RUST_FRESH`) run. Without it a second `make builder-checks`
 // over an unchanged tree would ask cargo again for each crate's build and run its filtered tests again.
 //
-// A WHOLE RUN LEFT TO THE COVERAGE AFTER IT: `make crate-checks`, and `make builder-checks` at `BUILDER_COVER=1` (off by default: the
-// whole run is then the crate's only one, and runs), end in `rust cover` over the same crates, which runs every test of a crate whose
+// A WHOLE RUN LEFT TO THE COVERAGE AFTER IT: `make crate-checks` ends in `rust cover` over the same crates, which runs every test of a crate whose
 // tests are its unit tests alone ([`unit_tests_only`]), so their plain run of it is asked for a quick red before the costlier coverage
 // build. Told [`FLAG`], a crate with any filtered green on this very code (`rust-checks/parted-<crate>`, the crate's test key) leaves
 // its whole run to that coverage run: it compiled and the tests its builder chose passed. No green of the crate is kept here - the

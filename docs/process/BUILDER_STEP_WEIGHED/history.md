@@ -154,3 +154,15 @@
 - **Rejected**: the row reworded to speak of slow suites alone: the step would run the same suites, for the reader to judge the same.
 - **Rejected**: the call alone removed, the verb kept: code that nothing runs.
 - **Reopens**: the GM's word that a builder runs a changed suite, or a slow suite landing that costs more than the run would have.
+
+## Ten steps of the log get a row, or go to the row they belong to (2026-12-31, S3422, `day_told`)
+
+- **Weighed**: a further attempt after S3134 and S2417, not enough because a case was left: each gave a row to the lines it met, and lines written since had none.
+  **The cause**: a part's line is added to the log with no name in any row, and only the day's telling finds it.
+- **Taken**: by `day_told`, unchanged: eight names stand in the rows of their steps, two of them on the coverage row that is out. `found:make` and `ready:kept` lie outside the
+  steps they are named for, so their minutes are added. The format program's own line lies inside the hand-in's part, and is no step.
+- **Taken**: `make lint-fix` has a row of its own, for its reader to judge.
+- **Rejected**: `make lint-fix` named under `make crate-checks`, which runs it first: 477 minutes over that row's 2 runs would be told of each day.
+- **Rejected**: a reading: it measures nothing.
+- **Measurements**: `measurements/2026-12-31/s3422-steps-without-a-row/results.md`.
+- **Reopens**: the day's telling naming one of the ten again.
