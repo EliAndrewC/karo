@@ -236,6 +236,9 @@ pub fn leading_tasks(title: &str) -> Vec<&str> {
     }
 }
 
+// The words that every [`BUILT_HERE`] line holds.
+static LABEL: LazyLock<Regex> = LazyLock::new(|| re("Built here"));
+
 // The line of a section that names a task built inside it, at a line's start or as a list item: `Built here: T<n> - <what>`,
 // `<what>` not empty, or the same with its label in bold, `- **Built here**: T<n> - <what>`, as a section that follows the
 // template's bold fields writes it. A form not read here leaves the task with no host, and its tick is refused. The gate's plan
@@ -247,15 +250,16 @@ static BUILT_HERE: LazyLock<Regex> = LazyLock::new(|| {
 // Each `Built here:` line of `section`: (its offset, the task it names, what was built).
 #[must_use]
 pub fn built_here(section: &str) -> Vec<(usize, String, String)> {
-    // the pattern is run only on a line that holds the label's words: over the whole archive it was 4% of a tick (S3574)
-    let (mut found, mut start) = (Vec::new(), 0);
-    for line in section.split_inclusive('\n') {
-        let at = start;
-        start += line.len();
-        if !line.contains("Built here") {
+    // the pattern is run only on a line that holds the label's words, and these are sought in the whole text at once: over the archive the
+    // pattern was 4% of a tick (S3574), and a look at each line as much (S3588)
+    let (mut found, mut past) = (Vec::new(), 0);
+    for label in LABEL.find_iter(section).map_while(Result::ok) {
+        if label.start() < past {
             continue;
         }
-        let line = line.strip_suffix('\n').unwrap_or(line);
+        let at = section[..label.start()].rfind('\n').map_or(0, |n| n + 1);
+        let line = section[at..].split('\n').next().unwrap_or_default();
+        past = at + line.len();
         let Some(c) = BUILT_HERE.captures(line).ok().flatten() else {
             continue;
         };
@@ -326,6 +330,8 @@ mod tests {
         assert_eq!(blocks("no heads")[0].1, "no heads");
     }
 
+    // Would catch a form of the line not read, a line read twice for its label said twice, or its place told wrongly.
+    // Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
     #[test]
     fn a_built_here_line_names_its_task_in_each_of_its_forms() {
         let section = "Built here: T5 - a\n- Built here: T6a - b \n- **Built here**: T7 - c\nso Built here: T8 - d\nBuilt here: T9 -\n";
@@ -334,6 +340,13 @@ mod tests {
         assert_eq!(got[1].2, "b");
         let ids: Vec<&str> = got.iter().map(|(_, t, _)| t.as_str()).collect();
         assert_eq!(ids, ["T5", "T6a", "T7"]);
+        // the label twice in a line is one line; the last line may end without a break
+        let twice = built_here("x\nBuilt here: T1 - a Built here: T2 - b\n- Built here: T3 - c");
+        let read: Vec<(usize, &str)> = twice
+            .iter()
+            .map(|(at, _, what)| (*at, what.as_str()))
+            .collect();
+        assert_eq!(read, [(2, "a Built here: T2 - b"), (40, "c")]);
     }
 
     // A task's section as the places it stands: one place where its headings stand together, one a run where they stand apart, the

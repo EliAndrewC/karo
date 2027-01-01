@@ -166,3 +166,25 @@ fn a_task_s_section_is_read_from_its_own_file_where_the_feature_has_no_plan() {
     let whole = String::from_utf8(super::plan_bytes(&dir).unwrap()).unwrap();
     assert!(whole.starts_with("# plan\n") && whole.contains("one tub by the door"));
 }
+
+// Would catch a plan's text cut again for each judge that is given it in one held call, one text answered with another's cut, or a cut
+// kept past the call.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn a_text_is_cut_once_a_held_call() {
+    use super::super::sections::{blocks, blocks_once, parses, sections_once, task_sections};
+    let before = parses();
+    held(|| {
+        let (plan, done) = (sections_once(PLAN), sections_once(DONE));
+        assert!(std::rc::Rc::ptr_eq(&plan, &sections_once(PLAN)));
+        assert!(std::rc::Rc::ptr_eq(&blocks_once(DONE), &blocks_once(DONE)));
+        assert_eq!(parses(), before + 2);
+        assert_eq!(
+            (&*plan, &*done),
+            (&task_sections(PLAN), &task_sections(DONE))
+        );
+        assert_eq!(*blocks_once(PLAN), blocks(PLAN));
+    });
+    let _ = sections_once(PLAN);
+    assert_eq!(parses(), before + 5);
+}

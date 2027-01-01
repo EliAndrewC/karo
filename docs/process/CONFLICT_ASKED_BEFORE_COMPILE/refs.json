@@ -30,6 +30,14 @@
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/kept.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/tick.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
@@ -75,6 +83,9 @@
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+    "rust/gate/crates/plan/src/plan/once/tests.rs",
+    "rust/gate/crates/plan/src/plan/sections.rs",
+    "rust/gate/crates/plan/src/plan/status/kept.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
     "rust/guard/shared/lane/src/lane_log/kept.rs",
     "rust/guard/shared/lane/src/lane_log/kept/tests.rs",
@@ -146,6 +157,10 @@
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S3588"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "516 T01"
     },
     {
@@ -175,6 +190,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
       "name": "S3574"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "S3588"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s1956-kept-program/ask.py",
@@ -297,6 +316,18 @@
       "name": "S3574"
     },
     {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3588-ask-cuts/results.md",
+      "name": "S3574"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3588-ask-cuts/results.md",
+      "name": "S3588"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3588-ask-cuts/results.md",
+      "name": "S3604"
+    },
+    {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
       "name": "S1111"
     },
@@ -385,6 +416,18 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/once/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/kept.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick.rs",

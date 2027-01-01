@@ -1,7 +1,10 @@
 // A plan read for its review: each task's section and each block of a plan, their digests, a typo told from a change, and which
 // blocks decide nothing.
 
+use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
@@ -28,6 +31,53 @@ pub(super) fn task_sections(plan: &str) -> BTreeMap<String, String> {
     #[cfg(test)]
     PARSES.with(|n| n.set(n.get() + 1));
     karo_os::plan_text::task_sections(plan)
+}
+
+// One text cut: its task sections and its blocks, each made when it is first asked.
+#[derive(Default)]
+pub(super) struct Cut {
+    text: String,
+    sections: OnceCell<Rc<BTreeMap<String, String>>>,
+    blocks: OnceCell<Rc<Vec<Block>>>,
+}
+
+// (key, text, offset), as [`blocks`] gives it.
+pub(super) type Block = (String, String, usize);
+
+// The cut of `text`, one for every reader of the same text in a call that holds its reads. WHY: an ask before a hand-in cut the standalone
+// tasks' plan, megabytes, five times into sections and four into blocks, and its archive twice each (S3588). Found by its text, since a
+// judge is given texts and not the files they are of.
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+fn cut(text: &str) -> Rc<Cut> {
+    let held = super::once::made(
+        "plan texts cut",
+        Path::new(""),
+        RefCell::<Vec<Rc<Cut>>>::default,
+    );
+    let mut all = held.borrow_mut();
+    if let Some(have) = all.iter().find(|c| c.text == text) {
+        return Rc::clone(have);
+    }
+    let text = text.to_owned();
+    let new = Rc::new(Cut {
+        text,
+        ..Cut::default()
+    });
+    all.push(Rc::clone(&new));
+    new
+}
+
+// [`task_sections`] of `plan`, cut once a held call ([`cut`]).
+#[must_use]
+pub fn sections_once(plan: &str) -> Rc<BTreeMap<String, String>> {
+    let cut = cut(plan);
+    Rc::clone(cut.sections.get_or_init(|| Rc::new(task_sections(plan))))
+}
+
+// [`blocks`] of `plan`, cut once a held call ([`cut`]).
+pub(super) fn blocks_once(plan: &str) -> Rc<Vec<Block>> {
+    let cut = cut(plan);
+    Rc::clone(cut.blocks.get_or_init(|| Rc::new(blocks(plan))))
 }
 
 // How many times this thread has parsed a plan's task sections ([`task_sections`]), for the tests.

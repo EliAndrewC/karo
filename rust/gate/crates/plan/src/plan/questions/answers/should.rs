@@ -11,10 +11,12 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use karo_os::plan_text::task_sections;
 use karo_records::features::task_view;
 
-use super::super::super::{once, sections::re};
+use super::super::super::{
+    once,
+    sections::{re, sections_once},
+};
 use super::super::{has, AFTER, ANSWER, SPEED};
 use super::unfinished::{missing, SHOULD_TAKE};
 use super::{fault, read, said_in, UNSETTLED};
@@ -101,8 +103,8 @@ fn line_fault(said: &str, task: &str, done: bool) -> Option<&'static str> {
 // The section `task` is answered in: its own, or that of the task `host` it is built in.
 fn section_of(dir: &Path, task: &str, host: Option<&str>) -> String {
     let at = host.unwrap_or(task);
-    let open = task_sections(&once::text(&dir.join("plan.md"))).remove(at);
-    open.or_else(|| task_sections(&once::plan_done(dir)).remove(at))
+    let open = once::sections(dir).get(at).cloned();
+    open.or_else(|| sections_once(&once::plan_done(dir)).get(at).cloned())
         .unwrap_or_default()
 }
 

@@ -150,7 +150,9 @@ pub(crate) fn bare(line: &str) -> &str {
 pub(crate) fn block<'t>(text: &'t str, task: &str) -> Vec<&'t str> {
     let lines = splitlines(text);
     let any = task_line("[ xX]", task);
-    let Some(at) = lines.iter().position(|l| matches(&any, l)) else {
+    // the pattern is run only on a line that could match: over the standalone tasks' thousand lines it was 5% of an ask (S3588)
+    let named = |l: &str| l.starts_with("- [") && l.contains(task);
+    let Some(at) = lines.iter().position(|l| named(l) && matches(&any, l)) else {
         return Vec::new();
     };
     let under = lines[at + 1..].iter();

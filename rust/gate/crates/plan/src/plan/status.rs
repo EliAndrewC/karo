@@ -10,9 +10,9 @@ use serde_json::{json, Map, Value};
 
 use super::history::History;
 use super::sections::{
-    below_heading, block_digest, blocks, decides_nothing, digest, heading_text,
-    lands_open_appended, leading_task, leading_tasks, quiet_out, repointed, section_blocks, stem,
-    strip_archive, task_sections, typo_only, Splits, PART_B,
+    below_heading, block_digest, blocks, blocks_once, decides_nothing, digest, heading_text,
+    lands_open_appended, leading_task, leading_tasks, quiet_out, repointed, section_blocks,
+    sections_once, stem, strip_archive, task_sections, typo_only, Block, Splits, PART_B,
 };
 
 mod held;
@@ -295,15 +295,15 @@ fn block_status_of(
 pub fn unwritten(plan: &str) -> BTreeSet<String> {
     // (every block but the first a stub's, a stub's block or the filed details seen)
     let mut own: BTreeMap<String, (bool, bool)> = BTreeMap::new();
-    for (key, body, _) in blocks(plan) {
-        let title = heading_text(&key);
+    for (key, body, _) in blocks_once(plan).iter() {
+        let title = heading_text(key);
         if let [task] = leading_tasks(&title)[..] {
-            let stub = super::template::stub_block(task, &body);
+            let stub = super::template::stub_block(task, body);
             own.entry(task.to_owned())
                 .and_modify(|(all, any)| (*all, *any) = (*all && stub, *any || stub))
                 .or_insert_with(|| {
-                    let asked = !super::template::decides(&body);
-                    (stub || asked, stub || super::template::details_block(&body))
+                    let asked = !super::template::decides(body);
+                    (stub || asked, stub || super::template::details_block(body))
                 });
         }
     }
@@ -467,7 +467,7 @@ pub(super) fn tick_held(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>
 pub(super) struct Layout {
     have: Map<String, Value>,
     spans: Vec<(String, bool, (usize, usize))>,
-    blocks: Vec<(String, String, usize)>,
+    blocks: Rc<Vec<Block>>,
     offsets: BTreeMap<String, usize>,
     archived: BTreeSet<String>,
 }
@@ -483,7 +483,7 @@ impl Layout {
                 places.span_of(s).map(|at| (t.clone(), own, at))
             })
             .collect();
-        let blocks = blocks(plan);
+        let blocks = blocks_once(plan);
         let offsets = blocks.iter().map(|(k, _, at)| (k.clone(), *at)).collect();
         Self {
             have: reviewed_blocks(review),

@@ -160,3 +160,15 @@
 - **Rejected**: a higher limit: it is not to be raised.
 - **Measurements**: `measurements/2027-01-01/S3574-ask-cpu/results.md`.
 - **Reopens**: more than 5 of 100 asks passed over for time.
+
+## An ask cuts each plan text once, and copies no earlier verdicts (2027-01-01, S3588, `hand_in_question`)
+
+- **Weighed**: a further attempt after S3574, not enough because a case was left: the hand-ins were parsed once, the plan's texts were cut
+  again by each judge. **The cause**: a judge is handed a text and not what was made of it, so each makes it again.
+- **Taken**: `sections_once` and `blocks_once`, found by the text itself; the record at its texts without the entries kept beside it; the
+  `Built here` label sought in the whole text; the box's pattern run only on a line that could match. 3,198 million instructions an ask
+  before, 2,714 million after, the same answer. It holds 24 MiB more, and the processor seconds show no sure gain.
+- **Rejected**: the pool's lines parsed for the nine fields the fold reads: 276 million against 257 for the whole lines.
+- **Rejected**: work on the digests: callgrind counts them without the CPU's SHA instructions, some 30 times too dear.
+- **Measurements**: `measurements/2027-01-01/S3588-ask-cuts/results.md`.
+- **Reopens**: more than 5 of 100 asks passed over for time.

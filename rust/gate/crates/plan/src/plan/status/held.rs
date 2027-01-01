@@ -55,7 +55,7 @@ pub(in crate::plan) enum Base {
         review: Rc<Value>,
         text: String,
         // the plan's task sections, parsed once for the judgment and its scoped asks
-        sections: BTreeMap<String, String>,
+        sections: Rc<BTreeMap<String, String>>,
         // plan-done.md
         done: String,
         splits: Splits<'static>,
@@ -94,7 +94,7 @@ fn base(plan: Option<&[u8]>, read: Read, done: &str) -> Base {
             .collect();
         Rc::make_mut(&mut review)["blocks"] = Value::Object(whole);
     }
-    let sections = task_sections(&text);
+    let sections = sections_once(&text);
     let whole = (text.clone(), done.to_owned());
     let splits = Splits::of(move || format!("{}{}", whole.0, whole.1));
     Base::Judged {
@@ -111,9 +111,9 @@ fn base(plan: Option<&[u8]>, read: Read, done: &str) -> Base {
 // The tasks whose own headings `done`, the archive's text, holds.
 pub(super) fn archived_tasks(done: &str) -> BTreeSet<String> {
     let mut tasks = BTreeSet::new();
-    for (key, ..) in blocks(done) {
+    for (key, ..) in blocks_once(done).iter() {
         tasks.extend(
-            leading_tasks(&heading_text(&key))
+            leading_tasks(&heading_text(key))
                 .into_iter()
                 .map(str::to_owned),
         );

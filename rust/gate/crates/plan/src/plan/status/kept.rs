@@ -8,10 +8,10 @@
 use std::path::Path;
 use std::rc::Rc;
 
-use karo_records::features::review_record::{earlier, path, KEYED};
+use karo_records::features::review_record::{path, EARLIER, KEYED};
 use serde_json::Value;
 
-use super::super::sections::{block_digest, blocks, digest, task_sections};
+use super::super::sections::{block_digest, blocks_once, digest, sections_once};
 use super::text_of;
 
 // A record as it is read: parsed, or its text as it is where that is no JSON; None where there is none.
@@ -56,20 +56,32 @@ pub(in super::super) fn reviewed_text(dir: &Path) -> Option<String> {
 // The same of a record as it is written, `own`. `texts`, the plan and its archive, are asked only where an entry has another to give way to.
 pub(in super::super) fn at_texts(own: Read, texts: impl FnOnce() -> [String; 2]) -> Read {
     let mut read = own?;
-    if let Ok(record) = &mut read {
-        if record.get("earlier").is_some() {
-            let record = Rc::make_mut(record);
+    if let Ok(own) = &read {
+        if let Some(kept) = own.get(EARLIER) {
+            let mut record = without_earlier(own);
             for text in texts() {
-                for (key, body, _) in blocks(&text) {
-                    take(record, KEYED[0], &key, || block_digest(&body));
+                for (key, body, _) in blocks_once(&text).iter() {
+                    take(&mut record, kept, KEYED[0], key, || block_digest(body));
                 }
-                for (task, section) in task_sections(&text) {
-                    take(record, KEYED[1], &task, || digest(section.as_bytes()));
+                for (task, section) in sections_once(&text).iter() {
+                    take(&mut record, kept, KEYED[1], task, || {
+                        digest(section.as_bytes())
+                    });
                 }
             }
+            read = Ok(Rc::new(record));
         }
     }
     Some(read)
+}
+
+// `own` but for the entries kept beside it, which no reader of a record at its texts asks: copied, they were a fifth of the standalone
+// tasks' record (S3588).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+fn without_earlier(own: &Value) -> Value {
+    let fields = own.as_object().into_iter().flatten();
+    let but = fields.filter(|(k, _)| *k != EARLIER);
+    Value::Object(but.map(|(k, v)| (k.clone(), v.clone())).collect())
 }
 
 // A record's text parsed, or itself where it is no JSON.
@@ -86,19 +98,25 @@ thread_local! {
     pub(in super::super) static PARSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// The entry on the text of digest `at` as `record[map][key]`, where the one there is on another text or there is none. The digest is made
-// only where the record keeps an earlier entry of `key` to take: of some 2,000 blocks few have one.
-fn take(record: &mut Value, (map, field): (&str, &str), key: &str, at: impl FnOnce() -> String) {
-    if earlier(record, map, key).is_empty() {
+// The entry on the text of digest `at` as `record[map][key]`, from `kept`, where the one there is on another text or there is none. The
+// digest is made only where `kept` has an earlier entry of `key` to take: of some 2,000 blocks few have one.
+fn take(
+    record: &mut Value,
+    kept: &Value,
+    (map, field): (&str, &str),
+    key: &str,
+    at: impl FnOnce() -> String,
+) {
+    let Some(before) = kept[map][key].as_array().filter(|all| !all.is_empty()) else {
         return;
-    }
+    };
     let at = at();
     let on_it = |e: &&Value| text_of(e, field) == Some(at.as_str());
     let there = record.get(map).and_then(|m| m.get(key));
     if there.is_some_and(|e| on_it(&e)) {
         return;
     }
-    if let Some(entry) = earlier(record, map, key).iter().find(on_it).cloned() {
+    if let Some(entry) = before.iter().find(on_it).cloned() {
         record[map][key] = entry;
     }
 }

@@ -3,7 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::super::sections::{block_digest, blocks, boxed, leading_task, task_sections};
+use super::super::sections::{
+    block_digest, blocks, blocks_once, boxed, leading_task, task_sections,
+};
 
 // What a judgment answers for: the tasks in its scope, and those of them closed with nothing decided in their own section ([`scope_of`]).
 pub(in super::super) struct Scope {
@@ -101,14 +103,14 @@ pub(super) fn cited_scope(
             .cloned(),
     );
     let decisions: Vec<&String> = named.iter().filter(|id| id.starts_with('D')).collect();
-    let outside = blocks(text)
-        .into_iter()
+    let outside = blocks_once(text)
+        .iter()
         .filter(|(_, body, _)| {
             decisions
                 .iter()
                 .any(|d| super::super::show::decision_in(body, d).is_some())
         })
-        .map(|(k, ..)| k)
+        .map(|(k, ..)| k.clone())
         .collect();
     Scope {
         tasks: own,

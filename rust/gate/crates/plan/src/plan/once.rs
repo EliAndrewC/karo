@@ -19,7 +19,6 @@ pub use karo_base::held::held;
 pub(super) use karo_base::held::made;
 #[cfg(test)]
 pub(super) use karo_base::held::{makes, reads};
-use karo_os::plan_text::task_sections;
 use karo_records::features::task_file::Listed;
 use serde_json::{json, Value};
 
@@ -113,11 +112,12 @@ pub(super) fn text(path: &Path) -> String {
 // The sections of `dir`'s open plan by their tasks ([`task_sections`]), parsed once in a held call: the standalone tasks' plan is megabytes, and a
 // `make decide` asked for one section of it at a dozen places (S2304).
 pub(super) fn sections(dir: &Path) -> Rc<Sections> {
-    made("plan sections", dir, || {
-        task_sections(&text(
+    let plan = made("plan sections", dir, || {
+        super::sections::sections_once(&text(
             &dir.join(karo_records::features::archive::plan_parts::PLAN),
         ))
-    })
+    });
+    Rc::clone(&plan)
 }
 
 // Every archived plan section of `dir` (`archive::plan_done`, its parts and flat file read through here).

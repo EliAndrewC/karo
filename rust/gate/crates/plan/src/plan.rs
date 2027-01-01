@@ -291,7 +291,7 @@ pub use checklist::{
     answered as checklist_answered, beside_code, build_halves, code_among, lands_code,
     says_small_change,
 };
-pub use sections::wording_only as section_wording_only;
+pub use sections::{sections_once, wording_only as section_wording_only};
 pub use status::section_blocked;
 
 // What a push over `range` holds, as the bypass record carries it ([`held_row`]): [`task::push_held`]'s rows with their blocks.

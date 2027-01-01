@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use karo_os::plan_text::task_sections;
 use karo_text::py_text::{split, strip};
 use karo_text::pyjson::py_str;
 use serde_json::Value;
@@ -656,7 +655,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
     let (permitted, message) = gate_of(ask, closing, gated);
     let plan_text = whole_plan(dir)?;
-    let mut sections = task_sections(&plan_text);
+    let sections = karo_gate_plan::plan::sections_once(&plan_text);
     // a hand-in's tree holds its work alone, and a small change owes no part A and the aims at most; a tick by hand has no such tree
     // a host is closed first in its own hand-in, and its section is then in the open plan no more: read from the host itself, wherever it is
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
@@ -665,7 +664,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         let planned = host.as_ref().map_or_else(own, |h| h.section.as_str());
         karo_gate_plan::plan::small_change(root, planned)
     };
-    let section = sections.remove(task);
+    let section = sections.get(task).cloned();
     let mut whys: Vec<String> = (!permitted)
         .then(|| strip(&message).to_owned())
         .into_iter()
