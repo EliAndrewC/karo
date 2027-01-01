@@ -192,6 +192,7 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOUSE_STYLE_CORRECTED/history.md",
     "docs/process/HOUSE_STYLE_CORRECTED/ident.json",

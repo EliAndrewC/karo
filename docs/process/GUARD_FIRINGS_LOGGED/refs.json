@@ -379,6 +379,10 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "name": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
       "name": "tests/hooks/test-guard-log.sh"
     },
     {
