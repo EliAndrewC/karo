@@ -780,10 +780,6 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "specs/closed/standalone-tasks"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "specs/open/standalone-tasks"
     },
     {
@@ -792,15 +788,7 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S3110"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S3111"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S3114"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
