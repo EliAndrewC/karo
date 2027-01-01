@@ -175,3 +175,15 @@
 - **Rejected**: waiting for the 20 s bar before this lands: what is left is in the push's own checks, a task of its own (F535.T18), and T05 waits on the script and the form.
 - **Measurements**: `measurements/2026-12-31/535-t04-sync-with-main/results.md`.
 - **Reopens**: a fault that a case taken out would have caught gets to `main`, or the suite's middle green run passes 120 s (a GUESS) again.
+
+## A case that asks one decision of the launcher asks the function that makes it, not a whole launch (2026-12-31, S3276, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T04, not enough because left by plan (a step of a job cut into steps): it did `sync-with-main`, and these are the next two of the
+  six. S1975 and S1933 shortened single waits here and left the launches. **The cause**: `test-karo-gate.5.sh` and `.6.sh` started a launch, some 50 processes, for each
+  question, often two for one answer, and slept a fixed 1 to 3 s where a build was to be waiting.
+- **Taken**: the cases of slots, tokens, paths and words call the bash function that decides, one launch answers for its output and its line, and a wait ends when the build is
+  seen waiting. Each launcher keeps real launches, a row each in `cases.tsv`; no case went.
+- **Rejected**: the decisions tested in Rust (535 FR-004): they are bash, in the launcher that builds the Rust.
+- **Rejected**: the two shards split in more, tried and green on 2026-12-31: it removes no work, and 535 FR-006 rules it out.
+- **Measurements**: `measurements/2026-12-31/s3276-karo-gate/results.md`.
+- **Reopens**: a fault in how a launcher asks its library gets past the real launches that stay, or the dearer shard's middle green run passes 130 s (a GUESS).

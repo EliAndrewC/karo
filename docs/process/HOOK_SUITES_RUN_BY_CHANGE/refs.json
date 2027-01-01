@@ -150,6 +150,8 @@
     "scripts/make/hooks.mk",
     "tests/hooks/hookrun.sh",
     "tests/hooks/test-karo-gate.17.sh",
+    "tests/hooks/test-karo-gate.5.sh",
+    "tests/hooks/test-karo-gate.6.sh",
     "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-parts.3.sh"
   ],
@@ -184,6 +186,14 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S1933"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S1975"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S2277"
     },
     {
@@ -193,6 +203,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S2882"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3276"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -405,6 +419,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3276"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -1947,6 +1965,30 @@
       "name": "535 T17"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3276-karo-gate/cases.tsv",
+      "name": "tests/hooks/test-karo-gate.5.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3276-karo-gate/cases.tsv",
+      "name": "tests/hooks/test-karo-gate.6.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3276-karo-gate/look.py",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3276-karo-gate/results.md",
+      "name": "rust/gate/Cargo.toml"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3276-karo-gate/results.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3276-karo-gate/results.md",
+      "name": "S3276"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3299-own-bound/look.py",
       "name": "S3299"
     },
@@ -2207,6 +2249,14 @@
     {
       "file": "tests/hooks/test-karo-gate.17.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.5.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.6.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "tests/hooks/test-parts.2.sh",

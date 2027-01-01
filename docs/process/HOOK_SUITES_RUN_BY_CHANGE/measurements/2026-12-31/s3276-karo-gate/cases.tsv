@@ -1,0 +1,15 @@
+suite	cases	asked_before	asked_now	real_launch_that_stays
+tests/hooks/test-karo-gate.5.sh	sections 3, 4, 5, 8: which slot a build takes, its wait, the ceiling, no slots	a launch each	slotted	gate build: under the mark, in a wide slot
+tests/hooks/test-karo-gate.5.sh	section 10c from the mod line on: what move of develop builds the tools	two refreshes each	told10 (tools_quiet)	tools refresh: a file named as a test's that cargo compiled: built
+tests/hooks/test-karo-gate.5.sh	sections 14, 14b: the guard cases' waits	a launch each, 2 or 3 s slept	the same launch, the slot freed once it is seen waiting	guard cases, every slot held: waited, the freed one taken
+tests/hooks/test-karo-gate.5.sh	section 16 c, e: behind a waiter ahead, beside a look at it	a launch each	slotted	coordinator build, every wide slot held: it waits ahead
+tests/hooks/test-karo-gate.5.sh	section 18: the room slots	a launch each	slotted	gate build: under the mark, in a wide slot
+tests/hooks/test-karo-gate.5.sh	section 17 past the ceiling, under a mark, tokens 0, every token held; section 20, the memory limit	a launch each	slotted	tokens: the build joins a jobserver fifo beside the slots
+tests/hooks/test-karo-gate.5.sh	section 22: who grows by which token	a launch each, 1.5 s waited where none was to come	slotted, _build_slot_grown asked once with the broker's own arguments	lent: with the common tokens held a build grows by the lane's
+tests/hooks/test-karo-gate.5.sh	section 22: whose first token goes first, one place lent	a launch each, 1 s slept	slotted, until the build is seen waiting	tokens: the wait booked as a slot-wait
+tests/hooks/test-karo-gate.5.sh	section 18: the ceiling past a hung holder; section 19 from the full slots on	a launch each	slotted	critical: built in critical-0 with every wide slot held
+tests/hooks/test-karo-gate.5.sh	section 21, the ninth token	a launch each	slotted, the lane named by KARO_TOOL_BUILD_SLOT	express: the binary's own crate alone: the lane
+tests/hooks/test-karo-gate.6.sh	every case of kept_said, and a paperwork command asked again	two launches, one for the answer and one for the line	one launch, both read	its one line names the build's commit, and to a task that left the tool alone no setting
+tests/hooks/test-karo-gate.6.sh	section 12: builder-next, queue, tick and lane run lane code	three launches each	runs_lane (tools_command_paths)	a lane edit, $v, which runs lane code: the kept build, said
+tests/hooks/test-karo-gate.6.sh	section 13: seven paperwork commands and the crates each lives in	three launches, and three more a crate	lives_in (tools_paperwork)	a shared-crate edit, $words: the kept build
+tests/hooks/test-karo-gate.6.sh	sections 3c: the moves that push a build past those kept	three builds each	one build, two taken over as comments alone	a build a process runs: kept past KARO_TOOLS_KEEP=2
