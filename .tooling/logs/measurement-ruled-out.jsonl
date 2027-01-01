@@ -233,3 +233,4 @@
 {"target":"hooks-orphans","reason":"refuses a guard suite on no roster (S3498), a check and no figure"}
 {"target":"scratch-build","reason":"runs a cargo call outside this tree on a compiler place (S3448), an act and no figure"}
 {"target":"work-mode","reason":"sets and says the mode of work (S3441), a state and no figure"}
+{"target":"where","reason":"prints the paths a reader would search the disk for (S3479), places and no figure"}
