@@ -444,11 +444,22 @@ pub(super) fn covered_each(
     let width = side_by_side(count);
     let queue = std::sync::Mutex::new(jobs.into_iter());
     let done = std::sync::Mutex::new(Vec::new());
+    let covers = std::sync::Mutex::new(covers);
     std::thread::scope(|s| {
         for _ in 0..width {
             s.spawn(|| {
                 while let Some(job) = next(&queue) {
-                    let one = run_job(world, job);
+                    let (manifest, lcov, ran, own_said, step) = run_job(world, job);
+                    let missed = missed(world, &manifest, &lcov, (&ran, step));
+                    // kept now, not when the last crate ends: a run killed before then loses no crate that had passed (S3526)
+                    let covered = covers
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner)
+                        .remove(&manifest);
+                    if let Some(covered) = covered.filter(|_| missed.0.is_empty()) {
+                        covered.keep();
+                    }
+                    let one = (manifest, own_said, missed);
                     done.lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner)
                         .push(one);
@@ -464,12 +475,8 @@ pub(super) fn covered_each(
         began,
     ));
     let mut got = skipped;
-    for (manifest, lcov, done, own_said, step) in ran {
+    for (manifest, own_said, missed) in ran {
         said.push_str(&own_said);
-        let missed = missed(world, &manifest, &lcov, (&done, step));
-        if let Some(covered) = covers.remove(&manifest).filter(|_| missed.0.is_empty()) {
-            covered.keep();
-        }
         got.insert(manifest, missed);
     }
     (got, said)

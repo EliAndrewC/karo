@@ -145,6 +145,7 @@ impl Record {
 }
 
 // What a crate's build was told before it started.
+#[derive(Clone)]
 pub(in crate::rustc) struct Told {
     // Where its key is kept; none for a build nothing told.
     at: Option<PathBuf>,

@@ -17,6 +17,22 @@ fn passed(world: &World, manifest: &Path) -> End {
     }
 }
 
+// The green of a whole run of `cmd` on `manifest` that ended as `ran`, kept before the run's lines are said (`side.rs`): what `ended`
+// keeps for it, and again then, so nothing is kept here that `ended` would not.
+pub(super) fn early(
+    world: &World,
+    (cmd, manifest): (&str, &Path),
+    verdict: Verdict,
+    inputs: Option<&Kept>,
+    ran: &Ran,
+) {
+    // a filtered run's end is judged by its lines (`only.rs`), so its green waits for them
+    if ran.code == 0 && world.only_of(manifest).is_empty() && again::passed(ran).is_none() {
+        keep_green(world, cmd, manifest, verdict, inputs, false);
+        across::mark(world, cmd, manifest, inputs);
+    }
+}
+
 // What a run has said so far, how each crate ended, and its crates red and left to the coverage run after it.
 pub(super) struct Said {
     pub(super) stdout: String,

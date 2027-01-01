@@ -381,7 +381,7 @@ pub(super) fn own_key(root: &Path, manifest: &Path, kept: &super::Kept, exes: &[
 
 // A crate's `whole-binary` keys: where they live, the last eight its binaries passed whole under, and this run's (none for a crate
 // naming no readers, or where no binary was built).
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub(super) struct Whole {
     at: Option<PathBuf>,
     kept: Vec<String>,

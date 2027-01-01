@@ -414,7 +414,7 @@ fn a_red_in_either_half_of_a_promotion_s_tests_is_the_run_s() {
 fn a_panic_while_the_second_family_builds_ends_the_run() {
     let (_root, world) = two_families();
     let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        crate::rustc::side::tests_beside(&world, 4, |start| {
+        crate::rustc::side::tests_beside(&world, ("test", None), 4, |start| {
             start(&[]);
             panic!("the build's half")
         })

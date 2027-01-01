@@ -322,3 +322,26 @@ fn cargo_s_json_gives_the_binaries_in_the_order_cargo_test_runs_them() {
         ["/t/lib", "/t/main", "/t/b-it", "/t/z-it", "/t/bare", "/t/odd"]
     );
 }
+
+// Catches a promotion killed during its tests losing the green of a crate that had ended (S3526): the run dies in the second crate's
+// test program, before any line of the run is said, and the next run must not run the first crate's again.
+#[test]
+fn a_run_killed_during_its_tests_keeps_the_green_of_each_crate_that_ended() {
+    let (_root, world) = built("one");
+    for t in ["b-it", "b-lib"] {
+        fakes::binary(&world.target.join(t), "dies", |_| panic!("killed"));
+    }
+    let killed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        answer(&world, "test", &[], false)
+    }));
+    assert!(killed.is_err());
+    for t in ["b-it", "b-lib"] {
+        test_binary(&world.target.join(t), "one");
+    }
+    let before = calls(&world).len();
+    let done = answer(&world, "test", &[], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let again: Vec<String> = calls(&world).split_off(before);
+    assert!(!again.iter().any(|c| c.starts_with("exe a-")), "{again:?}");
+    assert!(again.iter().any(|c| c.starts_with("exe b-")), "{again:?}");
+}

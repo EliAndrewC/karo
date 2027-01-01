@@ -684,6 +684,7 @@ impl Kept {
 // A crate's kept result for one check: where its keys live and the last eight green ones, this run's key, and for a test run the
 // binary key and where the binaries that passed are kept (`test` and `test-counters` share them, so a binary either built once is green
 // for both).
+#[derive(Clone)]
 pub(super) struct Verdict {
     at: Option<PathBuf>,
     kept: Vec<String>,

@@ -23,11 +23,11 @@ use std::sync::{mpsc, Mutex, PoisonError};
 use std::time::Duration;
 
 use super::cover::{next, package_name, side_by_side};
-use super::kept::Verdict;
+use super::kept::{Kept, Verdict};
 use super::once::{self, Built, Part};
 use super::{
-    again, alive, family, git_starts, leak_checked, new_slow, only, own, run_seen, tests_tmp, Ran,
-    World,
+    again, alive, family, git_starts, leak_checked, new_slow, only, own, run_seen, said, tests_tmp,
+    Ran, World,
 };
 
 // A crate's test run as the workers are given it: its manifest, its built test binaries and its tree-reading tests (`Verdict`'s `exes`
@@ -37,6 +37,8 @@ pub(super) struct Job {
     pub(super) exes: Vec<String>,
     pub(super) readers: Vec<String>,
     pub(super) standing: bool,
+    // The crate's asked result, kept by the worker the moment its run ends green; none for a run that keeps nothing.
+    pub(super) verdict: Option<Verdict>,
 }
 
 impl Job {
@@ -47,9 +49,13 @@ impl Job {
             exes,
             readers: Vec::new(),
             standing: false,
+            verdict: None,
         }
     }
 }
+
+// The run's word and what its kept results are read from, by which a crate's green is kept as its run ends.
+pub(super) type Keeping<'a> = (&'a str, Option<&'a Kept>);
 // What `family_by_family` gives: the tests' part, its runs with it, and the part compiled beside it, where there is one.
 type Tested<'a> = (Built<'a>, Option<Built<'a>>);
 
@@ -58,18 +64,20 @@ type Tested<'a> = (Built<'a>, Option<Built<'a>>);
 pub(super) fn tests_side_by_side(
     world: &World,
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    keeping: Keeping,
 ) -> BTreeMap<PathBuf, Ran> {
-    tests_beside(world, asked.len(), |start| start(asked)).1
+    tests_beside(world, keeping, asked.len(), |start| start(asked)).1
 }
 
 // The tests of the crates `go` starts, by manifest, run while it goes on; `count` is the most it will start. A panic in `go` or in a
 // worker is the caller's once every other test has ended.
 pub(super) fn tests_beside<T>(
     world: &World,
+    keeping: Keeping,
     count: usize,
     go: impl FnOnce(&dyn Fn(&[(&PathBuf, Option<(Verdict, bool)>)])) -> T,
 ) -> (T, BTreeMap<PathBuf, Ran>) {
-    beside(world, count, |start| {
+    beside(world, keeping, count, |start| {
         go(&|asked| {
             for (manifest, ask) in asked {
                 if let Some((verdict, false)) = ask {
@@ -79,6 +87,7 @@ pub(super) fn tests_beside<T>(
                             exes: verdict.exes.clone(),
                             readers: verdict.readers.clone(),
                             standing: false,
+                            verdict: Some(verdict.clone()),
                         });
                     }
                 }
@@ -90,6 +99,7 @@ pub(super) fn tests_beside<T>(
 // The test runs `go` starts, by manifest, as [`tests_beside`] says.
 pub(super) fn beside<T>(
     world: &World,
+    (cmd, inputs): Keeping,
     count: usize,
     go: impl FnOnce(&dyn Fn(Job)) -> T,
 ) -> (T, BTreeMap<PathBuf, Ran>) {
@@ -99,8 +109,12 @@ pub(super) fn beside<T>(
     let went = std::thread::scope(|s| {
         for _ in 0..side_by_side(count) {
             s.spawn(|| {
-                while let Some(job) = next(&queue) {
+                while let Some(mut job) = next(&queue) {
                     let ran = run_built(world, &job);
+                    // kept now, not when the last run ends: a run killed before then loses no crate that had passed (S3526)
+                    if let Some(verdict) = job.verdict.take() {
+                        said::early(world, (cmd, &job.manifest), verdict, inputs, &ran);
+                    }
                     done.lock()
                         .unwrap_or_else(PoisonError::into_inner)
                         .insert(job.manifest, ran);
@@ -133,26 +147,31 @@ pub(super) fn family_by_family<'a>(
     let families = rest.chunk_by(|a, b| family(a) == family(b));
     let mut families: Vec<&[PathBuf]> = families.collect();
     let last = families.pop().unwrap_or_default();
-    let ((all, beside), ran) = tests_beside(world, tests.found.len(), |start| {
-        let part = |found| Part { found, ..tests };
-        let first = once::standing(world, part(&stand));
-        start(&first.asked);
-        let mut all = vec![first];
-        let mut family_of = |found, compiled| {
-            let parts: Vec<Part> = std::iter::once(part(found)).chain(compiled).collect();
-            let told = owed.drain(..parts[0].found.len()).collect();
-            let mut each = once::built(world, &parts, Some(told)).into_iter();
-            let built = each.next().unwrap_or_default();
-            start(&built.asked);
-            all.push(built);
-            each.next()
-        };
-        for found in families {
-            family_of(found, None);
-        }
-        let beside = family_of(last, compiled);
-        (all, beside)
-    });
+    let ((all, beside), ran) = tests_beside(
+        world,
+        (tests.cmd, tests.inputs),
+        tests.found.len(),
+        |start| {
+            let part = |found| Part { found, ..tests };
+            let first = once::standing(world, part(&stand));
+            start(&first.asked);
+            let mut all = vec![first];
+            let mut family_of = |found, compiled| {
+                let parts: Vec<Part> = std::iter::once(part(found)).chain(compiled).collect();
+                let told = owed.drain(..parts[0].found.len()).collect();
+                let mut each = once::built(world, &parts, Some(told)).into_iter();
+                let built = each.next().unwrap_or_default();
+                start(&built.asked);
+                all.push(built);
+                each.next()
+            };
+            for found in families {
+                family_of(found, None);
+            }
+            let beside = family_of(last, compiled);
+            (all, beside)
+        },
+    );
     let mut all = placed(tests.found, all);
     all.done.extend(ran);
     let beside = compiled

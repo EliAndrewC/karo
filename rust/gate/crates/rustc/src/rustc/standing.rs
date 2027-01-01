@@ -44,9 +44,12 @@ pub(super) fn passed(
             exes,
             readers: declared_readers(m),
             standing: true,
+            verdict: None,
         })
         .collect();
-    let ((), ran) = beside(world, jobs.len(), |start| jobs.into_iter().for_each(start));
+    let ((), ran) = beside(world, ("test", inputs), jobs.len(), |start| {
+        jobs.into_iter().for_each(start)
+    });
     let mut said = String::new();
     let found = found
         .into_iter()

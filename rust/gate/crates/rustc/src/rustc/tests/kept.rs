@@ -887,3 +887,55 @@ fn a_tree_takes_the_views_another_has_computed_and_the_shared_list_stays_bounded
     assert_eq!(views("two", "id5", 1).0.len(), FILES);
     assert_eq!(held(), FILES);
 }
+
+// Catches a coverage run killed partway losing what a crate that had ended proved (S3526): its tests run again by the next run.
+#[test]
+fn a_coverage_run_killed_partway_keeps_the_green_of_each_crate_that_ended() {
+    let (root, _, _) = kept_crates();
+    let dies = fakes::world_of(&root, |c| {
+        let report = c
+            .after("--output-path")
+            .is_some_and(|p| p.to_string_lossy().ends_with("b.info"));
+        assert!(!report, "killed");
+        fakes::lcov_cargo(c)
+    });
+    std::fs::write(dies.target.join("lcov"), "").unwrap();
+    let killed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        answer(&dies, "cover", &[], false)
+    }));
+    assert!(killed.is_err());
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
+    let done = answer(&world, "cover", &[], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let again = std::fs::read_to_string(world.target.join("runs")).unwrap_or_default();
+    assert!(
+        !again.contains("rust/a") && again.contains("rust/b"),
+        "{again}"
+    );
+}
+
+// Catches a promotion killed during its lints, which go one crate after another, losing the green of one that had ended (S3526).
+#[test]
+fn a_promotion_killed_during_its_lints_keeps_the_green_of_each_crate_that_ended() {
+    let (root, ..) = kept_crates();
+    let slots = karo_os::tempdir::TempDir::new("critical");
+    let mut dies = fakes::world_of(&root, |c| {
+        let b = c.opens("clippy") && c.line().contains("rust/b/");
+        assert!(!b, "killed");
+        fakes::says(0, "")
+    });
+    dies.critical = critical::criticals(slots.path(), 1);
+    let killed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        answer(&dies, "lint", &[], false)
+    }));
+    assert!(killed.is_err());
+    let mut world = fakes::world_of(&root, |_| fakes::says(0, ""));
+    world.critical = critical::criticals(slots.path(), 1);
+    let done = answer(&world, "lint", &[], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(
+        done.stdout.contains("lint unchanged on rust/a"),
+        "{}",
+        done.stdout
+    );
+}

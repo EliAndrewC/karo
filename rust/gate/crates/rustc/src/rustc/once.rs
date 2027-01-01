@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 
 use super::kept::joined::{self, Owed};
 use super::kept::{Kept, Told, Verdict};
-use super::{across, features, shown, stepped, test_built, Asked, Ran, World};
+use super::{across, features, said, shown, stepped, test_built, Asked, Ran, World};
 
 // How many crates, each told alone, a run builds in turn in the short lane before it joins them (GUESS, a knob). They hold a lane place
 // no longer than a place each would, and a joined build would stand in the common line: four crates of 2 to 4 s each took 170 s joined,
@@ -201,10 +201,18 @@ fn rebuilt(world: &World, cmd: &str, manifest: &Path, verdict: &mut Verdict) -> 
 // PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run
 pub(super) fn lints(
     world: &World,
-    owed: &[&PathBuf],
+    asked: &[(&PathBuf, Option<(Verdict, bool)>)],
     inputs: Option<&Kept>,
 ) -> BTreeMap<PathBuf, Ran> {
     let _place = world.stay.open();
-    let lint = |m: &PathBuf| stepped(world, "lint", m, false, (false, &Told::wide()), inputs);
-    owed.iter().map(|m| ((*m).clone(), lint(m))).collect()
+    let mut done = BTreeMap::new();
+    for (m, ask) in asked {
+        if let Some((verdict, false)) = ask {
+            let ran = stepped(world, "lint", m, false, (false, &Told::wide()), inputs);
+            // kept before the next crate's starts: a run killed then loses no crate that had passed (S3526)
+            said::early(world, ("lint", m), verdict.clone(), inputs, &ran);
+            done.insert((*m).clone(), ran);
+        }
+    }
+    done
 }
