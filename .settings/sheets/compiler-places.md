@@ -43,6 +43,9 @@ comparison (02-04Z at 17.5 W, 00-02Z mostly at 25 W), and its look must be read 
 Compile minutes and waiting minutes are read together: a place more turns waiting into compiling, and past what the processor carries each
 compile grows by as much as the wait falls.
 
+For that trial's look: at 17.5 W, the before is 2027-01-01T01:00Z to 04:00Z at 13 places (not a stretch at 25 W), and the after is the part of the trial at 17.5 W. The trial's first
+hours, from 04:04Z to at least 05:59Z, ran mostly at 25 W: leave them out of that pair. The replays of the S3462 task, from 03:31Z, ran in the before: name them as a thing that differs.
+
 ## Span
 
 Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
