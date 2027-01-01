@@ -127,6 +127,7 @@ pub(super) fn read(
     // read here, git being asked on this thread alone
     let stood = change.map(|files| super::tested::Stood::at(root, files));
     let kept = moves.and_then(|m| m.kept.as_ref());
+    let tests = super::tested::Parsed::default();
     let judged = each(&parsed, |(name, v, dir, new)| {
         let mut problems = Vec::new();
         if !asked(name) {
@@ -142,7 +143,12 @@ pub(super) fn read(
             root,
             (name, v, dir, *new),
             &known,
-            (kept.filter(|_| !inside(name)), &scan, stood.as_ref()),
+            (
+                kept.filter(|_| !inside(name)),
+                &scan,
+                stood.as_ref(),
+                &tests,
+            ),
             &mut problems,
         );
         let unfound = super::named_files::unfound(root, name, dir, v);
@@ -169,10 +175,11 @@ fn judged(
     root: &Path,
     (name, v, dir, new): (&str, &Value, &Path, bool),
     known: &std::collections::BTreeSet<String>,
-    (kept, scan, stood): (
+    (kept, scan, stood, tests): (
         Option<&super::refs::Scan<'_>>,
         &super::refs::Scan<'_>,
         Option<&super::tested::Stood<'_>>,
+        &super::tested::Parsed,
     ),
     problems: &mut Vec<String>,
 ) -> Ident {
@@ -189,7 +196,14 @@ fn judged(
     if new {
         super::rules::check(root, name, scan, problems);
         let near = stood.filter(|_| !inside).map(super::tested::Stood::near);
-        super::tested::check(root, name, &scan.code(name), v, (stood, near), problems);
+        super::tested::check(
+            root,
+            name,
+            &scan.code(name),
+            v,
+            (stood, near, tests),
+            problems,
+        );
         let moved = |at: &str| inside || stood.is_some_and(|s| s.changes(at));
         super::measurement::check(root, name, dir, v, &moved, problems);
     }

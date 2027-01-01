@@ -63,6 +63,7 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3464-whole-tree/pairs.txt",
+    "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3492-parsed-once/pairs.txt",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/why.md",

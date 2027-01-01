@@ -1,0 +1,9 @@
+/home/agent/.cache/l7r-tools/good.56ac7fb27015f992a70623ee3d29dcbbedad523a/karo-gate median 8.95 8.95 9.09 10.73 7.31 7.72 exit 0
+  check-process-idents: 204 ident(s), 6401 citation(s) in 1895 file(s); 6 checklist(s), 0 untagged in the baseline; 1406 setting(s) of which 1155 cite; 2 owed
+  check-process-idents: owed: BUILDER_MEMORY_WARNED: its date trigger fell due on 2027-01-01 - measure it again
+  check-process-idents: owed: REVIEWER_CALIBRATION: 293 task(s) landed on develop since 8e9ef3ffda, its last measurement's base, its trigger 100 - measure it again
+/ext/builds/scratch/standalone-s3492-copy/target/tool/karo-gate median 7.80 9.88 8.30 7.80 6.47 7.30 exit 0
+  check-process-idents: 204 ident(s), 6401 citation(s) in 1895 file(s); 6 checklist(s), 0 untagged in the baseline; 1406 setting(s) of which 1155 cite; 2 owed
+  check-process-idents: owed: BUILDER_MEMORY_WARNED: its date trigger fell due on 2027-01-01 - measure it again
+  check-process-idents: owed: REVIEWER_CALIBRATION: 293 task(s) landed on develop since 8e9ef3ffda, its last measurement's base, its trigger 100 - measure it again
+same output

@@ -107,3 +107,15 @@
 - **Rejected**: the ids kept between runs: the check reads the whole tree, and everything it depends on would need naming (S2077).
 - **Measurements**: `measurements/2027-01-01/s3464-whole-tree/results.md`.
 - **Reopens**: the later look's ratio to `md-size` above 135, its value before this work.
+
+## The whole-tree citation check parses each test file once a run (2027-01-01, S3492, `quick_on_the_run`)
+
+- **Weighed**: a further attempt after S3464, not enough because a case was left: it mended `refs::ids` and left the parts it did not account
+  for. **The cause**: work repeated for each decision, `tested::tests_of` over the same files (25% of 7.78 G instructions), and a pattern
+  compiled for each value in `measurement::comment` (167 in a run).
+- **Taken**: `tested::Parsed` keeps each file's tests for the run, held by `a_test_file_is_parsed_once_for_every_decision_asking`;
+  `measurement::comment` compiles its pattern only for a file that says "measured".
+- **Rejected**: the tests kept between runs: the check reads the whole tree, and everything it depends on would need naming (S2077).
+- **Rejected**: the figure patterns of `looks::form` remembered: 382 distinct of 570, about 1% to be had.
+- **Measurements**: `measurements/2027-01-01/s3492-parsed-once/results.md`.
+- **Reopens**: the later look's ratio to `md-size` above 145, where it was 163.9 before.

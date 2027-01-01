@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use super::super::tested::listed;
+use super::super::tested::{listed, Listed, Parsed};
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, run};
@@ -300,7 +300,7 @@ torn() {
     );
     put(&root, "rust/guard/src/guards/x_hooks.rs", "fn f() {}\n");
     let code = ["rust/guard/src/guards/x_hooks.rs".to_owned()];
-    let got: Vec<String> = listed(&root, &code, None, None)
+    let got: Vec<String> = listed(&root, &code, None, None, &Parsed::default())
         .iter()
         .map(|t| format!("{} [{}]", t.name, t.text.replace('\n', " ")))
         .collect();
@@ -489,7 +489,7 @@ fn the_tests_are_found_from_each_citing_file() {
         "scripts/w.sh",
     ]
     .map(str::to_owned);
-    let got: Vec<String> = listed(&root, &code, None, None)
+    let got: Vec<String> = listed(&root, &code, None, None, &Parsed::default())
         .iter()
         .map(|t| {
             format!(
@@ -591,4 +591,19 @@ fn a_rule_named_bare_is_refused_with_the_line_to_write_even_under_an_entry() {
     put(&root, sh, &suite(&format!("Asserts {ID}.bites: it bites")));
     refs(&root);
     assert_eq!(tested_problems(&root), Vec::<String>::new());
+}
+
+// Catches each decision that cites a file's code parsing its tests again.
+// Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+#[test]
+fn a_test_file_is_parsed_once_for_every_decision_asking() {
+    let root = repo("tested-parsed-once");
+    let rel = "rust/gate/crates/y/src/z.rs";
+    put(&root, rel, "#[test]\nfn one() {}\n");
+    let parsed = Parsed::default();
+    let first = parsed.of(&root, rel);
+    put(&root, rel, "#[test]\nfn other() {}\n");
+    let names = |tests: Vec<Listed>| tests.into_iter().map(|t| t.name).collect::<Vec<String>>();
+    assert_eq!(names(parsed.of(&root, rel)), names(first));
+    assert_eq!(names(Parsed::default().of(&root, rel)), ["other"]);
 }

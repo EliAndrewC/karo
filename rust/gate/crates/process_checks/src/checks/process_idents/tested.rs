@@ -22,8 +22,9 @@
 // scope: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
 // guard's file, one under the `src/guards/` of a crate of `rust/guard/` or of the project's own guards, its suite `tests/hooks/test-<guard>.sh`.
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use karo_gate_comments::{comment_form, ident_scope, test_files};
 use karo_gate_core::record::repo::cat_blobs;
@@ -62,6 +63,24 @@ impl Listed {
             name,
             text,
         }
+    }
+}
+
+// The tests of each test file, parsed once a run: many decisions cite the code of the same files, and the whole-tree check parsed
+// each of those files again for each of them.
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+#[derive(Default)]
+pub(super) struct Parsed(Mutex<HashMap<String, Arc<OnceLock<Vec<Listed>>>>>);
+
+impl Parsed {
+    // The tests of the file `rel` under `root`. One that several decisions ask for at once is parsed by the first, and no other
+    // file waits on it.
+    pub(super) fn of(&self, root: &Path, rel: &str) -> Vec<Listed> {
+        let held = {
+            let mut files = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+            Arc::clone(files.entry(rel.to_owned()).or_default())
+        };
+        held.get_or_init(|| tests_of(root, rel)).clone()
     }
 }
 
@@ -226,12 +245,13 @@ fn beside(code: &[String], near: &BTreeSet<String>) -> Vec<String> {
 }
 
 // The tests of `code`, the files citing an ident, in the order found; of the test files `near` holds alone, where it is given. Those
-// that `stood` has read are taken from it.
+// that `stood` has read are taken from it, the others from `parsed`.
 pub(super) fn listed(
     root: &Path,
     code: &[String],
     near: Option<&BTreeSet<String>>,
     stood: Option<&Stood<'_>>,
+    parsed: &Parsed,
 ) -> Vec<Listed> {
     let mut out = Vec::new();
     let mut files = test_files::of(root, code);
@@ -239,7 +259,7 @@ pub(super) fn listed(
     for rel in files {
         match stood.and_then(|s| s.now.get(&rel)) {
             Some(read) => out.extend(read.iter().cloned()),
-            None => out.extend(tests_of(root, &rel)),
+            None => out.extend(parsed.of(root, &rel)),
         }
     }
     out
@@ -366,7 +386,7 @@ pub(super) fn check(
     name: &str,
     code: &[String],
     v: &Value,
-    (stood, near): (Option<&Stood<'_>>, Option<&BTreeSet<String>>),
+    (stood, near, parsed): (Option<&Stood<'_>>, Option<&BTreeSet<String>>, &Parsed),
     problems: &mut Vec<String>,
 ) {
     let mut scratch = Vec::new();
@@ -375,7 +395,7 @@ pub(super) fn check(
     let wide = near.map(|near| widened(root, code, v, near));
     let beside = wide.as_ref().map(|wide| beside(code, wide));
     let code = beside.as_deref().unwrap_or(code);
-    let tests = listed(root, code, wide.as_ref(), stood);
+    let tests = listed(root, code, wide.as_ref(), stood, parsed);
     let owing = owing(root, name, code);
     bare(name, &card, &tests, problems);
     // the entries listed untested by design

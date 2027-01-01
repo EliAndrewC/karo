@@ -92,11 +92,18 @@ pub(super) fn check(
 }
 
 // The comment lines above the item `at` names (`<file>:<item>[#<n>]`), its attributes passed over; None where the file or item
-// cannot be read.
+// cannot be read, or the file nowhere says "measured": the comment is asked for that word alone, and the declaration's pattern,
+// compiled for each value, was a tenth of the whole-tree check's work.
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
 fn comment(root: &Path, at: &str) -> Option<String> {
     let (file, item) = at.split_once(':')?;
     let item = item.split('#').next().unwrap_or(item);
     let text = std::fs::read_to_string(root.join(file)).ok()?;
+    let word = b"measured";
+    let mut windows = text.as_bytes().windows(word.len());
+    if !windows.any(|w| w.eq_ignore_ascii_case(word)) {
+        return None;
+    }
     let decl = karo_text::regex::build(&format!(
         r"\b(?:const|static|fn|let)\s+{}\b|^\s*(?:export\s+)?{}\s*[:?+]?=",
         fancy_regex::escape(item),
