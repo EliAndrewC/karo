@@ -1,0 +1,54 @@
+56091 1798110978.0 1798781785.0 7.763969907407407 days
+50 20 5 len 10 quiet 30 alarms 32 4.1 a day
+50 20 5 len 10 quiet 60 alarms 22 2.8 a day
+50 20 5 len 15 quiet 30 alarms 29 3.7 a day
+50 20 5 len 15 quiet 60 alarms 21 2.7 a day
+50 20 5 len 20 quiet 30 alarms 23 3.0 a day
+50 20 5 len 20 quiet 60 alarms 18 2.3 a day
+50 15 5 len 10 quiet 30 alarms 42 5.4 a day
+50 15 5 len 10 quiet 60 alarms 26 3.3 a day
+50 15 5 len 15 quiet 30 alarms 36 4.6 a day
+50 15 5 len 15 quiet 60 alarms 25 3.2 a day
+50 15 5 len 20 quiet 30 alarms 30 3.9 a day
+50 15 5 len 20 quiet 60 alarms 24 3.1 a day
+60 20 10 len 10 quiet 30 alarms 20 2.6 a day
+60 20 10 len 10 quiet 60 alarms 13 1.7 a day
+60 20 10 len 15 quiet 30 alarms 17 2.2 a day
+60 20 10 len 15 quiet 60 alarms 14 1.8 a day
+60 20 10 len 20 quiet 30 alarms 14 1.8 a day
+60 20 10 len 20 quiet 60 alarms 10 1.3 a day
+50 20 4 len 10 quiet 30 alarms 36 4.6 a day
+50 20 4 len 10 quiet 60 alarms 27 3.5 a day
+50 20 4 len 15 quiet 30 alarms 28 3.6 a day
+50 20 4 len 15 quiet 60 alarms 22 2.8 a day
+50 20 4 len 20 quiet 30 alarms 23 3.0 a day
+50 20 4 len 20 quiet 60 alarms 18 2.3 a day
+55 20 5 len 10 quiet 30 alarms 26 3.3 a day
+55 20 5 len 10 quiet 60 alarms 20 2.6 a day
+55 20 5 len 15 quiet 30 alarms 22 2.8 a day
+55 20 5 len 15 quiet 60 alarms 17 2.2 a day
+55 20 5 len 20 quiet 30 alarms 16 2.1 a day
+55 20 5 len 20 quiet 60 alarms 13 1.7 a day
+12-24 11:31 585 min ['cpu', 'disk', 'mem']
+12-25 05:18 125 min ['cpu']
+12-25 08:25 65 min ['cpu', 'mem']
+12-25 10:51 5 min ['cpu']
+12-25 16:14 241 min ['disk', 'mem']
+12-26 01:07 15 min ['disk']
+12-26 04:46 6 min ['disk']
+12-26 14:52 74 min ['disk', 'mem']
+12-26 17:28 25 min ['cpu']
+12-28 04:37 4 min ['cpu']
+12-28 06:06 6 min ['cpu']
+12-28 09:23 39 min ['cpu']
+12-28 11:06 148 min ['cpu', 'disk']
+12-28 14:38 136 min ['cpu', 'disk', 'mem']
+12-28 18:15 9 min ['disk']
+12-28 19:55 50 min ['disk', 'mem']
+12-28 22:40 4 min ['disk']
+12-29 07:04 14 min ['cpu']
+12-29 11:01 8 min ['cpu']
+12-31 15:50 71 min ['cpu']
+12-31 18:07 269 min ['cpu']
+01-01 01:30 194 min ['cpu', 'mem']
+spells 89 under ten minutes 52 of them beside an alarm 10 longer 37 inside an alarm 36

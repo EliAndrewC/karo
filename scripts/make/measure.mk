@@ -203,6 +203,11 @@ sampler-report: ## [project] the samples of a window as a table, a row for each 
 slow-run:       ## [project] a slow run's flag gone through: a figure for each question of docs/process/question-lists/slow-run.md, and with CAUSE= the flag answered (big-change refused while a crate was compiled twice), with MARK= marked later as right, a false alarm or a miss; make watchdog says an open flag again every 10 minutes and make watchdog-report counts the marks (S1639)   [RUN=<check-4027 | b2-3548992; default the last open flag>] [CAUSE=compiled-twice|big-change|mixed|waited|failed|other WHY="<what the figures show>" TASK=<id>|NO_TASK="<why none>"] [MARK=right|false-alarm|miss WHY="<how it was seen>"]
 	@SLOW_RUN="$(RUN)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog slow-run
 
+# PROCESS: COORDINATOR_KEPT_AWAKE.overload_answered
+.PHONY: overload
+overload:       ## [project] an overloaded machine gone through: how long work waits for the processor, the disk and memory, and who uses them over ten seconds, by kind of work, by program and by task; with DID= the last overload that make watchdog said is answered, by docs/process/question-lists/overload.md (S2510)   [DID=postponed|mended|tests|builders|places|nothing|none|other, several with commas, WHY="<what the figures showed>"]
+	@DID="$(DID)" WHY="$(WHY)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog overload
+
 # PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said
 session-turns:  ## [project] the coordinating session's turns, a row a day: what started each (the GM, a command's end, an agent's, a hook, the watchdog, another session, its own check), the tokens read and the words and lines written to the GM in turns they did not start, a day past the bar marked; then those of these turns that ended with nothing to tell, by what woke them, and how many ended in a lone mark; then the tokens read for each task closed that day, and how long the GM's messages sent while it worked stood queued, median and longest   [DAYS=<n>, 14]
 	@DAYS="$(DAYS)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog turns

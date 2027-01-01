@@ -154,6 +154,58 @@ pub fn now(tree: &Path, measured: &Figures, figure: &str) -> Option<f64> {
     knobs::value(tree, figure).ok()?.parse().ok()
 }
 
+// The setting that says whether validation runs, and the log that holds its moves.
+pub const VALIDATION: &str = "validation";
+const LANE_LOG: &str = "lane.jsonl";
+// The share of a span that must lie between two states of validation for it to have been turned: a hold of minutes is none. GUESS.
+// PROCESS: GUESS
+const TURNED: f64 = 0.5;
+
+// The moves of validation in the lane's log, `(when, whether it ran from then on)`. Two things stop it, the setting and a hold of the lane, by
+// which it has been off since 2026-12-22 with the setting at `on`; it runs while neither does.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near
+pub fn validation(common: &Path) -> Vec<(f64, bool)> {
+    let (mut held, mut off, mut moves) = (false, false, Vec::new());
+    each_line(&karo_text::names::lane_dir(common).join(LANE_LOG), |line| {
+        // the log is large, so a line is parsed only where it can be one
+        if !["\"hold\"", "\"release\"", "\"validation\""]
+            .iter()
+            .any(|w| line.contains(w))
+        {
+            return;
+        }
+        let row: Value = serde_json::from_str(line).unwrap_or_default();
+        match row["event"].as_str() {
+            Some("hold") => held = true,
+            Some("release") => held = false,
+            Some("knob") if row["knob"] == VALIDATION => off = row["to"] == "off",
+            _ => return,
+        }
+        if let Some(at) = row["utc"].as_str().and_then(iso::parse) {
+            moves.push((at, !held && !off));
+        }
+    });
+    moves
+}
+
+// The share of `over` in which validation ran, by its `moves`; before the first of them it ran.
+pub fn ran(moves: &[(f64, bool)], over: Period) -> f64 {
+    let (mut on, mut from, mut ran) = (true, over.0, 0.0);
+    for (at, now_on) in moves.iter().copied().chain([(over.1, true)]) {
+        let at = at.clamp(from, over.1);
+        if on {
+            ran += at - from;
+        }
+        (from, on) = (at, now_on);
+    }
+    ran / (over.1 - over.0)
+}
+
+// Whether validation was turned between two spans, of which it ran `then` and `now`, each a share.
+pub fn turned(then: f64, now: f64) -> bool {
+    (then - now).abs() > TURNED
+}
+
 // `figure` in words, with its value.
 pub fn said(figure: &str, value: f64) -> String {
     let what = MEASURED.iter().find(|(name, _)| *name == figure);

@@ -236,7 +236,7 @@ impl Seen {
 }
 
 // The whole lines among the last [`TAIL`] bytes of `file`; none where it cannot be read.
-fn tail(file: &Path) -> String {
+pub(super) fn tail(file: &Path) -> String {
     let read = || -> std::io::Result<String> {
         let mut f = std::fs::File::open(file)?;
         let from = f.metadata()?.len().saturating_sub(TAIL);

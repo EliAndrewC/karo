@@ -10,11 +10,13 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+use karo_os::iso::epoch;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::conditions::{self, Figures};
 use super::record::{self, append, text};
+use super::sheet::Sheet;
 use super::Place;
 use crate::measure::how_sure::known::Period;
 use crate::measure::how_sure::stamp;
@@ -23,6 +25,10 @@ pub const FILE: &str = ".settings/results.json";
 // The hours before now that an answer's figures are read over: a day holds the busy hours and the quiet ones. GUESS.
 // PROCESS: GUESS
 const HOURS: f64 = 24.0;
+// The hours before now that say whether validation runs: long enough to pass over a hold of minutes, and short of the four hours between two
+// looks, so that the first look after it was turned tells it. GUESS.
+// PROCESS: GUESS
+const VALIDATION_HOURS: f64 = 2.0;
 
 // How far a figure may move: a share (`40%`: to 1.4 times what it was, or to 1.4 times less), or that much in its own unit (`5`). A share goes
 // by times both ways, since a fall of 100% could never be passed.
@@ -56,7 +62,7 @@ impl Far {
 // One answer, as the file holds it.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Answer {
+pub struct Answer {
     id: String,
     asks: String,
     answer: String,
@@ -78,10 +84,10 @@ struct Answer {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Kept {
+pub struct Kept {
     // How far each figure may move; `a setting` stands for every one that is a setting.
     may_move: BTreeMap<String, String>,
-    results: Vec<Answer>,
+    pub results: Vec<Answer>,
 }
 
 // The answer of a trial that was looked at by itself; none for one not judged, or looked at before the figures were kept.
@@ -129,11 +135,64 @@ fn answers(place: &Place) -> Result<Kept, String> {
 }
 
 // An answer beside the figures of now.
-struct Stand {
-    moved: Vec<String>,
+pub struct Stand {
+    pub moved: Vec<String>,
     near: Vec<String>,
     // The figures that cannot be compared: not on record then, or not now.
     unread: Vec<String>,
+    // Whether validation was turned since, where the setting's sheet names it.
+    turned: bool,
+}
+
+// What is read once for all the answers: the figures of now, the moves of validation, and now itself.
+pub struct Now {
+    pub figures: Figures,
+    pub validation: Vec<(f64, bool)>,
+    pub at: f64,
+}
+
+impl Now {
+    fn read(place: &Place, at: f64) -> Self {
+        Self {
+            figures: conditions::measured(&place.common, day_before(at)),
+            validation: conditions::validation(&place.common),
+            at,
+        }
+    }
+
+    // The share of the last hours before `at` in which validation ran.
+    fn ran(&self, at: f64) -> f64 {
+        conditions::ran(&self.validation, (at - VALIDATION_HOURS * 3600.0, at))
+    }
+
+    // Whether the `rows` of the trials' log hold that the answer `name` was told of. One told before validation was turned is told once more,
+    // since what had moved by then may have been something small.
+    pub fn told(&self, rows: &[Value], name: &str, stand: &Stand) -> bool {
+        let names = |r: &Value| {
+            r["answers"]
+                .as_array()
+                .is_some_and(|n| n.contains(&json!(name)))
+        };
+        let since = |r: &Value| {
+            !stand.turned || !conditions::turned(self.ran(record::at(r)), self.ran(self.at))
+        };
+        rows.iter()
+            .any(|r| r["event"] == "moved" && names(r) && since(r))
+    }
+}
+
+// The span an answer was taken under, where the sheet of its setting says that validation bears on it: the first hours of a trial, or the whole
+// day of an answer kept with its date alone.
+fn with_validation(place: &Place, a: &Answer) -> Option<Period> {
+    let (_, sheet) = Sheet::of(&place.tree, &a.setting).ok()?;
+    sheet.affected_by(conditions::VALIDATION)?;
+    // a date alone is a day of UTC, which the parser would take for one of the machine's own zone
+    let (from, hours) = if a.taken.contains('T') {
+        (epoch(&a.taken), VALIDATION_HOURS)
+    } else {
+        (epoch(&format!("{}T00:00:00Z", a.taken)), HOURS)
+    };
+    Some((from, from + hours * 3600.0))
 }
 
 impl Kept {
@@ -144,11 +203,12 @@ impl Kept {
             .map_err(|e| format!("{FILE}: {}, {figure}: {e}", a.id))
     }
 
-    fn stand(&self, place: &Place, now: &Figures, a: &Answer) -> Result<Stand, String> {
+    pub fn stand(&self, place: &Place, now: &Now, a: &Answer) -> Result<Stand, String> {
         let mut s = Stand {
             moved: Vec::new(),
             near: Vec::new(),
             unread: Vec::new(),
+            turned: false,
         };
         for (figure, then) in &a.rests_on {
             let far = self.far(a, figure)?;
@@ -156,7 +216,7 @@ impl Kept {
                 s.unread.push(format!("{figure}, not on record then"));
                 continue;
             };
-            let Some(now) = conditions::now(&place.tree, now, figure) else {
+            let Some(now) = conditions::now(&place.tree, &now.figures, figure) else {
                 s.unread.push(format!("{figure}, not on record now"));
                 continue;
             };
@@ -165,6 +225,19 @@ impl Kept {
                 s.moved.push(words);
             } else {
                 s.near.push(words);
+            }
+        }
+        // the log holds the state it was taken under, so an answer of before this was asked is compared too
+        if let Some(span) = with_validation(place, a) {
+            let (then, now) = (conditions::ran(&now.validation, span), now.ran(now.at));
+            if conditions::turned(then, now) {
+                s.turned = true;
+                let share = |s: f64| format!("{:.0}%", s * 100.0);
+                s.moved.push(format!(
+                    "validation ran {} of the time, now {}",
+                    share(then),
+                    share(now)
+                ));
             }
         }
         Ok(s)
@@ -234,14 +307,14 @@ pub fn list(place: &Place, setting: &str, to: &str, ask: &str, now: f64) -> Resu
         return Err("TO= takes a number, beside SET=".to_owned());
     }
     let kept = answers(place)?;
-    let figures = conditions::measured(&place.common, day_before(now));
+    let read = Now::read(place, now);
     let (mut out, mut owed, mut found) = (String::new(), 0, 0);
     for a in kept
         .results
         .iter()
         .filter(|a| covers(a, setting, value) && holds(a, ask))
     {
-        let stand = kept.stand(place, &figures, a)?;
+        let stand = kept.stand(place, &read, a)?;
         found += 1;
         owed += usize::from(!stand.moved.is_empty());
         out += &one(a, &stand);
@@ -265,19 +338,13 @@ pub fn moved(place: &Place, now: f64) -> Result<String, String> {
     let log = record::log(&place.common);
     let rows = record::lines(&log);
     let kept = answers(place)?;
-    let figures = conditions::measured(&place.common, day_before(now));
+    let read = Now::read(place, now);
     let (mut names, mut told) = (Vec::new(), Vec::new());
     for a in &kept.results {
         // an answer taken again has a new date, and may be told of again
         let name = format!("{}@{}", a.id, a.taken);
-        let before = |r: &Value| {
-            r["event"] == "moved"
-                && r["answers"]
-                    .as_array()
-                    .is_some_and(|n| n.contains(&json!(name)))
-        };
-        let stand = kept.stand(place, &figures, a)?;
-        if stand.moved.is_empty() || rows.iter().any(before) {
+        let stand = kept.stand(place, &read, a)?;
+        if stand.moved.is_empty() || read.told(&rows, &name, &stand) {
             continue;
         }
         told.push(format!(

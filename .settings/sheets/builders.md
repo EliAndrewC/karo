@@ -44,6 +44,9 @@ hours: with two hours a side the minutes show a difference of 60 and no less. As
   for one from 158 to 70 minutes an hour.
 - `builders-light`: documentation tasks use the same processor, and count in the total. On 2026-12-25 the processor stall went from 29% to 52%
   of the time as their places went from 9 to 25.
+- `validation`: it runs the whole gate beside the builders, many compilers and test processes for hours; what was best with it off may be too many with it
+  on (the GM, 2026-12-31). Turned between a trial's two sides, by its setting or by `make lane-hold`, it spoils it; an answer taken under the other
+  state is OWED AGAIN.
 
 Looked at and left off: `research-trees`, whose one move showed no more processor or memory for the builders than the evening explains.
 

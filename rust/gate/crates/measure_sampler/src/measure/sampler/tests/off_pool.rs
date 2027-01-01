@@ -101,3 +101,45 @@ fn nothing_is_named_up_to_the_count_the_builds_read_or_where_every_rustc_is_in_t
     process(&env.proc, (201, 1), "rustc", &["rustc"], &[ours]);
     assert!(!named());
 }
+
+// Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
+// Catches: a build of the pool named a stray since the compiler cache took the jobserver from its rustc, and a true stray that goes
+// through the cache, or a rustc under no cargo, passed over with it.
+#[test]
+fn a_rustc_the_compiler_cache_left_no_jobserver_is_read_by_its_cargo_s() {
+    let (_dir, env) = world("off-pool-cache");
+    put(&env.slots.join("compiler-places"), "1\n");
+    let proc = &env.proc;
+    let fifo = format!(
+        "-j --jobserver-auth=fifo:{}/jobserver-7-1",
+        env.slots.display()
+    );
+    let build = |pid: u32, comm: &str, flags: &[(&str, &str)]| {
+        process(proc, (pid, 1), comm, &[comm, "build"], flags);
+        process(proc, (pid + 1, pid), "sccache", &["sccache"], flags);
+        // what the cache leaves its compiler: every variable but cargo's own
+        process(proc, (pid + 2, pid + 1), "rustc", &["rustc"], &[("A", "b")]);
+    };
+    // in the pool, by either variable its cargo reads
+    build(100, "cargo", &[("CARGO_MAKEFLAGS", &fifo)]);
+    build(200, "cargo", &[("MAKEFLAGS", &fifo)]);
+    // outside it: none named, a pool of its own, the first variable set naming none, and no cargo at all
+    build(300, "cargo", &[("A", "b")]);
+    build(400, "cargo", &[PIPE]);
+    build(
+        500,
+        "cargo",
+        &[("CARGO_MAKEFLAGS", "-j"), ("MAKEFLAGS", &fifo)],
+    );
+    build(600, "bash", &[("CARGO_MAKEFLAGS", &fifo)]);
+    let row = sample(&env, 0);
+    let named: Vec<_> = row["off_pool"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| (&e["pid"], &e["jobserver"]))
+        .collect();
+    let want = [(300, "none"), (400, "8,9"), (500, "none"), (601, "none")]
+        .map(|(p, j)| (json!(p), json!(j)));
+    assert_eq!(named, want.iter().map(|(p, j)| (p, j)).collect::<Vec<_>>());
+}

@@ -1,0 +1,4 @@
+# F538.T25: two tests of lane_watch kept at 10 ms or more. Milliseconds, 2027-01-01, the load taken out: the first by make test-times before and after; the second, unchanged, by the run of the changed tests
+test	crate	ms before	ms after	why
+wake::seen::tests::the_lines_kept_answer_as_the_whole_log_does	rust/gate/crates/lane_watch	125	72	nothing started and no sleep: every question of the wait asked of the kept lines and of the whole log at each of 66 lines and three times, which is what shows a line dropped too early
+watchdog::line::live::tests::a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open	rust/gate/crates/lane_watch	46	46	no git process and no wait: one pool on the git in memory, whose tasks are ranked for the priorities it asks about in each of its states

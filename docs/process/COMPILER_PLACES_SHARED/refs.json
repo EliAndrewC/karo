@@ -26,6 +26,10 @@
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/off_pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
       "file": "rust/gate/crates/memory/src/mem_limit.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.extra_short_place"
     },
@@ -408,6 +412,7 @@
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/off_pool.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/report/short/tests.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/tests/off_pool.rs",
     "rust/gate/crates/memory/src/mem_limit.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
     "rust/gate/crates/rustc/src/rustc/kept/alone.rs",
@@ -547,6 +552,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S3488"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S3489"
     },
     {
@@ -556,6 +565,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "497 T54"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "499 T53"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -864,6 +877,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "S3448"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S3488"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
@@ -3972,8 +3989,16 @@
       "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/off_pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/report/short/tests.rs",
       "rule": "COMPILER_PLACES_SHARED.further_wait_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/off_pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {
       "file": "rust/gate/crates/memory/src/mem_limit.rs",

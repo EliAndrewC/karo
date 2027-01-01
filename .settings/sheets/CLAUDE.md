@@ -41,6 +41,10 @@ Three questions, answered from `make settled SET=<setting> TO=<value>` in the re
 2. **What has moved since?** OWED AGAIN names each figure, then and now. The old answer is not relied on.
 3. **Would another answer change what we do?** Each answer says what it decides. Where nothing would change, no trial is run.
 
+WHEN THE KIND OF WORK CHANGES, ask it again of `builders` and `compiler-places` by yourself: validation switched on or off, an overhaul that
+runs coverage, guard suites run by builders. The first `make settled` tells by itself, where the setting's sheet names `validation`: the lane's log says
+whether it ran, its setting and `make lane-hold` alike. The last two are no setting: they show as the waits an answer held under.
+
 The look keeps the figures of a trial it judges. A trial by turns, or one judged by hand, is added to `.settings/results.json` by whoever ran it.
 
 ## What a set does by itself
