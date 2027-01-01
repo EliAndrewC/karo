@@ -155,7 +155,7 @@ fn the_floor_is_the_run_s_own_processor_time_at_the_processor_s_speed() {
             Some(Load { ratio: 4.0, slower })
         };
         let alone = |_: &[String], _: Option<Duration>| {
-            noted(used);
+            noted(used, 0);
             fakes::says(0, "test a ... ok <0.400s>\n")
         };
         Timer::new(&beat)

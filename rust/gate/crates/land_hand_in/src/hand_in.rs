@@ -357,6 +357,7 @@ fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
         name: format!("{step}:{}", part.name),
         span: (part.began, part.ended),
         cpu: part.cpu,
+        wrote: None,
         code: 0,
     };
     let parts = f.parts().into_iter().map(part).collect();

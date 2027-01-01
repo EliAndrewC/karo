@@ -2,6 +2,8 @@
 // as much as what it did. They are this process's own and those of each child it has waited for, so a step is told right where no
 // other runs beside it in the process. A step that began before this process is given what those that led to it spent ([`began_by`]).
 // Not counted: a process left behind, and the compiler cache's server.
+// The bytes it wrote stand beside them (`wrote`), by the same count of the kernel's: what was given to a file system on a disk, also what was
+// deleted before it got there. What goes to a file system in memory is none.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 
 use std::cell::Cell;
@@ -11,12 +13,16 @@ use std::process::{Child, ExitStatus};
 use std::sync::{Mutex, PoisonError};
 use std::time::SystemTime;
 
-// The seconds spent at the start of each step that asked for them, by its start on the wall clock.
-static STARTS: Mutex<Vec<(SystemTime, f64)>> = Mutex::new(Vec::new());
+// What was spent at the start of each step that asked for it, by its start on the wall clock: the seconds, and the bytes written where they were read.
+static STARTS: Mutex<Vec<(SystemTime, f64, Option<u64>)>> = Mutex::new(Vec::new());
 
 // The kernel's clock ticks a second, as `/proc` counts them on every Linux.
 // PROCESS: NONE - the kernel's own unit, no process decision lies behind it.
 const TICKS: f64 = 100.0;
+
+// The bytes in one of the blocks the kernel counts writing in, whatever the disk's own are.
+// PROCESS: NONE - the kernel's own unit, no process decision lies behind it.
+const BLOCK: u64 = 512;
 
 thread_local! {
     // the seconds of the children this thread waited for by [`waited`]; none where it waited for none
@@ -33,13 +39,28 @@ const WHO: [i32; 2] = [0, -1];
 // The processor seconds this process and the children it has waited for have spent, to the microsecond.
 #[must_use]
 pub fn used() -> f64 {
-    let each = WHO.map(|who| {
+    usages().iter().map(seconds).sum()
+}
+
+// The bytes that this process and the children it has waited for have written.
+#[must_use]
+pub fn wrote() -> u64 {
+    usages().iter().map(bytes).sum()
+}
+
+// The system's block of this process, and that of the children it has waited for.
+fn usages() -> [[i64; 18]; 2] {
+    WHO.map(|who| {
         let mut usage = [0i64; 18];
         // SAFETY: getrusage(2) writes its block of 18 words, which `usage` holds
         unsafe { getrusage(who, usage.as_mut_ptr()) };
-        seconds(&usage)
-    });
-    each.iter().sum()
+        usage
+    })
+}
+
+// The bytes written by the system's block: the ninth of its fourteen counts.
+fn bytes(usage: &[i64; 18]) -> u64 {
+    u64::try_from(usage[12]).unwrap_or_default() * BLOCK
 }
 
 // The processor seconds of the system's block: the user time and the system time, two words each, and fourteen counts.
@@ -57,7 +78,18 @@ fn seconds(usage: &[i64; 18]) -> f64 {
 // # Errors
 //
 // The wait's.
-pub fn waited(mut child: Child) -> std::io::Result<ExitStatus> {
+pub fn waited(child: Child) -> std::io::Result<ExitStatus> {
+    let (status, spent, _) = ended(child)?;
+    WAITED.set(Some(WAITED.get().unwrap_or_default() + spent));
+    Ok(status)
+}
+
+// `child` waited for to its end: its exit, and the processor seconds and the bytes written of it and the children it waited for.
+//
+// # Errors
+//
+// The wait's.
+pub fn ended(mut child: Child) -> std::io::Result<(ExitStatus, f64, u64)> {
     // as `Child::wait` does, so that a child that reads its input to the end does end
     drop(child.stdin.take());
     let pid = i32::try_from(child.id()).map_err(std::io::Error::other)?;
@@ -65,9 +97,7 @@ pub fn waited(mut child: Child) -> std::io::Result<ExitStatus> {
         let (mut status, mut usage) = (0, [0i64; 18]);
         // SAFETY: wait4(2) writes one int and its block of 18 words, which the two hold
         if unsafe { wait4(pid, &raw mut status, 0, usage.as_mut_ptr()) } == pid {
-            let had = WAITED.get().unwrap_or_default();
-            WAITED.set(Some(had + seconds(&usage)));
-            return Ok(ExitStatus::from_raw(status));
+            return Ok((ExitStatus::from_raw(status), seconds(&usage), bytes(&usage)));
         }
         let e = std::io::Error::last_os_error();
         if e.kind() != std::io::ErrorKind::Interrupted {
@@ -112,20 +142,21 @@ pub fn began() -> SystemTime {
 // The same where the step's start is told by another clock just read, as a file's time.
 #[must_use]
 pub fn began_at(wall: SystemTime) -> SystemTime {
-    noted(wall, used());
+    noted(wall, used(), Some(wrote()));
     wall
 }
 
-fn noted(wall: SystemTime, then: f64) {
+fn noted(wall: SystemTime, then: f64, wrote: Option<u64>) {
     let mut starts = STARTS.lock().unwrap_or_else(PoisonError::into_inner);
-    starts.push((wall, then));
+    starts.push((wall, then, wrote));
 }
 
 // `from`, the start of a step that the processes `above` this one in `proc` began, made known to [`since`]: what this process has spent
-// since it began is the step's, and what each of those had spent till now. They wait for this one, so they spend nothing more.
+// since it began is the step's, and what each of those had spent till now. They wait for this one, so they spend nothing more. What such a step
+// wrote is not told.
 pub fn began_by(proc: &Path, above: &[u32], from: SystemTime) {
     let dirs = above.iter().map(|pid| proc.join(pid.to_string()));
-    noted(from, -dirs.filter_map(|d| spent(&d)).sum::<f64>());
+    noted(from, -dirs.filter_map(|d| spent(&d)).sum::<f64>(), None);
 }
 
 // The processor seconds spent since a start that [`began`] or [`began_by`] was asked for, to the thousandth; none for any other.
@@ -133,8 +164,25 @@ pub fn began_by(proc: &Path, above: &[u32], from: SystemTime) {
 pub fn since(from: SystemTime) -> Option<f64> {
     let now = used();
     let starts = STARTS.lock().unwrap_or_else(PoisonError::into_inner);
-    let (_, then) = starts.iter().rev().find(|(wall, _)| *wall == from)?;
+    let (_, then, _) = starts.iter().rev().find(|(wall, ..)| *wall == from)?;
     Some(((now - then) * 1e3).round() / 1e3)
+}
+
+// The bytes written since a start that [`began`] was asked for; none for any other.
+#[must_use]
+pub fn wrote_since(from: SystemTime) -> Option<u64> {
+    let now = wrote();
+    let starts = STARTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let (.., then) = starts.iter().rev().find(|(wall, ..)| *wall == from)?;
+    then.map(|then| now.saturating_sub(then))
+}
+
+// What was spent since the start `from`, as the fields of a step's line: `cpu`, the seconds of [`since`], and `wrote`, the bytes of
+// [`wrote_since`], each where it is known.
+pub fn told(from: SystemTime) -> impl Iterator<Item = (String, serde_json::Value)> {
+    let cpu = since(from).map(|s| ("cpu".to_owned(), s.into()));
+    let wrote = wrote_since(from).map(|b| ("wrote".to_owned(), b.into()));
+    cpu.into_iter().chain(wrote)
 }
 
 #[cfg(test)]
@@ -171,6 +219,7 @@ mod tests {
         began_by(proc.path(), &[7, 8, 9], from);
         let told = since(from).unwrap();
         assert!((500.0..600.0).contains(&told), "{told}");
+        assert_eq!(wrote_since(from), None);
     }
 
     // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
@@ -188,6 +237,29 @@ mod tests {
         });
         assert!(told);
         assert_eq!(since(from - std::time::Duration::from_secs(1)), None);
+    }
+
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+    // Would catch another of the kernel's counts read for the bytes, its blocks told as bytes, what a child's own child wrote left out, and a
+    // start nothing was read for given a figure. The file lies in the build's folder, which is on a disk.
+    #[test]
+    fn a_step_is_told_the_bytes_its_children_wrote() {
+        let home = std::env::current_exe().unwrap();
+        let at = home.with_extension(format!("wrote-{}", std::process::id()));
+        let work = "sh -c 'head -c 3000000 /dev/zero > \"$0\"' \"$0\"; rm \"$0\"";
+        let from = began();
+        let run = |work: &str| {
+            let mut sh = std::process::Command::new("sh");
+            ended(crate::spawn::spawn(sh.args(["-c", work]).arg(&at)).unwrap()).unwrap()
+        };
+        let (status, _, bytes) = run(work);
+        let held = status.success() && (3_000_000..4_000_000).contains(&bytes);
+        assert!(held, "{bytes}");
+        assert!(wrote_since(from).unwrap() >= bytes);
+        let fields: Vec<String> = told(from).map(|(name, _)| name).collect();
+        assert_eq!(fields, ["cpu", "wrote"]);
+        assert!(run("exit 0").2 < 3_000_000);
+        assert_eq!(told(from - std::time::Duration::from_secs(1)).count(), 0);
     }
 
     // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.

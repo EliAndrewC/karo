@@ -16,6 +16,7 @@ pub(super) fn part(f: &Found, name: &str, span: (SystemTime, SystemTime)) {
         name: name.to_owned(),
         span,
         cpu: karo_os::cpu::since(span.0),
+        wrote: None,
         code: 0,
     };
     crate::phase::hand_in_spans(&root, (&feature, f.tasks()), vec![line]);

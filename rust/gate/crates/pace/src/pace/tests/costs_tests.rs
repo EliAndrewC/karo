@@ -45,13 +45,13 @@ fn each_small_change_is_told_with_what_it_cost() {
     row(&w, "S3", &whole);
     let mut served = unit("karo_low", "x", "opt 0", 1.0, "none");
     served["served"] = json!(true);
-    let made = json!({"cpu": 20.0, "units": [unit("karo_low", "x", "opt 0", 1.0, "none")]});
+    let made = json!({"cpu": 20.0, "wrote": 1_u64 << 30, "units": [unit("karo_low", "x", "opt 0", 1.0, "none")]});
     w.line(("S1", "b2"), "build", 1, &made);
     w.line(("S1", "b2"), "build", 2, &json!({"units": [served]}));
     let mut hand_in = made;
     hand_in["make"] = json!("builder-done");
     w.line(("S1", "b2"), "build", 3, &hand_in);
-    let end = json!({"src": "hand-in", "make": "builder-done", "cpu": 40.0});
+    let end = json!({"src": "hand-in", "make": "builder-done", "cpu": 40.0, "wrote": 1_u64 << 29});
     w.line(("S1", "b2"), "end", 4, &end);
     std::fs::create_dir_all(w.place.common.join("karo-events/samples")).unwrap();
     // one before the hours read, one that names no tree, and the two whose higher is the task's
@@ -88,9 +88,9 @@ fn each_small_change_is_told_with_what_it_cost() {
     assert_eq!(
         rows,
         [
-            "| standalone S1 | 3 | 11.0 | 21 | 2.5 | 2 | 60 | 1.50 | unknown |",
+            "| standalone S1 | 3 | 11.0 | 21 | 2.5 | 2 | 60 | 1.50 | 1.50 |",
             "| standalone S2 | 1 | unknown | 5 | unknown | unknown | unknown | unknown | unknown |",
-            "| the middle of those known | | 11.0 | 21 | 2.5 | 2 | 60 | 1.50 | unknown |",
+            "| the middle of those known | | 11.0 | 21 | 2.5 | 2 | 60 | 1.50 | 1.50 |",
         ],
         "{said}"
     );

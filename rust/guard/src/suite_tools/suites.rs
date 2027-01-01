@@ -436,11 +436,12 @@ pub fn cli(root: &Path, args: &[String]) -> Reply {
     }
     if let Some(spans) = std::env::var_os("KARO_STEP_SPANS").filter(|s| !s.is_empty()) {
         let line = format!(
-            "suites:{from:.6}:{:.6}:{}:{}:cpu={:.3}\n",
+            "suites:{from:.6}:{:.6}:{}:{}:cpu={:.3},wrote={}\n",
             seconds_now(),
             i32::from(out.red),
             out.named.join(","),
-            karo_os::cpu::used()
+            karo_os::cpu::used(),
+            karo_os::cpu::wrote()
         );
         let put = std::fs::OpenOptions::new().append(true).open(spans);
         let _ = put.and_then(|mut f| std::io::Write::write_all(&mut f, line.as_bytes()));

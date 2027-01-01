@@ -169,11 +169,12 @@ impl Land {
 pub(super) const HAND_IN: &str = "hand-in";
 
 // One line of a hand-in's: its step's name or its part's (`<step>:<part>`), its span, the processor seconds the span took, its
-// children's among them, none where its start was not read for them, and its code.
+// children's among them, none where its start was not read for them, the bytes they wrote, a part's none, and its code.
 pub struct Line {
     pub name: String,
     pub span: (SystemTime, SystemTime),
     pub cpu: Option<f64>,
+    pub wrote: Option<u64>,
     pub code: i32,
 }
 
@@ -203,6 +204,7 @@ pub fn hand_in_step(
         name: step.to_owned(),
         span: (began, SystemTime::now()),
         cpu: karo_os::cpu::since(began),
+        wrote: karo_os::cpu::wrote_since(began),
         code,
     });
     hand_in_spans(root, (feature, tasks), lines);
@@ -224,6 +226,7 @@ pub fn hand_in_spans(root: &Rooted, (feature, tasks): (&str, &[String]), lines: 
         row.insert("task".into(), json!(tasks.first()));
         row.insert("feature".into(), Value::from(feature));
         row.extend(line.cpu.map(|s| ("cpu".to_owned(), Value::from(s))));
+        row.extend(line.wrote.map(|b| ("wrote".to_owned(), Value::from(b))));
         row
     };
     let rows = lines.into_iter().map(row).collect();

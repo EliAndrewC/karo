@@ -201,6 +201,7 @@ build_slot_take() {
   local _BUILD_SLOT_WAITS=
   _build_slot_take "$@"
   cpu_spent; BUILD_SLOT_CPU=$CPU_US  # what this shell had used as its build began
+  disk_wrote; BUILD_SLOT_WROTE=$WROTE
   [ -z "$_BUILD_SLOT_WAITS" ] || printf '%s\n' "${EPOCHREALTIME/[.,]/}" 2>/dev/null >> "$_BUILD_SLOT_WAITS"
   return 0
 }
@@ -558,7 +559,7 @@ build_slot_phase() {
   [ -n "$owner" ] && nested+=(--feature "$owner")
   [ -n "$owner" ] && [ -n "$task" ] && nested+=(--task "$task")
   [ -n "$BUILD_SLOT_T0" ] && spans+=("slot-wait:$BUILD_SLOT_T0:${BUILD_SLOT_T1:-$BUILD_SLOT_T0}:$([ "$BUILD_SLOT_KIND" = none ] && echo 1 || echo 0)")
-  cpu_said "${BUILD_SLOT_CPU:-}"
+  cpu_said "${BUILD_SLOT_CPU:-}" "${BUILD_SLOT_WROTE:-}"
   spans+=("$step:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name${CPU_SAID:+:$CPU_SAID}")
   local wide=() built=()
   [ -n "${BUILD_SLOT_WHY:-}" ] && wide=(--wide "$BUILD_SLOT_WHY")
@@ -651,7 +652,7 @@ _build_slot_class() {
 }
 
 # a copy that lacks it says no processor seconds
-. "${BASH_SOURCE[0]%/*}/cpu-spent.sh" 2> /dev/null || { cpu_spent() { CPU_US=; }; cpu_said() { CPU_SAID=; }; }
+. "${BASH_SOURCE[0]%/*}/cpu-spent.sh" 2> /dev/null || { cpu_spent() { CPU_US=; }; cpu_said() { CPU_SAID=; }; disk_wrote() { WROTE=; }; }
 
 # (the last command, so a copy that lacks the file fails the launcher's `.` as a missing library does)
 . "${BASH_SOURCE[0]%/*}/build-slot-pool.sh"

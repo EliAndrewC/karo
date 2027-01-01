@@ -122,6 +122,10 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
         .filter(|l| l["src"] == "hand-in" && l["step"] != "found:make");
     assert!(ours.all(|l| l["cpu"].is_number()));
     assert!(cpu("apply:scratch") <= cpu("apply"));
+    // and the whole the bytes it wrote, by which a task's disk is told
+    assert!(all
+        .iter()
+        .any(|l| l["step"] == "end" && l["wrote"].is_u64()));
     let part = all.iter().find(|l| l["step"] == "keep:next").unwrap();
     assert_eq!(
         (part["task"].as_str(), part["code"].as_i64()),

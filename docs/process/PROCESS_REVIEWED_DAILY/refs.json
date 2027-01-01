@@ -456,6 +456,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "rust/guard/shared/os/src/cpu.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S2261"
     },
     {
@@ -861,6 +865,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "S3681"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "S3684"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -3569,6 +3577,14 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3681-small-costs/results.md",
       "name": "538 T25"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3684-disk-written/results.md",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3684-disk-written/results.md",
+      "name": "S3684"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",

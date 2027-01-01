@@ -45,6 +45,7 @@ the page has under `tasks`. Then answer these eleven, each with the number it re
   judges the minutes. These are the day's real small tasks, a standing test of the route: one that is dear shows a procedure to mend, whatever its title.
   - `WRONG` where the middle is over 25 turns, 1.5 million tokens, 3 builds, 150 processor seconds or 1.5 GiB; or where one task is over 60 turns, 5 million tokens, 8 builds, 600 processor seconds or 4 GiB. Name
     each cost past its bar, both numbers, and the task. Past a bar with an open task that names the cause: `FINE`, with that task.
+  - Disk written has no bar yet (S3684): name its middle and its highest, and judge nothing by it.
   - A cost that is `unknown` is passed over and named as such, never called `FINE`. `UNTOLD` where the table is missing. With no small task that day: `FINE`, and say so.
   - The bars are GUESSES, from one day: on 2027-01-01 the middle of 21 tasks was 21 turns, 1.9 million tokens, 2 builds, 78 s and 0.70 GiB, and the eight of fewest turns took 10 to 15 of them and 0.4 to 1.4 million tokens.
   - **From**: RN-245, S3681. Answers RN-245.

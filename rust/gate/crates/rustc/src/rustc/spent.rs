@@ -3,7 +3,8 @@
 //
 // WHY NOT THE PROCESS'S OWN COUNT, which `phase.rs`'s `stretch` and the hand-in read: tests run several crates at once and beside a build,
 // and a child is added to that count as it ends, so each step would be given its neighbors' too. A program is therefore read as it
-// ends, by the thread that waited for it, and a step adds up those its own thread saw end since it began ([`since`]).
+// ends, by the thread that waited for it, and a step adds up those its own thread saw end since it began ([`since`]). The bytes it
+// wrote are read with them ([`wrote`]), a build's files being most of what a task writes (S3684).
 //
 // WHAT IS COUNTED: the program and every process below it that was waited for - cargo's compilers and their linkers, a test program's
 // children. The shared cache has each compile done below cargo (`shared.rs`), so a compile is here whether or not the cache was asked. Not
@@ -11,6 +12,7 @@
 
 use std::cell::RefCell;
 use std::path::Path;
+use std::process::{Child, ExitStatus};
 use std::time::SystemTime;
 
 // The clock ticks a second in which `/proc` counts processor time, the same on every Linux this runs on.
@@ -18,20 +20,15 @@ use std::time::SystemTime;
 const TICKS: f64 = 100.0;
 
 thread_local! {
-    // The programs this thread waited for: when each had ended, and what it used.
-    static ENDED: RefCell<Vec<(SystemTime, f64)>> = const { RefCell::new(Vec::new()) };
+    // The programs this thread waited for: when each had ended, the seconds it used and the bytes it wrote.
+    static ENDED: RefCell<Vec<(SystemTime, f64, u64)>> = const { RefCell::new(Vec::new()) };
 }
 
 extern "C" {
-    fn waitid(which: i32, id: u32, info: *mut u8, options: i32) -> i32;
     fn clock_gettime(clock: i32, at: *mut i64) -> i32;
 }
 // PROCESS: NONE - the kernel's number of the clock of one thread's processor time
 const THREAD_CLOCK: i32 = 3;
-// PROCESS: NONE - the kernel's own numbers: one process, its exit, and it left unreaped
-const P_PID: i32 = 1;
-// PROCESS: NONE
-const EXITED_UNREAPED: i32 = 0x0100_0004;
 
 // The processor seconds a `/proc/<pid>/stat` says its process and the children it waited for have used; none where it does not say.
 pub(super) fn of(stat: &Path) -> Option<f64> {
@@ -42,24 +39,16 @@ pub(super) fn of(stat: &Path) -> Option<f64> {
     (ticks.len() == 4).then(|| f64::from(ticks.iter().sum::<u32>()) / TICKS)
 }
 
-// Waits for this process's child `pid` to end and notes what it used, leaving it for its owner to reap: its `/proc` entry stands till then.
-pub(super) fn ended(pid: u32) {
-    // the system's info block, 128 bytes, which nothing here reads
-    let mut info = [0u64; 16];
-    let to = info.as_mut_ptr().cast();
-    // SAFETY: waitid(2) writes at most its info block, which `info` holds; it reaps nothing with this option
-    while unsafe { waitid(P_PID, pid, to, EXITED_UNREAPED) } != 0
-        && std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted
-    {}
-    let used = of(&Path::new("/proc").join(pid.to_string()).join("stat"));
-    if let Some(used) = used {
-        noted(used)
-    }
+// `child` waited for to its end, and what it used and wrote noted.
+pub(super) fn ended(child: Child) -> std::io::Result<ExitStatus> {
+    let (status, used, wrote) = karo_os::cpu::ended(child)?;
+    noted(used, wrote);
+    Ok(status)
 }
 
-// Notes `used` processor seconds of a program that ended now on this thread.
-pub(super) fn noted(used: f64) {
-    ENDED.with_borrow_mut(|all| all.push((SystemTime::now(), used)));
+// Notes the `used` processor seconds and the bytes `wrote` of a program that ended now on this thread.
+pub(super) fn noted(used: f64, wrote: u64) {
+    ENDED.with_borrow_mut(|all| all.push((SystemTime::now(), used, wrote)));
 }
 
 // The processor seconds that this thread has used itself, to far less than a tick.
@@ -77,8 +66,19 @@ pub(super) fn thread() -> f64 {
 // The processor seconds of the programs that ended on this thread since `began`; none where none did, which is not 0.
 pub(super) fn since(began: SystemTime) -> Option<f64> {
     ENDED.with_borrow(|all| {
-        let its = all.iter().filter(|(at, _)| *at >= began).map(|(_, s)| *s);
+        let its = all
+            .iter()
+            .filter(|(at, ..)| *at >= began)
+            .map(|(_, s, _)| *s);
         its.reduce(|a, b| a + b).map(rounded)
+    })
+}
+
+// The bytes that the programs which ended on this thread since `began` wrote; none where none did.
+pub(super) fn wrote(began: SystemTime) -> Option<u64> {
+    ENDED.with_borrow(|all| {
+        let its = all.iter().filter(|(at, ..)| *at >= began).map(|(.., b)| *b);
+        its.reduce(|a, b| a + b)
     })
 }
 

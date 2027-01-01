@@ -19,7 +19,7 @@ pub fn writer(root: &Rooted, src: &str, make: &str, fields: Map<String, Value>) 
     Arc::new(move |e: &Ended| {
         let mut row = phase_row(&src, &e.step, e.span, e.code, &make, &root);
         row.extend(fields.clone());
-        row.extend(karo_os::cpu::since(e.span.0).map(|s| ("cpu".to_owned(), Value::from(s))));
+        row.extend(karo_os::cpu::told(e.span.0));
         row.extend(e.cut.then(|| ("cut".to_owned(), Value::Bool(true))));
         let _ = append_row_with(&root, None, row, root.reader());
     })
@@ -80,6 +80,7 @@ mod tests {
             .collect()
     }
 
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
     // Would catch a stopped step that reads as a red one, an ended step marked as stopped, and a field of the caller's lost.
     #[test]
     fn a_stopped_step_says_so_and_an_ended_one_does_not() {
@@ -104,7 +105,8 @@ mod tests {
         assert!(told.iter().all(|r| r["crates"][0] == "rust/a"
             && r["make"] == "rust-test"
             && r["src"] == "rust"
-            && r["cpu"].is_f64()));
+            && r["cpu"].is_f64()
+            && r["wrote"].is_u64()));
     }
 
     // Would catch a start read from another field, a name holding a `)` shifting them, and a time given where none is told.

@@ -85,8 +85,7 @@ pub(super) fn run_seen(
             let err =
                 drain::Reader::start(child.stderr.take().unwrap_or_else(|| unreachable!("piped")));
             let watch = bound.map(|b| b.watch(child.id(), program, out.seen()));
-            spent::ended(child.id());
-            let status = child.wait();
+            let status = spent::ended(child);
             let caught = watch.map(alive::Watch::ended).unwrap_or_default();
             let (mut stdout, mut stderr) = drain::ended(program, &out, &err);
             let mut code = status.ok().and_then(|s| s.code()).unwrap_or(1);

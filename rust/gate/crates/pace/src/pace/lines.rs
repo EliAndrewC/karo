@@ -42,6 +42,8 @@ pub struct Line {
     pub git_starts: Option<u64>,
     // the processor seconds it took, its children's too
     pub cpu: Option<f64>,
+    // the bytes they wrote to a disk
+    pub wrote: Option<f64>,
     pub rebuilt: Vec<String>,
     // why it was built: a tool's line holds one reason in words, a build's a list of them
     wide: Value,

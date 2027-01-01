@@ -215,7 +215,7 @@ pub(super) fn asked_under(
     if goal == Some(TIMED) && said.code != 2 {
         let span = (began, SystemTime::now());
         let mut row = phase_row("rust", step, span, said.code, TIMED, root);
-        row.extend(karo_os::cpu::since(began).map(|s| ("cpu".to_owned(), json!(s))));
+        row.extend(karo_os::cpu::told(began));
         let _ = append_row_with(root, None, row, root.reader());
     }
     said
@@ -428,8 +428,9 @@ pub(super) fn wrote_with(
 
 // A step of [`ALONE`] told what the process used since it `began`.
 fn alone(step: &str, began: SystemTime, row: &mut serde_json::Map<String, Value>) {
-    let cpu = karo_os::cpu::since(began).filter(|_| ALONE.contains(&step));
-    row.extend(cpu.map(|s| ("cpu".to_owned(), json!(s))));
+    if ALONE.contains(&step) {
+        row.extend(karo_os::cpu::told(began));
+    }
 }
 
 fn write<P: AsRef<Path>>(
@@ -486,6 +487,7 @@ fn write<P: AsRef<Path>>(
     if let Some(cpu) = spent::since(began) {
         row.insert("cpu".into(), json!(cpu));
     }
+    row.extend(spent::wrote(began).map(|b| ("wrote".to_owned(), json!(b))));
     alone(step, began, &mut row);
     put(world, step, row);
 }

@@ -590,9 +590,9 @@ fn a_killed_step_is_marked_cut_and_a_red_one_is_not() {
 #[test]
 fn a_shell_s_span_says_what_its_step_computed() {
     let lib = karo_gate_tree::top().join("scripts/hooks/lib/cpu-spent.sh");
-    let script = "set -u; . \"$1\"; cpu_spent; from=$CPU_US
+    let script = "set -u; . \"$1\"; cpu_spent; from=$CPU_US; disk_wrote; had=$WROTE
         sh -c 'i=0; while [ $i -lt 60000 ]; do i=$((i+1)); done'
-        cpu_said \"$from\"; echo \"$CPU_SAID\"
+        cpu_said \"$from\" \"$had\"; echo \"$CPU_SAID\"
         cpu_said; echo \"none:$CPU_SAID\"; cpu_said 99999999999; echo \"none:$CPU_SAID\"";
     for shell in ["bash", "dash"] {
         let d = crate::checks::scratch("measure-phase-door-shell");
@@ -610,12 +610,25 @@ fn a_shell_s_span_says_what_its_step_computed() {
             d.display().to_string(),
             format!("suite:1:9:0:a-suite:{word}"),
         );
-        let asked = ["--root", &root, "--src", "x", &span, "b:1:2:0::cpu=x"];
+        let asked = [
+            "--root",
+            &root,
+            "--src",
+            "x",
+            &span,
+            "b:1:2:0::cpu=x",
+            "c:1:2:0::cpu=2.5,wrote=4096",
+        ];
         assert_eq!(super::cli(&args(&asked), env.reader()).code, 0);
         let all = lines(&d);
         let of = |step: &str| all.iter().find(|l| l["step"] == step).unwrap();
         let cpu = of("suite")["cpu"].as_f64().unwrap();
         assert!(cpu > 0.01 && cpu < 60.0, "{shell} {word}");
-        assert!(all.iter().all(|l| l["log"].is_null()) && of("b")["cpu"].is_null());
+        // the shell wrote nothing, and says so
+        let wrote = of("suite")["wrote"].as_u64().unwrap();
+        assert!(wrote < 1 << 20, "{shell} {word}");
+        assert!(all.iter().all(|l| l["log"].is_null()));
+        assert!(of("b")["cpu"].is_null() && of("b")["wrote"].is_null());
+        assert!(of("c")["cpu"] == 2.5 && of("c")["wrote"] == 4096);
     }
 }

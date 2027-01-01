@@ -81,3 +81,15 @@
 - **Rejected**: a standing set of small tasks: the GM on 2026-12-28 (S2261) asked for the real ones.
 - **Measurements**: `measurements/2027-01-01/s3681-small-costs/results.md`: `WRONG` on its first day, by tokens at the middle and two tasks of 70 and 97 turns.
 - **Reopens**: T11 called wrong three runs running with nothing owed.
+
+## The steps of a task log the bytes they wrote, and the table of small changes tells them (2027-01-01, S3684, `checklist_read_cheaply`)
+
+- **Weighed**: a further attempt after S3681, not enough because left by plan: it printed disk written as `unknown` and filed this. **The cause**: a step's line held its processor seconds and no bytes.
+- **Taken**: `wrote` beside `cpu` on the lines of builds, tests, tool builds, guard suites and a hand-in's end, by the same count of the kernel's (`rust/guard/shared/os/src/cpu.rs`).
+  The checks that compile nothing, the picking of crates and a check's own first and last step say their seconds alone: they read, and write little but logs.
+  Answers RN-245 with `checklist_read_cheaply`.
+- **Taken**: no bar in T11 until whole tasks have been logged.
+- **Rejected**: the sampler's walk of the processes in each tree: it sees none that lives between two samples, and a parent's count holds its ended children's too, so that sums count twice.
+- **Rejected**: a word of its own for the shell's spans: a gate built before refuses or ignores either form. Such a gate writes a tool build's line without its processor seconds until it is built again.
+- **Measurements**: `measurements/2027-01-01/s3684-disk-written/results.md`: 5,001,216 bytes told of 5,000,000 written, and 50.6 MiB for the build of one test program.
+- **Reopens**: over a fifth of the small changes with known processor seconds have no disk written; or the disk's own count for an hour is over twice what the lines of that hour add up to.

@@ -18,7 +18,16 @@ cpu_spent() {
   CPU_US=$((CPU_OWN + (${14} + ${15}) * 10000))
 }
 
-# cpu_said <us>: CPU_SAID, `cpu=<s>` of what this shell has spent past <us>, what `cpu_spent` said at the step's start; empty where that is
+# disk_wrote: WROTE, the bytes that this shell and the programs it has waited for have written to a disk; empty where /proc does not say.
+disk_wrote() {
+  WROTE=
+  while read -r WROTE_KEY WROTE_N; do
+    [ "$WROTE_KEY" != write_bytes: ] || WROTE=$WROTE_N
+  done 2> /dev/null < /proc/self/io || :
+}
+
+# cpu_said <us> [<bytes>]: CPU_SAID, `cpu=<s>` of what this shell has spent past <us>, what `cpu_spent` said at the step's start; empty where that is.
+# With <bytes>, what `disk_wrote` said then, `,wrote=<bytes>` after it, those written since
 cpu_said() {
   CPU_SAID=
   cpu_spent
@@ -29,4 +38,7 @@ cpu_said() {
   # printf -v is no word of a recipe's shell
   CPU_PART=$((CPU_US % 1000000 / 1000 + 1000))
   CPU_SAID=cpu=$((CPU_US / 1000000)).${CPU_PART#1}
+  [ -n "${2:-}" ] || return 0
+  disk_wrote
+  [ -z "$WROTE" ] || CPU_SAID=$CPU_SAID,wrote=$((WROTE - $2))
 }

@@ -70,7 +70,7 @@ fn told_in(
         let one = of.nth(before).expect("a run that was not to be made");
         // `<clock>+<processor>`: a run that used that many seconds of a processor
         let (clock, used) = one.1.split_once('+').unwrap_or((one.1, "0"));
-        noted(used.parse().unwrap());
+        noted(used.parse().unwrap(), 0);
         Ran {
             code: 0,
             stdout: lines(&[(one.0, clock)]).join("\n"),

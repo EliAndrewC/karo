@@ -43,7 +43,8 @@ fn a_thread_s_own_processor_time_goes_on_only_as_it_works() {
 }
 
 // Catches a program's children left out, a wait counted as work, an exit code lost to the reading, a step given what a neighbor on
-// another thread used, one given what ran before it, and 0 said where nothing ran.
+// another thread used, one given what ran before it, and 0 said where nothing ran;
+// of the bytes written beside them, a neighbor's told, a child's lost and a figure where nothing ran.
 #[test]
 fn a_step_has_its_own_programs_seconds_alone() {
     let (root, _, _) = kept_crates();
@@ -64,4 +65,22 @@ fn a_step_has_its_own_programs_seconds_alone() {
     let worked = line(began).unwrap();
     assert!(waited < 0.03 && worked > waited, "{waited} {worked}");
     assert_eq!(line(SystemTime::now()), None);
+    // the build's folder is on a disk
+    let at = std::env::current_exe().unwrap();
+    let at = at.with_extension(format!("spent-{}", std::process::id()));
+    let writes = format!("head -c 3000000 /dev/zero > '{0}'; rm '{0}'", at.display());
+    let told = || {
+        line(began);
+        phases(&root).pop().unwrap()["wrote"].as_u64()
+    };
+    std::thread::scope(|s| s.spawn(|| sh(&writes)).join().unwrap());
+    let before = told().unwrap();
+    assert_eq!(sh(&writes), 0);
+    let wrote = told().unwrap() - before;
+    assert!(
+        before < 3_000_000 && (3_000_000..4_000_000).contains(&wrote),
+        "{before} {wrote}"
+    );
+    line(SystemTime::now());
+    assert!(phases(&root).pop().unwrap()["wrote"].is_null());
 }
