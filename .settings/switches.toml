@@ -68,3 +68,9 @@ state = "runner"
 why = "step 14 of the move: back to what it was before, so that builders' ends do not wake the session"
 who = "Eli Courtwright"
 utc = "2026-12-29T19:23:29Z"
+
+[builder-account]
+state = "eli"
+why = "the GM, 2027-01-01: builders use up the month's API credits first, one key then the other, then the plan"
+who = "Eli Courtwright"
+utc = "2027-01-01T15:52:40Z"
