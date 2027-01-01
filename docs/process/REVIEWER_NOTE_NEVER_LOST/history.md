@@ -116,3 +116,11 @@
 - **Rejected**: new review runs for RN-206: the replies were on file, and the GM asked that the reviews not be made costlier.
 - **Measurements**: `measurements/2027-01-01/s3667-notes-judged/results.md`.
 - **Reopens**: a run of the agent on the same marks that differs on more than 2 notes in 10 (a GUESS).
+
+## A run's bundles are never written over by a second run of the same second (2027-01-01, S3627, `coverage_judged_when_asked`)
+
+- **Weighed**: a first attempt at this trouble: S3429 saw two runs share `karo-coverage/20270101T150517Z`. **The cause**: a folder named by the second, made by a create that accepts a standing one.
+- **Taken**: `record::repo::new_dir` makes it by a create that fails there, then takes `<stamp>-2` and on; `process-format-bundle` uses it too.
+- **Rejected**: a finer stamp: two runs could still meet, and nothing would say so.
+- **Measurements**: `measurements/2027-01-01/s3627-bundle-folders/results.md`.
+- **Reopens**: two runs printing one folder.

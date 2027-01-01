@@ -147,6 +147,10 @@
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked - an agent sent to a bundle judges that run's notes"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/coverage.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
     },
     {
@@ -389,6 +393,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "S3627"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "S3630"
     },
     {
@@ -618,6 +626,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S3627"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
@@ -902,6 +914,14 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
       "name": "S3625"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3627-bundle-folders/results.md",
+      "name": "S3429"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3627-bundle-folders/results.md",
+      "name": "S3627"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md",

@@ -277,13 +277,16 @@ fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>, changed:
     };
     let stamp = karo_gate_core::record::repo::utc_now().replace([':', '-'], "");
     // PROCESS: NONE - where a bundle is written
-    let out = git.join("karo-process-format").join(stamp);
-    if let Err(e) = std::fs::create_dir_all(&out) {
-        return Outcome::refuse(format!(
-            "process-format-bundle: {} cannot be made: {e}\n",
-            out.display()
-        ));
-    }
+    let want = git.join("karo-process-format").join(stamp);
+    let out = match karo_gate_core::record::repo::new_dir(&want) {
+        Ok(out) => out,
+        Err(e) => {
+            return Outcome::refuse(format!(
+                "process-format-bundle: {} cannot be made: {e}\n",
+                want.display()
+            ))
+        }
+    };
     let mut said = format!(
         "process-format-bundle: {} bundle(s), one an ident, under {}\n",
         idents.len(),

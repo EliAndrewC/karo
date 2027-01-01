@@ -390,6 +390,20 @@ fn a_fence_outruns_the_backticks_inside() {
     assert_eq!(fenced("a `````` b"), "```````text\na `````` b\n```````\n");
 }
 
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
+// Catches a second run of one second writing its bundles over the first's.
+#[test]
+fn two_runs_given_one_folder_keep_both_their_bundles() {
+    let d = world("cov-twice");
+    let run = |commit: &str| bundle(&d, &store(), None, &d.join("out"), commit).unwrap();
+    run("first");
+    let said = run("second");
+    assert!(said.contains("out-2/bundle-01.md"), "{said}");
+    let read = |p: &str| std::fs::read_to_string(d.join(p)).unwrap();
+    assert!(read("out/bundle-01.md").contains("TREE: first\n"));
+    assert!(read("out-2/bundle-01.md").contains("TREE: second\n"));
+}
+
 // The bundle of the world's two items, made, and its Markdown's path.
 fn bundled(d: &Path) -> std::path::PathBuf {
     bundle(d, &store(), None, &d.join("out"), "abc123").unwrap();
@@ -502,7 +516,7 @@ fn a_bad_reply_is_refused_whole_and_nothing_written() {
         .contains("cannot be written"));
     let e = world("cov-unwritable");
     std::fs::create_dir_all(e.join("out/bundle-01.md")).unwrap();
-    assert!(bundle(&e, &store(), None, &e.join("out"), "c")
+    assert!(write_bundle(&e.join("out/bundle-01.md"), "md", &json!({}))
         .unwrap_err()
         .contains("bundle-01.md cannot be written"));
 }

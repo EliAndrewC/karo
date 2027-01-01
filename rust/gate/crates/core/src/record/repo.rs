@@ -186,6 +186,31 @@ pub fn utc_now() -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
+// A directory this call alone made: at `want`, or where that name is taken at `want-2`, `want-3` and so on. It is made by a
+// create that fails where the name stands, so two runs that name their folders by the second never write into one.
+//
+// # Errors
+// The parent, or the directory, cannot be made.
+pub fn new_dir(want: &Path) -> std::io::Result<std::path::PathBuf> {
+    if let Some(parent) = want.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let mut taken = want.to_path_buf();
+    let mut n = 1_u32;
+    loop {
+        match std::fs::create_dir(&taken) {
+            Ok(()) => return Ok(taken),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                n += 1;
+                let mut name = want.as_os_str().to_owned();
+                name.push(format!("-{n}"));
+                taken = name.into();
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 // The main checkout that the tree holding `root` belongs to, as the layout resolver finds it from the common directory: a
 // worktree's own `.git` is a file, so nothing may be joined onto it. Where no `.git` stands above `root`, the root itself. `make
 // download-add` and `make claim` take their locks under it, so that two trees of one checkout meet at one lock.

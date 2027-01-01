@@ -5,7 +5,7 @@
 // `PARTIAL`, saying what is left, or `MISSED`.
 //
 // - `karo-gate reviews coverage-bundle [--ids RN-001,RN-002]` (`make coverage-bundle [IDS=]`) writes the notes in bundles of
-//   [`BUNDLE_ITEMS`] under `<git common dir>/karo-coverage/<stamp>/`: each a `bundle-<n>.md` the agent reads and a `bundle-<n>.json` the
+//   [`BUNDLE_ITEMS`] under `<git common dir>/karo-coverage/<stamp>/` (`<stamp>-2` and on where that stands): each a `bundle-<n>.md` the agent reads and a `bundle-<n>.json` the
 //   record reads back (the notes, the mark each was judged on, the tree's commit). It prints one dispatch line a bundle, for all to go at
 //   once.
 // - `karo-gate reviews coverage-checked <reply>` (`make coverage-checked FILE=`) adds each ruling of the reply to the store of the marks, a
@@ -335,6 +335,13 @@ fn bundle_text(
     (md, json!({"commit": commit, "items": kept}))
 }
 
+// A bundle's two files: what the agent reads, and beside it what the record reads back.
+fn write_bundle(md_path: &Path, md: &str, data: &Value) -> Result<(), String> {
+    std::fs::write(md_path, md)
+        .and_then(|()| std::fs::write(md_path.with_extension("json"), data.to_string() + "\n"))
+        .map_err(|e| format!("{} cannot be written: {e}", md_path.display()))
+}
+
 // The bundles' run: the files written under `out` and the dispatch lines, or why none.
 //
 // # Errors
@@ -355,7 +362,9 @@ pub fn bundle(
         ));
     }
     let notes = notes_text(root);
-    std::fs::create_dir_all(out).map_err(|e| format!("{} cannot be made: {e}", out.display()))?;
+    // PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked - an agent sent to a bundle judges that run's notes
+    let out = crate::record::repo::new_dir(out)
+        .map_err(|e| format!("{} cannot be made: {e}", out.display()))?;
     let groups: Vec<&[Item]> = picked.chunks(BUNDLE_ITEMS).collect();
     let mut said = format!(
         "coverage-bundle: {} item(s) in {} bundle(s) of at most {BUNDLE_ITEMS}, under {}\n",
@@ -367,9 +376,7 @@ pub fn bundle(
     for (i, group) in groups.iter().enumerate() {
         let md_path = out.join(format!("bundle-{:02}.md", i + 1));
         let (md, data) = bundle_text(root, &notes, group, &md_path, (i + 1, groups.len()), commit);
-        let wrote = std::fs::write(&md_path, md)
-            .and_then(|()| std::fs::write(md_path.with_extension("json"), data.to_string() + "\n"));
-        wrote.map_err(|e| format!("{} cannot be written: {e}", md_path.display()))?;
+        write_bundle(&md_path, &md, &data)?;
         let _ = writeln!(said, "  Agent(subagent_type: \"{AGENT}\", prompt: \"Read the bundle {} and rule each item in it.\")", md_path.display());
     }
     said.push_str(

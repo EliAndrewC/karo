@@ -2,7 +2,9 @@
 
 use std::path::Path;
 
-use super::{cat_blobs, git, git_show, read_text, read_universal, tree_of, universal, utc_now};
+use super::{
+    cat_blobs, git, git_show, new_dir, read_text, read_universal, tree_of, universal, utc_now,
+};
 use crate::ci::fixtures;
 
 const PAGE: &str = "d/one.txt";
@@ -139,4 +141,19 @@ fn many_files_are_read_as_a_few_are() {
     let many =
         |some: &[String]| -> Vec<String> { (0..times).flat_map(|_| some.to_vec()).collect() };
     assert_eq!(cat_blobs(&root, &many(&few)), many(&read));
+}
+
+// Catches a taken name being handed out again, and a directory that cannot be made passing.
+#[test]
+fn a_taken_name_gives_the_next_free_one() {
+    let d = std::env::temp_dir().join(format!("karo-new-dir-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let want = d.join("sub/20270101T000000Z");
+    assert_eq!(new_dir(&want).unwrap(), want);
+    assert_eq!(new_dir(&want).unwrap(), d.join("sub/20270101T000000Z-2"));
+    assert_eq!(new_dir(&want).unwrap(), d.join("sub/20270101T000000Z-3"));
+    std::fs::write(d.join("file"), "x").unwrap();
+    assert!(new_dir(&d.join("file/under")).is_err());
+    assert!(new_dir(Path::new("/proc/karo-new-dir")).is_err());
+    std::fs::remove_dir_all(&d).unwrap();
 }
