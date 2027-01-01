@@ -135,3 +135,14 @@
 - **Rejected**: a blind agent for each signed test, as a suite has: the GM put an agent's review of a test off as heavy.
 - **Rejected**: a time compared with nothing: a remark and no target.
 - **Reopens**: of ten signed tests two whose line 7 was fitted to the time they take; or a sound signed test refused at its own bar.
+
+## Most unit tests take under 1 ms, asked where a test is written and refused by no run (2027-01-01, F536.T10, 536 T10, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after 491 T24, S1638 and 536 T02, not enough because a case was left: they wrote and enforced the bars of 10 and 100 ms, and S1638 turned down 1 ms as a bar that refuses. As a
+  guideline it was neither written nor declined, though the GM asked on 2026-12-21 whether "project guidelines around this" did not stand already. **The cause**: only what a run can refuse was taken up.
+- **Taken**: the norm, in question 5 of `docs/process/rust-code.md`, which whoever writes Rust reads, and on the card. Answers RN-223 with `slow_test_rewritten`.
+- **Rejected**: a bar or a line of the run at 1 ms: the GM's words are "in most cases", and he wrote of a review at 1 ms "I'm not suggesting that you add in that kind of review right now" (2026-12-16).
+- **Rejected**: a standing watch on tests near the budget, those just under 10 ms, which the session's text in RN-195 names and the GM's words do not. Such a test is far past the norm, so its writer is asked about it;
+  one that is new and passes the bar is refused, and a changed one named. What many of them cost together is watched: question T3 of `review-tasks.md` and `crates-tests-slower`. Answers RN-195 with `slow_test_rewritten`.
+- **Rejected**: a watch on the count of end-to-end tests, declined in `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md`.
+- **Reopens**: the GM asking again for the norm of 1 ms; or a crate named by `crates-tests-slower` whose added time is mostly tests under 10 ms.

@@ -24,6 +24,8 @@ decisions they checked take microseconds once what `git` said is a value.
     Two changes that each add a test to one module are each within it, and the second is refused only in promotion.
 - `slow_test_rewritten`: tests of 100 ms or more were 42% of the tests and 97% of their time (measured 2026-12-21). The two bars are the
   GM's ruling.
+  - The norm of 1 ms is the GM's too: "Why woulda Rust unit test needto be more than 1ms in most cases, without extremely special circumstances?" (2026-12-21). "In most cases" is why it
+    is asked and not refused.
   - A time is read with one test running at once. A loaded machine doubles it, so a time near a bar is taken again before it is judged.
   - The named lists of older tests are `F491/kept-slow/`, one file a task, each row a test, its time and its reason.
   - Whether slow tests should run at a later stage is held for the GM's ruling.

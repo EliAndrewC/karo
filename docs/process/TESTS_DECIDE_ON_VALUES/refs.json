@@ -380,6 +380,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
+      "name": "docs/process/rust-code.md"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
       "name": "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt"
     },
     {
@@ -397,6 +401,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -509,6 +517,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "536 T09"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T10"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -1081,6 +1093,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "536 T08"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "536 T10"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",

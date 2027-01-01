@@ -11,7 +11,7 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
   that start the real git, in an `e2e` or not, and refuse a crate that the change touches where one holds more. Promotion is not red for
   it: it files the crate as one task. The modules past the cap on 2026-12-28 keep their own number, which only goes down
   (`rust/gate/crates/rustc/src/rustc/git_starts_standing.txt`, its rows from `make test-times CRATE="<dir> ..." GIT=1`).
-- `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a reason stands with it. A
+- `slow_test_rewritten`: most unit tests take under 1 ms, a norm asked of whoever writes one (question 5 of `docs/process/rust-code.md`) and refused by no run. A unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a reason stands with it. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision. A NEW test past either bar turns its
   builder's own run red, as a failing one does, `make rust-test` as `make builder-checks`, and no green of the crate is kept. A comment directly above it lets it by: `// SLOW: <why>` under
   100 ms, and at any time the checklist `// SLOW, SIGNED:`, the seven lines of `rust/gate/crates/rustc/src/rustc/new_slow/checklist.txt`, which the refusal prints. A line left out, or a yes to one of the

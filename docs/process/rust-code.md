@@ -29,8 +29,9 @@ No tool asks these; whoever writes the code or reviews it does. Each names the d
    harms it more than length does. <!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap -->
    <!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->
 5. **Does each new or changed test decide on values alone?** One that only a real program can answer stands in its module's `e2e`, with a comment
-   saying why nothing could stand in for it. One that needs gigabytes of memory is a one-off, run by hand, and never in the checks. How long
-   each took, the run itself says.
+   saying why nothing could stand in for it. One that needs gigabytes of memory is a one-off, run by hand, and never in the checks.
+   **Most unit tests take under 1 ms: what does one that takes longer do that its proof does not need?** No run refuses a test for this or names
+   one under 10 ms, so it is judged from what the test does: a file read, a wait, a sweep of cases. From 10 ms the run refuses a new one and names a changed one.
    <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->
    <!-- PROCESS: TESTS_DECIDE_ON_VALUES.heavy_test_one_off -->
    <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->

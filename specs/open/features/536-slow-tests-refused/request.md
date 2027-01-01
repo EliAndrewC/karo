@@ -24,6 +24,12 @@ The GM's words this feature comes from. Both messages are of 2026-12-31 and ask 
 
 > TO BE CLEAR: I did not suggest a 5 second limit, I only suggested that 5 seconds was a lot more reasonable than 20 seconds.  That kind of target should come from a first-principles "what is being tested" estimate on a per-test basis.  Do our checklists not cover that?
 
+## The GM, 2026-12-21, about 13:45-14:00Z (verbatim, from `F491/request.md`; what T10 rests on)
+
+> I think any test over 100ms probably needs to be rewritten and TBH any test above 10ms probably does too, don't you think? Why woulda Rust unit test needto be more than 1ms in most cases, without extremely special circumstances?
+
+> Does our porject not already have project guidelines around this? I thought we'd discussed these exact 1ms / 10ms / 100ms thresaholds before.
+
 ## What the session had found (no words of the GM's)
 
 Told to the GM on 2026-12-31: the rule stands (a unit test of 100 ms or more is rewritten, one of 10 ms or more needs a stated reason: TESTS_DECIDE_ON_VALUES.slow_test_rewritten)
