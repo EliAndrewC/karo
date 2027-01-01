@@ -68,6 +68,27 @@ fn a_busier_machine_is_told_from_a_slower_step() {
 }
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a time taken while the power limit held the processor slow read as a real slowdown (S2330's look of 2026-12-30T02:24Z: as much
+// waiting as the day before, at near half the speed), and a speed that few samples or one side alone hold taken for the whole span's.
+#[test]
+fn a_slower_processor_is_told_from_a_slower_step() {
+    let at = |ghz: f64, sped: u32| Load {
+        samples: 10,
+        ghz,
+        sped,
+        ..load(12.0)
+    };
+    let (fast, slow) = (at(1.2, 10), at(0.3, 10));
+    let took = |a: &Load, b: &Load| times(Some(a), Some(b)).unwrap();
+    assert!((took(&fast, &slow) - 2.0).abs() < 1e-9);
+    assert_eq!(moved(times(Some(&slow), Some(&fast))), Some(false));
+    for unknown in [at(0.3, 5), at(0.0, 0), at(0.0, 10)] {
+        assert!((took(&fast, &unknown) - 1.0).abs() < 1e-9);
+        assert!((took(&unknown, &fast) - 1.0).abs() < 1e-9);
+    }
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
 // Would catch a line with no speed counted as a processor standing still, and a speed told without saying that few samples hold it.
 #[test]
 fn a_span_s_mean_speed_is_said_beside_its_load() {
@@ -147,7 +168,8 @@ fn spans_that_meet_are_one() {
 }
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
-// Would catch a minute's samples told as another's, one outside the span read, and a load past an idle machine told as none.
+// Would catch a minute's samples told as another's, one outside the span read, a load past an idle machine told as none, and a slow minute
+// of the processor told as a usual one.
 #[test]
 fn each_minute_has_the_mean_of_its_own_samples() {
     let d = karo_os::testkit::dir("machine-load-minutes");
@@ -159,6 +181,7 @@ fn each_minute_has_the_mean_of_its_own_samples() {
     let text = line("02:00:00", 10.0)
         + &line("02:00:50", 20.0)
         + &line("02:01:00", 6.0)
+        + &line("02:02:00", 0.0).replace("\"own\"", "\"cpu_ghz\":0.32,\"own\"")
         + &line("03:00:00", 99.0)
         + "cut\n";
     std::fs::write(dir.join("mem-samples.jsonl"), text).unwrap();
@@ -167,8 +190,10 @@ fn each_minute_has_the_mean_of_its_own_samples() {
     let got = super::minutes(&d, (at("02:00:00"), at("03:00:00")));
     let first = super::minute(at("02:00:59"));
     assert_eq!(
-        got.into_iter().map(|(m, l)| (m, l.cpu)).collect::<Vec<_>>(),
-        [(first, 15.0), (first + 1, 6.0)]
+        got.into_iter()
+            .map(|(m, l)| (m, l.slowed()))
+            .collect::<Vec<_>>(),
+        [(first, 2.25), (first + 1, 1.5), (first + 2, 2.0)]
     );
     assert!(super::minutes(&d.join("none"), (0.0, 1.0)).is_empty());
     assert!((super::slowed(12.0) - 2.0).abs() < 1e-9);

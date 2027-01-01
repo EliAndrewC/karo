@@ -1,10 +1,11 @@
 // A LINE A STEP A DAY, `karo-lane/step-times.jsonl`: how often it ran, its usual, high and longest time, and its slowest runs. Only a day that has
 // ended has lines, so that none is written over and no flag rests on a morning.
 //
-// A run's time is first divided by how many times as long the machine's load made it ([`machine_load::slowed`], over the minutes it ran in). One
+// A run's time is first divided by how many times as long the machine's load made it ([`Load::slowed`], over the minutes it ran in). One
 // past the trusted slowdown, or with no sample, is counted and not judged: the quiet minutes of a busy day still tell what a step takes.
 //
-// The processor's speed is not taken out: a line says instead how many of its runs, and of its slow ones, ran under a low power cap ([`capped`]).
+// The processor's speed is taken out as far as a step of the usual kind goes by it, which is not the whole: a line says too how many of its runs,
+// and of its slow ones, ran under a low power cap ([`capped`]).
 //
 // A slow run is one many times the usual that is also past what its step was estimated to take for the amount it was of: where most runs have nothing
 // to do, ten times the usual one is far less than the real work needs. The estimate is the one that stood when the day was added.
@@ -122,9 +123,9 @@ fn slowdown((from, to): (f64, f64), load: &BTreeMap<i64, Load>) -> Option<f64> {
     let minute = machine_load::minute;
     let met: Vec<f64> = load
         .range(minute(from)..=minute(to))
-        .map(|(_, l)| l.cpu)
+        .map(|(_, l)| l.slowed())
         .collect();
-    (!met.is_empty()).then(|| machine_load::slowed(met.iter().sum::<f64>() / count(met.len())))
+    (!met.is_empty()).then(|| met.iter().sum::<f64>() / count(met.len()))
 }
 
 // Whether what ran over `span` ran under a power cap of [`LOW_W`] or less, at the mean.

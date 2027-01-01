@@ -6,14 +6,16 @@ use super::super::day::begins;
 use super::{stamp, World, DAY};
 
 impl World {
-    // A sample every ten minutes of the last 14 days, at the cap that `cap` gives for its day and its place in the day.
+    // A sample every ten minutes of the last 14 days, at the cap that `cap` gives for its day and its place in the day,
+    // and at the speed the processor was seen to run at under it.
     fn capped(&self, cap: impl Fn(i64, i64) -> f64) {
         let mut all = String::new();
         for day in DAY - 14..DAY {
             for n in 0..144_i32 {
                 let (at, cap) = (begins(day) + 600.0 * f64::from(n), cap(day, n.into()));
+                let ghz = if cap < 20.0 { 0.65 } else { 1.38 };
                 all += &format!(
-                    "{{\"utc\":\"{}\",\"cpu_limit_w\":{cap},\"own\":{{\"cpu_some\":[0,0.0,0]}}}}\n",
+                    "{{\"utc\":\"{}\",\"cpu_ghz\":{ghz},\"cpu_limit_w\":{cap},\"own\":{{\"cpu_some\":[0,0.0,0]}}}}\n",
                     stamp(at)
                 );
             }
@@ -86,7 +88,10 @@ fn a_flag_is_marked_where_the_cap_alone_may_have_raised_it() {
     assert!(w.says(&[]).contains("- rise:knead: LOW POWER CAP - half or more of the runs behind this flag ran at 20 W or less"));
     // as low in the week before
     w.capped(|_, _| 17.5);
-    assert_eq!(w.marked(), want(false, false, true));
+    // 7 s at a speed that makes 5 of them is never past the estimate, so no flag is left to mark
+    let mut raised = want(false, false, true);
+    raised.retain(|(step, ..)| step != "over:knead");
+    assert_eq!(w.marked(), raised);
     // low in the evenings alone, when the slow runs ran
     w.capped(|_, n| if n >= 129 { 17.5 } else { 25.0 });
     assert_eq!(w.marked(), want(false, true, false));

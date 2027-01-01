@@ -222,6 +222,16 @@ fn the_load_is_taken_out_and_a_day_past_it_is_not_judged() {
         "{said}"
     );
     assert!(said.ends_with("NUMBER 1 VARIES 0\n"));
+    // four times as slow a processor on every day: half of each time is its own, by the root of its speed
+    let samples = w.at("git/karo-events/samples/mem-samples.jsonl");
+    let slow = std::fs::read_to_string(&samples).unwrap();
+    let slow = slow.replace("\"own\"", "\"cpu_ghz\":0.32,\"own\"");
+    std::fs::write(&samples, slow).unwrap();
+    let said = w.says(&["STEP=dough:knead", "AGAIN=2026-02-01"]);
+    assert!(
+        said.contains("| 2026-02-27 | 6 | 6 | 0.5 | 0.5 | 1 | 0 | 2 |"),
+        "{said}"
+    );
     // no sample at all: counted, and no more
     std::fs::remove_file(w.at("git/karo-events/samples/mem-samples.jsonl")).unwrap();
     let reply = w.asked(&["STEP=dough:knead", "AGAIN=2026-02-01"], &super::no_git);

@@ -2,11 +2,11 @@
 // prints or judges a time: the same step takes six times as long on a busy machine, so a time alone says nothing of the change it is held
 // against.
 //
-// The one figure a time is judged with is the share of the time that some process here waited for a processor (`own.cpu_some`, the kernel's
-// average of a minute): with the times of four steps nobody changed it went as closely as the load average does, and it counts what waited
-// here and not what ran (docs/process/
-// DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load). The disk's and the memory's stand beside it, to be read, and so
-// does the processors' mean speed: whether it makes the figure go closer could not be told from its first samples (speed-beside-load/ there).
+// A time is judged with two figures. The first is the share of the time that some process here waited for a processor (`own.cpu_some`, the
+// kernel's average of a minute): with the times of four steps nobody changed it went as closely as the load average does, and it counts what
+// waited here and not what ran (docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load). The second is the
+// processors' mean speed, which a power limit holds down though no more work waits (2027-01-01/s3520-speed-in-the-factor/ there). The disk's
+// and the memory's stand beside them, to be read.
 //
 // The power cap stands beside them too, and by it times are kept apart: the laptop's firmware lowers it as the machine warms, and the same work
 // under the same load ran at 0.65 GHz under 17.5 W and at 1.38 under 25 W (measurements/2027-01-01/s3486-power-caps/ there).
@@ -27,6 +27,14 @@ const DIR: &str = "karo-events/samples";
 // changed, over 11,244 runs of 2026-12-26 to 28.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 const DOUBLES: f64 = 12.0;
+// The power of the processors' speed that a step's time goes by. Under 1, since a walk through memory does not wait for the clock: over the 81
+// hours with runs from 2026-12-28 to 2027-01-01, four steps nobody changed scattered 0.79 to 0.86 times as much with it as by the wait alone.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+const BY_SPEED: f64 = 0.5;
+// The speed, in GHz, at which a step's time is told: the middle of the 30,390 samples of those days, so that the usual time of a step stays
+// what it was by the wait alone.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+const USUAL_GHZ: f64 = 1.28;
 // How many times as long an unchanged step takes in one span as in another from which the load is said to have moved. Of three tried on three
 // unchanged steps, hour against hour, it caught the most false misses: 18 of 24 on days it was not chosen by, where 1.25 caught 7 (the same
 // folder's past-cases.txt).
@@ -111,6 +119,19 @@ impl Load {
             kept["watts"] = json!(tenth(self.watts));
         }
         kept
+    }
+
+    // The speed a time is judged with: none where most of the samples hold none, those few telling nothing of the rest.
+    fn known_ghz(&self) -> Option<f64> {
+        (self.sped * 2 > self.samples && self.ghz > 0.0).then_some(self.ghz)
+    }
+
+    // How many times as long as on an idle machine of the usual speed a step takes; by the wait alone where the speed is not known.
+    // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+    #[must_use]
+    pub fn slowed(&self) -> f64 {
+        let ghz = self.known_ghz().unwrap_or(USUAL_GHZ);
+        slowed(self.cpu) * (USUAL_GHZ / ghz).powf(BY_SPEED)
     }
 
     // The mean speed in words, with how many of the samples hold one where not all do; nothing where none does.
@@ -199,7 +220,7 @@ pub fn minute(at: f64) -> i64 {
     (at / 60.0).floor() as i64
 }
 
-// The load of each minute from `from` to `to` that a sample stands for, with its power cap, so that each of a million runs can be laid beside its
+// The load of each minute from `from` to `to` that a sample stands for, with its speed and its power cap, so that each of a million runs can be laid beside its
 // own minutes with the samples read once.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 #[must_use]
@@ -227,6 +248,7 @@ pub fn minutes(common: &Path, (from, to): (f64, f64)) -> BTreeMap<i64, Load> {
             if let (Some(at), Some(Ok(own))) = (at, own) {
                 let load = all.entry(minute(at)).or_default();
                 load.add(&own);
+                load.add_speed(&line);
                 load.add_cap(&line, &mut BTreeMap::new());
             }
         }
@@ -268,16 +290,22 @@ pub fn two_caps(before: Option<&Load>, now: Option<&Load>) -> Option<String> {
     ))
 }
 
-// How many times an idle machine's time a step takes where work waits for a processor `cpu` per cent of the time.
+// How many times an idle machine's time a step takes where work waits for a processor `cpu` per cent of the time, whatever the speed.
 #[must_use]
 pub fn slowed(cpu: f64) -> f64 {
     1.0 + cpu / DOUBLES
 }
 
-// How many times as long a step nobody changed takes under `now` as under `before`; none where either is not on record.
+// How many times as long a step nobody changed takes under `now` as under `before`, by the wait and the speed, or by the wait alone where the
+// speed of either is not known; none where either is not on record.
 #[must_use]
 pub fn times(before: Option<&Load>, now: Option<&Load>) -> Option<f64> {
-    Some(slowed(now?.cpu) / slowed(before?.cpu))
+    let (before, now) = (before?, now?);
+    if before.known_ghz().is_some() && now.known_ghz().is_some() {
+        Some(now.slowed() / before.slowed())
+    } else {
+        Some(slowed(now.cpu) / slowed(before.cpu))
+    }
 }
 
 // Which way the load moved a time by more than can be told apart: `Some(true)` made longer, `Some(false)` shorter, none where the two are

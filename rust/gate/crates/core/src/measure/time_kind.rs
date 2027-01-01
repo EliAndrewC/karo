@@ -296,7 +296,7 @@ pub fn legend(report: &str) -> String {
 
 // What stands above a report of times that does not say how busy the machine was.
 const LOAD: &str = "How busy the machine was is not on this page, and the same step takes several times as long on a busy one: before a time here is held \
-     against another's, make sampler-report SINCE= UNTIL= over both (its cpu stall and load).\n\n";
+     against another's, make sampler-report SINCE= UNTIL= over both (its cpu stall, load and speed).\n\n";
 
 // `reply`, headed by the legend of the report `words` ask (`task-time ...`, `sampler report ...`): on stderr where `parsed`, or the
 // report is JSON, so that what reads it still can. A failed or empty reply is left as it is.

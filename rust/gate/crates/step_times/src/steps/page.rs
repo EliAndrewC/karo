@@ -15,10 +15,11 @@ use super::{Place, Steps};
 // The days over which a figure's change from day to day is told, and those a step's own page shows.
 // PROCESS: GUESS
 const SHOWN: usize = 14;
-// How many times as long the processor takes at a low power cap: a median of 0.65 GHz at 17.5 W beside 1.38 at 25, under like load (docs/process/
-// DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3486-power-caps).
+// How many times as long a low power cap may still have made a time once the speed is taken out of it: the processor takes 2.1 times as long, a
+// median of 0.65 GHz at 17.5 W beside 1.38 at 25 under like load, and `machine_load` takes out the root of that, 1.45 (docs/process/
+// DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01, s3486-power-caps and s3520-speed-in-the-factor).
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
-const LOW_TIMES: f64 = 2.1;
+const LOW_TIMES: f64 = 1.45;
 // The landings that a slower step names.
 // PROCESS: NONE - how much a page prints
 const LANDED: usize = 3;

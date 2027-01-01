@@ -89,3 +89,17 @@
 - **Rejected**: a time put right by the speed: S2330 asks whether it may be.
 - **Measurements**: `measurements/2027-01-01/s3486-power-caps/results.md`.
 - **Reopens**: a value set or a task filed on times of two caps; or trials not judged for their caps three times in a row, which a longer span or hours picked at one cap would mend.
+
+## A time is judged by the processor's speed beside the wait (2027-01-01, S3520, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S2306, not enough because a case was left: it had 23 minutes of samples that held the speed and left the
+  question to S2330, with its test set beforehand. S3486 keeps times under two caps apart, and the speed moves within one cap too, as more cores work.
+  **The cause**: a time depends on how fast the processor runs as well as on what waits for it, and the factor held only the second.
+- **Taken**: the factor is (1 + wait / 12) over the speed to the power 0.5, in `machine_load`, so every tool that judges by it has it. S2330's test is met on four
+  days: a scatter of 0.79 to 0.86 times the wait's alone, and hours 1.83 times off at the 90th percentile for 2.10. Where most samples of a span hold no speed, the wait alone.
+- **Taken**: `make step-times` takes it out of a run's time, told at 1.28 GHz, the middle speed, so that the days on record before stay comparable; what a low cap
+  may still explain of a flag goes from 2.1 times to 1.45.
+- **Rejected**: the power 1, which told one compile best: it excuses 21 of 107 real doublings for 15, and is no nearer hour by hour.
+- **Rejected**: S3486's line between two caps dropped now that the speed counts: half of a speed's effect or more may stay in a time.
+- **Measurements**: `measurements/2027-01-01/s3520-speed-in-the-factor/results.md`.
+- **Reopens**: the looks' script finding hours further off with the speed than without, or a quarter of real doublings excused.
