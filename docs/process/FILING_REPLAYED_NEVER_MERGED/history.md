@@ -95,3 +95,17 @@
   settles that.
 - **Taken**: `held_place_by_ref` kept by `beside` while the tree's HEAD still holds the commit filed.
 - **Reopens**: a filing stopped on what `staging` already holds where the kept ref stood.
+
+## After a held filing the tree stands on `staging` too, and an old copy gives way (2027-01-01, S3494, `moved_by_one_checkout`, `old_copy_gives_way`, `held_place_by_ref`)
+
+- **Weighed**: a further attempt after 477 T591, S2977 and S3323, not enough because a case was left: 477 T591 moved the tree only where nothing was
+  held back, S2977 took out standalone tasks' copies alone, and S3323 kept a place by ref that is dropped where it conflicts with the tree.
+  Three of the five replay stops since 2026-12-25 came after a held filing. **The cause**: a tree that a held filing leaves standing keeps
+  every commit since the hold, 64 on 2027-01-01, and each later filing lays them again on a `staging` that has changed since.
+- **Taken**: the tree moved onto one commit on the tip that holds what was held (`held::place`); `staging`'s side where it held the tree's
+  very text (`own_merge::staging_side`); a feature's closed task and a moved one taken out as a standalone one is (`reclosed.rs`).
+- **Rejected**: `staging` merged into the tree after each filing: the old commits stay under HEAD and are laid again.
+- **Rejected**: the held commits laid one by one on the tip: the same stops, only sooner. The one commit names them.
+- **Rejected**: `staging`'s side on every conflict: of the incident's nine, two held words of the tree's own, which would be lost unsaid.
+- **Rejected**: the net change wherever it merges clean: it brings back what `staging` had undone.
+- **Reopens**: a filing stopped on a replay right after a held one, or a tree's own words lost to `staging`'s side.

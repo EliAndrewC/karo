@@ -216,7 +216,7 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
         return Ok(None);
     }
     let placed = if moves {
-        moved_plain(tree, from, &tip)?.unwrap_or_else(|| {
+        moved_plain(tree, from, &tip, *STAGING)?.unwrap_or_else(|| {
             format!(
                 "file-staged: the clone moved onto {STAGING}'s {} (477 T619)\n",
                 short(&tip),
@@ -242,10 +242,15 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
 // `tree` checked out at `to` after its filing, where its HEAD still stands at `head` ([`super::under`]). It is a plain checkout, which
 // carries uncommitted work that `to` does not change. Returns none where the clone moved, else a note. Where the checkout stops, the
 // clone is left at `head` and the note names the files that stop it (`karo_paths::behind`), the filing that takes them where they are the
-// session's own records, and the checkout to run once another writer's are committed; without those names the clone can stand behind
+// session's own records, and the checkout of `then` to run once another writer's are committed; without those names the clone can stand behind
 // unnoticed. Nothing is laid on another writer's files: [`super::carried`] is for a tree of the project's own alone, where no session runs.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
-pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<String>, String> {
+pub(super) fn moved_plain(
+    tree: &Path,
+    head: &str,
+    to: &str,
+    then: &str,
+) -> Result<Option<String>, String> {
     if let Some(note) = under(tree, head, to)? {
         return Ok(Some(note));
     }
@@ -263,10 +268,10 @@ pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<St
     });
     let filing = filing.unwrap_or_default();
     Ok(Some(format!(
-        "file-staged: the clone left at its commit {}: its checkout of {STAGING}'s {} stops on uncommitted work ({}){filing} - another writer's, once that is committed: git -C {} checkout --detach {STAGING}\n",
+        "file-staged: the clone left at its commit {}: its checkout of {} stops on uncommitted work ({}){filing} - another writer's, once that is committed: git -C {} checkout --detach {then}\n",
         short(head),
         short(to),
         lines(&out).join(" | "),
-        tree.display(), STAGING = *STAGING
+        tree.display()
     )))
 }

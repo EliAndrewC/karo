@@ -278,9 +278,10 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
         amended.trim()
     );
     assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
-    // the clone keeps its drafts at its own commit, untouched; its place beside staging's tip kept as its ref
+    // the clone keeps its drafts in one commit on staging's tip, its place, its ref at it
     assert!(w.root.join("specs/open/features/467-a/spec.md").is_file());
-    assert_eq!(w.rev("HEAD"), own);
+    assert_ne!(w.rev("HEAD"), own);
+    assert_eq!(w.rev("HEAD^"), w.rev(*STAGING));
     assert_eq!(
         git(&w.root, &["merge-base", "--is-ancestor", *STAGING, REF]),
         ""
@@ -344,8 +345,8 @@ fn a_clone_that_committed_under_a_held_filing_from_a_tool_tree_keeps_its_place_a
     assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
 }
 
-// A held filing beside another agent's draft: the clone never moves - its own commit merged with the held filing is kept as its ref, the
-// draft untouched - and where a hand-in changed the drafted file, nothing changes for the clone: no checkout to name.
+// A held filing beside another agent's draft: the clone moves onto the tip with the draft untouched. Where a hand-in changed the drafted
+// file it stays, its own commit merged with the held filing kept as its ref.
 // Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
@@ -358,19 +359,12 @@ fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
     with_task(&w.root, "T10");
     let said = file(&w.root, "451: T10 filed", &super::own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(
-        said.stdout.contains(&format!(
-            "which keeps what was held, its place beside that tip kept as {REF}"
-        )),
-        "{}",
-        said.stdout
-    );
-    assert_eq!(w.rev(&format!("{REF}^2")), w.rev(*STAGING));
-    assert_eq!(w.rev(&format!("{REF}^1")), w.rev("HEAD"));
-    assert!(!w.root.join("rust/handed.rs").exists());
+    assert_eq!(w.rev(&format!("{REF}^")), w.rev(*STAGING));
+    assert_eq!(w.rev(REF), w.rev("HEAD"));
+    assert!(w.root.join("rust/handed.rs").exists());
     assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
     super::the_draft_stands(&w);
-    // a hand-in changed the drafted file: the clone still untouched, its ref moved beside the new tip
+    // a hand-in changed the drafted file: the clone untouched, its ref moved beside the new tip, and the checkout it owes named
     w.hand_in(&[(
         super::SPEC_MD,
         &format!("{FAITHFUL_SPEC}- as a hand-in left it\n"),
@@ -383,11 +377,7 @@ fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
         "{}",
         said.stdout
     );
-    assert!(
-        !said.stdout.contains("checkout --detach"),
-        "{}",
-        said.stdout
-    );
+    assert!(said.stdout.contains("checkout --detach"), "{}", said.stdout);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s"]),
         "451: T11 filed"
@@ -613,8 +603,7 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that
 }
 
 // The commits a filing counts are those whose change `staging` lacks by content: the draft's, held still, and the one just committed - the
-// same two at every filing while the hold lasts. A count of `staging..HEAD` would grow at each, since a held filing leaves the clone's own
-// commits beside `staging`'s copies of them.
+// same two at every filing while the hold lasts.
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
@@ -636,8 +625,7 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
         "{}",
         said.stdout
     );
-    // by reachability the clone's HEAD stands ahead of staging by its own commits since the hold alone - the draft's and the two filings'
-    // - no merge among them, the clone never moved
+    // the clone stands on staging, ahead of it by the one commit that keeps the draft
     let ahead = git(
         &w.root,
         &[
@@ -646,7 +634,7 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
             &format!("{STAGING}..HEAD", STAGING = *STAGING),
         ],
     );
-    assert_eq!(ahead.trim(), "3");
+    assert_eq!(ahead.trim(), "1");
 }
 
 // A landing's filing (`file_rows`, which `rows_filed.rs`, `pool_filed.rs` and `carry_filed.rs` of `rust/gate/crates/land_run/src/` file by)

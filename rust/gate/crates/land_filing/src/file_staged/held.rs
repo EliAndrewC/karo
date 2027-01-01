@@ -31,7 +31,7 @@ use karo_records::features::{feature, vocabulary, AFFECTS};
 use karo_text::settings_dir;
 
 use super::super::tree_edit::{asked, Edits};
-use super::super::unfinished::{git, merge_tree};
+use super::super::unfinished::{git, lines, merge_tree};
 use super::{must, must_raw};
 
 // A path a filing holds back: a feature directory `specs/open/features/<feature>`, or a file of the reviewer notes or their ledger whose pointer
@@ -275,8 +275,49 @@ fn number_of(dir: &str) -> &str {
         .unwrap_or_default()
 }
 
+// The new open tasks' files in the held directories `dirs` that go onto `staging` all the same: `to` has each and `tip` has not, and the
+// directory as `tip` has it is refused nothing with that one file put in. What holds a directory back is mostly one file of it, such as a
+// plan section still to be written, and a task held beside it would be found by no builder (S3494).
+// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back
+fn new_tasks(tree: &Path, tip: &str, to: &str, dirs: &[&str]) -> Result<Vec<String>, String> {
+    let args = [
+        "diff",
+        "--no-renames",
+        "--diff-filter=A",
+        "--name-only",
+        tip,
+        to,
+        "--",
+    ];
+    let added = lines(&must(tree, &[&args[..], dirs].concat())?);
+    let mut out = Vec::new();
+    for path in added {
+        // `tasks/<id>.md`: a closed task's file, one folder further down, goes with its directory
+        let task = path.rsplit_once('/').is_some_and(|(dir, name)| {
+            name.ends_with(".md")
+                && dir
+                    .strip_suffix("/tasks")
+                    .is_some_and(|d| dirs.contains(&d))
+        });
+        if !task {
+            continue;
+        }
+        let mut edits = Edits::default();
+        edits.put_from(tree, to, &[&path])?;
+        let with = edits.made(tree, tip)?;
+        let with = must(
+            tree,
+            &["commit-tree", &with, "-p", tip, "-m", "a new task alone"],
+        )?;
+        if self::held(tree, tip, &with)?.is_empty() {
+            out.push(path);
+        }
+    }
+    Ok(out)
+}
+
 // The commit `staging` takes in place of `to` where `held` is not empty: `to`'s tree with each held directory as `tip` has it
-// (absent where `tip` has none), its one parent `tip` - or none where that tree is `tip`'s own, nothing new to file.
+// (absent where `tip` has none) but for its new tasks ([`new_tasks`]), its one parent `tip` - or none where that tree is `tip`'s own, nothing new to file.
 pub(super) fn without(
     tree: &Path,
     tip: &str,
@@ -296,10 +337,16 @@ pub(super) fn without(
         })
         .collect();
     let named: Vec<&str> = places.iter().map(String::as_str).collect();
+    let passed = new_tasks(tree, tip, to, &named)?;
     let mut edits = Edits::default();
     edits.out_of(tree, to, &named)?;
     // one `tip` has not is held absent
     edits.put_from(tree, tip, &named)?;
+    edits.put_from(
+        tree,
+        to,
+        &passed.iter().map(String::as_str).collect::<Vec<_>>(),
+    )?;
     if let Some(text) = size_rows(tree, tip, to, &places) {
         // by the name the commit filed holds it by
         let at = settings_dir::either(size_row::BASELINE, |p| {
@@ -386,6 +433,42 @@ pub fn kept(
         tree,
         &["commit-tree", &of, "-p", head, "-p", beside, "-m", &msg],
     )
+}
+
+// How the subject of a commit made by [`place`] opens.
+const PLACE: &str = "file-staged: what was held back, kept on";
+
+// Where the clone stands after a filing that held something back: one commit on `staging`'s new tip `filed` that holds what was held, and
+// nothing else. From [`kept`]'s commit, with the clone's `head` under it, every later filing would lay each of the clone's commits since
+// the hold again, and stop where `staging` has changed a text since (S3494). Its tree is `merged`'s, what the filing would have put on
+// `staging`, with what `filed` holds past the filing's own commit `own`; where the two do not merge, it stands on `own`. Its message names
+// the commits that made what was held, `tip` the one the filing began from.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
+pub fn place(
+    tree: &Path,
+    [tip, head, merged]: [&str; 3],
+    [filed, own]: [&str; 2],
+    held: &[Held],
+) -> Result<String, String> {
+    let merge = merge_tree(tree, &[], Some(own), [filed, merged])?;
+    let (of, on) = if merge.rc == 0 {
+        (merge.tree, filed)
+    } else {
+        (format!("{merged}^{{tree}}"), own)
+    };
+    let range = format!("{tip}..{head}");
+    let mut args = vec!["log", "--no-merges", "--format=- %h %s%n%b", &range, "--"];
+    args.extend(held.iter().map(|h| h.dir.as_str()));
+    // a place made before this one gives the commits it named, not itself
+    let made = must(tree, &args)?;
+    let made = made
+        .lines()
+        .filter(|l| l.starts_with("- ") && !l.contains(PLACE));
+    let msg = made.fold(
+        format!("{PLACE} staging {} (S3494)\n\n", super::short(on)),
+        |msg, l| msg + l + "\n",
+    );
+    must(tree, &["commit-tree", &of, "-p", on, "-m", &msg])
 }
 
 mod closing;

@@ -31,7 +31,7 @@
 //    - A filing of files under `specs/` alone is laid onto `develop` at once, `staging` taking that
 //      commit by a merge ([`super::fast_track`]), so that its tasks are offered while `staging` stands ahead of `develop`.
 // 4. A lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times.
-// 5. Where nothing was held, the clone is moved onto the tip it filed ([`replay::moved_plain`]) by one plain checkout of its detached
+// 5. The clone is moved onto the tip it filed, or onto the commit there that keeps what was held ([`held::place`]), ([`replay::moved_plain`]) by one plain checkout of its detached
 //    HEAD. It then stands on `staging`'s line, and its next hand merge of `staging` has one merge base. It is moved only where its HEAD
 //    still stands where the filing read it, so an agent that committed there meanwhile is never moved off its commit, and where the
 //    checkout carries its uncommitted work. Otherwise it is left as it stands, with no merge or reset in it. The reply then names the
@@ -120,6 +120,9 @@ struct Done {
     // Where the clone's next filing starts: `to` where nothing was held, the clone's own commit merged with `to` where something was
     // ([`held::kept`]), none where `staging` did not move.
     clone_at: Option<String>,
+    // Where the clone itself is moved after a filing that held something back ([`held::place`]): none where nothing was held, or where
+    // the clone stands there already.
+    place: Option<String>,
     // What the one writer archived and rolled over on the commit `staging` took ([`settled`]), "" where nothing moved.
     settled: String,
     // What the audit register tells of older entries this filing leaves as they were ([`register`]), "" for nothing.
@@ -454,6 +457,16 @@ fn laid(
         f
     } else {
         onto(tree, &merged, head)?;
+        let place = if merged == head {
+            None
+        } else {
+            Some(held::place(
+                tree,
+                [tip, head, &merged],
+                [tip, tip],
+                &held_back,
+            )?)
+        };
         return Ok(Err(Ok(Done {
             from: first.to_owned(),
             to: tip.to_owned(),
@@ -461,6 +474,7 @@ fn laid(
             held: held_back,
             track: super::fast_track::Track::Silent,
             clone_at: None,
+            place,
             settled: String::new(),
             told,
         })));
@@ -518,6 +532,12 @@ fn advanced(
             } else {
                 held::kept(tree, head, &merged, &to, &own)?
             };
+            let place = if held_back.is_empty() {
+                None
+            } else {
+                let filed = [to.as_str(), own.as_str()];
+                Some(held::place(tree, [tip, head, &merged], filed, &held_back)?)
+            };
             // left where a commit made under the filing stands, which [`filing`] says
             let at = if held_back.is_empty() { &to } else { head };
             onto(tree, &merged, at)?;
@@ -528,6 +548,7 @@ fn advanced(
                 held: held_back,
                 track,
                 clone_at: Some(clone_at),
+                place,
                 settled,
                 told,
             }))))
@@ -702,10 +723,11 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
     Ok(reply)
 }
 
-// The clone's own door after a filing. Where nothing was held, the clone's detached HEAD is moved onto the tip it filed, so that it
-// stands on `staging`'s line and no hand merge of `staging` there makes a second merge base. That is a plain checkout, never a reset,
-// and the clone is left where it stands where a commit was made under the filing or the checkout stops on uncommitted work. Then its
-// kept ref is set, or dropped where nothing was held.
+// The clone's own door after a filing: the clone's detached HEAD is moved onto the tip it filed, or where something was held onto the one
+// commit there that keeps it ([`held::place`]), so that it stands on `staging`'s line, its next filing lays nothing again, and no hand
+// merge of `staging` there makes a second merge base. That is a plain checkout, never a reset, and the clone is left where it stands
+// where a commit was made under the filing or the checkout stops on uncommitted work. Then its kept ref is set: to that commit, or for a
+// clone left where it stood to [`Done::clone_at`]; or dropped where nothing was held.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref
 fn clone_moved(
@@ -715,11 +737,18 @@ fn clone_moved(
     note: &mut Option<String>,
 ) -> Result<(), String> {
     if let Ok(d) = done {
-        if let Some(at) = &d.clone_at {
-            if d.held.is_empty() {
-                *note = replay::moved_plain(tree, head, at)?;
+        if let Some(place) = &d.place {
+            *note = replay::moved_plain(tree, head, place, &short(place))?;
+            let at = match note {
+                None => Some(place),
+                Some(_) => d.clone_at.as_ref(),
+            };
+            if let Some(at) = at {
+                kept_ref::set(tree, Some(at))?;
             }
-            kept_ref::set(tree, (!d.held.is_empty()).then_some(at.as_str()))?;
+        } else if let Some(at) = &d.clone_at {
+            *note = replay::moved_plain(tree, head, at, *STAGING)?;
+            kept_ref::set(tree, None)?;
         }
     }
     Ok(())
@@ -793,7 +822,8 @@ fn filing(
                 match (door, d.held.is_empty(), note.as_deref().map(|n| n.contains(UNDER))) {
                     (Door::Clone, true, None) => "the clone moved onto it (477 T591)".to_owned(),
                     (Door::Clone, true, Some(_)) => "the clone not moved onto it, said below".to_owned(),
-                    (Door::Clone, false, _) => format!("the clone untouched at its {}, which keeps what was held, its place beside that tip kept as {} - taken by ref, never checked out (477 T355)", short(&head), kept_ref::REF),
+                    (Door::Clone, false, None) => "the clone on it, at one commit that keeps what was held".to_owned(),
+                    (Door::Clone, false, Some(_)) => format!("the clone untouched at its {}, which keeps what was held, its place beside that tip kept as {} - not moved onto it, said below (477 T355)", short(&head), kept_ref::REF),
                     (_, _, Some(true)) => "the clone left where it stands, said below".to_owned(),
                     (_, false, None) => "the clone at its own commit merged with that tip, which keeps what was held".to_owned(),
                     (_, false, Some(false)) => "the clone at its own commit, which keeps what was held".to_owned(),

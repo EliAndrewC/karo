@@ -201,3 +201,10 @@
   filed before the reviewed spec is held back.
 - **Rejected**: an exemption in the filing alone: the landing's first pass would refuse on `staging` what the filing let through.
 - **Reopens**: a batch refused over a feature filed so.
+
+## 2027-01-01: a held directory's new tasks are filed (S3494, `filing_holds_back`)
+
+- **Weighed**: a first attempt at this trouble: F536.T08 was held for T07's unwritten plan section and said to be filed, and no builder could find it.
+- **Taken**: each new open task's file is put into the directory as `staging` has it and judged alone; refused nothing, it is filed.
+- **Rejected**: every new task's file filed unasked: one in a feature whose spec is unreviewed would stop each batch.
+- **Reopens**: a batch refused over a task filed so.

@@ -124,9 +124,11 @@ pub(super) fn on_first_parent_line(tree: &Path, head: &str, tip: &str) -> Result
 
 // `head` brought onto `tip`, and how: itself where `tip` is on its first-parent line (a fast-forward), a merge that keeps the tip as its
 // first parent where `head` holds `tip` off that line, else `head`'s own commits replayed onto `tip`. Where the replay stops, a clean
-// merge of a tree that merged `staging` in itself ([`own_merge::merged`]), else the files that stop it, the tree put back at `head`.
+// merge of a tree that merged `staging` in itself ([`own_merge::merged`]), or its net change where
+// `staging`'s side answers the stop ([`own_merge::staging_side`]), else the files that stop it, the tree put back at `head`.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.own_commits_replayed
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.own_merge_taken
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way
 pub(super) fn brought(
     tree: &Path,
     head: &str,
@@ -160,7 +162,11 @@ pub(super) fn brought(
         ))),
         Err(stop) => {
             onto(tree, tip, head)?;
-            Ok(own_merge::merged(tree, head, tip, &subject)?.ok_or(stop))
+            let taken = match own_merge::merged(tree, head, tip, &subject)? {
+                Some(merged) => Some(merged),
+                None => own_merge::staging_side(tree, head, tip, &subject)?,
+            };
+            Ok(taken.ok_or(stop))
         }
     }
 }

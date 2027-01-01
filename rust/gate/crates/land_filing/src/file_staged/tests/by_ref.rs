@@ -167,6 +167,7 @@ fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
         held: Vec::new(),
         track: super::super::super::fast_track::Track::Silent,
         clone_at: None,
+        place: None,
         settled: String::new(),
         told: String::new(),
     };

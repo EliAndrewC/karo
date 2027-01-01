@@ -1,7 +1,7 @@
 // The clone's place beside a held filing, kept by ref. Where a filing holds a directory back, `staging` takes a commit of its own that
 // lacks the clone's commit. The clone's commit merged with that tip makes what was filed common ground, so that the clone's next change
-// of the same lines files without a conflict. A filing never moves the coordinator's tree to that merge, since another agent may be
-// committing there; it keeps it as the tree's own ref, [`REF`]. The next filing files the clone's HEAD merged with it ([`from`]), and a
+// of the same lines files without a conflict. A filing that cannot move the coordinator's tree to its place
+// ([`super::held::place`]), or does not, a handout's, keeps that merge as the tree's own ref, [`REF`]; one that moves it keeps the place there. The next filing files the clone's HEAD merged with it ([`from`]), and a
 // filing that holds nothing back drops it ([`set`]).
 //
 // `refs/worktree/` is each tree's own (git's per-worktree refs), so a filing aside in a scratch tree, or another tree's, never reads

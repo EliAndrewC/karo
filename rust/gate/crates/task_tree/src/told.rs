@@ -225,7 +225,7 @@ fn answered(said: Option<Output>, words: &[&str]) -> Output {
 fn door(git: &dyn Fn(&[&str]) -> Output, under: &str, form: &[&str]) -> Output {
     match form {
         ["--file-beside" | "--file-onto-staging", _] if under == HOLDING => {
-            said("file-staged: nothing new: every change it holds is held back\n")
+            said("file-staged: nothing new: every change it holds is held back\nfile-staged: held back, not filed: specs/open/features/467-held (its spec)\n")
         }
         ["--file-beside" | "--file-onto-staging", _] if under == REFUSING => {
             ended(1, "", "file-staged: STOPPED")

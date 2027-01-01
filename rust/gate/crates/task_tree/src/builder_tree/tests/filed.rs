@@ -230,6 +230,15 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_filed(&said);
     assert_eq!(git(&root, &["rev-parse", STAGING]), filed);
+    // what was held is said on the lane's log, a wake, once for the two HEADs
+    let lines = logged(&root);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(
+        lines[0]
+            .1
+            .contains("a part of it not - file-staged: held back, not filed: ")
+            && !lines[0].2
+    );
     // a change staging truly lacks is still not filed, and is named (the tree handed out all the same, once one is free)
     assert_eq!(run(&words(&["release", "T00", "9001"]), &root, &e).code, 0);
     commit(&root, "scripts/tool.py", "tool = 2\n");

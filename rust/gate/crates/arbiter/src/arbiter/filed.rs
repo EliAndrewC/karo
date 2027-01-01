@@ -55,7 +55,20 @@ pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> (St
         .env_remove("FILES")
         .current_dir(tree)
         .output();
+    let sha = kept.as_deref().and_then(|k| k.rsplit('/').next());
+    let lacks = sha.map_or_else(Vec::new, |sha| clone_kept::lacks(tree, sha));
     let why = match ran {
+        // a filing that held the row's directory back ends well too
+        Ok(o) if o.status.success() && !lacks.is_empty() => {
+            let out = String::from_utf8_lossy(&o.stdout).into_owned();
+            let held = out.lines().find(|l| l.contains("held back"));
+            let why = held.unwrap_or("the filing ended well without it");
+            return refused(
+                false,
+                &format!("staging lacks {}: {why}", lacks.join(", ")),
+                tree,
+            );
+        }
         Ok(o) if o.status.success() => {
             let out = String::from_utf8_lossy(&o.stdout);
             let first = out.lines().next().unwrap_or_default();

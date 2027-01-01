@@ -207,7 +207,7 @@ fn a_task_filed_alone_past_another_commit_s_stop_is_filed() {
         stderr: b"STOPPED on another commit\n".to_vec(),
     };
     let at = Path::new("/none");
-    let said = super::answered(kept(), Ok(ran), true, ("T09", at, at));
+    let said = super::answered(kept(), Ok(ran), (true, &[]), ("T09", at, at));
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("filed alone"), "{}", said.stdout);
     assert!(said.stderr.contains("STOPPED on another commit"));
@@ -335,4 +335,36 @@ fn a_note_s_commit_names_the_task_it_went_into() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let subject = git(&dir, &["log", "-1", "--format=%s"]);
     assert!(subject.starts_with("a note in S7 filed from"), "{subject}");
+}
+
+// Catches F536.T08 (2026-12-31): the filing ended well with the feature's directory held back, and the task was said filed. The reply now
+// says that it is not, with the filing's reason; one that `staging` holds is filed.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
+#[test]
+fn a_task_that_staging_lacks_after_its_filing_is_said_not_filed_with_the_reason() {
+    let world = |tag: &str| {
+        let (dir, _, gate) = world(tag, 0);
+        git(&dir, &["update-ref", "refs/heads/staging", "HEAD"]);
+        let mut own = Wrote::default();
+        let rel = "specs/open/features/461-x/tasks/F461.T09.md";
+        own.moved
+            .push(change(&dir, rel, "---\nid: F461.T09\n---\n"));
+        (dir, own, gate)
+    };
+    for held in [
+        "file-staged: held back, not filed: specs/open/features/461-x (T07's section)",
+        "",
+    ] {
+        let (dir, wrote, gate) = world("at-once-held");
+        stand::script(&gate, &format!("#!/bin/sh\necho \"{held}\"\n"));
+        let said = super::filed(&dir, (kept(), wrote), true, &gate);
+        assert_eq!(said.code, 1, "{}", said.stdout);
+        let why = if held.is_empty() {
+            "the filing ended well without it"
+        } else {
+            held
+        };
+        let not = format!("task-add: T09 is committed but NOT filed onto staging, which lacks specs/open/features/461-x/tasks/F461.T09.md - {why}.");
+        assert!(said.stderr.contains(&not), "{}", said.stderr);
+    }
 }

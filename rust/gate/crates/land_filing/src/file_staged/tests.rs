@@ -15,6 +15,7 @@ use crate::held::repo;
 use karo_gate_land_base::testkit::TASKS;
 use karo_gate_task_base::testkit::quiet_census;
 
+mod old_copies;
 mod own_paths;
 pub(super) use own_paths::SPEC_MD;
 use own_paths::{the_draft_stands, with_a_foreign_draft, PLAN_MD};

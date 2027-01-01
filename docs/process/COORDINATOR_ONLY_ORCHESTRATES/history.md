@@ -134,3 +134,10 @@
 - **Rejected**: a wait for calls sent to the background on purpose: the session answers the GM beside them.
 - **Measurements**: `measurements/2026-12-31/s3405-moved-calls/results.md`.
 - **Reopens**: a message to the session that waited on the hook, or ends past 45 s that open more turns than the 15 in four days they do now.
+
+## `staging` is asked for what a command filed (2027-01-01, S3494, `task_filed_at_once`)
+
+- **Weighed**: a first attempt at this trouble: `make task-add` said F536.T08 filed on 2026-12-31 because the filing had ended well, its directory held back.
+- **Taken**: `clone_kept::lacks` asks `staging` for each file after the filing, for `make task-add`, a setting and a ruling alike.
+- **Rejected**: a filing that holds something back ending red: it is the normal end while a spec is written, and each of its callers would stop on it.
+- **Reopens**: a task said filed that `staging` lacks, or one said not filed that it has.

@@ -26,6 +26,10 @@
       "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held.rs",
+      "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/kept_ref.rs",
       "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
     },
@@ -43,11 +47,19 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
+      "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
       "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.own_commits_replayed"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
       "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.own_merge_taken"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs",
+      "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs",
@@ -64,6 +76,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/reclosed.rs",
       "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.end_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/reclosed.rs",
+      "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/replay.rs",
@@ -135,6 +151,7 @@
     "rust/gate/crates/land_carry/src/carry/taken/filed/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/gathered.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held.rs",
     "rust/gate/crates/land_filing/src/file_staged/kept_ref.rs",
     "rust/gate/crates/land_filing/src/file_staged/moving.rs",
     "rust/gate/crates/land_filing/src/file_staged/own_merge.rs",
@@ -145,6 +162,7 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/held_again.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/old_copies.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/own_merge.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/own_paths.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/own_tree.rs",
@@ -172,6 +190,10 @@
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
       "name": "S3323"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
+      "name": "S3494"
     },
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
@@ -244,6 +266,10 @@
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/ident.json",
       "name": "S3323"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/ident.json",
+      "name": "S3494"
     },
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
@@ -362,6 +388,30 @@
       "name": "477 T577"
     },
     {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/CLAUDE.md",
+      "name": "S3494"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh",
+      "name": "specs/task-map.tsv"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh",
+      "name": "S3494"
+    },
+    {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/looks.jsonl",
       "name": "specs/closed"
     },
@@ -420,6 +470,10 @@
       "rule": "FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/kept_ref.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
     },
@@ -429,11 +483,19 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.own_commits_replayed"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.own_merge_taken"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs",
@@ -450,6 +512,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/reclosed.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.end_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/reclosed.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/replay.rs",
@@ -510,6 +576,22 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/held_again.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/old_copies.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.end_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/old_copies.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/old_copies.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/old_copies.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/own_merge.rs",

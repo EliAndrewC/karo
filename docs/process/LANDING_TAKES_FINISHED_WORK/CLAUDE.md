@@ -22,7 +22,7 @@ A push lands only a feature's finished work, and a filing puts on `staging` only
   owing its FAITHFUL verdict (one filed on the GM's approval alone owes none before its first task,
   `SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt`), an Affects problem, a closing that still owes what `FEATURE_CLOSES_WITH_REPORT` asks, or, brought by the
   filing itself, a refusal of the plan gate, spec-lint, the research pointers or the conflict markers, or a GM question owed
-  escalation-check. It stays in the filing tree, with any reviewer note pointing into it: do the step its line names, and a later filing
+  escalation-check. A new task's file is filed all the same where it is refused nothing by itself. The rest stays in the filing tree, with any reviewer note pointing into it: do the step its line names, and a later filing
   takes it. A filing that would turn red a check of the whole tree (process idents, process coverage, GM attributions, money, the audit
   register) stops, `staging` unmoved. The same is asked of what a filing lays onto `develop`; what fails there waits
   (`FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break`). The audit register's check alone has an escape, `AUDIT_ENTRY_OK="<reason>"`,

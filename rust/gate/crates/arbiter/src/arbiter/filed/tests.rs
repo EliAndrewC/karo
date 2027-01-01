@@ -81,6 +81,18 @@ fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
     d.hold(tree)
 }
 
+// `staging` at a commit that holds `files`, as a filing of them leaves it; `d`, clean, left where it stood.
+fn on_staging(d: &Path, files: &[(&str, &str)]) {
+    let at = out(d, &["rev-parse", "HEAD"]);
+    for (rel, text) in files {
+        write(d, rel, text);
+    }
+    git(d, &["add", "-A"]);
+    git(d, &["commit", "-q", "-m", "filed"]);
+    git(d, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(d, &["checkout", "-q", "--detach", at.trim()]);
+}
+
 // A stand-in for the gate's launcher: it writes what it was asked and its `MSG` and `FILES` beside it, says `said` and exits `code`.
 fn gate(at: &Path, said: &str, code: i32) -> PathBuf {
     let script = at.join("gate.sh");
@@ -112,6 +124,7 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
         filed_by(&feature, &d, "ask:x", &gate(&scratch, "x", 0)),
         (String::new(), 0)
     );
+    on_staging(&d, &[(ROW, "{}\n{\"trigger\": \"ask:x\"}\n")]);
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     let (got, code) = filed_by(
         &feature,
@@ -167,6 +180,7 @@ fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
     write(&d, "docs/a.md", "a\n");
     git(&d, &["add", "-A"]);
     git(&d, &["commit", "-q", "-m", "notes"]);
+    on_staging(&d, &[(ROW, "{}\n{\"trigger\": \"ask:x\"}\n")]);
     write(
         &d,
         HEAD_MD,
@@ -187,6 +201,23 @@ fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
         out(&d, &["status", "--porcelain"]),
         format!("M  docs/a.md\n M {HEAD_MD}\n?? docs/process/reviewer-notes/\n")
     );
+}
+
+// A filing that ends well with the row's directory held back: the row is said not filed, with the filing's reason.
+#[test]
+fn a_ruling_s_row_held_back_is_said_not_filed() {
+    let d = world("held");
+    let feature = d.join("specs/open/features/491-x");
+    let held = "file-staged: held back, not filed: specs/open/features/491-x (its spec)";
+    for (on, said, why) in [
+        ("ask:x", held, held),
+        ("ask:y", "x", "ended well without it"),
+    ] {
+        write(&d, ROW, &format!("{{}}\n{{\"trigger\": \"{on}\"}}\n"));
+        let (got, code) = filed_by(&feature, &d, on, &gate(&d.join("../.."), said, 0));
+        let not = "NOT filed onto staging (staging lacks ";
+        assert!(code == 1 && got.contains(not) && got.contains(why), "{got}");
+    }
 }
 
 // A feature that stands in the new layout has its ruling's row found, committed and filed where it stands, its tree told from there.
@@ -268,6 +299,8 @@ fn a_ruling_in_a_task_s_file_is_filed_unless_the_file_is_being_edited() {
     write(&d, TASK, own);
     git(&d, &["add", "-A"]);
     git(&d, &["commit", "-q", "-m", "S5"]);
+    let subject = "{\"trigger\": \"red-gate@1\"}\n";
+    on_staging(&d, &[(TASK, &format!("{own}{ruled}")), (SUBJECT, subject)]);
     let gate = gate(&d.join("../.."), "file-staged: 1 commit(s) filed", 0);
     let committed = || out(&d, &["show", "--format=", "--name-only", "HEAD"]);
     write(&d, TASK, &format!("{own}{ruled}"));
@@ -277,7 +310,7 @@ fn a_ruling_in_a_task_s_file_is_filed_unless_the_file_is_being_edited() {
     write(&d, TASK, &format!("{own}\nHalf a plan.\n{ruled}"));
     let none = (String::new(), 0);
     assert_eq!(filed_by(&home, &d, "ask:S5", &gate), none);
-    write(&d, SUBJECT, "{\"trigger\": \"red-gate@1\"}\n");
+    write(&d, SUBJECT, subject);
     assert_eq!(filed_by(&home, &d, "red-gate@1", &gate).1, 0);
     assert_eq!(committed(), format!("{SUBJECT}\n"));
     assert_eq!(out(&d, &["status", "--porcelain"]), format!(" M {TASK}\n"));

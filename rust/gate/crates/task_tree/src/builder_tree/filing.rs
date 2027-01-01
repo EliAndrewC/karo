@@ -7,7 +7,8 @@
 // - One filing runs at a time, by its lock. A HEAD that moves meanwhile is filed at the next handout.
 // - It works in a scratch tree of its own (`land --file-beside`), never the builder's or the coordinator's.
 // - Nobody reads its output, so what the session must know goes on the lane's log, once for each HEAD ([`said`]): a filing that stopped or
-//   ran past its limit (`Env::limit`) wakes the session; a HEAD left alone for a commit that is the session's to file does not.
+//   ran past its limit (`Env::limit`) wakes the session, and so does one that held a directory back, once for each reason, however the HEAD
+//   moves while it stands; a HEAD left alone for a commit that is the session's to file does not.
 
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -95,6 +96,18 @@ fn filed(p: &Pool, env: &Env) -> Reply {
         let why = format!("builder-tree: the clone's HEAD could not be filed onto staging (exit {code}): {out}{err}file it: make file-staged in {}\n", p.clone.display());
         said(&p.common, env, &head, &why, false);
         return reply(String::new(), why, 1);
+    }
+    // the words of `file_staged`'s held line, which nobody would read here
+    if let Some(held) = out.lines().find(|l| l.contains(": held back, ")) {
+        let why =
+            format!("builder-tree: the clone's HEAD filed onto staging, a part of it not - {held}");
+        said(
+            &p.common,
+            env,
+            &karo_base::sha256::hex(held.as_bytes()),
+            &why,
+            false,
+        );
     }
     let own = if carried > 0 {
         format!("{carried} commit(s) of the clone's own filed onto staging with its HEAD (spec and coordinator files only, 468 T10): ")

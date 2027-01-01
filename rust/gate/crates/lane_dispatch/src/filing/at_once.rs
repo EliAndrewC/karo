@@ -6,7 +6,8 @@
 // text by [`super::own::commit`], so another writer's uncommitted edit of the same file stays in the tree. It
 // then files that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed). The task's file holds
 // its plan stub, so both reach `staging` before any builder is briefed on the task. Where the commit cannot be made, or the filing onto
-// `staging` is refused, the reply names the command that does it.
+// `staging` is refused, the reply names the command that does it. And `staging` is asked for what was written once the filing has ended: one
+// that holds the feature's directory back ends well with the task left out, and the reply then says that it is not filed, and why.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -99,17 +100,21 @@ pub(super) fn onto_staging(
         .env_remove("FILES")
         .current_dir(root);
     let ran = karo_gate_core::spawn::output(&mut land);
+    let sha = kept.as_deref().and_then(|k| k.rsplit('/').next());
+    let lacks = sha.map_or_else(Vec::new, |sha| clone_kept::lacks(root, sha));
     // a filing that stopped on another commit of the tree files this one alone, and drops its ref
     let alone = kept.is_some_and(|k| !clone_kept::stands(root, &k));
-    answered(said, ran, alone, (what, root, gate))
+    answered(said, ran, (alone, &lacks), (what, root, gate))
 }
 
 // The reply `said` with what the filing `ran` came to for `what`: filed where it succeeded, or `alone` where it stopped on the
-// tree's other work and filed `what`'s own commit by itself; else the command that files it.
+// tree's other work and filed `what`'s own commit by itself; not filed, with the filing's own words, where `staging` still `lacks` a file
+// of it; else the command that files it.
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once
 fn answered(
     mut said: Reply,
     ran: std::io::Result<std::process::Output>,
-    alone: bool,
+    (alone, lacks): (bool, &[String]),
     (what, root, gate): (&str, &Path, &Path),
 ) -> Reply {
     match ran {
@@ -117,6 +122,13 @@ fn answered(
             said.stdout.push_str(&String::from_utf8_lossy(&o.stdout));
             // what stopped, or is still kept
             said.stderr.push_str(&String::from_utf8_lossy(&o.stderr));
+            if !lacks.is_empty() {
+                let out = String::from_utf8_lossy(&o.stdout).into_owned();
+                let held = out.lines().find(|l| l.contains("held back"));
+                let why = held.unwrap_or("the filing ended well without it");
+                let _ = writeln!(said.stderr, "{what} is committed but NOT filed onto staging, which lacks {} - {why}. Its text is kept in {}; once what holds it is done, file it there: make file-staged COMMITTED=1", lacks.join(", "), root.display());
+                said.code = 1;
+            }
         }
         ran => {
             let out = ran.map_or_else(

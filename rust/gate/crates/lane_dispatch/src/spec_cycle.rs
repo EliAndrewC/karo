@@ -460,7 +460,15 @@ pub fn run(hands: &dyn Hands, ask: &Ask, tree: &str, dir: &str) -> (String, bool
     let ended = c.rounds().and_then(|()| c.plan_reviewed());
     let ledger = c.ledger();
     let filed = ended.and_then(|plan| match hands.make(&["file-staged", "COMMITTED=1"]) {
-        (0, _) => Ok(plan),
+        // a filing that holds the feature's directory back ends well too, its commits not on staging
+        // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once
+        (0, said) => match said
+            .lines()
+            .find(|l| l.contains("held back, not filed") && l.contains(dir))
+        {
+            Some(held) => Err(format!("NOT filed: {}, after FAITHFUL", clause(held))),
+            None => Ok(plan),
+        },
         (_, said) => Err(format!("file-staged: {}, after FAITHFUL", clause(&said))),
     });
     let (feature, n, sha, later) = (&ask.feature, c.round, &c.commit, c.later());

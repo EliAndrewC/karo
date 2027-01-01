@@ -76,6 +76,64 @@ pub fn let_go(tree: &Path, sha: &str) {
     drop_ref(tree, PREFIX, sha);
 }
 
+// The plan and the list of a feature, whose text a filing may roll over into another file: asked for by name alone.
+const ROLLED: [&str; 2] = ["plan.md", "tasks.md"];
+
+// The files of the commit `sha` of `tree` that `staging` lacks: no file there, nor one of that name in another folder of `specs/`, where the
+// filing may have put a finished task's; or, under `specs/`, one without a line that the commit put in. Asked of a tool's commit after its
+// filing, since a filing that holds a directory back ends well with the commit left out (F536.T08, 2026-12-31). None for a commit git
+// cannot read, and where the repository has no `staging`.
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once
+#[must_use]
+pub fn lacks(tree: &Path, sha: &str) -> Vec<String> {
+    let staging = karo_project::text("refs/heads/{branches.staging}");
+    if full(tree, staging).is_none() {
+        return Vec::new();
+    }
+    let list = |args: &[&str]| -> Vec<String> {
+        let out = git(tree, args).unwrap_or_default();
+        out.lines().map(str::to_owned).collect()
+    };
+    let text = |rev: &str, path: &str| git(tree, &["show", &format!("{rev}:{path}")]);
+    let mut out = list(&[
+        "diff",
+        "--no-renames",
+        "--diff-filter=AM",
+        "--name-only",
+        &format!("{sha}^"),
+        sha,
+    ]);
+    out.retain(|path| {
+        let name = path.rsplit('/').next().unwrap_or_default();
+        let there = text(staging, path).or_else(|| {
+            let all = list(&[
+                "ls-tree",
+                "-r",
+                "--name-only",
+                "--full-tree",
+                staging,
+                "--",
+                "specs",
+            ]);
+            let at = all.iter().find(|p| p.rsplit('/').next() == Some(name));
+            at.filter(|_| !ROLLED.contains(&name))
+                .and_then(|p| text(staging, p))
+        });
+        let Some(there) = there else {
+            return true;
+        };
+        if !path.starts_with("specs/") || ROLLED.contains(&name) {
+            return false;
+        }
+        let was = text(&format!("{sha}^"), path).unwrap_or_default();
+        let (was, there): (Vec<&str>, Vec<&str>) = (was.lines().collect(), there.lines().collect());
+        let mine = text(sha, path).unwrap_or_default();
+        let missing = |l: &str| !l.trim().is_empty() && !was.contains(&l) && !there.contains(&l);
+        mine.lines().any(missing)
+    });
+    out
+}
+
 // The commit `sha` kept under `prefix` no longer.
 pub fn drop_ref(tree: &Path, prefix: &str, sha: &str) {
     let _ = git(tree, &["update-ref", "-d", &format!("{prefix}{sha}")]);

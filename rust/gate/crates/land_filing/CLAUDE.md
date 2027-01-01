@@ -22,10 +22,10 @@ In `src/file_staged/`:
 - What is held back while the rest goes: `held.rs`, `held/closing.rs`; `kept_ref.rs` keeps the session's place beside it.
 - A fix made by hand, stopped until its answers are kept: `hand_answers.rs`.
 - What a tool committed that no filing has taken yet, filed alone: `kept_commits.rs`.
-- A closed standalone task's open file put back by a merge, taken out: `reclosed.rs`.
+- The open file of a closed or moved task put back by a merge, taken out: `reclosed.rs`.
 - Long files cut into parts: `rolled.rs` before the filing, `settled.rs` (plan.md, tasks.md, the archive and
   the review ledger) after its merge.
-- How it reaches the tip: `moving.rs` moves the clone to the filed commit; `replay.rs`; `own_merge.rs` where that stops and the tree merged `staging` in itself; `carried.rs` for the session's uncommitted edits.
+- How it reaches the tip: `moving.rs` moves the clone to the filed commit; `replay.rs`; `own_merge.rs` where that stops and the tree merged `staging` in itself, or `staging`'s side answers the stop; `carried.rs` for the session's uncommitted edits.
 - What a stopped filing says: `stopped.rs`, `archive_stop.rs`.
 
 In `src/fast_track/`:

@@ -302,6 +302,24 @@ fn a_changed_plan_block_is_judged_before_the_cycle_files() {
     );
 }
 
+// Catches a cycle said filed whose filing ended well with its feature's directory held back; another directory's hold is none of its own.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
+#[test]
+fn a_cycle_whose_directory_the_filing_held_back_is_said_not_filed() {
+    let of = |said: &'static str| {
+        let s = Script::of(&[D1, "COMMIT: ccccccc3 recorded"], &["FAITHFUL"]);
+        s.makes.lock().unwrap().push(("file-staged", 0, said));
+        cycle(&s, &asked())
+    };
+    let own = format!("file-staged: 1 commit(s) filed\nfile-staged: held back, not filed: {DIR} (the Affects check)\n");
+    let (line, done) = of(own.leak());
+    let held_2 = !done && line.contains("NOT filed: file-staged: held back, not filed: ");
+    assert!(held_2, "{line}");
+    let (line, done) =
+        of("file-staged: held back, not filed: specs/open/features/901-y (its spec)\n");
+    assert!(done && line.contains(", filed; "), "{line}");
+}
+
 // A plan the lint refuses goes back to the drafter whole, once, and the mended blocks are reviewed with the item it had left open. Would
 // catch a finished cycle stopped by an unlabeled figure, and one that sends a refusal back for ever.
 // Asserts SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside.

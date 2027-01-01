@@ -3,6 +3,7 @@
   "summary": "A filing lays its tree's own commits on `staging`'s tip one by one, and merges only a tree that merged `staging` itself",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3494", "rule": "moved_by_one_checkout", "past_cases": "caught 3 of 5, stopped 0 of 78", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh ARGS={start}", "figure": "filings stopped on a replay: ([0-9.]+)", "above": 1, "before": 4, "ongoing": true, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh ARGS={start}", "figure": "ended tasks standing open on staging: ([0-9.]+)", "above": 0, "ongoing": true, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh ARGS={start}", "figure": "held filings that left the tree on staging: ([0-9.]+)", "below": 1, "clock": false}}},
     {
       "kind": "event",
       "case": "a filing's merge on staging whose two parents have more than one merge base, or a task line that a filing laid twice"
@@ -16,7 +17,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs takes the tree's own merge where the replay stops"
+      "what": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs takes the tree's own merge where the replay stops, or staging's side where it is the whole answer"
     },
     {
       "kind": "tool",

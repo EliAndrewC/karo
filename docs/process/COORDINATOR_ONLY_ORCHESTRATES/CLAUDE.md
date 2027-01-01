@@ -36,7 +36,8 @@ alone:
   any filing in the coordinator's tree or a paperwork dispatch's, whoever runs it; a builder's tree is refused, sent to
   `make builder-done`;
 - `task_filed_at_once`: `make task-add` in either of those trees files the task's one file, which holds
-  its plan stub, alone onto `staging` in the same run.
+  its plan stub, alone onto `staging` in the same run. It, `make arbiter-ruled` and a setting's command then ask `staging` for what they wrote, and say
+  that it is not filed, and why, where it is not there.
 
 **Its turn kept free** by `rust/guard/session/src/guards/foreground_hooks.rs`, which refuses nothing:
 
