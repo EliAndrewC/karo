@@ -96,7 +96,6 @@ What happened, in order:
   - 27s: first version of the change
   - 1m: compiling and running 12 tests
     - 30s: compiling
-    - 7s: starting or stopping the shared compile cache
     - 5s: waiting for a turn to compile
 - **23s, 1 turn, 1 compile: compiling the code (it found faults)**
   - 10s: compiling
@@ -112,7 +111,7 @@ What could have gone together:
 - turns that could have been one command with the turn before: 2 of 7
   - reading `other.md`
   - running tests
-- small steps inside a command that could have run beside others: 2 of 11
+- small steps inside a command that could have run beside others: 2 of 10
   - 1s: formatting
   - 2s: looking for Rust files that nothing uses
 - what each of the others had to wait for is on the page
@@ -129,7 +128,7 @@ No transcript of its builder is found, so its steps cannot be told.
 
 What stood out: the longest step told is 1m of F494.T1: compiling and running 12 tests.
 
-Time that no step logged, known only by what came before and after it: 8.0% of these tasks' time, 12.0 s, of which 1.0 s is unaccounted for.
+Time that no step logged, known only by what came before and after it: 12.7% of these tasks' time, 19.0 s, of which 6.0 s is unaccounted for.
 
 For a model, never the page: make ttt TEXT=ttt.2026-12-18T140000Z-to-2026-12-19T140000Z
 

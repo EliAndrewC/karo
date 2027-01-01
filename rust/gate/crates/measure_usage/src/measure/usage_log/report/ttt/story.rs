@@ -442,12 +442,17 @@ fn beside(a: &Step, b: &Step) -> bool {
     two && overlap(a, b.span) >= least && !part_of(a, b) && !part_of(b, a)
 }
 
-// The step that a moment is booked to of those `on`: a wait for a slot, for nothing is done in it, else the shortest.
+// The shared cache's span over a build.
+const ENVELOPE: &str = "shared-build";
+
+// The step that a moment is booked to of those `on`: a wait for a slot, for nothing is done in it, else the shortest. The shared cache's
+// span over a build ([`ENVELOPE`]) is none: it stands from its server's start to its stop around every step of the run, so a second it
+// alone covers is a gap, told as other gaps are. Starting and stopping the server take under two seconds of it (S3502).
 fn innermost<'a>(on: &[&'a Step]) -> Option<&'a Step> {
     let waits = on.iter().find(|s| s.step == "slot-wait");
-    // the cache's span stands around a compile, and is told where nothing else is
+    // a cache's other step stands around a compile, and is told where nothing else is
     let least = || {
-        on.iter().min_by(|a, b| {
+        on.iter().filter(|s| s.step != ENVELOPE).min_by(|a, b| {
             (a.is_cache(), a.secs())
                 .partial_cmp(&(b.is_cache(), b.secs()))
                 .unwrap_or(Ordering::Equal)

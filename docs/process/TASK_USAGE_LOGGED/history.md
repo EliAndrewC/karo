@@ -1,3 +1,11 @@
+## The shared cache's span over a build is no step of the page (2027-01-01, standalone S3502, `ttt_told_one_way`)
+
+- **Weighed**: a further attempt after S3355, not enough because the span was still told wherever no other step stood. **The cause**: `ttt/story.rs` named
+  every such second "starting or stopping the shared compile cache", while `cache-stop` takes 0.16 s at the median (event log, 2026-12-31T22Z to 05:42Z).
+- **Taken**: no moment is booked to `shared-build`; what it alone covered is a gap, told as other gaps are.
+- **Rejected**: renaming the row: the span holds no one thing that a name could say.
+- **Reopens**: gaps between a build's steps that the page cannot account for, over what it told before.
+
 ## The page's every word, its order and its look stand in files, changed with no build (2026-12-31, S3355, `ttt_line_clear_alone`)
 
 - **Weighed**: a further attempt after S3121, S3222 and S3230, not enough because left by plan (a step of a job cut into steps): each line that was not clear was a

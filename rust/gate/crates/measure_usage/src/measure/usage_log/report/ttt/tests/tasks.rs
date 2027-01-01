@@ -4,6 +4,7 @@ use super::*;
 
 // Catches a second told twice or lost, a row called other, a compile taken for reading, a crate fetched told as compiled, a gap with no place,
 // a step of another run added to the one it ran beside, and a turn or a step that could go with others not told.
+// Would catch too a second that the cache's span over the build alone covers told as the cache's start or stop (S3502).
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
 fn a_task_is_told_from_start_to_end_with_every_second_in_its_place() {
@@ -45,11 +46,12 @@ What happened, in order:
       * 1 min 0 s: the builder's own steps, one after another, at the same time as what stands below them:
         * 30.0 s: compiling
         * 8.0 s: running the tests
-        * 7.0 s: starting or stopping the shared compile cache
+        * 5.0 s: unaccounted for
         * 5.0 s: waiting for a turn to compile (only so many compiles run at once)
         * 3.0 s: saving this command's result, to reuse if it is run again on unchanged code
         * 2.0 s: saving the edits and starting the `make` command
         * 2.0 s: starting the `make` command
+        * 2.0 s: starting the tests
         * 2.0 s: the command's output going back to the model
         * 1.0 s: checking for a saved result of this same command on unchanged code
       * 2.0 s: formatting
@@ -107,7 +109,7 @@ Steps inside one command that ran one at a time, and could have run at the same 
     assert!(!told.contains("other categor") && !told.contains(": other"));
     // of 150 s, 6 in the first check and 6 in the second
     assert!(got.ends_with(
-        "\nTime that no step logged, known only by what came before and after it: 8.0% of these tasks' time, 12.0 s, of which 1.0 s is unaccounted for.\n"
+        "\nTime that no step logged, known only by what came before and after it: 12.7% of these tasks' time, 19.0 s, of which 6.0 s is unaccounted for.\n"
     ));
 }
 
