@@ -608,7 +608,7 @@ fn a_red_gate_ruling_owes_one_section_for_the_batch() {
 // Asserts TASK_APPROACH_ANSWERED.one_section_a_gate.
 #[test]
 fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
-    let (root, dir) = feature();
+    let (root, _dir) = feature();
     let landing = root.join("specs/open/features/461-x");
     std::fs::create_dir_all(&landing).unwrap();
     task_files(

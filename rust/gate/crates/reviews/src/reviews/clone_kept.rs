@@ -35,6 +35,10 @@ fn full(tree: &Path, rev: &str) -> Option<String> {
 
 // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept
 // The commit `rev` of `tree` kept: its ref, or none where the repository has no `staging` to file it onto or git could not write it.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a caller that only keeps the commit has no use for its ref"
+)]
 pub fn keep(tree: &Path, rev: &str) -> Option<String> {
     full(tree, karo_project::text("refs/heads/{branches.staging}"))?;
     let sha = full(tree, rev)?;

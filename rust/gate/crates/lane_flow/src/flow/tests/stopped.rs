@@ -47,6 +47,17 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
         || karo_gate_task_brief::builder_queue::run("builder-next", &args, &w.root, 3).stdout;
     let first = format!("builder-next: FIRST, ahead of any new pick - 900 T01 holds {name} with no builder in it (its builder ended 2026-12-22T03:18:00Z): brief it again there (resume 1 of 2)\n  make builder-brief T=T01 F=900 KIND=fix\n");
     assert!(next().starts_with(&first), "{}", next());
+    the_sweep_briefs_it_again(&w, since, now, by, &next);
+}
+
+// The sweep of the world `w`, whose stopped task `next` names: held back while a session or a pause holds, then briefed again once.
+fn the_sweep_briefs_it_again(
+    w: &World,
+    since: &str,
+    now: &str,
+    by: By<'_>,
+    next: &dyn Fn() -> String,
+) {
     // the runner's sweep: its brief again, its builder started in the tree it holds, the hold's one brief before counted
     let (shell, claude) = (w.root.join("shell"), w.root.join("claude"));
     let tree = w.tree.display();
@@ -89,6 +100,16 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     karo_lane::pool_hold::pause(&w.common, "the GM's pause", now).unwrap();
     assert!(sent().is_empty());
     assert!(!next().contains("FIRST"));
+    the_soft_cap_holds_it_until_started(w, now, &sent, &end);
+}
+
+// Under the weekly soft cap's pause `sent` briefs nothing until the task is started by name, and once `end` stands, the next.
+fn the_soft_cap_holds_it_until_started(
+    w: &World,
+    now: &str,
+    sent: &dyn Fn() -> Vec<serde_json::Value>,
+    end: &std::path::Path,
+) {
     // the weekly soft cap's pause holds it too, until the GM starts it under the pause, the lane's hold standing or not (S3075)
     let soft = karo_lane::pool_hold::Pause {
         start: vec!["900 T02".to_owned()],
@@ -116,7 +137,7 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     // at work: not briefed twice, and its place not free
     assert!(sent().is_empty());
     // ended, its end not read yet: still not briefed twice, its place the next listed task's
-    std::fs::write(&end, "").unwrap();
+    std::fs::write(end, "").unwrap();
     let gone = || {
         (0..30_000).any(|_| {
             std::thread::sleep(std::time::Duration::from_millis(20));

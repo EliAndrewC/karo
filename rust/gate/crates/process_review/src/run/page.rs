@@ -142,7 +142,10 @@ pub fn untold(of: &[Value]) -> Vec<String> {
     untold.map(|(id, _)| id.clone()).collect()
 }
 
-#[allow(clippy::cast_precision_loss)]
+#[allow(
+    clippy::cast_precision_loss,
+    reason = "the count is far under 2^52, shown rounded"
+)]
 fn points(set: &Settings, n: u64) -> f64 {
     n as f64 / set.number("tokens-a-point").max(1.0)
 }
@@ -171,6 +174,25 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
     for s in words(&first["skipped"]) {
         let _ = writeln!(out, "- skipped: {s}");
     }
+    reports_told(first, &mut out);
+    figures_read_again(set, first, &mut out);
+    answered(of, &mut out);
+    if of.last().unwrap_or(first)["closed"] == true {
+        closed(set, of, of.last().unwrap_or(first), &mut out);
+    }
+    let used = tokens(of);
+    let _ = write!(
+        out,
+        "\nIts agents used {used} tokens of {}, {:.2} points of the week; its reports took {} s.\n",
+        set.number("tokens"),
+        points(set, used),
+        first["seconds"]
+    );
+    out
+}
+
+// Each report of the run, its flags and what it lacks.
+fn reports_told(first: &Value, out: &mut String) {
     for r in list(&first["reports"]) {
         let name = r["name"].as_str().unwrap_or_default();
         let _ = write!(
@@ -183,17 +205,21 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
         }
         let flags = list(&first["items"]).filter(|i| i["report"] == name && i["line"] != true);
         for i in flags.filter(|i| i["id"].is_string()) {
-            out += &numbered(i);
+            *out += &numbered(i);
         }
-        out += &small(first, r);
+        *out += &small(first, r);
         let own = list(&first["items"]).filter(|i| i["report"] == name && i["line"] == true);
         let own = own.count();
         if own > 0 {
             let _ = writeln!(out, "Its {own} numbered lines stand in its text.");
         }
     }
+}
+
+// The tasks filed before, each figure read again.
+fn figures_read_again(set: &Settings, first: &Value, out: &mut String) {
     if list(&first["landed"]).next().is_some() {
-        out += "\n## Tasks filed before, their figures read again\n\n";
+        *out += "\n## Tasks filed before, their figures read again\n\n";
     }
     for l in list(&first["landed"]) {
         let (helped, cost) = (
@@ -216,8 +242,12 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
         };
         let _ = writeln!(out, "- {} for `{}`: {} s before, {} s now, {} s from day to day, promised {}; {cost:.2} points of the week; {said}", l["task"].as_str().unwrap_or_default(), l["step"].as_str().unwrap_or_default(), l["before"], l["after"], l["varies"], l["should"].as_str().unwrap_or("nothing"));
     }
+}
+
+// What was answered at each later row of the run `of`.
+fn answered(of: &[Value], out: &mut String) {
     if of.len() > 1 {
-        out += "\n## What was answered\n\n";
+        *out += "\n## What was answered\n\n";
     }
     for row in &of[1..] {
         for (id, said) in row["answers"].as_object().into_iter().flatten() {
@@ -248,46 +278,38 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
             let _ = writeln!(out, "- {why}");
         }
     }
-    let last = of.last().unwrap_or(first);
-    if last["closed"] == true {
-        let silent = unanswered(of);
-        if !silent.is_empty() {
-            let _ = writeln!(out, "- not answered: {}", silent.join(", "));
+}
+
+// What a closed run `of` says of what was not answered or told, and of what it filed, `last` its last row.
+fn closed(set: &Settings, of: &[Value], last: &Value, out: &mut String) {
+    let silent = unanswered(of);
+    if !silent.is_empty() {
+        let _ = writeln!(out, "- not answered: {}", silent.join(", "));
+    }
+    let unasked = unasked(of).len();
+    if unasked > 0 {
+        let _ = writeln!(out, "- called wrong and not asked about: {unasked}, since the reader of causes takes {} at most, those that lose most", set.number("findings"));
+    }
+    let untold = untold(of);
+    if !untold.is_empty() {
+        let _ = writeln!(
+            out,
+            "- not told by its report, so not passed: {}",
+            untold.join(", ")
+        );
+    }
+    for (title, field) in [
+        ("Filed", "filed"),
+        ("Told to the GM, whose file it is", "told"),
+        ("Left for the next run", "left"),
+    ] {
+        if list(&last[field]).next().is_some() {
+            let why = last["why_left"].as_str().filter(|_| field == "left");
+            let why = why.map_or_else(String::new, |w| format!("{w}\n\n"));
+            let _ = write!(out, "\n## {title}\n\n{why}");
         }
-        let unasked = unasked(of).len();
-        if unasked > 0 {
-            let _ = writeln!(out, "- called wrong and not asked about: {unasked}, since the reader of causes takes {} at most, those that lose most", set.number("findings"));
-        }
-        let untold = untold(of);
-        if !untold.is_empty() {
-            let _ = writeln!(
-                out,
-                "- not told by its report, so not passed: {}",
-                untold.join(", ")
-            );
-        }
-        for (title, field) in [
-            ("Filed", "filed"),
-            ("Told to the GM, whose file it is", "told"),
-            ("Left for the next run", "left"),
-        ] {
-            if list(&last[field]).next().is_some() {
-                let why = last["why_left"].as_str().filter(|_| field == "left");
-                let why = why.map_or_else(String::new, |w| format!("{w}\n\n"));
-                let _ = write!(out, "\n## {title}\n\n{why}");
-            }
-            for t in list(&last[field]) {
-                out += &task(t);
-            }
+        for t in list(&last[field]) {
+            *out += &task(t);
         }
     }
-    let used = tokens(of);
-    let _ = write!(
-        out,
-        "\nIts agents used {used} tokens of {}, {:.2} points of the week; its reports took {} s.\n",
-        set.number("tokens"),
-        points(set, used),
-        first["seconds"]
-    );
-    out
 }

@@ -13,6 +13,7 @@ pub type Index = Map<String, Value>;
 pub type Store = Map<String, Value>;
 
 // Does a JSON value hold anything: not null, false, zero or empty?
+#[must_use]
 pub fn truthy(v: Option<&Value>) -> bool {
     match v {
         None | Some(Value::Null) => false,
@@ -71,6 +72,7 @@ pub fn append(path: &Path, line: &str) -> Result<(), Fail> {
 }
 
 // The index's text: JSON, its keys sorted and characters outside ASCII kept as themselves.
+#[must_use]
 pub fn index_text(rows: &Index) -> String {
     dumps(&sorted(&Value::Object(rows.clone())), Some(1), false) + "\n"
 }
@@ -82,6 +84,7 @@ pub fn save_index(path: &Path, rows: &Index) -> Result<(), Fail> {
 
 // The snapshots' text: JSON, as [`index_text`] gives the index. A curly quotation mark is kept as itself so that the house-style check sees the
 // words inside it as a quotation; escaped as `\u201c`, it would leave a quoted British spelling looking like ours.
+#[must_use]
 pub fn store_text(store: &Store) -> String {
     dumps(&sorted(&Value::Object(store.clone())), Some(0), false) + "\n"
 }

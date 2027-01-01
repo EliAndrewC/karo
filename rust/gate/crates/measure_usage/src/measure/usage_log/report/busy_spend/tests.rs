@@ -10,7 +10,11 @@ use super::*;
 
 const HOUR_S: u64 = 3600;
 // As many lines as [`A_TASK`].
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a small value that is not negative"
+)]
 const LINES: usize = A_TASK as usize;
 
 // The line of the hour that began `ago` hours before NOW, its builders' tokens `millions`.

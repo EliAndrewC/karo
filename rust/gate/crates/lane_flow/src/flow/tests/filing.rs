@@ -95,12 +95,6 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
 fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     let w = World::new("flow-filing-refs");
     let c = &w.coordinator;
-    let by = karo_lane::tiers::By {
-        why: "the flow test starts trees at develop",
-        who: "t",
-        utc: "2026-12-18T00:00:00Z",
-    };
-    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     put(c, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     // its why.md names the task's file, which moves its `names`
     let words = format!("{SPEC}/tasks/F900.T09.md");
@@ -135,12 +129,6 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
 fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     let w = World::new("flow-filing-record");
     let c = &w.coordinator;
-    let by = karo_lane::tiers::By {
-        why: "the flow test starts trees at develop",
-        who: "t",
-        utc: "2026-12-18T00:00:00Z",
-    };
-    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     karo_gate_core::ci::fixtures::tasks(c, SPEC, &["T09 a close-out"]);
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "T09 open"]);
@@ -177,12 +165,6 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
 fn a_withdrawal_s_tick_filed_by_the_next_filing_reaches_develop_with_its_stub_s_removal() {
     let w = World::new("flow-filing-withdrawn");
     let c = &w.coordinator;
-    let by = karo_lane::tiers::By {
-        why: "the flow test starts trees at develop",
-        who: "t",
-        utc: "2026-12-18T00:00:00Z",
-    };
-    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     let plan_md = format!("{SPEC}/plan.md");
     let plan = std::fs::read_to_string(c.join(&plan_md)).unwrap();
     // a tooling task's stub, its own four questions (S1103), with the Speed-up list that PERF=1 writes after it (S1528)
@@ -307,12 +289,6 @@ const LIBS: &[(&str, &str)] = &[
 fn a_merge_under_staging_of_a_keyed_file_compiles_nothing() {
     let w = World::new("flow-filing-merge");
     let c = &w.coordinator;
-    let by = karo_lane::tiers::By {
-        why: "the flow test starts trees at develop",
-        who: "t",
-        utc: "2026-12-19T00:00:00Z",
-    };
-    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     let out = w.root.with_file_name("tools");
     let at = |name: &str| out.join(name).to_string_lossy().into_owned();
     std::fs::create_dir_all(out.join("started")).unwrap();

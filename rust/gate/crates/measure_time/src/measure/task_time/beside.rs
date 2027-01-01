@@ -387,6 +387,7 @@ pub fn own_cats(l: &Ledger, pick: Pick) -> Vec<(String, Cell)> {
 }
 
 // The same of the stretches in which the builders were stopped.
+#[must_use]
 pub fn stopped_cats(l: &Ledger, pick: Pick) -> Vec<(String, Cell)> {
     cats_of(&l.stopped, pick)
 }

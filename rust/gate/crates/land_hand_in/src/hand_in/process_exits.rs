@@ -31,6 +31,7 @@ fn of_tasks(asked: &Asked) -> Vec<String> {
 }
 
 // [`refusals`] of a merge whose other parent is `tip`, where one is named.
+#[must_use]
 pub fn merged(asked: &Asked, tip: Option<&str>) -> Vec<String> {
     if asked.tasks.is_empty() {
         return Vec::new();

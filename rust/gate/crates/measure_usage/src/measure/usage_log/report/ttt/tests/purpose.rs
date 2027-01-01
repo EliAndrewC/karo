@@ -2,6 +2,9 @@
 
 use super::*;
 
+// The purpose told of a command that gives none.
+const UNSAID: &str = "running a program, what for is not said";
+
 // Catches a command taken for another's work: a target named in a text it hands over, a check taken for a read.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
@@ -216,7 +219,6 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
         of("Timing the old tool.", "I'm lost in it", "x"),
         "timing the old tool"
     );
-    let unsaid = "running a program, what for is not said";
     for (said, want) in [
         (
             "It is faster. I\u{2019}m profiling again to see what remains.",
@@ -224,28 +226,34 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
         ),
         (
             "I'll split each pattern at its `*` once, when read.",
-            unsaid,
+            UNSAID,
         ),
         ("Now I'll time the old one, then more", "timing the old one"),
         ("Next I will read the log; see", "reading the log"),
         // THE FAULT OF 2026-12-30 (S3083): this sentence named a wait of 229 s
-        ("Restoring them comes first", unsaid),
+        ("Restoring them comes first", UNSAID),
         (
             "I will now set out every last one of the many old figures there are here",
-            unsaid,
+            UNSAID,
         ),
         // none a reader could follow alone, or that names no work
-        ("I'm fixing both and rerunning", unsaid),
-        ("Calling the logger on that copy", unsaid),
+        ("I'm fixing both and rerunning", UNSAID),
+        ("Calling the logger on that copy", UNSAID),
         (
             "Nothing is red. Done. I'm waiting for a build. 7 of 9 ran",
-            unsaid,
+            UNSAID,
         ),
     ] {
         assert_eq!(of("", said, "x"), want, "{said}");
     }
+    the_command_says_its_purpose(&of);
+}
+
+// What each command's own words give as its purpose, asked through `of`.
+// ONE STEP: one table of commands and the purpose each is read as, asked in one loop
+fn the_command_says_its_purpose(of: &dyn Fn(&str, &str, &str) -> String) {
     for (command, want) in [
-        ("# old and new sides, on this tree\n./x", unsaid),
+        ("# old and new sides, on this tree\n./x", UNSAID),
         (
             "# S1: timing the two sides. More\n./x",
             "timing the two sides",
@@ -312,7 +320,7 @@ fn a_command_s_purpose_is_read_from_the_nearest_words() {
             "comparing the old version's output with the new one's",
         ),
         ("find . -name x", "searching the files"),
-        ("((n+1))", unsaid),
+        ("((n+1))", UNSAID),
     ] {
         assert_eq!(of("", "", command), want, "{command}");
     }

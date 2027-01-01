@@ -37,7 +37,6 @@ fn pass(fx: &Fx, t: &[&str]) -> Vec<String> {
 fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let fx = fx("hand-in-left");
-    let d = fx.root.join("specs/open/features/449-x");
     karo_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/449-x", &["T3 three"]);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "T3 ticked"]);

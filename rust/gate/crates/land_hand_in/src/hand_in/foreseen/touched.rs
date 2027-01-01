@@ -109,6 +109,10 @@ impl Held {
 }
 
 // The file at `at` as it stands, a link's own; none where it is gone.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the index keeps the low 32 bits of each"
+)]
 fn stamp(at: &Path) -> Option<Stamp> {
     let m = at.symlink_metadata().ok()?;
     Some(Stamp {

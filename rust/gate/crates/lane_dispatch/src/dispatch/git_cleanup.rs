@@ -31,6 +31,10 @@ pub fn due(now: i64, last: Option<i64>) -> bool {
 }
 
 // A runner's look: whether a cleanup was started. None is in a test harness, which is no runner.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "the runner's sweep asks only that the look be taken"
+)]
 pub fn sweep(common: &Path) -> bool {
     crate::gate::exe().is_some() && look(common, seconds(std::time::SystemTime::now()))
 }

@@ -48,6 +48,7 @@ fn git_ok(root: &Path, args: &[&str]) {
 }
 
 // A linked worktree of `root` at its HEAD, `<root>/linked`, as a builder's pool tree is one of the clone.
+#[must_use]
 pub fn linked(root: &Path) -> PathBuf {
     let wt = root.join("linked");
     git_ok(root, &["worktree", "add", "-q", "--detach", "linked"]);
@@ -196,6 +197,7 @@ pub fn bare(name: &str) -> karo_os::tempdir::Held<PathBuf> {
 
 // A linked worktree of `root` by its files alone, `<root>/linked`: its `.git` file names its git directory, whose `commondir` names the
 // clone's, as `git worktree add` writes both.
+#[must_use]
 pub fn linked_files(root: &Path) -> PathBuf {
     linked_at(root, &root.join("linked"));
     root.join("linked")

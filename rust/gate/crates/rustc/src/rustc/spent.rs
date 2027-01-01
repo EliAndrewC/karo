@@ -52,7 +52,9 @@ pub(super) fn ended(pid: u32) {
         && std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted
     {}
     let used = of(&Path::new("/proc").join(pid.to_string()).join("stat"));
-    used.map(noted);
+    if let Some(used) = used {
+        noted(used)
+    }
 }
 
 // Notes `used` processor seconds of a program that ended now on this thread.
@@ -61,6 +63,10 @@ pub(super) fn noted(used: f64) {
 }
 
 // The processor seconds that this thread has used itself, to far less than a tick.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "the clock's words are far under 2^52"
+)]
 pub(super) fn thread() -> f64 {
     let mut at = [0i64; 2];
     // SAFETY: clock_gettime(2) writes the seconds and nanoseconds, two words of 64 bits, which `at` holds

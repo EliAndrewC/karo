@@ -113,6 +113,11 @@ fn each_builders_waits_are_summed_on_the_side_they_began_in() {
 // Catches a count sent up though memory does not hold, down by a wait, or down while builders wait; and a side of a few taken for all.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
 #[test]
+// ONE STEP: one table of cases, each judged the same way in one loop
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of cases, asked in one loop"
+)]
 fn a_wait_sends_the_count_up_where_memory_holds_and_a_loss_with_no_wait_down() {
     let quiet = (Word::CannotTell, Loss::No);
     let same = figures(Word::CannotTell, quiet, quiet);

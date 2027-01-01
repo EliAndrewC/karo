@@ -33,6 +33,7 @@ fn records() -> Vec<Value> {
 }
 
 // Catches a second counted twice or to the wrong step, and time past the commit on staging counted in.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn every_second_of_a_run_goes_to_one_step() {
     let from = karo_os::iso::parse("2026-12-28T03:00:00Z").unwrap();

@@ -201,6 +201,10 @@ fn taken(tree: &Path, cache: &Path, commit: &str, file: &Path) -> Option<()> {
 
 // [`given_back`], and git's index read again: by its old times each file given one back looks changed, and the handout's next `checkout -f`
 // (`base.rs`) would write it anew.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a caller that only wants the times back takes no count"
+)]
 pub fn put_back(tree: &Path, cache: &Path) -> usize {
     let given = given_back(tree, cache);
     if given > 0 {
@@ -212,6 +216,10 @@ pub fn put_back(tree: &Path, cache: &Path) -> usize {
 // Each source of `tree` that holds its noted content again and has another time given the noted one: how many. None where no note
 // stands, or something was built in `cache` since it. Git's index still has the times of the checkout: for a caller whose next look at
 // the tree is a `git status`, which reads each such file again and writes the index as [`put_back`] would, a look at every file saved.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a caller that only wants the times back takes no count"
+)]
 pub fn given_back(tree: &Path, cache: &Path) -> usize {
     let Ok(dir) = tree_git_dir(tree) else {
         return 0;

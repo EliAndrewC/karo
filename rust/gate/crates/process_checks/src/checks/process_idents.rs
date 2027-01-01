@@ -32,7 +32,7 @@
 // check refuses one missing or stale for a new-layout ident (`refs.rs`). `--refresh-work BASE` writes those a hand-in's work moves
 // ([`refresh_since`]).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::LazyLock;
@@ -300,29 +300,15 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
     judge_for(root, today, figure, Reach::Tree)
 }
 
-// [`judge`], reading as much of the tree as `reach` says.
-fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<'_>) -> Verdict {
-    let (change, moves) = match reach {
-        Reach::Change(files, moves) => (Some(files), Some(moves)),
-        Reach::Tree => (None, None),
-    };
-    let mut problems = Vec::new();
-    // read once here: the new-layout idents' references read the same citations
-    let near = change.zip(moves);
-    let mut cited =
-        if let Some(files) = near.and_then(|(files, m)| refs::citers(root, files, &m.inside)) {
-            cite::in_files(root, &files)
-        } else {
-            #[cfg(test)]
-            asked("citations");
-            cite::read(root)
-        };
-    let idents = ident::read(root, &cited, reach, &mut problems);
-    let checklists = checklist::judge(root, &mut problems);
-    cited.extend(checklists.cited);
-    let elsewhere = elsewhere::read(root, &mut problems);
-    let mut owed = Vec::new();
-    for c in &cited {
+// Each citation judged: the idents it names have their cards, and a retired one is owed a look.
+fn judge_citations(
+    cited: &[cite::Citation],
+    idents: &BTreeMap<String, ident::Ident>,
+    elsewhere: &elsewhere::Elsewhere,
+    problems: &mut Vec<String>,
+    owed: &mut Vec<String>,
+) {
+    for c in cited {
         for name in &c.names {
             match name.as_str() {
                 "GUESS" | "NONE" => {}
@@ -364,22 +350,53 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
             ));
         }
     }
+}
+
+// The settings read, all or those the change `near` can move, and judged against the idents `named`.
+fn settings_of(
+    root: &Path,
+    near: Option<(&[String], &refs::Moves)>,
+    named: &[&String],
+    problems: &mut Vec<String>,
+) -> Vec<settings::Setting> {
+    let found = match near {
+        Some((files, moves)) => {
+            let reached = named.iter().copied().filter(|n| moves.judged.contains(*n));
+            settings::for_delta(root, files, &reached.collect::<Vec<_>>(), problems)
+        }
+        None => settings::judged(root, problems),
+    };
+    settings::values(root, named, &found, problems);
+    found
+}
+
+// [`judge`], reading as much of the tree as `reach` says.
+fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<'_>) -> Verdict {
+    let (change, moves) = match reach {
+        Reach::Change(files, moves) => (Some(files), Some(moves)),
+        Reach::Tree => (None, None),
+    };
+    let mut problems = Vec::new();
+    // read once here: the new-layout idents' references read the same citations
+    let near = change.zip(moves);
+    let mut cited =
+        if let Some(files) = near.and_then(|(files, m)| refs::citers(root, files, &m.inside)) {
+            cite::in_files(root, &files)
+        } else {
+            #[cfg(test)]
+            asked("citations");
+            cite::read(root)
+        };
+    let idents = ident::read(root, &cited, reach, &mut problems);
+    let checklists = checklist::judge(root, &mut problems);
+    cited.extend(checklists.cited);
+    let elsewhere = elsewhere::read(root, &mut problems);
+    let mut owed = Vec::new();
+    judge_citations(&cited, &idents, &elsewhere, &mut problems, &mut owed);
     summary::citations(&cited, &idents, &mut problems);
     capture::check(root, change, &mut problems);
-    let found = match change {
-        Some(files) => {
-            let asked = |n: &&String| moves.is_none_or(|m| m.judged.contains(*n));
-            let reached: Vec<&String> = idents.keys().filter(asked).collect();
-            settings::for_delta(root, files, &reached, &mut problems)
-        }
-        None => settings::judged(root, &mut problems),
-    };
-    settings::values(
-        root,
-        &idents.keys().collect::<Vec<_>>(),
-        &found,
-        &mut problems,
-    );
+    let named: Vec<&String> = idents.keys().collect();
+    let found = settings_of(root, near, &named, &mut problems);
     let mut events = Vec::new();
     let main = owed::Main::new(root);
     for (name, i) in &idents {

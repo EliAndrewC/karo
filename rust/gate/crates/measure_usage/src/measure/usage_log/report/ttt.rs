@@ -335,6 +335,10 @@ fn held<'a>(line: &'a str, key: &str) -> Option<&'a str> {
 // so is a close-out that ended after it. Each row's work began with the first brief of the task since the row before it, or at that row
 // where there is none, as of a close-out. Of 432 tasks 5 had such a row, two of them three days late (534 T13).
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+#[expect(
+    clippy::float_cmp,
+    reason = "the same stored figure, compared as it was read"
+)]
 fn later(common: &Path, rows: &[Row], known: &[&Task], hi: f64) -> Vec<(f64, f64)> {
     let known: BTreeSet<&str> = known.iter().map(|t| t.key.as_str()).collect();
     let mut late: BTreeMap<String, Vec<(f64, bool)>> = BTreeMap::new();
@@ -570,20 +574,8 @@ fn run(
 ) -> Result<Report, String> {
     let common = common_of(root)?;
     let lines = log(&common);
-    let mut files = Files::of(root, &common);
-    let hi = if until.is_empty() {
-        secs(now)
-    } else {
-        ts(until)?
-    };
-    let lo = ts(&since_of(since, secs(now))?)?;
-    if lo >= hi {
-        return Err(format!(
-            "SINCE={} is not before its end, {}",
-            iso_of(lo),
-            iso_of(hi)
-        ));
-    }
+    let files = Files::of(root, &common);
+    let (lo, hi) = bounds((since, until), now)?;
     let done = ticked::on_develop(root, (lo, hi))?;
     let done: Vec<(String, String)> = done.into_iter().map(|(_, k)| k).collect();
     let got = read(&lines, &done, lo - BACK_S, &mut |_, _| None);
@@ -592,13 +584,7 @@ fn run(
         .iter()
         .filter(|t| t.known == Known::Whole)
         .collect();
-    let mut lacking: Vec<String> = got.missing.iter().map(|n| called(n)).collect();
-    lacking.extend(
-        got.tasks
-            .iter()
-            .filter(|t| t.known != Known::Whole)
-            .map(|t| called(&t.name)),
-    );
+    let lacking = lacking_of(&got.missing, &got.tasks);
     let (projects, home) = homes;
     let projects = super::super::folders::projects(&common, projects);
     let window = ((lo, hi), lo - BACK_S, secs(now));
@@ -624,30 +610,99 @@ fn run(
         (index, logs, account, of_builds)
     });
     // what the report says of the whole time, on the screen and on the page
-    let mut data = json!({"done": got.done, "from": iso_of(lo), "to": iso_of(hi), "lacking": lacking, "all": known.len(), "found": 0, "ranked": false,
+    let data = json!({"done": got.done, "from": iso_of(lo), "to": iso_of(hi), "lacking": lacking, "all": known.len(), "found": 0, "ranked": false,
         "lost": [], "account": account.as_ref().map(|a| a.told(None))});
     let Some((again, of_size)) = of_builds else {
-        let top = files.report("top", data);
-        return Ok(Report {
-            lines: top.clone(),
-            short: top,
-            full: None,
-            look: look::Look::default(),
-            notes: files.notes,
-            dir: page::dirs(root, &common).swap_remove(0),
-            span: (iso_of(lo), iso_of(hi)),
-        });
+        return Ok(no_tasks(root, &common, files, data, (lo, hi)));
     };
     let (again, of_size) = (again?, of_size?);
-    let point = of_a_point(&common, home, &lines, hi);
     let helps = names::helps(root);
+    let told_of = (&index, &logs, &again);
+    let all = wholes_of(
+        (root, &common, home),
+        &lines,
+        (hi, &known),
+        told_of,
+        of_size,
+        &helps,
+    );
+    let read = Read {
+        root,
+        common: &common,
+        span: (lo, hi),
+        known: &known,
+        helps,
+    };
+    Ok(reported(read, files, data, all, account))
+}
+
+// The report of a stretch with no task done.
+fn no_tasks(
+    root: &Path,
+    common: &Path,
+    mut files: Files,
+    data: Value,
+    (lo, hi): (f64, f64),
+) -> Report {
+    let top = files.report("top", data);
+    Report {
+        lines: top.clone(),
+        short: top,
+        full: None,
+        look: look::Look::default(),
+        notes: files.notes,
+        dir: page::dirs(root, common).swap_remove(0),
+        span: (iso_of(lo), iso_of(hi)),
+    }
+}
+
+// `since` and `until` as seconds, `now` where no end is asked.
+fn bounds((since, until): (&str, &str), now: u64) -> Result<(f64, f64), String> {
+    let hi = if until.is_empty() {
+        secs(now)
+    } else {
+        ts(until)?
+    };
+    let lo = ts(&since_of(since, secs(now))?)?;
+    if lo >= hi {
+        return Err(format!(
+            "SINCE={} is not before its end, {}",
+            iso_of(lo),
+            iso_of(hi)
+        ));
+    }
+    Ok((lo, hi))
+}
+
+// The tasks done that the logs hold no line of, or not all of.
+fn lacking_of(missing: &[String], tasks: &[Task]) -> Vec<String> {
+    let mut lacking: Vec<String> = missing.iter().map(|n| called(n)).collect();
+    lacking.extend(
+        tasks
+            .iter()
+            .filter(|t| t.known != Known::Whole)
+            .map(|t| called(&t.name)),
+    );
+    lacking
+}
+
+// Each known task told, the shortest first.
+fn wholes_of<'a>(
+    (root, common, home): (&Path, &Path, &Path),
+    lines: &[super::Row],
+    (hi, known): (f64, &[&'a Task]),
+    (index, logs, again): (&Index, &((Steps, Logged), Briefs), &Again),
+    of_size: Vec<Option<[usize; 4]>>,
+    helps: &names::Helps,
+) -> Vec<Whole<'a>> {
+    let point = of_a_point(common, home, lines, hi);
     let own = ["ls-files", "--", "*.py", "*.sh", "*.pl"];
     let own = karo_gate_core::record::repo::git(root, &own);
     let own: Vec<String> = own.lines().map(str::to_owned).collect();
     let words = words::spoken();
-    let mut all: Vec<Whole> = each(&known, |t| {
+    let mut all: Vec<Whole> = each(known, |t| {
         words::speak(words);
-        whole(t, &index, &logs, (&again, &helps), (root, &own))
+        whole(t, index, logs, (again, helps), (root, &own))
     });
     for (w, size) in all.iter_mut().zip(of_size) {
         w.size = size;
@@ -661,6 +716,27 @@ fn run(
     }
     // the shortest first, by the time told
     all.sort_by(|a, b| a.secs().total_cmp(&b.secs()));
+    all
+}
+
+// What the report is written from, beside the tasks told.
+struct Read<'r> {
+    root: &'r Path,
+    common: &'r Path,
+    span: (f64, f64),
+    known: &'r [&'r Task],
+    helps: names::Helps,
+}
+
+// The report's parts, made of `all`.
+fn reported(
+    read: Read<'_>,
+    mut files: Files,
+    mut data: Value,
+    mut all: Vec<Whole<'_>>,
+    account: Option<places::Account>,
+) -> Report {
+    let (root, common, (lo, hi), known) = (read.root, read.common, read.span, read.known);
     let few = all.len() < FEW;
     let found = all.iter().filter(|w| !w.builders.is_empty()).count();
     let lost: Vec<String> = all
@@ -683,17 +759,7 @@ fn run(
     let columns: Vec<String> = columns.map(|w| whole::first(&w.name, 60)).collect();
     let of_ranks = json!({"cells": cells(&all, short::brief), "columns": columns, "ranked": !few});
     let table = files.report("table", of_ranks);
-    let worked = all.iter().flat_map(|w| &w.builders).map(|b| b.span);
-    let of = worked.fold((lo, hi), |all, b| (all.0.min(b.0), all.1.max(b.1)));
-    let machine = machine::Machine::read(&common, of);
-    let ids: Vec<String> = all.iter().flat_map(|w| ids_of(&w.name)).collect();
-    let titles = titles(root, &ids);
-    for w in &mut all {
-        let own = ids_of(&w.name);
-        let own: Vec<&(String, bool)> = own.iter().filter_map(|id| titles.get(id)).collect();
-        w.measures = own.iter().any(|t| t.1);
-        w.titles = own.iter().map(|t| t.0.clone()).collect();
-    }
+    let machine = titled(root, common, (lo, hi), &mut all);
     let line = |w: &Whole| {
         let (name, what) = short::numbered(w);
         json!({"name": name, "what": what, "took": clock(w.secs())})
@@ -702,6 +768,63 @@ fn run(
         "lines",
         json!({"tasks": all.iter().map(line).collect::<Value>()}),
     );
+    let told = chosen(&all, few);
+    let (tasks, each_told, in_no_step, answers) = tasks_told(&told, &machine, &mut files);
+    for (field, value) in [
+        ("columns", json!(columns)),
+        ("cells", cells(&all, clock)),
+        ("machine", machine.told((lo, hi), &[])),
+        ("told", json!(each_told)),
+        ("unnamed", in_no_step.clone()),
+    ] {
+        data[field] = value;
+    }
+    let mut out = files.report("", data);
+    let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();
+    // the middle one of an even number is the shorter of the two
+    let middle = &all[(all.len() - 1) / 2];
+    let times = (!few).then(|| all[all.len() - 1].secs() / middle.secs());
+    let end = json!({"times": times.map(|t| fixed(t, 1)), "longest": short::longest(&whole, &answers), "unnamed": in_no_step});
+    let end = files.report("end", end);
+    let short = whole::shown(&format!("{top}{table}{tasks}\n{end}"));
+    out = with_helps(out, &read.helps);
+    Report {
+        lines: top + &each,
+        short,
+        full: Some(out),
+        look: look::Look {
+            page: files.page(),
+            ..look::Look::of(root, read.helps)
+        },
+        notes: files.notes,
+        dir: page::dirs(root, common).swap_remove(0),
+        span: (iso_of(lo), iso_of(hi)),
+    }
+}
+
+// The machine's samples over what the builders of `all` worked in, each task given its titles.
+fn titled(
+    root: &Path,
+    common: &Path,
+    (lo, hi): (f64, f64),
+    all: &mut [Whole<'_>],
+) -> machine::Machine {
+    let worked = all.iter().flat_map(|w| &w.builders).map(|b| b.span);
+    let of = worked.fold((lo, hi), |all, b| (all.0.min(b.0), all.1.max(b.1)));
+    let machine = machine::Machine::read(common, of);
+    let ids: Vec<String> = all.iter().flat_map(|w| ids_of(&w.name)).collect();
+    let titles = titles(root, &ids);
+    for w in all {
+        let own = ids_of(&w.name);
+        let own: Vec<&(String, bool)> = own.iter().filter_map(|id| titles.get(id)).collect();
+        w.measures = own.iter().any(|t| t.1);
+        w.titles = own.iter().map(|t| t.0.clone()).collect();
+    }
+    machine
+}
+
+// The tasks told whole: each where they are few.
+fn chosen<'w, 'a>(all: &'w [Whole<'a>], few: bool) -> Vec<(String, &'w Whole<'a>)> {
     let told: Vec<(String, &Whole)> = if few {
         all.iter().map(|w| (String::new(), w)).collect()
     } else {
@@ -723,13 +846,22 @@ fn run(
         told.filter_map(|(name, task)| Some((name, whole(&task.key)?)))
             .collect()
     };
+    told
+}
+
+// The short report's tasks, each told's figures, what stood in no step, and the answers read.
+fn tasks_told(
+    told: &[(String, &Whole<'_>)],
+    machine: &machine::Machine,
+    files: &mut Files,
+) -> (String, Vec<Value>, Value, story::Answers) {
     let answers = answers(told.iter().flat_map(|t| &t.1.files));
     let (mut unnamed, mut unknown, mut told_s) = (0.0, 0.0, 0.0);
     let (mut tasks, mut each_told) = (String::new(), Vec::new());
-    for (name, w) in &told {
+    for (name, w) in told {
         let totals = totals(w, &machine);
         each_told.push(tell((name, w), &totals, &answers));
-        tasks.push_str(&short::task((name, w), &totals, &answers, &mut files));
+        tasks.push_str(&short::task((name, w), &totals, &answers, files));
         for s in w.builders.iter().flat_map(|b| &b.told) {
             unnamed += s.unnamed;
             unknown += s.unknown;
@@ -738,25 +870,13 @@ fn run(
     }
     let share = fixed(100.0 * unnamed / f64::max(told_s, 1.0), 1);
     let in_no_step = json!({"share": share, "clock": clock(unnamed), "unknown": clock(unknown)});
-    for (field, value) in [
-        ("columns", json!(columns)),
-        ("cells", cells(&all, clock)),
-        ("machine", machine.told((lo, hi), &[])),
-        ("told", json!(each_told)),
-        ("unnamed", in_no_step.clone()),
-    ] {
-        data[field] = value;
-    }
-    let mut out = files.report("", data);
-    let whole: Vec<&Whole> = told.iter().map(|t| t.1).collect();
-    // the middle one of an even number is the shorter of the two
-    let middle = &all[(all.len() - 1) / 2];
-    let times = (!few).then(|| all[all.len() - 1].secs() / middle.secs());
-    let end = json!({"times": times.map(|t| fixed(t, 1)), "longest": short::longest(&whole, &answers), "unnamed": in_no_step});
-    let end = files.report("end", end);
-    let short = whole::shown(&format!("{top}{table}{tasks}\n{end}"));
+    (tasks, each_told, in_no_step, answers)
+}
+
+// `out` with each target's help whole where a line cut it short.
+fn with_helps(mut out: String, helps: &names::Helps) -> String {
     // a target's help that a line cut short stands whole behind it
-    for (target, help) in &helps {
+    for (target, help) in helps {
         let said = |help: &str| {
             put(
                 "commands",
@@ -769,18 +889,7 @@ fn run(
             out = whole::turned(&out, &said(&cut), &said(&whole::kept(&cut, help)));
         }
     }
-    Ok(Report {
-        lines: top + &each,
-        short,
-        full: Some(out),
-        look: look::Look {
-            page: files.page(),
-            ..look::Look::of(root, helps)
-        },
-        notes: files.notes,
-        dir: page::dirs(root, &common).swap_remove(0),
-        span: (iso_of(lo), iso_of(hi)),
-    })
+    out
 }
 
 // `karo-gate measure ttt [--root <tree>] --since <utc> [--until <utc>]`, or `--text <page> [--step <task>[.<n>]] [--full]` for what is kept of one as text; `asked` finding what the tasks changed and compiled again.

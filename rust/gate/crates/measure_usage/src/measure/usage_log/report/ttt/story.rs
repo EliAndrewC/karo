@@ -480,6 +480,40 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     let on = steps.iter().copied().filter(|s| overlap(s, w.span) > 0.0);
     let (own, others): (Vec<&Step>, Vec<&Step>) = on.partition(ours);
     out.ran_beside(within(others.into_iter(), w.span));
+    count_done(w, &own, out);
+    let (told_as, moments) = pieces_of(w, &own, out);
+    out.sides = side_by_side(&moments);
+    let edited = w.calls.iter().any(|c| writes(&c.command));
+    let main = main_ones(&w.calls);
+    let beside = beside_row(&own, &main, words, &of, out);
+    // a command that no step tells has its row by its purpose, and its own line behind that
+    for c in main.iter().filter(|c| by_program(c)) {
+        out.hold(&on_page(c, &why::why(c, words)), &c.command);
+    }
+    // a wait that stands beside a `make` ran as long as what it waited for
+    let waited = main
+        .iter()
+        .any(|c| !targets(&c.command).is_empty() && waits_beside(&c.command));
+    let beside = beside.or_else(|| {
+        let words = word("waits", "something").to_owned();
+        waited.then(|| (words.clone(), words))
+    });
+    let around = Around {
+        told_as: &told_as,
+        own: &own,
+        main: &main,
+        beside,
+        edited,
+        words,
+    };
+    around.rows_told(w.span.0, out);
+}
+
+// Each piece of the window by its row, none for a gap: its seconds, the make it is of, and its first and last step.
+type Piece<'a> = (Option<String>, f64, &'a str, [&'a str; 2]);
+
+// Each step of `own` that ended in the window counted into what the stretch did.
+fn count_done(w: &Window, own: &[&Step], out: &mut Stretch) {
     // each step is counted where it ended
     for s in own.iter().filter(|s| s.span.1 <= w.span.1) {
         let test = s.step.starts_with("test");
@@ -498,6 +532,14 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             out.did.crates.extend(names);
         }
     }
+}
+
+// The window cut at its steps' edges into pieces, and the steps that ran at each moment of them, with their seconds.
+fn pieces_of<'a>(
+    w: &Window,
+    own: &[&'a Step],
+    out: &mut Stretch,
+) -> (Vec<Piece<'a>>, Vec<(f64, Vec<&'a Step>)>) {
     let mut cuts = vec![w.span.0, w.span.1];
     let edges = own.iter().flat_map(|s| [s.span.0, s.span.1]);
     cuts.extend(edges.filter(|t| *t > w.span.0 && *t < w.span.1));
@@ -536,15 +578,22 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             told_as.push((row, secs, make, [step; 2]));
         }
     }
-    out.sides = side_by_side(&moments);
-    let edited = w.calls.iter().any(|c| writes(&c.command));
-    let main = main_ones(&w.calls);
-    // what a command ran before its `make` or after it, and the words for it
+    (told_as, moments)
+}
+
+// The row of what a command ran before its `make` or after it, and the words for it.
+fn beside_row(
+    own: &[&Step],
+    main: &[&Call],
+    words: (&Scripts, &Helps),
+    of: &dyn Fn(&Call) -> Asked,
+    out: &mut Stretch,
+) -> Option<(String, String)> {
     let script = |c: &Call| !own.is_empty() && (of(c).any() || of(c).unread);
     let beside = main
         .iter()
         .filter(|c| !targets(&c.command).is_empty() || script(c));
-    let beside = beside.filter_map(|c| {
+    let mut beside = beside.filter_map(|c| {
         // the row is of what stood beside alone, and not of the `make`
         let own = Call {
             command: beside_make(&c.command)?,
@@ -559,29 +608,41 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         let command = by_program(&own).then_some(c.command.as_str());
         Some((on_page(&own, &why), why::why(c, words), command))
     });
-    let beside = beside.last().map(|(row, ran, command)| {
+    beside.next_back().map(|(row, ran, command)| {
         if let Some(command) = command {
             out.hold(&row, command);
         }
         (row, ran)
-    });
-    // a command that no step tells has its row by its purpose, and its own line behind that
-    for c in main.iter().filter(|c| by_program(c)) {
-        out.hold(&on_page(c, &why::why(c, words)), &c.command);
-    }
-    // a wait that stands beside a `make` ran as long as what it waited for
-    let waited = main
-        .iter()
-        .any(|c| !targets(&c.command).is_empty() && waits_beside(&c.command));
-    let beside = beside.or_else(|| {
-        let words = word("waits", "something").to_owned();
-        waited.then(|| (words.clone(), words))
-    });
+    })
+}
+
+// What the rows of the window's pieces are named from.
+struct Around<'a> {
+    told_as: &'a [Piece<'a>],
+    own: &'a [&'a Step],
+    main: &'a [&'a Call],
+    beside: Option<(String, String)>,
+    edited: bool,
+    words: (&'a Scripts<'a>, &'a Helps),
+}
+
+// A row of a gap: its name, the words said of it, and whether it is a gap no name was found for.
+struct Gap {
+    row: String,
+    said: Option<String>,
+    unknown: Option<bool>,
+}
+
+impl Around<'_> {
     // what the commands of a call that stand after its last `make` are called, of a gap from `from` to `to` that they filled
-    let after = |from: f64, to: f64| {
-        let filled = main.iter().filter(|c| {
+    fn after(&self, from: f64, to: f64) -> Option<String> {
+        let filled = self.main.iter().filter(|c| {
             let asked = targets(&c.command);
-            let mut its = own.iter().filter(|s| asked.contains(&s.make)).peekable();
+            let mut its = self
+                .own
+                .iter()
+                .filter(|s| asked.contains(&s.make))
+                .peekable();
             let ended = its.peek().is_some() && its.all(|s| s.span.1 <= from + OVERLAP);
             ended && c.t1.is_some_and(|end| end >= f64::midpoint(from, to))
         });
@@ -597,12 +658,58 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
             }
             _ => Some(put("commands", "after-make", &[("names", &named)])),
         }
-    };
-    let mut began = w.span.0;
-    for (i, (row, secs, ..)) in told_as.iter().enumerate() {
-        let from = began;
-        began += secs;
-        let mut gap = None;
+    }
+
+    // Each piece laid to its row, from `began`.
+    fn rows_told(&self, began: f64, out: &mut Stretch) {
+        let told_as = self.told_as;
+        let mut began = began;
+        for (i, (row, secs, ..)) in told_as.iter().enumerate() {
+            let from = began;
+            began += secs;
+            let gap = match row {
+                Some(row) => Gap {
+                    row: row.clone(),
+                    said: None,
+                    unknown: None,
+                },
+                None => self.gap(i, from, *secs, out),
+            };
+            if let Some(unknown) = gap.unknown {
+                out.unnamed += secs;
+                out.unknown += if unknown { *secs } else { 0.0 };
+            }
+            if let Some(said) = gap.said {
+                out.plain.insert(gap.row.clone(), said);
+            }
+            *out.rows.entry(gap.row).or_default() += secs;
+        }
+    }
+
+    // The row of a gap of `secs` that stands between no named pieces: its own commands, laid side by side where they are several.
+    fn both(&self, secs: f64, out: &mut Stretch) -> String {
+        let named = |c: &Call| on_page(c, &why::why(c, self.words));
+        let mut each: Vec<String> = self.main.iter().map(|c| named(c)).collect();
+        each.sort();
+        each.dedup();
+        let row = each.join(word("joins", "beside"));
+        if each.len() > 1 {
+            let span = |c: &Call| (c.t0, c.t1.unwrap_or(c.t0));
+            let [each, added] = clocked(self.main.iter().map(|c| (named(c), span(c))));
+            out.sides.push(Side {
+                secs,
+                each,
+                added,
+                rows: Rows::from([(row.clone(), secs)]),
+                ..Side::default()
+            });
+        }
+        row
+    }
+
+    // The row of the gap that is piece `i`, of `secs` from `from`.
+    fn gap(&self, i: usize, from: f64, secs: f64, out: &mut Stretch) -> Gap {
+        let (told_as, main, beside, words) = (self.told_as, self.main, &self.beside, self.words);
         let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
         let make = |at: Option<usize>| at.and_then(|n| told_as.get(n)).map(|t| t.2);
         // nothing of one run stands between two others' steps, nor between two runs of one `make`
@@ -611,22 +718,23 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                 && told_as
                     .get(i + 1)
                     .is_some_and(|next| names::two_runs(told_as[i - 1].3[1], next.3[0]));
-        let mut said = None;
-        let row = row.clone().unwrap_or_else(|| {
+        let mut gap = None;
+        let mut said;
+        let row = 'row: {
             let mut each: Vec<String> = main.iter().map(|c| short::called(c, words)).collect();
             each.sort();
             each.dedup();
             said = Some(each.join(word("joins", "both")));
-            let saved = if edited {
+            let saved = if self.edited {
                 word("commands", "saving-starting")
             } else {
                 names::starting()
             };
             let last = side(i.checked_sub(1));
-            let follow = || after(from, from + secs);
+            let follow = || self.after(from, from + secs);
             if let Some(row) = last.filter(|_| beside.is_none()).and_then(|_| follow()) {
                 said = None;
-                return row;
+                break 'row row;
             }
             match (side(i.checked_sub(1)), side(Some(i + 1))) {
                 (None, None) if beside.is_some() => {
@@ -634,32 +742,10 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                     said = Some(ran);
                     row
                 }
-                (None, None) => {
-                    let mut each: Vec<String> = main
-                        .iter()
-                        .map(|c| on_page(c, &why::why(c, words)))
-                        .collect();
-                    each.sort();
-                    each.dedup();
-                    let row = each.join(word("joins", "beside"));
-                    if each.len() > 1 {
-                        let span = |c: &Call| (c.t0, c.t1.unwrap_or(c.t0));
-                        let ran = main.iter();
-                        let ran = ran.map(|c| (on_page(c, &why::why(c, words)), span(c)));
-                        let [each, added] = clocked(ran);
-                        out.sides.push(Side {
-                            secs: *secs,
-                            each,
-                            added,
-                            rows: Rows::from([(row.clone(), *secs)]),
-                            ..Side::default()
-                        });
-                    }
-                    row
-                }
+                (None, None) => self.both(secs, out),
                 (None, _) | (_, None) if beside.is_some() => {
                     let (row, ran) = beside.clone().unwrap_or_default();
-                    out.apart.push((ran.clone(), *secs, i == 0));
+                    out.apart.push((ran.clone(), secs, i == 0));
                     said = Some(ran);
                     row
                 }
@@ -676,7 +762,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                         _ if apart => None,
                         _ => names::gap(told_as[i - 1].3[1], told_as[i + 1].3[0]),
                     };
-                    let what = what.filter(|_| *secs <= names::GAP_S);
+                    let what = what.filter(|_| secs <= names::GAP_S);
                     gap = Some(what.is_none());
                     // to the thousandth of a second, as the log's own times are
                     let unknown =
@@ -684,15 +770,12 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
                     what.map_or_else(unknown, str::to_owned)
                 }
             }
-        });
-        if let Some(unknown) = gap {
-            out.unnamed += secs;
-            out.unknown += if unknown { *secs } else { 0.0 };
+        };
+        Gap {
+            row,
+            said,
+            unknown: gap,
         }
-        if let Some(said) = said {
-            out.plain.insert(row.clone(), said);
-        }
-        *out.rows.entry(row).or_default() += secs;
     }
 }
 

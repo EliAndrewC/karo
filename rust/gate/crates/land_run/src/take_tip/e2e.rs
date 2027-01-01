@@ -88,49 +88,8 @@ fn the_tree_takes_a_tip_with_its_uncommitted_work_kept() {
     ];
     base.extend(LANDINGS.map(|(rel, side)| (rel, side[0])));
     let (_dir, c, o) = world("take-tip-taken", &base);
-    // the tree, uncommitted: the session's rows, T0's and T2's edits beside T1, a new T3
-    let ours_plan = "### T0 the section before\n\nT0's words.\n\nT0's builder's new line.\n\n### T1 the landing's\n\nT1's words.\n\n### T2 the section after, reworded\n\nT2's words.\n\n### T3 a new task\n\nT3's words.\n";
-    let mut ours = vec![
-        ("specs/open/features/451-x/plan.md", ours_plan),
-        (
-            "specs/open/features/451-x/tasks.md",
-            "- [ ] T0 zero, reworded\n- [ ] T1 one\n- [ ] T2 two, reworded\n- [ ] T3 three\n",
-        ),
-        (LEDGER, &ledger[1]),
-        (
-            LOG,
-            "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the tree's\"}\n",
-        ),
-        ("docs/notes.md", "a\nb\nc\n"),
-        ("mine/old/notes.txt", "the tree's\n"),
-    ];
-    ours.extend(LANDINGS.map(|(rel, side)| (rel, side[1])));
-    for (rel, text) in ours {
-        put(&c, rel, text);
-    }
-    std::fs::remove_file(c.join("gone/both.md")).unwrap();
-    // the tip: its rows for the same passes, T1's section archived to the mark and its line moved out, the same line added
-    let tip_plan = format!("### T0 the section before\n\nT0's words.\n\n{MARK}### T2 the section after\n\nT2's words.\n");
-    let mut theirs = vec![
-        ("specs/open/features/451-x/plan.md", tip_plan.as_str()),
-        (
-            "specs/open/features/451-x/tasks.md",
-            "- [ ] T0 zero\n- [ ] T2 two\n",
-        ),
-        (LEDGER, &ledger[2]),
-        (
-            LOG,
-            "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the landing's\"}\n",
-        ),
-        ("docs/notes.md", "a\nb\n"),
-        ("shared/one/Cargo.toml", "one\n"),
-    ];
-    theirs.extend(LANDINGS.map(|(rel, side)| (rel, side[2])));
-    sh(
-        &o,
-        "git rm -rq shared/src shared/Cargo.toml kept/old mine/old gone",
-    );
-    let sha = tip(&c, &o, &theirs);
+    the_tree_s_own_work(&c, &ledger);
+    let sha = the_tip_moves(&c, &o, &ledger);
     // the sectioned files sync-in is owed a take for, and not the plain ones
     let sectioned = [
         LEDGER,
@@ -146,20 +105,7 @@ fn the_tree_takes_a_tip_with_its_uncommitted_work_kept() {
     assert_eq!(rc, 0, "{said}");
     has(&said, "8 of them merged with the tree's uncommitted edits");
     assert_eq!(sh(&c, "git rev-parse HEAD"), sha, "the tree holds the tip");
-    let taken = [
-        ("specs/open/features/451-x/plan.md", ours_plan.replace("### T1 the landing's\n\nT1's words.\n\n", MARK)),
-        ("specs/open/features/451-x/tasks.md", "- [ ] T0 zero, reworded\n- [ ] T2 two, reworded\n- [ ] T3 three\n".to_owned()),
-        (LEDGER, ledger[3].clone()),
-        (LOG, "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the tree's\"}\n{\"trigger\": \"the landing's\"}\n".to_owned()),
-        ("docs/notes.md", "a\nb\nc\n".to_owned()),
-        ("specs/open/features/113-x/tasks.md", LANDINGS[1].1[3].to_owned()),
-        ("shared/one/Cargo.toml", "one\n".to_owned()),
-        ("kept/a.rs", "a\n".to_owned()),
-        ("mine/old/notes.txt", "the tree's\n".to_owned()),
-    ];
-    for (rel, text) in taken {
-        assert_eq!(read(&c, rel), text, "{rel}");
-    }
+    both_sides_are_kept(&c, &ledger);
     the_landings_are_resolved(&c);
     for gone in [
         "shared/src",
@@ -179,6 +125,77 @@ fn the_tree_takes_a_tip_with_its_uncommitted_work_kept() {
     let (rc, said) = take(&c, &["origin/main"]);
     assert_eq!(rc, 0, "{said}");
     has(&said, "the tree already holds");
+}
+
+// The plan as the tree holds it, uncommitted.
+const OURS_PLAN: &str = "### T0 the section before\n\nT0's words.\n\nT0's builder's new line.\n\n### T1 the landing's\n\nT1's words.\n\n### T2 the section after, reworded\n\nT2's words.\n\n### T3 a new task\n\nT3's words.\n";
+
+// Writes the tree's uncommitted work into `c`.
+fn the_tree_s_own_work(c: &Path, ledger: &[String; 4]) {
+    // the tree, uncommitted: the session's rows, T0's and T2's edits beside T1, a new T3
+    let mut ours = vec![
+        ("specs/open/features/451-x/plan.md", OURS_PLAN),
+        (
+            "specs/open/features/451-x/tasks.md",
+            "- [ ] T0 zero, reworded\n- [ ] T1 one\n- [ ] T2 two, reworded\n- [ ] T3 three\n",
+        ),
+        (LEDGER, &ledger[1]),
+        (
+            LOG,
+            "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the tree's\"}\n",
+        ),
+        ("docs/notes.md", "a\nb\nc\n"),
+        ("mine/old/notes.txt", "the tree's\n"),
+    ];
+    ours.extend(LANDINGS.map(|(rel, side)| (rel, side[1])));
+    for (rel, text) in ours {
+        put(c, rel, text);
+    }
+    std::fs::remove_file(c.join("gone/both.md")).unwrap();
+}
+
+// Moves the tip of `o`, which `c` fetches: its commit.
+fn the_tip_moves(c: &Path, o: &Path, ledger: &[String; 4]) -> String {
+    // the tip: its rows for the same passes, T1's section archived to the mark and its line moved out, the same line added
+    let tip_plan = format!("### T0 the section before\n\nT0's words.\n\n{MARK}### T2 the section after\n\nT2's words.\n");
+    let mut theirs = vec![
+        ("specs/open/features/451-x/plan.md", tip_plan.as_str()),
+        (
+            "specs/open/features/451-x/tasks.md",
+            "- [ ] T0 zero\n- [ ] T2 two\n",
+        ),
+        (LEDGER, &ledger[2]),
+        (
+            LOG,
+            "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the landing's\"}\n",
+        ),
+        ("docs/notes.md", "a\nb\n"),
+        ("shared/one/Cargo.toml", "one\n"),
+    ];
+    theirs.extend(LANDINGS.map(|(rel, side)| (rel, side[2])));
+    sh(
+        o,
+        "git rm -rq shared/src shared/Cargo.toml kept/old mine/old gone",
+    );
+    tip(c, o, &theirs)
+}
+
+// Each file of `c` after the take, with what both sides wrote.
+fn both_sides_are_kept(c: &Path, ledger: &[String; 4]) {
+    let taken = [
+        ("specs/open/features/451-x/plan.md", OURS_PLAN.replace("### T1 the landing's\n\nT1's words.\n\n", MARK)),
+        ("specs/open/features/451-x/tasks.md", "- [ ] T0 zero, reworded\n- [ ] T2 two, reworded\n- [ ] T3 three\n".to_owned()),
+        (LEDGER, ledger[3].clone()),
+        (LOG, "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the tree's\"}\n{\"trigger\": \"the landing's\"}\n".to_owned()),
+        ("docs/notes.md", "a\nb\nc\n".to_owned()),
+        ("specs/open/features/113-x/tasks.md", LANDINGS[1].1[3].to_owned()),
+        ("shared/one/Cargo.toml", "one\n".to_owned()),
+        ("kept/a.rs", "a\n".to_owned()),
+        ("mine/old/notes.txt", "the tree's\n".to_owned()),
+    ];
+    for (rel, text) in taken {
+        assert_eq!(read(c, rel), text, "{rel}");
+    }
 }
 
 // The plans of [`LANDINGS`] as the hand resolutions left them, but for blank lines.

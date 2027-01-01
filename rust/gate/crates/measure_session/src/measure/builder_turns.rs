@@ -195,6 +195,7 @@ fn mean(of: &[f64]) -> f64 {
 }
 
 // `measure builder-turns <root> <since, ISO UTC>`
+#[must_use]
 pub fn cli(args: &[String], projects: &Path) -> Reply {
     let [root, since] = args else {
         return super::reply(

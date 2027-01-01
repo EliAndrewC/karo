@@ -171,6 +171,7 @@ What could have gone together:
 // steps under 10 seconds!" Catches a short step dropped or laid into its neighbor, two different ones in one bullet, a run asked for again
 // after it was cut off told as two, and a wait given the words of a sentence beside it.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn each_step_is_a_bullet_however_short() {
     let calls = [

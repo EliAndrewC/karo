@@ -63,7 +63,7 @@ pub(in crate::rustc) fn bound(
             return (joined, stood);
         }
         // unlocked, and not only closed: a child forked meanwhile may hold a copy of the open file
-        for token in first {
+        if let Some(token) = first {
             locked(&token, LOCK_UN);
         }
         stood = Some(stood.unwrap_or_default().left());

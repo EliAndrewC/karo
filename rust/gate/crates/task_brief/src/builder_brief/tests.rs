@@ -509,7 +509,7 @@ fn a_piece_of_an_overhaul_in_its_trials_is_refused_unless_it_is_the_trial() {
     let mut e = env(&dir);
     e.sched = "a test's pass of the pick".to_owned();
     let d = root.join("specs/open/features/9001-x");
-    task_files(&d, "# Tasks\n\n- [ ] T01 [shape: Overhaul, rollout] one (waits: 2026-01-01T00:00Z)\n- [ ] T02 [shape: Overhaul, rollout] two\n".to_owned());
+    task_files(&d, "# Tasks\n\n- [ ] T01 [shape: Overhaul, rollout] one (waits: 2026-01-01T00:00Z)\n- [ ] T02 [shape: Overhaul, rollout] two\n");
     let spec = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
     put(
         &root,

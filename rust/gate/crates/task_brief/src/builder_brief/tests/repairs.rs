@@ -11,6 +11,32 @@ use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
 use crate::builder_done::Words;
 use crate::builder_tree::Env;
 
+// What the brief `r` of the fix-up at `at`, on the commit `base`, says.
+fn the_fix_up_s_brief_says(
+    r: &karo_gate_core::Reply,
+    dir: &karo_os::tempdir::TempDir,
+    (tasks, at, base): (&str, &str, &str),
+) {
+    let line = format!("REPAIR r1 (batch 9001-1, fixup): your tree stands AT {at} ({}), the batch's 2 change(s) as the lane carried them, committed. RED: rust/x/src/f1.rs cover-run; rust/x/src/f2.rs cover-run; rust/x/src/f3.rs cover-run; rust/x/src/f4.rs cover-run (+2 more, in the gate's output). Read first: the gate's output /l/9001-1-1.log\n", &base[..10]);
+    assert!(r.stdout.contains(&line), "{}", r.stdout);
+    assert!(r.stdout.contains("\nSTOP POINT (fix-up): fix EVERY red"));
+    assert!(r.stdout.contains(
+        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - lint-fix, test, then COVERAGE, to the first red. Long runs: repeat `timeout 170 make ...` till done, no turn end.\n"
+    ));
+    let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {at} onto it. A refusal: answer, rerun.\n");
+    assert!(r.stdout.contains(&hand), "{}", r.stdout);
+    assert!(r.stdout.contains(
+        "Read first: docs/instructions/builder/common.md, fixup.md. Scratch: `/tmp/9001-t01-*`; builds, repo copies: `"
+    ));
+    assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
+    assert!(r.stdout.contains("\nMake no advisor call.\n"));
+    assert!(!r.stdout.contains("as if coverage ran"));
+    let n = real_length(&r.stdout, dir);
+    assert!(n < 2000, "{n}");
+    // no fold, no head start
+    assert!(!r.stdout.contains("HEAD START"), "{}", r.stdout);
+}
+
 // A red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every task of the
 // batch, another feature's qualified, whose lines are not read; its tree handed out AT the batch's ref; its block naming where it
 // stands, what is red, the coverage run it owes and the hand-in that makes its one commit. Its done is kept with the entry it
@@ -67,24 +93,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         (marker.task.as_str(), marker.kind.as_str()),
         (tasks, "fixup")
     );
-    let line = format!("REPAIR r1 (batch 9001-1, fixup): your tree stands AT {at} ({}), the batch's 2 change(s) as the lane carried them, committed. RED: rust/x/src/f1.rs cover-run; rust/x/src/f2.rs cover-run; rust/x/src/f3.rs cover-run; rust/x/src/f4.rs cover-run (+2 more, in the gate's output). Read first: the gate's output /l/9001-1-1.log\n", &base[..10]);
-    assert!(r.stdout.contains(&line), "{}", r.stdout);
-    assert!(r.stdout.contains("\nSTOP POINT (fix-up): fix EVERY red"));
-    assert!(r.stdout.contains(
-        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - lint-fix, test, then COVERAGE, to the first red. Long runs: repeat `timeout 170 make ...` till done, no turn end.\n"
-    ));
-    let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {at} onto it. A refusal: answer, rerun.\n");
-    assert!(r.stdout.contains(&hand), "{}", r.stdout);
-    assert!(r.stdout.contains(
-        "Read first: docs/instructions/builder/common.md, fixup.md. Scratch: `/tmp/9001-t01-*`; builds, repo copies: `"
-    ));
-    assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
-    assert!(r.stdout.contains("\nMake no advisor call.\n"));
-    assert!(!r.stdout.contains("as if coverage ran"));
-    let n = real_length(&r.stdout, &dir);
-    assert!(n < 2000, "{n}");
-    // no fold, no head start
-    assert!(!r.stdout.contains("HEAD START"), "{}", r.stdout);
+    the_fix_up_s_brief_says(&r, &dir, (tasks, at, &base));
     // the hold is the entry's tasks, and the brief's line names the entry
     assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
     let log = || std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
@@ -92,17 +101,23 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         log().contains("\"kind\":\"fixup\",\"repair\":\"r1\",\"outside\":true,\"reuse\":\"fresh\"")
     );
     assert!(!r.stderr.contains("builder-reuse is warm"), "{}", r.stderr);
+    the_fix_up_s_end_is_kept(&root, &tree, tasks, at);
+}
+
+// The end of the fix-up built in `tree`, as the hand-in of `tasks` keeps it at the ref `at`.
+fn the_fix_up_s_end_is_kept(root: &std::path::Path, tree: &std::path::Path, tasks: &str, at: &str) {
+    let log = || std::fs::read_to_string(common_of(root).join("builder-pool.log")).unwrap();
     // its end, as the hand-in keeps it
-    put(&tree, "notes/a.md", "a test\n");
+    put(tree, "notes/a.md", "a test\n");
     let f = crate::builder_done::found(
         &words(&[tasks, "9001"]),
-        &root,
+        root,
         Words::plain("the fix-up", ""),
     )
     .ok()
     .unwrap();
     assert_eq!(f.repair().as_deref(), Some("r1"));
-    assert_eq!(f.common(), common_of(&root));
+    assert_eq!(f.common(), common_of(root));
     assert_eq!(f.unfit(), None);
     f.fixed_line(&"c".repeat(40));
     let kept = f.fixed_end(&"c".repeat(40), at);
@@ -119,12 +134,12 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(done.contains("\"repair_of\":\"r1\"") && !done.contains("handed_in"));
     assert_eq!(
         git(
-            &root,
+            root,
             &["for-each-ref", "--format=%(refname)", "refs/karo/done"]
         ),
         ""
     );
-    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    assert!(pool_of(root).iter().all(builder_pool::Tree::free));
 }
 
 // A fix-up's RED line names every red where they are few, and each superseded fix-up folded into it names its pick on a line of its

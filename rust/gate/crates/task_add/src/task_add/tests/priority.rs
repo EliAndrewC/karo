@@ -1,11 +1,11 @@
 // Each filing says whether the GM's words call it a priority (`PRIORITY=`), and its task takes its place on the list as it is filed.
 
 use karo_gate_core::ci::fixtures::task_files;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use karo_gate_core::ci::fixtures::put;
 use karo_gate_task_tree::told::Told;
-use karo_lane::pool_hold::{self, run};
+use karo_lane::pool_hold::run;
 
 use super::super::cli_kind_with;
 use super::env_of;

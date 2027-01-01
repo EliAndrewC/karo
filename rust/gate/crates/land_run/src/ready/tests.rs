@@ -104,7 +104,7 @@ fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
 }
 
 // Each reason a task cannot land beside another started one is said with the hold: never started, its section not CLEAR, a delta file holding
-// another open task's edit (by an edit or a shell write) - and the push is told nothing where the hold never fired.
+// another open task's edit (by an edit or a shell write).
 #[test]
 fn a_task_not_ready_stays_held_and_says_why() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
@@ -166,7 +166,12 @@ fn a_task_not_ready_stays_held_and_says_why() {
         serde_json::json!({"task": "T2", "at": "2099-01-01T00:00:00Z"})
     );
     assert_eq!(held[0]["held"]["src/t2b.rs"]["task"], "T2");
-    // no hold, no ruling: the push is told nothing
+}
+
+// Would catch a push told of a ruling where the hold never fired, and a task unstarted since taken for a started one.
+#[test]
+fn with_no_hold_the_push_is_told_nothing() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
     let quiet = super::super::tests::fx("ready-quiet");
     started(&quiet, &["T1"]);
     assert!(quiet

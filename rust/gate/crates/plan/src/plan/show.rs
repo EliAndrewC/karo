@@ -346,109 +346,19 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
     if by_heading {
         by_heading_section(dir, query, feature, &mut out, &mut printed, &mut found);
     }
+    let at = (dir, root.as_path(), feature, tasks.as_slice());
     for task in &tasks {
-        if is_decision(task) {
-            match decision(dir, task) {
-                Some((file, text)) => {
-                    out += &section(&format!("{task} ({file})"), &text, &mut printed);
-                    found.push((task, cited(&text, feature, &tasks)));
-                }
-                None => {
-                    _ = writeln!(
-                        out,
-                        "{task}: no decision of that id in plan.md or plan-done.md"
-                    );
-                }
-            }
-            continue;
-        }
-        let own = plans.find(task);
-        if lists && !cite {
-            // asked for as the answers are written, by a reader who has the section and the earlier attempts from the plain call
-            let held = own.as_ref().map(|(_, text)| super::questions::alone(text));
-            if let Some((held, left_out)) = held.filter(|(h, _)| !h.is_empty()) {
-                let told = super::questions::trial_told(task);
-                let label = format!(
-                    "{task}, its question lists alone, the rest being printed without LISTS=1{left_out}{told}"
-                );
-                out += &section(&label, &held, &mut printed);
-                continue;
-            }
-        }
-        match own {
-            Some((file, text)) if only_stub(task, &text) => {
-                _ = writeln!(
-                    out,
-                    "{task}: no plan section for {task} ({file} holds only its unfilled stub; the task line is the brief)"
-                );
-                // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.section_labeled_once`
-                _ = writeln!(out, "{task}: {}", super::lint::ONCE);
-                // the filer's checklist answers stand among its blocks
-                out += &stub_lines(dir, task);
-                // and its question lists
-                let (kept, named) = super::questions::set_aside(&text, task, lists);
-                for (_, block, _) in blocks(&kept) {
-                    if super::questions::holds_any(&block) {
-                        out += &section(&format!("{task} ({file})"), &block, &mut printed);
-                    }
-                }
-                out += &named;
-                out += &super::questions::earlier_attempts(&root, dir, task, &text);
-            }
-            Some((file, text)) => {
-                let (kept, named) = super::questions::set_aside(&text, task, lists);
-                out += &section(&format!("{task} ({file})"), &kept, &mut printed);
-                out += &named;
-                out += &super::questions::earlier_attempts(&root, dir, task, &text);
-                found.push((task, cited(&text, feature, &tasks)));
-            }
-            None => {
-                _ = writeln!(
-                    out,
-                    "{task}: no section of its own in plan.md or plan-done.md"
-                );
-            }
-        }
-        folded_notes(&mut out, &open, task);
+        let named = show_task(
+            at,
+            task,
+            &mut plans,
+            (&mut out, &mut printed),
+            (&open, cite, lists),
+        );
+        found.extend(named.map(|n| (task.as_str(), n)));
     }
     if cite {
-        let mut missing: Vec<String> = Vec::new();
-        let mut ids: Vec<(&str, &String)> = Vec::new();
-        for (task, named) in &found {
-            ids.extend(
-                named
-                    .iter()
-                    .filter(|id| !ids.iter().any(|(_, seen)| seen == id))
-                    .map(|id| (*task, id))
-                    .collect::<Vec<_>>(),
-            );
-        }
-        for (by, id) in ids {
-            let found = if is_decision(id) {
-                decision(dir, id)
-            } else {
-                plans.find(id)
-            };
-            match found {
-                Some((file, text)) => {
-                    let (kept, named) = super::questions::set_aside(&text, id, lists);
-                    out += &section(
-                        &format!("{id} ({file}, cited by {by})"),
-                        &kept,
-                        &mut printed,
-                    );
-                    out += &named;
-                }
-                None => missing.push(id.clone()),
-            }
-        }
-        if !missing.is_empty() {
-            _ = writeln!(
-                out,
-                "cited with no section of its own: {}",
-                missing.join(", ")
-            );
-        }
+        show_cited((dir, lists), &found, &mut plans, &mut out, &mut printed);
     }
     if out.contains(super::template::SAVED_WAS) {
         // every stub filed before the folder was emptied names it, and its builder reads the stub here
@@ -464,6 +374,123 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
         return super::questions::trialed(&seen);
     }
     seen
+}
+
+// One task's section printed, `at` the feature it is asked in; the ids its text cites, none where it prints no such section.
+fn show_task(
+    (dir, root, feature, tasks): (&Path, &Path, &str, &[String]),
+    task: &str,
+    plans: &mut Plans<'_>,
+    (out, printed): (&mut String, &mut Vec<String>),
+    (open, cite, lists): (&str, bool, bool),
+) -> Option<Vec<String>> {
+    if is_decision(task) {
+        match decision(dir, task) {
+            Some((file, text)) => {
+                *out += &section(&format!("{task} ({file})"), &text, printed);
+                return Some(cited(&text, feature, tasks));
+            }
+            None => {
+                _ = writeln!(
+                    out,
+                    "{task}: no decision of that id in plan.md or plan-done.md"
+                );
+            }
+        }
+        return None;
+    }
+    let own = plans.find(task);
+    if lists && !cite {
+        // asked for as the answers are written, by a reader who has the section and the earlier attempts from the plain call
+        let held = own.as_ref().map(|(_, text)| super::questions::alone(text));
+        if let Some((held, left_out)) = held.filter(|(h, _)| !h.is_empty()) {
+            let told = super::questions::trial_told(task);
+            let label = format!(
+                "{task}, its question lists alone, the rest being printed without LISTS=1{left_out}{told}"
+            );
+            *out += &section(&label, &held, printed);
+            return None;
+        }
+    }
+    match own {
+        Some((file, text)) if only_stub(task, &text) => {
+            _ = writeln!(
+                out,
+                "{task}: no plan section for {task} ({file} holds only its unfilled stub; the task line is the brief)"
+            );
+            // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.section_labeled_once`
+            _ = writeln!(out, "{task}: {}", super::lint::ONCE);
+            // the filer's checklist answers stand among its blocks
+            *out += &stub_lines(dir, task);
+            // and its question lists
+            let (kept, named) = super::questions::set_aside(&text, task, lists);
+            for (_, block, _) in blocks(&kept) {
+                if super::questions::holds_any(&block) {
+                    *out += &section(&format!("{task} ({file})"), &block, printed);
+                }
+            }
+            *out += &named;
+            *out += &super::questions::earlier_attempts(root, dir, task, &text);
+        }
+        Some((file, text)) => {
+            let (kept, named) = super::questions::set_aside(&text, task, lists);
+            *out += &section(&format!("{task} ({file})"), &kept, printed);
+            *out += &named;
+            *out += &super::questions::earlier_attempts(root, dir, task, &text);
+            return Some(cited(&text, feature, tasks));
+        }
+        None => {
+            _ = writeln!(
+                out,
+                "{task}: no section of its own in plan.md or plan-done.md"
+            );
+        }
+    }
+    folded_notes(out, open, task);
+    None
+}
+
+// The sections that the ones `found` printed cite, and those they name that have none.
+fn show_cited(
+    (dir, lists): (&Path, bool),
+    found: &[(&str, Vec<String>)],
+    plans: &mut Plans<'_>,
+    out: &mut String,
+    printed: &mut Vec<String>,
+) {
+    let mut missing: Vec<String> = Vec::new();
+    let mut ids: Vec<(&str, &String)> = Vec::new();
+    for (task, named) in found {
+        ids.extend(
+            named
+                .iter()
+                .filter(|id| !ids.iter().any(|(_, seen)| seen == id))
+                .map(|id| (*task, id))
+                .collect::<Vec<_>>(),
+        );
+    }
+    for (by, id) in ids {
+        let found = if is_decision(id) {
+            decision(dir, id)
+        } else {
+            plans.find(id)
+        };
+        match found {
+            Some((file, text)) => {
+                let (kept, named) = super::questions::set_aside(&text, id, lists);
+                *out += &section(&format!("{id} ({file}, cited by {by})"), &kept, printed);
+                *out += &named;
+            }
+            None => missing.push(id.clone()),
+        }
+    }
+    if !missing.is_empty() {
+        _ = writeln!(
+            out,
+            "cited with no section of its own: {}",
+            missing.join(", ")
+        );
+    }
 }
 
 // `task`'s unfilled stub as it stands in the task's own file, or in plan.md or a part of it where it has no open one, each run of its blocks under

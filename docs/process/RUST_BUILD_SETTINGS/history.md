@@ -149,3 +149,14 @@
 - **Rejected**: the same values taken out of `names.toml`: shell scripts read that file alone.
 - **Measurements**: `measurements/2027-01-01/standalone-s3259-names-compiled-in/results.md`.
 - **Reopens**: `built-in.toml` edited more than twice in a week, or under 60% served over a day, by `look.sh` there.
+
+## The rest of the gate crates' findings are mended at their sites (2027-01-01, S3357, `few_lints_allowed`)
+
+- **Weighed**: a further attempt after S3326, not enough because left by plan (a step of a job cut into steps): it mended part of `rust/gate` and filed the rest.
+  **The cause**: no lint ran on the builders' work while validation was off, so findings of kept lints gathered: about 200 in 31 crates, 35 of them functions
+  over 100 lines.
+- **Taken**: one `make lint-fix` over every gate crate, each finding read first as a possible bug; a long function split by its steps, each piece at 70 lines or
+  fewer; an exception at its site with its reason.
+- **Rejected**: an `allow` over a crate: it hides the finding.
+- **Measurements**: `measurements/2027-01-01/standalone-s3357-gate-lint/results.md`.
+- **Reopens**: a wrong result that a mend here brought, such as a split function doing its steps otherwise.

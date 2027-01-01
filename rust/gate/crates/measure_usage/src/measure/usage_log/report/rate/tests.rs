@@ -288,7 +288,10 @@ fn the_command_reads_the_repositorys_log_and_says_what_it_lacks() {
 }
 
 // Every task's commits found, of no line.
-#[allow(clippy::unnecessary_wraps)]
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "the signature is the one the caller takes"
+)]
 fn no_lines(_: &Path, _: &str, tasks: &[Key]) -> Commits {
     Ok(tasks.iter().map(|_| Some(Vec::new())).collect())
 }

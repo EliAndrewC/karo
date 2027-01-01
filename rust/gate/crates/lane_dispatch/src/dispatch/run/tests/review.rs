@@ -33,7 +33,7 @@ impl World {
         w
     }
 
-    fn write(&self, at: &std::path::Path, text: &str) {
+    fn write(at: &std::path::Path, text: &str) {
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, text).unwrap();
     }
@@ -41,7 +41,7 @@ impl World {
     fn on(&self, on: bool) {
         let tree = karo_text::layout::Layout::from_common(&self.common).coordinator();
         let set = json!({"on": on, "least-hours": 12, "most-hours": 48, "days": 3});
-        self.write(
+        Self::write(
             &tree.join(".settings/process-review.json"),
             &set.to_string(),
         );
@@ -56,7 +56,7 @@ impl World {
     }
 
     fn row(&self, row: &Value) {
-        self.write(
+        Self::write(
             &self.common.join("karo-lane/process-review.jsonl"),
             &format!("{row}\n"),
         );
@@ -96,7 +96,7 @@ impl World {
             .t
             .path()
             .join(format!("home/.claude/projects/a/{session}.jsonl"));
-        self.write(&at, &format!("{line}\n"));
+        Self::write(&at, &format!("{line}\n"));
     }
 }
 

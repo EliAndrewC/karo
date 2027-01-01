@@ -52,7 +52,7 @@ fn the_verdict_reads_the_tree_s_delta() {
     std::fs::remove_file(saved.join("count.rs")).unwrap();
     // a record no list names is a document by its place; a setting is code
     std::fs::write(root.join("docs/process/new-record.json"), "{}\n").unwrap();
-    let why = alone(root).unwrap();
+    alone(root).unwrap();
     std::fs::remove_file(root.join("docs/process/new-record.json")).unwrap();
     std::fs::create_dir_all(root.join(".settings")).unwrap();
     std::fs::write(root.join(".settings/knobs.json"), "{}\n").unwrap();

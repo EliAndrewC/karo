@@ -107,11 +107,13 @@ impl<'a> Other<'a> {
     }
 
     // Whether the next free place is the other project's to fill first: it has fewer builders at work.
+    #[must_use]
     pub fn first(&self) -> bool {
         at_work_in(&self.pair.other) < places::at_work(self.common)
     }
 
     // How many of its starts are under way.
+    #[must_use]
     pub fn under_way(&self) -> usize {
         self.starts.len()
     }

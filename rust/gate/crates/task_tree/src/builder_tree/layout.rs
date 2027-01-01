@@ -233,6 +233,12 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
                 .to_owned(),
         )
     });
+    plan_grounds(w, &mut out);
+    out
+}
+
+// The grounds of the plan the layout is made by: its unit ticked on the branch, its record stated, no stranger under the trees.
+fn plan_grounds(w: &World, out: &mut Vec<Ground>) {
     let tick = format!("- [x] {H3} ");
     let home = w.feature_dir();
     let ticked = ["tasks-done.md", "tasks.md"].iter().any(|f| {
@@ -285,7 +291,6 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
             "move it aside - the step makes its trees only at free paths".to_owned(),
         ));
     }
-    out
 }
 
 // `line` names `.worktrees/<role>`, the role's name ending there.

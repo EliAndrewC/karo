@@ -308,6 +308,7 @@ fn watched_lines<'a>(name: &str, text: &'a str) -> Vec<(usize, &'a str)> {
 
 // Every line of `new` that names a changed line's subject and still carries its old value.
 // PROCESS: STALE_TERMS_SEARCHED.old_value_beside_subject
+#[must_use]
 pub fn stale_candidates(old: &Files, new: &Files) -> Vec<Candidate> {
     let wrote: HashMap<&String, HashMap<usize, String>> = new
         .iter()
@@ -462,6 +463,7 @@ fn cited_of(criterion: &str, rewritten: &BTreeSet<&String>) -> Vec<String> {
 // Each success criterion that cites a requirement the change rewrote and was not itself touched. The spec is read whole, so a
 // criterion in `spec.md` is found where the requirement was rewritten in a part, and one only moved to a part is not rewritten.
 // PROCESS: STALE_TERMS_SEARCHED.criterion_left_behind
+#[must_use]
 pub fn criteria_left_behind(old: &Files, new: &Files) -> Vec<Candidate> {
     let (old_req, new_req) = (items(old, &REQ), items(new, &REQ));
     let rewritten: BTreeSet<&String> = new_req
@@ -611,6 +613,7 @@ fn refused(words: &str) -> Reply {
 
 // `record stale-terms <feature> [--clone DIR] [--against REF]`: exit 1 with candidates, as a search that found something.
 // PROCESS: STALE_TERMS_SEARCHED.searched_by_hand
+#[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let flag = |name: &str| {
         args.windows(2)
@@ -658,6 +661,7 @@ pub fn cli(args: &[String]) -> Reply {
 // `record stale-dirs <old dir> <new dir> [<rest>]`: what the review-round guard asks. It prints `<candidates> <criteria among
 // them>` and then the candidates as [`render`] shows them with `rest`, or nothing where there is none.
 // PROCESS: STALE_TERMS_SEARCHED.searched_before_sent
+#[must_use]
 pub fn dirs_cli(args: &[String]) -> Reply {
     let (old, new, rest) = match args {
         [old, new] => (old, new, ""),

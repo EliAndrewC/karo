@@ -24,7 +24,7 @@ fn a_task_held_off_is_offered_again_once_it_is_changed_or_lifted() {
         let now = karo_gate_core::record::repo::utc_now();
         let mv = json!({"move": DISPATCHED, "task": "900 T02", "run": run, "pid": 4242, "agent_log": format!("/a/{run}.log"), FIELD: "/pool/light1", "marker": run, "report": report.to_string_lossy()});
         log::append(&w.common, "2026-12-25T15:00:00Z", moves::MOVE, &mv).unwrap();
-        ended(&w.common, &|_| None, &now, Path::new("/no-proc"));
+        let _ = ended(&w.common, &|_| None, &now, Path::new("/no-proc"));
     };
     let held = || standing(&w.common, &w.root, karo_os::iso::now()).len();
     stops("one");

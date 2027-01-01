@@ -41,6 +41,11 @@ fn a_run_builder_whose_task_is_withdrawn_is_reaped_once_its_report_is_written() 
     text.push_str(&line(&now, "/pool/b2"));
     std::fs::write(&pool, text).unwrap();
     // the clock read in whole seconds: one past the report's write
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "the clock's whole seconds, positive"
+    )]
     let after = karo_os::iso::utc(karo_os::iso::parse(&utc_now()).unwrap() as u64 + 2);
     let made = outlived(&common, &after, proc, REAP_S);
     assert_eq!(made.len(), 1, "{made:?}");

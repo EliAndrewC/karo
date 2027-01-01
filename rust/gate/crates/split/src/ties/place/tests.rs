@@ -6,7 +6,11 @@ use crate::ties::strings::Code;
 // Where the last letter of `text`'s last line stands, in the file at `path`.
 fn place(path: &str, text: &str) -> Place {
     let mut places = Places::of(path, text);
-    let last = text.lines().map(|l| places.next(l).at(l.len() - 1)).last();
+    let mut last = None;
+    // each line read in its turn, as what a line is goes by those before it
+    for l in text.lines() {
+        last = Some(places.next(l).at(l.len() - 1));
+    }
     last.unwrap()
 }
 

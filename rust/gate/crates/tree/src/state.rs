@@ -362,6 +362,7 @@ fn already_verified(root: &Path, attempt: Option<&str>) -> Result<(bool, String)
 // `karo-gate state write EVENT TARGET [reused | --this-attempt] | read | dir | verified-done | kept-for`. `--this-attempt` records a green
 // for the lane attempt the run is part of alone, and is refused where none is named; `kept-for` prints that word where the green that
 // stands is an attempt's, for the stamp that a gate which found it verified writes.
+#[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     answer(args, root, stamp::lane_attempt())
 }

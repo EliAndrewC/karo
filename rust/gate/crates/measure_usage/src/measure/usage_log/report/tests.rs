@@ -95,6 +95,7 @@ fn a_task_is_its_last_line_and_what_came_after_it() {
 // Catches work that an earlier hand-in had counted with a task opened again, and a lone early hand-in, or one its last line holds
 // nothing of, taken away.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn a_task_opened_again_is_told_by_what_it_took_since() {
     let old = NOW - 400_000;
@@ -529,12 +530,23 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     assert!(ask(&["--until", &utc(NOW - 3600)])
         .stdout
         .contains("\n0 task(s) done"));
+    the_other_windows_and_asks_are_answered(&dir, &root, table);
+}
+
+// The report of `root`, under `dir`, asked for another window, for one task (its `table`) and wrongly.
+fn the_other_windows_and_asks_are_answered(dir: &TempDir, root: &std::path::Path, table: &str) {
+    let at = root.display().to_string();
+    let ask = |args: &[&str]| {
+        let args = [&["--root", &at], args].concat();
+        let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+        cli(&args, NOW)
+    };
     // where the last `make task-time SINCE=last` ended, and the last day while none did
     let opens = |since: u64| format!("# Time, turns and tokens, {} to", utc(since));
     assert!(ask(&["--since", "last"])
         .stdout
         .starts_with(&opens(NOW - 86_400)));
-    let marker = asked::marker(&root);
+    let marker = asked::marker(root);
     put(&marker, "");
     asked::mark(&marker, &utc(NOW - 7200), &utc(NOW)).unwrap();
     let before = std::fs::read_to_string(&marker).unwrap();

@@ -305,7 +305,7 @@ pub(super) const KEPT: &str = "kept";
 fn aside(report: &str, n: usize) -> Option<String> {
     let from = Path::new(report);
     let stem = from.file_stem().unwrap_or_default().to_string_lossy();
-    let to = (n..)
+    let to = (n..usize::MAX)
         .map(|n| from.with_file_name(format!("{stem}-ended-{n}.md")))
         .find(|to| !to.exists())?;
     std::fs::rename(from, &to).ok()?;

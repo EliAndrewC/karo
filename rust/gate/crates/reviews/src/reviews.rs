@@ -46,6 +46,7 @@ pub fn git(root: &Path, args: &[&str]) -> Option<String> {
 // landing worktree) it is the main checkout's, on purpose: the state read through here - the review verdicts and discharges, the
 // pairing state, the glyph clock and landing marker, the checkpoint's mark, the feature's event log - is written there and nowhere
 // else. The layout resolver reads it from the files and starts no `git`, since every reader asks for it at every call.
+#[must_use]
 pub fn gitdir(root: &Path) -> Option<PathBuf> {
     karo_text::layout::common_dir(root)
 }

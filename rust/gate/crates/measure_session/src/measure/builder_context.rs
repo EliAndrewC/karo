@@ -374,6 +374,7 @@ fn report(found: &[Session]) -> String {
 }
 
 // `measure builder-context <since, ISO UTC> [<until, ISO UTC>]`
+#[must_use]
 pub fn cli(args: &[String], projects: &Path) -> Reply {
     let (since, until) = match args {
         [since] => (since.as_str(), "9999"),

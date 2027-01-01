@@ -17,12 +17,6 @@ fn two_trees(tag: &str) -> (World, PathBuf) {
 
 // `w` with that second tree, trees starting at `develop`.
 fn beside(w: World) -> (World, PathBuf) {
-    let by = karo_lane::tiers::By {
-        why: "the flow test starts trees at develop",
-        who: "t",
-        utc: "2026-12-25T00:00:00Z",
-    };
-    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     let other = w
         .root
         .join(karo_text::layout::WORKTREES)

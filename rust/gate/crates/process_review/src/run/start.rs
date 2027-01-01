@@ -155,7 +155,7 @@ fn last_read(place: &Place<'_>) -> Option<(String, f64)> {
             let utc = r["run"].as_str()?;
             let of = run_of(&all, utc);
             let reports = of[0]["reports"].as_array()?.iter();
-            let own = reports.filter(|o| o["name"] == NAME).last()?;
+            let own = reports.filter(|o| o["name"] == NAME).next_back()?;
             let (open, unasked) = (page::unanswered(&of), page::unasked(&of));
             let asked = words(&own["ids"]).into_iter();
             let mut questions = asked.filter(|id| filed::item(&of, id).is_none());
@@ -183,13 +183,21 @@ pub fn report(place: &Place<'_>, now: f64, due: bool) -> Result<String, String> 
         };
         sections(place, &path, whose, &mut parts);
     }
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a whole size from the settings"
+    )]
     let most = set.number("tail-mb") as u64 * 1_000_000;
     let found = tail(&place.common, most).and_then(|t| started(&t));
     let (lists, asked, first) =
         found.ok_or("no start of the main session stands in the end of its transcript")?;
     parts.extend(lists);
     let whole: usize = parts.iter().map(|p| p.text.len()).sum();
-    #[allow(clippy::cast_precision_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the count is far under 2^52, shown rounded"
+    )]
     let size = whole as f64;
     if let Some((utc, was)) = last_read(place).filter(|_| due) {
         let age = (now - karo_os::iso::parse(&utc).unwrap_or_default()) / DAY;
@@ -205,9 +213,15 @@ pub fn report(place: &Place<'_>, now: f64, due: bool) -> Result<String, String> 
         parts.len()
     );
     for (n, p) in parts.iter().enumerate() {
-        #[allow(clippy::cast_precision_loss)]
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "the count is far under 2^52, shown rounded"
+        )]
         let read = p.text.len() as f64 * TOKENS_A_BYTE * asked as f64;
-        #[allow(clippy::cast_precision_loss)]
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "the count is far under 2^52, shown rounded"
+        )]
         let share = 100.0 * read / total.max(1) as f64;
         // no tasks' tokens on record: no share can be told
         let share = if total == 0 { 0.0 } else { share };

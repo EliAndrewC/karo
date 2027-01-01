@@ -368,125 +368,193 @@ pub(super) fn refused_on_develop(tree: &Path, from: &str, to: &str) -> Result<Re
     Ok(Refused { of_all, of_each })
 }
 
+// One try at filing onto `staging` at `tip`: done, or the swap lost to the tip that stands.
+enum Tried {
+    Done(Box<Result<Done, Stop>>),
+    Lost(String),
+}
+
+// What is to be filed on `tip`, once everything but the whole tree's checks has passed.
+struct Laid {
+    to: String,
+    merged: String,
+    how: String,
+    settled: String,
+    told: String,
+    held: Vec<held::Held>,
+}
+
+fn attempt(
+    tree: &Path,
+    head: &str,
+    (first, tip): (&str, &str),
+    between: Option<&dyn Fn()>,
+) -> Result<Tried, String> {
+    let laid = match laid(tree, head, (first, tip))? {
+        Ok(laid) => laid,
+        Err(done) => return Ok(Tried::Done(Box::new(done))),
+    };
+    advanced(tree, head, (first, tip), laid, between)
+}
+
+// The clone's commit laid on `tip` and checked; the filing's result where it ends here.
+fn laid(
+    tree: &Path,
+    head: &str,
+    (first, tip): (&str, &str),
+) -> Result<Result<Laid, Result<Done, Stop>>, String> {
+    steps::step("laying the clone's commits on staging's tip");
+    let (to, how) = match brought(tree, head, &tip)? {
+        Ok(it) => it,
+        Err(stop) => return Ok(Err(Err(stop))),
+    };
+    // the one writer's archive and roll-over, on the merged commit
+    steps::step("archiving finished tasks and moving closed features");
+    let (to, settled) = settled::after(tree, &tip, &to)?;
+    // before the second-task-line check, which would stop the filing on such a copy
+    let (to, reclosed) = reclosed::dropped(tree, &tip, &to)?;
+    let told = match stopping(tree, &tip, &to)? {
+        Ok(told) => reclosed + &told,
+        Err(stop) => {
+            onto(tree, &to, head)?;
+            return Ok(Err(Err(stop)));
+        }
+    };
+    // what the landing's first pass would refuse once on `staging`, held back
+    steps::step("asking what the landing would refuse of each feature it changes");
+    let mut held_back = held::held(tree, &tip, &to)?;
+    let merged = to;
+    let subject = format!(
+        "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
+        short(head),
+        short(&tip),
+        held_back.len(),
+        if held_back.len() == 1 { "y" } else { "ies" }
+    );
+    let mut kept = if held_back.is_empty() {
+        Some(merged.clone())
+    } else {
+        held::without(tree, &tip, &merged, &held_back, &subject)?
+    };
+    // The process reviewer notes or their ledger not whole, or coverage lost with no reason, judged on the commit `staging` takes,
+    // after the hold-back: a note pointing into a held directory waits with it, any other refusal stops the filing before the swap.
+    steps::step("checking the reviewer notes' coverage");
+    if let Some(refused) = covered(
+        tree,
+        [&tip, &merged, head],
+        &mut held_back,
+        &mut kept,
+        &subject,
+    )? {
+        return Ok(Err(Err(Stop::Coverage(refused))));
+    }
+    let to = if held_back.is_empty() {
+        merged.clone()
+    } else if let Some(f) = kept {
+        f
+    } else {
+        onto(tree, &merged, head)?;
+        return Ok(Err(Ok(Done {
+            from: first.to_owned(),
+            to: tip.to_owned(),
+            how: "nothing new: every change it holds is held back".to_owned(),
+            held: held_back,
+            track: super::fast_track::Track::Silent,
+            clone_at: None,
+            settled: String::new(),
+            told,
+        })));
+    };
+
+    Ok(Ok(Laid {
+        to,
+        merged,
+        how,
+        settled,
+        told,
+        held: held_back,
+    }))
+}
+
+// `laid` asked of the checks of the whole tree and put in the place of `staging`.
+fn advanced(
+    tree: &Path,
+    head: &str,
+    (first, tip): (&str, &str),
+    laid: Laid,
+    between: Option<&dyn Fn()>,
+) -> Result<Tried, String> {
+    let Laid {
+        to,
+        merged,
+        how,
+        settled,
+        told,
+        held: held_back,
+    } = laid;
+    // asked of the commit `staging` takes, the held directories out of it
+    steps::step("running the checks of the whole tree its paths can trip");
+    let refused = whole::brought(tree, &tip, &to)?;
+    if !refused.is_empty() {
+        onto(tree, &merged, head)?;
+        return Ok(Tried::Done(Box::new(Err(Stop::Whole(refused)))));
+    }
+    if let Some(seam) = between {
+        seam();
+    }
+    match branches::advance(tree, *STAGING, &to, &tip)? {
+        Swap::Moved => {
+            // a filing of files under specs/ alone is put onto develop at once, staging taking it
+            steps::step("laying it onto develop too");
+            let track = super::fast_track::filed(tree, &tip, &to)?;
+            let own = to.clone();
+            let to = match &track {
+                super::fast_track::Track::Moved { staging, .. } => staging.clone(),
+                _ => to,
+            };
+            // where something was held, the clone's own commit merged with the tip it filed, a hand-in since then kept
+            let clone_at = if held_back.is_empty() {
+                to.clone()
+            } else {
+                held::kept(tree, head, &merged, &to, &own)?
+            };
+            // left where a commit made under the filing stands, which [`filing`] says
+            let at = if held_back.is_empty() { &to } else { head };
+            onto(tree, &merged, at)?;
+            Ok(Tried::Done(Box::new(Ok(Done {
+                from: first.to_owned(),
+                to,
+                how,
+                held: held_back,
+                track,
+                clone_at: Some(clone_at),
+                settled,
+                told,
+            }))))
+        }
+        Swap::Lost(stands) => {
+            // a commit made under the filing is never merged over by the next try
+            if let Some(note) = onto(tree, &merged, head)? {
+                return Err(format!(
+                    "the swap of {STAGING} was lost and {}",
+                    note.trim_start_matches("file-staged: ").trim_end(),
+                    STAGING = *STAGING
+                ));
+            }
+            Ok(Tried::Lost(stands))
+        }
+    }
+}
+
 // Steps 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between the
 // commit and the swap. The tip `staging` now holds and how it got there, or what stops.
 fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, String> {
     let mut tip = branches::tip(tree, *STAGING)?.unwrap_or_default();
     let first = tip.clone();
     for _ in 0..=TAKE_TRIES {
-        steps::step("laying the clone's commits on staging's tip");
-        let (to, how) = match brought(tree, head, &tip)? {
-            Ok(it) => it,
-            Err(stop) => return Ok(Err(stop)),
-        };
-        // the one writer's archive and roll-over, on the merged commit
-        steps::step("archiving finished tasks and moving closed features");
-        let (to, settled) = settled::after(tree, &tip, &to)?;
-        // before the second-task-line check, which would stop the filing on such a copy
-        let (to, reclosed) = reclosed::dropped(tree, &tip, &to)?;
-        let told = match stopping(tree, &tip, &to)? {
-            Ok(told) => reclosed + &told,
-            Err(stop) => {
-                onto(tree, &to, head)?;
-                return Ok(Err(stop));
-            }
-        };
-        // what the landing's first pass would refuse once on `staging`, held back
-        steps::step("asking what the landing would refuse of each feature it changes");
-        let mut held_back = held::held(tree, &tip, &to)?;
-        let merged = to;
-        let subject = format!(
-            "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
-            short(head),
-            short(&tip),
-            held_back.len(),
-            if held_back.len() == 1 { "y" } else { "ies" }
-        );
-        let mut kept = if held_back.is_empty() {
-            Some(merged.clone())
-        } else {
-            held::without(tree, &tip, &merged, &held_back, &subject)?
-        };
-        // The process reviewer notes or their ledger not whole, or coverage lost with no reason, judged on the commit `staging` takes,
-        // after the hold-back: a note pointing into a held directory waits with it, any other refusal stops the filing before the swap.
-        steps::step("checking the reviewer notes' coverage");
-        if let Some(refused) = covered(
-            tree,
-            [&tip, &merged, head],
-            &mut held_back,
-            &mut kept,
-            &subject,
-        )? {
-            return Ok(Err(Stop::Coverage(refused)));
-        }
-        let to = if held_back.is_empty() {
-            merged.clone()
-        } else if let Some(f) = kept {
-            f
-        } else {
-            onto(tree, &merged, head)?;
-            return Ok(Ok(Done {
-                from: first,
-                to: tip,
-                how: "nothing new: every change it holds is held back".to_owned(),
-                held: held_back,
-                track: super::fast_track::Track::Silent,
-                clone_at: None,
-                settled: String::new(),
-                told,
-            }));
-        };
-        // asked of the commit `staging` takes, the held directories out of it
-        steps::step("running the checks of the whole tree its paths can trip");
-        let refused = whole::brought(tree, &tip, &to)?;
-        if !refused.is_empty() {
-            onto(tree, &merged, head)?;
-            return Ok(Err(Stop::Whole(refused)));
-        }
-        if let Some(seam) = between {
-            seam();
-        }
-        match branches::advance(tree, *STAGING, &to, &tip)? {
-            Swap::Moved => {
-                // a filing of files under specs/ alone is put onto develop at once, staging taking it
-                steps::step("laying it onto develop too");
-                let track = super::fast_track::filed(tree, &tip, &to)?;
-                let own = to.clone();
-                let to = match &track {
-                    super::fast_track::Track::Moved { staging, .. } => staging.clone(),
-                    _ => to,
-                };
-                // where something was held, the clone's own commit merged with the tip it filed, a hand-in since then kept
-                let clone_at = if held_back.is_empty() {
-                    to.clone()
-                } else {
-                    held::kept(tree, head, &merged, &to, &own)?
-                };
-                // left where a commit made under the filing stands, which [`filing`] says
-                let at = if held_back.is_empty() { &to } else { head };
-                onto(tree, &merged, at)?;
-                return Ok(Ok(Done {
-                    from: first,
-                    to,
-                    how,
-                    held: held_back,
-                    track,
-                    clone_at: Some(clone_at),
-                    settled,
-                    told,
-                }));
-            }
-            Swap::Lost(stands) => {
-                // a commit made under the filing is never merged over by the next try
-                if let Some(note) = onto(tree, &merged, head)? {
-                    return Err(format!(
-                        "the swap of {STAGING} was lost and {}",
-                        note.trim_start_matches("file-staged: ").trim_end(),
-                        STAGING = *STAGING
-                    ));
-                }
-                tip = stands;
-            }
+        match attempt(tree, head, (&first, &tip), between)? {
+            Tried::Done(done) => return Ok(*done),
+            Tried::Lost(stands) => tip = stands,
         }
     }
     Err(format!(
@@ -528,6 +596,7 @@ fn noted(tree: &Path, came: Result<Reply, String>) -> Reply {
 
 // [`file_from_home`] with no home, so no transcript is read: the tests' door.
 #[cfg(test)]
+#[must_use]
 pub fn file(tree: &Path, msg: &str, files: &[String], between: Option<&dyn Fn()>) -> Reply {
     file_from_home(tree, "", msg, files, between)
 }

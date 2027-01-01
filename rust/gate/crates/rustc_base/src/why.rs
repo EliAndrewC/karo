@@ -51,6 +51,7 @@ pub fn ask(args: &[String], env: &mut BTreeMap<String, String>) {
 }
 
 // A run's stdout and stderr, cargo's log lines taken out of its stderr and its reasons added to its stdout.
+#[must_use]
 pub fn taken(mut stdout: String, stderr: &str) -> (String, String) {
     let (mut kept, mut said) = (String::new(), String::new());
     let mut of: Option<(String, String, bool)> = None;
@@ -81,6 +82,7 @@ pub fn taken(mut stdout: String, stderr: &str) -> (String, String) {
 }
 
 // The units of a file that holds cargo's messages and, among them, the lines of its log.
+#[must_use]
 pub fn of_file(text: &str) -> Vec<Value> {
     let (messages, log): (Vec<&str>, Vec<&str>) = text
         .split_inclusive('\n')
@@ -122,6 +124,7 @@ fn reason(words: &str) -> Option<String> {
 }
 
 // The units a compile's `stdout` says cargo built afresh, then those its log gave a reason for and that were not built.
+#[must_use]
 pub fn units(stdout: &str) -> Vec<Value> {
     let lines: Vec<Value> = stdout
         .lines()

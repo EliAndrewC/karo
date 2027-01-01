@@ -136,6 +136,7 @@ fn bullet(is: &str, secs: f64, count: u64) -> (String, f64, u64) {
 // Would catch two steps of one moment side by side at one level, a step inside another's time told apart from it, short steps one by one, a gap laid
 // into its neighbor, and a level that does not add up.
 // Asserts TASK_USAGE_LOGGED.ttt_together_stands_together, TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn steps_that_ran_together_stand_under_one_bullet_and_each_level_adds_up() {
     let steps = [
@@ -235,9 +236,9 @@ fn each_column_is_one_promotion_and_adds_up() {
     let all = read::promotions(SAMPLE.0);
     let two = [&all[0], &all[1]];
     let rows = figures(&two, &two, &took);
-    for n in 0..2 {
+    for (n, promotion) in two.iter().enumerate() {
         let column: Vec<f64> = rows.iter().filter_map(|r| r["told"][n].as_f64()).collect();
-        assert!((column[0] - two[n].secs()).abs() < 1e-6);
+        assert!((column[0] - promotion.secs()).abs() < 1e-6);
         assert!((column[0] - column[1..].iter().sum::<f64>()).abs() < 1e-6);
     }
     let wait = rows.iter().find(|r| r["kind"] == "wait").unwrap();

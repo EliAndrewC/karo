@@ -222,6 +222,7 @@ fn ended_until(
     stopping: &dyn Fn() -> bool,
 ) -> Vec<Value> {
     let lines = log::read(common);
+    let at = restart::At { common, env, now };
     let mut made = Vec::new();
     let mut entries: Option<Vec<String>> = None;
     for d in open(&lines).into_iter().filter(|d| !lives(proc, d)) {
@@ -229,15 +230,49 @@ fn ended_until(
         if stopping() {
             break;
         }
-        let name = d["task"].as_str().unwrap_or_default();
-        let out = d["agent_log"].as_str().unwrap_or_default();
         // one the session stopped owes nothing, and is neither briefed again nor reviewed
         if let Some(s) = stop::of(&lines, d) {
             let (fields, mv) = stop::end(d, s);
             made.extend(said(common, now, &fields, &mv));
-            continue;
+        } else if let Some(end) = End::read(at, (&lines, d), &mut entries) {
+            made.extend(end.told(at, &lines));
         }
-        let mut report = d["report"].as_str().unwrap_or_default().to_owned();
+    }
+    made
+}
+
+// A run-list builder's end as its report is read, before its task is briefed again.
+struct End<'a> {
+    d: &'a Value,
+    name: &'a str,
+    // the builder's output
+    out: &'a str,
+    report: String,
+    text: Option<String>,
+    owed: Option<String>,
+    // its project has no agent file for it
+    agentless: bool,
+    // the repair it was for, still open, with nothing handed in; and that repair's ends of this kind before it
+    empty: Option<&'a str>,
+    before: usize,
+    // given to a Rust builder
+    turned: bool,
+    // held off, and what came of its tree
+    early: bool,
+    freed: String,
+}
+
+impl<'a> End<'a> {
+    // The end of the builder `d`, what the runner can do itself done; None where it is left unread for the next sweep. `entries` are the
+    // repairs still open, read at the first need.
+    fn read(
+        at: restart::At<'_>,
+        (lines, d): (&[Value], &'a Value),
+        entries: &mut Option<Vec<String>>,
+    ) -> Option<Self> {
+        let restart::At { common, env, now } = at;
+        let name = d["task"].as_str().unwrap_or_default();
+        let report = d["report"].as_str().unwrap_or_default().to_owned();
         // a report written before this builder started is another's of the same name, never its own
         let stale = super::reap::written(&report).is_some_and(|t| !not_before(t, started_at(d)));
         let text = (!report.is_empty() && !stale)
@@ -256,26 +291,9 @@ fn ended_until(
         }
         // what it owes may start a builder again, or its reviewer: left unread, so that the next sweep asks again
         if owed.is_some() && !room(common, env) {
-            continue;
+            return None;
         }
-        // a repair's builder that ends with its entry still open handed nothing in, whatever its report says
-        let empty = repair_of(name).filter(|r| {
-            entries
-                .get_or_insert_with(|| {
-                    karo_queue::builder_queue::repairs::open(common)
-                        .into_iter()
-                        .map(|e| e.id)
-                        .collect()
-                })
-                .iter()
-                .any(|e| e == r)
-        });
-        let before = empty.map_or(0, |r| {
-            lines
-                .iter()
-                .filter(|l| l["event"] == moves::MOVE && l["move"] == ENDED && l["empty"] == r)
-                .count()
-        });
+        let (empty, before) = emptied(common, lines, name, entries);
         // what the runner can do itself it does, once, now that the end is to be read; a repair with nothing handed in is not done,
         // so of its steps only the one that gives it to a Rust builder is taken, and it is then no empty end
         let mut turned = false;
@@ -283,7 +301,6 @@ fn ended_until(
             let read = (text.as_deref(), empty.is_some());
             (owed, turned) = steps::taken(common, env, now, d, read);
         }
-        let empty = empty.filter(|_| !turned);
         // held off, not briefed again at once; one now a Rust builder's is offered at once
         let early = !turned && early::held(common, name, text.as_deref());
         // one held off that asks nothing is left to its hold: its end wakes no one
@@ -295,21 +312,39 @@ fn ended_until(
         } else {
             String::new()
         };
-        let again = match owed {
-            Some(_) if !early && agentless.is_none() => {
-                resume::again(common, env, now, (&lines, d), text.as_deref())
+        Some(Self {
+            d,
+            name,
+            out: d["agent_log"].as_str().unwrap_or_default(),
+            report,
+            text,
+            owed,
+            agentless: agentless.is_some(),
+            empty: empty.filter(|_| !turned),
+            before,
+            turned,
+            early,
+            freed,
+        })
+    }
+
+    // The task briefed again where its end owes that, and the end written to the log: the lines made.
+    fn told(mut self, at: restart::At<'_>, lines: &[Value]) -> Vec<Value> {
+        let restart::At { common, env, now } = at;
+        let again = match self.owed {
+            Some(_) if !self.early && !self.agentless => {
+                resume::again(common, env, now, (lines, self.d), self.text.as_deref())
             }
             _ => resume::Again::No,
         };
         let (rebriefed, note) = again.said();
         if let resume::Again::Started(_, kept) = &again {
-            report.clone_from(kept);
+            self.report.clone_from(kept);
         }
         // the handoff of one a builder or a reviewer took on
-        let at = restart::At { common, env, now };
-        let left = rebriefed.then(|| handed_off::left(at, d)).flatten();
-        let lost = rebriefed && left.is_none() && text.is_none();
-        owed = owed.map(|o| {
+        let left = rebriefed.then(|| handed_off::left(at, self.d)).flatten();
+        let lost = rebriefed && left.is_none() && self.text.is_none();
+        self.owed = self.owed.map(|o| {
             let o = if rebriefed {
                 handed_off::words(o, left.as_deref(), lost)
             } else {
@@ -317,40 +352,17 @@ fn ended_until(
             };
             format!("{o}{note}")
         });
-        let report = report.as_str();
-        let reaped = report::reaped(&lines, out);
-        let tree = d[FIELD].as_str().unwrap_or_default();
-        let stalled = empty.filter(|_| before > 0);
-        let noted = notes(text.as_deref()).map_or_else(String::new, |n| format!(", noted: {n}"));
-        let line = match (&owed, empty) {
-            // the second empty end of one repair is a stall, said whatever this end's report says
-            _ if stalled.is_some() => format!(
-                "lane: STALLED - the runner's builders of {name} ended {} times with repair {} still open - nothing handed in (this end: {}; its report {report}; {}; its tree {tree}{reaped}); the runner briefs it again each time: read the reports, then mend it, brief it by hand or close it (make repair-moot R={} REASON=)",
-                before + 1,
-                empty.unwrap_or_default(),
-                owed.as_deref().unwrap_or("it said it handed in, nothing owed"),
-                outputs(out),
-                empty.unwrap_or_default()
-            ),
-            (None, Some(r)) => format!("lane: the runner's run-list builder for {name} said it handed in, nothing owed, but its repair {r} is still open - nothing handed in (its report {report}{reaped})"),
-            (None, None) if turned => format!("lane: the runner's run-list builder for {name} gave it to a Rust builder, nothing owed{noted} (its report {report}{reaped})"),
-            (None, None) if early => format!("lane: the runner's run-list builder for {name} stopped and its task is held off (make pool-hold lists it){freed}, nothing owed{noted} (its report {report}{reaped})"),
-            (None, None) => format!("lane: the runner's run-list builder for {name} handed in, nothing owed{noted} (its report {report}{reaped})"),
-            (Some(o), _) => format!(
-                "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {tree}{freed}{reaped})",
-                outputs(out)
-            ),
-        };
-        let mut fields = json!({"why": WHY, "task": name, "line": line});
-        if stalled.is_none() && (owed.is_none() || rebriefed) {
+        let line = self.line(lines);
+        let mut fields = json!({"why": WHY, "task": self.name, "line": line});
+        if !self.stalled() && (self.owed.is_none() || rebriefed) {
             fields[INFO] = json!(true);
             // its successor reads the handoff, so the end is marked as shown too
             if left.is_some() {
                 fields[SHOWN] = json!(true);
             }
         }
-        let mut mv = json!({"move": ENDED, "task": name, "agent_log": out, "owes": owed.is_some()});
-        if let Some(r) = empty {
+        let mut mv = json!({"move": ENDED, "task": self.name, "agent_log": self.out, "owes": self.owed.is_some()});
+        if let Some(r) = self.empty {
             mv["empty"] = json!(r);
         }
         // outside the designated work it wakes no one, and is briefed again once that is over
@@ -358,9 +370,73 @@ fn ended_until(
             fields[INFO] = json!(true);
             mv[PUT_OFF] = json!(true);
         }
-        made.extend(said(common, now, &fields, &mv));
+        said(common, now, &fields, &mv)
     }
-    made
+
+    // Whether it is a further empty end of one repair.
+    const fn stalled(&self) -> bool {
+        self.empty.is_some() && self.before > 0
+    }
+
+    // The line that tells of the end.
+    fn line(&self, lines: &[Value]) -> String {
+        let Self {
+            name,
+            report,
+            out,
+            freed,
+            ..
+        } = self;
+        let reaped = report::reaped(lines, out);
+        let tree = self.d[FIELD].as_str().unwrap_or_default();
+        let noted =
+            notes(self.text.as_deref()).map_or_else(String::new, |n| format!(", noted: {n}"));
+        match (&self.owed, self.empty) {
+            // the second empty end of one repair is a stall, said whatever this end's report says
+            (_, Some(r)) if self.stalled() => format!(
+                "lane: STALLED - the runner's builders of {name} ended {} times with repair {r} still open - nothing handed in (this end: {}; its report {report}; {}; its tree {tree}{reaped}); the runner briefs it again each time: read the reports, then mend it, brief it by hand or close it (make repair-moot R={r} REASON=)",
+                self.before + 1,
+                self.owed.as_deref().unwrap_or("it said it handed in, nothing owed"),
+                outputs(out)
+            ),
+            (None, Some(r)) => format!("lane: the runner's run-list builder for {name} said it handed in, nothing owed, but its repair {r} is still open - nothing handed in (its report {report}{reaped})"),
+            (None, None) if self.turned => format!("lane: the runner's run-list builder for {name} gave it to a Rust builder, nothing owed{noted} (its report {report}{reaped})"),
+            (None, None) if self.early => format!("lane: the runner's run-list builder for {name} stopped and its task is held off (make pool-hold lists it){freed}, nothing owed{noted} (its report {report}{reaped})"),
+            (None, None) => format!("lane: the runner's run-list builder for {name} handed in, nothing owed{noted} (its report {report}{reaped})"),
+            (Some(o), _) => format!(
+                "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {tree}{freed}{reaped})",
+                outputs(out)
+            ),
+        }
+    }
+}
+
+// The repair the task `name` is for where it is still open, its builder then having handed nothing in whatever its report says, and how
+// many of that repair's builders ended so before it.
+fn emptied<'a>(
+    common: &Path,
+    lines: &[Value],
+    name: &'a str,
+    entries: &mut Option<Vec<String>>,
+) -> (Option<&'a str>, usize) {
+    let empty = repair_of(name).filter(|r| {
+        entries
+            .get_or_insert_with(|| {
+                karo_queue::builder_queue::repairs::open(common)
+                    .into_iter()
+                    .map(|e| e.id)
+                    .collect()
+            })
+            .iter()
+            .any(|e| e == r)
+    });
+    let before = empty.map_or(0, |r| {
+        lines
+            .iter()
+            .filter(|l| l["event"] == moves::MOVE && l["move"] == ENDED && l["empty"] == r)
+            .count()
+    });
+    (empty, before)
 }
 
 // What a run builder's end owes where its report file was written before it started.

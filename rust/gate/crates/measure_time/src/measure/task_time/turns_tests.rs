@@ -98,9 +98,7 @@ fn a_session_call_books_to_the_task_its_own_tool_calls_name() {
 // a builder, a task in no bundle, and another feature's task of the same id read their own.
 #[test]
 fn a_bundles_tasks_each_read_the_bundles_counts_turns_and_tokens_whole() {
-    use super::super::where_time::columns::ran::{Kind, Ran};
     use super::beside::{self, Extra};
-    use super::book::Ledger;
     use super::held::Hold;
     let hold = |tasks: &[&str]| Hold {
         from: 0.0,
@@ -153,6 +151,20 @@ fn a_bundles_tasks_each_read_the_bundles_counts_turns_and_tokens_whole() {
     for k in [key("T6"), key("T7"), other.clone()] {
         assert!(!bundles.contains_key(&k), "{k:?}");
     }
+    let x = Extra {
+        turns: turned,
+        bundles,
+        sizes,
+        ..Extra::default()
+    };
+    the_bundles_rows_and_line_read_whole(&landed, &x);
+}
+
+// The table and the line of the bundled tasks, over the tasks landed and what stands beside them.
+fn the_bundles_rows_and_line_read_whole(landed: &[(f64, Key)], x: &super::beside::Extra) {
+    use super::super::where_time::columns::ran::{Kind, Ran};
+    use super::beside;
+    use super::book::Ledger;
     let mut whole = Ledger::default();
     let ran = |step: &str| Ran {
         kind: Kind::UnitTest,
@@ -172,14 +184,8 @@ fn a_bundles_tasks_each_read_the_bundles_counts_turns_and_tokens_whole() {
     whole
         .runs
         .insert((key("T1"), "make rust-test".to_owned()), 2);
-    let x = Extra {
-        turns: turned,
-        bundles,
-        sizes,
-        ..Extra::default()
-    };
     let mut out = String::new();
-    beside::table(&mut out, &whole, &landed, &x);
+    beside::table(&mut out, &whole, landed, x);
     let row = |t: &str, mark: &str| {
         format!("| 451-x {t}{mark} | 0 | +0 -0 | +0 -0 | +0 -0 | 2, 1.0 min each | 0 | 0 (0 that compiled) | 0 | 2 | 89 | 0 | 0 | 0.1k (100.0%) |")
     };
@@ -191,7 +197,7 @@ fn a_bundles_tasks_each_read_the_bundles_counts_turns_and_tokens_whole() {
             "| 451-x T6 | 0 (shared with T7) | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 0 (0 that compiled) | 0 | 0 | 89 |"
         )
     );
-    let line = beside::line(&whole, &key("T2"), &[], &x);
+    let line = beside::line(&whole, &key("T2"), &[], x);
     assert!(line.starts_with(&format!(
         "Beside its minutes (451 T512){}: ",
         mark.replace("T1 T2:", "T2 T1 T4:")

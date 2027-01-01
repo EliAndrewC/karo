@@ -90,6 +90,7 @@ pub fn older(text: &str) -> impl Iterator<Item = String> + '_ {
 }
 
 // The line by which a report's command says that what it printed is the opening alone, where the review asked for no more.
+#[must_use]
 pub fn opening(text: &str) -> Option<String> {
     let line = text.lines().find(|l| l.starts_with("For a model"))?;
     Some(format!("this is its opening alone. {line}"))

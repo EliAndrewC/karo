@@ -107,6 +107,60 @@ fn artifact(dir: &Path, name: &str, file: &Path, test: bool) -> String {
     format!("{v}\n")
 }
 
+// The builds beside the crate's own in `target`: `one` says what `settings` of theirs differ from its.
+fn the_nearest_build_beside_is_named(
+    target: &std::path::Path,
+    one: &dyn Fn() -> serde_json::Value,
+    settings: &dyn Fn(&str, u32) -> serde_json::Value,
+) {
+    let hash = |c: char| c.to_string().repeat(16);
+    // of the builds beside it the nearest is named; another crate's and another kind's are not looked at
+    print(
+        target,
+        &format!("a-{}", hash('2')),
+        "test-lib-a",
+        1,
+        &settings("[testkit]", 1),
+    );
+    print(
+        target,
+        &format!("b-{}", hash('3')),
+        "lib-a",
+        1,
+        &settings("[testkit]", 1),
+    );
+    print(
+        target,
+        &format!("a-{}", hash('4')),
+        "lib-a",
+        1,
+        &settings("[]", 2),
+    );
+    assert_eq!(one()["why"], "none: features, profile");
+    print(
+        target,
+        &format!("a-{}", hash('5')),
+        "lib-a",
+        1,
+        &settings("[]", 1),
+    );
+    assert_eq!(one()["why"], "none: features");
+    print(
+        target,
+        &format!("a-{}", hash('6')),
+        "lib-a",
+        1,
+        &settings("[testkit]", 1),
+    );
+    assert_eq!(one()["why"], "none: same");
+    std::fs::write(
+        target.join(format!("debug/.fingerprint/a-{}/lib-a.json", hash('1'))),
+        "",
+    )
+    .unwrap();
+    assert_eq!(one()["why"], "none");
+}
+
 // Asserts GATE_TIME_ATTRIBUTED.units_named.
 // Catches a unit whose time, content or neighbors are read from another unit.
 #[test]
@@ -145,51 +199,7 @@ fn a_unit_says_its_time_its_content_and_what_stands_beside_it() {
     assert_eq!(alone["profile"], "opt 0");
     assert_eq!(alone["features"], json!(["testkit"]));
     assert_eq!(alone["why"], "none");
-    // of the builds beside it the nearest is named; another crate's and another kind's are not looked at
-    print(
-        &target,
-        &format!("a-{}", hash('2')),
-        "test-lib-a",
-        1,
-        &settings("[testkit]", 1),
-    );
-    print(
-        &target,
-        &format!("b-{}", hash('3')),
-        "lib-a",
-        1,
-        &settings("[testkit]", 1),
-    );
-    print(
-        &target,
-        &format!("a-{}", hash('4')),
-        "lib-a",
-        1,
-        &settings("[]", 2),
-    );
-    assert_eq!(one()["why"], "none: features, profile");
-    print(
-        &target,
-        &format!("a-{}", hash('5')),
-        "lib-a",
-        1,
-        &settings("[]", 1),
-    );
-    assert_eq!(one()["why"], "none: features");
-    print(
-        &target,
-        &format!("a-{}", hash('6')),
-        "lib-a",
-        1,
-        &settings("[testkit]", 1),
-    );
-    assert_eq!(one()["why"], "none: same");
-    std::fs::write(
-        target.join(format!("debug/.fingerprint/a-{}/lib-a.json", hash('1'))),
-        "",
-    )
-    .unwrap();
-    assert_eq!(one()["why"], "none");
+    the_nearest_build_beside_is_named(&target, &one, &settings);
     // the content is the crate's own files': one more inside a crate that stands in it changes nothing
     std::fs::write(dir.join("inner/Cargo.toml"), "x").unwrap();
     assert_eq!(one()["content"], bare["content"]);

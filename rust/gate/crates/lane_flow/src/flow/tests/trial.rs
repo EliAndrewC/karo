@@ -5,7 +5,7 @@ use karo_gate_core::ci::fixtures::{git, put};
 
 use karo_text::builder_pool;
 
-use super::standalone::{filed_beside, files, hand_in_as, CLOSED, KEY, OPEN, OWN};
+use super::standalone::{filed_beside, files, CLOSED, KEY, OPEN, OWN};
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
 const MSG: &str = "S2: the flow's work\n\nDecisions: none";

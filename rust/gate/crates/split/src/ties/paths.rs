@@ -94,6 +94,10 @@ impl<'t> Paths<'t> {
     }
 
     // The one side of every file whose path holds `name`; none where there is no such file, `Some(None)` where they differ.
+    #[expect(
+        clippy::option_option,
+        reason = "three answers: no such file, its files differ, their one side"
+    )]
     fn anywhere(&mut self, name: &str) -> Option<Option<Side>> {
         let holding = self.by_part.get(name.rsplit('/').next()?)?;
         let (lists, known) = (self.lists, &mut self.sides);

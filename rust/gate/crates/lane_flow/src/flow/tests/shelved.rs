@@ -73,12 +73,6 @@ fn a_hand_in_with_no_code_that_closes_its_feature_closes_it_on_develop_too() {
     for code in [false, true] {
         let w = world("flow-shelved-develop");
         git(&w.root, &["update-ref", DEVELOP, STAGING]);
-        let by = karo_lane::tiers::By {
-            why: "the flow test starts trees at develop",
-            who: "t",
-            utc: "2026-12-25T00:00:00Z",
-        };
-        let clone = karo_lane_facts::knobs::clone_of(&w.common);
         put(&w.tree, &format!("{OPEN}/answers.md"), "# Answers\n");
         let said = if code {
             w.hand_in()

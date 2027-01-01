@@ -46,6 +46,78 @@ fn promoted(dir: &Path, hour: usize) {
     std::fs::write(log, had + &line).unwrap();
 }
 
+// Files the tasks that answer the question, quote the GM's words or are withdrawn, and the log of the refusals.
+fn the_later_tasks_are_filed(dir: &Path, counts: &str) {
+    let closed = |id: &str, rule: &str, more: &str, said: &str| {
+        put(
+            dir,
+            &format!("{DONE}/{id}.md"),
+            &file(id, rule, more, "", said),
+        );
+    };
+    let feature = |at: &str| format!("specs/{at}/features/901-x/tasks/closed/F901.T01.md");
+    let quoting = |eighth: &str| {
+        format!("{counts}, as the GM said: \"too much\"\n8. **Words?**\n   - **Answer**: {eighth}")
+    };
+    closed(
+        "S2",
+        "changes A.one",
+        "",
+        &quoting("rule: `A_B.one`, the same rule"),
+    );
+    closed(
+        "S3",
+        "adds A.two: it is so always",
+        "",
+        "<x> the GM: \"too much\"",
+    );
+    closed("S4", "serves A.one", "", "<x>");
+    closed(
+        "S5",
+        "changes A.one",
+        "withdrawn: 2026-12-01: a duplicate\n",
+        "<x>",
+    );
+    let inside = file(
+        "S6",
+        "changes A.one",
+        "",
+        ", for S7",
+        "none on record: `git log`",
+    );
+    put(
+        dir,
+        &format!("{DONE}/S6.md"),
+        &inside.replace("rule: changes", "rule: serves"),
+    );
+    let own = "---\nid: S7\ntitle: a task\ntype: Lane\nrule: changes A.one\n---\n";
+    put(dir, &format!("{DONE}/S7.md"), own);
+    put(
+        dir,
+        "specs/open/standalone-tasks/S8.md",
+        &file("S8", "changes A.one", "", "", "<x>"),
+    );
+    std::fs::remove_file(dir.join(feature("open"))).unwrap();
+    put(
+        dir,
+        &feature("closed"),
+        &file("F901.T01", "changes A.one", "", "", "<x>"),
+    );
+    put(
+        dir,
+        "specs/closed/features/901-x/tasks/closed/F901.T02.md",
+        &file(
+            "F901.T02",
+            "changes A.one",
+            "",
+            "",
+            &quoting("detail: \"too much\""),
+        ),
+    );
+    let rows = ["S3", "S3", "S2", "901 T02"].map(|t| format!("{{\"task\":\"{t}\"}}\n"));
+    put(dir, &format!(".git/{LOG}"), &rows.concat());
+}
+
 // Would catch a change that said nothing of past cases left out of the count, or one counted that closed before the question stood, was
 // withdrawn, is open, only serves a rule, or was only moved since; a task built inside another read as silent; or the refusals miscounted.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted.
@@ -81,66 +153,7 @@ fn the_changes_since_the_question_stood_are_counted_by_what_they_say() {
         say("--past-cases"),
         "UNANSWERED 0 REASKED 0 COUNTED 0, of 0 landed since 2026-12-01T02:00:00Z\nThe GM's words: RULE 0 DETAIL 0 UNSAID 0\n"
     );
-    let quoting = |eighth: &str| {
-        format!("{counts}, as the GM said: \"too much\"\n8. **Words?**\n   - **Answer**: {eighth}")
-    };
-    closed(
-        "S2",
-        "changes A.one",
-        "",
-        &quoting("rule: `A_B.one`, the same rule"),
-    );
-    closed(
-        "S3",
-        "adds A.two: it is so always",
-        "",
-        "<x> the GM: \"too much\"",
-    );
-    closed("S4", "serves A.one", "", "<x>");
-    closed(
-        "S5",
-        "changes A.one",
-        "withdrawn: 2026-12-01: a duplicate\n",
-        "<x>",
-    );
-    let inside = file(
-        "S6",
-        "changes A.one",
-        "",
-        ", for S7",
-        "none on record: `git log`",
-    );
-    put(
-        &dir,
-        &format!("{DONE}/S6.md"),
-        &inside.replace("rule: changes", "rule: serves"),
-    );
-    let own = "---\nid: S7\ntitle: a task\ntype: Lane\nrule: changes A.one\n---\n";
-    put(&dir, &format!("{DONE}/S7.md"), own);
-    put(
-        &dir,
-        "specs/open/standalone-tasks/S8.md",
-        &file("S8", "changes A.one", "", "", "<x>"),
-    );
-    std::fs::remove_file(dir.join(feature("open"))).unwrap();
-    put(
-        &dir,
-        &feature("closed"),
-        &file("F901.T01", "changes A.one", "", "", "<x>"),
-    );
-    put(
-        &dir,
-        "specs/closed/features/901-x/tasks/closed/F901.T02.md",
-        &file(
-            "F901.T02",
-            "changes A.one",
-            "",
-            "",
-            &quoting("detail: \"too much\""),
-        ),
-    );
-    let rows = ["S3", "S3", "S2", "901 T02"].map(|t| format!("{{\"task\":\"{t}\"}}\n"));
-    put(&dir, &format!(".git/{LOG}"), &rows.concat());
+    the_later_tasks_are_filed(&dir, counts);
     promoted(&dir, 3);
     let head =
         "UNANSWERED 1 REASKED 25 ± 19.25 COUNTED 2, of 4 landed since 2026-12-01T02:00:00Z\nThe GM's words: RULE 1 DETAIL 1 UNSAID 1\n";

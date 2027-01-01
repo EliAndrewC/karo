@@ -94,7 +94,7 @@ fn keys_among(
     };
     crate::history::rows(&kept)
         .filter(|r| r.committed >= oldest.saturating_sub(1))
-        .filter(|r| wanted.contains(&(r.at.parse().unwrap_or_default(), r.subject.as_ref())))
+        .filter(|r| wanted.contains(&(r.at.parse().unwrap_or_default(), r.subject)))
         .map(|r| format!("{}\t{}", r.at, r.subject))
         .collect()
 }

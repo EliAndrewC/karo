@@ -148,10 +148,8 @@ fn on_arch(after: &str) -> bool {
     arg.starts_with("(target_arch=\"\")]") || arg.starts_with("(not(target_arch=\"\"))]")
 }
 
-// Every way the file at `path` reaches outside the files `sources` names.
-fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
-    let mut found = Vec::new();
-    let dir: Vec<&str> = path.split('/').collect();
+// Each file the text of a file in `dir` compiles in that `sources` does not name, added to `found`.
+fn compiled_outside(dir: &[&str], text: &str, sources: &[&str], found: &mut Vec<String>) {
     let include = build(r#"\binclude(?:_str|_bytes)?!\s*\(\s*"([^"\n]+)""#).unwrap();
     for name in include
         .captures_iter(text)
@@ -170,6 +168,50 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
             found.push(format!("compiles in {at}"));
         }
     }
+}
+
+// Each path, macro, cfg and module among the words `all` of `code` that reaches outside the set, added to `found`.
+fn named_outside(
+    code: &str,
+    all: &[(usize, String)],
+    known: &[String],
+    in_set: &dyn Fn(&str, &str) -> bool,
+    found: &mut Vec<String>,
+) {
+    for (at, w) in all {
+        let after = &code[at + w.len()..];
+        let before = code[..*at].trim_end();
+        if after.starts_with("::") && !before.ends_with("::") {
+            let module: String = after[2..].chars().take_while(|&c| ident(c)).collect();
+            let typed = w.starts_with(|c: char| c.is_uppercase());
+            if !(ROOTS.contains(&w.as_str()) || typed || known.contains(w) || in_set(w, &module)) {
+                found.push(format!("the path {w}::"));
+            }
+        }
+        if after.starts_with('!')
+            && !after.starts_with("!=")
+            && !STD_MACROS.contains(&w.as_str())
+            && !known.contains(w)
+        {
+            found.push(format!("the macro {w}!"));
+        }
+        // a cfg(test) item is compiled in the file's own crate's tests alone, never in the binary that writes an index; so is one
+        // under a crate's `testkit`, which dev-dependencies alone turn on. A cfg on the target's architecture picks
+        // between this file's own code by the machine it compiles on, reaching no other file (`sha256.rs`' SHA-instruction rounds).
+        if (w == "cfg" && !in_tests(after) && !on_arch(after)) || w == "cfg_attr" {
+            found.push(format!("a {w} but the test module's"));
+        }
+        if w == "mod" || (w == "path" && before.ends_with("#[")) {
+            found.push(format!("{w}, a file outside the set"));
+        }
+    }
+}
+
+// Every way the file at `path` reaches outside the files `sources` names.
+fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
+    let mut found = Vec::new();
+    let dir: Vec<&str> = path.split('/').collect();
+    compiled_outside(&dir, text, sources, &mut found);
     let mut code = code_only(text);
     if let Some(at) = code.rfind("#[cfg(test)]") {
         let rest = code[at + "#[cfg(test)]".len()..].trim_start();
@@ -229,33 +271,7 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
             );
         }
     }
-    for (at, w) in &all {
-        let after = &code[at + w.len()..];
-        let before = code[..*at].trim_end();
-        if after.starts_with("::") && !before.ends_with("::") {
-            let module: String = after[2..].chars().take_while(|&c| ident(c)).collect();
-            let typed = w.starts_with(|c: char| c.is_uppercase());
-            if !(ROOTS.contains(&w.as_str()) || typed || known.contains(w) || in_set(w, &module)) {
-                found.push(format!("the path {w}::"));
-            }
-        }
-        if after.starts_with('!')
-            && !after.starts_with("!=")
-            && !STD_MACROS.contains(&w.as_str())
-            && !known.contains(w)
-        {
-            found.push(format!("the macro {w}!"));
-        }
-        // a cfg(test) item is compiled in the file's own crate's tests alone, never in the binary that writes an index; so is one
-        // under a crate's `testkit`, which dev-dependencies alone turn on. A cfg on the target's architecture picks
-        // between this file's own code by the machine it compiles on, reaching no other file (`sha256.rs`' SHA-instruction rounds).
-        if (w == "cfg" && !in_tests(after) && !on_arch(after)) || w == "cfg_attr" {
-            found.push(format!("a {w} but the test module's"));
-        }
-        if w == "mod" || (w == "path" && before.ends_with("#[")) {
-            found.push(format!("{w}, a file outside the set"));
-        }
-    }
+    named_outside(&code, &all, &known, &in_set, &mut found);
     let rooted = build(r"(?:^|[^A-Za-z0-9_>\s])\s*::").unwrap();
     if rooted.is_match(&code).unwrap_or(false) {
         found.push("a path from the crate root ::".to_owned());

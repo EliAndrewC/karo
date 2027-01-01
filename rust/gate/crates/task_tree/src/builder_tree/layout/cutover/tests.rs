@@ -358,27 +358,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
         ],
     );
 
-    let check = layout(&clone, &dir, "check", "cutover");
-    assert_eq!(check.code, 0, "{}{}", check.stdout, check.stderr);
-    has(
-        &check.stdout,
-        &[
-            "10 of 10 preconditions stand",
-            "ok   the lane is held (by the coordinator: the cutover)",
-            "and 3 refs: refs/heads/develop",
-            "merge the clone's rows onto",
-            "move in (its namesake renamed `.pre-463`)",
-            "detached at the clone's HEAD",
-            "fetch the pages clone",
-            "held by `coordinator`",
-            "mark the clone parked-pending",
-        ],
-    );
-    assert!(!check.stdout.contains("karo-cache/x"), "{}", check.stdout);
-    has(
-        &check.stdout,
-        &["merge the clone's settled ledger costs into"],
-    );
+    the_check_says_what_the_move_does(&clone, &dir);
     // the check tree's entry gone from the checkout's registry: the move adds it, as it replaces the others
     let check_tree = root.join(".worktrees").join("check");
     let kept: Vec<Tree> = builder_pool::read_all(&m)
@@ -423,13 +403,42 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     assert!(root.join(".clones/sess-b1/work.txt").exists());
     assert!(e.cache.join("sess-b1").exists());
     assert_eq!(builder_pool::read_all(&c).len(), 2);
-    // the marker the park reads, and the `layout` line on the moved log
+    the_park_s_marker_and_the_log_s_line_stand(&c, &coordinator, &moved);
+}
+
+// Would catch a check that leaves a part of the move unsaid, or says what it leaves where it is.
+fn the_check_says_what_the_move_does(clone: &Path, dir: &Path) {
+    let check = layout(clone, dir, "check", "cutover");
+    assert_eq!(check.code, 0, "{}{}", check.stdout, check.stderr);
+    has(
+        &check.stdout,
+        &[
+            "10 of 10 preconditions stand",
+            "ok   the lane is held (by the coordinator: the cutover)",
+            "and 3 refs: refs/heads/develop",
+            "merge the clone's rows onto",
+            "move in (its namesake renamed `.pre-463`)",
+            "detached at the clone's HEAD",
+            "fetch the pages clone",
+            "held by `coordinator`",
+            "mark the clone parked-pending",
+        ],
+    );
+    assert!(!check.stdout.contains("karo-cache/x"), "{}", check.stdout);
+    has(
+        &check.stdout,
+        &["merge the clone's settled ledger costs into"],
+    );
+}
+
+// The marker that the park reads in `c`, and the move's `layout` line on the log `moved`.
+fn the_park_s_marker_and_the_log_s_line_stand(c: &Path, coordinator: &Path, moved: &Path) {
     let marker: serde_json::Value = serde_json::from_str(&read(&c.join(PARKED_PENDING))).unwrap();
     assert_eq!(
         marker["coordinator"],
         coordinator.to_string_lossy().as_ref()
     );
-    let last = read(&moved).lines().last().unwrap().to_owned();
+    let last = read(moved).lines().last().unwrap().to_owned();
     let last: serde_json::Value = serde_json::from_str(&last).unwrap();
     assert_eq!(
         (last["event"].as_str(), last["step"].as_str()),

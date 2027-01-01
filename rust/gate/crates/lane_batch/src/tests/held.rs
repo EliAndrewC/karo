@@ -76,7 +76,10 @@ impl<'a> Make<'a> {
             "carry" => self.carry(),
             "land" => self.land(),
             "done" => self.done(),
-            "lint-fix" => self.lint_fix(),
+            "lint-fix" => {
+                self.lint_fix();
+                Ok(())
+            }
             "rust-recheck" => self.failing(!self.holds("lib/two/fixed.rs"), ""),
             "rust-test" => self.failing(self.here("host"), ""),
             // asked by the correctness tier what it would run, a target no Makefile of these tests holds
@@ -250,11 +253,10 @@ impl<'a> Make<'a> {
     }
 
     // `make lint-fix` of `stream.rs`: a line added to the crate's `a.txt`.
-    fn lint_fix(&self) -> Ran {
+    fn lint_fix(&self) {
         let file = self.tree.join(self.word("CRATE")).join("a.txt");
         let mut text = read_to_string(&file).unwrap();
         writeln!(text, "linted").unwrap();
         std::fs::write(file, text).unwrap();
-        Ok(())
     }
 }

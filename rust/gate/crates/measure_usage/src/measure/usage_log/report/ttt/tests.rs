@@ -264,6 +264,7 @@ impl World {
 }
 
 // What the known case's second build compiled again, of the two days and more before NOW; no other build has any.
+#[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
 fn recompiled(
     common: &Path,
     own: Option<&Path>,
@@ -276,6 +277,7 @@ fn recompiled(
     Ok(Again::from([one("s1", 115, its), another]))
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
 fn no_sizes(
     _: &Path,
     _: &str,
@@ -330,6 +332,7 @@ fn known() -> World {
     w
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
 fn some_sizes(
     _: &Path,
     _: &str,

@@ -564,8 +564,8 @@ fn a_batch_s_own_fix_up_is_not_the_owner_of_a_file_a_filing_wrote() {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
 fn a_pick_of_the_batch_s_commit_is_read_as_that_commit_and_a_commit_that_differs_from_it_is_not() {
-    let own = [("a0".to_owned(), "a\0a@x\x001\0461 T01: one".to_owned())];
-    let log = "c0\ta\0a@x\x001\0461 T01: one\nc1\ta\0a@x\x002\0461 T01: one\nc2\ta\0a@x\x001\0two\tparts\n";
+    let own = [("a0".to_owned(), "a\0a@x\x001\x00461 T01: one".to_owned())];
+    let log = "c0\ta\0a@x\x001\x00461 T01: one\nc1\ta\0a@x\x002\x00461 T01: one\nc2\ta\0a@x\x001\0two\tparts\n";
     assert_eq!(
         copied(log, &own),
         "a0\t461 T01: one\nc1\t461 T01: one\nc2\ttwo\tparts\n"

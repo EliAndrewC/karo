@@ -67,7 +67,7 @@ fn one(line: &str) -> Option<(f64, f64)> {
     let points = points
         .split(|c: char| !c.is_ascii_digit() && c != '.')
         .filter_map(|n| n.parse::<f64>().ok())
-        .last()?;
+        .next_back()?;
     let told = told.split_once("told ")?.1.split_whitespace().next()?;
     let told = told.trim_end_matches([',', '.', ';', ')']);
     let told = if told.contains('T') {

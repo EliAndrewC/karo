@@ -375,13 +375,6 @@ fn a_measurement_s_record_that_cannot_be_looked_for_is_a_reason() {
 // A message that lists its decisions.
 const LISTED: &str = "449 T1: the work\n\nDecisions:\n- the knob's default: the GM's words\n";
 
-// The tree's work handed in under the message `msg`.
-fn hand(fx: &Fx, tree: &Path, msg: &str) -> Reply {
-    super::at_head(tree);
-    let args = ["T1".to_owned(), "449".to_owned()];
-    run(&args, tree, (msg, "", ""), &|a| pass(&fx.land, a))
-}
-
 // At the hand-in a fix with no plan section reviewed and a Decisions list in its message is refused for the
 // section.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.

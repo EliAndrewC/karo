@@ -9,41 +9,8 @@ fn of<'a>(rows: &'a [Row], step: &str) -> &'a Row {
         .unwrap_or_else(|| panic!("no {step}"))
 }
 
-// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
-// Would catch a program that knows our own commands alone, a line that is no step counted as one, and a followed run told by its calls.
-#[test]
-fn a_made_up_project_s_steps_are_read_from_its_own_logs() {
-    let mut w = World::new("steps-read");
-    let day = DAY - 1;
-    let at = |s: f64| begins(day) + s;
-    w.runs(day, 6, 2.0, &json!({"cpu": 1.5}));
-    w.runs(
-        day,
-        1,
-        900.0,
-        &json!({"code": 2, "run": "late", "fallback": true}),
-    );
-    w.runs(day, 1, 9.0, &json!({"src": "note"}));
-    w.runs(day, 1, 9.0, &json!({"make": "", "asleep": 4}));
-    w.runs(
-        day,
-        1,
-        4.0,
-        &json!({"step": "bake", "loaves": ["rye"], "make": "oven", "run": 7}),
-    );
-    w.runs(
-        day,
-        1,
-        10.0,
-        &json!({"step": "cool", "loaves": ["a", "b"], "make": "oven", "run": 7, "code": 1}),
-    );
-    w.runs(
-        day,
-        1,
-        3.0,
-        &json!({"step": "bake", "loaves": ["rye"], "part": "crust"}),
-    );
-    w.runs(DAY, 1, 5.0, &json!({"step": "of-today"}));
+// The events of the world `w`, its lane's log and its hooks' times, `at` giving a second of the day read.
+fn the_other_logs_are_written(w: &mut World, at: &dyn Fn(f64) -> f64) {
     let call = |more: serde_json::Value| {
         let mut v = json!({"t": moment(at(50.0)), "sid": "s", "ev": "PostToolUse", "id": "a", "make": "sweep", "ms": 5000});
         for (k, x) in more.as_object().unwrap() {
@@ -87,7 +54,49 @@ fn a_made_up_project_s_steps_are_read_from_its_own_logs() {
         old,
     ];
     w.put("hooks/stop-timing.tsv", &(rows.concat() + "short\n"));
+}
 
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch a program that knows our own commands alone, a line that is no step counted as one, and a followed run told by its calls.
+#[test]
+fn a_made_up_project_s_steps_are_read_from_its_own_logs() {
+    let mut w = World::new("steps-read");
+    let day = DAY - 1;
+    let at = |s: f64| begins(day) + s;
+    w.runs(day, 6, 2.0, &json!({"cpu": 1.5}));
+    w.runs(
+        day,
+        1,
+        900.0,
+        &json!({"code": 2, "run": "late", "fallback": true}),
+    );
+    w.runs(day, 1, 9.0, &json!({"src": "note"}));
+    w.runs(day, 1, 9.0, &json!({"make": "", "asleep": 4}));
+    w.runs(
+        day,
+        1,
+        4.0,
+        &json!({"step": "bake", "loaves": ["rye"], "make": "oven", "run": 7}),
+    );
+    w.runs(
+        day,
+        1,
+        10.0,
+        &json!({"step": "cool", "loaves": ["a", "b"], "make": "oven", "run": 7, "code": 1}),
+    );
+    w.runs(
+        day,
+        1,
+        3.0,
+        &json!({"step": "bake", "loaves": ["rye"], "part": "crust"}),
+    );
+    w.runs(DAY, 1, 5.0, &json!({"step": "of-today"}));
+    the_other_logs_are_written(&mut w, &at);
+    the_steps_read_are_these(&mut w, &at);
+}
+
+// What is read of the world `w`'s logs, `at` giving a second of the day read.
+fn the_steps_read_are_these(w: &mut World, at: &dyn Fn(f64) -> f64) {
     let said = w.says(&["TEXT=1"]);
     assert!(
         said.contains("LEFT 1 times of hooks from before their quick runs were counted")

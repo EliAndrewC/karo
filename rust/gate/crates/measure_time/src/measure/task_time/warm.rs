@@ -92,6 +92,7 @@ fn read(pools: &[String]) -> (Vec<Brief>, HashMap<(String, String), Vec<f64>>) {
 }
 
 // Whether a brief of the pool logs is warm: with none, no builder's calls are split ([`segments`]).
+#[must_use]
 pub fn any(pools: &[String]) -> bool {
     let (briefs, _) = read(pools);
     briefs.iter().any(|b| b.warm)
@@ -100,10 +101,6 @@ pub fn any(pools: &[String]) -> bool {
 // The builders' segments: `feature` is each agent's feature (its lines'), `agents` every agent (a review agent never split).
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
-#[expect(
-    clippy::too_many_lines,
-    reason = "the segments' one walk, its cases in order (lane-74's fix-up r118)"
-)]
 pub fn segments(w: &Warm, agents: &[Agent], feature: &HashMap<String, String>) -> Segments {
     let (mut briefs, dones) = read(w.pools);
     briefs.sort_by(|a, b| a.at.total_cmp(&b.at));

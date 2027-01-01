@@ -23,6 +23,10 @@ pub fn name_coordinator(common: &Path, tree: &Path) {
 
 // The coordinator's tree of the main checkout `checkout`, `<checkout>/.worktrees/coordinator`, named in the registry. The directory
 // itself is not made: a caller whose test needs it to stand makes it.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a test that only makes the world takes no path from it"
+)]
 pub fn coordinator_of(checkout: &Path) -> PathBuf {
     let tree = checkout
         .join(karo_text::layout::WORKTREES)

@@ -368,12 +368,12 @@ fn kept(
             continue;
         }
         let before = pool.iter().filter(own).filter(|(t, _)| *t <= s.from);
-        let brief = before.filter(|(_, l)| l["event"] == "brief").last();
+        let brief = before.filter(|(_, l)| l["event"] == "brief").next_back();
         let detail = brief.map_or("", |b| text(&b.1, "detail"));
-        let said = lane.iter().filter(|(t, l)| {
+        let mut said = lane.iter().filter(|(t, l)| {
             l["move"] == "run-early" && text(l, "task") == detail && *t >= s.from && *t <= end
         });
-        let said = said.last().map_or(&Value::Null, |l| &l.1);
+        let said = said.next_back().map_or(&Value::Null, |l| &l.1);
         let on = match (text(said, "after"), text(said, "until"), text(said, "why")) {
             ("", "", "") => ("unsaid", String::new()),
             ("", "", why) => ("why", why.replace('`', "")),
@@ -464,21 +464,7 @@ pub fn account(
         .collect();
     let works = works(&stays, (&pool, briefs), &done, hi);
 
-    // the window cut at each moment that something changes, and where each row of the table begins
-    let row = if hi - lo > BY_DAY_S { 86_400.0 } else { 3600.0 };
-    let mut cuts: Vec<f64> = works.iter().flat_map(|w| [w.from, w.to]).collect();
-    cuts.extend(counts.iter().map(|c| c.0).chain(said.iter().map(|s| s.at)));
-    let mut rows = vec![(lo / row).floor() * row];
-    while let Some(next) = rows.last().map(|r| r + row).filter(|r| *r < hi) {
-        rows.push(next);
-    }
-    cuts.extend(&rows);
-    let nth = |at: f64| rows.partition_point(|r| *r <= at) - 1;
-    cuts.retain(|t| *t > lo && *t < hi);
-    cuts.extend([lo, hi]);
-    cuts.sort_by(f64::total_cmp);
-    cuts.dedup();
-
+    let (cuts, rows) = cut_moments(&works, &counts, &said, (lo, hi));
     let mut a = Account {
         span: (lo, hi),
         places: (usize::MAX, 0),
@@ -493,6 +479,45 @@ pub fn account(
         spent: Vec::new(),
         missing: Some(since).filter(|s| *s > lo && s.is_finite()),
     };
+    let (spent, steps) = booked(&mut a, &works, (&cuts, &rows), &counts, first);
+    a.spent = works.iter().map(|w| w.tasks.clone()).zip(spent).collect();
+    booked_empty(&mut a, (&cuts, &rows), &steps, &said, hi);
+    Some(a)
+}
+
+// The window `span` cut at each moment that something changes, and where each row of the table begins.
+fn cut_moments(
+    works: &[Work],
+    counts: &[(f64, usize)],
+    said: &[Said],
+    span: (f64, f64),
+) -> (Vec<f64>, Vec<f64>) {
+    let (lo, hi) = span;
+    let row = if hi - lo > BY_DAY_S { 86_400.0 } else { 3600.0 };
+    let mut cuts: Vec<f64> = works.iter().flat_map(|w| [w.from, w.to]).collect();
+    cuts.extend(counts.iter().map(|c| c.0).chain(said.iter().map(|s| s.at)));
+    let mut rows = vec![(lo / row).floor() * row];
+    while let Some(next) = rows.last().map(|r| r + row).filter(|r| *r < hi) {
+        rows.push(next);
+    }
+    cuts.extend(&rows);
+    cuts.retain(|t| *t > lo && *t < hi);
+    cuts.extend([lo, hi]);
+    cuts.sort_by(f64::total_cmp);
+    cuts.dedup();
+    (cuts, rows)
+}
+
+// Each stretch between two cuts booked to what held the builders' places: the seconds of each work, and the places left empty.
+fn booked(
+    a: &mut Account,
+    works: &[Work],
+    (cuts, rows): (&[f64], &[f64]),
+    counts: &[(f64, usize)],
+    first: usize,
+) -> (Vec<[f64; 4]>, Vec<(f64, usize)>) {
+    let lo = a.span.0;
+    let nth = |at: f64| rows.partition_point(|r| *r <= at) - 1;
     let mut spent: Vec<[f64; 4]> = works
         .iter()
         .map(|w| [0.0, 0.0, 0.0, (w.to.min(lo) - w.from).max(0.0)])
@@ -532,10 +557,21 @@ pub fn account(
         }
         steps.push((from, count - taken));
     }
-    a.spent = works.iter().map(|w| w.tasks.clone()).zip(spent).collect();
-    let long = gaps(&steps, hi);
+    (spent, steps)
+}
+
+// The empty places of each stretch booked to why they stood empty.
+fn booked_empty(
+    a: &mut Account,
+    (cuts, rows): (&[f64], &[f64]),
+    steps: &[(f64, usize)],
+    said: &[Said],
+    hi: f64,
+) {
+    let nth = |at: f64| rows.partition_point(|r| *r <= at) - 1;
+    let long = gaps(steps, hi);
     let long: Vec<(f64, f64)> = long.into_iter().filter(|g| g.1 - g.0 > SOON_S).collect();
-    for (cut, (from, empty)) in cuts.windows(2).zip(&steps) {
+    for (cut, (from, empty)) in cuts.windows(2).zip(steps) {
         let to = cut[1];
         let standing = long.iter().filter(|g| g.0 <= *from && g.1 > *from).count();
         let line = said.iter().rev().find(|s| s.at <= *from);
@@ -554,7 +590,6 @@ pub fn account(
                 (to - from) * whole_number(places);
         }
     }
-    Some(a)
 }
 
 impl Account {

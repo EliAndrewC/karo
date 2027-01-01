@@ -748,6 +748,11 @@ fn the_designated_work_is_said_done_once_for_each_time_it_is_set_and_ends_at_the
     use super::landing::designation_kept;
     use karo_lane::pool_hold::designated::{change, read, recorded, Designated};
     let (t, common) = repo("t531-designated-done");
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "the clock's whole seconds, positive"
+    )]
     let now = karo_os::iso::utc(karo_os::iso::now() as u64);
     let dir = "specs/open/features/477-lane";
     let tree = crate::git::pool_tree(&common);

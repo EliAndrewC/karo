@@ -542,143 +542,219 @@ fn build_for(
     let out = out_root.join(format!("plan-{feature}-{name}"));
     let _ = std::fs::remove_dir_all(&out);
     let _ = std::fs::create_dir_all(&out);
-    let specs = specs_of(spec_dir);
-    let (items, decisions) = (
-        all_requirements(&specs),
-        paragraphs(&plans_of(spec_dir), &DECISION),
-    );
-    let owners = owners_of(spec_dir, under, &SECTION_DECISION);
-    let (parts, cited) = cited_text(spec_dir, &feature, under, &owners, &items, &decisions);
-    let bodies: Vec<&str> = under.iter().map(|(_, b)| b.as_str()).collect();
-    let write = |file: &str, text: String| {
-        let _ = std::fs::write(out.join(file), text);
-    };
-    write(
-        "spec-cited.md",
-        format!(
-            "# The requirements and decisions the blocks name, in full\n\n{}{}",
-            parts.join("\n"),
-            measured(spec_dir, &bodies)
-        ),
-    );
-    let index: String = items
-        .iter()
-        .filter(|(i, _)| !cited.contains(*i))
-        .map(|(_, p)| format!("{}\n", lead(p.as_str().unwrap_or(""))))
-        .collect();
-    // Every ruling a block cites, its record's ruling, why, what and tooling fix: the reviewer reads nothing in the repository.
-    write("rulings.md", rulings::rulings(spec_dir, &bodies));
-    // `task-lines.md` is written, and named in the MANIFEST, only where a block is a task's, so a plan-wide block's bundle stays lean.
-    let lines = task_lines::task_lines(spec_dir, under);
-    // Another feature's request a block or task line cites, whole.
-    let mut texts = bodies.clone();
-    texts.extend(lines.as_deref());
-    let others = other_requests::other_requests(spec_dir, &texts);
     let judged = judged(spec_dir, under);
-    let first = |text: &str| {
-        if judged.is_empty() {
+    let bundle = Bundle {
+        spec_dir,
+        out,
+        feature,
+        judged,
+    };
+    let bodies: Vec<&str> = under.iter().map(|(_, b)| b.as_str()).collect();
+    let told = bundle.cited(under, &bodies);
+    let was = bundle.asked(under, earlier, &bodies, &told);
+    Ok(bundle.manifest(
+        name.as_str(),
+        (under, &was),
+        &bodies,
+        &told,
+        (how, rule_alone),
+    ))
+}
+
+// A bundle being written to `out`, of the feature at `spec_dir`; the tasks whose process rule is judged apart.
+struct Bundle<'a> {
+    spec_dir: &'a Path,
+    out: PathBuf,
+    feature: String,
+    judged: Vec<(String, String)>,
+}
+
+// What the cited texts' writing named for the manifest.
+struct Told {
+    lines_named: &'static str,
+    others_named: String,
+    owners: Vec<(Vec<String>, std::collections::BTreeSet<String>)>,
+    specs: Vec<String>,
+    top: PathBuf,
+}
+
+impl Bundle<'_> {
+    fn write(&self, file: &str, text: String) {
+        let _ = std::fs::write(self.out.join(file), text);
+    }
+
+    // `text` as the reviewer reads it, and what of it the rule's own review keeps.
+    fn first(&self, text: &str) -> (String, String) {
+        if self.judged.is_empty() {
             (text.to_owned(), String::new())
         } else {
             let (kept, taken) = rule_first::split(text);
             (rule_first::hidden(&kept), taken)
         }
-    };
-    let lines_named = lines.map_or("", |text| {
-        write("task-lines.md", first(&text).0);
-        "`task-lines.md` each reviewed task's title and description, as a line - the session's build of the GM's words, not his words verbatim\n(474 T16); "
-    });
-    let others_named: String = others
-        .into_iter()
-        .map(|(n, file)| match file {
-            Some((name, text)) => {
-                write(&name, text);
-                format!("`{name}` feature {n}'s whole request, the GM's words verbatim, which the blocks or a task line cite (477 T414); ")
-            }
-            None => format!("(feature {n}'s request is cited but no feature {n} holds one); "),
-        })
-        .collect();
-    write(
-        "spec-index.md",
-        format!("# Every other requirement, its first sentence on one line (past {INDEX_CAP} characters cut at a word and marked [...])\n\n{index}"),
-    );
-    let ours = ours(&feature, under, &owners);
-    let mut whole = super::request::of(spec_dir, &bodies);
-    if alone {
-        whole.insert_str(0, ALONE);
     }
-    let (req, left) = trimmed_request(&whole, answered(&ours, &specs));
-    write("request.md", first(&req).0);
-    let shown = if left.is_empty() {
-        "(none - the whole request is in request.md)\n".to_owned()
-    } else {
-        left
-    };
-    write("request-index.md", format!("# The request's sections left out - each earlier amendment, its heading and first line\n\n{shown}"));
-    let top = karo_records::features::lookup::place_of(spec_dir).0;
-    write(
-        "blocks.md",
-        under
+
+    // The cited requirements, the rulings, the task lines, the other requests and the index of the rest.
+    fn cited(&self, under: &[(String, String)], bodies: &[&str]) -> Told {
+        let (spec_dir, feature) = (self.spec_dir, self.feature.as_str());
+        let specs = specs_of(spec_dir);
+        let (items, decisions) = (
+            all_requirements(&specs),
+            paragraphs(&plans_of(spec_dir), &DECISION),
+        );
+        let owners = owners_of(spec_dir, under, &SECTION_DECISION);
+        let (parts, cited) = cited_text(spec_dir, feature, under, &owners, &items, &decisions);
+        self.write(
+            "spec-cited.md",
+            format!(
+                "# The requirements and decisions the blocks name, in full\n\n{}{}",
+                parts.join("\n"),
+                measured(spec_dir, bodies)
+            ),
+        );
+        let index: String = items
             .iter()
-            .map(|(k, b)| {
-                // The key as plan.md holds it, since the reviewer copies it into `make plan-verdict BLOCKS=1`: JSON-escaped, a heading's
-                // `"` would read `\"` and the record be refused. The plan hold's reader anchors on the digest's tail.
-                let shown = super::questions::shown(&top, &first(b).0);
-                format!(
-                    "<!-- block \"{k}\" sha256 {} -->\n{shown}\n",
-                    block_digest(b)
-                )
+            .filter(|(i, _)| !cited.contains(*i))
+            .map(|(_, p)| format!("{}\n", lead(p.as_str().unwrap_or(""))))
+            .collect();
+        // Every ruling a block cites, its record's ruling, why, what and tooling fix: the reviewer reads nothing in the repository.
+        self.write("rulings.md", rulings::rulings(spec_dir, bodies));
+        // `task-lines.md` is written, and named in the MANIFEST, only where a block is a task's, so a plan-wide block's bundle stays lean.
+        let lines = task_lines::task_lines(spec_dir, under);
+        // Another feature's request a block or task line cites, whole.
+        let mut texts = bodies.to_vec();
+        texts.extend(lines.as_deref());
+        let others = other_requests::other_requests(spec_dir, &texts);
+        let lines_named = lines.map_or("", |text| {
+            self.write("task-lines.md", self.first(&text).0);
+            "`task-lines.md` each reviewed task's title and description, as a line - the session's build of the GM's words, not his words verbatim\n(474 T16); "
+        });
+        let others_named: String = others
+            .into_iter()
+            .map(|(n, file)| match file {
+                Some((name, text)) => {
+                    self.write(&name, text);
+                    format!("`{name}` feature {n}'s whole request, the GM's words verbatim, which the blocks or a task line cite (477 T414); ")
+                }
+                None => format!("(feature {n}'s request is cited but no feature {n} holds one); "),
             })
-            .collect(),
-    );
-    let (before, was): (Vec<_>, Vec<String>) = earlier
-        .iter()
-        .map(|(k, t, v)| {
-            let (kept, taken) = first(t);
-            ((k.clone(), kept, v.clone()), taken)
-        })
-        .unzip();
-    write("earlier.md", earlier_md(&before));
-    let but = but_named(&bodies, rule_alone.is_some());
-    let look = if rule_alone.is_some() {
-        String::new()
-    } else {
-        mended::second_look(spec_dir, &keys_in(under))
-    };
-    let order = if judged.is_empty() {
-        String::new()
-    } else if rule_alone.is_none() {
-        let ids: Vec<&str> = judged.iter().map(|(t, _)| t.as_str()).collect();
-        format!("THE PROCESS RULE OF {} AND ITS EARLIER ATTEMPTS ARE NOT YOURS: `{RULE_CHECK}` judges them, and their answers, called `{LAST}`, are in no file here. Rule on neither, and block for neither.\n\n", ids.join(", "))
-    } else {
-        let said: String = under.iter().map(|(_, b)| first(b).1).collect();
-        let marks = rule_first::marked(&bodies.join("\n"));
-        let tree = tree_of(spec_dir);
-        let subject = rule_first::bundle::Subject {
-            tree: Path::new(&tree),
-            tasks: &judged,
-            answers: super::questions::shown(&top, &said),
-            marks,
-            earlier: rule_alone.map_or_else(|| was.concat(), |a| a.before.clone()),
-            later: rule_alone.is_some_and(|a| a.later),
-            own: rule_first::cut::Own::of_tasks(&number_of(spec_dir), &judged),
-        };
-        rule_first::bundle::write(&out, &subject)
-    };
-    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
-    let answers = match super::small::held(&top, "") {
-        Some(small) => {
-            write("change.diff", small.diff);
-            format!("{AIMED}{}", small_asked(small.lines))
+            .collect();
+        self.write(
+            "spec-index.md",
+            format!("# Every other requirement, its first sentence on one line (past {INDEX_CAP} characters cut at a word and marked [...])\n\n{index}"),
+        );
+        Told {
+            lines_named,
+            others_named,
+            owners,
+            specs,
+            top: karo_records::features::lookup::place_of(spec_dir).0,
         }
-        None => format!("{AIMED}{}", if but.is_empty() { "" } else { ANSWERS }),
-    };
-    let summed = rule_alone.is_none() && bodies.iter().any(|b| should::holds_sum(b));
-    let answers = answers + if summed { should::JUDGED } else { "" };
-    let figures =
-        super::lint::lines_elsewhere(&super::once::read(spec_dir).unwrap_or_default(), &bodies);
-    let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{look}{order}{answers}{figures}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n{WHERE}\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n{refused}\n\n{how}\n", tree = tree_of(spec_dir), refused = mended::ASKED));
-    Ok(manifest)
+    }
+
+    // The request, its index, the blocks and what they said when last judged; the latter's words set aside for the rule's review.
+    fn asked(
+        &self,
+        under: &[(String, String)],
+        earlier: &[(String, String, String)],
+        bodies: &[&str],
+        told: &Told,
+    ) -> Vec<String> {
+        let (spec_dir, feature) = (self.spec_dir, self.feature.as_str());
+        let alone = karo_records::features::lookup::is_home_dir(spec_dir);
+        let (owners, specs, top) = (&told.owners, &told.specs, &told.top);
+        let ours = ours(feature, under, owners);
+        let mut whole = super::request::of(spec_dir, bodies);
+        if alone {
+            whole.insert_str(0, ALONE);
+        }
+        let (req, left) = trimmed_request(&whole, answered(&ours, specs));
+        self.write("request.md", self.first(&req).0);
+        let shown = if left.is_empty() {
+            "(none - the whole request is in request.md)\n".to_owned()
+        } else {
+            left
+        };
+        self.write("request-index.md", format!("# The request's sections left out - each earlier amendment, its heading and first line\n\n{shown}"));
+        self.write(
+            "blocks.md",
+            under
+                .iter()
+                .map(|(k, b)| {
+                    // The key as plan.md holds it, since the reviewer copies it into `make plan-verdict BLOCKS=1`: JSON-escaped, a heading's
+                    // `"` would read `\"` and the record be refused. The plan hold's reader anchors on the digest's tail.
+                    let shown = super::questions::shown(top, &self.first(b).0);
+                    format!(
+                        "<!-- block \"{k}\" sha256 {} -->\n{shown}\n",
+                        block_digest(b)
+                    )
+                })
+                .collect(),
+        );
+        let (before, was): (Vec<_>, Vec<String>) = earlier
+            .iter()
+            .map(|(k, t, v)| {
+                let (kept, taken) = self.first(t);
+                ((k.clone(), kept, v.clone()), taken)
+            })
+            .unzip();
+        self.write("earlier.md", earlier_md(&before));
+        was
+    }
+
+    // The manifest of the bundle `name`, written with what it names.
+    fn manifest(
+        &self,
+        name: &str,
+        (under, was): (&[(String, String)], &[String]),
+        bodies: &[&str],
+        told: &Told,
+        (how, rule_alone): (&str, Option<&Alone>),
+    ) -> PathBuf {
+        let (spec_dir, feature, out) = (self.spec_dir, self.feature.as_str(), &self.out);
+        let (judged, top) = (&self.judged, &told.top);
+        let (lines_named, others_named) = (told.lines_named, &told.others_named);
+        let but = but_named(bodies, rule_alone.is_some());
+        let look = if rule_alone.is_some() {
+            String::new()
+        } else {
+            mended::second_look(spec_dir, &keys_in(under))
+        };
+        let order = if judged.is_empty() {
+            String::new()
+        } else if rule_alone.is_none() {
+            let ids: Vec<&str> = judged.iter().map(|(t, _)| t.as_str()).collect();
+            format!("THE PROCESS RULE OF {} AND ITS EARLIER ATTEMPTS ARE NOT YOURS: `{RULE_CHECK}` judges them, and their answers, called `{LAST}`, are in no file here. Rule on neither, and block for neither.\n\n", ids.join(", "))
+        } else {
+            let said: String = under.iter().map(|(_, b)| self.first(b).1).collect();
+            let marks = rule_first::marked(&bodies.join("\n"));
+            let tree = tree_of(spec_dir);
+            let subject = rule_first::bundle::Subject {
+                tree: Path::new(&tree),
+                tasks: judged,
+                answers: super::questions::shown(top, &said),
+                marks,
+                earlier: rule_alone.map_or_else(|| was.concat(), |a| a.before.clone()),
+                later: rule_alone.is_some_and(|a| a.later),
+                own: rule_first::cut::Own::of_tasks(&number_of(spec_dir), judged),
+            };
+            rule_first::bundle::write(out, &subject)
+        };
+        // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+        let answers = match super::small::held(top, "") {
+            Some(small) => {
+                self.write("change.diff", small.diff);
+                format!("{AIMED}{}", small_asked(small.lines))
+            }
+            None => format!("{AIMED}{}", if but.is_empty() { "" } else { ANSWERS }),
+        };
+        let summed = rule_alone.is_none() && bodies.iter().any(|b| should::holds_sum(b));
+        let answers = answers + if summed { should::JUDGED } else { "" };
+        let figures =
+            super::lint::lines_elsewhere(&super::once::read(spec_dir).unwrap_or_default(), bodies);
+        let manifest = out.join("MANIFEST.md");
+        let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{look}{order}{answers}{figures}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n{WHERE}\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n{refused}\n\n{how}\n", tree = tree_of(spec_dir), refused = mended::ASKED));
+        manifest
+    }
 }
 
 // How a reviewer finds the tool, a log or a task's notes: replayed ones searched the whole disk for them (S3479).

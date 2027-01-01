@@ -22,6 +22,7 @@ fn a_listed_model_is_priced_by_its_own_row() {
 // Catches a new release priced as another family's: Sonnet 5.7 at Opus's price is twice too dear.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 // Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn an_unlisted_version_takes_its_family_s_newest_row() {
     for (model, row) in [

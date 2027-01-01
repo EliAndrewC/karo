@@ -79,11 +79,6 @@ fn answers(asks: &dyn Asks, known: &[String; 3]) -> Vec<String> {
             holds("develop"),
             holds("gone")
         ),
-        format!(
-            "{} {}",
-            asks.staged_after("develop"),
-            asks.staged_after("gone")
-        ),
     ]
 }
 
@@ -104,7 +99,6 @@ fn the_programs_answer_as_the_value_told_in_their_place() {
         said[4],
         "[true, true, true] [false, false, true] [false, false, false]"
     );
-    assert_eq!(said[5], "2 0");
     // last, since a clone told of has this thread's `git` answered from memory
     let nowhere = scratch("lane-asks-nowhere");
     assert_eq!(Programs(nowhere.path()).clone_dir(), Ok(None));

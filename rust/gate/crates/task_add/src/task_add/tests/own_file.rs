@@ -138,7 +138,12 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         "[odd] another"
     );
 
-    super::research::judged(&root);
+    a_feature_s_task_is_a_new_file_too(&root, kind);
+}
+
+// A task of the feature filed under `root`, with `kind` its kind, and the ids of those filed after it.
+fn a_feature_s_task_is_a_new_file_too(root: &std::path::Path, kind: (&str, &str)) {
+    super::research::judged(root);
     // a feature's (its plan.md holds T09), its physical research boxes and its performance questions under the header
     let env = [
         kind,
@@ -146,10 +151,10 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         ("TASK_RESEARCH", "physical"),
     ];
     let words = ["9001", "--physical", "--performance"];
-    let (said, _) = file(&root, &words, "[perf] the feature's own", &env);
+    let (said, _) = file(root, &words, "[perf] the feature's own", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let rel = "specs/open/features/9001-x/tasks/F9001.T10.md";
-    let task = read(&root, rel);
+    let task = read(root, rel);
     let field = |k: &str, v: &str| task.others.contains(&(k.to_owned(), v.to_owned()));
     assert!(
         field("perf", "yes")
@@ -177,19 +182,19 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         );
     }
     assert!(
-        changed(&root).lines().all(|l| l.starts_with("?? ")),
+        changed(root).lines().all(|l| l.starts_with("?? ")),
         "{}",
-        changed(&root)
+        changed(root)
     );
     // one filed after it without `FORM=` is a file as well, under the next id, and one after that the id past it
-    let line = super::cli(&super::words(&["9001"]), &root, "a second");
+    let line = super::cli(&super::words(&["9001"]), root, "a second");
     assert!(
         line.stdout
             .contains("T11 filed in specs/open/features/9001-x/tasks/F9001.T11.md"),
         "{}",
         line.stdout
     );
-    let (said, _) = file(&root, &["9001"], "and a file's", &[kind]);
+    let (said, _) = file(root, &["9001"], "and a file's", &[kind]);
     let named = "task-add: T12 filed in specs/open/features/9001-x/tasks/F9001.T12.md\n";
     assert!(said.stdout.contains(named), "{}", said.stderr);
 }
@@ -427,7 +432,7 @@ pub(super) fn put_lists(root: &Path) {
     let pages = PAGES.get_or_init(|| {
         let tree = Path::new(env!("CARGO_MANIFEST_DIR"));
         let tree = tree.ancestors().nth(4).unwrap();
-        let every = karo_gate_plan::plan::questions::every(tree).into_iter();
+        let every = karo_gate_plan::plan::questions::every(tree);
         let page = |rel: String| {
             let text = std::fs::read_to_string(tree.join(&rel)).unwrap();
             (rel, slim(&text))

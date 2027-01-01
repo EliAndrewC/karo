@@ -9,10 +9,6 @@ use karo_os::own_program;
 use karo_text::builder_pool;
 use karo_text::layout::{Layout, Shape};
 
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "independent facts of the run's world (whether it files onto `staging`, the runner's brief), each read and tested apart"
-)]
 #[derive(Clone)]
 pub struct Env {
     // The build cache's root (`karo_project::builds`), a path that is nowhere where the project names none.

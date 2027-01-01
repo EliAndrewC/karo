@@ -57,6 +57,7 @@ impl HandIn {
 }
 
 // Names each model of `all` whose price is another's, a line each.
+#[must_use]
 pub fn unpriced(all: &[HandIn]) -> String {
     let each = all.iter().flat_map(|h| h.unlisted.clone());
     list_prices::told(&each.collect())

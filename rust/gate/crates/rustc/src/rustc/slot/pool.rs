@@ -114,19 +114,16 @@ pub(in crate::rustc) const TOKENS: &str = "KARO_BUILD_TOKENS";
 // THE COUNT (UNRESEARCHED, a knob for the process reviewer): eight. A line fitted to measured builds (3.83 GiB with no rustc, 0.235
 // GiB for each) puts eight at 5.7 GiB, well under memguard's kill at about 9.3. Each crate's own peak is unmeasured, and would
 // judge it.
-pub(in crate::rustc) const TOKENS_DEFAULT: usize = karo_lane::compiler_places::TOKENS;
 // How many of them only a run marked critical takes.
 pub(in crate::rustc) const RESERVED: &str = "KARO_BUILD_TOKENS_RESERVED";
 // PROCESS: COMPILER_PLACES_SHARED.critical_first
 // THE RESERVE (UNRESEARCHED, the setting `critical-places`): two.
-pub(in crate::rustc) const RESERVED_DEFAULT: usize = karo_lane::compiler_places::CRITICAL.unset;
 // How many past those start a small-lane build or a critical one, and no other.
 pub(in crate::rustc) const EXPRESS: &str = "KARO_BUILD_TOKENS_EXPRESS";
 // PROCESS: COMPILER_PLACES_SHARED.short_builds_apart
 // THE LANE'S SHARE (the setting `short-places`): two, one for each of the lane's places, MEASURED by a replay of 12 h at its
 // worst case, a long build holding every common token to its end: lane builds wait 509 min for a token at one, 64 at two and 2 at
 // three (`docs/process/audits/build-slot/part-4.md`). Each is one fewer of the long builds' six, which the replay does not charge.
-pub(in crate::rustc) const EXPRESS_DEFAULT: usize = karo_lane::compiler_places::SHORT.unset;
 // The variables cargo reads its jobserver from (`CARGO_MAKEFLAGS` first); both set so a make between reads it too.
 pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
 // The files a waiter for its first token holds a shared lock on, as many as its rank: the common tokens' (every waiter's), the lane's own

@@ -18,6 +18,7 @@ pub static VERDICT: LazyLock<Regex> = LazyLock::new(|| {
 static UNCLAIMED: LazyLock<Regex> =
     LazyLock::new(|| re(r"\AUNCLAIMED\s+(\S+?::\S.*?)\s+-\s+(.*)\z"));
 // A reply line as the readers take it: stripped of whitespace, then of backticks.
+#[must_use]
 pub fn bare(raw: &str) -> &str {
     strip(raw).trim_matches('`')
 }

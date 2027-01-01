@@ -71,6 +71,7 @@ fn is_word(text: &str) -> bool {
     text.starts_with(|c: char| c.is_alphabetic() || c == '_')
 }
 
+#[must_use]
 pub fn is_string(text: &str) -> bool {
     text.trim_end_matches('#').ends_with('"')
 }

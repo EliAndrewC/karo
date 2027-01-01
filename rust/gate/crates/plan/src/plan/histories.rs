@@ -26,6 +26,7 @@ static IDS: LazyLock<Regex> = LazyLock::new(|| {
 pub type Number = (u32, Option<char>);
 
 // The number of the task id `id`, `T06` or `S12a`; none for any other word.
+#[must_use]
 pub fn number(id: &str) -> Option<Number> {
     let own = id.get(1..).filter(|_| karo_text::py_text::is_task(id))?;
     let digits = own.trim_end_matches(|c: char| c.is_ascii_lowercase());
@@ -68,6 +69,7 @@ pub fn last_id(text: &str) -> Option<(&str, &str)> {
 }
 
 // The `.md` files directly under `sub`, as paths from `root`, sorted; none where it is no directory.
+#[must_use]
 pub fn md_files(root: &Path, sub: &str) -> Vec<String> {
     let mut parts: Vec<String> = std::fs::read_dir(root.join(sub))
         .into_iter()
@@ -86,6 +88,7 @@ pub fn md_files(root: &Path, sub: &str) -> Vec<String> {
 }
 
 // The item `id` of the reviewer's notes: its `<!-- item: RN-<n> -->` line to the next item's.
+#[must_use]
 pub fn note(root: &Path, id: &str) -> Option<(String, String)> {
     let mark = format!("<!-- item: {id} -->");
     md_files(root, NOTES).into_iter().find_map(|file| {
@@ -103,6 +106,7 @@ pub const PARTS: &str = "history";
 
 // Each file of `dir`'s history, its path under `dir` and its text: the `.md` parts in name order, then history.md; a file that
 // cannot be read is left out.
+#[must_use]
 pub fn files(dir: &Path) -> Vec<(String, String)> {
     let mut parts: Vec<String> = std::fs::read_dir(dir.join(PARTS))
         .into_iter()

@@ -44,6 +44,7 @@ fn log() -> String {
     .join("\n")
 }
 
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn each_refusal_holds_its_task_to_that_task_s_next_handout() {
     let held = holds_in(&[log()]);

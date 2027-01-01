@@ -41,7 +41,7 @@ fn changed(root: &Path) -> std::path::PathBuf {
 
 // Each file `make plan-delta` read through `once`, read once; plan-done's text among them.
 fn read_once(root: &Path) {
-    reads();
+    let _ = reads();
     let got = run(root, &["delta", "375"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
     assert!(got.stdout.contains("MODE 4"), "{}", got.stdout);
@@ -68,7 +68,7 @@ fn a_read_outside_a_hold_goes_to_disk_each_time_and_a_hold_ends_with_its_call() 
     let root = repo();
     let path = root.join("x.md");
     std::fs::write(&path, "one").unwrap();
-    reads();
+    let _ = reads();
     assert_eq!(read(&path).as_deref(), Some("one"));
     assert_eq!(read(&path).as_deref(), Some("one"));
     assert_eq!(reads()[&path], 2);
@@ -91,7 +91,7 @@ fn a_read_outside_a_hold_goes_to_disk_each_time_and_a_hold_ends_with_its_call() 
 
 // Each file `make decide` read through `once`, read once; the archived tasks among them.
 fn decided_once(root: &Path) {
-    reads();
+    let _ = reads();
     let got = run(root, &["decide", "375", "T05"]);
     let (out, err) = (&got.stdout, &got.stderr);
     assert!(out.contains("MODE 4"), "{out}{err}");
@@ -132,7 +132,7 @@ fn what_is_made_of_the_task_files_is_made_once_a_call() {
         &["delta", "standalone"][..],
         &["decide", "standalone", "S2"],
     ] {
-        makes();
+        let _ = makes();
         let got = run(&root, verb);
         assert!(got.stdout.contains("MODE 4"), "{}", got.stderr);
         let made = makes();

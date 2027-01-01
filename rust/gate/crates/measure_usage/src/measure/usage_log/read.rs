@@ -498,9 +498,105 @@ pub fn result_text(block: &Value) -> String {
     }
 }
 
+// A transcript being read into its agent's turns and calls.
+struct Rows {
+    agent: Agent,
+    of_turn: HashMap<String, usize>,
+    of_call: HashMap<String, usize>,
+    from: Option<f64>,
+    red: bool,
+    // the text of the message being read
+    words: String,
+    // the last hand-in asked, and whether one is known to have finished
+    asked: Option<usize>,
+    done: bool,
+}
+
+impl Rows {
+    // A row of the user's side at `at`: the results of calls, a hand-in's told by `tree`.
+    fn user(&mut self, row: &Value, at: f64, tree: &str) {
+        let blocks = row["message"]["content"].as_array();
+        let blocks = blocks.into_iter().flatten();
+        let mut failed = false;
+        for b in blocks.filter(|b| b["type"] == "tool_result") {
+            failed |= b["is_error"] == true && !still_waited(&result_text(b));
+            let id = b["tool_use_id"].as_str().unwrap_or_default();
+            if let Some(&i) = self.of_call.get(id) {
+                let call = &mut self.agent.calls[i];
+                call.t1 = Some(at);
+                call.handed_in = self.asked.is_some() && finished(&result_text(b), tree);
+                self.done |= call.handed_in;
+            }
+        }
+        self.red |= failed;
+        self.from = Some(at);
+    }
+
+    // A row of the model's side at `at`: its turn, its words and its calls.
+    fn assistant(&mut self, row: &Value, at: f64) {
+        let blocks = row["message"]["content"].as_array();
+        let blocks = || blocks.into_iter().flatten();
+        let message = &row["message"];
+        let Some(id) = message["id"].as_str() else {
+            return;
+        };
+        let next = self.agent.turns.len();
+        let i = *self.of_turn.entry(id.to_owned()).or_insert(next);
+        if i == next {
+            self.words.clear();
+            self.agent.turns.push(Turn {
+                id: id.to_owned(),
+                from: self.from.unwrap_or(at).min(at),
+                at,
+                model: message["model"].as_str().unwrap_or("unknown").to_owned(),
+                after_red: std::mem::take(&mut self.red),
+                ..Turn::default()
+            });
+        }
+        let turn = &mut self.agent.turns[i];
+        turn.to = turn.to.max(at);
+        turn.tok = turn.tok.most(Tok::of(&message["usage"]));
+        // its output never read here, the headline alone tells: the hand-in is the last one asked
+        if let Some(i) = self.asked.filter(|_| !self.done) {
+            self.done = blocks().filter_map(|b| b["text"].as_str()).any(headline);
+            self.agent.calls[i].handed_in = self.done;
+        }
+        for b in blocks() {
+            if let Some(text) = b["text"].as_str() {
+                self.words.push_str(text);
+                self.words.push('\n');
+            }
+            if b["type"] != "tool_use" {
+                continue;
+            }
+            let text = |k: &str| b[k].as_str().unwrap_or_default().to_owned();
+            let (tool, command) = (text("name"), said(&b["input"]));
+            turn.block += on_block(&said(&b["input"]), &b["input"]);
+            turn.uses.push((tool.clone(), command.clone()));
+            if asks(&command) {
+                self.asked = Some(self.agent.calls.len());
+            }
+            self.of_call.insert(text("id"), self.agent.calls.len());
+            self.agent.calls.push(Call {
+                id: text("id"),
+                tool,
+                wrote: script_text(&b["input"], &command),
+                command,
+                description: b["input"]["description"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned(),
+                said: self.words.clone(),
+                t0: at,
+                ..Call::default()
+            });
+        }
+    }
+}
+
 // The transcript at `path` of head `head`: its turns and calls. A row that does not parse (the last of one being written) is skipped.
 pub fn read((path, head): &(PathBuf, Head)) -> Agent {
-    let mut agent = Agent {
+    let agent = Agent {
         head: head.clone(),
         kind: match (meta(path, "agentType"), head) {
             (none, Head::Builder(_)) if none.is_empty() => "builder".to_owned(),
@@ -511,17 +607,20 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
         turns: Vec::new(),
         calls: Vec::new(),
     };
-    let mut of_turn: HashMap<String, usize> = HashMap::new();
-    let mut of_call: HashMap<String, usize> = HashMap::new();
-    let (mut from, mut red) = (None, false);
-    // the text of the message being read
-    let mut words = String::new();
+    let mut rows = Rows {
+        agent,
+        of_turn: HashMap::new(),
+        of_call: HashMap::new(),
+        from: None,
+        red: false,
+        words: String::new(),
+        asked: None,
+        done: false,
+    };
     let tree = match head {
         Head::Builder(m) => m.tree.display().to_string(),
         _ => String::new(),
     };
-    // the last hand-in asked, and whether one is known to have finished
-    let (mut asked, mut done): (Option<usize>, bool) = (None, false);
     let lines = std::fs::File::open(path).map(|f| BufReader::new(f).lines());
     for line in lines.into_iter().flatten().map_while(Result::ok) {
         // the other rows, a third of the bytes, are never parsed
@@ -534,81 +633,13 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
         let Some(at) = row["timestamp"].as_str().and_then(|t| ts(t).ok()) else {
             continue;
         };
-        let blocks = row["message"]["content"].as_array();
-        let blocks = || blocks.into_iter().flatten();
         if row["type"] == "user" {
-            let mut failed = false;
-            for b in blocks().filter(|b| b["type"] == "tool_result") {
-                failed |= b["is_error"] == true && !still_waited(&result_text(b));
-                let id = b["tool_use_id"].as_str().unwrap_or_default();
-                if let Some(&i) = of_call.get(id) {
-                    let call = &mut agent.calls[i];
-                    call.t1 = Some(at);
-                    call.handed_in = asked.is_some() && finished(&result_text(b), &tree);
-                    done |= call.handed_in;
-                }
-            }
-            red |= failed;
-            from = Some(at);
+            rows.user(&row, at, &tree);
         } else if row["type"] == "assistant" && row["message"]["usage"].is_object() {
-            let message = &row["message"];
-            let Some(id) = message["id"].as_str() else {
-                continue;
-            };
-            let next = agent.turns.len();
-            let i = *of_turn.entry(id.to_owned()).or_insert(next);
-            if i == next {
-                words.clear();
-                agent.turns.push(Turn {
-                    id: id.to_owned(),
-                    from: from.unwrap_or(at).min(at),
-                    at,
-                    model: message["model"].as_str().unwrap_or("unknown").to_owned(),
-                    after_red: std::mem::take(&mut red),
-                    ..Turn::default()
-                });
-            }
-            let turn = &mut agent.turns[i];
-            turn.to = turn.to.max(at);
-            turn.tok = turn.tok.most(Tok::of(&message["usage"]));
-            // its output never read here, the headline alone tells: the hand-in is the last one asked
-            if let Some(i) = asked.filter(|_| !done) {
-                done = blocks().filter_map(|b| b["text"].as_str()).any(headline);
-                agent.calls[i].handed_in = done;
-            }
-            for b in blocks() {
-                if let Some(text) = b["text"].as_str() {
-                    words.push_str(text);
-                    words.push('\n');
-                }
-                if b["type"] != "tool_use" {
-                    continue;
-                }
-                let text = |k: &str| b[k].as_str().unwrap_or_default().to_owned();
-                let (tool, command) = (text("name"), said(&b["input"]));
-                turn.block += on_block(&said(&b["input"]), &b["input"]);
-                turn.uses.push((tool.clone(), command.clone()));
-                if asks(&command) {
-                    asked = Some(agent.calls.len());
-                }
-                of_call.insert(text("id"), agent.calls.len());
-                agent.calls.push(Call {
-                    id: text("id"),
-                    tool,
-                    wrote: script_text(&b["input"], &command),
-                    command,
-                    description: b["input"]["description"]
-                        .as_str()
-                        .unwrap_or_default()
-                        .to_owned(),
-                    said: words.clone(),
-                    t0: at,
-                    ..Call::default()
-                });
-            }
+            rows.assistant(&row, at);
         }
     }
-    agent
+    rows.agent
 }
 
 // The agents of `found`, in the order they began, each message counted once: a session resumed into a new transcript opens with the

@@ -251,6 +251,7 @@ fn the_setting_is_that_of_the_end_of_the_stretch() {
 }
 
 // How many seconds before NOW `at` is.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 fn utc_ago(at: f64) -> u64 {
     (0..=9000).find(|ago| secs(NOW - ago) == at).unwrap()
 }

@@ -313,6 +313,11 @@ fn sessions_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, 
     if let Some(common) = karo_text::layout::common_dir(root) {
         let name = format!("{} {id}", karo_text::names::STANDALONE);
         let why = "a claims round, which no builder may run";
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "the clock's whole seconds, positive"
+        )]
         let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
         let on = [on::SESSION.to_owned()];
         pool_hold::set_as(&common, std::slice::from_ref(&name), (why, &utc), (None, &on))

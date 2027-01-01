@@ -136,6 +136,10 @@ pub fn look(waits: &mut Waits, proc: &Path, me: u32, now: f64) -> Vec<(&'static 
 
 // The runner's own watch, for as long as `common` stands: a look every `every`, its lines on the lane's log with this process's pid and,
 // for the correctness tier's runner, its `tier`. Begun only for a runner that is the gate's program (`gate`, as `runner::keep_logs` asks).
+#[expect(
+    clippy::must_use_candidate,
+    reason = "the runner lets its watch run on and never joins it"
+)]
 pub fn watch(
     gate: Option<&Path>,
     common: &Path,

@@ -336,6 +336,7 @@ fn the_runs_are_let_go_once_the_wait_is_read() {
 // Red if the narrow reading of `make tier-counts` (`crossing.rs`) let go a line that the figure rests on, so that the figure were not
 // `make task-time`'s; or if it read again what the figure does not ask: other calls and prompts, another session's transcript, an agent's.
 // The landing l2 wrote no end line and ends only where the session stopped it, l3 only at the stop line that no longer lists it.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn the_narrow_reading_gives_the_whole_ones_figure() {
     use super::gathered::{gather, waited_in, Asked};

@@ -28,6 +28,7 @@ impl Out {
 // A bundle's directory where no `OUT=` names one: `name` under the bundles' root (`/tmp/karo-check`; a test's own, never the real
 // one), the tree's path in it with `-` for `/`. Each tree has its own because a verb removes its directory whole before it
 // writes: with one for every tree, one session's `make claims-triage` could delete the reply another was about to record.
+#[must_use]
 pub fn default_out(root: &Path, name: &str) -> PathBuf {
     let tree = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_owned());
     let tree = tree.to_string_lossy();
@@ -37,6 +38,7 @@ pub fn default_out(root: &Path, name: &str) -> PathBuf {
 
 // `text` as a plain path: repeated and trailing slashes and `.` parts dropped, `.` where nothing is left; exactly two leading
 // slashes are kept.
+#[must_use]
 pub fn path_text(text: &str) -> String {
     if text.is_empty() {
         return ".".to_owned();
@@ -64,6 +66,7 @@ pub fn path_text(text: &str) -> String {
     format!("{lead}{joined}")
 }
 
+#[must_use]
 pub fn usage(what: &str, why: &str) -> Reply {
     Reply {
         stdout: String::new(),

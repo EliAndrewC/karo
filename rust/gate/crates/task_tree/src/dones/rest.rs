@@ -41,6 +41,7 @@ pub fn clear(tree: &Path) {
 }
 
 // The changes `tree`'s rest names, in its order; none where no rest stands.
+#[must_use]
 pub fn standing(tree: &Path) -> Vec<String> {
     let lines = path(tree).and_then(|at| std::fs::read_to_string(at).map_err(|e| e.to_string()));
     let lines = lines.unwrap_or_default();

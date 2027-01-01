@@ -145,7 +145,6 @@ fn a_range_s_base_is_its_merge_base_its_left_side_or_itself() {
 #[test]
 fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     let (_root, dir, _) = base_of(T05);
-    let read = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap();
     let open = karo_records::features::task_view::open_tasks(&dir);
     let (tasks, plan, review) = (
         open,

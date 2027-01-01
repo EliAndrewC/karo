@@ -22,6 +22,7 @@ fn commit<'a>(tree: &'a Path, tasks: &'a [String]) -> Commit<'a> {
     }
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
 fn owed_of(n: usize) -> Result<Vec<Owed>, String> {
     let owed = (0..n).map(|i| Owed {
         key: format!("rust/phases/src/field/landuse.rs::f{i}#c"),

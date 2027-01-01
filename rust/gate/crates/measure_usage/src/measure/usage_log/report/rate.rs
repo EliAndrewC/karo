@@ -121,6 +121,10 @@ fn old_figure(read: &[(f64, f64)], i: usize, level: f64) -> bool {
 
 // The week that resets at `resets`, from its readings `read`, each its moment and percentage, in order and none past the end; none where
 // the stretch from `lo` holds no reading of it.
+#[expect(
+    clippy::float_cmp,
+    reason = "the same stored figure, compared as it was read"
+)]
 fn course<'a>(
     (account, resets): (&'a str, &'a str),
     read: &[(f64, f64)],

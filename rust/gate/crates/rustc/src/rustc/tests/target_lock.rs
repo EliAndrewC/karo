@@ -288,7 +288,9 @@ fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
             }));
             assert!(soon(&mut || !pool.wanted()));
             drop((other, own));
-            cargo.map_or((), let_go);
+            if let Some(cargo) = cargo {
+                let_go(cargo);
+            }
             call.join().unwrap()
         });
         assert!(joined.is_some());

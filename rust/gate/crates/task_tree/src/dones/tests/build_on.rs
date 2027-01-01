@@ -195,7 +195,7 @@ fn a_brief_s_take_over_its_task_s_own_done_commit_in_conflict_keeps_the_conflict
     let (_dir, root, mut e, b1) = held("tree-done-own-conflict", "T01");
     e.apply = carrying();
     put(&b1, "scripts/n.py", "n = 1\n");
-    let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
+    handed(&root, &e, &b1, "T01", "9001 T01: the build half");
     commit(&root, "scripts/n.py", "n = 3\n");
     crate::world::develops(&root);
     let plain = take(&root, &e, &["take", "T01", "9001"]);

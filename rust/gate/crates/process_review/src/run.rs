@@ -270,6 +270,11 @@ fn missing(of: &[Value]) -> Vec<(String, String)> {
 fn next(place: &Place<'_>, set: &Settings, of: &[Value]) -> Option<Value> {
     let utc = of[0]["run"].as_str().unwrap_or_default();
     let page = place.of_run(utc, ".md");
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a whole count from the settings"
+    )]
     let left = set.number("tokens") as u64;
     let left = left.saturating_sub(tokens(of));
     if left == 0 {
@@ -362,7 +367,11 @@ fn since(place: &Place<'_>, now: &str) -> String {
         .rev()
         .find_map(|r| r["run"].as_str().map(str::to_owned));
     let day = karo_os::iso::parse(now).unwrap_or_default() - 86_400.0;
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a small value that is not negative"
+    )]
     last.unwrap_or_else(|| karo_os::iso::utc(day.max(0.0) as u64))
 }
 
@@ -440,7 +449,10 @@ fn line(of: &[Value]) -> String {
             last["ask"]["agent"].as_str().unwrap_or("nobody")
         );
     }
-    #[allow(clippy::cast_precision_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the count is far under 2^52, shown rounded"
+    )]
     let _ = write!(out, "; {:.2} million tokens", tokens(of) as f64 / 1e6);
     let silent = page::unanswered(of);
     if last["closed"] == true && !silent.is_empty() {
@@ -486,7 +498,10 @@ fn report(place: &Place<'_>, now: f64) -> Result<String, String> {
     let read = runs.iter().rev().find(whole);
     let untold = read.map_or(0, |of| page::untold(of).len());
     let unclosed = runs.iter().filter(|of| old(of) && !whole(of)).count();
-    #[allow(clippy::cast_precision_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the count is far under 2^52, shown rounded"
+    )]
     let most = runs.iter().map(|of| tokens(of)).max().unwrap_or(0) as f64 / 1e6;
     let _ = writeln!(
         out,

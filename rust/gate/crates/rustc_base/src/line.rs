@@ -36,6 +36,7 @@ pub struct Line {
 
 impl Line {
     // A wait that stood in the line of `began` from `since` on, and at its end in `ended`'s.
+    #[must_use]
     pub fn stood(began: &str, ended: &str, since: SystemTime) -> Self {
         Self {
             kinds: Some((began.to_owned(), ended.to_owned())),
@@ -66,6 +67,7 @@ impl Line {
 
     // A shell's `<first kind>,<last kind>,<since, in microseconds>,<left>`: the kinds both empty where it never stood in line, the last
     // word empty where it never left it. None where it is no such word.
+    #[must_use]
     pub fn read(word: &str) -> Option<Self> {
         let parts: Vec<&str> = word.split(',').collect();
         let &[began, ended, since, left] = parts.as_slice() else {
@@ -82,6 +84,7 @@ impl Line {
     }
 
     // The fields it puts on its `slot-wait` line.
+    #[must_use]
     pub fn fields(&self) -> Vec<(String, Value)> {
         let mut out = Vec::new();
         let mut put = |k: &str, v: Value| out.push((k.to_owned(), v));

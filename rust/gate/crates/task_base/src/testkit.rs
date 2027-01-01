@@ -17,6 +17,10 @@ pub const TASKS: &str = "# Tasks\n\n- [ ] T01 the first\n      research: renderi
 pub const REASON: &str = "a test of the task gate";
 
 // The guard census of these tests, never the live one: one directory for the process (the plan crate's `quiet_census`).
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a fixture that only quiets the log takes no path from it"
+)]
 pub fn quiet_census() -> PathBuf {
     karo_os::log::quiet();
     karo_os::log::dir()

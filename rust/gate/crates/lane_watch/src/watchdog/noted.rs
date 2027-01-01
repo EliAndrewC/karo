@@ -18,6 +18,7 @@ impl Note {
         karo_text::names::lane_dir(common).join(self.file)
     }
 
+    #[must_use]
     pub fn kept(&self, common: &Path) -> Value {
         let text = std::fs::read_to_string(self.file(common)).unwrap_or_default();
         serde_json::from_str(&text).unwrap_or_default()
@@ -29,6 +30,7 @@ impl Note {
         karo_os::file_swap::put(&self.file(common), note.to_string().as_bytes())
     }
 
+    #[must_use]
     pub fn finding(&self, line: &str, from: f64) -> Finding {
         Finding {
             kind: self.kind,
@@ -38,6 +40,7 @@ impl Note {
     }
 
     // The finding of `note` again, where it was not handed on.
+    #[must_use]
     pub fn unsaid(&self, note: &Value) -> Option<Finding> {
         let line = note["line"].as_str().filter(|_| note["said"] == false)?;
         Some(self.finding(line, note["from"].as_f64()?))

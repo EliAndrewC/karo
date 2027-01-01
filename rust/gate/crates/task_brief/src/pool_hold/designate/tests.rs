@@ -232,7 +232,7 @@ fn the_reading_at_hand_gives_the_reset_and_a_past_one_ends_it() {
     reading(4_100_000_000);
     let mut add = Words::default();
     add.add = "9001 T01".to_owned();
-    run(&root, &add, &env, UTC);
+    let _ = run(&root, &add, &env, UTC);
     let reset = || designated::recorded(&common).and_then(|d| d.reset);
     assert_eq!(reset(), Some(4_000_000_000));
     designated::change(&common, |d| d.as_mut().unwrap().reset = Some(1)).unwrap();

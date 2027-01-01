@@ -69,7 +69,7 @@ fn a_step_unanswered_is_said() {
 fn the_task_verbs_reach_the_task_crate_and_no_other() {
     let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     let d = TempDir::new("program-task-verbs");
-    let (lane, asked) = lane(Some(LANE));
+    let (lane, _asked) = lane(Some(LANE));
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     // a verb the task crate refuses for its usage, as `karo_gate_task::cli` answers it outside a repository
     let r = dispatch_with(&words(&["queue"]), &lane, &d).unwrap();

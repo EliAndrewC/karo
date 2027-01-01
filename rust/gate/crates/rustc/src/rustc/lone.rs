@@ -100,6 +100,13 @@ fn turn() -> (f64, f64) {
     }
     black_box(x);
     let used = spent::thread() - used;
+    #[cfg_attr(
+        test,
+        expect(
+            clippy::reversed_empty_ranges,
+            reason = "a test's loops start no program"
+        )
+    )]
     for _ in 0..STARTS {
         let _ = karo_os::spawn::output(&mut karo_os::tool::command("true"));
     }
@@ -137,6 +144,11 @@ pub(super) fn load(
     let mut all: Map<String, Value> = serde_json::from_str(&text).unwrap_or_default();
     let of = |what: &str| all.get(key)?.get(what)?.as_f64();
     let stood = of("since").filter(|since| now - since < STANDS * 86_400.0);
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a count this file wrote"
+    )]
     let kept =
         stood.and_then(|since| Some((since, (of("least")?, of("cpu")?), of("loops")? as usize)));
     let (since, mut least, mut loops) = kept.unwrap_or((now, (f64::INFINITY, f64::INFINITY), 0));
@@ -157,9 +169,10 @@ pub(super) fn load(
             .and_then(|()| std::fs::rename(&new, at));
     }
     let (clock, used) = took.iter().fold((0.0, 0.0), |s, t| (s.0 + t.0, s.1 + t.1));
+    let count = f64::from(u32::try_from(count).unwrap_or(u32::MAX));
     (loops >= KNOWN).then(|| Load {
-        ratio: clock / (count as f64 * least.0),
-        slower: used / (count as f64 * least.1),
+        ratio: clock / (count * least.0),
+        slower: used / (count * least.1),
     })
 }
 
@@ -222,6 +235,11 @@ impl<'a> Timer<'a> {
         most: Option<f64>,
         alone: Alone,
     ) -> Option<Took> {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a small count, clamped"
+        )]
         let count = ((about / LONG).round() as usize).clamp(1, MOST);
         let last = self.last.filter(|(n, _)| *n >= count);
         let before = last.map_or_else(|| (self.beat)(count), |(_, said)| said);

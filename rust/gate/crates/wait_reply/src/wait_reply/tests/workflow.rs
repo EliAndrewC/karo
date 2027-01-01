@@ -1,6 +1,5 @@
 // The wait on a workflow, by the headless session that launched it, and the procedure that tells it to.
 
-use std::path::PathBuf;
 use std::time::Duration;
 
 use super::super::{await_reply, Form};

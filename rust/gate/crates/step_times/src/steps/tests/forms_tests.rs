@@ -42,6 +42,7 @@ fn world(tag: &str) -> World {
     w
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
 fn git(words: &[&str]) -> Result<String, String> {
     Ok(if words[0] == "grep" {
         assert_eq!(words.last(), Some(&"todo"));

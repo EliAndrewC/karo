@@ -182,6 +182,7 @@ pub fn steps(
 // They are read from the file that each red suite adds itself to as it ends (`red_at_attempt` in `tests/hooks/hookrun.sh`), so a
 // run killed before its summary still names them. A gate beside the review shares its number with the next attempt, so a suite
 // whose kept log was stamped before `t0` is the other gate's.
+#[must_use]
 pub fn hook_reds(common: &Path, (id, n): (&str, usize), t0: &str) -> String {
     let file = common.join("hooks-test/reds").join(format!("{id}-{n}"));
     let since: String = t0.chars().filter(|c| !matches!(c, '-' | ':')).collect();

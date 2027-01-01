@@ -536,6 +536,67 @@ fn passed_over(
     false
 }
 
+// The tree at `i` of `trees`, found free and brought to `start`, held by the tasks and warmed for their builder.
+fn handed(
+    p: &Pool,
+    (tree, mut trees, i, light): (&Path, Vec<builder_pool::Tree>, usize, bool),
+    (tasks, feature): (&[String], &str),
+    (start, how, keep): (&start::Start, How, Option<&str>),
+    env: &Env,
+    (mut notes, turn): (String, turn::Lock),
+) -> Reply {
+    forget(tree, &mut notes);
+    feature.clone_into(&mut trees[i].feature);
+    trees[i].tasks = tasks.to_vec();
+    trees[i].since.clone_from(&env.now);
+    note(p, env, "take", tree, &trees[i].holder());
+    let _ = writeln!(
+        notes,
+        "builder-tree: {} is held by {}, at {} ({}), {}",
+        tree.display(),
+        trees[i].holder(),
+        start.name,
+        start.sha.get(..10).unwrap_or(&start.sha),
+        if light {
+            NO_CACHE
+        } else {
+            "its build cache kept: warm"
+        }
+    );
+    notes.push_str(&save(p, &trees));
+    // taking a task that `make pool-hold` held is its go given, so the hold is lifted
+    notes.push_str(&crate::go::go(&p.common, tasks, feature));
+    let holder = trees[i].holder();
+    drop(turn);
+    // outside the registry's turn (an apply can take longer than a waiting command's), before the builder starts in the tree
+    let (said, based) = match base::based(p, tree, tasks, feature, start, env) {
+        Ok(x) => x,
+        Err(why) => return refused(format!("{notes}{why}")),
+    };
+    notes.push_str(&said);
+    let built = warm_work(p, tree, (tasks, feature, &holder), (start, how, keep), env);
+    if let Err(why) = built.map(|said| notes.push_str(&said)) {
+        let _ = release(p, tasks, feature, env);
+        return refused(format!("{notes}{why}"));
+    }
+    handed_out_at(tree, &based);
+    reply(format!("{}\n", tree.display()), notes, 0)
+}
+
+// Whether the walk ends with no tree, which `notes` then says: each free one `blocked` by work of its own, or the one tree `kept` that
+// coverage work goes to not free.
+fn none_free(blocked: bool, kept: Option<&Path>, notes: &mut String) -> bool {
+    if blocked {
+        notes.push_str("builder-tree: refused - no tree handed out. Carry that work to the clone, or take the tree over it: make builder-tree T=<task> DISCARD=\"<why it may go>\" (a new cold tree is not made while a warm one waits)\n");
+        return true;
+    }
+    if let Some(tree) = kept {
+        let _ = writeln!(notes, "builder-tree: refused - no tree handed out: coverage work goes to {} alone, whose coverage build is kept, one task at a time ({}, make tiers), and it is not free", tree.display(), cover::TREE);
+        return true;
+    }
+    false
+}
+
 // The pool's trees handed out: a free one of the task's set, else one more made cold under the cap.
 // PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
 fn take(
@@ -600,55 +661,17 @@ fn take(
         if !env.discard.is_empty() {
             note(p, env, "discard", &tree, &env.discard);
         }
-        forget(&tree, &mut notes);
-        feature.clone_into(&mut trees[i].feature);
-        trees[i].tasks = tasks.to_vec();
-        trees[i].since.clone_from(&env.now);
-        note(p, env, "take", &tree, &trees[i].holder());
-        let _ = writeln!(
-            notes,
-            "builder-tree: {} is held by {}, at {} ({}), {}",
-            tree.display(),
-            trees[i].holder(),
-            start.name,
-            start.sha.get(..10).unwrap_or(&start.sha),
-            if light {
-                NO_CACHE
-            } else {
-                "its build cache kept: warm"
-            }
-        );
-        notes.push_str(&save(p, &trees));
-        // taking a task that `make pool-hold` held is its go given, so the hold is lifted
-        notes.push_str(&crate::go::go(&p.common, tasks, feature));
-        let holder = trees[i].holder();
-        drop(turn);
-        // outside the registry's turn (an apply can take longer than a waiting command's), before the builder starts in the tree
-        let (said, based) = match base::based(p, &tree, tasks, feature, &start, env) {
-            Ok(x) => x,
-            Err(why) => return refused(format!("{notes}{why}")),
-        };
-        notes.push_str(&said);
-        let built = warm_work(
+        let took = (tasks, feature);
+        return handed(
             p,
-            &tree,
-            (tasks, feature, &holder),
+            (&tree, trees, i, light),
+            took,
             (&start, how, keep),
             env,
+            (notes, turn),
         );
-        if let Err(why) = built.map(|said| notes.push_str(&said)) {
-            let _ = release(p, tasks, feature, env);
-            return refused(format!("{notes}{why}"));
-        }
-        handed_out_at(&tree, &based);
-        return reply(format!("{}\n", tree.display()), notes, 0);
     }
-    if blocked {
-        notes.push_str("builder-tree: refused - no tree handed out. Carry that work to the clone, or take the tree over it: make builder-tree T=<task> DISCARD=\"<why it may go>\" (a new cold tree is not made while a warm one waits)\n");
-        return refused(notes);
-    }
-    if let Some(tree) = kept.filter(|_| bound) {
-        let _ = writeln!(notes, "builder-tree: refused - no tree handed out: coverage work goes to {} alone, whose coverage build is kept, one task at a time ({}, make tiers), and it is not free", tree.display(), cover::TREE);
+    if none_free(blocked, kept.filter(|_| bound).as_deref(), &mut notes) {
         return refused(notes);
     }
     // beside the busy trees one more is made under the cap, a light one always: it has no cache to lose

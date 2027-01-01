@@ -135,7 +135,7 @@ fn a_finished_report_waits_for_a_live_check_up_to_its_bound() {
 #[test]
 fn a_draft_whose_check_runs_past_its_bound_is_ended_and_its_end_says_so() {
     let w = World::new("t22-overdue", DRAFT);
-    let check = self::check(&w.tree, MARK);
+    let _check = self::check(&w.tree, MARK);
     let made = w.swept(CHECKING_S + 100.0);
     assert_eq!(made.len(), 1, "{made:?}");
     assert_eq!(made[0]["why"], OVERDUE);

@@ -14,7 +14,7 @@ const KIND: (&str, &str) = ("TASK_KIND", "mechanism/tooling");
 const FAR: (&str, &str) = ("TASK_NOT_BEFORE", "2999-01-01T00:00Z");
 
 fn soon() -> String {
-    karo_os::iso::utc(super::super::super::now_secs() as u64 + 86_400)
+    karo_os::iso::utc(super::super::super::now_secs() + 86_400)
 }
 
 fn own(root: &Path, id: &str, more: &str) {

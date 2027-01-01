@@ -71,104 +71,111 @@ fn span(word: &str) -> Option<Span> {
     Some((step, t0, t1, code, name, log))
 }
 
-// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, a `--line` that is none, a `--cpu` that is no list of seconds or holds more than there are spans, or a missing `--root` or `--src` is
-// the usage and exit 2, with nothing written.
-pub fn cli(args: &[String], env: &Reader) -> Reply {
-    let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
-        (None, None, None, None, None, Vec::new());
-    let (
-        mut wide,
-        mut cargo_json,
-        mut lent,
-        mut kept_why,
-        mut line,
-        mut cpu,
-        mut cases,
-        mut crates,
-    ) = (None, None, None, None, None, None, None, None);
-    let mut nested = false;
-    let mut findings: Vec<Value> = Vec::new();
+// The words `make phase` was given.
+#[derive(Default)]
+struct Words {
+    root: Option<String>,
+    src: Option<String>,
+    make: Option<String>,
+    feature: Option<String>,
+    task: Option<String>,
+    wide: Option<String>,
+    cargo_json: Option<String>,
+    lent: Option<String>,
+    kept_why: Option<String>,
+    line: Option<String>,
+    cpu: Option<String>,
+    cases: Option<String>,
+    crates: Option<String>,
+    nested: bool,
+    findings: Vec<Value>,
+    spans: Vec<Span>,
+}
+
+// `args` read into their words; the reply that refuses them where one cannot be read.
+fn words_of(args: &[String]) -> Result<Words, Reply> {
+    let mut w = Words::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let slot = match a.as_str() {
             "--nested" => {
-                nested = true;
+                w.nested = true;
                 continue;
             }
             "--finding" => {
                 let Some(line) = it.next() else {
-                    return reply(String::new(), USAGE.to_owned(), 2);
+                    return Err(reply(String::new(), USAGE.to_owned(), 2));
                 };
-                findings.push(Value::from(line.as_str()));
+                w.findings.push(Value::from(line.as_str()));
                 continue;
             }
-            "--root" => &mut root,
-            "--src" => &mut src,
-            "--make" => &mut make,
-            "--feature" => &mut feature,
-            "--task" => &mut task,
-            "--wide" => &mut wide,
-            "--cargo-json" => &mut cargo_json,
-            "--tokens-lent" => &mut lent,
-            "--kept-why" => &mut kept_why,
-            "--line" => &mut line,
-            "--crates" => &mut crates,
-            "--cpu" => &mut cpu,
-            "--cases" => &mut cases,
+            "--root" => &mut w.root,
+            "--src" => &mut w.src,
+            "--make" => &mut w.make,
+            "--feature" => &mut w.feature,
+            "--task" => &mut w.task,
+            "--wide" => &mut w.wide,
+            "--cargo-json" => &mut w.cargo_json,
+            "--tokens-lent" => &mut w.lent,
+            "--kept-why" => &mut w.kept_why,
+            "--line" => &mut w.line,
+            "--crates" => &mut w.crates,
+            "--cpu" => &mut w.cpu,
+            "--cases" => &mut w.cases,
             word => {
                 let Some(s) = span(word) else {
-                    return reply(
+                    return Err(reply(
                         String::new(),
                         format!("phase: cannot read {word:?}\n{USAGE}"),
                         2,
-                    );
+                    ));
                 };
-                spans.push(s);
+                w.spans.push(s);
                 continue;
             }
         };
         *slot = it.next().cloned();
     }
-    let (Some(root), Some(src)) = (root, src) else {
-        return reply(String::new(), USAGE.to_owned(), 2);
-    };
-    let Some(mut build) = build_fields(cargo_json.as_deref(), lent.as_deref()) else {
-        return reply(String::new(), USAGE.to_owned(), 2);
-    };
-    let Some(line) = line.map_or(Some(Line::default()), |w| Line::read(&w)) else {
-        return reply(String::new(), USAGE.to_owned(), 2);
-    };
-    let Some(cpu) = cpu_of(cpu.as_deref(), spans.len()) else {
-        return reply(String::new(), USAGE.to_owned(), 2);
-    };
-    build.extend(kept_why.map(|w| ("kept_why".to_owned(), Value::from(w))));
-    build.extend(crates.map(|c| ("crates".to_owned(), c.split_whitespace().collect())));
-    let make = make.unwrap_or_else(|| {
+    Ok(w)
+}
+
+// A row for each span of `w`, each written under `root`; the last carries `build`, the one of `slot-wait` the `line` waited in.
+fn write_rows(
+    mut w: Words,
+    env: &Reader,
+    at: (&str, &str),
+    build: &[(String, Value)],
+    line: &Line,
+    cpu: &[f64],
+) {
+    let (root, src) = at;
+    let make = w.make.take().unwrap_or_else(|| {
         karo_base::make::outermost_goal(Path::new("/proc"), std::process::id()).unwrap_or_default()
     });
-    let root = Path::new(&root);
-    let last = spans.len().saturating_sub(1);
-    for (i, (step, t0, t1, code, name, log)) in spans.into_iter().enumerate() {
+    let root = Path::new(root);
+    let last = w.spans.len().saturating_sub(1);
+    for (i, (step, t0, t1, code, name, log)) in std::mem::take(&mut w.spans).into_iter().enumerate()
+    {
         let mut row = phase_row(&src, &step, (t0, t1), code, &make, root);
-        let slowest = cases.as_ref().map(|dir| slowest(Path::new(dir), &name));
+        let slowest = w.cases.as_ref().map(|dir| slowest(Path::new(dir), &name));
         if let Some(slowest) = slowest.filter(|s| !s.is_empty()) {
             row.insert("slowest".into(), Value::Array(slowest));
         }
         for (key, value) in [
             ("name", name),
             ("log", log),
-            ("task", task.clone().unwrap_or_default()),
-            ("wide", wide.clone().unwrap_or_default()),
+            ("task", w.task.clone().unwrap_or_default()),
+            ("wide", w.wide.clone().unwrap_or_default()),
         ] {
             if !value.is_empty() {
                 row.insert(key.into(), Value::from(value));
             }
         }
-        if nested {
+        if w.nested {
             row.insert("nested".into(), Value::Bool(true));
         }
-        if !findings.is_empty() {
-            row.insert("findings".into(), Value::Array(findings.clone()));
+        if !w.findings.is_empty() {
+            row.insert("findings".into(), Value::Array(w.findings.clone()));
         }
         if let Some(s) = cpu.get(i) {
             row.insert("cpu".into(), Value::from(*s));
@@ -177,14 +184,47 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
             row.extend(line.fields());
         }
         if i == last {
-            row.extend(build.clone());
+            row.extend(build.to_vec());
         }
         // 128 + KILL: a step its killer says for it (`last-run.sh`), as cut as one a TERM ends
         if code == 137 {
             row.insert("cut".into(), Value::Bool(true));
         }
-        let _ = append_row_with(root, feature.as_deref(), row, env);
+        let _ = append_row_with(root, w.feature.as_deref(), row, env);
     }
+}
+
+// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, a `--line` that is none, a `--cpu` that is no list of seconds or holds more than there are spans, or a missing `--root` or `--src` is
+// the usage and exit 2, with nothing written.
+pub fn cli(args: &[String], env: &Reader) -> Reply {
+    let w = match words_of(args) {
+        Ok(w) => w,
+        Err(refused) => return refused,
+    };
+    let usage = || reply(String::new(), USAGE.to_owned(), 2);
+    let (Some(root), Some(src)) = (w.root.clone(), w.src.clone()) else {
+        return usage();
+    };
+    let Some(mut build) = build_fields(w.cargo_json.as_deref(), w.lent.as_deref()) else {
+        return usage();
+    };
+    let Some(line) = w.line.as_deref().map_or(Some(Line::default()), Line::read) else {
+        return usage();
+    };
+    let Some(cpu) = cpu_of(w.cpu.as_deref(), w.spans.len()) else {
+        return usage();
+    };
+    build.extend(
+        w.kept_why
+            .clone()
+            .map(|k| ("kept_why".to_owned(), Value::from(k))),
+    );
+    build.extend(
+        w.crates
+            .as_ref()
+            .map(|c| ("crates".to_owned(), c.split_whitespace().collect())),
+    );
+    write_rows(w, env, (&root, &src), &build, &line, &cpu);
     reply(String::new(), String::new(), 0)
 }
 

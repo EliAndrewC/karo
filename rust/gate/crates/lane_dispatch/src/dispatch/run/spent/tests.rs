@@ -171,7 +171,7 @@ fn the_gm_hears_that_work_runs_short_once_the_goals_are_checked() {
 // Asserts POOL_TREES_KEPT_BUSY.out_of_work_checked.
 #[test]
 fn a_sweep_of_one_start_asks_for_the_check_its_notice_waits_for() {
-    let (t, common) = world("s3310-bound");
+    let (_t, common) = world("s3310-bound");
     designate(&common, &["451 T1"], "d1");
     let one = |now: &str| {
         let _ = super::super::other::one(&common, &|_| None, now);

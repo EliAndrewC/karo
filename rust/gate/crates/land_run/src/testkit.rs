@@ -316,6 +316,10 @@ const TOOLS: &[&str] = &[
 // The guard census of these tests, never the live one: a landing's tick checks write `plan-gate` rows, which would otherwise go
 // from a fixture into `~/.claude/guard-log`. One directory for the process, set before the fixture is built, so every test whose
 // landing asks the tick's checks writes there (the plan and task crates' `quiet_census`).
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a fixture that only quiets the log takes no path from it"
+)]
 pub fn quiet_census() -> PathBuf {
     karo_os::log::quiet();
     karo_os::log::dir()

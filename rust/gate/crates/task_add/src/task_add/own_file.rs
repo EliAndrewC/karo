@@ -452,6 +452,200 @@ fn waits_of(asks: &mut Asks, line: &str, (home, housed): (&Home, bool)) -> (Stri
     }
 }
 
+// What the title, the description and the SECTION= file of a filing say.
+struct Worded {
+    title: String,
+    // with the clause of its wait at its end
+    description: String,
+    tags: Vec<(String, String)>,
+    // the title and the description as one line, without the tags
+    words: String,
+    // the warnings of its tags likely misspelled
+    warned: String,
+    // what it waits on by its title, and by that and its procedure
+    waits_on: String,
+    on: String,
+    // the SECTION= file, "" where none is given
+    given: String,
+}
+
+// The asks of the task `line` itself: a title and a description that hold, and what it needs to wait on.
+fn worded(
+    asks: &mut Asks,
+    (root, home, housed): (&Path, &Home, bool),
+    (line, details): (&str, &str),
+    section_path: &Path,
+) -> Worded {
+    let env = asks.env();
+    let (title, waits_on) = waits_of(asks, line, (home, housed));
+    let (tags, words, warned) = tags(&title);
+    let (title, description) = task_words::parted(&words);
+    let (title, clause) = super::waits::apart(title);
+    let owed: &[&str] = if description.is_empty() {
+        &["DESCRIPTION"]
+    } else {
+        &[]
+    };
+    asks.or(super::parts::held(&title, description), owed, || ());
+    let description = format!("{description} {clause}").trim().to_owned();
+    // one that does not read is refused where the text is written
+    let given = std::fs::read_to_string(section_path).unwrap_or_default();
+    // PROCESS: `POOL_TREES_KEPT_BUSY.need_held_at_filing`
+    let on = format!("{waits_on} {}", lookup::waited_on(&given).join(" "));
+    let said = format!("{title}. {description}\n{details}");
+    let need = super::needs::asked(root, &said, (&on, home.number.as_deref()), env);
+    let need = need.map_err(|why| {
+        super::record("refused", &title, "needs:asked");
+        refusal(&why)
+    });
+    asks.or(need, &["WAITS"], || ());
+    Worded {
+        title,
+        description,
+        tags,
+        words,
+        warned,
+        waits_on,
+        on,
+        given,
+    }
+}
+
+// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
+// What a speed-up, or a filing that names a cost, says it will save; "" where nothing is asked.
+fn saved_by(
+    asks: &mut Asks,
+    (root, performance): (&Path, bool),
+    (line, asked_of): (&str, &str),
+    (worded, types): (&Worded, &str),
+) -> String {
+    let given = &worded.given;
+    let own = task_file::split(given).map_or(Vec::new(), |(fields, _)| fields);
+    let perf = performance || karo_queue::builder_queue::perf::performance("", line, "");
+    let has = perf
+        || worded.tags.iter().any(|(k, _)| k == saving::FIELD)
+        || own.iter().any(|(k, _)| *k == saving::FIELD);
+    let whole = format!("{line} {asked_of} {given}");
+    saving::asked(root, (&worded.title, &whole), (types, has), asks)
+}
+
+// What each ask that the text's own header may answer got: the value its field is written with, "" where none is owed.
+struct Fields {
+    research: super::research::Filed,
+    rule: String,
+    figure: String,
+    needed: String,
+    purpose: String,
+}
+
+// The value of `key` in the header that `text` opens with; one that does not read is refused where the file is composed.
+fn drafted<'t>(text: &'t str, key: &str) -> Option<&'t str> {
+    let header = task_file::split(text).map_or(Vec::new(), |(fields, _)| fields);
+    header.into_iter().find(|(k, _)| *k == key).map(|(_, v)| v)
+}
+
+// The asks of [`Fields`], for the task `line` of these `types`, `words` its title and description, `asked_of` its details.
+fn fields_of(
+    asks: &mut Asks,
+    (root, physical): (&Path, bool),
+    (line, words, types): (&str, &str, &str),
+    (text, asked_of): (&str, &str),
+) -> Fields {
+    let env = asks.env();
+    let own = drafted(text, RESEARCH).is_some();
+    let research = super::researched(root, (own, physical), asks);
+    karo_os::steps::at("task-add:rule");
+    let rule = super::rule::asked(root, line, drafted(text, rule::FIELD), env);
+    let rule = asks.or(rule.map_err(|why| refusal(&why)), &["RULE"], String::new);
+    let figure = super::figure::asked(root, types, drafted(text, FIGURE), env);
+    let figure = figure.map_err(|why| refusal(&why));
+    let figure = asks.or(figure, &["FIGURE"], String::new);
+    let needed = super::needed::asked(types, drafted(text, NEEDED), env);
+    let needed = needed.map_err(|why| refusal(&why));
+    let needed = asks.or(needed, &["NEEDED"], String::new);
+    let whole = format!("{text}\n{asked_of}");
+    let purpose = super::purpose::asked((words, &whole), drafted(text, PURPOSE), env);
+    let purpose = purpose.map_err(|why| refusal(&why));
+    let purpose = asks.or(purpose, &["PURPOSE"], String::new);
+    Fields {
+        research,
+        rule,
+        figure,
+        needed,
+        purpose,
+    }
+}
+
+// PROCESS: FEATURE_TASK_CAP.late_task_split_out
+// Where the filing goes once a late task of a feature is made a standalone one: its home, the line its text opens with, and what its
+// filer is told.
+fn split_out(
+    root: &Path,
+    (home, housed): (Home, bool),
+    (worded, types, research): (&Worded, &str, &str),
+    env: Env,
+) -> Result<(Home, String, String), Reply> {
+    let waits = format!("{} {}", worded.on, super::needs::waited(env));
+    let number = home.number.as_deref().filter(|_| housed);
+    let split = late::split(
+        root,
+        number.map(|n| (n, home.d.as_path())),
+        late::Filed {
+            words: (&worded.title, &worded.description),
+            types,
+            waits: &waits,
+            fields: &worded.tags,
+            research,
+        },
+    );
+    Ok(match split {
+        Some((moved, told)) => (self::home(root, None)?, moved, told),
+        None => (home, String::new(), String::new()),
+    })
+}
+
+// The text's last asks, its blocks and the fields of `worded` that `fields` and `saved` fill, the refusals of every ask told here.
+fn text_of(
+    asks: &mut Asks,
+    (root, home, line): (&Path, &Home, &str),
+    text: &mut String,
+    (fields, saved, types): (&Fields, String, &Types),
+    tags: &mut Vec<(String, String)>,
+) -> Result<(), Reply> {
+    let env = asks.env();
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
+    let feature = home.number.as_ref().map(|_| home.d.as_path());
+    let shape = super::shape::asked(root, feature, env).map_err(|why| refusal(&why));
+    let shape = asks.or(shape, &["SHAPE"], Default::default);
+    let labeled = super::label::asked(root, line, drafted(text, LABELS), env);
+    let labeled = labeled.map_err(|why| refusal(&why));
+    let labeled = asks.or(labeled, &["LABELS"], String::new);
+    let change = super::change::block(root, line, text).map_err(|why| refusal(&why))?;
+    asks.end()?;
+    *text += &types.asked.blocks;
+    *text += &shape.block;
+    *text += &change;
+    let lists = [types.asked.lists.as_str(), shape.list];
+    let lists: Vec<&str> = lists.into_iter().filter(|l| !l.is_empty()).collect();
+    let filled = |(_, v): &(&str, String)| !v.is_empty();
+    let own = [
+        (FIELD, lists.join(", ")),
+        (super::shape::FIELD, shape.field),
+        (rule::FIELD, fields.rule.clone()),
+        (FIGURE, fields.figure.clone()),
+        (NEEDED, fields.needed.clone()),
+        (LABELS, labeled),
+        (saving::FIELD, saved),
+    ];
+    let own = own.into_iter().filter(filled);
+    tags.extend(own.map(|(k, v)| (k.to_owned(), v)));
+    // ahead of the rest: a builder reads the head of the file
+    if !fields.purpose.is_empty() {
+        tags.insert(0, (PURPOSE.to_owned(), fields.purpose.clone()));
+    }
+    Ok(())
+}
+
 // The filing of a task's own file, with the `words` left of the command line and `title` on one line.
 pub(super) fn cli(
     words: &[String],
@@ -468,209 +662,195 @@ pub(super) fn cli(
     karo_os::steps::at("task-add:asks");
     let root = repo_root(cwd);
     asks.or(no_note(env), &[], || ());
-    let (title, wrapped) = marked(&tagged, &root, performance, asks);
+    // the line it would have been, by which a hint and a list read it
+    let (line, wrapped) = marked(&tagged, &root, performance, asks);
     let details = super::parts::details(env);
     // the GM's words may stand in the details alone
     let asked_of = super::parts::flat(&details);
-    let place = super::placing(&format!("{title} {asked_of}"), asks);
-    asks.or(super::no_task(&root, &title, env), &[], || ());
+    let place = super::placing(&format!("{line} {asked_of}"), asks);
+    asks.or(super::no_task(&root, &line, env), &[], || ());
     // the standalone tasks' home named as a feature is (`F=standalone`, a brief's own word for it) files a standalone task
     let feature = args.first().filter(|f| !lookup::is_home(f));
     let (home, housed) = home_of(asks, &root, feature)?;
     let (section, section_path) = asks.section(cwd, section);
     let quick = asks.or(super::quick_of(&root, env), &[], Default::default);
-    let raise = |why: String| raised("task-add", String::new(), "", &why);
-    // the line it would have been, by which a hint and a list read it
-    let line = title;
-    let (title, waits_on) = waits_of(asks, &line, (&home, housed));
-    let (mut tags, words, warned) = tags(&title);
-    let (title, description) = task_words::parted(&words);
-    let (title, clause) = super::waits::apart(title);
-    let title = title.as_str();
-    let owed: &[&str] = if description.is_empty() {
-        &["DESCRIPTION"]
-    } else {
-        &[]
-    };
-    asks.or(super::parts::held(title, description), owed, || ());
-    let description = format!("{description} {clause}");
-    let description = description.trim();
-    // the SECTION= file, "" where none is given; one that does not read is refused below, where the text is written
-    let given = std::fs::read_to_string(&section_path).unwrap_or_default();
-    // PROCESS: `POOL_TREES_KEPT_BUSY.need_held_at_filing`
-    let on = lookup::waited_on(&given).join(" ");
-    let on = (format!("{waits_on} {on}"), home.number.as_deref());
-    let said = format!("{title}. {description}\n{details}");
-    let need = super::needs::asked(&root, &said, (&on.0, on.1), env);
-    let need = need.map_err(|why| {
-        super::record("refused", title, "needs:asked");
-        refusal(&why)
-    });
-    asks.or(need, &["WAITS"], || ());
-    // all that names a file or quotes the GM
-    let whole = format!("{line} {asked_of}");
+    let said = (line.as_str(), details.as_str());
+    let worded = worded(asks, (&root, &home, housed), said, &section_path);
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
-    let of = (line.as_str(), title, shows.as_str(), given.as_str());
-    let Types {
-        work,
-        types,
-        said: answers,
-        asked,
-    } = types_of(asks, &home, (&root, performance), of);
-    // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
-    let own = task_file::split(&given).map_or(Vec::new(), |(fields, _)| fields);
-    let perf = performance || karo_queue::builder_queue::perf::performance("", &line, "");
-    let has = perf
-        || tags.iter().any(|(k, _)| k == saving::FIELD)
-        || own.iter().any(|(k, _)| *k == saving::FIELD);
-    let worded = format!("{line} {asked_of} {given}");
-    let saved = saving::asked(&root, (title, &worded), (&types, has), asks);
+    let of = (line.as_str(), worded.title.as_str(), shows.as_str());
+    let types = types_of(
+        asks,
+        &home,
+        (&root, performance),
+        (of.0, of.1, of.2, &worded.given),
+    );
+    let saved = saved_by(
+        asks,
+        (&root, performance),
+        (&line, &asked_of),
+        (&worded, &types.types),
+    );
     // by the types and not the lists attached, so that a filing refused for its sort is not asked for the checklist beside it
-    let measured = (types.split(',')).any(|t| t.trim().eq_ignore_ascii_case(MEASUREMENT));
+    let mut each = types.types.split(',');
+    let measured = each.any(|t| t.trim().eq_ignore_ascii_case(MEASUREMENT));
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
     karo_os::steps::at("task-add:lists");
     let list = super::listed(&root, &line, &section_path, measured, asks);
-    let base = super::base_text(&line, &section, &section_path).map_err(raise)?;
-    let mut text = format!("{base}{list}");
-    // a header that does not read is refused where the file is composed
-    let header = task_file::split(&text).map_or(Vec::new(), |(fields, _)| fields);
-    let own = header.iter().any(|(k, _)| *k == RESEARCH);
-    let research = super::researched(&root, (own, physical), asks);
-    let drafted = header.iter().find(|(k, _)| *k == rule::FIELD);
-    karo_os::steps::at("task-add:rule");
-    let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.env());
-    let named = named.map_err(|why| refusal(&why));
-    let named = asks.or(named, &["RULE"], String::new);
-    let drafted = header.iter().find(|(k, _)| *k == FIGURE).map(|(_, v)| *v);
-    let figure = super::figure::asked(&root, &types, drafted, asks.env());
-    let figure = figure.map_err(|why| refusal(&why));
-    let figure = asks.or(figure, &["FIGURE"], String::new);
-    let drafted = header.iter().find(|(k, _)| *k == NEEDED).map(|(_, v)| *v);
-    let needed = super::needed::asked(&types, drafted, asks.env());
-    let needed = needed.map_err(|why| refusal(&why));
-    let needed = asks.or(needed, &["NEEDED"], String::new);
-    let drafted = header.iter().find(|(k, _)| *k == PURPOSE).map(|(_, v)| *v);
-    let purpose = super::purpose::asked(
-        (&words, &format!("{text}\n{asked_of}")),
-        drafted,
-        asks.env(),
-    );
-    let purpose = purpose.map_err(|why| refusal(&why));
-    let purpose = asks.or(purpose, &["PURPOSE"], String::new);
-    // PROCESS: FEATURE_TASK_CAP.late_task_split_out
-    let waits = format!("{} {}", on.0, super::needs::waited(env));
-    let split = late::split(
-        &root,
-        home.number
-            .as_deref()
-            .filter(|_| housed)
-            .map(|n| (n, home.d.as_path())),
-        late::Filed {
-            words: (title, description),
-            types: &types,
-            waits: &waits,
-            fields: &tags,
-            research: &research.field,
-        },
-    );
-    let home = match split {
-        Some(_) => self::home(&root, None)?,
-        None => home,
+    let base = super::base_text(&line, &section, &section_path);
+    let text = base.map_err(|why| raised("task-add", String::new(), "", &why))? + &list;
+    let asked = Answered {
+        root: &root,
+        line: &line,
+        shows: &shows,
+        // all that names a file or quotes the GM
+        whole: format!("{line} {asked_of}"),
+        asked_of: &asked_of,
+        details: &details,
+        section: &section,
+        physical,
+        worded,
+        types,
+        saved,
+        text,
     };
-    let (moved, told) = split.unwrap_or_default();
-    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
-    let feature = home.number.as_ref().map(|_| home.d.as_path());
-    let shape = super::shape::asked(&root, feature, env).map_err(|why| refusal(&why));
-    let shape = asks.or(shape, &["SHAPE"], Default::default);
-    let drafted = header.iter().find(|(k, _)| *k == LABELS).map(|(_, v)| *v);
-    let labeled = super::label::asked(&root, &line, drafted, asks.env());
-    let labeled = labeled.map_err(|why| refusal(&why));
-    let labeled = asks.or(labeled, &["LABELS"], String::new);
-    let change = super::change::block(&root, &line, &text).map_err(|why| refusal(&why))?;
-    asks.end()?;
-    text += &asked.blocks;
-    text += &shape.block;
-    text += &change;
-    let lists = [asked.lists.as_str(), shape.list];
-    let lists: Vec<&str> = lists.into_iter().filter(|l| !l.is_empty()).collect();
-    if !lists.is_empty() {
-        tags.push((FIELD.to_owned(), lists.join(", ")));
-    }
-    if !shape.field.is_empty() {
-        tags.push((super::shape::FIELD.to_owned(), shape.field));
-    }
-    if !named.is_empty() {
-        tags.push((rule::FIELD.to_owned(), named));
-    }
-    if !figure.is_empty() {
-        tags.push((FIGURE.to_owned(), figure));
-    }
-    if !needed.is_empty() {
-        tags.push((NEEDED.to_owned(), needed));
-    }
-    if !labeled.is_empty() {
-        tags.push((LABELS.to_owned(), labeled));
-    }
-    if !saved.is_empty() {
-        tags.push((saving::FIELD.to_owned(), saved));
-    }
-    // ahead of the rest: a builder reads the head of the file
-    if !purpose.is_empty() {
-        tags.insert(0, (PURPOSE.to_owned(), purpose));
-    }
+    let (home, filing) = settled(asks, (home, housed), asked)?;
+    karo_os::steps::at("task-add:lock");
+    let _filing = lock(&root, &home.d, env)?;
+    let (own, mut done) = put(&root, (&home, &filing), quick, asks, wrote)?;
+    done.stderr.insert_str(0, &wrapped);
+    karo_os::steps::at("task-add:holds");
+    let done = super::fold::told(&root, &home.d, &own, &filing.whole, env, done);
+    let done = super::paused(&root, &home.d, &own, done, env);
+    let at = (root.as_path(), home.d.as_path());
+    Ok(super::priority::put(at, (&own, &line), &place, done))
+}
+
+// What a filing's first asks answered, its text not yet whole.
+struct Answered<'a> {
+    root: &'a Path,
+    line: &'a str,
+    // the line with its FILES=, and with its details
+    shows: &'a str,
+    whole: String,
+    asked_of: &'a str,
+    details: &'a str,
+    section: &'a str,
+    physical: bool,
+    worded: Worded,
+    types: Types,
+    saved: String,
+    text: String,
+}
+
+// A filing with every ask answered: the task, and what its filer is told beside the command's own words.
+struct Filing<'a> {
+    said: Said<'a>,
+    whole: String,
+    // that it was made a standalone task, its further question lists, and the paths read out of its words
+    told: String,
+    also: String,
+    read: String,
+    answers: [speed_up::Answer; 2],
+}
+
+// The asks that are left once the text is there, and the filing they make, with the home it goes to.
+fn settled<'a>(
+    asks: &mut Asks,
+    home: (Home, bool),
+    asked: Answered<'a>,
+) -> Result<(Home, Filing<'a>), Reply> {
+    let env = asks.env();
+    let Answered {
+        root,
+        line,
+        shows,
+        whole,
+        asked_of,
+        details,
+        section,
+        physical,
+        mut worded,
+        types,
+        saved,
+        mut text,
+    } = asked;
+    let of = (line, worded.words.as_str(), types.types.as_str());
+    let fields = fields_of(asks, (root, physical), of, (&text, asked_of));
+    let of = (
+        &worded,
+        types.types.as_str(),
+        fields.research.field.as_str(),
+    );
+    let (home, moved, told) = split_out(root, home, of, env)?;
+    let at = (root, &home, line);
+    let of = (&fields, saved, &types);
+    text_of(asks, at, &mut text, of, &mut worded.tags)?;
     // a filer who has said that it is no speed-up, or saves no tokens, is not told that it looks like one
-    let mut settled = types.clone();
-    for (ask, said) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
+    let mut settled = types.types.clone();
+    for (ask, said) in [&speed_up::SPEED_UP, &speed_up::TOKENS]
+        .iter()
+        .zip(types.said)
+    {
         if said.is_no() {
             settled = format!("{settled}, {}", ask.of);
         }
     }
-    // read here, `header` borrowing the text that is written below
-    let (touches, read) = super::touched::asked(&root, (&line, &given), env);
-    let also = super::questions::also(&root, &shows, &settled, &text);
+    let (touches, read) = super::touched::asked(root, (line, &worded.given), env);
+    let also = super::questions::also(root, shows, &settled, &text);
     let said = Said {
-        title: title.to_owned(),
-        description: description.to_owned(),
-        details: moved + &super::parts::opening(&details),
-        tags,
-        waits_on,
+        title: worded.title,
+        description: worded.description,
+        details: moved + &super::parts::opening(details),
+        tags: worded.tags,
+        waits_on: worded.waits_on,
         touches,
-        work,
-        warned,
-        research,
+        work: types.work,
+        warned: worded.warned,
+        research: fields.research,
         text,
-        section: &section,
+        section,
     };
-    karo_os::steps::at("task-add:lock");
-    let _filing = lock(&root, &home.d, env)?;
+    let filing = Filing {
+        said,
+        whole,
+        told,
+        also,
+        read,
+        answers: types.said,
+    };
+    Ok((home, filing))
+}
+
+// The filing written under the tree's lock, its own held by the caller, as [`filed`] does, and what its filer is told of it.
+fn put(
+    root: &Path,
+    (home, filing): (&Home, &Filing),
+    quick: (String, Vec<String>),
+    asks: &Asks,
+    wrote: &mut Wrote,
+) -> Result<(String, Reply), Reply> {
     karo_os::steps::at("task-add:id");
-    let tree = in_flight::hold(&root).map_err(raise)?;
-    let (own, mut done) = filed(&root, (&home, &said), quick, asks, wrote)?;
+    let tree = in_flight::hold(root).map_err(|why| raised("task-add", String::new(), "", &why))?;
+    let (own, mut done) = filed(root, (home, &filing.said), quick, asks, wrote)?;
     drop(tree);
     if done.code == 0 {
-        done.stdout += &told.replace("{S}", &own);
-        done.stderr.insert_str(0, &also);
-        done.stderr += &read;
-        done.stderr += &super::wide::told(&whole);
-        if feature.is_some() {
+        done.stdout += &filing.told.replace("{S}", &own);
+        done.stderr.insert_str(0, &filing.also);
+        done.stderr += &filing.read;
+        done.stderr += &super::wide::told(&filing.whole);
+        if home.number.is_some() {
             let held = super::id::count(&home.d).unwrap_or_default();
             done.stderr += &super::shape::told(&home.d, held);
         }
-        for (ask, answer) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
-            answer.counted(ask, &said.title);
+        for (ask, answer) in [&speed_up::SPEED_UP, &speed_up::TOKENS]
+            .iter()
+            .zip(filing.answers)
+        {
+            answer.counted(ask, &filing.said.title);
         }
     }
-    done.stderr.insert_str(0, &wrapped);
-    karo_os::steps::at("task-add:holds");
-    let done = super::fold::told(&root, &home.d, &own, &whole, env, done);
-    let done = super::paused(&root, &home.d, &own, done, env);
-    Ok(super::priority::put(
-        (&root, &home.d),
-        (&own, &line),
-        &place,
-        done,
-    ))
+    Ok((own, done))
 }
 
 // The file written and taken to its end, under the filing's lock and the tree's; its id in its feature, and what was said.

@@ -87,7 +87,7 @@ fn world(tag: &str, tree: Tree, builds: bool) -> World {
     });
     let up = Up::new(super::lock_path(&common));
     World {
-        answered: answered,
+        answered,
         _dir: dir,
         common,
         land,

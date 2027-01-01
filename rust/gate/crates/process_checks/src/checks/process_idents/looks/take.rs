@@ -283,6 +283,7 @@ impl World<'_> {
     }
 
     // Look `n` of `one` taken, `tasks` landed since its start: its record, what is past its line filed and ongoing damage said.
+    #[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
     fn look(
         &self,
         all: &[Standing],

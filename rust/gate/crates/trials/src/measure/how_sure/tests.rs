@@ -430,10 +430,11 @@ fn a_side_of_no_hours_has_no_scatter_and_one_under_a_block_is_not_compared() {
 }
 
 // Would catch the middle of one task held for hours being read as what a whole stretch does.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
 #[test]
 fn the_minutes_scatter_is_read_from_stretches_of_enough_tasks_or_of_as_few_as_the_trials_own() {
     // four hours of ten tasks at 30 minutes, then two of a single task, held 600 in the first and 20 in the second, and so on for 48 hours
-    let all: Vec<HandIn> = (0..48)
+    let all: Vec<HandIn> = (0..48_u32)
         .flat_map(|h| (0..if h % 6 < 4 { 10 } else { 1 }).map(move |i| (h, i)))
         .map(|(h, i)| HandIn {
             minutes: Some([30.0, 30.0, 30.0, 30.0, 600.0, 20.0][h as usize % 6]),
@@ -485,7 +486,7 @@ fn world(tag: &str, per_hour: impl Fn(i32) -> i32) -> crate::checks::TempDir {
 #[test]
 fn two_short_periods_alike_by_chance_cannot_tell_and_the_higher_count_is_kept() {
     let root = world("how-sure-cannot", |h| {
-        [4, 30, 12, 20, 6][(h / 5) as usize % 5]
+        [4, 30, 12, 20, 6][(h / 5).unsigned_abs() as usize % 5]
     });
     let two = ["--before", "4h..2h", "--after", "2h..0h", "--matters", "2"];
     let said = ask(&root, &[&two[..], &["--counts", "8 12"]].concat()).stdout;
@@ -532,7 +533,7 @@ fn compiled_work_that_got_worse_is_told_as_a_squeeze_sure_or_not() {
     let same = told(&steady, "20h..10h", "10h..0h", "minutes");
     assert!(!same.contains("SQUEEZE"), "{same}");
     let wild = world("how-sure-squeeze-unsure", |h| {
-        [4, 30, 12, 20, 6][(h / 5) as usize % 5]
+        [4, 30, 12, 20, 6][(h / 5).unsigned_abs() as usize % 5]
     });
     let unsure = told(&wild, "9h..7h", "2h..0h", "compiled");
     assert!(unsure.contains("**CANNOT TELL**"), "{unsure}");

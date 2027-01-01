@@ -13,6 +13,10 @@ use super::{World, DEVELOP, WORK};
 #[test]
 fn a_check_a_lock_refused_puts_out_nothing_and_the_hand_in_is_promoted() {
     let w = World::handed("flow-refused");
+    #[expect(
+        clippy::zombie_processes,
+        reason = "waited below; a panic before then ends the test process, and the sleeper ends itself"
+    )]
     let mut holder = std::process::Command::new("sleep")
         .arg("0.3")
         .spawn()

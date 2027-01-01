@@ -256,6 +256,10 @@ impl<T: Copy + PartialEq> Patterns<T> {
     }
 
     // What the longest patterns that fit `path` say: none where none fits, `Some(None)` where they disagree.
+    #[expect(
+        clippy::option_option,
+        reason = "three answers: none fits, the longest disagree, the one they say"
+    )]
     fn longest(&self, path: &str) -> Option<Option<T>> {
         let mut best: Option<(usize, Option<T>)> = None;
         for (pattern, side) in self.fitting(path) {

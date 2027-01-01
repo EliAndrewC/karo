@@ -80,6 +80,12 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
 }
 
 // [`cli`] with the clone it is asked in, and what `git` and `date` say there, given by `asks`.
+// PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed
+// ONE STEP: one table of the lane's verbs, each word list to what answers it
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of verbs, a line or a few each"
+)]
 pub(crate) fn cli_in(
     args: &[String],
     cwd: &Path,

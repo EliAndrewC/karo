@@ -98,6 +98,7 @@ pub fn look(common: &Path, homes: &Homes, proc: &Path, now: u64) {
 }
 
 // Where the transcripts stand: `own`, the user's, then each other folder's.
+#[must_use]
 pub fn projects(common: &Path, own: &Path) -> Vec<PathBuf> {
     let kept = object(&common.join(FOLDERS));
     let others = kept.keys().map(|f| Path::new(f).join("projects"));
@@ -106,6 +107,7 @@ pub fn projects(common: &Path, own: &Path) -> Vec<PathBuf> {
 
 // The hours, each by its start, whose use is not all seen, and why.
 // PROCESS: TASK_USAGE_LOGGED.unread_is_unknown
+#[must_use]
 pub fn unseen(common: &Path) -> BTreeMap<String, String> {
     let kept: Map<String, Value> = object(&common.join(FOLDERS));
     let mut out = BTreeMap::new();

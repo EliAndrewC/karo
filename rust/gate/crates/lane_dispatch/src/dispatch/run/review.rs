@@ -95,11 +95,7 @@ fn tokens(at: At<'_>, a: &Value) -> u64 {
         let lines: Vec<String> = said.lines().map(str::to_owned).collect();
         cost::cost(&lines).map_or(0, |c| c.input + c.output)
     };
-    let used: i64 = files
-        .iter()
-        .map(of)
-        .map(|n| i64::try_from(n).unwrap_or(0))
-        .sum();
+    let used: i64 = files.iter().map(of).sum();
     u64::try_from(used).unwrap_or(0)
 }
 

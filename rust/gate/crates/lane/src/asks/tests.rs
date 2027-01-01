@@ -264,18 +264,6 @@ impl Asks for Told<'_> {
             .any(|sha| sha.starts_with(commit))
     }
 
-    fn staged_after(&self, from: &str) -> usize {
-        let told = self.told();
-        let before = history(&told, from);
-        let mut next = named(&told, "staging").filter(|_| !before.is_empty());
-        let mut n = 0;
-        while let Some(sha) = next.filter(|sha| !before.contains(sha)) {
-            n += 1;
-            next = parents(&told, &sha).into_iter().next();
-        }
-        n
-    }
-
     fn date(&self, utc: &str, format: &str) -> Option<String> {
         dated(utc, format)
     }

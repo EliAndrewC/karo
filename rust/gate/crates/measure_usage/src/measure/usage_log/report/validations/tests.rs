@@ -14,6 +14,10 @@ fn near(v: &Value, want: f64) -> bool {
 }
 
 // The seconds that each stage of the `n`th told held it up, those of none left out.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "whole seconds of a fixture"
+)]
 fn held(r: &Value, n: usize) -> BTreeMap<String, i64> {
     let rows = r["told"][n]["stages"].as_array().into_iter().flatten();
     let each = rows.map(|s| {
@@ -28,9 +32,9 @@ fn held(r: &Value, n: usize) -> BTreeMap<String, i64> {
 }
 
 fn stage(r: &Value, n: usize, name: &str) -> Value {
-    let rows = r["told"][n]["stages"].as_array().into_iter().flatten();
-    rows.cloned()
-        .find(|s| s["name"] == name)
+    let mut rows = r["told"][n]["stages"].as_array().into_iter().flatten();
+    rows.find(|s| s["name"] == name)
+        .cloned()
         .unwrap_or_default()
 }
 
@@ -232,9 +236,9 @@ fn builds_whose_crates_are_not_logged_are_told_so() {
 fn each_stage_is_ranked_by_how_long_it_ran_too() {
     let clean = &SAMPLES[0]["kinds"][0];
     let of = |rows: &str, kind: &str| {
-        let rows = clean[rows].as_array().into_iter().flatten();
-        rows.cloned()
-            .find(|v| v["kind"] == kind)
+        let mut rows = clean[rows].as_array().into_iter().flatten();
+        rows.find(|v| v["kind"] == kind)
+            .cloned()
             .unwrap_or_default()
     };
     assert!(of("rows", "coverage").is_null());

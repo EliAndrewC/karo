@@ -130,20 +130,25 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
         &env,
     );
     assert_eq!(worked.stdout, "lane: the runner stopped (idle)\n");
+    the_watchdog_s_verbs_are_asked(dir.path(), &common);
+}
+
+// The watchdog's verbs, asked at `at` of the clone whose common directory is `common`.
+fn the_watchdog_s_verbs_are_asked(at: &std::path::Path, common: &std::path::Path) {
     // the watchdog's verbs, asked of the clone's common directory: a second watch is refused while one holds its lock (so none
     // runs here), a stop with no REASON= is refused, and the report is read
-    let lock = karo_text::names::lane_dir(&common).join(karo_lane::lane_wake::WATCHDOG_LOCK);
+    let lock = karo_text::names::lane_dir(common).join(karo_lane::lane_wake::WATCHDOG_LOCK);
     let held = karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
-    let second = ask(&["watchdog"], dir.path());
+    let second = ask(&["watchdog"], at);
     assert_eq!(second.code, 2);
     assert!(second.stderr.contains("already runs"), "{}", second.stderr);
     assert!(karo_os::tool::flock(&held, "-u"));
     drop(held);
-    let bare = ask(&["watchdog", "stop"], dir.path());
+    let bare = ask(&["watchdog", "stop"], at);
     assert_eq!(bare.code, 2);
     assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
-    assert_eq!(ask(&["watchdog", "report"], dir.path()).code, 0);
-    let slow = ask(&["watchdog", "slow-run"], dir.path());
+    assert_eq!(ask(&["watchdog", "report"], at).code, 0);
+    let slow = ask(&["watchdog", "slow-run"], at);
     assert_eq!(
         (slow.code, slow.stderr.as_str()),
         (1, "slow-run: no run in the last day\n")
@@ -151,27 +156,24 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     let slept = |k: &str| (k == "DID").then(|| "slept".to_owned());
     let odd = cli(
         &words(&["watchdog", "overload"]),
-        dir.path(),
+        at,
         std::path::Path::new("x"),
         &slept,
     );
     assert!(odd.stderr.contains("DID=slept is none"), "{}", odd.stderr);
-    let turns = ask(&["watchdog", "turns"], dir.path());
+    let turns = ask(&["watchdog", "turns"], at);
     assert!(turns.stdout.contains("tokens read"), "{turns:?}");
     // no SINCE= is given
-    assert_eq!(ask(&["watchdog", "screen-turns"], dir.path()).code, 2);
-    assert_eq!(ask(&["watchdog", "screen-drawn"], dir.path()).code, 2);
-    assert_eq!(ask(&["watchdog", "messages-held"], dir.path()).code, 2);
-    assert_eq!(ask(&["watchdog", "ttt-shown"], dir.path()).code, 2);
-    assert_eq!(ask(&["watchdog", "passed-over"], dir.path()).code, 2);
+    assert_eq!(ask(&["watchdog", "screen-turns"], at).code, 2);
+    assert_eq!(ask(&["watchdog", "screen-drawn"], at).code, 2);
+    assert_eq!(ask(&["watchdog", "messages-held"], at).code, 2);
+    assert_eq!(ask(&["watchdog", "ttt-shown"], at).code, 2);
+    assert_eq!(ask(&["watchdog", "passed-over"], at).code, 2);
     // the reads the watchdog asks of a child
-    assert_eq!(
-        ask(&["watchdog", "ask", "waiting"], dir.path()).stdout,
-        "[]\n"
-    );
-    assert_eq!(ask(&["watchdog", "ask", "x"], dir.path()).code, 2);
+    assert_eq!(ask(&["watchdog", "ask", "waiting"], at).stdout, "[]\n");
+    assert_eq!(ask(&["watchdog", "ask", "x"], at).code, 2);
     // none runs, so none is restarted
-    let restart = ask(&["watchdog", "restart"], dir.path());
+    let restart = ask(&["watchdog", "restart"], at);
     assert_eq!(restart.code, 1);
     assert!(restart.stderr.contains("none runs"), "{}", restart.stderr);
     let nowhere = karo_gate_core::ci::fixtures::scratch("lane-verbs-norepo");

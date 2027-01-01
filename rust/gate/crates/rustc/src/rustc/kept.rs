@@ -350,6 +350,7 @@ pub(super) fn code_ids(root: &Path, ids: &BTreeMap<String, String>) -> AllViews 
 // the code that computes a view (`code::stamp`), so a change to how a view is read starts it again and no other rebuild of the checks
 // does; it holds only the tree's current files, and is replaced whole by a rename, so two checks running at once each leave a whole
 // one. What it lacks is looked for in the list every tree shares (`views.rs`).
+#[cfg(test)]
 pub(super) fn code_ids_kept(
     root: &Path,
     ids: &BTreeMap<String, String>,

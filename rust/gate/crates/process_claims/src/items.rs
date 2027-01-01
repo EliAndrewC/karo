@@ -10,6 +10,7 @@ use karo_text::py_text::{collapse, strip};
 use crate::re;
 
 // The form of every fingerprint here: the first 16 hex digits of the text's SHA-256.
+#[must_use]
 pub fn sha(text: &str) -> String {
     sha256::hex(text.as_bytes())[..16].to_owned()
 }
@@ -53,6 +54,7 @@ static IMPL_OF: LazyLock<Regex> =
     LazyLock::new(|| re(r"impl\s*(?:<[^>]*>\s*)?([A-Za-z_][A-Za-z0-9_]*)"));
 // The lines of `text`, each with its line end. A line ends wherever Python's `str.splitlines` ends one, which is at more characters
 // than `\n`.
+#[must_use]
 pub fn splitlines_keep(text: &str) -> Vec<String> {
     // sliced at each line end, not built a char at a time: the char pushes were about 9% of the claims walk
     let mut out = Vec::new();
@@ -81,6 +83,7 @@ pub fn splitlines_keep(text: &str) -> Vec<String> {
 }
 
 // [`splitlines_keep`] with the line ends dropped.
+#[must_use]
 pub fn splitlines(text: &str) -> Vec<String> {
     const ENDS: &str = "\r\n\x0b\x0c\x1c\x1d\x1e\u{85}\u{2028}\u{2029}";
     splitlines_keep(text)

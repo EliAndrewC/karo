@@ -21,26 +21,8 @@ pub(super) fn decide(
     // A task whose procedure replaces the plan review owes no section and no `make decide`: its close-out is named, nothing is written, and
     // the run passes.
     if let Some(dir) = dir.as_ref().filter(|_| verb == "decide") {
-        if let Some(name) = procedure::replacing_in(dir).tasks.get(&lead) {
-            let own = once::sections(dir).get(&lead).cloned().unwrap_or_default();
-            let changed = checklist::changed(&procedure::root_of(dir));
-            if rule_unjudged(dir, &lead, Some(&own), &changed).is_some() {
-                let top = procedure::root_of(dir);
-                if let Some(why) = questions::change_refusal(&top, dir, &lead, None) {
-                    return fail(format!("decide: refused - {why}\n"), 2);
-                }
-                match rule_first::alone::mended::settle(dir, &lead, &own) {
-                    Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
-                    Ok(Some(done)) => return said(done),
-                    Ok(None) => {}
-                }
-                let asked = rule_first::alone::prompt(dir, out_root, &lead, &own);
-                return asked.map_or_else(
-                    |why| fail(why + "\n", 1),
-                    |text| said(format!("{DISPATCHED}\n{text}\n")),
-                );
-            }
-            return said(format!("decide: {lead} runs procedure {name}, which replaces the plan review - no plan section and no make decide; its close-out (docs/process/procedures/{name}.md) is the session's; no command records one now (S3515), so then make tick F={} T={lead} PLAN_REVIEW_OK=\"<what the close-out found>\"\n", words[1]));
+        if let Some(done) = procedure_reply(dir, out_root, &lead, &words[1]) {
+            return done;
         }
     }
     let mut sections = dir
@@ -59,168 +41,263 @@ pub(super) fn decide(
         return said(digest(section.as_bytes()) + "\n");
     }
     let top = karo_records::features::lookup::place_of(&dir).0;
-    // Every finding and the approach gate's refusal go in one report, so that one round of edits can answer them all.
-    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
-    karo_os::steps::at("decide:lint");
-    let small = small::held(&top, &section);
-    let mut found = lint::decide_findings(&dir, &section, &members);
-    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
-    if small.is_some() {
-        found.retain(|f| !f.label());
-    }
-    let taken = match defer::taken(env, "decide") {
-        Err(thin) => return fail(thin, 2),
-        Ok(taken) => taken,
-    };
-    if taken.is_some() {
-        found.retain(|f| !f.deferral());
-    }
-    // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
-    // PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
-    karo_os::steps::at("decide:approach");
-    let mut checklist: Vec<String> = members
-        .iter()
-        .filter_map(|t| approach::refusal_of(&dir, &top, t, None, small.is_none()))
-        .collect();
-    // each task the section says was built inside it, asked here so that the review reads a section already whole
-    // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
-    checklist.extend(
-        inside::named(&section)
-            .iter()
-            .filter(|(_, t, _)| !members.contains(t))
-            .filter_map(|(_, t, _)| {
-                approach::refusal_of(&dir, &top, t, Some(&lead), small.is_none())
-            }),
-    );
-    checklist.extend(approach::apart(&plan, &members));
-    // the questions due before the work, of each member and of each task built inside the section
-    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
-    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
-    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
-    karo_os::steps::at("decide:questions");
-    let ask = if small.is_none() {
-        questions::refusal
-    } else {
-        questions::aims_refusal
-    };
-    let ask = |t: &str, host: Option<&str>| {
-        let why = ask(&dir, t, host, false)?;
-        // a refusal over a speed-up's sum is counted, for the figure STOPPED of `make speed-aims`
-        speed_aims::note_stop(&top, &dir, t, host, &why);
-        Some(why)
-    };
-    checklist.extend(members.iter().filter_map(|t| ask(t, None)));
-    checklist.extend(
-        inside::named(&section)
-            .iter()
-            .filter(|(_, t, _)| !members.contains(t))
-            .filter_map(|(_, t, _)| ask(t, Some(&lead))),
-    );
-    // its process rule and the questions on a process change (`questions/answers/change.rs`)
-    karo_os::steps::at("decide:change");
-    let change = |t: &str, host: Option<&str>| questions::change_refusal(&top, &dir, t, host);
-    checklist.extend(members.iter().filter_map(|t| change(t, None)));
-    let within = inside::named(&section);
-    let within = within.iter().filter(|(_, t, _)| !members.contains(t));
-    checklist.extend(within.filter_map(|(_, t, _)| change(t, Some(&lead))));
     let shown = members.join(", ");
-    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
-    karo_os::steps::at("decide:cited");
-    let cited = cited_rules::unanswered(&top, &dir, &lead);
-    let cited = cited.map_or_else(String::new, |q| format!("decide: {q}\n"));
-    karo_os::steps::at("decide:checklist");
-    checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
-    let why = lint::decide_refusal(
-        &dir,
-        &plan,
-        &section,
-        &found,
-        (!checklist.is_empty()).then(|| checklist.join("; ")),
-    );
-    if !why.is_empty() {
-        karo_os::steps::at("decide:size");
-        // the size first, since it is why the rest is asked
-        let size = small::not_small(&top, &section);
-        let told = size
-            .is_none()
-            .then(|| size_told(&top, &section))
-            .unwrap_or_default();
-        let size = size.map_or_else(String::new, |s| format!("{lead}: {s}. "));
-        return fail(format!("decide: refused - {size}{why}\n{told}{cited}"), 2);
-    }
+    let of = (members.as_slice(), lead.as_str(), shown.as_str());
+    let (taken, cited) = match linted((&dir, &top, &plan), of, &section, env) {
+        Ok(passed) => passed,
+        Err(refused) => return refused,
+    };
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     if let Some(reason) = &taken {
         for t in &members {
             defer::record(&top, &dir, t, reason);
         }
     }
-    karo_os::steps::at("decide:rule");
     let unasked = checklist::said(&section, &shown);
     let read = super::read_by_another::told(&top, &dir, &lead);
-    let changed = checklist::changed(&top);
-    let rule_owed = |t: &&String| rule_unjudged(&dir, t, Some(&section), &changed).is_some();
+    let at = (dir.as_path(), out_root, top.as_path());
+    let (settled, rules) = match rules_of(at, &members, &lead, &section, unasked.as_ref()) {
+        Ok(owed) => owed,
+        Err(done) => return done,
+    };
+    let (prompt, stands) = match prompt_of(
+        (&dir, out_root),
+        &members,
+        (&lead, &shown, &section),
+        (unasked.as_ref(), &read),
+        &rules,
+    ) {
+        Ok(asked) => asked,
+        Err(done) => return done,
+    };
+    told_reply(
+        prompt,
+        (&dir, &top),
+        &members,
+        (&section, &settled, &cited),
+        !(stands || unasked.is_some()),
+    )
+}
+
+// The lint and the approach gate of `section`: the reason its form is put off for, where one is given, and what its cited rules still ask;
+// or the refusal.
+fn linted(
+    (dir, top, plan): (&Path, &Path, &str),
+    (members, lead, shown): (&[String], &str, &str),
+    section: &str,
+    env: defer::Env<'_>,
+) -> Result<(Option<String>, String), crate::Reply> {
+    // Every finding and the approach gate's refusal go in one report, so that one round of edits can answer them all.
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
+    karo_os::steps::at("decide:lint");
+    let small = small::held(top, section);
+    let mut found = lint::decide_findings(dir, section, members);
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
+    if small.is_some() {
+        found.retain(|f| !f.label());
+    }
+    let taken = match defer::taken(env, "decide") {
+        Err(thin) => return Err(fail(thin, 2)),
+        Ok(taken) => taken,
+    };
+    if taken.is_some() {
+        found.retain(|f| !f.deferral());
+    }
+    let mut checklist = checklist_of((dir, top, plan), members, lead, section, small.is_some());
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
+    karo_os::steps::at("decide:cited");
+    let cited = cited_rules::unanswered(top, dir, lead);
+    let cited = cited.map_or_else(String::new, |q| format!("decide: {q}\n"));
+    karo_os::steps::at("decide:checklist");
+    checklist.extend(checklist::refusal(top, dir, section, shown));
+    let why = lint::decide_refusal(
+        dir,
+        plan,
+        section,
+        &found,
+        (!checklist.is_empty()).then(|| checklist.join("; ")),
+    );
+    if !why.is_empty() {
+        karo_os::steps::at("decide:size");
+        // the size first, since it is why the rest is asked
+        let size = small::not_small(top, section);
+        let told = size
+            .is_none()
+            .then(|| size_told(top, section))
+            .unwrap_or_default();
+        let size = size.map_or_else(String::new, |s| format!("{lead}: {s}. "));
+        return Err(fail(
+            format!("decide: refused - {size}{why}\n{told}{cited}"),
+            2,
+        ));
+    }
+    Ok((taken, cited))
+}
+
+// The reply of a `decide` of a task whose procedure replaces the plan review; none where the section's own review is owed.
+fn procedure_reply(dir: &Path, out_root: &Path, lead: &str, feature: &str) -> Option<crate::Reply> {
+    let name = procedure::replacing_in(dir).tasks.get(lead)?.clone();
+    let own = once::sections(dir).get(lead).cloned().unwrap_or_default();
+    let changed = checklist::changed(&procedure::root_of(dir));
+    if rule_unjudged(dir, lead, Some(&own), &changed).is_some() {
+        let top = procedure::root_of(dir);
+        if let Some(why) = questions::change_refusal(&top, dir, lead, None) {
+            return Some(fail(format!("decide: refused - {why}\n"), 2));
+        }
+        match rule_first::alone::mended::settle(dir, lead, &own) {
+            Err(why) => return Some(fail(format!("decide: refused - {why}\n"), 2)),
+            Ok(Some(done)) => return Some(said(done)),
+            Ok(None) => {}
+        }
+        let asked = rule_first::alone::prompt(dir, out_root, lead, &own);
+        return Some(asked.map_or_else(
+            |why| fail(why + "\n", 1),
+            |text| said(format!("{DISPATCHED}\n{text}\n")),
+        ));
+    }
+    Some(said(format!("decide: {lead} runs procedure {name}, which replaces the plan review - no plan section and no make decide; its close-out (docs/process/procedures/{name}.md) is the session's; no command records one now (S3515), so then make tick F={} T={lead} PLAN_REVIEW_OK=\"<what the close-out found>\"\n", feature)))
+}
+
+// What the approach gate and the questions refuse of the section's members and of each task built inside it.
+fn checklist_of(
+    (dir, top, plan): (&Path, &Path, &str),
+    members: &[String],
+    lead: &str,
+    section: &str,
+    small: bool,
+) -> Vec<String> {
+    // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+    // PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
+    karo_os::steps::at("decide:approach");
+    let mut checklist: Vec<String> = members
+        .iter()
+        .filter_map(|t| approach::refusal_of(dir, top, t, None, !small))
+        .collect();
+    // each task the section says was built inside it, asked here so that the review reads a section already whole
+    // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
+    checklist.extend(
+        inside::named(section)
+            .iter()
+            .filter(|(_, t, _)| !members.contains(t))
+            .filter_map(|(_, t, _)| approach::refusal_of(dir, top, t, Some(lead), !small)),
+    );
+    checklist.extend(approach::apart(plan, members));
+    // the questions due before the work, of each member and of each task built inside the section
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
+    karo_os::steps::at("decide:questions");
+    let ask = if !small {
+        questions::refusal
+    } else {
+        questions::aims_refusal
+    };
+    let ask = |t: &str, host: Option<&str>| {
+        let why = ask(dir, t, host, false)?;
+        // a refusal over a speed-up's sum is counted, for the figure STOPPED of `make speed-aims`
+        speed_aims::note_stop(top, dir, t, host, &why);
+        Some(why)
+    };
+    checklist.extend(members.iter().filter_map(|t| ask(t, None)));
+    checklist.extend(
+        inside::named(section)
+            .iter()
+            .filter(|(_, t, _)| !members.contains(t))
+            .filter_map(|(_, t, _)| ask(t, Some(lead))),
+    );
+    // its process rule and the questions on a process change (`questions/answers/change.rs`)
+    karo_os::steps::at("decide:change");
+    let change = |t: &str, host: Option<&str>| questions::change_refusal(top, dir, t, host);
+    checklist.extend(members.iter().filter_map(|t| change(t, None)));
+    let within = inside::named(section);
+    let within = within.iter().filter(|(_, t, _)| !members.contains(t));
+    checklist.extend(within.filter_map(|(_, t, _)| change(t, Some(lead))));
+    checklist
+}
+
+// The rule review of each judged task: what its settled answers say, and the prompts of those still owed; the reply where it ends
+// the run.
+fn rules_of(
+    (dir, out_root, top): (&Path, &Path, &Path),
+    members: &[String],
+    lead: &str,
+    section: &str,
+    unasked: Option<&String>,
+) -> Result<(String, Vec<String>), crate::Reply> {
+    karo_os::steps::at("decide:rule");
+    let changed = checklist::changed(top);
+    let rule_owed = |t: &&String| rule_unjudged(dir, t, Some(section), &changed).is_some();
     // and the rule of each task built inside the section, whose answers stand in it, but not of one closed so already
     let boxes = once::text(&dir.join("tasks.md"));
     let closed = |t: &str| {
         lint::task_line::line_of(&boxes, t).is_some_and(|l| inside::built_inside_box(l).is_some())
     };
-    let within = inside::named(&section).into_iter().map(|(_, t, _)| t);
+    let within = inside::named(section).into_iter().map(|(_, t, _)| t);
     let within = within.filter(|t| !members.contains(t) && !closed(t));
     let judged: Vec<String> = members.iter().cloned().chain(within).collect();
     let mut settled = String::new();
     for task in judged.iter().filter(rule_owed) {
-        match rule_first::alone::mended::settle(&dir, task, &section) {
-            Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
+        match rule_first::alone::mended::settle(dir, task, section) {
+            Err(why) => return Err(fail(format!("decide: refused - {why}\n"), 2)),
             Ok(done) => settled += &done.unwrap_or_default(),
         }
     }
-    let mut stands = false;
-    let mut dispatched = false;
     // a plan review sent before the rule had an agent of its own may still be settled by its answers
     if unasked.is_none() {
-        match rule_first::alone::mended::settle_plan(&dir, &lead, &section) {
-            Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
-            Ok(Some(done)) => return said(done),
+        match rule_first::alone::mended::settle_plan(dir, lead, section) {
+            Err(why) => return Err(fail(format!("decide: refused - {why}\n"), 2)),
+            Ok(Some(done)) => return Err(said(done)),
             Ok(None) => {}
         }
     }
     let rules = judged.iter().filter(rule_owed);
-    let rules = rules.map(|t| rule_first::alone::prompt(&dir, out_root, t, &section));
+    let rules = rules.map(|t| rule_first::alone::prompt(dir, out_root, t, section));
     let rules: Vec<String> = match rules.collect() {
-        Err(why) => return fail(why + "\n", 1),
+        Err(why) => return Err(fail(why + "\n", 1)),
         Ok(all) => all,
     };
+    Ok((settled, rules))
+}
+
+// The prompts of the plan review and the rules', whether the verdict on the section stands, as the third value says.
+fn prompt_of(
+    (dir, out_root): (&Path, &Path),
+    members: &[String],
+    (lead, shown, section): (&str, &str, &str),
+    (unasked, read): (Option<&String>, &str),
+    rules: &[String],
+) -> Result<(Result<String, String>, bool), crate::Reply> {
     karo_os::steps::at("decide:bundle");
-    let prompt = if let Some(words) = &unasked {
+    let mut stands = false;
+    let mut dispatched = false;
+    let prompt = if let Some(words) = unasked {
         Ok(if rules.is_empty() {
-            words.clone() + &read
+            words.clone() + read
         } else {
             read.trim_start().to_owned()
         })
-    } else if status::review_stands(&dir, &members, &section) {
+    } else if status::review_stands(dir, members, section) {
         // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
         stands = true;
-        Ok(
-            if let Some(why) = second::owed(&dir, &lead, Some(&section)) {
-                let asked = second::prompts(&dir, out_root, &lead, (true, ""));
-                match asked {
-                    Err(why) => return fail(why + "\n", 1),
-                    Ok(asked) if asked.is_empty() => format!("decide: {why}"),
-                    Ok(asked) => {
-                        dispatched = true;
-                        asked
-                    }
+        Ok(if let Some(why) = second::owed(dir, lead, Some(section)) {
+            let asked = second::prompts(dir, out_root, lead, (true, ""));
+            match asked {
+                Err(why) => return Err(fail(why + "\n", 1)),
+                Ok(asked) if asked.is_empty() => format!("decide: {why}"),
+                Ok(asked) => {
+                    dispatched = true;
+                    asked
                 }
-            } else {
-                format!("decide: the CLEAR verdict on {shown}'s section stands - no block of it is owed another review, so no bundle is built and nothing is to be dispatched (a repair of an ejected change rewrites its section first, which owes the review again)")
-            },
-        )
+            }
+        } else {
+            format!("decide: the CLEAR verdict on {shown}'s section stands - no block of it is owed another review, so no bundle is built and nothing is to be dispatched (a repair of an ejected change rewrites its section first, which owes the review again)")
+        })
     } else if members.len() > 1 {
         dispatched = true;
-        second::prompts(&dir, out_root, &lead, (false, &format!(" BUNDLE (451 T141): this one section is the plan of {shown}; judge every task in it - each of its items for each task where they differ, a finding naming the task it is about - and record its one verdict once, under {lead}: the record writes it under every task the section names.")))
+        second::prompts(dir, out_root, lead, (false, &format!(" BUNDLE (451 T141): this one section is the plan of {shown}; judge every task in it - each of its items for each task where they differ, a finding naming the task it is about - and record its one verdict once, under {lead}: the record writes it under every task the section names.")))
     } else {
         dispatched = true;
-        second::prompts(&dir, out_root, &lead, (false, ""))
+        second::prompts(dir, out_root, lead, (false, ""))
     };
     let prompt = prompt.map(|plan| {
         if !dispatched && rules.is_empty() {
@@ -229,23 +306,30 @@ pub(super) fn decide(
         let all: String = rules.iter().map(|r| format!("{r}\n")).collect();
         format!("{DISPATCHED}\n{all}{plan}").trim_end().to_owned()
     });
+    Ok((prompt, stands))
+}
+
+// The reply of the dispatches, or of why they cannot be made.
+fn told_reply(
+    prompt: Result<String, String>,
+    (dir, top): (&Path, &Path),
+    members: &[String],
+    (section, settled, cited): (&str, &str, &str),
+    kept: bool,
+) -> crate::Reply {
     match prompt {
         Ok(text) => {
-            let kept = if stands || unasked.is_some() {
-                ""
-            } else {
-                KEPT
-            };
+            let kept = if kept { KEPT } else { "" };
             karo_os::steps::at("decide:told");
             let owed = rule::hand_in_owes(&once::text(&dir.join("tasks.md")), &members);
             let tried: String = members
                 .iter()
-                .map(|t| questions::change_note(&top, &dir, t))
+                .map(|t| questions::change_note(top, dir, t))
                 .collect();
-            let also = size_told(&top, &section) + &delta_told(&dir, &section);
+            let also = size_told(top, section) + &delta_told(dir, section);
             reply(
                 text + "\n",
-                settled + &tried + &also + &cited + &owed + kept,
+                settled.to_owned() + &tried + &also + cited + &owed + kept,
                 0,
             )
         }

@@ -370,32 +370,37 @@ fn block(
     // PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
     // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
     // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
+    // a `why` `main` repair has no feature directory to export
+    let export = if key == MAIN_KEY {
+        String::new()
+    } else {
+        format!(
+            " `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY={}`",
+            home_in(tree, name)
+        )
+    };
+    // the rules every builder holds and its own kind's part, never the session's whole rules file, which nearly every builder
+    // would then read. Its words are kept few: the closing half's block is near its 2,000 characters.
+    // a measurement has no page of its own: its lines here and its question list say what it needs
+    let page = match a.kind {
+        _ if promotion => ", promotion-fix.md".to_owned(),
+        "measurement" => String::new(),
+        kind => format!(", {kind}.md"),
+    };
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md{}{}. Scratch: `{}*`{}.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md{}{}. Scratch: `{}*`; builds, repo copies: `{}*`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         named.held,
         tree.display(),
-        // a `why` `main` repair has no feature directory to export
-        if key == MAIN_KEY {
-            String::new()
-        } else {
-            format!(" `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY={}`", home_in(tree, name))
-        },
-        // the rules every builder holds and its own kind's part, never the session's whole rules file, which nearly every builder
-        // would then read. Its words are kept few: the closing half's block is near its 2,000 characters.
-        // a measurement has no page of its own: its lines here and its question list say what it needs
-        match a.kind {
-            _ if promotion => ", promotion-fix.md".to_owned(),
-            "measurement" => String::new(),
-            kind => format!(", {kind}.md"),
-        },
+        export,
+        page,
         // what only some builders need stands in a page only their brief names
         if builder_pool::is_light(tree) { ", light.md" } else { "" },
         scratch,
         // `/tmp` is on the smaller disk, which any kind's builder fills by a build there
         // PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
-        format!("; builds, repo copies: `{}*`", large_scratch(common, key, first)),
+        large_scratch(common, key, first),
         // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure;
         // and `common.md` tells a repair's builder how a section is read
         match a.procedure {

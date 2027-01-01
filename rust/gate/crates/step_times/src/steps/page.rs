@@ -251,7 +251,7 @@ fn total(steps: &Steps) -> f64 {
         .rows
         .iter()
         .filter(|(step, _)| !steps.set.in_another.iter().any(|f| fits(f, step)));
-    of.flat_map(|(_, rows)| rows.last())
+    of.filter_map(|(_, rows)| rows.last())
         .filter(|r| r.day == day)
         .map(|r| r.total)
         .sum()

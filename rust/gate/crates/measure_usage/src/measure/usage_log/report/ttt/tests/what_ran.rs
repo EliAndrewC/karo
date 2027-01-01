@@ -6,6 +6,7 @@ use super::*;
 // THE FAULT OF 2026-12-30 (S3059): 2 min 22 s of S2749 told as "in steps that no log names", its own timing before and after a `make`.
 // Catches what a command ran beside its `make` laid to no step, and the `make`'s own seconds laid to that run.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn what_ran_beside_a_make_is_told_as_that_run() {
     let agent = |command: &str| Agent {
@@ -118,6 +119,7 @@ fn a_command_that_writes_and_then_runs_is_told_as_what_ran() {
 
 // Catches the minutes of a call told as those of the edit made beside it, and an edit alone that lost its name.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn a_run_beside_an_edit_is_told_as_the_run() {
     let edit = |to: f64| at(10.0, to, "Edit", "src/a.rs");
@@ -555,6 +557,7 @@ fn a_gap_says_what_the_time_went_on_or_that_nothing_does() {
 // no call wrote started, or that its own lines hand a program; the script's time between two of its makes told as a gap of the log; and a
 // run of the script before it, still going, told as a part of what came after.
 // Asserts TASK_USAGE_LOGGED.ttt_together_stands_together.
+#[expect(clippy::float_cmp, reason = "exact figures of a fixture")]
 #[test]
 fn the_steps_of_a_make_that_a_script_started_are_its_parts() {
     let step = |a: f64, b: f64, run: u64, make: &str| Step {

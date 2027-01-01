@@ -246,6 +246,7 @@ impl<'t> Code<'t> {
     }
 }
 
+#[must_use]
 pub fn names(path: &[Part]) -> Vec<String> {
     path.iter().map(|p| p.name.clone()).collect()
 }

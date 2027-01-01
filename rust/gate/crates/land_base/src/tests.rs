@@ -239,7 +239,6 @@ fn standing_trees_are_taken_by_number_where_git_cannot_compare_them() {
         let admin = git(tree.at(), &["rev-parse", "--absolute-git-dir"]);
         std::fs::write(Path::new(&admin).join("HEAD"), format!("{head}\n")).unwrap();
     }
-    let at = both.0.at().to_path_buf();
     drop(both);
     karo_os::spawn::answering(Some(std::rc::Rc::new(
         |cmd: &std::process::Command, input: &str| {

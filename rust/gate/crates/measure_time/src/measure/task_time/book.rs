@@ -195,6 +195,90 @@ pub(super) fn actor(e: &Event) -> String {
     }
 }
 
+// What the events, the pages and the background runs of `w` say of who owns what, read once before the index is made.
+struct Scan {
+    pre_key: Vec<(Rc<Key>, bool)>,
+    clue: HashMap<String, String>,
+    features: Vec<String>,
+    agent_own: Vec<Key>,
+    owned: HashMap<String, Vec<Cand>>,
+}
+
+fn scan(
+    w: &World<'_>,
+    names: &Names,
+    run_of: &HashMap<Word, usize>,
+    agent_of: &HashMap<&str, usize>,
+) -> Scan {
+    let mut pre_key: Vec<(Rc<Key>, bool)> =
+        vec![(names.key(Key::default()), false); w.runs.runs.len()];
+    let mut clue: HashMap<String, String> = HashMap::new();
+    let mut features: Vec<String> = Vec::new();
+    let mut agent_feature: HashMap<String, String> = HashMap::new();
+    let mut owned: HashMap<String, Vec<Cand>> = HashMap::new();
+    for e in w.stream.each() {
+        let e = &*e;
+        // every run is a `Bash` call's, and no other call's key is asked
+        if is(e, "ev", "PreToolUse") && is(e, "tool", "Bash") {
+            if let Some(&i) = run_of.get(&e.word("id")) {
+                pre_key[i] = (names.key(key_of(e)), fallback(e));
+            }
+        }
+        let (f, blocks) = (or_s(e, "feature"), or_s(e, "blocks"));
+        if !features.contains(&f) {
+            features.push(f);
+        }
+        let aid = or_s(e, "aid");
+        // A clue is filed under its call's id, and under the agent's too for a dispatch, since the line that ends it names the agent.
+        for id in [or_s(e, "id"), aid.clone()] {
+            if !blocks.is_empty() && !id.is_empty() {
+                clue.insert(id, blocks.clone());
+            }
+        }
+        if !aid.is_empty() {
+            agent_feature
+                .entry(aid.clone())
+                .or_insert_with(|| or_s(e, "feature"));
+            if is(e, "ev", "PostToolUse") && is(e, "tool", "Agent") {
+                if let Some(&i) = agent_of.get(aid.as_str()) {
+                    owned.entry(actor(e)).or_default().push(Cand::Agent(i));
+                }
+            }
+        }
+    }
+    for p in w.pages {
+        if !features.contains(&p.key.0) {
+            features.push(p.key.0.clone());
+        }
+    }
+    for (i, r) in w.runs.runs.iter().enumerate().filter(|(_, r)| r.bg) {
+        let who = if r.by.is_empty() {
+            format!("s:{}", r.sid)
+        } else {
+            r.by.to_string()
+        };
+        owned.entry(who).or_default().push(Cand::Run(i));
+    }
+    let agent_own: Vec<Key> = w
+        .agents
+        .iter()
+        .map(|a| {
+            let task = if a.task.is_empty() { "-" } else { &a.task };
+            (
+                agent_feature.get(&a.aid).cloned().unwrap_or_default(),
+                task.to_owned(),
+            )
+        })
+        .collect();
+    Scan {
+        pre_key,
+        clue,
+        features,
+        agent_own,
+        owned,
+    }
+}
+
 impl<'a> Ix<'a> {
     fn new(w: &'a World<'a>) -> Self {
         let names = Names::default();
@@ -205,72 +289,19 @@ impl<'a> Ix<'a> {
             .enumerate()
             .map(|(i, r)| (r.id, i))
             .collect();
-        let mut pre_key: Vec<(Rc<Key>, bool)> =
-            vec![(names.key(Key::default()), false); w.runs.runs.len()];
-        let mut clue: HashMap<String, String> = HashMap::new();
-        let mut features: Vec<String> = Vec::new();
-        let mut agent_feature: HashMap<String, String> = HashMap::new();
-        let mut owned: HashMap<String, Vec<Cand>> = HashMap::new();
         let agent_of: HashMap<&str, usize> = w
             .agents
             .iter()
             .enumerate()
             .map(|(i, a)| (a.aid.as_str(), i))
             .collect();
-        for e in w.stream.each() {
-            let e = &*e;
-            // every run is a `Bash` call's, and no other call's key is asked
-            if is(e, "ev", "PreToolUse") && is(e, "tool", "Bash") {
-                if let Some(&i) = run_of.get(&e.word("id")) {
-                    pre_key[i] = (names.key(key_of(e)), fallback(e));
-                }
-            }
-            let (f, blocks) = (or_s(e, "feature"), or_s(e, "blocks"));
-            if !features.contains(&f) {
-                features.push(f);
-            }
-            let aid = or_s(e, "aid");
-            // A clue is filed under its call's id, and under the agent's too for a dispatch, since the line that ends it names the agent.
-            for id in [or_s(e, "id"), aid.clone()] {
-                if !blocks.is_empty() && !id.is_empty() {
-                    clue.insert(id, blocks.clone());
-                }
-            }
-            if !aid.is_empty() {
-                agent_feature
-                    .entry(aid.clone())
-                    .or_insert_with(|| or_s(e, "feature"));
-                if is(e, "ev", "PostToolUse") && is(e, "tool", "Agent") {
-                    if let Some(&i) = agent_of.get(aid.as_str()) {
-                        owned.entry(actor(e)).or_default().push(Cand::Agent(i));
-                    }
-                }
-            }
-        }
-        for p in w.pages {
-            if !features.contains(&p.key.0) {
-                features.push(p.key.0.clone());
-            }
-        }
-        for (i, r) in w.runs.runs.iter().enumerate().filter(|(_, r)| r.bg) {
-            let who = if r.by.is_empty() {
-                format!("s:{}", r.sid)
-            } else {
-                r.by.to_string()
-            };
-            owned.entry(who).or_default().push(Cand::Run(i));
-        }
-        let agent_own: Vec<Key> = w
-            .agents
-            .iter()
-            .map(|a| {
-                let task = if a.task.is_empty() { "-" } else { &a.task };
-                (
-                    agent_feature.get(&a.aid).cloned().unwrap_or_default(),
-                    task.to_owned(),
-                )
-            })
-            .collect();
+        let Scan {
+            pre_key,
+            clue,
+            features,
+            agent_own,
+            owned,
+        } = scan(w, &names, &run_of, &agent_of);
         let mut ix = Ix {
             w,
             gates: gates::in_flight(w),

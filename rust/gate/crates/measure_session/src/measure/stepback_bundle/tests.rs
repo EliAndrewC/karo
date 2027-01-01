@@ -2,7 +2,6 @@
 
 use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::{json, Value};
 
@@ -206,15 +205,6 @@ fn the_time_names_each_command_and_fails_where_a_call_took_no_time() {
         .starts_with("KeyError"));
     let neg = rows(&[call(10, "a", "ls"), done(0, "a")]);
     assert!(time_md(&neg, 1, t(0), t(60)).is_err());
-}
-
-fn git(dir: &Path, args: &[&str]) {
-    assert!(
-        karo_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args))
-            .unwrap()
-            .status
-            .success()
-    );
 }
 
 // A clone with feature `9-x`'s events, a session's transcript and the guard log, under a scratch home.

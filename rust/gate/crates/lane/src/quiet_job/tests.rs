@@ -17,6 +17,7 @@ fn now() -> String {
     NOW.to_owned()
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
 fn some(s: &str) -> Option<String> {
     Some(s.to_owned())
 }

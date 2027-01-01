@@ -415,7 +415,10 @@ impl<'c> Span<'c> {
     }
 }
 
-#[allow(clippy::cast_precision_loss)]
+#[allow(
+    clippy::cast_precision_loss,
+    reason = "the count is far under 2^52, shown rounded"
+)]
 fn percent(part: usize, of: usize) -> f64 {
     100.0 * part as f64 / of.max(1) as f64
 }
@@ -466,7 +469,10 @@ fn moved(now: (usize, usize), before: (usize, usize)) -> String {
     if now.0 == 0 || before.0 == 0 {
         return "One of the two spans has nothing judged, so the shares cannot be set side by side.\n".to_owned();
     }
-    #[allow(clippy::cast_precision_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the count is far under 2^52, shown rounded"
+    )]
     let error = {
         let p = (now.1 + before.1) as f64 / (now.0 + before.0) as f64;
         200.0 * (p * (1.0 - p) * (1.0 / now.0 as f64 + 1.0 / before.0 as f64)).sqrt()
@@ -544,6 +550,21 @@ pub fn report(place: &Place<'_>, now: f64, since: &str) -> Result<String, String
         let (n, past, _) = old.counted(&|_| true);
         out += &moved((judged, short.len()), (n, past.len()));
     }
+    fell_short(place, &tasks, &all, &short, &main, from, &mut out);
+    let _ = writeln!(out, "\nNUMBER {share:.1}");
+    Ok(out)
+}
+
+// Who saw each task of `short` fall short and what became of it, then each with what it and its mends took since `from`.
+fn fell_short(
+    place: &Place<'_>,
+    tasks: &Tasks,
+    all: &BTreeMap<String, Change>,
+    short: &[&String],
+    main: &Span<'_>,
+    from: f64,
+    out: &mut String,
+) {
     let misses = |task: &String| {
         let c = &all[task];
         main.said(c).filter(|s| s.short == Some(true))
@@ -583,7 +604,10 @@ pub fn report(place: &Place<'_>, now: f64, since: &str) -> Result<String, String
         of.insert(task);
         let took = of.iter().filter_map(|t| each.get(*t));
         let (tokens, minutes) = took.fold((0, 0.0), |a, t| (a.0 + t.0, a.1 + t.1));
-        #[allow(clippy::cast_precision_loss)]
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "the count is far under 2^52, shown rounded"
+        )]
         let (millions, part) = (
             tokens as f64 / 1e6,
             100.0 * tokens as f64 / total.max(1) as f64,
@@ -604,6 +628,4 @@ pub fn report(place: &Place<'_>, now: f64, since: &str) -> Result<String, String
             super::said::OF_DAYS
         );
     }
-    let _ = writeln!(out, "\nNUMBER {share:.1}");
-    Ok(out)
 }

@@ -467,6 +467,157 @@ fn inside_refusal(
     ))
 }
 
+// What a tick's refusal is judged of, as read for the task asked.
+struct Judged<'a> {
+    host: Option<&'a karo_gate_plan::plan::Host>,
+    text: &'a str,
+    plan_text: &'a str,
+    section: Option<&'a str>,
+    later: bool,
+    procedure: bool,
+    small: bool,
+}
+
+// Each ask of a tick, its words where it refuses and empty where it does not.
+fn asked_of(ask: &Ask, boxes: bool, judged: &Judged<'_>) -> Raise<[String; 10]> {
+    let Ask {
+        root, dir, task, ..
+    } = *ask;
+    let Judged {
+        host,
+        text,
+        plan_text,
+        section,
+        later,
+        procedure,
+        small,
+    } = *judged;
+    Ok([
+        match ask.boxes {
+            Some(own) => own.refusal(boxes).to_owned(),
+            None => crate::project::boxes(root, text, task)?
+                .refusal(boxes)
+                .to_owned(),
+        },
+        waits(root, dir)?,
+        ejected_refusal(root, dir, task, ask.repair.as_deref()),
+        // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
+        // an open tooling fix holds the tick, but not one landing with this landing's tasks, nor one being worked that this task has no
+        // part in; then the hourly checkpoint
+        {
+            use karo_gate_reviews::reviews::closing::landing;
+            let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
+            landing::fix_hold_landing(dir, root, &all, &[task.to_owned()])
+        },
+        karo_gate_checkpoint::checkpoint::hold(root, None),
+        // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+        // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
+        // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
+        // what a trigger owes is asked at every review tier and of a procedure's task too, part A only where a section is owed; a build
+        // half's hand-in is asked neither
+        if ask.section == Section::Closing {
+            String::new()
+        } else {
+            let inside = host.map(|h| h.task.as_str());
+            let part_a = !(later || procedure || small);
+            karo_gate_plan::plan::approach_refusal(dir, root, task, inside, part_a)
+                .unwrap_or_default()
+        },
+        // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
+        // every answer, at every review tier and of a procedure's task too: nobody is left to answer once its hand-in is made. A build
+        // half's hand-in is asked none, since its closing half hands the task in
+        // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
+        if ask.section == Section::Closing && !procedure {
+            String::new()
+        } else {
+            use karo_gate_plan::plan::questions::{aims_refusal, refusal};
+            let inside = host.map(|h| h.task.as_str());
+            let of = if small { aims_refusal } else { refusal };
+            let why = of(dir, task, inside, true).unwrap_or_default();
+            karo_gate_plan::plan::speed_aims::note_stop(root, dir, task, inside, &why);
+            why
+        },
+        // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
+        // asked of a hand-in's tree alone, and once: a task built inside another's section is answered for by its host's line
+        if ask.changed.is_none()
+            || host.is_some()
+            || later
+            || procedure
+            || ask.section == Section::Closing
+        {
+            String::new()
+        } else {
+            karo_gate_plan::plan::cited_rules_unanswered(root, dir, task).unwrap_or_default()
+        },
+        match host {
+            Some(h) => inside_refusal(ask, h, text, plan_text)?,
+            None => String::new(),
+        },
+        match &ask.changed {
+            Some(changed) => wording::hand_in_refusal(root, dir, task, section, changed),
+            None => wording::refusal(root, dir, task, section)?,
+        },
+    ])
+}
+
+// What the plan gate says of the task `gated`, or of the close-out record of `closing`, whose procedure replaces the plan review: whether
+// it permits the tick, and its message.
+fn gate_of(ask: &Ask, closing: Option<&str>, gated: &str) -> (bool, String) {
+    if let Some(closing) = closing {
+        if ask.section == Section::Owed {
+            karo_gate_plan::plan::procedure_gate_in(
+                ask.dir,
+                ask.root,
+                ask.escaped.as_deref(),
+                closing,
+            )
+        } else {
+            (true, String::new())
+        }
+    } else if ask.section == Section::Closing {
+        (true, String::new())
+    } else {
+        karo_gate_plan::plan::tick_gate_in(
+            ask.dir,
+            ask.root,
+            ask.escaped.as_deref(),
+            gated,
+            ask.shared,
+        )
+    }
+}
+
+// The plan of the feature at `dir`, "" where it has none.
+//
+// # Errors
+// A `plan.md` that does not read.
+fn whole_plan(dir: &Path) -> Raise<String> {
+    let plan = dir.join("plan.md");
+    // the whole plan, its rolled-over parts too: a section in a part is the task's section, and so is the text of a task's own file
+    Ok(if karo_records::features::spec_dir::has_plan(dir) {
+        if plan.is_file() {
+            read_strict(&plan)?;
+        }
+        karo_records::features::archive::plan_parts::full(dir)
+    } else {
+        String::new()
+    })
+}
+
+// The reasons `whys` as one: numbered where they are several.
+fn joined(mut whys: Vec<String>) -> String {
+    if whys.len() == 1 {
+        whys.remove(0)
+    } else {
+        whys.iter()
+            .enumerate()
+            .fold(String::new(), |mut all, (i, w)| {
+                let _ = write!(all, "\n  ({}) {w}", i + 1);
+                all
+            })
+    }
+}
+
 // `(refusal, message)`: every reason `make tick` refuses the task, all together, so that a landing is not refused for one reason at a time;
 // and what the plan gate says to print. `landed` false leaves out the landed check, which `make land` asks of each task before it lands
 // them. The plan gate is asked before the task is even looked up, so a refused tick writes nothing.
@@ -502,32 +653,8 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     let procedure = closing.is_some();
     // PLAN_REVIEW_OK opens it as it opens any row the gate holds, and is recorded
     // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
-    let (permitted, message) = if procedure {
-        if ask.section == Section::Owed {
-            karo_gate_plan::plan::procedure_gate_in(
-                dir,
-                root,
-                ask.escaped.as_deref(),
-                closing.unwrap_or(task),
-            )
-        } else {
-            (true, String::new())
-        }
-    } else if later {
-        (true, String::new())
-    } else {
-        karo_gate_plan::plan::tick_gate_in(dir, root, ask.escaped.as_deref(), gated, ask.shared)
-    };
-    let plan = dir.join("plan.md");
-    // the whole plan, its rolled-over parts too: a section in a part is the task's section, and so is the text of a task's own file
-    let plan_text = if karo_records::features::spec_dir::has_plan(dir) {
-        if plan.is_file() {
-            read_strict(&plan)?;
-        }
-        karo_records::features::archive::plan_parts::full(dir)
-    } else {
-        String::new()
-    };
+    let (permitted, message) = gate_of(ask, closing, gated);
+    let plan_text = whole_plan(dir)?;
     let mut sections = task_sections(&plan_text);
     // a hand-in's tree holds its work alone, and a small change owes no part A and the aims at most; a tick by hand has no such tree
     // a host is closed first in its own hand-in, and its section is then in the open plan no more: read from the host itself, wherever it is
@@ -548,72 +675,16 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     } else {
         String::new()
     };
-    let asked = [
-        match ask.boxes {
-            Some(own) => own.refusal(boxes).to_owned(),
-            None => crate::project::boxes(root, &text, task)?
-                .refusal(boxes)
-                .to_owned(),
-        },
-        waits(root, dir)?,
-        ejected_refusal(root, dir, task, ask.repair.as_deref()),
-        // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
-        // an open tooling fix holds the tick, but not one landing with this landing's tasks, nor one being worked that this task has no
-        // part in; then the hourly checkpoint
-        {
-            use karo_gate_reviews::reviews::closing::landing;
-            let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
-            landing::fix_hold_landing(dir, root, &all, &[task.to_owned()])
-        },
-        karo_gate_checkpoint::checkpoint::hold(root, None),
-        // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
-        // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
-        // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
-        // what a trigger owes is asked at every review tier and of a procedure's task too, part A only where a section is owed; a build
-        // half's hand-in is asked neither
-        if ask.section == Section::Closing {
-            String::new()
-        } else {
-            let inside = host.as_ref().map(|h| h.task.as_str());
-            let part_a = !(later || procedure || small);
-            karo_gate_plan::plan::approach_refusal(dir, root, task, inside, part_a)
-                .unwrap_or_default()
-        },
-        // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
-        // every answer, at every review tier and of a procedure's task too: nobody is left to answer once its hand-in is made. A build
-        // half's hand-in is asked none, since its closing half hands the task in
-        // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
-        if ask.section == Section::Closing && !procedure {
-            String::new()
-        } else {
-            use karo_gate_plan::plan::questions::{aims_refusal, refusal};
-            let inside = host.as_ref().map(|h| h.task.as_str());
-            let of = if small { aims_refusal } else { refusal };
-            let why = of(dir, task, inside, true).unwrap_or_default();
-            karo_gate_plan::plan::speed_aims::note_stop(root, dir, task, inside, &why);
-            why
-        },
-        // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
-        // asked of a hand-in's tree alone, and once: a task built inside another's section is answered for by its host's line
-        if ask.changed.is_none()
-            || host.is_some()
-            || later
-            || procedure
-            || ask.section == Section::Closing
-        {
-            String::new()
-        } else {
-            karo_gate_plan::plan::cited_rules_unanswered(root, dir, task).unwrap_or_default()
-        },
-        match &host {
-            Some(h) => inside_refusal(ask, h, &text, &plan_text)?,
-            None => String::new(),
-        },
-        match &ask.changed {
-            Some(changed) => wording::hand_in_refusal(root, dir, task, section.as_deref(), changed),
-            None => wording::refusal(root, dir, task, section.as_deref())?,
-        },
-    ];
+    let judged = Judged {
+        host: host.as_ref(),
+        text: &text,
+        plan_text: &plan_text,
+        section: section.as_deref(),
+        later,
+        procedure,
+        small,
+    };
+    let asked = asked_of(ask, boxes, &judged)?;
     whys.extend(asked.into_iter().filter(|w| !w.is_empty()));
     if whys.is_empty() && landed {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
@@ -622,16 +693,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     if whys.is_empty() {
         return Ok((String::new(), message));
     }
-    let why = if whys.len() == 1 {
-        whys.remove(0)
-    } else {
-        whys.iter()
-            .enumerate()
-            .fold(String::new(), |mut all, (i, w)| {
-                let _ = write!(all, "\n  ({}) {w}", i + 1);
-                all
-            })
-    };
+    let why = joined(whys);
     Ok((
         format!("tick: refused - {why}"),
         if permitted { message } else { String::new() },

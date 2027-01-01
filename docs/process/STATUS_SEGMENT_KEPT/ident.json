@@ -37,6 +37,10 @@
     {
       "tests": "rust/gate/crates/lane/src/segment/tests/active.rs",
       "why": "which builders are counted and which held trees are named; the one of a builder's question names its rule"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/lane/tests.rs::the_runner_s_verbs_are_asked_of_the_clone_s_common_directory",
+      "why": "which directory each verb of the lane's command is asked of, which no card rule states"
     }
   ]
 }

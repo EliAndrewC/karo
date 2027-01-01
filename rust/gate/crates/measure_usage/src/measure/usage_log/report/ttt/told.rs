@@ -240,8 +240,8 @@ pub(super) fn notes(out: &mut String, deep: usize, s: &Stretch, answers: &Answer
         }
         // a guard's refusal is no red run: the command never began
         let refused = text.lines().filter(|l| l.starts_with("PreToolUse:"));
-        let refused = refused.filter_map(|l| l.split_once("BLOCKED (")?.1.split_once("): "));
-        if let Some((guard, why)) = refused.last().filter(|_| *red) {
+        let mut refused = refused.filter_map(|l| l.split_once("BLOCKED (")?.1.split_once("): "));
+        if let Some((guard, why)) = refused.next_back().filter(|_| *red) {
             let why = whole::first(why, 160);
             let with: [(&str, &dyn Display); 3] =
                 [("make", first), ("guard", &guard), ("why", &why)];

@@ -5,7 +5,6 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{cache_flags, program, stand, start, PROGRAM, TEST};
-use crate::log;
 
 // An environment that names no knob.
 pub(crate) fn no_env(_: &str) -> Option<String> {

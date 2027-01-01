@@ -514,6 +514,7 @@ pub fn arbiter_nit_listed(
 }
 
 // `karo-gate plan <verb> ...`.
+#[must_use]
 pub fn cli(words: &[String], root: &Path) -> crate::Reply {
     answer(words, root, Path::new(BUNDLES), &environment)
 }

@@ -59,7 +59,7 @@ impl Place {
     }
 
     // The unit of `name` built in the tree's target directory, with each of `marks` left at its time against the unit's beginning.
-    fn built(&self, world: &World, name: &str, marks: &[(&str, i32)]) -> String {
+    fn built(world: &World, name: &str, marks: &[(&str, i32)]) -> String {
         let debug = world.target.join("debug");
         let print = debug.join(format!(".fingerprint/{name}-12"));
         std::fs::create_dir_all(&print).unwrap();
@@ -101,9 +101,9 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     // nothing built, and then nothing noted
     given_back(&world, &place.notes(), None, &String::new);
     let all = [
-        place.built(&world, "karo_a", &[]),
-        place.built(&world, "karo_b", &[(ASKED, 1)]),
-        place.built(&world, "karo_c", &[(SERVED, 0)]),
+        Place::built(&world, "karo_a", &[]),
+        Place::built(&world, "karo_b", &[(ASKED, 1)]),
+        Place::built(&world, "karo_c", &[(SERVED, 0)]),
     ];
     let whole = place.after(&world, "");
     assert_eq!(whole.len(), 6, "{whole:?}");
@@ -135,7 +135,7 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
         (&STEP.into(), &1.into())
     );
     // a mark of a build before this one tells nothing: the library was compiled past the cache since
-    place.built(&world, "karo_b", &[(ASKED, -1), (SERVED, -1)]);
+    Place::built(&world, "karo_b", &[(ASKED, -1), (SERVED, -1)]);
     assert_eq!(place.after(&world, ""), whole[4..]);
 }
 
@@ -146,7 +146,7 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
 fn a_task_s_runs_ask_again_only_where_a_note_or_the_task_is_new() {
     let place = Place::new();
     let world = place.world();
-    let a = place.built(&world, "karo_a", &[]);
+    let a = Place::built(&world, "karo_a", &[]);
     let since = SystemTime::UNIX_EPOCH;
     let asked = |task: &str, own: &str| {
         let times = std::cell::Cell::new(0);
@@ -177,12 +177,12 @@ fn a_task_s_runs_ask_again_only_where_a_note_or_the_task_is_new() {
 fn a_note_holds_the_text_of_all_a_library_is_built_on_and_goes_with_the_cache_s_oldest_entry() {
     let place = Place::new();
     let world = place.world();
-    let c = place.built(&world, "karo_c", &[]);
+    let c = Place::built(&world, "karo_c", &[]);
     let deps = world.target.join("debug/deps");
     for other in ["libkaro_c-34.rlib", "libplain.rlib", "libserde-12.rlib"] {
         std::fs::write(deps.join(other), "").unwrap();
     }
-    place.built(&world, "outside", &[]);
+    Place::built(&world, "outside", &[]);
     let other = [
         c,
         deps.join("libplain.rlib").display().to_string(),

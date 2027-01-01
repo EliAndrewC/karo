@@ -607,7 +607,7 @@ fn a_pick_looks_at_the_tree_once() {
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
     let answer = world.target.join("answer");
     std::fs::write(&answer, "red\n").unwrap();
-    karo_base::untracked::scans();
+    let _ = karo_base::untracked::scans();
     let (said, _, _) = after(&root, &world, "rust/a", Some(&answer));
     assert_eq!((said.code, karo_base::untracked::scans()), (1, 1));
 }

@@ -26,6 +26,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/lane/src/lane.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/served.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -158,6 +162,7 @@
     "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+    "rust/gate/crates/lane/src/lane.rs",
     "rust/gate/crates/lane_watch/src/watchdog/served.rs",
     "rust/gate/crates/lane_watch/src/watchdog/served/tests.rs",
     "rust/gate/crates/pace/src/pace.rs",
@@ -568,6 +573,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "rust/gate/crates/lane/src/lane/tests.rs"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
@@ -1774,6 +1783,34 @@
       "name": "S3259"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/look.sh",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/look.sh",
+      "name": "S3357"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/results.md",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/results.md",
+      "name": "rust/gate/programs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/results.md",
+      "name": "S3326"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/results.md",
+      "name": "S3357"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
+      "name": "S3326"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
       "name": "477 T680"
     },
@@ -1962,6 +1999,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane.rs",
+      "rule": "RUST_BUILD_SETTINGS.few_lints_allowed"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/served.rs",

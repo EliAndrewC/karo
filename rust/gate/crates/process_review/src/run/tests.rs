@@ -2,7 +2,6 @@
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::path::Path;
 
 use karo_lane_facts::watch_filing::waiting;
 use karo_os::tempdir::TempDir;

@@ -14,7 +14,8 @@
       "kind": "event",
       "case": "the Rust toolchain moves, or a build setting or a lint level is proposed for change"
     },
-    {"kind": "looks", "task": "S3327", "rule": "few_lints_allowed", "figures": {"works": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "exceptions without a reason ([0-9.]+)", "above": 0, "before": 6, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "reverts of S3327 ([0-9.]+)", "above": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "guard crates on the full rules ([0-9.]+)", "below": 24, "clock": false}}}
+    {"kind": "looks", "task": "S3327", "rule": "few_lints_allowed", "figures": {"works": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "exceptions without a reason ([0-9.]+)", "above": 0, "before": 6, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "reverts of S3327 ([0-9.]+)", "above": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-31/s3327-guard-lints/look.sh ARGS={start}", "figure": "guard crates on the full rules ([0-9.]+)", "below": 24, "clock": false}}},
+    {"kind": "looks", "task": "S3357", "rule": "few_lints_allowed", "figures": {"works": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/look.sh ARGS={start}", "figure": "exceptions without a reason ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/look.sh ARGS={start}", "figure": "reverts of S3357 ([0-9.]+)", "above": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3357-gate-lint/look.sh ARGS={start}", "figure": "gate crates on the workspace lints ([0-9.]+)", "below": 65, "clock": false}}}
   ],
   "enforcement": [
     {
@@ -45,6 +46,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane/src/lane/tests.rs::the_runner_s_verbs_are_asked_of_the_clone_s_common_directory", "why": "which directory each verb of the lane is asked of, which no card rule of the build states"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/shared.rs::a_run_s_line_says_what_its_own_server_used", "why": "the processor seconds on the run's line in the event log, a figure no card rule states"},
     {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::a_dev_dependency_a_weak_feature_a_host_build_and_the_platform_are_followed_as_cargo_does", "why": "how the scan follows cargo's own feature resolver over its metadata, plumbing no card rule states"},
     {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::an_unlisted_edge_is_passed_over_and_an_optional_dependencys_own_feature_turned_on", "why": "how the scan follows cargo's own feature resolver over its metadata, plumbing no card rule states"},

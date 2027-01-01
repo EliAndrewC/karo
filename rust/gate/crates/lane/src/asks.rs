@@ -28,9 +28,6 @@ pub(crate) trait Asks {
     // Whether `branch` holds `commit` in its ancestry.
     fn holds(&self, branch: &str, commit: &str) -> bool;
 
-    // `staging`'s changes after `from`, as the correctness runner counts them: its first-parent chain; none where either is missing.
-    fn staged_after(&self, from: &str) -> usize;
-
     // `utc` as `date` prints it in `format`, in the machine's local time; none where `date` does not read it. `date` is asked
     // because the standard library knows no time zones.
     fn date(&self, utc: &str, format: &str) -> Option<String>;
@@ -90,13 +87,6 @@ impl Asks for Programs<'_> {
 
     fn holds(&self, branch: &str, commit: &str) -> bool {
         git(self.0, &["merge-base", "--is-ancestor", commit, branch]).is_some()
-    }
-
-    fn staged_after(&self, from: &str) -> usize {
-        let range = format!("{from}..staging");
-        git(self.0, &["rev-list", "--first-parent", "--count", &range])
-            .and_then(|n| n.trim().parse().ok())
-            .unwrap_or(0)
     }
 
     fn date(&self, utc: &str, format: &str) -> Option<String> {

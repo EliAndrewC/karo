@@ -135,6 +135,7 @@ pub fn fill(name: &str, text: &str, data: &Value) -> Result<String, String> {
 
 // What is wrong with `text`, the template `name`: why it does not read, each name that is no field of the first of `samples`, and each error that filling
 // it with one of them meets.
+#[must_use]
 pub fn faults(name: &str, text: &str, samples: &[Value]) -> Vec<String> {
     let (env, source) = (environment(), source(text));
     let template = match env.template_from_named_str(name, &source) {
