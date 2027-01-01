@@ -14,6 +14,16 @@
 - **Measurements**: `measurements/2026-12-31/s3412-slips/results.md`.
 - **Reopens**: over a third of these holds found wrong by one who did not write them, or a slip the GM meets in such a turn in words the pattern does not hold.
 
+## The complaint of formatting told more than once in a task has a number, its times beyond the hand-in's (2027-01-01, S3107, `complaint_proved`)
+
+- **Weighed**: the lines of the page counted, the formatter's runs counted, or the greater of the two.
+- **Taken**: `complaint_proved` served: `make format-repeats` takes the greater for each finished task, less the one at its hand-in. A run is known by a mark that the code starting the formatter writes, so a step renamed still counts.
+- **Taken**: the commit hook logs its run, which no log held.
+- **Rejected**: the lines alone, since a step folded or left off the page would pass; the runs alone, since one run drawn twice would.
+- **Rejected**: the page's list of what could have gone together in the figure: a task with the one run at its hand-in would score 1. It is printed beside.
+- **Measurements**: `measurements/2027-01-01/s3107-format/results.md`.
+- **Reopens**: a way found to lower the figure with formatting still shown again, or the GM raising it again while it stands within its bar.
+
 ## The complaint of tasks queued that cannot start has a number, its minutes an hour (2027-01-01, S3098, `complaint_proved`)
 
 - **Weighed**: the count made again at each look, or what the line showed, kept as it changes.

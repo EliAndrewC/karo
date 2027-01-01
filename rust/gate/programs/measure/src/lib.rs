@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use karo_gate_core::Reply;
+use karo_gate_measure::measure::usage_log::report::ttt::repeats;
 use karo_gate_measure::measure::usage_log::report::{
     busy_spend, promotions, rate, throttle_spend, token_spend, ttt, validations,
 };
@@ -68,6 +69,10 @@ pub fn arm(verb: &str) -> Option<Arm> {
                     again: &recompiled::recompiled,
                 };
                 ttt::cli(rest, measure::now_secs(), &home(), asked)
+            }
+            // the times formatting is told or run in a finished task, the number of a complaint
+            Some((word, rest)) if word == "format-repeats" => {
+                repeats::cli(rest, measure::now_secs(), &home(), &changed::rust)
             }
             // the time of each promotion and of its steps, worded by a template
             Some((word, rest)) if word == "promotion-report" => {

@@ -1,6 +1,7 @@
 // The report of time, turns and tokens, over a made-up task whose every second is placed by hand.
 
-use karo_gate_core::ci::fixtures::{git_at as git, held, put as put_in};
+use karo_gate_core::ci::fixtures::held;
+pub(super) use karo_gate_core::ci::fixtures::{git_at as git, put as put_in};
 use karo_os::iso::utc;
 use karo_os::tempdir::TempDir;
 use serde_json::json;
@@ -33,10 +34,10 @@ mod tasks;
 mod what_ran;
 
 // The builder's first second.
-const T0: u64 = NOW - 3000;
+pub(super) const T0: u64 = NOW - 3000;
 const HOUR_S: u64 = 3600;
 
-fn bash(id: &str, command: &str) -> (String, String, Value) {
+pub(super) fn bash(id: &str, command: &str) -> (String, String, Value) {
     (
         id.to_owned(),
         "Bash".to_owned(),
@@ -45,7 +46,7 @@ fn bash(id: &str, command: &str) -> (String, String, Value) {
 }
 
 // The turn `id` at `at` with its calls.
-fn turn(at: u64, id: &str, calls: &[(String, String, Value)]) -> String {
+pub(super) fn turn(at: u64, id: &str, calls: &[(String, String, Value)]) -> String {
     let calls: Vec<(&str, &str, Value)> = calls
         .iter()
         .map(|(i, t, v)| (&**i, &**t, v.clone()))
@@ -53,12 +54,17 @@ fn turn(at: u64, id: &str, calls: &[(String, String, Value)]) -> String {
     turn_at((T0 + at, id), (1, 0, 0, 1), &calls)
 }
 
-fn got(at: u64, id: &str, text: &str) -> String {
+pub(super) fn got(at: u64, id: &str, text: &str) -> String {
     result(T0 + at, id, text, false)
 }
 
 // A `Phase` line of the session `sid`: the step from `t0` to `t1`, what else it holds in `more`.
-fn phase(sid: &str, (t0, t1): (u64, u64), (make, step): (&str, &str), more: Value) -> String {
+pub(super) fn phase(
+    sid: &str,
+    (t0, t1): (u64, u64),
+    (make, step): (&str, &str),
+    more: Value,
+) -> String {
     let mut row = json!({"ev": "Phase", "src": "rust", "sid": sid, "step": step, "make": make, "clone": "/t/b2",
         "t0": utc(T0 + t0), "t1": utc(T0 + t1), "t": utc(T0 + t1), "code": 0});
     for (k, v) in more.as_object().unwrap() {
@@ -186,13 +192,13 @@ fn steps_of_it() -> String {
     .join("\n")
 }
 
-struct World {
-    dir: TempDir,
+pub(super) struct World {
+    pub(super) dir: TempDir,
 }
 
 impl World {
     // A repository where `ticked` were ticked off an hour or less before NOW, the usage log's lines and nothing else.
-    fn new(ticked: &[&str], log: &[Value]) -> Self {
+    pub(super) fn new(ticked: &[&str], log: &[Value]) -> Self {
         let w = Self {
             dir: TempDir::new("ttt"),
         };
@@ -221,11 +227,11 @@ impl World {
         w
     }
 
-    fn common(&self) -> PathBuf {
+    pub(super) fn common(&self) -> PathBuf {
         self.dir.join("root/.git")
     }
 
-    fn transcript(&self, name: &str, text: &str) {
+    pub(super) fn transcript(&self, name: &str, text: &str) {
         put(
             &self.dir.join("home/.claude/projects/-karo-b2").join(name),
             text,

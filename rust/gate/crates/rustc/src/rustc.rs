@@ -349,7 +349,15 @@ fn stepped(
         }
         _ => (check(world, cmd, manifest, formatting_check), None, None),
     };
-    if let Some(step) = phase::step_of(cmd) {
+    if cmd == "format" {
+        phase::wrote_format(
+            world,
+            cmd,
+            &[manifest],
+            (began, done.code),
+            formatting_check,
+        );
+    } else if let Some(step) = phase::step_of(cmd) {
         // a red test run's output is kept and named (`failed.rs`)
         let failed = (step == "test")
             .then(|| failed::keep(world, manifest, &mut done))

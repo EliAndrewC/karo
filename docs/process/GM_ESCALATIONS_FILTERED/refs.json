@@ -242,7 +242,19 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repeats.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/changed.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/changed.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
@@ -626,6 +638,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
     {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "scripts/make/gm.mk",
       "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -648,6 +664,10 @@
     {
       "file": "scripts/make/gm.mk",
       "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
       "file": "scripts/make/measure.mk",
@@ -839,9 +859,13 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/throttle_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repeats.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repeats/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
     "rust/gate/crates/pace/src/pace/changed.rs",
     "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+    "rust/gate/crates/rustc/src/rustc/phase.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
     "rust/gate/crates/task_add/Cargo.toml",
     "rust/gate/crates/task_add/src/task_add/tests/program_filings.rs",
     "rust/gate/crates/trials/src/measure/subagent_cache/tests.rs",
@@ -895,6 +919,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/other_hold.rs",
     "rust/guard/shared/records/src/ledger.rs",
     "rust/guard/shared/records/src/ledger/tests.rs",
+    "scripts/git-hooks/pre-commit",
     "scripts/make/gm.mk",
     "scripts/make/measure.mk",
     "tests/hooks/test-escalation-hooks.sh"
@@ -955,6 +980,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3100"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3107"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -2018,6 +2047,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3107"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3171"
     },
     {
@@ -2123,6 +2156,50 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3098-queued/results.md",
       "name": "S3098"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S2330"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S2431"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S2457"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S2942"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S3088"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S3107"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S3477"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S3479"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S3519"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "S3590"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3107-format/results.md",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3565-review-returned/look.py",
@@ -3207,6 +3284,14 @@
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repeats.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repeats/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -3216,6 +3301,14 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
@@ -3533,6 +3626,10 @@
     {
       "file": "rust/guard/shared/records/src/ledger/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
       "file": "scripts/make/gm.mk",

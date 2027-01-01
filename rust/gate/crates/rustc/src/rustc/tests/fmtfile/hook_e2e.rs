@@ -10,6 +10,7 @@ use super::{naming, read};
 // The commit hook, a shell script, makes the kept line of a text as the gate makes it: of three staged files the gate has formatted one
 // and the hook gives rustfmt the other two, one new to it and one whose edition moved. A change to either side's line alone is red here.
 // Asserts RUST_FORMATTED_ON_COMMIT.known_text_skipped.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn the_commit_hook_knows_the_texts_the_gate_kept() {
     let (root, ..) = two_crates();
@@ -41,6 +42,11 @@ fn the_commit_hook_knows_the_texts_the_gate_kept() {
     write("rust/a/src/new.rs", "// new\n");
     let manifest = "[package]\nname = \"b\"\nedition = \"2018\"\n";
     write("rust/b/Cargo.toml", manifest);
+    // the gate as it stands in the tree, noting what the hook asks of it
+    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+    let gate =
+        "#!/bin/sh\necho \"$KARO_GATE_AS_BUILT $KARO_GATE_NO_BUILD $*\" > \"$0.asked\"\nexit 1\n";
+    crate::write_executable(&root.join("scripts/gates/karo-gate.sh"), gate);
     git(&["add", "-A"]);
     let hook =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/git-hooks/pre-commit");
@@ -54,4 +60,13 @@ fn the_commit_hook_knows_the_texts_the_gate_kept() {
     let mut given: Vec<&str> = given.lines().collect();
     given.sort_unstable();
     assert_eq!(given, ["// moved", "// new"]);
+    // its run is logged, by a gate that it has build nothing, whose failure it passes over
+    let asked = read(&root, "scripts/gates/karo-gate.sh.asked");
+    let (words, span) = asked.trim().rsplit_once(" format:").unwrap();
+    assert!(
+        words.starts_with("1 1 measure event-log phase --root ")
+            && words.ends_with("--src commit-hook")
+    );
+    let times: Vec<f64> = span.split(':').map(|t| t.parse().unwrap()).collect();
+    assert!(times.len() == 3 && times[0] <= times[1], "{span}");
 }

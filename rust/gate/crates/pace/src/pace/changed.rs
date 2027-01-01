@@ -56,6 +56,21 @@ pub fn sizes(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Size>, Str
     Ok(own.iter().map(|o| o.as_ref().map(size)).collect())
 }
 
+// Whether the commits of each of `tasks` made since `since` changed a file of Rust, for `make format-repeats` (S3107); none where no commit of its
+// work is found.
+//
+// # Errors
+// Git's own words.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+pub fn rust(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Option<bool>>, String> {
+    let (own, rows) = found(common, since, tasks)?;
+    let in_rust = |commits: &Vec<String>| {
+        let mut rows = commits.iter().filter_map(|hash| rows.get(hash)).flatten();
+        rows.any(|r| new_place(r.rsplit('\t').next().unwrap_or_default()).ends_with(".rs"))
+    };
+    Ok(own.iter().map(|o| o.as_ref().map(in_rust)).collect())
+}
+
 // The commits of each of `tasks`, in their order, among those made since `since`.
 //
 // # Errors

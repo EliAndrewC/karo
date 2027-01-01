@@ -157,6 +157,7 @@ format() {
   run "${dirs[$1]}" --edition "${editions[${dirs[$1]}]}" < "$scratch/in/${staged[$1]}" > "$at" 2> "$at.err" && : > "$at.ok"
 }
 running=0
+began=$EPOCHREALTIME
 for i in "${todo[@]}"; do
   [ -z "${known[$i]:-}" ] || continue
   if [ "$running" -ge "$AT_ONCE" ]; then wait -n; running=$((running - 1)); fi
@@ -193,4 +194,14 @@ for i in "${todo[@]}"; do
   rewrote+=("$f")
 done
 [ "${#rewrote[@]}" -eq 0 ] || say "formatted and staged again: ${rewrote[*]}"
+
+# THE RUN IS LOGGED, as every other of the formatter is (S3107): one step `format` in the event log, by the gate as it is built - no build, no
+# word, no refusal; a tree with no gate logs none.
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses
+gate=$top/scripts/gates/karo-gate.sh
+if [ "${#todo[@]}" -gt 0 ] && [ -x "$gate" ]; then
+  KARO_GATE_AS_BUILT=1 KARO_GATE_NO_BUILD=1 "$gate" measure event-log phase --root "$top" --src commit-hook \
+    "format:$began:$EPOCHREALTIME:0" < /dev/null > /dev/null 2>&1 || true
+fi
 exit 0

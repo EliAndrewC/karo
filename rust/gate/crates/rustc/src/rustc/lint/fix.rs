@@ -115,6 +115,8 @@ pub(in crate::rustc) fn said(
     let mut fields = serde_json::Map::new();
     fields.insert("crates".into(), serde_json::json!([shown(world, manifest)]));
     fields.insert("verdict".into(), serde_json::json!(verdict));
+    // the fix formats the crate it mends, and one whose lint stood
+    fields.extend([super::super::phase::formatter(false)]);
     super::super::phase::wrote_with(world, STEP, (began, code), fields);
 }
 

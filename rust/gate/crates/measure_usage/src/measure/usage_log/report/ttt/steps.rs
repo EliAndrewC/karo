@@ -29,6 +29,8 @@ pub struct Step {
     // The crates it was asked of, and its exit code.
     pub crates: Vec<String>,
     pub code: i64,
+    // What a run of the formatter did, `asked` or `wrote`, by whatever name its step goes; "" for any other step, and for one from before the mark.
+    pub formatter: String,
     // When it began, as its line writes it.
     pub began: String,
 }
@@ -97,6 +99,8 @@ struct Row {
     units: Option<Vec<Unit>>,
     crates: Option<Vec<String>>,
     code: Option<i64>,
+    formatter: Option<String>,
+    src: Option<String>,
 }
 
 // A crate that a build went through: its name, which of its programs, and whether it was finished.
@@ -142,6 +146,11 @@ pub fn step(line: &str) -> Option<(String, Step)> {
         unfinished,
         crates: row.crates.unwrap_or_default(),
         code: row.code.unwrap_or(0),
+        // the commit hook's only work is to format what is committed
+        formatter: row.formatter.unwrap_or_else(|| {
+            let hook = row.src.as_deref() == Some("commit-hook");
+            if hook { "wrote" } else { "" }.to_owned()
+        }),
         began,
     };
     Some((row.sid.unwrap_or_default(), step))

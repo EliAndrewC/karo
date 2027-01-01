@@ -350,7 +350,7 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
         }
     }
     let (code, manifests) = (i32::from(bad > 0), Vec::from_iter(manifests));
-    phase::wrote(world, "format", &manifests, world.began, code);
+    phase::wrote_format(world, "format", &manifests, (world.began, code), check);
     Reply {
         stdout,
         stderr,

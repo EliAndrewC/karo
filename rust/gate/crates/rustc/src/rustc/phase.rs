@@ -350,6 +350,33 @@ fn drive(world: &World) -> String {
     karo_lane_facts::builds_outside::drive(target.as_ref().unwrap_or(&world.target))
 }
 
+// The mark of a step that ran the formatter, whatever the step is called: `asked` where it only said whether files are formatted, `wrote` where it
+// may have formatted them. `make format-repeats` knows a run by it, so a step that comes to start the formatter carries it too (S3107).
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+pub(super) fn formatter(asked: bool) -> (String, Value) {
+    let did = if asked { "asked" } else { "wrote" };
+    ("formatter".to_owned(), json!(did))
+}
+
+// `wrote`, for a run of the formatter ([`formatter`]).
+pub(super) fn wrote_format<P: AsRef<Path>>(
+    world: &World,
+    step: &str,
+    manifests: &[P],
+    ran: (SystemTime, i32),
+    asked: bool,
+) {
+    let crates = manifests.iter().map(|m| shown(world, m.as_ref()));
+    let crates = json!(crates.collect::<Vec<_>>());
+    let drive = json!(drive(world));
+    let fields = [
+        ("crates".to_owned(), crates),
+        ("drive".to_owned(), drive),
+        formatter(asked),
+    ];
+    wrote_with(world, step, ran, fields.into_iter().collect());
+}
+
 // `wrote`, for a compile: its `compiled` count where cargo gave one, and its `units`.
 pub(super) fn wrote_compiled<P: AsRef<Path>>(
     world: &World,

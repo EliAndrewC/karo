@@ -62,6 +62,7 @@ pub(super) mod page;
 mod parts;
 mod places;
 mod repair;
+pub mod repeats;
 mod script;
 mod short;
 mod sides;

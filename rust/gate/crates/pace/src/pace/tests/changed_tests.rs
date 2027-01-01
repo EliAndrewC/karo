@@ -1,6 +1,6 @@
 // The lines that given tasks changed, over a scratch clone.
 
-use super::super::changed::{changed, sizes, Key};
+use super::super::changed::{changed, rust, sizes, Key};
 use super::World;
 
 fn key(feature: &str, ids: &[&str]) -> Key {
@@ -73,4 +73,19 @@ fn a_task_s_size_is_its_crates_and_its_lines_of_each_kind() {
     let of = sizes(&w.place.common, since, &asked).unwrap();
     assert_eq!(of, [Some([2, 3, 1, 2]), None]);
     assert_eq!(sizes(&w.place.common, since, &asked[1..]).unwrap(), [None]);
+}
+
+// Catches a task of documents and scripts alone told as one of Rust code, and one with no commit told as one that changed none.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn whether_a_task_changed_rust_code_is_told_by_its_files() {
+    let w = World::new("pace-rust");
+    w.file("rust/gate/low/src/a.rs", "let x = 1;\n");
+    w.commit("S1: the code");
+    w.file("scripts/a.sh", "true\n");
+    w.file("rust/gate/low/Cargo.toml", "[package]\n");
+    w.commit("S2: a script");
+    let asked = ["S1", "S2", "S3"].map(|id| key("standalone", &[id]));
+    let of = rust(&w.place.common, "2026-01-01T00:00:00Z", &asked).unwrap();
+    assert_eq!(of, [Some(true), Some(false), None]);
 }

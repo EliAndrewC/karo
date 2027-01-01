@@ -136,6 +136,8 @@ fn a_fresh_test_run_books_its_build_apart_and_lint_and_format_one_line_a_crate()
         [step("lint", "rust/a", 0), step("lint", "rust/b", 0)]
     );
     let (done, lines) = during(&root, 4, || answer(&fresh, "format", &[], true));
+    // `make format-repeats` knows a run of the formatter by this mark
+    assert!(lines.iter().all(|l| l["formatter"] == "asked"), "{lines:?}");
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(
         steps(&lines),
