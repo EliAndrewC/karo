@@ -1,4 +1,4 @@
-// What `make pool-run`, `make pool-start` and `make designate` start. It is here and not with the run list's own module
+// What `make pool-run`, `make pool-start`, `make designate` and `make work-mode SET=` start. It is here and not with the run list's own module
 // (`rust/gate/crates/lane_dispatch/src/dispatch/run.rs`), because only this crate stands above the runner's and can start the
 // runner.
 
@@ -10,7 +10,7 @@ use crate::asks::{Asks, Programs};
 use crate::locks::START_WAIT_S;
 use crate::runner;
 
-// `done`, the answer of the task verb `verb` run from `cwd`, with the runner started where a `pool-run`, a `pool-start` or a `designate` succeeded. Only the
+// `done`, the answer of the task verb `verb` run from `cwd`, with the runner started where a `pool-run`, a `pool-start`, a `designate` or a `work-mode SET=` succeeded. Only the
 // lane's runner sweeps the run list, a hand-in starts it, and it ends by itself when idle ([`crate::locks::LANE_IDLE_S`]).
 // Without this, a run list set while no runner is alive would start nothing until someone briefed a task by hand.
 //
@@ -32,7 +32,11 @@ fn after_in(
     exe: &Path,
     (asks, env): (&dyn Asks, &dyn Fn(&str) -> Option<String>),
 ) -> Reply {
-    if !["pool-run", "pool-start", "designate"].contains(&verb) || done.code != 0 {
+    if !["pool-run", "pool-start", "designate", "work-mode"].contains(&verb) || done.code != 0 {
+        return done;
+    }
+    // the mode only asked for starts nothing
+    if verb == "work-mode" && env("WORK_MODE_SET").unwrap_or_default().is_empty() {
         return done;
     }
     let Ok(Some(common)) = asks.clone_dir() else {
@@ -48,7 +52,7 @@ fn after_in(
     }
     if !(karo_lane::tiers::run_dispatches(&common)
         // a pause that stands beside designated work keeps it unworked, so it starts no runner
-        && (verb != "designate" || karo_lane::pool_hold::paused(&common).is_none())
+        && (!["designate", "work-mode"].contains(&verb) || karo_lane::pool_hold::paused(&common).is_none())
         && (verb == "pool-start" || karo_lane::pool_hold::run::read(&common).is_some()))
     {
         done.stdout += &each;

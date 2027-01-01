@@ -35,7 +35,7 @@ pub(super) fn pick(
     keyed: bool,
 ) -> Option<(String, String)> {
     let pause = crate::offer::runner_pause(common, keyed);
-    if pause.as_ref().is_some_and(|z| z.soft_cap.is_none()) {
+    if pause.as_ref().is_some_and(|z| !z.names_start()) {
         return None;
     }
     let (beside, mut due): (Vec<_>, Vec<_>) = due_at(common, now, retry_s)

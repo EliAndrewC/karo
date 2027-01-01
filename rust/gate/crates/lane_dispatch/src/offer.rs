@@ -210,10 +210,11 @@ pub(crate) fn rust_room(common: &Path, trees: &[karo_text::builder_pool::Tree]) 
 // THE SOFT CAP'S PAUSE HOLDS ONLY THE CAPPED ACCOUNT'S BUILDERS: the pool's pause as it holds the lane's runner. A pause the weekly
 // soft cap set is none where `keyed`, the knob `builder-account` naming an API key with budget left
 // (`crate::dispatch::run::soft_cap::keyed`), since no builder the runner starts then runs on the capped login. The GM's own pause holds
-// whatever the account.
+// whatever the account, and so does the mode ONE BY ONE the GM set, which stands beneath the cap's.
 #[must_use]
 pub fn runner_pause(common: &Path, keyed: bool) -> Option<karo_lane::pool_hold::Pause> {
-    karo_lane::pool_hold::paused(common).filter(|z| !(keyed && z.soft_cap.is_some()))
+    let own = karo_lane::pool_hold::paused(common).filter(|z| !(keyed && z.soft_cap.is_some()));
+    own.or_else(|| karo_lane::pool_hold::mode::by_word(common))
 }
 
 // [`free_verdict`]'s walk (`runner`, the picks it holds back; `keyed`, [`runner_pause`]'s) or [`free_pick`]'s (none). The runner counts
@@ -231,7 +232,7 @@ fn free_walk(
     // Under the weekly soft cap's pause the runner's walk goes on for the lane's repairs and the tasks the GM started
     // under it alone, every other task passed over.
     let pause = runner_pause(common, keyed);
-    let capped = pause.as_ref().filter(|z| z.soft_cap.is_some());
+    let capped = pause.as_ref().filter(|z| z.names_start());
     if !room || (pause.is_some() && (runner.is_none() || capped.is_none())) {
         return None;
     }

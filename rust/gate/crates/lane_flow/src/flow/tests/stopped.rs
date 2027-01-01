@@ -92,6 +92,7 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     // the weekly soft cap's pause holds it too, until the GM starts it under the pause, the lane's hold standing or not (S3075)
     let soft = karo_lane::pool_hold::Pause {
         start: vec!["900 T02".to_owned()],
+        one_by_one: false,
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: now.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {
@@ -195,6 +196,7 @@ fn a_repair_whose_runner_died_before_its_builder_s_start_is_started_again() {
     karo_lane::lane_hold::write(&w.common, &hold).unwrap();
     let soft = karo_lane::pool_hold::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: briefed.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

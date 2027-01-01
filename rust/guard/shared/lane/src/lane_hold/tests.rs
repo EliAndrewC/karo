@@ -169,6 +169,7 @@ fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
             resets: None,
         }),
         start: Vec::new(),
+        one_by_one: false,
     };
     crate::pool_hold::pause_as(common, &soft).unwrap();
     assert!(crate::pool_hold::paused(common).is_some());

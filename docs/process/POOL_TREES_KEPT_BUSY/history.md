@@ -1,3 +1,16 @@
+## One command says the mode of work, and the main session is told it (2026-12-31, S3441, `mode_of_work_said`)
+
+- **Weighed**: a first attempt; RN-264 asked for modes with sets of pool sizes, which this is not. What the session may do by itself below the
+  cap and above it stood in `docs/instructions/gm-standing.md` and the card, and it had to work out from three commands which of them held.
+  **The cause**: no command gave the state a name, and no start or summary told it.
+- **Taken**: the mode worked out at each asking from the pause, the designated work and the run list; setting it sets those. ONE BY ONE set by
+  the GM has a file of its own, read as a pause where no other stands, under which `make pool-start` works as under the cap's.
+- **Rejected**: the mode kept in a record of its own: a second truth, wrong after the first `make designate`. A mode set over the cap ending the cap's
+  pause: the cap is the GM's, and they raise it. The mode said at every prompt: words the session has already. ONE BY ONE written
+  as the pool's pause itself: it wrote over the cap's pause or the GM's stop, and the next mode then lifted that (the plan review, 2026-12-31).
+- **Measurements**: `measurements/2026-12-31/s3441-mode-told/results.md`.
+- **Reopens**: the main session adding work the mode leaves to the GM, or asking them for what it may do itself, after it was told the mode.
+
 ## Tasks the GM names started with no pause too (2026-12-31, S3411, `soft_cap_starts_nothing`)
 
 - **Weighed**: a further attempt after S3088, not enough because a case was left: `make pool-start` refused with no pause standing. At 23:24Z that day

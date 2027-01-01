@@ -196,6 +196,7 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
     karo_text::env::set("USAGE_CAP_DIR", &caps);
     let z = karo_lane::pool_hold::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the weekly soft cap (60%) is reached".to_owned(),
         utc: "2026-12-10T00:18:39Z".to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

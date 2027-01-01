@@ -109,6 +109,7 @@ fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {
     // a soft cap's pause quiets it, but not where the runner's builders run on an API key with budget left
     let soft = pool_hold::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: NOW.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

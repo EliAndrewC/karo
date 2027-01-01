@@ -99,6 +99,13 @@ goals: export GOALS_DROP = $(DROP)
 goals: export GOALS_ANSWER = $(ANSWER)
 goals:          ## [project] THE GM'S GOALS, in their own words, each with what serves it and how one sees that it is reached, kept outside git until reached or withdrawn; no argument prints of each its open tasks by what keeps them, and what those wait on to the end. The check when the work runs out goes by docs/process/question-lists/out-of-work.md; ANSWER= writes it down, and lets the notice that work runs short go to the GM   [GOAL="<words>" SEEN="<how>" [BY="532 S2117"]] [DROP=<n>] [ANSWER="1: reached, <what was seen>; 2: open, <what it needs>"]
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" goals
+# PROCESS: `POOL_TREES_KEPT_BUSY.mode_of_work_said`
+.PHONY: work-mode
+work-mode: export WORK_MODE_SET = $(SET)
+work-mode: export WORK_MODE_WORK = $(WORK)
+work-mode: export WORK_MODE_GM = $(GM)
+work-mode:      ## [project] THE MODE OF WORK, and what the main session may do in it, as it is told at each start, after each summary and when it changes (S3441): BACKLOG, the whole queue by its order; DESIGNATED, only the named work, to which the session adds follow-ups and fixes itself; ONE BY ONE, only the tasks the GM names, each by make pool-start. It is read from make designate, make pool-run and the pool's pause, and SET= sets those: BACKLOG ends the designation and the run list, DESIGNATED designates WORK= (none: what is designated stands), ONE BY ONE lets nothing start but what the GM names until another mode is set. The weekly soft cap makes it ONE BY ONE by itself, and a mode set meanwhile comes after it; no cap, no category on hold and no make pool-pause is moved   [SET="BACKLOG | DESIGNATED | ONE BY ONE" GM="<their words>" [WORK="530 S2117"]]
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" work-mode
 prioritize: export PRIORITIZE_T = $(T)
 prioritize: export PRIORITIZE_F = $(or $(F),$(SPECIFY_FEATURE))
 prioritize: export PRIORITIZE_CLEAR = $(CLEAR)

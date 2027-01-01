@@ -806,7 +806,12 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         owed::reads::start(&clone, field(&event.input, "transcript_path"));
         how::refused_once(how::judges(&answers), answers)
     } else if event.name == "SessionStart" {
-        how::at_start(event)
+        let mut answers = how::at_start(event);
+        // no sub-agent, whose start fires this too, is the main session
+        let common = karo_text::layout::common_dir(&clone)
+            .filter(|_| field(&event.input, "agent_id").is_empty());
+        answers.extend(common.map(|c| Answer::Print(mode::at_start(&c, event))));
+        answers
     } else if event.name == "SubagentStop" {
         // the filter's return ends that Stop's wait
         if field(&event.input, "agent_type") == FILTER {
@@ -831,6 +836,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let next = his.then(|| shown::told_next(&common)).flatten();
         let reads = part("reads", || owed::reads::latest(&clone, transcript));
         let lines: Vec<String> = [
+            part("mode", || mode::changed(&common, event)),
             part("questions", || {
                 questions::note_now(&clone, prompt, (his, unstarted))
             }),
@@ -938,6 +944,7 @@ mod gm_ready;
 mod how;
 pub mod lapse;
 mod miss;
+mod mode;
 pub(crate) mod owed;
 pub(crate) mod promise;
 mod questions;

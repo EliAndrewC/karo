@@ -274,6 +274,7 @@ fn a_pause_of_the_factory_s_pool_holds_the_other_project_s_starts() {
     let w = two("other-paused", (2, 0), 4);
     let pause = karo_lane::pool_hold::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the GM stopped the run".to_owned(),
         utc: NOW.to_owned(),
         soft_cap: None,
@@ -373,6 +374,7 @@ fn the_other_project_s_runner_starts_its_own_builders_while_the_factory_s_cannot
     // a pause holds both, whether or not the factory's runner lives
     let pause = karo_lane::pool_hold::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the GM stopped the run".to_owned(),
         utc: NOW.to_owned(),
         soft_cap: None,

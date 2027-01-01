@@ -32,7 +32,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `soft_cap_starts_nothing`: at the login's weekly soft cap the runner writes the pool's pause itself and briefs no new task; builders at
   work, their resumes, repairs, fix-ups and batches go on, and `make pool-start TASKS= GM=` starts the tasks the GM names and nothing else,
   until the pause ends. With no pause the same command puts them at the front of the queue in the order given, starts at once each that a free
-  builder can take, and says of each which tree it is in or what it waits for. Under the GM's own pause it is refused.
+  builder can take, and says of each which tree it is in or what it waits for. Under the GM's own pause it is refused; under
+  the mode ONE BY ONE it works as under the cap's.
 - `run_list`: under `make pool-run` only its tasks, in order (`BUILDER_SCHEDULING_POLICY.rank_order`), and any owed lane repair are picks. A filing is held until its end, a close-out's fix round
   too, since its own brief takes it; the session's other tooling or bug filings and `FOLLOW`'s joins go onto the list.
   Each change of the priority's names first logs the list before it; every change of a pool list holds one lock from its read to its write;
@@ -42,6 +43,10 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   while its severity is critical (`major` too at the setting `designated-bugs`) and the follow-ups of these. No other work is held, only passed over; its
   stopped builder is not started again, and its tree keeps no member waiting. `LAST=` waits for the rest; the week's usage reset or `CLEAR=1` ends it.
   A task under way as its work is taken off finishes, started again where it stops short, until `DROP=` names it once more.
+- `mode_of_work_said`: the mode of work is one of three, read from what decides the picks and kept in no record: BACKLOG (the whole queue by its
+  order), DESIGNATED (under `make designate` or a run list) and ONE BY ONE (only tasks the GM names, by `make pool-start`), which the soft cap's
+  pause makes by itself. `make work-mode` prints it with what the session may do in it; `SET=` with the GM's words sets what it is read from, moves no
+  cap and neither lifts nor replaces a pause or a category on hold, and no pause ends it. The main session is told it at each start, after each summary, and at the first prompt after it changes.
 - `designated_for_a_goal`: `make designate GOAL=` prints every open task whose type, title or token line serves the goal, with whether it can
   start. Each is taken (`ADD=`) or left with a reason (`LEAVE=`), and what is neither stays in the listing, by name. One filed later is named to the
   session once.

@@ -65,6 +65,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "designate" => pool_hold::designate::cli(cwd),
         // the goals the GM set, and the check of them when the work runs out
         "goals" => pool_hold::goals::cli(cwd),
+        // the mode of work, read from the pause and the lists above and set by them
+        "work-mode" => pool_hold::mode::cli(cwd),
         // a task put first on the run list, what it waits on pulled ahead of it
         "prioritize" => pool_hold::run::prioritize::cli(cwd),
         _ => the_projects(verb, args, cwd),

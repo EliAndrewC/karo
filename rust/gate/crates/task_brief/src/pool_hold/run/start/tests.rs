@@ -12,6 +12,7 @@ const GM: &str = "start individual tasks even above the threshold";
 fn soft() -> Pause {
     Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the weekly soft cap is reached".to_owned(),
         utc: UTC.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

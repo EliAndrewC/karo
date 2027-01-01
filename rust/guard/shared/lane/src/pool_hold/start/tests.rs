@@ -14,6 +14,7 @@ fn soft(reason: &str) -> Pause {
             resets: None,
         }),
         start: Vec::new(),
+        one_by_one: false,
     }
 }
 
