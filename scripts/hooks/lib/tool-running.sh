@@ -116,7 +116,7 @@ running_side() {
 running_source() {
   local to=$TOOLS/good.$2 p paths=()
   [ ! -d "$to/source" ] || return 0
-  while IFS= read -r p; do paths+=("$p"); done < <(git -C "$1" ls-tree --name-only "$2" -- rust .cargo clippy.toml .claude docs/instructions docs/process .settings/project scripts/container)
+  while IFS= read -r p; do paths+=("$p"); done < <(git -C "$1" ls-tree --name-only "$2" -- rust .cargo clippy.toml .claude docs/instructions docs/process .settings/project scripts/container scripts/hooks/lib/rustc-gives-way.sh)
   rm -rf "$to/source.new" && mkdir "$to/source.new" || return 1
   [ -z "${paths[*]}" ] || tools_files "$1" "$2" "$to/source.new" "${paths[@]}" || return 1
   mv -T "$to/source.new" "$to/source"

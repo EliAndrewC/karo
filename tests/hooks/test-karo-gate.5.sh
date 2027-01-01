@@ -781,7 +781,7 @@ gives() {
   echo "given $(mark_of token-4) $(mark_of token-5)"
   { read -r -t 0 < "$at.go" || echo waits; } 8<> "$at.go"
   printf + >&8; { read -r -t 20 -u 7 got && echo goes on; } 7<> "$at.go"
-  kill "$wanting"; rm -f "$at" "$at.tick" "$at.go" "$at.yield"; wait "$broker"; exec 8>&-
+  kill "$wanting"; rm -f "$at" "$at.tick" "$at.go" "$at.yield"; wait "$broker"; rm -f "$at.lent"; exec 8>&-
 }
 is "a grown place: given back between two crates, its compile first at the next" "grown ++
 common held held

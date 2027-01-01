@@ -151,13 +151,13 @@ expect_block builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only." "builde
 kill "$SP"; wait "$SP" 2>/dev/null
 expect_allow builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only."
 
-# --- the rule the refusal states, in the recipe (489 T69): make builder-checks runs no coverage unless BUILDER_COVER=1 asks it, and
+# --- the rule the refusal states, in the recipe (489 T69): make builder-checks runs no coverage, whatever the setting taken out asks (S3422), and
 # each expansion is whole shell (a comma in $(if)'s first branch once let the other branch's words through)
 # Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 R="$(cd "$(dirname "$0")/../.." && pwd)"
-for c in ":0" "BUILDER_COVER=0:0" "BUILDER_COVER=1:1"; do
-  said=$(env -u MAKEFLAGS -u MAKELEVEL -u BUILDER_COVER make -s -n -C "$R" builder-checks CRATE=rust/guard ${c%:*} 2>&1)
-  if [ "$(grep -c 'rust cover' <<< "$said")" = "${c#*:}" ] && bash -n <<< "$said" 2>/dev/null; then { pass=$((pass+1)); echo "ok    builder-checks ${c%:*}: expected ${c#*:} coverage step(s), whole shell"; }; else fail=$((fail+1)); echo "FAIL: builder-checks ${c%:*}: expected ${c#*:} coverage step(s), whole shell"; fi
+for c in "" BUILDER_COVER=0 BUILDER_COVER=1; do
+  said=$(env -u MAKEFLAGS -u MAKELEVEL -u BUILDER_COVER make -s -n -C "$R" builder-checks CRATE=rust/guard $c 2>&1)
+  if [ "$(grep -c 'rust cover' <<< "$said")" = 0 ] && bash -n <<< "$said" 2>/dev/null; then { pass=$((pass+1)); echo "ok    builder-checks $c: expected no coverage step, whole shell"; }; else fail=$((fail+1)); echo "FAIL: builder-checks $c: expected no coverage step, whole shell"; fi
 done
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1

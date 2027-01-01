@@ -232,13 +232,17 @@ fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
     assert_eq!(git(p, &["show", &format!("{to}:x.txt")]), "x");
 }
 
-// What `make rust-compiles` runs, which the scratch repository must hold: the target stands in a file the Makefile includes (S1813).
-const RUN: [(&str, &str); 5] = [
+// What `make rust-compiles` runs and the crates compile in, which the scratch repository must hold: the target stands in a file the Makefile
+// includes (S1813), and a file left out, as the last three were, has every carry refused as one that does not compile.
+const RUN: [(&str, &str); 8] = [
     ("Makefile", "include scripts/make/x.mk\n"),
     ("scripts/make/x.mk", "rust-compiles:\n"),
     ("scripts/gates/rust-compiles.sh", "g\n"),
     ("scripts/hooks/lib/build-slot.sh", "s\n"),
     ("scripts/hooks/lib/build-slot-pool.sh", "p\n"),
+    ("scripts/hooks/lib/build-folder.sh", "f\n"),
+    ("scripts/hooks/lib/rustc-gives-way.sh", "w\n"),
+    (".settings/project/names.toml", "n = 1\n"),
 ];
 
 // `make rust-compiles` answered from here on with the exit `code`, no `make` started, once its tree is seen to hold all it runs
