@@ -654,10 +654,6 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": ".settings/project/projects.toml"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": ".settings/task-labels.toml"
     },
     {
@@ -983,10 +979,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "S1220"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "S3353"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

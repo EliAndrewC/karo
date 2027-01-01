@@ -1002,10 +1002,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "rust/gate/crates/process_checks/src"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/git_starts.rs"
     },
     {
@@ -1095,10 +1091,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S3073"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "S3322"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
