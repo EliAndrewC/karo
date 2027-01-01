@@ -6,9 +6,12 @@
 //   gate started), and each refusal that stops the runner with its batch open names its attempt on the stop's `owed` line
 //   ([`REFUSED`]). Those are the first pass's rows that name no change (`unowned.rs`) and the stops after green gates
 //   (`again.rs`). An attempt whose set and content are those of a red run at or before such a refusal is not run: its changes,
-//   `origin/main`, the tools (built from the tree) and any fix-up's commit are all in that content, so it would end the same.
+//   `origin/main`, the tools (built from the tree) and any fix-up's commit are all in that content, so it would end the same. In a
+//   project that our running build serves, the tools are that build's and in no content, so a first pass's refusal names the build that
+//   made it, and stands only while that one serves ([`mended_by`]).
 // - The bar. A batch that has run [`RUNS`] red attempts, or whose first began [`MINUTES`] ago, runs no more. `make arbiter-ask` is
-//   asked once with those attempts' files, and the stop's `owed` line holds the ask ([`BAR`]).
+//   asked once with those attempts' files, and the stop's `owed` line holds the ask ([`BAR`]). The minutes count again from a refusal
+//   that another build may have mended, since the batch stood still and did not run meanwhile; the attempts do not.
 //
 // At both stops the batch stays open, nothing is ejected and the line is said once.
 //
@@ -27,6 +30,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
+use super::unowned::{mended, refused_by, serving, BUILD};
 use super::{git, short, Lane};
 use crate::left::same;
 
@@ -162,30 +166,44 @@ fn same_set(a: &[Value], b: &[String]) -> bool {
             .all(|(x, y)| same(x.as_str().unwrap_or_default(), y))
 }
 
+// Whether `x` is a first pass's refusal by another build than the one `by` serving the project, which may hold the mend. One that a start by
+// hand answers waits for that start whatever build serves: what it owes is the session's answer.
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun
+fn mended_by(x: &Value, by: Option<&str>) -> bool {
+    x["event"] == "owed" && x[REFUSED].is_u64() && !x[ANSWER].is_string() && mended(x, by)
+}
+
 // The refusal that stands in `own` (batch lines with their places in `lines`): its attempt and whether a start by hand answers it.
-// None where one has.
-fn standing(lines: &[Value], own: &[(usize, &Value)]) -> Option<(u64, bool)> {
+// None where one has, or where the build `by` may have mended it.
+fn standing(lines: &[Value], own: &[(usize, &Value)], by: Option<&str>) -> Option<(u64, bool)> {
     let (at, x) = own
         .iter()
         .rfind(|(_, x)| x["event"] == "owed" && x[REFUSED].is_u64())?;
     let by_hand = x[ANSWER].is_string();
-    if by_hand && answered(lines, *at) {
+    if mended_by(x, by) || by_hand && answered(lines, *at) {
         return None;
     }
     Some((x[REFUSED].as_u64()?, by_hand))
 }
 
-// What batch `id`'s attempt over `set` on `content` meets, at `now` (seconds since the epoch), from the lane's `lines`.
+// What batch `id`'s attempt over `set` on `content` meets, at `now` (seconds since the epoch), from the lane's `lines`, the build `by`
+// serving the project.
 // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun
 #[must_use]
-pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64) -> Before {
+pub fn before(
+    lines: &[Value],
+    id: &str,
+    (set, content): (&[String], &str),
+    now: f64,
+    by: Option<&str>,
+) -> Before {
     let own = window(lines, id);
     let runs: Vec<&Value> = own
         .iter()
         .map(|(_, x)| *x)
         .filter(|x| x["event"] == "run" && x[CONTENT].is_string())
         .collect();
-    let red = standing(lines, &own)
+    let red = standing(lines, &own, by)
         .filter(|_| !content.is_empty())
         .and_then(|(r, by_hand)| {
             runs.iter()
@@ -202,7 +220,16 @@ pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64
     if let Some(repeat) = red {
         return repeat;
     }
-    let began = runs.first().and_then(|x| {
+    // a stop at the bar stands until its ejection, whatever build serves
+    let mend = own
+        .iter()
+        .rfind(|(_, x)| mended_by(x, by))
+        .filter(|_| !own.iter().any(|(_, x)| barred(x)))
+        .and_then(|(_, x)| x[REFUSED].as_u64());
+    let since = runs
+        .iter()
+        .find(|x| mend.is_none_or(|m| x["n"].as_u64().is_some_and(|n| n > m)));
+    let began = since.and_then(|x| {
         let at = x["utc"].as_str().and_then(karo_os::iso::parse)?;
         Some(at - x["minutes"].as_f64().unwrap_or_default() * 60.0)
     });
@@ -227,18 +254,18 @@ pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64
 }
 
 // Why batch `id` stands stopped: its last line in the lane's `lines` is [`guard`]'s stop, at the bar or at a repeat whose refusal
-// no start by hand has answered, so a restarted runner would stop again at once with no gate run. None where a line of the batch
-// came after it, or a start by hand answers the refusal.
+// no start by hand has answered and the build `by` serving the project made, so a restarted runner would stop again at once with no gate
+// run. None where a line of the batch came after it, a start by hand answers the refusal, or another build serves now.
 // PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work
 #[must_use]
-pub fn stopped_before(lines: &[Value], id: &str) -> Option<&'static str> {
+pub fn stopped_before(lines: &[Value], id: &str, by: Option<&str>) -> Option<&'static str> {
     let own = window(lines, id);
     let (_, last) = own.last()?;
     if barred(last) {
         return Some("past its bar");
     }
     let repeat = last["event"] == "owed" && last[REPEAT].is_u64();
-    (repeat && standing(lines, &own).is_some()).then_some("a repeat of a refused set")
+    (repeat && standing(lines, &own, by).is_some()).then_some("a repeat of a refused set")
 }
 
 // The round arbiter's ask of a batch past its bar: it takes the subject, the why and the files, and gives what its `make`
@@ -260,7 +287,8 @@ pub fn guard(
 ) -> Result<(), String> {
     let lines = crate::log::read(l.common);
     let set: Vec<String> = shas.iter().map(|s| short(s)).collect();
-    let (line, key, value) = match before(&lines, id, &set, content, (l.now)()) {
+    let by = serving(l);
+    let (line, key, value) = match before(&lines, id, (&set, content), (l.now)(), by.as_deref()) {
         Before::Run => return Ok(()),
         Before::Repeat {
             red,
@@ -270,7 +298,8 @@ pub fn guard(
             let then = if by_hand {
                 "answer what it refused in the clone, then make lane-start runs it (a supervisor's restart does not)".to_owned()
             } else {
-                format!("make lane-eject BATCH={id} C=<change> REASON=\"<the round arbiter's ruling>\" takes a change out, make lane-end ends the batch to re-form")
+                let mend = by.as_ref().map_or("", |_| "; where karo's own check was at fault, make lane-start runs it again once another build of karo's tools serves this project");
+                format!("make lane-eject BATCH={id} C=<change> REASON=\"<the round arbiter's ruling>\" takes a change out, make lane-end ends the batch to re-form{mend}")
             };
             let line = format!(
                 "lane: batch {id}: attempt {n} not run - its {} change(s) on the same content ({}) were red at attempt {red}, and a refusal stopped the runner at attempt {refused} with nothing since moved, so it would end the same (499 T36) - the runner stopped, the batch open, nothing ejected: {then}",
@@ -313,13 +342,14 @@ pub fn guard(
 }
 
 // A first pass's refusal at batch `id`'s attempt `n` that stops the runner on `line`: its `owed` line names the attempt
-// ([`REFUSED`]).
+// ([`REFUSED`]), and the build that refused it where that one serves the project.
 //
 // # Errors
 //
 // The stop's line, or a line that could not be written.
 pub fn refused<T>(l: &Lane, id: &str, n: usize, line: String) -> Result<T, String> {
-    refusal(l, (id, n), line, json!({}))
+    let by = refused_by(l).map_or(json!({}), |b| json!({BUILD: b}));
+    refusal(l, (id, n), line, by)
 }
 
 // A stop after green gates at batch `id`'s attempt `n`, on `line`, that the session answers outside the tree: its `owed` line

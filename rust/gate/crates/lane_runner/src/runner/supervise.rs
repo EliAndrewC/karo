@@ -168,7 +168,9 @@ pub fn lane_work(common: &Path) -> Option<String> {
     if let Some(b) = log::batches(&lane).pop().filter(log::Batch::open) {
         // A batch stopped because it had run red too often or for too long, or because its next attempt would only repeat a refused
         // one, is the session's to answer: a restarted runner would stop on it at once.
-        return karo_gate_lane_batch::run::stopped_before(&lane, &b.id)
+        // In a project that our running build serves, one refused by an older build is work again.
+        let by = karo_os::kept_build::serving(&crate::built::launcher_tree(common));
+        return karo_gate_lane_batch::run::stopped_before(&lane, &b.id, by.as_deref())
             .is_none()
             .then(|| format!("batch {} open", b.id));
     }

@@ -358,6 +358,7 @@
     "docs/process/DECISION_SELF_ASSESSED/why.md",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
@@ -567,6 +568,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "S2633"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S3545"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -1772,6 +1777,10 @@
     },
     {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/CLAUDE.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped"
     },
     {

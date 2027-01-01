@@ -51,6 +51,13 @@ pub fn bare(tag: &str) -> Bare {
     }
 }
 
+// The running build in the tools' directory `tools` named as the one of `commit`.
+pub fn running(tools: &Path, commit: &str) {
+    std::fs::create_dir_all(tools.join("running")).unwrap();
+    std::fs::write(tools.join("running/commit"), commit).unwrap();
+    karo_text::env::set("KARO_TOOLS_DIR", tools);
+}
+
 // A commit's name made of `c`.
 #[must_use]
 pub fn sha(c: &str) -> String {

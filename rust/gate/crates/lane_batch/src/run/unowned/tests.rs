@@ -573,13 +573,6 @@ fn a_pick_of_the_batch_s_commit_is_read_as_that_commit_and_a_commit_that_differs
     assert_eq!(copied("", &own), "");
 }
 
-// The running build in the tools' directory `tools` named as the one of `commit`.
-pub(super) fn running(tools: &Path, commit: &str) {
-    std::fs::create_dir_all(tools.join("running")).unwrap();
-    std::fs::write(tools.join("running/commit"), commit).unwrap();
-    karo_text::env::set("KARO_TOOLS_DIR", tools);
-}
-
 // Catches an ended batch's snapshot barred after the build that refused it is replaced, and the refusal charged to the build that serves
 // at the attempt's end where the runner's own, which ran it, is older.
 // Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
@@ -594,7 +587,7 @@ fn a_snapshot_is_barred_only_under_the_build_that_refused_it() {
     let dir = bare("lane-unowned-build");
     let l = lane(dir.path());
     assert_eq!(refused_by(&l), None);
-    running(dir.path(), "b2");
+    crate::run::bare::running(dir.path(), "b2");
     assert_eq!(refused_by(&l).as_deref(), Some("b2"));
     let own = |k: &str| (k == karo_gate_core::build::ENV).then(|| r#"{"commit": "b1"}"#.to_owned());
     let old = Lane { env: &own, ..l };

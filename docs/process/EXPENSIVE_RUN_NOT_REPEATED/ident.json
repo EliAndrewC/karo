@@ -6,6 +6,7 @@
     {"name": "MOST", "value": 9000, "date": "2026-12-29", "measurement": null, "at": "rust/guard/builders/src/guards/last_run_hooks/red.rs:MOST"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3545", "rule": "refused_batch_not_rerun", "past_cases": "none on record: the lane logs of the 2 served projects, by count.py", "figures": {"works": {"target": "look-script SCRIPT=docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py ARGS={start}", "figure": "LEFT ([0-9.]+)", "above": 0, "before": 0, "ongoing": true, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py ARGS={start}", "figure": "TWICE ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py ARGS={start}", "figure": "NAMED ([0-9.]+)", "below": 100, "before": 100, "clock": false}}},
     {
       "kind": "event",
       "case": "the measure guard's refusals and escapes, each taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS; none measured 2026-12-22 over the tasks landed since 2026-11-28), or it refuses a gate after a real change"

@@ -114,7 +114,7 @@ fn a_tip_refused_by_one_build_is_asked_again_by_the_next_and_a_pass_stands() {
 fn a_served_project_waits_on_its_tip_or_the_running_build() {
     let dir = TempDir::new("lane-answered-served");
     let l = lane(dir.path());
-    super::super::tests::running(dir.path(), "b1");
+    crate::run::bare::running(dir.path(), "b1");
     let lines = [
         json!({"event": "batch", "batch": "lane-1", "mode": MODE}),
         json!({"event": EVENT, "batch": "lane-1", "rows": ["r"], "checks": ["c"]}),
@@ -123,7 +123,7 @@ fn a_served_project_waits_on_its_tip_or_the_running_build() {
     let held = waits(&l, &lines, "d2", &[]).unwrap().unwrap();
     assert!(held.contains("when the build of karo's tools"), "{held}");
     // another build: the tip is asked, for which no pool makes a tree here
-    super::super::tests::running(dir.path(), "b2");
+    crate::run::bare::running(dir.path(), "b2");
     assert!(waits(&l, &lines, "d2", &[]).is_err());
     karo_text::env::unset("KARO_TOOLS_DIR");
 }

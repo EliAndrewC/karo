@@ -57,7 +57,7 @@ use crate::{attribute, log};
 // The lane log's event of such a refusal.
 pub const EVENT: &str = "unowned";
 // The field of a refusal's line that names the build of our tools that refused, in a project that build serves ([`serving`]).
-const BUILD: &str = "build";
+pub(super) const BUILD: &str = "build";
 
 // The words of the push's `closing` row (the `CHECKS` of `cohort/src/push.rs`). Its reasons name each feature by its directory's name
 // alone (`449-rust-codebase owes its implementation check ...`), never by a path.
@@ -360,7 +360,7 @@ pub fn serving(l: &Lane) -> Option<String> {
 
 // The build that refused an attempt which has just ended, for its line: the runner's own, since the running build may have moved while the
 // attempt ran, else the one [`serving`]. None where [`serving`] is.
-fn refused_by(l: &Lane) -> Option<String> {
+pub(super) fn refused_by(l: &Lane) -> Option<String> {
     let now = serving(l)?;
     let id = (l.env)(karo_gate_core::build::ENV).unwrap_or_default();
     let own = crate::built::built_from(&crate::built::own_id(&id));
@@ -369,7 +369,7 @@ fn refused_by(l: &Lane) -> Option<String> {
 
 // Whether the refusal of `line` was by another build than the one now `serving` the project, which may hold the mend. A line that names no
 // build was written before they were kept, so by another.
-fn mended(line: &Value, serving: Option<&str>) -> bool {
+pub(super) fn mended(line: &Value, serving: Option<&str>) -> bool {
     serving.is_some_and(|b| line[BUILD] != b)
 }
 

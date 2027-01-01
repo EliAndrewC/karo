@@ -20,6 +20,7 @@ arbiter-ruled`.
   dispatch, which never ran, does not.
 - `batch_bar_tripped`: a landing batch with `RUNS` (6, a GUESS) red attempts, or `MINUTES` (90, a GUESS) after the first began, runs
   no more until the ruling is acted on by `make lane-eject` or `make lane-end`.
+  The minutes, not the attempts, count again from a refusal that a newer build of karo's tools may have mended.
 - `assessment_dispute_capped`: a self-assessment's author and assessor answer each other on one item for `DISPUTE_CAP` (2, a GUESS)
   rounds; an author's third answer is refused.
 

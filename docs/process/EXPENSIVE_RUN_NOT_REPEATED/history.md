@@ -95,3 +95,16 @@
 - **Measurements**: 2026-12-29 from 18:11Z to 22:21Z, the guard log's 10 escapes, each read with the calls before it in its transcript: 6 timed or
   traced a check on purpose, 1 asked other words than the last run's, 2 ran a green again, and 1 a red, a flaky test, handed over whole 49 s before. 125 reds were
   handed over by 22:30Z, so 0.8 for each 100.
+
+## A refused batch runs again under a later build of karo's tools (2027-01-01, S3545, `refused_batch_not_rerun`)
+
+- **Weighed**: a first attempt at this trouble, which S3397 left aside by name. **The cause**: the stop compares the content of the
+  candidate, as though the check were in it. In a project that karo's running build serves the check is that build's, so its mend moved
+  nothing the stop looked at.
+- **Taken**: a first pass's refusal names the build that made it, and stands only while that build serves the project: `repeat::mended_by`,
+  read by `before` and `stopped_before`. The bar's minutes count again from such a refusal and its 6 attempts do not
+  (`ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped`), so builds that mend nothing run a batch 6 times at most.
+- **Rejected**: the same for a stop after green gates: it waits for the session's own answer, and `make lane-start` runs it already.
+- **Rejected**: the supervisor kept alive until the build changes, in this task: it is another rule's, and is filed as a task of its own.
+- **Measurements**: `measurements/2027-01-01/s3545-run-again/results.md`.
+- **Reopens**: a batch run again by builds that change nothing of its check until it meets the bar.

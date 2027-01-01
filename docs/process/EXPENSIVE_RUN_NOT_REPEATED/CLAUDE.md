@@ -37,3 +37,5 @@ Of the landing lane's batch, held by `rust/gate/crates/lane_batch/src/run/repeat
 - `refused_batch_not_rerun`: a batch refused after a red gate is not gated again with the same changes on the same content. It stays
   open, nothing is ejected, and the session is told once. There is no escape. Instead: `make lane-eject` on the round arbiter's ruling,
   or `make lane-end`; where its gates were green and the session had something to answer, answer it, then `make lane-start`.
+  In a project that karo's running build serves, a first pass's refusal holds only under the build that made it: once another build
+  serves, the next start of the runner runs the batch again.

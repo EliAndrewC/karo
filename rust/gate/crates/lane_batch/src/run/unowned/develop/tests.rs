@@ -213,7 +213,7 @@ fn a_re_check_red_in_a_crate_beside_another_row_still_passes_the_check() {
 fn a_served_project_s_tip_is_asked_again_by_each_build_of_our_tools() {
     let dir = no_repo("lane-develop-served");
     let l = lane(dir.path());
-    let serve = |b: &str| super::super::tests::running(dir.path(), b);
+    let serve = |b: &str| crate::run::bare::running(dir.path(), b);
     serve("b1");
     let stop = refused(&l, "lane-1");
     assert!(stop.contains("when the build of karo's tools"), "{stop}");

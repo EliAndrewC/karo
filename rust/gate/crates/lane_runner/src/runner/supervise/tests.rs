@@ -373,6 +373,33 @@ fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
     assert_eq!(lane_work(&common), None);
 }
 
+// Catches a batch that an older build of ours refused left as no work once another serves the project.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work.
+#[test]
+fn a_batch_refused_by_another_build_than_the_serving_one_is_work() {
+    let dir = repo("supervise-mended");
+    let common = dir.path().join(".git");
+    let tools = common.join("tools");
+    std::fs::create_dir_all(tools.join("running")).unwrap();
+    karo_text::env::set("KARO_TOOLS_DIR", &tools);
+    let serve = |b: &str| std::fs::write(tools.join("running/commit"), b).unwrap();
+    for (event, fields) in [
+        ("batch", json!({"batch": "lane-1", "changes": ["abc"]})),
+        (
+            "owed",
+            json!({"batch": "lane-1", "refused": 1, "build": "b1"}),
+        ),
+        ("owed", json!({"batch": "lane-1", "repeat": 1})),
+    ] {
+        put(&common, event, &fields);
+    }
+    serve("b1");
+    assert_eq!(lane_work(&common), None);
+    serve("b2");
+    assert_eq!(lane_work(&common), Some("batch lane-1 open".to_owned()));
+    karo_text::env::unset("KARO_TOOLS_DIR");
+}
+
 // Asks `f` every 20 ms until it answers, up to the hang bound: its last answer. It waits through `poll::until` so that every line here
 // runs whatever the timing.
 fn wait_for(f: impl Fn() -> Option<u32>) -> Option<u32> {

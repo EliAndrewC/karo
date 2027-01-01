@@ -168,3 +168,12 @@
   numbers with no word on why.
 - **Taken**: the trigger's own number, beside what a plan review's record holds.
 - **Reopens**: a ruling whose `why` says that the bundle's count and its trigger's disagree.
+
+## A batch that stood stopped until karo's check was mended: its time at the bar (2027-01-01, S3545, `batch_bar_tripped`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the 90 minutes count from the first red attempt, the time a batch stood
+  stopped among them, so a mend that came later would meet the bar and not the gate.
+- **Taken**: the minutes count from the first attempt after the mended refusal; the 6 attempts count as before, and a stop at the bar
+  stands whatever build serves.
+- **Rejected**: the attempts counted again too: each new build would then run the batch again with no end and no ruling.
+- **Reopens**: a batch whose 6 attempts were spent before the mend, and that would have landed at its next.

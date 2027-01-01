@@ -34,6 +34,10 @@
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
+    },
+    {
       "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     },
@@ -221,6 +225,14 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "S3397"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "S3545"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "497 T64"
     },
     {
@@ -388,6 +400,10 @@
       "name": "S2935"
     },
     {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "S3545"
+    },
+    {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
       "name": "scripts/gates/last-run.sh"
     },
@@ -422,6 +438,14 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-29/s2899-red-outputs/results.md",
       "name": "S2899"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py",
+      "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/results.md",
+      "name": "S3545"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/looks.jsonl",
