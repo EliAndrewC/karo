@@ -76,6 +76,33 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
     has(&said.stdout, "refs/heads/staging moved to it");
 }
 
+// Would catch a suite slowed or broken while a conflict was resolved and handed in with no run of it, a green of the crates alone taken for
+// one of the suite, and a suite asked for an edit that is not its own.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
+#[test]
+fn a_resume_is_asked_for_the_suites_edited_since_its_stop() {
+    let (_dir, root, t01, t02) = world("confirmed-suites");
+    let file = "tests/hooks/test-a-hooks.sh";
+    put(&t01, file, "ours\n");
+    green(&t01, &[]);
+    put(&t02, file, "theirs\n");
+    green(&t02, &[]);
+    landed(&second(&t02));
+    nothing_done(&root, &handed(&t01, &clear), 2, "STOPPED");
+    put(&t01, file, "ours\ntheirs\n");
+    git(&t01, &["add", "--", file]);
+    let asked = "as they stand: test-a-hooks.sh - run `make builder-checks` with no CRATE=";
+    nothing_done(&root, &handed(&t01, &clear), 2, asked);
+    green(&t01, &["--tests", "one"]);
+    has(&still(&t01), asked);
+    green(&t01, &[]);
+    put(&t01, "tests/hooks/shared.sh", "a helper\n");
+    assert_eq!(still(&t01), "");
+    put(&t01, file, "ours\ntheirs\nsleep 9\n");
+    has(&still(&t01), asked);
+}
+
 // Would catch `ONTO_STAGING=1`, which asks no green, opening a way in for work nobody tested: its stop resumed by a plain hand-in, and the
 // work it left on the tip, are each asked for every crate the work changes and for the quick checks.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.

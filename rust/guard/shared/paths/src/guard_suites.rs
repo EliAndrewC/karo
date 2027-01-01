@@ -1,5 +1,6 @@
 // Which suites a change owes in its builder's own tree: those of a guard whose own files it touches, and no other. A helper that several
 // suites share, a shared module or the harness owes none here, since promotion runs every suite those reach (`deps --own`).
+// `karo-guard suites` runs them by this, and a resumed hand-in asks a green for them by it (`hand_in/confirmed.rs` of the gate).
 //
 // A guard's own files are
 //
@@ -13,7 +14,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use karo_paths::guard_files::module_dirs;
+use crate::guard_files::module_dirs;
 
 // A suite owed, `job` its file's name between `test-` and `.sh`, with the changed files that make it so.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,6 +58,20 @@ fn module(path: &str, guard: &str) -> bool {
     let entry = entry.map(|e| e.strip_suffix(".rs").unwrap_or(e));
     let named = entry.is_some_and(|e| e == words || e.strip_suffix("_hooks") == Some(words));
     named && !tests && !path.ends_with(".md")
+}
+
+// The texts of the suites under `root`, by the name between `test-` and `.sh`.
+#[must_use]
+pub fn texts(root: &Path) -> BTreeMap<String, String> {
+    let under = std::fs::read_dir(root.join("tests/hooks"));
+    let files = under.into_iter().flatten().flatten();
+    files
+        .filter_map(|f| {
+            let name = f.file_name().to_string_lossy().into_owned();
+            let job = name.strip_prefix("test-")?.strip_suffix(".sh")?.to_owned();
+            Some((job, std::fs::read_to_string(f.path()).ok()?))
+        })
+        .collect()
 }
 
 // The suites of `suites`, each its name and text, that the change of the files `changed` owes.

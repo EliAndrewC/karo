@@ -25,10 +25,10 @@ Every guard has a suite that runs, and a change runs again only the suites it ca
   `CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion`.
 - `suites_in_parallel`: up to 8 suites run at once. One that fails only beside others is run alone, never retried.
 - `long_suite_split`: a suite past its bar - over 3 times (a GUESS) its own expected time (`tests/hooks/expected-suites.tsv`) and at least 1 s (a GUESS) more - is
-  named (`long_suite_refused`) and may be split into shards, kept where the whole run gets shorter. No number of seconds holds for all. It is no gate.
+  refused (`long_suite_refused`) and may be split into shards, kept where the whole run gets shorter. No number of seconds holds for all.
 - `long_suite_refused`: `make builder-checks` runs a suite where the change touches its `test-` file or shard, cases that it alone sources, its guard's
   script or its guard's own Rust module; a file that several suites share, `karo-gate.sh` too, owes none. A red one is red there, or only shown where it ran on a kept guard older than the
-  tree. One past its bar (`long_suite_split`) with the machine's load taken out is run again alone, and still past it is named with both times and the usual causes: named only, until 535 T08
-  makes it a refusal. A builder always runs the tests of the code it changed: a slow suite is made faster (F535), and its run is never
-  put off or taken out for what it costs. Those are the tests of its own work; every other suite a shared file reaches is completeness, and promotion's. A suite in `tests/hooks/slow-suites.txt` is held to its own time there; one with neither that nor an expected time is said to have
+  tree. One past its bar (`long_suite_split`) with the machine's load taken out is run again alone, twice at most, the shorter judged, and still past it is refused as a red one is, with both times and the usual causes: make it faster.
+  A hand-in that goes on after a stop is refused for a suite edited since with no green run (`CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in`). A builder always runs the tests of the code it changed: a slow suite is made faster (F535), and its run is never
+  put off or taken out for what it costs. Those are the tests of its own work; every other suite a shared file reaches is completeness, and promotion's. Of its time, a wait is measured and the load does not shorten it. A suite in `tests/hooks/slow-suites.txt` is held to its own time there and a quarter (a GUESS) more; one with neither that nor an expected time is said to have
   none and is not called slow. No escape.

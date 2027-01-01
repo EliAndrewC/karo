@@ -90,3 +90,17 @@
 - **Taken**: the name leaves `HELD_READS` in `deps/check.rs`; the derivation was right. That a copied file outside the index moves a key stays held by a test on a small tree.
 - **Rejected**: another file in its place: the suite copies none from outside `scripts/` by that form now.
 - **Reopens**: the sync suite copies a file of the real tree outside `scripts/` again.
+
+## A suite past its bar is refused in the builder, and one edited after a stop is asked for at the hand-in (2027-01-01, 535 T08, `long_suite_refused`)
+
+- **Weighed**: a further attempt after 535 T07, not enough because left by plan (a step of a job cut into steps): it named a slow suite and let it land. **The cause**: nothing stopped for a suite grown slow, and a resumed hand-in
+  asked for crates alone, which no suite is in.
+- **Taken**: past its bar alone, by the shorter of two runs, a suite makes `make builder-checks` red, so no green of its tree is kept. A resumed hand-in is refused for a suite owed by an edit since the stop with no green run since.
+  A wait is measured by looks at the suite's processes (`karo_os::waited`): none at work, or a `sleep` or `timeout` of 1 s (a GUESS) or more that ran out beside others, while nothing above it started another. The load does not shorten it. `placed-cargo` and `static-run` get a line, and a listed time a quarter (a GUESS) more, since the load is known only so well.
+- **Rejected**: one lone run before a refusal: `shell-check-hooks` took 5.8 s and then 0.4 s.
+- **Rejected**: the wait worked out from processor seconds: a suite that runs things side by side hides a whole sleep so; one of 5 s passed.
+- **Rejected**: only the time in which nothing at all was at work: a sleep beside another case's work is not seen.
+- **Rejected**: the clock alone: 7,780 of 10,342 runs past a limit were of a suite that also ran within it.
+- **Rejected**: the step left naming, for its 206 minutes a day: the GM ruled on 2027-01-01 that it stays, and a dear suite is made faster.
+- **Measurements**: `measurements/2027-01-01/535-t08-refusal/results.md`.
+- **Reopens**: over 2 suites refused and then within their bar on the same content by the look (a GUESS), or lines added to `tests/hooks/slow-suites.txt` with no reason a reader accepts.

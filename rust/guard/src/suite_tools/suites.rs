@@ -1,14 +1,14 @@
 // `karo-guard suites <base> <tree>`: the suites that a change to a guard owes, run in the tree of the builder who made it, for `make
 // builder-checks`. `<tree>` is the git tree the checks read, `<base>` where the work began. Run it in the builder's tree.
 //
-// [`pick`] says which suites are owed: few, since promotion runs every suite that a change could reach. They run some at a time. A red one
+// [`pick`] (`karo_paths`) says which suites are owed: few, since promotion runs every suite that a change could reach. They run some at a time. A red one
 // makes the call red. One past its bar with the machine's load taken out is run again alone and judged ([`judge`]); still past it, it is
-// named, and the call stays green (T08 of F535 makes it a refusal). A suite's bar is made from its own expected time (F535, plan D7), which
+// named, and makes the call red as a failing one does (T08 of F535). A suite's bar is made from its own expected time (F535, plan D7), which
 // `expected-suites.sh sums` adds up; one with neither that nor a line of the list is said to have none and is not judged.
 //
 // Each suite's answer is a line of `builder-suites` in the tree's own git directory, beside the crates' greens (`builder-green`): `<suite>
 // <content> <seconds> <bar or -> within|past|unjudged`. The content is that of the changed files that made the suite owed, so a later run of the
-// checks repeats no suite until one of those moves.
+// checks repeats no suite until one of those moves. One past its bar is run again at each ask: no edit may be owed where the machine was at fault.
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused
 
 use std::collections::BTreeMap;
@@ -23,10 +23,9 @@ use karo_check_rounds::checks::git_stdout;
 use karo_hooks::protocol::Reply;
 
 use judge::{bar, judged, limit, rates, sums, Timed, Verdict};
-use pick::Owed;
+use karo_paths::guard_suites::{self as pick, texts, Owed};
 
 pub mod judge;
-pub mod pick;
 
 // The suites run at once, before any runs alone.
 // PROCESS: GUESS
@@ -36,6 +35,8 @@ const BESIDE: usize = 4;
 const KEEP: usize = 200;
 // What the runner says of a suite that ran on a kept guard or gate of other code than the tree's (`--suite` of tests/hooks/hookrun.sh).
 const OTHER: &str = "run on a kept build of older code than this tree";
+// What it says after the seconds that it left out of a suite's own.
+const LEFT_OUT: &str = " s of waiting for a compiler place left out";
 // The list of the suites past the bar.
 pub const LIST: &str = "tests/hooks/slow-suites.txt";
 // The program that adds up each suite's expected time, and the table of rates that also holds how far past it is slow.
@@ -48,6 +49,8 @@ pub struct Ran {
     pub green: bool,
     // its seconds, those it waited for a compiler place left out
     pub secs: f64,
+    // those in which nothing it started was at work
+    pub waited: f64,
     pub said: String,
 }
 
@@ -119,7 +122,7 @@ fn standing(kept: &str, ask: &Ask) -> Option<Verdict> {
     // the bar may have moved since
     Some(match line {
         (secs, _) if ask.bar.is_none_or(|bar| secs <= bar) => Verdict::Within(secs),
-        (secs, word) if word == "past" => Verdict::Past(secs),
+        (_, word) if word == "past" => return None,
         (secs, _) => Verdict::Unjudged(secs),
     })
 }
@@ -148,7 +151,8 @@ fn told(ask: &Ask, verdict: &Verdict, out: &mut Outcome) {
             "within"
         }
         Verdict::Past(secs) => {
-            let _ = writeln!(out.said, "builder-checks: {suite} is green, and takes {secs:.1} s alone on a calm machine, against {expected}, past its bar of {bar:.1} s: named, not refused\n  usual causes: a sleep; a wait that runs out; a program started where a value would do; a larger number than the case needs\n  fix: time its cases, take the dearest cause out, or move what it decides to a Rust test on values and keep one real run");
+            let _ = writeln!(out.said, "builder-checks: {suite} is green, and takes {secs:.1} s alone on a calm machine, against {expected}, past its bar of {bar:.1} s: refused\n  usual causes: a sleep; a wait that runs out; a program started where a value would do; a larger number than the case needs\n  fix: time its cases, take the dearest cause out, or move what it decides to a Rust test on values and keep one real run; where its cases need the time, its line in {LIST} with the reason");
+            out.red = true;
             out.named.push(ask.owed.job.clone());
             "past"
         }
@@ -211,12 +215,14 @@ pub fn run(asks: &[Ask], kept: &str, machine: &dyn Machine) -> Outcome {
             ran.green
                 .then_some(Timed {
                     secs: ran.secs,
+                    waited: ran.waited,
                     ratio,
                 })
                 .ok_or(())
         };
         let beside = Timed {
             secs: ran.secs,
+            waited: ran.waited,
             ratio: load,
         };
         // with no bar there is nothing to run it again for
@@ -241,6 +247,13 @@ fn seconds(said: &str) -> Option<f64> {
     let line = said.lines().rev().find(|l| l.contains(" green ("))?;
     let n = line.rsplit_once('(')?.1.strip_suffix(" s)")?;
     n.parse().ok()
+}
+
+// The seconds that the runner left out of those, as it says: `<n> s of waiting for a compiler place left out`.
+fn left_out(said: &str) -> f64 {
+    let at = said.find(LEFT_OUT).unwrap_or_default();
+    let word = said[..at].rsplit(' ').next();
+    word.and_then(|n| n.parse().ok()).unwrap_or_default()
 }
 
 // What the recipe that calls this hands down and a suite must not see: its own make's words, and this run's own files and answers.
@@ -275,16 +288,19 @@ impl Machine for Here {
         run.stdin(std::process::Stdio::null());
         // its lines on what it waits for go straight to the reader
         run.stderr(std::process::Stdio::inherit());
-        let done = run.output();
-        let ended = done.as_ref().is_ok_and(|d| d.status.success());
-        let said = done.map_or_else(
-            |e| format!("  bash did not start: {e}"),
-            |d| String::from_utf8_lossy(&d.stdout).into_owned(),
+        run.stdout(std::process::Stdio::piped());
+        let of = format!("/test-{job}.sh");
+        let done = run.spawn().and_then(|c| karo_os::waited::output(c, &of));
+        let ended = done.as_ref().is_ok_and(|(d, _)| d.status.success());
+        let (said, waited) = done.map_or_else(
+            |e| (format!("  bash did not start: {e}"), 0.0),
+            |(d, waited)| (String::from_utf8_lossy(&d.stdout).into_owned(), waited),
         );
         let secs = seconds(&said);
         Ran {
             green: ended && secs.is_some(),
             secs: secs.unwrap_or_default(),
+            waited: (waited - left_out(&said)).max(0.0),
             said,
         }
     }
@@ -295,19 +311,6 @@ impl Machine for Here {
         let after = karo_os::calm::piece();
         karo_os::calm::ratio(&self.common.join("hooks-test/calm"), before, after)
     }
-}
-
-// The texts of the suites under `root`, by the name between `test-` and `.sh`.
-fn texts(root: &Path) -> BTreeMap<String, String> {
-    let under = std::fs::read_dir(root.join("tests/hooks"));
-    let files = under.into_iter().flatten().flatten();
-    files
-        .filter_map(|f| {
-            let name = f.file_name().to_string_lossy().into_owned();
-            let job = name.strip_prefix("test-")?.strip_suffix(".sh")?.to_owned();
-            Some((job, std::fs::read_to_string(f.path()).ok()?))
-        })
-        .collect()
 }
 
 fn seconds_now() -> f64 {

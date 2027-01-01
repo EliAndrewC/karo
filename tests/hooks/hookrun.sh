@@ -449,7 +449,7 @@ case ${1:-} in
   done
   [ "$jobs" = "$T" ] || HOOKS_HELD=1 "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
   [ ! -e "$W/moved" ] || printf '%s: a file the suite depends on changed while it ran, so nothing is stamped\n  fix: run it again and edit none till it ends\n' "$say"
-  [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped, and none is owed: a hand-in asks for no suite'"'"'s green, promotion runs it (516)\n' "$say"
+  [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped, and promotion runs it again (516)\n' "$say"
   red=""
   for rc in "$W"/*.rc; do
     [ "$(cat "$rc")" = ok ] && continue
@@ -461,6 +461,7 @@ case ${1:-} in
   # its seconds, a wait for a compiler place left out as in the times kept: make builder-checks holds them to the bar
   # GUARD_EDIT_OK: 535 T07 - the seconds this line says leave the waits out; nothing refused changes
   # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused
+  awk -v say="$say: $T" 'FILENAME ~ /\.s$/ { s += $1; next } { s -= $1 } END { if (s >= 0.1) printf "%s, %.1f s of waiting for a compiler place left out\n", say, s }' "$W"/*.s "$W"/*.took 2>/dev/null
   printf '%s: %s green (%s s)\n' "$say" "$T" "$(cat "$W"/*.took 2>/dev/null | awk '{ s += $1 } END { printf "%.1f", s }')"
   exit 0 ;;
 --stored)

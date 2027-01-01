@@ -141,3 +141,9 @@
 - **Weighed**: a further attempt after S3368, not enough because other: the step it removed the words for is back on the GM's word.
 - **Taken**: the card names it, reversing S2462 for a changed guard's own suite alone. The reasons: `BUILDER_STEP_WEIGHED`, its entry of the same day.
 - **Reopens**: what reopens that entry.
+
+## S2462's choice no longer stands for a changed guard's own suite, and a slow one is refused (2027-01-01, 535 T08, `review_owed`)
+
+- **Weighed**: a further attempt after S2462 and S3407, not enough because other: S2462 took the builder's run out for its cost, 496 and 238 minutes a day, and the GM ruled on 2027-01-01 that a builder always tests the code it changed.
+- **Taken**: `make builder-checks` runs the changed guard's own suite and refuses one red or past its bar; what a shared file reaches stays promotion's. The guide to writing a guard says so. The reasons: `HOOK_SUITES_RUN_BY_CHANGE`, its entry of the same day.
+- **Reopens**: the GM's word alone.

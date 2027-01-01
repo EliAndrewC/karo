@@ -37,6 +37,7 @@ pub mod tooling_home;
 pub mod transcript;
 pub mod url_host;
 pub mod uuid;
+pub mod waited;
 pub mod work_base;
 
 // the git in memory, linked into the test program, where it gives `karo_git_seam` its answers (S2363)

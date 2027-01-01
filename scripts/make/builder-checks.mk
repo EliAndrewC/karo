@@ -181,7 +181,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	*) "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1 ;; esac; done; \
 	printf 'builder-checks: coverage not run - the landing tier measures it; write your tests aiming at 100%% (489 T69)\n' ;; esac; \
 	$(if $(filter 1,$(BUILDER_LINT))$(if $(strip $(CRATE)),,none),,printf 'builder-checks: lint skipped - the correctness tier reports a lint red without ejecting it and the one fix-up of the develop-to-main batch mends it (464 T153); BUILDER_LINT=1 runs it here, on a lint-repair brief only\n';) \
-	: "A CHANGED GUARD'S OWN SUITE, ONCE ALL ELSE IS GREEN (535 T07): the suites whose own files, guard's script or guard's own Rust module the change touches, each answer kept for that content; a red one is red, one past its bar is named"; \
+	: "A CHANGED GUARD'S OWN SUITE, ONCE ALL ELSE IS GREEN (535 T07): the suites whose own files, guard's script or guard's own Rust module the change touches, each answer kept for that content; a red one is red, and so is one past its bar (535 T08)"; \
 	if [ $$rc -eq 0 ] && [ -n "$$held" ] && [ -f "$$top/tests/hooks/hookrun.sh" ] && ! git -C "$$top" diff --quiet "$${b:-HEAD}" "$$held" -- tests/hooks scripts rust/guard; then \
 	  (cd "$$top" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" suites "$${b:-HEAD}" "$$held" < /dev/null) || rc=1; fi; \
 	while [ $$rc -eq 0 ]; do \

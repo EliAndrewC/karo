@@ -419,6 +419,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "535 T08"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "537 T09"
     },
     {
@@ -1534,6 +1538,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",

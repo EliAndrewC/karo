@@ -11,3 +11,33 @@ older tools (`hookrun.sh --owed`, S2882). T01 says which of the two woke each su
 - Each narrowing is held to a replay: the 20 promotions of that night, and the reds S3317 names (r785 to r801). A suite truly red there that the old pick ran is still picked.
 - Turned down: picking by what a suite read when it was last green. That record is what counts a file read in passing.
 
+<!-- plan-archive: archived 2027-01-01 -->
+### D2. Over the bar, a suite is judged by a run alone, with the machine's load taken out (T07, T08; FR-009)
+
+The run beside others comes first, and one within the bar ends there. A suite past it runs again alone, up to twice (GUESS), and its least time counts. A fixed piece of
+work is timed just before and after; where it runs slower than on a calm machine, the bar rises by that ratio. 536 needs the same piece of work (its FR-008): whichever feature
+lands first puts it in a shared crate, and the other calls it.
+
+- Turned down: processor seconds. Load moves them little, but they do not see a sleep or a wait that runs out, two of FR-008's four usual causes.
+
+<!-- plan-archive: archived 2027-01-01 -->
+### D4. The builder's run of a suite comes back, for three kinds of change (T07, T08; FR-008)
+
+S2462 took that run out of builders on 2026-12-30: it had cost them 496 minutes over 354 runs on 2026-12-28 (measured 2026-12-30 (`make builder-steps-cost DAY=`, S2462's entry in `docs/process/GUARD_MESSAGE_TERSE/history.md`)). FR-008 changes that
+decision, and T08 enters it in that history. What is different now:
+
+- **When it is owed**: only where the change touches the suite's own files (its `test-` file or shard, and any file of cases that this suite alone sources, as `sync-with-main-cases.*.sh`), the
+  guard's script or the guard's own Rust module. A helper that several suites share, a shared module or the harness owes nothing; promotion runs those suites, and S2050 sees them grow.
+- **How**: `make builder-checks` runs it, on the guard built from the tree where its Rust changed and on the kept one where not, and writes its green and its time beside the
+  crates' greens. The hand-in runs nothing and refuses where that green is missing (`CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in`).
+- **Its row**: both commands are marked `out` in `builder-steps.json`, and a step that is out returns only with the GM's words, dated
+  (`BUILDER_STEP_WEIGHED.taken_out_stays_out`). They are, for its `returned`: `the GM 2026-12-31: "..."`, with these words whole: "making it so that our mechanical checks kind of detect when these kinds of things get really long and stop
+  that from happening". T07 puts the row back with S2462's figures,
+  and T08 puts in what T07's days as a note have shown.
+- **Since then**: the step's reader refused T07's run and S3368 took it out. The GM brought it back on 2026-12-31, and S3407 holds that work and their words. It judges each suite
+  by D7, in place of the flat `suite-bar-s` that a revert brings back, and puts that in the rule `long_suite_split`. T08 weighs what the lone runs
+  add to a builder's wait before it refuses anything.
+- T07 only names a slow suite; T08 makes it a refusal, once the bar and the step are weighed. Where the step's reader refuses it, the task
+  stops and the session asks the GM.
+- Turned down: refusing at promotion, which the spec rules out.
+

@@ -16,6 +16,10 @@
 // 33 was found broken. Its documents are not asked about, but for one thing that costs no run: where the tree's last check is red over exactly
 // what it holds, the resume is refused with that check's output named ([`red`]).
 //
+// A GUARD'S SUITE has no crate to ask by. A green of the whole tree is of the suites its change owes too, each green and within its bar,
+// since `make builder-checks` keeps none else; so only a resume asks for them apart: a suite owed for a file edited since the stop needs a
+// green of those checks with the file as it stands ([`unsuited`], 535 T08). A repair runs no suite but the red one it mends, and is asked for none.
+//
 // A repair - a batch's fix-up, an integrate repair - is asked for its crates' green alone ([`repair_refused`]), which `make crate-checks`
 // keeps too: what reads the whole delta its own first pass asks, or the tiers.
 //
@@ -31,6 +35,7 @@ use karo_gate_comments::comment_form::only::more_than;
 use karo_gate_rustc_base::bearing;
 use karo_gate_task_tree::builder_tree::GREENS;
 use karo_os::kept_build::LAUNCHER;
+use karo_paths::guard_suites;
 use karo_project::build::Build;
 
 use super::super::unfinished::{git_dir, lines};
@@ -149,6 +154,33 @@ fn owed(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec<Str
         }
     }
     crates
+}
+
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused
+// The suites that the files `changed` owe, with no green of `make builder-checks` over those files as `now` holds them.
+fn unsuited(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec<String> {
+    let texts = guard_suites::texts(tree);
+    let jobs = |files: &[String]| -> Vec<String> {
+        let owed = guard_suites::owed(&texts, files).into_iter();
+        owed.map(|o| o.job).collect()
+    };
+    let mut owed = jobs(changed);
+    for green in greens.iter().filter(|g| g.quick) {
+        if owed.is_empty() {
+            break;
+        }
+        // one whose tree git no longer holds stands for nothing
+        if let Ok(moved) = code(tree, &green.tree, now) {
+            let moved = jobs(&moved);
+            owed.retain(|job| moved.contains(job));
+        }
+    }
+    owed
+}
+
+fn suites_untested(jobs: &[String]) -> String {
+    let named: Vec<String> = jobs.iter().map(|j| format!("test-{j}.sh")).collect();
+    format!("hand-in: refused - nothing done: this work's edits since the stop are to the own files of a guard's suite, and no green make builder-checks has run it as they stand: {} - run `make builder-checks` with no CRATE=, which runs it and holds it to its bar, then this again\n", shown(&named))
 }
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused
@@ -285,8 +317,8 @@ fn red(tree: &Path) -> Option<String> {
     (exit != "0" && goals.contains("-checks")).then(|| format!("hand-in: refused - nothing committed: this tree's last check, `{command}`, is red over exactly what it holds - mend what {log} names, run that check to its green, then this again\n"))
 }
 
-// Why a resume may not go on: the crates whose code was edited since the stop, with no green over them as they stand, or a check known to be
-// red over what the tree holds. `kept` is as [`refused`] takes it.
+// Why a resume may not go on: the crates whose code was edited since the stop and the guards' suites those edits owe, with no green over them
+// as they stand, or a check known to be red over what the tree holds. `kept` is as [`refused`] takes it.
 pub(super) fn edited(hand: &Hand, kept: Option<&str>) -> Result<Option<String>, String> {
     let left = std::fs::read_to_string(left_at(hand)).unwrap_or_default();
     if left.is_empty() || script(&hand.tree, WRITER).is_none() {
@@ -300,11 +332,16 @@ pub(super) fn edited(hand: &Hand, kept: Option<&str>) -> Result<Option<String>, 
     if let Some(why) = unknown(&hand.tree, &changed) {
         return Ok(Some(why));
     }
-    let crates = owed(&hand.tree, &changed, &now, &greens(&hand.tree)?);
-    if crates.is_empty() {
-        return Ok(red(&hand.tree));
+    let greens = greens(&hand.tree)?;
+    let crates = owed(&hand.tree, &changed, &now, &greens);
+    if !crates.is_empty() {
+        return Ok(Some(untested(&crates)));
     }
-    Ok(Some(untested(&crates)))
+    let suites = unsuited(&hand.tree, &changed, &now, &greens);
+    if !suites.is_empty() {
+        return Ok(Some(suites_untested(&suites)));
+    }
+    Ok(red(&hand.tree))
 }
 
 #[cfg(test)]

@@ -1,12 +1,12 @@
 # The guard suites past their own bar, each with its least time: `<suite> <seconds> <why>`. The bar is over 3 times (a GUESS) what the suite should
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # take by `make expected-suites`, and at least 1 s (a GUESS) more; no number of seconds holds for all.
-#   standing       it was past its bar when the lines were made from the expected times (2026-12-31, 535 T21), at its fastest green run in the
+#   standing       it was past its bar when the lines were made from the expected times (2026-12-31, 535 T21), or the refusal was switched on (2027-01-01, 535 T08), at its fastest green run in the
 #                  event log since 2026-12-28. The machine was loaded all that while, so a time may be more than the suite takes alone. It only goes down.
 #   anything else  why it can be no faster, answered against the usual causes: a sleep, a wait that runs out, a program started where a
 #                  value would do, a larger number than the case needs. Its time is raised only with a new reason.
 # A task that brings a suite within its bar takes its line out (F535, plan D5). Read by rust/guard/src/suite_tools/suites/judge.rs, which
-# holds a suite listed here to the longer of this time and its bar (`make builder-checks`).
+# holds a suite listed here to the longer of this time, with a quarter (a GUESS) more for the load's own error, and its bar (`make builder-checks`).
 agent-model-hooks 2.4 standing
 agent-prefix-hooks 2.5 standing
 agent-stall-hooks 2.1 standing
@@ -55,6 +55,7 @@ no-branch-hooks 5.8 standing
 no-poll-hooks 3.8 real processes and their descriptors (writer-alive.sh, own-make) and a wait really run to its ceiling (535 T13)
 parts.2 22.0 the runner of every suite, in bash: about 100 real starts of hookrun.sh, each at a third of its old price since 535 T26 (half the suite's processor time), and runs that wait out a bound, already side by side (535 T12, T13)
 parts.3 29.2 some forty runs of the real recipe by make, one for each kind of run and each thing make itself does; about half run a suite, which is hookrun.sh's cost, cut since by F535.T26; since the cut the least of three green runs is 38.5 s, at a load of 33 (535 T35)
+placed-cargo 3.2 standing
 plan-gate 2.7 standing
 pool-idle-hooks 5.1 standing
 project-suites 7.9 the launchers' starts inside a project's own runs, which are F535.T25's (535 T11)
@@ -64,6 +65,7 @@ review-round-hooks 10.6 standing
 set-down-hooks 7.6 standing
 spec-commit-hooks 3.8 standing
 stall-watchdog-hooks 2.3 standing
+static-run 2.2 real runs of static-run.sh with stand-ins for its steps, each the question of a case; no wait in it, and 1.7 to 4.1 s alone with the load taken out, so at its bar by the machine's word (535 T08)
 static-runs-hooks 4.5 standing
 sync-with-main 25.6 standing
 wakeup-hooks 2.0 standing

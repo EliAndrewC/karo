@@ -12,6 +12,7 @@ fn green(secs: f64) -> Ran {
     Ran {
         green: true,
         secs,
+        waited: 0.0,
         said: String::new(),
     }
 }
@@ -47,9 +48,9 @@ fn ask(job: &str, bar: f64) -> Ask {
 }
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
-// Would catch a slow suite named by its first run, one within its bar run again, and one named that turns the call red.
+// Would catch a slow suite refused by its first run, one within its bar run again, and one past its bar let by.
 #[test]
-fn a_suite_past_its_bar_alone_is_named_and_refused_nothing() {
+fn a_suite_past_its_bar_alone_is_named_and_refused() {
     let asks = [
         ask("a", 20.0),
         ask("b", 20.0),
@@ -61,12 +62,12 @@ fn a_suite_past_its_bar_alone_is_named_and_refused_nothing() {
         &[
             ("a", &[green(5.0)]),
             ("b", &[green(90.0), green(30.0)]),
-            ("c", &[green(90.0), green(80.0)]),
+            ("c", &[green(90.0), green(84.0), green(80.0)]),
             ("d", &[green(38.0)]),
         ],
     );
     let out = run(&asks, "", &machine);
-    assert!(!out.red);
+    assert!(out.red);
     assert_eq!(out.named, ["c"]);
     let kept = [
         "a c1 5.0 20.0 within",
@@ -113,6 +114,7 @@ fn a_red_suite_makes_the_call_red_and_keeps_no_answer() {
     let red = Ran {
         green: false,
         secs: 1.0,
+        waited: 0.0,
         said: "HOOK TESTS FAILED: a.sh\n".to_owned(),
     };
     let asks = [ask("a", 20.0), ask("b", 20.0), ask("c", 20.0)];
@@ -139,6 +141,7 @@ fn a_red_on_an_older_build_is_shown_and_not_counted() {
     let red = Ran {
         green: false,
         secs: 1.0,
+        waited: 0.0,
         said: format!("builder-checks: {OTHER}, so nothing is stamped\nHOOK TESTS FAILED: a.sh\n"),
     };
     let out = run(&[ask("a", 20.0)], "", &told(None, &[("a", &[red])]));
@@ -149,14 +152,15 @@ fn a_red_on_an_older_build_is_shown_and_not_counted() {
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
 // The runner's own words, where it says them: another wording there would count every such red again.
 #[test]
-fn the_runner_says_an_older_build_in_these_words() {
+fn the_runner_says_an_older_build_and_a_compiler_wait_in_these_words() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let runner = std::fs::read_to_string(root.join("tests/hooks/hookrun.sh")).unwrap();
-    assert!(runner.contains(OTHER));
+    assert!(runner.contains(OTHER) && runner.contains(LEFT_OUT));
 }
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
-// Would catch a suite run again over the content it was judged on, an answer taken from other content, and one not held to a moved bar.
+// Would catch a suite run again over the content it was judged on, an answer taken from other content, one not held to a moved bar, and a
+// refusal that stands though the machine alone was slow.
 #[test]
 fn an_answer_stands_for_the_same_content() {
     let kept = "a c1 5.0 20.0 within\nb c1 30.0 20.0 past\nc c0 5.0 20.0 within\nd c1 40.0 20.0 unjudged\nno line of ours\n";
@@ -166,9 +170,14 @@ fn an_answer_stands_for_the_same_content() {
         ask("c", 20.0),
         ask("d", 20.0),
     ];
-    let out = run(&asks, kept, &told(None, &[("c", &[green(6.0)])]));
-    assert_eq!(out.named, ["b"]);
-    assert_eq!(out.keep[3], "c c1 6.0 20.0 within");
+    let out = run(
+        &asks,
+        kept,
+        &told(None, &[("b", &[green(7.0)]), ("c", &[green(6.0)])]),
+    );
+    assert!(out.named.is_empty() && !out.red);
+    assert!(out.keep.contains(&"b c1 7.0 20.0 within".to_owned()));
+    assert!(out.keep.contains(&"c c1 6.0 20.0 within".to_owned()));
     assert!(out
         .said
         .contains("test-d.sh is green, and took 40.0 s alone"));
@@ -183,6 +192,11 @@ fn the_seconds_are_of_the_runner_s_last_line() {
     let said = "x (3 s)\nbuilder-checks: test-a.sh green (12.5 s)\n";
     assert_eq!(seconds(said), Some(12.5));
     assert_eq!(seconds("builder-checks: no such suite"), None);
+    let said = "builder-checks: test-a.sh, 3.5 s of waiting for a compiler place left out\nbuilder-checks: test-a.sh green (1.0 s)\n";
+    assert_eq!(
+        [left_out(said), left_out("test-a.sh green (1.0 s)")],
+        [3.5, 0.0]
+    );
 }
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
@@ -262,7 +276,7 @@ mod e2e {
             && kept.ends_with(" 3.5 30.0 within\n")
             && kept.lines().count() == 1;
         assert!(held, "{kept}");
-        // past the bar, then edited as it runs: named, and no answer kept
+        // past the bar, then edited as it runs: no answer kept
         put(
             ".git/answer",
             "echo \"builder-checks: test-a.sh green (90.0 s)\"; echo x >> tests/hooks/test-a.sh\n",

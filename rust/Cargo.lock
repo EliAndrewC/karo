@@ -447,6 +447,7 @@ dependencies = [
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
+ "karo_paths",
  "karo_project",
  "karo_queue",
  "karo_records",

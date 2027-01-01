@@ -110,3 +110,11 @@
 - **Rejected**: a crate's callers tested in the builder: they are code it did not change (`callers_at_promotion`).
 - **Rejected**: the suites of a guard reached through a changed shared Rust module: they need tools no builder rebuilds; the module's own crate tests run.
 - **Reopens**: the GM's word alone.
+
+## A hand-in that goes on after a stop asks for a guard's suite edited since (2027-01-01, 535 T08, `green_confirmed_at_hand_in`)
+
+- **Weighed**: a first attempt at this trouble: 516 T01 and S3298 are of a crate's green. **The cause**: a resume asks for the crates edited since the stop, and a suite is in none.
+- **Taken**: `unsuited` in `confirmed.rs` refuses it with no green of `make builder-checks` over the files that make the suite owed. A first hand-in asks nothing new: its green of the whole tree holds its suites.
+- **Rejected**: the hand-in reading `builder-suites`, the suites' own lines: a second record of one green.
+- **Rejected**: a repair asked for the suites its files owe: it runs the red one it mends, and promotion the rest.
+- **Reopens**: a promotion red on a suite whose own files were edited after a hand-in's stop.
