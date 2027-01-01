@@ -151,3 +151,15 @@
 - **Rejected**: a column in `make session-turns` that names the call a message waited behind: the GM asked for waits of "a single-digit number of seconds", and the day's median has been 4.1 to 6.9 s
   since 2026-12-27, the longest 46.4 s. It would name calls that are cut short already.
 - **Reopens**: as S1634's entry says; or a wait over a minute, whose call is then looked up by hand.
+
+## A filing's pick beside a draft the filing holds back infers no rename (2027-01-01, S3365, `task_filed_at_once`)
+
+- **Weighed**: a further attempt after S3494, not enough because a plain bug was left: `clone_kept::lacks` says a task is not on `staging`, but F537.T02
+  to T08 were laid there at another path on 2026-12-31. **The cause**: the picked commit's parent held F537.T01, which `staging` never had, git paired it
+  with `S3362.md` and took its folder for moved (`git merge-tree` of `2c9139ad320` onto `216dd0719c1`, 2027-01-01).
+- **Taken**: `holds_never_landed` in `carry/pick.rs` turns `merge.renames` off for the filing's pick (`Lines::Kept`) where such a file stands, so a task
+  filed beside a held one stays in its folder and is held with it.
+- **Rejected**: `merge.directoryRenames=false` alone: git would still pair the held file with a like one and could lay an edit of it there.
+- **Rejected**: renames off for every filing's pick: an edit of a task closed on `staging` would no longer follow it.
+- **Measurements**: `measurements/2027-01-01/s3365-misplaced/results.md`.
+- **Reopens**: a filed file on `staging` at a path its tree never had, or a filing stopped on an edit of a file `staging` moved.

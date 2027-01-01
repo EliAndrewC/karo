@@ -2,25 +2,193 @@
   "label": "RULED",
   "summary": "The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "values": [
-    {"name": "PERMIT_SECONDS", "value": 600, "date": "2026-11-28", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks.rs:PERMIT_SECONDS"},
-    {"name": "ONE_LINE_COMMANDS", "value": 2, "date": "2026-11-30", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks/logs.rs:ONE_LINE_COMMANDS"},
-    {"name": "SMALL_LINES", "value": 6, "date": "2026-12-09", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks/doc.rs:SMALL_LINES"},
-    {"name": "SMALL_BYTES", "value": 1200, "date": "2026-12-09", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks/doc.rs:SMALL_BYTES"},
-    {"name": "FOREGROUND_S", "value": 5, "date": "2026-12-21", "measurement": null, "at": "rust/guard/shared/lane_facts/src/knobs.rs:FOREGROUND_S"},
-    {"name": "coordinator-by-hand", "value": 8, "date": "2026-12-25", "measurement": 1, "at": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs:UNREAD"}
+    {
+      "name": "PERMIT_SECONDS",
+      "value": 600,
+      "date": "2026-11-28",
+      "measurement": null,
+      "at": "rust/guard/session/src/guards/coordinator_hooks.rs:PERMIT_SECONDS"
+    },
+    {
+      "name": "ONE_LINE_COMMANDS",
+      "value": 2,
+      "date": "2026-11-30",
+      "measurement": null,
+      "at": "rust/guard/session/src/guards/coordinator_hooks/logs.rs:ONE_LINE_COMMANDS"
+    },
+    {
+      "name": "SMALL_LINES",
+      "value": 6,
+      "date": "2026-12-09",
+      "measurement": null,
+      "at": "rust/guard/session/src/guards/coordinator_hooks/doc.rs:SMALL_LINES"
+    },
+    {
+      "name": "SMALL_BYTES",
+      "value": 1200,
+      "date": "2026-12-09",
+      "measurement": null,
+      "at": "rust/guard/session/src/guards/coordinator_hooks/doc.rs:SMALL_BYTES"
+    },
+    {
+      "name": "FOREGROUND_S",
+      "value": 5,
+      "date": "2026-12-21",
+      "measurement": null,
+      "at": "rust/guard/shared/lane_facts/src/knobs.rs:FOREGROUND_S"
+    },
+    {
+      "name": "coordinator-by-hand",
+      "value": 8,
+      "date": "2026-12-25",
+      "measurement": 1,
+      "at": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs:UNREAD"
+    }
   ],
-  "triggers": [{"kind": "date", "due": "2027-01-08"}, {"kind": "event", "case": "its escapes, by make guard-log GUARD=coordinator EVENT=escaped, above 10% of the last 50 landed tasks (a bound from above: each escape counted as a task of its own), or a held file found written unseen"}, {"kind": "looks", "task": "S3405", "rule": "long_calls_leave_turn", "past_cases": "caught 31 of 46, stopped 0 of 214", "figures": {"works": {"target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-31/s3405-moved-calls/moved.py ARGS={start}", "figure": "ENDED SOON AND OPENED A TURN ([0-9]+)", "above": 2, "before": 8, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-31/s3405-moved-calls/moved.py ARGS={start}", "figure": "MESSAGES HELD UP ([0-9]+)", "above": 0, "before": 0, "ongoing": true, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-31/s3405-moved-calls/moved.py ARGS={start}", "figure": "ENDED IN THE HOOK ([0-9]+)", "below": 50, "before": 16, "clock": false}}},
-    {"kind": "looks", "task": "S1634", "rule": "long_calls_leave_turn", "figures": {"works": {"by_hand": "the look's reader: the waits of the last full day in make session-turns, against that day's queue-operation lines of the session's newest transcript paired by their words; 337 of 337 agreed on 2026-12-29, one off by more than a second is a miss, minor", "no_command": "it is the check of the command itself, so another program would only be the same reading written twice", "clock": false}, "unbroken": {"target": "session-turns DAYS=60", "figure": "2026-12-23 +([0-9]+) ", "above": 529, "before": 529, "ongoing": true}, "used": {"by_hand": "the look's reader: tasks, looks and messages to the GM since the landing that name a day's wait or tokens a closed task by make session-turns; 0 on 2026-12-29, below 1 is a miss, minor", "no_command": "whether a text rests on the figure is read in it"}}}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/session/src/guards/coordinator_hooks.rs cites it"}, {"kind": "tool", "what": "rust/guard/session/src/guards/foreground_hooks.rs moves the session's long calls to the background"}, {"kind": "tool", "what": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs refuses a hunt or a mend run on by hand"}],
-  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=coordinator counts each event since 2026-11-28, recorded under measurements/results/"}],
+  "triggers": [
+    {
+      "kind": "date",
+      "due": "2027-01-08"
+    },
+    {
+      "kind": "event",
+      "case": "its escapes, by make guard-log GUARD=coordinator EVENT=escaped, above 10% of the last 50 landed tasks (a bound from above: each escape counted as a task of its own), or a held file found written unseen"
+    },
+    {
+      "kind": "looks",
+      "task": "S3405",
+      "rule": "long_calls_leave_turn",
+      "past_cases": "caught 31 of 46, stopped 0 of 214",
+      "figures": {
+        "works": {
+          "target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-31/s3405-moved-calls/moved.py ARGS={start}",
+          "figure": "ENDED SOON AND OPENED A TURN ([0-9]+)",
+          "above": 2,
+          "before": 8,
+          "clock": false
+        },
+        "unbroken": {
+          "target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-31/s3405-moved-calls/moved.py ARGS={start}",
+          "figure": "MESSAGES HELD UP ([0-9]+)",
+          "above": 0,
+          "before": 0,
+          "ongoing": true,
+          "clock": false
+        },
+        "used": {
+          "target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-31/s3405-moved-calls/moved.py ARGS={start}",
+          "figure": "ENDED IN THE HOOK ([0-9]+)",
+          "below": 50,
+          "before": 16,
+          "clock": false
+        }
+      }
+    },
+    {
+      "kind": "looks",
+      "task": "S1634",
+      "rule": "long_calls_leave_turn",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: the waits of the last full day in make session-turns, against that day's queue-operation lines of the session's newest transcript paired by their words; 337 of 337 agreed on 2026-12-29, one off by more than a second is a miss, minor",
+          "no_command": "it is the check of the command itself, so another program would only be the same reading written twice",
+          "clock": false
+        },
+        "unbroken": {
+          "target": "session-turns DAYS=60",
+          "figure": "2026-12-23 +([0-9]+) ",
+          "above": 529,
+          "before": 529,
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the look's reader: tasks, looks and messages to the GM since the landing that name a day's wait or tokens a closed task by make session-turns; 0 on 2026-12-29, below 1 is a miss, minor",
+          "no_command": "whether a text rests on the figure is read in it"
+        }
+      }
+    },
+    {
+      "kind": "looks",
+      "task": "S3365",
+      "rule": "task_filed_at_once",
+      "figures": {
+        "works": {
+          "target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2027-01-01/s3365-misplaced/misplaced.sh ARGS={start}",
+          "figure": "MISPLACED ([0-9]+)",
+          "clock": false,
+          "above": 0,
+          "before": 7
+        },
+        "unbroken": {
+          "target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2027-01-01/s3365-misplaced/misplaced.sh ARGS={start}",
+          "figure": "OPEN AND CLOSED ([0-9]+)",
+          "clock": false,
+          "above": 0,
+          "before": 0,
+          "ongoing": true
+        },
+        "used": {
+          "target": "look-script SCRIPT=docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2027-01-01/s3365-misplaced/misplaced.sh ARGS={start}",
+          "figure": "FILED IN PLACE ([0-9]+)",
+          "clock": false,
+          "below": 1,
+          "before": 57
+        }
+      }
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/session/src/guards/coordinator_hooks.rs cites it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/session/src/guards/foreground_hooks.rs moves the session's long calls to the background"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs refuses a hunt or a mend run on by hand"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=coordinator counts each event since 2026-11-28, recorded under measurements/results/"
+    }
+  ],
   "untested_by_design": [
-    {"tests": "tests/hooks/test-wake-calls-hooks.sh", "why": "the notices and the log of the same guard, TOOL_CALLS_BATCHED's and GM_MESSAGE_ACKNOWLEDGED's; hunt_handed_over is asserted on its own case"},
-    {"tests": "rust/gate/crates/lane_watch/src/turns/tests.rs", "why": "the count of turns, STATUS_LINE_SAYS_EACH_ONCE.busy_day_said; busy_day_filed is asserted on its own test"},
-    {"tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs", "why": "the other settings of the record and how it is read, plumbing no card rule states; long_calls_leave_turn is asserted on the foreground cap's own test"},
-    {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/archive_stop.rs", "why": "the filing's own mechanics (its replay, swap, rollovers past the size bars, held specs, the pages tree); filings_own_files, which files it commits, is cited on the tests asserting it"},
-    {"tests": "rust/guard/shared/lane_facts/src/agent/tests.rs", "why": "whether a lane agent lives and a session is the runner's or another's child, COORDINATOR_KEPT_AWAKE's ground; it cites the card for the runner-started session, no rule asserted"},
-    {"tests": "rust/guard/session/src/guards/coordinator_hooks/scratch/tests.rs::the_helper_panics_where_no_refusal_came", "why": "a seam: the test helper's own failure"},
-    {"tests": "rust/guard/session/src/guards/coordinator_hooks/tests/layout.rs::a_tree_with_no_git_of_its_own_is_its_own_dot_git", "why": "a seam: a tree's git directory resolved"},
-    {"tests": "rust/guard/session/src/guards/coordinator_hooks/tests.rs::the_guard_reads_its_clone_and_its_clock_from_their_seams", "why": "a seam: the clone and clock the guard reads"}
+    {
+      "tests": "tests/hooks/test-wake-calls-hooks.sh",
+      "why": "the notices and the log of the same guard, TOOL_CALLS_BATCHED's and GM_MESSAGE_ACKNOWLEDGED's; hunt_handed_over is asserted on its own case"
+    },
+    {
+      "tests": "rust/gate/crates/lane_watch/src/turns/tests.rs",
+      "why": "the count of turns, STATUS_LINE_SAYS_EACH_ONCE.busy_day_said; busy_day_filed is asserted on its own test"
+    },
+    {
+      "tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+      "why": "the other settings of the record and how it is read, plumbing no card rule states; long_calls_leave_turn is asserted on the foreground cap's own test"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/tests/archive_stop.rs",
+      "why": "the filing's own mechanics (its replay, swap, rollovers past the size bars, held specs, the pages tree); filings_own_files, which files it commits, is cited on the tests asserting it"
+    },
+    {
+      "tests": "rust/guard/shared/lane_facts/src/agent/tests.rs",
+      "why": "whether a lane agent lives and a session is the runner's or another's child, COORDINATOR_KEPT_AWAKE's ground; it cites the card for the runner-started session, no rule asserted"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/coordinator_hooks/scratch/tests.rs::the_helper_panics_where_no_refusal_came",
+      "why": "a seam: the test helper's own failure"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/coordinator_hooks/tests/layout.rs::a_tree_with_no_git_of_its_own_is_its_own_dot_git",
+      "why": "a seam: a tree's git directory resolved"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/coordinator_hooks/tests.rs::the_guard_reads_its_clone_and_its_clock_from_their_seams",
+      "why": "a seam: the clone and clock the guard reads"
+    }
   ]
 }

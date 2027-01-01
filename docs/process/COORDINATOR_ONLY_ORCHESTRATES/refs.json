@@ -18,6 +18,10 @@
       "citation": "<!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn -->"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/pick.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
@@ -476,6 +480,8 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/hand-edit-checklist.md",
+    "rust/gate/crates/land_carry/src/carry/pick.rs",
+    "rust/gate/crates/land_carry/src/carry/pick/tests/e2e.rs",
     "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
     "rust/gate/crates/land_filing/src/file_staged/gathered.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
@@ -603,6 +609,14 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S3362"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S3365"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "S3405"
     },
     {
@@ -640,6 +654,14 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "536 T08"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "537 T01"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "537 T02"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
@@ -907,6 +929,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "S3365"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "S3405"
     },
     {
@@ -916,6 +942,22 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-31/s3405-moved-calls/results.md",
       "name": "S3405"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2027-01-01/s3365-misplaced/misplaced.sh",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2027-01-01/s3365-misplaced/misplaced.sh",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2027-01-01/s3365-misplaced/results.md",
+      "name": "S3365"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2027-01-01/s3365-misplaced/results.md",
+      "name": "537 T02"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/CLAUDE.md",
@@ -1810,6 +1852,14 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pick.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pick/tests/e2e.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",

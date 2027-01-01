@@ -59,19 +59,19 @@ pub fn pick(root: &Path, sha: &str, lines_of: Lines, rules: Rules) -> Result<Pic
             });
         }
     }
-    let (rc, out) = git(
-        root,
-        &[
-            "-c",
-            "core.editor=true",
-            "-c",
-            keyed::NO_KEYED,
-            "-c",
-            ledger::NO_UNION,
-            "cherry-pick",
-            sha,
-        ],
-    )?;
+    let mut args = vec![
+        "-c",
+        "core.editor=true",
+        "-c",
+        keyed::NO_KEYED,
+        "-c",
+        ledger::NO_UNION,
+    ];
+    if lines_of == Lines::Kept && holds_never_landed(root, sha)? {
+        args.extend(["-c", "merge.renames=false"]);
+    }
+    args.extend(["cherry-pick", sha]);
+    let (rc, out) = git(root, &args)?;
     if rc == 0 {
         return Ok(Picked::Done {
             kept: Vec::new(),
@@ -117,3 +117,58 @@ pub fn pick(root: &Path, sha: &str, lines_of: Lines, rules: Rules) -> Result<Pic
     }
     Ok(Picked::Done { kept, conflicted })
 }
+
+// Whether the parent of `sha` holds a file under `specs/` that never stood on HEAD's line: a draft the filing holds back. It is one
+// HEAD lacks, their merge base lacks too, and no commit of HEAD's since that base added. git reads such a file as one HEAD removed,
+// pairs it with any similar file HEAD added, and lays the pick's changes there - an edit of the draft into another task's file, and a
+// new file of its folder into that file's folder (S3365: F537.T02 to T08 into `specs/open/standalone-tasks/`). So the filing's replay
+// picks with rename detection off where one stands; a file that never landed cannot have been moved there.
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once
+fn holds_never_landed(root: &Path, sha: &str) -> Result<bool, String> {
+    let parent = format!("{sha}^");
+    let added = |from: &str| -> Result<Vec<String>, String> {
+        let args = [
+            "diff",
+            "--no-renames",
+            "--name-only",
+            "--diff-filter=A",
+            from,
+            &parent,
+            "--",
+            "specs",
+        ];
+        Ok(lines(&git(root, &args)?.1))
+    };
+    let mut lacked = added("HEAD")?;
+    if lacked.is_empty() {
+        return Ok(false);
+    }
+    let base = git(root, &["merge-base", "HEAD", &parent])?
+        .1
+        .trim()
+        .to_owned();
+    let own = added(&base)?;
+    lacked.retain(|p| own.contains(p));
+    if lacked.is_empty() {
+        return Ok(false);
+    }
+    // one walk for all of them: each path of theirs that a commit of HEAD's added since the base
+    let since = format!("{base}..HEAD");
+    let mut log = vec![
+        "log",
+        "--full-history",
+        "--no-renames",
+        "--diff-merges=first-parent",
+        "--diff-filter=A",
+        "--name-only",
+        "--format=",
+        &since,
+        "--",
+    ];
+    log.extend(lacked.iter().map(String::as_str));
+    let stood = lines(&git(root, &log)?.1);
+    Ok(lacked.iter().any(|p| !stood.contains(p)))
+}
+
+#[cfg(test)]
+mod tests;
