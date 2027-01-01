@@ -22,10 +22,13 @@ show_log() {
 }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: wanted [$3], got [$2]"; fi; }
 
-W=$(mktemp -d); trap 'settle; rm -rf "$W"' EXIT
-# settle: wait (30 s at most) for a build left running detached past its call's limit (451 T452) - the wrapper's own process under
-# this tree's path, alive after the call that started it returned - to end
-settle() { local n=0; while pgrep -f -- "$W/tree/scripts/hooks/karo-guard.sh" > /dev/null && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done; }
+W=$(mktemp -d); trap 'settle_all; rm -rf "$W"' EXIT
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# settle: wait (30 s at most each) for the builds left running detached past their call's limit (451 T452) to end: each holds its target's
+# guard.lock from before its call returns. 116 looks by pgrep, each through every process of the machine, were 46 s of this suite (535 T05);
+# settle_all, at the exit alone, looks that way for the wrapper's own processes under this tree's path
+settle() { local l; for l in "$W"/*/guard.lock; do [ ! -e "$l" ] || flock -w 30 "$l" true; done; }
+settle_all() { local n=0; while pgrep -f -- "$W/tree/scripts/hooks/karo-guard.sh" > /dev/null && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done; }
 T="$W/tree"; mkdir -p "$T/scripts/hooks/lib" "$T/rust/guard/src"
 cp "$ROOT/scripts/hooks/karo-guard.sh" "$T/scripts/hooks/"
 cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/engines.sh" "$ROOT/scripts/hooks/lib/branches.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$T/scripts/hooks/lib/"
@@ -598,9 +601,9 @@ for c in "permit grant $T/Makefile why" "--builder-status $T/t.jsonl" "--scratch
   check "tools on: $c runs develop's guard" "$(KARO_TOOLS_DIR="$TD" unm u1 $c)" "develop $c"
 done
 check "tools on: those commands build nothing here" "$(calls)" 0
+touch_sources  # (built by the first alone: whose guard answered is read from its words)
 for c in "--scratch-sweep floor" "--scratch-sweep trees" "--scratch-sweep landed 477" "messages check a b" "deps --own f" \
   "trace fresh g" "bench" "--version" "permit check f"; do
-  touch_sources
   # shellcheck disable=SC2086
   check "tools on: $c runs this tree's" "$(KARO_TOOLS_DIR="$TD" unm u2 $c 2>/dev/null)" "u2 $c"
 done
@@ -760,8 +763,9 @@ if [ -n "$CARGO_BIN" ]; then
   # 60.0 s, both landings), so this case gives the real build room and judges only what it answers
   # (env -u KARO_GUARD_FRESH, T205: make hooks-test names this binary fresh, and this case walks and builds as a session's hook does)
   # (a real cargo takes the machine's slot and token though its target and cargo are named: 470 T44 for this case, 497 T54 for every one)
-  out=$(env -u KARO_GUARD_FRESH KARO_GUARD_BUILD_SECS=600 KARO_GUARD_TARGET="$RT" KARO_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/karo-guard.sh" --version < /dev/null 2>&1)
-  case "$out" in "karo-guard "*) ok ;; *) bad "real build: --version [$out]" ;; esac
+  out=$(env -u KARO_GUARD_FRESH KARO_GUARD_BUILD_SECS=600 KARO_GUARD_TARGET="$RT" KARO_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/karo-guard.sh" --version < /dev/null 2> "$W/real.said")
+  # (what it says beside that, as a builder's tree is told of a kept build, is shown where the check fails: 535 T05)
+  case "$out" in "karo-guard "*) ok ;; *) bad "real build: --version [$out] [$(cat "$W/real.said")]" ;; esac
   # the binary that call ran, as print-fresh names it: this tree's own, or in a builder's tree a kept one or its cheap one
   RG=$(env -u KARO_GUARD_FRESH KARO_GUARD_PRINT_FRESH=1 KARO_GUARD_BUILD_SECS=600 KARO_GUARD_TARGET="$RT" KARO_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/karo-guard.sh" < /dev/null 2>/dev/null)
   [ -x "$RG" ] && ok || bad "real build: the self-checked binary kept"

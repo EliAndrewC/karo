@@ -187,3 +187,15 @@
 - **Rejected**: the two shards split in more, tried and green on 2026-12-31: it removes no work, and 535 FR-006 rules it out.
 - **Measurements**: `measurements/2026-12-31/s3276-karo-gate/results.md`.
 - **Reopens**: a fault in how a launcher asks its library gets past the real launches that stay, or the dearer shard's middle green run passes 130 s (a GUESS).
+
+## A suite asks the program it is not testing directly, and its fixture holds no more than its cases need (2026-12-31, 535 T05, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T04 and S3276, not enough because left by plan (a step of a job cut into steps): they did three suites of the six, and these are the other
+  three. **The cause**: nearly all the seconds were starts of processes around what was tested: the gate's launcher, some 0.27 processor seconds a start, eight times a landing; fifteen stub
+  guards in every `make hooks-test` of `parts.3`; and a search of every process of the machine, 116 times, in `karo-guard`.
+- **Taken**: `land-tooling` runs its script beside a stand-in that starts the gate's kept build itself, one landing wholly real; `parts.3` holds eight stub guards; `karo-guard` reads a
+  build's end from its lock and builds once for twelve commands. Twelve rows of cases went, each held by a case that stays or a Rust test that was there. `cases.tsv` maps all.
+- **Rejected**: the decisions of `land-tooling` and `karo-guard` tested in Rust (535 FR-004): they are bash, as S3276 found of the gate's launcher.
+- **Rejected**: the launcher made cheaper here: every hook and landing runs it, so it is a task of its own, F535.T20.
+- **Measurements**: `measurements/2026-12-31/535-t05-three-suites/results.md`.
+- **Reopens**: a fault of the launcher gets past `land-tooling`'s one real landing and the launcher's own suites, or the three middle green runs add up to more than 200 s (a GUESS).
