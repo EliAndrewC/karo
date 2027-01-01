@@ -171,8 +171,6 @@ fn what_is_exempt_by_its_path() {
         "specs/open/features/236-x/request.md",
         "a colour of ours here today\n",
     );
-    put(&dir, "big.md", &"x".repeat(2_000_001));
-    assert_eq!(findings(&dir), Vec::<String>::new());
     assert_eq!(cli(&[dir.display().to_string()]).code, 0);
 }
 

@@ -9,7 +9,7 @@ use karo_os::iso::epoch;
 use super::known::{cut, Figure, Known, RECOUNTED};
 use super::pool::{hand_ins, read, researched, researched_for, unpriced, weighed, HandIn, Kind};
 use super::sums::{median, middle, range, spread, word, Block, Middle, Range, Word};
-use super::{cli, compared, stamp};
+use super::{cli, compared, stamp, Compared, Loss};
 use crate::checks::scratch;
 use crate::Reply;
 use karo_gate_measure_usage::measure::usage_log::price::Cost;
@@ -463,8 +463,14 @@ fn world(tag: &str, per_hour: impl Fn(i32) -> i32) -> crate::checks::TempDir {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "a change of compiled code"]);
     let sha = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
+    put(&root, ".git/builder-pool.log", &pool_log(&sha, per_hour));
+    root
+}
+
+// The log of `per_hour(hour)` hand-ins of `sha` in each of the last 200 hours before NOW, the hours told from 40 to 239.
+fn pool_log(sha: &str, per_hour: impl Fn(i32) -> i32) -> String {
     let mut log = String::new();
-    for hour in 0..240 {
+    for hour in 40..240 {
         for i in 0..per_hour(hour) {
             let at = epoch(NOW) - 864_000.0
                 + (f64::from(hour) + f64::from(i) / f64::from(per_hour(hour))) * 3600.0;
@@ -477,110 +483,89 @@ fn world(tag: &str, per_hour: impl Fn(i32) -> i32) -> crate::checks::TempDir {
             }
         }
     }
-    put(&root, ".git/builder-pool.log", &log);
-    root
+    log
 }
 
 // Two hours a side that come out alike while earlier stretches ran from few to many: the trial this command was asked for.
-// Asserts SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher, SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
 #[test]
-fn two_short_periods_alike_by_chance_cannot_tell_and_the_higher_count_is_kept() {
+fn two_short_periods_cannot_tell_so_the_higher_count_is_kept_and_a_squeeze_is_possible() {
     let root = world("how-sure-cannot", |h| {
-        [4, 30, 12, 20, 6][(h / 5).unsigned_abs() as usize % 5]
+        [2, 15, 6, 10, 3][(h / 5).unsigned_abs() as usize % 5]
     });
     let two = ["--before", "4h..2h", "--after", "2h..0h", "--matters", "2"];
     let said = ask(&root, &[&two[..], &["--counts", "8 12"]].concat()).stdout;
     assert!(said.contains("**CANNOT TELL**"), "{said}");
     assert!(said.contains("never as \"no difference\"") && said.contains("keep the higher, 12."));
     assert!(said.contains("To show a difference of 2.0: "));
-    assert!(said.contains("24 of 24 tasks were compiled ones, the middle one 1.0 minutes"));
+    assert!(said.contains("12 of 12 tasks were compiled ones, the middle one 1.0 minutes"));
     // no count named, none to keep
     assert!(!ask(&root, &two).stdout.contains("keep the higher"));
-    // Catches a price that rests on another model's and does not say so
-    let done = r#"{"utc":"2026-12-26T05:30:00Z","event":"done","tree":"b1","commit":"","detail":"standalone S1"}"#;
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
-    put(&root, ".git/builder-pool.log", &format!("{log}{done}\n"));
-    let spent = r#"{"utc":"2026-12-26T05:30:00Z","feature":"standalone","tasks":["S1"],"parts":[{"model":"claude-opus-5-7","tokens":{"fresh":1000}}]}"#;
-    put(&root, ".git/karo-events/usage/usage.jsonl", spent);
-    let named = "No price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n";
-    for words in [&two[..], &["--matters", "2"]] {
-        let said = ask(&root, words).stdout;
-        assert!(said.contains(named), "{said}");
+    // and compiled work that may have got worse is told as a possible squeeze
+    let words = ["--matters", "2", "--before", "9h..7h", "--after", "2h..0h"];
+    let words = [&words[..], &["--figure", "compiled"]].concat();
+    let unsure = ask(&root, &words).stdout;
+    assert!(unsure.contains("**CANNOT TELL**"), "{unsure}");
+    let possible = "A POSSIBLE SQUEEZE of compiled work, 9.0 fewer";
+    assert!(unsure.contains(possible), "{unsure}");
+    // the total is no kind's, and more compiled tasks are no squeeze
+    let of = asked(&root);
+    let total = of("9h..7h", "2h..0h", Figure::All, "2");
+    let more = of("2h..0h", "9h..7h", Figure::Compiled, "2");
+    assert_eq!((total.loss, more.loss), (Loss::No, Loss::No));
+}
+
+// A figure of `root`'s sides, each as many periods as its words name, by [`compared`]: the log and git are read once for all of a test's.
+fn asked<'a>(root: &Path) -> impl Fn(&str, &str, Figure, &str) -> Compared + 'a {
+    let all = super::held(root, &[(0.0, epoch(NOW))]).unwrap();
+    let periods = |side: &str| -> Vec<super::Period> {
+        let each = side.split_whitespace();
+        each.map(|p| super::period(p, epoch(NOW)).unwrap())
+            .collect()
+    };
+    move |before, after, figure, matters| {
+        let sides = (periods(before), periods(after));
+        compared(&all, figure, matters, (&sides.0, &sides.1)).unwrap()
     }
 }
 
 // Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
 #[test]
-fn compiled_work_that_got_worse_is_told_as_a_squeeze_sure_or_not() {
-    let told = |root: &Path, before: &str, after: &str, figure: &str| {
-        let words = [
-            "--matters",
-            "2",
-            "--before",
-            before,
-            "--after",
-            after,
-            "--figure",
-            figure,
-        ];
-        ask(root, &words).stdout
-    };
-    let steady = world("how-sure-squeeze", |h| if h < 230 { 20 } else { 10 });
-    let sure = told(&steady, "20h..10h", "10h..0h", "compiled");
-    assert!(
-        sure.contains("**WORSE**") && sure.contains("\nA SQUEEZE of compiled work, 10.0 fewer")
-    );
-    let same = told(&steady, "20h..10h", "10h..0h", "minutes");
-    assert!(!same.contains("SQUEEZE"), "{same}");
-    let wild = world("how-sure-squeeze-unsure", |h| {
-        [4, 30, 12, 20, 6][(h / 5).unsigned_abs() as usize % 5]
-    });
-    let unsure = told(&wild, "9h..7h", "2h..0h", "compiled");
-    assert!(unsure.contains("**CANNOT TELL**"), "{unsure}");
-    let possible = "A POSSIBLE SQUEEZE of compiled work, 18.0 fewer";
-    assert!(unsure.contains(possible), "{unsure}");
-    // the total is no kind's, and more compiled tasks are no squeeze
-    for (before, after, figure) in [
-        ("9h..7h", "2h..0h", "all"),
-        ("2h..0h", "9h..7h", "compiled"),
-    ] {
-        let none = told(&wild, before, after, figure);
-        assert!(!none.contains("SQUEEZE"), "{none}");
-    }
+fn compiled_work_that_got_worse_is_told_as_a_squeeze() {
+    let root = world("how-sure-squeeze", |h| if h < 230 { 10 } else { 5 });
+    let words = ["--matters", "2", "--before", "20h..10h", "--after"];
+    let words = [&words[..], &["10h..0h", "--figure", "compiled"]].concat();
+    let sure = ask(&root, &words).stdout;
+    assert!(sure.contains("**WORSE**") && sure.contains("\nA SQUEEZE of compiled work, 5.0 fewer"));
+    let same = asked(&root)("20h..10h", "10h..0h", Figure::Minutes, "2");
+    assert_eq!(same.loss, Loss::No);
 }
 
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
 #[test]
 fn a_steady_pool_gives_the_other_three_words_and_the_settings_that_moved() {
-    // 10 an hour, and 20 in the last ten hours
-    let root = world("how-sure-steady", |h| if h < 230 { 10 } else { 20 });
+    // 5 an hour, and 10 in the last ten hours
+    let root = world("how-sure-steady", |h| if h < 230 { 5 } else { 10 });
+    let of = asked(&root);
     for (before, after, figure, expected) in [
-        ("30h..20h", "20h..10h", "all", "**THE SAME**"),
-        ("20h..10h", "10h..0h", "all", "**BETTER**"),
-        ("10h..0h", "20h..10h", "compiled", "**WORSE**"),
-        ("20h..10h", "10h..0h", "minutes", "**THE SAME**"),
+        ("30h..20h", "20h..10h", Figure::All, Word::Same),
+        ("10h..0h", "20h..10h", Figure::Compiled, Word::Worse),
+        ("20h..10h", "10h..0h", Figure::Minutes, Word::Same),
         (
             "20h..15h 30h..25h",
             "15h..10h 25h..20h",
-            "all",
-            "**THE SAME**",
+            Figure::All,
+            Word::Same,
         ),
     ] {
-        let words = [
-            "--before",
-            before,
-            "--after",
-            after,
-            "--figure",
-            figure,
-            "--matters",
-            "30%",
-            "--scatter",
-            "200h..40h",
-        ];
-        let said = ask(&root, &words).stdout;
-        assert!(said.contains(expected), "{before} {after}: {said}");
-        assert!(said.contains("\n- none\n"), "{said}");
+        let said = of(before, after, figure, "30%");
+        assert_eq!(said.word, expected, "{before} {after}");
     }
+    let words = ["--before", "20h..10h", "--after", "10h..0h"];
+    let more = ["--matters", "30%", "--scatter", "200h..40h"];
+    let said = ask(&root, &[&words[..], &more].concat()).stdout;
+    assert!(said.contains("**BETTER**"), "{said}");
+    assert!(said.contains("\n- none\n"), "{said}");
 }
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
@@ -639,6 +624,24 @@ fn before_a_trial_it_says_what_each_length_of_run_can_show() {
     );
     assert_eq!(none.code, 1);
     assert!(none.stderr.contains("hold no such hand-in"));
+}
+
+// Catches a price that rests on another model's and does not say so, of two sides and of a plan. No commit is asked of git.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher.
+#[test]
+fn a_price_reckoned_as_another_model_s_says_so() {
+    let root = karo_gate_core::ci::fixtures::no_repo("how-sure-priced");
+    let two = ["--before", "4h..2h", "--after", "2h..0h", "--matters", "2"];
+    let done = r#"{"utc":"2026-12-26T05:30:00Z","event":"done","tree":"b1","commit":"","detail":"standalone S1"}"#;
+    let log = pool_log("", |_| 2);
+    put(&root, ".git/builder-pool.log", &format!("{log}{done}\n"));
+    let spent = r#"{"utc":"2026-12-26T05:30:00Z","feature":"standalone","tasks":["S1"],"parts":[{"model":"claude-opus-5-7","tokens":{"fresh":1000}}]}"#;
+    put(&root, ".git/karo-events/usage/usage.jsonl", spent);
+    let named = "No price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n";
+    for words in [&two[..], &["--matters", "2"]] {
+        let said = ask(&root, words).stdout;
+        assert!(said.contains(named), "{said}");
+    }
 }
 
 // Asserts SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher.

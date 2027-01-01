@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use super::{
     ask, ask_gate, ask_gate_built, ask_gate_of, ask_gate_within, ask_git_private, ask_started,
-    ask_within, flock, flock_released, flock_within, gate_binary, stale, taken, within, within_by,
-    Held, UNBUILT,
+    ask_within, command, flock, flock_released, flock_within, gate_binary, said_within, stale,
+    taken, within, within_by, within_grace, Held, UNBUILT,
 };
 
 // Catches a program that answers before it has read all its input, which would wait for its reader while we wait for it
@@ -238,20 +238,22 @@ fn a_quiet_tool_is_given_its_limit_and_no_more() {
     ));
 }
 
+// The limits a program that never ends is given, in milliseconds, each only where the one before was too short for a loaded host; and the
+// grace after one, which no test needs long.
+// PROCESS: NONE (a guess: long enough for a script to start, each limit tried again longer)
+const LIMITS_MS: [u64; 4] = [20, 200, 20_000, 200_000];
+const SHORT_GRACE: Duration = Duration::from_millis(10);
+
 // Catches a hook held for as long as its program runs, where the program ignores the TERM it is sent at its limit.
 #[test]
 fn a_quiet_tool_that_ignores_term_is_killed_after_the_grace() {
     let d = crate::tempdir::TempDir::new("ignores-term");
     let script = "trap '' TERM; : > trapped; sleep 1200; : > lived";
     // a longer limit only where a loaded host's `sh` had not set its trap within the shorter
-    for limit in [2, 20, 200] {
+    for limit in LIMITS_MS {
         let start = std::time::Instant::now();
-        assert!(!within(
-            d.path(),
-            "sh",
-            &["-c", script],
-            Duration::from_secs(limit)
-        ));
+        let times = (Duration::from_millis(limit), SHORT_GRACE);
+        assert!(!within_grace(d.path(), "sh", &["-c", script], times));
         assert!(start.elapsed() < Duration::from_secs(600));
         if d.path().join("trapped").exists() {
             break;
@@ -269,22 +271,31 @@ fn a_tool_whose_child_keeps_its_output_open_is_waited_for_no_longer_than_its_lim
         let script = format!("sleep 1200 & echo $! > left; echo out; {last}");
         let ask = |limit| {
             let start = std::time::Instant::now();
-            let limit = Duration::from_secs(limit);
-            let said = ask_within(d.path(), "sh", &["-c", &script], limit);
+            let times = (Duration::from_millis(limit), SHORT_GRACE);
+            let said = said_within(command("sh"), d.path(), &["-c", &script], times);
             (said, start.elapsed())
         };
+        // whether the process the last run left behind was running, which this ends
+        let left = d.path().join("left");
+        let end_left = || {
+            let pid = std::fs::read_to_string(&left).ok();
+            let _ = std::fs::remove_file(&left);
+            let pid = pid.and_then(|p| p.trim().parse().ok());
+            pid.is_some_and(|p| {
+                crate::signal::send(crate::signal::Target::Process(p), crate::signal::SIGKILL)
+            })
+        };
         // a longer limit only where a loaded host's `sh` had not said its word within the shorter
-        let (mut said, mut took) = ask(2);
-        for limit in [20, 200] {
+        let (mut said, mut took) = ask(LIMITS_MS[0]);
+        for limit in &LIMITS_MS[1..] {
             if said.out == "out" {
                 break;
             }
-            (said, took) = ask(limit);
+            end_left();
+            (said, took) = ask(*limit);
         }
-        let left = std::fs::read_to_string(d.path().join("left")).unwrap();
-        let left = crate::signal::Target::Process(left.trim().parse().unwrap());
         // still running: neither its end nor a kill of it is what closed the wait
-        assert!(crate::signal::send(left, crate::signal::SIGKILL));
+        assert!(end_left());
         assert!(took < Duration::from_secs(600));
         assert_eq!((said.code, said.out.as_str()), (code, "out"));
     }
@@ -622,8 +633,9 @@ fn a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing() {
 }
 
 // A hook's query through the real launcher with no binary compiles nothing in its own call: it answers `UNBUILT` at once and starts
-// one detached build. A second query while that build runs starts none, and a call after it ends runs what it built. The binary
-// built and run is `karo-gate-rest`, since `plan` is one of that area program's subcommands.
+// one detached build, which leaves the binary where the launcher looks for it. A second query while that build runs starts none. The binary
+// built is `karo-gate-rest`, since `plan` is one of that area program's subcommands; that the launcher runs one that stands is the
+// stale binary's test.
 // Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
 #[test]
 fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
@@ -632,16 +644,12 @@ fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
         .join("../../../../scripts/gates/karo-gate.sh")
         .canonicalize()
         .unwrap();
-    let (bin, cargo, built, go) = (
-        d.path().join("tool/karo-gate-rest"),
-        d.path().join("cargo"),
-        d.path().join("built"),
-        d.path().join("go"),
-    );
+    let [bin, cargo, built, go] =
+        ["tool/karo-gate-rest", "cargo", "built", "go"].map(|f| d.path().join(f));
     std::fs::write(
             &cargo,
             format!(
-                "#!/bin/sh\necho x >> {b}\nn=0; while [ ! -e {g} ] && [ $n -lt 100 ]; do sleep 0.05; n=$((n+1)); done\n\
+                "#!/bin/sh\necho x >> {b}\nn=0; while [ ! -e {g} ] && [ $n -lt 1000 ]; do sleep 0.005; n=$((n+1)); done\n\
                  mkdir -p {t}\nprintf '#!/bin/sh\\necho \"ran $*\"\\n' > {bin}\nchmod +x {bin}\n",
                 b = built.display(),
                 g = go.display(),
@@ -652,7 +660,6 @@ fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
         .unwrap();
     std::fs::set_permissions(&cargo, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     let wrap = stub_gate(d.path(), "wrap");
-    let tree = d.path().join("wrap");
     std::fs::write(
             &wrap,
             format!(
@@ -666,6 +673,7 @@ fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
     let first = ask_gate(d.path(), &wrap, &["plan", "x"], "");
     assert_eq!((first.code, bin.exists()), (UNBUILT, false), "{first:?}");
     assert!(first.err.contains("started detached"), "{first:?}");
+    let tree = d.path().join("wrap");
     let second = ask_gate_within(d.path(), &tree, &["plan", "x"], Duration::from_secs(20));
     assert!(second.unbuilt() && second.err.contains("a detached build of it runs"));
     std::fs::write(&go, "").unwrap();
@@ -673,11 +681,11 @@ fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
     let start = std::time::Instant::now();
     while !(bin.exists() && within_by("flock", &kick, 0.0).unwrap().is_some()) {
         assert!(start.elapsed() < Duration::from_secs(600));
-        std::thread::sleep(Duration::from_millis(50));
+        std::thread::sleep(Duration::from_millis(1));
     }
     assert_eq!(std::fs::read_to_string(&built).unwrap(), "x\n");
-    let ran = ask_gate(d.path(), &wrap, &["plan", "x"], "");
-    assert_eq!((ran.code, ran.out.as_str()), (0, "ran plan x"));
+    let ran = ask(d.path(), &bin.to_string_lossy(), &["plan"], "");
+    assert_eq!(ran.out, "ran plan");
 }
 
 #[test]

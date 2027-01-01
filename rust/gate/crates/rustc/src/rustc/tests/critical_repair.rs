@@ -79,8 +79,14 @@ fn an_ordinary_builder_and_an_integrate_repair_wait_for_a_counted_slot() {
 // Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_verb_answers_for_the_tree_it_runs_in() {
-    let tree = std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, Into::into);
-    let said = crate::rustc::cli(&[critical::STEP.to_owned()]);
-    assert_eq!(said.code, critical::answer(&tree).code);
-    assert!(said.stdout.is_empty() && said.stderr.is_empty());
+    let words = [critical::STEP.to_owned()];
+    for (repair, code) in [(Some("r622"), 0), (None, 1)] {
+        let tree = held_tree(repair, "develop");
+        let said = crate::rustc::cli_in(&|| tree.path().to_path_buf(), &words);
+        assert_eq!(said.code, code);
+        assert!(said.stdout.is_empty() && said.stderr.is_empty());
+    }
+    // the live tree's answer is its builder's
+    let said = crate::rustc::cli(&words);
+    assert!(said.code <= 1 && said.stderr.is_empty(), "{}", said.stderr);
 }

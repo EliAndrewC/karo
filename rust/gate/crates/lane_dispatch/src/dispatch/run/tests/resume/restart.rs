@@ -170,9 +170,19 @@ fn a_review_with_no_verdict_wakes_the_session_and_never_restarts() {
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn a_review_whose_verdict_cannot_be_read_wakes_the_session_and_never_restarts() {
+fn a_review_of_two_verdicts_wakes_the_session_and_never_restarts() {
     unread("VERDICT: CONTINUE\nVERDICT: STOP\nWHY: both\n");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_review_with_no_reason_wakes_the_session_and_never_restarts() {
     unread("VERDICT: CONTINUE\n");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_review_of_no_known_verdict_wakes_the_session_and_never_restarts() {
     unread("VERDICT: PERHAPS\nWHY: unsure\n");
 }
 

@@ -36,9 +36,6 @@ const STARTED: &str = "run-handout: started ";
 // The time the other project last had nothing ready, in the lane's directory, then this where a light place alone was open to it.
 const DRY: &str = "other-dry";
 const LIGHT: &str = " light";
-// How often the start's tree and end are looked for.
-// PROCESS: NONE
-const LOOK: Duration = Duration::from_millis(100);
 // GUESS: the most a start may take. One that hung would hold the factory's own starts for good.
 // PROCESS: GUESS
 const START_S: Duration = Duration::from_secs(600);
@@ -189,7 +186,7 @@ impl<'a> Other<'a> {
             if (self.stopping)() {
                 return false;
             }
-            std::thread::sleep(LOOK);
+            std::thread::sleep(super::several::look());
         }
     }
 
@@ -256,7 +253,7 @@ impl<'a> Other<'a> {
     pub fn wait(&mut self) {
         while !self.starts.is_empty() && !(self.stopping)() {
             self.settle();
-            std::thread::sleep(LOOK);
+            std::thread::sleep(super::several::look());
         }
         for s in self.starts.drain(..) {
             let _ = std::fs::remove_file(&s.out);

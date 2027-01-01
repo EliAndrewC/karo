@@ -83,22 +83,22 @@ fn a_handoff_no_final_message_names_is_found_by_its_session_s_id() {
 // Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn the_hand_in_is_next_only_where_nothing_says_work_is_open() {
+    // what other words say is asked of the function that reads them (`resume/last_words.rs`)
     for (said, next) in [
         ("", true),
-        ("The check is green.", true),
-        ("**STATE:** 477 T16; STOP POINT met; nothing staged", true),
-        (
-            "**STATE:** 477 T16; STOP POINT **NOT** met: the review",
-            false,
-        ),
-        ("I stop here, the STOP POINT NOT met.", false),
+        ("**STATE:** 477 T16; STOP POINT **NOT** met: it", false),
     ] {
         let h = held("t66-next", "unread");
         let _ = stopped(&h, said, false);
         let text = told(&h);
         assert_eq!(text.contains("hand in next"), next, "{said}: {text}");
     }
-    // its report says it where its final message does not
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
+#[test]
+fn a_report_says_work_is_open_where_the_final_message_does_not_and_a_met_stop_point_is_believed() {
     let h = held("t66-report", "unread");
     let _ = stopped(&h, "", false);
     std::fs::write(&h.report, "STATE: 477 T16; NOT met: plan review BLOCKED\n").unwrap();

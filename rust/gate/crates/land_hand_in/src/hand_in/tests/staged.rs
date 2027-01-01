@@ -364,9 +364,15 @@ fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
     // a writer in a loop: staging moved before every swap
     let calls = Rc::new(Cell::new(0));
     let (root_, calls_) = (root.clone(), Rc::clone(&calls));
+    moved(&root, "rust/theirs.rs");
+    let side = root.join("../side");
     let seam = Seam::set(move || {
         calls_.set(calls_.get() + 1);
-        moved(&root_, "rust/theirs.rs");
+        // one more commit of the side worktree, which stands at the tip
+        let more = format!("// {}\n", calls_.get());
+        super::commit(&side, "moved", &[("rust/theirs.rs", &more)]);
+        let new = git(&side, &["rev-parse", "HEAD"]);
+        git(&root_, &["update-ref", STAGING, &new]);
     });
     let said = handed(&t01, &clear);
     assert_eq!(said.code, 1, "{}", said.stdout);

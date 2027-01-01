@@ -29,6 +29,16 @@ use crate::log;
 // PROCESS: NONE
 const LOOK: Duration = Duration::from_millis(100);
 
+// [`LOOK`] in a program; a millisecond in a test, whose scripts answer at once.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+pub(super) fn look() -> Duration {
+    if karo_gate_core::program::real() {
+        LOOK
+    } else {
+        Duration::from_millis(1)
+    }
+}
+
 // A pick of the run list given the names held back: its name and its brief command ([`super::pick`]'s).
 pub type Picker<'a> = &'a dyn Fn(&[String]) -> Option<(String, String)>;
 
@@ -86,7 +96,7 @@ impl Under {
     // Waits until the start of `name` holds its tree or has ended, taking in each end that comes meanwhile.
     fn until_held(&mut self, common: &Path, ends: &Receiver<End>, name: &str) {
         while self.names.iter().any(|n| n == name) && !holds(common, name) {
-            if let Ok(end) = ends.recv_timeout(LOOK) {
+            if let Ok(end) = ends.recv_timeout(look()) {
                 self.settle(end);
             }
         }
@@ -95,7 +105,7 @@ impl Under {
     // Waits for the starts under way until a tree comes free that is none of `seen`; whether one did, no start having ended the picks.
     fn freed(&mut self, common: &Path, ends: &Receiver<End>, seen: &[PathBuf]) -> bool {
         while !self.names.is_empty() && self.refused.is_none() && !freed(common, seen) {
-            if let Ok(end) = ends.recv_timeout(LOOK) {
+            if let Ok(end) = ends.recv_timeout(look()) {
                 self.settle(end);
             }
         }

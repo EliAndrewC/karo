@@ -246,55 +246,89 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
     assert_eq!(ran, each, "{calls}");
 }
 
-// `compiler-places` is laid beside the tokens as it is recorded, so the next build reads it, and taken back the same way. A refused
-// set lays nothing, another knob lays nothing, and a count that builds do not read is said with its fix.
+// A described repository with a place for what builds read.
+struct Places {
+    dir: karo_gate_task_tree::told::Told,
+    common: std::path::PathBuf,
+    coordinator: std::path::PathBuf,
+    slots: std::path::PathBuf,
+}
+
+impl Places {
+    fn new(tag: &str) -> Self {
+        let dir = repo(tag);
+        Self {
+            common: dir.path().join(".git"),
+            coordinator: karo_gate_core::ci::layout_world::coordinator_tree(dir.path()),
+            slots: karo_lane::compiler_places::dir(dir.path()),
+            dir,
+        }
+    }
+
+    fn set(&self, pair: &str) -> super::Reply {
+        let (common, slots) = (&self.common, &self.slots);
+        super::set_here(common, &self.coordinator, pair, "w", NOW, slots)
+    }
+
+    fn read(&self) -> Option<usize> {
+        karo_lane::compiler_places::read(&self.slots)
+    }
+}
+
+// A refused set lays nothing for the builds, and another knob lays nothing.
 #[test]
-fn the_compiler_places_are_laid_where_builds_read_them_and_only_as_they_are_recorded() {
-    let dir = repo("lane-tiers-places");
-    let common = dir.path().join(".git");
-    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
-    let slots = karo_lane::compiler_places::dir(dir.path());
-    let read = || karo_lane::compiler_places::read(&slots);
-    let set =
-        |at: &std::path::Path, pair: &str| super::set_here(&common, at, pair, "w", NOW, &slots);
-    for (at, pair) in [
-        (coordinator.as_path(), "compiler-places=100"),
-        (coordinator.as_path(), "compiler-places=8"),
-        (coordinator.as_path(), "compiler-places"),
-        (dir.path(), "compiler-places=10"),
+fn a_refused_set_of_the_compiler_places_and_another_knob_lay_nothing() {
+    let at = Places::new("lane-tiers-places-refused");
+    for (tree, pair) in [
+        (at.coordinator.as_path(), "compiler-places=100"),
+        (at.coordinator.as_path(), "compiler-places=8"),
+        (at.coordinator.as_path(), "compiler-places"),
+        (at.coordinator.as_path(), "short-places=100"),
+        (at.dir.path(), "compiler-places=10"),
     ] {
-        let said = set(at, pair);
+        let said = super::set_here(&at.common, tree, pair, "w", NOW, &at.slots);
         assert_eq!(said.code, 2, "{pair}");
-        assert!(said
-            .stderr
-            .starts_with("tiers: refused - nothing written: "));
+        let refused = "tiers: refused - nothing written: ";
+        assert!(said.stderr.starts_with(refused), "{}", said.stderr);
     }
-    assert!(unwritten(dir.path(), &coordinator));
-    assert_eq!(set(&coordinator, "builders=5").code, 0);
-    assert!(!slots.exists());
+    assert!(unwritten(at.dir.path(), &at.coordinator));
+    assert_eq!(at.set("builders=5").code, 0);
+    assert!(!at.slots.exists());
+}
+
+// `compiler-places` is laid beside the tokens as it is recorded, so the next build reads it, and taken back the same way; the builds'
+// other counts likewise, each in its own file.
+#[test]
+fn the_compiler_places_are_laid_where_builds_read_them_as_they_are_recorded() {
+    let at = Places::new("lane-tiers-places");
     for (to, count) in [("compiler-places=10", 10), ("compiler-places=8", 8)] {
-        let said = set(&coordinator, to);
+        let said = at.set(to);
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-        let recorded = karo_lane::compiler_places::recorded(&common);
-        assert_eq!((recorded, read()), (count, Some(count)));
-        let shown = super::show_here(&common, &slots).stdout;
-        assert_eq!(shown, super::show(&common).stdout);
+        let recorded = karo_lane::compiler_places::recorded(&at.common);
+        assert_eq!((recorded, at.read()), (count, Some(count)));
     }
-    // the builds' other counts are laid the same way, each in its own file
+    let shown = super::show_here(&at.common, &at.slots).stdout;
+    assert_eq!(shown, super::show(&at.common).stdout);
     let short = karo_lane::compiler_places::SHORT;
-    assert_eq!(set(&coordinator, "short-places=100").code, 2);
-    assert_eq!(set(&coordinator, "short-places=3").code, 0);
-    let told = (short.recorded(&common), short.read(&slots), read());
+    assert_eq!(at.set("short-places=3").code, 0);
+    let told = (short.recorded(&at.common), short.read(&at.slots), at.read());
     assert_eq!(told, (3, Some(3), Some(8)));
-    // a file that cannot be written: the record stands, and both the set and the next look say what builds read
-    let file = dir.path().join("file");
+}
+
+// A file that cannot be written: the record stands, and both the set and the next look say what builds read, with its fix.
+#[test]
+fn compiler_places_that_builds_do_not_read_are_said_with_the_fix() {
+    let mut at = Places::new("lane-tiers-places-lost");
+    assert_eq!(at.set("compiler-places=10").code, 0);
+    let file = at.dir.path().join("file");
     std::fs::write(&file, "").unwrap();
-    let lost = super::set_here(&common, &coordinator, "compiler-places=9", "w", NOW, &file);
+    let laid = std::mem::replace(&mut at.slots, file);
+    let lost = at.set("compiler-places=9");
     assert_eq!(lost.code, 1);
     let want = "tiers: the record is written and builds do not read it yet (";
     assert!(lost.stderr.starts_with(want), "{}", lost.stderr);
-    let shown = super::show_here(&common, &slots).stdout;
-    let want = "compiler-places: the record says 9 and builds read 8 - echo 9 > ";
+    let shown = super::show_here(&at.common, &laid).stdout;
+    let want = "compiler-places: the record says 9 and builds read 10 - echo 9 > ";
     assert!(shown.contains(want), "{shown}");
 }
 

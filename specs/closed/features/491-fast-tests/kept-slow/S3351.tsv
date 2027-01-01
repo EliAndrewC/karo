@@ -1,6 +1,6 @@
 # S3351: this task's tests kept at 10 ms or more. Milliseconds: the run of make builder-checks, 2026-12-31, at loads of 3 to 6.
 test	crate	status	ms	why
-dispatch::run::tests::new_project::a_project_just_added_has_its_first_task_picked_and_its_builder_started	karo_gate_lane_dispatch	kept	192	the proof the task asks for: the command, the pick, the brief and the start on one repository of git itself, no step between handed a value
+dispatch::run::tests::new_project::e2e::a_project_just_added_has_its_first_task_picked_and_its_builder_started	karo_gate_lane_dispatch	kept	192	the proof the task asks for: the command, the pick, the brief and the start on one repository of git itself, no step between handed a value
 dispatch::run::tests::resume::agentless::a_builder_with_no_agent_file_is_told_as_that_and_not_started_again	karo_gate_lane_dispatch	kept	35	two sweeps over two clones, the second starting a builder, as the suite's other restarts
 builder_tree::new_project::tests::a_run_cut_short_moves_nothing_and_the_next_goes_on	karo_gate_task_tree	kept	105	git itself merges, commits and makes worktrees, which are what is tested, in four runs of the command
 builder_tree::new_project::tests::what_only_the_project_can_give_is_said	karo_gate_task_tree	kept	85	git itself: three repositories, one of them a clone whose origin alone has the branch

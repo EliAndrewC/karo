@@ -768,6 +768,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/resume.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_words.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/several/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/short.rs",
@@ -786,7 +787,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/early.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/launch.rs",
-    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project/e2e.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/open.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/pace.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume.rs",
@@ -4897,6 +4898,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_words.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -5005,11 +5010,11 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
-      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project.rs",
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project/e2e.rs",
       "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
     },
     {
-      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project.rs",
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project/e2e.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

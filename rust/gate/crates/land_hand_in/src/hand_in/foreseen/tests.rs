@@ -347,7 +347,8 @@ fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
 fn of_a_large_move_only_what_may_conflict_is_written_and_the_moved_file_is_followed() {
     let (_dir, root, tree) = pool("foreseen-large-move");
     let text = |n: usize| {
-        (0..20).fold(String::new(), |mut folded, l| {
+        // the one whose other end is looked for is long enough to be known by; the rest are many, and short
+        (0..if n == 3 { 20 } else { 2 }).fold(String::new(), |mut folded, l| {
             let _ = writeln!(folded, "fn f{n}_{l}() {{}}");
             folded
         })

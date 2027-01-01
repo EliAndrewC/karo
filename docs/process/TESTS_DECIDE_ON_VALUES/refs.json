@@ -74,6 +74,14 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started, TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project/e2e.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
@@ -277,6 +285,8 @@
     "rust/gate/crates/lane_base/src/ask.rs",
     "rust/gate/crates/lane_batch/src/run/bare.rs",
     "rust/gate/crates/lane_batch/src/tests/held.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project/e2e.rs",
     "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/watched.rs",
     "rust/gate/crates/lane_snapshot/src/run/tests/world.rs",
@@ -362,23 +372,11 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "S1638"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S1879"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2313"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "S2346"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "S2348"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -402,19 +400,7 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "S3351"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "S3370"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S3400"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "S3423"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -438,31 +424,15 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "491 T24"
+      "name": "S3619"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "491 T27"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "536 T01"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "536 T04"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "538 T17"
+      "name": "S3628"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "538 T18"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "538 T19"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -725,6 +695,86 @@
       "name": "533 T06"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "rust/guard/shared/os/src/known.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S1638"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S2346"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3073"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3322"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3350"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3351"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3400"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3423"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3425"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "S3450"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "491 T24"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "491 T27"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "536 T01"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "536 T04"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "538 T17"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "538 T18"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
+      "name": "538 T19"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "docs/process/rust-code.md"
     },
@@ -802,6 +852,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/process_checks/src"
     },
     {
@@ -855,6 +909,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/shared/os/src/spawn/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/guard/shared/os/src/tool/tests.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -915,6 +973,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S3577"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S3590"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -3297,6 +3359,18 @@
       "name": "S3590"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3590-listed-slow-tests/results.md",
+      "name": "S3577"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3590-listed-slow-tests/results.md",
+      "name": "S3619"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3590-listed-slow-tests/results.md",
+      "name": "S3628"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
       "name": "S2314"
     },
@@ -4032,6 +4106,14 @@
     },
     {
       "file": "rust/gate/crates/lane_batch/src/tests/held.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project/e2e.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {

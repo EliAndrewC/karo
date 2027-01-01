@@ -36,3 +36,31 @@ fn unmet(text: &str) -> Option<bool> {
         |l| Some(l.contains("not met")),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::open;
+
+    // Catches a stop point told as not met in the builder's own marks or outside a STATE line being read as met, and words that say
+    // nothing of it being read as work left open.
+    // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+    #[test]
+    fn work_is_open_where_the_words_say_so_or_a_handoff_alone_does() {
+        for (said, left) in [
+            ("", false),
+            ("The check is green.", false),
+            ("**STATE:** 477 T16; STOP POINT met; nothing staged", false),
+            (
+                "**STATE:** 477 T16; STOP POINT **NOT** met: the review",
+                true,
+            ),
+            ("I stop here, the STOP POINT NOT met.", true),
+        ] {
+            assert_eq!(open([said, ""], false), left, "{said}");
+            // the final message decides before the report, which decides before a handoff
+            assert_eq!(open(["", said], false), left, "{said}");
+        }
+        assert!(open(["The check is green.", ""], true));
+        assert!(!open(["STATE: met", "STATE: NOT met"], true));
+    }
+}

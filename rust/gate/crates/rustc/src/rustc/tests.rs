@@ -574,7 +574,8 @@ fn the_kept_checks_and_the_small_helpers() {
 
 #[test]
 fn the_command_line_runs_from_the_environment() {
-    let reply = super::cli(&["nothing".to_owned()]);
+    let tree = scratch("command-line");
+    let reply = super::cli_in(&|| tree.to_path_buf(), &["nothing".to_owned()]);
     assert_eq!(reply.code, 2);
     assert!(reply.stderr.contains("usage: karo-gate rust"));
 }

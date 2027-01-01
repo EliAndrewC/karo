@@ -62,11 +62,15 @@ mod tests {
     #[test]
     fn a_step_is_told_what_it_and_its_children_spent() {
         let from = began();
-        let mut child = std::process::Command::new("sh");
-        child.args(["-c", "i=0; while [ $i -lt 200000 ]; do i=$((i+1)); done"]);
-        assert!(crate::spawn::output(&mut child).unwrap().status.success());
-        let told = since(from).unwrap();
-        assert!(told > 0.0, "{told}");
+        // the kernel counts whole hundredths of a second, so the child works longer until one is told
+        let told = [20_000, 200_000, 2_000_000].into_iter().any(|turns| {
+            let work = format!("i=0; while [ $i -lt {turns} ]; do i=$((i+1)); done");
+            let mut child = std::process::Command::new("sh");
+            let ran = crate::spawn::output(child.args(["-c", &work])).unwrap();
+            assert!(ran.status.success());
+            since(from).unwrap() > 0.0
+        });
+        assert!(told);
         assert_eq!(since(from - std::time::Duration::from_secs(1)), None);
     }
 }

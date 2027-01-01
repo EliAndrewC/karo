@@ -266,25 +266,30 @@ fn a_review_of_more_than_the_section_is_judged() {
 // Would catch `make plan-delta` and `make decide` going past a block that a line would end, and either sending a reviewer for it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
 #[test]
-fn both_verbs_settle_a_plan_review() {
-    for (by_blocks, verb) in [
-        (true, &["delta", "999"][..]),
-        (false, &["decide", "999", "T01"]),
-    ] {
-        let (root, dir) = world();
-        std::fs::remove_file(root.join("docs/process/A/history.md")).unwrap();
-        plan_files(&dir, whole("the wake goes"));
-        plan_judged(&dir, by_blocks, &json!([block("D1", "")]));
-        let asked = run(&root, verb);
-        assert!(
-            asked.stderr.contains("refused - T01 was judged"),
-            "{}",
-            asked.stderr
-        );
-        say(&dir, "**Mended.** D1: so");
-        let done = run(&root, verb);
-        assert!(done.stdout.contains("T01 is CLEAR"), "{}", done.stderr);
-    }
+fn plan_delta_settles_a_plan_review() {
+    settled_by(true, &["delta", "999"]);
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
+#[test]
+fn decide_settles_a_plan_review() {
+    settled_by(false, &["decide", "999", "T01"]);
+}
+
+fn settled_by(by_blocks: bool, verb: &[&str]) {
+    let (root, dir) = world();
+    std::fs::remove_file(root.join("docs/process/A/history.md")).unwrap();
+    plan_files(&dir, whole("the wake goes"));
+    plan_judged(&dir, by_blocks, &json!([block("D1", "")]));
+    let asked = run(&root, verb);
+    assert!(
+        asked.stderr.contains("refused - T01 was judged"),
+        "{}",
+        asked.stderr
+    );
+    say(&dir, "**Mended.** D1: so");
+    let done = run(&root, verb);
+    assert!(done.stdout.contains("T01 is CLEAR"), "{}", done.stderr);
 }
 
 // Would catch the second look sent out as a whole review, the harm it is about not given, a block that no round judged passed over, and a first

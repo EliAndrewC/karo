@@ -169,7 +169,9 @@ fn a_run_s_tasks_are_bounded_and_counted_alone() {
     let done = leak_checked(&t, &manifest, |tests| {
         let mut env = BTreeMap::new();
         tests_tmp(&work, &mut env, tests);
-        let few = "s() { sleep 0.2 & }; s; s; s; s; wait; echo four; s; s; s; s; s; s; s; s; s; s; s; s; wait; echo twelve";
+        // each copy reads a pipe that the shell alone holds open for writing, so all of them run until it lets go or ends
+        let few = "p() { mkfifo f; exec 3<>f 4<f; rm f; }; c() { cat <&4 3>&- & }; e() { exec 3>&- 4<&-; wait; }; \
+                   cd \"$TMPDIR\"; p; c; c; c; c; e; echo four; p; c; c; c; c; c; c; c; c; c; c; c; c; e; echo twelve";
         let script =
             format!("grep '^Max processes' /proc/self/limits; prlimit --nproc=8 sh -c '{few}'");
         run_in(None, "sh", &["-c".to_owned(), script], &env)

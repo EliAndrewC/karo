@@ -193,28 +193,31 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
     }
 }
 
-// Catches a guard file that `guard_files::named` holds and `GUARD_FILE` leaves out, as `karo-kept.sh` was: these writes the walk does not
-// place, so the pattern alone judges them. The last form names the file by its own name after a `cd`, which catches one that `GUARD_NAMES`
-// and `SOURCE_NAMES` leave out. Every file of the tree that the list holds is asked of the pattern and of the names, so none of the lists
-// can part from it, and the first file that holds each set of the names is written by every form (538 T19: 700 files by four forms took 10 s).
-#[test]
-fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file() {
-    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+// The guard files of the tree, as `guard_files::named` has them, tracked or not yet. They are looked for where guard files stand alone, which
+// `karo_paths`' own tests hold to what it names: the other 20,000 files of the tree are none, and git reads every directory for the
+// untracked ones, seconds of waiting on a busy disk.
+fn held_files() -> Vec<String> {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
-    let listed = |which: &[&str], places: &[&str]| {
-        let mut git = std::process::Command::new("git");
-        git.args(["-C", root, "ls-files"]).args(which).arg("--");
-        let listed = git.args(places).output().unwrap();
-        String::from_utf8_lossy(&listed.stdout).into_owned()
-    };
-    // files not yet tracked are looked for where guard files stand alone: git reads every directory of the tree for them, seconds of
-    // waiting on a busy disk
-    let untracked = ["--others", "--exclude-standard"];
-    let files = listed(&["--cached"], &[]) + &listed(&untracked, karo_paths::guard_files::places());
-    let held: Vec<&str> = files
+    let mut git = std::process::Command::new("git");
+    git.args(["-C", root, "ls-files", "--cached", "--others"]);
+    git.args(["--exclude-standard", "--"]);
+    let listed = git
+        .args(karo_paths::guard_files::places())
+        .output()
+        .unwrap();
+    let files = String::from_utf8_lossy(&listed.stdout);
+    let held = files
         .lines()
-        .filter(|p| karo_paths::guard_files::named(&format!("/{p}")))
-        .collect();
+        .filter(|p| karo_paths::guard_files::named(&format!("/{p}")));
+    held.map(str::to_owned).collect()
+}
+
+// Catches a guard file that `guard_files::named` holds and `GUARD_FILE`, or `GUARD_NAMES` and `SOURCE_NAMES`, leave out, as `karo-kept.sh`
+// was: every file of the tree that the list holds is asked of the pattern and of the names, so none of the lists can part from it.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn every_guard_file_of_the_tree_is_in_the_pattern_and_in_the_names() {
+    let held = held_files();
     for path in [
         "Makefile",
         ".claude/settings.json",
@@ -223,20 +226,28 @@ fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file() {
         "scripts/hooks/karo-hook",
         ".settings/project/guards.toml",
     ] {
-        assert!(held.contains(&path), "{path}");
+        assert!(held.iter().any(|h| h == path), "{path}");
     }
     let whole = re(&format!("{}$", *GUARD_FILE));
     let moved = |path: &str| {
         let (dir, base) = path.rsplit_once('/').unwrap_or((".", path));
         format!("cd {dir} && cat > {base}")
     };
-    let unlisted: Vec<&&str> = held
+    let unlisted: Vec<&String> = held
         .iter()
         .filter(|p| !hit(&whole, p) || !names_guard(&moved(p)))
         .collect();
     assert!(unlisted.is_empty(), "{unlisted:#?}");
+}
+
+// These writes the walk does not place, so the pattern alone judges them, and the last form names the file by its own name after a `cd`. The
+// first file that holds each set of the names is written by every form (538 T19: 700 files by four forms took 10 s).
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_kind_of_guard_file() {
+    let held = held_files();
     let mut kinds = std::collections::BTreeMap::new();
-    for path in held {
+    for path in &held {
         let all = GUARD_NAMES.iter().chain(SOURCE_NAMES);
         let holds: Vec<&&str> = all.filter(|n| path.contains(**n)).collect();
         kinds.entry(holds).or_insert(path);

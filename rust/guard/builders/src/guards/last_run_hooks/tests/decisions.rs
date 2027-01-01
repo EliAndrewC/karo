@@ -622,7 +622,7 @@ fn a_run_s_pid_is_waited_for_while_it_lives() {
         r#"
         mkdir run gone
         lives() { echo asked >> asks; [ "$1" = run ]; }
-        (read -rt 0.2 < <(:; exec sleep 1); echo 77 > run/pid) &
+        (read -rt 0.06 < <(:; exec sleep 1); echo 77 > run/pid) &
         pid_of run; echo "$pid"
         pid_of gone; echo "none: $pid"
         mapfile -t asks < asks; echo "${#asks[@]}"

@@ -35,7 +35,8 @@ fn pool(common: &Path, held: usize) {
 
 // The factory with `held.0` builders at work and the other project with `held.1`, `count` allowed for both and no light one.
 fn two(tag: &str, held: (usize, usize), count: usize) -> Two {
-    let dir = TempDir::new(tag);
+    // neither folder is a repository, which the git in memory answers with no process started
+    let dir = karo_gate_core::ci::fixtures::no_repo(tag);
     let put = |at: &str, text: &str| {
         let at = dir.path().join(at);
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
@@ -66,12 +67,6 @@ fn two(tag: &str, held: (usize, usize), count: usize) -> Two {
     }
     run_list(&f, &["900 T1"], "2026-12-31T04:00:00Z");
     pool(&f, held.0);
-    // the registry with each number of trees held, which the script puts in place
-    for n in 0..=6 {
-        pool(&o, n);
-        let was = o.join(builder_pool::FILE);
-        std::fs::copy(was, dir.path().join(format!("held-{n}"))).unwrap();
-    }
     pool(&o, held.1);
     Two { dir, f, o }
 }
@@ -99,6 +94,13 @@ impl Two {
     fn takes(&self) -> String {
         let d = self.dir.path().display();
         let at = self.o.join(builder_pool::FILE);
+        // the registry with each number of trees held, which the script puts in place
+        let now = self.at_work();
+        for n in 0..=6 {
+            pool(&self.o, n);
+            std::fs::copy(&at, self.dir.path().join(format!("held-{n}"))).unwrap();
+        }
+        pool(&self.o, now);
         let at = at.display();
         format!("n=$(wc -l < {d}/asked); n=$((n + 0)); cp {d}/held-$n {d}/next; mv {d}/next {at}; echo 'run-handout: started 1: no more'")
     }
@@ -148,14 +150,21 @@ fn a_factory_with_nothing_ready_gives_its_places_to_the_other_project_up_to_the_
 // Catches the factory filling every place while the other project, with fewer at work, has tasks ready.
 #[test]
 fn a_free_place_goes_first_to_the_project_with_fewer_at_work() {
-    let w = two("other-turn", (2, 0), 6);
+    // one place, so one start: at each the sweep looks over every process of the machine
+    let w = two("other-turn", (1, 0), 2);
     let seen = Mutex::new(Vec::new());
     let _ = w.sweep(&w.takes(), NOW, &|_| {
         seen.lock().unwrap().push(w.at_work());
         None
     });
-    // the factory is asked once the two are level, at the tie
-    assert_eq!(seen.lock().unwrap().first(), Some(&2));
+    // the factory is asked with the other project's start made
+    assert_eq!(seen.lock().unwrap().first(), Some(&1));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a tie that gives the other project the first place, and the other project's own sweep starting the factory's builders.
+#[test]
+fn a_tie_is_the_factory_s_whose_sweep_alone_starts_both() {
     let level = two("other-tie", (1, 1), 6);
     let other = Other::of(
         &level.f,
@@ -165,7 +174,6 @@ fn a_free_place_goes_first_to_the_project_with_fewer_at_work() {
         &|| false,
     );
     assert!(!other.unwrap().first());
-    // and it is the factory's sweep alone that starts both
     let pair = pair::of(&level.f);
     let theirs = Other::of(
         &level.o,
@@ -181,22 +189,36 @@ fn a_free_place_goes_first_to_the_project_with_fewer_at_work() {
 // Catches the other project's whole queue ranked at every poll, and one with nothing ready holding the factory's own picks.
 #[test]
 fn a_project_with_nothing_ready_is_left_alone_a_while_and_the_factory_picks_on() {
-    let w = two("other-dry", (2, 0), 4);
     let picks = Mutex::new(0);
-    let pick = |_: &[String]| {
+    let asked = nothing_ready_then("2026-12-31T05:00:30Z", &|_| {
         *picks.lock().unwrap() += 1;
         None
-    };
-    let none = "echo 'run-handout: started 0: no pick'";
-    let _ = w.sweep(none, NOW, &pick);
-    let _ = w.sweep(none, "2026-12-31T05:00:30Z", &pick);
-    assert_eq!((w.asked().len(), *picks.lock().unwrap()), (1, 2));
-    let _ = w.sweep(none, "2026-12-31T05:01:01Z", &pick);
-    assert_eq!(w.asked().len(), 2);
-    // a full count asks nothing
-    pool(&w.f, 4);
-    let _ = w.sweep(none, "2026-12-31T05:05:00Z", &pick);
-    assert_eq!(w.asked().len(), 2);
+    });
+    assert_eq!((asked, *picks.lock().unwrap()), (1, 2));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+#[test]
+fn a_project_with_nothing_ready_is_asked_again_once_a_minute_is_past() {
+    let asked = nothing_ready_then("2026-12-31T05:01:01Z", &|_| None);
+    assert_eq!(asked, 2);
+}
+
+// How often the other project is asked by a sweep that finds it with nothing ready and one `later`.
+fn nothing_ready_then(later: &str, pick: super::super::Picker<'_>) -> usize {
+    let w = two("other-dry", (2, 0), 4);
+    for now in [NOW, later] {
+        let _ = w.sweep("echo 'run-handout: started 0: no pick'", now, pick);
+    }
+    w.asked().len()
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+#[test]
+fn a_full_count_asks_the_other_project_nothing() {
+    let w = two("other-full", (4, 0), 4);
+    let _ = w.sweep("echo 'run-handout: started 0: no pick'", NOW, &|_| None);
+    assert!(w.asked().is_empty());
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.

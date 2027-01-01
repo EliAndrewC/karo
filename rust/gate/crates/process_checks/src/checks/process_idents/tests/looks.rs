@@ -9,7 +9,7 @@ use super::super::looks::take::{take, World};
 use super::super::{refresh_since, DIR};
 use super::layouts::{new_ident, new_json};
 use super::{refused, run};
-use crate::checks::tests::{git, put, repo};
+use crate::checks::tests::{git, held, put, repo};
 
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";
@@ -63,7 +63,7 @@ fn looked(root: &Path, hours: f64) -> Result<String, String> {
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
 fn a_look_s_commit_passes_the_check_and_is_known_again() {
-    let root = repo("pi-looks");
+    let root = held("pi-looks");
     decision(&root, &["one", "two"]);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the change"]);

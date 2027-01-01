@@ -525,8 +525,33 @@ fn what_a_hand_in_files_or_edits_is_ranked_into_the_kept_ranking() {
         let has = work.contains(&format!("462 {task}"));
         assert_eq!(has, in_it, "{task}: {work:?}");
     }
-    let held = || SWEEP.with_borrow(|s| s.as_ref().unwrap().made.get().unwrap());
-    assert!(!held().whole);
+    assert!(!SWEEP.with_borrow(|s| s.as_ref().unwrap().made.get().unwrap().whole));
+}
+
+// Catches a task ranked in that is not seen to hold another that did not move, or that holds it on once it is edited, at work or not; and
+// one ranked in whose names put first are not read.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_task_filed_holds_the_others_it_names_and_lets_them_go() {
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let tasks = clone.join("specs/open/features/462-efficiency-backlog/tasks");
+    let staged = |message: &str| _ = stage(&clone, message);
+    let take = |tasks: &[&str]| {
+        let key = if tasks.is_empty() { "" } else { "462" };
+        let at = clone.join("b0").to_string_lossy().into_owned();
+        karo_text::builder_pool::write(&common, &[tree(&at, key, tasks)]).unwrap();
+    };
+    let same = || same_as_whole(&clone);
+    staged("the tasks");
+    take(&[]);
+    let _sweep = Sweep::begin();
+    let logs = Reading::new(common.clone());
+    ranked(&clone, &logs, || super::super::ranked_in(&clone, "", &logs));
+    let text = |t: &str| std::fs::read_to_string(tasks.join(format!("F462.{t}.md"))).unwrap();
+    let t3 = text("T3");
+    let put =
+        |t: &str, text: &str| std::fs::write(tasks.join(format!("F462.{t}.md")), text).unwrap();
     // T7 filed to land before T3, which did not move itself; then edited to hold it no more
     put(
         "T7",
@@ -553,12 +578,12 @@ fn what_a_hand_in_files_or_edits_is_ranked_into_the_kept_ranking() {
         let names: Vec<String> = names.iter().map(|n| (*n).to_owned()).collect();
         karo_lane::pool_hold::run::write_priority(&common, &names, "x").unwrap();
     };
-    first(&["462 T6", "462 T3"]);
-    assert_eq!(same()[..2], ["462 T6", "462 T3"]);
+    first(&["462 T5", "462 T3"]);
+    assert_eq!(same()[..2], ["462 T5", "462 T3"]);
     first(&["462 T3"]);
     assert_eq!(same()[0], "462 T3");
     warm(&clone, &Reading::new(common.clone()));
-    assert!(held().whole);
+    assert!(SWEEP.with_borrow(|s| s.as_ref().unwrap().made.get().unwrap().whole));
 }
 
 // Catches a task filed into the designated work that ends the kept ranking, or that stays out of it until a whole one is made; a severe bug

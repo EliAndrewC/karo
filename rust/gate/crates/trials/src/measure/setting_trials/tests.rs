@@ -505,10 +505,10 @@ fn a_look_cut_short_is_taken_again_and_none_is_taken_twice() {
 const LOOKED_AT: &str = "KARO_TRIALS_LOOKED_AT";
 // The one with short logs that it looks at first, so that what the program itself holds is not counted.
 const FIRST_AT: &str = "KARO_TRIALS_FIRST_AT";
-// The bytes each log and the transcript are filled past, and the most megabytes a look at them may hold over a look at short ones: under
+// The bytes each log and the transcript are filled past, and the most kilobytes a look at them may hold over a look at short ones: under
 // each of them, so that none can be held whole.
-const LONG: usize = 6 << 20;
-const MOST_MB: usize = 4;
+const LONG: usize = 2 << 20;
+const MOST_KB: usize = 1500;
 
 // `lines`, then the line `row` again and again until the file is past `long` bytes.
 fn filled(file: &std::path::Path, lines: &str, row: &str, long: usize) {
@@ -587,10 +587,10 @@ fn a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory() {
     let peaks: Vec<usize> = said
         .lines()
         .filter_map(|l| l.strip_prefix("VmHWM:")?.trim().strip_suffix(" kB"))
-        .map(|kb| kb.trim().parse::<usize>().unwrap() / 1024)
+        .map(|kb| kb.trim().parse::<usize>().unwrap())
         .collect();
     assert_eq!(peaks.len(), 2, "{said}");
-    assert!(peaks[1] - peaks[0] <= MOST_MB, "{peaks:?} MB: {said}");
+    assert!(peaks[1] - peaks[0] <= MOST_KB, "{peaks:?} kB: {said}");
     let kept = w.kept();
     let line = &kept[0];
     assert_eq!(line["before"], format!("{SET}..{SET}"));

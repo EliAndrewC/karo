@@ -42,7 +42,7 @@
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
-    "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+    "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-31/s3322-slow-tests/results.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-31/s3322-slow-tests/tests.tsv",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
@@ -120,7 +120,7 @@
   ],
   "rules": [
     {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/04.md",
       "rule": "FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real"
     },
     {

@@ -3,7 +3,7 @@
 // the end of its session in the lane's log. The pool's log is some 50 MB, so both are read a line at a time and only the lines wanted are
 // parsed.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
@@ -265,12 +265,9 @@ pub fn mark(root: &Path, hand_ins: &mut [HandIn]) {
         "--format=commit %H",
     ];
     let plain = args.len();
-    args.extend(
-        hand_ins
-            .iter()
-            .map(|h| h.commit.as_str())
-            .filter(|c| !c.is_empty()),
-    );
+    // each commit once, which git would show as often as it is named
+    let commits = hand_ins.iter().map(|h| h.commit.as_str());
+    args.extend(commits.filter(|c| !c.is_empty()).collect::<BTreeSet<_>>());
     // with no commit named, git would show the tree's own
     let shown = if args.len() > plain {
         git_out(root, &args)

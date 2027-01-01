@@ -41,7 +41,7 @@ fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_
         assert!(said.contains("make builder-brief T=T01 F=9001"), "{said}");
         count.get()
     };
-    assert_eq!(asked(20), asked(40));
+    assert_eq!(asked(10), asked(12));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.next_named.

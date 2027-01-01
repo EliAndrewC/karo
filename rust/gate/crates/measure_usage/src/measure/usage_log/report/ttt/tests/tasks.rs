@@ -253,73 +253,66 @@ fn work_that_the_usage_log_lacks_is_said() {
     assert!(!whole.contains("lacks work") && !whole.contains("NOT ALL"));
 }
 
+// The report in short and in full of the first `n` of four tasks, each shorter than the one before it.
+fn told_of(n: usize) -> (String, String) {
+    let ids = &["T1", "T2", "T3", "T4"][..n];
+    let minutes = [40.0, 30.0, 20.0, 10.0];
+    let line = |(id, m): (&&str, f64)| line_of(NOW - 700, "494", &[id], m, 1_000_000);
+    let log: Vec<Value> = ids.iter().zip(minutes).map(line).collect();
+    let w = World::new(ids, &log);
+    (w.ask(&["--lists"], &no_sizes).stdout, w.full(&no_sizes))
+}
+
+fn heads(text: &str) -> Vec<String> {
+    let of = text.lines().filter_map(|l| l.strip_prefix("## "));
+    of.map(str::to_owned).collect()
+}
+
 // THE GM, 2026-12-30: "in cases where we have fewer than 4 things, the TTT report shouldn't list both e.g. `10th percentile, median` in the header
 // and shouldn't show the same data in multiple columns".
 // Catches a rank or a repeated figure among 1, 2 or 3 tasks, one of them not told, and the ranks lost from 4 on.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
-fn fewer_than_four_tasks_are_told_by_number_and_not_by_rank() {
-    let ids = ["T1", "T2", "T3", "T4"];
-    let of = |n: usize| {
-        // the later the task, the shorter
-        let line = |(i, id): (usize, &&str)| {
-            line_of(
-                NOW - 700,
-                "494",
-                &[id],
-                [40.0, 30.0, 20.0, 10.0][i],
-                1_000_000,
-            )
-        };
-        let log: Vec<Value> = ids[..n].iter().enumerate().map(line).collect();
-        let w = World::new(&ids[..n], &log);
-        (w.ask(&["--lists"], &no_sizes).stdout, w.full(&no_sizes))
-    };
-    let heads = |text: &str| -> Vec<String> {
-        let of = text.lines().filter_map(|l| l.strip_prefix("## "));
-        of.map(str::to_owned).collect()
-    };
-    for (n, finished, columns, first) in [
-        (
-            1,
-            "the 1 task finished",
-            "| each task | F494.T1 |",
-            "39m: F494.T1 (",
-        ),
-        (
-            2,
-            "the 2 tasks finished",
-            "| each task | F494.T2 | F494.T1 |",
-            "29m: F494.T2 (",
-        ),
-        (
-            3,
-            "the 3 tasks finished",
-            "| each task | F494.T3 | F494.T2 | F494.T1 |",
-            "19m: F494.T3 (",
-        ),
-    ] {
-        let (short, full) = of(n);
-        for text in [&short, &full] {
-            let headed = text.contains(&format!("\n\n{columns}\n"));
-            assert!(text.contains(finished) && headed, "{text}");
-            assert_eq!(heads(text).len(), n, "{text}");
-            for rank in [
-                "percentile",
-                "median",
-                "middle",
-                "slowest",
-                "greatest",
-                "ranked",
-            ] {
-                assert!(!text.contains(rank), "{rank}\n{text}");
-            }
+fn one_or_two_tasks_are_told_by_number_and_not_by_rank() {
+    told_by_number(1, "| each task | F494.T1 |", "39m: F494.T1 (");
+    told_by_number(2, "| each task | F494.T2 | F494.T1 |", "29m: F494.T2 (");
+}
+
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn three_tasks_are_told_by_number_and_not_by_rank() {
+    let columns = "| each task | F494.T3 | F494.T2 | F494.T1 |";
+    told_by_number(3, columns, "19m: F494.T3 (");
+}
+
+// Of `n` tasks the table has `columns`, and the first task told begins with `first`.
+fn told_by_number(n: usize, columns: &str, first: &str) {
+    let finished = format!("the {n} task{} finished", if n == 1 { "" } else { "s" });
+    let (short, full) = told_of(n);
+    for text in [&short, &full] {
+        let headed = text.contains(&format!("\n\n{columns}\n"));
+        assert!(text.contains(&finished) && headed, "{text}");
+        assert_eq!(heads(text).len(), n, "{text}");
+        for rank in [
+            "percentile",
+            "median",
+            "middle",
+            "slowest",
+            "greatest",
+            "ranked",
+        ] {
+            assert!(!text.contains(rank), "{rank}\n{text}");
         }
-        assert!(heads(&short)[0].starts_with(first), "{short}");
-        // nothing of steps none of whose transcripts is found
-        assert!(!short.contains("What stood out"), "{short}");
     }
-    let (short, full) = of(4);
+    assert!(heads(&short)[0].starts_with(first), "{short}");
+    // nothing of steps none of whose transcripts is found
+    assert!(!short.contains("What stood out"), "{short}");
+}
+
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn four_tasks_are_told_by_rank() {
+    let (short, full) = told_of(4);
     for text in [&short, &full] {
         assert!(text
             .contains("| each task | 10th percentile | middle | 90th percentile | greatest |\n"));

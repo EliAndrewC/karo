@@ -229,7 +229,7 @@ pub fn ask_gate_built(dir: &Path, tree: &Path, args: &[&str]) -> Said {
 pub fn ask_gate_within(dir: &Path, tree: &Path, args: &[&str], limit: Duration) -> Said {
     gate_asked(&crate::kept_build::launcher(tree), args, |mut bash, all| {
         crate::kept_build::serve(&mut bash, tree);
-        said_within(bash, dir, all, limit)
+        said_within(bash, dir, all, (limit, GRACE))
     })
 }
 
@@ -377,6 +377,16 @@ const GRACE: Duration = Duration::from_millis(500);
 // merge), and one ended halfway, its own children running on, would leave the tree between two states.
 #[must_use]
 pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool {
+    within_grace(dir, program, args, (limit, GRACE))
+}
+
+// [`within`], KILL sent `grace` after TERM.
+fn within_grace(
+    dir: &Path,
+    program: &str,
+    args: &[&str],
+    (limit, grace): (Duration, Duration),
+) -> bool {
     #[cfg(any(test, feature = "testkit"))]
     if let Some(said) = in_memory(&command(program), dir, args) {
         return said.ok();
@@ -398,7 +408,7 @@ pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool
     // the group it leads, by kill(2): no `kill` program to fail at the process limit, never group 0 or 1
     let group = crate::signal::Target::Group(child.id());
     crate::signal::send(group, crate::signal::SIGTERM);
-    if ended(&mut child, GRACE).is_none() {
+    if ended(&mut child, grace).is_none() {
         // not yet waited for, so its pid, and the group's, is still its own
         crate::signal::send(group, crate::signal::SIGKILL);
         let _ = child.wait();
@@ -428,11 +438,16 @@ fn ended(child: &mut Child, limit: Duration) -> Option<std::process::ExitStatus>
 pub fn ask_within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> Said {
     let mut asked = command(program);
     crate::signal::ends_with_asker(&mut asked);
-    said_within(asked, dir, args, limit)
+    said_within(asked, dir, args, (limit, GRACE))
 }
 
-// [`ask_within`] for a command already made, its environment set.
-fn said_within(mut program: Command, dir: &Path, args: &[&str], limit: Duration) -> Said {
+// [`ask_within`] for a command already made, its environment set, its output left open waited for `grace` past the limit.
+fn said_within(
+    mut program: Command,
+    dir: &Path,
+    args: &[&str],
+    (limit, grace): (Duration, Duration),
+) -> Said {
     #[cfg(any(test, feature = "testkit"))]
     if let Some(said) = in_memory(&program, dir, args) {
         return said;
@@ -461,7 +476,7 @@ fn said_within(mut program: Command, dir: &Path, args: &[&str], limit: Duration)
         },
         |done| done.code().unwrap_or(-1),
     );
-    let left = limit.saturating_sub(start.elapsed()) + GRACE;
+    let left = limit.saturating_sub(start.elapsed()) + grace;
     let closing = Instant::now();
     Said {
         code,

@@ -81,36 +81,45 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 #[test]
 fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
-    for resumed in [true, false] {
-        let (_dir, root, t01, t02) = world("confirmed-brought");
-        let file = "rust/one/src/lib.rs";
-        put(&t01, file, "fn ours() {}\n");
-        put(&t01, "rust/two/src/lib.rs", "fn untested() {}\n");
-        put(&t02, file, "fn theirs() {}\n");
-        green(&t02, &["one"]);
-        landed(&second(&t02));
-        let args = ["T01".to_owned(), "9001".to_owned()];
-        let bring = || super::super::super::onto_staging::run(&args, &t01, Named::default());
-        nothing_done(&root, &bring(), 2, "STOPPED");
-        put(&t01, file, "fn ours() {}\nfn theirs() {}\n");
-        git(&t01, &["add", "--", file]);
-        if !resumed {
-            assert_eq!(bring().code, 0);
-        }
-        // what the hand-in asks of a stop it resumes, and of a tree that none stopped in
-        let asked = || if resumed { still(&t01) } else { why(&t01) };
-        let refused = |reason: &str| has(&asked(), reason);
-        refused("CRATE=\"rust/one rust/two\"");
-        green(&t01, &["one"]);
-        refused("CRATE=\"rust/two\"");
-        green(&t01, &["one", "two"]);
-        put(&t01, "docs/since.md", "a\n");
-        refused("since the last one these moved: docs/since.md)");
-        green(&t01, &[]);
-        assert_eq!(asked(), "");
-        if resumed {
-            landed(&handed(&t01, &clear));
-        }
+    brought_asks_its_green(false);
+}
+
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+#[test]
+fn a_bring_resumed_is_handed_in_on_its_green_alone() {
+    brought_asks_its_green(true);
+}
+
+// Work that `ONTO_STAGING=1` stopped over, its stop then `resumed` by a plain hand-in, or ended by the same command again.
+fn brought_asks_its_green(resumed: bool) {
+    let (_dir, root, t01, t02) = world("confirmed-brought");
+    let file = "rust/one/src/lib.rs";
+    put(&t01, file, "fn ours() {}\n");
+    put(&t01, "rust/two/src/lib.rs", "fn untested() {}\n");
+    put(&t02, file, "fn theirs() {}\n");
+    green(&t02, &["one"]);
+    landed(&second(&t02));
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let bring = || super::super::super::onto_staging::run(&args, &t01, Named::default());
+    nothing_done(&root, &bring(), 2, "STOPPED");
+    put(&t01, file, "fn ours() {}\nfn theirs() {}\n");
+    git(&t01, &["add", "--", file]);
+    if !resumed {
+        assert_eq!(bring().code, 0);
+    }
+    // what the hand-in asks of a stop it resumes, and of a tree that none stopped in
+    let asked = || if resumed { still(&t01) } else { why(&t01) };
+    let refused = |reason: &str| has(&asked(), reason);
+    refused("CRATE=\"rust/one rust/two\"");
+    green(&t01, &["one"]);
+    refused("CRATE=\"rust/two\"");
+    green(&t01, &["one", "two"]);
+    put(&t01, "docs/since.md", "a\n");
+    refused("since the last one these moved: docs/since.md)");
+    green(&t01, &[]);
+    assert_eq!(asked(), "");
+    if resumed {
+        landed(&handed(&t01, &clear));
     }
 }
 

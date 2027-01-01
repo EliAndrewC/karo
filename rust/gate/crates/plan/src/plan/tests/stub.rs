@@ -64,20 +64,32 @@ fn review(dir: &Path) -> Value {
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
-fn a_blank_stub_rides_in_no_bundle_until_its_text_differs() {
-    blank_until_written(false);
+fn a_blank_stub_rides_in_no_bundle() {
+    blank_rides_in_none(false);
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
-fn a_blank_performance_stub_rides_in_no_bundle_until_its_text_differs() {
-    blank_until_written(true);
+fn a_stub_whose_text_differs_rides_in_a_bundle() {
+    written_rides(false);
 }
 
-// T07's blank stub, a performance task's with `perf`, is in no bundle, a BLOCKED one that named it included, until its text differs.
-fn blank_until_written(perf: bool) {
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+#[test]
+fn a_blank_performance_stub_rides_in_no_bundle() {
+    blank_rides_in_none(true);
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+#[test]
+fn a_performance_stub_whose_text_differs_rides_in_a_bundle() {
+    written_rides(true);
+}
+
+// T07's blank stub, a performance task's with `perf`, is in no bundle, a BLOCKED one that named it included.
+fn blank_rides_in_none(perf: bool) {
     let root = repo();
-    let dir = feature_at(&root, Some(&with_stub(perf)), None, "375-x");
+    feature_at(&root, Some(&with_stub(perf)), None, "375-x");
     let got = run(&root, &["delta", "375"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
     // the bundle's name lists the tasks it holds, which the review-round guard counts a round of each
@@ -102,10 +114,13 @@ fn blank_until_written(perf: bool) {
     fresh_bundles(&root);
     assert_eq!(run(&root, &["delta", "375"]).code, 0);
     assert!(!bundled(&root).contains("T07"));
-    // its text first differs from the template: it is written, and owed
+}
+
+// T07's stub whose text first differs from the template's is written, and owed.
+fn written_rides(perf: bool) {
+    let root = repo();
     let written = with_stub(perf).replace(FILLED, "the tub by the door");
-    plan_files(&dir, &written);
-    fresh_bundles(&root);
+    feature_at(&root, Some(&written), None, "375-x");
     let got = run(&root, &["delta", "375"]);
     assert!(got.stdout.contains("-blocks-T05-T07-"), "{}", got.stdout);
     assert!(bundled(&root).contains("### T07 Approach (checklist part A)"));

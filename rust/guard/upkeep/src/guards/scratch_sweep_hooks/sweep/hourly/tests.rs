@@ -248,6 +248,8 @@ fn a_profile_whose_cargo_lock_is_taken_is_left_and_unread_processes_leave_everyt
     let lock = flock_within(&debug.join(".cargo-lock"), 60.0)
         .unwrap()
         .unwrap();
+    // the lock is held for good, so no wait for it can end otherwise
+    c.cargo_wait = 0.0;
     act(&c, at(30));
     assert!(debug.join("incremental/a-1").exists());
     drop(lock);
@@ -294,9 +296,12 @@ fn a_replaced_artifact_goes_with_its_fingerprint_and_stays_where_a_build_has_the
     let lock = flock_within(&debug.join(".cargo-lock"), 60.0)
         .unwrap()
         .unwrap();
+    c.cargo_wait = 0.0;
     act(&c, at(30));
     assert!(first.exists());
     drop(lock);
+    // a process forked meanwhile may hold the lock just let go until its exec
+    c.cargo_wait = 60.0;
     act(&c, at(30));
     let print = debug.join(".fingerprint/a-00000000000000a1");
     assert!(!first.exists() && !print.exists());

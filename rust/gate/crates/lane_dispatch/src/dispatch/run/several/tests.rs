@@ -67,19 +67,19 @@ impl Pool {
         builder_pool::write(&self.common, &trees).unwrap();
     }
 
-    // The words of a brief that takes T<n>'s tree after a moment.
+    // The words of a brief that takes T<n>'s tree.
     fn takes(&self, n: usize) -> String {
         let d = self.dir.path().display();
         let at = self.common.join(builder_pool::FILE);
         let at = at.display();
-        format!("sleep 0.1; cp {d}/held-{n} {d}/next-{n}; mv {d}/next-{n} {at}; ")
+        format!("cp {d}/held-{n} {d}/next-{n}; mv {d}/next-{n} {at}; ")
     }
 
     // The words of a brief that go on once the file `name` is made, and refuse where it is not within 20 s.
     fn waits(&self, name: &str) -> String {
         let f = self.dir.path().join(name);
         let f = f.display();
-        format!("i=0; while [ ! -e {f} ]; do i=$((i+1)); [ $i -gt 1000 ] && {{ echo 'refused: {name} never came'; exit 2; }}; sleep 0.02; done; ")
+        format!("i=0; while [ ! -e {f} ]; do i=$((i+1)); [ $i -gt 4000 ] && {{ echo 'refused: {name} never came'; exit 2; }}; sleep 0.005; done; ")
     }
 
     fn makes(&self, name: &str) -> String {

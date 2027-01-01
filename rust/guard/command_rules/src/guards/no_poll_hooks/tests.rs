@@ -409,50 +409,29 @@ fn detach_refused_bg(cmd: &str) -> bool {
     refused(&run_with(cmd, true)).contains("run_in_background: true")
 }
 
-// Every command of the four frozen corpora under `tests/hooks/fixtures/`, for the tests that replay them.
-fn the_corpora() -> Vec<String> {
-    let dir = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../tests/hooks/fixtures/"
-    );
-    let load = |f: &str| -> Value {
-        serde_json::from_str(&std::fs::read_to_string(format!("{dir}{f}")).unwrap_or_default())
-            .unwrap_or(Value::Null)
-    };
-    let text = |v: &Value| v.as_str().map(str::to_owned);
+// The corpus of a whole window's commands, 3 MB, and the three short ones, 1 MB together.
+const WINDOW: &[&str] = &["command-window-2026-09-13"];
+const SHORT: &[&str] = &[
+    "bash-parse-corpus-2026-09",
+    "guard-refusals-2026-09",
+    "main-tree-refusals-2026-09",
+];
+
+// Every command of the frozen corpora `names` under `tests/hooks/fixtures/`, for the tests that replay them: a corpus is a list, or holds
+// one as its `commands` or its `rows`, of commands or of rows that each have one.
+fn corpora(names: &[&str]) -> Vec<String> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../tests/hooks/fixtures");
     let mut out: Vec<String> = Vec::new();
-    let parse = load("bash-parse-corpus-2026-09.json");
-    out.extend(
-        parse["commands"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|r| text(&r["command"])),
-    );
-    let window = load("command-window-2026-09-13.json");
-    out.extend(
-        window["commands"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(text),
-    );
-    let refusals = load("guard-refusals-2026-09.json");
-    out.extend(
-        refusals
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|r| text(&r["command"])),
-    );
-    let main_tree = load("main-tree-refusals-2026-09.json");
-    out.extend(
-        main_tree["rows"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|r| text(&r["command"])),
-    );
+    for name in names {
+        let text = std::fs::read_to_string(format!("{dir}/{name}.json")).unwrap();
+        let all: Value = serde_json::from_str(&text).unwrap();
+        let lists = [&all, &all["commands"], &all["rows"]];
+        let rows = lists.into_iter().find_map(Value::as_array).unwrap();
+        let commands = rows
+            .iter()
+            .filter_map(|r| r.as_str().or(r["command"].as_str()));
+        out.extend(commands.map(str::to_owned));
+    }
     out
 }
 
@@ -463,16 +442,26 @@ fn the_corpora() -> Vec<String> {
 // read as a blank.
 // Asserts NO_POLLING.busy_waits.
 #[test]
-fn the_frozen_corpora_replayed() {
-    let all = the_corpora();
+fn the_frozen_window_replayed() {
+    replayed(&corpora(WINDOW), 560, 2);
+}
+
+// Asserts NO_POLLING.busy_waits.
+#[test]
+fn the_three_short_corpora_replayed() {
+    replayed(&corpora(SHORT), 574, 14);
+}
+
+// Of the `count` commands `all` just `launches` are refused, each a real launch.
+fn replayed(all: &[String], count: usize, launches: usize) {
     let refused: Vec<(&str, &str)> = all
         .iter()
         .filter_map(|c| super::detached(c).map(|r| (c.as_str(), r)))
         .collect();
-    assert_eq!(all.len(), 1134);
+    assert_eq!(all.len(), count);
     // none of the real commands holds a `tail` that nothing ends
     assert!(!all.iter().any(|c| super::leak::leaks(c)));
-    assert_eq!(refused.len(), 16, "{refused:#?}");
+    assert_eq!(refused.len(), launches, "{refused:#?}");
     let read: Vec<bool> = refused
         .iter()
         .map(|(c, r)| {
@@ -480,7 +469,7 @@ fn the_frozen_corpora_replayed() {
             *r == "detached-nohup" && under && c.contains(" done ")
         })
         .collect();
-    assert_eq!(read, [true; 16], "{refused:#?}");
+    assert_eq!(read, vec![true; launches], "{refused:#?}");
 }
 
 // Whether `a` is the slow-poll refusal: it names the escape and the 60 s form.
@@ -753,7 +742,8 @@ fn the_pace_reader_reads_its_edges() {
 fn the_frozen_corpora_through_the_pace_check() {
     // the check refuses only a sleep it reads in the command, or a pause it reads as one: no other command can meet it
     let sleeps = |c: &String| super::leak::as_sleeps(c).contains("sleep");
-    let asked: Vec<String> = the_corpora().into_iter().filter(sleeps).collect();
+    let all = corpora(&[WINDOW, SHORT].concat());
+    let asked: Vec<String> = all.into_iter().filter(sleeps).collect();
     assert!(asked.len() >= 50, "{}", asked.len());
     let slow: Vec<&String> = asked
         .iter()

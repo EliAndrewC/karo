@@ -738,16 +738,18 @@ fn target_of(home: &Path, tree: &str, set: Option<&str>) -> PathBuf {
     )
 }
 
-fn world_here(make: String) -> World {
-    let tree = std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, PathBuf::from);
-    world_in(tree, make)
+// The target directory of the tree at `tree`, read from the environment without the rest of its world.
+fn target_in(tree: &Path) -> PathBuf {
+    let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
+    let set = std::env::var("CARGO_TARGET_DIR").ok();
+    let name = karo_text::builder_pool::cache_name(tree);
+    target_of(&home, &name, set.as_deref())
 }
 
 // The world of the tree at `tree`, whichever tree asks.
 fn world_in(tree: PathBuf, make: String) -> World {
     let began = karo_event_log::guards::event_log_hooks::began();
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
-    let name = karo_text::builder_pool::cache_name(&tree);
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let word = words::run_verb().to_uppercase().replace('-', "_");
@@ -756,7 +758,7 @@ fn world_in(tree: PathBuf, make: String) -> World {
     nice::at_start(&root, 0, &nice::to_stderr);
     let [slots, small, critical] = slot::critical::sets(&root, &home);
     let set = std::env::var("CARGO_TARGET_DIR").ok();
-    let target = target_of(&home, &name, set.as_deref());
+    let target = target_in(&tree);
     let shared = shared::Shared::of(&tree, &slots.dir, &home, Path::new("/proc"));
     World {
         shared,
@@ -888,10 +890,15 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
 // `karo-gate rust <cmd> [--crate DIR]... [--check]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
-    let cmd = args.first().map_or("", String::as_str);
     let tree = || std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, PathBuf::from);
+    cli_in(&tree, args)
+}
+
+// [`cli`] for the tree `tree` gives: a test's own, whose pool has no log of 50 MB to read.
+fn cli_in(tree: &dyn Fn() -> PathBuf, args: &[String]) -> Reply {
+    let cmd = args.first().map_or("", String::as_str);
     // the steps that compile nothing, and a light builder's tree, which compiles nothing (`light.rs`): no lock, no world
-    if let Some(said) = light::unbuilt(&tree, cmd, args.get(1..).unwrap_or_default()) {
+    if let Some(said) = light::unbuilt(tree, cmd, args.get(1..).unwrap_or_default()) {
         return said;
     }
     // another project's own program for the step, where its settings list one
@@ -901,7 +908,7 @@ pub fn cli(args: &[String]) -> Reply {
     let taker = runlock::Taker::here();
     // a load run (`under_load.rs`) joins no run's lock: its copies' own checks are runs of its make
     if cmd == under_load::STEP {
-        let world = world_here(phase::run_target(&taker.run_what, cmd));
+        let world = world_in(tree(), phase::run_target(&taker.run_what, cmd));
         let warden = std::env::var_os(under_load::WARDEN).is_some();
         let knobs = under_load::Knobs::here();
         return under_load::entry(
@@ -914,7 +921,7 @@ pub fn cli(args: &[String]) -> Reply {
     }
     // a launcher's own cargo call, which its builder's run may stand beside: no lock
     if cmd == shared::TOOL {
-        let mut world = world_here(phase::run_target(&taker.run_what, cmd));
+        let mut world = world_in(tree(), phase::run_target(&taker.run_what, cmd));
         let shared = std::mem::take(&mut world.shared);
         return shared::tool(&world, shared, &args[1..]);
     }
@@ -931,11 +938,11 @@ pub fn cli(args: &[String]) -> Reply {
         checks(
             args,
             cmd,
-            &|| world_here(phase::run_target(&taker.run_what, cmd)),
+            &|| world_in(tree(), phase::run_target(&taker.run_what, cmd)),
             &taker,
         )
     };
-    let target = world_here(String::new()).target;
+    let target = target_in(&tree());
     let own = karo_os::tool::account_home().unwrap_or_default();
     eprint!(
         "{}",

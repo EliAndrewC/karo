@@ -132,15 +132,30 @@ const ASKED_ALL: &[&str] = &[
 
 // A guard file written from the shell is refused in every form a session uses, and every miss is listed at once. Every form is asked of two
 // files and every file by the ways above, not each form of each file, which was 798 verdicts and 4 s (538 T19).
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
 #[test]
-fn every_shell_write_of_a_guard_file_is_refused() {
+fn every_form_of_a_shell_write_of_a_guard_file_is_refused() {
+    refused(WRITE_FORMS, &|file| file == ASKED_ALL[0]);
+}
+
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn every_form_of_a_shell_write_of_a_guard_s_source_is_refused() {
+    refused(WRITE_FORMS, &|file| file == ASKED_ALL[1]);
+}
+
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_shell_write_of_each_guard_file_is_refused() {
+    refused(WAYS, &|file| !ASKED_ALL.contains(&file));
+}
+
+// Each of `forms` of a write is refused for each held file that `asked` takes.
+fn refused(forms: &[&str], asked: &dyn Fn(&str) -> bool) {
     karo_project::testkit::shop();
-    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
-    let verdicts: Vec<(String, String)> = HELD
-        .iter()
+    let held = HELD.iter().filter(|(file, ..)| asked(file));
+    let verdicts: Vec<(String, String)> = held
         .flat_map(|(file, dir, base)| {
-            let all = ASKED_ALL.contains(file);
-            let forms = if all { WRITE_FORMS } else { WAYS };
             forms.iter().map(move |f| {
                 f.replace("{F}", file)
                     .replace("{D}", dir)
@@ -149,7 +164,7 @@ fn every_shell_write_of_a_guard_file_is_refused() {
         })
         .map(|cmd| (v(&cmd), cmd))
         .collect();
-    assert!(verdicts.len() > ASKED_ALL.len() * WRITE_FORMS.len());
+    assert!(verdicts.len() >= forms.len());
     let missed: Vec<&(String, String)> = verdicts
         .iter()
         .filter(|(got, _)| got != "guard-write")

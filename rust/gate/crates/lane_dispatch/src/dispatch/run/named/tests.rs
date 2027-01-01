@@ -130,7 +130,7 @@ fn as_many_go_on_at_once_as_are_named() {
         std::fs::write(c.dir.path().join(format!("held-{n}")), held.to_string()).unwrap();
     }
     let script = format!(
-        "#!/bin/sh\nn=${{2#*T=S}}; n=${{n%% *}}\ncp {at}/held-$n {at}/next; mv {at}/next {pool}\n: > {at}/begun-$n\ni=0; while [ ! -e {at}/begun-5 ]; do i=$((i+1)); [ $i -gt 1000 ] && {{ echo 'refused: the fifth never began'; exit 2; }}; sleep 0.02; done\necho \"BUILDER-BRIEF standalone S$n KIND=fix JOBS=1 TREE={at}/t$n\"\n"
+        "#!/bin/sh\nn=${{2#*T=S}}; n=${{n%% *}}\ncp {at}/held-$n {at}/next; mv {at}/next {pool}\n: > {at}/begun-$n\ni=0; while [ ! -e {at}/begun-5 ]; do i=$((i+1)); [ $i -gt 4000 ] && {{ echo 'refused: the fifth never began'; exit 2; }}; sleep 0.005; done\necho \"BUILDER-BRIEF standalone S$n KIND=fix JOBS=1 TREE={at}/t$n\"\n"
     );
     karo_gate_core::write_executable(&c.dir.path().join("shell"), &script);
     let r = c.ask(&[("TASKS", "standalone S1 S2 S3 S4 S5")]);

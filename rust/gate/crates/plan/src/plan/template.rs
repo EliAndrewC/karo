@@ -405,11 +405,13 @@ mod tests {
     // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
     #[test]
     fn a_block_is_a_stub_s_exactly_where_a_wording_written_for_its_task_holds_it() {
-        let held = |task: &str, block: &str| {
+        let tasks = ["S15", "S1", "S151"].map(|task| {
             let stubs = stubs(task);
-            let mut theirs = stubs.iter().flat_map(|s| karo_os::plan_text::blocks(s));
-            theirs.any(|(key, body, _)| key != "preamble" && bare(&body) == bare(block))
-        };
+            let theirs = stubs.iter().flat_map(|s| karo_os::plan_text::blocks(s));
+            let bodies = theirs.filter(|(key, ..)| key != "preamble");
+            let bodies = bodies.map(|(_, body, _)| bare(&body).to_owned());
+            (task, bodies.collect::<std::collections::BTreeSet<String>>())
+        });
         let mut asked = 0;
         for stub in stubs("S15") {
             for (_, body, _) in karo_os::plan_text::blocks(&stub) {
@@ -424,8 +426,8 @@ mod tests {
                     body.replacen('<', "", 1),
                 ];
                 for block in &changed {
-                    for task in ["S15", "S1", "S151"] {
-                        let want = held(task, block);
+                    for (task, held) in &tasks {
+                        let want = held.contains(bare(block));
                         assert_eq!(stub_block(task, block), want);
                         asked += usize::from(want);
                     }

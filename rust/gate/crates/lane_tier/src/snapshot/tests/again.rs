@@ -344,7 +344,15 @@ fn a_filing_past_its_limit_is_ended_with_what_it_started() {
     let dir = karo_os::tempdir::TempDir::new("again-limit");
     let start = Instant::now();
     let words = ["sh", "-c", "sleep 1200 & echo begun; wait"];
-    let said = again::within(&dir, "0.5", &words);
+    let ask = |limit: &str| again::within(&dir, limit, &words);
+    // a longer limit only where a loaded host's `sh` had not said its word within the shorter
+    let mut said = ask("0.03");
+    for limit in ["0.5", "20", "200"] {
+        if said.out == "begun" {
+            break;
+        }
+        said = ask(limit);
+    }
     assert_eq!((said.code, said.out.as_str()), (124, "begun"));
     assert!(start.elapsed() < karo_base::poll::HUNG);
 }

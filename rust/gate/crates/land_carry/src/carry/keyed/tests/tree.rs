@@ -7,7 +7,7 @@ use karo_gate_core::ci::fixtures::git;
 use karo_gate_core::merge_rules::{by_kind, drivers, unruled};
 
 use super::super::super::{ident_json, refs_ident, words, PAGE};
-use super::super::{is_keyed, merged};
+use super::super::{is_keyed, merged, BLOCKS, INDEX};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..")
@@ -97,12 +97,40 @@ fn gitattributes_names_the_driver_of_each_keyed_file() {
     assert_eq!(other, Vec::<&&str>::new());
 }
 
+// One in forty of the records of a claims file, in the words that stand there: the two hold 2.6 MB, and a writer's form is the same in each
+// record. A record begins at a line whose quote stands at most one blank in.
+fn thinned(text: &str) -> String {
+    let mut records: Vec<String> = Vec::new();
+    let inner = text
+        .strip_prefix("{\n")
+        .and_then(|t| t.strip_suffix("\n}\n"));
+    for line in inner.unwrap().lines() {
+        if line.starts_with('"') || line.starts_with(" \"") {
+            records.push(line.to_owned());
+        } else {
+            *records.last_mut().unwrap() += &format!("\n{line}");
+        }
+    }
+    let kept: Vec<&str> = records
+        .iter()
+        .step_by(40)
+        .map(|r| r.trim_end_matches(','))
+        .collect();
+    assert!(kept.len() > 25, "{}", records.len());
+    format!("{{\n{}\n}}\n", kept.join(",\n"))
+}
+
 // Catches a rule that writes a file otherwise than its writer does, which every merge would then leave stale.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn each_file_comes_back_as_its_writer_left_it() {
     for path in git(&root(), &["ls-files"]).lines().filter(|p| is_keyed(p)) {
-        let text = std::fs::read_to_string(root().join(path)).unwrap();
+        let whole = std::fs::read_to_string(root().join(path)).unwrap();
+        let text = if [INDEX, BLOCKS].contains(&path) {
+            thinned(&whole)
+        } else {
+            whole
+        };
         let back = merged(path, [&text, &text, &text]).unwrap();
         assert!(
             back.as_ref() == Ok(&text),
