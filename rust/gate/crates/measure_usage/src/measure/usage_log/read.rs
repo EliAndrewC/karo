@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use karo_base::soft_cap::object;
 use karo_lane_facts::transcripts::{folders, life, once};
 use karo_lane_facts::{builder_brief, builder_brief::Marker};
+use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::super::events::ts;
@@ -498,6 +499,16 @@ pub fn result_text(block: &Value) -> String {
     }
 }
 
+// What is read of a transcript's row. The rest, a result told a second time among it, is passed over unkept (S3613).
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Row {
+    #[serde(rename = "type")]
+    kind: String,
+    timestamp: String,
+    message: Value,
+}
+
 // A transcript being read into its agent's turns and calls.
 struct Rows {
     agent: Agent,
@@ -514,8 +525,8 @@ struct Rows {
 
 impl Rows {
     // A row of the user's side at `at`: the results of calls, a hand-in's told by `tree`.
-    fn user(&mut self, row: &Value, at: f64, tree: &str) {
-        let blocks = row["message"]["content"].as_array();
+    fn user(&mut self, message: &Value, at: f64, tree: &str) {
+        let blocks = message["content"].as_array();
         let blocks = blocks.into_iter().flatten();
         let mut failed = false;
         for b in blocks.filter(|b| b["type"] == "tool_result") {
@@ -533,10 +544,9 @@ impl Rows {
     }
 
     // A row of the model's side at `at`: its turn, its words and its calls.
-    fn assistant(&mut self, row: &Value, at: f64) {
-        let blocks = row["message"]["content"].as_array();
+    fn assistant(&mut self, message: &Value, at: f64) {
+        let blocks = message["content"].as_array();
         let blocks = || blocks.into_iter().flatten();
-        let message = &row["message"];
         let Some(id) = message["id"].as_str() else {
             return;
         };
@@ -627,16 +637,16 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
         if !line.contains("\"type\":\"assistant\"") && !line.contains("\"type\":\"user\"") {
             continue;
         }
-        let Ok(row) = serde_json::from_str::<Value>(&line) else {
+        let Ok(row) = serde_json::from_str::<Row>(&line) else {
             continue;
         };
-        let Some(at) = row["timestamp"].as_str().and_then(|t| ts(t).ok()) else {
+        let Ok(at) = ts(&row.timestamp) else {
             continue;
         };
-        if row["type"] == "user" {
-            rows.user(&row, at, &tree);
-        } else if row["type"] == "assistant" && row["message"]["usage"].is_object() {
-            rows.assistant(&row, at);
+        if row.kind == "user" {
+            rows.user(&row.message, at, &tree);
+        } else if row.kind == "assistant" && row.message["usage"].is_object() {
+            rows.assistant(&row.message, at);
         }
     }
     rows.agent

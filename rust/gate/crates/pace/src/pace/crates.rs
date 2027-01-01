@@ -15,8 +15,8 @@ pub struct Crates {
     names: HashSet<String>,
     // the crates that each crate names among its dependencies
     on: BTreeMap<String, BTreeSet<String>>,
-    // each crate with one of those that only a feature of its turns on
-    optional: BTreeSet<(String, String)>,
+    // of those, the ones that only a feature of its turns on
+    optional: BTreeMap<String, BTreeSet<String>>,
     // those that its tests name beside them
     tests: BTreeMap<String, BTreeSet<String>>,
     // those with a program of their own, or tests beside their source, which link their library
@@ -74,8 +74,8 @@ impl Crates {
                     let on = on.entry(name.clone()).or_default();
                     on.insert(key.trim().to_owned());
                     if value.contains("optional = true") {
-                        let one = (name.clone(), key.trim().to_owned());
-                        all.optional.insert(one);
+                        let its = all.optional.entry(name.clone()).or_default();
+                        its.insert(key.trim().to_owned());
                     }
                 }
             }
@@ -189,8 +189,8 @@ impl Crates {
             }
         }
         while let Some(n) = next.pop() {
-            let given =
-                |d: &&String| optional || !self.optional.contains(&(n.to_owned(), (*d).clone()));
+            let by_feature = self.optional.get(n).filter(|_| !optional);
+            let given = |d: &&String| by_feature.is_none_or(|of| !of.contains(*d));
             for d in self.on.get(n).into_iter().flatten().filter(given) {
                 if seen.insert(d.as_str()) {
                     next.push(d);

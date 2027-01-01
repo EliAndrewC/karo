@@ -302,6 +302,10 @@ const COMPILES: [&str; 3] = ["build", "tool-build", COVER];
 // `make builder-checks` but the word on a slot, which is said beside the wait itself, or a hand-in's end; where `compiles`, one of [`COMPILES`] and no other.
 fn wanted(line: &[u8], (day, compiles): (&str, bool)) -> bool {
     let head = head(line);
+    // each of [`COMPILES`] ends so: of nineteen lines in twenty no more is asked (S3613)
+    if compiles && !head.contains("build\"") {
+        return false;
+    }
     let after = |key: &str| head.split_once(key).map(|(_, rest)| rest);
     let word = |key: &str| after(key).and_then(|r| r.split('"').next());
     // no more is looked for in a line that names no step, as most do not: asked by `contains`, which is the quick one over a short text

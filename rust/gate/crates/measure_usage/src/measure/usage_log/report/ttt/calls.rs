@@ -79,6 +79,10 @@ impl Kind {
 
 // `command` without the texts it hands a program: the lines from a `<<` to its end word.
 pub fn bare(command: &str) -> String {
+    // one that hands no text and holds no comment is not looked through line by line for them (S3613)
+    if !command.contains("<<") && !command.contains('#') {
+        return command.lines().collect::<Vec<_>>().join("\n");
+    }
     let mut out = Vec::new();
     let mut end: Option<String> = None;
     for line in command.lines() {
@@ -139,7 +143,11 @@ fn commands(before: &str) -> bool {
 
 // Every make target `command` asks.
 pub fn targets(command: &str) -> Vec<String> {
-    let bare = bare(command);
+    targets_of(&bare(command))
+}
+
+// The same of a command as [`bare`] has it.
+fn targets_of(bare: &str) -> Vec<String> {
     let breaks = |c: char| c.is_whitespace() || ";&|()`\"'".contains(c);
     let mut out: Vec<String> = Vec::new();
     for (at, _) in bare.match_indices("make") {
@@ -231,7 +239,11 @@ pub fn after_make(command: &str) -> Vec<String> {
 
 // Whether `command` writes a file that is not a scratch one.
 pub fn writes(command: &str) -> bool {
-    let bare = bare(command);
+    writes_as(command, &bare(command))
+}
+
+// The same of a command that [`bare`] has read as `bare`.
+fn writes_as(command: &str, bare: &str) -> bool {
     // a command that works in a scratch folder alone changes nothing of the project
     let mut folders = bare.split("cd ").skip(1).peekable();
     if folders.peek().is_some() && folders.all(|f| f.starts_with("/tmp") || f.starts_with("/ext/"))
@@ -280,15 +292,16 @@ pub fn kind(call: &Call) -> Kind {
         "Bash" => {}
         _ => return Kind::Read,
     }
-    let targets = targets(said);
-    let asks = |names: &[&str]| targets.iter().any(|t| names.contains(&t.as_str()));
     let bare = bare(said);
-    let runs = |word: &str| {
+    let targets = targets_of(&bare);
+    let asks = |names: &[&str]| targets.iter().any(|t| names.contains(&t.as_str()));
+    // whether one of its parts runs one of `programs`: asked once for them all, since it walks the whole command
+    let runs = |programs: &[&str]| {
         let parts = bare.split(['\n', ';', '&', '|']);
         let mut first = parts.filter_map(|p| p.split_whitespace().find(|w| !w.contains('=')));
-        first.any(|w| w == word)
+        first.any(|w| programs.contains(&w))
     };
-    let wrote = writes(said) || said.contains("<<") && said.contains("karo-reports");
+    let wrote = writes_as(said, &bare) || said.contains("<<") && said.contains("karo-reports");
     let brings = asks(&["builder-done"]) && only_brings(said);
     if asks(&["builder-done"]) && !brings {
         Kind::HandIn
@@ -306,7 +319,7 @@ pub fn kind(call: &Call) -> Kind {
         written()
     } else if waits_on_its_own(&bare) {
         Kind::Own
-    } else if ["sleep", "until", "while"].iter().any(|w| runs(w))
+    } else if runs(&["sleep", "until", "while"])
         || program::tail_waits(&bare)
         // `P=$(pgrep -f x); [ -n "$P" ] && timeout 110 tail --pid=$P -f /dev/null`, whatever it reads after
         || bare.contains("tail --pid=")
@@ -314,9 +327,7 @@ pub fn kind(call: &Call) -> Kind {
         || bare.contains("until ") && bare.contains("; do sleep ")
     {
         Kind::Wait
-    } else if ["python3", "bash", "cargo", "timeout"]
-        .iter()
-        .any(|w| runs(w))
+    } else if runs(&["python3", "bash", "cargo", "timeout"])
         || targets.iter().any(|t| t != "plan-section")
         || wrote
         // a program run by its path is no reading either, where it took its time

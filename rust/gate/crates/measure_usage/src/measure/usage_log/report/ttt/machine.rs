@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::super::super::super::events::{fixed, ts};
@@ -28,18 +29,37 @@ fn at(line: &str) -> &str {
         .unwrap_or_default()
 }
 
+// What is read of a sample's line. The rest, each tree's memory and each program's, is most of it and is passed over unkept (S3613).
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Row {
+    utc: String,
+    load1: Value,
+    cores: Value,
+    cur: Value,
+    cpu_ghz: Value,
+    host: Option<Host>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Host {
+    cpu_some: Value,
+    io_full: Value,
+}
+
 fn sample(line: &str) -> Option<Sample> {
-    let row: Value = serde_json::from_str(line).ok()?;
-    let host = &row["host"];
+    let row: Row = serde_json::from_str(line).ok()?;
+    let host = row.host.unwrap_or_default();
     let of = [
-        row["load1"].as_f64(),
-        row["cores"].as_f64(),
-        row["cur"].as_f64().map(|b| b / 1e9),
-        host["cpu_some"][0].as_f64(),
-        host["io_full"][0].as_f64(),
-        row["cpu_ghz"].as_f64(),
+        row.load1.as_f64(),
+        row.cores.as_f64(),
+        row.cur.as_f64().map(|b| b / 1e9),
+        host.cpu_some[0].as_f64(),
+        host.io_full[0].as_f64(),
+        row.cpu_ghz.as_f64(),
     ];
-    Some((ts(row["utc"].as_str()?).ok()?, of))
+    Some((ts(&row.utc).ok()?, of))
 }
 
 impl Machine {

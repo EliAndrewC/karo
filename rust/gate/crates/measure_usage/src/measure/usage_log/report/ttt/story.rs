@@ -10,6 +10,7 @@
 // ([`super::names::gap`]), else as unaccounted for ([`is_gap`]); the end of the report counts both. A step of another run, one that went on without its call, ran beside and is never added.
 // What ran side by side is a group of its own ([`Side`]).
 
+use std::cell::OnceCell;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Display;
@@ -501,7 +502,10 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         let words = word("waits", "something").to_owned();
         waited.then(|| (words.clone(), words))
     });
+    let asked = main.iter().map(|c| targets(&c.command)).collect();
     let around = Around {
+        asked,
+        called: OnceCell::new(),
         told_as: &told_as,
         own: &own,
         main: &main,
@@ -621,6 +625,9 @@ fn beside_row(
 
 // What the rows of the window's pieces are named from.
 struct Around<'a> {
+    // the makes that each of `main` asks, and what all of them are called: found once for the window, each of whose gaps wants both (S3613)
+    asked: Vec<Vec<String>>,
+    called: OnceCell<String>,
     told_as: &'a [Piece<'a>],
     own: &'a [&'a Step],
     main: &'a [&'a Call],
@@ -639,8 +646,7 @@ struct Gap {
 impl Around<'_> {
     // what the commands of a call that stand after its last `make` are called, of a gap from `from` to `to` that they filled
     fn after(&self, from: f64, to: f64) -> Option<String> {
-        let filled = self.main.iter().filter(|c| {
-            let asked = targets(&c.command);
+        let filled = self.main.iter().zip(&self.asked).filter(|(c, asked)| {
             let mut its = self
                 .own
                 .iter()
@@ -649,7 +655,7 @@ impl Around<'_> {
             let ended = its.peek().is_some() && its.all(|s| s.span.1 <= from + OVERLAP);
             ended && c.t1.is_some_and(|end| end >= f64::midpoint(from, to))
         });
-        let mut each: Vec<String> = filled.flat_map(|c| after_make(&c.command)).collect();
+        let mut each: Vec<String> = filled.flat_map(|(c, _)| after_make(&c.command)).collect();
         each.dedup();
         let named: Vec<String> = each.iter().take(3).map(|p| format!("`{p}`")).collect();
         let named = named.join(", ");
@@ -661,6 +667,18 @@ impl Around<'_> {
             }
             _ => Some(put("commands", "after-make", &[("names", &named)])),
         }
+    }
+
+    // What the window's commands are called, those side by side as one.
+    fn called(&self) -> String {
+        let all = self.called.get_or_init(|| {
+            let each = self.main.iter().map(|c| short::called(c, self.words));
+            let mut each: Vec<String> = each.collect();
+            each.sort();
+            each.dedup();
+            each.join(word("joins", "both"))
+        });
+        all.clone()
     }
 
     // Each piece laid to its row, from `began`.
@@ -712,7 +730,7 @@ impl Around<'_> {
 
     // The row of the gap that is piece `i`, of `secs` from `from`.
     fn gap(&self, i: usize, from: f64, secs: f64, out: &mut Stretch) -> Gap {
-        let (told_as, main, beside, words) = (self.told_as, self.main, &self.beside, self.words);
+        let (told_as, beside) = (self.told_as, &self.beside);
         let side = |at: Option<usize>| at.and_then(|n| told_as.get(n)).and_then(|t| t.0.clone());
         let make = |at: Option<usize>| at.and_then(|n| told_as.get(n)).map(|t| t.2);
         // nothing of one run stands between two others' steps, nor between two runs of one `make`
@@ -724,10 +742,7 @@ impl Around<'_> {
         let mut gap = None;
         let mut said;
         let row = 'row: {
-            let mut each: Vec<String> = main.iter().map(|c| short::called(c, words)).collect();
-            each.sort();
-            each.dedup();
-            said = Some(each.join(word("joins", "both")));
+            said = Some(self.called());
             let saved = if self.edited {
                 word("commands", "saving-starting")
             } else {

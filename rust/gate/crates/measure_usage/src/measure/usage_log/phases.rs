@@ -81,9 +81,15 @@ impl Logged {
         let lines = text.lines().filter(|l| l.contains("\"Phase\""));
         let phases = lines.filter_map(phase).filter(|p| p.span.1 >= since);
         self.phases.extend(phases);
-        let lines = text.lines().filter(|l| l.contains("\"PreToolUse\""));
-        let starts = lines.filter_map(start).filter(|(_, at)| *at >= since);
-        self.starts.extend(starts);
+        for line in text.lines().filter(|l| l.contains("\"PreToolUse\"")) {
+            self.began(line, since);
+        }
+    }
+
+    // The call that the `PreToolUse` line `line` tells of, where it began at or after `since`, added: what a report that tells of no phase takes alone.
+    pub fn began(&mut self, line: &str, since: f64) {
+        self.starts
+            .extend(start(line).filter(|(_, at)| *at >= since));
     }
 
     // `agents`, each call begun when its hook saw it: one the logs do not hold keeps its message's time.

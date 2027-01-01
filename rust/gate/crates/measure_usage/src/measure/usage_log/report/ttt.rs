@@ -394,25 +394,27 @@ fn logged<'a>(
     let (mut by, mut calls) = (Steps::new(), Logged::default());
     let mut runs = Vec::new();
     each_of(common, &read_in(since, &found, more), &mut |text| {
-        let mut own = String::new();
         for l in text.lines() {
             // what stands near the line's start is asked first: of most lines no more is read
-            let phase = held(l, "\"ev\":") == Some("Phase");
+            let phase = match held(l, "\"ev\":") {
+                Some("Phase") => true,
+                Some("PreToolUse") => false,
+                _ => continue,
+            };
             if phase && brief::is_run(l) {
                 runs.extend(brief::run(l));
             }
-            let ours = held(l, "\"sid\":").is_some_and(|s| sids.contains(s));
-            if ours {
-                own.push_str(l);
-                own.push('\n');
+            if !held(l, "\"sid\":").is_some_and(|s| sids.contains(s)) {
+                continue;
             }
-            if let Some((sid, step)) = (ours && phase).then(|| steps::step(l)).flatten() {
+            if !phase {
+                calls.began(l, since);
+            } else if let Some((sid, step)) = steps::step(l) {
                 if step.span.1 >= since {
                     by.entry(sid).or_default().push(step);
                 }
             }
         }
-        calls.take(&own, since);
     });
     // a builder at work in the stretch may have begun before it
     ((by, calls), Briefs::read(common, since - BACK_S, runs))

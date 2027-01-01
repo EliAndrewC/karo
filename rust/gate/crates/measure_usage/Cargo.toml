@@ -18,6 +18,7 @@ karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 karo_project = { path = "../../../guard/shared/project" }
 karo_event_log = { path = "../../../guard/shared/event_log" }
 minijinja = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

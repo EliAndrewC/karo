@@ -14,8 +14,10 @@ use super::why::{at_work, cut};
 use super::words::{held, is, put, said};
 
 fn is_script(name: &str) -> bool {
-    [".sh", ".py", ".pl"].iter().any(|e| name.ends_with(e))
+    ENDS.iter().any(|e| name.ends_with(e))
 }
+
+const ENDS: [&str; 3] = [".sh", ".py", ".pl"];
 
 // The letters of a script's own line; the page keeps the whole of one that its line has no room for.
 // PROCESS: GUESS (two lines of a page: a sentence is mostly shorter)
@@ -51,6 +53,10 @@ pub fn header(text: &str) -> Option<String> {
 
 // The scripts that `command` ran, by their paths: a test of ours and our tool's launcher have names of their own.
 fn ran(command: &str) -> Vec<String> {
+    // a command that names no script's file, as most do not, is not cut up for one (S3613)
+    if !ENDS.iter().any(|e| command.contains(e)) {
+        return Vec::new();
+    }
     let each = runs(&bare(command)).into_iter();
     let each = each.filter(|p| !p.contains("<<") && is_script(&ran_first(p)));
     each.filter(|p| !p.contains("tests/") && !p.contains("karo-gate"))

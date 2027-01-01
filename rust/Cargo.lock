@@ -904,6 +904,7 @@ dependencies = [
  "karo_records",
  "karo_text",
  "minijinja",
+ "serde",
  "serde_json",
 ]
 
