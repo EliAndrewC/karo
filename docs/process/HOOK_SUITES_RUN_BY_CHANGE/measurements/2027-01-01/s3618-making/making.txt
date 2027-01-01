@@ -1,0 +1,9 @@
+2027-01-01T16:06:00Z load 41.01 47.24 43.84 on 22 cores
+making	least 0.0281	middle 0.0291
+load 41.01 47.24 43.84
+2027-01-01T16:06:04Z load 41.01 47.24 43.84 on 22 cores
+making	least 0.0275	middle 0.0388
+load 53.22 49.65 44.68
+2027-01-01T16:06:15Z load 53.22 49.65 44.68 on 22 cores
+making	least 0.0390	middle 0.0447
+load 68.68 53.51 46.06

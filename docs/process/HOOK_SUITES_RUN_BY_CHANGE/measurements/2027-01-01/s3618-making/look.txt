@@ -1,0 +1,10 @@
+five runs of look.sh, 2027-01-01 about 20:09Z, load 37 to 45 on 22 cores
+a making is 3.47 copies, by the rates 4.00: read over rated 0.87
+a making is 3.51 copies, by the rates 4.00: read over rated 0.88
+a making is 4.08 copies, by the rates 4.00: read over rated 1.02
+a making is 3.45 copies, by the rates 4.00: read over rated 0.86
+a making is 3.41 copies, by the rates 4.00: read over rated 0.85
+making.sh after them
+2027-01-01T20:10:14Z load 43.28 44.58 43.36 on 22 cores
+making	least 0.0799	middle 0.0874
+load 42.56 44.38 43.31

@@ -5,7 +5,8 @@
 decision	0.001	a question asked in the program that decides, with no start of it	GUESS
 shell	0.003	a start of a shell script	measured 2027-01-01T14:57Z by rates.sh of 535 T21 at a 25 W cap, 1.40 GHz, load 35 on 22 cores: 0.0026
 git	0.004	a git call on a scratch repository	measured 2027-01-01T14:57Z by rates.sh of 535 T21 at a 25 W cap, 1.40 GHz, load 35 on 22 cores: 0.0035 to read, 0.0072 to add or commit
-copy	0.007	a copy of a scratch repository of 20 files, or its making	measured 2027-01-01T14:57Z by rates.sh of 535 T21 at a 25 W cap, 1.40 GHz, load 35 on 22 cores: 0.0071, the copy
+copy	0.007	a copy of a scratch repository of 20 files	measured 2027-01-01T14:57Z by rates.sh of 535 T21 at a 25 W cap, 1.40 GHz, load 35 on 22 cores: 0.0071
+repo	0.028	the making of a scratch repository of 20 files: init, its files, add and commit	measured 2027-01-01T16:06Z by making.sh of S3618 at a 25 W cap, load 41 on 22 cores: 0.0275 and 0.0281, the least of seven rounds, in two runs
 program	0.01	a start of the built gate or guard	measured 2027-01-01T14:57Z by rates.sh of 535 T21 at a 25 W cap, 1.40 GHz, load 35 on 22 cores: 0.0042 the guard, 0.0100 the gate
 launcher	0.059	a start of the built gate or guard through its launcher, a shell script that reads a few files, where the launcher runs a kept build	measured 2027-01-01T14:57Z by rates.sh of 535 T21 at a 25 W cap, 1.40 GHz, load 35 on 22 cores: 0.0594, the guard in this tree
 build	0.17	a start through a launcher that builds, its compiler a stand-in, and keeps no copy of the build	measured 2027-01-01T19:59Z by rates.sh of 535 T45 at load 32 on 22 cores, scaled to the clock of the other rates by its shell start: 0.17, the gate in a fixture

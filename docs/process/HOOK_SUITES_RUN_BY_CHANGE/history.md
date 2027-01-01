@@ -107,3 +107,12 @@
 - **Rejected**: lines of `expected-suites.tsv` mended by hand: whoever has seen a suite's time writes none of it (`expected-times.md`).
 - **Measurements**: `measurements/2027-01-01/535-t45-build-rates/results.md`.
 - **Reopens**: asked again, `karo-gate.8`, `karo-gate.13` and `project-tools` name neither new kind, or all three stay past their bars.
+
+## The making of a scratch repository has its own rate, `repo`, apart from a copy (2027-01-01, S3618, `long_suite_split`)
+
+- **Weighed**: a further attempt after S3610, not enough because a case was left: it timed the five rows again and left the words "or its making" on `copy`, which `rates.sh` of 535 T21 never timed (`measurements/2027-01-01/s3610-rates/read-by-another.md`). **The cause**: a row named two things and one was timed.
+- **Taken**: `copy` names the copy alone, and a new row `repo` in `tests/hooks/expected-rates.tsv` holds the making at 0.028 s, 3.9 times the copy. The lines of `tests/hooks/expected-suites.tsv` keep their needs until they are estimated again, which starts agents: S3654.
+- **Rejected**: `copy` raised to the making's time: every copy would loosen its suite's bar. The making counted as `git` calls: three calls are 0.012 s, under half of it.
+  The making's seconds over its rate as the look's figure: 1.47 and 2.64 in two trials with the rate unchanged, as they follow how fast the machine runs at the time.
+- **Measurements**: `measurements/2027-01-01/s3618-making/results.md`.
+- **Reopens**: an estimate counts a making as `copy` or as `git` calls, or `look.sh` reads a making at over 1.5 times the copies its rate says.
