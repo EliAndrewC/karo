@@ -99,3 +99,13 @@
 - **Rejected**: fewer suites at once beside the tests: no figure shows that it is needed, and it lengthens the longer check.
 - **Measurements**: `measurements/2027-01-01/f537-t09-together/results.md`.
 - **Reopens**: a mean run no shorter than before at a like load, or more suites out of time and crate tests that pass only when run again alone (7.4 in 100 runs before).
+
+## The tests of changed code are never put off to a later stage (2027-01-01, S3611, S3612, `earlier_only_if_develop_breaks`)
+
+- **Weighed**: a further attempt after 535 T07 and S3407, not enough because the rule was too loose: it let a builder's run of its changed code's tests be weighed by
+  cost like any other check. The GM ruled on 2027-01-01, about 9:45 AM ET (F535's `request.md`).
+- **Taken**: tests of correctness of changed code run in its builder; coverage and lint, being of completeness, may wait. A dear test is made faster.
+  The gaps found: a shared shell file (S3611) and a make recipe (S3612).
+- **Rejected**: a crate's callers tested in the builder: they are code it did not change (`callers_at_promotion`).
+- **Rejected**: the suites of a guard reached through a changed shared Rust module: they need tools no builder rebuilds; the module's own crate tests run.
+- **Reopens**: the GM's word alone.

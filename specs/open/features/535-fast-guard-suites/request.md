@@ -53,3 +53,7 @@ They replace the last sentence of the session's account above (no new task past 
 ## The GM, 2026-12-31, about 9:35 PM ET (verbatim), on the bar of 5 s
 
 > TO BE CLEAR: I did not suggest a 5 second limit, I only suggested that 5 seconds was a lot more reasonable than 20 seconds.  That kind of target should come from a first-principles "what is being tested" estimate on a per-test basis.  Do our checklists not cover that?
+
+## The GM, 2027-01-01, about 9:45 AM ET (verbatim), on whether builders keep running the suites of a guard they change
+
+> I mean... I don't know that we would ever want a scenario under which a builder is changing code and then not testing whether or not that code that it changed worked, right?  I mean, it's one thing to defer certain types of tests, like coverage tests or linting, until a later phase, because those are more about completeness than correctness. But, like... I don't know. Not testing at all? That seems... like it's never what we would want. Unless I misunderstood your question.

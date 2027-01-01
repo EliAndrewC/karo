@@ -61,3 +61,12 @@
 - **Rejected**: a refusal in `expected-suites.sh` by the variable `CLAUDE_CODE_AGENT`: nothing shows that it tells a builder that a session started as its subagent, whom the guard knows by the brief.
 - **Rejected**: `SUITE=` rewritten to `READ=`: a builder with a new suite would take the table for the estimate it asked for.
 - **Reopens**: a builder needs the escape for an estimate that is no trial, or an estimate is refused to the session.
+
+## A builder always runs the tests of the code it changed, and a dear run names the slow suites (2027-01-01, S3611, `long_suite_refused`)
+
+- **Weighed**: a further attempt after 535 T07, S3368 and S3407, not enough because other: each weighed the run by what builders wait for it, and the step's look
+  reopened whether it stays. The GM ruled on 2027-01-01, about 9:45 AM ET (F535's `request.md`).
+- **Taken**: the run stays whatever it costs; tests for correctness are never left to a later stage. Builders waiting over 58 minutes a day names the slowest suites,
+  by `measurements/2026-12-31/535-t07-bar/step.py`, as work for F535. The files that owe no suite today are S3611's.
+- **Rejected**: the step dropped or narrowed once dearer than the repairs it spares.
+- **Reopens**: the GM's word alone.
