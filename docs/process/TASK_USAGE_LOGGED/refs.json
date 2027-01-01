@@ -375,6 +375,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/runs.py",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-29/s2955-places/places.py",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-29/s2955-places/results.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -1691,6 +1692,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "S3410"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S3420"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
