@@ -23,18 +23,9 @@ pub(super) fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, 
     })
 }
 
-// The paths of a carried tree that its compile check reads: the Makefile and its pieces for `rust-compiles`, the script it runs and the build slot
-// that script takes, the crates, the pins that `rust/embed` compiles in, and what says how the project is built.
-const CHECKED: &[&str] = &[
-    "Makefile",
-    karo_project::build::FILE,
-    "scripts/make",
-    "rust",
-    "scripts/container",
-    "scripts/gates/rust-compiles.sh",
-    "scripts/hooks/lib/build-slot.sh",
-    "scripts/hooks/lib/build-slot-pool.sh",
-];
+// The paths of a carried tree that its compile check reads: the Makefile, the scripts `rust-compiles` runs, the crates, and what says how the
+// project is built; the crates compile files of the last two folders in (`include_str!`).
+const CHECKED: &[&str] = &["Makefile", ".settings/project", "rust", "scripts"];
 
 // A carry taken hunk by hunk must compile. The carry works in git's object store with no work tree, so a fix-up whose conflicted
 // hunks were left at `staging`'s side could otherwise reach `staging` half applied and turn the correctness tier red there.

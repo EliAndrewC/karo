@@ -123,7 +123,7 @@ tools_outside() {
     done
     case ${d#"$1"/} in
       rust/guard/shared/project) TOOLS_OUTSIDE+=("$1/.settings/project/names.toml" "$1/.settings/project/push.toml") ;;
-      rust/gate/crates/rustc) TOOLS_OUTSIDE+=("$1/scripts/container/sccache.pin") ;;
+      rust/gate/crates/rustc) TOOLS_OUTSIDE+=("$1/scripts/container/sccache.pin" "$1/scripts/hooks/lib/rustc-gives-way.sh") ;;
     esac
   done
 }
