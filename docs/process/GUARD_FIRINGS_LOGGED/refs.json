@@ -160,6 +160,7 @@
     "docs/process/WHO_MAY_WRITE_WHERE/history.md",
     "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py",
     "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/measurements/looks.jsonl",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/builder-read-bar.md",
     "docs/process/audits/citation-trials/522-T60.md",
@@ -507,6 +508,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/results.md",
+      "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/looks.jsonl",
       "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
     },
     {
