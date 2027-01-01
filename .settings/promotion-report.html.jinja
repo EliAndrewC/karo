@@ -20,7 +20,7 @@
            group, steps that ran at the same time, secs by the clock; kind, those of one kind among them; short, short ones in a row, with names
            gap, time that no step covers: what the program did, or nothing; count, in how many places
            of a repair's builder: start, before its first step; model: name, turns, compiles, tests, cut (it ran on into the next part), all (the seconds of the whole of it, which under is of), under (secs or none, name, under) #}
-{% from "report-parts.html.jinja" import ranks, t, step, bullets, cached, style, compiled, longer %}
+{% from "report-parts.html.jinja" import ranks, t, step, bullets, cached, style, compiled, longer, machine %}
 {% set checks = {"builder-steps": "looking whether a rule for builders stops promotions", "rust-changed": "testing the changed Rust code",
   "hooks-changed": "testing the changed guards and scripts"} %}
 {% set parts = {"setup": "getting ready: the code fetched, the first check started", "red": "after the red check, before the checks ran again",
@@ -41,17 +41,8 @@ the work was taken to the moment <code>develop</code> held it; one begun before 
 <p>{{ count }} promotions reached <code>develop</code>, {{ sum|clock }} added up. For {{ t(idle.secs) }}, in {{ idle.count }} stretches, a change was ready and no promotion was running; a change
 counts as ready from the time it was committed.
 {% if open %}<br>Begun and not on <code>develop</code> by the end of this report, so in no figure: {% for o in open %}<code>{{ o.id }}</code>{{ "." if loop.last else ", " }}{% endfor %}{% endif %}</p>
-{% if processor %}
-<p>The processor, at the mean of {{ processor.hours }} h: {{ processor.speed }}, {{ processor.temperature }}, power cap {{ processor.cap }}{% if processor.low %}; {{ processor.low }} h at a cap of {{ processor.low_w }} W or less{% endif %}.</p>
-{% if processor.each %}
-<ul>
-{% for h in processor.each %}
-<li>{{ h.from }} to {{ h.to }}: {{ h.speed }}, {{ h.temperature }}, power cap {{ h.cap }}</li>
-{% endfor %}
-</ul>
-{% endif %}
-{% elif processor is defined %}
-<p>The processor: no sample of its speed, temperature and power cap was kept.</p>
+{% if processor is defined %}
+{{ machine(processor) }}
 {% endif %}
 {% for k in kinds %}
 <h2>{{ k.count }} promotions {{ "with a problem: a check was red, or a repair was made" if k.problem else "without a problem" }}</h2>

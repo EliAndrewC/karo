@@ -46,3 +46,10 @@ crates compiled again of the same code: {% if not crates_named %}not known, the 
 {{ name(l) }} | {{ l.secs|clock }} at {{ l.each[0].from|utc }}{{ ", failed" if l.each[0].failed else "" }} | {{ l.middle|clock }} | {{ l.each|length }} of {{ l.runs }}
 {% endfor %}
 {% endmacro %}
+{# what the processor was let do over the whole stretch, on one line with no end to it: an empty line after it would cut off what the command prints #}
+{% macro machine(processor) %}
+{% if processor %}
+processor, at the mean of {{ processor.hours }} h: {{ processor.speed }}, {{ processor.temperature }}, power cap {{ processor.cap }}{% if processor.low %}; {{ processor.low }} h at a cap of {{ processor.low_w }} W or less{% endif %}{% for h in processor.each %}; {{ h.from }} to {{ h.to }}: {{ h.speed }}, {{ h.temperature }}, {{ h.cap }}{% endfor %}
+{% else %}
+processor: no sample of its speed, temperature and power cap was kept{% endif %}
+{% endmacro %}

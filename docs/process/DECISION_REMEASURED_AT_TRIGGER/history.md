@@ -88,3 +88,13 @@
 - **Rejected**: the seconds of a wait for a build slot: the process's count holds what a build beside it used.
 - **Measurements**: `measurements/2027-01-01/s3638-steps-with-no-processor-time/results.md`.
 - **Reopens**: ten steps or more with runs enough and none logged, or a run that says more seconds than the machine's cores have.
+
+## The report on validations says near its top at what speed, temperature and power cap the processor ran (2027-01-01, S3642, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3608, not enough because a case was left: it gave the line to three reports of times and filed this fourth. **The cause**: a time
+  depends on how fast the processor may run, and the report gave it without that.
+- **Taken**: S3608's reading over what the report covers: the stretch, or the hours of the batch or practice run asked by name; a batch still under way is read until now. A
+  practice run told inside a stretch says its own hours too.
+- **Taken**: the line's words once, in `.settings/report-parts.*`, for this report and the one on promotions.
+- **Rejected**: a line for each batch of a stretch: the rows of hours show where the cap moved, and a batch asked by its name says its own.
+- **Reopens**: a batch told slow in a stretch whose cap moved, where the reader had to ask for the batch by name to see it.

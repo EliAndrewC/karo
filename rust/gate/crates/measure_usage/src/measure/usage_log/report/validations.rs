@@ -10,13 +10,15 @@
 
 use std::path::Path;
 
+use karo_lane_facts::machine_load::processor;
 use serde_json::{json, Value};
 
 use super::super::super::shared::iso_of;
+use super::super::secs;
 use super::as_page::{self, template, Form};
 use super::common_of;
 use super::promotions::read::{Promotion, Step};
-use super::promotions::{join, lane_log, lay_again, ranked, stands_out, whole};
+use super::promotions::{join, lane_log, lay_again, machine, ranked, stands_out, whole};
 use super::ttt::{page, repairs, Recompiled, Repaired};
 use crate::Reply;
 use read::Validation;
@@ -147,6 +149,17 @@ fn batches(
     Ok(report(&what, &all, &mut steps, span, &mend))
 }
 
+// `values` with what the processor was let do from their start to their end, or to `now` where what they tell is not over: the sampler's lines are in
+// the shared folder, those of a practice run's hours too.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+fn with_processor(mut values: Value, common: &Path, now: u64) -> Value {
+    let at = |k: &str| values[k].as_f64().unwrap_or_default();
+    let (from, to) = (at("from"), at("to"));
+    let to = if to > from { to } else { secs(now) };
+    values["processor"] = processor::told(common, (from, to));
+    values
+}
+
 fn nobody(_: &[String], _: f64) -> Vec<Repaired> {
     Vec::new()
 }
@@ -189,8 +202,9 @@ fn samples() -> Vec<Value> {
     };
     let run = read::practice_of(LEGS, &mut |see| see(LEG_STEPS)).unwrap_or_default();
     let mut window = report(&what("window", ""), &all, &mut steps, span, &nobody);
+    window["processor"] = machine();
     window["practices"] = json!([{"name": "sample", "unread": null, "page": "validation-report.sample", "text": "its text"}, {"name": "x", "unread": "why", "page": null, "text": null}]);
-    vec![
+    let mut told = vec![
         window,
         report(
             &what("batch", "lane-1"),
@@ -201,14 +215,16 @@ fn samples() -> Vec<Value> {
         ),
         practice(run, "sample", &|_, _| Ok(())).unwrap_or_default(),
         report(&what("window", ""), &[], &mut Vec::new(), span, &nobody),
-    ]
+    ];
+    told[3]["processor"] = Value::Null;
+    told
 }
 
 // Each practice run that ended in `span`: its name, its page and its text, both kept as if it had been asked by its name; or why one could not be read,
 // whenever it was, since its times are not known then.
 fn practices(
     (root, common): (&Path, &Path),
-    span: (f64, f64),
+    (span, now): ((f64, f64), u64),
     again: Recompiled,
 ) -> Result<Vec<Value>, String> {
     let mut out = Vec::new();
@@ -227,7 +243,7 @@ fn practices(
             continue;
         }
         let lay = |steps: &mut [Step], of| lay_again(steps, (common, Some(&folder)), of, again);
-        let values = practice(run, &name, &lay)?;
+        let values = with_processor(practice(run, &name, &lay)?, common, now);
         let (page, text) = as_page::part(&FORM, root, common, (&name, &values))?;
         out.push(json!({"name": name, "unread": null, "page": page, "text": text}));
     }
@@ -250,7 +266,7 @@ fn run(
         let span = as_page::span(asked.0, asked.1, now)?;
         let own = page::name((&iso_of(span.0), &iso_of(span.1)));
         let mut values = batches(root, (&common, home), ("", span), again)?;
-        values["practices"] = json!(practices((root, &common), span, again)?);
+        values["practices"] = json!(practices((root, &common), (span, now), again)?);
         (own, values)
     } else if folder.is_dir() {
         // held against what any tree had made before the run too, as the shared logs have it
@@ -262,6 +278,7 @@ fn run(
         let one = batches(root, (&common, home), (name, (0.0, 0.0)), again)?;
         (name.to_owned(), one)
     };
+    let values = with_processor(values, &common, now);
     as_page::write(&FORM, root, &common, (&own, &values), None)
 }
 

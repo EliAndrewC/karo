@@ -438,3 +438,45 @@ fn a_stretch_tells_what_ended_in_it() {
     put(".git/karo-practice-runs/torn/steps.jsonl", "{");
     assert!(span("04:00", "05:00").contains(" torn steps.jsonl, line 1"));
 }
+
+// Would catch a validation timed under a low power cap with nothing that says so, the samples of other hours told for it, one still under way told as
+// having no sample, and a practice run told with none since its own folder holds none.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn the_processor_is_told_over_what_the_report_covers() {
+    let tmp = karo_os::tempdir::TempDir::new("validation-processor");
+    let (home, root) = (tmp.path(), tmp.path().display().to_string());
+    let git = |words: &[&str]| std::process::Command::new("git").args(words).status();
+    assert!(git(&["init", "-q", &root]).unwrap().success());
+    let put = |at: &str, text: &str| {
+        let at = home.join(at);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    put(".settings/validation-report.html.jinja", "page");
+    put(".settings/report-parts.txt.jinja", "");
+    let text = "{% if processor %}{{ processor.hours }} h {{ processor.cap }}{% for h in processor.each %}, {{ h.speed }}{% endfor %}{% else %}none{% endif %}\n\n{% for r in practices %}<{{ r.text }}>{% endfor %}";
+    put(".settings/validation-report.txt.jinja", text);
+    put(".git/karo-lane/lane.jsonl", LANE);
+    put(".git/karo-practice-runs/p1/steps.jsonl", LEGS);
+    let run = |name: &str| ask(&["--root", &root, "--run", name], home).stdout;
+    let first = |said: String| said.lines().next().unwrap_or_default().to_owned();
+    assert_eq!(first(run("lane-1")), "none");
+    // from 04:00 on the cap is low
+    let line = |n: u32| {
+        let (ghz, cap) = if n < 240 { (1.4, 25.0) } else { (0.6, 17.5) };
+        format!("{{\"utc\":\"2026-12-31T{:02}:{:02}:00Z\",\"cpu_ghz\":{ghz},\"cpu_temp_c\":81.0,\"cpu_limit_w\":{cap}}}\n", n / 60, n % 60)
+    };
+    let lines: String = (0..1_440).map(line).collect();
+    put(".git/karo-events/samples/mem-samples.jsonl", &lines);
+    assert_eq!(first(run("lane-1")), "0.2 h 25.0 W");
+    assert_eq!(first(run("lane-4")), "20.0 h 17.5 W");
+    assert_eq!(first(run("p1")), "1.1 h 25.0 W");
+    let (since, until) = ("2026-12-31T02:00:00Z", "2026-12-31T06:00:00Z");
+    let span = ["--root", &root, "--since", since, "--until", until];
+    let said = ask(&span, home).stdout;
+    assert_eq!(first(said.clone()), "4.0 h 21.2 W, 1.40 GHz, 0.60 GHz");
+    let name = super::super::ttt::page::both_forms(&said, "validation-report");
+    let kept = ask(&["--root", &root, "--text", &name], home).stdout;
+    assert!(kept.contains("<1.1 h 25.0 W"), "{kept}");
+}

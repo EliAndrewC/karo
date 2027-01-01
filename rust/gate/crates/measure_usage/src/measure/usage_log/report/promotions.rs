@@ -358,6 +358,15 @@ const SAMPLE: (&str, &str) = (
 // PROCESS: NONE (the date that the made-up lines carry, not a setting)
 const DAY: f64 = 1_798_675_200.0;
 
+// A made-up processor whose cap moved, for the check of the templates.
+pub(super) fn machine() -> Value {
+    let row = json!({"from": "a", "to": "b", "speed": "1.38 GHz", "temperature": "81 C", "cap": "25.0 W"});
+    let mut moved = row.clone();
+    let more = json!({"low_w": "20", "low": "1.0", "hours": "2.0", "each": [row, row]});
+    join(&mut moved, more);
+    moved
+}
+
 // The values of [`SAMPLE`], every one of them filled; those of it with no step logged; and those of a stretch with no promotion.
 fn samples() -> Vec<Value> {
     let steps: Vec<Step> = SAMPLE.1.lines().filter_map(read::step).collect();
@@ -377,16 +386,12 @@ fn samples() -> Vec<Value> {
     let none = |_: &[String], _: f64| Vec::new();
     let first = |p: &Promotion| Some(p.from - 120.0);
     let span = (DAY, DAY + 86_400.0);
-    let row = json!({"from": "a", "to": "b", "speed": "1.38 GHz", "temperature": "81 C", "cap": "25.0 W"});
-    let mut moved = row.clone();
-    let more = json!({"low_w": "20", "low": "1.0", "hours": "2.0", "each": [row, row]});
-    join(&mut moved, more);
     let with = |mut values: Value, processor: Value| {
         values["processor"] = processor;
         values
     };
     vec![
-        with(report((SAMPLE.0, &steps), span, &first, &mend), moved),
+        with(report((SAMPLE.0, &steps), span, &first, &mend), machine()),
         with(report((SAMPLE.0, &[]), span, &first, &none), Value::Null),
         with(report(("", &[]), span, &first, &none), Value::Null),
     ]

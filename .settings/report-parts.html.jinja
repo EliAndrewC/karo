@@ -91,3 +91,18 @@
 {% endfor %}</ul></details></li>
 {% endfor %}</ul></details>{% endif %}</li>
 {% endmacro %}
+{# what the processor was let do over the whole stretch; the caller leaves it out where an older build hands no such value #}
+{% macro machine(processor) %}
+{% if processor %}
+<p>The processor, at the mean of {{ processor.hours }} h: {{ processor.speed }}, {{ processor.temperature }}, power cap {{ processor.cap }}{% if processor.low %}; {{ processor.low }} h at a cap of {{ processor.low_w }} W or less{% endif %}.</p>
+{% if processor.each %}
+<ul>
+{% for h in processor.each %}
+<li>{{ h.from }} to {{ h.to }}: {{ h.speed }}, {{ h.temperature }}, power cap {{ h.cap }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% else %}
+<p>The processor: no sample of its speed, temperature and power cap was kept.</p>
+{% endif %}
+{% endmacro %}

@@ -1,13 +1,16 @@
 {# THE SHORT TEXT OF `make validation-report` (534 T09), which a model reads with TEXT=, and whose lines above the first empty one the command prints. What it shares with the
    text on promotions is in report-parts.txt.jinja, the names it can use in validation-report.html.jinja. The daily review
    knows a stretch with nothing in it by the words of the first line: `nothing` in process-review.json changes with them. #}
-{% from "report-parts.txt.jinja" import most, least, name as told_as, bullets, longer, compiled %}
+{% from "report-parts.txt.jinja" import most, least, name as told_as, bullets, longer, compiled, machine %}
 {% if of == "window" %}
 Validations {{ from|date }} to {{ to|date }}: {{ count }} moved main, {{ sum|clock }} in all; {{ off.count }} ended without reaching it, {{ off.sum|clock }}; {% if practices %}practice runs: {% for r in practices %}{{ r.name }}{% if r.unread %} (could not be read: {{ r.unread }}){% endif %}{{ "" if loop.last else ", " }}{% endfor %}{% else %}no practice run{% endif %}
 
 {% else %}
 {{ "Practice run" if of == "practice" else "Validation" }} {{ name }}{% if of == "practice" %}, main not moved{% endif %}
 
+{% endif %}
+{% if processor is defined %}
+{{ machine(processor) }}
 {% endif %}
 {% for k in kinds if k.count %}
 {{ "" if k.reached else "not on main, " }}{{ "with a problem" if k.problem else "without a problem" }}, {{ k.count }}: 10th percentile {{ k.rows[0].p10|clock }}, middle {{ k.rows[0].p50|clock }}, 90th {{ k.rows[0].p90|clock }}, longest {{ k.rows[0].max|clock }}, sum {{ k.rows[0].sum|clock }}

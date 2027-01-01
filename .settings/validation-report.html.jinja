@@ -2,13 +2,13 @@
    promotions uses too. A change of either builds nothing; `make validation-report CHECK=1` says whether they read. The filters and most values are those listed in
    promotion-report.html.jinja. What there is beside or in place of those:
      of (window, batch, practice), name, notes      kinds: the rows' kind is a stage, or bare; ran: the same rows of how long each stage ran, with no told; reached: whether main holds them
-     off: count, sum, of those over that did not reach main
+     processor: over the whole stretch, batch (one not over: until now) or practice run      off: count, sum, of those over that did not reach main
      practices, of a window: of each practice run that ended in it name, and page and text, or unread
      redone: count, secs, red, red_secs, unknown, unknown_secs, edited, edited_secs (run before on another content), each (kind, name, count, secs, red)
      told, more: reached, stages, lacks (stages, content, steps, trees)
        stages: name, ran, from, to, secs, held, steps, beside (name, secs), after (kind, name), and failed, waits, again, unknown, edited (each count, secs)
        a step's detail, more: same (known, ended, failed), where it had run before #}
-{% from "report-parts.html.jinja" import ranks, t, step, bullets, cached, style, compiled, longer %}
+{% from "report-parts.html.jinja" import ranks, t, step, bullets, cached, style, compiled, longer, machine %}
 {% set stages = {"forming": "getting the batch ready", "fixes": "the cheap automatic fixes", "tools": "building our own tools", "lint": "looking for faults of style (lint)",
   "coverage": "every crate's tests, with the lines that they reach (coverage)", "tests": "tests run by themselves, and their compiles",
   "suites": "the test suites of the guards and scripts", "others": "all the other checks", "repair": "the repair of a red batch, with the wait for it",
@@ -29,6 +29,9 @@
 {% if off.count %}<br>{{ off.count }} more ended without reaching <code>main</code>, {{ off.sum|clock }} added up. They are ranked in tables of their own, each from its start to the moment it was given up.{% endif %}{% endif %}
 {% for r in practices %}<br>{% if r.unread %}The practice run <code>{{ r.name }}</code> could not be read: {{ r.unread }}.{% else %}A practice run ended in this time, in no figure here: <a href="{{ r.page }}.html">{{ r.name }}</a>.{% endif %}{% endfor %}
 {% if open %}<br>Begun in this time and not over by its end, so in no figure: {% for o in open %}<code>{{ o.id }}</code>{{ "." if loop.last else ", " }}{% endfor %}{% endif %}</p>
+{% if processor is defined %}
+{{ machine(processor) }}
+{% endif %}
 {% if notes %}<p>What whoever made the run says of it:</p><ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
 {% for k in kinds %}
 <h2>{{ k.count }} validations {{ "that reached main," if k.reached else "that did not reach main," }} {{ "with a problem: a check was red, or a repair was made" if k.problem else "without a problem" }}</h2>

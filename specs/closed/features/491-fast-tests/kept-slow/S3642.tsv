@@ -1,0 +1,3 @@
+# S3642: this task's tests kept at 10 ms or more. Milliseconds: the checks' own, one pass each, 2027-01-01, at load 18
+test	crate	least ms before	median ms before	least ms after	median ms after	programs started before	after	why it is kept over 10 ms
+measure::usage_log::report::validations::tests::the_processor_is_told_over_what_the_report_covers	rust/gate/crates/measure_usage	-	-	42	42	-	git	the command is asked whole, as what it catches is the samples of the wrong hours, or of none, handed to the templates for each of a batch, one under way, a practice run and a stretch; its git init is most of the time
