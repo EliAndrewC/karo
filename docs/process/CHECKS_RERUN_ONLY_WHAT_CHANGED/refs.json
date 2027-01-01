@@ -38,6 +38,10 @@
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched"
     },
     {
+      "file": "rust/gate/crates/pace/Cargo.toml",
+      "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/across.rs",
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests"
     },
@@ -114,6 +118,10 @@
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
     },
     {
+      "file": "rust/gate/crates/trials/Cargo.toml",
+      "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests, CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
     }
@@ -165,6 +173,7 @@
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
     "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
+    "rust/gate/crates/pace/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/across.rs",
     "rust/gate/crates/rustc/src/rustc/kept/forget.rs",
     "rust/gate/crates/rustc/src/rustc/kept/part.rs",
@@ -188,6 +197,7 @@
     "rust/gate/crates/rustc_base/src/specs.rs",
     "rust/gate/crates/rustc_base/src/specs/tests.rs",
     "rust/gate/crates/rustc_base/src/tests.rs",
+    "rust/gate/crates/trials/Cargo.toml",
     "scripts/make/builder-checks.mk"
   ],
   "names": [
@@ -254,6 +264,14 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "S2658"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S3363"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S3369"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -334,6 +352,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "S3369"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-05/468-t205-partial-rerun/results.md",
@@ -976,6 +998,62 @@
       "name": "rust/guard/shared"
     },
     {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/alone.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/alone.py",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/alone.py",
+      "name": "rust/names-in-tests.toml"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/alone.sh",
+      "name": ".settings/results.json"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/alone.sh",
+      "name": ".settings/sheets"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/alone.sh",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/results.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/results.md",
+      "name": ".settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/results.md",
+      "name": "rust/guard/shared/project/src/text.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/results.md",
+      "name": "S3369"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/settings_reads.py",
+      "name": ".settings/pace.json"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/settings_reads.py",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/settings_reads.py",
+      "name": ".settings/results.json"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/settings_reads.py",
+      "name": ".settings/sheets"
+    },
+    {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/CLAUDE.md",
       "name": "docs/process/audits/fixup-kept-results.md"
     },
@@ -1186,6 +1264,10 @@
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched"
     },
     {
+      "file": "rust/gate/crates/pace/Cargo.toml",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/across.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests"
     },
@@ -1324,6 +1406,10 @@
     {
       "file": "rust/gate/crates/rustc_base/src/tests.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "rust/gate/crates/trials/Cargo.toml",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
     },
     {
       "file": "scripts/make/builder-checks.mk",

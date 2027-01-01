@@ -209,3 +209,15 @@
 - **Measurements**: the pick over T18's own commit f805a0c22b against its parent, `record` alone (2026-12-28, `own_reached` in a scratch
   clone): 5 of its 113 tests, the one that was red among them.
 - **Reopens**: a promotion red on a test that reads a changed file as text and was not picked for it.
+
+## A crate names the settings files its tests read, not their folder (2027-01-01, S3369, `tree_readers_apart`)
+
+- **Weighed**: a first attempt at this trouble: three crates, `pace`, `trials` and `process_review`, declared the whole of `.settings/`, so each
+  edit of the status line's template ran all their tests (197 in the first two, 7.4 s, 2026-12-31, S3363). **The cause**: the folder was written
+  where files were meant; nothing holds a declared read to what is read.
+- **Taken**: the files alone: `pace.json`; `results.json` and `sheets/`; for `process_review`, whose tests read none, no line at all.
+- **Rejected**: `readers` named for `pace` and `trials` as well: an edit of a file they do read would run five tests in place of 217, but the
+  edits complained of are of files they do not read.
+- **Rejected**: a check that refuses a folder declared whole: `sheets/` is rightly one, its test reading every sheet there.
+- **Measurements**: `measurements/2027-01-01/standalone-s3369-settings-named/results.md`.
+- **Reopens**: a red on main in a test of these crates that reads a settings file its `Cargo.toml` does not name.

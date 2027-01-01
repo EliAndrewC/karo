@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "A check that passed is not run again for a change that could hardly alter its answer",
   "triggers": [
+    {"kind": "looks", "task": "S3369", "rule": "tree_readers_apart", "figures": {"works": {"target": "look-script SCRIPT=docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/settings_reads.py ARGS={start}", "figure": "crates that declare the whole settings folder: ([0-9.]+)", "above": 0, "before": 3, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/settings_reads.py ARGS={start}", "figure": "reds of the tests that read a settings file: ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2027-01-01/standalone-s3369-settings-named/settings_reads.py ARGS={start}", "figure": "commits of settings neither crate reads: ([0-9.]+)", "below": 1, "before": 54, "clock": false}}},
     {
       "kind": "event",
       "case": "a red on main in a check that a fix-up had kept"

@@ -6,9 +6,6 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-[package.metadata.karo]
-reads = [".settings/"]
-
 [dependencies]
 karo_gate_core = { path = "../core" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }

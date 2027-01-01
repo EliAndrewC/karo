@@ -5,9 +5,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# the sheets the trial tool must be able to read
+# the sheets and the kept answers that the trial tool must be able to read: no other settings file is read by a test (S3369)
+# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart
 [package.metadata.karo]
-reads = [".settings/"]
+reads = [".settings/results.json", ".settings/sheets/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
