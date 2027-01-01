@@ -112,6 +112,33 @@ fn a_refusal_is_changed_by_its_own_line_or_its_condition_alone() {
     assert!(places(&root).is_empty(), "{:?}", places(&root));
 }
 
+// Would catch a form of refusal whose line holds none of the words told before the pattern is asked, which would pass unread, or one of
+// those words taken for a refusal by itself.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn every_form_of_a_refusal_is_read() {
+    let root = at_base("pi-exits-forms", &[(CODE, &rust("NEW_RULE.bites", ""))]);
+    let places_of = |line: &str| {
+        put(
+            &root,
+            CODE,
+            &rust("NEW_RULE.bites", &format!("    {line}\n")),
+        );
+        places(&root).len()
+    };
+    for line in [
+        "refuse(n);",
+        "Outcome::refused_by (n);",
+        "say(\"BLOCKED\");",
+        "say(\"is refused here\");",
+        "problems.push(n);",
+        "std::process::exit(n);",
+    ] {
+        assert_eq!(places_of(line), 1, "{line}");
+    }
+    assert_eq!(places_of("refusal = n;"), 0);
+}
+
 // Would catch a citation of the file's opening comments, or of another item of the file, not read for a refusal citing nothing.
 // Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
 #[test]

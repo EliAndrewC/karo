@@ -300,7 +300,7 @@ torn() {
     );
     put(&root, "rust/guard/src/guards/x_hooks.rs", "fn f() {}\n");
     let code = ["rust/guard/src/guards/x_hooks.rs".to_owned()];
-    let got: Vec<String> = listed(&root, &code, None)
+    let got: Vec<String> = listed(&root, &code, None, None)
         .iter()
         .map(|t| format!("{} [{}]", t.name, t.text.replace('\n', " ")))
         .collect();
@@ -489,7 +489,7 @@ fn the_tests_are_found_from_each_citing_file() {
         "scripts/w.sh",
     ]
     .map(str::to_owned);
-    let got: Vec<String> = listed(&root, &code, None)
+    let got: Vec<String> = listed(&root, &code, None, None)
         .iter()
         .map(|t| {
             format!(

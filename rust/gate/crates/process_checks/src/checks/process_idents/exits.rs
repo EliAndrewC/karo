@@ -40,6 +40,9 @@ use karo_gate_core::record::repo::cat_blobs;
 static REFUSES: LazyLock<Regex> = LazyLock::new(|| {
     build(r"\brefus\w*\s*\(|\bBLOCKED\b|\brefused\b|\bproblems\.push\(|\bprocess::exit\(")
 });
+// The words one of which every line [`REFUSES`] takes holds: a line, or a file, with none is not asked of the pattern, which read for
+// every line of each changed file was a fifth of a builder's check.
+const REFUSAL: [&str; 4] = ["refus", "BLOCKED", "problems.push(", "process::exit("];
 static SHELL_EXIT: LazyLock<Regex> = LazyLock::new(|| build(r"\bexit [12]\b"));
 // A line opening a condition.
 static CONDITION: LazyLock<Regex> =
@@ -355,7 +358,12 @@ impl Source<'_> {
     }
 
     // The Rust functions' changed exits, `new` the lines the delta adds.
+    // PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
     fn functions(&self, text: &str, new: &[usize], out: &mut Vec<Exit>) {
+        let may = |text: &str| REFUSAL.iter().any(|w| text.contains(w));
+        if !may(text) {
+            return;
+        }
         for (name, kind, first, last, ..) in karo_gate_process_claims::items::rust_items(text) {
             if kind != "function" && kind != "method" {
                 continue;
@@ -363,7 +371,8 @@ impl Source<'_> {
             let changed = |n: usize| new.contains(&(n + 1)) && code(self.lines[n]);
             let last = last.min(self.lines.len());
             let hit = (first - 1..last).find(|&n| {
-                code(self.lines[n])
+                may(self.lines[n])
+                    && code(self.lines[n])
                     && REFUSES.is_match(self.lines[n]).unwrap_or(false)
                     && (changed(n)
                         || condition(&self.lines, first, n).is_some_and(|mut c| c.any(changed)))

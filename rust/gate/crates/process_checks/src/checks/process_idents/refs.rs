@@ -547,7 +547,10 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         return true;
     };
     let mut now = assemble(root, name, scan);
-    let moved = stored != text(&now);
+    // most stand as written, and what follows parses the list and writes it out again
+    if stored == text(&now) {
+        return false;
+    }
     let was = serde_json::from_str::<Value>(&stored).unwrap_or(Value::Null);
     if let (Value::Object(was), Value::Object(now)) = (&was, &mut now) {
         for list in DERIVED {
@@ -557,7 +560,7 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         }
     }
     if stored == text(&now) {
-        return moved;
+        return true;
     }
     let differ: Vec<&str> = LISTS
         .into_iter()
@@ -575,7 +578,7 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         [head @ .., last] => format!("its {} and {last}", head.join(", ")),
     };
     problems.push(format!("{own}{FILE} is stale, {lists} differing from what the files say now - rewrite{REWRITE}{name}, never by hand (483 plan D10)"));
-    moved
+    true
 }
 
 #[cfg(test)]

@@ -140,6 +140,28 @@ fn a_hold_scans_a_tree_once_and_ends_with_its_call() {
     assert_eq!(scans(), 3);
 }
 
+// Catches git asked again for every file of the tree within a hold, a list of some paths given for the whole or the whole for some,
+// one tree's given for another's, and a list kept past its hold.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_hold_lists_a_tree_once_and_ends_with_its_call() {
+    let (root, other) = (held_tree("untracked-list"), held_tree("untracked-other"));
+    let all = |of: &TempDir| with_tracked(of.path(), &[]).unwrap();
+    let was = all(&root);
+    let late = |of: &TempDir| all(of).contains(&"docs/late.md".to_owned());
+    held(|| {
+        let docs = with_tracked(root.path(), &["docs"]).unwrap();
+        assert!(docs.len() < was.len());
+        assert_eq!(all(&root), was);
+        karo_os::testkit::git::run(&root.path().to_string_lossy(), &["rm", "-q", "-f", "a.rs"]);
+        assert_eq!(all(&root), was);
+        assert_eq!(with_tracked(root.path(), &["docs"]), Some(docs));
+        put(other.path(), &["docs/late.md"]);
+        assert!(late(&other) && !late(&root));
+    });
+    assert!(!all(&root).contains(&"a.rs".to_owned()));
+}
+
 // Catches a scan that misses a way a tracked file can differ from the index: a kept check would stand over the edit.
 #[test]
 fn what_moved_is_what_ls_files_calls_new_or_modified() {

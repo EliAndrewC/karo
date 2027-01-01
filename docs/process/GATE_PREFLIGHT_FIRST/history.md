@@ -128,3 +128,20 @@
 - **Taken**: the quick ones keep their order and their place. The reasons, the figures and what was turned down:
   `CHECK_RUN_AT_LATEST_STAGE`, its entry of the same day.
 - **Reopens**: what reopens that entry.
+
+## Each list a builder's citation check needs is read and told once (2026-12-31, S2608, `builder_checks_cheap_first`)
+
+- **Weighed**: a further attempt after S2288, S1111, S2391 and S2897, not enough because other: each cut which files and decisions are read, none
+  what one costs, and their line of 1 processor second moves with the machine: the median was 0.97 on 2026-12-30 and 1.58 the day after, when
+  `check:md-size`, which nobody changed, went from 0.15 to 0.22. **The cause**: each reader of the check asks for itself, and a figure in bare
+  seconds hides what that adds.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. Git is asked for the tree's files once in a hold (`with_tracked`), and each test
+  file is read once a run, not for each decision citing its code (`Stood`). The patterns of a refusal and of a suite's case are asked only of a
+  line holding a word they need. A stored list is parsed again only where it differs, and cut into lines only where it names a crate of the changed
+  tests. The new figure is the step's `cpu` over that of `md-size` in the same runs.
+- **Rejected**: a decision's own files left unread where the change adds or deletes a file: an integrate repair's hand-in writes no list, so a
+  `names` gone stale by it would first be met at promotion.
+- **Rejected**: fewer threads than `each`'s eight: held to two or four processors the check took no less processor time.
+- **Measurements**: `measurements/2026-12-31/s2608-process-idents-cpu/results.md`.
+- **Reopens**: the step at 6 times `md-size` or above at the median of a look (a GUESS), or a promotion red on a problem that a green check of
+  its builder had passed.
