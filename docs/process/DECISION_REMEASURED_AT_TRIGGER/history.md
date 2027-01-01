@@ -122,3 +122,17 @@
 - **Rejected**: a file of its own, as the guards' counts have: theirs are records of a fixed length, and a row's end is its line's.
 - **Measurements**: `measurements/2027-01-01/s3679-hook-rows/results.md`.
 - **Reopens**: a row that says more seconds than the machine's cores have, or a Stop guard told as waiting that computes.
+
+## The look takes in every limit, each tightening, the next builder count and the usual practice (2027-01-01, S3656, `standing_things_looked_at`)
+
+- **Weighed**: a further attempt after S3622, not enough because the rule was too loose: it read four settings, and of those only the ones not as high since; it named no next builder count,
+  and held no structural decision against the usual practice. **The cause**: its words were fitted to what the limits showed that day, and not to what the notes asked.
+- **Taken**: the four, in the same look. The GM said that raising the count is "something that the process reviewer should handle", and that they want no choice of this kind without "thinking about whether we are following the
+  idiomatic best practices". Answers RN-027 with `standing_things_looked_at`. Answers RN-197 with `standing_things_looked_at`. Answers RN-241 with `standing_things_looked_at`. Answers RN-255
+  with `standing_things_looked_at`.
+- **Taken**: all four looked at once: no limit stands tightened on a proxy, one of 13 tightenings since 2026-12-24 followed a kill and its cause was mended, and the builder count stays at 8 until its trial is read at one power cap.
+- **Rejected**: every count, cap and bar of the decisions read for tasks landed: of 322, most bound a text, a wait or a file, which tasks landed do not judge.
+- **Rejected**: the sampler's own steps read for a bug: a rule takes them and gives them back, and nobody chose them.
+- **Rejected**: a daily look at the builder count: a trial of it takes days, and the trial's own look comes after hours (`SETTING_CHANGED_WITHOUT_TASK.trial_looked_at`).
+- **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md`.
+- **Reopens**: a limit that the GM finds too tight, or a count they have to ask to be raised, after a look had passed it.

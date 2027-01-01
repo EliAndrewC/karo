@@ -77,9 +77,10 @@ Read by `karo-gate check process-idents` from the `triggers` of each `ident.json
   their rules and figures, and names at most one thing a change that nobody thought to measure, with a command that would show it. It
   measures nothing itself. `make process-looks` runs the command, one that only reads, and files a task only where the number is past its line.
 - `standing_things_looked_at`: what already stands is looked at again every 30 days (GUESS), by the `date` trigger here: settings that
-  work against each other, structural decisions with no priced alternative or whose line for reopening was never read, mechanisms with no audit entry, paths left behind by a switch,
-  figures that are a GUESS, numbers changed more than once and still fixed in the code, limits on how much runs at once (the builder count with them) lowered and not as high since, with the
-  figure and the cause each was lowered on (`lowered.py` of `SETTING_CHANGED_WITHOUT_TASK`), builders' steps never asked whether a later stage could do them once, agreed rules not carried to every
+  work against each other, structural decisions with no priced alternative, never held against how the same is usually done elsewhere, or whose line for reopening was never read,
+  mechanisms with no audit entry, paths left behind by a switch, figures that are a GUESS, numbers changed more than once and still fixed in the code, every limit on how much runs at once or on when
+  work starts (`limits.py` of `SETTING_CHANGED_WITHOUT_TASK`): what it was set on, whether tasks landed were read, and which were tightened and never loosened; each time since the last look that one was
+  tightened, undone since or not, or the lane was held for strain: was a bug sought first, was it found, and did only less work follow; the next value of the builder count to try, up, down or as it is, builders' steps never asked whether a later stage could do them once, agreed rules not carried to every
   place, and things that hide a fault in place of mending it (question 3 of `docs/process/question-lists/aim.md`), sought first among the limits,
   waits and retries of `.settings/knobs.json`, hooks, reviews and standing duties that cost more than comes of them, what each review finds
   (`PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds`), faults that a builder's report left with no task

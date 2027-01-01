@@ -151,3 +151,12 @@
 - **Rejected**: asking the GM: what is declined is the session's text, and where the GM's own words ask, the part is answered or adopted.
 - **Measurements**: `measurements/2027-01-01/s3655-six-notes/results.md`.
 - **Reopens**: `note-mark-check` ruling RN-001, RN-020, RN-021 or RN-044 `PARTIAL` or `MISSED` on the same words.
+
+## The four notes on limits and structural choices are each adopted, and what is declined has its page (2027-01-01, S3656, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3622 and S3637, not enough because left by plan: S3637 judged the marks of S3622 and left four parts to this task. **The cause**: S3622 gave the look what its one reading of the limits needed,
+  and did not hold its words against the whole of each note.
+- **Taken**: the part left of each is in the words of `DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at`. Two parts are declined, both the session's text. Each mark names the page that says so.
+- **Rejected**: asking the GM first: where their own words ask for something, it is adopted.
+- **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md`.
+- **Reopens**: `note-mark-check` ruling one of the four `PARTIAL` or `MISSED` on the same words.

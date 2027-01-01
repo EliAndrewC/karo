@@ -158,3 +158,13 @@
 - **Rejected**: light trees too: 2 conflicts in 72 starts, a minute each.
 - **Measurements**: `measurements/2027-01-01/standalone-s3664-named-crate/results.md`.
 - **Reopens**: 3 or more conflicts spared in 100 starts still at `develop`, or over 1.3 minutes of compiling more a start: the case is then taken out.
+
+## Where a tree starts is held against the usual practice, and follows it (2027-01-01, S3656, `starts_at_develop`)
+
+- **Weighed**: a further attempt after S3622 and S3640, not enough because a case was left: both weighed our own branches by what each costs, and RN-027 asks
+  whether the choice follows the usual practice too. **The cause**: the alternatives were priced from our own logs alone.
+- **Taken**: `develop` stays. Gitflow starts a feature branch at `develop`, trunk-based development at the one shared branch, and a merge queue tests a change on the newest base without asking its
+  author to update. All start at the branch that finished work is merged into, none at work still waiting for its checks, which is what `staging` holds. `staging_start` departs from that on purpose. Answers RN-027 with `starts_at_develop`.
+- **Rejected**: the usual practice as a reason to take `staging_start` out: it assumes few changes in the queue at once, and S3664 counted the conflicts that the exception spares.
+- **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md`.
+- **Reopens**: as S3640's entry says.

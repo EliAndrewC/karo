@@ -1,0 +1,92 @@
+TIGHTENED since 2026-11-28:
+- 2026-11-29T23:17:18Z builders 5 to 4, undone 2026-11-30T00:19:30Z: 461 T159's search, step 5 stopped on disk throughput (the GM 2026-11-29: 'disk throughput like being limited on journal writes'): /proc/pressure/io full avg300 12.4%, avg60 16.2%, avg10 20.3% at ~23:15Z, past the 5% GUESS; anon memory median 1.6 GiB max 3.9 over 192 samples since 22:45Z; load median 32, p95 52 on 22 cores - step back one
+- 2026-11-30T01:00:06Z builders 5 to 4, undone 2026-12-01T04:59:48Z: 461 T159's search: step 5 failed twice on disk throughput - first run io full 12-20% (2026-11-29 ~23:15Z); re-run after T213 io full 10.7% over 610 s, 38 of 61 reads past 5%, avg300 8.9 already at its start (461 T214, dev/measurements/2026-11-30/461-t214-tools-share) - the count settles at four
+- 2026-11-30T04:46:46Z builders 4 to 3, undone 2026-11-30T06:03:01Z: disk contention: the GM is running unrelated development in another container on the host (2026-11-30 ~05:00Z); io full avg300 9.1%, avg10 30%, past 461 T159's 5% stop at four builders - back to four when io full avg300 falls under 5%
+- 2026-12-02T01:41:16Z builders 6 to 3, undone 2026-12-17T02:32:21Z: memguard killed the correctness tier's runner (1.6 GB) at 20:40 local with the containers at the 10 GB cap under six builders; halved so the tier can run
+- 2026-12-02T08:43:41Z builders 5 to 3, undone 2026-12-04T12:45:22Z: memguard killed the tier runner (l7r-gate lane --tier check, 1.6 GB) at 9.0 GB in use with 5 builders, the lane gate and the tier running; the 0.6 handout line holds new trees only, so running builders' compiles still filled the cap - halve the builders' share
+- 2026-12-17T02:56:58Z builders 6 to 5, undone 2026-12-17T04:47:38Z: memguard killed rustc (l7r_gate_lane, 1.1 GB) at 6 builders, 2026-12-17 ~02:50Z, the containers 20% stalled - back to 5 (RN-197: one step at a time, measured)
+- 2026-12-17T06:46:48Z builders 6 to 5, undone 2026-12-17T07:17:08Z: b5 now works T711 (T633's work kept at refs/l7r/keep/477-T633-work), so 6 counted would mean 6 working - memguard killed a rustc at 6 (2026-12-17 ~02:50Z)
+- 2026-12-17T08:20:44Z builders 6 to 5, undone 2026-12-17T09:09:16Z: T711's closing pass handed in (c32f17b892); back to 5 (memguard killed a rustc at 6 working, 2026-12-17 ~02:50Z)
+- 2026-12-17T10:04:01Z builders 6 to 5, undone 2026-12-17T23:17:03Z: memguard killed the lane runner (l7r-gate lane --work, 1.2 GB) at 6 builders working, 2026-12-17 ~10:03Z
+- 2026-12-17T13:00:51Z builders 5 to 4, undone 2026-12-17T13:36:16Z: memguard killed the lane runner (l7r-gate lane --work, 1.1 GB) a second time at 2026-12-17 ~13:00Z with 4-5 builders, containers 34% stalled - cut back as memguard asks
+- 2026-12-17T18:51:38Z builders 5 to 2, undone 2026-12-17T20:14:29Z: the GM 2026-12-17: resume modestly on the new partition's cold caches for 489's move work; the T656 idle-hold cover is moot (T698 handed in)
+- 2026-12-21T19:52:20Z builders 8 to 6, undone 2026-12-22T03:09:54Z: interim until 501 T37: promotion's checks ran 64-88 min (3x their 27-min median), compiles ~2x slower at 8 builders and load ~44 on 22 cores, for +8% hand-ins - guess and check, back to 8 when T37 lands
+- 2026-12-22T00:45:04Z builders 6 to 4, undone 2026-12-22T03:00:39Z: host-priority until 10 PM ET: the shared memory cap is 8G and this container held 7.45 GiB at 7:00 PM; back to 6 when the cap returns
+- 2026-12-22T03:01:13Z builders 6 to 4, undone 2026-12-22T03:09:16Z: host-priority call mode from 10 PM to 4 AM ET: the shared memory cap is 8G again
+- 2026-12-23T04:38:58Z builders 9 to 6, undone 2026-12-24T01:24:04Z: Eli, 2026-12-22 11:40 PM ET: nine was too many for the container's memory, so fewer builders; repairs count too
+- 2026-12-24T04:12:38Z builders 9 to 7, undone 2026-12-26T02:28:08Z: the GM, 2026-12-23: back off from nine where it brings the OOM killer; memguard killed the promotion runner at 11:11 PM ET
+- 2026-12-24T04:25:00Z builders 7 to 5, undone 2026-12-24T06:01:58Z: memguard's third kill at 11:24 PM ET on 2026-12-23, 8.2 GB in use; five until the memory cap rises at 1 AM
+- 2026-12-24T10:28:40Z builders 7 to 5, undone 2026-12-24T12:43:44Z: memory back to 10 GB at 6 AM ET: the GM's night setting ends
+- 2026-12-24T13:13:19Z builders 7 to 4, undone 2026-12-24T14:58:26Z: the containers re-read programs that do not fit in memory (381 MB/s, Host 8:12 AM ET); up again once the file cache holds
+- 2026-12-26T08:00:01Z builders 12 to 8, undone 2026-12-26T10:00:00Z: 8 against 12 in two-hour blocks, told to the GM 2026-12-26; 12 stands after
+- 2026-12-26T12:00:01Z builders 12 to 8, undone 2026-12-26T14:00:00Z: 8 against 12 in two-hour blocks, told to the GM 2026-12-26; 12 stands after
+- 2026-12-28T15:54:11Z builders 12 to 6, undone 2026-12-28T19:36:50Z: S2505, the GM's experiment of 2026-12-28: builders halved first, the compiler places kept at 10 until six are left, then 5; 12 comes back for the next arm
+- 2026-12-28T17:41:41Z builders 6 to 2, undone 2026-12-28T18:17:46Z: the GM, 2026-12-28 12:42 PM ET: 'anything that we can do to get that token spend under control should definitely be our highest priority thing'
+- 2026-12-28T20:57:14Z builders 12 to 6, NOT UNDONE: S2505's stretch at 12 ended: the week's usage at 44%; 25 timed compiles at 10 or more
+- 2026-12-29T11:03:10Z builders 6 to 3, undone 2026-12-29T15:04:33Z: the last points under the 65% cap are for Karo, whose tasks are now a chain; back to 6 at the GM's word or the week's reset
+- 2026-12-25T05:24:34Z builders-light 25 to 15, NOT UNDONE: the GM, 2026-12-25 12:19 AM ET: lower the number if it hurts throughput; at 20 the writers took a third of the processor, load 114
+- 2026-12-26T04:01:25Z builders-light 15 to 14, undone 2026-12-26T04:02:03Z: 503 T106: one knob set and set back after the settings folder moved
+- 2026-12-28T16:36:41Z builders-light 15 to 3, undone 2026-12-28T18:17:52Z: the GM, 2026-12-28 11:32 AM ET: 'token savings should be the highest priority thing right now'
+- 2026-12-28T17:41:45Z builders-light 3 to 1, undone 2026-12-28T18:17:52Z: the GM, 2026-12-28 12:42 PM ET: 'anything that we can do to get that token spend under control should definitely be our highest priority thing'
+- 2026-12-24T04:12:37Z compiler-places 10 to 8, undone 2026-12-26T04:59:50Z: memguard killed the promotion runner at 11:11 PM ET on 2026-12-23, 8.6 GB in use with nine builders and nine research sessions
+- 2026-12-24T04:18:27Z compiler-places 8 to 6, undone 2026-12-24T06:01:57Z: memguard killed a second process at 11:17 PM ET on 2026-12-23, 8.5 GB in use; six until the memory cap rises at 1 AM
+- 2026-12-24T10:28:42Z compiler-places 8 to 6, undone 2026-12-24T14:58:26Z: memory back to 10 GB at 6 AM ET: the GM's night setting ends
+- 2026-12-24T13:13:20Z compiler-places 6 to 4, undone 2026-12-24T14:58:26Z: the same: file cache 0.68 GB of 10
+- 2026-12-24T13:33:40Z compiler-places 4 to 2, undone 2026-12-24T13:43:51Z: the disk stood 41% of a minute at 8:33 AM ET, file cache 0.94 GB; the hand-in's fix builds as critical, first
+- 2026-12-24T15:05:11Z compiler-places 8 to 5, undone 2026-12-24T15:22:32Z: 8 at 10 AM: file cache 0.85 GB, 24% full memory stall, 2 cores busy at 10:04 AM; back off (RN-254)
+- 2026-12-24T15:48:06Z compiler-places 8 to 5, undone 2026-12-24T15:48:28Z: memguard ended the lane's runner at 10:29 AM; back up when the memory fixes are in the kept tools
+- 2026-12-28T16:03:02Z compiler-places 10 to 5, undone 2026-12-29T17:16:38Z: S2505, the GM's experiment: six builders are left, so the compiler places are halved too
+- 2027-01-01T04:04:42Z compiler-places 13 to 10, NOT UNDONE: the GM, 2026-12-31 11 PM ET, asked whether overload should scale the places back; place-waits names DOWN: no builder of 16 waited over a minute for a first place from 02:00Z to 04:00Z while a compiled task took 75 minutes against 22 in the two hours before, all 22 cores busy; 10 and not 12, a step of 3, since one place cannot be told apart
+THE LANE HELD since 2026-11-28:
+- 2026-11-29T00:07:46Z the GM 2026-11-28: one measured trial task onto staging, nothing else moving
+- 2026-11-29T03:43:53Z the GM 2026-11-29: hand-ins go onto staging; the old lane must not gate them against main until the develop-to-main snapshot (461 T138) is built
+- 2026-11-29T09:49:43Z the round arbiter's ruling ask:lane-13-t25 (end lane-13, eject nothing) and lane-13 attempt 2's coverage red over 51 files - the night's coverage debt, paid through staging before the next batch forms
+- 2026-11-29T11:06:27Z the round arbiter's ruling ask:lane-15-stop: lane-15 ended, the next snapshot formed only once 464 T20 is on develop
+- 2026-11-29T17:30:38Z the round arbiter's ruling ask:lane-22-f34: lane-22 ended, its fix-up and f34's fix through staging before the next snapshot
+- 2026-11-29T20:27:42Z the round arbiter's ruling ask:lane-23-stall (its fallback, route a): lane-23 ended, r46's commit and the T92/T148 record carried through staging, the runner's resume fixed
+- 2026-11-29T22:23:07Z the GM's drastic route (2026-11-29 evening, 'if this landing doesnt work we should take more drastic action'): lane-24 ended unlanded, develop lands on main directly under make tiers-origin, then T61 and T62 - ask:lane-24-land
+- 2026-11-29T23:57:27Z develop (58337c55ab) holds the stale lane-25 eject's 90-file revert (b0bee691b2) until check-164 promotes staging's restore (66103ae43e); no batch may form from it - T77
+- 2026-11-30T01:47:10Z the GM's standing direct route (2026-11-29: 'if there are e.g. test failures, future runs will catch them and this is blocking EVERYTHING'): main fast-forwarded to develop aafd6611f9 while lane-26's resumed runner gates without its fix-up
+- 2026-11-30T03:23:29Z the GM's standing direct route: main fast-forwarded to develop while lane-28's stopped runner owes a fix-up with no repair entry
+- 2026-12-01T03:12:32Z the hand landing of 464-develop-to-main-tier T158
+- 2026-12-01T03:14:12Z the hand landing of 464-develop-to-main-tier T158
+- 2026-12-01T03:15:02Z the hand landing of 464-develop-to-main-tier T158
+- 2026-12-02T19:18:23Z lane-110 refused 5 times by the plan gate on the stale f159 state; held until 468 T85 (the arbiter's standing() fix) is on develop, so no gate run is spent on a known refusal
+- 2026-12-02T19:39:42Z the develop branch layout's cutover
+- 2026-12-02T21:02:55Z the hand landing of 463 T144
+- 2026-12-02T21:11:50Z the hand landing of 463 T144
+- 2026-12-02T21:17:52Z the hand landing of 463 T144
+- 2026-12-02T21:49:44Z the hand landing of 463 T144
+- 2026-12-02T21:51:16Z the hand landing of 463 T144
+- 2026-12-02T23:19:59Z the hand landing of 463 T144
+- 2026-12-03T01:59:08Z the hand landing of 463 T144
+- 2026-12-05T03:14:38Z ruling ask:468-lane-169-stopped: lane-169 ended; its fix-up and f228's fix go through staging before the next snapshot
+- 2026-12-07T23:01:18Z lane-292 waits on the C8 page session's translation-check answers (ask:lane-292-record-gate); each hand-in restarts the runner into the same record-gate refusal
+- 2026-12-08T07:13:31Z the eject revert 71f5bbbad5 of 484 T11 deleted the review ledger from staging (docs/records/review-ledger.md, 11,584 lines, removed; dev/review-ledger.md not restored); hold main until staging has it back (ask:ledger-lost-on-eject)
+- 2026-12-08T11:40:33Z t13 chain carried by hand, ask:t13-chain-split
+- 2026-12-08T20:37:21Z lane-332 ejects every task ticked at develop under the GM's 2026-12-08 ruling (land refuses 'already ticked'); three reverted so far, the round arbiter rules
+- 2026-12-09T04:05:58Z lane-354 red on md-size from the 484 report.md the session filed; the bisection wrongly ejected 477 T206; the round arbiter rules (ask:report-over-size-bar)
+- 2026-12-09T14:00:08Z the hand landing of 477 T01
+- 2026-12-09T17:45:40Z lane-369 ended on ask:lane-369-stuck-on-rows-naming-no-change
+- 2026-12-09T18:25:30Z lane-370 refused on rows naming no change of the batch - the stop condition of ask:lane-369-stuck-on-rows-naming-no-change; asking the arbiter again
+- 2026-12-10T04:18:10Z lane-375 refused twice on a row naming no change, answered on develop - T151's case per ask:lane-370-stuck-on-rows-naming-no-change; asking the arbiter
+- 2026-12-17T16:09:36Z the GM's wind-down for the ~/l7r/diagram filesystem cutover: no new repairs; lane-569 resumes at the next lane-start
+- 2026-12-22T19:24:04Z the GM, 2026-12-22 2:25 PM ET: validation switched off until they and the coordinator work through it together, this evening or 12-23; promotion goes on
+EVERY LIMIT, the value last set (the default of the list where none ever was), its sets on record and its place:
+- builders: 8, 59 sets, sheet
+- builders-light: 15, 9 sets, sheet
+- tree-spare: 3, 0 sets, never moved
+- research-trees: 9, 1 sets, not on the list
+- step-up-builders: 0, 0 sets, never moved
+- compiler-places: 10, 20 sets, sheet
+- critical-places: 2, 0 sets, general
+- short-places: 2, 0 sets, never moved
+- build-wide: 2, 0 sets, never moved
+- embed-places: 1, 0 sets, never moved
+- record-places: 3, 0 sets, never moved
+- start-room-mib: 2560, 0 sets, general
+- start-stall-pct: 10, 0 sets, general
+- other-cpu-cores: 4, 1 sets, general
+- other-quiet-s: 300, 0 sets, general
+- step-gap-s: 300, 0 sets, general
+LIMITS 16 NEVER MOVED 11 TIGHTENED 38 UNDONE 35 HOLDS 34

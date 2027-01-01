@@ -186,6 +186,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/01.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/02.md",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
@@ -1409,6 +1410,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md",
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {
