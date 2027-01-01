@@ -94,3 +94,15 @@
 - **Rejected**: the slow list's lines lowered: no run here was faster than them, under a load of 64 to 69.
 - **Measurements**: `measurements/2026-12-31/535-t06-parts3/results.md`.
 - **Reopens**: a fault in which renderings the recipe judges gets past `parts.3`, or in what `prune` drops gets past its Rust test.
+
+## What a suite should take is summed over its cases by readers who were shown no time (2026-12-31, 535 T21, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T07, not enough because the rule was too loose: it held every suite to one number, which the GM refused that day: "That kind of target should come from
+  a first-principles "what is being tested" estimate on a per-test basis". **The cause**: no suite's own need was on record. every case: 1 found by `grep -rn suite-bar-s`, 0 mended, 1 filed as S3407.
+- **Taken**: `make expected-suites`. `step-sentence` writes what a suite's cases test, `step-estimate` counts what each must do, and a program multiplies by one table of rates. 94 of 94 suites have a sum; 64 are past
+  their own bar, where a flat 5 s named 47, four of them wrongly. The groups of F535.T10 to T15 and the slow list are made from it.
+- **Rejected**: an estimate by the builder who speeds a suite up, who has just seen its time; one of the six sizes of `expected-times.md` for a whole suite, each too wide to hold it to.
+- **Rejected**: two agents of their own: the two that estimate steps read and reckon the same way, and a part in each file serves.
+- **Rejected**: the sums kept in the file: a count raised by hand would leave the old sum beside it.
+- **Measurements**: `measurements/2026-12-31/535-t21-expected/results.md`.
+- **Reopens**: a suite said to be past its bar turns out, read by hand, to need the time it takes; or a new suite lands with no expected time.

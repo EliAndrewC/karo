@@ -32,3 +32,16 @@ A program reads it. One line a step, in the order given, every step and nothing 
 - `<reason>`: one line, the sum: each thing it must read, start, compute or write, with its count and what that comes to.
 
 Where the sentence does not let you say, write `UNCLEAR` as the size and in the reason what it leaves open.
+
+# What must a guard suite's cases do?
+
+Where your prompt holds groups of a guard suite's cases instead, `make expected-suites` started you (535 T21). Answer the prompt's questions for each group by counts of the kinds it names.
+You give no time and no size: a program multiplies. A guard is a program that is asked about one call at a time and answers pass or refuse; think of the least a case must do to test
+what its line says, not of how somebody may have written it.
+
+One line a group, in the order given, every group and nothing else:
+
+`<group>` | <what each case needs> | <what the group needs once>
+
+Each need is `<kind> <count>`, several with a comma between (`git 2, decision 1`), or `-` for nothing. A count may be a fraction where not every case needs it. Where a line does not let
+you say, write `UNCLEAR` and what it leaves open in place of both.

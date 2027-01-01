@@ -241,7 +241,8 @@
     "rust/guard/shared/os/src/guard_times.rs",
     "rust/guard/shared/os/src/guard_times/tests.rs",
     "scripts/make/measure.mk",
-    "scripts/make/process.mk"
+    "scripts/make/process.mk",
+    "tests/hooks/expected-suites.sh"
   ],
   "names": [
     {
@@ -2761,6 +2762,10 @@
     {
       "file": "scripts/make/process.mk",
       "rule": "PROCESS_REVIEWED_DAILY.start_load_read_monthly"
+    },
+    {
+      "file": "tests/hooks/expected-suites.sh",
+      "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
     }
   ]
 }
