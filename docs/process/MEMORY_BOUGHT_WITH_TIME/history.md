@@ -147,3 +147,12 @@
 - **Rejected**: old batches, landed lines and runs of no tier: they no longer grow.
 - **Measurements**: `measurements/2027-01-01/s3580-kept-growth/results.md`.
 - **Reopens**: S3570 reads a runner at more than 100 MB two hours after its start (a GUESS), or a reader asks a line that is gone.
+
+## The live runner read with its four changes in (2027-01-01, S3570)
+
+- **Weighed**: S1003, S3569, S3469 and S3580 were each measured by a probe, and their bar, 100 MB two hours after a start (a GUESS), was left to the live runner.
+- **Taken**: the reading: 263 MB of anonymous memory in the middle of 21 looks, and a peak of 541 MB, where it was 690. The bar is missed. The kept logs and a ranking are
+  some 153 MB of it by the probes, and about 110 stand unaccounted for: S3583 asks what they are, and S847 has the peaks.
+- **Rejected**: waiting for a runner two hours old: it starts again at each new build, 4 to 33 minutes apart that day, and has its memory within ten seconds.
+- **Measurements**: `measurements/2027-01-01/s3570-live-runner/results.md`.
+- **Reopens**: S3583 or S847 lands, or memguard ends a runner.
