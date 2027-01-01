@@ -43,9 +43,9 @@ karo-gate.4 6.8 standing
 karo-gate.5 69.3 real launches, refreshes and builds beside each other; its one reading since the cut, traced, at a load of 36; what can still go is F535.T34 (535 T22)
 karo-gate.6 135.6 some 170 starts of the launcher and eleven real refreshes; its one reading since the cut, traced, at a load of 33 (65.4 was the old suite); fewer starts are F535.T34's, a cheaper one F535.T32's (535 T22)
 karo-gate.8 21.2 a start of the gate's launcher for each case that asks whether a build is owed; its cost is F535.T20's (535 T11)
-karo-guard 53.3 standing
+karo-guard 53.3 some 190 real starts of the guard's launcher, which is what it tests; a start's cost is S3535's, and its waits show that nothing happens past a limit (535 T23)
 karo-hook 10.5 standing
-land-tooling 33.6 standing
+land-tooling 12.9 some twenty-five real landings in scratch repositories, each some sixty starts of git, the gate and the shell; one green run at a load of 34, 0.9 s above its bar (535 T23)
 last-run-hooks 3.3 standing
 layout-world 1.9 standing
 ledger-hooks 2.5 standing
@@ -54,7 +54,7 @@ measure-hooks 10.8 standing
 no-branch-hooks 5.8 standing
 no-poll-hooks 3.8 real processes and their descriptors (writer-alive.sh, own-make) and a wait really run to its ceiling (535 T13)
 parts.2 22.0 the runner of every suite, in bash: about 100 real starts of hookrun.sh, and runs that wait out a bound, already side by side (535 T12, T13)
-parts.3 29.2 standing
+parts.3 29.2 some sixty runs of the real recipe by make, which F535.T35 takes to values in Rust where a case needs none; a suite's run inside them is hookrun.sh's cost, F535.T26's (535 T23)
 plan-gate 2.7 standing
 pool-idle-hooks 5.1 standing
 project-suites 7.9 the launchers' starts inside a project's own runs, which are F535.T25's (535 T11)

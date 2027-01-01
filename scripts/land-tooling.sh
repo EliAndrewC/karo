@@ -26,7 +26,7 @@ LT_OUTCOME="died"; LT_FILES="$*"
 LT_GATE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gates/karo-gate.sh"
 lt_record() {
   local gd task
-  gd=$(cd "${ROOT:-.}" && "$LT_GATE" layout common </dev/null 2>/dev/null) || return 0
+  gd=${COMMON:-}; [ -n "$gd" ] || gd=$(cd "${ROOT:-.}" && "$LT_GATE" layout common </dev/null 2>/dev/null) || return 0
   "$LT_GATE" log land-tooling "$gd" "$LT_FILES" "$LT_OUTCOME" >/dev/null 2>&1 || :
 }
 trap lt_record EXIT
@@ -44,8 +44,8 @@ tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.cl
 theirs() { local g; for g in "${PROJECT_LIST[@]}"; do [[ $1 != $g ]] || return 0; done; return 1; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
-. "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/branches.sh"; branch_names "$ROOT"
-. "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/engines.sh"; project_list "$ROOT" tooling-paths || PROJECT_LIST=()
+. "${LT_GATE%/gates/karo-gate.sh}/hooks/lib/branches.sh"; branch_names "$ROOT"
+. "${LT_GATE%/gates/karo-gate.sh}/hooks/lib/engines.sh"; project_list "$ROOT" tooling-paths || PROJECT_LIST=()
 # the tools' scripts: the tree's own where it holds the gates, else those beside this one - another project's tree holds none (S2838)
 TS=scripts; [ -d "$ROOT/scripts/gates" ] || TS=${LT_GATE%/gates/karo-gate.sh}
 # THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `karo-gate layout <name>`, asked in the tree):
@@ -63,14 +63,18 @@ COORD=$(lay coordinator) && MIRROR=$(lay main-checkout) && COMMON=$(lay common) 
 log="$COMMON/land-tooling.log"
 : > "$log"
 steps_t=${EPOCHREALTIME/,/.}; steps_json=""
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# secs <from> <to>: the seconds between two EPOCHREALTIMEs, to the hundredth, in $s. By the shell itself, as are the reads of its own small
+# files below: each was a program started, some thirty in a landing (535 T23)
+secs() { local us=$((${2/./} - ${1/./})); printf -v s '%d.%02d' $((us / 1000000)) $((us / 10000 % 100)); }
 step() { # <name>: the time since the last step, under that name
-  local now=${EPOCHREALTIME/,/.}
-  local s; s=$(awk -v a="$steps_t" -v b="$now" 'BEGIN { printf "%.2f", b - a }')
+  local now=${EPOCHREALTIME/,/.} s; secs "$steps_t" "$now"
   printf 'land-tooling: step %s %s s\n' "$1" "$s" >> "$log"
   steps_json="$steps_json${steps_json:+, }\"$1\": $s"; steps_t=$now
 }
 steps_done() { # <outcome>
-  printf '{"at": "%s", "outcome": "%s", "load": "%s", "steps": {%s}}\n' "$(date -u +%FT%TZ)" "$1" "$(cut -d' ' -f1 /proc/loadavg 2>/dev/null)" "$steps_json" >> "$COMMON/land-tooling-steps.jsonl"
+  local load=; read -r load _ 2>/dev/null < /proc/loadavg
+  TZ=UTC0 printf '{"at": "%(%FT%TZ)T", "outcome": "%s", "load": "%s", "steps": {%s}}\n' -1 "$1" "$load" "$steps_json" >> "$COMMON/land-tooling-steps.jsonl"
 }
 # PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first
 # AN UNFINISHED CARRY-OVER LANDS NOTHING (451 T292; the land crate's unfinished.rs, the one copy of the check): a cherry-pick, merge,
@@ -221,17 +225,17 @@ unset_escapes=$(env | sed -n 's/^\([A-Z][A-Z_]*_OK\)=.*/-u \1/p' | tr '\n' ' ')
 # GUARD_EDIT_OK: feature 383 amendment 1 (the GM 2026-10-13: "skip suites the clone already passed") - the tooling tests reuse
 # each test file's pass the clone recorded on identical inputs (tests/tooling/_test_deps.py); the guard suites already do
 check() { # <step name> <command>: run in the worktree without the escapes, to <log>.<name>, its exit and seconds beside it
-  local t0=${EPOCHREALTIME/,/.} rc
+  local t0=${EPOCHREALTIME/,/.} rc s
   # shellcheck disable=SC2086 # one word per `-u NAME`
   ( cd "$WT" && env $unset_escapes KARO_TEST_DEPS=reuse bash -c "$2" ) > "$log.$1" 2>&1; rc=$?
-  awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { printf "%.2f", b - a }' > "$log.$1.s"
-  echo "$rc" > "$log.$1.rc"
+  secs "$t0" "${EPOCHREALTIME/,/.}"; echo "$s $rc" > "$log.$1.rc"
 }
 # LINT FIRST, ALONE (feature 385 T67, plan D86): it takes 0.05 s, and T65's landing waited 122 s on the tests before its lint said
 # one test file would be reformatted. A lint failure stops here, the other two never started; a clean lint runs them in parallel.
 check lint "$lint"
 ran=lint
-if [ "$(cat "$log.lint.rc")" = 0 ]; then
+read -r s rc < "$log.lint.rc"
+if [ "$rc" = 0 ]; then
   # THE SUITES RUN DEVELOP'S KEPT GUARD AND GATE, and none is compiled for a landing (the GM, 2026-12-24): what lands here is no Rust source, so a
   # guard of the worktree's own would be main's. The worktree's launcher takes that kept copy itself; one from before 2026-12-24, which
   # main may still hold, builds unless its target holds a guard newer than the sources, so a copy is laid there (a copy, never a link: the
@@ -252,14 +256,14 @@ if [ "$(cat "$log.lint.rc")" = 0 ]; then
   check guard-suites "$guards" & check tooling-tests "$tooling_tests" & wait
   ran="guard-suites tooling-tests lint"
 fi
-failed=""
+failed="" done=()
 for j in $ran; do
-  s=$(cat "$log.$j.s"); rc=$(cat "$log.$j.rc")
-  { printf -- '--- %s: exit %s\n' "$j" "$rc"; cat "$log.$j"; printf 'land-tooling: step %s %s s\n' "$j" "$s"; } >> "$log"
+  read -r s rc < "$log.$j.rc"; done+=("$log.$j" "$log.$j.rc")
+  { printf -- '--- %s: exit %s\n' "$j" "$rc"; [ ! -s "$log.$j" ] || cat "$log.$j"; printf 'land-tooling: step %s %s s\n' "$j" "$s"; } >> "$log"
   steps_json="$steps_json${steps_json:+, }\"$j\": $s"
   [ "$rc" = 0 ] || failed="$failed $j"
-  rm -f "$log.$j" "$log.$j.s" "$log.$j.rc"
 done
+rm -f "${done[@]}"
 step checks
 if [ -n "$failed" ]; then
   steps_done "checks-failed:${failed# }"

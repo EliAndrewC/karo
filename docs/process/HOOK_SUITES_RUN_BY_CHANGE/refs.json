@@ -82,6 +82,10 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/land-tooling.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
@@ -179,6 +183,7 @@
     "scripts/gates/static-run.sh",
     "scripts/hooks/lib/engines.sh",
     "scripts/hooks/lib/tool-source.sh",
+    "scripts/land-tooling.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
@@ -194,6 +199,7 @@
     "tests/hooks/test-karo-gate.18.sh",
     "tests/hooks/test-karo-gate.6.sh",
     "tests/hooks/test-karo-guard.sh",
+    "tests/hooks/test-land-tooling.sh",
     "tests/hooks/test-makefile-layout.sh",
     "tests/hooks/test-parts.1.sh",
     "tests/hooks/test-parts.2.sh",
@@ -247,6 +253,14 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T06"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T07"
     },
     {
@@ -284,6 +298,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T22"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T23"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -680,6 +698,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T22"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T23"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
@@ -2746,6 +2768,34 @@
       "name": "535 T34"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t23-three-suites/look.py",
+      "name": "535 T23"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t23-three-suites/results.md",
+      "name": "scripts/land-tooling.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t23-three-suites/results.md",
+      "name": "scripts/make/hooks-test.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t23-three-suites/results.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t23-three-suites/results.md",
+      "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t23-three-suites/results.md",
+      "name": "535 T23"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t23-three-suites/results.md",
+      "name": "535 T26"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3465-passes-kept/look.py",
       "name": "S3465"
     },
@@ -3040,6 +3090,10 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/land-tooling.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
@@ -3137,6 +3191,10 @@
     },
     {
       "file": "tests/hooks/test-karo-guard.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-land-tooling.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {

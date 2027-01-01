@@ -11,7 +11,7 @@ HOOKS_TEST_REFUSED = printf 'hooks-test: it does not read %s=, so no suite was r
 # (hooks-orphans, below). Each is a piece of a recipe's shell that takes the tree as $$root.
 HOOKS_ROSTER_PATHS = $$root/scripts/hooks/*-hooks.sh $$root/scripts/gates/review-gate.sh $$theirs $$root/scripts/gates/plan-gate.sh $$root/scripts/gates/static-run.sh $$root/scripts/gates/review-tree.sh $$root/scripts/gates/karo-gate.sh $$root/scripts/sync-with-main.sh $$root/scripts/land-tooling.sh $$root/scripts/state-sync.sh $$root/scripts/container/setup-dev-env.sh $$root/scripts/git-hooks/pre-commit $$root/scripts/git-hooks/commit-msg $$root/scripts/git-hooks/post-checkout $$root/scripts/pages/page-session.sh $$root/scripts/hooks/karo-guard.sh $$root/tests/hooks/parts.sh $$(for s in layout-world project-tools verify-wait-layout makefile-layout check-tool-signals one-build guard-log karo-hook project-suites placed-cargo own-script; do [ -f $$root/tests/hooks/test-$$s.sh ] && echo $$root/tests/hooks/$$s.sh; done) $$(find $$root/tests/hooks -maxdepth 1 -lname guard-shim.sh | sort)
 HOOKS_THEIRS = theirs=$$(bash -c '. "$$1/scripts/hooks/lib/engines.sh" && for k in push-gates gated-route-gates; do project_list "$$2" $$k || exit 1; for g in "$${PROJECT_LIST[@]}"; do echo "$$2/scripts/gates/$$g"; done; done' lists "$(TOOLS_AT)" "$$root") || { echo "hooks-test: the lists push-gates and gated-route-gates were not read from .settings/project/names.toml, so no suite was run" >&2; exit 1; }
-HOOKS_ROSTER = roster=$$(for h in $(HOOKS_ROSTER_PATHS); do basename $$h; done | sort -u)
+HOOKS_ROSTER = roster=$$(for h in $(HOOKS_ROSTER_PATHS); do echo "$${h\#\#*/}"; done | sort -u)
 HOOKS_OWNED = owned=$$(for b in $$roster; do t=test-$${b%.py}; case $$t in *.sh) ;; *) t=$$t.sh ;; esac; printf '%s ' "$$t"; done)
 
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion
@@ -75,7 +75,7 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	mkdir -p "$$work/rendered"; kept_at() { [ -n "$$1" ] || return 1; k=1; for f in "$$gitdir/hooks-test/rendered/$$b@$$1.jsonl" "$$gitdir/hooks-test/rendered/$$b".[0-9]*"@$$1.jsonl"; do [ -f "$$f" ] && cp "$$f" "$$work/rendered/" 2>/dev/null && k=0; done; return $$k; }; \
 	: "A TIER RUN SKIPS ONLY ON ITS OWN GREEN (477 T84): from check-1595 the tier held test-karo-guard.sh green on a key a pool tree had stamped, red at every tier run of it since check-1591 (477 T73); with HOOKS_OWN a suite the run picks (its hook changed) is skipped only at a key a HOOKS_OWN run stamped (hookrun.sh, <guard>.tier, written where HOOKS_TIER is 1); a suite it does not pick is never run here, so it is held on any stamp as before, or the tier would never write the hooks stamp (464 T65); every other run counts any stamp"; \
 	: "A SUITE NAMED STANDS ON NO STAMP (501 T60): a prefix run names the suites its snapshot was red in to ask whether they are red there now, and a stamp is keyed by the tree alone, never by the host state a suite may read (the stall watchdog's read of /proc, 2026-12-21)"; \
-	tier_at() { case ",$(HOOKS_NAMED), $${again:-} " in *",$$b,"*|*" $$b "*) return 1 ;; esac;[ -z "$(HOOKS_OWN)" ] || case "$$picked " in *" $$b "*) awk -v k="$$1" '$$1 == k { f = 1 } END { exit !f }' "$$stf.tier" 2>/dev/null ;; esac; }; export HOOKS_TIER="$(if $(HOOKS_OWN),1)"; \
+	tier_at() { case ",$(HOOKS_NAMED), $${again:-} " in *",$$b,"*|*" $$b "*) return 1 ;; esac;[ -z "$(HOOKS_OWN)" ] || case "$$picked " in *" $$b "*) key_in "$$1" "$$stf.tier" ;; esac; }; export HOOKS_TIER="$(if $(HOOKS_OWN),1)"; \
 	export HOOKS_SHIM="$$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" trace shim "$$gitdir" 2>/dev/null)" HOOKS_ROOT="$$root"; \
 	: "THE LAUNCHERS' BINARIES BUILT AND CHECKED ONCE A RUN (feature 449 T205): each call of karo-gate.sh or karo-guard.sh walked its Rust sources to see whether to build, about 1,400 and 2,000 paths, and under the read recorder each path was a line of the suite's log - sync-with-main's run wrote 1,260,877 lines; with the fresh binaries named here a call skips the walk and hookrun.sh records the sources once a suite (an empty gate name, where its build failed, leaves every call to walk as before; the guard's is never empty here, the run having stopped above, 451 T449)"; \
 	: "ITS karo-gate ANSWERS EVERY VERB OF THE RUN (499 T38): KARO_GATE_FRESH_ALL tells the launcher the fresh karo-gate is the run's, so an area's verb runs it, never a program of its own"; \
@@ -89,13 +89,16 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	keys=$$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --keys $$roster $$shards); \
 	$(HOOKS_OWNED); \
 	pairs=$$("$$root/tests/hooks/hookrun.sh" --jobs "$$root/tests/hooks" $$owned); \
+	: "A NAME'S ROW IS FOUND BY THE SHELL ITSELF (535 T23): awk, basename, tee and mkdir were started some ten times for each of the names. row: the words after the name in a table of a row a line, empty where it has none; key_in: whether a stamp file holds a key"; \
+	nl=$$(printf '\nx'); nl=$${nl%x}; row() { case "$$nl$$2" in *"$$nl$$1 "*) row="$$nl$$2"; row=$${row#*"$$nl$$1 "}; row=$${row%%"$$nl"*} ;; *) row= ;; esac; }; \
+	key_in() { [ -f "$$2" ] || return 1; while read -r kin _; do [ "$$kin" != "$$1" ] || return 0; done < "$$2"; return 1; }; mkdir -p "$$gitdir/hooks-test"; \
 	for h in $(HOOKS_ROSTER_PATHS); do \
 	  : "A ROSTER PATH THE TREE LACKS IS NO GUARD (475 T03, repair r141): test-parts.3's fixture stubs no setup-dev-env or page-session, and each named roster addition turned it red as a guard without a test"; \
 	  : "... BUT A NAME WITH A SUITE RUNS IT, FILE OR NONE (496 T31): passed over here, verify-wait-layout last ran on 2026-12-02 and makefile-layout never"; \
-	  [ -e "$$h" ] || [ -f "$$root/tests/hooks/test-$$(basename "$$h")" ] || continue; \
-	  b=$$(basename $$h); case $$b in test-*) continue ;; esac; case " $$seen " in *" $$b "*) continue ;; esac; seen="$$seen $$b"; \
+	  [ -e "$$h" ] || [ -f "$$root/tests/hooks/test-$${h##*/}" ] || continue; \
+	  b=$${h##*/}; case $$b in test-*) continue ;; esac; case " $$seen " in *" $$b "*) continue ;; esac; seen="$$seen $$b"; \
 	  t=test-$${b%.py}; case $$t in *.sh) ;; *) t=$$t.sh ;; esac; \
-	  jobs=$$(printf '%s\n' "$$pairs" | awk -v t="$$t" '$$1 == t { $$1 = ""; print substr($$0, 2) }'); \
+	  row "$$t" "$$pairs"; jobs=$$row; \
 	  if [ "$$jobs" = "!" ]; then fail="$$fail $$b"; continue; fi; \
 	  if [ -z "$$jobs" ]; then \
 	    printf '\n\033[1mGUARD WITHOUT A TEST: %s has no tests/hooks/%s, nor its shards tests/hooks/%s.<k>.sh\033[0m\n' "$$b" "$$t" "$${t%.sh}"; \
@@ -105,12 +108,12 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	  fi; \
 	  : "A SUITE IS SKIPPED ONLY WITH ITS MESSAGES KEPT (feature 451 T170): the budget check reads each suite's last green renderings, so a suite with none reruns"; \
 	  : "... AND KEPT AT THE KEY ITS STAMP HOLDS (feature 451 T281): the stamps are every worktree's, the store of renderings each tree's own (one store in the common git directory let a tree's run replace another's renderings, and judged a tree on a guard only another holds), so a skipped suite's renderings are the ones a green job left beside the stamp, named by its key (hookrun.sh), which messages gather copies into this tree's store after the fan-out"; \
-	  stf="$$gitdir/hooks-test/$$b"; st=$$(printf '%s\n' "$$traced" | awk -v b="$$b" '$$1 == b { print $$2; exit }'); \
-	  if [ -n "$$st" ] && kept_at "$$st" && tier_at "$$st" && { [ "$$jobs" = "$$t" ] || [ "$$(awk -v k="$$st" '$$1 == k { $$1 = ""; print substr($$0, 2); exit }' "$$stf" 2>/dev/null)" = "$$jobs" ]; }; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$st" | tee -a "$$work/marks" >> "$$work/held"; continue; fi; \
-	  sha=$$(printf '%s\n' "$$keys" | awk -v b="$$b" '$$1 == b { print $$2 }'); mkdir -p "$$gitdir/hooks-test"; \
+	  stf="$$gitdir/hooks-test/$$b"; row "$$b" "$$traced"; st=$${row%% *}; \
+	  if [ -n "$$st" ] && kept_at "$$st" && tier_at "$$st" && { [ "$$jobs" = "$$t" ] || [ "$$(awk -v k="$$st" '$$1 == k { $$1 = ""; print substr($$0, 2); exit }' "$$stf" 2>/dev/null)" = "$$jobs" ]; }; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$st" >> "$$work/marks"; printf '%s %s\n' "$$b" "$$st" >> "$$work/held"; continue; fi; \
+	  row "$$b" "$$keys"; sha=$${row%% *}; \
 	  [ -n "$$sha" ] || sha=unkeyed-$$RANDOM; \
-	  if [ "$$jobs" != "$$t" ]; then sha=$$( { echo "$$sha"; for j in $$jobs; do printf '%s\n' "$$keys" | awk -v b="$$j" '$$1 == b { print $$2 }'; done; } | sha256sum | cut -c1-16); fi; \
-	  if [ -z "$(HOOKS_ALL)" ] && kept_at "$$sha" && tier_at "$$sha" && awk -v k="$$sha" '$$1 == k { f = 1 } END { exit !f }' "$$stf" 2>/dev/null; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$sha" | tee -a "$$work/marks" >> "$$work/held"; continue; fi; \
+	  if [ "$$jobs" != "$$t" ]; then sha=$$( { echo "$$sha"; for j in $$jobs; do row "$$j" "$$keys"; [ -z "$$row" ] || echo "$${row%% *}"; done; } | sha256sum | cut -c1-16); fi; \
+	  if [ -z "$(HOOKS_ALL)" ] && kept_at "$$sha" && tier_at "$$sha" && key_in "$$sha" "$$stf"; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$sha" >> "$$work/marks"; printf '%s %s\n' "$$b" "$$sha" >> "$$work/held"; continue; fi; \
 	  : "A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP (468 T24; the GM 2026-12-01: \"if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't think it's necessary to rerun the unit tests\"): a fix-up's attempt the lane tells to keep hooks (KARO_KEPT_ACROSS, its class table KEEPS) holds a suite green at its red attempt (hookrun.sh --across) at the key it was marked at, its rendering read for the messages check; the suite's own key is not kept for the fixed code, so its next run runs it (the full run stamps the area for its own attempt alone, below; repair r259, 526 T03); HOOKS_ALL stands on nothing"; \
 	  if [ -z "$(HOOKS_ALL)" ] && [ -n "$${KARO_KEPT_ACROSS:-}" ] && ak=$$(HOOKS_REACHED="$$reached" "$$root/tests/hooks/hookrun.sh" --across "$$gitdir" "$$b") && kept_at "$${ak%% *}"; then across=$$((across+1)); set -- $$ak; printf 'hooks-test: %s kept across fix-up %s - green at attempt %s (key %s), not run again; no stamp kept for the fixed code, so the next landing gate runs it\n' "$$b" "$$2" "$$3" "$$1"; printf '%s %s\n' "$$b" "$$1" >> "$$work/held"; continue; fi; \
 	  : "A HELD SUITE ASKED AT ITS KEY FIRST (464 T65 part 2): with HOOKS_OWN a suite whose hook did not change is not run, but one unchanged at its own key is counted as the full run counts it, so the run can tell whether every suite is green or unchanged - the one case it writes the hooks stamp"; \
@@ -142,12 +145,12 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	  if [ -s "$$work/close" ]; then while read -r b sha js; do "$$root/tests/hooks/hookrun.sh" --close "$$work" "$$gitdir" "$$b" "$$sha" $$js; done < "$$work/close"; fi; \
 	  stage=suite-checks; since=$$(date +%s.%N); \
 	  : "EACH SUITE'S PHASE LINE, ONE CALL FOR ALL (feature 451 T153; the GM 2026-11-22: \"make the hook suites measure their time so they won't be missing\"): hookrun.sh leaves each job's span, and the one Phase writer writes them all in one process (one a suite cost 6.9 s for 57, 2026-11-20); they feed the task time breakdown (make task-time, 451 T243); --cases hands over each suite's slowest cases (S3366), and a gate built before it knew the word writes nothing and is asked without"; \
-	  spans=$$(for f in "$$work"/*.span; do [ -f "$$f" ] || continue; read -r a b c < "$$f"; id=$$(basename "$$f" .span); kl=$$(cat "$$work/$$id.kept" 2>/dev/null); printf 'suite:%s:%s:%s:%s%s ' "$$a" "$$b" "$$c" "$$id" "$${kl:+:$$kl}"; done); \
+	  spans=$$(for f in "$$work"/*.span; do [ -f "$$f" ] || continue; read -r a b c < "$$f"; id=$${f##*/}; id=$${id%.span}; kl=$$(cat "$$work/$$id.kept" 2>/dev/null); printf 'suite:%s:%s:%s:%s%s ' "$$a" "$$b" "$$c" "$$id" "$${kl:+:$$kl}"; done); \
 	  [ -z "$$spans" ] || "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$root" --src hooks --cases "$$work" $$picking $$spans >/dev/null 2>&1 \
 	    || "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$root" --src hooks $$picking $$spans >/dev/null 2>&1 || true; \
 	  for rc in "$$work"/*.rc; do \
 	    [ -f "$$rc" ] || continue; \
-	    b=$$(basename "$$rc" .rc); \
+	    b=$${rc##*/}; b=$${b%.rc}; \
 	    if [ "$$(cat "$$rc")" != ok ]; then \
 	      kl=$$(cat "$$work/$$b.kept" 2>/dev/null); printf '\n\033[1mHOOK TESTS FAILED: %s%s\033[0m\n' "$$b" "$${kl:+ (whole log kept: $$gitdir/$$kl)}"; sed 's/^/  /' "$$work/$$b.log"; fail="$$fail $$b"; \
 	    fi; \
@@ -202,7 +205,10 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 HOOKS_JOBS ?= $(shell [ "$(CPU_COUNT)" -lt 8 ] && echo "$(CPU_COUNT)" || echo 8)
 
-CPU_COUNT ?= $(shell nproc 2>/dev/null || echo 8)
+# asked of the machine once a make, at its first use: each use started nproc again, seven of them in a run of hooks-test (535 T23)
+ifeq ($(origin CPU_COUNT),undefined)
+CPU_COUNT = $(eval CPU_COUNT := $(shell nproc 2>/dev/null || echo 8))$(CPU_COUNT)
+endif
 
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 suite-lines:   ## [tests] where a guard suite's seconds go: each suite named, every shard of it, run alone with its cases one after another and timed line by line, the dearest cases, programs and lines printed and the whole tables written; asked before a slow suite is changed and again after (535 T04)   SUITE="<guard or shard> ..." [OUT=<a new directory>]

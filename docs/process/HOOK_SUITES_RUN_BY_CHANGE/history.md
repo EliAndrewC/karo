@@ -96,3 +96,14 @@
 - **Rejected**: holding the three to their bars: the cases left each start, build or refresh something real. F535.T34 takes the number of starts and builds, F535.T32 the price of a start, and `tests/hooks/slow-suites.txt` says so at each.
 - **Measurements**: `measurements/2027-01-01/535-t22-karo-gate/results.md`.
 - **Reopens**: a fault of a kept build's form, or of a token decision, gets past the three suites, or their middle green runs add up to more than 300 s (a GUESS; 394 in the seven hours before).
+
+## One landing serves every case it can, and the recipe of `hooks-test` looks its names up by the shell itself (2027-01-01, 535 T23, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T05 and 535 T06, not enough because the rule was too loose: they worked to one flat number, and by what their cases must do the three suites stood 6 to 9 times above. **The cause**: each question was asked by a
+  whole landing, `make` or launch, and each of those started a program for what the shell can do itself.
+- **Taken**: `land-tooling` lands files of different cases together, and a case that lands nothing leaves its fixture to the next; `land-tooling.sh` and the recipe start no `awk`, `cat`, `basename` or `tee` for their own small
+  tables; `parts.3` reads a copy of the Makefile beside a launcher that does nothing, after its first run. No check is out. `parts.3` and `karo-guard` stay past their bars, with their reasons in `tests/hooks/slow-suites.txt`.
+- **Rejected**: running cases side by side: a suite's expected time is divided by its parts, so it would hide the work and not take it away.
+- **Rejected**: shorter waits in `karo-guard`: each shows that something does not happen past a limit, and a shorter one turns red under load.
+- **Measurements**: `measurements/2027-01-01/535-t23-three-suites/results.md`.
+- **Reopens**: a fault of a landing gets past a case that now shares its landing, or the middle green runs of `parts.3` and `land-tooling` add up to more than 200 s (a GUESS; 262 before).
