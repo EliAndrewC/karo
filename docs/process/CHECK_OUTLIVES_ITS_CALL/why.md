@@ -8,6 +8,8 @@ with its call and paid the queue again, so the check no longer runs inside the c
     was seen to lose one: `decide`, `plan-delta` and `process-refs` do little themselves, but build the tree's gate first. `make guard-messages SUITE=` waits for a
     compiler place with its suite's build. Its output is not kept: its answer hangs on the tree's store of messages, which the key does
     not hold. `rust-recheck`, the lane's one step over named crates, is also how a builder measures coverage by hand.
+  - `hooks-test` is a red suite's repair's own edit loop, and `doc-checks` is asked before a hand-in. Neither output is kept: they read the
+    host, the repository's stamps and records, and the tools in use, which the key does not hold.
   - `lint-fix` writes, and so does `crate-checks`, whose first step it is: each write is said to the script, so the output stands for the
     code the run left. Two of them over one tree wait for each other at the build lock, and neither is lost with its call.
   - A goal beside one of these may write, so `make` runs the two itself, held to the call.

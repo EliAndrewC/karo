@@ -67,6 +67,9 @@
 # again. Its STEP is one of the knobs, or two steps named in the environment would be one ask.
 # `lint-fix` TOO (S3372): it rewrites the code by the very step `crate-checks` starts with, which says its writes (own_writes.rs), and was left
 # out for that writing alone. Eight calls of it over many crates were cut with all they had found on 2026-12-31 (S3326), four after some 10 min in line for the build lock.
+# `hooks-test` AND `doc-checks` TOO (S3406): two calls of the one and one of the other, cut at 110 to 170 s on 2026-12-31, lost their run. Neither
+# is kept: a suite reads the host, the repository's stamps and the tools in use, and the document checks those tools and its records, none
+# of it in the key. What each reads from the environment (SUITE, HOOKS_*, KARO_DELTA_BASE) is among the knobs, or two suites would be one ask.
 # A HAND-IN COMES HERE HOWEVER IT IS ASKED (500 T89): the guard reads a call's words, so three builders' hand-ins run from a script file on
 # 2026-12-22 (498 T06, 500 T58, T59) were make's own and were killed with their call. The target's recipe asks `--from-make`, which starts
 # this script over with make's own words and environment, so either way of asking is the same words; KARO_HAND_IN_HELD says it is held.
@@ -85,7 +88,7 @@
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 BEGAN=${EPOCHREALTIME/,/.}
-GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages '
+GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages hooks-test doc-checks '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
@@ -329,6 +332,7 @@ read_words() {
     [ -n "$suite" ] && [ -z "$act" ] || return 0
     unkept=1
   fi
+  [[ ! " $goals " =~ \ (hooks-test|doc-checks)\  ]] || unkept=1
   [ -z "$goals" ] || how=check
 }
 # The crates under rust/ the check the words ask for does not read, a directory a line: none where a word names no crate, which
@@ -388,7 +392,7 @@ knobs() {
     case $n in
       KARO_GATE_BUILD | KARO_GATE_FRESH | KARO_GATE_KEPT | KARO_GATE_STARTED | KARO_GATE_TREE) ;;
       KARO_RUST_FRESH) [ -z "$KARO_RUST_FRESH" ] || found+=("$n") ;;
-      BUILDER_* | CRATE | ONLY | STEP | RUST_OWN | DEFER_FORM_OK | KARO_RUST_* | KARO_TESTS_* | KARO_GATE_*) found+=("$n") ;;
+      BUILDER_* | CRATE | ONLY | STEP | RUST_OWN | DEFER_FORM_OK | SUITE | HOOKS_* | KARO_SUITE_* | KARO_DELTA_BASE | KARO_RUST_* | KARO_TESTS_* | KARO_GATE_*) found+=("$n") ;;
     esac
   done
   in_byte_order "${found[@]}"
@@ -415,7 +419,7 @@ command_asked() {
 
 # A hand-in's own words, of those on stdin: its directory, what it was asked with and the names exported for it, no knob of a check.
 # Another version of this script wrote some of what is read here, its knobs among them: what is kept must stay as it is said.
-hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|STEP|RUST_OWN|DEFER_FORM_OK|KARO_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
+hand_words() { grep -vE '^((BUILDER|HOOKS)_[A-Z0-9_]*|CRATE|ONLY|STEP|RUST_OWN|DEFER_FORM_OK|SUITE|KARO_DELTA_BASE|KARO_(RUST|TESTS|GATE|SUITE)_[A-Z0-9_]*)='; }
 # The words $@, the directory and the knobs: with the code and the files beside it they ran on, the key's parts.
 asked_as() { if [ -n "$hand" ]; then asked_words "$@" | hand_words; else asked_words "$@"; fi; }
 # What the pool's registry holds the tree for, where the goals ask the plan review, whose task make takes from there when T= is left out
@@ -507,7 +511,7 @@ told_as() {
   else echo red; fi
 }
 # The key the run in $1, ended with exit $2, is kept by, the code now $3 and what stands beside it $4: for the code it left, where the checks
-# alone moved it, the files beside it as they were. Nothing for one that is not kept: a hand-in, a guard's suite, a run killed, one whose tree anything else moved.
+# alone moved it, the files beside it as they were. Nothing for one that is not kept: a hand-in, a suite, the document checks, a run killed, one whose tree anything else moved.
 kept_by() {
   local left line
   line_of "$1/state"
@@ -594,7 +598,7 @@ work() {
   local store=${worker%/live/*} printed=$worker/part watch k='' made ended answered ms start_ms from_ms
   local -a now steps
   echo $$ > "$worker/pid"
-  # a hand-in's own checks write no state of it: it would read as moved; nor do a suite's, whose fixtures are not this tree
+  # a hand-in's own checks write no state of it: it would read as moved; nor do those of a run never kept: a suite's fixtures are not this tree
   [ -n "$hand$unkept" ] || export KARO_LAST_RUN_STATE=$worker/state KARO_LAST_RUN_BESIDE=$set_apart
   # nor are their steps' times told by it
   [ -n "$hand$unkept" ] || { : > "$worker/spans"; export KARO_STEP_SPANS=$worker/spans; }
@@ -618,7 +622,7 @@ work() {
   wait "$watch" 2>/dev/null
   spent "$worker/times"  # make's own, and the watch's, are neither step's
   from_ms=$ms
-  # a hand-in and a guard's suite are kept by no key, so nothing is read for one
+  # a hand-in, a suite and the document checks are kept by no key, so nothing is read for one
   [ -n "$hand$unkept" ] || { mapfile -t now < <(both "$own" whole) && k=$(kept_by "$worker" "$rc" "${now[0]:-}" "${now[1]:-}"); }
   if [ -n "$k" ]; then
     printf '%s\n' "$rc" > "$store/$k.rc" && ln -f "$printed" "$store/$k.log"

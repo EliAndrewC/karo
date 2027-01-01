@@ -108,6 +108,41 @@ fn a_guard_s_suite_is_followed_and_its_target_s_other_forms_are_make_s_own() {
     );
 }
 
+// A suite or the document checks answered from an old output would hide what moved outside the tree, and two suites named in the environment
+// taken for one ask would give the one's answer for the other.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn the_hook_suites_and_the_document_checks_are_followed_and_never_kept() {
+    check(
+        "suites",
+        r#"
+        of() { read_words "$@"; echo "$how|$goals|$unkept"; }
+        of hooks-test SUITE=karo-gate.6
+        SUITE=a of hooks-test
+        of doc-checks
+        of rust-test doc-checks
+        of hooks-test static
+        hand='' goals=hooks-test PWD=/t
+        SUITE=a asked_as hooks-test
+        HOOKS_NAMED=b KARO_DELTA_BASE=c asked_as hooks-test
+        "#,
+        &[
+            "check|hooks-test|1",
+            "check|hooks-test|1",
+            "check|doc-checks|1",
+            "check|rust-test doc-checks|1",
+            "make|hooks-test|",
+            "/t",
+            "hooks-test",
+            "SUITE=a",
+            "/t",
+            "hooks-test",
+            "HOOKS_NAMED=b",
+            "KARO_DELTA_BASE=c",
+        ],
+    );
+}
+
 // A green asked again with its crates in another order, or one named twice, must not run whole again; a value make itself works out is
 // read as it was typed.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
@@ -195,7 +230,7 @@ fn a_hand_in_s_words_hold_what_was_exported_for_it_and_no_knob_of_a_check() {
         export MSG=$'a\n\nDecisions: none' BUILDER_LINT=1 KARO_GATE_STARTED=1
         PWD=/t
         asked_as builder-done T=T06
-        printf 'T=T06\nKARO_GATE_STARTED=1\nCRATE=a\nSTEP=lint\n' | hand_words
+        printf 'T=T06\nKARO_GATE_STARTED=1\nCRATE=a\nSTEP=lint\nSUITE=a\nHOOKS_ALL=1\nKARO_DELTA_BASE=b\n' | hand_words
         ",
         &[
             "/t",

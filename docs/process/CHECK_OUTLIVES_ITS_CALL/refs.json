@@ -316,6 +316,10 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "S3406"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "533 T04"
     },
     {
@@ -421,6 +425,14 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-31/s3401-recheck-cuts/results.md",
       "name": "S3401"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-31/s3406-suite-cuts/cuts.py",
+      "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-31/s3406-suite-cuts/results.md",
+      "name": "S3406"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",

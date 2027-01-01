@@ -201,3 +201,18 @@
 - **Reopens**: a `make lint-fix` of a builder lost with its call, or begun anew on code nothing but itself moved.
 - **Measurements**: the builders' calls of it, and those cut.
   - `measurements/2026-12-31/s3372-lint-cuts/` - 14 calls cut and their run lost, of 48 since 2026-12-28.
+
+## A hook suite and the document checks are followed too, and never kept (2026-12-31, S3406, `run_followed_not_restarted`)
+
+- **Weighed**: a further attempt after 489 T68, 497 T64, 500 T89, S123, S3401 and S3372, not enough because a case was left: two makes builders
+  run by hand, in no list of those followed. **The cause**: a make ends with its call unless it is named in the script, and each was named
+  only once a cut call had lost a run of it.
+- **Taken**: `make hooks-test` and `make doc-checks` in the script and its guard. What a suite's name or a base in the environment says is
+  part of the ask, so two suites are never one.
+- **Rejected**: a builder kept from running them: one suite is the edit loop of the hook being changed (`static_runs_hooks/order.rs`), and only 3
+  of 103 calls were cut.
+- **Rejected**: their output kept for the next ask: it hangs on the host, the repository's stamps and the tools in use, which the key does not hold.
+- **Rejected**: `hooks-test` in `long_make_foreground`: the run of every suite is refused in the foreground, so the rewrite would meet that refusal.
+- **Reopens**: a cut call of either whose next ask begins anew with the code unmoved, or an answer given for another suite.
+- **Measurements**: the builders' calls of them, and those cut.
+  - `measurements/2026-12-31/s3406-suite-cuts/` - 3 calls cut and their run lost, of 103 since 2026-12-28.
