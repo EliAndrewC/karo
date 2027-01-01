@@ -30,8 +30,8 @@
       "name": "promotion",
       "holds": "promotion:",
       "checklist": "docs/process/question-lists/review-promotion.md",
-      "commands": ["promotion-report SINCE={since} UNTIL={until}"],
-      "nothing": "no promotion"
+      "commands": ["promotion-report SINCE={since} UNTIL={until}", "promotion-report TEXT={TEXT}"],
+      "nothing": ": 0 reached develop"
     },
     {
       "name": "changes",

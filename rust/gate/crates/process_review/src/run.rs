@@ -104,13 +104,13 @@ fn holder<'r>(reports: &'r [settings::Report], step: &str) -> &'r str {
 }
 
 // The text of `report` over the hours `from` to `to`: its commands one after another, a `{TEXT}` in one taken from the `TEXT=` that the one before
-// printed. Why there is none, else.
+// printed; and the lines that say what the text lacks. Why there is none, else.
 fn printed(
     place: &Place<'_>,
     report: &settings::Report,
     (from, to): (&str, &str),
-) -> Result<String, String> {
-    let mut text = String::new();
+) -> Result<(String, Vec<String>), String> {
+    let (mut text, mut lacks) = (String::new(), Vec::new());
     for command in &report.commands {
         let named = text
             .split("TEXT=")
@@ -131,7 +131,9 @@ fn printed(
                 format!("its report failed: {why}")
             }
         })?;
+        lacks.extend(said::older(&text));
     }
+    lacks.extend(said::opening(&text));
     let quiet = !report.nothing.is_empty()
         && text
             .lines()
@@ -140,7 +142,7 @@ fn printed(
     if text.trim().is_empty() || quiet {
         return Err("nothing ran".to_owned());
     }
-    Ok(text)
+    Ok((text, lacks))
 }
 
 // The first row of the run `now`, over the hours since `from`: its reports, `kept` as files or not, what stands out numbered, the steps with no
@@ -164,8 +166,8 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             skipped.push(format!("{}: it has no checklist yet", r.name));
             continue;
         };
-        let text = match printed(place, r, (from, now)) {
-            Ok(text) => text,
+        let (text, lacks) = match printed(place, r, (from, now)) {
+            Ok(told) => told,
             Err(why) => {
                 skipped.push(format!("{}: {why}", r.name));
                 continue;
@@ -197,7 +199,7 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             items.push(json!({"id": id, "report": r.name, "line": true, "tokens_share": share, "theirs": theirs}));
         }
         ids.extend(said::questions(&checklist).into_iter().map(Value::from));
-        read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids, "first": r.first, "least": least, "number": said::number(&text).map(|(n, _)| n)}));
+        read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids, "first": r.first, "least": least, "lacks": lacks, "number": said::number(&text).map(|(n, _)| n)}));
     }
     if !place.agent(READER) || !place.agent(CAUSE) {
         skipped.push("every checklist: its agents are not there yet".to_owned());
@@ -448,6 +450,10 @@ fn line(of: &[Value]) -> String {
     if last["closed"] == true && unasked > 0 {
         let _ = write!(out, "; called wrong and not asked about: {unasked}");
     }
+    let untold = page::untold(of);
+    if last["closed"] == true && !untold.is_empty() {
+        let _ = write!(out, "; not told by its report: {}", untold.join(", "));
+    }
     for s in words(&first["skipped"]) {
         let _ = write!(out, "; skipped: {s}");
     }
@@ -455,7 +461,7 @@ fn line(of: &[Value]) -> String {
 }
 
 // `make process-review-report`: the last runs, a line each, then how many were begun, how many of those begun over `least-hours` ago never closed or had no
-// checklist read, and the most tokens one used, in millions.
+// checklist read, the most tokens one used, in millions, and how many questions the last whole run found no answer to in its reports.
 fn report(place: &Place<'_>, now: f64) -> Result<String, String> {
     let set = Settings::read(&place.tree)?;
     let all = rows(&place.common);
@@ -477,12 +483,14 @@ fn report(place: &Place<'_>, now: f64) -> Result<String, String> {
     let whole = |of: &&Vec<Value>| {
         of.iter().any(|r| r["closed"] == true) && of.iter().any(|r| r["took"] == READER)
     };
+    let read = runs.iter().rev().find(whole);
+    let untold = read.map_or(0, |of| page::untold(of).len());
     let unclosed = runs.iter().filter(|of| old(of) && !whole(of)).count();
     #[allow(clippy::cast_precision_loss)]
     let most = runs.iter().map(|of| tokens(of)).max().unwrap_or(0) as f64 / 1e6;
     let _ = writeln!(
         out,
-        "RUNS {}\nUNCLOSED {unclosed}\nMOST-TOKENS {most:.2}",
+        "RUNS {}\nUNCLOSED {unclosed}\nMOST-TOKENS {most:.2}\nUNTOLD {untold}",
         runs.len()
     );
     Ok(out)

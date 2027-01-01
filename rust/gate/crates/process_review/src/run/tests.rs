@@ -379,7 +379,7 @@ fn the_commands_say_how_it_stands() {
     w.begin("2026-01-01T00:00:00Z");
     assert!(ask(&["report"])
         .stdout
-        .ends_with("RUNS 1\nUNCLOSED 1\nMOST-TOKENS 0.00\n"));
+        .ends_with("RUNS 1\nUNCLOSED 1\nMOST-TOKENS 0.00\nUNTOLD 0\n"));
     let log = w.dir.path().join("none").display().to_string();
     assert_eq!(
         ask(&["answered", "2026-01-01T00:00:00Z", "0", &log, "7", "0"]).code,

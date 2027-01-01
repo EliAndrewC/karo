@@ -127,6 +127,18 @@ pub fn unanswered(of: &[Value]) -> Vec<String> {
         .collect()
 }
 
+// The questions that a reader found no answer to in their report.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+#[must_use]
+pub fn untold(of: &[Value]) -> Vec<String> {
+    let answers = of.iter().filter_map(|r| r["answers"].as_object()).flatten();
+    let untold = answers.filter(|(_, said)| {
+        said.as_str()
+            .is_some_and(|s| s.starts_with(super::said::UNTOLD))
+    });
+    untold.map(|(id, _)| id.clone()).collect()
+}
+
 #[allow(clippy::cast_precision_loss)]
 fn points(set: &Settings, n: u64) -> f64 {
     n as f64 / set.number("tokens-a-point").max(1.0)
@@ -163,6 +175,9 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
             "\n## {name}\n\nIts text: {}\n\n",
             r["file"].as_str().unwrap_or_default()
         );
+        for l in words(&r["lacks"]) {
+            let _ = writeln!(out, "Parts of that text may be missing: {l}\n");
+        }
         let flags = list(&first["items"]).filter(|i| i["report"] == name && i["line"] != true);
         for i in flags.filter(|i| i["id"].is_string()) {
             out += &numbered(i);
@@ -239,6 +254,14 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
         let unasked = unasked(of).len();
         if unasked > 0 {
             let _ = writeln!(out, "- called wrong and not asked about: {unasked}, since the reader of causes takes {} at most, those that lose most", set.number("findings"));
+        }
+        let untold = untold(of);
+        if !untold.is_empty() {
+            let _ = writeln!(
+                out,
+                "- not told by its report, so not passed: {}",
+                untold.join(", ")
+            );
         }
         for (title, field) in [
             ("Filed", "filed"),

@@ -70,3 +70,51 @@ fn each_report_that_cannot_be_read_says_why() {
     let line = w.begin("2027-01-01T12:00:00Z");
     assert!(line.ends_with("skipped: tasks: it has no checklist yet; skipped: moves: it has no checklist yet; skipped: every checklist: its agents are not there yet\n"));
 }
+
+// Catches a question that its report could not answer read as passed, in the reader's old words too, and a second reader started for it.
+// Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
+#[test]
+fn a_question_that_its_report_cannot_answer_is_not_passed() {
+    let w = World::new("review-told");
+    w.prints("steps", "");
+    w.begin(NOW);
+    let line = w.answer("T1: FINE not told: no list\nT2: UNTOLD no sum", 5, false);
+    assert_eq!(
+        w.last()["answers"],
+        json!({"T1": "UNTOLD no list", "T2": "UNTOLD no sum"})
+    );
+    assert!(line.contains(" 0 findings, "));
+    assert!(line.contains("; not told by its report: T1, T2; skipped"));
+    assert!(w
+        .page()
+        .contains("- not told by its report, so not passed: T1, T2\n"));
+    let report = w.with(|p| crate::run::cli(&["report".to_owned()], p));
+    assert!(report.stdout.ends_with("\nUNTOLD 2\n"));
+}
+
+// Catches a report made from an older form, or of which the opening alone was asked for, handed to its reader as whole.
+// Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
+#[test]
+fn a_report_that_may_lack_parts_says_so_on_the_page() {
+    let w = World::new("review-lacks");
+    w.prints("steps", "");
+    let older = ".settings/a.txt.jinja does not read (syntax error): the last one that did is used";
+    w.prints(
+        "tasks 2026-12-30T12:00:00Z",
+        &format!("one\n\n{older}\n\nFor a model, never the page: make tasks TEXT=a-page"),
+    );
+    w.begin(NOW);
+    let says = "Parts of that text may be missing: ";
+    assert!(w.page().contains(&format!("{says}{older}\n")));
+    // the whole text was asked for after its opening
+    assert_eq!(w.page().matches(says).count(), 1);
+    w.prints(
+        "moves",
+        "a move\n\nFor a model, never the page: make moves TEXT=b",
+    );
+    w.prints("tasks 2026-12-31T12:00:00Z", "TEXT=a-page");
+    w.begin("2027-01-01T12:00:00Z");
+    assert!(w
+        .page()
+        .contains(&format!("{says}this is its opening alone. For a model")));
+}

@@ -132,3 +132,14 @@
 - **Rejected**: more findings for the stronger reader: eight took it 1.2 million tokens, and a run files three tasks.
 - **Measurements**: `measurements/2026-12-31/f537-t22-sifted/results.md`.
 - **Reopens**: a step found by hand to be worth a mend stood only among the names; or the reader still calls over 16 steps wrong in a run.
+
+## A question that its report cannot answer is `UNTOLD`, and promotion's whole report is asked for (2027-01-01, F537.T24, `checklist_read_cheaply`)
+
+- **Weighed**: a further attempt after F537.T04, not enough because a case was left: it saw to it that such a question starts no dear agent, not that it reads as passed. In the first run P2 to P5 stood as `FINE not told`.
+  **The cause**: `.settings/process-review.json` asked for the promotions' report by `SINCE=` alone, which prints its opening. The older form that the task was filed for lacked none of the parts asked about.
+- **Taken**: the whole text is asked for by `TEXT=`, as the tasks' is; and the words for a day with no promotion are those that the report prints.
+- **Taken**: a third word, which the page and the run's line name as not passed and `make process-review-report` counts. `FINE not told` is read as the same, since the agent's page and the program reach the runner at different times.
+- **Taken**: the page says where a report was made by an older form, or its opening alone was asked for.
+- **Rejected**: such a question called `WRONG`: it would start the dear agent on each such day, as F537.T04 found.
+- **Rejected**: develop's own form in place of the last one that read, as `make step-times` does: that one had every part.
+- **Reopens**: the same question is `UNTOLD` in two runs one after the other, and nobody mended its report or the question.

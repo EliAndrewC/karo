@@ -28,14 +28,14 @@ Your prompt names a checklist, the page and the report's text. The checklist is 
    The steps that the page only names, each with what a day loses and its median, have no number and no line of yours: a question may still be about them.
    Where the page says that a report's numbered lines stand in its text, those are your lines, `L1` and on or `M1` and on: read the text to its end, and judge each by what the checklist says of a line, not by the two points above.
    Several with one answer may share a line: `L1, L2, L5: FINE each has its task`.
-3. Answer every question of the checklist by its own bar. Do the sum the question asks for and write its numbers. A question the report cannot answer is `FINE not told: ` and what is
-   missing; never guess a number.
+3. Answer every question of the checklist by its own bar. Do the sum the question asks for and write its numbers. A question the report cannot answer is `UNTOLD` and what is
+   missing, never `FINE`: it is not passed. Never guess a number.
 
 A finding is not a fault to defend: most days most answers are `FINE`. But do not call a thing fine to be done with it. What you pass is looked at by nobody else.
 
 ## Your reply
 
-One line for each numbered line, then one for each question, nothing before, between or after them. A program reads them: the number or the question's name, a colon, the one word,
+One line for each numbered line, then one for each question, nothing before, between or after them. A program reads them: the number or the question's name, a colon, one word (`FINE`, `WRONG` or `UNTOLD`),
 then the reason in one sentence with its number or its step.
 
     1: FINE S3051 is open and holds it
@@ -43,6 +43,6 @@ then the reason in one sentence with its number or its step.
     3: FINE line 2 holds the same seconds
     T1: WRONG lines 2, 5 and 6 are all the reading of the task files
     T2: FINE 90 of 600 s at the middle, 200 of 1800 s at the 90th percentile
-    T5: FINE not told: the report has no closing line on time without a step
+    T5: UNTOLD the report has no closing line on time without a step
 
 Hyphens only, American spelling.

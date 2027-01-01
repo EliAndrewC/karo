@@ -6,7 +6,7 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
 
-A promotion moves finished work onto `develop`. The report is the text of `make promotion-report`. How an answer is written: `.claude/agents/process-review.md`. First answer
+A promotion moves finished work onto `develop`. The report is the whole text of `make promotion-report`, by its `TEXT=`. How an answer is written: `.claude/agents/process-review.md`. First answer
 each numbered line that the page has under `promotion`. Then answer these five, each with the number it rests on, or the step.
 
 - **P1. Did the longest promotion need its time for what it carried?** Always asked. Take the longest without a problem and the longest with one: minutes, changes carried, crates

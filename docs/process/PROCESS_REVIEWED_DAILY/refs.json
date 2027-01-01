@@ -119,7 +119,15 @@
     },
     {
       "file": "rust/gate/crates/process_review/src/run/page.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/page.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/said.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/said.rs",
@@ -379,6 +387,10 @@
       "name": "537 T23"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T24"
+    },
+    {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
       "name": ".settings/process-review.json"
     },
@@ -549,6 +561,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T23"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T24"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts/prompt-01.md",
@@ -2786,6 +2802,10 @@
     },
     {
       "file": "rust/gate/crates/process_review/src/run/said.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/said.rs",
       "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
     },
     {
@@ -2823,6 +2843,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/tests/start.rs",
       "rule": "PROCESS_REVIEWED_DAILY.start_load_read_monthly"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/tests/words.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/tests/words.rs",
