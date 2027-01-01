@@ -4,6 +4,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
+use karo_lane::lane_log::tail::Rows;
 use karo_lane::lane_wake::INFO;
 use karo_lane::pool_hold::run::Run;
 use karo_records::features::{lookup, task_view};
@@ -121,13 +122,14 @@ pub fn ticked_on(common: &Path, branch: &str, feature: &str, tasks: &[String]) -
 // Every run list seen: its names by its `utc`, in the order first seen. They come from the [`LISTED`] moves of the lane's
 // `lines`, a list's last such move standing for it, and then from `standing`, whose own names replace what was recorded.
 #[must_use]
-pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String>)> {
+pub fn lists(lines: &Rows, standing: Option<&Run>) -> Vec<(String, Vec<String>)> {
     let recorded = lines
         .iter()
-        .filter(|l| l["event"] == moves::MOVE && l["move"] == LISTED)
-        .map(|l| {
-            let words = l["tasks"].as_array().into_iter().flatten();
-            let names = words.filter_map(|t| t.as_str().map(str::to_owned));
+        .enumerate()
+        .filter(|(_, l)| l["event"] == moves::MOVE && l["move"] == LISTED)
+        .map(|(i, l)| {
+            // the list stands beside the kept rows, not in them
+            let names = lines.list(i, "tasks").into_iter().map(str::to_owned);
             (
                 l["run"].as_str().unwrap_or_default().to_owned(),
                 names.collect(),

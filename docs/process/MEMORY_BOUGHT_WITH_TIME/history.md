@@ -103,3 +103,14 @@
 - **Rejected**: 2.5 GiB for all: two such scripts at once are half of the memory that all containers share.
 - **Measurements**: `measurements/2027-01-01/s3504-own-scripts/results.md`.
 - **Reopens**: memguard ends an agent's own python or node again, or agents are told of the bound more than three times a day in one tree.
+
+## The runner keeps less of its logs (2027-01-01, S1003)
+
+- **Weighed**: a further attempt after 477 T732, 477 T733 and 82e6f0ea1a, not enough because a case was left: the lane's runner keeps its two logs parsed, and every line of their history with them: 226.5 MB of heap on 2027-01-01.
+- **Taken**: four long lists of names stand beside the rows, each name once, and a finished check's lines more than a week older than the
+  log's end are not kept (`rust/guard/shared/lane/src/lane_log/tail/slim.rs`): 143.9 MB. The week (`OLD_S`) is a GUESS, changed there.
+  The lines of tasks and repairs still grow with the history (S3569).
+- **Rejected**: the old lines moved to a dated file: many other readers read the log whole, and the session's read mark is an offset into it.
+- **Rejected**: rows of a type of their own: over a hundred places read them as they are.
+- **Measurements**: `measurements/2027-01-01/s1003-kept-rows/results.md`.
+- **Reopens**: S3570 reads a runner at more than 100 MB two hours after its start (a GUESS), or memguard ends one.

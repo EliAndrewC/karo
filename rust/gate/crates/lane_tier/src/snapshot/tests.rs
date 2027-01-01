@@ -646,3 +646,17 @@ mod together;
 mod untested;
 mod watched;
 mod whole;
+
+// Would catch: a check named by an id used before, where a runner's rows lack the log's old snapshots and a count of the rest falls short.
+#[test]
+fn the_next_snapshot_is_numbered_past_the_last() {
+    let line = |event: &str, id: &str| serde_json::json!({"event": event, "id": id});
+    let own = [
+        line("snapshot", "check-9"),
+        line("snapshot", "check-10"),
+        line("run", "check-12"),
+        line("snapshot", "check-fix-abc"),
+    ];
+    assert_eq!(super::next(&own), 11);
+    assert_eq!(super::next(&[]), 1);
+}

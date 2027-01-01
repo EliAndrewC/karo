@@ -275,7 +275,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         }
         ran = true;
         // the tier's lines are not held through the run's checks, which take minutes
-        let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
+        let nth = next(&own);
         drop(own);
         let checked = || run(t, nth, &at, &d, first.as_deref());
         let (filed, ended) = beside::run(t, way, nth, checked);
@@ -326,6 +326,20 @@ fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
     branches::tip(tree, name)?.ok_or_else(|| {
         format!("{name} names no commit - make tiers-init makes the tiers' branches")
     })
+}
+
+// The number of the next snapshot: one past the greatest `check-<n>` of the tier's lines `own`. They are not counted: a runner keeps none of the
+// old ones (`karo_lane::lane_log::tail`), and a count of the rest would name a check by an id used before.
+fn next(own: &[Value]) -> usize {
+    let used = own.iter().filter(|l| l["event"] == "snapshot");
+    let used = used.filter_map(|l| {
+        l["id"]
+            .as_str()?
+            .strip_prefix("check-")?
+            .parse::<usize>()
+            .ok()
+    });
+    used.max().unwrap_or(0) + 1
 }
 
 // Steps 2 to 4 over the snapshot `s` of `develop` `d`. `nth` is its

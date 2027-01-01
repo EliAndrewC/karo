@@ -17,9 +17,12 @@
 // objects it copies; the token readers' objects come without it, and [`Rows::built_on`] gives it for a row of [`rows`]. The pool's log
 // carries no such list since ([`super::built`]): only its older lines do.
 //
+// A few other long lists are kept so too, and a runner's rows lack the finished checks' old lines ([`slim`]).
+//
 // The kept rows are most of a runner's memory, so a runner about to wait minutes on a check, with nothing reading the logs meanwhile, drops
 // them ([`release`]); its next reading parses the files whole once.
 
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -34,6 +37,7 @@ use shelf::Shelved;
 
 pub mod grown;
 mod shelf;
+mod slim;
 
 // Whether this process keeps its logs parsed ([`enable`]).
 #[cfg(not(test))]
@@ -45,6 +49,9 @@ thread_local! {
     // PROCESS: NONE (a test build's switch)
     static ON: AtomicBool = const { AtomicBool::new(false) };
 }
+
+// The field of a hand-in's `done` line that names the commits its base held.
+const BUILT_ON: &str = "built_on";
 
 // What is kept of each file read while on, by its path.
 static KEPT: Mutex<BTreeMap<PathBuf, Kept>> = Mutex::new(BTreeMap::new());
@@ -60,22 +67,23 @@ pub struct Rows {
     unended: bool,
 }
 
-// The `built_on` lists taken out of the rows, by row: each commit's text once, and a list as its commits' numbers.
+// The lists taken out of the rows, by row and field (`built_on` and [`slim::LISTS`]'): each name's text once, and a list as its names'
+// numbers.
 #[derive(Debug, Clone, Default)]
 struct Built {
-    of: HashMap<usize, Box<[u32]>>,
+    of: HashMap<(usize, &'static str), Box<[u32]>>,
     names: Vec<Box<str>>,
     at: HashMap<Box<str>, u32>,
 }
 
 impl Built {
-    // `list` kept as row `row`'s.
-    fn add(&mut self, row: usize, list: &[&str]) {
-        let ids = list.iter().map(|c| self.id(c)).collect();
-        self.of.insert(row, ids);
+    // `list` kept as row `row`'s `field`.
+    fn add(&mut self, row: usize, field: &'static str, list: &[impl AsRef<str>]) {
+        let ids = list.iter().map(|c| self.id(c.as_ref())).collect();
+        self.of.insert((row, field), ids);
     }
 
-    // The number of commit `c`, given it here where it has none.
+    // The number of name `c`, given it here where it has none.
     fn id(&mut self, c: &str) -> u32 {
         if let Some(id) = self.at.get(c) {
             return *id;
@@ -86,9 +94,9 @@ impl Built {
         next
     }
 
-    // Row `row`'s list, where one was taken.
-    fn of(&self, row: usize) -> Option<Vec<&str>> {
-        let ids = self.of.get(&row)?.iter();
+    // Row `row`'s `field`, where it was taken.
+    fn of(&self, row: usize, field: &'static str) -> Option<Vec<&str>> {
+        let ids = self.of.get(&(row, field))?.iter();
         Some(ids.map(|i| &*self.names[*i as usize]).collect())
     }
 }
@@ -179,23 +187,40 @@ impl std::ops::Deref for Rows {
 impl Rows {
     // Row `row`'s object as its line has it, copied.
     fn object(&self, row: usize) -> Value {
-        let mut v = self.values[row].clone();
-        if let Some(list) = self.built.of(row) {
-            v["built_on"] = list.into();
+        let mut v = self.listed(row).into_owned();
+        if let Some(list) = self.built.of(row, BUILT_ON) {
+            v[BUILT_ON] = list.into();
         }
         v
     }
 
-    // The commits that row `row`, a hand-in's `done` line, says its base held (`built_on`); none for a line that names none.
+    // Row `row`'s object with the lists of [`slim::LISTS`] it had, a hand-in's `built_on` left out; copied only where it had one.
+    fn listed(&self, row: usize) -> Cow<'_, Value> {
+        let mut v = Cow::Borrowed(&self.values[row]);
+        for (_, _, field) in slim::LISTS {
+            if let Some(list) = self.built.of(row, field) {
+                v.to_mut()[field] = list.into();
+            }
+        }
+        v
+    }
+
+    // The words of row `row`'s list `field`, whether it stands in the row or beside it ([`slim::LISTS`]); none where it has none.
     #[must_use]
-    pub fn built_on(&self, row: usize) -> Vec<&str> {
-        self.built.of(row).unwrap_or_else(|| {
-            let list = self.values[row]["built_on"].as_array();
+    pub fn list(&self, row: usize, field: &'static str) -> Vec<&str> {
+        self.built.of(row, field).unwrap_or_else(|| {
+            let list = self.values[row][field].as_array();
             list.into_iter()
                 .flatten()
                 .filter_map(Value::as_str)
                 .collect()
         })
+    }
+
+    // The commits that row `row`, a hand-in's `done` line, says its base held (`built_on`); none for a line that names none.
+    #[must_use]
+    pub fn built_on(&self, row: usize) -> Vec<&str> {
+        self.list(row, BUILT_ON)
     }
 
     // The numbers from `from` on of the rows holding one of `tokens`, in order. A row is written out again to be searched, since its line's
@@ -208,7 +233,9 @@ impl Rows {
             let _ = serde_json::to_writer(&mut text, v);
             tokens.held(&text)
         };
-        (from..self.len()).filter(|i| holds(&self[*i])).collect()
+        (from..self.len())
+            .filter(|i| holds(&self.listed(*i)))
+            .collect()
     }
 }
 
@@ -302,7 +329,7 @@ fn with_last(rows: Arc<Rows>, unended: &str) -> Arc<Rows> {
     };
     let mut built = Arc::clone(&rows.built);
     if let Some(list) = list {
-        Arc::make_mut(&mut built).add(rows.len(), &list);
+        Arc::make_mut(&mut built).add(rows.len(), BUILT_ON, &list);
     }
     let mut values = Vec::with_capacity(rows.len() + 1);
     values.extend_from_slice(&rows);
@@ -384,7 +411,7 @@ pub(super) fn lines_holding(file: &Path, tokens: &[&str]) -> Option<Vec<Value>> 
         let last = Some(unended).filter(|l| Tokens::of(tokens).held(l.as_bytes()));
         let last = last.and_then(|l| Some(object(&l)?.0));
         at.into_iter()
-            .map(|i| rows[i].clone())
+            .map(|i| rows.listed(i).into_owned())
             .chain(last)
             .collect()
     })
@@ -429,18 +456,28 @@ fn read(file: &Path) -> (Arc<Rows>, String) {
 fn grown(mark: &mut Mark, rows: &mut Arc<Rows>, file: &Path) -> Option<(bool, String)> {
     let mut more = Vec::new();
     let (mut from, mut built) = (rows.len(), Arc::clone(&rows.built));
-    let mut afresh = false;
+    let (mut afresh, mut cut) = (false, None);
+    let ages = kept_here(file) && file.ends_with(karo_text::names::LANE_LOG);
     let unended = mark.follow(file, &mut |line| {
         let Some(line) = line else {
             (from, built, afresh) = (0, Arc::default(), true);
+            cut = ages.then(|| slim::cut(file)).flatten();
             return;
         };
-        if let Some((v, list)) = object(line) {
-            if let Some(list) = list {
-                Arc::make_mut(&mut built).add(from + more.len(), &list);
-            }
-            more.push(v);
+        let Some((mut v, list)) = object(line) else {
+            return;
+        };
+        if cut.as_ref().is_some_and(|cut| slim::old(&v, cut)) {
+            return;
         }
+        let row = from + more.len();
+        if let Some(list) = list {
+            Arc::make_mut(&mut built).add(row, BUILT_ON, &list);
+        }
+        for (field, list) in slim::lists(&mut v) {
+            Arc::make_mut(&mut built).add(row, field, &list);
+        }
+        more.push(v);
     })?;
     if afresh {
         *rows = Arc::default();

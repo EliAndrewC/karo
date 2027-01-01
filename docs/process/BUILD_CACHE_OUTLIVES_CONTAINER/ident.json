@@ -26,6 +26,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs::the_next_snapshot_is_numbered_past_the_last", "why": "how a check is numbered, which no rule of the card states"},
     {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests.rs::a_status_under_the_pool_s_settings_never_writes_back_an_index_it_read_before_a_commit", "why": "git's own stale index under the pool's settings, which no rule of the card states"},
     {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests.rs::a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it", "why": "which program a handout asks for the sampler, never a test's own (S3351), which no rule of the card states"},
     {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs::a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept", "why": "that a lane tree gone from disk is made again at its path, its cache left as it was, which no rule of the card states"},
