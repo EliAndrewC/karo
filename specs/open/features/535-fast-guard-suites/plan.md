@@ -6,7 +6,7 @@
 
 **Ceiling**: 9 points of the week for the whole feature, counted from its start, given by the GM on 2026-12-31: "pre-authorized to go as high as 9 points". Nothing of it is handed out past 9 before they have spoken.
 
-**Estimate**: about 7.8 points, 7 to 10, of which 3.5 are spent (GUESS, 2027-01-01; how it was reached, and what is dropped first at the ceiling, is at the end)
+**Estimate**: about 7.9 points, 7 to 10, of which 3.5 are spent (GUESS, 2027-01-01; how it was reached, and what is dropped first at the ceiling, is at the end)
 
 The price line stays as first told: the runner stops a feature at one and a half times its price, and for 6 that is 9. A second price line would move the stop past the ceiling. `make work-price` does not count
 the standalone tasks (S3276, S3299, S3407, S3399, S2050, S3437, S3458, S3535), so the session adds theirs by hand.
@@ -55,15 +55,14 @@ and no performance bookend.
 | a run of `make` | 0.05 | measured 2026-12-31 (5 of `make -n help` on the real Makefile) |
 | a wait that is what the case tests | 0.1 | GUESS |
 
-The rates measured for this table are processor seconds by bash's `time`, at a load of 56 on 22 cores, which if anything reads high. T21 measures them again at a quiet hour. A launcher's start takes 0.27 to 0.31 today (measured 2026-12-31 (535 T05)); that is the fault T20
+The rates measured for this table are processor seconds by bash's `time`, at a load of 56 on 22 cores, which if anything reads high. T21 measures them again at a quiet hour. A launcher's start took 0.27 to 0.31 before T09 (measured 2026-12-31 (535 T05)); that is the fault T20
 names, so it is no rate. T09 cut the gate's to 0.224 (measured 2026-12-31 (535 T09)); what is left is T32's for the gate's launcher and S3535's for the guard's.
 
 - **The check stays cheap**: it reads one number for a suite and compares. No agent runs in a builder's checks.
-- **A new case** of a kind the suite has: its author raises that line's count by one, in the same change. **A new suite, or a new kind of case**: one command asks the two agents for that suite alone, before the hand-in.
+- **A new case** of a kind the suite has: its author raises that line's count by one, in the same change. **A new suite, or a new kind of case**: one command, `make expected-suites SUITE=<suite>`, asks the two agents for that suite alone, before the hand-in. The coordinating session runs it, in the builder's tree, since a builder starts no agent: the builder's report says `NOT met` and asks for it.
 - **A case taken out** of a suite, or turned into an ask of a function: whoever takes it out lowers that line's count by as many, in the same change, or has the suite counted again (`make expected-suites SUITE=<suite>`, by a session, since a builder starts no agent). A count left
   too high loosens the suite's bar. T11 and T13 left theirs; T28 counts the four of T13 again and T38 the six of T11. It holds for T14, T15, T22 to T25 and T30 too.
-- **T09 and T21 stand side by side.** T09 is with a builder and its file is left alone: it mends the shared causes and times the suites as filed, and holds no suite to the flat bar its file names. The order of the suites, how many are past their bar, and the groups for T10 to T15 are made from the expected
-  times by whichever of the two lands second, which also files what T09's file asks it to file. The session tells T09's builder this when the amendment lands. Groups that T09 hands in by the flat bar are made again from the expected times before T10 starts.
+- **T09 landed first, then T21.** T09 mended the shared causes and timed the suites. T21, the second of the two, made the order of the suites, how many are past their bar, and the groups for T10 to T15 from the expected times. T10 to T14 have since closed.
 - Turned down: an estimate by the builder who speeds a suite up. It is the cheapest, but the builder has just seen the time.
 - Turned down: one of the six sizes of `expected-times.md` for a whole suite. Each size is several times as long at its upper end as at its lower one, too wide to hold a suite to.
 
@@ -85,7 +84,7 @@ names, so it is no rate. T09 cut the gate's to 0.224 (measured 2026-12-31 (535 T
 | T06 The mapped cases of those three moved | FR-004 to FR-006; SC-001 | each of the three within its bar or on the list; no case does more than it must for what it tests | T05 | Sonnet |
 | T07 `make builder-checks` runs a changed guard's suite and names one past its bar | FR-007 to FR-010 | the bar weighed on the event log; the list written; a slow suite named and nothing refused | S3299 | Opus |
 | S3407 The builder's run of a changed guard's suite brought back (D4) | FR-007 to FR-010 | the run is a step again and names a suite past its own bar (D7); one with no expected time yet is said to have none | T07 | Sonnet, by its kind |
-| T08 A suite past its bar, or not run, is refused at the hand-in | FR-008, FR-010; SC-004 | a suite slowed on purpose is red in the builder; the same change with no run is not handed in | T06, T07, T21, S3407 | Sonnet |
+| T08 A suite past its bar, or not run, is refused at the hand-in | FR-008, FR-010; SC-004 | a suite slowed on purpose is red in the builder; the same change with no run is not handed in | T06, T07, T21, T28, T38, S3407 | Sonnet |
 | S2050 `make pace` names a suite whose time doubled in a week | FR-011; SC-005 | a week with one suite doubled names that suite alone | S3299 | Sonnet, by its kind |
 | T21 The expected time of each guard suite, summed over its cases by a blind reader | FR-007, FR-018, FR-019; SC-010 | `expected-suites.tsv`, a sum for each suite; how many stand past their bar; the list's lines made from it | - | Opus |
 | T20 Each start of the gate's launcher made cheap | FR-003 | built by T09, 402 to 224 ms a start; the rest of it is T32's | - | Opus |
@@ -100,10 +99,10 @@ names, so it is no rate. T09 cut the gate's to 0.224 (measured 2026-12-31 (535 T
 | T25 What the first group's five dearest suites still spend beside their starts of the launcher | FR-003 to FR-006; SC-002 | the five timed again, each within its bar or on the list with its reason | T18, T20, T30, T32 | Opus |
 | T26 One run of `hookrun.sh` made cheap | FR-003; SC-002 | its starts of a launcher counted, an empty suite timed again, then under 0.39 processor seconds | - | Opus |
 | T27 Why `no-poll-hooks` went red while the guard was rebuilt | FR-005 | the red seen again and its cause mended | - | Sonnet, by its kind |
-| T28 The suites that T13 cut counted again | FR-007; SC-010 | the counts of four suites as they stand | - | Sonnet, by its kind |
+| T28 The suites that T13 cut counted again | FR-007; SC-010 | the counts of four suites as they stand | - | a session, which may start agents |
 | T38 The suites that T11 cut counted again | FR-007; SC-010 | the counts of six suites as they stand | - | a session, which may start agents |
 | T39 `guard-file-hooks` within its bar, or its reason | FR-002; SC-002 | its line out of the slow list, or a reason in it | - | Sonnet, by its kind |
-| T29 An expected time for `commit-msg` | FR-019; SC-010 | no suite without a sum | - | Sonnet, by its kind |
+| T29 An expected time for `commit-msg` | FR-019; SC-010 | no suite without a sum | - | a session, which may start agents |
 | T30 The sections that T10's map does not name mapped and moved | FR-004 to FR-006; SC-002 | no section of `escalation-hooks` or `make-only-hooks` without a row | - | Opus |
 | T31 This plan's tables brought up to date | - | every open task in a table, with its place and its points | - | Sonnet, by its kind |
 | T32 The rest of a start of the gate's launcher traced and cut | FR-003 | 224 ms a start brought toward the 65 reckoned enough (GUESS) | - | Opus |
@@ -112,7 +111,7 @@ names, so it is no rate. T09 cut the gate's to 0.224 (measured 2026-12-31 (535 T
 
 - S3299, S2050 and S3276 come in as they stand, with their own text and a note in each that names this feature, its plan and the requirements it answers. S2050 waits on S3299. They run on Sonnet because the runner starts every small tooling task there. S3276 decides as well as moves, so a
   builder that stops on it hands it to one on Opus, by the same setting.
-- On 2027-01-01 these are open and wait on nothing: T14, T18, T22, T23, T24, T26 to T30, T32 and S3535. Each serves the same rule, so the runner hands them out one at a time.
+- On 2027-01-01 these are open and wait on nothing: T08, T15, T18, S3399 and S3535. T25 and S3437 wait on T18, and S3458 on T08, T15 and T25. Every other task of the table is closed, T28, T29, T38 and T39 among them. The speed-ups (T15, T18, T25, S3437, S3535) serve the same rule, so the runner hands them out one at a time.
 - T09a is a look's reading folded into T09 after that was handed out. T33, filed by T20's builder, mends how a built task is closed. It is this feature's by its filing alone and touches no suite.
 - S3300, S3316 and S3317 stay standalone tasks, as the spec says.
 
@@ -144,14 +143,16 @@ Of the first group `finished-run-hooks`, `make-only-hooks`, `escalation-hooks`, 
 | 2 | T22 | `karo-gate.5` 1.26, `karo-gate.6` 1.18, `karo-gate.25` 0.01 (new, three runs only; some 0.5 at its shard's usual count) | 2.5 | 0.35 | 7 |
 | 3 | T23 | `parts.3` 0.87, `land-tooling` 0.72, `karo-guard` 0.55 | 2.1 | 0.35 | 6 |
 | 4 | T18 | `sync-with-main` 1.18, its pushes; `review-gate` asks less too | 1.2 | 0.3 | 4 |
-| 5 | T30, T25 | `karo-gate.13` 0.62, `project-tools` 0.47, `review-gate` 0.36, `karo-gate.8` 0.31, `project-suites` 0.31; the unmapped sections of `escalation-hooks` and `make-only-hooks` | 1.6 of the five's 2.1 after T10 (GUESS: it took a quarter of their processor time) | 0.55 | 3 |
-| 6 | T14, T15 | `karo-gate.4` 0.15, `karo-hook` 0.14, `karo-gate.23` 0.14, `review-round-hooks` 0.13, `idle-tests-hooks` 0.11, `builder-brief-hooks` 0.11, `discard-hooks` 0.11, `karo-gate.21` 0.11, `measure-hooks` 0.11, `builder-confine-hooks` 0.10 | 1.2 | 0.55 | 2 |
-| 7 | T24 | the needless starts of 40 guard suites, 23 of the 27 below and 6 of the third group among them | a part of rows 6 and the 27 | 0.2 | not known |
-| 8 | T26 | `parts.2` 0.26, and a little of every suite | 0.3 | 0.2 | 1 |
-| 9 | S3437 | `sync-with-main`, what T18 leaves | a part of row 4 | 0.4 | under 3 |
+| 5 | S3437 | `sync-with-main`, what T18 leaves | a part of row 4 | 0.4 | under 3 |
+| 6 | T30, T25 | `karo-gate.13` 0.62, `project-tools` 0.47, `review-gate` 0.36, `karo-gate.8` 0.31, `project-suites` 0.31; the unmapped sections of `escalation-hooks` and `make-only-hooks` | 1.6 of the five's 2.1 after T10 (GUESS: it took a quarter of their processor time) | 0.55 | 3 |
+| 7 | T14, T15 | `karo-gate.4` 0.15, `karo-hook` 0.14, `karo-gate.23` 0.14, `review-round-hooks` 0.13, `idle-tests-hooks` 0.11, `builder-brief-hooks` 0.11, `discard-hooks` 0.11, `karo-gate.21` 0.11, `measure-hooks` 0.11, `builder-confine-hooks` 0.10 | 1.2 | 0.55 | 2 |
+| 8 | T24 | the needless starts of 40 guard suites, 23 of the 27 below and 6 of the third group among them | a part of row 7 and the 27 | 0.2 | not known |
+| 9 | T26 | `parts.2` 0.26, and a little of every suite | 0.3 | 0.2 | 1 |
+| 10 | T39 (closed) | `guard-file-hooks`, what T13 left | 0.02 (GUESS, its task's 1 min a day) | 0.1 | 0.2 |
 
 - T32 and S3535 go first because every later timing is of a suite that starts a launcher. T25 waits on T32. T22, T23 and T18 need not.
-- T27, T28, T29, T08, S3407, S2050, S3399 and S3458 save no seconds and stand outside the order. T28 and T38 go before T08, which refuses by the counts.
+- S3437 stands straight after T18 and ahead of every other suite, whatever its hours a point: `sync-with-main` is one of the six, which come first (FR-001). It is closed as not needed where T18 is enough.
+- T27, T28, T29, T38, T08, S3407, S2050, S3399 and S3458 save no seconds and stand outside the order. T28 and T38 go before T08, which refuses by the counts.
 - **The 27 suites past their bars that no task takes whole**, 1.3 h a day together and none over 0.1: `pool-idle-hooks`, `gate-write-hooks`, `static-runs-hooks`, `set-down-hooks`, `karo-gate.14`, `batching-hooks`, `no-branch-hooks`, `feature-approval-hooks`, `conflict-marker-hooks`, `workflow-hooks`,
   `last-run-hooks`, `spec-commit-hooks`, `builder-pool-hooks`, `event-log-hooks`, `stall-watchdog-hooks`, `agent-prefix-hooks`, `checks-hooks`, `ledger-hooks`, `gate-hooks`, `karo-gate.15`, `gm-tree-hooks`, `agent-model-hooks`, `plan-gate`, `wakeup-hooks`, `layout-world`, `foreground-hooks`, `agent-stall-hooks`.
   The groups B and C once proposed for them are not filed: three groups at some 0.55 point each would pass the ceiling for the least time a point. T24 takes the needless starts out of 23 of them (not `karo-gate.14`, `karo-gate.15`, `plan-gate` and `layout-world`).
@@ -172,9 +173,9 @@ First told 2026-12-31 as 4 to 6 points, by a sum of 19 tasks at a bar of 20 s, a
 | T22, T23, T25, T14, each as T10 | 1.4 |
 | T18 | 0.3 |
 | T24, T26, T30, T32, T15, at 0.2 each | 1.0 |
-| T08 0.15; T27, T31, T33 at 0.1; T28, T29 at 0.05 | 0.55 |
+| T08 0.15; T27, T31, T33 at 0.1; T39 at 0.1; T28, T29, T38 at 0.05 | 0.7 |
 | S3437 0.4; S3535 0.2; S3407, S2050, S3399, S3458 at 0.1 | 1.0 |
-| together | 4.25 |
+| together | 4.4 |
 
-- **In all**: about 7.8 points, 7 to 10 over the range of what a point went with in ten days (6.3 to 12.8 M by price, 10.1 in the middle). Repairs and tasks filed on the way are not in it.
-- **Against the 9 points**: the middle figure leaves 1.2; the upper one passes the ceiling. So the work is handed out in the order above, and what the ceiling leaves undone is the end of it: S3437 first, then T26 and T24, then T14 and T15. Their suites stay on the list and are named to the GM.
+- **In all**: about 7.9 points, 7 to 10 over the range of what a point went with in ten days (6.3 to 12.8 M by price, 10.1 in the middle). Repairs and tasks filed on the way are not in it.
+- **Against the 9 points**: the middle figure leaves 1.1; the upper one passes the ceiling. So the work is handed out in the order above, and what the ceiling leaves undone is the end of it: T26 first, then T24, then T14 and T15, then T30 and T25, and S3437 last, since its suite is one of the six. Of these T15, T25 and S3437 are still open. Their suites stay on the list and are named to the GM.
