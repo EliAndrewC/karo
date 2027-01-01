@@ -108,3 +108,16 @@
 - **Rejected**: RN-078 marked as answered now: validation's code still files several repairs.
 - **Measurements**: `measurements/2027-01-01/s3539-five-notes/results.md`.
 - **Reopens**: `note-mark-check` ruling one of the four others `PARTIAL` or `MISSED` on the same words.
+
+## Two in three of the notes S3370 marked as met are met in part (2027-01-01, S3429, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3370, not enough because left by plan: it marked 45 notes as met and left their second reading to this task. Its own line to
+  be weighed again, more than 5 of the 45 not met, is passed six times over. **The cause**, inferred from the rulings and not measured: the one who marked them named the rule that answers a note's main ask, and
+  did not hold the rest of the note's words against it, as 530 T20 had found of 82 in 136.
+- **Taken**: the 45 sent to `note-mark-check`: 15 `CAPTURED`, 30 `PARTIAL`, 0 `MISSED`. Each `PARTIAL` is marked `partly`, on S3621, S3622, S3623 or S3625, by subject.
+- **Taken**: of S3370's decision, that a note left open names who holds it stands. That these 45 were met does not.
+- **Taken**: a bundle whose agent had not read it whole was split in two and read again. All eight rulings came out the same.
+- **Rejected**: mending the 30 here, or calling them undone: the agent sees only what a mark names, so whoever takes a note first looks for another rule that answers it.
+- **Rejected**: a task for each note: 30 tasks, where many share one answer.
+- **Measurements**: `measurements/2027-01-01/s3429-marked-as-met/results.md`.
+- **Reopens**: over half of the 30 found to have been answered already by a rule their marks did not name (a GUESS): then the agent is to be shown more than the mark names.
