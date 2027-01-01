@@ -59,8 +59,6 @@ is "make scratch-build: in the copy, on a place, into the target named" "place=y
 is "...a folder of this tree is refused" 1 "$(scratch DIR="$ROOT/rust" CARGO=test | grep -c 'stands in this tree')"
 is "...and a call with no words, or with no such folder" "1 1" "$(scratch DIR="$TMP/copy" | grep -c 'are required') $(scratch DIR="$TMP/none" CARGO=test | grep -c 'are required')"
 
-# a cargo that never met the placed one: a stand-in compiler run through the wrapper as cargo runs it, in the account's own places
-# Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
 # A line names the task its build began for (S3726): a tree of the pool's, its holder changed while cargo runs
 # Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 P="$TMP/pooled"; mkdir -p "$P/scripts/gates/placed" "$P/scripts/hooks"; git init -q "$P"
@@ -74,6 +72,8 @@ is "a build whose tree was handed on is filed to the task it began for" 1 "$(gre
 is "...and one whose holder stands is left to the writer" "1 0" "$(grep -c -- ':placed-cargo' "$TMP/phases") $(grep -c -- '--task' "$TMP/phases")"
 cp "$TMP/plain" "$H/.cargo/bin/cargo"
 
+# a cargo that never met the placed one: a stand-in compiler run through the wrapper as cargo runs it, in the account's own places
+# Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
 mkdir -p "$TMP/b/debug/deps" "$TMP/b/debug/build/y-1"
 cat > "$TMP/compiler" <<'EOS'
 #!/usr/bin/env bash

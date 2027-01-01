@@ -464,6 +464,7 @@
     "rust/gate/crates/task_add/src/task_add/figure.rs",
     "rust/gate/crates/task_add/src/task_add/tests/figure.rs",
     "rust/gate/crates/task_tree/src/builder_tree/left.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
     "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
@@ -2207,6 +2208,10 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/left.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

@@ -256,3 +256,36 @@ fn a_brief_names_a_tree_by_its_whole_path() {
     assert!(!named(&briefs(&["/w/b10", "/w/b1-x", "/w/b1_x"]), tree));
     assert!(!named(&[], tree));
 }
+
+// Catches a release, the landing's among them, that frees a tree and leaves its build running.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+// SLOW: it makes a pool tree, and waits for a real process that the release ends.
+#[test]
+fn a_release_ends_the_build_still_running_in_the_tree() {
+    let (dir, root) = layout_world("pool-build-left");
+    let e = env(&dir);
+    let r = run(&words(&["take", "T01", "9001-x"]), &root, &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let b1 = dir.join("repo/.worktrees/b1");
+    // its own child alone is named under the described /proc, so no other process can be sent the signal
+    let mut build = std::process::Command::new("sleep")
+        .arg("60")
+        .spawn()
+        .unwrap();
+    process(&e.proc, build.id(), "cargo", &b1, 1);
+    std::fs::write(
+        e.proc.join(build.id().to_string()).join("cmdline"),
+        format!("bash\0{}/scripts/gates/placed/cargo\0build\0", b1.display()),
+    )
+    .unwrap();
+    let landed = run(&words(&["landed", "9001", "T01"]), &root, &e);
+    let said = format!(
+        "a build was still running in {} and is ended (1 process(es))",
+        b1.display()
+    );
+    assert!(landed.stdout.contains(&said), "{}", landed.stdout);
+    assert_eq!(
+        std::os::unix::process::ExitStatusExt::signal(&build.wait().unwrap()),
+        Some(15)
+    );
+}
