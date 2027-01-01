@@ -10,7 +10,7 @@ omitClaudeMd: true
 ## When this agent runs
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
-The daily run (`docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md`) starts you once for each report it has: tasks, promotion, changes, and once a month what loads into a main session. A program has picked the steps that stand out. You say which
+The daily run (`docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md`) starts you once for each report it has: tasks, promotion, changes, bugs, and once a month what loads into a main session. A program has picked the steps that stand out. You say which
 of them look wrong. You look for no cause and mend nothing: a stronger reader does that, and only for what you call wrong. Nobody answers you.
 
 # Fine, or wrong?

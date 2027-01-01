@@ -42,6 +42,14 @@
       "nothing": "no change was judged"
     },
     {
+      "name": "bugs",
+      "holds": "bugs:",
+      "first": true,
+      "checklist": "docs/process/question-lists/review-bugs.md",
+      "commands": ["task-origins"],
+      "nothing": ""
+    },
+    {
       "name": "start-load",
       "holds": "start-load:",
       "first": true,

@@ -128,3 +128,15 @@
 - **Rejected**: estimates written by this task's builder: it had seen times.
 - **Measurements**: `measurements/2027-01-01/s3550-guard-estimates/results.md`.
 - **Reopens**: a guard still without a row a week after it first ran.
+
+## Bugs filed against bugs fixed, a report and checklist of their own (2027-01-01, F537.T25, `bugs_against_fixes`)
+
+- **Weighed**: a first attempt at asking it every day. The count is S1222's, `make task-origins`, which nobody was told to read.
+- **Taken**: that report takes three things on, for bugs alone: filed for every ten fixed, the last seven days one by one, and how much the pile of open ones grew by kind of work. A fix that brought several is marked.
+- **Taken**: its findings go before the slow steps (`first`), at most one task of them: they lose no step time, and the run of 2026-12-31 had over eight steps called wrong, so the reader of causes would never have come to them.
+- **Taken**: the pile is asked about over three days as well. Read on the real record on 2027-01-01 it had fallen from 207 to 109 in the week, and had grown from 89 to 109 in the last three days, which the week alone hides.
+- **Taken**: new bugs for every ten fixed are read at 2 days for this week and at 7 for the week before: no task finished this week is seven days old. That day the first was 0.5, with 2,163 of 2,288 origins not told, so `UNTOLD`.
+- **Rejected**: the pile by crate: an open bug has no commit yet to tell its crate. The crates whose finished tasks brought follow-ups stand in the report already.
+- **Rejected**: `make bug-origins` run by the review. It asks a model of every task that is no bug's, and one failed read would lose the report. Where too many origins are not told, the checklist calls the figure `UNTOLD`.
+- **Rejected**: a total of all tasks filed and finished as a verdict: the GM, filing many is fine (RN-246).
+- **Reopens**: the same finding three days running with no task and no reason; or the new bugs for every ten fixed still `UNTOLD` two weeks after the landing.

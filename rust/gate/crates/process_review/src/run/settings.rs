@@ -10,7 +10,7 @@ pub struct Settings(Value);
 
 // One report: its name, how the names of the steps it holds begin ("" for all that no other holds), its checklist, the make commands that
 // print it, the words by which it says that nothing ran, whether its text numbers lines of its own to be answered, and whether what its questions find goes
-// before all else, as a report does that comes round only once in a long while.
+// before all else, as does a report that comes round only once in a long while, or one whose findings lose no time and would stand behind every slow step.
 pub struct Report {
     pub name: String,
     pub holds: String,

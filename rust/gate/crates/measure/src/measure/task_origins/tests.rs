@@ -40,7 +40,9 @@ fn has(text: &str, want: &str) {
 
 // Would catch: a task too young to judge counted as one that brought nothing, a follow-up filed past the age counted for an older task and
 // not for a newer, a half-done task counted as a bug, a withdrawn bug counted as fixed, and what the ages leave out not told.
+// Also a day's bugs counted on its neighbour, the pile's growth laid to the wrong kind, and a fix that brought several not told from other work.
 // Asserts NEW_TASKS_COUNTED_BY_KIND.kinds_apart.
+// Asserts PROCESS_REVIEWED_DAILY.bugs_against_fixes.
 #[test]
 fn what_came_of_ten_is_judged_at_one_age_and_the_young_are_told() {
     let mut withdrawn = task("S8", (60, Some(50)), "old", &[]);
@@ -61,6 +63,12 @@ fn what_came_of_ten_is_judged_at_one_age_and_the_young_are_told() {
         "bugs fixed 0 1 2 1",
         "bugs withdrawn or built in another task 0 0 1 0",
         "bugs open at the end 3 3 3 3",
+        "bugs filed for every ten fixed - 10.0 15.0 20.0",
+        "1970-04-11 1 0 3",
+        "1970-04-10 0 1 2",
+        "1970-04-05 1 0 4",
+        "open bugs: 3 seven days ago, 3 three days ago, 3 now: +0 and +0",
+        "local/tooling 3 3 3 3 +0",
         "what came of the bugs fixed, at 2 days",
         "judged 0 0 1 1",
         "too young to judge 0 1 1 0",
@@ -71,7 +79,7 @@ fn what_came_of_ten_is_judged_at_one_age_and_the_young_are_told() {
         "left half done, for every ten judged - - - 10.0",
         "Of 4 follow-ups whose task is known, 2 were filed by 2 days and 3 by 7;",
         "the 7 days to 1970-04-04 1 20.0 1 30.0",
-        "S1: 4 - S2, S3, S4, S6 (the title of S1)",
+        "S1, a bug's fix: 4 - S2, S3, S4, S6 (the title of S1)",
         "rust/a 1 3 1 40.0",
         "local/tooling 3 3 1 13.3",
         "follow-ups that name their task: 2",
@@ -142,6 +150,41 @@ fn rows_past_the_list_are_told_and_an_empty_record_reports() {
     let none = report(&record(read_of("", ""), &[]), (NOW, 7));
     let held_2 = none.contains("origin not told: 0 in 100 of the 0 tasks");
     assert!(held_2, "{none}");
+}
+
+// Would catch: the kinds that grew the pile told after those that did not, the rest of them dropped, and work that is no bug in the pile.
+// Asserts PROCESS_REVIEWED_DAILY.bugs_against_fixes.
+#[test]
+fn the_pile_of_open_bugs_is_told_by_the_kind_that_grew_it() {
+    let of = |id: &str, times: (i64, Option<i64>), kind: &str| {
+        let mut t = task(id, times, "new", &[]);
+        t.kind = kind.to_owned();
+        t
+    };
+    let mut all: Vec<Task> = (1..=10)
+        .map(|n| {
+            of(
+                &format!("S{n}"),
+                (90, Some(20)),
+                &format!("shrinking-{n:02}"),
+            )
+        })
+        .collect();
+    all.push(of("S11", (30, None), "growing"));
+    all.push(of("S12", (20, None), "growing"));
+    let mut plan = of("S13", (20, None), "a plan");
+    plan.bug = false;
+    all.push(plan);
+    let text = report(&record(all, &[]), (NOW, 7));
+    let pile = text.split("open bugs: ").nth(1).unwrap();
+    let mut lines = pile.lines();
+    let sum = "10 seven days ago, 11 three days ago, 2 now: -8 and -9";
+    assert_eq!(lines.next(), Some(sum));
+    assert_eq!(line(pile, "growing"), "growing 2 0 0 2 +2");
+    assert!(lines.nth(1).unwrap().contains("growing"), "{pile}");
+    has(pile, "and 1 more kinds, -1 together");
+    let kinds = pile.split("all tasks").next().unwrap();
+    assert!(!kinds.contains("a plan"), "{kinds}");
 }
 
 // Would catch: a field of a task's file, or a time of its commits, that the report reads otherwise than git gives it.

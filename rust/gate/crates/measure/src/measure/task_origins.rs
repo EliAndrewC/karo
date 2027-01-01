@@ -9,6 +9,10 @@
 // brought it was finished within [`read::RECENT`] days, and else one of long standing. That is another thing than the age a task is judged at.
 // One that neither tells is counted as not told.
 //
+// THE PILE OF OPEN BUGS stands by day and by kind: filed against fixed says something of bugs alone, which nobody files to plan work. The daily
+// review goes through this text (`docs/process/question-lists/review-bugs.md`).
+// PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes
+//
 // Filed and finished of all tasks stand with the origins beside them and are no verdict: ten tasks an assessment was asked to file are work.
 // PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart
 
@@ -149,6 +153,8 @@ fn report(record: &Record, at: (i64, i64)) -> String {
             .into_iter(),
     );
     table(&mut out, record, &spans, at);
+    days(&mut out, record, now);
+    piles(&mut out, record, now);
     origins(&mut out, record, &spans);
     let _ = writeln!(out, "\nEqual age: a task is judged once finished for {EARLY} or {age} days, by what was filed up to then. The aim is 1 follow-up for every ten, and near 10 is trouble.");
     caught(&mut out, record, age);
@@ -192,6 +198,16 @@ fn table(out: &mut String, record: &Record, spans: &[Span], at: (i64, i64)) {
     for (name, figures) in rows {
         row(out, name, figures.into_iter());
     }
+    let bugs = |s: &Span| {
+        let all = || record.tasks.iter().filter(|t| t.bug);
+        let fixed = all().filter(|t| ended(t, *s, End::Done)).count();
+        per_ten(all().filter(|t| within(t.filed, *s)).count(), fixed)
+    };
+    row(
+        out,
+        "bugs filed for every ten fixed",
+        spans.iter().map(bugs),
+    );
     for (of, bugs_alone) in [("bugs fixed", true), ("tasks finished, of any kind", false)] {
         for age in [EARLY, at.1] {
             let all: Vec<Came> = spans
@@ -221,6 +237,77 @@ fn table(out: &mut String, record: &Record, spans: &[Span], at: (i64, i64)) {
                 all.iter().map(|c| per_ten(c.halves, c.judged)),
             );
         }
+    }
+}
+
+// The bugs filed, fixed and left open on each of the last seven days, the newest first.
+fn days(out: &mut String, record: &Record, now: i64) {
+    let _ = writeln!(
+        out,
+        "\n  bugs by day, the 24 hours to     filed  fixed  open at its end"
+    );
+    for back in 0..7 {
+        let hi = now - back * DAY;
+        let day = super::bug_origins::day(u64::try_from(hi).unwrap_or(0));
+        let n = |of: &dyn Fn(&Task) -> bool| {
+            let bugs = record.tasks.iter().filter(|t| t.bug);
+            bugs.filter(|t| of(t)).count()
+        };
+        let span = (hi - DAY, hi);
+        let (filed, open) = (n(&|t| within(t.filed, span)), n(&|t| t.open_at(hi)));
+        let fixed = n(&|t| t.end == End::Done && within(t.ended, span));
+        let _ = writeln!(out, "  {day:<30}{filed:>8}{fixed:>7}{open:>16}");
+    }
+}
+
+// By how much the pile of open bugs grew in the last seven days and the last three, since a week that fell may have turned, and which kind of work
+// grew it over the seven, the most first.
+fn piles(out: &mut String, record: &Record, now: i64) {
+    let then = now - 7 * DAY;
+    let mut by: BTreeMap<&str, [i64; 4]> = BTreeMap::new();
+    for t in record.tasks.iter().filter(|t| t.bug) {
+        let is = [
+            within(t.filed, (then, now)),
+            within(t.ended, (then, now)),
+            t.open_at(then),
+            t.open_at(now),
+        ];
+        let sums = by.entry(&t.kind).or_default();
+        for (sum, one) in sums.iter_mut().zip(is) {
+            *sum += i64::from(one);
+        }
+    }
+    let all = |n: usize| by.values().map(|k| k[n]).sum::<i64>();
+    let (was, is) = (all(2), all(3));
+    let bugs = record.tasks.iter().filter(|t| t.bug);
+    let late = bugs
+        .map(|t| i64::from(t.open_at(now - 3 * DAY)))
+        .sum::<i64>();
+    let _ = writeln!(
+        out,
+        "\n  open bugs: {was} seven days ago, {late} three days ago, {is} now: {:+} and {:+}",
+        is - was,
+        is - late
+    );
+    out.push_str(
+        "  by kind, those that grew most first    filed  closed  open then  open now  grew by\n",
+    );
+    let mut rows: Vec<_> = by
+        .iter()
+        .filter(|(_, k)| k.iter().any(|n| *n > 0))
+        .collect();
+    rows.sort_by_key(|(_, k)| (k[2] - k[3], -k[3]));
+    for (kind, [filed, closed, was, is]) in rows.iter().take(ROWS) {
+        let grew = is - was;
+        let _ = writeln!(
+            out,
+            "  {kind:<34}{filed:>8}{closed:>8}{was:>11}{is:>10}{grew:>+9}"
+        );
+    }
+    if rows.len() > ROWS {
+        let left = &rows[ROWS..];
+        let grew: i64 = left.iter().map(|(_, k)| k[3] - k[2]).sum();
+        let _ = writeln!(out, "  and {} more kinds, {grew:+} together", left.len());
     }
 }
 
@@ -354,8 +441,9 @@ fn several(out: &mut String, record: &Record, judged: &[&Task]) {
     for (task, of) in rows.iter().take(ROWS) {
         let _ = writeln!(
             out,
-            "  {}: {} - {} ({})",
+            "  {}{}: {} - {} ({})",
             task.id,
+            if task.bug { ", a bug's fix" } else { "" },
             of.len(),
             of.join(", "),
             task.title

@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": ".claude/agents/process-review-cause.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes -->"
+    },
+    {
+      "file": ".claude/agents/process-review-cause.md",
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->"
     },
     {
@@ -66,6 +70,10 @@
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind -->"
     },
     {
+      "file": "docs/process/question-lists/review-bugs.md",
+      "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes -->"
+    },
+    {
       "file": "docs/process/question-lists/review-changes.md",
       "citation": "<!-- PROCESS: PROCESS_REVIEWED_DAILY.short_changes_asked -->"
     },
@@ -86,6 +94,10 @@
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/task_origins.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
       "file": "rust/gate/crates/process_review/src/run.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
@@ -100,6 +112,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/estimates.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/filed.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/filed.rs",
@@ -272,12 +288,15 @@
     "docs/process/audits/process-review.md",
     "docs/process/audits/step-estimates.md",
     "docs/process/question-lists/expected-times.md",
+    "docs/process/question-lists/review-bugs.md",
     "docs/process/question-lists/review-changes.md",
     "docs/process/question-lists/review-promotion.md",
     "docs/process/question-lists/review-start-load.md",
     "docs/process/question-lists/review-tasks.md",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/review.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/review.rs",
+    "rust/gate/crates/measure/src/measure/task_origins.rs",
+    "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
     "rust/gate/crates/process_review/src/run.rs",
     "rust/gate/crates/process_review/src/run/changes.rs",
     "rust/gate/crates/process_review/src/run/estimates.rs",
@@ -353,6 +372,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "S1222"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S2330"
     },
     {
@@ -406,6 +429,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T24"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T25"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -573,6 +600,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "docs/process/question-lists/review-bugs.md"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "docs/process/question-lists/review-changes.md"
     },
     {
@@ -674,6 +705,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T24"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T25"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -2999,6 +3034,10 @@
   "rules": [
     {
       "file": ".claude/agents/process-review-cause.md",
+      "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
+      "file": ".claude/agents/process-review-cause.md",
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
@@ -3046,6 +3085,10 @@
       "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
     },
     {
+      "file": "docs/process/question-lists/review-bugs.md",
+      "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
       "file": "docs/process/question-lists/review-changes.md",
       "rule": "PROCESS_REVIEWED_DAILY.short_changes_asked"
     },
@@ -3070,6 +3113,14 @@
       "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/task_origins.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
       "file": "rust/gate/crates/process_review/src/run.rs",
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
@@ -3084,6 +3135,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/estimates.rs",
       "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/filed.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/filed.rs",

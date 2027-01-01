@@ -54,6 +54,20 @@ Such a `TASK` names all its changes before the colon (`C2, L3, L8`), its figure 
 
     C2, L3, L8, L20: TASK the figure of a rule counts calls that the rule leaves out | NOW 16.4 in 100 fell short | SHOULD 12 in 100 | BY make changes-short SINCE=<when it lands> | WHY S3027, S3034 and S3178: each ...
 
+## A finding about bugs filed against bugs fixed
+
+<!-- PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes -->
+Names that begin with `B` are of the report `make task-origins`, and are no step: leave the first three questions above. That many tasks are filed is never a fault. Instead:
+
+1. **What grew the pile, or brought the new bugs?** Read the files of five of the bugs behind the figure (`git show staging:<path>`): their kind, their field `origin` and what they follow. Old faults that an audit or a reader found are work found,
+   and `NOTHING` unless nobody gets to them.
+2. **What do they share that we can alter?** A way of mending that leaves cases, a test nobody wrote, one program mended again and again. Where one fix brought several, read its commit and say what would have shown them before it landed.
+3. **Is there a task already?** Each bug has its own. File only for what several share.
+
+All `B` findings take one `TASK` between them, its command `make task-origins`:
+
+    B1, B3: TASK mends of the hooks leave the other callers as they were | NOW 6.1 new bugs for every ten fixed | SHOULD 3 | BY make task-origins | WHY S3027 and S3034 ...
+
 ## A finding about what loads into each main session
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.start_load_read_monthly -->

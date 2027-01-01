@@ -22,7 +22,8 @@ pub fn item<'a>(of: &'a [Value], id: &str) -> Option<&'a Value> {
 }
 
 // Whether `id` is a question of a report that leads (`first` in the settings): one read once a month would else stand behind each day's findings, past
-// the number that a run has looked into or files, and be read again and again with nothing made of it.
+// the number that a run has looked into or files, and be read again and again with nothing made of it. So would the bugs filed against those fixed, which lose no step time.
+// PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes
 // PROCESS: PROCESS_REVIEWED_DAILY.start_load_read_monthly
 #[must_use]
 pub fn leads(of: &[Value], id: &str) -> bool {
