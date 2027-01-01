@@ -4129,7 +4129,27 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S3613"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S3617"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S3628"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S3637"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S3644"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S3649"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
@@ -4261,6 +4281,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "535 T15"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "537 T05"
     },
     {
@@ -4270,6 +4294,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "538 T20"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "538 T29"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
