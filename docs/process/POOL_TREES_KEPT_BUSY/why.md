@@ -44,8 +44,8 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   tree belongs to no feature, so every open feature's tasks are read. No Stop is held over a pick: `runner_dispatches`
   and `wake_elsewhere` already act on each.
 - **`decision_clears`: a pick is set aside by a decision, not a word.** Only a recorded decision sets aside a pick that stands: the task's
-  `waits-on`, `make pool-hold` for a pick held for the GM's go, recorded once with its reason, a process reviewer's note saying the task is
-  held (read as a pool hold, named with its note), or a kept `SCHED_OK` pass naming the pick and why (its rules are
+  `waits-on`, `make pool-hold` for a pick held for the GM's go, recorded once with its reason,
+  or a kept `SCHED_OK` pass naming the pick and why (its rules are
   `BUILDER_SCHEDULING_POLICY`'s). A hold on the GM (`ON="GM:..."`) stands only while that question is open, and one on the lane only while
   its log reads the batch or repair unlanded. A hold, of a task or a
   whole feature, stands outside git and names its end, or it outlasts what it was for with no one told; `ON=session` alone has none, for

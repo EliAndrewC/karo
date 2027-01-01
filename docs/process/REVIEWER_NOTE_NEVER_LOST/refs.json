@@ -134,17 +134,48 @@
     ".claude/agents/note-mark-check.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "Makefile",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/DISK_SWEPT_BY_AGE/refs.json",
+    "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/FEATURE_TASK_CAP/refs.json",
+    "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
+    "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/looks.jsonl",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/note-mark-check.md",
     "docs/process/process-idents/part-1.md",
     "docs/process/question-lists/CLAUDE.md",
@@ -196,6 +227,14 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "S2171"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "S3429"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -282,6 +321,10 @@
       "name": "530 T26"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "537 T05"
+    },
+    {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "rust/gate/crates/cohort/src/push/tests.rs"
     },
@@ -300,6 +343,138 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "rust/gate/crates/review_ledger/src/reviews/coverage/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/results.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "docs/process/MEASURED_MAX_BUILDERS/history.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/results/2026-12-25T07-03-48Z/counts.tsv"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "docs/process/UNATTENDED_RUN_STOP_RULES/history.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "docs/process/audits/land-tier-checks.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "docs/process/audits/likeness-test-bands.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "rust/gate/crates/measure_lane/src/measure/tier_counts.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "rust/gate/crates/measure_session/src/measure/reads.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/models.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/sized.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "specs/closed/features/462-efficiency-backlog/request.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "specs/closed/features/462-efficiency-backlog/spec.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "specs/closed/features/476-step-11-shakedown/report.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "name": "537 T11"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "docs/process/reviewer-notes"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "S1222"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "S2166"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "S2179"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "S3426"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "S3427"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "S3428"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "S3429"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "477 T31"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "537 T07"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "537 T08"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+      "name": "537 T11"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/unended.py",
+      "name": "docs/process/coverage.jsonl"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/unended.py",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/unended.py",
+      "name": "specs/open/standalone-tasks"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",

@@ -8,6 +8,6 @@ use super::LEDGER;
 pub(super) fn judge(now: &[Row], base: &[Row], out: &mut Vec<String>) {
     let here = by_id(now);
     for id in by_id(base).keys().filter(|id| !here.contains_key(*id)) {
-        out.push(format!("{LEDGER}: {id} was a row at the base and is gone - a row is never removed: put it back (a note no longer wanted is marked overtaken, make note-mark)"));
+        out.push(format!("{LEDGER}: {id} was a row at the base and is gone - a row is never removed: put it back (a note no longer wanted is marked overtaken or dropped, make note-mark)"));
     }
 }

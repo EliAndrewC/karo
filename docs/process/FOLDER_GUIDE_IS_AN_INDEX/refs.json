@@ -20,6 +20,8 @@
     "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/refs.json",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/for-other-projects.md",
     "rust/gate/CLAUDE.md"
   ],

@@ -83,3 +83,13 @@
 - **Reopens**: the checklist calls the same thing wrong three days running and no task comes of it, or its reader passes a made-up three of a kind.
 - **Measurements**:
   - `2027-01-01T00-40-00Z`, whether the cheap reader answers the new checklist (`measurements/results/2027-01-01T00-40-00Z/answers.md`): all 126 lines and four questions answered in one reading of 14 s, three made-up changes of one fault named, a task of 11 compiles for 50 lines called wrong and one of 3 not.
+
+## The notes that waited for this review are met by it (2026-12-31, S3370, `run_after_a_days_tasks`)
+
+- **Weighed**: a first attempt; the notes asked for someone who looks unasked, and until F537.T05 nobody did.
+- **Taken**: no rule changes. Answers RN-001 with `run_after_a_days_tasks`. Answers RN-002 with `run_after_a_days_tasks`.
+  Answers RN-020 with `run_after_a_days_tasks`. Answers RN-021 with `run_after_a_days_tasks`. Answers RN-022 with `run_after_a_days_tasks`. Answers RN-023 with `run_after_a_days_tasks`.
+  Answers RN-024 with `run_after_a_days_tasks`. Answers RN-042 with `run_after_a_days_tasks`. Answers RN-044 with `run_after_a_days_tasks`. Answers RN-074 with `run_after_a_days_tasks`.
+  Answers RN-121 with `run_after_a_days_tasks`. Answers RN-131 with `run_after_a_days_tasks`. Answers RN-192 with `run_after_a_days_tasks`.
+  Answers RN-238 with `run_after_a_days_tasks`.
+- **Reopens**: F537.T08 finds that the tasks it files do not help.

@@ -156,6 +156,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c7.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c7.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/VALIDATION_STOPS_APART/CLAUDE.md",
     "docs/process/VALIDATION_STOPS_APART/history.md",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
@@ -368,6 +370,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/09.md",
       "rule": "LANE_HOLD_RELEASED.wind_down_parks"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
     },
     {
       "file": "docs/process/claims-index.json",

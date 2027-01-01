@@ -146,6 +146,8 @@
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history/02.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/audits/check-tier-checks.md",
@@ -1114,6 +1116,14 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched"
     },
     {
       "file": "docs/process/claims-index.json",

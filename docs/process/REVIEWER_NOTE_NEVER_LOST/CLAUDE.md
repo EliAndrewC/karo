@@ -9,14 +9,20 @@ An item is a quoted passage of the GM's in the notes, or a section of them that 
 - `row_never_removed`: a row is never taken out. An item with nothing to ask is marked `no-ask`, with why.
 - `marks_in_shared_store`: where an item stands is a mark in `karo-note-marks/marks.jsonl` of the git common directory, which every tree
   shares and nobody checks in or edits by hand. An item with no mark counts as not begun.
-  - `make note-mark` adds one: `full`, `unmeasured`, `partly`, `not-begun`, `waits`, `overtaken` or `no-ask`, each with what it needs.
+  - `make note-mark` adds one: `full`, `unmeasured`, `partly`, `not-begun`, `waits`, `overtaken`, `dropped` or `no-ask`, each with what it needs.
     What the mark rests on must be found: a rule, a list's question, a file or a commit.
   - No line is changed or taken out, and an item's last mark counts. `UNDO=<note> WHY=` writes the mark before the last again. A mark
     that takes an item out of `full` or `unmeasured` needs `WHY=`.
+  - What an item leaves open stands elsewhere, since the notes are a record and nothing takes work from them: in a task whose file names the
+    item, or in a question for the GM, which the mark names in `ON=`. `overtaken` quotes later words of the GM's that settle the item. `dropped`
+    says why we let the rest go without any; where the GM plainly asked for it, they are asked first. No tool refuses a mark that names nobody:
+    `make look-script SCRIPT=docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/unended.py` counts them.
+    `make note-marks` lists each item, waiting or met in part, whose named task has closed: whether that task did the item's part is read, and it is marked again.
   - `TAKE="<files>"` takes in files of marks; one bad line refuses its whole file.
 - `pointer_names_the_note`: a decision that answers a note says `Answers RN-233 with <rule>` in the `history.md` entry that made the
-  rule, and a question list says `Answers RN-233` in the question's From line. `make note-marks` lists each mark and each pointer that
-  lacks the other, and refuses nothing.
+  rule, and a question list says `Answers RN-233` in the question's From line. `make note-marks` lists each mark of an
+  item addressed wholly or partly whose page does not point back, and each pointer that the item's mark does not name. An item marked `waits`,
+  `overtaken` or `dropped` is asked for no pointer back. It refuses nothing.
 - `asked_at_filing`: `make file-staged` asks the check of the notes where a filing touches the notes, the ledger or what they point at.
   What a refusal does to the filing is `LANDING_TAKES_FINISHED_WORK.filing_holds_back`'s.
 - `one_place_for_notes`: a new note is written in `docs/process/reviewer-notes.md` or its parts alone, and other files point at it. No

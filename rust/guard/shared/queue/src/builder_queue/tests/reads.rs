@@ -286,40 +286,20 @@ fn a_hold_written_during_a_ranking_is_not_lifted_by_it() {
     assert!(r.passed.iter().any(|p| p.name == "451 T3"));
 }
 
-// A task a process reviewer's note says is held is passed over as a pool hold, said with its note, or its builder would stop on reading
-// the hold with nothing done; a task the same line names in another clause, and one a note says is no longer held, stay offered.
+// The process reviewer notes are a record: words there that say a task is held hold nothing, or a line nobody reads keeps its task back.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
-fn a_task_a_reviewer_note_holds_is_passed_over() {
+fn a_task_a_reviewer_note_calls_held_is_offered() {
     let (_dir, clone) = world("reviewer-hold", OPEN, POOL);
-    karo_os::testkit::tasks::put(
-        &clone.join("specs/open/features/451-x"),
-        "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n",
-    );
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T3 open\n");
     put(
         &clone.join("docs/process/reviewer-notes/part-14.md"),
-        "# Part 14\n\nA case (the GM, 2026-12-07): 451 T6 reached main (3 changes held 24.4 min); 451 T3 (land past a red) is \
-         held for this. 451 T7 is no longer held for it.\n",
+        "451 T3 (land past a red) is held for this.\n",
     );
     let r = policy::ranked(&clone, "");
-    let held: Vec<_> = r
-        .passed
-        .iter()
-        .filter(|p| p.name.starts_with("451 "))
-        .collect();
-    assert_eq!(held.len(), 1, "{held:?}");
-    assert_eq!(held[0].name, "451 T3");
-    assert!(held[0].why.contains("process reviewer"), "{}", held[0].why);
-    assert!(
-        held[0].why.contains("reviewer-notes/part-14.md"),
-        "{}",
-        held[0].why
-    );
+    assert!(!r.passed.iter().any(|p| p.name.starts_with("451 ")));
     match idle(&clone, 3) {
-        Verdict::Idle(i) => assert_eq!(
-            (picked(&i), i.next.join(" ")),
-            ("451 T6".to_owned(), "451 T7".to_owned())
-        ),
+        Verdict::Idle(i) => assert_eq!(picked(&i), "451 T3"),
         other @ Verdict::Quiet => panic!("{other:?}"),
     }
 }

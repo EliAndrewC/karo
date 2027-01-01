@@ -92,6 +92,8 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
@@ -645,6 +647,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
       "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",

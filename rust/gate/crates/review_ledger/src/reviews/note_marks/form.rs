@@ -8,13 +8,14 @@ use serde_json::Value;
 use super::{list, text};
 
 // Each state and the words `make note-marks` gives it, in the order it prints them.
-pub const STATES: [(&str, &str); 7] = [
+pub const STATES: [(&str, &str); 8] = [
     ("full", "addressed in full"),
     ("unmeasured", "addressed, not measured"),
     ("partly", "partly addressed"),
     ("not-begun", "not begun"),
     ("waits", "waits"),
     ("overtaken", "overtaken or declined"),
+    ("dropped", "dropped by us, with the reason"),
     ("no-ask", "asks for nothing"),
 ];
 // What a rest that can be done now would be.
@@ -119,6 +120,10 @@ fn needs(mark: &Value, against: &Against<'_>, out: &mut Vec<String>) {
             want("by_note", "the later note, or the file of his later words");
             want("quote", "his later words");
         }
+        "dropped" => want(
+            "why",
+            "why we let its rest go, though the GM did not rule on it",
+        ),
         "no-ask" => want("why", "a record, a figure or a correction of what"),
         "not-begun" => {}
         _ => {

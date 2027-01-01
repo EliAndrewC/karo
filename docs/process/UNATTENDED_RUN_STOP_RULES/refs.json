@@ -11,6 +11,8 @@
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/NEW_TASKS_COUNTED_BY_KIND/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/WORK_PRICED_BEFORE_START/history.md",
     "docs/process/WORK_PRICED_BEFORE_START/refs.json",
@@ -35,6 +37,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "UNATTENDED_RUN_STOP_RULES.window_only_when_gm_sets_it"
+    },
     {
       "file": "docs/process/process-decisions/part-9.md",
       "rule": "UNATTENDED_RUN_STOP_RULES.window_only_when_gm_sets_it"

@@ -8,7 +8,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the process reviewer's ruling on RN-199; or, of the last 500 landed tasks, more than 20% filed in features that filled while under 200 KB, or more than 5% whose filing needed a successor's claim of over 30 minutes of session time (each figure a GUESS)"
+      "case": "the GM's answer on whether the cap stays (RN-199); or, of the last 500 landed tasks, more than 20% filed in features that filled while under 200 KB, or more than 5% whose filing needed a successor's claim of over 30 minutes of session time (each figure a GUESS)"
     }
   ],
   "enforcement": [

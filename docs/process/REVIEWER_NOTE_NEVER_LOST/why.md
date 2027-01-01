@@ -13,6 +13,9 @@ So each item is counted until something answers it, and the count can be audited
   - Outside git nothing keeps an old version, so the store keeps every line itself. The lock lets two sessions write at once.
   - A line cut short by a stopped writer is passed over and counted, because a store never rewritten could not be mended.
   - Leaving `full` or `unmeasured` needs a reason, because there a note that was answered becomes unanswered again.
+  - A mark that names nobody is one that somebody has to remember. The GM, 2026-12-31: "Do we even need those notes anymore as a thing that we
+    need to refer to in order to know that we have caught everything?" `dropped` is apart from `overtaken`, or a reason of ours would read as a
+    ruling of the GM's.
   - Evidence that nobody can find shows nothing, so it is refused when the mark is set. A file that moved later is followed through git.
 - `pointer_names_the_note`: a reader of a decision sees which note it answers without the store. Many `RN-` numbers in those files only
   mention a note, so only the fixed words count. A mismatch is listed and not refused, since either half may be written first.

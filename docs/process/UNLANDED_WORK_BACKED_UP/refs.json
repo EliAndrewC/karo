@@ -119,6 +119,8 @@
     "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
     "docs/process/NO_LOCAL_BRANCHES/history.md",
     "docs/process/NO_LOCAL_BRANCHES/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SECRET_NEVER_COMMITTED/history.md",
     "docs/process/SECRET_NEVER_COMMITTED/ident.json",
     "docs/process/SECRET_NEVER_COMMITTED/refs.json",
@@ -233,6 +235,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "UNLANDED_WORK_BACKED_UP.backed_up_at_stop"

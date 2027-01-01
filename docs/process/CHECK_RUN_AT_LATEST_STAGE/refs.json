@@ -194,6 +194,8 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history/03.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
@@ -1428,6 +1430,14 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",

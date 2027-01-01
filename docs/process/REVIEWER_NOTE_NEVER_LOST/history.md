@@ -199,3 +199,19 @@
 - **Rejected**: a rule that has whoever lowers a count say what the failure avoided would have cost, and when the count goes up again (RN-254,
   RN-255): the GM asked for neither, and both stay in the marks.
 - **Reopens**: a run of the agent on the same marks that differs from the one before on more than 2 notes in 10 (a GUESS).
+
+## The notes are a record, and what each leaves open stands elsewhere (2026-12-31, S3370, `marks_in_shared_store`)
+
+- **Weighed**: a further attempt after 479 T02, 479 T03, 530 T20, 530 T21, 530 T26 and S2171, not enough because other: the first two counted what was open and asked nobody to take it up, the
+  rest marked what was left and left it in the marks. So 183 of 264 notes stood unfinished, and someone had to read them to know it. **The cause**: a mark could say `partly` and name
+  nobody, and about 80 waited for a process reviewer that did not exist until F537.T05.
+- **Taken**: each of the 183 gets its end: met, a task whose file names it, a question for the GM, or let go with the reason. The card says so for later marks.
+- **Taken**: a state `dropped` for what we let go ourselves. The first pass had quoted words of the GM's that ruled on none of those notes.
+- **Taken**: the GM's words of every note to be let go are read first. Of 66 that the first pass let go on its marks alone, 21 were given another end: 10 a task, 2 a question for the GM, 4 met, 5 settled by later words of his.
+- **Taken**: the pick of the next task no longer reads the notes for tasks they call held. `make note-marks` asks no pointer back of a note that waits, is overtaken or is dropped
+  (`pointer_names_the_note`), and takes what its mark names.
+- **Taken**: S2171's list names a note marked `partly` too, once the task its mark names has closed: 47 of the 183 are so marked, and a task can close with the note's part undone.
+- **Rejected**: a refusal of a `partly` mark that names no task: notes are hardly added any more, and the script's count shows one.
+- **Rejected**: a task for each note: most of what was left was the wording of a proof.
+- **Measurements**: `measurements/2026-12-31/s3370-notes-ended/results.md`.
+- **Reopens**: a fault or a wish of the GM's that a dropped note named, met again; or S3429 finds more than 5 of the 45 notes marked as met to be not met (a GUESS).

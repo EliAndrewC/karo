@@ -256,6 +256,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SETTING_CITES_ITS_DECISION/history.md",
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
@@ -1046,6 +1048,14 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/refs.json",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
       "file": "docs/process/audits/setting-trials.md",

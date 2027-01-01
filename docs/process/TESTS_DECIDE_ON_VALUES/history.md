@@ -132,3 +132,9 @@
 - **Rejected**: a least time written in the code: it holds for one machine and one compiler.
 - **Measurements**: `measurements/2026-12-31/f536-t01-calm-time/results.md`.
 - **Reopens**: over a quarter of the tests told of at 100 ms let by because the machine was too busy; or two sound tests refused in a week; or, of the tests that calm-count.py lists as brought under the refusal by the load taken out, ten taken evenly (all where fewer), two or more that take 500 ms or more by make test-times at a load it tells as 3 or less: the refusal then fires too seldom, which the quarter cannot show.
+
+## The two notes that asked for a slow new test to be named are met (2026-12-31, S3370, `slow_new_test_named`)
+
+- **Weighed**: a further attempt after S1638, not enough because a case was left: it built what the notes ask and did not say so here.
+- **Taken**: no rule changes. Answers RN-195 with `slow_new_test_named`. Answers RN-223 with `slow_new_test_named`.
+- **Reopens**: as S1638's entry says.

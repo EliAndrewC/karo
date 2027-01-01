@@ -63,8 +63,7 @@ use superseded::{superseded, Logged};
 // Whether `path` is paperwork a session writes about its tasks: any feature's specs (a request, a task line) or a
 // reviewer note. Neither is a process decision's directory or code, so no conversion's work is passed unread.
 fn session_record(path: &str) -> bool {
-    path.starts_with("specs/")
-        || path.starts_with(&format!("{}/", karo_lane::pool_hold::reviewer::DIR))
+    path.starts_with("specs/") || path.starts_with("docs/process/reviewer-notes/")
 }
 
 // What the task may touch: its ident, its feature directory's name, and in `declared` the files citing the ident

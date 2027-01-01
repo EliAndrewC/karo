@@ -797,7 +797,6 @@ fn held_or_joined(
 
 pub mod came_of;
 pub mod category;
-pub mod reviewer;
 
 pub mod designated;
 pub mod detection;

@@ -4,7 +4,7 @@
 //
 // A LISTED TASK IS QUEUED where its box is open, no tree holds it, its work is not handed in, nothing holds it, a builder is what
 // it needs, and each task it waits on clears:
-// - HELD: by `make pool-hold` or a process reviewer's note, a ruling on it or its feature, a parked stage, or an open GM
+// - HELD: by `make pool-hold`, a ruling on it or its feature, a parked stage, or an open GM
 //   question;
 // - HELD OFF ([`super::early`]): its builder stopped before building till a time, or for a bound of hours. One held off till tasks land
 //   waits on them, as one whose line names them does. A stopped builder's tree still held clears a wait by the same rule;
@@ -153,9 +153,6 @@ pub(super) fn of(r: &super::Ranking) -> Vec<String> {
 #[must_use]
 pub fn holds(clone: &Path, common: &Path) -> Vec<pool_hold::Held> {
     super::passed::holds(clone, common)
-        .into_iter()
-        .chain(pool_hold::reviewer::read(clone))
-        .collect()
 }
 
 // Those of the open tasks `names` that will be done with no word of the GM's, as the set's reading `f` finds them: in work, handed in, or neither held

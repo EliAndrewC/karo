@@ -51,6 +51,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
@@ -135,6 +137,10 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.kept_exception_told_to_gm"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",

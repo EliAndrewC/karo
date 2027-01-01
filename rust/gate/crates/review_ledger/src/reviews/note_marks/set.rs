@@ -26,7 +26,7 @@ const FIELDS: [&str; 10] = [
     "carried_by",
 ];
 const LISTS: [&str; 2] = ["evidence", "touches"];
-const USAGE: &str = "usage: make note-mark NOTE=RN-233 STATE=full|unmeasured|partly|not-begun|waits|overtaken|no-ask [EVIDENCE=\"<IDENT>.<rule> checks.md#5 <file> <commit>\"] [FIGURE=] [LEFT=] [AS= TOUCHES=] [WHY=] [ON=] [BY_NOTE= QUOTE=] [CARRIED_BY=] [BY=], or UNDO=RN-233 WHY=, or TAKE=\"<files>\"\n";
+const USAGE: &str = "usage: make note-mark NOTE=RN-233 STATE=full|unmeasured|partly|not-begun|waits|overtaken|dropped|no-ask [EVIDENCE=\"<IDENT>.<rule> checks.md#5 <file> <commit>\"] [FIGURE=] [LEFT=] [AS= TOUCHES=] [WHY=] [ON=] [BY_NOTE= QUOTE=] [CARRIED_BY=] [BY=], or UNDO=RN-233 WHY=, or TAKE=\"<files>\"\n";
 
 // `--key value` pairs, a key with no value or no `--` refused.
 pub(super) fn options(args: &[String], known: &[&str]) -> Option<BTreeMap<String, String>> {

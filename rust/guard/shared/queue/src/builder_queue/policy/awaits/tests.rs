@@ -51,7 +51,6 @@ fn a_reason_that_is_its_own_explanation_is_told_from_one_somebody_must_lift() {
         "handed in, its hand-in waiting on the lane",
         "handed in: its hand-in de0f03fcbc is on staging",
         "it waits on the time its line gives, 2026-12-25T20:30:00Z",
-        "held for the process reviewer in docs/process/reviewer-notes/n.md (the note's line holds it; edit it there to lift)",
         "a ruling holds it by name",
         "the project holds it: the stage fields is parked",
         "its run-list builder stopped before building (S1 has not landed): held off not before 2026-12-27T05:00:00Z",

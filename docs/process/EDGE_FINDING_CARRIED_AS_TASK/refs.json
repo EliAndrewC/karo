@@ -6,6 +6,8 @@
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json"
   ],
@@ -51,5 +53,14 @@
       "name": "S1254"
     }
   ],
-  "rules": []
+  "rules": [
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.others_in_place"
+    }
+  ]
 }

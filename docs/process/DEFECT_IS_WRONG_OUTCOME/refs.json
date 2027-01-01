@@ -32,6 +32,8 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/why.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/tooling-checklist.md"
   ],
@@ -109,6 +111,10 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.wrong_outcome"
     },
     {
       "file": "docs/process/feature-work/part-2.md",

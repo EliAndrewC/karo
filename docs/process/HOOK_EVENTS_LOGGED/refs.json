@@ -143,6 +143,8 @@
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -377,6 +379,14 @@
     {
       "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
       "rule": "HOOK_EVENTS_LOGGED.event_a_line"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "HOOK_EVENTS_LOGGED.session_tree_log"
     },
     {
       "file": "docs/process/claims-index.json",

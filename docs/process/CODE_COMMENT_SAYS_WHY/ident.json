@@ -24,7 +24,7 @@
     },
     {
       "kind": "event",
-      "case": "the process reviewer's note RN-236 weighed; or, of the last 50 landed tasks, more than 5 (10%, a GUESS) that each added a comment line holding a date outside the tests"
+      "case": "of the last 50 landed tasks, more than 5 (10%, a GUESS) that each added a comment line holding a date outside the tests"
     }
   ],
   "enforcement": [

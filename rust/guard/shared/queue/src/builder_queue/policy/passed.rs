@@ -23,8 +23,7 @@ pub struct Passed {
 // (`crate::sched_pass`; its own record, said as set aside, never as held for the GM's go) - its state read with the owed repairs
 // and the held pool trees the pass's line names (`remember::Waits`, over the pool's trees `held`), so a pick set aside for a
 // repair holding no tree is offered again once that repair holds its tree, and one set aside for a busy tree once that tree
-// frees. A task a process reviewer's note holds is passed over as a hold too, said with its note
-// ([`karo_lane::pool_hold::reviewer`]).
+// frees.
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
@@ -81,8 +80,6 @@ pub(super) fn held_over(
     let mut hand_ins = super::super::remember::HandIns::new(clone, reads.hand_ins(), reads.lane());
     // a pass's state with the owed repairs and the held pool trees its line names
     let mut waits = super::super::remember::Waits::new(&common, held);
-    // the reviewer notes' holds, read once a ranking (a ticked task is offered no more anyway)
-    let reviewer = karo_lane::pool_hold::reviewer::read(clone);
     out.retain(|w| {
         if matches!(w.source, super::Source::Repair(_)) {
             return true;
@@ -92,16 +89,8 @@ pub(super) fn held_over(
             .tasks
             .iter()
             .find_map(|t| karo_lane::pool_hold::holding(&holds, &format!("{} {t}", w.key)));
-        // a task a process reviewer's note holds, passed over as a pool hold is, with its note
-        let noted = || {
-            w.tasks
-                .iter()
-                .find_map(|t| karo_lane::pool_hold::holding(&reviewer, &format!("{} {t}", w.key)))
-        };
         let why = if let Some(h) = found {
             h.said("held for the GM's go", "")
-        } else if let Some(h) = noted() {
-            h.reason.clone()
         } else {
             let pass = w.tasks.iter().find_map(|t| {
                 let name = format!("{} {t}", w.key);

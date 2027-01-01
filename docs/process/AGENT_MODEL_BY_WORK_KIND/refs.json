@@ -122,6 +122,8 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/audits/citation-trials/502-T57.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -196,6 +198,10 @@
     {
       "file": "docs/instructions/any-session.md",
       "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
     },
     {
       "file": "docs/process/claims-index.json",

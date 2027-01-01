@@ -119,6 +119,8 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/results.md",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/why_staging.py",
@@ -677,6 +679,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
       "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"

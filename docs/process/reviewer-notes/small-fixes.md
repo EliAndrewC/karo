@@ -1,7 +1,7 @@
 # Small fixes kept for the process reviewer (RN-245)
 <!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->
 
-Load this file when: the process reviewer takes up RN-245, or a change makes small fixes cheap enough to run these as its test.
+Load this file when: you build S3428, which makes these fixes.
 
 Twelve real faults, each filed as a task and closed on 2026-12-23 so that it does not stand open. **All twelve are still to be fixed**, by the
 GM's word (`part-20.md`, RN-245), and in a way that shows a small fix need not be shied away from. An audit had called each "not worth

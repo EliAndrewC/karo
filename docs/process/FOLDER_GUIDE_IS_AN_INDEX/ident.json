@@ -5,10 +5,10 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the process reviewer's note RN-234 weighed; or a session misled by a folder's guide"
+      "case": "the GM's answer on a standing reader of the guides (RN-234); or a session misled by a folder's guide"
     }
   ],
-  "enforcement": {"none": "no check reads a guide for what it says; whether one should is the process reviewer's note RN-234"},
+  "enforcement": {"none": "no check reads a guide for what it says; whether one should is a question for the GM (RN-234)"},
   "self_assessment": [
     {"kind": "tool", "what": "the guides, their sizes, the largest of them to be read first, and the gate crates with none, listed by the commands in a run's commands.txt"}
   ]

@@ -169,3 +169,11 @@
 - **Rejected**: a cost nobody measured answered as "not known". Three of the four misses are of that kind, too few to change a question for.
 - **Measurements**: `measurements/2026-12-31/s3342-blind-replay/results.md`.
 - **Reopens**: a `small` miss that a later look finds to have been worth a task, above 2 (`LATER` of `s3341-worth-replay/closed.py`).
+
+## The look at standing things is the end of the notes it was made from (2026-12-31, S3370, `standing_things_looked_at`)
+
+- **Weighed**: a further attempt after S2166, not enough because a case was left: its eight notes still stood as unfinished. **The cause**: the look was made and the notes' marks were not set.
+- **Taken**: no rule changes. Answers RN-025 with `standing_things_looked_at`. Answers RN-027 with `standing_things_looked_at`. Answers RN-054 with `standing_things_looked_at`.
+  Answers RN-136 with `standing_things_looked_at`. Answers RN-160 with `standing_things_looked_at`. Answers RN-222 with `standing_things_looked_at`. Answers RN-241 with `standing_things_looked_at`.
+  Answers RN-242 with `standing_things_looked_at`. S3427 adds the hooks, reviews and duties.
+- **Reopens**: the look due 2027-01-27 is not made.

@@ -97,17 +97,20 @@ fn unmatched(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String
         let Some(mark) = store.last(note) else {
             continue;
         };
-        if !form::addressed(mark) && text(mark, "state") != "partly" {
+        // a note that waits, or whose rest was dropped, keeps what answered part of it: the pages that point to it are no fault
+        let asked = form::addressed(mark) || text(mark, "state") == "partly";
+        if !asked && !matches!(text(mark, "state"), "overtaken" | "dropped" | "waits") {
             continue;
         }
         let mut pages = BTreeSet::new();
         for word in list(mark, "evidence") {
             match evidence::find(root, word) {
                 Ok(e) => pages.extend(evidence::pointer_page(&e)),
-                Err(why) => out.push(format!(
+                Err(why) if asked => out.push(format!(
                     "{note} ({}) rests on what is gone: {why}",
                     text(mark, "state")
                 )),
+                Err(_) => {}
             }
         }
         let silent: Vec<&str> = pages
@@ -115,7 +118,7 @@ fn unmatched(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String
             .filter(|p| !pointers.get(*p).is_some_and(|a| a.contains_key(note)))
             .map(String::as_str)
             .collect();
-        if !silent.is_empty() {
+        if asked && !silent.is_empty() {
             out.push(format!(
                 "{note} ({}) is not named in {}",
                 text(mark, "state"),
@@ -159,18 +162,25 @@ fn closed(root: &Path, on: &str) -> Result<Option<String>, String> {
 }
 
 // PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note
-// Each note whose mark waits on a task or a feature that is closed, or that is not there: its mark is to be set again.
+// Each note that waits on a task or a feature which is closed or not there, or that leaves its rest to one: its mark is to be set again.
 fn waited_out(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String> {
     let waits = notes
         .iter()
         .filter_map(|n| store.last(n).map(|m| (n, m)))
-        .filter(|(_, m)| text(m, "state") == "waits");
+        .filter(|(_, m)| {
+            matches!(text(m, "state"), "waits" | "partly") && !text(m, "on").is_empty()
+        });
     let one = |(note, mark): (&String, &Value)| {
         let on = text(mark, "on");
+        let how = if text(mark, "state") == "waits" {
+            "waits on"
+        } else {
+            "(partly) leaves its rest to"
+        };
         match closed(root, on) {
             Ok(None) => None,
-            Ok(Some(path)) => Some(format!("{note} waits on {on}, which is closed: {path}")),
-            Err(why) => Some(format!("{note} waits on {on}, which is not found: {why}")),
+            Ok(Some(path)) => Some(format!("{note} {how} {on}, which is closed: {path}")),
+            Err(why) => Some(format!("{note} {how} {on}, which is not found: {why}")),
         }
     };
     waits.filter_map(one).collect()

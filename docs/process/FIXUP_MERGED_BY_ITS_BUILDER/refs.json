@@ -41,6 +41,8 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/main-copies-by-steps.md",
@@ -800,6 +802,14 @@
     {
       "file": "docs/instructions/builder/fixup.md",
       "rule": "FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "FIXUP_MERGED_BY_ITS_BUILDER.main_taken_as_backstop"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/fixup/merge.rs",

@@ -312,6 +312,7 @@ fn each_state_asks_what_it_needs_and_passes_with_it() {
         of("not-begun", &json!({"why": "w"})),
         of("overtaken", &json!({"by_note": "RN-002", "quote": "q"})),
         of("overtaken", &json!({"by_note": "a.md", "quote": "q"})),
+        of("dropped", &json!({"why": "w"})),
         of("no-ask", &json!({"why": "w", "carried_by": "RN-002"})),
         of("no-ask", &json!({"why": "w", "evidence": []})),
     ];
@@ -346,6 +347,7 @@ fn what_is_missing_or_unknown_in_a_mark_is_named() {
         (of("not-begun", &json!({})), "not-begun needs why"),
         (of("waits", &json!({})), "waits needs on"),
         (of("overtaken", &json!({})), "overtaken needs quote"),
+        (of("dropped", &json!({})), "dropped needs why"),
         (of("no-ask", &json!({})), "no-ask needs why"),
         (of("done", &e), "state `done` is none of full, unmeasured"),
         (of("full", &json!({"evidence": []})), "full needs evidence"),
@@ -484,6 +486,38 @@ fn the_counts_add_up_and_each_missing_half_is_named() {
         .contains("RN-001 (full) rests on what is gone: SOME_RULE.the_rule"));
 }
 
+// It would catch every page that answers a part of a note being listed as a fault once the rest of the note is overtaken or dropped.
+// Asserts REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note.
+#[test]
+fn an_overtaken_note_keeps_what_answered_part_of_it() {
+    let d = world("marks-overtaken");
+    put(
+        &d,
+        "docs/process/question-lists/checks.md",
+        "## 5. Does it?\n- **From**: Answers RN-002.\n",
+    );
+    let over = "--note|RN-002|--state|overtaken|--by-note|RN-001|--quote|no more|--by|t";
+    mark(&d, over);
+    assert!(marks(&d, "")
+        .stdout
+        .contains("whose mark (overtaken) does not name it"));
+    // what it names beside is asked neither for a pointer nor whether it still stands
+    mark(
+        &d,
+        &format!("{over}|--evidence|checks.md#5 SOME_RULE.the_rule"),
+    );
+    assert!(marks(&d, "").stdout.contains("one half missing: 0\n"));
+    std::fs::remove_file(d.join("docs/process/SOME_RULE/CLAUDE.md")).unwrap();
+    assert!(marks(&d, "").stdout.contains("one half missing: 0\n"));
+    mark(
+        &d,
+        "--note|RN-002|--state|dropped|--why|no gain|--by|t|--evidence|checks.md#5",
+    );
+    let shown = marks(&d, "").stdout;
+    assert!(shown.contains("one half missing: 0\n"));
+    assert!(shown.contains("(dropped): 1\n"));
+}
+
 // It would catch a note left waiting on finished work, which 13 did on 2026-12-27: a task or a feature closed is named with its file, one
 // that is not there with why, and an open one, the reviewer and a question for the GM are not named; nor is a mark that no longer counts.
 // Asserts REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note.
@@ -525,6 +559,16 @@ fn a_wait_on_closed_work_is_named_and_one_on_open_work_is_not() {
         let want = format!("1\n  RN-001 waits on {on}, which is not found: no ");
         assert!(got.starts_with(&want), "{got}");
     }
+    // a note met in part leaves its rest to the work its mark names, and is lost in the same way once that is closed
+    let partly = |on: &str| {
+        let set = format!(
+            "--note|RN-001|--state|partly|--evidence|checks.md#5|--left|half|--on|{on}|--by|t"
+        );
+        assert_eq!(mark(&d, &set).code, 0);
+        marks(&d, "").stdout
+    };
+    assert!(partly("S1").contains("by make note-mark: 0\n"));
+    assert!(partly("S2").contains("1\n  RN-001 (partly) leaves its rest to S2, which is closed: specs/closed/standalone-tasks/S2.md\n"));
     // marked again, it waits no more
     let again = "--note|RN-001|--state|partly|--evidence|checks.md#5|--left|half|--by|t";
     assert_eq!(mark(&d, again).code, 0);
