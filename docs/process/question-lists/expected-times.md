@@ -67,11 +67,11 @@ A rate of processor work holds at one speed and power cap. Seconds for the disk 
 | rates | cap and speed they hold at |
 |---|---|
 | the upper ends of the six sizes (GUESSES), each row of `.settings/step-estimates.json` and the rates inside its `reason` | 25 W, about 1.35 GHz. No row was timed: an agent reasoned each, and this is the speed it is held to |
-| `shell`, `git`, `copy`, `program`, `make` of `tests/hooks/expected-rates.tsv`, so the part of a suite's sum made of them | 17.5 W, 0.55 GHz, load 92 on 22 cores: timed 2027-01-01T03:42Z (`make sampler-report` for 03:40 to 03:45Z). Not 25 W |
+| `shell`, `git`, `copy`, `program`, `make` of `tests/hooks/expected-rates.tsv`, so the part of a suite's sum made of them | 25 W, about 1.35 GHz: timed at 1.40 GHz, load 35 on 22 cores, 2027-01-01T14:57Z |
 | `decision`, `launcher` of that table (GUESSES) | 25 W, about 1.35 GHz |
 | `wait` of that table (a GUESS) | any: it does not move |
 
-`bar-times` and `bar-over` are no rates. A suite's sum adds rows of two speeds: at 25 W its timed part may take under half of what it says.
+`bar-times` and `bar-over` are no rates.
 
 ## When a logged time is set beside an estimate
 

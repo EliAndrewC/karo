@@ -113,3 +113,13 @@
 - **Rejected**: a field on each row of `.settings/step-estimates.json`: no row was timed, so 350 rows would repeat one sentence.
 - **Rejected**: the suite rates scaled by the speed here: S2330 found half of a speed's effect or more may stay in a time, so they are timed again (S3610).
 - **Reopens**: a daily look that calls a step slow whose time was taken under a lower cap.
+
+## The guard suites' case rates are the ones timed at a 25 W cap (2027-01-01, S3610, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3609, left by plan: it said the speed of each rate and left the timing to S3610. **The cause**: a rate
+  taken under a low power cap stays in the table until it is timed again.
+- **Taken**: the five timed rows of `expected-rates.tsv` timed again at 25.0 W, 1.40 GHz, load 35: 2.6 to 4.4 times lower, so 72 of 96 suites are past their bar where 62 were.
+- **Rejected**: the old rates divided by 2.5: S2330 found half of a speed's effect or more may stay in a time.
+- **Rejected**: the launcher's GUESS replaced by its reading of 0.059: it is no timed row, and was left.
+- **Measurements**: `../HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3610-rates/results.md`.
+- **Reopens**: a suite within its cases' needs on a quiet machine that the table still calls past its bar.
