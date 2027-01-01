@@ -92,3 +92,11 @@
   The header and the opening comment of `expected-suites.sh` say that who takes a case out lowers the count, as plan D7 does since 535 T31.
 - **Rejected**: the old lines' counts of cases lowered by hand: the kinds of case changed too, and only the agents say what a kind needs.
 - **Reopens**: a later cut of a suite lands and its lines still count the cases that went.
+
+## The commit-msg suite has its expected time, and is within its bar (2027-01-01, 535 T29, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T21, not enough because a case was left: `tests/hooks/test-commit-msg.sh` came after its lines, with S3446. **The cause**: the builder of a new suite may start no agent, so a session has to ask for the estimate. every case: 1 found by `make expected-suites`, which lists each suite with no expected time, 1 mended.
+- **Taken**: its five lines in `tests/hooks/expected-suites.tsv`, written by `make expected-suites SUITE=commit-msg`. It should take 0.74 s and its least green time was 1.5 s when filed and 0.8 s at the hand-in, so `tests/hooks/slow-suites.txt` needs no line for it.
+- **Taken**: the header of `tests/hooks/expected-suites.sh` says who asks, and when: before the hand-in. The builder of a new suite reports `NOT met` and asks the session to run the estimate in the builder's tree.
+- **Rejected**: lines written by the builder: whoever has seen the suite's time writes no count. A task filed for the lines, with the suite handed in before them: each new suite would land with no bar.
+- **Reopens**: another new suite lands with no expected time.
