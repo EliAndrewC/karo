@@ -3640,6 +3640,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",
       "name": "rust/gate/crates/process_review/src/run.rs"
     },
     {

@@ -407,11 +407,23 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3366"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
       "name": "S3378"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
       "name": "S3380"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3608"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3642"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
