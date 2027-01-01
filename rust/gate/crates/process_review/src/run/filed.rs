@@ -307,3 +307,26 @@ pub fn close(
     (row["filed"], row["left"]) = (json!(filed), json!(left));
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::{behind, leads, wanted, CAUSE};
+
+    // Catches a finding carried over losing its lines or its lead, and a change of an earlier run that did not lower its step left in.
+    // Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
+    #[test]
+    fn a_carried_finding_keeps_its_lines_its_lead_and_its_landed_change() {
+        let landed = json!({"task": "S9", "step": "a", "before": 1, "after": 2});
+        let of = [json!({"carried": [
+            {"id": "K1", "first": true, "behind": [{"id": "3"}]},
+            {"id": "K2", "first": false, "landed": landed}]})];
+        assert!(leads(&of, "K1") && !leads(&of, "K2"));
+        assert_eq!(behind(&of, "K1"), [&json!({"id": "3"})]);
+        let cause = json!({"took": CAUSE, "causes": [{"kind": "OUT", "of": ["S9"], "why": "w"}]});
+        let out = wanted(&[of[0].clone(), cause], &[]);
+        assert_eq!(out.len(), 1, "{out:?}");
+        assert_eq!(out[0]["title"], "S9 is taken out, which did not lower a");
+    }
+}

@@ -23,6 +23,12 @@ use karo_text::{builder_pool, report_templates};
 use super::super::unfinished::{git, git_dir, lines};
 use super::{must, said, scratch_ref, FILES};
 
+// What `run`, the run of `check`, said; a run that cannot start is told by the check's name.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+pub(super) fn ran(check: &str, run: &mut Command) -> Result<std::process::Output, String> {
+    karo_os::spawn::output(run).map_err(|why| format!("{check}: {why}"))
+}
+
 // The refusal of a hand-in of `files` from `tree` where the check of a report's template among them finds it wrong; none where each reads. The
 // work stays in the tree. The check runs by the tools already built, since nothing compiles in a light tree.
 // PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build
@@ -38,7 +44,7 @@ fn unread(tree: &Path, files: &[String]) -> Result<Option<Reply>, String> {
         for own in ["MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL"] {
             run.env_remove(own);
         }
-        let ran = karo_os::spawn::output(&mut run).map_err(|why| format!("{check}: {why}"))?;
+        let ran = ran(check, &mut run)?;
         if !ran.status.success() {
             faults += &format!("{check}\n{}", String::from_utf8_lossy(&ran.stderr));
         }

@@ -570,3 +570,54 @@ fn a_git_that_fails_the_question_is_said_and_the_checks_go_on() {
     builder_pool::write(&root.join(".git"), &[held]).unwrap();
     said();
 }
+
+// Catches a question that cannot be asked told as an answer, or stopping the checks, and one asked of a tree that no builder holds.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on.
+#[test]
+fn what_cannot_be_asked_is_said_and_an_unheld_tree_is_asked_nothing() {
+    let none = karo_os::tempdir::TempDir::new("foreseen-none");
+    assert_eq!(ask(&none.join(""), "settled").code, 1);
+    let asked = ask(&none.join(""), "asks");
+    assert_eq!(asked.code, 0);
+    has(&asked.stderr, "hand-in's questions not asked: ");
+    let (_dir, root, tree) = pool("foreseen-unheld");
+    silent(&ask(&root, "asks"));
+    // a hold with no feature, which the hand-in refuses
+    let mut trees = builder_pool::read_all(&root.join(".git"));
+    for t in trees.iter_mut().filter(|t| t.tree == tree) {
+        t.feature = String::new();
+    }
+    builder_pool::write(&root.join(".git"), &trees).unwrap();
+    let said = ask(&tree, "asks");
+    assert_eq!(said.code, 0);
+    has(&said.stderr, "hand-in's questions not asked: ");
+}
+
+// Catches a serious bug's missing line heard of only at the hand-in, after the checks.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_serious_bug_s_missed_by_line_is_asked_ahead() {
+    let (_dir, root, tree) = pool("foreseen-missed");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let own = karo_gate_core::ci::fixtures::task_file("specs/open/features/9001-x", "T01");
+    put(
+        &tree,
+        &own,
+        "---\nid: T01\ntitle: the wait stood\nseverity: critical\n---\n",
+    );
+    let said = ask(&tree, "asks");
+    has(&said.stderr, "T01 mends a critical bug");
+    assert!(
+        !said.stderr.contains("refused - nothing done: T01"),
+        "{}",
+        said.stderr
+    );
+}
+
+// Catches a question left unasked where git writes no reading of the tree.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn a_tree_git_writes_no_reading_of_is_still_asked() {
+    let none = karo_os::tempdir::TempDir::new("foreseen-unread");
+    assert_eq!(super::asks::read_once(&none.join(""), || 7), 7);
+}

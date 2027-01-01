@@ -338,3 +338,23 @@ fn a_swap_lost_to_a_tip_that_holds_the_fix_up_leaves_nothing_to_merge() {
     assert_eq!(tip(&root, &format!("{STAGING}^")), tip(&root, AT));
     assert!(!held(&root));
 }
+
+// A README refused in a merge quit by hand: nothing is put back as a merge in progress, and the command finishes once it is gone.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
+// SLOW: real git through a fix-up stopped in conflict, which the refusal stands in
+#[test]
+fn a_readme_in_a_quit_merge_s_resolution_is_refused() {
+    let (_dir, root, tree, was, fix) = stopped("fixup-merge-quit-readme");
+    git(&tree, &["merge", "--quit"]);
+    put(&tree, LIB, "fn both() {}\n");
+    put(&tree, "docs/README.md", "ours\n");
+    git(&tree, &["add", "-A"]);
+    let refused = handed(&tree);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    has(&refused.stderr, "this work changes 1: docs/README.md");
+    std::fs::remove_file(tree.join("docs/README.md")).unwrap();
+    git(&tree, &["add", "-A"]);
+    let said = handed(&tree);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    merged(&root, &was, &fix);
+}

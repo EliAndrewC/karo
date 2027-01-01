@@ -4158,6 +4158,10 @@
     },
     {
       "file": "rust/gate/crates/process_review/src/run/filed.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/filed.rs",
       "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {

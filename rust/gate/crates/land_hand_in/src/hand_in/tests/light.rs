@@ -319,3 +319,12 @@ fn a_report_s_template_is_handed_in_once_its_own_check_passes() {
     has(&judged(&tree, "the work").unwrap().stderr, "TURNED BACK");
     assert!(free(&root));
 }
+
+// Catches a check that cannot start told with no word of which it was.
+// Asserts REPORT_TO_GM_READS_ALONE.reworded_without_build.
+#[test]
+fn a_check_that_cannot_start_is_told_by_its_name() {
+    let mut run = std::process::Command::new("/nonexistent/make");
+    let why = super::super::light::ran("make ttt CHECK=1", &mut run).unwrap_err();
+    assert!(why.starts_with("make ttt CHECK=1: "), "{why}");
+}

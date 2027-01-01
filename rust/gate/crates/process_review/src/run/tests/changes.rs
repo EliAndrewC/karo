@@ -353,3 +353,34 @@ fn only_a_removal_that_landed_took_the_change_out() {
         assert!(line(&text, "S8").contains("; TAKEN OUT (S38);"));
     }
 }
+
+// Catches a later word of a withdrawal taken over the first that fits, a rule named with its decision named twice, and a setting judged by an
+// earlier of the sets that followed it.
+// Asserts PROCESS_REVIEWED_DAILY.short_changes_asked.
+#[test]
+fn the_first_word_that_fits_and_the_latest_set_decide() {
+    let w = world("changes-first");
+    w.set(&json!({"changes": {"looks": "looks/*", "trials": "trials.jsonl", "cards": "cards/*", "specs": "specs", "ends": [["by ruling", "let go"], ["mended", "mended"]], "days": 3, "days-before": 7}}));
+    w.prints(HEADS, "staging:specs/closed/S34.md:watch: look S4 B.x works\nstaging:specs/closed/S34.md:withdrawn: by ruling, not mended\n");
+    let dotted = look("S4", 30, &json!({"works": figure("missed")}))
+        .replace("\"rule\":\"r\"", "\"rule\":\"B.x\"");
+    let other = look("S5", 30, &json!({"works": figure("missed")}))
+        .replace("\"rule\":\"r\"", "\"rule\":\"B.x\"");
+    w.prints(LOOKS, &(dotted + &other));
+    w.prints(
+        TRIALS,
+        &(trial("places", ("12", "7"), 31, "BETTER")
+            + &trial("places", ("9", "12"), 30, "BETTER")
+            + &trial("places", ("7", "9"), 29, "WORSE")),
+    );
+    let text = report(&w, "").unwrap();
+    assert!(line(&text, "S4").contains("; B.x; "), "{text}");
+    assert!(
+        line(&text, "S4").contains("; LET GO (S34: by ruling, not mended)"),
+        "{text}"
+    );
+    assert!(
+        line(&text, "places@29").contains("; TAKEN OUT (it is 7 again)"),
+        "{text}"
+    );
+}

@@ -184,3 +184,18 @@ fn a_light_tree_owes_no_crate_s_green() {
     let changed = ["rust/a/src/lib.rs".to_owned()];
     assert!(super::owed(Path::new(&name), &changed, "abc", &[]).is_empty());
 }
+
+// Catches a file that no test reads heard of only at the hand-in, and one asked of a tree with no script of greens.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.untested_code_refused.
+#[test]
+fn a_file_of_no_known_kind_is_told_ahead() {
+    let (_dir, _root, t01, _) = world("confirmed-unknown");
+    assert_eq!(super::unknown_held(&t01, None).unwrap(), None);
+    put(&t01, "tool.zzz", "x\n");
+    let why = super::unknown_held(&t01, None).unwrap().unwrap();
+    has(&why, "tool.zzz");
+    let read = kept_work::snapshot(&t01).unwrap();
+    assert_eq!(super::unknown_held(&t01, Some(&read)).unwrap(), Some(why));
+    std::fs::remove_file(t01.join(WRITER)).unwrap();
+    assert_eq!(super::unknown_held(&t01, None).unwrap(), None);
+}

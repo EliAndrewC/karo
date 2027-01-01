@@ -12,7 +12,7 @@ use karo_gate_task_brief::builder_done::{self, Found, Words};
 use karo_gate_task_tick::tick::{foreseen, spec_dir};
 use karo_text::builder_pool;
 
-use super::super::{common_of, confirmed, kept_work, missed_by, must, said, staged};
+use super::super::{common_of, confirmed, kept_work, missed_by, must, own_tick, said, staged};
 use super::{Steps, CONFLICT};
 
 const RED: &str = "what make builder-done would refuse as the tree stands - mend each:\n";
@@ -41,13 +41,7 @@ pub(in super::super) fn tick(f: &Found, tree: &Path) -> Vec<String> {
     let repair = f.repair();
     let changed = changed_files(tree);
     let at = tree.to_string_lossy().into_owned();
-    let env = move |k: &str| {
-        if k == "KARO_GATE_TREE" {
-            Some(at.clone())
-        } else {
-            std::env::var(k).ok()
-        }
-    };
+    let env = own_tick::tick_env(at);
     let mut all = Vec::new();
     for task in f.tasks() {
         let (feature, id) = karo_text::names::own(f.feature(), task);
@@ -111,7 +105,7 @@ pub(super) fn cli(cwd: &Path, steps: &Steps) -> Reply {
 // beside it). The ask writes nothing in the tree, so nothing held is stale. Where git writes no reading, as with a path unmerged, each
 // question looks as before.
 // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
-fn read_once<T>(tree: &Path, ask: impl FnOnce() -> T) -> T {
+pub(super) fn read_once<T>(tree: &Path, ask: impl FnOnce() -> T) -> T {
     let held = || untracked::held(|| karo_base::held::held_last(ask));
     let read = untracked::read_tree(tree).map_or_else(|| kept_work::snapshot(tree).ok(), Some);
     match read {

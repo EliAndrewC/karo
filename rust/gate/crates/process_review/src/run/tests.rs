@@ -268,6 +268,9 @@ fn what_the_limit_leaves_is_carried_to_the_next_run_and_asked_first() {
     );
     assert!(line.contains("1 tasks filed, 0 left;"), "{line}");
     assert!(line.contains("; carried to the next run: 1;"), "{line}");
+    // what was carried is not dropped
+    let told = w.with(|p| cli(&["report".to_owned()], p)).stdout;
+    assert!(told.contains("DROPPED 0\n"), "{told}");
     let page = w.page();
     assert!(page.contains("## Carried to the next run, which asks them first\n\n- T1: T1 of the report tasks, WRONG `e` is one cause; waiting for 1 runs"), "{page}");
     assert!(page.contains("the limit met; carried over 1 findings, the oldest for 1 runs; not answered or failed: none\n"), "{page}");

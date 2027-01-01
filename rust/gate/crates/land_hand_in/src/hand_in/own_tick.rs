@@ -272,7 +272,7 @@ fn waits(tasks: &[String], done: &[String]) -> bool {
 
 // The environment the tick's tools read: they are the tree `at`'s own; the rest of the builder's (a PLAN_REVIEW_OK it was given)
 // reaches them.
-fn tick_env(at: String) -> impl Fn(&str) -> Option<String> {
+pub(super) fn tick_env(at: String) -> impl Fn(&str) -> Option<String> {
     move |k| {
         if k == "KARO_GATE_TREE" {
             Some(at.clone())
