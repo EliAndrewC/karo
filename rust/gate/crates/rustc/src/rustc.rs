@@ -67,6 +67,7 @@ mod start;
 mod target_lock;
 mod times;
 mod tmpfs;
+mod uncounted;
 mod under_load;
 mod untested;
 mod unwired;
@@ -580,8 +581,10 @@ fn answer_wide(
             }
         }
     };
-    // before anything is built (`unwired.rs`), and of the crates left to run alone, not of every one the pick was made from
-    if let Some(refused) = unwired::refused(world, cmd, found.iter().chain(&beside)) {
+    // before anything is built (`unwired.rs`, `uncounted.rs`), and of the crates left to run alone, not of every one the pick was made from
+    let asked = || found.iter().chain(&beside);
+    let refused = unwired::refused(world, cmd, asked());
+    if let Some(refused) = refused.or_else(|| uncounted::refused(world, cmd, asked())) {
         return Reply {
             stdout: stdout + &refused.stdout,
             ..refused

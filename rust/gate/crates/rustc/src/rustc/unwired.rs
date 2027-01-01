@@ -259,6 +259,13 @@ pub(super) fn strayed(file: &Path, text: &str, module: &str) -> Vec<(PathBuf, St
     walk.led
 }
 
+// The files compiled for the crate whose root is `root`: it, and those its `mod` lines and `include!`s lead to.
+pub(super) fn opened(root: &Path) -> BTreeSet<PathBuf> {
+    let mut walk = Walk::default();
+    walk.root(root);
+    walk.met.into_iter().map(|(file, _)| file).collect()
+}
+
 // The `.rs` files under `src/` of `manifest`'s crate that nothing compiled or read names, in order.
 fn of(manifest: &Path) -> Vec<PathBuf> {
     let dir = plain(manifest.parent().unwrap_or(Path::new("")));

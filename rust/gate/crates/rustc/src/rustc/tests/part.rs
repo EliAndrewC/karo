@@ -130,10 +130,10 @@ fn the_whole_crate_runs_before_its_coverage_where_no_part_answers_for_this_code(
     std::fs::write(root.join("rust/a/src/lib.rs"), "pub fn f() {}\n").unwrap();
     let (_, made) = ran(&root, &world, false, &["--cover-next"]);
     assert_eq!(made.len(), 3, "{made:?}");
-    // a crate with an integration test, which no coverage run runs
+    // a crate with a bench, whose tests no coverage run runs
     let (root, world) = built("part-it");
-    std::fs::create_dir_all(root.join("rust/a/tests")).unwrap();
-    std::fs::write(root.join("rust/a/tests/it.rs"), "\n").unwrap();
+    std::fs::create_dir_all(root.join("rust/a/benches")).unwrap();
+    std::fs::write(root.join("rust/a/benches/it.rs"), "\n").unwrap();
     ran(&root, &world, false, &["--only", "carry"]);
     let (_, made) = ran(&root, &world, false, &["--cover-next"]);
     assert_eq!(made.len(), 3, "{made:?}");

@@ -47,7 +47,7 @@ stops at the first red (468 T230), and takes the greens you have; asked before t
   and test that.
 - **A listed line that a test plainly runs, in a generic function** (`impl Into<..>`, `impl FnOnce`): each type or closure a caller hands in makes a copy,
   and a copy only other crates use is never run. Move the body into a plain function the generic one calls.
-- **An integration test (`tests/`) counts for nothing here.** A line that sets a flag of the whole process: a library test that runs itself again as a
+- **An integration test (`tests/`) counts for nothing here**, and a crate that holds one is refused before it compiles. A line that sets a flag of the whole process: a library test that runs itself again as a
   child (`karo_os::testkit::passes_in_time`).
 - **Nothing is marked out of the count.**
 

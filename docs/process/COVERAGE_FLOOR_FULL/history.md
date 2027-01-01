@@ -183,3 +183,16 @@
 - **Rejected**: a line in the builder's report: it wakes the coordinating session or is read by no one.
 - **Measurements**: `measurements/2027-01-01/538-t24-page/results.md`.
 - **Reopens**: a coverage piece whose commit edits the page.
+
+## A binary past a thin main, and a test under `tests/`, are refused (2027-01-01, S1066, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T01, not enough because nothing enforced the rule: it wrote on the coverage page that a test under
+  `tests/` counts for nothing. For the binaries' half, filed by 500 T84, a first attempt. **The cause**: the coverage run builds the library's tests alone, so a binary's lines and the
+  tests under `tests/` stood outside the count with nobody told. The binaries and `tests/` counted too, against both refused.
+- **Taken**: refused, before anything compiles, in a run of a crate's tests, of its compile or of its coverage. `hamlet.rs`, the one
+  program it was filed for, left with the map project (F532.T40); of the 89 crates, none was refused on 2027-01-01.
+- **Rejected**: counting them. Each `main` ends its process, so each of its lines would need a test that starts the program, and every
+  coverage build would link every binary once more.
+- **Rejected**: a line said and the run let go on: whoever waits on the run reads it when the run has ended, which is the wait complained of.
+- **Measurements**: `measurements/2027-01-01/s1066-uncounted/results.md`.
+- **Reopens**: a binary refused whose logic cannot stand in a library, or a test that only `tests/` can hold.

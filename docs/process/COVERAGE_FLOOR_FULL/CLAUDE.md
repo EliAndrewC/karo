@@ -3,6 +3,8 @@ Main takes a batch only when each Rust crate's own tests run 100% of its lines
 - `whole_gate_full`: `make static`'s `rust cover` step fails on any line no test runs, and with it `make done` and a landing batch;
   no escape: test the line or delete it.
 - `own_lines_own_tests`: a crate's lines count only as its own tests run them; a function never called counts as unrun.
+  The count is of the library: a run of a crate's tests or coverage is refused, before anything compiles, where a binary holds over 40
+  lines of code or a `.rs` file stands under `tests/`. No escape: move the logic, or the test, into the library.
 - `every_crate_owes`: every package under `rust/` owes it from the day it lands, but those of work on hold,
   as `HELD_CODE_LEFT_UNCHECKED.held_code_left_out` says; no list, no opt-in.
 - `nothing_marked_out`: no code is marked out of the count: dead code is deleted, a hard-to-reach closure lifted out. `check

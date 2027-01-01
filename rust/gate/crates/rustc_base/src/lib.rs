@@ -216,21 +216,24 @@ pub fn library_tests_only(manifest: &Path) -> bool {
         && !BIN_TEST.is_match(&bin_text(dir, &text)).unwrap_or(true)
 }
 
+// The `path` of each target of a manifest's text that stands under `table` (`[[bin]]`, `[[test]]`).
+pub fn declared_paths<'t>(manifest: &'t str, table: &'t str) -> impl Iterator<Item = &'t str> {
+    let mut within = false;
+    manifest.lines().map(str::trim).filter_map(move |line| {
+        if line.starts_with('[') {
+            within = line == table;
+        }
+        let path = line.strip_prefix("path").filter(|_| within)?;
+        path.split('"').nth(1)
+    })
+}
+
 // The text of the crate's binaries: `src/main.rs`, every file under `src/bin/`, and each `[[bin]]`'s `path`.
 fn bin_text(dir: &Path, manifest: &str) -> String {
     let mut text = std::fs::read_to_string(dir.join("src/main.rs")).unwrap_or_default();
     text.push_str(&rust_text(&dir.join("src/bin")));
-    let mut in_bin = false;
-    for line in manifest.lines().map(str::trim) {
-        if line.starts_with('[') {
-            in_bin = line == "[[bin]]";
-        } else if let Some(path) = line
-            .strip_prefix("path")
-            .filter(|_| in_bin)
-            .and_then(|rest| rest.split('"').nth(1))
-        {
-            text.push_str(&std::fs::read_to_string(dir.join(path)).unwrap_or_default());
-        }
+    for path in declared_paths(manifest, "[[bin]]") {
+        text.push_str(&std::fs::read_to_string(dir.join(path)).unwrap_or_default());
     }
     text
 }

@@ -270,9 +270,9 @@ fn a_file_no_test_can_be_followed_from_runs_the_crate_whole() {
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_change_the_scan_cannot_follow_runs_the_crate_whole() {
-    // an integration test is no function of `src/`
+    // a bench is no function of `src/`
     let (root, world) = shape();
-    write(&root, "rust/a/tests/it.rs", "#[test]\nfn it() {}\n");
+    write(&root, "rust/a/benches/it.rs", "#[test]\nfn it() {}\n");
     fakes::commit(&root, "shape");
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
     assert_eq!(on_a(&root, &world), ["a-lib"]);
@@ -703,6 +703,28 @@ fn a_file_no_mod_line_names_is_refused_before_anything_is_built() {
         "mod own {\n    mod tests;\n}\n\npub fn own",
     );
     assert_eq!(reaching(&root, &world, "rust/b").0.code, 0);
+}
+
+// Catches a builder left to learn from a whole coverage run that its new test counts for nothing (F538 trial 2), and a test run that
+// passes what the landing's coverage run then refuses; or a lint, which counts nothing, refused.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn what_coverage_cannot_count_is_refused_before_anything_is_built() {
+    let (root, world) = shape();
+    write(&root, "rust/b/tests/it.rs", "#[test]\nfn it() {}\n");
+    let (done, exes, compiled) = reaching(&root, &world, "rust/b");
+    assert_eq!((done.code, exes.len(), compiled), (1, 0, 0));
+    let b = [root.join("rust/b/Cargo.toml")];
+    let said = |cmd| super::super::uncounted::refused(&world, cmd, b.iter()).map(|r| r.stderr);
+    let why = done.stderr;
+    assert!(
+        why.contains("cannot count these files:\n  rust/b/tests/it.rs: an integration test"),
+        "{why}"
+    );
+    for cmd in ["test", "check", "cover"] {
+        assert_eq!(said(cmd).as_ref(), Some(&why), "{cmd}");
+    }
+    assert_eq!(said("lint"), None);
 }
 
 // Catches the look for such a file left until the checks beside the run have answered: the file goes as the run opens their pipe, and is

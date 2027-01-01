@@ -3,6 +3,7 @@
   "summary": "Main takes a batch only when each Rust crate's own tests run 100% of its lines",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1066", "rule": "own_lines_own_tests", "past_cases": "caught 2 of 2, stopped 0 of 23", "figures": {"works": {"target": "look-script SCRIPT=docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/s1066-uncounted/uncounted.py", "figure": "uncounted lines ([0-9]+)", "above": 200, "before": 102, "clock": false}, "unbroken": {"by_hand": "the session: in the transcripts of the builders started since the landing, the runs refused with `cannot count these files`, and of those the ones whose builder found no way to move the code or the test into the library; above 0 is a miss", "no_command": "whether a move was possible is only told by reading what the builder did next", "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/s1066-uncounted/uncounted.py", "figure": "binaries that stand ([0-9]+)", "below": 1, "before": 10, "clock": false}}},
     {"kind": "looks", "task": "S3324", "rule": "own_lines_own_tests", "figures": {"works": {"by_hand": "the session: lines the next validation's `rust cover` lists in the 17 crates S3324 took (its results.md names them), those changed since by another task left out; 271 on 2026-12-31, above 10 is a miss", "no_command": "which of the lines a later change brought in is only told by reading the commits"}, "unbroken": {"by_hand": "the session: of ten functions the cover step lists nothing of and no test names, those that no test runs; above 0 is a miss", "no_command": "a line the reader wrongly passes is only found by reading its callers"}, "used": {"by_hand": "the session: tasks filed from S3324's left.txt that were handed in; below 1 is a miss", "no_command": "the filings are named in S3324's report, and no target counts them"}}},
     {
       "kind": "event",
@@ -16,6 +17,7 @@
     {"kind": "tool", "what": "make format and make builder-checks name an assert message no passing test runs, or move it into a comment (rust/gate/crates/rustc/src/rustc/assertline.rs and assertline/mend.rs)"},
     {"kind": "tool", "what": "make static's check coverage-marks refuses a cfg that keeps code that is no test out of the coverage build (rust/gate/crates/checks/src/checks/coverage_marks.rs)"},
     {"kind": "tool", "what": "a run of a crate's tests refuses a .rs file that no mod line names, before it compiles (rust/gate/crates/rustc/src/rustc/unwired.rs)"},
+    {"kind": "tool", "what": "a run of a crate's tests or coverage refuses a binary past a thin main and a test under tests/, before it compiles (rust/gate/crates/rustc/src/rustc/uncounted.rs)"},
     {"kind": "tool", "what": "a test over the documents a session acts on (rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs)"}
   ],
   "self_assessment": [

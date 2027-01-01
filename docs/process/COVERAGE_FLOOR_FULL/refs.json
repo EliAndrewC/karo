@@ -102,6 +102,14 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/uncounted.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/uncounted.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/unwired.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.every_file_named"
     },
@@ -239,6 +247,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/outside.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/tests/side/e2e.rs",
+    "rust/gate/crates/rustc/src/rustc/uncounted.rs",
+    "rust/gate/crates/rustc/src/rustc/uncounted/tests.rs",
     "rust/gate/crates/rustc/src/rustc/unwired.rs",
     "rust/gate/crates/rustc/src/rustc/unwired/tests.rs",
     "rust/gate/crates/rustc_base/src/lib.rs",
@@ -285,6 +295,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S1059"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S1066"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -413,6 +427,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -896,6 +914,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/uncounted.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/unwired.rs"
     },
     {
@@ -921,6 +943,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "tests/hooks/test-builder-brief-hooks.sh"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "S1066"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -973,6 +999,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t24-page/results.md",
       "name": "538 T24"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/s1066-uncounted/results.md",
+      "name": "S1066"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/CLAUDE.md",
@@ -1309,8 +1339,20 @@
       "rule": "COVERAGE_FLOOR_FULL.every_file_named"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/side/e2e.rs",
       "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/uncounted.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/uncounted/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/unwired.rs",
