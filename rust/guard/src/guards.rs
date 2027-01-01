@@ -10,7 +10,7 @@ pub use karo_guard_builders::guards::{
 };
 pub use karo_guard_command_rules::guards::{
     context_cap_hooks, gate_hooks, gate_write_hooks, guard_file_hooks, make_only_hooks,
-    no_poll_hooks, readme_hooks, shell_check_hooks, static_runs_hooks,
+    no_poll_hooks, shell_check_hooks, static_runs_hooks,
 };
 pub use karo_guard_questions::guards::{escalation_hooks, wake_calls_hooks};
 pub use karo_guard_run_state::guards::{

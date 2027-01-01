@@ -15,7 +15,7 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/reach.rs",
-      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused, README_WRITTEN_BY_GM.readme_refused"
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
@@ -235,10 +235,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/README_WRITTEN_BY_GM/refs.json",
-      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"

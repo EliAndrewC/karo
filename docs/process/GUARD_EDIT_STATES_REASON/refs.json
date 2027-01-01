@@ -154,6 +154,22 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/reached.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_dir.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_git.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_tree.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
     },
@@ -262,11 +278,19 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/programs.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/reach.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+    "rust/guard/command_rules/src/guards/reached.rs",
+    "rust/guard/command_rules/src/guards/reached/by_dir.rs",
+    "rust/guard/command_rules/src/guards/reached/by_dir/tests.rs",
+    "rust/guard/command_rules/src/guards/reached/by_git.rs",
+    "rust/guard/command_rules/src/guards/reached/by_tree.rs",
+    "rust/guard/command_rules/src/guards/reached/by_tree/tests.rs",
+    "rust/guard/command_rules/src/guards/reached/tests.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/base/src/escape/edit.rs",
     "rust/guard/shared/hooks/src/after_script/tests.rs",
     "rust/guard/shared/paths/src/guard_files.rs",
     "rust/guard/shared/paths/src/guard_files/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/moves.rs",
     "rust/guard/shared/tree_walk/src/tree/program/argv.rs",
     "rust/guard/shared/tree_walk/src/tree/program/commands.rs",
     "rust/guard/shared/tree_walk/src/tree/program/commands/built.rs",
@@ -1500,6 +1524,38 @@
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/reached.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_dir.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_dir/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_git.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_tree.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_tree/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
     },
@@ -1518,6 +1574,10 @@
     {
       "file": "rust/guard/shared/paths/src/guard_files/tests.rs",
       "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/moves.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program/argv.rs",

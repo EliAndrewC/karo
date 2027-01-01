@@ -1,10 +1,10 @@
-// PROCESS: README_WRITTEN_BY_GM.readme_refused
-// The README a call reaches without naming its place: one that lies in a directory (or under a glob) the call removes, moves or replaces
-// (`rm -r docs`, `git mv docs old`), and one the call puts into a directory it names (`cp /tmp/README.md docs/`). `make_only_hooks` asks
-// the same of a guard file (`rm -r scripts/make`): which files are sought is the caller's `Sought`.
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// The file a call reaches without naming its place: one that lies in a directory (or under a glob) the call removes, moves or replaces
+// (`rm -r docs`, `git mv docs old`), and one the call puts into a directory it names (`cp /tmp/rust.mk scripts/make/`). Which files
+// are sought is the caller's `Sought`.
 //
-// What lies in a directory is git's to list: a file git ignores (a build's or a package's own README) and one in another checkout under it
-// are none of the project's. A whole checkout removed or moved passes, since the project keeps the GM's text; the main one does not pass.
+// What lies in a directory is git's to list: a file git ignores (a build's or a package's own) and one in another checkout under it
+// are none of the project's. A whole checkout removed or moved passes, since the project keeps the text; the main one does not pass.
 
 use std::path::Path;
 
@@ -16,8 +16,6 @@ pub(crate) struct Sought<'a> {
     pub(crate) place: &'a dyn Fn(&str) -> bool,
     // Whether a file, by its whole path, is one the guard holds.
     pub(crate) file: &'a dyn Fn(&str) -> bool,
-    // Whether a word that only the shell can resolve (`$D/README.md`) names one by its end.
-    pub(crate) name: &'a dyn Fn(&str) -> bool,
     // The main checkout, whose removal does not pass as another whole checkout's does.
     pub(crate) main: &'a str,
 }

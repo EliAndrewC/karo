@@ -85,12 +85,10 @@ hold it.
 - With no such write in the program, a tested literal is text and a directory is only read, so both guards let them be.
 - A writer that is not read - a copy, a move, a rename, an extraction, a link, a dotted `open` with a write mode - counts because its
   target may be a computed path. An `open` whose mode is itself computed does not count; why not is unexplained.
-- gate-write and readme take a tested literal as text even beside such a write, as the log does. Why only make-only counts it is
+- gate-write takes a tested literal as text even beside such a write, as the log does. Why only make-only counts it is
   unexplained.
-- readme counts no directory beside such a write: it takes only a path whose last name is a README's. Why it does not count the
-  directory, as gate-write does, is unexplained.
 - What each guard then refuses, its escape and what to do instead are its own: `docs/process/GUARD_EDIT_STATES_REASON/` for make-only,
-  `docs/process/GATE_PREFLIGHT_FIRST/` for gate-write, `docs/process/README_WRITTEN_BY_GM/` for readme. The rule has no escape beside
+  `docs/process/GATE_PREFLIGHT_FIRST/` for gate-write. The rule has no escape beside
   theirs.
 
 `other_lines_kept`: a run in the background ends, a gate's step runs and the weekly soft cap stops a session with no hook event to say

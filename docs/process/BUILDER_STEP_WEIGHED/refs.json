@@ -1525,10 +1525,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/by_tree/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
       "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
     },
     {

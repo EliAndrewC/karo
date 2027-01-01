@@ -1,5 +1,5 @@
-// PROCESS: README_WRITTEN_BY_GM.readme_refused
-// The README a git command removes, renames or puts in place. The walk's target for such a command is the tree git runs in, so the
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// The file a git command removes, renames or puts in place. The walk's target for such a command is the tree git runs in, so the
 // files are read from its words, as `Walk.gits` gives them.
 
 use karo_tree_walk::tree::written::{discard, git_operands};
@@ -8,7 +8,7 @@ use karo_tree_walk::tree::{normpath, GitRun};
 use super::by_dir::{by_git, Sought};
 
 // The pathspecs of the files `run` changes, as written, or None where it changes none: a dry run, a `restore` of the index alone, and a
-// `checkout` or `restore` that puts the committed text back (`discard`) change nothing the GM wrote and committed; `discard_hooks`
+// `checkout` or `restore` that puts the committed text back (`discard`) change nothing that was committed; `discard_hooks`
 // guards the uncommitted. A `checkout`'s branch is among them, since only the disk tells it from a file.
 fn files(run: &GitRun) -> Option<Vec<&str>> {
     let mut valued = match run.sub.as_str() {
@@ -65,14 +65,11 @@ fn pathspec(word: &str) -> Option<&str> {
 // The file held that `run` changes, or None.
 pub(super) fn hit(run: &GitRun, sought: &Sought) -> Option<String> {
     let files = files(run)?;
-    let last = files.len().saturating_sub(1);
-    let by_name = files.iter().enumerate().find_map(|(k, word)| {
+    let by_name = files.iter().find_map(|word| {
         let file = pathspec(word)?;
-        // PROCESS: README_WRITTEN_BY_GM.unresolved_refused
-        // a place only the shell can tell: an `mv`'s destination counts, failing closed, as a plain `mv`'s does
+        // a place only the shell can tell
         if file.contains(['$', '`']) {
-            let counts = run.sub == "mv" && k == last && (sought.name)(file);
-            return counts.then(|| file.to_owned());
+            return None;
         }
         let path = if file.starts_with('/') {
             normpath(file)

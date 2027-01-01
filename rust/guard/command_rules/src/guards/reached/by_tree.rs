@@ -1,9 +1,9 @@
-// PROCESS: README_WRITTEN_BY_GM.readme_refused
-// The README a call brings or takes with a whole directory of files, none of them named: a directory or a glob copied or moved into the
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// The file a call brings or takes with a whole directory of files, none of them named: a directory or a glob copied or moved into the
 // tree (`cp -r /tmp/x docs/`), what `rsync` writes and deletes, and what a `find` deletes (`-delete`, `-exec rm`, `| xargs rm`).
 //
 // What only the tool can tell is asked of the tool, in a form that changes nothing: `rsync` by its own dry run, `find` with each of its
-// actions put down to a print. The files a `cp` takes are read on the disk, which costs less than the copy. A README git ignores where it
+// actions put down to a print. The files a `cp` takes are read on the disk, which costs less than the copy. A file git ignores where it
 // lands (a package's own, in a build directory) is none of the project's.
 
 use std::collections::HashSet;
@@ -17,7 +17,7 @@ use karo_tree_walk::tree::{glob_is, normpath, operands};
 use super::by_dir::{listed, recursive, Sought, GLOB, KEPT};
 
 // What opens each line of the dry run that names a file, sent (`send`) or deleted (`del.`).
-const SAID: &str = "karo-readme ";
+const SAID: &str = "karo-reached ";
 // PROCESS: GUESS
 // How long a dry run, a search or the reading of a copy's source may take. Past it the call is judged by what was said so far: every guard of a call runs in one process,
 // under one limit of 600 s (`.claude/settings.json`), so a search that outlasted it would end them all. A GUESS, over ten times the
@@ -101,11 +101,10 @@ fn kept(file: &str) -> bool {
     })
 }
 
-// Whether a README put into the directory `to`, whose place is `at`, would be the project's: asked before anything is read or searched, since
-// most copies go to scratch or into a git directory. A variable the command does not set leaves the place unknown (`written` judges a
-// README named there).
+// Whether a file put into the directory `to`, whose place is `at`, would be the project's: asked before anything is read or searched, since
+// most copies go to scratch or into a git directory. A variable the command does not set leaves the place unknown.
 fn takes(to: &str, at: &str, sought: &Sought) -> bool {
-    !to.contains(['$', '`']) && (sought.place)(at) && kept(&format!("{at}/README"))
+    !to.contains(['$', '`']) && (sought.place)(at) && kept(&format!("{at}/new"))
 }
 
 // The files a copy of `src` takes that `ours` picks, each by its path below it (empty for `src` itself): `deep` where it takes directories. A link is

@@ -1,13 +1,12 @@
 // The command lines a Perl, Ruby or Node program runs, read by the one reader of a Python program's
 // (`karo_tree_walk::tree::program::commands`): the program is rewritten in Python's spelling, each call that runs a command as `system(..)`
-// or `run([..])`. Without it `perl -e 'system("sed -i s/a/b/ README.md")'` writes what the same line in a shell is refused.
+// or `run([..])`. Without it `perl -e 'system("sed -i s/a/b/ Makefile")'` writes what the same line in a shell is refused.
 //
 // Read: the calls of `ARGVS` and `LINES`, with or without parentheses, backquotes, `qx` and `%x`, a `cwd` or a `chdir`, a name bound once,
 // a sum, and a string's variables. A call that writes, moves or removes a file itself (`TOOLS`, `open` in a write mode) is read as the
 // shell's line that does the same. Not read: a function's parameter, a method of a path object, and a regex holding a quote. The text made
 // is never run.
 // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
-// PROCESS: README_WRITTEN_BY_GM.destination_judged
 
 use std::sync::LazyLock;
 

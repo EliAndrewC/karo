@@ -16,7 +16,7 @@ mod tests {
     use super::super::walk;
 
     // Each `mv` form's destination is marked and its sources are not; no other program's write is.
-    // Asserts README_WRITTEN_BY_GM.destination_judged.
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     #[test]
     fn an_mv_s_destination_is_told_from_its_sources() {
         for (cmd, dest) in [

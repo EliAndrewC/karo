@@ -15,5 +15,5 @@ Every commit's staged Rust files are formatted as it is made, by a git pre-commi
 - `gate_check_kept`: the lane gate's `rust format --check` stays, and refuses an unformatted crate whatever the hook did. No escape;
   instead `make format CRATE=<dir>`.
 
-The hook takes no escape token. Git's `git commit --no-verify` skips it: only a hand-in passes it, for its
+The `commit-msg` hook beside it, which refuses a README, is `docs/process/README_WRITTEN_BY_GM/`'s. The hook takes no escape token. Git's `git commit --no-verify` skips it: only a hand-in passes it, for its
 scratch commit, which it throws away, and for a commit whose files it has already formatted. The gate still judges the commit.

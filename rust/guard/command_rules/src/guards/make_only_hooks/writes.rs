@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::guards::guard_file_hooks::{main_checkout, permitted, scratch};
-use crate::guards::readme_hooks::{through_dir, through_git, Sought};
+use crate::guards::reached::{through_dir, through_git, Sought};
 use karo_project::Kept;
 use karo_tree_walk::tree::written::conflict_side;
 
@@ -212,7 +212,6 @@ pub(super) fn reaches(cmd: &str, here: &str, file: &dyn Fn(&str) -> bool, depth:
     let sought = Sought {
         place: &|dir| kept(cmd) || !scratch(dir),
         file,
-        name: &|_| false,
         main: &main_checkout(),
     };
     let unpermitted = |f: &str| file(f) && !permitted(f);

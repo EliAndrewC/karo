@@ -280,7 +280,7 @@ pub(super) fn unheld(word: &str) -> std::borrow::Cow<'_, str> {
 }
 
 // A segment as the guards that read one are shown it: each held word, a quoted body with a blank or a shell character, blanked to its
-// empty pair of quotes, so that its text is taken for no README's place (`readme_hooks`) and no write's tool (make-only, gate-write); a
+// empty pair of quotes, so that its text is taken for no write's tool (make-only, gate-write); a
 // plain quoted word is shown bare. A stand-in outside a held word, an arithmetic's (`split::arithmetic`), is shown as the character it
 // hides.
 pub(super) fn blanked(seg: &str) -> std::borrow::Cow<'_, str> {

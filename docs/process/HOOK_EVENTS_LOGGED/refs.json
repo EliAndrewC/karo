@@ -369,10 +369,6 @@
     {
       "file": "docs/process/HOOK_EVENTS_LOGGED/why.md",
       "name": "docs/process/GUARD_EDIT_STATES_REASON"
-    },
-    {
-      "file": "docs/process/HOOK_EVENTS_LOGGED/why.md",
-      "name": "docs/process/README_WRITTEN_BY_GM"
     }
   ],
   "rules": [

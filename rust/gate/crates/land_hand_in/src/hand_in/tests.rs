@@ -29,6 +29,7 @@ mod fixup;
 mod fixup_merge;
 mod formatted;
 mod gated;
+mod gm_readme;
 mod integrate;
 mod late;
 mod layout;

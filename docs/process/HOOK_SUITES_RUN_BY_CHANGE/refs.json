@@ -663,22 +663,6 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests/copies.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests/programs.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
       "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
     },
     {

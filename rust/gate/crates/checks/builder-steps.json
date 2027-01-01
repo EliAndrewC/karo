@@ -958,6 +958,32 @@
       }
     },
     {
+      "step": "builder-done: ask gm_readme",
+      "until": "for good",
+      "does": "looks for a README among the names of the commit's files, which the hand-in already holds",
+      "catches": "a README written, changed, moved or removed by a session, whose hand-in may skip git's own hooks",
+      "seen": "13 commits of a session's in 129 days (docs/process/README_WRITTEN_BY_GM/measurements/2026-12-31/s3446-where-asked/results.md)",
+      "faults": {
+        "what": "a commit of a session's that changed a README and holds no word of the GM's",
+        "count": 13,
+        "days": 129,
+        "when": "without",
+        "min_each": 0.48,
+        "from": "docs/process/README_WRITTEN_BY_GM/measurements/2026-12-31/s3446-where-asked/results.md"
+      },
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "runs_day": 545,
+      "waited": "blocking",
+      "measured": "2026-12-31: it starts no program and reads no file (docs/process/README_WRITTEN_BY_GM/measurements/2026-12-31/s3446-where-asked/results.md)",
+      "later": "The author can take the README out at once, and only the commit's message can hold the GM's word for it. At promotion the builder is gone.",
+      "approved": "S3446, in place of a guard on every call",
+      "logged": [],
+      "should": 0.001,
+      "should_sum": "a name match over the commit's list of files, some tens of names 0.001 (GUESS)",
+      "takes": 0.001
+    },
+    {
       "step": "builder-done: ask completes",
       "does": "asks whether a measurement's task leaves work unbuilt",
       "catches": "a task ticked with its work not done",

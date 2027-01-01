@@ -157,6 +157,13 @@ pub fn again(f: &Found, owed: &Owed) -> Result<Reply, String> {
         return Ok(said(why, 2));
     }
     settle(f)?;
+    // the commit below runs no hook of git's
+    if let Some(why) = integrate::readme_owed(tree, (&head, &owed.commit), &f.message())? {
+        if let Some(kept) = &merging {
+            io(std::fs::write(&standing, kept))?;
+        }
+        return Ok(said(format!("hand-in: refused - nothing committed, fix-up {}'s merge left in {} uncommitted; answer it, then run it again ({}):\n  {why}\n", owed.repair, tree.display(), f.command()), 2));
+    }
     let message = git_dir(tree)?.join(MESSAGE);
     let text = format!(
         "{}, its conflict resolved\n\n{}",

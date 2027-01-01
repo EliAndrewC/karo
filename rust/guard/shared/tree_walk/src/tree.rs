@@ -599,7 +599,7 @@ pub struct Target {
     pub how: &'static str,
     pub segment: String,
     // The segment uncut: make-only pairs a statement's words with it, and the cut loses a long statement's last word, its path.
-    // `segment` keeps the cut, which `readme_hooks`' `SEGMENT_KEPT` relies on.
+    // `segment` keeps the cut, which a reader of its end must allow for.
     pub whole: String,
     pub program: Option<String>,
     pub head: String,
@@ -657,7 +657,7 @@ fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge)
     // a comment's words are no arguments: read as such, the last word of `cp a b # a note` is where the copy lands
     let carried = uncommented(&carry_heredocs(cmd, &mut programs));
     let mut texts = bind::bound_texts(&carried).into_iter().peekable();
-    // a target shows its segment as the command holds it, which guards find in the command (`readme_hooks`), not as bound
+    // a target shows its segment as the command holds it, which guards find in the command (`make_only_hooks`), not as bound
     let shown = if texts.peek().is_some_and(|t| *t != carried) {
         let (text, _) = sanitize(&carried, programs.clone());
         seg_texts(&segments(&text, &mut Vec::new()))

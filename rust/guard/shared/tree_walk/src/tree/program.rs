@@ -1,5 +1,5 @@
 // The files a Python program's string literals name, resolved where it runs, read by the event log and by the guards alike
-// (make-only's guard file, readme's README, gate-write's file the gate would see). The walk places a Python program's write where the
+// (make-only's guard file, gate-write's file the gate would see). The walk places a Python program's write where the
 // shell stands, a directory, so without this `cd <dir> && python3 - <<'EOF' ... p='a.rs' ... open(p,'w')` rewrites a file that no guard
 // and no log names.
 //
@@ -574,8 +574,8 @@ fn could_root(line: &str) -> bool {
     })
 }
 
-// The first path a program's literals name, resolved in `dir`, that `wanted` takes - the make-only guard's guard file, readme's
-// README, the gate-write guard's file the gate would see; `reads` exempts the literals it only reads, `placed` as [`each`]. Where no
+// The first path a program's literals name, resolved in `dir`, that `wanted` takes - the make-only guard's guard file,
+// the gate-write guard's file the gate would see; `reads` exempts the literals it only reads, `placed` as [`each`]. Where no
 // literal names one and `placed` is not asked, the paths the program joins from pieces are read as well (`joins`). That reading tries
 // every literal in a computed piece's place, a function's parameter among them, so it is not heard where every write lands elsewhere.
 #[must_use]

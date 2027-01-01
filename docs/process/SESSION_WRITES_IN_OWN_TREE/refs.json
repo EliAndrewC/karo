@@ -39,7 +39,7 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/options.rs",
-      "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged, SESSION_WRITES_IN_OWN_TREE.landing_judged"
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/py_c.rs",
@@ -335,10 +335,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/README_WRITTEN_BY_GM/refs.json",
-      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "SESSION_WRITES_IN_OWN_TREE.escape_reasoned"

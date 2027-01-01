@@ -1,7 +1,6 @@
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
-// PROCESS: README_WRITTEN_BY_GM.readme_refused
 // The files a git write brings that its words do not name, asked of git before the command runs: what a stash holds, for the guard of the
-// GM's source blocks and the README guard.
+// GM's source blocks.
 
 use std::path::Path;
 

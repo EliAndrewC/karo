@@ -1,4 +1,4 @@
-// The Python literal reader by its own tests. The suites of make-only, readme and gate-write judge it through their guards.
+// The Python literal reader by its own tests. The suites of make-only and gate-write judge it through their guards.
 
 use std::path::Path;
 use std::process::Command;

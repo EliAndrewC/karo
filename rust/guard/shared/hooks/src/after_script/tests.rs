@@ -82,7 +82,7 @@ fn a_command_that_writes_files_it_does_not_name_is_known() {
 // read or packed.
 #[test]
 fn a_command_that_unpacks_or_patches_is_known() {
-    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after, README_WRITTEN_BY_GM.script_judged_after.
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     for cmd in [
         "git show x | git apply",
         "git -C d am p",

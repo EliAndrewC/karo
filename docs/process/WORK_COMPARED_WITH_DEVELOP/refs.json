@@ -563,10 +563,6 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
       "name": "rust/guard/guide"
     },
     {
