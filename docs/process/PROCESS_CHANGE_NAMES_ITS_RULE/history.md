@@ -161,3 +161,12 @@
 - **Rejected**: asked of a hand fix: question 5 of its checklist asks for every site already.
 - **Measurements**: `measurements/2026-12-31/s2188-tried-again/results.md`.
 - **Reopens**: further attempts that listed every case tried again as often as before, or counts written with no search run.
+
+## A closing half is asked of the code its build half committed (2027-01-01, S3557, `cited_rules_asked`)
+
+- **Weighed**: a first attempt at this trouble (S3197 wrote the question; S3546 read build halves for other askers and filed this one). **The cause**: the
+  question and the left-out search read the tree against HEAD, and a closing half's tree holds none of its build half's code.
+- **Taken**: each build half's commit read beside the tree, as `halves_lines` reads them.
+- **Rejected**: one diff from before the build half to the tree: what others landed since in the same files would be asked about.
+- **Measurements**: `measurements/2027-01-01/s3557-closing-halves/results.md`.
+- **Reopens**: a closing half handed in unasked whose build half altered a function citing a rule.

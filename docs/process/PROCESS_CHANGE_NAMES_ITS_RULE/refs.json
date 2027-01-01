@@ -106,6 +106,14 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/checklist.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/cited_rules.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/cited_rules.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked"
     },
@@ -621,6 +629,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/rule_block/tests.rs",
     "rust/gate/crates/plan/src/plan/bundle/rule_history.rs",
     "rust/gate/crates/plan/src/plan/bundle/rule_history/tests.rs",
+    "rust/gate/crates/plan/src/plan/checklist.rs",
     "rust/gate/crates/plan/src/plan/cited_rules.rs",
     "rust/gate/crates/plan/src/plan/cited_rules/tests.rs",
     "rust/gate/crates/plan/src/plan/decide.rs",
@@ -905,6 +914,14 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S3211"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S3546"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S3557"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1684,6 +1701,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "rust/gate/crates/plan/src/plan/bundle/rule_history.rs"
     },
     {
@@ -1869,6 +1890,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S3211"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S3557"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -2633,6 +2658,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-31/s2188-tried-again/retries.py",
       "name": "specs/closed/features"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3557-closing-halves/results.md",
+      "name": "S3557"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/CLAUDE.md",
@@ -5339,6 +5368,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/bundle/rule_history/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/checklist.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/cited_rules.rs",

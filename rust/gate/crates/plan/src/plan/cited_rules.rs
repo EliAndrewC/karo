@@ -10,6 +10,9 @@
 // formatted reads the same: bodies are compared by their tokens over all the changed files, a renamed item's old name read as its new one. A new
 // function is left out, since its builder has just written what it cites; so is one renamed and altered at once, which looks new.
 //
+// A CLOSING HALF's tree holds none of its build half's code, so each build half's commit is read beside the tree, apart from it: what others
+// landed since in the same files is none of this task's.
+//
 // A TRIAL (the GM, 2026-12-30): `make cited-rules` gives its figures, and once [`TRIAL`] tasks have answered and none named a rule, nothing is
 // asked any more.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
@@ -272,6 +275,29 @@ fn in_tree(root: &Path) -> Vec<Changed> {
         .collect()
 }
 
+// The change of the commit `sha` against its first parent.
+fn in_commit(root: &Path, sha: &str) -> Vec<Changed> {
+    let show = |rev: String| git_text(root, &["show", &rev]);
+    looked_at(checklist::commit_paths(root, sha))
+        .into_iter()
+        .map(|path| Changed {
+            was: show(format!("{sha}^:{path}")),
+            now: show(format!("{sha}:{path}")),
+            path,
+        })
+        .collect()
+}
+
+// The rules cited at the functions that the held task's work alters, its build halves' commits and the tree `root` itself.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
+fn of_work(root: &Path) -> BTreeSet<Rule> {
+    let mut out = altered(&in_tree(root));
+    for sha in checklist::held_halves(root) {
+        out.extend(altered(&in_commit(root, &sha)));
+    }
+    out
+}
+
 // Each of `rules` that stands on its card in the tree `root` and is not among `named`, with its sentence.
 fn standing(root: &Path, rules: BTreeSet<Rule>, named: &BTreeSet<Rule>) -> Vec<(String, String)> {
     let asked = rules.into_iter().filter(|r| !named.contains(r));
@@ -349,7 +375,7 @@ pub fn unanswered(root: &Path, dir: &Path, task: &str) -> Option<String> {
         .filter_map(|t| rule::of_line(line_of(&boxes, &t)?).map(rule::cited))
         .flatten()
         .collect();
-    let rules = standing(root, altered(&in_tree(root)), &named);
+    let rules = standing(root, of_work(root), &named);
     (!rules.is_empty() && !over(&answers(root))).then(|| question(&rules))
 }
 
@@ -394,15 +420,7 @@ fn of_commit(root: &Path, sha: &str) -> Vec<(String, String)> {
             field.map(rule::cited).unwrap_or_default()
         })
         .collect();
-    let files: Vec<Changed> = looked_at(paths.lines().map(str::to_owned))
-        .into_iter()
-        .map(|path| Changed {
-            was: show(&format!("{sha}^"), &path),
-            now: show(sha, &path),
-            path,
-        })
-        .collect();
-    standing(root, altered(&files), &named)
+    standing(root, altered(&in_commit(root, sha)), &named)
 }
 
 // Does the subject `line` open with a task's id, `S3197: ...` or `534 T03: ...`?

@@ -115,6 +115,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/checklist.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/checklist.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {

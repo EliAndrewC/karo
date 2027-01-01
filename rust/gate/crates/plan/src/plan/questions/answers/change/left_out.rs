@@ -72,7 +72,7 @@ pub(super) fn attempts(
     // a builder's tree holds this task's work alone
     let mut files = files;
     if checklist::builders(root) {
-        files.extend(checklist::changed(root));
+        files.extend(checklist::work_paths(root));
     }
     let told = |l: &String| {
         left.first
@@ -153,7 +153,7 @@ pub(super) fn unweighed(root: &Path, task: &str, line: &str, why: &str) -> Optio
     if rule::cited(why).iter().any(on_card) {
         return None;
     }
-    let mut files = checklist::changed(root);
+    let mut files = checklist::work_paths(root);
     files.extend(bundle::files(&[(task.to_owned(), line.to_owned())]));
     files.sort();
     files.dedup();

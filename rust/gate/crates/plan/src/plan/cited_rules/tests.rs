@@ -249,3 +249,30 @@ fn a_landed_task_is_known_by_its_subject() {
         assert_eq!(of_task(line), is, "{line}");
     }
 }
+
+// Would catch: a closing half asked of its tree alone, so that the rules its build half's committed code cites go unasked; and those of a
+// build half of a task this tree is not held for asked.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked.
+#[test]
+fn a_closing_half_is_asked_of_its_build_half_s_code() {
+    let (root, dir) = held();
+    git(&root, &["commit", "-qam", "build half"]);
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(unanswered(&root, &dir, "T05"), None);
+    let tree = root.display().to_string();
+    let logged = |task: &str| {
+        let brief = serde_json::json!({"event": "brief", "tree": tree, "detail": task, "kind": "build-half"});
+        let done = serde_json::json!({"event": "done", "tree": tree, "detail": task, "commit": sha.trim(), "handed_in": true});
+        put(
+            &root,
+            ".git/builder-pool.log",
+            &format!("{brief}\n{done}\n"),
+        );
+    };
+    logged("375 T09");
+    assert_eq!(unanswered(&root, &dir, "T05"), None);
+    logged("375 T05");
+    let asked = unanswered(&root, &dir, "T05").unwrap();
+    assert!(asked.contains("ONE_RULE.inside: The one"), "{asked}");
+    assert_eq!(checklist::work_paths(&root), ["rust/a.rs"]);
+}

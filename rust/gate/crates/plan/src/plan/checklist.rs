@@ -302,15 +302,44 @@ pub fn build_halves(root: &Path, key: &str, tasks: &[&str]) -> Vec<String> {
         .collect()
 }
 
+// The build halves of the tasks that the pool holds the tree `root` for, none in a tree it does not hold.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later
+pub(in crate::plan) fn held_halves(root: &Path) -> Vec<String> {
+    let trees = karo_text::layout::common_dir(root).map(|c| karo_text::builder_pool::read(&c));
+    let held = trees.into_iter().flatten().filter(|t| t.tree == root);
+    held.flat_map(|t| {
+        let tasks: Vec<&str> = t.tasks.iter().map(String::as_str).collect();
+        build_halves(root, &t.feature, &tasks)
+    })
+    .collect()
+}
+
+// The paths that the commit `sha` changed against its first parent, a renamed file under both its names.
+pub(in crate::plan) fn commit_paths(root: &Path, sha: &str) -> Vec<String> {
+    let args = ["-c", "core.quotePath=false", "diff-tree", "--no-commit-id"];
+    let args = [&args[..], &["--name-only", "-r", "--root", sha]].concat();
+    git_text(root, &args).lines().map(str::to_owned).collect()
+}
+
+// The paths of the whole work of the task held in the tree `root`: what the tree changes, and what its build halves committed.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
+pub(in crate::plan) fn work_paths(root: &Path) -> Vec<String> {
+    let mut paths = changed(root);
+    for sha in held_halves(root) {
+        paths.extend(commit_paths(root, &sha));
+    }
+    paths.sort();
+    paths.dedup();
+    paths
+}
+
 // The first path by which a build half of `tasks` landed code.
 fn build_half_code(root: &Path, spec_dir: &Path, tasks: &str) -> Option<String> {
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let tasks: Vec<&str> = tasks.split(", ").collect();
     let halves = build_halves(root, &karo_text::names::key_of(&name), &tasks);
     halves.iter().find_map(|sha| {
-        let args = ["-c", "core.quotePath=false", "diff-tree", "--no-commit-id"];
-        let args = [&args[..], &["--name-only", "-r", "--root", sha]].concat();
-        let paths: Vec<String> = git_text(root, &args).lines().map(str::to_owned).collect();
+        let paths = commit_paths(root, sha);
         code_among(root, &format!("{sha}^"), Some(sha), &paths).cloned()
     })
 }

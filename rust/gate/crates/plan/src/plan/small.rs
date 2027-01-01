@@ -29,7 +29,7 @@ use karo_lane_facts::knobs;
 use karo_os::plan_text::task_sections;
 use karo_project::build::here;
 
-use super::checklist::{build_halves, builders, lands_code, says_small_change};
+use super::checklist::{builders, held_halves, lands_code, says_small_change};
 use super::questions::AIMS_FORM;
 use super::sections::re;
 
@@ -239,15 +239,11 @@ fn read_whole(root: &Path) -> Option<Small> {
 // The code lines of the largest build half of the tasks that the pool holds the tree `root` for, 0 where there is none.
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later
 fn halves_lines(root: &Path) -> usize {
-    let trees = karo_text::layout::common_dir(root).map(|c| karo_text::builder_pool::read(&c));
-    let held = trees.into_iter().flatten().filter(|t| t.tree == root);
-    held.flat_map(|t| {
-        let tasks: Vec<&str> = t.tasks.iter().map(String::as_str).collect();
-        build_halves(root, &t.feature, &tasks)
-    })
-    .filter_map(|sha| commit_lines(root, &sha))
-    .max()
-    .unwrap_or(0)
+    held_halves(root)
+        .iter()
+        .filter_map(|sha| commit_lines(root, sha))
+        .max()
+        .unwrap_or(0)
 }
 
 // The code lines of the tree `root`'s work, None where git gives no diff.
