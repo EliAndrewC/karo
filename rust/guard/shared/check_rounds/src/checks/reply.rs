@@ -145,9 +145,8 @@ pub fn categorized(reply: &str) -> Vec<(String, String, String, String)> {
         .collect()
 }
 
-// The line a check's finding ends with when it carries no EDIT block. It is the one form a check agent's contract under `.claude/agents/`
-// may give for it, and [`unread_edits`] takes it for no block. The test `every_check_agent_names_the_no_edit_line_the_parser_reads` holds
-// the two sides to each other.
+// The line a check's finding ends with when it carries no EDIT block. It is the one form a check agent's contract may give for it, and
+// [`unread_edits`] takes it for no block. A project whose agent files write EDIT blocks holds them to this line by a test of its own.
 pub const NO_EDIT: &str = "EDIT: none - <why>";
 
 // The form of an EDIT block, as a refusal of an unread one names it.
@@ -272,13 +271,16 @@ mod tests {
         assert_eq!(blocks(fine).len(), 2);
     }
 
-    // `EDIT: none - <why>`, the contract line of a finding that carries no block, is no unread EDIT - plain, bulleted or bold - and
-    // a real block beside it is still read; a bulleted header naming a path is still refused.
+    // `EDIT: none - <why>`, the contract line of a finding that carries no block, is no unread EDIT - plain, bulleted, indented or
+    // bold - and a real block beside it is still read; a bulleted header naming a path is still refused. Each form is made from
+    // `NO_EDIT`, so a change of the constant that the parser does not follow fails here.
     #[test]
     fn the_contract_line_edit_none_is_not_an_unread_edit() {
-        let reply = "FIX 1 needs a source.\nEDIT: none - a source to find\n- EDIT: none - a choice for the GM\n**EDIT: none** - research\nEDIT `karo/m.md`\n<<<\na\n===\nb\n>>>\n";
-        assert_eq!(unread_edits(reply), Vec::<String>::new());
-        assert_eq!(blocks(reply).len(), 1);
+        let line = NO_EDIT.replace("<why>", "a source to find");
+        let bold = format!("**{}** - research", NO_EDIT.split(" - ").next().unwrap());
+        let reply = format!("FIX 1 needs a source.\n{line}\n- {line}\n   {line}\n{bold}\nEDIT `karo/m.md`\n<<<\na\n===\nb\n>>>\n");
+        assert_eq!(unread_edits(&reply), Vec::<String>::new());
+        assert_eq!(blocks(&reply).len(), 1);
         assert!(!unread_edits("- EDIT karo/m.md\n<<<\na\n===\nb\n>>>\n").is_empty());
     }
 
@@ -290,37 +292,6 @@ mod tests {
         assert_eq!(unread_edits(reply), Vec::<String>::new());
         assert_eq!(blocks(reply).len(), 3);
         assert_eq!(reply.matches("\nEDIT: none - ").count(), 3);
-    }
-
-    // The parser and the agent files agree on how a check says it has no edit: every line of a check agent's contract that names a
-    // no-edit line names [`NO_EDIT`] itself, and the parser reads it - plain, bulleted,
-    // indented or bold - as no block.
-    #[test]
-    fn every_check_agent_names_the_no_edit_line_the_parser_reads() {
-        let named = karo_text::regex::build(r"(?i)\bEDIT\W{0,4}(none|n/a|no edit)\b").unwrap();
-        // the plain word first: the pattern over every line of every agent file was most of the test's time
-        let says_edit = |l: &str| l.to_ascii_lowercase().contains("edit");
-        let agents =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/agents");
-        for entry in std::fs::read_dir(&agents).unwrap() {
-            let path = entry.unwrap().path();
-            let text = std::fs::read_to_string(&path).unwrap();
-            let wrong: Vec<&str> = text
-                .lines()
-                .filter(|l| says_edit(l) && named.is_match(l).unwrap() && !l.contains(NO_EDIT))
-                .collect();
-            assert!(wrong.is_empty(), "{path:?} names no `{NO_EDIT}`: {wrong:?}");
-        }
-        let line = NO_EDIT.replace("<why>", "a source to find");
-        for reply in [
-            line.clone(),
-            format!("- {line}"),
-            format!("   {line}"),
-            format!("**{}** - research", NO_EDIT.split(" - ").next().unwrap()),
-        ] {
-            let got = unread_edits(&format!("FIX 1 - x\n{reply}\n"));
-            assert_eq!(got, Vec::<String>::new(), "{reply:?}");
-        }
     }
 
     #[test]
