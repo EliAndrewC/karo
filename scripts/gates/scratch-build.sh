@@ -14,5 +14,8 @@ case $(pwd -P)/ in "$top"/*)
   exit 2 ;;
 esac
 [ -z "${KARO_SCRATCH_TARGET:-}" ] || export CARGO_TARGET_DIR=$KARO_SCRATCH_TARGET
+# a whole program of ours at an optimized setting, built from nothing for a trial (S3682: 7 to 18 minutes each)
+[[ ! " $KARO_SCRATCH_CARGO" =~ \ (-r|--release|--profile[\ =]tool)(\ |$) ]] || [ ! -d gate/crates ] \
+  || echo "make scratch-build: this compiles every crate from nothing; make optimized-build makes your tree's own optimized program from what develop has compiled, the changed crates alone anew, and the old one is kept (make callgrind REF=)" >&2
 read -ra words <<< "$KARO_SCRATCH_CARGO"
 exec "$here/placed/cargo" "${words[@]}"

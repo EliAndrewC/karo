@@ -23,6 +23,7 @@
 // transcript's notice of that task; a pid file a counted call wrote is known by its name. A wait that runs a slow check is that check's.
 //
 // A BUILD AT AN OPTIMIZED SETTING is one made for a trial ([`optimized`]): S3574 waited an hour on `make scratch-build --profile tool`. So is
+// `make optimized-build`, which compiles the changed crates alone (S3682), and
 // a script that holds one, or runs a script that counts: S3558's `all.sh` ran its build and its count.
 //
 // A DETACHED LAUNCH (`setsid`, `nohup`, `&` with no `wait`) leaves no task whose end is told, so any wait after one counts, by a pid or with
@@ -195,6 +196,10 @@ pub(crate) enum Held {
     Trials,
     Replays,
 }
+
+// The targets that build a program for a trial: the first at an optimized setting alone ([`optimized`]), the second always. Each is
+// followed as a check is.
+const BUILDS: [&str; 2] = ["scratch-build", "optimized-build"];
 
 // Whether `text` holds a `make scratch-build` at an optimized setting.
 fn optimized(text: &str) -> bool {
@@ -405,11 +410,11 @@ impl Seen {
             return true;
         }
         let targets = invoked(cmd);
-        // a scratch build is followed as a check is, and is still a trial where it is an optimized one
+        // a build for a trial is followed as a check is, and is none
         // nor is a followed count, report or filing a check
         if targets.iter().any(|t| {
             let t = t.as_str();
-            t != "scratch-build" && !RUN_NOT_CHECK.contains(&t) && SLOW.contains(&t)
+            !BUILDS.contains(&t) && !RUN_NOT_CHECK.contains(&t) && SLOW.contains(&t)
         }) {
             return false;
         }
@@ -421,8 +426,9 @@ impl Seen {
         (behind && (by_pid || POLL.is_match(&text)))
             || (by_pid && self.pids.iter().any(|p| waits(&text, p)))
             || (self.held == Held::Trials
-                && targets.iter().any(|t| t == "scratch-build")
-                && optimized(&text))
+                && targets
+                    .iter()
+                    .any(|t| t == BUILDS[1] || (t == BUILDS[0] && optimized(&text))))
             || (self.held == Held::Trials && FORM.is_match(&body))
             || body.contains(CALLGRIND)
             || targets.iter().any(|t| t == "callgrind")
@@ -442,7 +448,7 @@ pub(crate) fn may_count(cmd: &str) -> bool {
         || WAIT.is_match(cmd)
         || POLL.is_match(cmd)
         || cmd.contains("callgrind")
-        || cmd.contains("scratch-build")
+        || BUILDS.iter().any(|t| cmd.contains(t))
         || cmd.contains("rust-test")
         || [".sh", ".py", ".pl"].iter().any(|e| cmd.contains(e))
 }

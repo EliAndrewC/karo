@@ -36,7 +36,8 @@ A speed change aims at time, and the count of work is what refuses
   program do not decide it, nor any count of a gain in waits, the disk, locks or things run side by side. Any
   other is timed first with one run of each side, times the runs needed. It is not started, or is stopped, where the waiting would pass 10 minutes (a GUESS):
   all the task's trials together, over all its builders: builds made for them, processor seconds and callgrind runs too. None is built at another `opt-level`: its instructions
-  are counted, or the debug build of both sides is run. Nor is it where only clock time would tell and the load is
+  are counted, or the debug build of both sides is run. An optimized `after` is built by `make optimized-build`,
+  which compiles the changed crates and those above them alone, never whole in a scratch copy. Nor is it where only clock time would tell and the load is
   above the cores; processor seconds, by turns, may be compared then. The change is handed in saying `not timed: <the load, or the
   minutes>`, and its `looks` trigger or a task of its own takes the figure. Past the 10 minutes the builder's next trial is refused (`builder-confine`), where
   its task's type is a speed-up, a measurement too or not; `TRIAL_OK="<reason>"` in the command passes it.

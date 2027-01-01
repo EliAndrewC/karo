@@ -89,6 +89,10 @@ scratch-build: export KARO_SCRATCH_TARGET = $(value TARGET)
 scratch-build:    ## [project] a cargo call in a scratch copy or a toy crate OUTSIDE this tree, on a compiler place as every build is; stopped, it ends its compilers too (S3448). This tree's own code is built by make rust-test and make builder-checks   DIR=<dir> CARGO="build -p <package>" [TARGET=<target dir>]
 	@"$(TOOLS_AT)/scripts/gates/scratch-build.sh"
 
+# PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out
+optimized-build:    ## [project] this tree's change as an optimized program, for a speed-up's after (S3682): develop's checkout with the change merged in, built on a private copy of what develop's refresh compiled already, so only the changed crates and those above them are compiled; it names the kept build that is the before and prints the program's path last, which make callgrind takes by BIN=; WHOLE=1 builds the tree as it stands, with what others have on staging   [BIN=karo-gate|karo-guard|karo-rust] [WHOLE=1]
+	@BIN='$(BIN)' WHOLE='$(WHOLE)' "$(TOOLS_AT)/scripts/gates/optimized-build.sh"
+
 # FR-008's timer (feature 449 T169): T99's method - each test alone, best of three, a fresh TMPDIR, the load of the machine taken out - which
 # T160, T164, T167 and T168 each ran by hand. It reports and never refuses: time is never a gate (the GM's performance rule).
 test-times:      ## [project] a crate's tests run once together, those near the bar then timed alone by T99's method (best of up to three, a fresh TMPDIR, the load of the machine taken out by a loop timed beside each run), those over FR-008's tenth of a second listed, a declared end-to-end test marked; reports, never refuses (449 T169); GIT=1 prints instead, of the crates named, each module with more than 5 tests that start the real git, as rows of git_starts_standing.txt   CRATE=<dir> [GIT=1]
