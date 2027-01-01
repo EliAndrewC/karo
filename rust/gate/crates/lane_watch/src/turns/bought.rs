@@ -3,34 +3,35 @@
 // What a day's reading bought, and how long the GM waited for the session: the tokens it read for each task closed that day (RN-069), and
 // the waits of the messages they sent while it worked ([`super::waits`]).
 //
-// A task is closed when it is handed in, by the hand-ins' log, which every other count of finished tasks reads. The moves of the task files in git
-// say something else: on 2026-12-27 and 12-29 more than half of them were tasks withdrawn together, or moved to another project.
+// A task is closed when its work is handed in, by the `done` lines of the pool's log. The usage log holds a task found built already, and so
+// withdrawn, in the same form as one that was done. The moves of the task files in git say something else: on 2026-12-27 and 12-29 more
+// than half of them were tasks withdrawn together, or moved to another project.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_gate_core::record::bundle::thousands;
+use karo_lane::lane_log::kept::pool_lines;
 use serde_json::Value;
 
 use super::{lately, local, waits, Day};
 
-// The hand-ins' log, in the git common directory (`measure_usage`'s `usage_log::FILE`, a crate this one does not stand on).
-const HAND_INS: &str = "karo-events/usage/usage.jsonl";
-
-// How many tasks were closed on each local day, each once, on the day it was first handed in. A repair (`r692`) is no task.
+// How many tasks were closed on each local day, each once, on the day it was first handed in. A bundle's line names a task of another
+// feature with its number (`490:T94` in one of 496), which is that feature's own task. A repair (`r692`) is no task.
 fn closed(common: &Path, day: &Day) -> Result<HashMap<String, u64>, String> {
-    let bytes = std::fs::read(common.join(HAND_INS)).unwrap_or_default();
     let (mut seen, mut hours, mut by) = (BTreeSet::new(), HashMap::new(), HashMap::new());
-    let text = String::from_utf8_lossy(&bytes);
-    for r in text.lines().filter(|l| l.contains("\"tasks\"")) {
-        let r: Value = serde_json::from_str(r).unwrap_or_default();
-        let Some(hour) = r["utc"].as_str().and_then(|t| t.get(..13)) else {
+    for r in pool_lines(common, &["\"done\""]) {
+        let (Some("done"), Some(hour), Some((feature, tasks))) = (
+            r["event"].as_str(),
+            r["utc"].as_str().and_then(|t| t.get(..13)),
+            r["detail"].as_str().and_then(|d| d.split_once(' ')),
+        ) else {
             continue;
         };
-        for task in r["tasks"].as_array().into_iter().flatten() {
-            let id = task.as_str().unwrap_or_default();
-            if !id.starts_with('r') && seen.insert(format!("{} {id}", r["feature"])) {
+        for task in tasks.split(',') {
+            let (of, id) = task.split_once(':').unwrap_or((feature, task));
+            if !id.starts_with('r') && seen.insert(format!("{of} {id}")) {
                 *by.entry(local(&mut hours, hour, day)?).or_insert(0) += 1;
             }
         }
@@ -41,7 +42,7 @@ fn closed(common: &Path, day: &Day) -> Result<HashMap<String, u64>, String> {
 // The last `last` days of the counts `state`, a row a day; nothing where no day is counted.
 //
 // # Errors
-// A time of the hand-ins' log that `day` does not read.
+// A time of the pool's log that `day` does not read.
 pub(super) fn table(
     state: &Value,
     last: usize,

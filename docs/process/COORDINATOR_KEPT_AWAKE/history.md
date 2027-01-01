@@ -134,3 +134,13 @@
 - **Taken**: `spec-cycle` and `spec-amend` alone pass what they write; a decision's directory is no running agent's own.
 - **Rejected**: leaving the name in place: a pass nothing uses is read as a rule in force.
 - **Reopens**: another agent that commits in the coordinator's tree.
+
+## A task counts as closed once, and by the line of its work done (2027-01-01, S3485, `woken_only_to_act`)
+
+- **Weighed**: a further attempt after S1634, not enough because a plain bug: it took the usage log for the log of work done. **The cause**: that log
+  holds a task withdrawn as found built already in the same form as one done, and a bundle's line names a task of another feature by its number.
+- **Taken**: the `done` lines of the pool's log, each task under its own feature, on the day of its first such line.
+- **Rejected**: the usage log less the pool's withdrawn tasks: two logs read for what one says, and 24 tasks that were withdrawn had a `done` line too.
+- **Rejected**: a mark of the withdrawn in the usage log: its lines up to today would stay without one. The reports that read it are S3532.
+- **Measurements**: `measurements/2027-01-01/s3485-closed-once/results.md`: 13 of 13 days counted too many, 2026-12-20 by 180 of 336.
+- **Reopens**: a day whose count is not that of the distinct tasks with a `done` line.

@@ -1341,6 +1341,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1634"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1817"
     },
     {
@@ -1429,6 +1433,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3485"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3486"
     },
     {
@@ -1442,6 +1450,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3522"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3532"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2573,6 +2585,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3485"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S3521"
     },
     {
@@ -2746,6 +2762,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s2510-overload-lines/results.md",
       "name": "S2510"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3485-closed-once/results.md",
+      "name": "S3485"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3522-handed-on/results.md",

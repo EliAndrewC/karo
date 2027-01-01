@@ -7,7 +7,6 @@ use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::{cli, count, kept, waits};
-use super::HAND_INS;
 
 const DAY: &str = "2026-12-24";
 
@@ -141,24 +140,32 @@ fn a_day_s_waits_have_a_median_and_a_longest() {
     assert_eq!(of(&[9.0, 1.0, 2.0, 4.0]), Some((4, 3.0, 9.0)));
 }
 
-// The day's tokens over the tasks first handed in on it. Would catch a repair, a task handed in again, or a reading of the week counted as
-// a task closed, and a day with none closed divided by 0.
+// The day's tokens over the tasks first handed in on it. Would catch a task counted again under the feature of a bundle that names it (274
+// told for 145 on 2026-12-20), one withdrawn as found built already, a repair or a task handed in again counted as a task closed, and a
+// day with none closed divided by 0.
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_day_s_tokens_are_set_against_its_closed_tasks() {
     let (d, _) = scratch("bought");
-    let hand_in = |day: u32, feature: &str, tasks: Value| json!({"utc": format!("2026-12-{day}T12:00:00Z"), "feature": feature, "tasks": tasks});
-    let log = d.join(HAND_INS);
-    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let line = |day: u32, event: &str, detail: &str| json!({"utc": format!("2026-12-{day}T12:00:00Z"), "event": event, "detail": detail});
     put(
-        &log,
+        &d.join(karo_text::names::POOL_LOG),
         &[
-            hand_in(24, "standalone", json!(["S1", "S2"])),
-            hand_in(24, "530", json!(["T1", "r7"])),
-            hand_in(25, "standalone", json!(["S1"])),
-            hand_in(25, "531", json!(["T1"])),
-            json!({"utc": "2026-12-26T12:00:00Z", "percent": 7}),
-            json!({"tasks": ["S9"]}),
+            line(24, "done", "standalone S1,S2"),
+            line(24, "done", "490 T1"),
+            line(24, "done", "496 496:T1,490:T1,490:r8"),
+            line(24, "done", "main r7"),
+            line(24, "withdrawn", "standalone S3"),
+            line(25, "done", "standalone S1"),
+            line(25, "done", "496 T1"),
+            line(25, "done", "531 T1"),
+            // one withdrawn first and built after all
+            line(25, "done", "standalone S3"),
+            // lines that name no hand-in: another event's that holds the word, one with no task, one with no time
+            line(26, "brief", "done"),
+            json!({"utc": "2026-12-26T12:00:00Z", "event": "adopt", "why": "done", "detail": "530 T2"}),
+            line(26, "done", "free"),
+            json!({"event": "done", "detail": "530 T3"}),
         ],
     );
     let state = json!({"days": {
@@ -172,8 +179,8 @@ fn a_day_s_tokens_are_set_against_its_closed_tasks() {
         .map(|l| l.split_whitespace().collect())
         .collect();
     let last = &rows[rows.len() - 3..];
-    assert_eq!(last[0], [DAY, "3", "1,000,000", "2", "45.5", "71.1"]);
-    assert_eq!(last[1], ["2026-12-25", "1", "5,000", "0", "-", "-"]);
+    assert_eq!(last[0], [DAY, "4", "750,000", "2", "45.5", "71.1"]);
+    assert_eq!(last[1], ["2026-12-25", "2", "2,500", "0", "-", "-"]);
     assert_eq!(last[2], ["2026-12-26", "0", "-", "0", "-", "-"]);
     // a time that `date` does not read is said
     let said = cli(&d, None, None, &|_| None);
