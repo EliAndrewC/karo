@@ -269,6 +269,24 @@ pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
     Some(format!("{line}\n{}", text.trim_start_matches('\n')))
 }
 
+// The title of the task `name` under `clone` and the text of its file, read where [`said_of`] reads it; none where it has no file that reads.
+pub(super) fn titled(clone: &Path, name: &str) -> Option<(String, String)> {
+    let (key, id) = name.split_once(' ')?;
+    let d = feature_dir(clone, key)?;
+    let of = |f: &karo_records::features::task_file::Listed| {
+        let task = f.task.as_ref().ok()?;
+        Some((task.title.clone(), task.text.clone()))
+    };
+    if let Some(own) = own_file(&d, id) {
+        return of(&own);
+    }
+    let files = crate::builder_queue::facts::task_files(&d);
+    let its = files
+        .iter()
+        .find(|f| karo_records::features::task_view::own_id(f) == id)?;
+    of(its)
+}
+
 // The file of the standalone task `id` as `staging` holds it, where `d` is the standalone tasks' home and `staging` stands: found among them
 // with no other's line made or text copied, since a move of `staging` has each hold's task asked again. None for any other task.
 pub(super) fn own_file(

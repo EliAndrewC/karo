@@ -45,6 +45,7 @@ use karo_text::py_text::{split, strip, SPACE_CLASS};
 
 pub mod archive;
 pub mod change_block;
+pub mod gm_word;
 pub mod line_tags;
 pub mod lookup;
 pub mod marks;

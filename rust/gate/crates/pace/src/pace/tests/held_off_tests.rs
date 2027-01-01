@@ -174,6 +174,33 @@ fn a_hold_ends_where_the_queue_would_end_it() {
     assert_eq!(split(&w.look(T0)), held.map(|h| (400.0 - h, h)));
 }
 
+// Catches S2561's hold for the GM's word ended by the task it also named, S2588's by its bound or by a change of the text that did not let
+// it start, one told by the title alone missed, and either told on past the line that lets the task start.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_hold_for_the_gm_s_word_lasts_until_the_text_lets_the_task_start() {
+    let tasks = ["S1", "S2"].map(|id| ("standalone", id, 900.0));
+    let w = world("pace-held-gm", &tasks);
+    let own = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
+    let titled = "title: once the GM says so, and not before: x";
+    let base = w.lands(&own("S1"), "S1 filed", &at("00:10"));
+    w.lands(&own("S2"), &format!("\n{titled}"), &at("00:11"));
+    let said = json!({"why": "the GM has not said so", "after": "standalone S7", "reads": "a"});
+    early(&w, "01:00", "standalone S1", &said);
+    early(
+        &w,
+        "01:00",
+        "standalone S2",
+        &json!({"why": "its condition is not met"}),
+    );
+    w.lands(&own("S1"), "S1 reworded", &at("03:00"));
+    w.lands(&own("S1"), "S1\nMAY START, by the GM", &at("07:00"));
+    w.lands(&own("S2"), &format!("\n{titled}\nMAY START"), &at("07:30"));
+    w.moves(&at("01:30"), &base, &base);
+    let held = [360.0, 390.0];
+    assert_eq!(split(&w.look(T0)), held.map(|h| (900.0 - h, h)));
+}
+
 // Catches the bound of a hold that names nothing moved in the queue and not here.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]

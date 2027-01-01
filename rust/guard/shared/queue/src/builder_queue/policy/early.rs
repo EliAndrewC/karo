@@ -9,6 +9,8 @@
 // ([`briefed_since`]), whose own end says what holds it then, and once `make pool-hold CLEAR=1` lifts it ([`clear`]).
 // So is one whose builder built it and waits on others ([`BUILT`]), whose report names what it waits for; its tree still holds it, so once
 // its hold ends it is a stopped builder's task ([`waited`], `crate::handout::idle::stopped`).
+// A WAIT FOR A WORD OF THE GM'S ([`gm_word`]), as the report's reason or the task's title tells it, ends with none of those the move
+// names, with no bound and with no change of the text but the line that lets the task start: a later brief or the lift ends it too.
 // The last move of a task stands. A lane repair is never held so. Without this the runner briefs the same task again within
 // minutes, and each builder stops for the same reason.
 
@@ -16,11 +18,12 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
+use karo_records::features::gm_word;
 use karo_records::features::tasks::{all_ticked, TextsAt};
 use serde_json::{json, Value};
 
 use super::passed::Passed;
-use super::run::{mark, said_of, Mark};
+use super::run::{mark, said_of, titled, Mark};
 use crate::builder_queue::branches::DEVELOP;
 use crate::builder_queue::lasting::{self, Lasting, Stamped};
 
@@ -37,6 +40,9 @@ pub const READS: &str = "reads";
 
 // The field of an [`EARLY`] move whose builder built the task and stopped to wait for others.
 pub const BUILT: &str = "built";
+
+// The reason a lift's move gives ([`clear`]).
+const LIFTED: &str = "lifted by make pool-hold CLEAR=1";
 
 // What stands between the names of an [`EARLY`] move's `after`, where it waits for several.
 pub const AND: &str = ", ";
@@ -137,6 +143,7 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
     let _memo = crate::builder_queue::memo::Scope::begin();
     let landings = Landings::new(clone);
     let landed = |t: &str| landings.holds(t);
+    let home = karo_lane_facts::knobs::clone_of(&super::super::common_of(clone));
     // the pool's briefs, read once and only where the log holds a move
     let briefs = OnceCell::new();
     let moved = moves(lines);
@@ -155,8 +162,42 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
         .copied()
         // asked first: a move of long ago is over so, and `develop` is not asked for what it named
         .filter(|m| !briefed(m, m["task"].as_str().unwrap_or_default()))
-        .filter_map(|m| held(m, now, &landed).filter(|(e, _)| !changed(m, clone, &e.name)))
+        .filter_map(|m| match gm_held(m, &|name| titled(&home, name)) {
+            Some(early) => Some((early, None)),
+            None => held(m, now, &landed).filter(|(e, _)| !changed(m, clone, &e.name)),
+        })
         .collect()
+}
+
+// The hold of move `m` where its task waits for a word of the GM's ([`gm_word::awaited`]), `read` giving a task's title and text; a lift's
+// move is none.
+fn gm_held(m: &Value, read: &dyn Fn(&str) -> Option<(String, String)>) -> Option<Early> {
+    let name = m["task"].as_str()?;
+    let why = m["why"].as_str().unwrap_or_default();
+    // the task is read only where it can tell: a move that kept how it read, or one whose reason says it
+    if why == LIFTED || !(m[READS].is_string() || gm_word::said(why)) {
+        return None;
+    }
+    let (title, text) = read(name).unwrap_or_default();
+    gm_word::awaited(why, &title, &text).then(|| Early {
+        name: name.to_owned(),
+        why: format!(
+            "its run-list builder stopped {} ({}): held off for the GM's word, until its task's file holds a line that starts `{}` or make pool-hold CLEAR=1 lifts it",
+            stopped(m),
+            if why.is_empty() { "no reason given" } else { why },
+            gm_word::MAY_START
+        ),
+        named: true,
+    })
+}
+
+// How the builder of move `m` ended.
+fn stopped(m: &Value) -> &'static str {
+    if m[BUILT] == true {
+        "with it built"
+    } else {
+        "before building"
+    }
 }
 
 // When each task of `asked` was last briefed (epoch seconds), by its name, in the pool log's lines `briefs`. A lane repair's brief names the tasks it
@@ -264,7 +305,7 @@ pub fn waited(common: &Path, name: &str, since: f64) -> bool {
 #[must_use]
 pub fn clear(common: &Path, clone: &Path, takes: &dyn Fn(&str) -> bool, utc: &str) -> Vec<String> {
     let lift = |name: &String| {
-        let mv = json!({"move": EARLY, "task": name, "why": "lifted by make pool-hold CLEAR=1", "until": utc});
+        let mv = json!({"move": EARLY, "task": name, "why": LIFTED, "until": utc});
         karo_lane::lane_log::write::append(common, utc, "move", &mv).is_ok()
     };
     standing(common, clone, karo_os::iso::now())
@@ -309,15 +350,11 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
             karo_os::iso::utc(end as u64)
         ));
     }
-    let stopped = if m[BUILT] == true {
-        "with it built"
-    } else {
-        "before building"
-    };
     let early = Early {
         name: name.to_owned(),
         why: format!(
-            "its run-list builder stopped {stopped} ({}): held off {}",
+            "its run-list builder stopped {} ({}): held off {}",
+            stopped(m),
             text("why").unwrap_or("no reason given"),
             lifts.join(" and ")
         ),

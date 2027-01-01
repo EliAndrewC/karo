@@ -222,3 +222,21 @@ fn a_hold_on_a_feature_s_task_ends_once_develop_ticks_it() {
     assert_eq!((held(), held()), (0, 0));
     lasting::RUNNER.set(false);
 }
+
+// Would catch: S2561's hold ended by the task it also named and S2588's by its bound, the GM having said nothing (2026-12-28), and the hold
+// standing on past the line that lets the task start, or past its lift.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_wait_for_the_gm_s_word_ends_only_once_the_text_lets_the_task_start() {
+    let title = "once the GM says so, and not before: x";
+    let read = |text: &'static str| move |_: &str| Some((title.to_owned(), text.to_owned()));
+    let m = json!({"utc": AT, "task": "standalone S1", "why": "waits", "after": "standalone S2", "reads": "a"});
+    let e = gm_held(&m, &read("reworded")).unwrap();
+    let held_2 = e.named && e.why.contains("held off for the GM's word");
+    assert!(held_2, "{e:?}");
+    assert!(gm_held(&m, &read("MAY START, by the GM")).is_none());
+    let lift = json!({"utc": AT, "task": "standalone S1", "why": LIFTED, "until": AT});
+    assert!(gm_held(&lift, &read("reworded")).is_none());
+    assert!(gm_held(&json!({"utc": AT}), &read("")).is_none());
+    assert!(gm_held(&json!({"utc": AT, "task": "standalone S1"}), &read("")).is_none());
+}

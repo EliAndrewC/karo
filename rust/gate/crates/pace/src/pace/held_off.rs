@@ -5,6 +5,7 @@
 // crate's `policy::early`), or where `make builder-done WAITS=` wrote a wait on `staging`. It ends with the first of: the task's next hold,
 // its next brief, a change of the task's own text where the move kept how it read, notes folded into it aside, and the hold's own reason
 // gone - the time it names has passed and `develop` holds every task and lane repair it names; or, where it names neither, [`UNNAMED_S`].
+// A wait for a word of the GM's ([`gm_word`]) ends with none of the reasons' ends, and with a change of the text only where it lets the task start.
 // These are the queue's own ends, but for a repair closed in a way that no log dates, whose hold counts for nothing. Of a task whose file was never closed no landing is found, and the brief ends it.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
@@ -12,6 +13,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use karo_os::iso::parse;
+use karo_records::features::gm_word;
 use karo_records::features::task_view::FOLDED;
 use karo_text::names::{is_key, lane_dir, LANE_LOG, POOL_LOG};
 use serde_json::Value;
@@ -31,6 +33,10 @@ struct Hold {
     until: f64,
     on: Vec<String>,
     reads: bool,
+    // the report's reason, where a builder's stop made the hold
+    why: Option<String>,
+    // whether it waits for a word of the GM's ([`gm_waits`])
+    gm: bool,
 }
 
 // The files of the tasks that `said` names, `499 T56, T57` or `standalone S128, F499.T56`; `key` is the feature of a `T` with none before it.
@@ -77,6 +83,8 @@ fn early(common: &Path) -> Vec<Hold> {
             until,
             on,
             reads: v["reads"].is_string(),
+            why: v["why"].as_str().map(str::to_owned),
+            gm: false,
         })
     };
     all.into_iter().filter_map(one).collect()
@@ -100,15 +108,44 @@ fn written(common: &Path) -> Vec<Hold> {
             until: from,
             on: on.clone(),
             reads: false,
+            why: None,
+            gm: false,
         });
         Some(holds)
     };
     said.lines().filter_map(one).flatten().collect()
 }
 
-// When the own text of a task held off changed on `staging`, by its file: a note folded into it is no change.
-fn changed(common: &Path, holds: &[Hold], since: &str) -> Vec<(f64, String)> {
-    let kept: Vec<&str> = holds.iter().filter(|h| h.reads).map(|h| &*h.task).collect();
+// Which of `holds` wait for a word of the GM's, by the reason of each and the task's file as `staging` held it when the hold began.
+fn gm_waits(common: &Path, holds: &mut [Hold]) {
+    let on = branch(common);
+    for h in holds.iter_mut().filter(|h| h.why.is_some()) {
+        let until = format!("--until={}", utc(h.from));
+        let rev = git(common, &["log", "-1", "--format=%H", &until, &on]).unwrap_or_default();
+        let rev = rev.trim();
+        let mut path = place(&h.task);
+        if h.task.starts_with('F') {
+            let all = git(common, &["ls-tree", "-r", "--name-only", rev, "--", &path]);
+            let tail = format!("/{}", h.task);
+            let its = all.unwrap_or_default();
+            path = its
+                .lines()
+                .find(|p| p.ends_with(&tail))
+                .unwrap_or(&path)
+                .to_owned();
+        }
+        let text = git(common, &["show", &format!("{rev}:{path}")]).unwrap_or_default();
+        let title = text.lines().find_map(|l| l.strip_prefix("title: "));
+        let why = h.why.as_deref().unwrap_or_default();
+        h.gm = gm_word::awaited(why, title.unwrap_or_default(), &text);
+    }
+}
+
+// When the own text of a task held off changed on `staging`, by its file, and whether it then let the task start: a note folded into it is no
+// change.
+fn changed(common: &Path, holds: &[Hold], since: &str) -> Vec<(f64, String, bool)> {
+    let read = holds.iter().filter(|h| h.reads || h.gm);
+    let kept: Vec<&str> = read.map(|h| &*h.task).collect();
     let (on, since) = (branch(common), format!("--since={since}"));
     let mut words = vec!["log", &on, "--no-merges", "--no-renames", &since];
     words.extend(["--format=%x01%H %ct", "--name-only", "--"]);
@@ -129,8 +166,13 @@ fn changed(common: &Path, holds: &[Hold], since: &str) -> Vec<(f64, String)> {
         for path in files {
             let name = path.rsplit('/').next().unwrap_or_default();
             let its = kept.contains(&name);
-            if its && text(&hash, &path) != text(&format!("{hash}^"), &path) {
-                out.push((at.parse().unwrap_or_default(), name.to_owned()));
+            if !its {
+                continue;
+            }
+            let now = text(&hash, &path);
+            if now != text(&format!("{hash}^"), &path) {
+                let lets = now.iter().any(|l| l.starts_with(gm_word::MAY_START));
+                out.push((at.parse().unwrap_or_default(), name.to_owned(), lets));
             }
         }
     }
@@ -214,6 +256,7 @@ pub fn leave_out(common: &Path, done: &mut [Done], now: f64) {
         })
         .collect();
     ends.extend(holds.iter().map(|h| (h.from, h.task.clone())));
+    gm_waits(common, &mut holds);
     let since = utc(first - lines::BACK_S);
     let changes = changed(common, &holds, &since);
     // read only where a hold waits for a landing, as few do
@@ -235,10 +278,12 @@ pub fn leave_out(common: &Path, done: &mut [Done], now: f64) {
         let span = |h: &Hold| {
             let reason = h.on.iter().map(|t| landed(common, &landings, t));
             let reason = reason.fold(h.until, f64::max);
-            let read = changes.iter().filter(|_| h.reads);
-            let next = ends.iter().chain(read);
-            let next = next.filter(|(at, t)| *at > h.from && *t == h.task);
-            let end = next.map(|(at, _)| *at).fold(reason.min(last), f64::min);
+            let reason = if h.gm { f64::MAX } else { reason };
+            let read = changes.iter().filter(|c| if h.gm { c.2 } else { h.reads });
+            let next = ends.iter().map(|(at, t)| (*at, t));
+            let next = next.chain(read.map(|(at, t, _)| (*at, t)));
+            let next = next.filter(|(at, t)| *at > h.from && **t == h.task);
+            let end = next.map(|(at, _)| at).fold(reason.min(last), f64::min);
             (h.from, end)
         };
         let held = minutes::held(of_it.map(span).collect()) / 60.0;
