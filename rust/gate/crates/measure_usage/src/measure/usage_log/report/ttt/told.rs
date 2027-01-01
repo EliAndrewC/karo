@@ -319,8 +319,8 @@ pub(super) fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
     let mut out: Vec<String> = Vec::new();
     for part in parts {
         let mut words = part.words();
-        if s.kind == Kind::Wait && !waits_said(&words) {
-            words = put("waits", "earlier-for", &[("what", &words)]);
+        if s.kind == Kind::Wait {
+            words = wait_for(words);
         }
         if !out.contains(&words) {
             out.push(words);
@@ -330,6 +330,30 @@ pub(super) fn heading(s: &Stretch, parts: &[parts::Part]) -> String {
         out = out.iter().map(|w| brief(w)).collect();
     }
     out.join(words::said("joins", "then"))
+}
+
+// A wait told by its run's `words`.
+fn wait_for(words: String) -> String {
+    if waits_said(&words) {
+        words
+    } else {
+        put("waits", "earlier-for", &[("what", &words)])
+    }
+}
+
+// What the one row of a stretch's waits says: each thing that `parts` waited for, the unnamed left out where another is named.
+pub(super) fn waited(parts: &[parts::Part]) -> Option<String> {
+    let mut out: Vec<String> = Vec::new();
+    for words in parts
+        .iter()
+        .filter(|p| p.waits)
+        .map(|p| wait_for(p.words()))
+    {
+        if words != calls::earlier() && !out.contains(&words) {
+            out.push(words);
+        }
+    }
+    (!out.is_empty()).then(|| out.join(words::said("joins", "then")))
 }
 
 // Whether `words` say that something was waited for: one of our own waits, or a builder's own word for its command.
@@ -426,7 +450,11 @@ pub(super) struct Told {
 pub(super) fn steps(b: &Builder, teller: &mut parts::Teller, answers: &Answers) -> Vec<Told> {
     let mut out = Vec::new();
     let told = b.told.iter();
-    let told: Vec<_> = told.map(|s| (s, heading(s, &teller.steps(s)))).collect();
+    let told = told.map(|s| {
+        let parts = teller.steps(s);
+        (s, heading(s, &parts), waited(&parts))
+    });
+    let told: Vec<_> = told.collect();
     for step in by_turn(told, |t| t.0.kind.turns(t.0.turns)) {
         let mut titles: Vec<String> = step.iter().map(|t| t.1.clone()).collect();
         if titles.len() > 1 {
@@ -438,10 +466,10 @@ pub(super) fn steps(b: &Builder, teller: &mut parts::Teller, answers: &Answers) 
         let mut title = titles.join(then);
         let deep = if step.len() > 1 { 2 } else { 1 };
         let mut parts = String::new();
-        for (s, name) in &step {
+        for (s, name, waited) in &step {
             // the row of a wait names the command that it waited for, as its title does
             let mut s = (*s).clone();
-            s.waited = Some(name.clone()).filter(|t| waits_said(t) && !t.contains(then));
+            s.waited.clone_from(waited);
             let s = &s;
             let mut under = String::new();
             rows(&mut under, deep, (&s.rows, &s.sides), s);
@@ -459,7 +487,7 @@ pub(super) fn steps(b: &Builder, teller: &mut parts::Teller, answers: &Answers) 
             parts += &under;
         }
         let mut made = Made::default();
-        for (s, _) in &step {
+        for (s, ..) in &step {
             made += s.made;
         }
         out.push(Told {

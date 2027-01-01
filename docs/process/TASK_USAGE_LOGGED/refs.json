@@ -354,6 +354,8 @@
     "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
@@ -473,6 +475,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3017"
     },
     {
@@ -586,6 +592,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3410"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3500"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history/01.md",
@@ -978,6 +988,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3410"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3500"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -1406,6 +1420,14 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-31/s3378-promotion-sums/results.md",
       "name": "S3378"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2027-01-01/s3500-unnamed-waits/results.md",
+      "name": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2027-01-01/s3500-unnamed-waits/results.md",
+      "name": "S3500"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",

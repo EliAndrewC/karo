@@ -106,6 +106,9 @@
     "docs/process/RED_BATCH_SEARCH/history.md",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/STATIC_RUNS_PER_TASK/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/history.md",
+    "docs/process/TASK_USAGE_LOGGED/measurements/2027-01-01/s3500-unnamed-waits/results.md",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
@@ -184,6 +187,14 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S3259"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S3275"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
       "name": "S3372"
     },
     {
@@ -193,6 +204,14 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
       "name": "S3406"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S3500"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S3501"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
@@ -433,6 +452,26 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-31/s3406-suite-cuts/results.md",
       "name": "S3406"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md",
+      "name": "S2608"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md",
+      "name": "S3500"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md",
+      "name": "534 T12"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md",
+      "name": "538 T01"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",

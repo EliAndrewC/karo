@@ -216,3 +216,12 @@
 - **Reopens**: a cut call of either whose next ask begins anew with the code unmoved, or an answer given for another suite.
 - **Measurements**: the builders' calls of them, and those cut.
   - `measurements/2026-12-31/s3406-suite-cuts/` - 3 calls cut and their run lost, of 103 since 2026-12-28.
+
+## The follow of a cut check is left as it is: its minutes are the check's own (2027-01-01, S3500, `run_followed_not_restarted`)
+
+- **Weighed**: a further attempt after S3401, S3372 and S3406, or none: 219 min of 18 long tasks were told as waits, with 150 makes cut.
+- **Rejected**: shorter targets or another way to follow. 72 makes asked again at the next call stood 6.9 min between the calls in all, and no run was
+  seen lost on unmoved code. What is left is compiles, tests and the builders' own timings, which S3259, S3275 and S3501 hold.
+- **Taken**: nothing here. The time report names what a wait was for (`TASK_USAGE_LOGGED`), so that the next count need not read transcripts.
+- **Measurements**: `measurements/2027-01-01/s3500-waits/results.md`.
+- **Reopens**: a count by its script where the gaps between a cut and its next ask pass 5% of the time of the cut makes.

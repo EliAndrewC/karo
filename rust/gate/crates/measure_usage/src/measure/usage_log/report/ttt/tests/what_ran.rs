@@ -1,6 +1,6 @@
 // A command of several parts, a wait, a stopped check or a hand-in told as what ran in it, with the seconds that it took.
 
-use super::super::told::{heading, notes, rows};
+use super::super::told::{heading, notes, rows, waited};
 use super::*;
 
 // THE FAULT OF 2026-12-30 (S3059): 2 min 22 s of S2749 told as "in steps that no log names", its own timing before and after a `make`.
@@ -317,6 +317,70 @@ fn a_call_of_several_parts_is_told_by_the_part_that_ran() {
     assert_eq!(got, ([&made[..], &[gap]].concat(), 80.0));
 }
 
+// THE FAULT OF 2027-01-01 (S3500): most waits of 18 long tasks were told as "waiting for an earlier command to end", though each named the
+// run's log or pid file, or said in its description what it was for.
+// Catches such a wait left unnamed, laid to a later run that holds another file, or laid to a run by a file of the tree.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_wait_is_told_by_the_file_it_names_or_its_own_words() {
+    let build = "cargo build > /tmp/a.log 2>&1 & echo $! > /tmp/a.pid";
+    let search = "find . -name x > /tmp/b.log; cat /karo/.worktrees/b1/c.rs";
+    let by_pid = "timeout 170 tail --pid=$(cat /tmp/a.pid) -f /dev/null; cat /tmp/b.log";
+    let by_log = "p=$(fuser /tmp/a.log); timeout 170 tail --pid=$p -f /dev/null";
+    let tree = "timeout 9 tail --pid=3 -f /dev/null; cat /karo/.worktrees/b1/c.rs";
+    let runs = [build, search, by_pid, by_log, tree].map(|c| (c, "", false));
+    let (built, searched) = ("compiling a trial copy of the code", "searching the files");
+    let unnamed = "waiting for an earlier command to end";
+    assert_eq!(steps_of(&runs, &[]), [built, searched, built, unnamed]);
+    let answers = Answers::from([("c0".to_owned(), ("running in background".to_owned(), false))]);
+    let teller = parts::Teller::new(true, &answers);
+    let wait = Call {
+        description: "waiting for the paired timing runs".to_owned(),
+        ..at(0.0, 9.0, "Bash", "tail --pid=3 -f /dev/null")
+    };
+    assert_eq!(teller.waited(Some(&wait)), wait.description);
+}
+// THE FAULT OF 2027-01-01 (S3500): a step that waited for two things named both in its title, and its one row said neither.
+// Catches such a row unnamed, a run's own row and its wait laid together as no wait, and a name made up for a wait that says none.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_row_of_a_step_of_several_waits_names_each() {
+    let answers = Answers::new();
+    let said = |calls: Vec<Call>| {
+        let agent = Agent {
+            head: Head::Other,
+            kind: String::new(),
+            sid: String::new(),
+            turns: vec![Turn {
+                to: 90.0,
+                ..Turn::default()
+            }],
+            calls,
+        };
+        let mut teller = parts::Teller::new(true, &answers);
+        let told = story::stretches(&agent, &[], &[], (&Scripts::new(), &Helps::new()));
+        let rows = told.iter().map(|s| waited(&teller.steps(s)));
+        rows.flatten().collect::<Vec<String>>()
+    };
+    let wait = |from: f64, why: &str| Call {
+        description: why.to_owned(),
+        ..at(from, from + 9.0, "Bash", "tail --pid=3 -f /dev/null")
+    };
+    let (first, second) = ("waiting for the two shards", "timing the third shard");
+    let both = format!("{first}, then waiting for an earlier command to end: {second}");
+    let got = said(vec![wait(0.0, first), wait(10.0, ""), wait(20.0, second)]);
+    assert_eq!(got, [both]);
+    assert!(said(vec![wait(0.0, "")]).is_empty());
+    let run = at(0.0, 9.0, "Bash", "cargo build > /tmp/a.log 2>&1 &");
+    let on_it = at(
+        10.0,
+        20.0,
+        "Bash",
+        "tail --pid=$(fuser /tmp/a.log) -f /dev/null",
+    );
+    let built = "waiting for an earlier command to end: compiling a trial copy of the code";
+    assert_eq!(said(vec![run, on_it]), [built]);
+}
 // THE GM, 2026-12-30, of "40.1 s: only waiting" and "sleeping till something else ended": "I have no idea what any of this means, but it sounds bad".
 // Catches a wait on the page that does not say what it waited for, and the machine's figures of one builder given as the task's.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.

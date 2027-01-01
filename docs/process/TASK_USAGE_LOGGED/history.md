@@ -169,3 +169,14 @@
 - **Rejected**: every coverage line that made a crate counted: one failed group of twelve crates would be told as up to thirteen compiles.
 - **Rejected**: the sum left out: it is the work that was done, and says why the machine was busy.
 - **Reopens**: a time that the GM asks about, or a look's miss on any of the three figures of the S3410 trigger.
+
+## A wait is named by the file it waits on, else by the builder's own words (2027-01-01, S3500, `ttt_told_one_way`)
+
+- **Weighed**: a further attempt after S3061 and S3083, not enough because a case was left: a wait was named only by a background run's id or by `pgrep -f`,
+  and a step of two waits named both in its title and neither in its row. **The cause** of both: most waits name a log or a pid file, and each has a
+  description that was not read.
+- **Taken**: the run whose command holds the file; else the wait's description; else, as before, the last run that went on. A row names all its step waited for.
+- **Rejected**: a file of the tree or the system as a name: any command may hold it, and the wait would be laid to a wrong run.
+- **Measurements**: `docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md`: 67.9 min with no name before, 0.1 after; and
+  `measurements/2027-01-01/s3500-unnamed-waits/results.md`: 15.4% of the waits' minutes on 71 pages before.
+- **Reopens**: a wait on the page laid to a run it was not for.

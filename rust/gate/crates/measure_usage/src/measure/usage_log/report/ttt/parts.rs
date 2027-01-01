@@ -244,7 +244,7 @@ pub struct Part {
     pub turns: usize,
     pub made: Made,
     // Whether it is a wait, told as the run that it waited for.
-    waits: bool,
+    pub waits: bool,
     checks: Checks,
 }
 
@@ -290,6 +290,7 @@ impl Part {
         one.secs += next.secs;
         one.turns += next.turns;
         one.made += next.made;
+        one.waits |= next.waits;
         one.checks.take(next.checks);
         for (into, from) in [(&mut one.rows, next.rows), (&mut one.beside, next.beside)] {
             for (row, secs) in from {
@@ -335,6 +336,20 @@ fn told(s: &Stretch, answers: &Answers) -> String {
 fn waits_for_it(call: &Call) -> bool {
     let named = call.command.contains("ait-reply FORM=");
     targets(&call.command).iter().any(|t| t == "wait-reply") || named && kind(call) == Kind::Wait
+}
+
+// The files `command` names by their whole path, in its order: a run's output, its pid's or its script's, and none of a tree or the system,
+// which any command may name.
+fn files_named(command: &str) -> Vec<&str> {
+    let ends = |c: char| c.is_whitespace() || "'\"`()<>;|&=".contains(c);
+    let whole = command.split(ends).filter(|w| w.starts_with('/'));
+    let own = whole.filter(|w| {
+        !["/dev/", "/proc/", "/.worktrees/", "/.git/", "/tasks/"]
+            .iter()
+            .any(|d| w.contains(d))
+    });
+    let file = |w: &&str| w.rsplit('/').next().is_some_and(|name| name.contains('.'));
+    own.filter(file).collect()
 }
 
 // Tells a task's stretches in their order: what each was for hangs on those before it.
@@ -430,7 +445,7 @@ impl<'a> Teller<'a> {
 
     // What the wait `call` was for: the run whose output or whose script it names, else the last that went on without its call. A wait for a
     // command of its own is that command, going on. Where it names none, no run is guessed (S3083).
-    fn waited(&self, call: Option<&Call>) -> String {
+    pub(super) fn waited(&self, call: Option<&Call>) -> String {
         let command = call.map_or("", |c| c.command.as_str());
         if command.contains("ait-reply FORM=") {
             return said("waits", "review").to_owned();
@@ -462,9 +477,21 @@ impl<'a> Teller<'a> {
             let on = ["running in background", "moved to the background"];
             last(&|a| on.iter().any(|w| a.contains(w)) || cut_off(a)).filter(|_| program.is_empty())
         };
+        // `tail --pid=$(cat /tmp/x.pid)`, `fuser /tmp/x.log`: the run whose command holds the file
+        let by_file = || {
+            files_named(command).into_iter().find_map(|file| {
+                let mut runs = self.begun.iter().rev();
+                runs.find(|(calls, _)| calls.iter().any(|c| c.command.contains(file)))
+            })
+        };
         let named = last(&|a| !id.is_empty() && a.contains(id));
-        let run = named.or_else(by_name).or_else(went_on);
-        run.map_or_else(|| earlier().to_owned(), |(_, what)| what.clone())
+        if let Some((_, what)) = named.or_else(by_name).or_else(by_file) {
+            return what.clone();
+        }
+        // the builder's own word for its wait is surer than the last run that went on
+        let own = call.and_then(own_words);
+        own.or_else(|| went_on().map(|(_, what)| what.clone()))
+            .unwrap_or_else(|| earlier().to_owned())
     }
 
     // The steps of the stretch `s`.
