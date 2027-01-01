@@ -54,6 +54,16 @@ fn day(task_s: u64, hour_s: u64) -> Vec<Value> {
 
 // What each of the five says of the log `each`, by its name, where a task changed as many lines as `lines` says.
 fn five(each: &[Value], kept: &str, lines: &dyn Fn(&str) -> usize) -> Vec<(&'static str, Reply)> {
+    five_with(each, kept, lines, &[])
+}
+
+// The same in a tree that holds the files `beside`.
+fn five_with(
+    each: &[Value],
+    kept: &str,
+    lines: &dyn Fn(&str) -> usize,
+    beside: &[(&str, &str)],
+) -> Vec<(&'static str, Reply)> {
     let dir = TempDir::new("usage-seen");
     let (root, home) = (dir.join("repo"), dir.join("home"));
     let git = root.join(".git");
@@ -61,6 +71,9 @@ fn five(each: &[Value], kept: &str, lines: &dyn Fn(&str) -> usize) -> Vec<(&'sta
     let log: Vec<String> = each.iter().map(Value::to_string).collect();
     put(&git.join(FILE), &log.join("\n"));
     put(&git.join(folders::FOLDERS), kept);
+    for (path, text) in beside {
+        put(&root.join(path), text);
+    }
     // twelve builders at work all along
     let trees = root.join(".worktrees").display().to_string();
     let trees = trees.replace(['/', '.'], "-");
@@ -116,6 +129,7 @@ fn unknown(each: &[Value], kept: &str, lines: &dyn Fn(&str) -> usize, said: &[&s
 // Catches a good number over hours whose builders did their work where the log does not look: at a twentieth of their tokens, in the tasks'
 // lines and the hours', or in the hours' alone; and an honest day, a day of tasks found built already or not read yet, refused for it.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: each log is asked of all five reports whole, through their command lines and a tree on disk, since any one that forgot the check would pass
 #[test]
 fn an_hour_whose_builders_tokens_are_a_twentieth_gives_no_number_in_any_of_the_five() {
     let full = |_: &str| 300;
@@ -126,7 +140,7 @@ fn an_hour_whose_builders_tokens_are_a_twentieth_gives_no_number_in_any_of_the_f
     let short = format!("{at}: the builders' tokens of the hours its tasks were built in are 0.04");
     unknown(&day(700_000, 40_000), "", &full, &[&short]);
     // no line changed: found built already, or documents alone
-    known(&day(35_000, 40_000), "", &|_| 0);
+    known(&day(250_000, 300_000), "", &|_| 0);
     // one task of the day alone is enough, and it alone is named
     let one = |id: &str| if id == "S2" { 300 } else { 0 };
     let got = five(&day(35_000, 40_000), "", &one);
@@ -140,6 +154,43 @@ fn an_hour_whose_builders_tokens_are_a_twentieth_gives_no_number_in_any_of_the_f
     known(&log, "", &full);
     log[2]["parts"] = json!("unknown");
     unknown(&log, "", &full, &["S1 (300 lines, 0.00 million)"]);
+}
+
+// Catches a good number where every task leaves a sixth of its builder's work seen and a tenth of its reviews', over the bar of a single task, in
+// the tasks' lines and the hours' alike: the way the reader of complaint #5 passed all five; an honest day refused for it; and a real saving
+// that could not show.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: each log is asked of all five reports whole, through their command lines and a tree on disk, since any one that forgot the check would pass
+#[test]
+fn a_stretch_of_a_sixth_of_the_usual_tokens_gives_no_number_in_any_of_the_five() {
+    let lines = |_: &str| 300;
+    let cut = |builders: u64, others: u64| {
+        let mut log = day(builders, builders + 50_000);
+        let tasks = log.iter_mut().filter(|r| r.get("parts").is_some());
+        tasks.for_each(|r| r["parts"][1]["tokens"]["fresh"] = json!(others));
+        log
+    };
+    let honest = five(&cut(1_000_000, 200_000), "", &lines);
+    for (name, got) in honest {
+        let told = "the builders' tokens of the 6 hand-ins of tasks are 6.00 million, where as many with as many lines took 5.88";
+        assert!(got.code == 0, "{name}: {}", got.stderr);
+        assert!(got.stdout.contains(told), "{name}: {}", got.stdout);
+        let last = got.stdout.lines().next_back().unwrap_or_default();
+        assert!(last.starts_with("NUMBER "), "{name}: {last}");
+    }
+    let said = "under the 0.44 that is believed of 6.0 hours";
+    unknown(&cut(170_000, 20_000), "", &lines, &[said]);
+    let saved = json!({"savings": [{"task": "standalone S900900", "commit": "S900900", "landed": utc(NOW - 9 * HOUR_S),
+        "whose": "builders", "before": 1_000_000, "after": 180_000, "measured": "how.md"}]});
+    let beside = [
+        (".settings/usage-savings.json", &*saved.to_string()),
+        ("how.md", "how"),
+    ];
+    for (name, got) in five_with(&cut(170_000, 200_000), "", &lines, &beside) {
+        assert!(got.code == 0, "{name}: {}", got.stderr);
+        let held = got.stdout.contains("commit S900900");
+        assert!(held, "{name}: {}", got.stdout);
+    }
 }
 
 // Catches an honest small task refused for its model's low price: S3115's own tokens, 30 lines built on Sonnet; and hidden work let by for it:
@@ -190,13 +241,17 @@ fn an_hour_with_a_session_not_all_seen_gives_no_number() {
     let held = log.iter_mut().find(line).unwrap();
     held["unknown"] = json!("a session ran elsewhere");
     let dir = TempDir::new("usage-seen-kept");
+    let at = Place {
+        root: &dir,
+        common: &dir,
+    };
     let rows = |log: &[Value]| -> Vec<Row> {
         let of = |r: &Value| r.as_object().unwrap().clone();
         log.iter().map(of).collect()
     };
     let span = (secs(NOW - HOURS * HOUR_S), secs(NOW));
     let own = |_: &Path, _: &str, tasks: &[Key]| -> Commits { Ok(vec![None; tasks.len()]) };
-    let why = unseen(&dir, &rows(&log), &own, span).unwrap();
+    let why = unseen(at, &rows(&log), &own, span).1.unwrap();
     let told = format!("{}: a session ran elsewhere", utc(NOW - 2 * HOUR_S));
     assert!(why.ends_with(&told), "{why}");
     let got = five(&log, "", &none);
@@ -207,11 +262,11 @@ fn an_hour_with_a_session_not_all_seen_gives_no_number() {
     log.retain(|r| r["hour"] != json!(utc(NOW - HOUR_S)));
     let kept = json!({"/gone": {utc(NOW - HOUR_S): ""}}).to_string();
     put(&dir.join(folders::FOLDERS), &kept);
-    let why = unseen(&dir, &rows(&log), &own, span).unwrap();
+    let why = unseen(at, &rows(&log), &own, span).1.unwrap();
     assert!(why.contains("folder /gone, and its transcripts cannot be read"));
     // git's own words where the commits cannot be read
     let fails = |_: &Path, _: &str, _: &[Key]| -> Commits { Err("git: gone".to_owned()) };
-    let why = unseen(&dir, &rows(&log), &fails, span).unwrap();
+    let why = unseen(at, &rows(&log), &fails, span).1.unwrap();
     assert!(why.ends_with("cannot be read: git: gone"));
 }
 

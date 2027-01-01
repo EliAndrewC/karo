@@ -65,6 +65,10 @@ never taking the setting as unset.
 - `usage-report.html.jinja`, `usage-report.txt.jinja`, `usage-report.toml` - the same two of `make usage-report`, over the fields that
   `rust/gate/crates/measure_usage/src/measure/usage_log/report/usage.rs` fills, and the list of the kinds of builder and the types of agent: the group each
   stands in and what it does, in plain words. A new agent gets its line there; `make usage-report CHECK=1` names those that lack one.
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved -->
+- `usage-savings.json` - the landed changes that made tasks cheaper, each with its commit and its measurement, which the reports of the week's usage
+  (`make week-usage` and its four siblings) take off what they ask of later tasks before they believe a low number. Empty until a saving needs it.
+  Its place - never moved: a record of what was measured.
 - `ttt/` - the page of `make ttt`: `report.jinja` its order, table, headings and sentences, `page.jinja` its look, `words.toml` what each step and each
   `make` command is called. Edited directly, no Rust; `make ttt CHECK=1` says in a second what is wrong with them, and one that does not read gives way to
   the last that did. A new key or field is a change of `rust/gate/crates/measure_usage/`, whose `ttt/built_in/` holds the words for a file that lacks one.

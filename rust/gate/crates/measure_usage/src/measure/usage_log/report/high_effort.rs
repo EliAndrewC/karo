@@ -300,7 +300,8 @@ fn unread(projects: &[PathBuf]) -> impl Iterator<Item = &PathBuf> {
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {
-    stretch("high-effort", args, now, &|common, _, (since, until)| {
+    stretch("high-effort", args, now, &|at, _, (since, until)| {
+        let common = at.common;
         let kinds = match set::at(common, until) {
             Ok(kinds) => kinds,
             Err(why) => return (String::new(), Some(why)),

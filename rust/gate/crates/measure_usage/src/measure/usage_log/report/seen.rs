@@ -12,6 +12,9 @@
 //   part: the hours' lines do not hold them;
 // - a session ran in it with another configuration folder, and its use is not all seen ([`super::super::folders`]).
 //
+// THE WHOLE STRETCH FAILS where its tasks took far fewer tokens than as much work took before ([`super::as_before`]), which catches work of which
+// a part stays seen.
+//
 // THE BAR is of work, so every model's tokens are weighed at one price for it: at its own, half of Opus's, an honest task of Sonnet's was under it
 // (S3170). What the reports print keeps each model's price. Counted 2026-12-31 over the 2,703 tasks finished from 2026-12-21T00:00Z: 2,021
 // changed lines, 57 of them built on Sonnet alone. None is under it, and at a twentieth of its tokens 95 in 100 would be, each of Sonnet's too.
@@ -24,7 +27,9 @@ use super::super::super::shared::iso_of;
 use super::super::list_prices::BASE;
 use super::super::sources::{hour_of, BUILDERS, HOUR, HOUR_UNKNOWN};
 use super::super::{folders, utc_of};
+use super::as_before::{self, Done};
 use super::busy_spend::{count, tasks_in, Changed, Key, BACK_S};
+use super::rate::Place;
 use super::token_spend::lines;
 use super::{int, key_of, millions, text, weigh, Row, Week};
 
@@ -55,6 +60,8 @@ struct Spent {
     tokens: f64,
     // weighted all at [`BASE`]'s: how much work was seen, whichever model did it, which [`least`] is asked of
     work: f64,
+    // that of every other agent that worked on it, its reviews'
+    others: f64,
     wall: f64,
 }
 
@@ -66,9 +73,8 @@ fn spent(rows: &[Row]) -> BTreeMap<(String, String), Spent> {
         let (Some(key), Some(parts)) = (key_of(row), row.get("parts")) else {
             continue;
         };
-        let builders = parts.as_array().into_iter().flatten();
-        let builders = builders.filter(|p| DOES.iter().any(|d| p["agent"] == *d));
-        let tokens = builders.map(|p| {
+        let (mut tokens, mut work, mut others) = (0.0, 0.0, 0.0);
+        for p in parts.as_array().into_iter().flatten() {
             let n = |kind: &str| int(&p["tokens"][kind]);
             let own = [
                 0,
@@ -78,35 +84,29 @@ fn spent(rows: &[Row]) -> BTreeMap<(String, String), Spent> {
                 n("cache_read"),
                 n("output"),
             ];
-            let model = p["model"].as_str().unwrap_or_default();
-            (weigh(model, &own), weigh(BASE, &own))
-        });
-        let (tokens, work) = tokens.fold((0.0, 0.0), |a, b| (a.0 + b.0, a.1 + b.1));
+            if DOES.iter().any(|d| p["agent"] == *d) {
+                tokens += weigh(p["model"].as_str().unwrap_or_default(), &own);
+                work += weigh(BASE, &own);
+            } else {
+                others += weigh(BASE, &own);
+            }
+        }
         let wall = row.get("minutes").and_then(|m| m["wall"].as_f64());
         let one = out.entry(key).or_default();
         one.tokens = one.tokens.max(tokens);
         one.work = one.work.max(work);
+        one.others = one.others.max(others);
         one.wall = one.wall.max(wall.unwrap_or(0.0) * 60.0);
     }
     out
 }
 
 // The hours of the stretch in which a task was finished whose builders' tokens are too few for its lines, each with those tasks.
-fn too_few(
-    tasks: &[(f64, Key, Spent)],
-    changed: &dyn Fn(&str, &[Key]) -> super::busy_spend::Commits,
-    lo: f64,
-) -> Result<Vec<(f64, String)>, String> {
-    if tasks.is_empty() {
-        return Ok(Vec::new());
-    }
-    let keys: Vec<Key> = tasks.iter().map(|t| t.1.clone()).collect();
-    let commits = changed(&iso_of(lo - BACK_S), &keys)
-        .map_err(|why| format!("the tasks' commits cannot be read: {why}"))?;
+fn too_few(tasks: &[(f64, Key, Spent)], commits: &[Own]) -> Vec<(f64, String)> {
     // by hour
     let mut few: BTreeMap<String, (f64, Vec<String>)> = BTreeMap::new();
     for ((at, (feature, ids), spent), own) in tasks.iter().zip(commits) {
-        let lines: usize = own.iter().flatten().map(|c| c.1).sum();
+        let lines = lines_of(own);
         if lines > 0 && spent.work < least(count(lines)) {
             let (hour, ids) = (before(*at), ids.join(","));
             let tokens = millions(spent.work);
@@ -120,7 +120,14 @@ fn too_few(
         let why = "too few builders' tokens for the lines their tasks changed";
         (hour, format!("{why}: {tasks}"))
     };
-    Ok(few.into_values().map(told).collect())
+    few.into_values().map(told).collect()
+}
+
+// A task's commits with the lines each changed, none where they are not found.
+type Own = Option<Vec<(String, usize)>>;
+
+fn lines_of(own: &Own) -> usize {
+    own.iter().flatten().map(|c| c.1).sum()
 }
 
 // The start of the hour that a task finished at `at` counts in: one on the hour closes the hour before it.
@@ -179,8 +186,9 @@ fn elsewhere(common: &Path, rows: &[Row], (lo, hi): (f64, f64)) -> Vec<(f64, Str
     out
 }
 
-// Why what was spent in the stretch is not all seen, `changed` finding the tasks' commits; none where nothing says so.
-fn unseen(common: &Path, rows: &[Row], changed: Changed, span: (f64, f64)) -> Option<String> {
+// What is told of the stretch's tokens beside what as much work took before, and why what was spent in it is not all seen, none where nothing
+// says so; `changed` finds the tasks' commits.
+fn unseen(at: Place, rows: &[Row], changed: Changed, span: (f64, f64)) -> (String, Option<String>) {
     let took = spent(rows);
     let tasks = tasks_in(rows, span)
         .0
@@ -190,40 +198,73 @@ fn unseen(common: &Path, rows: &[Row], changed: Changed, span: (f64, f64)) -> Op
             Some((at, key, *own))
         });
     let tasks: Vec<(f64, Key, Spent)> = tasks.collect();
-    let of = |since: &str, keys: &[Key]| changed(common, since, keys);
-    let mut all = match too_few(&tasks, &of, span.0) {
-        Ok(few) => few,
-        Err(why) => return Some(why),
+    let of = |since: &str, keys: &[Key]| changed(at.common, since, keys);
+    let keys: Vec<Key> = tasks.iter().map(|t| t.1.clone()).collect();
+    let commits = if keys.is_empty() {
+        Ok(Vec::new())
+    } else {
+        of(&iso_of(span.0 - BACK_S), &keys)
     };
+    let commits = match commits {
+        Ok(commits) => commits,
+        Err(why) => {
+            let why = format!("the tasks' commits cannot be read: {why}");
+            return (String::new(), Some(why));
+        }
+    };
+    let mut all = too_few(&tasks, &commits);
     all.extend(not_held(rows, &tasks));
-    all.extend(elsewhere(common, rows, span));
+    all.extend(elsewhere(at.common, rows, span));
     all.sort_by(|a, b| a.0.total_cmp(&b.0));
     let all: Vec<String> = all
         .iter()
         .map(|(hour, why)| format!("{}: {why}", utc_of(*hour)))
         .collect();
-    (!all.is_empty()).then(|| {
-        format!(
-            "not all that was spent is seen, so there is no number over these hours:\n{}",
-            all.join("\n")
-        )
-    })
+    let mut whys = Vec::new();
+    if !all.is_empty() {
+        let all = all.join("\n");
+        whys.push(format!(
+            "not all that was spent is seen, so there is no number over these hours:\n{all}"
+        ));
+    }
+    // one whose commits are not found has no lines to hold it by
+    let found = tasks.iter().zip(&commits).filter(|(_, own)| own.is_some());
+    let done = found.map(|((at, _, spent), own)| Done {
+        at: *at,
+        lines: lines_of(own),
+        work: [spent.work, spent.others],
+    });
+    let done: Vec<Done> = done.collect();
+    let told = match as_before::held(at.root, &of, &done, span) {
+        Ok((told, why)) => {
+            whys.extend(why);
+            told
+        }
+        Err(why) => {
+            whys.push(why);
+            String::new()
+        }
+    };
+    (told, (!whys.is_empty()).then(|| whys.join("\n")))
 }
 
-// The report `told` over the stretch `span` of the log's `rows`, its `NUMBER` line, the last, taken out where not all is seen.
+// The report `told` over the stretch `span` of the log's `rows`, what its tokens are held against put before its `NUMBER` line, the last,
+// which is taken out where not all is seen.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 // PROCESS: TASK_USAGE_LOGGED.unread_is_unknown
 pub(super) fn or_unknown(
     told: (String, Option<String>),
-    (common, rows, changed): (&Path, &[Row], Changed),
+    (at, rows, changed): (Place, &[Row], Changed),
     span: (f64, f64),
 ) -> (String, Option<String>) {
     let (mut out, None) = told else {
         return told;
     };
-    let why = unseen(common, rows, changed, span);
-    if why.is_some() {
-        out.truncate(out.rfind("NUMBER ").unwrap_or(out.len()));
+    let (beside, why) = unseen(at, rows, changed, span);
+    let number = out.split_off(out.rfind("NUMBER ").unwrap_or(out.len()));
+    out += &beside;
+    if why.is_none() {
+        out += &number;
     }
     (out, why)
 }

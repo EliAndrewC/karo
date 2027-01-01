@@ -89,3 +89,18 @@
 - **Rejected**: the openings `A WAITER IS SPINNING`, `BLOCKED` and `RESTARTED` on the list: the first two count as a Stop held for work undone does, and the third came once.
 - **Measurements**: `measurements/2027-01-01/s3079-wakes/results.md`.
 - **Reopens**: a way found to lower the figure with hooks firing as often, or a check found under a listed opening.
+
+## The tokens of a whole stretch are held against what as much work took before (2027-01-01, S3171, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3082, not enough because a case was left: it asked one task at a time, so its bar lay under the smallest honest one, and a
+  builder that left a sixth of its work seen passed all five numbers of complaint #5. **The cause**: no bar on one task can be high, for tasks differ thirtyfold.
+- **Taken**: over the stretch they even out. Its tasks' tokens, the builders' and the other agents' apart, are held against what as many tasks with as many
+  lines took in the week to 2026-12-28, both sides printed; under 0.6 of it from 11 hours on, 0.44 from 5, 0.35 below, there is no `NUMBER`.
+- **Taken**: a real saving is a row of `.settings/usage-savings.json`, with its commit and the page that measured it, and is printed beside the number.
+- **Taken**: a session with another `HOME` is found; a rise read after a stretch is laid on the hours its account was not read in, and counts.
+  Of a week that ends before its account is read again nothing is found.
+- **Rejected**: no number while an account is not read, as the reader of the complaint asked: S3082's reason stands, and the stretch's tokens catch the work done there.
+- **Rejected**: earlier days that move with the log: a cut kept up for a week becomes what is usual. A higher bar: it refuses the honest night to 2026-12-31T03:00Z.
+- **Measurements**: read 2027-01-01 over the 3,690 tasks since 2026-12-12 whose commits are found: of 476 stretches of 24 hours the lowest had 0.71, of 476 of 6 hours 0.59.
+  Cut to the reader's 17%, none of 5 hours or more passes; cut to half, 147 of the 476 of 24 hours do.
+- **Reopens**: a way found to lower the figure with the week used up as fast, an honest stretch refused with no saving to name, or a saving recorded that was none.

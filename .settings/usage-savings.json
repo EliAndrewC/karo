@@ -1,0 +1,4 @@
+{
+  "about": "Landed changes that made tasks cheaper, which the five reports of the week's usage take off what they ask of the tasks finished since (rust/gate/crates/measure_usage/src/measure/usage_log/report/as_before.rs). A row is wanted only where a real saving takes a stretch under the bar there. Its fields: task (`standalone S123`), commit, landed (UTC), whose (`builders` or `other agents`), before and after (the tokens the same work took without and with the change, never two stretches of the log, which work done unseen lowers as well), measured (the page in this repository that says how).",
+  "savings": []
+}

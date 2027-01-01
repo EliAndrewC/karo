@@ -294,10 +294,11 @@ fn render(
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
-    stretch("busy-spend", args, now, &|common, rows, span| {
+    stretch("busy-spend", args, now, &|at, rows, span| {
+        let common = at.common;
         let by_clone = |since: &str, tasks: &[Key]| changed(common, since, tasks);
         let told = render(rows, &by_clone, span, secs(now));
-        or_unknown(told, (common, rows, changed), whole(span, secs(now)))
+        or_unknown(told, (at, rows, changed), whole(span, secs(now)))
     })
 }
 

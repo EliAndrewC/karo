@@ -34,6 +34,10 @@
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
+      "file": ".settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved -->"
+    },
+    {
       "file": "docs/instructions/builder/fix.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
@@ -200,6 +204,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved, BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/as_before.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend.rs",
@@ -671,6 +679,7 @@
     ".claude/agents/complaint-read.md",
     ".claude/agents/escalation-check.md",
     ".claude/agents/question-miss.md",
+    ".settings/CLAUDE.md",
     ".settings/knobs.json",
     ".tooling/logs/review-ledger/2026-12-107.md",
     ".tooling/logs/review-ledger/2026-12-108.md",
@@ -792,6 +801,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/as_before.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/as_before/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort.rs",
@@ -867,6 +878,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": ".settings/usage-savings.json"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2874"
     },
     {
@@ -891,7 +906,15 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3082"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3100"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3171"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1923,6 +1946,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3171"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3340"
     },
     {
@@ -2620,6 +2647,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
+      "file": ".settings/CLAUDE.md",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "docs/instructions/builder/fix.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
@@ -2989,6 +3020,14 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/as_before.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/as_before/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

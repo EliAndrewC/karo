@@ -1,8 +1,8 @@
 // `make week-usage SINCE=<utc> [UNTIL=<utc>] [BUSIEST=<n>]`: how many points of the week's usage rose an hour in a stretch of time, from the usage log
 // alone, its last line `NUMBER <points an hour> WORK <tasks finished>`.
 //
-// A READING counts at the moment it was read, not when its line was written, and none after UNTIL is used, so a past stretch gives what
-// it gave then. Each week is followed apart, known by when it resets and given to the account that logged it most ([`super::week::owned`]), and
+// A READING counts at the moment it was read, not when its line was written, and of those after UNTIL none is used but the one that [`late`]
+// takes, so a past stretch gives what it gave then. Each week is followed apart, known by when it resets and given to the account that logged it most ([`super::week::owned`]), and
 // the rises are added: a change of account or a reset hides no rise and makes none.
 //
 // A LOWER READING than the one before is one of two things. Two sessions, one holding an old figure, log turn about, for hours: such a
@@ -19,8 +19,12 @@
 // no part of a rise is unknown, and under n known hours there is no number. Without `BUSIEST` a rise stands at the hour it was read in.
 //
 // UNKNOWN IS NEVER 0: with no reading in the stretch, or the last one [`OLD_S`] before its end, there is no `NUMBER` line and the exit is 1. Nor
-// is there one over an hour whose work's tokens are not seen ([`super::seen`]): its points may be another account's, not read. An account with
-// no reading in the stretch is named as not read.
+// is there one over an hour whose work's tokens are not seen ([`super::seen`]): its points may be another account's, not read.
+//
+// AN ACCOUNT NOT READ at the end of the stretch is named, and the number is given: one that nobody is logged in to stands unread for days, so
+// no stretch would have a number, and what is spent there unseen is caught by the tokens ([`super::as_before`]). What it is found to have risen at its next
+// reading, after UNTIL too, is spread over the hours it was not read in, and the stretch's share counts ([`late`]): asked again then, a
+// stretch once called cheap says what it cost (S3171). A week that ends before its account is read again is never known.
 //
 // A TASK FINISHED, here and in the other three, is one that was done: a withdrawn one is none ([`done_alone`]), and each task of a bundle is
 // one, once.
@@ -205,6 +209,44 @@ pub(super) fn courses_of<'a>(weeks: &Readings<'a>, (lo, hi): (f64, f64)) -> Vec<
     out
 }
 
+// A rise found at the first reading after a stretch at whose end its account was not read.
+struct Late<'a> {
+    account: &'a str,
+    rise: Rise,
+    // Its points in the stretch.
+    here: f64,
+}
+
+// Each account's, spread from its last reading, or from its week's beginning at 0 where nothing was read of it. An account read in the hour
+// before the end is one in use, whose next rise is the next stretch's.
+fn late<'a>(weeks: &Readings<'a>, (lo, hi): (f64, f64)) -> Vec<Late<'a>> {
+    let mut out = Vec::new();
+    for ((account, resets), read) in weeks {
+        let till = read.partition_point(|r| r.0 <= hi);
+        let begins = ts(resets).map(|t| t - WEEK_H * HOUR);
+        let (Some((at, percent)), Ok(begins)) = (read.get(till).copied(), begins) else {
+            continue;
+        };
+        let (since, level) = read[..till].last().copied().unwrap_or((begins, 0.0));
+        let points = percent - level;
+        let rise = Rise { since, at, points };
+        let here = rise.within((lo, hi));
+        if since < hi - OLD_S && here > 0.0 {
+            out.push(Late {
+                account,
+                rise,
+                here,
+            });
+        }
+    }
+    out
+}
+
+// The points of `late` in the stretch.
+fn laid(late: &[Late]) -> f64 {
+    late.iter().fold(0.0, |sum, l| sum + l.here)
+}
+
 // When each task of the stretch was finished.
 pub(super) fn finished(rows: &[Row], span: (f64, f64)) -> Vec<f64> {
     let each = named(rows, span).into_iter();
@@ -302,8 +344,8 @@ fn hours(out: &mut String, rows: &[Row], (lo, hi): (f64, f64), weeks: &[Course],
     out.push('\n');
 }
 
-// What each week did, and what is not known of it; then each account with no reading in the stretch.
-fn told(out: &mut String, rows: &[Row], weeks: &[Course], (lo, hi): (f64, f64)) {
+// What each week did, and what is not known of it; then what was found `late`, and each account with no reading in the stretch.
+fn told(out: &mut String, rows: &[Row], (weeks, late): (&[Course], &[Late]), (lo, hi): (f64, f64)) {
     for w in weeks {
         let (from, to, risen) = (w.from.0, w.to.0, w.risen());
         let _ = writeln!(
@@ -338,6 +380,19 @@ fn told(out: &mut String, rows: &[Row], weeks: &[Course], (lo, hi): (f64, f64)) 
         }
     }
     others.retain(|account, _| weeks.iter().all(|w| w.account != *account));
+    for l in late {
+        others.remove(l.account);
+        let _ = writeln!(
+            out,
+            "{}: not read at the end of the stretch, and {} points higher at its next reading, {}. Spread over the time since {}, {} of them \
+             are the stretch's and count in its figure.",
+            l.account,
+            l.rise.points,
+            iso_of(l.rise.at),
+            iso_of(l.rise.since),
+            fixed(l.here, 2)
+        );
+    }
     for (account, (at, percent)) in others {
         let _ = writeln!(
             out,
@@ -363,7 +418,9 @@ fn unread(weeks: &[Course], hi: f64) -> Option<String> {
 // The points that `make week-usage` counts over the stretch `lo` to `hi`, and why they are unknown where they are.
 pub(super) fn risen(rows: &[Row], (lo, hi): (f64, f64)) -> Result<f64, String> {
     let weeks = courses(rows, (lo, hi));
-    unread(&weeks, hi).map_or_else(|| Ok(weeks.iter().map(Course::risen).sum()), Err)
+    let all =
+        || weeks.iter().map(Course::risen).sum::<f64>() + laid(&late(&readings(rows), (lo, hi)));
+    unread(&weeks, hi).map_or_else(|| Ok(all()), Err)
 }
 
 // The mean of the `n` largest of `each`.
@@ -389,6 +446,7 @@ fn busiest(
     (n, now): (usize, f64),
 ) -> (String, Option<String>) {
     let weeks = courses(rows, (lo, hi));
+    let late = late(&readings(rows), (lo, hi));
     let read: Vec<f64> = read_at(rows).into_iter().map(|r| r.1).collect();
     let mut out = format!(
         "# The week's usage in its {n} busiest hours, {} to {}\n\nThe whole account's, other projects' use with it, from the percentages in \
@@ -407,7 +465,10 @@ fn busiest(
         let rises: Vec<&Rise> = rises.filter(|r| r.within(span) > 0.0).collect();
         let points: f64 = rises.iter().map(|r| r.within(span)).fold(0.0, |a, b| a + b);
         let seen = !rises.is_empty() || read.iter().any(|at| *at > span.0 && *at <= span.1);
-        let spread = rises.iter().any(|r| r.at - r.since > OLD_S);
+        // one found late makes no hour known: the other accounts were not read in it
+        let after: f64 = late.iter().map(|l| l.rise.within(span)).sum();
+        let points = points + after;
+        let spread = after > 0.0 || rises.iter().any(|r| r.at - r.since > OLD_S);
         hours.push((hour, seen.then_some(points), spread));
         hour += HOUR;
     }
@@ -430,7 +491,7 @@ fn busiest(
         line(&mut out, &cells);
     }
     out.push('\n');
-    told(&mut out, rows, &weeks, (lo, hi));
+    told(&mut out, rows, (&weeks, &late), (lo, hi));
     if let Some(why) = unread(&weeks, hi) {
         return (out, Some(why));
     }
@@ -467,6 +528,7 @@ fn busiest(
 // The report of the log's `rows` over the stretch, and why it gives no number where it gives none.
 fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
     let weeks = courses(rows, (lo, hi));
+    let late = late(&readings(rows), (lo, hi));
     let tasks = finished(rows, (lo, hi));
     let mut out = format!(
         "# The week's usage, {} to {}\n\nThe whole account's, other projects' use with it, from the percentages in the usage log.\n\n",
@@ -474,13 +536,13 @@ fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
         iso_of(hi)
     );
     hours(&mut out, rows, (lo, hi), &weeks, &tasks);
-    told(&mut out, rows, &weeks, (lo, hi));
+    told(&mut out, rows, (&weeks, &late), (lo, hi));
     if let Some(why) = unread(&weeks, hi) {
         return (out, Some(why));
     }
     let last = &weeks[weeks.len() - 1];
     let span = (hi - lo) / HOUR;
-    let rate = weeks.iter().map(Course::risen).sum::<f64>() / span;
+    let rate = (weeks.iter().map(Course::risen).sum::<f64>() + laid(&late)) / span;
     // a point for each week read
     let off = weeks.iter().map(|_| 1.0).sum::<f64>() / span;
     let _ = writeln!(
@@ -511,9 +573,16 @@ fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
     (out, None)
 }
 
-// A report's text over the stretch `lo` to `hi`, from the git common directory and the log's rows, and why it gives no number where it
+// Where a report is asked: the tree, and its clone's git common directory.
+#[derive(Clone, Copy)]
+pub(super) struct Place<'a> {
+    pub(super) root: &'a Path,
+    pub(super) common: &'a Path,
+}
+
+// A report's text over the stretch `lo` to `hi`, from where it is asked and the log's rows, and why it gives no number where it
 // gives none.
-pub(super) type Render<'a> = &'a dyn Fn(&Path, &[Row], (f64, f64)) -> (String, Option<String>);
+pub(super) type Render<'a> = &'a dyn Fn(Place, &[Row], (f64, f64)) -> (String, Option<String>);
 
 fn run(
     root: &Path,
@@ -534,7 +603,11 @@ fn run(
         ));
     }
     let rows = done_alone(&common, log(&common));
-    Ok(render(&common, &rows, (lo, hi)))
+    let place = Place {
+        root,
+        common: &common,
+    };
+    Ok(render(place, &rows, (lo, hi)))
 }
 
 // The command `name` over the stretch its `args` name, `--since <utc> [--until <utc>] [--root <tree>]`: exit 1 where `render` gives no
@@ -562,8 +635,8 @@ pub(super) fn stretch(name: &str, args: &[String], now: u64, render: Render) -> 
 pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
     let name = "week-usage";
     let Some(i) = args.iter().position(|a| a == "--busiest") else {
-        return stretch(name, args, now, &|common, rows, span| {
-            or_unknown(render(rows, span), (common, rows, changed), span)
+        return stretch(name, args, now, &|at, rows, span| {
+            or_unknown(render(rows, span), (at, rows, changed), span)
         });
     };
     let n = args.get(i + 1).and_then(|n| n.parse::<usize>().ok());
@@ -572,10 +645,10 @@ pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
         return reply(String::new(), why, 2);
     };
     let rest = [&args[..i], &args[i + 2..]].concat();
-    stretch(name, &rest, now, &|common, rows, span| {
-        let by_clone = |since: &str, tasks: &[Key]| changed(common, since, tasks);
+    stretch(name, &rest, now, &|at, rows, span| {
+        let by_clone = |since: &str, tasks: &[Key]| changed(at.common, since, tasks);
         let told = busiest(rows, &by_clone, span, (n, secs(now)));
-        or_unknown(told, (common, rows, changed), span)
+        or_unknown(told, (at, rows, changed), span)
     })
 }
 

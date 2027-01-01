@@ -1,5 +1,5 @@
-// THE OTHER CONFIGURATION FOLDERS: the sessions of this project that run with a `CLAUDE_CONFIG_DIR` of their own, whose transcripts stand
-// under that folder and not under `~/.claude`, and whose login may be another account's (S3082). Kept at [`FOLDERS`] beside the log: each
+// THE OTHER CONFIGURATION FOLDERS: the sessions of this project that run with a `CLAUDE_CONFIG_DIR` of their own, or with another `HOME`,
+// whose transcripts stand under that folder and not under the user's `~/.claude`, and whose login may be another account's (S3082, S3171). Kept at [`FOLDERS`] beside the log: each
 // folder, the hours a session ran with it, and for each hour why the week of its account is not read, or nothing where it is.
 //
 // FOUND BY THE ENVIRONMENT of the running processes, as the sampler looks: a session is a process called `claude`, and one run in a
@@ -45,7 +45,11 @@ fn own_folder(dir: &Path, home: &Path) -> Option<(PathBuf, bool)> {
         value.filter(|v| !v.is_empty())
     };
     let cwd = std::fs::read_link(dir.join("cwd")).unwrap_or_default();
-    let folder = cwd.join(set("CLAUDE_CONFIG_DIR=")?);
+    // with no folder named, Claude Code takes `.claude` under its home
+    let folder = match set("CLAUDE_CONFIG_DIR=") {
+        Some(named) => cwd.join(named),
+        None => cwd.join(set("HOME=")?).join(".claude"),
+    };
     let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     // Claude Code names a transcripts' folder so
     let of = cwd.to_string_lossy();

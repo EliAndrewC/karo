@@ -125,6 +125,56 @@ fn every_accounts_rise_is_added_and_a_reset_neither_hides_nor_makes_one() {
     }
 }
 
+// Catches a stretch called cheap for good where an account not read in it is later found to have risen; an account in use given the next
+// stretch's rise; and the points of other hours counted here.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_rise_found_after_the_stretch_is_laid_on_the_hours_its_account_was_not_read_in() {
+    let eli = |ago, percent| at(ago, "Eli", RUNNING, percent);
+    let after = |secs: u64, name: &str, resets, percent| {
+        let row = at(0, name, resets, percent);
+        with(row, "read", json!(utc(NOW + secs)))
+    };
+    let base = vec![eli(15_000, 10), eli(60, 14)];
+    let and = |more: &[Value]| [&base[..], more].concat();
+    // Julie's, last read 8 h before the end of the 4 h and then 8 h after it, 16 points higher: 4 of them are the stretch's
+    let (h, hers) = (3600, RUNNING + 60);
+    let found = and(&[
+        at(8 * h, "Julie", hers, 50),
+        after(8 * h, "Julie", hers, 66),
+    ]);
+    assert_eq!(number(4, &found), "NUMBER 2.00 WORK 0");
+    let (out, _) = over(4, &found);
+    let held = out.contains("Julie: not read at the end of the stretch, and 16 points higher");
+    assert!(held, "{out}");
+    assert!(out.contains("4.00 of them are the stretch's"), "{out}");
+    assert!(!out.contains("Julie: not read in the stretch"), "{out}");
+    let rows: Vec<Row> = found
+        .iter()
+        .map(|r| r.as_object().unwrap().clone())
+        .collect();
+    let span = (secs(NOW - 4 * h), secs(NOW));
+    assert_eq!(risen(&rows, span), Ok(8.0));
+    let changed = |_: &str, tasks: &[Key]| -> Commits { Ok(vec![None; tasks.len()]) };
+    let (out, _) = busiest(&rows, &changed, span, (1, secs(NOW + 9 * h)));
+    assert!(out.contains("| spread |"), "{out}");
+    // not read since, or no higher: nothing is added; nor for the account in use; a week never read before rose from 0 at its beginning
+    let alone = and(&[at(8 * h, "Julie", hers, 50)]);
+    assert!(over(4, &alone).0.contains("Julie: not read in the stretch"));
+    assert_eq!(number(4, &alone), "NUMBER 1.00 WORK 0");
+    let same = and(&[at(8 * h, "Julie", hers, 50), after(h, "Julie", hers, 50)]);
+    assert_eq!(number(4, &same), "NUMBER 1.00 WORK 0");
+    assert_eq!(
+        number(4, &and(&[after(5 * h, "Eli", RUNNING, 30)])),
+        "NUMBER 1.00 WORK 0"
+    );
+    let begun = NOW - 2 * h + 7 * DAY;
+    assert_eq!(
+        number(4, &and(&[after(2 * h, "Julie", begun, 8)])),
+        "NUMBER 2.00 WORK 0"
+    );
+}
+
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn a_finished_task_counts_once_however_often_its_line_was_written() {

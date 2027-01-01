@@ -42,11 +42,13 @@ fn a_session_with_a_folder_of_its_own_is_kept_and_its_hour_known_only_where_all_
     let kept = || unseen(&common);
     look(NOW);
     assert!(!common.join(FOLDERS).exists());
-    // the user's own folder named, another project's session, another program, and no folder named
+    // the user's own folder named, another project's session, another program, no folder named in the user's own home, and no home either
     process(&dir, 1, ("claude", "/karo"), &[with(&dir.join(".claude"))]);
     process(&dir, 2, ("claude", "/julie/notes"), &[with(&own)]);
     process(&dir, 3, ("bash", "/karo"), &[with(&own)]);
-    process(&dir, 4, ("claude", "/karo"), &["HOME=/h".to_owned()]);
+    let home = format!("HOME={}", dir.display());
+    process(&dir, 4, ("claude", "/karo"), &[home]);
+    process(&dir, 6, ("claude", "/karo"), &["HOME=".to_owned()]);
     look(NOW);
     assert!(!common.join(FOLDERS).exists());
     // one of ours, whose folder is not there
@@ -84,6 +86,28 @@ fn a_session_with_a_folder_of_its_own_is_kept_and_its_hour_known_only_where_all_
     super::look(&common, &Homes::default(), &dir.join("proc"), NOW);
     let all = projects(&common, Path::new("/p"));
     assert_eq!(all, [Path::new("/p").to_path_buf(), own.join("projects")]);
+}
+
+// Catches a session with another home, and so another login, that no reading and no hour shows; and its folder taken from its home where
+// it names one.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_session_with_another_home_is_kept_by_the_folder_under_it() {
+    let dir = TempDir::new("usage-folders-home");
+    let (homes, common) = (homes(&dir), dir.join("git"));
+    let other = dir.join("other");
+    let home = format!("HOME={}", other.display());
+    let look = || look(&common, &homes, &dir.join("proc"), NOW);
+    let found = || projects(&common, Path::new("/p"))[1..].to_vec();
+    let named = [home.clone(), with(&dir.join(".claude"))];
+    process(&dir, 1, ("claude", "/karo"), &named);
+    look();
+    assert!(found().is_empty());
+    process(&dir, 2, ("claude", "/karo/.worktrees/b2"), &[home]);
+    look();
+    assert_eq!(found(), [other.join(".claude/projects")]);
+    let why = &unseen(&common)[&utc(NOW)];
+    assert!(why.ends_with("its transcripts cannot be read"), "{why}");
 }
 
 // Catches a transcript in another folder left out of its hour and its task, and an hour called known when that folder cannot be read.

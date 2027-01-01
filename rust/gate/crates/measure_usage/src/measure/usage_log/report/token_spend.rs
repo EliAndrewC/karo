@@ -256,9 +256,10 @@ fn render(
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path, changed: Changed) -> Reply {
-    stretch("token-spend", args, now, &|common, rows, span| {
+    stretch("token-spend", args, now, &|at, rows, span| {
+        let common = at.common;
         let told = render(rows, &starts(common, home), span, secs(now));
-        or_unknown(told, (common, rows, changed), whole(span, secs(now)))
+        or_unknown(told, (at, rows, changed), whole(span, secs(now)))
     })
 }
 

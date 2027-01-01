@@ -179,7 +179,8 @@ fn both(mut a: Read, b: Read) -> Read {
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path, changed: Changed) -> Reply {
-    stretch("throttle-spend", args, now, &|common, rows, span| {
+    stretch("throttle-spend", args, now, &|at, rows, span| {
+        let common = at.common;
         let folders = projects(common, &home.join(".claude/projects"));
         let each = folders.iter().map(|p| read(common, p, (0.0, span.1)));
         let none = Read {
@@ -188,7 +189,7 @@ pub fn cli(args: &[String], now: u64, home: &Path, changed: Changed) -> Reply {
         };
         let builders = each.fold(none, both);
         let told = render(rows, builders, span, secs(now));
-        or_unknown(told, (common, rows, changed), whole(span, secs(now)))
+        or_unknown(told, (at, rows, changed), whole(span, secs(now)))
     })
 }
 
