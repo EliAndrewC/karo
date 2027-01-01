@@ -24,7 +24,7 @@ Every guard has a suite that runs, and a change runs again only the suites it ca
   starts by a computed name, and the gate's crates behind the words that it or its script hands `karo-gate.sh`. On tools older than the tree, a guard's change in Rust puts its suite off to the first
   promotion whose tools hold it, a suite changed with it too, where `develop` has both as well. `HOOKS_NAMED=<guard>,...` adds suites; one that passed on older tools is added by
   `CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion`.
-- `suites_in_parallel`: up to 8 suites run at once. One that fails only beside others is run alone, never retried.
+- `suites_in_parallel`: up to 8 suites run at once, and the shards of a suite named by `SUITE=`; `SUITE=<guard>.<k>` runs one shard. One that fails only beside others is run alone, never retried.
 - `long_suite_split`: a suite past its bar - over 3 times (a GUESS) its own expected time (`tests/hooks/expected-suites.tsv`) and at least 1 s (a GUESS) more - is
   refused (`long_suite_refused`) and may be split into shards, kept where the whole run gets shorter. No number of seconds holds for all.
 - `long_suite_refused`: `make builder-checks` runs a suite where the change touches its `test-` file or shard, cases that it alone sources, its guard's

@@ -353,6 +353,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "tests/hooks/slow-suites.txt"
     },
     {
@@ -361,11 +365,19 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3300"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3317"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "467 T38"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "477 T182"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1058,6 +1070,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3299"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3300"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -3860,6 +3876,14 @@
       "name": "535 T44"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3300-shards/results.md",
+      "name": "S3292"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3300-shards/results.md",
+      "name": "S3300"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3465-passes-kept/look.py",
       "name": "S3465"
     },
@@ -4588,6 +4612,10 @@
     {
       "file": "tests/hooks/test-parts.3.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
       "file": "tests/hooks/test-parts.3.sh",

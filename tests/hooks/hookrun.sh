@@ -304,7 +304,8 @@ progress() {
     read -rt "${HOOKS_PROGRESS_S:-5}" -u 5
     n=$((n + 1)); [ $((n % 6)) = 1 ] || continue
     doing=$(grep -v '^[[:space:]]*$' "$3" 2>/dev/null | tail -n 1 | cut -c1-200); doing="running${doing:+, its last line: $doing}"
-    for f in "$4"/*; do
+    local -a waits=("$4"/*); case $4 in */.) waits=("${4%/.}"/*.waits/*) ;; esac   # <work>/. is every job's
+    for f in "${waits[@]}"; do
       [ -f "$f" ] && mapfile -t at < "$f" && [ "${#at[@]}" = 1 ] && doing="waiting for a compiler place behind other builds, for ${at[0]#* }"
     done
     printf '%s: %s, %s s so far: %s\n' "$1" "$2" "$((SECONDS - t0))" "$doing"
@@ -451,10 +452,28 @@ case ${1:-} in
   KEYER_TREE=${KEYER_TREE:-$ROOT}  # a copy kept with develop's build names its tree itself: its launcher is asked
   [ ! -x "$gfresh" ] || [ -r "$KEYER_TREE/main-checkout" ] || KEYER=$gfresh
   sha=$(keyed "$G" "$B" "$jobs"); mine=(HOOKS_HELD=1 "HOOKS_KEYER=$KEYER" "HOOKS_TOOLS=$KEYER_TREE")
-  for j in $jobs; do
-    id=$B; ! shard_k "$j" || id=$B.$SK
+  # SHARDS SIDE BY SIDE, LONGEST FIRST, as the full run starts them (S3300): one after another the launcher's took 8.3 min
+  # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
+  read -r -a each <<< "$jobs"
+  if [ "${#each[@]}" = 1 ]; then
+    j=${each[0]}; id=$B; ! shard_k "$j" || id=$B.$SK
     said_while "$say" "$j" "$W/$id.log" "$W/$id.waits" env "${mine[@]}" "$0" "$W" "$GITDIR" "$B" "$j" "$sha"
-  done
+  else
+    cpus=$(nproc 2>/dev/null || echo 8); at_once=${HOOKS_JOBS:-$((cpus < 8 ? cpus : 8))}
+    [ "$at_once" -le "${#each[@]}" ] || at_once=${#each[@]}
+    pm=$((cpus / at_once)); [ "$pm" -le 8 ] || pm=8; [ "$pm" -ge 1 ] || pm=1
+    side_by_side() {
+      for j in "${each[@]}"; do shard_k "$j"; printf '%s %s\n' "$(cat "$GITDIR/hooks-test/$B.$SK.s" 2>/dev/null || echo 9999)" "$j"; done |
+        sort -s -k1,1 -rn | cut -d' ' -f2 |
+        env "${mine[@]}" PARTS_MAX=$pm xargs -P "$at_once" -I@ sh -c '"$1" --swept "$2" "$3" "$4" "$5" "$6"; echo "$5 ended" >> "$2/ended.log"' sh "$0" "$W" "$GITDIR" "$B" @ "$sha"
+    }
+    "$0" --sweep "$GITDIR"; : > "$W/ended.log"
+    said_while "$say" "${#each[@]} shards, $at_once side by side" "$W/ended.log" "$W/." side_by_side
+    # a job that ended with no verdict is red, never passed over
+    for j in "${each[@]}"; do
+      shard_k "$j"; [ -f "$W/$B.$SK.rc" ] || { echo FAIL > "$W/$B.$SK.rc"; echo 'no verdict: the shard ended before it said one' >> "$W/$B.$SK.log"; }
+    done
+  fi
   [ "$jobs" = "$T" ] || env "${mine[@]}" "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
   [ ! -e "$W/moved" ] || printf '%s: a file the suite depends on changed while it ran, so nothing is stamped\n  fix: run it again and edit none till it ends\n' "$say"
   [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped, and promotion runs it again (516)\n' "$say"
@@ -463,6 +482,7 @@ case ${1:-} in
     [ "$(cat "$rc")" = ok ] && continue
     id=$(basename "$rc" .rc); red=1
     printf 'HOOK TESTS FAILED: %s%s\n' "$id" "$(f=$(cat "$W/$id.kept" 2>/dev/null) && printf ' (whole log kept: %s/%s)' "$GITDIR" "$f")"; sed 's/^/  /' "$W/$id.log"
+    [ "$jobs" = "$T" ] || printf '  this shard alone: make hooks-test SUITE=%s.%s\n' "${B%.sh}" "${id##*.}"
   done
   [ -z "$red" ] || { printf '%s: %s is red%s - fix the suite first\n' "$say" "$T" "$(case $say in guard-messages) printf ', so none of its wordings is judged' ;; esac)"; exit 1; }
   guard_said after

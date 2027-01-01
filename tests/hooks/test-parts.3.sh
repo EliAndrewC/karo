@@ -304,6 +304,18 @@ out=$(mk "$A" guard-messages SUITE=sx-hooks.sh)
 check "a split suite's every shard runs and is judged" '[ "$(runs "$A" sx-hooks.1)" = 1 ] && [ "$(runs "$A" sx-hooks.2)" = 1 ] && [ "$(printf "%s\n" "$out" | grep -c "OVER BUDGET: sx-hooks\.[12] ")" = 2 ]'
 for k in $(printf '%s\n' "$out" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p'); do needed "$k"; done
 check "... and it is stamped at its key with its shards, that key asked again as it went green (524 T92)" 'grep -q "^[0-9a-f]* test-sx-hooks.1.sh test-sx-hooks.2.sh$" "$A/.git/hooks-test/sx-hooks.sh"'
+# S3300: would catch shards run one after another (each waits for the other's start, 20 s at most), and a red shard with no way named
+# to run it alone. Asserts HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel.
+cp "$A/tests/hooks/test-sx-hooks.1.sh" "$D/sx1"; cp "$A/tests/hooks/test-sx-hooks.2.sh" "$D/sx2"
+for k in 1 2; do
+  printf '#!/bin/sh\n: > "%s/met.%s"\nn=0; until [ -e "%s/met.%s" ]; do n=$((n+1)); [ $n -lt 200 ] || exit 1; sleep 0.1; done\n' "$D" "$k" "$D" $((3 - k)) > "$A/tests/hooks/test-sx-hooks.$k.sh"
+done
+out=$(mk "$A" hooks-test SUITE=sx-hooks HOOKS_JOBS=2); rc=$?
+check "a split suite asked by name runs its shards side by side" '[ "$rc" = 0 ] || { echo "$out"; false; }'
+printf '#!/bin/sh\nexit 1\n' > "$A/tests/hooks/test-sx-hooks.2.sh"; printf '#!/bin/sh\nexit 0\n' > "$A/tests/hooks/test-sx-hooks.1.sh"
+out=$(mk "$A" hooks-test SUITE=sx-hooks); rc=$?
+check "... and a red shard is named with the run of it alone" '[ "$rc" != 0 ] && case $out in *"this shard alone: make hooks-test SUITE=sx-hooks.2"*) true ;; *) echo "$out"; false ;; esac'
+cp "$D/sx1" "$A/tests/hooks/test-sx-hooks.1.sh"; cp "$D/sx2" "$A/tests/hooks/test-sx-hooks.2.sh"
 out=$(mk "$A" hooks-test SUITE=sx-hooks.1)
 check "... and a shard asked for by itself is green, no file said to have changed under it" 'case $out in *"changed while it ran"*) echo "$out"; false ;; *"test-sx-hooks.1.sh green"*) true ;; *) echo "$out"; false ;; esac'
 stub "$A/scripts/hooks/nr-hooks.sh"; PAD= suite "$A" nr-hooks "a wording never run here"

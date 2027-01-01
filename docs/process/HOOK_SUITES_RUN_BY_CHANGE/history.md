@@ -76,3 +76,14 @@
 - **Rejected**: a longer pause: a guess at the load. The suite's scan alone: the next caller of a launcher would have the same race.
 - **Measurements**: `measurements/2027-01-01/535-t44-late-build/results.md`.
 - **Reopens**: a case of `test-project-tools.sh` red because a build had not begun.
+
+## A suite asked by name runs its shards side by side, and a red shard names the run of it alone (2027-01-01, S3300, `suites_in_parallel`)
+
+- **Weighed**: a first attempt at this trouble, beside 477 T182 which gave `hooks-test` its `SUITE=`: it ran `for j in $jobs` in `tests/hooks/hookrun.sh`, one
+  shard after another. **The cause**: only the full run's recipe had the fan-out.
+- **Taken**: the `--suite` arm starts up to `HOOKS_JOBS` shards (8 at most), longest first, as the full run does. `SUITE=<guard>.<k>` already ran
+  one shard, and no message said so: a red shard now prints it.
+- **Rejected**: the fan-out moved into one function for both: the full run's is in a recipe over many suites. A new variable for a shard: the
+  `SUITE=<guard>.<k>` form exists.
+- **Measurements**: `measurements/2027-01-01/s3300-shards/results.md`.
+- **Reopens**: a shard red only beside its suite's other shards.
