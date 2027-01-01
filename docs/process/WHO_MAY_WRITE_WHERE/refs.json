@@ -325,6 +325,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "S3598"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "477 T33"
     },
     {
@@ -526,6 +530,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "tests/hooks/test-make-only-hooks.sh"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "S3598"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",

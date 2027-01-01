@@ -751,9 +751,30 @@ fn straight(
     })
 }
 
+// `value` less the suffix of `op` (`%SUF`, `%%SUF`), where that is sure: the suffix is plain text opening with `.` or `-`, which no
+// variable's name holds, the value ends in it and holds no glob.
+fn cut_off(value: &str, op: &str) -> Option<String> {
+    let suffix = op.trim_start_matches('%');
+    let plain = |c: char| c.is_ascii_alphanumeric() || "._-".contains(c);
+    (suffix.starts_with(['.', '-'])
+        && suffix.chars().all(plain)
+        && !value.contains(['*', '?', '[']))
+    .then(|| value.strip_suffix(suffix).map(str::to_owned))?
+}
+
+// The literal value of `name`'s one assignment, where it has just one and that stands before `read`.
+fn lone_value(text: &str, name: &str, read: usize) -> Option<String> {
+    let assigned: Vec<_> = assignments(text).collect();
+    let (clean, _) = spans(text, &assigned);
+    let mut of_name = clean.iter().filter(|(n, _, _)| n == name);
+    let (_, at, _) = of_name.next()?;
+    let alone = of_name.next().is_none() && *at < read;
+    alone.then(|| literal_value(text, *at, name))?
+}
+
 // What a read becomes in one binding, `pick` the index of its name's value or assignment there; None where it stays as written.
-// `${NAME:?}` is NAME; `${NAME:-WORD}` WORD where no one assigns NAME; `${NAME%SUFFIX}`, a literal suffix holding no `/`, lies in
-// NAME's directory (`"${f%.xls}.txt"`); any other expansion is unknown. A read outside double quotes carries the mark of how bash may
+// `${NAME:?}` is NAME; `${NAME:-WORD}` WORD where no one assigns NAME; `${NAME%SUFFIX}`, a literal suffix holding no `/`, is
+// NAME less it where NAME ends in it (`"${S%.sh}-1.sh"`), else lies in NAME's directory (`"${f%.xls}.txt"`); any other expansion is unknown. A read outside double quotes carries the mark of how bash may
 // split its value (`marks`): its value's own, a glob's where it was cut at one, and `SPLITS` where the walk cannot read it; an empty
 // value carries none, as bash drops it.
 fn replaced(r: &Read, bound: &Bound, pick: usize, text: &str) -> Option<String> {
@@ -793,11 +814,14 @@ fn replaced(r: &Read, bound: &Bound, pick: usize, text: &str) -> Option<String> 
             |d| strip_quote_chars(d).to_owned(),
         ),
         _ if !plain && !cut && default.is_none() => UNREAD.to_owned(),
-        (_, Some(v)) if cut => v
-            .rsplit_once('/')
-            .map_or_else(|| UNREAD.to_owned(), |(d, _)| format!("{d}/{UNREAD}")),
+        (_, Some(v)) if cut => cut_off(&v, op).unwrap_or_else(|| {
+            v.rsplit_once('/')
+                .map_or_else(|| UNREAD.to_owned(), |(d, _)| format!("{d}/{UNREAD}"))
+        }),
         (_, Some(v)) => v,
-        _ if cut => format!("$(dirname ${{{name}}})/{UNREAD}"),
+        _ if cut => lone_value(text, &r.name, r.start)
+            .and_then(|v| cut_off(&v, op))
+            .unwrap_or_else(|| format!("$(dirname ${{{name}}})/{UNREAD}")),
         (Bound::Kept, _) if op.is_empty() => return None,
         // a default is kept for the walk to judge by the value it holds, as bash does (`substituted`): dropped,
         // `D=; echo x > ${D:-<mirror>/x}/f` would be read as a write of `/f`

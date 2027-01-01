@@ -13,6 +13,9 @@
 // A `cd` to a directory that stands cannot fail, so it leaves no doubt (S2621): it is asked of the disk, where the shell stands in one known
 // place and no command before the `cd` could have taken the directory away (`KEEPS`).
 //
+// Under `set -e` a `cd` that ends its list ends the shell where it fails (S3598), so the next list runs where it went. That is taken
+// only for a plain shell: a branch, a loop, a group, a `!`, a subshell or a sourced file after the `set` drops it.
+//
 // Two shapes are given a doubt they do not have: an `if`, loop or `case` after `cd X &&`, whose own separators are read as the list's,
 // and `if ! cd X; then exit 1; fi`, whose exit is not read as a failure path's.
 
@@ -79,6 +82,10 @@ pub(super) struct Unsure {
     taken: bool,
     // where the last `cd` left from, `cd -`'s place, where it ran in one known place alone
     back: Option<String>,
+    // whether `set -e` is in force
+    errexit: bool,
+    // `next`, had the `cd` just run ended the shell where it failed: taken up where it ends its list
+    next_if_last: Option<Ends>,
 }
 
 // `places` with each of `more` it lacks.
@@ -105,6 +112,8 @@ impl Unsure {
             groups: Vec::new(),
             taken: false,
             back: None,
+            errexit: false,
+            next_if_last: None,
         }
     }
 
@@ -181,7 +190,27 @@ impl Unsure {
         });
     }
 
+    // Follows `set -e` through the segment of words `toks`, `plain` where no compound command holds or opens in it.
+    fn errexit_after(&mut self, toks: &[&str], plain: bool) {
+        if !plain || matches!(toks.first(), Some(&("eval" | "source" | "." | "!"))) {
+            self.errexit = false;
+        } else if toks.first() == Some(&"set") && self.sep == Sep::List {
+            let mut words = toks.iter().skip(1).peekable();
+            while let Some(w) = words.next() {
+                let on = w.starts_with('-');
+                if !(on || w.starts_with('+')) {
+                    break;
+                }
+                let named = w.ends_with('o') && words.next_if(|o| **o == "errexit").is_some();
+                if named || w[1..].contains('e') {
+                    self.errexit = on;
+                }
+            }
+        }
+    }
+
     fn step(&mut self, step: &Step) {
+        self.next_if_last = None;
         let here = self.here();
         let ends = match step {
             Step::Moves(to) => Ends {
@@ -198,6 +227,14 @@ impl Unsure {
                 failed: here,
             },
         };
+        if self.errexit && matches!(step, Step::Moves(_)) {
+            let moved = Ends {
+                ok: ends.ok.clone(),
+                failed: Vec::new(),
+            };
+            self.ended(&moved);
+            self.next_if_last = self.next.take();
+        }
         self.ended(&ends);
     }
 
@@ -228,6 +265,11 @@ impl Unsure {
                 .groups
                 .last()
                 .is_some_and(|g| g.sep != Sep::List && !g.branches);
+        let first = seg.split_whitespace().next();
+        self.errexit_after(
+            toks,
+            !branch && first != Some("!") && self.groups.is_empty(),
+        );
         let sure = self.sure(toks, eff);
         self.taken |= !keeps(toks);
         let step = match toks.first() {
@@ -254,14 +296,17 @@ impl Unsure {
 
     // A separator: the command before it has ended.
     fn sep(&mut self, sep: Sep) {
+        let last = self.next_if_last.take().filter(|_| sep == Sep::List);
         if let Some(ends) = self.next.take() {
-            self.ends = ends;
+            self.ends = last.unwrap_or(ends);
         }
         self.sep = sep;
     }
 
     // A brace group's `{` (`opens`) or `}`: it runs in the shell itself, its separators its own.
     fn group(&mut self, opens: bool) {
+        self.errexit = false;
+        self.next_if_last = None;
         if opens {
             let inner = Self::standing(self.here());
             self.groups.push(Open {
@@ -339,6 +384,37 @@ mod tests {
         );
         // a later cd that may fail keeps the doubt, each place once
         assert_eq!(lands("cd /a; cd /a; touch g"), [at("/a/g", &["/s/g"])]);
+    }
+
+    // Catches a write after a `cd` that `set -e` makes sure placed where the shell stood, and `set -e` trusted where bash ignores it.
+    // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
+    #[test]
+    fn under_set_e_a_cd_that_ends_its_list_ends_the_shell_where_it_fails() {
+        let last = |cmd: &str| lands(cmd).pop().unwrap();
+        for sure in [
+            "set -e; cd /a; touch g",
+            "set -euo pipefail\nmkdir -p /a\ncd /a\ntouch g",
+            "set -o errexit; cd /a; touch g",
+        ] {
+            assert_eq!(last(sure), at("/a/g", &[]), "{sure}");
+        }
+        for unsure in [
+            "set -e; cd /a && touch f; touch g",
+            "set -e; cd /a || echo m; touch g",
+            "set -e; set +e; cd /a; touch g",
+            "set -e; set +o errexit; cd /a; touch g",
+            "set -x; cd /a; touch g",
+            "set x -e; cd /a; touch g",
+            "true && set -e; cd /a; touch g",
+            // a failure before the `cd` in its list leaves the shell running
+            "set -e; true && cd /a; touch g",
+            "set -e; ! cd /a; touch g",
+            "set -e; if x; then cd /a; fi; touch g",
+            "set -e; { cd /a; }; touch g",
+            "set -e; . ./f; cd /a; touch g",
+        ] {
+            assert!(last(unsure).1.contains(&"/s/g".to_owned()), "{unsure}");
+        }
     }
 
     // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.

@@ -189,6 +189,7 @@ impl Builder {
             || fresh_mktemp(&real)
             // the folder of the large scratch, made where the sweep left none; one that stands holds other tasks' too
             || (builder_brief::large_scratch_homes(&self.common).contains(&real) && !real.exists())
+            || self.copy_build_in_large(&shown)
             || self
                 .scratch()
                 .chain(self.large_scratch())
@@ -219,6 +220,16 @@ impl Builder {
         self.task
             .split(',')
             .map(move |t| builder_brief::scratch_build(home, &self.feature, t))
+    }
+
+    // Whether `path` is the build folder of one of its copies under a home that stands in the large scratch, another task's too.
+    fn copy_build_in_large(&self, path: &str) -> bool {
+        let homes = builder_brief::large_scratch_homes(&self.common);
+        path.find("/.cache/l7r-cargo-target/").is_some_and(|at| {
+            let home = &path[..at];
+            homes.iter().any(|h| Path::new(home).starts_with(h))
+                && self.scratch_builds(home).any(|own| names_task(path, &own))
+        })
     }
 
     // The programs the tools keep for the copies in its large scratch.

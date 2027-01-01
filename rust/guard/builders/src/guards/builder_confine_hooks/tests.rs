@@ -264,6 +264,10 @@ fn its_large_scratch_on_the_external_drive_passes_while_the_drive_is_there() {
     };
     assert!(w.write(&compiled("t06").join("target/a")).is_empty());
     assert!(refusal(&w.write(&compiled("t07").join("target/a"))).is_some());
+    // its copy's build folder under a home that stands in another task's large scratch (S3598), and that task's own there
+    let home = drive.join("scratch/470-t07-home/.cache/l7r-cargo-target");
+    assert!(w.write(&home.join("470-t06-old/a")).is_empty());
+    assert!(refusal(&w.write(&home.join("470-t07-old/a"))).is_some());
     let said = w.write(&drive.join("scratch/470-t07-copy/a.txt"));
     let text = refusal(&said).unwrap();
     assert!(text.contains("/drive/scratch/470-t06-*`"), "{text}");

@@ -91,6 +91,9 @@ fn a_scratch_write_resolves_from_the_text() {
             "F=/s/p.json; grep F=1 x; mkdir -p $(dirname $F)",
             vec![s("/s")],
         ),
+        // a suffix the value ends in is cut off it (S3598)
+        ("S=/s/e.sh; head $S > ${S%.sh}-1.sh", vec![s("/s/e-1.sh")]),
+        ("S=/s/e.tar.gz; echo x > ${S%%.tar.gz}", vec![s("/s/e")]),
         // cutting a literal suffix (`"${f%.xls}.txt"`) keeps the directory of the value, whether the value came from a glob or an
         // assignment
         (
@@ -98,7 +101,7 @@ fn a_scratch_write_resolves_from_the_text() {
             vec![(None, "elsewhere", "named")],
         ),
         (
-            "F=/s/x/a.json; echo x > ${F%.json}.txt",
+            "F=/s/x/a.json; echo x > ${F%.yaml}.txt",
             vec![(None, "elsewhere", "named")],
         ),
         (

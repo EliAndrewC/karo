@@ -130,3 +130,14 @@
   fail taken for sure after `mkdir`, as S2621 rejected it. `awk` in `KEEPS`, whose `system()` is in common use.
 - **Measurements**: `measurements/2027-01-01/s2985-refusals-a-builder/results.md`.
 - **Reopens**: a write outside the tree that one of these readings let through.
+
+## Three more readings follow bash; a `cd` that may fail stays doubted (2027-01-01, S3598, `git_writes_placed`)
+
+- **Weighed**: a further attempt after S2985, not enough because a case was left: its 15 correct commands still refused. **The cause**:
+  the guard reads a command's words, not its run.
+- **Taken**: a `cd` that ends its list under `set -e` is sure in a plain shell (`unsure.rs`); a literal `.` or `-` suffix is cut off a
+  name assigned once (`bind.rs`); a copy's build folder under a home in the large scratch is its task's (`copy_build_in_large`).
+- **Rejected**: a `cd` after `mkdir` or in the task's own scratch taken for sure: S2621 and S2985 rejected it, and `|| exit 1`, which
+  the refusal names, clears it. Two refusals filed as quoted text read as commands: a line `E` in the quoted program ends the outer
+  heredoc, so bash runs what follows and they were right.
+- **Reopens**: a write outside the tree that one of these readings let through.

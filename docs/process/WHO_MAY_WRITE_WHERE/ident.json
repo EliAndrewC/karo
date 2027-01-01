@@ -3,6 +3,7 @@
   "summary": "Who may write where: a builder or document agent in its own tree, a spec agent in its feature, others by narrower idents",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3598", "rule": "git_writes_placed", "figures": {"works": {"target": "look-script SCRIPT=docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py ARGS={start}", "figure": "refusals a builder ([0-9.]+)", "above": 0.1, "before": 0.089, "clock": false}, "unbroken": {"by_hand": "writes outside a builder's tree that passed after a set -e cd, a cut suffix or a build folder in another scratch; above 0", "no_command": "a write let through logs nothing", "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py ARGS={start}", "figure": "builders started ([0-9]+)", "below": 1, "clock": false}}},
     {
       "kind": "event",
       "case": "`BUILDER_CONFINE_OK` and `SPEC_COMMIT_OK` escapes, by `make guard-log GUARD=builder-confine` and `GUARD=spec-commit`, above 5 of the last 50 landed tasks (10%, an upper bound, each escape taken as a task of its own, a GUESS; 0 measured 2026-12-16); or a builder write or a spec-agent commit found landing outside its place unrefused"
