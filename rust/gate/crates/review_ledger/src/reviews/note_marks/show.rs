@@ -88,8 +88,14 @@ fn pointers(root: &Path) -> BTreeMap<String, BTreeMap<String, String>> {
 
 // PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note
 // Each mark that a decision or a list answers its note, wholly or partly, where that page does not point back; and each pointer to a
-// note whose mark does not name the page.
-fn unmatched(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String> {
+// note whose mark does not name the page. `only` asks it of those notes alone.
+fn unmatched(
+    root: &Path,
+    notes: &BTreeSet<String>,
+    store: &Store,
+    only: Option<&BTreeSet<String>>,
+) -> Vec<String> {
+    let notes = only.unwrap_or(notes);
     let pointers = pointers(root);
     let mut pages_of: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
     let mut out = Vec::new();
@@ -129,12 +135,71 @@ fn unmatched(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String
     }
     for (page, answers) in &pointers {
         for (note, file) in answers {
+            if only.is_some_and(|o| !o.contains(note)) {
+                continue;
+            }
             if !pages_of
                 .get(note.as_str())
                 .is_some_and(|p| p.contains(page))
             {
                 let state = store.last(note).map_or("no mark", |m| text(m, "state"));
                 out.push(format!("{file} says it answers {note}, whose mark ({state}) does not name it as addressed there"));
+            }
+        }
+    }
+    out
+}
+
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note
+// What `make note-mark` says beside the marks it has just set on `notes`: each half that lacks the other, "" where none does. A mark is
+// written whole, so what an earlier one rested on and this one leaves out is lost to the note, and its page's pointer is left alone.
+pub(super) fn left_alone(root: &Path, notes: &BTreeSet<String>, store: &Store) -> String {
+    let found = unmatched(root, notes, store, Some(notes));
+    if found.is_empty() {
+        return String::new();
+    }
+    format!("one half is missing (told, nothing is refused): name in EVIDENCE= each page that still answers the note, those of its mark before too, and write `Answers` on a page that lacks it:\n  {}\n", found.join("\n  "))
+}
+
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note
+// Each note marked as answered, wholly or partly, that rests on what a change takes away, told to whoever makes the change. `changed` is the
+// change as `git diff --name-status -M` prints it. A file it moves is followed, so only one it deletes counts, and that is not looked up in
+// git: an uncommitted deletion is in no commit, and looking for one there walks the whole history.
+#[must_use]
+pub fn undercut(root: &Path, common: &Path, changed: &str) -> Vec<String> {
+    let mut touched = BTreeSet::new();
+    let mut deleted = BTreeSet::new();
+    for line in changed.lines() {
+        let mut fields = line.split('\t');
+        let (how, path) = (
+            fields.next().unwrap_or_default(),
+            fields.next().unwrap_or_default(),
+        );
+        touched.insert(path);
+        if how == "D" {
+            deleted.insert(path);
+        }
+    }
+    // the store is read only where a page or a file that a mark can rest on is changed
+    if deleted.is_empty() && !touched.iter().any(|p| p.starts_with(PROCESS)) {
+        return Vec::new();
+    }
+    let store = Store::read(common);
+    let notes: BTreeSet<&str> = store.marks.iter().map(|m| text(m, "note")).collect();
+    let mut out = Vec::new();
+    for mark in notes.iter().filter_map(|n| store.last(n)) {
+        if !form::addressed(mark) && text(mark, "state") != "partly" {
+            continue;
+        }
+        for word in list(mark, "evidence") {
+            let gone = match evidence::card_or_list(word) {
+                Some(page) => {
+                    touched.contains(page.as_str()) && evidence::find(root, word).is_err()
+                }
+                None => deleted.contains(word),
+            };
+            if gone {
+                out.push(format!("{} rests on {word}", text(mark, "note")));
             }
         }
     }
@@ -236,7 +301,7 @@ fn overview(root: &Path, notes: &BTreeSet<String>, store: &Store) -> String {
     let faults = [
         (
             "marks and pointers with one half missing",
-            unmatched(root, notes, store),
+            unmatched(root, notes, store, None),
         ),
         (
             "waits on closed work, to be marked again by make note-mark",

@@ -3,7 +3,6 @@
   "summary": "A feature's spec is independently reviewed before it is built, and its work does not ship without that review",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "S3125", "rule": "unbuilt_exempt", "past_cases": "caught 1 of 1, stopped 0 of 0", "figures": {"works": {"by_hand": "the session: features the GM asked for in words since the landing that make file-staged held back for a missing verdict or tag while they had no task; 1 on 2026-12-30 (533), above 0 is a miss", "no_command": "whether the GM asked for a feature stands in their words"}, "unbroken": {"by_hand": "the session: features filed with the Approved line and no Status line since the landing whose task was handed out with no FAITHFUL in spec.md; 0 before, above 0 is a miss", "no_command": "a handout and the spec as it stood then are in two records no target joins", "ongoing": true}, "used": {"by_hand": "the session: specs first filed on staging since the landing with the Approved line and no Status line; 0 before, below 1 at the third look is a miss", "no_command": "the count is asked at three looks only"}}},
     {
       "kind": "event",
       "case": "refusals of a spec that was reviewed, or `REVIEW_GATE_OK` escapes citing a spec (make guard-log GUARD=review-gate), above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-24); or a feature found built with no verdict on its spec"

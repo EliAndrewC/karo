@@ -113,3 +113,11 @@
 - **Taken**: `report_named` as it stands: `passed-over` and `pace` entered in `NAMED`, and `settled`, `week-usage` and `passed-over` given a line.
 - **Taken**: `others_ruled_out` for `spec-cycle`: it has an amendment written and judged, and prints no figure.
 - **Reopens**: S1493 landed and a target still reaching `develop` unnamed.
+
+## The targets unnamed since S2706 are named, and a helper's recipe is no target's (2027-01-01, S3251, `report_named`)
+
+- **Weighed**: a further attempt after S162, S72, S2018 and S2706, not enough because nothing enforced the rule, which S1493 is to mend.
+  **The cause**: the check is not asked where a target is added. `doc-checks` was counted by the recipe of `_doc-checks`, a plain bug.
+- **Taken**: `report_named` as it stands: `expected-suites` and `suite-lines` entered in `NAMED`, the others given lines in part 5.
+- **Rejected**: naming `doc-checks` as a report: it runs checks and prints no figure.
+- **Reopens**: S1493 landed and a target still reaching `develop` unnamed.

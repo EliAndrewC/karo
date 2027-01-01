@@ -6,7 +6,7 @@
   after 315 s (477 T353's plan section, from the session's transcript).
 - **Rejected**: the time alone: the wording's review found that it does not say which message is meant (477 T353's plan
   section records it: the message-check failed that wording on fidelity).
-- **Taken**: `mid_turn_message_told` and `text_is_no_bar`.
+- **Taken**: `mid_turn_message_told` and `text_is_no_bar`. Answers RN-081 with `mid_turn_message_told`.
 - **Reopens**: the GM saying again that a message went unacknowledged.
 
 ## An ident of its own (2026-12-25, 528 T29)

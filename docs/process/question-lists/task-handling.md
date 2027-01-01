@@ -98,7 +98,7 @@ Asked with no task too, as soon as you hold work back by hand, set yourself a re
   And on 2026-12-28 it held a task by hand, to requeue it from memory; on 2026-12-30 it noted what to remember when a filing fails, and filed nothing.
 - **It would have caught**: the notices that ask for nothing, one at a time as each was added; and such an edit given to a builder; the hold and the note, as made.
 - **From**: RN-004, RN-028, RN-053, RN-069, RN-081, RN-130, RN-135, RN-191. Answers RN-004. Answers RN-054. Answers RN-082.
-  Answers RN-130. Answers RN-135.
+  Answers RN-069. Answers RN-081. Answers RN-130. Answers RN-135.
 
 ## 5. Who reads what it writes, and how often?
 

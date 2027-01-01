@@ -211,10 +211,6 @@
       "name": "scripts/gates/review-gate.sh"
     },
     {
-      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
-      "name": "S3125"
-    },
-    {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/2026-12-28/s2646-spec-rounds/results.md",
       "name": "S2633"
     },

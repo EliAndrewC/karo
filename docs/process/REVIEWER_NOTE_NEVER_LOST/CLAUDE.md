@@ -22,7 +22,9 @@ An item is a quoted passage of the GM's in the notes, or a section of them that 
 - `pointer_names_the_note`: a decision that answers a note says `Answers RN-233 with <rule>` in the `history.md` entry that made the
   rule, and a question list says `Answers RN-233` in the question's From line. `make note-marks` lists each mark of an
   item addressed wholly or partly whose page does not point back, and each pointer that the item's mark does not name. An item marked `waits`,
-  `overtaken` or `dropped` is asked for no pointer back. It refuses nothing.
+  `overtaken` or `dropped` is asked for no pointer back. Whoever parts the two is told: `make note-mark` names each half missing on the note it
+  marks, as a new mark keeps nothing of the one before; and `make builder-checks` names each note, wholly or partly addressed, that rests on a rule, a
+  question or a file the work takes away, for its builder to mark again. None of this refuses anything.
 - `asked_at_filing`: `make file-staged` asks the check of the notes where a filing touches the notes, the ledger or what they point at.
   What a refusal does to the filing is `LANDING_TAKES_FINISHED_WORK.filing_holds_back`'s.
 - `one_place_for_notes`: a new note is written in `docs/process/reviewer-notes.md` or its parts alone, and other files point at it. No

@@ -136,6 +136,10 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S3251"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "name": "477 T703"
     },
     {
@@ -189,6 +193,10 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "S3251"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/2026-12-28/s2300-processor-speed/results.md",
@@ -265,6 +273,14 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
       "name": "528 T87"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/s3251-look.sh",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/s3251-look.sh",
+      "name": "S3251"
     }
   ],
   "rules": [

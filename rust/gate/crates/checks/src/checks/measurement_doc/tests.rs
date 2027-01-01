@@ -368,3 +368,16 @@ fn the_command_line_says_clean_or_each_problem() {
     );
     assert!(cli(&args(&[&root]), &SIX).stderr.contains("2 problems; "));
 }
+
+// Asserts MEASURING_DESCRIBED_ONCE.report_named: catches a helper's recipe (`_tidy:`) making the target above it a measurement target.
+#[test]
+fn a_helpers_recipe_is_not_the_targets_above_it() {
+    let dir = fixture("helper");
+    let helper = "_tidy:\n\t@\"$$r/scripts/gates/karo-gate.sh\" measure z\nhand-count:";
+    put(
+        &dir,
+        "scripts/make/x.mk",
+        &MAKEFILE.replace("hand-count:", helper),
+    );
+    assert_eq!(problems(&dir, &SIX), Vec::<String>::new());
+}

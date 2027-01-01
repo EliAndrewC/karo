@@ -180,17 +180,12 @@
 {"target":"watchdog","reason":"the coordinator watchdog (477 T398): it wakes the session over a Stop condition and records the wake; make watchdog-report is its figure"}
 {"target":"watchdog-stop","reason":"records the session's reason for being idle (477 T398), no figure"}
 {"target":"watchdog-restart","reason":"moves the running watchdog onto the current build (526 T72), an act and no figure; make watchdog-report is its figure"}
-{"target":"procedure-close","reason":"records a procedure task's close-out row in plan-review.json after checking its evidence (485 T04), no figure"}
-{"target":"procedure-take","reason":"takes staging's tip into the close-out tree where it lacks the procedure task's commit, its edits kept (485 T76), no figure"}
-{"target":"procedure-apply","reason":"the verdict-apply step's opening check of a process-format verdict and an ident's directory (485 T132), no figure"}
 {"target":"prioritize","reason":"reorders the run list or the pool's priority (477 T436), no figure"}
 {"target":"comment-form-fix","reason":"rewrites the one Rust comment form into the tree (477 T576), no figure"}
 {"target":"paperwork-tree","reason":"makes a paperwork dispatch's own worktree and prints its path (477 T656), no figure"}
 {"target":"paperwork-tree-drop","reason":"removes a paperwork dispatch's worktree once it has reported (477 T656), no figure"}
 {"target":"paperwork-trees","reason":"lists the paperwork dispatches' trees standing, each with its dispatch and since when (477 T656), no figure of work"}
 {"target": "process-untested-fold", "reason": "rewrites one ident's untested_by_design list and says how many entries it folded; no figure of the project's or the engine's work"}
-{"target":"procedure-hold","reason":"holds the pool tree a close-out runs in, beside the registry (500 T06), no figure"}
-{"target":"procedure-free","reason":"drops a close-out's hold of its pool tree (500 T06), no figure"}
 {"target":"task-files","reason":"lists the tasks that are files of their own, each with its title or what is malformed (498 T06), no figure of work"}
 {"target":"status-line","reason":"prints the status line a draft of its format would give now (502 T02), no figure of work"}
 {"target":"builder-steps","reason":"checks the list of a builder's steps at a promotion (516 T08); its figures are make builder-steps-cost's"}
@@ -201,7 +196,6 @@
 {"target":"promotion-mend","reason":"keeps a mend of a red promotion on the owed list (S2497), acting on that list; no figure"}
 {"target":"stop-pass","reason":"passes the Stop hold standing now and records its reason, an act and no figure of work"}
 {"target":"feature-rank","reason":"sets, lists or takes away which feature ranks over the others (498 T08), acting on the pool; no figure"}
-{"target":"found-by","reason":"lists the open tasks that may hold a code fault of a conversion, for its close-out (498 T43): a lookup of tasks, no figure"}
 {"target":"quiet-job","reason":"runs a script apart from the session and wakes it only on a failure (526 T20), an act and no figure of work"}
 {"target":"question-miss","reason":"answers one correction of the GM's with the question that missed it (S1784), an act and no figure of work"}
 {"target":"question-misses","reason":"prints the record of the GM's corrections and their answers (S1784), a list, no figure of the project's work"}
@@ -218,7 +212,6 @@
 {"target":"gm-seen","reason":"closes the questions the GM said they have seen (S1530), an act and no figure of work"}
 {"target":"hand-fix","reason":"keeps the checked answers of a fix made by hand (529 T03), an act and no figure of work"}
 {"target":"rule-history","reason":"prints what was tried before at a process rule (529 T01), a list, no figure of the project's work"}
-{"target":"procedure-sort","reason":"sorts a format verdict's findings into new ground and old for the close-out (S1455), no figure"}
 {"target":"builders-start","reason":"starts builders on the tasks named (S2203), an act and no figure of work"}
 {"target":"designate","reason":"sets the designated work that is handed out (531 T01), an act and no figure of work"}
 {"target":"note-mark","reason":"writes where one note for the process reviewer stands (530 T09), an act and no figure of work"}
@@ -235,3 +228,8 @@
 {"target":"project-sample","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"question-reword","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"run-handout","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
+{"target":"gm-said","reason":"prints what the GM wrote in the last day, a lookup and no figure of work (S3339)"}
+{"target":"goals","reason":"keeps and lists the GM's goals with the open tasks serving each, a record and no figure of work"}
+{"target":"hooks-orphans","reason":"refuses a guard suite on no roster (S3498), a check and no figure"}
+{"target":"scratch-build","reason":"runs a cargo call outside this tree on a compiler place (S3448), an act and no figure"}
+{"target":"work-mode","reason":"sets and says the mode of work (S3441), a state and no figure"}

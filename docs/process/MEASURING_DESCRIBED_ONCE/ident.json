@@ -3,6 +3,7 @@
   "summary": "How the project measures its own work is described in one document, and a check refuses a measurement it does not name",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3251", "rule": "report_named", "past_cases": "none: lines of a document", "figures": {"works": {"target": "look-script SCRIPT=docs/process/MEASURING_DESCRIBED_ONCE/measurements/s3251-look.sh ARGS={start}", "figure": "own problems ([0-9]+)", "above": 0, "before": 30, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/MEASURING_DESCRIBED_ONCE/measurements/s3251-look.sh ARGS={start}", "figure": "targets named ([0-9]+)", "below": 100, "before": 112, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/MEASURING_DESCRIBED_ONCE/measurements/s3251-look.sh ARGS={start}", "figure": "modules named ([0-9]+)", "below": 60, "before": 64, "clock": false}}},
     {
       "kind": "event",
       "case": "the process reviewer built; the measure crate renamed; or a run of the check past 2 s, or one wrong refusal by it (each figure a GUESS)"

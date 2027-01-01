@@ -36,7 +36,6 @@ const FLOOR: &str = "FLOOR OF NO ESCAPE";
 
 // Names of the same shape that let nothing through, each with its reason.
 const NOT_ESCAPES: &[(&str, &str)] = &[
-    ("FOO_OK", "a seeded name of the close-out's dry run"),
     ("KWARG_OK", "a pattern of the Python reader's"),
     (
         "KARO_GATE_STALE_OK",
