@@ -79,3 +79,11 @@
 - **Rejected**: taking out the sections of `test-escalation-hooks.sh` that the map does not name: `cases.tsv` settles nothing for them.
 - **Measurements**: `measurements/2027-01-01/535-t11-first-group-cut/results.md`.
 - **Reopens**: a fault that a moved case would have caught gets past the tests, or the four guard suites' middle green runs add up to more than 78 s (a GUESS; 78.5 before, 69.6 after).
+
+## Whoever takes a case out of a guard suite lowers the suite's count, and the plan of 535 names all its open work (2027-01-01, 535 T31, `long_suite_split`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: 535 T21 said how a count is raised and not how it comes down, so 535 T11 and 535 T13 left ten suites with counts too high and bars too loose; and tasks filed
+  by builders got no line in the plan.
+- **Taken**: the words "A case taken out" in plan D7 of 535; the order of the work made again from 535 T21's sums. The 27 suites past their bars that no task takes, 1.3 h a day together, get no group of their own: S3458 names them to the GM.
+- **Rejected**: two more groups for the 27: they would pass the 9 points for the least time a point.
+- **Reopens**: a suite loses cases and keeps its count; or the feature ends with points to spare for a fourth group.
