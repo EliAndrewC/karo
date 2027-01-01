@@ -47,6 +47,23 @@ fn kept() -> Vec<u32> {
     OPEN.with_borrow(|o| o.values().map(|s| s.child.id()).collect())
 }
 
+// Would catch: an object's text asked of git again, and one that was missing still told as missing once it is there.
+#[test]
+fn what_an_id_holds_is_asked_once_and_a_missing_one_again() {
+    let (_d, clone, ids) = world("once", &["a"]);
+    let asks = || crate::spawn::SPAWNED.get();
+    let (name, want) = (format!("{}\n", ids[0]), Some(said(&ids[0], "a")));
+    assert_eq!(ask(&clone, &name), want);
+    let before = asks();
+    assert_eq!((ask(&clone, &name), asks()), (want, before));
+    // the id git gives a blob that holds `b`
+    let later = "63d8dbd40c23542e740659a7168a0ce3138ea748";
+    let missing = Some(format!("{later} missing\n"));
+    assert_eq!(ask(&clone, &format!("{later}\n")), missing);
+    assert_eq!(put(&clone, "b"), later);
+    assert_eq!(ask(&clone, &format!("{later}\n")), Some(said(later, "b")));
+}
+
 // Would catch: a git started for each read of a reading, one left running after it, and an object written meanwhile read as missing.
 #[test]
 fn one_git_answers_a_reading_and_ends_with_it() {

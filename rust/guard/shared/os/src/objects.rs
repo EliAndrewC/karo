@@ -1,7 +1,8 @@
 // A REPOSITORY'S OBJECTS READ BY ONE GIT A READING. A ranking reads the spec files of `staging` and `develop` some 45 times, a few objects
 // each, and every read started a `git cat-file --batch` of its own: over a third of the 120 processes of one `make builder-next` (S1790,
 // 2026-12-25). So while a [`crate::ref_tips::Reading`] stands on a thread, the first read of a directory starts one, which answers the later
-// ones too. It ends with the outermost reading; outside one each read starts its own, so no long-lived process keeps a git.
+// ones too. It ends with the outermost reading; outside one each read starts its own, so no long-lived process keeps a git,
+// and what ids hold is answered from what was read before ([`crate::known`]).
 //
 // What it answers is as fresh as a new git's: it looks each name up when asked, and an object it has not seen is looked for again on disk.
 
@@ -119,7 +120,21 @@ pub fn batch(dir: &Path, names: String) -> Option<Vec<u8>> {
 
 // [`batch`] of a git started for these names alone.
 fn alone(dir: &Path, names: String) -> Option<Vec<u8>> {
-    let done = crate::spawn::fed(&mut command(dir), names).ok()?;
+    let mut cmd = command(dir);
+    if let Some(given) = crate::spawn::given(&cmd, &names) {
+        return given.status.success().then_some(given.stdout);
+    }
+    let asked = crate::known::of_objects(&cmd, &names);
+    if let Some(kept) = asked.as_ref().and_then(crate::known::kept) {
+        return Some(kept.stdout);
+    }
+    let done = crate::spawn::fed(&mut cmd, names.clone()).ok()?;
+    // an object that was missing may come, and its line names it in the asker's words
+    let whole = !done.stdout.windows(9).any(|w| w == b" missing\n");
+    let stood = whole && crate::known::of_objects(&cmd, &names) == asked;
+    if let Some(asked) = asked.filter(|_| stood) {
+        crate::known::keep(asked, &done);
+    }
     done.status.success().then_some(done.stdout)
 }
 

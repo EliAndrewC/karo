@@ -114,7 +114,19 @@ pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
 //
 // The start's ([`retried`]), or the wait's, which is never retried: the child ran.
 pub fn output(cmd: &mut Command) -> io::Result<Output> {
-    started(cmd)?.ended()
+    let asked = crate::known::question(cmd);
+    if let Some(kept) = asked.as_ref().and_then(crate::known::kept) {
+        // a test's own answers come before a kept one
+        return Ok(given(cmd, "").unwrap_or(kept));
+    }
+    let started = started(cmd)?;
+    let ran = matches!(started, Started::Running(_));
+    let said = started.ended()?;
+    // a ref that moved while git ran may have been read on either side of its move
+    if let Some(asked) = asked.filter(|a| ran && crate::known::question(cmd).as_ref() == Some(a)) {
+        crate::known::keep(asked, &said);
+    }
+    Ok(said)
 }
 
 // A command [`started`]: its child running, or the answer given in place of one ([`answering`]).
@@ -215,13 +227,13 @@ pub fn answering(answers: Option<std::rc::Rc<Answers>>) -> Option<std::rc::Rc<An
 
 // What this thread answers in place of `cmd` started with `input` on its stdin: what it was given ([`answering`]), else a test's
 // repository in memory, which answers here as it does through `crate::tool`. None: it is to be started. A caller that starts its own
-// child, for a limit of its own, asks this first.
+// child, for a limit of its own, asks this first. In every run it is also what git's own files settle ([`crate::known::told`]).
 #[must_use]
 pub fn given(cmd: &Command, input: &str) -> Option<Output> {
     let told = answered(cmd, input);
     #[cfg(any(test, feature = "testkit"))]
     let told = told.or_else(|| crate::testkit::git::output(cmd, input));
-    told
+    told.or_else(|| crate::known::told(cmd))
 }
 
 // What this thread was given for `cmd` with `input` on its stdin, if anything: also for a caller that starts its child itself.

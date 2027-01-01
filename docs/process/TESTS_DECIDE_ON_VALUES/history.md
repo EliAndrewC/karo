@@ -152,3 +152,12 @@
 - **Rejected**: a bound on a run's memory: the kernel has none for a group of processes that an ordinary user may set here.
 - **Measurements**: `measurements/2026-12-31/s3423-own-copies/results.md`.
 - **Reopens**: over 60 copies of one test program at once, or a sound run refused a process for the bound.
+
+## Git is not started for what its own files say or what it has answered already (2026-12-31, S3425, `cheaper_form_sought`)
+
+- **Weighed**: a further attempt after S3400, not enough because a case was left: it mended the five callers that asked most, and 48,753 starts stood a little in each of many places. **The cause**: each caller asks git by itself, and the one place they all pass started it every time.
+- **Taken**: that place asks `rust/guard/shared/os/src/known.rs` first. A ref's commit and a linked tree's places are read from git's files at every ask; a question of whole ids, or of a ref put as the id it stands at, is answered once a process. lane_flow's 222 tests, unchanged, start git 34,779 times, 29% fewer. No gain in time is shown: the machine was too busy, and S3450 times it.
+- **Rejected**: one `git cat-file` kept for a whole hand-in: a process that outlives its question, which `objects.rs` keeps to a ranking's length; the kept answers took the repeats without it.
+- **Rejected**: a ref that is not born, an unclear short name, or `HEAD^` worked out from the files: git has words of its own for them.
+- **Measurements**: `measurements/2026-12-31/s3425-known-answers/results.md`.
+- **Reopens**: an answer of `known.rs` that git would not have given; or refs kept in another form than files, which it leaves to git, so that the starts come back.

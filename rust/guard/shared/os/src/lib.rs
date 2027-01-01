@@ -12,6 +12,7 @@ pub mod held;
 pub mod html_text;
 pub mod iso;
 pub mod kept_build;
+mod known;
 pub mod listed;
 pub mod log;
 pub mod made;
