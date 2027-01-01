@@ -1,7 +1,4 @@
-# Request: the software factory becomes a project of its own, and the maps stay here
-
-The GM's words as they typed or dictated them, copied whole from the session's transcript. The headings and the paragraphs outside the quotations
-are the session's.
+<!-- Part 1 of feature 532-factory-own-project's request.md, the GM's words verbatim, whole dated sections (477 T294); the index there lists every part -->
 
 ## 2026-12-28, 9:42 AM ET: the split proposed
 
@@ -146,3 +143,4 @@ The session's reading: T28, T30, T41, T48 to T53 and T87 go on. T31, T32, T34 to
 ## 2026-12-30, about 10:06 PM ET: the Python work is taken up again
 
 This ends the hold of Q19 above. The session listed the order of work, with "Python comes next" (the second half of this feature: T31, T32, T34 to T37, T43 and T54 to T59), and the GM answered: "sounds good, I say go!" At about 11:51 PM ET they asked for the tasks "that we had said we wanted to be working on" to be designated, and were told the list holds the remaining Python work. These tasks are handed out.
+
