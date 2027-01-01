@@ -65,8 +65,8 @@ fn started() -> Value {
     mv("run-dispatch", "1 T99")
 }
 
-// Would catch: the moves of a task that ended owing nothing kept for good, or its end gone, which the daily review counts; and those gone of a task still owed, at work, held off, started
-// again after a review, or moved since.
+// Would catch: the moves of a task that ended owing nothing kept for good, or its end gone, which the daily review counts; and those gone of a task still owed, at work, held off,
+// or moved since.
 #[test]
 fn a_finished_tasks_moves_go() {
     let told = |task: &str| json!({"event": "owed", "why": "run", "task": task});
@@ -96,11 +96,79 @@ fn a_finished_tasks_moves_go() {
     );
     let two = [&[mv("run-early", "1 T1,T2")], &of("1 T2", false)[..]].concat();
     stays(&two, &[started()]);
-    let mut again = of("1 T1", false);
-    again[1]["resumes"] = json!("out");
-    stays(&again, &[started()]);
     // the newest start of any task is asked for
     stays(&of("1 T1", false), &[]);
+}
+
+// Would catch: a builder started again after a restart's review keeping its task's lines for good; or the review kept without the start that
+// carried it out, which the runner would then carry out once more, or gone while its task is still owed.
+#[test]
+fn a_restart_review_goes_with_its_starts() {
+    let verdict = json!({"event": "move", "move": "restart-verdict", "task": "1 T1", "of": "out", "verdict": "CONTINUE"});
+    let mut again = mv("run-dispatch", "1 T1");
+    again["resumes"] = json!("out");
+    let of = |owes| {
+        vec![
+            mv("run-dispatch", "1 T1"),
+            ended("1 T1", true),
+            mv("restart-review", "1 T1"),
+            verdict.clone(),
+            mv("restart-override", "1 T1"),
+            again.clone(),
+            mv("restart-brief", "1 T1"),
+            ended("1 T1", owes),
+        ]
+    };
+    assert_eq!(lane(&of(false), &[started()]), [ended("1 T1", false)]);
+    assert_eq!(lane(&of(true), &[started()]), of(true));
+}
+
+// What is kept of a task `task` started, ended owing something and named since by the newest start, beside the pool's hand-in of `detail`,
+// given the time of the lane's line numbered `at`.
+fn owing(task: &str, (at, detail): (usize, &str)) -> Vec<Value> {
+    let t = TempDir::new("tail-settled-owing");
+    let dir = karo_text::names::lane_dir(t.path());
+    std::fs::create_dir_all(&dir).unwrap();
+    let time = |month: u32, i: usize| json!(format!("2026-{month}-20T00:{i:02}:00Z"));
+    let log = [
+        (11, mv("run-dispatch", task)),
+        (11, ended(task, true)),
+        (11, mv("run-dispatch", task)),
+        (11, ended(task, true)),
+        (12, started()),
+        (12, json!({"event": "snapshot", "tier": "check"})),
+        (12, json!({"event": "moved", "tier": "check"})),
+    ];
+    let line = |(i, (month, l)): (usize, &(u32, Value))| {
+        let mut l = l.clone();
+        l["utc"] = time(*month, i);
+        format!("{l}\n")
+    };
+    let text: String = log.iter().enumerate().map(line).collect();
+    std::fs::write(dir.join("lane.jsonl"), text).unwrap();
+    let done = json!({"event": "done", "detail": detail, "utc": time(11, at)});
+    let brief = json!({"event": "brief", "detail": task, "kind": "\"done\"", "utc": time(11, 9)});
+    std::fs::write(
+        t.path().join("builder-pool.log"),
+        format!("{done}\n{brief}\n"),
+    )
+    .unwrap();
+    enable();
+    let rows = rows(&dir.join("lane.jsonl"));
+    rows[..rows.len() - 3].to_vec()
+}
+
+// Would catch: the moves of a task handed in by a builder that ended owing the session something kept for good, or its last end gone; and
+// those gone of a task whose last builder handed nothing in, another task's hand-in or an earlier builder's taken for its own.
+#[test]
+fn a_task_handed_in_goes_though_its_end_owed_something() {
+    for (task, detail) in [("1 T1,T2", "1 T1,T2"), ("main r9 (repair r9)", "main r9")] {
+        let kept = owing(task, (2, detail));
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0]["utc"], "2026-11-20T00:03:00Z");
+    }
+    assert_eq!(owing("1 T1", (1, "1 T1")).len(), 4);
+    assert_eq!(owing("1 T1", (3, "1 T10")).len(), 4);
 }
 
 // Would catch: a repair's last owed line gone, or the one that stands behind a line put off or waiting for its start.

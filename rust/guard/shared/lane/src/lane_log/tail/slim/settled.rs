@@ -1,9 +1,11 @@
 // The old lines of settled tasks, repairs, batches and holds, which a kept log leaves out ([`super`], S3569). An age alone does not tell
 // that a line may go, since a reader asks the last one of each task or repair whatever its age: a line goes where a later line of the same
 // log closes what it speaks of, and only past the log's cut ([`super::cut`], [`super::pool_cut`]). What closes it:
-// - a run-list task's or repair's starts, ends and refusals, and what was said of them: its last move is an end that owes nothing. That
-//   end stays, since the daily review counts the tasks finished over days of its own setting (`days`, 14). One held off ([`HELD_OFF`]) or
-//   started again after a restart's review (`resumes`) keeps its lines, since those are read beside them.
+// - a run-list task's or repair's starts, ends, refusals and restart reviews, and what was said of them: its last move is an end that owes
+//   nothing, or one that owes something though its work was handed in since its last start (S3583: what it owed was said to the session).
+//   That end stays, since the daily review counts the tasks finished over days of its own setting (`days`, 14). One held off
+//   ([`HELD_OFF`]) keeps its lines, since those are read beside them. A review goes with the starts it speaks of: a CONTINUE left
+//   without the start that carried it out would read as one still to be carried out.
 // - a repair's `owed` line: a later one of it, neither put off nor waiting for a start. A fix-up said unbuilt stays.
 // - a batch's other `owed` lines: the batch ended, and nothing of the cut's days names it.
 // - a tree's `take`, `release` and `brief` lines: the tree was taken again. A hold briefed for a repair or as a build half stays whole up to
@@ -19,7 +21,17 @@ use serde_json::Value;
 // The move that holds a task off, often for longer than the cut.
 const HELD_OFF: &str = "run-early";
 // The moves of a run-list builder that go with its task.
-const OF_TASKS: [&str; 3] = ["run-dispatch", "run-ended", "run-refused"];
+const OF_TASKS: [&str; 7] = [
+    "run-dispatch",
+    "run-ended",
+    "run-refused",
+    "restart-review",
+    "restart-verdict",
+    "restart-override",
+    "restart-brief",
+];
+// What the pool's line of a hand-in holds.
+const HAND_IN: &str = "\"done\"";
 // The pool's events that start a hold, and with them those that go with one.
 const HOLDS: [&str; 3] = ["take", "make", "adopt"];
 const OF_HOLDS: [&str; 7] = [
@@ -67,11 +79,22 @@ fn repair(v: &Value) -> (String, String) {
     (text(v, "batch").to_owned(), text(v, "repair").to_owned())
 }
 
+// What is known of a run-list task's last moves.
+struct Moves {
+    // Whether they are all closed, and when the last was made.
+    closed: bool,
+    last: String,
+    // Whether that is an end that owes something, whose task's last start is not met yet.
+    owes: bool,
+}
+
 // What a log's later lines close, gathered from its end back ([`Settled::see`]).
 #[derive(Default)]
 pub(super) struct Settled {
-    // Whether each run-list task's moves are all closed, and when its last move was made.
-    tasks: HashMap<String, (bool, String)>,
+    // By the run-list task's name.
+    tasks: HashMap<String, Moves>,
+    // When each of the lane's tasks was last handed in, as its hand-in names it.
+    handed: HashMap<String, String>,
     // The tasks a hold was ever put on.
     held_off: HashSet<String>,
     // Whether a builder's start was met: the newest is asked whatever its task.
@@ -97,6 +120,15 @@ impl Settled {
             let lane = lane.join(karo_text::names::LANE_LOG);
             each(&lane, &[HELD_OFF], &mut |v| out.see(v));
         } else {
+            let common = file.parent().and_then(Path::parent).unwrap_or(file);
+            let pool = common.join(karo_text::names::POOL_LOG);
+            each(&pool, &[HAND_IN], &mut |v| {
+                if v["event"] == "done" {
+                    let task = text(v, "detail").to_owned();
+                    let at = || text(v, "utc").to_owned();
+                    out.handed.entry(task).or_insert_with(at);
+                }
+            });
             each(file, &NAMED, &mut |v| out.see(v));
         }
         out
@@ -130,10 +162,19 @@ impl Settled {
             return;
         }
         let begins = mv == "run-dispatch";
-        let closed = self.tasks.entry(task.to_owned());
-        let ends = mv == "run-ended" && v["owes"] == false;
-        let (closed, _) = closed.or_insert_with(|| (ends, utc.to_owned()));
-        *closed &= !begins || self.started && v["resumes"].is_null();
+        let ends = mv == "run-ended";
+        let of = self.tasks.entry(task.to_owned()).or_insert_with(|| Moves {
+            closed: ends,
+            last: utc.to_owned(),
+            owes: ends && v["owes"] != false,
+        });
+        if begins {
+            // a repair's builder is named `<holder> (repair <id>)`, its hand-in by the holder
+            let holder = task.split(" (repair ").next().unwrap_or(task);
+            let handed = self.handed.get(holder).is_some_and(|at| &**at >= utc);
+            of.closed &= self.started && (handed || !of.owes);
+            of.owes = false;
+        }
         self.started |= begins;
     }
 
@@ -144,12 +185,10 @@ impl Settled {
             return self.alone.get(kind).is_some_and(|last| utc < &**last);
         }
         let task = text(v, "task");
-        let last = self.tasks.get(task).filter(|(closed, _)| *closed);
+        let last = self.tasks.get(task).filter(|of| of.closed && !of.owes);
         let last = last.filter(|_| !self.names_held_off(task));
         match event {
-            "move" => {
-                last.is_some_and(|(_, at)| utc < &**at) && OF_TASKS.contains(&text(v, "move"))
-            }
+            "move" => last.is_some_and(|of| utc < &*of.last) && OF_TASKS.contains(&text(v, "move")),
             "owed" if !text(v, "repair").is_empty() => {
                 let later = self.owed.get(&repair(v)).is_some_and(|last| utc < &**last);
                 later && v["why"] != "fixup-unbuilt"

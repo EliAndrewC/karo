@@ -156,3 +156,12 @@
 - **Rejected**: waiting for a runner two hours old: it starts again at each new build, 4 to 33 minutes apart that day, and has its memory within ten seconds.
 - **Measurements**: `measurements/2027-01-01/s3570-live-runner/results.md`.
 - **Reopens**: S3583 or S847 lands, or memguard ends a runner.
+
+## The moves of tasks that ended owing something let go, and the 110 MB looked into (2027-01-01, S3583)
+
+- **Weighed**: S3580 left the lines of tasks whose last end owes something, and hand-ins. S3570 found some 110 MB in the live runner that no probe had accounted for.
+- **Taken**: an end that owes something closes its task's old lines where the work was handed in since the task's last start, and restart reviews go with their starts: 89.4 MB of kept rows to 83.3.
+  Of the 110 MB, about 10 are live and 27 freed while a sweep works. About 65 lie in parts no probe has run.
+- **Rejected**: whether the task is ticked: a hand-in tells it from the logs alone, and covers all but 276 of the 3,262 old lines of such tasks. Letting old hand-ins go: a reader asks for any of them by its task or commit.
+- **Measurements**: `measurements/2027-01-01/s3583-what-holds-it/results.md`.
+- **Reopens**: S847 reads promotion's step, or a reader asks a line that is gone.
