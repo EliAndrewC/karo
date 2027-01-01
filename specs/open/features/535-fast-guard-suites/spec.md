@@ -139,3 +139,5 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
 - 2026-12-31, the new bar, round 2: FAITHFUL.
 - 2026-12-31, each suite's own expected time, round 1: FAITHFUL, 8 mended (T20's figures labeled; T09's builder told; T10, T12, T14 name their suites' source; FR-007's side-by-side work; the margin in the bar's short form; T08 weighs the new bar; T21 takes lines out; question 12's date).
 - 2026-12-31, each suite's own expected time, round 2: FAITHFUL, 1 mended (T16 is now S3458).
+- 2026-12-31, a listed line with a reason, round 1: CHANGES REQUIRED, 6 items (T22 held to its own bar; T22 in the plan; T10 to T15's first grouping; T21 lands second; no suite named for its line; T20 says T09 did it), applied.
+- 2026-12-31, a listed line with a reason, round 2: FAITHFUL. 2 items left (S3458 waits on F535.T22 too; S3407 names no suite within its bar for its line): their files are outside this feature, so the session writes them.
