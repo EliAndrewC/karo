@@ -4517,6 +4517,14 @@
   ],
   "rules": [
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },

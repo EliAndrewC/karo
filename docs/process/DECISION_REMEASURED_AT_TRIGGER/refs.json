@@ -391,6 +391,7 @@
     "docs/process/PROCESS_REVIEWED_DAILY/history/02.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
+    "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
     "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
@@ -4947,6 +4948,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history/02.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
