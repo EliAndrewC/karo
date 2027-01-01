@@ -3794,6 +3794,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2188"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S2193"
     },
     {
@@ -3898,6 +3902,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2500"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S2527"
     },
     {
@@ -3923,6 +3931,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S2559"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2572"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
@@ -4123,6 +4135,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "529 T07"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "534 T02"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-25T08-09-32Z/commands.txt",
