@@ -26,6 +26,7 @@ no escape passes it".
 | 2 | T01 | 216 | 6 | Sonnet | 12.9 M | 1.6 | 78 | 5 | F538.T22, S1066, F538.T23, F538.T24, S3486 |
 | 3 | T02 | 211 | 4 | Sonnet, Opus at the finish | 15.9 M | 1.7 | 27 | 3 | F538.T26, F538.T27, F538.T28, F538.T29 |
 | 4 | T08 | 210 | 5 | Sonnet, Opus at the finish | 16.3 M | 1.9 (2.6 at 0.6 GHz) | 67 | 4 | F538.T33, F538.T34, F538.T35, F538.T36 |
+| 5 | T09 | 227 | 5 | Sonnet and Opus, two builders | not counted | 1.9 (2.6 at 0.6 GHz) | 71 | 2 | F538.T41, F538.T42 |
 
 S3324's figures: `specs/open/standalone-tasks/measurements/2026-12-31/S3324-uncovered/results.md`, its tokens from the plan's price. Its expected minutes are those of a
 piece of 206 lines in 3 crates, below, since none were worked out for its own 271 lines in 17.
@@ -55,6 +56,8 @@ tests 26 (`land_hand_in` 25.5 in a run of many, the others beside it; `still-owe
 written, so the 42 s of computing double: about 2.6 minutes. Not in it: waits for a place. Chosen for having little built on it, where piece 8 had the most.
 
 F538.T38 was weighed before this trial and does not hold it: it leaves new tests of a coverage piece untimed, and makes no builder wait, repeat or go wrong. It stays open.
+
+T09's figures: about 20:01Z to 21:19Z on 2027-01-01, two builders in b2 (the first ended at its context cap); about 0.82 GHz at 19.8 W, other builders beside it. Its own path was 69.6 minutes (`make task-time F=538`): compiling 30.6, the model's turns 11.9, tests 10.2, waiting for a compiler place 8.0, the checks' own steps 4.9. 12 coverage runs and 17 coverage builds, where one was expected. The two big general causes: the first coverage build of a crate compiled dependencies that b2 held no unit of (`land_hand_in` 562 s for 24 crates, `lane_runner` 294 s; T41); `make builder-checks` then built the ordinary profile (173 and 193 s) and ran tests again, 10.7 minutes in 6 calls, 2 runs red for rule citations and missing `// SLOW:` reasons (T42). T33's mend held: a named test run after coverage built one unit. Not mended: the first builder's context cap, which T08 met too.
 
 **What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
 the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
