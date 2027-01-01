@@ -176,8 +176,17 @@ fn stands(tree: &Path, writer: &Path, now: &str) -> bool {
         .is_ok_and(|o| o.stdout == b"stands\n")
 }
 
+// [`unknown`] of what `tree` holds now, asked ahead of the hand-in (`foreseen/asks.rs`).
+pub(super) fn unknown_held(tree: &Path) -> Result<Option<String>, String> {
+    if script(tree, WRITER).is_none() {
+        return Ok(None);
+    }
+    let now = kept_work::snapshot(tree)?;
+    Ok(unknown(tree, &code(tree, "HEAD", &now)?))
+}
+
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
-// Why the work in `tree` may not be handed in yet; none where a green stands for all of it. `kept` is the work's commit where this run
+// Why the work in `tree` may not be handed in yet, every reason of it; none where a green stands for all of it. `kept` is the work's commit where this run
 // made one ([`kept_work::keep`]).
 pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>, String> {
     let Some(writer) = script(tree, WRITER) else {
@@ -185,15 +194,14 @@ pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>,
     };
     let (greens, now) = (greens(tree)?, kept_work::tree_of(tree, kept)?);
     let changed = code(tree, "HEAD", &now)?;
-    if let Some(why) = unknown(tree, &changed) {
-        return Ok(Some(why));
-    }
+    let mut all = unknown(tree, &changed).unwrap_or_default();
     let crates = owed(tree, &changed, &now, &greens);
     if !crates.is_empty() {
-        return Ok(Some(untested(&crates)));
+        all += &untested(&crates);
+        return Ok(Some(all));
     }
     if greens.iter().any(|g| g.quick && g.tree == now) || stands(tree, &writer, &now) {
-        return Ok(None);
+        return Ok((!all.is_empty()).then_some(all));
     }
     let moved = greens
         .iter()
@@ -203,7 +211,7 @@ pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>,
         || "none stands in this tree".to_owned(),
         |moved| format!("since the last one these moved: {}", shown(&moved)),
     );
-    Ok(Some(format!("hand-in: refused - nothing done: no green make builder-checks stands for exactly what this tree holds ({since}), and a hand-in checks nothing itself (516 T01) - run `make builder-checks` with no CRATE=, which compiles nothing, then this again\n")))
+    Ok(Some(all + &format!("hand-in: refused - nothing done: no green make builder-checks stands for exactly what this tree holds ({since}), and a hand-in checks nothing itself (516 T01) - run `make builder-checks` with no CRATE=, which compiles nothing, then this again\n")))
 }
 
 // Why the repair in `tree` may not be handed in yet: the crates whose code it changes from HEAD, with no green over them as they stand. In a

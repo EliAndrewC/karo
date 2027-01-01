@@ -390,3 +390,22 @@ fn a_decisions_only_hand_in_is_refused() {
     let (_fx, tree) = briefed_as("hand-in-tier-builder", "fix");
     has(&tick_refuses(&tree, LISTED), UNREVIEWED);
 }
+
+// Would catch a first-pass refusal that leaves the tick's for a second hand-in to hear.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_first_pass_refusal_carries_the_ticks() {
+    let (_fx, tree) = briefed_as("hand-in-both-refused", "fix");
+    super::at_head(&tree);
+    let args = ["T1".to_owned(), "449".to_owned()];
+    let first = |_: &super::Asked| vec!["a first-pass reason".to_owned()];
+    let said = run(&args, &tree, ("449 T1: the work", "", ""), &first);
+    has(&said.stderr, "a first-pass reason");
+    has(&said.stderr, UNREVIEWED);
+    // a build half is asked nothing of the tick: its section is its closing half's
+    let (_fx, half) = briefed_as("hand-in-both-half", "build-half");
+    super::at_head(&half);
+    let said = run(&args, &half, ("449 T1: the work", "", ""), &first);
+    has(&said.stderr, "a first-pass reason");
+    assert!(!said.stderr.contains("tick: refused"), "{}", said.stderr);
+}

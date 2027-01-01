@@ -153,6 +153,28 @@ fn checks_held(
     Ok(out)
 }
 
+// What the tick will refuse of each of `tasks` of `dir` with `changed`, the tree's changed files, as its work; nothing ticked. A
+// hand-in that is refused before its tick, or not yet run, is told these too (`land_hand_in`'s `foreseen/asks.rs`).
+pub fn foreseen(
+    (root, dir): (&Path, &Path),
+    tasks: &[String],
+    changed: &[String],
+    (env, repair): (Env, Option<&str>),
+) -> Vec<String> {
+    let mut out = Vec::new();
+    for task in tasks {
+        let of = (root, dir, task.as_str(), "asked ahead of the hand-in");
+        let mut ask = pass_ask(of, env, (tasks, &[]), Section::HandIn);
+        ask.changed = Some(changed.to_vec());
+        ask.repair = repair.map(str::to_owned);
+        // a question that cannot be asked is left to the tick itself
+        if let Ok((why, _)) = refusal::refusal(&ask, false, false) {
+            out.extend((!why.is_empty()).then_some(why));
+        }
+    }
+    out
+}
+
 // The first pass's [`Ask`] of `task` of `dir` in a landing of `tasks` beside `batch`.
 fn pass_ask<'a>(
     (root, dir, task, note): (&'a Path, &'a Path, &'a str, &'a str),

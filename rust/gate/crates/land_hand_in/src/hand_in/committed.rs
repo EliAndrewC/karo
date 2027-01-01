@@ -210,6 +210,12 @@ fn first_asked(hand: &Hand, first: FirstPass, w: &Written) -> Option<Reply> {
     };
     let reasons = by_reading(&hand.tree, Some(&w.read), || first(&asked));
     stepped(hand.f, "first-pass", began, i32::from(!reasons.is_empty()));
+    // the tick is asked after the first pass, so a refusal here would leave its own to a second hand-in: told with it
+    let mut reasons = reasons;
+    if !reasons.is_empty() {
+        let tick = super::foreseen::tick(hand.f, &hand.tree);
+        reasons.extend(tick.iter().map(|why| why.trim_end().to_owned()));
+    }
     (!reasons.is_empty()).then(|| said(format!("hand-in: refused by the first pass - nothing committed, the work applied onto {tree}'s base {base} uncommitted; answer each, then run it again ({again}):\n  {}\n", reasons.join("\n  ")), 2))
 }
 

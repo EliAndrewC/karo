@@ -24,7 +24,7 @@ ask=$gate
   ask="$kept/scripts/gates/karo-gate.sh"
 
 # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
-if [ -n "${STAGING_CONFLICT_OK:-}" ]; then
+if [ -n "${STAGING_CONFLICT_OK:-}" ] && [ "${1:-}" != asks ]; then
   if ! printf '%s' "$STAGING_CONFLICT_OK" | KARO_GATE_AS_BUILT=1 "$gate" escape reason-ok > /dev/null; then
     echo "meets-staging: STAGING_CONFLICT_OK needs a reason of two words or more" >&2
     exit 3
@@ -63,6 +63,8 @@ rc=$?
 case $rc in
   0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
   124)
+    # the hand-in's questions asked ahead stop nothing by being slow: the hand-in asks them itself
+    [ "${1:-}" != asks ] || { echo "meets-staging: the hand-in's questions were not answered in $LIMIT s, the checks go on" >&2; exit 0; }
     # each step's seconds, from its line to the next one's
     went=$({ echo "$began starting the program"; cat "$steps"; echo "${EPOCHREALTIME/,/.} end"; } |
       LC_ALL=C awk '{ at = $1; $1 = ""; if (NR > 1) printf "%s%s %.1f s", (NR > 2 ? "," : ""), step, at - was; was = at; step = $0 }')
@@ -74,6 +76,7 @@ EOF
     exit 3
     ;;
   # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on
-  *) echo "meets-staging: not asked whether this work conflicts with staging (exit $rc), the checks go on: ${said%%$'\n'*}" >&2 ;;
+  *) [ "${1:-}" = asks ] && what="the hand-in's questions" || what="whether this work conflicts with staging"
+    echo "meets-staging: not asked $what (exit $rc), the checks go on: ${said%%$'\n'*}" >&2 ;;
 esac
 exit 0

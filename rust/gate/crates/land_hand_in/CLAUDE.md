@@ -23,7 +23,8 @@ In `src/hand_in/`:
 
 - `relocated.rs`: `MOVED=`. `reverted.rs`: `REVERTED=`. `waived.rs`: `RULED=`. `rerun.rs`: the command printed to run it again.
 
-**Asked before the hand-in**: `foreseen.rs`, the conflict with `staging` it would stop on (`scripts/gates/meets-staging.sh`).
+**Asked before the hand-in** (`scripts/gates/meets-staging.sh`): `foreseen.rs`, the conflict with `staging` it would stop on;
+`foreseen/asks.rs`, what else it would refuse as the tree stands, which `make builder-checks` asks.
 
 **What it refuses**
 

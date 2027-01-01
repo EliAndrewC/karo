@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use super::super::super::tests::has;
 use super::super::{none as clear, run};
-use super::{landed, pool};
+use super::{commit, handed_out, landed, pool};
 
 fn rows(root: &Path) -> Vec<Value> {
     let text = std::fs::read_to_string(root.join(".git/karo-question-misses.jsonl"));
@@ -137,4 +137,31 @@ fn a_row_that_cannot_be_written_is_said() {
         &said.stdout,
         "could not be written to the record of the misses",
     );
+}
+
+// Would catch a hand-in that tells its refusals one at a time: a doc comment taken by an insertion and a message that owes a line are one refusal.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+#[test]
+fn every_refusal_of_a_tree_is_told_at_once() {
+    let (_dir, root, tree) = pool("missed-by-all");
+    commit(
+        &root,
+        "the base",
+        &[("rust/lib.rs", "// of a\nfn a() {}\n")],
+    );
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    handed_out(&root, &tree);
+    put(&tree, "rust/lib.rs", "// of a\nfn b() {}\nfn a() {}\n");
+    let own = task_file("specs/open/features/9001-x", "T01");
+    put(
+        &tree,
+        &own,
+        "---\nid: T01\ntitle: it stood\nseverity: major\n---\n",
+    );
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let msg = "9001 T01: the mend\n\nLeaves open: T01\n\nDecisions: none";
+    let said = run(&args, &tree, (msg, "", ""), &clear);
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "takes its doc");
+    has(&said.stderr, "Add one line to MSG");
 }

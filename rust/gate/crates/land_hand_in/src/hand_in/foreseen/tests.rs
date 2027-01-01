@@ -447,3 +447,26 @@ fn a_tree_no_builder_hands_in_from_is_not_asked() {
     }
     assert_eq!(cli(&[], &tree).code, 2);
 }
+
+// Would catch a builder hearing of a fault in its files only at the hand-in, after its checks: the insertion that takes another item's doc is red
+// here, what the message owes is told and refuses nothing, and a clean tree says nothing.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn the_hand_ins_own_questions_are_asked_ahead() {
+    let (_dir, root, tree) = pool("foreseen-asks");
+    on_staging(&root, "the base", &[(CODE, "// of a\nfn a() {}\n")]);
+    handed_out(&root, &tree);
+    put(&tree, CODE, "// of a\nfn a() {}\nfn b() {}\n");
+    assert_eq!(ask(&tree, "asks").code, 0);
+    put(&tree, CODE, "// of a\nfn b() {}\nfn a() {}\n");
+    let said = ask(&tree, "asks");
+    assert_eq!(said.code, CONFLICT);
+    has(&said.stderr, "takes its doc");
+    // a guard file is told, never as a refusal
+    put(&tree, CODE, "// of a\nfn a() {}\n");
+    put(&tree, "scripts/make/x.mk", "x:\n");
+    let told = ask(&tree, "asks");
+    assert_eq!(told.code, 0);
+    has(&told.stderr, "changes a guard file");
+    assert!(!told.stderr.contains("refused - nothing done"));
+}

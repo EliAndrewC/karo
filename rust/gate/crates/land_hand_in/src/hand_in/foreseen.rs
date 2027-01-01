@@ -1,4 +1,5 @@
-// The conflict a hand-in would stop on, refused before a builder compiles (exit [`CONFLICT`]): `karo-gate meets-staging refuse|compile`,
+// The conflict a hand-in would stop on, refused before a builder compiles (exit [`CONFLICT`]): `karo-gate meets-staging refuse|compile`
+// (`asks`, the hand-in's other questions: `foreseen/asks.rs`),
 // which `scripts/gates/meets-staging.sh` asks for `make builder-checks` (`refuse`) and for `make rust-test` and `make crate-checks`
 // (`compile`). A builder who met it at the hand-in had tested its work already, and tested it again after. `compile` lets one case by,
 // in one line: a conflict the tree is resolving already, whose resolution is to be tested though `staging` has moved again meanwhile.
@@ -23,6 +24,8 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
+mod asks;
+pub(super) use asks::tick;
 mod touched;
 
 use karo_gate_core::Reply;
@@ -51,7 +54,7 @@ const SHOWN: usize = 5;
 const NAMED: usize = 200;
 
 const USAGE: &str =
-    "usage: karo-gate meets-staging refuse|compile   (scripts/gates/meets-staging.sh asks it)\n";
+    "usage: karo-gate meets-staging refuse|compile|asks   (scripts/gates/meets-staging.sh asks it)\n";
 
 // The file each step of the ask is written to as it begins, `<seconds since 1970> <step>`: the script that asks ends an ask past its time
 // and says from it what the time went to. None where it is not named.
@@ -94,6 +97,9 @@ impl Met {
 
 // [`cli`], its steps written by `steps`.
 pub(super) fn cli_at(args: &[String], cwd: &Path, steps: &Steps) -> Reply {
+    if matches!(args, [form] if form == "asks") {
+        return asks::cli(cwd);
+    }
     let refuse = match args {
         [form] if form == "refuse" => true,
         [form] if form == "compile" => false,

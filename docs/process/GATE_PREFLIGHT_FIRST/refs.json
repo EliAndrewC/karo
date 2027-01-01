@@ -22,6 +22,10 @@
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/early.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
@@ -237,6 +241,9 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/question-lists/checks.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/order.rs",
     "rust/gate/crates/lane_tier/src/snapshot/early.rs",
     "rust/gate/crates/lane_tier/src/snapshot/order.rs",
@@ -318,6 +325,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2219"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2225"
     },
     {
@@ -387,6 +398,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S3024"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S3518"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -707,6 +722,26 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S3024"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S3446"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S3448"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S3464"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S3518"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "538 T01"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/2026-12-31/s2608-process-idents-cpu/results.md",
@@ -1073,6 +1108,18 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/order.rs",

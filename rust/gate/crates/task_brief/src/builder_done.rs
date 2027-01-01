@@ -202,8 +202,18 @@ fn uncommitted(tree: &Path, a: &Ask) -> String {
     format!("{head}; {free}\n")
 }
 
-// [`unfit`], judged from what was read of `tree`.
+// [`unfit`], judged from what was read of `tree`: what leaves nothing else worth asking alone, else every fault found, in one refusal.
 fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
+    halted_of(tree, s, a).or_else(|| {
+        let mut all = faults_of(tree, s).concat();
+        all += &s.unapplied.clone().unwrap_or_default();
+        all += &unsaid(&s.paths, a).unwrap_or_default();
+        (!all.is_empty()).then_some(all)
+    })
+}
+
+// What leaves nothing else worth asking of `tree`: an unfinished operation, an unmerged path, no work, or a conflict's markers.
+fn halted_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
     let at = tree.display();
     if let Some((marker, name)) = s.op {
         return Some(format!("builder-done: refused - nothing done: {at} holds an unfinished {name} ({marker}); finish or abort it there, then run this again\n"));
@@ -218,6 +228,12 @@ fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
     if let Some(path) = &s.marked {
         return Some(format!("builder-done: refused - nothing done: a conflict's markers stand in {path} of {at}; resolve them, then run this again\n"));
     }
+    None
+}
+
+// The faults in the tree's own files: a scratch file, a doc comment taken by an insertion.
+fn faults_of(tree: &Path, s: &Stands) -> Vec<String> {
+    let mut all = Vec::new();
     // PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused
     let strays = delta::stray(&s.paths);
     if !strays.is_empty() {
@@ -225,16 +241,13 @@ fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
             .iter()
             .map(|s| format!("{s} (rm {})", tree.join(s).display()))
             .collect();
-        return Some(format!("builder-done: refused - nothing done: a scratch file in the tree: {} - a builder's scratch goes in its session's scratchpad outside the tree, never the tree (468 T151, 477 T457); remove each, then run this again\n", each.join("; ")));
+        all.push(format!("builder-done: refused - nothing done: a scratch file in the tree: {} - a builder's scratch goes in its session's scratchpad outside the tree, never the tree (468 T151, 477 T457); remove each, then run this again\n", each.join("; ")));
     }
     let docs = delta::displaced(&s.diff);
     if !docs.is_empty() {
-        return Some(format!("builder-done: refused - nothing done: an item inserted between another item's doc comment and that item takes its doc (468 T151): {} - move the inserted item above that doc comment, then run this again\n", docs.join("; ")));
+        all.push(format!("builder-done: refused - nothing done: an item inserted between another item's doc comment and that item takes its doc (468 T151): {} - move the inserted item above that doc comment, then run this again\n", docs.join("; ")));
     }
-    if s.unapplied.is_some() {
-        return s.unapplied.clone();
-    }
-    unsaid(&s.paths, a)
+    all
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in
@@ -436,6 +449,21 @@ impl Found {
             build_on::waits_in(&self.p, &waiting, &self.tasks, &self.feature, &on)
                 .map(|w| format!("builder-done: refused - nothing done: {w}\n"))
         })
+    }
+
+    // The refusal that leaves nothing else worth asking of the tree; none where the other asks are worth making.
+    #[must_use]
+    pub fn halted(&self) -> Option<String> {
+        match stands(&self.tree, &self.doors) {
+            Ok(s) => halted_of(&self.tree, &s, &self.ask()),
+            Err(_) => self.unfit(),
+        }
+    }
+
+    // The faults in the tree's own files that a hand-in refuses, whatever its message says.
+    #[must_use]
+    pub fn file_faults(&self) -> Vec<String> {
+        stands(&self.tree, &self.doors).map_or_else(|_| Vec::new(), |s| faults_of(&self.tree, &s))
     }
 
     // The done commits the clone's HEAD does not hold.

@@ -10,9 +10,22 @@ pub(super) fn unready(
     // the work was read whole as it was kept, and the tree is not looked at again to judge it
     let read = kept.map(|sha| kept_work::tree_of(tree, Some(sha)));
     by_reading(tree, read.transpose()?.as_deref(), || {
-        let why = f.unready().or_else(|| missed_by::refused(f, tree));
-        let why = why.or_else(|| procedure::refused(f, tree, kept));
-        why.map_or_else(|| confirmed::refused(tree, kept), |why| Ok(Some(why)))
+        if let Some(why) = f.halted() {
+            return Ok(Some(why));
+        }
+        // every refusal at once: one told alone costs its mend, its checks and another hand-in before the next is heard
+        let asked = [
+            f.unready(),
+            missed_by::refused(f, tree),
+            procedure::refused(f, tree, kept),
+            confirmed::refused(tree, kept)?,
+        ];
+        let mut all: String = asked.into_iter().flatten().collect();
+        // what the tick would refuse after the work is applied is told with them, and alone refuses nothing here
+        if !all.is_empty() {
+            all += &foreseen::tick(f, tree).concat();
+        }
+        Ok((!all.is_empty()).then_some(all))
     })
 }
 

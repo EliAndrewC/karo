@@ -145,3 +145,12 @@
 - **Measurements**: `measurements/2026-12-31/s2608-process-idents-cpu/results.md`.
 - **Reopens**: the step at 6 times `md-size` or above at the median of a look (a GUESS), or a promotion red on a problem that a green check of
   its builder had passed.
+
+## `make builder-checks` asks the hand-in's own questions, and a hand-in tells every refusal at once (2027-01-01, S3518, `builder_checks_cheap_first`)
+
+- **Weighed**: a further attempt after S2219, not enough because a case was left: a missing green, `GUARD=`, the `Missed by:` line and a
+  fault in the files were met only at the hand-in, one at a time.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. The hand-in's questions of the tree are asked among the checks that compile
+  nothing; `unready` joins every refusal, and a first-pass refusal carries the tick's.
+- **Rejected**: a dry run of the whole hand-in inside the checks: it applies the work onto the base and writes the tick.
+- **Reopens**: a builder refused again for a question these asks cover.
