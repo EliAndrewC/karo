@@ -34,7 +34,7 @@ fn a_procedure_task_s_tick_asks_its_close_out() {
             .refusal
     };
     let got = asked(Section::Owed);
-    let owed = got.contains(OWED) && got.contains("make procedure-close F=9001 T=T06");
+    let owed = got.contains(OWED) && got.contains("make tick F=9001 T=T06 PLAN_REVIEW_OK=");
     assert!(owed, "{got}");
     assert!(!asked(Section::Closing).contains("procedure"));
     assert!(!asked(Section::HandIn).contains("procedure"));

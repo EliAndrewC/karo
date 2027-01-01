@@ -40,7 +40,7 @@ pub(super) fn decide(
                     |text| said(format!("{DISPATCHED}\n{text}\n")),
                 );
             }
-            return said(format!("decide: {lead} runs procedure {name}, which replaces the plan review - no plan section and no make decide; its close-out is the session's, recorded by make procedure-close F={} T={lead} (docs/process/procedures/{name}.md)\n", words[1]));
+            return said(format!("decide: {lead} runs procedure {name}, which replaces the plan review - no plan section and no make decide; its close-out (docs/process/procedures/{name}.md) is the session's; no command records one now (S3515), so then make tick F={} T={lead} PLAN_REVIEW_OK=\"<what the close-out found>\"\n", words[1]));
         }
     }
     let mut sections = dir
