@@ -17,7 +17,7 @@ fn task(id: &str, title: &str, more: &str) -> String {
 }
 
 // A repository of a feature 9001 of four tasks that wait on each other in every form, another, 9002, and two standalone tasks.
-fn world(tag: &str) -> (Told, PathBuf) {
+pub(crate) fn world(tag: &str) -> (Told, PathBuf) {
     let dir = repo(tag);
     let root = crate::tests::root_of(&dir);
     for home in ["9001-x", "9002-y"] {
@@ -53,12 +53,12 @@ fn world(tag: &str) -> (Told, PathBuf) {
     (dir, root)
 }
 
-fn moved(root: &Path, a: &[&str]) -> crate::Reply {
+pub(crate) fn moved(root: &Path, a: &[&str]) -> crate::Reply {
     let all = [&["--one"], a].concat();
     super::super::cli_with(&words(&all), root, &super::super::super::tests::env_of(&[]))
 }
 
-fn common(root: &Path) -> PathBuf {
+pub(crate) fn common(root: &Path) -> PathBuf {
     karo_text::layout::common_dir(root).unwrap()
 }
 
@@ -118,7 +118,7 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
         json!([{"name": "standalone S3", "words": "first", "utc": "u"}])
     );
     let hold: Value = serde_json::from_str(&read(&common(&root).join("pool-hold.json"))).unwrap();
-    let held = json!({"tasks": [{"name": "standalone S3"}], "run": {"tasks": ["standalone S3:2", "9001 T06"]}});
+    let held = json!({"tasks": [{"name": "standalone S3", "was": ["9001 T05"]}], "run": {"tasks": ["standalone S3:2", "9001 T06"]}});
     assert_eq!(hold, held);
     let left: Value =
         serde_json::from_str(&karo_records::features::review_record::text(&d).unwrap()).unwrap();

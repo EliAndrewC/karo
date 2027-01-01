@@ -292,6 +292,7 @@ pub fn held(common: &Path) -> Vec<Held> {
             utc: c.utc,
             until: None,
             on: Vec::new(),
+            was: Vec::new(),
         }
     };
     all.into_iter().map(one).collect()

@@ -69,6 +69,8 @@ pub struct Held {
     pub on: Vec<String>,
     // The tasks it covers, where it is a whole category's ([`category`]); none for a hold of what it names.
     pub covers: Option<category::Covers>,
+    // The names its task had before `make task-move` gave it this one, which it is held under too ([`holding`]).
+    pub was: Vec<String>,
 }
 
 impl Held {
@@ -159,6 +161,7 @@ pub fn recorded(common: &Path) -> Vec<Held> {
                             .and_then(karo_records::features::waits::time),
                         on: words_of(&t["on"]),
                         covers: None,
+                        was: words_of(&t["was"]),
                     })
                 })
                 .collect()
@@ -175,12 +178,14 @@ fn words_of(v: &Value) -> Vec<String> {
         .collect()
 }
 
-// The hold over the task named `name` (`468 T108`), if any: its own, else its whole feature's (`468`), else its category's.
+// The hold over the task named `name` (`468 T108`), if any: its own, else its whole feature's (`468`), else its category's. Its own is found
+// by a name the task had before a move too: until the move is filed `staging` shows the task open under that one, and no other task is given it.
 #[must_use]
 pub fn holding<'a>(held: &'a [Held], name: &str) -> Option<&'a Held> {
     let whole = name.split_once(' ').map(|(f, _)| f);
     held.iter()
         .find(|h| h.name == name)
+        .or_else(|| held.iter().find(|h| h.was.iter().any(|w| w == name)))
         .or_else(|| held.iter().find(|h| Some(h.name.as_str()) == whole))
         .or_else(|| {
             let takes = |h: &&Held| h.covers.as_ref().is_some_and(|c| c.tasks.contains(name));
@@ -354,6 +359,9 @@ fn write_full(
             if !h.on.is_empty() {
                 v["on"] = json!(h.on);
             }
+            if !h.was.is_empty() {
+                v["was"] = json!(h.was);
+            }
             v
         })
         .collect();
@@ -412,15 +420,22 @@ pub fn set_as(
     (until, on): (Option<u64>, &[String]),
 ) -> Result<(), String> {
     let _lists = lock::taken(common)?;
-    let mut held = recorded(common);
-    held.retain(|h| !names.contains(&h.name));
-    held.extend(names.iter().map(|n| Held {
-        name: n.clone(),
-        reason: reason.to_owned(),
-        utc: utc.to_owned(),
-        until,
-        on: on.to_vec(),
-        covers: None,
+    let (again, mut held): (Vec<Held>, Vec<Held>) = recorded(common)
+        .into_iter()
+        .partition(|h| names.contains(&h.name));
+    held.extend(names.iter().map(|n| {
+        Held {
+            name: n.clone(),
+            reason: reason.to_owned(),
+            utc: utc.to_owned(),
+            until,
+            on: on.to_vec(),
+            covers: None,
+            was: again
+                .iter()
+                .find(|h| h.name == *n)
+                .map_or_else(Vec::new, |h| h.was.clone()),
+        }
     }));
     write(common, &held)
 }

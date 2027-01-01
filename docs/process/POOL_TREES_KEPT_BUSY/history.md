@@ -126,3 +126,16 @@
 - **Rejected**: one link to the whole folder of agents: a project has agents of its own beside them.
 - **Measurements**: `measurements/2026-12-31/s3351-first-task/results.md`.
 - **Reopens**: a project added whose first task waits for a step by hand, or a builder started with no agent file.
+
+## A hold is ended by a reading made after it was written, and a move carries it over both names (2026-12-31, S3417, `decision_clears`)
+
+- **Weighed**: a further attempt after S2942, not enough because of a plain bug, in the ranking's sweep of ended holds, a lift S2942 logged and did
+  not change. 538 T10's hold on `session` was lifted as ended at 23:33:20Z on 2026-12-31, in the midst of 13 moves. **The cause**: a ranking keeps
+  the holds that stand from its start, read the hold's file again at its sweep, and took a hold written between the two for one past its end.
+- **Taken**: a hold the kept reading lacks is judged by a new one before it is ended, so any hold set while a ranking runs stands. A moved task's
+  hold covers its old id too, since `staging` shows that one open until the move is filed; the move carries the holds first or is refused, gives a
+  task its whole feature's hold as it leaves, and reads each back. The log says what ended each hold.
+- **Rejected**: the lists' lock held for a whole ranking: every writer would wait for it, and a ranking runs at each handout.
+- **Rejected**: the read back of `make task-move` alone: the sweep may come after it, and a hold set by hand is lost the same way.
+- **Measurements**: `measurements/2026-12-31/s3417-holds-ended/results.md`.
+- **Reopens**: a `hold-lifted` line whose `ends` has `session` or a time still ahead, or a held task handed out under an id it had before.

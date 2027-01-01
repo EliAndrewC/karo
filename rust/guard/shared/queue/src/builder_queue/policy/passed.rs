@@ -42,8 +42,16 @@ pub(super) fn held_over(
         .into_iter()
         .partition(|h| ticked(clone, reads, &h.name));
     // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
-    // an open one's hold past its time or its conditions is ended in the file too, for make builder-next to say
-    let past: Vec<_> = open.into_iter().filter(|h| !holds.contains(h)).collect();
+    // an open one's hold past its time or its conditions is ended in the file too, for make builder-next to say. The holds that stand may
+    // have been read when the ranking began, so one they lack is judged anew: set or moved to a new name since, it stands (S3417)
+    let lacked: Vec<_> = open.into_iter().filter(|h| !holds.contains(h)).collect();
+    let now = if lacked.is_empty() {
+        Vec::new()
+    } else {
+        crate::builder_queue::memo::afresh(|| standing(clone, &common))
+    };
+    let (since, past): (Vec<_>, Vec<_>) = lacked.into_iter().partition(|h| now.contains(h));
+    holds.extend(since);
     let _ = karo_lane::pool_hold::ended::sweep(&common, &past);
     let done: Vec<String> = done.into_iter().map(|h| h.name).collect();
     if !done.is_empty() {
@@ -123,14 +131,18 @@ pub(in crate::builder_queue) fn holds(
     common: &std::path::Path,
 ) -> Vec<karo_lane::pool_hold::Held> {
     // read once a ranking, whose steps ask it five times; the lapses are told at each ask, since each walk under way keeps its own
-    let held = crate::builder_queue::memo::kept("standing holds", clone, || {
-        let mut held = karo_lane::pool_hold::read(common);
-        held.retain(|h| crate::builder_queue::hold_on::stands(clone, common, h));
-        held
-    });
+    let held =
+        crate::builder_queue::memo::kept("standing holds", clone, || standing(clone, common));
     for at in held.iter().filter_map(|h| h.until) {
         super::kept::lapses_at(at);
     }
+    held
+}
+
+// The holds under `common` that stand, as read now.
+fn standing(clone: &std::path::Path, common: &std::path::Path) -> Vec<karo_lane::pool_hold::Held> {
+    let mut held = karo_lane::pool_hold::read(common);
+    held.retain(|h| crate::builder_queue::hold_on::stands(clone, common, h));
     held
 }
 

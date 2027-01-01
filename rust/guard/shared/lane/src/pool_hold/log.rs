@@ -21,6 +21,18 @@ pub(super) fn lifted(common: &Path, names: &[String], by: &str) -> Result<(), St
     )
 }
 
+// The holds of `names` under `common` about to be taken out because their ends, `ends` in the same order, came.
+//
+// # Errors
+// The log's path and the write's error.
+pub(super) fn ended(common: &Path, names: &[String], ends: &[String]) -> Result<(), String> {
+    let utc = karo_os::iso::utc(karo_os::iso::now_secs());
+    line(
+        common,
+        &json!({"utc": utc, "event": EVENT, "names": names, "by": "its end came", "ends": ends}),
+    )
+}
+
 // `line` appended to the pool's log under `common`.
 //
 // # Errors

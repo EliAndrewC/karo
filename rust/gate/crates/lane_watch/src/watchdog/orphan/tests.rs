@@ -147,6 +147,7 @@ fn a_tree_waits_where_all_it_is_held_for_is_on_hold() {
             until: None,
             on: Vec::new(),
             covers: None,
+            was: Vec::new(),
         };
         names.iter().map(one).collect()
     };

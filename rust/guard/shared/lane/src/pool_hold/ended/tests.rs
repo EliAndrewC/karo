@@ -22,6 +22,8 @@ fn a_hold_past_its_end_is_taken_out_and_said_once() {
     sweep(c, &past).unwrap();
     let log = std::fs::read_to_string(c.join(karo_text::names::POOL_LOG)).unwrap();
     assert!(log.contains(r#""names":["501 T1","501 T2"]"#), "{log}");
+    let held = log.contains(r#""ends":["1970-01-01T00:00:01Z","run"]"#);
+    assert!(held, "{log}");
     let left: Vec<_> = recorded(c).into_iter().map(|h| h.name).collect();
     assert_eq!(left, ["501 T3"]);
     let said = |n: &str, e: &str| (n.to_owned(), e.to_owned());

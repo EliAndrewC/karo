@@ -23,7 +23,7 @@ mod claimed;
 
 mod e2e;
 
-mod one;
+pub(crate) mod one;
 
 fn ids(n: usize) -> Vec<String> {
     (1..=n).map(|k| format!("T{k}")).collect()
@@ -202,12 +202,12 @@ fn the_map_refuses_a_loop() {
     assert_eq!(ok, "477 T5\t489 T07\t2026-12-17\n");
 }
 
-fn put(path: &Path, text: &str) {
+pub(crate) fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
 
-fn read(path: &Path) -> String {
+pub(crate) fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
 

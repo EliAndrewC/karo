@@ -103,6 +103,7 @@ pub fn held(text: &str, file: &str) -> Vec<Held> {
                         until: None,
                         on: Vec::new(),
                         covers: None,
+                        was: Vec::new(),
                     });
                 }
             }

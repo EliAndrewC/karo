@@ -10,7 +10,8 @@
 // - ITS REVIEW RECORD, under its text's new digest where it matched the old one, so that the plan gate finds a matching record and the
 //   move asks for no second review; its block reviews the same way, and the verdicts on its process rule ([`ruled`]);
 // - ITS RUN-LIST PLACE, HOLDS, PRIORITY AND THE GM'S MARK: every `<closing> T<n>` of `pool-hold.json`, `pool-priority.json` and
-//   `pool-named.json` renamed;
+//   `pool-named.json` renamed, before any task's file is written; a hold of the whole closing feature goes on over each task that left it, and
+//   each hold carried is read back at the end ([`holds`]);
 // - ITS RULINGS, REVIEWS AND OWED REPAIRS ([`records`]);
 // - A MAP LINE of `specs/task-map.tsv`, old to new with the date, by which a reader follows an old reference. A map that does not read,
 //   or a line that would close a loop, is refused before the feature's files are written.
@@ -49,6 +50,7 @@ use crate::{now_secs, raised, reply, utc_text, write_file, Reply};
 
 pub(crate) mod fill;
 pub(crate) mod gather;
+mod holds;
 pub(crate) mod one;
 pub(crate) mod records;
 pub(crate) mod rewrite;
@@ -376,6 +378,11 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
         review,
     };
     let mut out = String::new();
+    // the holds before any task's file, so that a move that cannot carry them moves nothing
+    let kept = match &s.common {
+        Some(common) => holds::carried(common, &m).map_err(refused)?,
+        None => Vec::new(),
+    };
     for k in 0..m.dirs.len() {
         carry_into(&m, &old, k, &mut out)?;
     }
@@ -385,26 +392,6 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     unreviewed(d, &m.moved, taken_out)?;
     let mut repaired = 0;
     if let Some(common) = &s.common {
-        // the run list and the holds, the priority's list and the GM's marks name their tasks alike
-        use karo_lane::pool_hold;
-        let _lists = pool_hold::lock::taken(common)?;
-        for file in [
-            pool_hold::FILE,
-            pool_hold::run::PRIORITY_FILE,
-            pool_hold::named::FILE,
-        ] {
-            let path = common.join(file);
-            let names: Value = std::fs::read_to_string(&path)
-                .ok()
-                .and_then(|t| serde_json::from_str(&t).ok())
-                .unwrap_or_default();
-            if !names.is_null() {
-                write_file(
-                    &path,
-                    format!("{}\n", renamed(&names, &m.closing, &m.moved)).as_bytes(),
-                )?;
-            }
-        }
         karo_lane::lane_log::write::edited(common, &mut |t: &str| {
             let (new, n) =
                 records::repairs_text(t, &dir_name(d), &s.open_repairs, &m.moved, &m.dirs);
@@ -415,6 +402,9 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     write_file(&map, text.as_bytes())?;
     if s.one {
         one::settled(root, d, &m, &mut out)?;
+    }
+    if let Some(common) = &s.common {
+        holds::read_back(common, &kept)?;
     }
     let n = map_lines.len();
     let _ = writeln!(
@@ -766,6 +756,7 @@ fn answered(ran: Result<String, String>) -> Reply {
     match ran {
         Ok(out) => reply(out, String::new(), 0),
         Err(e) if e.starts_with("task-move: refused") => reply(String::new(), format!("{e}\n"), 2),
+        Err(e) if e.starts_with(holds::LOST) => reply(String::new(), format!("{e}\n"), 1),
         Err(e) => raised("task-move", String::new(), "", &e),
     }
 }

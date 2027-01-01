@@ -162,6 +162,7 @@ fn a_damaged_file_is_written_over_by_nothing() {
         until: None,
         on: Vec::new(),
         covers: None,
+        was: Vec::new(),
     }];
     for text in [
         &b"{\"tasks\": [{\"name\": \"468 T9\""[..],
@@ -219,6 +220,7 @@ fn a_damaged_file_holds_nothing() {
             until: None,
             on: Vec::new(),
             covers: None,
+            was: Vec::new(),
         }]
     );
     // a write that fails lifts nothing
@@ -560,4 +562,21 @@ fn a_hold_until_a_time_lifts_itself() {
         read(&common)[0].said("held", ""),
         "held, make pool-hold (the GM's go; make pool-hold CLEAR=1 lifts it)"
     );
+}
+
+// Would catch: a held task handed out under the name it had before a move, which `staging` shows open until the move is filed; or that name
+// lost when the hold is written again.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_hold_covers_the_names_its_task_had_before() {
+    let dir = TempDir::new("pool-hold-was");
+    let common: &Path = &dir;
+    let text = r#"{"tasks": [{"name": "538 T10", "reason": "r", "utc": "u", "was": ["standalone S3390"]}]}"#;
+    std::fs::write(path(common), text).unwrap();
+    set(common, &parse("538 T10 T11").unwrap(), "again", "u").unwrap();
+    let held = read(common);
+    let over = |n: &str| holding(&held, n).map(|h| h.name.as_str());
+    assert_eq!(over("standalone S3390"), Some("538 T10"));
+    assert_eq!(over("538 T11"), Some("538 T11"));
+    assert_eq!(over("standalone S3391"), None);
 }

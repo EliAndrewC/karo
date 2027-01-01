@@ -63,6 +63,16 @@ pub fn kept<T: Clone + 'static>(what: &'static str, at: &Path, read: impl FnOnce
     v
 }
 
+// What `read` answers with nothing kept: each reading in it is made anew, and the ranking's own are kept on after it. For a step that
+// writes by what it read, where a reading kept since the ranking began may be older than what it is held against.
+pub fn afresh<T>(read: impl FnOnce() -> T) -> T {
+    let _tips = Reading::begin();
+    let depth = DEPTH.replace(0);
+    let v = read();
+    DEPTH.set(depth);
+    v
+}
+
 // The one reading of the lane's and the pool's logs under the git common directory `common` that all the askers of a [`Scope`] share; one of
 // its own for each asker outside a scope. WHY: `make builder-next` asks the owed repairs, the runners' trees and the ranking one after
 // another, and each parsed both logs and sorted their repairs again. A command that writes either log begins no scope around the write.
@@ -87,7 +97,7 @@ pub fn shared_knob_is(common: &Path, name: &'static str, word: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{kept, reading, shared_knob_is, Rc, Scope};
+    use super::{afresh, kept, reading, shared_knob_is, Rc, Scope};
     use std::path::Path;
 
     // A reading is kept while a scope stands - an inner scope keeping the outer's - and read afresh outside one.
@@ -110,8 +120,14 @@ mod tests {
         }
         let after = kept("n", at, read);
         assert_eq!(after, 3, "the inner scope's end keeps the outer's");
+        // asked afresh nothing is kept, and the scope's own readings are there after it
+        assert_eq!(
+            afresh(|| (kept("n", at, read), kept("n", at, read))),
+            (6, 7)
+        );
+        assert_eq!(kept("n", at, read), 3);
         drop(outer);
-        assert_eq!(kept("n", at, read), 6);
+        assert_eq!(kept("n", at, read), 8);
     }
 
     // Would catch: each asker of a command parsing the lane's logs for itself, or a reading outliving its scope and hiding a later line.

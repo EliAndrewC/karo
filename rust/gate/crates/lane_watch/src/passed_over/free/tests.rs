@@ -18,6 +18,7 @@ fn hold(name: &str, reason: &str) -> Held {
         until: None,
         on: Vec::new(),
         covers: None,
+        was: Vec::new(),
     }
 }
 

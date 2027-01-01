@@ -249,6 +249,43 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let _ = dir;
 }
 
+// Would catch: a hold written while a ranking runs, read by it as one past its end and lifted, as 538 T10's was on 2026-12-31 in the midst of
+// 13 moves (S3417): the holds that stand are kept from the ranking's start, the hold's file is read again at its sweep.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_hold_written_during_a_ranking_is_not_lifted_by_it() {
+    let (_dir, clone) = world("held-meanwhile", OPEN, POOL);
+    let common = clone.join(".git");
+    karo_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
+        "- [ ] T3 open\n- [ ] T6 open\n",
+    );
+    let set = |n: &str, until: Option<u64>| {
+        let on: &[String] = if until.is_none() {
+            &["session".to_owned()]
+        } else {
+            &[]
+        };
+        karo_lane::pool_hold::set_as(&common, &[n.to_owned()], ("his word", "t"), (until, on))
+            .unwrap();
+    };
+    set("451 T42", None);
+    let ranking = crate::builder_queue::memo::Scope::begin();
+    assert_eq!(policy::passed::holds(&clone, &common).len(), 1);
+    set("451 T3", None);
+    set("451 T6", Some(1));
+    let r = policy::ranked(&clone, "");
+    drop(ranking);
+    let names = |all: Vec<karo_lane::pool_hold::Held>| -> Vec<String> {
+        all.into_iter().map(|h| h.name).collect()
+    };
+    // the one truly past its end is lifted still
+    let left = names(karo_lane::pool_hold::recorded(&common));
+    assert_eq!(left, ["451 T42", "451 T3"]);
+    // and the ranking under way heeds the hold
+    assert!(r.passed.iter().any(|p| p.name == "451 T3"));
+}
+
 // A task a process reviewer's note says is held is passed over as a pool hold, said with its note, or its builder would stop on reading
 // the hold with nothing done; a task the same line names in another clause, and one a note says is no longer held, stay offered.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.

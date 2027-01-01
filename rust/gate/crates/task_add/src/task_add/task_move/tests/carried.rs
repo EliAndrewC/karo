@@ -331,7 +331,7 @@ fn a_task_s_file_moves_whole() {
         assert_eq!(rec["tasks"][t]["section_sha256"], sha, "{t}");
     }
     let hold: Value = serde_json::from_str(&read(&common.join("pool-hold.json"))).unwrap();
-    let held = json!({"tasks": [{"name": "9002 T09"}], "run": {"tasks": ["9002 T03"]}});
+    let held = json!({"tasks": [{"name": "9002 T09", "was": ["9001 T07"]}], "run": {"tasks": ["9002 T03"]}});
     assert_eq!(hold, held);
     assert!(read(&root.join(super::super::MAP)).contains("9001 T07\t9002 T09\t2026-12-24\n"));
     assert!(karo_records::features::rulings::text(&to).contains("9001 T08"));
