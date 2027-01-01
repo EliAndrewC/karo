@@ -150,16 +150,8 @@
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
     {
-      "file": "scripts/gates/optimized-build.sh",
-      "citation": "# PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
-    },
-    {
       "file": "scripts/make/rust.mk",
       "citation": "# PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
-    },
-    {
-      "file": "scripts/make/rust.mk",
-      "citation": "# PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     }
   ],
   "named_by": [
@@ -223,9 +215,7 @@
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/trial/repeat.rs",
-    "scripts/gates/optimized-build.sh",
-    "scripts/make/rust.mk",
-    "tests/hooks/test-optimized-build.sh"
+    "scripts/make/rust.mk"
   ],
   "names": [
     {
@@ -246,6 +236,18 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "docs/process/question-lists/measurements-tried.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "docs/process/quiet-times.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "rust/gate/crates/step_times/CLAUDE.md"
     },
     {
@@ -254,7 +256,47 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1650"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1837"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1877"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2298"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2303"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2307"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S2365"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2373"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2391"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -270,7 +312,39 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2455"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2457"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2471"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S2522"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2551"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2557"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2587"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2608"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -278,7 +352,15 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2905"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S2907"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2995"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -290,11 +372,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3085"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S3116"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S3123"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3213"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -306,7 +396,15 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3464"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S3470"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S3499"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -334,19 +432,11 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S3629"
+      "name": "534 T12"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S3645"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S3659"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S3682"
+      "name": "536 T01"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -533,158 +623,6 @@
       "name": "530 T14"
     },
     {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "docs/process/question-lists/measurements-tried.md"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "docs/process/quiet-times.md"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S1546"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S1650"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S1837"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S1877"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2298"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2303"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2307"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2345"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2348"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2365"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2373"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2391"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2431"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2449"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2453"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2455"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2456"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2457"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2471"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2522"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2551"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2557"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2587"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2608"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2905"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2907"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S2995"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S3081"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S3085"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S3213"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S3464"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S3499"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "S3501"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "534 T12"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/03.md",
-      "name": "536 T01"
-    },
-    {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "docs/process/question-lists/measurements.md"
     },
@@ -759,10 +697,6 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S3602"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
-      "name": "S3682"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
@@ -3067,20 +3001,8 @@
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
     {
-      "file": "scripts/gates/optimized-build.sh",
-      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
-    },
-    {
       "file": "scripts/make/rust.mk",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
-    },
-    {
-      "file": "scripts/make/rust.mk",
-      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
-    },
-    {
-      "file": "tests/hooks/test-optimized-build.sh",
-      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     }
   ]
 }

@@ -545,19 +545,9 @@ fn an_optimized_scratch_build_is_a_trial() {
         "make scratch-build DIR=/tmp/x CARGO=\"build --profile dev -p x\"",
         "make scratch-build DIR=/tmp/x CARGO=\"test -p x\"",
         "grep -n 'scratch-build --release' notes.md",
-        "grep -n 'make optimized-build' notes.md",
     ] {
         assert_eq!(counted(&[], cmd), None, "{cmd}");
     }
-}
-
-// Catches a speed-up's own optimized build uncounted, as though it were a check for being followed as one.
-// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
-#[test]
-fn an_optimized_build_of_the_tree_is_a_trial() {
-    let cmd = "timeout 170 make optimized-build BIN=karo-guard";
-    let rows = [(Some(sh(cmd)), 0, 3, "ok"), (Some(sh(cmd)), 3, 12, "ok")];
-    assert_eq!(counted(&rows, cmd), Some(12.0));
 }
 
 // Catches S3558's waits: on a build and a count started detached, by a bare pid, by `tail -f /dev/null` and in a loop, each uncounted.

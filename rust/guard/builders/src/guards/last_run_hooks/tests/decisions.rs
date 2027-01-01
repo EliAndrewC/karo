@@ -121,7 +121,6 @@ fn the_hook_suites_and_the_document_checks_are_followed_and_never_kept() {
         SUITE=a of hooks-test
         of doc-checks
         of rust-test doc-checks
-        of optimized-build BIN=karo-guard
         of hooks-test static
         hand='' goals=hooks-test PWD=/t
         SUITE=a asked_as hooks-test
@@ -132,7 +131,6 @@ fn the_hook_suites_and_the_document_checks_are_followed_and_never_kept() {
             "check|hooks-test|1",
             "check|doc-checks|1",
             "check|rust-test doc-checks|1",
-            "check|optimized-build|1",
             "make|hooks-test|",
             "/t",
             "hooks-test",

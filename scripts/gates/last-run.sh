@@ -96,7 +96,7 @@
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 BEGAN=${EPOCHREALTIME/,/.}
-GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages hooks-test doc-checks scratch-build optimized-build split-count task-time task-add '
+GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages hooks-test doc-checks scratch-build split-count task-time task-add '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
@@ -343,7 +343,7 @@ read_words() {
     [ -n "$suite" ] && [ -z "$act" ] || return 0
     unkept=1
   fi
-  [[ ! " $goals " =~ \ (hooks-test|doc-checks|optimized-build)\  ]] || unkept=1
+  [[ ! " $goals " =~ \ (hooks-test|doc-checks)\  ]] || unkept=1
   # PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
   if [[ " $goals " == *' scratch-build '* ]]; then
     [ "$goals" = scratch-build ] && [ -n "$sdir" ] || return 0
