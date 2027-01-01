@@ -8,6 +8,7 @@
 #        hookrun.sh --sweep [<gitdir>]                                   remove killed runners' leftover directories, and bound the kept failed logs, once a run
 #        hookrun.sh --keep <gitdir> <job> <log>                          keep a failed log no job wrote; print its name
 #        hookrun.sh --swept <work-dir> <gitdir> <guard> <suite> <sha>   a job of a run that has swept: it lists no temp directory
+#        hookrun.sh --programs <guard> <gate>                            one key of the programs the suites run on; nothing where either is no file
 #        hookrun.sh --bound                                              the seconds a suite may run (HOOKS_SUITE_TIMEOUT_S, validated)
 #        hookrun.sh --timed <gitdir> <job> <script>                      run a script that is no suite under the job's bound, a green time kept
 #        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at KARO_LANE_ATTEMPT
@@ -108,6 +109,17 @@ held_still() { # <work-dir> <guard> <key> <its jobs>
   [ -n "$HELD" ] || return 0; case $3 in unkeyed-*) return 0 ;; esac
   [ "$(suite_key "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/hooks/karo-guard.sh" "$2" "$4" 2>/dev/null)" != "$3" ] || return 0
   printf '%s\n' "$2" >> "$1/moved"; return 1
+}
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.pass_outlives_its_run
+# THE TIER KEEPS EACH JOB'S PASS AS THE JOB ENDS (S3465): a suite is stamped only once all its shards pass, and never where develop's older
+# tools ran it (516), so a promotion killed at 02:40Z on 2027-01-01 lost every suite it had passed and the next ran them all again. A pass,
+# `hooks-test/passed/<job>@<key>`, holds the job's rendering; its key is the suite's, the programs that ran it (HOOKS_PROGRAMS, `--programs`)
+# and the tree, for a green of another tree is none of the tier's (477 T84). HOOKS_AFRESH: the suites that stand on no pass (HOOKS_NAMED).
+# Both are taken out of the environment, as HOOKS_TIER is.
+PROGRAMS=${HOOKS_PROGRAMS:-} AFRESH=${HOOKS_AFRESH:-}; unset HOOKS_PROGRAMS HOOKS_AFRESH
+pass_at() { # <gitdir> <job> <suite file> <key>: the file of that job's pass; exit 1 where none is kept
+  case $4 in unkeyed-*) return 1 ;; esac; [ -n "$PROGRAMS" ] || return 1
+  printf '%s/hooks-test/passed/%s@%s' "$1" "$2" "$(printf '%s\n' "$3" "$4" "$PROGRAMS" "${HOOKS_ROOT:-}" | sha256sum | cut -c1-16)"
 }
 stamp_tier() { [ -z "$TIER" ] || stamp_key "$@"; }   # <gitdir> <guard>.tier <key> [<shard>...]
 # A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP (feature 468 T24, after 468 T19 did it for the crate checks; the GM
@@ -319,6 +331,8 @@ case ${1:-} in
   stamp_key "$GITDIR" "$GUARD" "$SHA" "$@" || exit 1
   stamp_tier "$GITDIR" "$GUARD.tier" "$SHA" "$@"
   mark_attempt "$GITDIR" "$GUARD" "$SHA"
+  # a shard that stood on its pass read nothing in this run: no trace, or the suite would be tied to too few files
+  for s in "$@"; do shard_k "$s" && [ ! -e "$WORK/$GUARD.$SK.stood" ] || exit 0; done
   if [ -n "${HOOKS_SHIM:-}" ]; then
     for s in "$@"; do shard_k "$s" && cat "$WORK/$GUARD.$SK.reads" 2>/dev/null; done > "$WORK/$GUARD.reads"
     "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../scripts/hooks/karo-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$GUARD.reads" "$HOOKS_ROOT" >/dev/null 2>&1
@@ -357,6 +371,11 @@ case ${1:-} in
     while read -r g; do if grep -qxF "$g" "$W/put-off" 2>/dev/null || passed "$g"; then : > "$O/$g@$at"; fi; done < "$W/rust-picked"
   fi
   [ ! -d "$O" ] || find "$O" -type f -mtime +14 -delete
+  exit 0 ;;
+--programs)
+  g=${2%%$'\n'*} t=${3%%$'\n'*}; [ -f "$g" ] && [ -f "$t" ] || exit 0
+  # karo-rust and the commit that a kept build's folder names beside them, where there are such
+  for f in "$g" "$t" "${g%/*}"/{karo-rust,commit} "${t%/*}"/{karo-rust,commit}; do [ ! -f "$f" ] || sha256sum < "$f"; done | sha256sum | cut -c1-16
   exit 0 ;;
 --sweep) sweep_gone; [ -z "${2:-}" ] || bound_failed "$2"; exit 0 ;;
 --keep) keep_failed "${2:?gitdir}" "${3:?job}" "${4:?log}"; exit $? ;;
@@ -464,6 +483,15 @@ WORK=${1:?work dir}; GITDIR=${2:?gitdir}; GUARD=${3:?guard}; SUITE=${4:?suite}; 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # a shard's job is `<guard>.<k>`: its own log, rc, seconds and reads; its suite's stamp waits for --close
 if shard_k "$SUITE"; then K=$SK; ID=$GUARD.$K; else K=""; ID=$GUARD; fi
+# a job the tier passed before stands on that pass; a whole suite on this tree's own tools has its stamp for that
+PASSED=$(pass_at "$GITDIR" "$ID" "$SUITE" "$SHA") || PASSED=
+if [ -f "$PASSED" ] && { [ -n "$K" ] || [ -e "$WORK/other-build" ]; } && case ",$AFRESH," in *",$GUARD,"*) false ;; esac; then
+  M=${HOOKS_MESSAGES:-$GITDIR/hooks-test/messages} R=$GITDIR/hooks-test/rendered at=$(date -u -r "$PASSED" +%Y-%m-%dT%H:%M:%SZ)
+  if mkdir -p "$M" "$R" && cp "$PASSED" "$M/$ID.jsonl" && { [ -e "$WORK/other-build" ] || cp "$PASSED" "$R/$ID@$SHA.jsonl"; }; then
+    : > "$WORK/$ID.stood"; printf 'ok' > "$WORK/$ID.rc"
+    printf 'hooks-test: %s not run again: it passed here at %s, on the same files and tools\n' "$ID" "$at"; exit 0
+  fi
+fi
 
 # A SUITE GETS AN EMPTY STDIN (feature 449 T054): a case that runs the guard binary with no input of its own inherited this shell's, which in a tool's shell is a socket that never closes, and the binary reads to its end (hung 10 minutes, 2026-11-08).
 t0=${EPOCHREALTIME/,/.}
@@ -670,10 +698,16 @@ if [ "$rc" -eq 0 ]; then
   # One keyed rendering a job, written before the stamp that names its key and moved into place whole.
   M=${HOOKS_MESSAGES:-$GITDIR/hooks-test/messages}; R=$GITDIR/hooks-test/rendered
   mkdir -p "$M" "$R" && cat "$WORK/$ID.messages/messages.jsonl" > "$M/$ID.jsonl" 2>/dev/null || : > "$M/$ID.jsonl"
-  [ ! -e "$WORK/other-build" ] || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }  # nor is a whole suite's stamped or shared (516)
+  # nor is a whole suite's stamped or shared (516); the tier keeps the job's pass all the same, its key naming the programs that ran
+  [ ! -e "$WORK/other-build" ] || [ -n "$PASSED" ] || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }
   # a shard asked for by itself (SUITE=parts.3) is the whole of its run: its key was taken with no shards beside it
   J=$SUITE; [ -z "$K" ] || [ "$SUITE" = "test-$GUARD" ] || { shards_of "$HERE" "test-$GUARD"; J=$SH; }
   held_still "$WORK" "$GUARD" "$SHA" "$J" || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }
+  if [ -n "$PASSED" ]; then
+    mkdir -p "${PASSED%/*}" && cp "$M/$ID.jsonl" "$PASSED.part" && mv -f "$PASSED.part" "$PASSED"
+    ls -t -- "${PASSED%/*}/$ID@"* | awk -v n="$(stamp_keep)" 'NR > n' | while IFS= read -r f; do rm -f "$f"; done
+  fi
+  [ ! -e "$WORK/other-build" ] || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }
   cp "$M/$ID.jsonl" "$R/.$ID.$$.part" && mv -f "$R/.$ID.$$.part" "$R/$ID@$SHA.jsonl"
   # a rendering a kept key (451 T304), the oldest past the bound removed
   ls -t -- "$R/$ID@"*.jsonl | awk -v n="$(stamp_keep)" 'NR > n' | while IFS= read -r f; do rm -f "$f"; done

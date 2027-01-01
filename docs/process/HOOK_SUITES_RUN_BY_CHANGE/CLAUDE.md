@@ -15,6 +15,9 @@ Every guard has a suite that runs, and a change runs again only the suites it ca
 - `derivation_tested`: `karo-guard deps --check`, a step of `make static`, holds the derivation, its shared helpers' reach too, to the real tree.
 - `green_kept_by_content`: a suite's last 6 greens are kept (a GUESS), each by its content. One whose files changed before it ended
   keeps none.
+- `pass_outlives_its_run`: in `make hooks-changed` each suite, and each shard, keeps its pass as it ends, older tools or not. A run started
+  again in that tree, after a kill or a red, runs only what had not passed on the same content and the same tools. One that `HOOKS_NAMED`
+  names runs all the same.
 - `own_hook_at_tier`: `make hooks-changed`, the correctness tier's run, runs the suites of the hooks whose own sources changed since
   `develop`, and skips one of them only on a green of the tier's own. The `Makefile` counts only for a suite that can read the tree's
   own, by its name or by a make started there. On tools older than the tree, a guard's change in Rust puts its suite off to the first

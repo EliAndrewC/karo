@@ -378,6 +378,51 @@ check "another guard's suite, red beside that line, stays red" '[ "$(cat "$N/w/o
 out=$(nrun new-hooks.sh 1)
 check "a new guard's suite that leaks stays red" '[ "$(cat "$N/w/new-hooks.sh.rc")" = FAIL ] && [ -z "$out" ]'
 
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.pass_outlives_its_run.
+# S3465: THE TIER KEEPS EACH JOB'S PASS AS IT ENDS. Catches check-5139 (2027-01-01), which ran again every suite that check-5138 had passed
+# before it was killed: on older tools nothing was kept, and a split suite was stamped only once all its shards had passed. Each run here has
+# a work directory of its own, as a run started again has; `runs` counts what ran.
+E="$D/ended"; mkdir -p "$E/g" "$E/tmp" "$E/tools"; cp "$(dirname "$P")/hookrun.sh" "$E/"; : > "$E/runs"
+for s in sp.1 sp.2 one; do printf '#!/bin/sh\necho %s >> "%s"\n[ ! -e "%s/red-%s" ]\n' "$s" "$E/runs" "$E" "$s" > "$E/test-$s.sh"; chmod +x "$E/test-$s.sh"; done
+echo guard > "$E/tools/karo-guard"; echo gate > "$E/tools/karo-gate"; echo c1 > "$E/tools/commit"
+programs() { bash "$E/hookrun.sh" --programs "$E/tools/karo-guard" "${1:-$E/tools/karo-gate}"; }
+anew() { rm -rf "$E/w"; mkdir "$E/w"; [ "$1" = own ] || : > "$E/w/other-build"; : > "$E/runs"; }
+erun() { env -u HOOKS_SHIM -u HOOKS_MESSAGES TMPDIR="$E/tmp" HOOKS_TIER=1 HOOKS_ROOT="${ROOT_AS:-/t}" HOOKS_PROGRAMS="$prog" HOOKS_AFRESH="${NAMED:-}" bash "$E/hookrun.sh" --swept "$E/w" "$E/g" "$1" "$2" "${KEY:-k1}"; }
+both() { erun sp.sh test-sp.1.sh; erun one.sh test-one.sh; }
+ran() { [ "$(tr '\n' ' ' < "$E/runs")" = "$1" ]; }
+prog=$(programs)
+anew older; both > /dev/null
+check "a first run on older tools runs each job" 'ran "sp.1 one "'
+anew older; out=$(both)
+check "a run started again runs neither the shard nor the suite that passed" 'ran "" && [ "$(cat "$E/w/sp.sh.1.rc")$(cat "$E/w/one.sh.rc")" = okok ]'
+check "... and says so of each, with no time of a run written" 'case $out in *"sp.sh.1 not run again: it passed here at 20"*"one.sh not run again"*) [ ! -e "$E/w/one.sh.span" ] ;; *) echo "$out"; false ;; esac'
+check "... with no stamp made of it, which another tree would read" '[ ! -e "$E/g/hooks-test/one.sh" ] && [ ! -e "$E/g/hooks-test/one.sh.tier" ]'
+anew older; KEY=k2 both > /dev/null
+check "other content runs them" 'ran "sp.1 one "'
+anew older; ROOT_AS=/u both > /dev/null
+check "another tree runs them" 'ran "sp.1 one "'
+anew older; NAMED=x.sh,sp.sh both > /dev/null
+check "a suite named runs, its pass standing for nothing" 'ran "sp.1 "'
+anew older; prog='' both > /dev/null
+check "a run that is not the tier's stands on no pass" 'ran "sp.1 one "'
+echo c2 > "$E/tools/commit"; prog=$(programs)
+anew older; both > /dev/null
+check "other tools run them" 'ran "sp.1 one "'
+check "no key of the tools where a program is no file" '[ -n "$prog" ] && [ -z "$(programs "$E/none")" ]'
+: > "$E/red-sp.2"; anew older; erun sp.sh test-sp.2.sh > /dev/null; anew older; erun sp.sh test-sp.2.sh > /dev/null
+check "a job that was red runs again" 'ran "sp.2 " && [ "$(cat "$E/w/sp.sh.2.rc")" = FAIL ]'
+rm "$E/red-sp.2"
+# on the tree's own tools: the shard that had passed stands, the other runs, and the suite is stamped with its shards
+KEY=k3; anew own; erun sp.sh test-sp.1.sh > /dev/null; anew own; rm -f "$E/g/hooks-test/rendered/"*
+erun sp.sh test-sp.1.sh > /dev/null; erun sp.sh test-sp.2.sh > /dev/null
+env -u HOOKS_SHIM HOOKS_TIER=1 bash "$E/hookrun.sh" --close "$E/w" "$E/g" sp.sh k3 test-sp.1.sh test-sp.2.sh
+check "on its own tools too, and the split suite is then stamped whole" 'ran "sp.2 " && [ "$(cat "$E/g/hooks-test/sp.sh.tier")" = "k3 test-sp.1.sh test-sp.2.sh" ]'
+check "... each shard's rendering beside its stamp" '[ -e "$E/g/hooks-test/rendered/sp.sh.1@k3.jsonl" ] && [ -e "$E/g/hooks-test/rendered/sp.sh.2@k3.jsonl" ]'
+unset KEY
+for k in 1 2 3 4 5 6 7 8; do anew older; KEY="n$k" erun one.sh test-one.sh > /dev/null; done
+check "a job's last six passes are kept" '[ "$(ls "$E/g/hooks-test/passed" | grep -c "^one.sh@")" = 6 ]'
+check "make hooks-test hands the tier's run its programs and the suites named" 'grep -qF "[ -z \"\$(HOOKS_OWN)\" ] || [ -n \"\$(HOOKS_ALL)\" ] || \"\$\$root/tests/hooks/hookrun.sh\" --programs \"\$\$gfresh\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
+
 # feature 468 T24: A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP. A suite green at a lane attempt (KARO_LANE_ATTEMPT) - run
 # green, or held at a kept key - is marked `<attempt> <key>` in `hooks-test/<guard>.attempts`; a fix-up's attempt told to keep `hooks`
 # (KARO_KEPT_ACROSS=<sha> <red attempt> <checks>) stands on that mark (`--across`), and a run told nothing, or of no lane, marks nothing

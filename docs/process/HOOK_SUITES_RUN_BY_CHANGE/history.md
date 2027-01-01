@@ -149,3 +149,15 @@
   under a second.
 - **Rejected**: expanding the roster in the recipe of `builder-checks`: the builder-step reader takes every script path there for a step.
 - **Reopens**: a promotion red by `suite-on-no-roster` or `pipe-race` for a change whose builder ran `make builder-checks`.
+
+## A promotion started again keeps the suites that had passed (2027-01-01, S3465, `pass_outlives_its_run`)
+
+- **Weighed**: a first attempt at this trouble; 535 T03 (`green_kept_by_content`) mended a mark wrongly made, not what a right one drops. **The cause**: on
+  `develop`'s older tools `hookrun.sh` kept no green at all, for its key did not name the tools, and a split suite was stamped only once all its
+  shards had passed. check-5138, killed at 02:40Z, had passed 24 jobs, and check-5139 ran all 24 again over the same code.
+- **Taken**: each job's pass is kept as it ends, by the suite's key, the programs that ran it and the tree.
+- **Rejected**: the suite stamped on older tools: every other run reads that stamp, and it says nothing of the tools.
+- **Rejected**: a pass shared between trees: a red seen only in the tier was hidden so (477 T84).
+- **Rejected**: the kept passes dropped when a run ends: a red promotion run again over the same code would repeat them too.
+- **Measurements**: `measurements/2027-01-01/s3465-passes-kept/results.md`.
+- **Reopens**: a suite that stood on its pass and is red at validation on the same content and tools.
