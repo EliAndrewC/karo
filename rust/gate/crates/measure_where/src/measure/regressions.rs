@@ -55,15 +55,18 @@ pub struct Rate {
     pub bugs: [usize; 5],
     pub unsaid: usize,
     // how many were filed of each origin, in the order of `ORIGINS`
-    pub origins: [usize; 5],
+    pub origins: [usize; 8],
 }
 
 // Where a filed task comes from, as the report's line has it.
-const ORIGINS: [&str; 5] = [
+const ORIGINS: [&str; 8] = [
     "new work",
     "an old fault",
     "a recent task's fault",
     "left half done by a task",
+    "a standard raised",
+    "parts that do not fit together",
+    "of no grouping here",
     "not told",
 ];
 
@@ -80,8 +83,11 @@ fn origin_of(root: &Path, f: &Filed) -> usize {
         Some(Origin::Old) => 1,
         Some(Origin::Recent(_)) => 2,
         Some(Origin::Unfinished(_)) => 3,
+        Some(Origin::Standard(_)) => 4,
+        Some(Origin::Seam(_)) => 5,
+        Some(Origin::Other(_)) => 6,
         _ if field("regresses").is_some() => 2,
-        _ => 4,
+        _ => 7,
     }
 }
 

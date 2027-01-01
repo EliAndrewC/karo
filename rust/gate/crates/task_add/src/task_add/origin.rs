@@ -20,7 +20,7 @@ use super::speed_up::{by_program, by_watchdog};
 use crate::tick::Env;
 
 // What is asked, as the refusal says it.
-const ASKED: &str = "say where the task comes from: ORIGIN=new (work decided on), old (a fault of long standing), \"recent <task or commit>\" (a fault that one brought in), \"unfinished <task>\" (what that one left half done), or unknown where you cannot tell";
+const ASKED: &str = "say where the task comes from: ORIGIN=new (work decided on), old (a fault of long standing), \"recent <task or commit>\" (a fault that one brought in), \"unfinished <task>\" (what that one left half done), \"standard <what was raised>\" (a fault only by a raised standard) or \"seam <the parts>\" (parts that do not fit together), neither blaming a commit, \"other <a few words>\" (fits none: these are the groupings in use, and a better one is worth saying), or unknown where you did not find out";
 
 // `title` with the tag of its origin, and of the cause that a recent fault names; a refusal is kept in `asks`.
 pub(super) fn written(root: &Path, title: &str, asks: &mut Asks) -> String {
@@ -75,4 +75,22 @@ fn told(title: &str, parents: &[String], env: Env) -> Result<String, String> {
         &title,
         &format!("[{FIELD}: {}]", origin.written()),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::told;
+
+    // Would catch: a grouping that blames no commit refused at a filing, or written without its words.
+    // Asserts NEW_TASKS_COUNTED_BY_KIND.kinds_apart.
+    #[test]
+    fn a_fault_that_no_commit_brought_is_filed_with_its_words() {
+        let env =
+            |name: &str| (name == "TASK_ORIGIN").then(|| "seam the queue and the lane".to_owned());
+        let title = told("a queue stands", &[], &env).unwrap();
+        assert_eq!(
+            title,
+            "[origin: seam the queue and the lane] a queue stands"
+        );
+    }
 }

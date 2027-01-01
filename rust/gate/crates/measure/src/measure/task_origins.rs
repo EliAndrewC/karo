@@ -7,7 +7,8 @@
 //
 // WHERE A TASK COMES FROM is its field `origin`, and of a bug filed without it, what `make bug-origins` kept: a recent fault where a task that
 // brought it was finished within [`read::RECENT`] days, and else one of long standing. That is another thing than the age a task is judged at.
-// One that neither tells is counted as not told.
+// One that neither tells is counted as not told. A standard raised, a seam between parts and what fits no grouping are counted as themselves,
+// apart from the faults a change brought in: no cause is read for them, so no follow-up figure holds them.
 //
 // THE PILE OF OPEN BUGS stands by day and by kind: filed against fixed says something of bugs alone, which nobody files to plan work. The daily
 // review goes through this text (`docs/process/question-lists/review-bugs.md`).
@@ -20,6 +21,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
+use karo_gate_core::origin::Origin;
 use karo_gate_core::record::args::{parse, Spec};
 
 use super::reply;
@@ -485,6 +487,28 @@ fn shares(out: &mut String, record: &Record, span: Span) {
         wrong.len(),
         wrong.iter().fold(String::new(), |s, id| s + " " + id)
     );
+    other_words(out, record);
+}
+
+// What was said of the tasks that fit no grouping, the latest filed first, so that a missing one shows itself.
+fn other_words(out: &mut String, record: &Record) {
+    let mut other: Vec<(&Task, &str)> = record
+        .tasks
+        .iter()
+        .filter_map(|t| match record.origin_of(t) {
+            Some(Origin::Other(words)) => Some((t, words.as_str())),
+            _ => None,
+        })
+        .collect();
+    other.sort_by_key(|(t, _)| std::cmp::Reverse(t.filed));
+    let _ = writeln!(
+        out,
+        "\nof no grouping here, in their words: {}",
+        other.len()
+    );
+    for (task, words) in other.iter().take(ROWS) {
+        let _ = writeln!(out, "  {}: {words}", task.id);
+    }
 }
 
 #[cfg(test)]

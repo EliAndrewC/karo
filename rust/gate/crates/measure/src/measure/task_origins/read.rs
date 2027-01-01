@@ -40,16 +40,22 @@ pub enum From {
     Old,
     Recent,
     Unfinished,
+    Standard,
+    Seam,
+    Other,
     Untold,
 }
 
 impl From {
     // Each with its words.
-    pub const ALL: [(Self, &'static str); 5] = [
+    pub const ALL: [(Self, &'static str); 8] = [
         (Self::New, "new work decided on"),
         (Self::Old, "a fault of long standing"),
         (Self::Recent, "a fault a recent task brought in"),
         (Self::Unfinished, "left half done by a task"),
+        (Self::Standard, "a standard raised"),
+        (Self::Seam, "parts that do not fit together"),
+        (Self::Other, "of no grouping here"),
         (Self::Untold, "not told"),
     ];
 }
@@ -88,6 +94,8 @@ pub struct Record {
     causes: HashMap<String, (Vec<String>, bool)>,
     // the bugs whose cause blame knows, and the recent tasks among what brought them
     blamed: HashMap<String, Vec<String>>,
+    // the mends that `make bug-origins` answered with a grouping in place of a commit
+    pub instead: HashMap<String, Origin>,
     crates: HashMap<String, BTreeSet<String>>,
 }
 
@@ -113,7 +121,9 @@ impl Record {
         let crates = crates(&git_text(root, &named));
         let read_to = bug_origins::last_of(&common.join(bug_origins::DIR));
         let read_to = read_to.map_or_else(|| "no day yet".to_owned(), |p| p.utc);
-        Ok(Self::of((rev, read_to), tasks, (kept, crates)))
+        let mut record = Self::of((rev, read_to), tasks, (kept, crates));
+        record.instead = instead(&common.join(bug_origins::DIR));
+        Ok(record)
     }
 
     fn of(
@@ -156,6 +166,7 @@ impl Record {
             tasks,
             causes,
             blamed,
+            instead: HashMap::new(),
             crates,
         }
     }
@@ -177,17 +188,26 @@ impl Record {
 
     // Where `task` comes from: what its file says, and else what blame found.
     pub fn from(&self, task: &Task) -> From {
-        match &task.said {
+        match self.origin_of(task) {
             Some(Origin::New) => From::New,
             Some(Origin::Old) => From::Old,
             Some(Origin::Recent(_)) => From::Recent,
             Some(Origin::Unfinished(_)) => From::Unfinished,
+            Some(Origin::Standard(_)) => From::Standard,
+            Some(Origin::Seam(_)) => From::Seam,
+            Some(Origin::Other(_)) => From::Other,
             Some(Origin::Unknown) | None => match self.blamed.get(&task.id) {
                 Some(by) if by.is_empty() => From::Old,
                 Some(_) => From::Recent,
                 None => From::Untold,
             },
         }
+    }
+
+    // What the file of `task` says of its origin, and where it leaves that open, the grouping the reader gave in place of a commit.
+    pub fn origin_of<'a>(&'a self, task: &'a Task) -> Option<&'a Origin> {
+        let read = || self.instead.get(&task.id).filter(|_| task.untold());
+        read().or(task.said.as_ref())
     }
 
     // Was `task` filed as an old fault, which blame lays to a recent task?
@@ -327,19 +347,8 @@ fn tasks(
 
 // What `make bug-origins` kept under `home`: for each mend, the tasks that brought its bug, none where it cannot tell.
 fn kept(home: &Path) -> HashMap<String, Vec<String>> {
-    let under = |dir: &Path| {
-        std::fs::read_dir(dir)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path())
-    };
     let mut out = HashMap::new();
-    for path in under(home).flat_map(|day| under(&day).collect::<Vec<_>>()) {
-        let text = std::fs::read_to_string(&path).unwrap_or_default();
-        let Ok(mend) = serde_json::from_str::<Value>(&text) else {
-            continue;
-        };
+    for mend in mends(home) {
         let brought = mend["brought_by"].as_array().into_iter().flatten();
         let subjects: Vec<&str> = brought.filter_map(|b| b["subject"].as_str()).collect();
         if let Some(task) = mend["task"].as_str().filter(|_| !subjects.is_empty()) {
@@ -348,6 +357,32 @@ fn kept(home: &Path) -> HashMap<String, Vec<String>> {
         }
     }
     out
+}
+
+// The mends it answered with a grouping in place of a commit.
+fn instead(home: &Path) -> HashMap<String, Origin> {
+    mends(home)
+        .iter()
+        .filter_map(|mend| {
+            let said = origin::instead_of_a_commit(mend["instead"].as_str()?)?;
+            Some((whole(mend["task"].as_str()?), said))
+        })
+        .collect()
+}
+
+// The record of each mend kept under `home`.
+fn mends(home: &Path) -> Vec<Value> {
+    let under = |dir: &Path| {
+        std::fs::read_dir(dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+    };
+    under(home)
+        .flat_map(|day| under(&day).collect::<Vec<_>>())
+        .filter_map(|path| serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok())
+        .collect()
 }
 
 // The crates each task's commits changed, by the log of the files under `rust/`.

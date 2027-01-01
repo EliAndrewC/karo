@@ -7,6 +7,9 @@ the project's own; a headless session, which loads no root `CLAUDE.md`, has it i
 
 - Hyphens only (no em- or en-dashes) and American spellings, everywhere: prose, documents, tests, comments and identifiers. A hook corrects the
   text. Both stop at a quotation: another source's passage and the GM's own writing (`request.md`) keep their own.
+<!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->
+- Any list of types, labels or kinds of ours is a grouping in use, not all that exists. Say of a thing that fits none that it fits none, and
+  propose a better grouping.
 <!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->
 - A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, a standalone task by its id, `S118`,
   never by its path, in a handoff and a brief too, even where the text you copy has the path: they move between folders, and the landing refuses a

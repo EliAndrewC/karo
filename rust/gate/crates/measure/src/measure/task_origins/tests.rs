@@ -236,3 +236,40 @@ fn the_report_is_read_from_the_repository() {
     let nowhere = karo_os::tempdir::TempDir::new("task-origins-none");
     assert_eq!(cli(&[], &nowhere, now).code, 2);
 }
+
+// Would catch: a bug that no commit brought counted as a recent task's fault or as not told, the reader's answer passed over, one overriding
+// the filer's own, and the words of what fits no grouping not listed.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.kinds_apart.
+#[test]
+fn a_standard_a_seam_and_what_fits_none_are_counted_apart_and_the_last_is_listed() {
+    let all = vec![
+        task("S1", (90, None), "standard the lint refuses it now", &[]),
+        task("S2", (80, None), "seam the queue and the lane", &[]),
+        task("S3", (70, None), "other a fault of the weather", &[]),
+        task("S4", (60, None), "unknown", &[]),
+        task("S5", (50, None), "old", &[]),
+    ];
+    let mut held = record(all, &[]);
+    let read = |w: &str| origin::parse(w).unwrap();
+    held.instead.insert("S4".to_owned(), read("seam a and b"));
+    held.instead.insert("S5".to_owned(), read("seam c and d"));
+    let from: Vec<From> = held.tasks.iter().map(|t| held.from(t)).collect();
+    let want = [
+        From::Standard,
+        From::Seam,
+        From::Other,
+        From::Seam,
+        From::Old,
+    ];
+    assert_eq!(from, want);
+    let text = report(&held, (NOW, 7));
+    for want in [
+        "a standard raised 0 0 0 1",
+        "parts that do not fit together 0 0 1 1",
+        "of no grouping here, in their words: 1",
+        "S3: a fault of the weather",
+        "follow-ups that name their task: 0",
+    ] {
+        has(&text, want);
+    }
+}

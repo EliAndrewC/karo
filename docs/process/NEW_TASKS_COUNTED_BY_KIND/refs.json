@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/any-session.md",
+      "citation": "<!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->"
+    },
+    {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
       "citation": "<!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->"
     },
@@ -71,6 +75,7 @@
     }
   ],
   "named_by": [
+    "docs/instructions/any-session.md",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/CLAUDE.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
@@ -115,6 +120,10 @@
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
       "name": "S3630"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
+      "name": "S3641"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
@@ -167,6 +176,10 @@
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
       "name": "S1222"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
+      "name": "S3641"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
@@ -378,6 +391,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/instructions/any-session.md",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/CLAUDE.md",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"

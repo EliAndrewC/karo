@@ -79,3 +79,12 @@
   (`origins_backfilled`).
 - **Reopens**: a decision that needs this count every week, or a sample of 40 where the words do not tell in ten or more.
 - **Measurements**: `measurements/2027-01-01/s3589-how-found/results.md`. Of the 36, the GM met 14, a check 8, a program of the lane 7, a reader 4, a builder 3.
+
+## A bug that no commit brought has a grouping of its own, and the groupings are said to be those in use (2027-01-01, S3641, `kinds_apart`)
+
+- **Weighed**: a further attempt after S1222, not enough because a case was left: every value of `origin` took a fault to have a commit or an age.
+  **The cause**: `origin.rs` and `reader.txt` offered no answer for a raised standard or for parts that do not fit together (the GM, 2027-01-01).
+- **Taken**: `standard`, `seam` and `other`, each with words; `make bug-origins` may answer one in place of a commit, and now reads a mend that only
+  adds lines too; `make task-origins` counts them apart and lists the words of `other`.
+- **Rejected**: a process that reviews the groupings: the GM asked for none.
+- **Reopens**: a commit plainly at fault answered `standard` or `seam`, or `other` holding several of one kind.

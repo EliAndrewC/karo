@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::time::Duration;
 
+use karo_gate_core::origin::{self, Origin};
 use karo_lane_facts::knobs::{clone_of, value};
 use karo_lane_facts::short_reads::{self, Asker};
 use serde_json::Value;
@@ -36,6 +37,8 @@ pub type Reader<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
 pub struct Said {
     pub bug: bool,
     pub brought: Vec<usize>,
+    // what stands in place of a commit, said only where none is named
+    pub instead: Option<Origin>,
     pub sure: String,
     pub why: String,
 }
@@ -136,7 +139,9 @@ pub fn said(reply: &str, n: usize) -> Option<Said> {
     } else {
         sure
     };
+    let instead = v["instead"].as_str().filter(|_| brought.is_empty());
     Some(Said {
+        instead: instead.and_then(origin::instead_of_a_commit),
         bug: v["bug"].as_bool()?,
         sure: sure.to_owned(),
         brought,

@@ -4,7 +4,8 @@
 // The bugs: every task finished on `develop` since then, and every commit that belongs to no task, that changed a file outside `specs/`
 // (`fixes.rs`). One filed as a bug's fix mended one; of any other a small model is asked. The commits: `git blame` names who wrote the
 // lines each took away (`blame.rs`), and the same short read says which of those brought the bug and which only touched the lines
-// (`read.rs`). It is a cheap reading that is wrong now and then, and `cannot tell` is an answer: always so for a mend that only adds.
+// (`read.rs`). It is a cheap reading that is wrong now and then. `cannot tell` is an answer, and so is a grouping of
+// `karo_gate_core::origin` in place of a commit (a standard raised, a seam): the reader is never made to name one.
 //
 // WHERE IT IS KEPT: [`DIR`] of the shared git directory, outside source control, a folder for each UTC day a fix reached `develop` and a
 // small JSON file for each fix. A task read and found to mend no bug is a line of the day's [`NO_BUG`]. What is there is never read again.
@@ -18,6 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
+use karo_gate_core::origin::Origin;
 use karo_gate_core::record::args::{parse, Spec};
 use karo_gate_plan::plan::commit_lines;
 use serde_json::{json, Value};
@@ -56,6 +58,8 @@ enum End {
     There,
     NoBug,
     Named,
+    // answered with what stands in place of a commit
+    Instead,
     CannotTell,
     Failed,
 }
@@ -161,11 +165,12 @@ fn run(root: &Path, since: &str, reader: Reader) -> Result<(String, i32), String
 fn counted(ends: &BTreeMap<String, End>, (own, waiting): (usize, usize)) -> String {
     let n = |end: End| ends.values().filter(|e| **e == end).count();
     let (named, cannot) = (n(End::Named), n(End::CannotTell));
-    let fixes = named + cannot;
+    let instead = n(End::Instead);
+    let fixes = named + instead + cannot;
     format!(
         "tasks and lone commits: {} = {} with no change outside specs/ + {} read before + {} no bug's mend + {} failed + {fixes} mends\n\
          passed over: {own} commits of the lane's own or of a setting, {waiting} of a task still open\n\
-         mends of a bug read now: {fixes} = {named} with the commit that brought it + {cannot} cannot tell ({}% named)\n",
+         mends of a bug read now: {fixes} = {named} with the commit that brought it + {instead} answered with no commit + {cannot} cannot tell ({}% named)\n",
         ends.len(),
         n(End::Nothing),
         n(End::There),
@@ -259,9 +264,7 @@ impl Run<'_> {
             .take(SHOWN)
             .map(|(c, l)| (*c, l.as_slice()))
             .collect();
-        let said = if task.tagged && shown.is_empty() {
-            only_adds()
-        } else {
+        let said = {
             let asked = prompt(self.root, task, &change, &shown);
             // a reply not in the form asked for is asked for once more
             let read = || said(&(self.reader)(&asked)?, shown.len());
@@ -274,10 +277,10 @@ impl Run<'_> {
             return Ok((End::NoBug, said.why));
         }
         put(&self.file(task), &self.record(task, (&by, unread), &said))?;
-        let end = if said.brought.is_empty() {
-            End::CannotTell
-        } else {
-            End::Named
+        let end = match (said.brought.is_empty(), &said.instead) {
+            (false, _) => End::Named,
+            (true, Some(_)) => End::Instead,
+            (true, None) => End::CannotTell,
         };
         Ok((end, String::new()))
     }
@@ -328,6 +331,7 @@ impl Run<'_> {
             "commits": task.commits,
             "known_as_a_bug": if task.tagged { "filed" } else { "read" },
             "brought_by": brought,
+            "instead": said.instead.as_ref().map(Origin::written),
             "sure": said.sure,
             "why": said.why,
             "turned_down": turned_down,
@@ -348,15 +352,6 @@ impl Run<'_> {
             "plan_review": self.reviews.of(task.as_deref()),
             "lines_mended": lines,
         })
-    }
-}
-
-fn only_adds() -> Said {
-    Said {
-        bug: true,
-        brought: Vec::new(),
-        sure: CANNOT.to_owned(),
-        why: "the mend only adds lines, so blame names no commit".to_owned(),
     }
 }
 

@@ -265,6 +265,6 @@ fn tasks_filed_beside_landed_say_where_they_come_from() {
         ts("2026-12-01T23:00:00Z").unwrap(),
     );
     let text = window_text(root, window, &[]);
-    let want = "new work 1, an old fault 1, a recent task's fault 2, left half done by a task 1, not told 2\n";
+    let want = "new work 1, an old fault 1, a recent task's fault 2, left half done by a task 1, a standard raised 0, parts that do not fit together 0, of no grouping here 0, not told 2\n";
     assert!(text.contains(want), "{text}");
 }

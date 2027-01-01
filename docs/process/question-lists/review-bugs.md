@@ -11,6 +11,11 @@ The report is the text of `make task-origins`. How an answer is written: `.claud
 
 Its first table has four columns: the last day, the last 3 days, the last 7, and the 7 before those. Judge by the last two; one day is too few. Filing many tasks is fine: the part `all tasks, for information` is never by itself a reason for `WRONG`.
 
+A bug that no commit brought has rows of its own (a standard raised, parts that do not fit together, of no grouping here): it is not a fault a
+change brought in, and B2 to B4 do not count it as one. These are the groupings in use now, which may be split, joined or renamed: where a better
+one would help, say so. So far as we know, a commit is rightly named where a task plainly brought the fault in and did not catch it, and not for
+emergent behavior or a thing nobody had thought of as a bug before.
+
 Then answer these four, each with its two figures.
 
 - **B1. Does the pile of open bugs grow?** The line `open bugs:` has done the sum, and the table under it says which kinds grew.

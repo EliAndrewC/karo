@@ -10,8 +10,14 @@ earlier commits, lettered, that wrote the lines the change took away or rewrote.
    its lines the mend changed and with what stood there before that commit: where the wrong behavior stood there already, that commit did not
    bring it. There may be more than one, or none.
 
+You are never made to name a commit. So far as we know, one is rightly named where a task plainly brought the fault in and did not catch
+it, and not where the fault is emergent behavior or a thing nobody had thought of as a bug before. Where none is rightly named, leave
+"brought" empty and say in "instead" which it is: "standard <what was raised>" (right until the standard was raised), "seam <the parts>"
+(parts that do not fit together; name them, blame none) or "other <a few words>" (fits neither). These are the groupings in use now, not all
+that exists: where a better one would help, say "other" and name it. Leave "instead" empty where you cannot tell.
+
 Be quick; being wrong now and then is accepted. Say "sure" where the shown lines are the bug itself, "likely" where they probably are, and
 "cannot tell" where the change only adds what was missing or nothing shown settles it.
 
 Reply with one JSON object and nothing else:
-{"bug": true or false, "brought": ["A"], "sure": "sure" | "likely" | "cannot tell", "why": "<one sentence of at most 30 words>"}
+{"bug": true or false, "brought": ["A"], "instead": "", "sure": "sure" | "likely" | "cannot tell", "why": "<one sentence of at most 30 words>"}

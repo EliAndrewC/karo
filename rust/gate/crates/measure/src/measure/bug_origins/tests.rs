@@ -152,7 +152,7 @@ fn each_mend_since_the_day_names_the_commit_that_wrote_the_bug_and_is_read_once(
     for part in [
         "tasks and lone commits: 5 = 1 with no change outside specs/ + 0 read before + 1 no bug's mend + 0 failed + 3 mends\n",
         "passed over: 1 commits of the lane's own or of a setting, 1 of a task still open\n",
-        "3 = 2 with the commit that brought it + 1 cannot tell (66% named)",
+        "3 = 2 with the commit that brought it + 0 answered with no commit + 1 cannot tell (66% named)",
     ] {
         assert!(first.stdout.contains(part), "{part}: {first:?}");
     }
@@ -198,7 +198,7 @@ fn a_failed_read_is_asked_again_and_a_gap_does_not_move_the_marker() {
         None
     };
     let failed = ask(&w.dir, &["--since", "2026-12-25"], &dead);
-    assert_eq!((failed.code, *asked.lock().unwrap()), (1, 6), "{failed:?}");
+    assert_eq!((failed.code, *asked.lock().unwrap()), (1, 8), "{failed:?}");
     assert!(failed
         .stdout
         .contains("not read, asked again by the next run: "));
@@ -218,6 +218,7 @@ fn a_failed_read_is_asked_again_and_a_gap_does_not_move_the_marker() {
 }
 
 // Catches a run with no start that reads everything, and a file that cannot be written passed over in silence.
+// Also a mend that only adds written unread, and a grouping given in place of a commit lost or counted as `cannot tell`.
 // Asserts NEW_TASKS_COUNTED_BY_KIND.origins_backfilled.
 #[test]
 fn a_run_with_no_start_or_no_place_to_write_says_so() {
@@ -226,7 +227,16 @@ fn a_run_with_no_start_or_no_place_to_write_says_so() {
     assert!(refused(&[]).contains("say from which day: make bug-origins SINCE="));
     assert!(refused(&["--since", "2026-12-01"]).contains("its first is 2026-12-24T10:00:00Z"));
     assert!(refused(&["--what"]).contains("--what"));
+    let seam = |_: &str| {
+        Some(r#"{"bug": true, "brought": [], "instead": "seam the sum and its caller", "sure": "sure"}"#.to_owned())
+    };
+    let run = ask(&w.dir, &["--since", "2026-12-25"], &seam);
+    let part = "0 with the commit that brought it + 4 answered with no commit + 0 cannot tell";
+    assert!(run.stdout.contains(part), "{run:?}");
+    let five = json_of(&w.dir, "2026-12-26/S5.json");
+    assert_eq!(five["instead"], "seam the sum and its caller", "{five}");
     let home = w.dir.join(".git").join(DIR);
+    std::fs::remove_dir_all(&home).unwrap();
     std::fs::create_dir_all(&home).unwrap();
     std::fs::write(home.join("2026-12-25"), "a file").unwrap();
     assert!(refused(&["--since", "2026-12-25"]).contains("2026-12-25"));
