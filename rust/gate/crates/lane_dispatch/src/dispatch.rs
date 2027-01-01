@@ -245,7 +245,7 @@ fn start_with(
     crate::ask::no_caller_words(&mut command);
     account.apply(&mut command);
     keep_cache(&mut command);
-    command.envs(path.map(|p| ("PATH", p)));
+    command.env("PATH", path);
     command
         .args(args)
         // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named

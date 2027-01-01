@@ -109,6 +109,9 @@ impl Trial {
             .stdin(Stdio::null())
             .stdout(file)
             .stderr(copy);
+        // a run has no hook, so nothing refuses a cargo it types: its copy's build takes a compiler place by the cargo it finds
+        let path = karo_lane_facts::placed_cargo::ahead(&self.clone, std::env::var_os("PATH"))?;
+        command.env("PATH", path);
         // the gate `prepare` handed the case, so that the run's `make` compiles none (S2225's `KARO_GATE_AS_BUILT`)
         let gate = super::fair::gate_of(out);
         if let Ok(gate) = std::fs::canonicalize(gate) {

@@ -19,26 +19,21 @@ const PROGRAMS: [(&str, &str, u32); 3] = [
     ("grep", "/usr/bin/grep", 1_048_576),
 ];
 
-// The `PATH` of a builder started in `tree` whose starter's is `path`, the capped programs ahead; none for a tree that is not light.
+// The `PATH` of a builder started in `tree` whose starter's is `path`: the tree's placed cargo ahead (`karo_lane_facts::placed_cargo`), and in
+// a light tree the capped programs before it.
 //
 // # Errors
 //
 // A program that cannot be written.
-pub fn path(
-    common: &Path,
-    tree: &Path,
-    path: Option<OsString>,
-) -> Result<Option<OsString>, String> {
+pub fn path(common: &Path, tree: &Path, path: Option<OsString>) -> Result<OsString, String> {
+    let rest = karo_lane_facts::placed_cargo::ahead(tree, path)?;
     if !karo_text::builder_pool::is_light(tree) {
-        return Ok(None);
+        return Ok(rest);
     }
     let dir = karo_text::names::lane_dir(common).join(DIR);
     written(&dir).map_err(|e| format!("its capped programs could not be written: {e}"))?;
-    let rest = path.unwrap_or_else(|| "/usr/local/bin:/usr/bin:/bin".into());
     let all = std::iter::once(dir).chain(std::env::split_paths(&rest).collect::<Vec<PathBuf>>());
-    std::env::join_paths(all)
-        .map(Some)
-        .map_err(|e| e.to_string())
+    std::env::join_paths(all).map_err(|e| e.to_string())
 }
 
 // Each program written into `dir` where it is not there as it should be.

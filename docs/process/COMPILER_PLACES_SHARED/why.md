@@ -7,9 +7,10 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
 - `every_cargo_joins`: it holds whatever target or slot directory the cargo names. Outside it stand a test's stand-in cargo, and a build
   told that it has nothing to compile, which runs at `-j 1`. A cargo outside the pool adds its compilers to all of the pool's. A launcher
   used to read a named target directory as a test's fake build, and such builds ran outside. A build told that it has nothing to compile may
-  be told wrong: it then runs one compiler past the count, a bounded price for never waiting. Where the code falls short: only the project's
-  own launchers join. A cargo typed by hand is `EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused`'s to refuse, and some pass that guard uncounted
-  (the last run has two such bursts).
+  be told wrong: it then runs one compiler past the count, a bounded price for never waiting. A session the
+  project starts, a builder's or a replay's run, finds a `cargo` of ours first on its `PATH` (`scripts/gates/placed/cargo`), since the guard
+  that refuses a cargo typed by hand reads no script, and a replay has no guard. Where the code falls short: a cargo called by its full path, or from
+  a session the project did not start, still joins no pool.
 - `slots_hold_nothing_back`: a build holds its first place to its end, so the places already bound the builds at once, and a slot beside
   them only made a build wait while places stood free. The first place has no ceiling because a build let go without one would compile
   outside the count. The slots stand at 16, a GUESS set past every waiter seen, so none is waited for. The policy word `places` brings back

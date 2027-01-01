@@ -4,7 +4,8 @@ A place is one compiler running at once (a `token` in the code). A build starts 
 
 - `one_pool`: the bound is on compilers at once over the whole machine, never on a build: no cargo has a fixed `-j`. The count is the
   setting `compiler-places`, 8 by default (a GUESS). To change it: `make tiers SET=compiler-places=<n> REASON="<why>"`.
-- `every_cargo_joins`: every real cargo that compiles joins the pool, tool builds and measurements too.
+- `every_cargo_joins`: every real cargo that compiles joins the pool, tool builds and measurements too, and one that a script or a
+  scratch copy calls by its name in a session the project starts. By hand: `make scratch-build DIR= CARGO=`. Stopped, such a build ends its compilers.
 - `slots_hold_nothing_back`: a build waits for its first place alone, with no ceiling, never for one of the older build
   slots: each build still holds a slot, and it holds nothing back.
 - `awaited_is_critical`: critical are the checks of promotion and of the landing gate, develop's tool refresh, a repair that promotion or

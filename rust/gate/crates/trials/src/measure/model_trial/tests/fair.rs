@@ -60,7 +60,10 @@ fn prepare_takes_all_the_recorded_run_read() {
     let work = worked(&t, "### S1\nthe approach\n");
     put(&top.join("tools"), "good/karo-gate", "gate");
     let claude = top.join("claude");
-    crate::write_executable(&claude, "#!/bin/sh\necho \"$KARO_GATE_AS_BUILT $*\"\n");
+    crate::write_executable(
+        &claude,
+        "#!/bin/sh\necho \"$KARO_GATE_AS_BUILT ${PATH%%:*} $*\"\n",
+    );
     t.claude = claude.display().to_string();
     let bundle = top.join("bundle");
     put(
@@ -133,6 +136,10 @@ fn prepare_takes_all_the_recorded_run_read() {
     let gate = std::fs::canonicalize(out.join("bin/karo-gate")).unwrap();
     assert!(said.starts_with(&gate.display().to_string()), "{said}");
     assert!(said.contains("--effort medium"), "{said}");
+    // a run has no hook: a cargo it types is the placed one, or its build runs outside the compiler places
+    // Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
+    let placed = t.clone.join(karo_lane_facts::placed_cargo::DIR);
+    assert!(said.contains(&placed.display().to_string()), "{said}");
     // prepared again: the change and the gate stand as they were
     assert_eq!(prepare(&t, &tr, &out, &[]).code, 0);
 }

@@ -161,3 +161,17 @@
 - **Rejected**: the crate split's build (`crate_split/build.rs`) given it: it times passes of `cargo test --no-run`, and a wrapper that waits would
   change what is measured.
 - **Reopens**: a side build that fails on the wrapper, read by `wrapper-fails.sh` of the S3418 trigger.
+
+## A cargo in a script or a scratch copy joins the pool (2027-01-01, S3448, `every_cargo_joins`)
+
+- **Weighed**: a further attempt after 497 T54 and 527 T75, not enough because a case was left: the first had the launchers' cargos join, the
+  second refuses a cargo that is typed, and neither reaches one inside a script or in a replay's run, which has every hook off. On 2026-12-31 a script in `/tmp` built a scratch copy so, and on 2027-01-01 19 compilers ran at 10 places, 7
+  of them in replay copies. **The cause**: only the project's launchers join, and nothing stood between another caller and cargo. Three rustc went on
+  after the TERM because it went to cargo alone; no compiler cache was in it, `command -v sccache` finding none.
+- **Taken**: a `cargo` of ours first on the `PATH` of each session the lane starts and of a replay's runs, and `make scratch-build`, which a refusal
+  names. It takes a place, runs cargo in a process group of its own and ends the group however either of them ends.
+- **Rejected**: the guard reading each script that a command runs: it misses a script made by another, a function and a program's own call, and
+  a replay's every command.
+- **Rejected**: the account's own `~/.cargo/bin/cargo` replaced: a fault in it stops every build of the machine, and rustup writes it again.
+- **Measurements**: `measurements/2027-01-01/standalone-s3448-scratch-builds/outside.py`: 12 scratch builds outside the places in the day before.
+- **Reopens**: a rustc with no parent, or more compilers than places with a cargo by its plain name among their parents.
