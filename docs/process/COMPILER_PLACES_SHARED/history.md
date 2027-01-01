@@ -151,3 +151,13 @@
 - **Rejected**: the group asked again without the crate that failed: one more round for each crate that fails.
 - **Measurements**: `measurements/2026-12-31/standalone-s3409-past-red/results.md`.
 - **Reopens**: a crate compiled again by its own ask after a green joined build, or a cargo whose `test` takes `--keep-going`.
+
+## The side build of the shared tools gives places back too (2026-12-31, S3418, `grown_place_given_back`)
+
+- **Weighed**: a further attempt after S2124, not enough because a case was left: `tools_side_compile` passes cargo no wrapper. **The cause**:
+  `tools_cargo_build` clears `RUSTC_WRAPPER` and takes one from its caller's `yields` alone, which only `tools_compile` sets.
+- **Taken**: `tools_cargo_build` takes `BUILD_SLOT_WAY` where its caller's `yields` is empty, so any caller with no wrapper of its own has it.
+- **Rejected**: set in `tools_side_compile` only: the next caller of `tools_cargo_build` would be left out the same way.
+- **Rejected**: the crate split's build (`crate_split/build.rs`) given it: it times passes of `cargo test --no-run`, and a wrapper that waits would
+  change what is measured.
+- **Reopens**: a side build that fails on the wrapper, read by `wrapper-fails.sh` of the S3418 trigger.

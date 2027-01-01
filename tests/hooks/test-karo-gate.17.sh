@@ -99,6 +99,11 @@ chmod +x "$TMP/cargo-says"
 wrapped() { rm -f "$fresh"; KARO_GUARD_CARGO="$TMP/cargo-says" KARO_GUARD_PRINT_FRESH=1 guard > /dev/null; cat "$TMP/wrapped"; }
 # (Asserts COMPILER_PLACES_SHARED.grown_place_given_back.)
 is "its build before any run of the tests: the wrapper that gives a compiler place back, and no cache" "rustc-gives-way.sh none" "$(wrapped | sed 's|.*/||')"
+# THE SIDE BUILD'S CARGO TOO (S3418): where its slot gives the wrapper and it has none of its own, that one; the refresh keeps its own.
+# (Asserts COMPILER_PLACES_SHARED.grown_place_given_back.)
+side() { (. "$B/scripts/hooks/lib/tool-source.sh"; src="$TMP" tgt="$TMP/side" cargo="$TMP/cargo-says" TOOLS_REAL="$HOME" CARGO_WHY= yields=($1) BUILD_SLOT_WAY=$2
+  export CARGO_TARGET_DIR="$tgt"; tools_cargo_build -p x > /dev/null 2>&1; sed 's| .*||; s|.*/||' "$TMP/wrapped"); }
+is "a build with no wrapper of its own: its slot's; with one, its own; with no slot's, none" "way|own|none" "$(side '' /x/way)|$(side RUSTC_WRAPPER=/x/own /x/way)|$(side '' '')"
 printf '#!/bin/sh\nexec "$@"\n' > "$TMP/target/one-path.sh"; chmod +x "$TMP/target/one-path.sh"
 is "...where the wrapper is, by a kept karo-rust without the step: the wrapper alone" "$TMP/target/one-path.sh none" "$(wrapped)"
 rust="$TOOLS/good.$good/karo-rust"; cp "$rust" "$TMP/rust.was"

@@ -292,6 +292,9 @@ tools_slot() {
 tools_cargo_build() {
   local rc
   mkdir -p "$tgt"
+  # a build with no wrapper of its own, the side build, takes its slot's, by which its compiles give way (S3418)
+  # PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back
+  [ "${#yields[@]}" -gt 0 ] || [ -z "${BUILD_SLOT_WAY:-}" ] || local yields=(RUSTC_WRAPPER="$BUILD_SLOT_WAY")
   ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
     -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
     -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR RUSTUP_HOME="${RUSTUP_HOME:-$TOOLS_REAL/.rustup}" \

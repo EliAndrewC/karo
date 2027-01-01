@@ -316,6 +316,10 @@
     {
       "file": "scripts/hooks/lib/rustc-gives-way.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
     }
   ],
   "named_by": [
@@ -428,6 +432,7 @@
     "scripts/hooks/lib/build-slot-pool.sh",
     "scripts/hooks/lib/build-slot.sh",
     "scripts/hooks/lib/rustc-gives-way.sh",
+    "scripts/hooks/lib/tool-refresh.sh",
     "scripts/make/measure.mk",
     "tests/hooks/test-karo-gate.12.sh",
     "tests/hooks/test-karo-gate.17.sh",
@@ -491,6 +496,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S3409"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S3418"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -791,6 +800,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "S3409"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S3418"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
@@ -4232,6 +4245,10 @@
     },
     {
       "file": "scripts/hooks/lib/rustc-gives-way.sh",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
     },
     {
