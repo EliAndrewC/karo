@@ -97,6 +97,9 @@ pub(super) const FAILED_TEST: &str = "no: a failed test's own filing";
 // name their rule and their figure themselves.
 pub(super) const WATCHDOG: &str = "no: the watchdog's own filing";
 
+// That of the coordinating session's busy day (`rust/guard/shared/lane_facts/src/busy_day.rs`).
+pub(super) const DAY_COUNT: &str = "no: a count of wakes and commands";
+
 // What a filing answered, or was not asked.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub(super) enum Answer {
@@ -125,18 +128,15 @@ impl Answer {
     }
 }
 
-// Is the filing a program's own, told by the no it carries ([`FAILED_TEST`])?
+// Is the filing a program's own, told by the no it carries? There is nobody to ask, so no question a program's answers leave out may
+// refuse it: every ask that spares one spares all of them.
+// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 pub(super) fn by_program(env: Env) -> bool {
-    speaks(env, &[FAILED_TEST])
-}
-
-// Is it the watchdog's ([`WATCHDOG`])?
-pub(super) fn by_watchdog(env: Env) -> bool {
-    speaks(env, &[WATCHDOG])
+    speaks(env, &[FAILED_TEST, WATCHDOG, DAY_COUNT])
 }
 
 // Is the filing's word on time one of `noes`?
-fn speaks(env: Env, noes: &[&str]) -> bool {
+fn speaks(env: Env, noes: &[&str; 3]) -> bool {
     let given = env(SPOKEN).unwrap_or_default();
     noes.contains(&one_line(&given).trim())
 }
@@ -169,7 +169,7 @@ pub(super) fn asked(
     {
         return Ok(Answer::Yes);
     }
-    if by_program(env) || by_watchdog(env) {
+    if by_program(env) {
         return Ok(Answer::Program);
     }
     let given = one_line(&env(ask.var).unwrap_or_default()).into_owned();

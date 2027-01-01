@@ -125,3 +125,12 @@
 - **Rejected**: holding over any running check: one begun past the bound would hide a standstill already there.
 - **Measurements**: `measurements/2027-01-01/s3696-alarm-in-test/results.md`.
 - **Reopens**: a standstill of an hour that a check in test kept from being said.
+
+## A filing made by a program is asked no question, by one test for every program (2027-01-01, S3702, `filing_wakes_nobody`)
+
+- **Weighed**: a further attempt after S3229, not enough because a case was left: it answered `NOT_BEFORE` alone, and `LABELS`, `BENEFIT` and a step's
+  `NEEDED` still refused filings (`lane.jsonl`, 2027-01-01). **The cause**: each ask in `task_add` had its own exemption, most for a failed test alone.
+- **Taken**: `speed_up::by_program` knows all three programs; a speed filing of theirs with no size is written unknown; the step's `NEEDED` answer is in the accepted form.
+- **Rejected**: `LABELS=none` in each filer's answers: it would hide the labels the words do settle, and the next ask would be missed again.
+- **Measurements**: `measurements/2027-01-01/s3702-asked-programs/results.md`.
+- **Reopens**: a filing of the runner's refused with a question left open.

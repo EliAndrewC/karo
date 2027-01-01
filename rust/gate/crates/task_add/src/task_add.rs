@@ -141,7 +141,9 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
             Err(why) => refuse(format!("the title's benefit field {why}")),
         };
     }
-    if unknown(env)? {
+    // a program's filing of a finding with no size has nobody to ask for one
+    // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
+    if unknown(env)? || speed_up::by_program(env) {
         return Ok(tagged(title, UNKNOWN));
     }
     refuse(format!("a performance task carries its expected benefit, which the scheduling policy ranks it by (461 T220): give BENEFIT=\"<n> min/day, <source>\" or BENEFIT=\"<n> turns/day, <source>\", of tokens BENEFIT=\"<n> %/week, <source>\" (the field {FORM}), or for an unknown BENEFIT_OK=\"<reason>\", written [benefit: {UNKNOWN}] (recorded)"))

@@ -16,7 +16,7 @@ use karo_text::py_text::{is_task, strip};
 
 use super::asks::Asks;
 use super::own_file::refusal;
-use super::speed_up::{by_program, by_watchdog};
+use super::speed_up::by_program;
 use crate::tick::Env;
 
 // What is asked, as the refusal says it.
@@ -56,7 +56,7 @@ fn told(title: &str, parents: &[String], env: Env) -> Result<String, String> {
             [one] => Origin::Unfinished(reference(one)?),
             _ => return Err(format!("ORIGIN=unfinished names no task: {ASKED}")),
         },
-        ("", None) if by_program(env) || by_watchdog(env) => Origin::Unknown,
+        ("", None) if by_program(env) => Origin::Unknown,
         ("", None) => return Err(ASKED.to_owned()),
         (word, cause) => {
             let origin = origin::parse(word).map_err(|why| format!("ORIGIN={why}: {ASKED}"))?;

@@ -130,7 +130,7 @@ impl Filing {
                 ("TASK_SORT", "changed"),
                 ("TASK_LANDS_CODE", "the step, or what it waits for"),
                 ("TASK_FIGURE", &*figure),
-                ("TASK_NEEDED", "what the step accomplishes would be missing; its builder asks first whether anyone needs it"),
+                ("TASK_NEEDED", "what the step accomplishes would be missing; until the step goes, which its builder asks first"),
             ]
         } else if self.hook.is_empty() {
             [

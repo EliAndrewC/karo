@@ -16,7 +16,7 @@ use karo_records::features::lookup::{self, At};
 use karo_text::regex::Lazy;
 
 use super::could::holds_a_need;
-use super::speed_up::{by_program, by_watchdog};
+use super::speed_up::by_program;
 use crate::re;
 use crate::tick::Env;
 
@@ -93,7 +93,7 @@ pub(super) fn asked(
     env: Env,
 ) -> Result<(), String> {
     let given = env(FIELD).unwrap_or_default();
-    if given.split_whitespace().any(|w| w == NO) || by_program(env) || by_watchdog(env) {
+    if given.split_whitespace().any(|w| w == NO) || by_program(env) {
         return Ok(());
     }
     let given = given.trim();

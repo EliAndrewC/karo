@@ -598,6 +598,14 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.mend_owed_till_passed"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/speed_up.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/price.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.overload_answered"
     },
@@ -1288,6 +1296,8 @@
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
     "rust/gate/crates/plan/src/plan/hand_fix.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
+    "rust/gate/crates/task_add/src/task_add.rs",
+    "rust/gate/crates/task_add/src/task_add/speed_up.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/trials/src/measure/model_trial/price.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",
@@ -1521,6 +1531,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3696"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3702"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2799,6 +2813,10 @@
       "name": "S3696"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3702"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md",
       "name": "468 T129"
     },
@@ -3049,6 +3067,18 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3696-alarm-in-test/results.md",
       "name": "S3696"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3702-asked-programs/results.md",
+      "name": "S2316"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3702-asked-programs/results.md",
+      "name": "S2523"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3702-asked-programs/results.md",
+      "name": "S3702"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/CLAUDE.md",
@@ -4583,6 +4613,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.mend_owed_till_passed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/speed_up.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",

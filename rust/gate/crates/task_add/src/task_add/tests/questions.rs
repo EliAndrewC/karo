@@ -413,6 +413,7 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
 #[test]
 fn what_the_watchdog_leaves_is_filed_as_it_stands() {
     let (_dir, root) = laid("questions-watchdog");
+    crate::held::labels_put(&root);
     let hook = karo_lane_facts::watch_filing::Filing {
         key: "k".to_owned(),
         mark: "slow-hook a-hooks/part".to_owned(),
@@ -442,11 +443,28 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
         saves_tokens: true,
         ..build.clone()
     };
+    // one whose words name a label's thing past the title, and a step's with no size, are asked neither LABELS nor BENEFIT (S3702)
+    let seen = karo_lane_facts::watch_filing::Filing {
+        mark: "look S2 A.one works".to_owned(),
+        title: "a hook is told twice".to_owned(),
+        note: "seen on the status line".to_owned(),
+        ..build.clone()
+    };
+    let slow = karo_lane_facts::watch_filing::Filing {
+        mark: "review 1".to_owned(),
+        title:
+            "each gate program of one make logs a run line, so its minutes count up to five times"
+                .to_owned(),
+        step: "check-tier:run".to_owned(),
+        ..build.clone()
+    };
     for (n, (one, questions)) in [
         (&hook, "Questions: Speed-up"),
         (&build, "Questions: Lane, mended"),
         (&look, "\ntype: Lane\n"),
         (&step, "Questions: Token-efficiency"),
+        (&seen, "\ntype: Lane\n"),
+        (&slow, "Questions: Speed-up"),
     ]
     .into_iter()
     .enumerate()
@@ -467,7 +485,7 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
         let unknown = filed.contains("\nbenefit: unknown, GUESS\n");
         assert_eq!(
             unknown,
-            one.saves_tokens && one.benefit.is_empty(),
+            (one.saves_tokens || !one.step.is_empty()) && one.benefit.is_empty(),
             "{filed}"
         );
     }
