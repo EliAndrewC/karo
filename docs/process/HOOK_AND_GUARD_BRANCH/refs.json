@@ -106,6 +106,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
@@ -323,6 +327,7 @@
     "scripts/gates/karo-gate.sh",
     "scripts/gates/last-run.sh",
     "scripts/gates/project-suites.sh",
+    "scripts/gates/static-run.sh",
     "scripts/hooks/karo-guard.sh",
     "scripts/hooks/karo-hook",
     "scripts/hooks/karo-kept.sh",
@@ -350,7 +355,8 @@
     "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-project-suites.sh",
     "tests/hooks/test-project-tools.sh",
-    "tests/hooks/test-setup-dev-env.sh"
+    "tests/hooks/test-setup-dev-env.sh",
+    "tests/hooks/test-static-run.sh"
   ],
   "names": [
     {
@@ -452,6 +458,14 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3212"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3421"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3635"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -663,6 +677,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S3635"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "534 T07"
     },
     {
@@ -676,6 +694,14 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2026-12-31/f534-t07-own-makefile/start-file.sh",
       "name": "534 T07"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-01/s3635-static-elsewhere/look.sh",
+      "name": "S3635"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-01/s3635-static-elsewhere/results.md",
+      "name": "S3635"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -1076,6 +1102,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "scripts/hooks/karo-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
@@ -1241,6 +1271,10 @@
     },
     {
       "file": "tests/hooks/test-setup-dev-env.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "tests/hooks/test-static-run.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     }
   ]

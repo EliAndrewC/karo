@@ -1,0 +1,3 @@
+# S3635: this task's tests kept at 10 ms or more. Milliseconds: make rust-test, 2027-01-01, at a load of 3.4.
+test	crate	status	ms	why
+builder_tree::new_project::later::tests::a_link_whose_file_the_tools_lost_is_dropped_and_laid_again_on_a_step_back	karo_gate_task_tree	kept	75	git itself: which links each of two branches loses, and whether a file of the project at that name stays, are what is tested

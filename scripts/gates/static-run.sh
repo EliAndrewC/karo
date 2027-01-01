@@ -31,6 +31,9 @@
 # own unit, so a cover red owes its fix-up within seconds while the tests still run. STATIC_FAILED_KEEP (a GUESS knob, 50) bounds
 # the kept logs, the oldest removed once a run before the fan-out; no reader but a person and the stream opens them.
 #
+# THE LAUNCHERS are the tree's own; a project that holds none of our tools has none, and takes those this file stands beside, the running
+# build's (S3635: every step was red there, `No such file`).
+#
 # Seams for the suite (tests/hooks/test-static-run.sh): STATIC_GATE (the gate launcher), STATIC_GUARD (the guard launcher),
 # STATIC_ROOT (the tree). LINT_OWN=<rev> reaches `rust lint --own` (462 T581).
 # THE LINT IN ONE WIDE SLOT (468 T225): the lint step asks `--wide`, every owed crate's passes side by side under one wide build slot
@@ -38,8 +41,12 @@
 set -uo pipefail
 ROOT=${STATIC_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}
 [ -n "$ROOT" ] || { echo "static-run.sh: not in a git tree - run it as make static from the clone or a pool tree" >&2; exit 2; }
-G=${STATIC_GATE:-$ROOT/scripts/gates/karo-gate.sh}
-GUARD=${STATIC_GUARD:-$ROOT/scripts/hooks/karo-guard.sh}
+HERE=$(cd "${BASH_SOURCE[0]%/*}/../.." && pwd) || exit 2
+# the launcher <path>: the tree's own, else this build's
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+launcher() { if [ -x "$ROOT/$1" ]; then echo "$ROOT/$1"; else echo "$HERE/$1"; fi; }
+G=${STATIC_GATE:-$(launcher scripts/gates/karo-gate.sh)}
+GUARD=${STATIC_GUARD:-$(launcher scripts/hooks/karo-guard.sh)}
 # each run is recorded in the usage log as the check `static-run`, passed or refused
 record() { "$G" log usage --tool static-run --kind check --outcome "$1" >/dev/null 2>&1 || true; }
 

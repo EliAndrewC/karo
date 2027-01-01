@@ -106,7 +106,10 @@ fn a_move_of_the_running_build_links_what_the_tools_gained() {
     assert_eq!(ask(None), none);
     assert_eq!(ask(Some(&tools)), none);
     put(&source.join(".claude/agents/analysis-read.md"));
-    let said = format!("project-links: 1 linked in {}\n", folder.display());
+    let said = format!(
+        "project-links: 1 linked or unlinked in {}\n",
+        folder.display()
+    );
     assert_eq!(ask(Some(&tools)), (0, said, String::new()));
     let (code, out, why) = ask(Some(&top));
     assert!(code == 1 && out.is_empty() && why.starts_with("project-links: "));

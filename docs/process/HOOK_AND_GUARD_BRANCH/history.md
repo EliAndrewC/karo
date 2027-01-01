@@ -89,3 +89,14 @@
 - **Rejected**: the tests take `BASH_ENV` out of what they start: that mends one caller at a time, and the next to name a makefile meets it again.
 - **Measurements**: `measurements/2026-12-31/f534-t07-own-makefile/results.md`.
 - **Reopens**: a make told of a makefile that reads ours in its place, or a project with no Makefile whose shell finds no target.
+
+## `make static` runs in a project without tools by the running build, and asks it nothing about ours (2027-01-01, S3635, `running_build_named`)
+
+- **Weighed**: a further attempt after S2834, not enough because a case was left: its variable reached the recipe, while `static-run.sh` named both launchers
+  from the tree's top. **The cause**: the steps were written when one tree held all, so each takes the tree it is asked of for ours.
+- **Taken**: `running_build_named`, unchanged: the tree's own launcher where it has one, else the one beside the script. `guard deps --check` stands down where
+  the derivation's source is not, `md-links` reads no page that is a link out of the tree, and a link whose file our tools lost is dropped.
+- **Rejected**: the three steps listed by each project, as `question-size` is: a project would have to know of checks that say nothing of it.
+- **Rejected**: the dead links left for a step back of the running build, as S3421 did: a step back is a move, and each move lays what is lacked.
+- **Measurements**: `measurements/2027-01-01/s3635-static-elsewhere/results.md`.
+- **Reopens**: a step of `make static` red in a listed project over a file, a suite or a link of ours.

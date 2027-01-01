@@ -5,6 +5,9 @@
 // pointed at the nearest directory of its old path. A page in a hidden directory below one of the trees is not read: no tracked page stands in
 // one, and a tool's leftovers that git ignores do (a map roll's `.roll-*`).
 //
+// A page that is a link out of the tree is not read either: it is another project's, whose own links hold where it stands. A project that has none
+// of the tools holds their instructions so, and was red on a link of theirs it could not mend (S3635).
+//
 // A saved measurement is read as any page is: a page copied into one, as into the prompts of an estimate, has its links repointed (S3435).
 
 use std::path::Path;
@@ -35,16 +38,22 @@ fn in_hidden_dir(page: &Path, tree: &Path) -> bool {
         .is_some_and(|dir| dir.iter().any(|d| d.to_string_lossy().starts_with('.')))
 }
 
+// Whether `page` is a link to a file outside the tree at `top`.
+fn elsewhere(page: &Path, top: &Path) -> bool {
+    page.is_symlink() && std::fs::canonicalize(page).is_ok_and(|at| !at.starts_with(top))
+}
+
 // Each relative link target in each `.md` file under `docs/`, `.settings/` and `pool/` of `root` that resolves to no file or directory from that
 // file's own directory, as `<file>:<line>: <target> ...`, naming its fix.
 // PROCESS: DOCUMENT_LINKS_RESOLVE.relative_link_checked
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let (link, not_relative) = (re(LINK), re(NOT_RELATIVE));
+    let top = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     let mut out = Vec::new();
     let pages = TREES.iter().flat_map(|t| {
         let tree = root.join(t);
         let mut pages = files_under(&tree, ".md");
-        pages.retain(|page| !in_hidden_dir(page, &tree));
+        pages.retain(|page| !in_hidden_dir(page, &tree) && !elsewhere(page, &top));
         pages
     });
     for page in pages {
@@ -108,6 +117,23 @@ mod tests {
                 format!("pool/m/m.notes.md:1: ../../map-data/tools/pack_audit/CLAUDE.md {fix}"),
             ]
         );
+    }
+
+    // Catches a project red on a dead link in a page of the tools', which it holds as a link, and one let off its own page read through a link.
+    // Asserts DOCUMENT_LINKS_RESOLVE.relative_link_checked.
+    #[test]
+    fn a_page_linked_from_another_project_is_not_read() {
+        let dir = crate::checks::scratch("md-links-linked");
+        for page in ["tools/docs/a.md", "shop/own/b.md"] {
+            crate::checks::tests::put(&dir, page, "[n](none.md)\n");
+        }
+        let shop = dir.join("shop");
+        std::fs::create_dir(shop.join("docs")).unwrap();
+        for (to, name) in [("tools/docs/a.md", "a.md"), ("shop/own/b.md", "b.md")] {
+            std::os::unix::fs::symlink(dir.join(to), shop.join("docs").join(name)).unwrap();
+        }
+        let found = scan(&shop);
+        assert!(found.len() == 1 && found[0].starts_with("docs/b.md:1: "));
     }
 
     // Catches a scan that reads a roll's ignored leftovers, or that takes a hidden tree (`.settings`) or a hidden file for one of them.

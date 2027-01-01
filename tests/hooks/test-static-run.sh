@@ -167,6 +167,16 @@ sed -i '/^building-programs[ ]*:/,/^$/d' "$T/k/Makefile" "$T/k"/scripts/make/*.m
 printf '\nbuilding-programs:\n\t@true\n' >> "$T/k/Makefile"
 grep -q '^switches map-skip' <<< "$(programs)" && ok "asked where the target is" || no "asked where the target is" "$(programs)"
 
+echo "== 11. a project with no launcher of its own is checked by those beside the script; one that has them, by its own =="
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+fixture "$T/l"
+mkdir "$T/m" && git -C "$T/m" init -q
+out=$(cd "$T/m" && bash "$T/l/scripts/gates/static-run.sh" 2>&1); rc=$?
+[ "$rc" = 0 ] && [ "$(wc -l < "$T/l/scripts/gates/calls")" = 21 ] && ok "all 21 steps by the script's build" || no "all 21 steps by the script's build" "(exit $rc) $(tail -2 <<< "$out")"
+fixture "$T/n"; : > "$T/l/scripts/gates/calls"
+out=$(cd "$T/n" && bash "$T/l/scripts/gates/static-run.sh" 2>&1); rc=$?
+[ "$rc" = 0 ] && [ ! -s "$T/l/scripts/gates/calls" ] && [ "$(wc -l < "$T/n/scripts/gates/calls")" = 21 ] && ok "its own where it has them" || no "its own where it has them" "(exit $rc) $(tail -2 <<< "$out")"
+
 echo
 echo "static-run: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

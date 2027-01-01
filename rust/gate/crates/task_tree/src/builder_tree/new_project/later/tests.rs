@@ -46,6 +46,41 @@ fn what_the_tools_gained_since_is_linked_on_both_branches() {
     assert_eq!([tip("develop"), tip("staging")], now);
 }
 
+// Catches a link left whose file the tools lost, which a check of the project's own files then fails on; one dropped that is no link of ours, or
+// a file of the project's own at its place on the other branch; and a step back of the running build that does not lay it again.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_link_whose_file_the_tools_lost_is_dropped_and_laid_again_on_a_step_back() {
+    let (_dir, folder, tools) = project("links-lost");
+    let gone = ".claude/agents/fix-reader.md";
+    for file in [LATER, gone] {
+        put(&tools, &format!("good/source/{file}"), "the tools'\n");
+    }
+    ready(&folder, &tools, NOW).unwrap();
+    let source = tools.join("good/source");
+    // on `staging` the project has put a file of its own where a link stood, and has a dead link of its own
+    git(&folder, &["checkout", "-q", "staging"]).unwrap();
+    std::fs::remove_file(folder.join(LATER)).unwrap();
+    let own = ".claude/agents/own.md";
+    std::os::unix::fs::symlink("/nowhere", folder.join(own)).unwrap();
+    commit(&folder, LATER, "theirs\n");
+    git(&folder, &["checkout", "-q", "--detach"]).unwrap();
+    for file in [LATER, gone] {
+        std::fs::remove_file(source.join(file)).unwrap();
+    }
+    assert_eq!(linked_since(&folder, &tools), Ok(2));
+    let at = |branch: &str, file: &str| show(&folder, &format!("{branch}:{file}"));
+    assert_eq!([at("develop", LATER), at("develop", gone)], ["", ""]);
+    let left = [LATER, gone, own].map(|f| at("staging", f));
+    assert_eq!(left, ["theirs", "", "/nowhere"]);
+    let home = folder.join(".worktrees/coordinator");
+    assert!(home.join(gone).symlink_metadata().is_err());
+    assert_eq!(linked_since(&folder, &tools), Ok(0));
+    put(&tools, &format!("good/source/{gone}"), "the tools'\n");
+    assert_eq!(linked_since(&folder, &tools), Ok(1));
+    assert!(at("staging", gone).ends_with(gone) && home.join(gone).is_file());
+}
+
 // Catches one branch moved without the other, and a link laid where `staging` lacks work of `develop`, which would read as merged there.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]

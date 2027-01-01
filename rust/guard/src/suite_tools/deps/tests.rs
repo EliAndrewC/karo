@@ -373,6 +373,12 @@ fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
 fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_fails() {
     let check = |root: &Path| answer(&Tree::at(root), &strings(&["--check"]));
     let bare = karo_os::tempdir::TempDir::new("guard-deps-check-bare");
+    // another project's tree, which holds no suite of ours
+    let said = check(&bare);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert!(said.stdout.contains("not the tools' own tree"));
+    let source = "rust/guard/src/suite_tools/deps.rs";
+    put(&bare, source, "");
     let said = check(&bare);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     for part in [
@@ -392,6 +398,7 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
         put(&root, &format!("scripts/pages/p{n}.sh"), "echo\n");
     }
     for (file, text) in [
+        (source, ""),
         ("scripts/gates/karo-gate.sh", "echo\n"),
         ("rust/gate/crates/checks/tool-registry.json", "{}\n"),
         ("tests/hooks/test-sync-with-main.sh", "echo\n"),

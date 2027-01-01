@@ -82,15 +82,18 @@ fn not_spec(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String>
     }))
 }
 
-// Whether `from`..`to` adds at `path` a link to a file of the tools' running build, as a move of that build lays it on `develop` and `staging`
+// Whether `from`..`to` adds or drops at `path` a link to a file of the tools' running build, as a move of that build does on `develop` and `staging`
 // beside a promotion (`builder_tree::new_project::linked_since`): without this the promotion would stop on it as on code (S3421).
 fn tools_link(tree: &Path, [from, to]: [&str; 2], path: &str) -> bool {
     let row = |rev| must(tree, &["ls-tree", rev, "--", path]).unwrap_or_default();
-    let leads = || must(tree, &["cat-file", "-p", &format!("{to}:{path}")]).unwrap_or_default();
+    let linked = |rev, none| {
+        let leads = || must(tree, &["cat-file", "-p", &format!("{rev}:{path}")]);
+        row(none).is_empty()
+            && row(rev).starts_with("120000 ")
+            && leads().is_ok_and(|to| to.ends_with(&format!("/source/{path}")))
+    };
     (path.starts_with(".claude/agents/") || path.starts_with("docs/instructions/"))
-        && row(to).starts_with("120000 ")
-        && row(from).is_empty()
-        && leads().ends_with(&format!("/source/{path}"))
+        && (linked(to, from) || linked(from, to))
 }
 
 fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, String> {

@@ -80,6 +80,14 @@ fn under_floor(tree: &Tree) -> Vec<String> {
         .collect()
 }
 
+// Whether `tree` is the tools' own: the one that holds the source of the derivation. Every rule here names a suite of ours, so another
+// project's tree broke nearly all of them (S3635).
+pub(super) fn ours(tree: &Tree) -> bool {
+    tree.root
+        .join("rust/guard/src/suite_tools/deps.rs")
+        .is_file()
+}
+
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested
 pub(super) fn problems(tree: &Tree) -> Vec<String> {
     let mut out = unheld(tree, HELD, &HELD_READS);

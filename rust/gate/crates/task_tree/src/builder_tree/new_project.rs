@@ -6,7 +6,7 @@
 // agents of its own: a name it holds already is left. They are committed on `develop`, where a builder's tree starts, and `staging` takes
 // that commit.
 //
-// What the tools gain after that is linked by [`linked_since`], at each move of the running build.
+// What the tools gain after that is linked, and what they lose unlinked, by [`linked_since`], at each move of the running build.
 //
 // The registry is written last. Its coordinator's entry says that all is made, so a run that was cut short is made whole by the next, and
 // a project that has one is left as it is.
@@ -68,7 +68,7 @@ pub fn ready(folder: &Path, tools: &Path, now: &str) -> Result<String, String> {
     };
     if Layout::from_common(&common).shape() == Shape::Layout {
         let made = linked_since(folder, tools)?;
-        return Ok(format!("its trees are there already, left as they are; {made} agent files and instructions that the tools gained since linked on `{develop}`\n"));
+        return Ok(format!("its trees are there already, left as they are; {made} agent files and instructions that the tools gained or lost since linked or unlinked on `{develop}`\n"));
     }
     let source = karo_os::kept_build::link(tools).join("source");
     for branch in [main, develop, staging] {

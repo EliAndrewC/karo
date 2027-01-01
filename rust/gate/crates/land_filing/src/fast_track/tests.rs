@@ -406,9 +406,12 @@ fn a_link_to_a_file_of_the_tools_is_no_code_and_an_agent_of_the_projects_own_is(
     std::fs::write(root.join(link), "an agent\n").unwrap();
     let own = commit("its own");
     assert_eq!(not_spec(root, &bare, &linked), Ok(None));
+    // and dropped, once the tools have lost the file (S3635)
+    assert_eq!(not_spec(root, &linked, &bare), Ok(None));
     let named = Ok(Some(link.to_owned()));
     assert_eq!(not_spec(root, &bare, &own), named);
     assert_eq!(not_spec(root, &bare, &elsewhere), named);
+    assert_eq!(not_spec(root, &elsewhere, &bare), named);
     assert_eq!(not_spec(root, &own, &linked), named);
 }
 

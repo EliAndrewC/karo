@@ -596,6 +596,9 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
     let flag = args.first().map_or("", String::as_str);
     match (flag, args.len()) {
         ("--all", _) => say(tree.keys(&tree.roster())),
+        ("--check", 1) if !check::ours(tree) => {
+            say("deps --check: not the tools' own tree, whose suites alone it asks about\n".to_owned())
+        }
         ("--check", 1) => {
             let bad = check::problems(tree);
             let n = bad.len();
