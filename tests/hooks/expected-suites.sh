@@ -7,8 +7,9 @@
 # A suite is the name of its file without test- and .sh: `karo-gate.5`, `discard-hooks`.
 #
 # `ask` is two agents, ten suites to a call (a GUESS). The first reads the cases and writes what they test; the second sees those lines and the
-# names of the kinds alone, and says what a case must do. No builder or session writes a count: they have seen the times. A new case of a kind its
-# suite has raises that line's count of cases by one, by hand.
+# names of the kinds alone, and says what a case must do. No builder or session writes a need: they have seen the times. The count of cases alone is
+# changed by hand, in the change that moves it: a new case of a kind its suite has raises that line's count by one, and a case taken out, or turned
+# into an ask of a function, lowers it by one (or the suite is asked again).
 #
 # expected-suites.tsv, tabs between: suite, cases, what each case needs, what the group needs once, what the cases test. A need is `git 3, decision 1`
 # by the names of expected-rates.tsv, or `-`. The sum: cases times each need, divided by the parts the suite runs side by side, and the once.
@@ -153,7 +154,7 @@ ask() {
   wait
   cat "$work"/*/rows > "$work/new" 2>/dev/null
   [ -s "$work/new" ] || die "no suite was estimated; what the agents said: $work"
-  { printf '# What the cases of each guard suite must do, written by two agents that were shown no time (expected-suites.sh, 535 plan D7). Only a count of cases is\n# ever raised by hand, by the author of a new case of that kind; anything else: make expected-suites SUITE=<suite>.\n# suite\tcases\teach case needs\tneeded once\twhat the cases test\n'
+  { printf '# What the cases of each guard suite must do, written by two agents that were shown no time (expected-suites.sh, 535 plan D7). By hand, only a count\n# of cases: raised by who adds a case of that kind, lowered by who takes one out; anything else: make expected-suites SUITE=<suite>.\n# suite\tcases\teach case needs\tneeded once\twhat the cases test\n'
     { awk -F'\t' 'NR == FNR { new[$1] = 1; next } !/^#/ && !($1 in new)' "$work/new" "$TSV" 2>/dev/null || :; cat "$work/new"; } | sort -s -t "$(printf '\t')" -k1,1; } > "$work/tsv" && mv "$work/tsv" "$TSV" || return 1
   # shellcheck disable=SC2046
   table $(cut -f1 "$work/new" | sort -u)

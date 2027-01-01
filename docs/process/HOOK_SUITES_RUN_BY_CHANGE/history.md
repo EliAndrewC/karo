@@ -83,3 +83,12 @@
 - **Rejected**: `expected-suites.sh` passing over such a record: it hides the false green and leaves it written.
 - **Measurements**: `measurements/2027-01-01/535-t37-one-name/results.md`.
 - **Reopens**: a green is kept in `hooks-test` of the common git directory under a name that no suite has.
+
+## The four suites cut by 535 T13 are counted again, and guard-file-hooks is past its bar (2027-01-01, 535 T28, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T13, not enough because a case was left: it moved cases to Rust and left `tests/hooks/expected-suites.tsv` counting them, so the four bars were read from old sums, three too large and one too small. **The cause**: the header of the counts said that one is only ever raised by hand, and a builder may start no agent, so a cut left its count. every case: 11 found by `make expected-suites` and the log of `tests/hooks/test-*.sh`, 4 mended, 7 filed as F535.T29 and F535.T38 (the six suites of 535 T11).
+- **Taken**: the lines of the four written anew by `make expected-suites SUITE="<the four>"`. Should take, old sum to new, and least time of 535 T13: `coordinator-hooks` 0.38 to 0.15 s, 2.0 s; `guard-file-hooks` 0.52 to 0.21 s, 1.5 s;
+  `main-tree-hooks` 0.24 to 0.08 s, 0.6 s; `no-poll-hooks` 0.17 to 0.26 s, 3.8 s. Only `guard-file-hooks` changes sides, and has its line in `tests/hooks/slow-suites.txt` again, to be worked on by F535.T39; `main-tree-hooks` stays off it.
+  The header and the opening comment of `expected-suites.sh` say that who takes a case out lowers the count, as plan D7 does since 535 T31.
+- **Rejected**: the old lines' counts of cases lowered by hand: the kinds of case changed too, and only the agents say what a kind needs.
+- **Reopens**: a later cut of a suite lands and its lines still count the cases that went.

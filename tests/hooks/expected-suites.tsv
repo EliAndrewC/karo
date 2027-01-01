@@ -1,5 +1,5 @@
-# What the cases of each guard suite must do, written by two agents that were shown no time (expected-suites.sh, 535 plan D7). Only a count of cases is
-# ever raised by hand, by the author of a new case of that kind; anything else: make expected-suites SUITE=<suite>.
+# What the cases of each guard suite must do, written by two agents that were shown no time (expected-suites.sh, 535 plan D7). By hand, only a count
+# of cases: raised by who adds a case of that kind, lowered by who takes one out; anything else: make expected-suites SUITE=<suite>.
 # suite	cases	each case needs	needed once	what the cases test
 agent-model-hooks	11	decision 1	launcher 1	Whether an ad-hoc agent dispatch is refused when it names no model without a valid session-model line, names a model reserved for the session's choice, or carries that line on a type that does not inherit the session's model.
 agent-model-hooks	13	decision 1	-	Whether a compliant or out-of-scope call passes: a reading model named, a valid session-model line on an inheriting type, a defined type, a fork, another tool or a broken payload.
@@ -77,15 +77,13 @@ context-cap-hooks	8	decision 1	-	Whether a message resuming a builder is refused
 context-cap-hooks	17	decision 1	-	Whether a builder with a stop point is refused claims checks, forks and sub-agents and told of that split in its handoff message, while other dispatches pass.
 context-cap-hooks	79	decision 1	copy 1	Which commands and tools a builder just past the cap may still use to finish its stop point, including where a redirect may write, and that all else is refused and recorded.
 context-cap-hooks	4	decision 1.3, git 1	copy 1, git 1	Whether a code builder deep in its context with no edit in its tree is told so once, and one that has edited or is below the mark is not.
-coordinator-hooks	33	decision 1	launcher 1, copy 2	Whether the main session's writes of specs, plans, code and other files, and its scripts over the lane's logs, are refused with the right way named, and small doc edits and kept files pass.
-coordinator-hooks	5	decision 1	-	Whether make carry is refused in the coordinator's clone and passes in a pool tree or as a mere mention.
-coordinator-hooks	19	decision 1	-	Whether the session's own records, scratch and pool tree files, builds, reads and filing commands are never refused.
-coordinator-hooks	14	decision 1	-	Whether a subagent's calls pass, except that one dispatched with no builder brief and no escape is refused writes in the coordinator's tree.
-coordinator-hooks	22	decision 1.2	-	Whether each escape passes only with a reason, opens an edit permit that ends, and is recorded in the guard log along with each refusal.
-coordinator-hooks	4	decision 1	-	Whether a clone with no builder pool is refused nothing, and is refused again once the pool is back.
-coordinator-hooks	24	decision 1.2	launcher 1	Whether the same refusals, escapes and permit hold when every guard runs on the call, and a mention of the permit command opens none.
-coordinator-hooks	19	decision 1	-	Whether the main session's Read of a scratchpad file is refused naming the shell read, while other reads, subagents and a permitted read pass and are logged.
-coordinator-hooks	3	decision 1	copy 1, git 4	Whether a write of an archive part during a merge is refused even with the escape, and passes with it when no merge is on.
+coordinator-hooks	15	decision 2	launcher 1	Whether the main session's write of a spec, plan, code or other held file, its script over the lane's logs, or its carry into its own clone is refused, naming the right way to do it, both by this guard and with every guard on the call.
+coordinator-hooks	3	decision 1	-	Whether an edit of a request file, a subagent's code edit and a small document edit are let through.
+coordinator-hooks	10	decision 1	-	Whether an escape with a reason lets the refused command through and a bare escape token is refused.
+coordinator-hooks	12	decision 2	-	Whether a stated reason opens a permit that lets later Edit calls through, but not a shell write or an Edit after the permit ends, and whether a mere quotation of the permit command opens none.
+coordinator-hooks	13	decision 1	-	Whether the guard log holds each refusal, escape and permit under its rule with its detail, and does not count the opening of a permit as an escape.
+coordinator-hooks	2	decision 1	-	Whether a subagent's edit of the coordinator's tree passes when its dispatch states why it has no builder brief, and that escape is logged.
+coordinator-hooks	11	decision 1.5	-	Whether the main session's read of a scratchpad file is refused unless a reason opens a permit, and whether the guard log records the refusals, the reason and the permitted read.
 discard-hooks	9	decision 1, git 1	copy 2, git 8, launcher 1	Whether the guard, given a command that takes one side of a file in a scratch repository with a conflicted merge or cherry-pick, lets it through for a file in conflict and refuses it outside a conflict or where it would discard an uncommitted edit.
 discard-hooks	38	decision 1, git 1	copy 1, git 2	Whether the guard refuses each form of checkout or restore that would discard uncommitted changes in a scratch repository, and lets through one that loses nothing, only mentions such a command, restores a generated list or gives a discard reason.
 discard-hooks	8	decision 1, git 1	copy 1, git 3	Whether the guard refuses removing a worktree that holds modified or untracked files, and lets through removing a clean one, listing worktrees, quoting the command or giving a discard reason.
@@ -131,12 +129,11 @@ gm-tree-hooks	15	decision 1	launcher 1	Whether a file edit or shell write into g
 gm-tree-hooks	10	decision 1	-	Whether edits in clones, other trees and elsewhere, and shell reads, copies out, writes into a clone and mere mentions of the main tree, are let through.
 gm-tree-hooks	2	decision 1	-	Whether a shell write carrying the escape with its reason is let through, and whether the guard's firings are recorded.
 gm-tree-hooks	5	decision 2, git 1	copy 1	After a script has run against a scratch stand-in for the main tree, whether files it wrote there are reported and named and a read-only script is not.
-guard-file-hooks	48	decision 1	launcher 1	Whether an edit or write of a file, by its path and place (guard sources, settings, budgets and the roster of rolled maps, against tests, ordinary sources, builders' own sources and scratch copies), is refused without a reason or let through.
-guard-file-hooks	4	decision 1	-	Whether a stated reason is required in the marker that excuses an edit, and what the refusal tells the caller to do.
-guard-file-hooks	11	decision 1	-	Whether an edit or write putting a recipe comment that would execute into a Makefile is refused, marker or not, with a helpful message, and harmless forms are let through.
-guard-file-hooks	6	decision 1	-	On a read of a file, whether a reminder suited to that guard file is given and recorded, and nothing for other files.
-guard-file-hooks	19	decision 2	copy 1	In a scratch repository, whether a granted permit lets one guard file be edited for a limited period with its reason recorded, which grants and edits are refused, and where an in-file marker still counts.
-guard-file-hooks	8	decision 2, git 1, copy 1	-	After a script has run and changed files in a scratch repository, whether a changed guard file is reported and named and escaped or unrelated changes are not.
+guard-file-hooks	7	decision 1	launcher 1	Whether an edit of a file that is a guard is refused without a stated reason, while an edit of an ordinary document, or one carrying the reason, passes.
+guard-file-hooks	4	decision 1	-	Whether a Makefile edit or write that puts a runnable recipe comment in is refused even with a reason marker, a harmless comment passes, and the refusal says there is no escape.
+guard-file-hooks	3	decision 1	-	Whether reading a guard file or the roster of rolled hamlets gives its reminder and logs it, while reading an ordinary file says and logs nothing.
+guard-file-hooks	2	decision 1	decision 1	Whether a live permit for a guard file lets an edit of it through and the log records the permit's reason.
+guard-file-hooks	8	decision 1, git 1	copy 2	Whether a shell command that has changed guard files in a scratch repository is reported afterward, naming the files or how to list them, unless it states a reason or touches no guard file.
 guard-log	79	decision 1, git 0.2	copy 1, launcher 1	For each guard, given a call, dispatch, turn end or prompt in a scratch world on which it acts, whether the guard log gets an entry under that guard, event and rule.
 guard-log	4	decision 1	-	Whether particular log entries hold the right session, place, command, detail and verdict.
 guard-log	1	decision 1	-	Whether the messages rendered by these cases stay out of the store of reviewed wordings.
@@ -298,11 +295,10 @@ ledger-hooks	2	decision 1, git 1	-	Whether rows a command appends before committ
 listed-hooks	2	decision 1, shell 1	launcher 1	Whether the guard gives the answer of the program a project lists, refusing or letting the call go on.
 listed-hooks	3	decision 1.5, shell 0.5	-	What happens when the listed program gives no answer or is gone: the call must go on and the failure be said, once a session.
 listed-hooks	3	decision 1	-	What a broken list allows: calls must be refused, except an edit of the list and a reasoned escape.
-main-tree-hooks	32	decision 2	copy 1, git 2, launcher 1	Whether a shell write that would land in the main checkout, by a cd or by standing there, is rewritten into the coordinator's tree with its cause said, and the rewritten command then passes, while a read-only program with no tree to go to is allowed.
-main-tree-hooks	29	decision 1	-	Which writes are refused and with what cause: ones naming the main checkout, ones with no resolvable or existing tree, unrewritable shapes and an escape with no reason, while reads and edits of the tree or session records pass.
-main-tree-hooks	31	decision 1	-	Whether correct work is left alone: reads of the main checkout, commits in a tree and writes that land outside the main checkout must be allowed, and a writing script standing there rewritten.
-main-tree-hooks	7	decision 1	-	Whether a mention of the forbidden pattern passes and a reasoned escape is allowed without rewriting.
-main-tree-hooks	8	decision 1	-	Whether the guard's log holds an entry for each kind of verdict, with the session, tree, tool, command and verdict.
+main-tree-hooks	5	decision 1	launcher 1	Whether a shell command that would write into the mirror checkout by changing into it is rewritten to the session's own tree, saying so where asked.
+main-tree-hooks	10	decision 1	-	Whether a command that names the mirror, gives an escape with no reason, has no usable tree or cannot be rewritten is refused, naming the cause and how to read the mirror.
+main-tree-hooks	4	decision 1	-	Whether a write that lands outside the mirror, and a command with a reasoned escape, are allowed and left unchanged.
+main-tree-hooks	8	decision 1	-	Whether the guard log holds each kind of rewrite, refusal and escape, with the session, tree, tool, command and verdict on an entry.
 make-only-hooks	28	decision 1	launcher 1	Whether commands that bypass make or its controls (bare tools, override variables, a foreign makefile, a variable set twice) are refused, and their compliant or look-alike forms pass.
 make-only-hooks	24	decision 1	-	Whether ordinary commands and mentions pass, while running a project binary directly is refused with the make target to use.
 make-only-hooks	82	decision 1	-	Whether a shell command that writes, copies over or removes a guard file is refused unless properly excused, while reads, suites, scratch copies, mentions and a builder's own sources pass.
@@ -333,14 +329,10 @@ no-branch-hooks	20	decision 1, git 2	copy 1, git 5	Whether a hand repair under t
 no-branch-hooks	2	decision 1	-	Whether a branch command quoted inside another command's argument passes.
 no-branch-hooks	13	decision 1	-	Whether a task branch made by hand is refused while the handout tools, reads, deletes, mentions and the escape pass.
 no-branch-hooks	4	decision 1	copy 1	Whether an escaped creation, another repository, a different hook mode and empty input pass.
-no-poll-hooks	38	decision 1	launcher 1	Whether a Bash command that sleeps in a loop or by a disguised sleep is refused with its alternative and escape named, while ordinary commands, mere mentions of such a loop and reasoned escapes pass.
-no-poll-hooks	27	decision 1, shell 0.2	-	Whether a process-match pattern that would find its own shell is bracketed, scoped to this tree's make run or refused, with the reason said and recorded, and whether the question of this tree's own run counts only a live run of it in this tree, not another tree's, a finished one or a shell that only names it.
-no-poll-hooks	21	decision 1	-	Whether a wait on a file is permitted when backgrounded and is backgrounded with notice when in the foreground, while waits on the network or a process, substitutions, output redirects and bare sleeps are refused.
-no-poll-hooks	17	decision 1, shell 0.4, wait 0.2	-	Whether a permitted wait gains a proof that its writer is alive and a ceiling, each only where missing and without breaking its quoting, and whether running the result ends the whole command non-zero once the writer is gone or the ceiling is passed.
-no-poll-hooks	13	decision 1, shell 0.6	-	Whether a log's writer is judged alive or gone from its age, the live processes and the descriptors that write it, with waiters and readers not counted, and asked of the guard by a clean path; the cases start, end and age real processes and files.
-no-poll-hooks	13	decision 1	-	Whether a wait that only reports on a period is refused with the exact scheduled call to make instead, while event-driven waits, bounded loops and a reasoned escape pass.
-no-poll-hooks	10	decision 1	-	Whether a make run detached where the harness cannot track it is refused, naming the background form, while a covered or unrelated background job, a mention and a reasoned escape (recorded) pass.
-no-poll-hooks	15	decision 1	-	Whether a main-session wait that checks too seldom is refused, naming the faster form, while a subagent's wait, a reasoned escape (recorded), the guard's own rewrite and waits that return at once pass or are backgrounded.
+no-poll-hooks	7	decision 1, shell 0.15, wait 0.15	launcher 1	Whether a busy-wait is refused, a wait in the foreground is moved to the background, a process search that would match itself or other trees is corrected, and a background wait past its ceiling ends saying it timed out.
+no-poll-hooks	4	decision 1	make 3, shell 1	Whether the count of a tree's own make runs, asked of running processes, includes a live run there but not another tree's run, a finished run or a shell that only names it.
+no-poll-hooks	14	decision 1	shell 3	Whether the producer of a waited-on file is judged alive or gone from the file and the processes that write, read or wait on it, and whether that question is put to the guard's wrapper by a clean path.
+no-poll-hooks	7	decision 1	-	Whether a stated escape lets a detached run, a slow wait, a periodic report or a self-matching wait through, and is recorded in the guard log along with any correction made.
 one-build	3	decision 1	program 1	Whether the repository's files that compile a tool, or ask for a tree's own build, are exactly those on the allowed list, each with a reason.
 one-build	17	decision 1	copy 1	Whether each way of writing such a compile into a scratch repository's file is found, with what to run instead said, while comments, messages, other builds and plain launcher calls pass.
 one-build	8	launcher 1	copy 1, git 2	Whether each launcher asks once which copy to run and refuses before its first compile, and whether a tree that uses the kept copy, promotion's check tree included, is refused in one line naming it while a builder's tree is not.
