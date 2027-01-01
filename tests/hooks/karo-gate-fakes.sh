@@ -61,6 +61,15 @@ slotted() { (
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}"); CARGO_TARGET_DIR="$TMP/target" "$TMP/cargo"
   build_slot_drop; build_slot_phase "$TMP/phase-gate" "$C" "$t0" 0 karo-gate
 ) > /dev/null 2> "$TMP/err"; }
+# slot_of: the file of the slot a build would take at one look, by the library's own take with the launcher's words (KARO_TOOL_BUILD_SLOT,
+# KARO_BUILD_CRITICAL and the counts as a build reads them), signed and marked as a build's; let go again as this ends. `none` where the build
+# would go on without one, `waits` where a live holder keeps it past the ceiling. No token is taken and no cargo runs (535 T36)
+slot_of() { (
+  _build_slot_join() { at=$f; }  # (the take's own name for the file it holds)
+  sleep() { echo waits; exit; }
+  KARO_BUILD_SLOT_CEILING=0 build_slot_take "tree (pid $BASHPID): cargo build --profile tool" "" "$C" karo-gate tool-build
+  [ "$BUILD_SLOT_KIND" = none ] && echo none || echo "$at"
+); }
 # token_of first|grown|lent [gate]: one token decision alone, by the pool's own functions with the arguments `build_slot_take` and its broker give
 # them: the token's name, let go again as this ends, or none. For a case that turns on what the decision is, not on a build that asks it
 token_of() { (

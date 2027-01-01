@@ -27,8 +27,17 @@ SLOTS="$TMP/slots"; mkdir -p "$SLOTS"
 . "$HERE/karo-gate-fakes.sh"
 
 # 1. a gate build takes a wide slot (the census put it past the lane's class): its cargo under the mark, the slot held; the tool it then runs holds none
-fresh
+fresh; rm -f "$JOBSLOG"
 out=$(gate x)
+# what it did with the compiler tokens (section 17 has the rule)
+# Asserts COMPILER_PLACES_SHARED.one_pool.
+is "tokens: no fixed -j on the build" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
+has "tokens: the build joins a jobserver fifo beside the slots" "cargo-flags=-j --jobserver-auth=fifo:$SLOTS/jobserver-" "$(jobs_of cargo-flags)"
+is "tokens: its first token past the reserve, the reserve left" "token-0=free token-2=held" "$(jobs_of token-0) $(jobs_of token-2)"
+is "tokens: the tool it runs gets no -j and no jobserver" "tool-jobs=unset tool-flags=unset" "$(jobs_of tool-jobs) $(jobs_of tool-flags)"
+is "tokens: no fifo left behind" "" "$(ls "$SLOTS" | grep jobserver)"
+held_tokens() { local i s=; for i in 0 1 2 3 4 5 6 7; do flock -n "$SLOTS/token-$i" true 2>/dev/null || s+=" token-$i"; done; printf %s "${s# }"; }
+is "tokens: every token freed once it ended" "" "$(held_tokens)"
 is "gate build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 is "gate build: the tool it runs holds no slot" "ran small-0:free slot-0:free slot-1:free" "$out"
 has "gate build: its Phase line, src rust, step tool-build, named karo-gate" "measure event-log phase --root $C --src rust tool-build:" "$(last "$PHASES")"
@@ -51,22 +60,17 @@ gate rust y > /dev/null
 has "karo-rust build: its Phase line names it" ":0:karo-rust" "$(last "$PHASES")"
 
 # 3. a wide slot held: the next one taken; with the knob at `small`, the lane first, and where it is held a wide slot free then
-fresh; hold slot-0
-slotted
-is "one wide slot held: the other taken" "mark=1 small-0:free slot-0:held slot-1:held" "$(last "$CALLS")"
-release; fresh
-KARO_TOOL_BUILD_SLOT=small slotted
-is "knob small: the lane taken" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
-fresh; hold small-0
-KARO_TOOL_BUILD_SLOT=small slotted
-is "knob small, one lane place held: the second taken, no wide slot (489 T57)" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
+#    (asked of the take itself, `slot_of`, as every case is that turns on the slot alone)
+hold slot-0
+is "one wide slot held: the other taken" slot-1 "$(slot_of)"
+release
+is "knob small: the lane taken" small-0 "$(KARO_TOOL_BUILD_SLOT=small slot_of)"
+hold small-0
+is "knob small, one lane place held: the second taken, no wide slot (489 T57)" small-1 "$(KARO_TOOL_BUILD_SLOT=small slot_of)"
 has "knob small, one lane place held: small-1 signed" "tree (pid " "$(cat "$SLOTS/small-1" 2>/dev/null)"
-fresh
-KARO_BUILD_SLOTS_SMALL=many KARO_TOOL_BUILD_SLOT=small slotted
-is "knob small, the lane's width no number: its default, two" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
-release; fresh; hold small-0 small-1
-KARO_TOOL_BUILD_SLOT=small slotted
-is "knob small, lane held: a free wide slot taken" "mark=1 small-0:held slot-0:held slot-1:free" "$(last "$CALLS")"
+is "knob small, the lane's width no number: its default, two" small-1 "$(KARO_BUILD_SLOTS_SMALL=many KARO_TOOL_BUILD_SLOT=small slot_of)"
+release; hold small-0 small-1
+is "knob small, lane held: a free wide slot taken" slot-0 "$(KARO_TOOL_BUILD_SLOT=small slot_of)"
 release
 
 # 4. every slot held: it waits, and takes the first freed; its wait is a slot-wait line, code 0
@@ -85,6 +89,7 @@ KARO_BUILD_SLOT_CEILING=0 slotted
 is "ceiling: built without the mark" "mark= small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
 is "ceiling: no hold, no start mark" 0 "$(cat "$SLOTS/holds.jsonl" 2>/dev/null | grep -c '"ev":"Hold"')"
 has "ceiling: said on stderr" "runs without one" "$(cat "$TMP/err")"
+has "tokens: past the ceiling, no slot, still joined" "cargo-flags=-j --jobserver-auth=fifo:" "$(jobs_of cargo-flags)"
 w=$(last "$PHASES"); w=${w#*slot-wait:}; w=${w%% *}
 is "ceiling: the slot-wait span's code" 1 "${w##*:}"
 release
@@ -92,7 +97,8 @@ release
 # 6. under a holder's mark (a check's cargo running the launcher): no slot taken; its tool-build line written, marked nested, no
 #    slot-wait line - so a rebuild a test causes shows as tool-build in `make task-time`, which books it inside the holder's step (461 T219)
 fresh
-KARO_BUILD_SLOT_HELD=1 gate x > /dev/null
+KARO_BUILD_SLOT_HELD=1 CARGO_BUILD_JOBS=5 CARGO_MAKEFLAGS=theirs gate x > /dev/null
+is "tokens: under a holder's mark, the holder's own" "cargo-jobs=5 cargo-flags=theirs" "$(jobs_of cargo-jobs) $(jobs_of cargo-flags)"
 is "under the mark: no slot taken (the holder's)" "mark=1 small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
 has "under the mark: its tool-build line, marked nested" "--src rust --nested tool-build:" "$(last "$PHASES")"
 has "under the mark: the line's code and name" ":0:karo-gate" "$(last "$PHASES")"
@@ -400,33 +406,28 @@ is "coordinator guard build: ahead let go once it held a slot" free "$(ahead_fre
 # (e) A LOOK IS NO WAITER (483 T26): a look at `ahead` locks it for an instant, a lock a child forked in that instant keeps until its
 # exec; the look's lock is shared, which another look passes, so a build that finds only a look's lock on `ahead` takes a free wide
 # slot at once (an exclusive look so kept read as a waiter: 2 of 20 red under load in rustc's slot test, lane-412)
-fresh; rm -f "$TMP/looked"
+rm -f "$TMP/looked"
 bash -c 'exec 9<> "$1" && flock -s 9 && : > "$2" && exec sleep 60' _ "$SLOTS/ahead" "$TMP/looked" &
 look=$!
 for _ in {1..100}; do [ -e "$TMP/looked" ] && break; nap 0.05; done
-( sleep 3; kill "$look" ) & lookw=$!
-slotted
-is "another tree's build beside a look at ahead: a wide slot taken" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
-is "another tree's build beside a look at ahead: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
-kill "$lookw" 2>/dev/null; release
+is "another tree's build beside a look at ahead: a wide slot taken" slot-0 "$(slot_of)"
+release
 
 # 18. THE ROOM SLOTS TAKE A TOOL BUILD (489 T74): a tool build took the counted wide slots alone, so it waited with the room slot free.
 #     The room slots past the count (`slot-2` on; `KARO_BUILD_SLOTS_ROOM`, 14, or 2 at `places`) are its own too, after the counted ones, its
 #     start mark naming the place (`room`, `room-2`) as slot.rs's does; none at `0`; and a build behind one waiting ahead takes one
 # Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 marked() { lasthold "$SLOTS/holds.jsonl" | sed 's/.*"slot":"\([^"]*\)".*/\1/'; }
-roomy() { KARO_BUILD_SLOTS_ROOM=${1-} KARO_BUILD_SLOT_CEILING=0 slotted; }
-fresh; roomy
-is "room: a counted slot free is taken first" "mark=1 wide" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
-fresh; hold slot-0 slot-1; roomy
-is "room: both counted slots held, the room slot taken" "mark=1 room" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
-release; fresh; hold slot-0 slot-1 slot-2; roomy many
-is "room: the fourth place taken, a setting no number its default" "mark=1 room-2" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
+roomy() { KARO_BUILD_SLOTS_ROOM=${1-} slot_of; }
+is "room: a counted slot free is taken first" "slot-0 wide" "$(roomy) $(marked)"
+hold slot-0 slot-1
+is "room: both counted slots held, the room slot taken" "slot-2 room" "$(roomy) $(marked)"
+release; hold slot-0 slot-1 slot-2
+is "room: the fourth place taken, a setting no number its default" "slot-3 room-2" "$(roomy many) $(marked)"
 has "room: the fourth place signed" "tree (pid " "$(cat "$SLOTS/slot-3" 2>/dev/null)"
-fresh; roomy 1
-is "room: at 1 there is no fourth place" "mark=" "$(last "$CALLS" | cut -d' ' -f1)"
-release; fresh; hold ahead; roomy
-is "room: behind a build waiting ahead, a room slot and no counted one" "mark=1 room" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
+is "room: at 1 there is no fourth place" none "$(roomy 1)"
+release; hold ahead
+is "room: behind a build waiting ahead, a room slot and no counted one" "slot-2 room" "$(roomy) $(marked)"
 release
 
 # 17. THE TOOL BUILDS JOIN THE TOKEN POOL (477 T707; `slot/pool.rs`, 477 T700): no slot has a fixed -j since the pool, so the tool
@@ -435,38 +436,16 @@ release
 #     frees it when cargo gives it back; every token freed and the fifo gone at the drop, the tool it then runs given the caller's own
 #     variables back; past the ceiling with no slot it joins still; under a holder's mark the holder's own; `KARO_BUILD_TOKENS=0` is
 #     cargo's own -j; and where every token it may take is held it waits for one, booked as a slot-wait
-# Asserts COMPILER_PLACES_SHARED.one_pool.
-fresh; rm -f "$JOBSLOG"
-gate x > /dev/null
-is "tokens: no fixed -j on the build" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
-has "tokens: the build joins a jobserver fifo beside the slots" "cargo-flags=-j --jobserver-auth=fifo:$SLOTS/jobserver-" "$(jobs_of cargo-flags)"
-is "tokens: its first token past the reserve, the reserve left" "token-0=free token-2=held" "$(jobs_of token-0) $(jobs_of token-2)"
-is "tokens: the tool it runs gets no -j and no jobserver" "tool-jobs=unset tool-flags=unset" "$(jobs_of tool-jobs) $(jobs_of tool-flags)"
-is "tokens: no fifo left behind" "" "$(ls "$SLOTS" | grep jobserver)"
-held_tokens() { local i s=; for i in 0 1 2 3 4 5 6 7; do flock -n "$SLOTS/token-$i" true 2>/dev/null || s+=" token-$i"; done; printf %s "${s# }"; }
-is "tokens: every token freed once it ended" "" "$(held_tokens)"
+# (what an ordinary launch does with them is read of section 1's; the caller's own -j, of section 23's)
 fresh
 PROBE_GROW=1 slotted
 is "tokens: the broker offers a further token while cargo reads" "grown=token-3:held" "$(jobs_of grown)"
 is "tokens: and frees it when cargo gives it back" "" "$(held_tokens)"
-fresh
-CARGO_BUILD_JOBS=7 MAKEFLAGS=-k gate x > /dev/null
-is "tokens: the caller's own -j is not the build's" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
-is "tokens: the caller's own -j given back to the tool" "tool-jobs=7" "$(jobs_of tool-jobs)"
-fresh
-# (at `places`, where nothing is lent: else a broker offers token-0 too, test-karo-gate.25.sh)
-KARO_BUILD_POLICY=places KARO_BUILD_TOKENS=4 KARO_BUILD_TOKENS_RESERVED=9 slotted
-is "tokens: a reserve past the count leaves one token" "token-0=free token-2=free" "$(jobs_of token-0) $(jobs_of token-2)"
-fresh; hold small-0 slot-0 slot-1
-KARO_BUILD_SLOT_CEILING=0 slotted
-has "tokens: past the ceiling, no slot, still joined" "cargo-flags=-j --jobserver-auth=fifo:" "$(jobs_of cargo-flags)"
-release
-fresh
-KARO_BUILD_SLOT_HELD=1 CARGO_BUILD_JOBS=5 CARGO_MAKEFLAGS=theirs slotted
-is "tokens: under a holder's mark, the holder's own" "cargo-jobs=5 cargo-flags=theirs" "$(jobs_of cargo-jobs) $(jobs_of cargo-flags)"
+is "tokens: a reserve past the count leaves one token" token-3 "$(KARO_BUILD_TOKENS=4 KARO_BUILD_TOKENS_RESERVED=9 token_of first)"
 fresh
 KARO_BUILD_TOKENS=0 slotted
 is "tokens: 0 is cargo's own" "cargo-jobs=unset cargo-flags=unset" "$(jobs_of cargo-jobs) $(jobs_of cargo-flags)"
+is "no broker: no --tokens-lent" "" "$(last "$PHASES" | grep -o -- '--tokens-lent')"
 fresh; hold token-2 token-3 token-4 token-5 token-6 token-7
 ( slotted; echo done > "$TMP/tok-ended" ) & tokw=$!
 # until it says it waits: a second was not enough on a loaded machine, and a token freed before its first look books no wait
@@ -479,36 +458,23 @@ release
 # 20. THE MEMORY LIMIT LOWERED (489 T76; `mem_limit.rs`): at 8 GiB one wide slot and 4 tokens, the container's own limit or the
 #     sampler's fresh `mem-limit` (the shared slice's); a stale one, the full limit and a count set by hand leave two and eight
 # Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
-is_ceiling() { is "$1" "$2" "$(last "$CALLS" | cut -d' ' -f1)"; }
-fresh; hold slot-0; limit 8
-KARO_BUILD_SLOT_CEILING=0 slotted
-is_ceiling "limit 8: one wide slot, held: none taken" "mark="
-fresh
-KARO_BUILD_SLOTS_ROOM=2 KARO_BUILD_SLOT_CEILING=0 slotted
-is_ceiling "limit 8: the room slots are shut with the second (489 T74's)" "mark="
-limit 10; fresh; hold slot-1
-KARO_BUILD_SLOTS_ROOM=2 KARO_BUILD_SLOT_CEILING=0 slotted
-is_ceiling "limit 10: both wide slots held: a room slot taken" "mark=1"
-# (slot-1 let go: with both held it waited out a holder's 60 s and took slot-0, which the lowered count leaves open too, S1975)
-limit 8; release; fresh; hold slot-0
-KARO_BUILD_SLOTS=2 KARO_BUILD_SLOT_CEILING=0 slotted
-is_ceiling "limit 8: a count set by hand stands" "mark=1"
+hold slot-0; limit 8
+is "limit 8: one wide slot, held: none taken" none "$(slot_of)"
+is "limit 8: the room slots are shut with the second (489 T74's)" none "$(KARO_BUILD_SLOTS_ROOM=2 slot_of)"
+limit 10; hold slot-1
+is "limit 10: both wide slots held: a room slot taken" slot-2 "$(KARO_BUILD_SLOTS_ROOM=2 slot_of)"
+limit 8; release; hold slot-0
+is "limit 8: a count set by hand stands" slot-1 "$(KARO_BUILD_SLOTS=2 slot_of)"
 release; hold token-2 token-3
-# the token is freed once the build is seen waiting for one (`token-want` held), or after 10 s of no wait
-fresh; ( for _ in {1..200}; do flock -n "$SLOTS/token-want" true 2>/dev/null || break; nap 0.05; done; kill "$HELD_token_3" ) &
-slotted
-is "limit 8: four tokens, its own two held: it waited" 1 "$(last "$PHASES" | grep -c slot-wait:)"
-release; limit 10
-echo $((8 << 30)) > "$SLOTS/mem-limit"
-fresh; hold slot-0
-KARO_BUILD_SLOT_CEILING=0 slotted
-is_ceiling "the sampler's limit 8, the container's own 10: none taken" "mark="
-touch -d '-5 minutes' "$SLOTS/mem-limit"; fresh
-KARO_BUILD_SLOT_CEILING=0 slotted
-is_ceiling "a stale sampler's limit: the second slot taken" "mark=1"
-release; rm -f "$SLOTS/mem-limit" "$TMP/cgroup/memory.max"; fresh; hold slot-0
-KARO_BUILD_SLOT_CEILING=0 slotted
-is_ceiling "no limit read: the second slot taken" "mark=1"
+is "limit 8: four tokens, its own two held: none free for it" none "$(token_of first)"
+limit 10
+is "limit 10: the same two held: the next of the eight" token-4 "$(token_of first)"
+release; echo $((8 << 30)) > "$SLOTS/mem-limit"; hold slot-0
+is "the sampler's limit 8, the container's own 10: none taken" none "$(slot_of)"
+touch -d '-5 minutes' "$SLOTS/mem-limit"
+is "a stale sampler's limit: the second slot taken" slot-1 "$(slot_of)"
+rm -f "$SLOTS/mem-limit" "$TMP/cgroup/memory.max"
+is "no limit read: the second slot taken" slot-1 "$(slot_of)"
 release; limit 10
 # a launcher killed mid-build leaves no broker holding tokens: the broker ends once its launcher is gone
 rm -f "$TMP/broker"
@@ -574,13 +540,9 @@ mkdir -p "$TMP/live"; printf '#!/bin/sh\nread x\n' > "$TMP/live/cargo"; chmod +x
 "$TMP/live/cargo" <> "$TMP/live/fifo" & livepid=$!
 # a slot let go keeps its last signer's words: one compiling elsewhere is no holder, so a build kept from the free slots by one waiting
 # ahead runs without a slot past the ceiling (S1680)
-fresh; rm -f "$TMP/live/freed"; hold ahead small-0
+hold ahead small-0
 for f in slot-0 slot-1; do echo "other (pid $livepid, make builder-checks): cargo test" > "$SLOTS/$f"; done
-( KARO_BUILD_SLOT_CEILING=0 slotted; echo done > "$TMP/live/freed" ) & waiter=$!
-for _ in {1..200}; do [ -e "$TMP/live/freed" ] && break; nap 0.05; done
-is "ceiling, a free slot's old signer compiling elsewhere: not waited on" done "$(cat "$TMP/live/freed" 2>/dev/null)"
-[ -e "$TMP/live/freed" ] || kill "$waiter"
-is "ceiling, a free slot's old signer: built without the mark" "mark=" "$(last "$CALLS" | cut -d' ' -f1)"
+is "ceiling, a free slot's old signer compiling elsewhere: not waited on" none "$(slot_of 2>/dev/null)"
 release
 "$TMP/live/cargo" <> "$TMP/live/fifo" & livepid=$!
 fresh; hold small-0 slot-0 slot-1
@@ -615,11 +577,10 @@ kill "$HELD_slot_1"; wait "$critw"
 is "critical: built once a slot freed" done "$(cat "$TMP/crit-ended" 2>/dev/null)"
 is "critical: critical-wait let go once it held a slot" free "$(crit_free)"
 release
-fresh; : > "$SLOTS/critical-0"; hold slot-0 slot-1
+: > "$SLOTS/critical-0"; hold slot-0 slot-1
 echo "b3 (pid 999991): cargo test --no-run" > "$SLOTS/slot-0"
 echo "b3 (pid 999992): cargo build --profile tool -p karo_gate" > "$SLOTS/slot-1"
-KARO_BUILD_SLOT_CEILING=0 slotted
-is "not marked: critical-0 never taken" "" "$(cat "$SLOTS/critical-0")"
+is "not marked: critical-0 never taken" "none " "$(slot_of 2> "$TMP/err") $(cat "$SLOTS/critical-0")"
 has "a waiter's line names each holder's class" "held by: [check] b3 (pid 999991): cargo test --no-run; [tool build] b3 (pid 999992): cargo build --profile tool -p karo_gate" "$(cat "$TMP/err")"
 release
 
@@ -643,24 +604,15 @@ gate x > /dev/null
 is "express: the binary's own crate alone: the lane" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
 case $(last "$PHASES") in *--wide*) is "express: a build told short says no why" none said ;; *) is "express: a build told short says no why" 1 1 ;; esac
 # every token a long build may take held: the lane's own (token-2) starts it at once; a wide build waits for one of theirs
-hold token-3 token-4 token-5 token-6 token-7; : > "$JOBSLOG"
-KARO_BUILD_TOKENS_EXPRESS=1 KARO_TOOL_BUILD_SLOT=small slotted
-is "express: the long builds' tokens held: the lane's own taken" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
-case $(last "$PHASES") in *slot-wait*) is "express: the lane's token: no wait" none waited ;; *) is "express: the lane's token: no wait" 1 1 ;; esac
-( seen_waiting; kill "$HELD_token_7" ) &
-KARO_BUILD_TOKENS_EXPRESS=1 slotted
-has "express: a wide build never takes it: it waits" "slot-wait:" "$(last "$PHASES")"
+hold token-3 token-4 token-5 token-6 token-7
+is "express: the long builds' tokens held: the lane's own taken" token-2 "$(KARO_BUILD_TOKENS_EXPRESS=1 KARO_TOOL_BUILD_SLOT=small token_of first)"
+is "express: a wide build never takes it" none "$(KARO_BUILD_TOKENS_EXPRESS=1 token_of first)"
 # under a lowered memory limit (four tokens) the lane keeps one of its own and the long builds one
-release; limit 8; hold token-3; : > "$JOBSLOG"
-KARO_BUILD_TOKENS_EXPRESS=2 KARO_TOOL_BUILD_SLOT=small slotted
-is "express: the limit lowered to 8: the lane's own still" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
-case $(last "$PHASES") in *slot-wait*) is "express: the limit lowered: no wait" none waited ;; *) is "express: the limit lowered: no wait" 1 1 ;; esac
-( seen_waiting; kill "$HELD_token_3" ) &
-KARO_BUILD_TOKENS_EXPRESS=2 slotted
-has "express: the limit lowered: a wide build waits for the common one" "slot-wait:" "$(last "$PHASES")"
-release; limit 10; hold token-4 token-5 token-6 token-7; : > "$JOBSLOG"
-( unset KARO_BUILD_TOKENS_EXPRESS; KARO_TOOL_BUILD_SLOT=small slotted )
-is "express: two tokens are the lane's by default" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
+release; limit 8; hold token-3
+is "express: the limit lowered to 8: the lane's own still" token-2 "$(KARO_BUILD_TOKENS_EXPRESS=2 KARO_TOOL_BUILD_SLOT=small token_of first)"
+is "express: the limit lowered: none left to a wide build but the common one" none "$(KARO_BUILD_TOKENS_EXPRESS=2 token_of first)"
+release; limit 10; hold token-4 token-5 token-6 token-7
+is "express: two tokens are the lane's by default, none of them a wide build's" "token-2 none" "$(unset KARO_BUILD_TOKENS_EXPRESS; echo "$(KARO_TOOL_BUILD_SLOT=small token_of first) $(token_of first)")"
 release
 # THE NINTH TOKEN (497 T96): with every token of the lane's class held a short build starts on `token-quick`, the memory in use well under
 # the limit; near it, on a stale figure, at the word `eight` or by a wide build it is left, and the build waits. Catches a ninth compiler
@@ -680,11 +632,11 @@ used 7168; ninth; is "ninth: every other token held: a short build starts at onc
 # its Token line names the ninth (499 T30): catches a take of `token-quick` the marks cannot tell from the eight
 has "ninth: its Token line names token-quick" '"ev":"Token"' "$(grep '"token":"token-quick"' "$SLOTS/holds.jsonl")"
 is "ninth: on a token of its own, freed once it ended" free "$([ -e "$SLOTS/token-quick" ] && flock -n "$SLOTS/token-quick" true && echo free)"
-used 8070; ninth; is "ninth: the memory in use near the kill line: left" waited "$NINTH"
 # (the rest by the decision itself: the first token a short build is given, the same tokens held)
 hold token-2 token-3 token-4 token-5 token-6 token-7
 ninth_of() { KARO_TOOL_BUILD_SLOT=${LANE-small} token_of first; }
 used 7168; is "ninth: asked alone, the ninth" token-quick "$(ninth_of)"
+used 8070; is "ninth: the memory in use near the kill line: left" none "$(ninth_of)"; used 7168
 touch -d '-5 minutes' "$SLOTS/mem-used"; is "ninth: a stale figure: left" none "$(ninth_of)"
 used 7168; echo eight > "$SLOTS/policy"; is "ninth: policy eight: left" none "$(ninth_of)"
 rm -f "$SLOTS/policy"; limit 8; used 100; is "ninth: the limit lowered: left" none "$(ninth_of)"
@@ -692,8 +644,8 @@ limit 10; is "ninth: a count set by hand: left" none "$(KARO_BUILD_TOKENS=8 nint
 hold token-quick; is "ninth: there is one" none "$(ninth_of)"; release
 hold token-2 token-3 token-4 token-5 token-6 token-7; is "ninth: a wide build never takes it" none "$(LANE= ninth_of)"; release
 # S1716: catches a critical build that waits with places 0 and 1 held, one by another critical build and one by a borrower
-used 7168; hold token-0 token-1; rm -f "$SLOTS/holds.jsonl"; KARO_BUILD_CRITICAL=1 ninth
-is "ninth: a critical build starts on it, every other held" "none 1" "$NINTH $(grep -c '"token":"token-quick"' "$SLOTS/holds.jsonl")"
+used 7168; hold token-0 token-1 token-2 token-3 token-4 token-5 token-6 token-7
+is "ninth: a critical build starts on it, every other held" token-quick "$(KARO_BUILD_CRITICAL=1 token_of first)"; release
 rm -f "$SLOTS/mem-used"
 # WHAT MAKES A BUILD WIDE, asked of the function that tells it (`build_slot_tell`, by the launcher's own words) against the last green build
 # above; the launches above show that the launcher asks it, takes the lane by it and writes its word
@@ -732,10 +684,10 @@ asked() { # <exit code>: develop's karo-rust, which notes what it was asked of w
   mkdir -p "$TMP/ask/good"; printf '#!/usr/bin/env bash\necho "$* $KARO_GATE_TREE" >> "$ASKED"\nexit %s\n' "$1" > "$TMP/ask/good/karo-rust"; chmod +x "$TMP/ask/good/karo-rust"
 }
 taken() { [ -s "$SLOTS/critical-0" ] && echo critical || echo none; }
-held_build() { # <exit code> [<gate words>...]: one build with both wide slots held, at no ceiling to wait; with no words the library's own, by its answer
+held_build() { # <exit code> [<gate words>...]: one build with both wide slots held, at no ceiling to wait; with no words the slot alone, by the library's answer
   asked "$1"; shift; fresh; rm -f "$ASKED"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
   if [ $# -gt 0 ]; then KARO_TOOLS_DIR="$TMP/ask" KARO_BUILD_SLOT_CEILING=0 gate "$@" > /dev/null
-  else ( KARO_TOOLS_DIR="$TMP/ask" build_slot_critical_of "$C"; KARO_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL KARO_BUILD_SLOT_CEILING=0 slotted ); fi; release
+  else ( KARO_TOOLS_DIR="$TMP/ask" build_slot_critical_of "$C"; KARO_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL slot_of ) > "$TMP/place" 2>/dev/null; fi; release
 }
 held_build 0 x
 is "an awaited repair: critical-0 taken with both wide slots held" critical "$(taken)"
@@ -743,7 +695,7 @@ is "an awaited repair: asked of this tree" "critical $C" "$(last "$ASKED")"
 held_build 1
 is "an ordinary builder or an integrate repair: asked, critical-0 never taken" "none critical $C" "$(taken) $(head -n 1 "$ASKED")"
 held_build 2
-is "a build too old to know the word: critical-0 never taken" none "$(taken)"
+is "a build too old to know the word: critical-0 never taken" "none none" "$(taken) $(cat "$TMP/place")"
 # the guards' build asks it the same way
 asked 0; fresh; rm -rf "$G"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
 echo '{}' | KARO_TOOLS_DIR="$TMP/ask" KARO_BUILD_SLOT_CEILING=0 guard Stop > /dev/null 2>&1
@@ -755,7 +707,9 @@ release
 #     (diagnostics still rendered), that file named to the Phase writer by `--cargo-json` and gone after; the broker's most tokens
 #     held at once as `--tokens-lent`, none where no broker ran; a gate built before the words asked again with `--wide` alone
 fresh; rm -f "$PHASES.json"
-PROBE_LOG=1 PROBE_JSON=1 PROBE_GROW=1 gate x > /dev/null
+PROBE_LOG=1 PROBE_JSON=1 PROBE_GROW=1 CARGO_BUILD_JOBS=7 MAKEFLAGS=-k gate x > /dev/null
+is "tokens: the caller's own -j is not the build's" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
+is "tokens: the caller's own -j given back to the tool" "tool-jobs=7" "$(jobs_of tool-jobs)"
 is "gate build: cargo's reasons named to the Phase writer" 2 "$(said_why)"
 is "gate build: cargo's own words alone printed" "warning: before|warning: after|    kept" "$(words "$TMP/err" | cut -d'|' -f1-3)"
 has "built: cargo's JSON named to the Phase writer" '"name":"karo_probe"},"fresh":false}' "$(cat "$PHASES.json" 2>/dev/null)"
@@ -764,9 +718,6 @@ is "built: the file gone after" "" "$(f=$(last "$PHASES" | sed -n 's/.*--cargo-j
 lent=$(last "$PHASES" | sed -n 's/.*--tokens-lent \([0-9]*\).*/\1/p')
 is "built: the broker lent at least the token cargo read" yes "$([ "${lent:-0}" -ge 1 ] && echo yes)"
 is "built: no lent file left beside the slots" "" "$(ls "$SLOTS" | grep '\.lent$')"
-fresh
-KARO_BUILD_TOKENS=0 slotted
-is "no broker: no --tokens-lent" "" "$(last "$PHASES" | grep -o -- '--tokens-lent')"
 fresh; rm -f "$PHASES.json"
 OLD_GATE=1 gate x > /dev/null
 is "an older gate: asked again without the build's words" "" "$(last "$PHASES" | grep -o -- '--cargo-json\|--tokens-lent')"

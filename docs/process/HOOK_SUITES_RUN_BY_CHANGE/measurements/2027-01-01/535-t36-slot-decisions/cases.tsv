@@ -1,0 +1,51 @@
+suite	case	asked of
+karo-gate.5	one wide slot held: the other taken	slot_of
+karo-gate.5	knob small: the lane taken	slot_of
+karo-gate.5	knob small, one lane place held: the second taken, no wide slot (489 T57)	slot_of
+karo-gate.5	knob small, the lane's width no number: its default, two	slot_of
+karo-gate.5	knob small, lane held: a free wide slot taken	slot_of
+karo-gate.5	another tree's build beside a look at ahead: a wide slot taken	slot_of
+karo-gate.5	room: a counted slot free is taken first	slot_of
+karo-gate.5	room: both counted slots held, the room slot taken	slot_of
+karo-gate.5	room: the fourth place taken, a setting no number its default	slot_of
+karo-gate.5	room: at 1 there is no fourth place	slot_of
+karo-gate.5	room: behind a build waiting ahead, a room slot and no counted one	slot_of
+karo-gate.5	tokens: a reserve past the count leaves one token	token_of
+karo-gate.5	limit 8: one wide slot, held: none taken	slot_of
+karo-gate.5	limit 8: the room slots are shut with the second (489 T74's)	slot_of
+karo-gate.5	limit 10: both wide slots held: a room slot taken	slot_of
+karo-gate.5	limit 8: a count set by hand stands	slot_of
+karo-gate.5	limit 8: four tokens, its own two held: none free for it	token_of
+karo-gate.5	limit 10: the same two held: the next of the eight	token_of
+karo-gate.5	the sampler's limit 8, the container's own 10: none taken	slot_of
+karo-gate.5	a stale sampler's limit: the second slot taken	slot_of
+karo-gate.5	no limit read: the second slot taken	slot_of
+karo-gate.5	ceiling, a free slot's old signer compiling elsewhere: not waited on	slot_of
+karo-gate.5	not marked: critical-0 never taken	slot_of
+karo-gate.5	express: the long builds' tokens held: the lane's own taken	token_of
+karo-gate.5	express: a wide build never takes it	token_of
+karo-gate.5	express: the limit lowered to 8: the lane's own still	token_of
+karo-gate.5	express: the limit lowered: none left to a wide build but the common one	token_of
+karo-gate.5	express: two tokens are the lane's by default, none of them a wide build's	token_of
+karo-gate.5	ninth: the memory in use near the kill line: left	token_of
+karo-gate.5	ninth: a critical build starts on it, every other held	token_of
+karo-gate.5	a build too old to know the word: critical-0 never taken	slot_of
+karo-gate.6	and once committed	matches, nearest
+karo-gate.6	develop moved, tools unchanged: the build taken over	matches
+karo-gate.6	the stamped tree, three tools changes on: still shared	matches
+karo-gate.6	switch home at develop: a check runs the tools	role
+karo-gate.6	develop promoted to staging's tip: its tools built then, once	role
+karo-gate.6	develop's tools do not build, none kept: the check tree refused, none its own	one start that answers for another case too
+karo-gate.6	...in one line that names the copy it runs	one start that answers for another case too
+karo-gate.6	...beside a kept one: that one, the query of a hook the same	role
+karo-gate.6	a command the tree adds: its own	answer
+karo-gate.6	the setting with a reason: the tree's own	answer
+karo-gate.6	the setting, over an edit of its own crate: the tree's own	answer
+karo-gate.6	KARO_GATE_OWN_BUILD=1: the tree's own	tools_spare_build
+karo-gate.6	the same commit, make decide, which only builds on core: the older build	nearest
+karo-gate.6	the check tree, no kept build holding HEAD's paths: a kept one still, none its own	role
+karo-gate.6	a builder's tree at staging, a shared-crate edit, make decide: develop's kept build, none its own	nearest
+karo-gate.6	a tree that edited comments alone: the kept build, none its own	matches
+karo-gate.6	and the tree runs the kept build, none its own	matches
+karo-gate.6	a tree that edited nothing: develop's karo-rust, nothing said, named to what it runs	one start that answers for another case too
+karo-gate.6	...said by the program's name	one start that answers for another case too

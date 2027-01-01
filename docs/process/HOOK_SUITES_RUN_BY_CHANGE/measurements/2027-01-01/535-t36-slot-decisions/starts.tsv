@@ -1,0 +1,79 @@
+case	what only a start shows
+matching tree: the shared karo-gate	that the launcher asks the deciding function on this path
+matching tree: the shared karo-rust	that the launcher asks the deciding function on this path
+a builder's edit of $f: the kept build, none its own	that the launcher asks the deciding function on this path
+the lane's tree, an uncommitted gate edit (after a kept match): develop's, none its own	the answer an earlier start kept, obeyed or asked anew
+the lane's tree, an uncommitted gate edit (after a kept match): develop's, none its own	that the launcher asks the deciding function on this path
+a tree past develop by a docs commit: shared	the answer an earlier start kept, obeyed or asked anew
+print-fresh in a matching tree: the shared build's binary	a setting only the launcher reads
+a call handed the shared build: no build of its own	a setting only the launcher reads
+print-fresh in a builder's tree that edited a tool source: its cheap binary	a setting only the launcher reads
+print-fresh in a builder's tree that edited a tool source: its cheap binary	a real build: made, named, put in place, or booked
+the run it names (KARO_GATE_FRESH) runs it	a real build: made, named, put in place, or booked
+a build whose copy failed: none named	a real build: made, named, put in place, or booked
+...the next call builds again, and names the new one	a real build: made, named, put in place, or booked
+its build before any run of the tests: a plain one	a real build: made, named, put in place, or booked
+...where the wrapper is, by a kept karo-rust without the step: the wrapper alone	a real build: made, named, put in place, or booked
+...by one that has it: the settings, and the server stopped	a real build: made, named, put in place, or booked
+...a source edited since: the kept one, none built	a setting only the launcher reads
+print-fresh in a lane's tree that edited a tool source: develop's	a setting only the launcher reads
+no develop: its own	a real build: made, named, put in place, or booked
+layout: reaches the binary with its words	the layout command through the launcher
+a stale marker: answered	the layout command through the launcher
+switch home past develop in the checks crate: the tools still	that the launcher asks the deciding function on this path
+a tree at staging, ahead of develop in a tool: develop's, none built	that the launcher asks the deciding function on this path
+the check tree at develop, that build not made yet: the last kept, not waited for	a wait, a refusal or an exit code
+...and with none kept: waited for and run	a wait, a refusal or an exit code
+none kept while the refresh holds the lock: no build of its own	a wait, a refusal or an exit code
+develop's tools do not build, none kept: the check tree refused, none its own	a wait, a refusal or an exit code
+develop's tools do not build: tried once	the answer an earlier start kept, obeyed or asked anew
+a builder's shared-crate edit: no build of its own	the line it says, or what it hands the program
+said already in this make: not said again, still handed on	a setting only the launcher reads
+the setting, the tool's own code unchanged: the kept build still	a setting only the launcher reads
+print-fresh: the kept build's path	a setting only the launcher reads
+print-fresh for a run that judges the tree's code: the kept build's path still	a setting only the launcher reads
+an edit of the $k crate, after a kept answer: the kept build still, none its own	the answer an earlier start kept, obeyed or asked anew
+its line says the program's own change is not in it	the line it says, or what it hands the program
+print-fresh, over an edit of its own crate: the tree's own	a real build: made, named, put in place, or booked
+a check the tree adds: karo-gate built, the cheap one	a real build: made, named, put in place, or booked
+a command only the snapshot has: left to validation	the line it says, or what it hands the program
+a check only the snapshot has, by an unbuilt recipe	the line it says, or what it hands the program
+the edit committed, after a kept answer: the kept build still	the answer an earlier start kept, obeyed or asked anew
+the same command again: the kept build, no compare	the answer an earlier start kept, obeyed or asked anew
+a flag more is another question	what one start asks of git
+the command then added by the tree's own code: built	a real build: made, named, put in place, or booked
+the Phase line: the kept build has not the command	a real build: made, named, put in place, or booked
+the check tree, its own paths edited: no build, so no Phase line	the line it says, or what it hands the program
+none kept and none to come, the Phase line: a command with no kept-build rule, the tool unchanged	a real build: made, named, put in place, or booked
+the Phase line: the tool unchanged, its build asked with a reason	a real build: made, named, put in place, or booked
+the Phase line: the tree's own build asked	a real build: made, named, put in place, or booked
+$label	the line it says, or what it hands the program
+a lane edit, make decide's command: the kept build	the line it says, or what it hands the program
+the tree and the build's id are handed on	the line it says, or what it hands the program
+no fresh binary is handed on: a later command of the edited crate asks for itself	the line it says, or what it hands the program
+print-fresh, after a kept answer: the tree's own build, which a suite tests	a setting only the launcher reads
+a lane edit, $v, which runs lane code: the kept build, said	the line it says, or what it hands the program
+an edit of the plan crate, after a silent kept answer: make decide says so	the answer an earlier start kept, obeyed or asked anew
+a guard edit outside what karo-rust builds on: the kept karo-rust, nothing said	the line it says, or what it hands the program
+a hook's query: the kept build, not skipped	a setting only the launcher reads
+a shared-crate edit, $words: kept again, none its own, the one line	the answer an earlier start kept, obeyed or asked anew
+$words, an edit of its own crate $k after a kept answer: the kept build, said	the answer an earlier start kept, obeyed or asked anew
+the program is handed the line, the tree and the build's id	the line it says, or what it hands the program
+print-fresh over a shared-crate edit: the kept karo-gate	a setting only the launcher reads
+a skipped commit, a shared-crate edit: the older kept karo-rust, none its own	the line it says, or what it hands the program
+kept again: the same build and line, none its own	the answer an earlier start kept, obeyed or asked anew
+a skipped commit, make decide: the older kept build, the line	the line it says, or what it hands the program
+develop's shared build made during the tree's look: run, none its own	a wait, a refusal or an exit code
+a tree no kept build matches: the nearest	that the launcher asks the deciding function on this path
+a tree that edited nothing: develop's karo-rust, nothing said, named to what it runs	the line it says, or what it hands the program
+an edit of karo-rust: the kept build	what one start asks of git
+another edit: the kept build, no build compared, its words asked once	what one start asks of git
+the same start again asks neither	what one start asks of git
+a flag not asked before is asked of that build alone	what one start asks of git
+...and known from then on, beside the first	what one start asks of git
+an edit of a guard karo-rust is not built on: the answer stands	what one start asks of git
+a flag this tree's karo-rust has and the kept one lacks: its own build	a real build: made, named, put in place, or booked
+an edit of a comment alone is no work of its own: the kept builds are compared still	what one start asks of git
+...a builder's cheap build put in place: both run it	a real build: made, named, put in place, or booked
+the checks' crate edited, the setting: its program built, the lane's kept	a real build: made, named, put in place, or booked
+...a changed crate it shares: built with a reason all the same	a real build: made, named, put in place, or booked
