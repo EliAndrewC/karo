@@ -370,6 +370,14 @@ pub fn write(root: &Path) -> Reply {
 // `--check`: exit 1, naming each problem, where the page is stale or missing or a target has no `[category]` tag.
 #[must_use]
 pub fn check(root: &Path) -> Reply {
+    // a project may have no Makefile, its commands being the tools' own: it has no page either
+    if !root.join("Makefile").exists() && !root.join(OUT).exists() {
+        return reply(
+            "make-docs: no Makefile here, so no page of its targets\n".to_owned(),
+            String::new(),
+            0,
+        );
+    }
     let (rows, _, untagged, body) = match page(root) {
         Ok(p) => p,
         Err(stop) => return stop,

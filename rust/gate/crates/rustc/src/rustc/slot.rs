@@ -80,7 +80,7 @@ use std::time::{Duration, Instant, SystemTime};
 use karo_os::tool::Held as Unlocked;
 
 use super::runlock::{Clock, Wall};
-use super::World;
+use super::{shared, World};
 use stay::{At, Held};
 
 pub(super) mod ahead;
@@ -95,6 +95,7 @@ pub(super) mod pool;
 pub(super) mod room;
 pub(super) mod stay;
 pub(super) mod ticket;
+pub(super) mod way;
 
 // How many compiling cargo calls run at once on the machine; `0` is no slot.
 pub(super) const COUNT: &str = "KARO_BUILD_SLOTS";
@@ -764,6 +765,11 @@ fn joined(
     let (join, waited) = jobs::bound(env, slots, &lock);
     if let (Some(j), Some(p)) = (&join, &slots.pool) {
         mark::token(world, &p.dir, j.first());
+        // PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back
+        if shared::only_compiles(args) && !env.contains_key(shared::WRAPS) {
+            let gives = way::wrapper(&p.dir);
+            env.extend(gives.map(|w| (shared::WRAPS.to_owned(), w.display().to_string())));
+        }
     }
     if let Some(line) = waited {
         super::phase::wrote_wait(world, (began, i32::from(join.is_none())), &line);

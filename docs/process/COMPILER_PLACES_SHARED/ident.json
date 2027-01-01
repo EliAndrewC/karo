@@ -64,7 +64,8 @@
     {
       "kind": "event",
       "case": "a kill by the memory guard with no more compilers live than the pool has places; or a critical build left on one place for many minutes"
-    }
+    },
+    {"kind": "looks", "task": "S2124", "rule": "grown_place_given_back", "past_cases": "caught 48 of 68, stopped 0 of 454", "figures": {"works": {"target": "look-script SCRIPT=docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s2124-grown-places/waits.py ARGS={start}", "figure": "beside another tree's build of over 60 CPU seconds: ([0-9.]+)", "above": 15, "before": 48, "clock": true}, "unbroken": {"target": "look-script SCRIPT=docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s2124-grown-places/waits.py ARGS={start}", "figure": "median seconds for each CPU second: ([0-9.]+)", "above": 0.45, "before": 0.3, "clock": true, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s2124-grown-places/waits.py ARGS={start}", "figure": "places given back: ([0-9.]+)", "below": 1, "before": 0, "clock": false}}}
   ],
   "enforcement": [
     {

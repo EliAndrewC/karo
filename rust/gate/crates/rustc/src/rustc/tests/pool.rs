@@ -252,9 +252,9 @@ fn a_started_build_s_time_with_no_further_token_is_counted_until_one_is_offered_
     assert_eq!(held(&dir, 1), 1);
     // the line a call writes at its end
     let log = || std::fs::read_to_string(dir.join(mark::FILE)).unwrap_or_default();
-    mark::lacked(&dir.join("jobserver-1-0"), Duration::from_millis(999));
+    mark::lacked(&dir.join("jobserver-1-0"), Duration::from_millis(999), 0);
     assert_eq!(log(), "");
-    mark::lacked(&dir.join("jobserver-1-0"), Duration::from_millis(15_400));
+    mark::lacked(&dir.join("jobserver-1-0"), Duration::from_millis(15_400), 0);
     assert!(
         log().contains("\"ev\":\"Lack\"") && log().contains("\"s\":15"),
         "{}",

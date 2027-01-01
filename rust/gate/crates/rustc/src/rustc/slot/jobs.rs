@@ -85,12 +85,12 @@ pub(in crate::rustc) fn joined_on(
     }))
 }
 
-// The flags of the jobserver a call joined (`pool::FLAGS`), from its `env`, to put on a further cargo run under the same hold
+// The flags of the jobserver a call joined (`pool::FLAGS`), and the wrapper it gives way by, from its `env`, to put on a further cargo run under the same hold
 // (`lint/wide.rs`'s passes).
 pub(in crate::rustc) fn carried(env: &BTreeMap<String, String>) -> Vec<(String, String)> {
     pool::FLAGS
         .iter()
-        .chain(&[CARGO])
+        .chain(&[CARGO, crate::rustc::shared::WRAPS])
         .filter_map(|k| env.get(*k).map(|v| ((*k).to_owned(), v.clone())))
         .collect()
 }

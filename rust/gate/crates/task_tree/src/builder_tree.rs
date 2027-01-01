@@ -902,6 +902,7 @@ mod large;
 mod launched;
 mod layout;
 mod left_out;
+pub mod new_project;
 pub mod occupied;
 mod park;
 pub mod pause;

@@ -87,6 +87,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.short_builds_apart"
     },
     {
@@ -155,6 +159,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent"
     },
     {
@@ -188,6 +196,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/ticket.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/way.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/target_lock.rs",
@@ -228,6 +240,10 @@
     {
       "file": "scripts/hooks/lib/build-slot-pool.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.extra_short_place - a GUESS: `mem_limit.rs`' `QUICK_ROOM_MIB`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
     },
     {
       "file": "scripts/hooks/lib/build-slot-pool.sh",
@@ -296,6 +312,10 @@
     {
       "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back - a GUESS: the room slots past the count, `slot/room.rs`'s `OPEN_DEFAULT`, and `EXTRA_DEFAULT` at `places` (494 T22, 489 T74)"
+    },
+    {
+      "file": "scripts/hooks/lib/rustc-gives-way.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
     }
   ],
   "named_by": [
@@ -377,6 +397,7 @@
     "rust/gate/crates/rustc/src/rustc/slot/room.rs",
     "rust/gate/crates/rustc/src/rustc/slot/stay.rs",
     "rust/gate/crates/rustc/src/rustc/slot/ticket.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/way.rs",
     "rust/gate/crates/rustc/src/rustc/target_lock.rs",
     "rust/gate/crates/rustc/src/rustc/tests/alone.rs",
     "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
@@ -398,6 +419,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/stay.rs",
     "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs",
     "rust/gate/crates/rustc/src/rustc/tests/ticket.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/way.rs",
     "rust/guard/shared/lane/src/compiler_places.rs",
     "rust/guard/shared/lane/src/lane_log/promotion.rs",
     "rust/guard/shared/lane/src/lane_log/promotion/tests.rs",
@@ -405,8 +427,10 @@
     "scripts/gates/rust-compiles.sh",
     "scripts/hooks/lib/build-slot-pool.sh",
     "scripts/hooks/lib/build-slot.sh",
+    "scripts/hooks/lib/rustc-gives-way.sh",
     "scripts/make/measure.mk",
     "tests/hooks/test-karo-gate.12.sh",
+    "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.18.sh",
     "tests/hooks/test-karo-gate.4.sh",
     "tests/hooks/test-karo-gate.5.sh"
@@ -446,6 +470,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S2124"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S2243"
     },
     {
@@ -466,7 +494,23 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "499 T54"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "499 T83"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "501 T18"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "511 T81"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -739,6 +783,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "scripts/hooks/lib/build-slot.sh"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S2124"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
@@ -3729,6 +3777,14 @@
       "name": "501 T40"
     },
     {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s2124-grown-places/results.md",
+      "name": "S2124"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s2124-grown-places/results.md",
+      "name": "S3319"
+    },
+    {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-31/standalone-s3409-past-red/results.md",
       "name": "S3409"
     },
@@ -3848,6 +3904,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
       "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
     },
     {
@@ -3904,6 +3964,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
     },
     {
@@ -3929,6 +3993,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/ticket.rs",
       "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/way.rs",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/target_lock.rs",
@@ -4059,6 +4127,10 @@
       "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/way.rs",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",
       "rule": "COMPILER_PLACES_SHARED.critical_first"
     },
@@ -4093,6 +4165,10 @@
     {
       "file": "scripts/hooks/lib/build-slot-pool.sh",
       "rule": "COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
     },
     {
       "file": "scripts/hooks/lib/build-slot-pool.sh",
@@ -4155,8 +4231,16 @@
       "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
     },
     {
+      "file": "scripts/hooks/lib/rustc-gives-way.sh",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
       "file": "tests/hooks/test-karo-gate.12.sh",
       "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.17.sh",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
     },
     {
       "file": "tests/hooks/test-karo-gate.18.sh",
@@ -4181,6 +4265,10 @@
     {
       "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.5.sh",
+      "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
     },
     {
       "file": "tests/hooks/test-karo-gate.5.sh",

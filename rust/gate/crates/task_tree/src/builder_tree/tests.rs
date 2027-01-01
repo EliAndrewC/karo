@@ -463,6 +463,10 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
     assert_eq!(super::sampler_words(gate(), "1"), asked);
     assert!(super::sampler_words(gate(), "0").is_empty());
     assert!(super::sampler_words(None, "").is_empty());
+    // a test binary is never asked: it would run its own tests again, and each run the next (S3351)
+    let test = std::path::PathBuf::from("/x/debug/deps/karo_gate_lane_dispatch-be36");
+    assert_eq!(super::env::own(Some(test)), None);
+    assert_eq!(super::env::own(gate()), gate());
     // the apply's words: the gate binary's no-commit carry; none with no binary known
     assert_eq!(
         super::apply_words(gate()),

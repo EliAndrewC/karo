@@ -78,6 +78,10 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.task_left_out"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/new_project.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.working_tree_not_released"
     },
@@ -243,6 +247,8 @@
     "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
     "rust/gate/crates/task_tree/src/builder_tree/left_out.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/new_project.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/new_project/tests.rs",
     "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
     "rust/gate/crates/task_tree/src/builder_tree/rehold.rs",
     "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
@@ -551,6 +557,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/new_project/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -2009,6 +2019,14 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/left_out.rs",
       "rule": "BUILDER_TREES_FROM_POOL.task_left_out"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/new_project.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/new_project/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",

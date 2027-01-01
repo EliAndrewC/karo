@@ -18,6 +18,8 @@ use crate::{log, moves};
 
 // a builder started on an account of its own
 mod account;
+// a builder whose project has no agent file for it
+mod agentless;
 // a task held, or its tree freed, as its builder ended
 mod held;
 // `make run-stop`

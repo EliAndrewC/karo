@@ -346,7 +346,7 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
 
 // The pool makes a tree for each fix beyond the builders' own, or a repair at work would leave a builder's place empty with no tree
 // free. With no tree free, a fix's tree outside the count is room for a new one, so the walk names its pick; the same tree counted (the
-// session's dispatch) or no tree held leaves it quiet.
+// session's dispatch) or a count of none leaves it quiet.
 // Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
@@ -354,11 +354,11 @@ fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
     crate::builder_queue::light::record(&common, 0);
     let b2 = common.parent().unwrap().join(".worktrees/b2");
     std::fs::create_dir_all(&b2).unwrap();
-    // no tree free, none held: quiet
+    // no tree free, none held, at a count of none: quiet
     super::registry(&common, &[]);
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
-    assert_eq!(idle(&clone, 1), Verdict::Quiet);
+    assert_eq!(idle(&clone, 0), Verdict::Quiet);
     // b2 holds r1's task for the runner's builder: outside the count, so a tree beyond it is room
     let mut trees = karo_text::builder_pool::read_all(&common);
     trees.push(held(&b2.to_string_lossy(), "461", &["T13"]));
@@ -412,8 +412,12 @@ fn with_fewer_trees_than_the_count_there_is_room_for_a_new_one() {
     assert_eq!(crate::builder_queue::at_work(&read, &pool), 1);
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
     assert!(matches!(idle(&clone, 2), Verdict::Idle(_)));
-    // a clone whose pool never made a tree offers none
-    assert!(!crate::builder_queue::fix_room(&read, &[], 2));
+    // a pool with no tree in it yet, as a project just added has, has room for its first; at a count of none, and in a clone with no
+    // pool, there is none
+    let empty = |n| crate::builder_queue::fix_room(&read, &[], n);
+    assert_eq!((empty(0), empty(1)), (false, true));
+    karo_text::builder_pool::write(&common, &[]).unwrap();
+    assert!(crate::builder_queue::poolless(&common, &[]) && !empty(1));
 }
 
 #[test]
@@ -575,7 +579,7 @@ fn the_runners_count_asks_only_the_entries_a_held_tree_could_hold() {
     assert_eq!(super::super::OPENED.get(), 3);
 }
 
-// Where no tree is free the idle rule is quiet before it counts the runners' trees, so no repair is read: that count is the slowest part
+// Where no tree is free and none can be made the idle rule is quiet before it counts the runners' trees, so no repair is read: that count is the slowest part
 // of the reading, and the verdict does not need it.
 #[test]
 fn with_no_tree_free_the_idle_rule_reads_no_repair() {
@@ -589,7 +593,7 @@ fn with_no_tree_free_the_idle_rule_reads_no_repair() {
     super::super::OPENED.set(0);
     super::super::runner::OWNED_READS.set(0);
     // asked through idle_past_in, as the other tests ask it: a generic instantiated here alone would leave lines uncovered
-    let verdict = crate::builder_queue::idle_past_in(&clone, 3, "", &r);
+    let verdict = crate::builder_queue::idle_past_in(&clone, 0, "", &r);
     assert_eq!(verdict, Verdict::Quiet);
     let reads = (
         super::super::OPENED.get(),

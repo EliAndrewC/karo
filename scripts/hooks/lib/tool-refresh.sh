@@ -98,6 +98,8 @@ tools_watch() {
 tools_yielding() {
   local text='#!/usr/bin/env bash
 [ -z "${CARGO_CRATE_NAME:-}" ] || [ ! -e "$KARO_TOOLS_GIVE_WAY" ] || { echo "l7r-tools: $CARGO_CRATE_NAME not begun, the refresh gives way (502 T38)" >&2; exit 1; }
+f=${CARGO_MAKEFLAGS##*fifo:} f=${f%% *} p=${f##*/jobserver-}
+[ -z "${CARGO_CRATE_NAME:-}" ] || [ ! -e "$f.yield" ] || [ ! -d "/proc/${p%%-*}" ] || ! rm "$f.yield" 2>/dev/null || read -r p < "$f.go"
 exec "$@"'
   rm -f "$dir/give-way"
   [ -x "$dir/rustc-yield" ] && [ "$(< "$dir/rustc-yield")" = "$text" ] && return 0

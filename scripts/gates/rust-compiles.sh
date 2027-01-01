@@ -24,7 +24,7 @@ BUILD_SLOT_TARGET=$target/debug HOME=$home build_slot_take "${root##*/} (pid $$)
 t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}") rc=0
 for c in "$@"; do
   env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u RUSTC_WRAPPER -u RUSTC_WORKSPACE_WRAPPER RUSTUP_HOME="${RUSTUP_HOME:-$home/.rustup}" \
-    CARGO_HOME="${CARGO_HOME:-$home/.cargo}" CARGO_TARGET_DIR="$target" \
+    CARGO_HOME="${CARGO_HOME:-$home/.cargo}" CARGO_TARGET_DIR="$target" ${BUILD_SLOT_WAY:+RUSTC_WRAPPER="$BUILD_SLOT_WAY"} \
     "$cargo" check --all-targets --quiet --manifest-path "$top/$c/Cargo.toml" || { rc=$?; break; }
 done
 build_slot_drop

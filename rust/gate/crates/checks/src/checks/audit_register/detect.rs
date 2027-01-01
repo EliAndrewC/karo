@@ -345,8 +345,20 @@ fn added_paths(root: &Path, base: &str, head: &Head<'_>) -> Vec<String> {
             &["rust/guard", ".claude/agents"],
         ));
     }
-    added.retain(|p| is_guard_module(p) || is_agent(p));
+    added.retain(|p| is_guard_module(p) || (is_agent(p) && !leads_out(root, head, p)));
     karo_base::untracked::own(root, added)
+}
+
+// Whether `path` of `head` is a link to a full path, as another project's link to an agent file of the tools is: that agent's entry is in
+// the register of the project that holds the file.
+fn leads_out(root: &Path, head: &Head<'_>, path: &str) -> bool {
+    match head {
+        Head::Tree => root.join(path).read_link().is_ok_and(|to| to.is_absolute()),
+        Head::Rev(rev) => {
+            git(root, &["ls-tree", rev, "--", path]).starts_with("120000 ")
+                && git(root, &["show", &format!("{rev}:{path}")]).starts_with('/')
+        }
+    }
 }
 
 // The module-level numeric constant names of the scope at `rev` (None: the working tree, untracked files too), each with the first

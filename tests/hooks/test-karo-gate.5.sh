@@ -744,6 +744,29 @@ back=$( . "$C/scripts/hooks/lib/build-slot.sh"; exec {BUILD_SLOT_TOKEN}<> "$SLOT
   for _ in $(seq 100); do [ "$(mark_of token-1)" = free ] && break; sleep 0.05; done
   echo "$(mark_of token-1) $(mark_of token-4)"; rm -f "$SLOTS/lend.fifo" "$SLOTS/lend.fifo.tick"; wait "$broker" )
 is "one place lent: it comes back once a common one is free, kept in its stead" "free held" "$back"
+# A GROWN PLACE GIVEN BACK (S2124, `slot/way.rs`): a broker that has grown, with a call waiting for its first, lays its mark; the compile that takes it
+# waits, a common token comes free, and the next one cargo returns is that compile's. Catches a tool build that keeps all it grew by to its end
+# Asserts COMPILER_PLACES_SHARED.grown_place_given_back.
+gives() {
+  local broker wanting at=$SLOTS/way.fifo got
+  mkfifo "$at" "$at.tick" "$at.go"; exec 8<> "$at"
+  . "$C/scripts/hooks/lib/build-slot.sh"
+  _build_slot_broker "$SLOTS" "$at" 4 6 "$parent" 2 4 < /dev/null > /dev/null 2>&1 & broker=$!
+  read -r -n 2 -t 20 -u 8 got; echo "grown $got"
+  bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want" & wanting=$!
+  for _ in $(seq 200); do [ -e "$at.yield" ] && break; sleep 0.05; done
+  echo "common $(mark_of token-4) $(mark_of token-5)"; rm "$at.yield"
+  for _ in $(seq 200); do [ "$(mark_of token-5)" = free ] && break; sleep 0.05; done
+  echo "given $(mark_of token-4) $(mark_of token-5)"
+  { read -r -t 0 < "$at.go" || echo waits; } 8<> "$at.go"
+  printf + >&8; { read -r -t 20 -u 7 got && echo goes on; } 7<> "$at.go"
+  kill "$wanting"; rm -f "$at" "$at.tick" "$at.go" "$at.yield"; wait "$broker"; exec 8>&-
+}
+is "a grown place: given back between two crates, its compile first at the next" "grown ++
+common held held
+given held free
+waits
+goes on" "$(gives 2>/dev/null)"
 # S1716: the same with an ordinary build waiting, which keeps the lent one where it is until a critical build stands on the other;
 # catches a borrower that keeps the last critical place beside a critical build
 regains() { ( . "$C/scripts/hooks/lib/build-slot.sh"; _build_slot_regained "$SLOTS" 2 4 8 && echo "$_BUILD_SLOT_TOKEN_NAME" || echo none ); }
