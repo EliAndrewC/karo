@@ -7,3 +7,5 @@
   features, and the tasks held past a 99th, by `sizes.py`.
 - `2026-12-31/s3456-late-tasks/`: whether a feature still hangs open for what comes much later: the open features with nothing left to work now,
   the tasks split out and those put back, and the features nine tenths done with one task open, by `late.py`.
+- `2027-01-01/s3468-plan-rows/`: what a moved task leaves in its old feature's plan: the rows still under its old id, those naming an id the
+  map does not give, the tasks moved, and the lines written by hand of where one went, by `rows.py`.

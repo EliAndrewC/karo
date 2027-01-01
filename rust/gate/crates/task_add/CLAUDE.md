@@ -23,7 +23,7 @@ In `src/task_add/`:
 - Why a filed task is, or is not, on the run list: `hold_filed_as` (`rust/guard/shared/lane/src/pool_hold.rs`), which `task_add.rs` calls.
   `parents.rs`: whose follow-up it is.
 - `task_move.rs` and `task_move/`: `make task-move`, a closing feature's open tasks carried into its successor. `gather.rs` reads them,
-  `rewrite.rs` renumbers their text, `records.rs` copies the rulings and repairs that name them, `ruled.rs` the
-  verdicts on their process rules.
+  `rewrite.rs` renumbers their text, `records.rs` copies the rulings and repairs that name them, `rows.rs` names the new id in the
+  rows of the plan they leave, `ruled.rs` carries the verdicts on their process rules.
   `TO=standalone` makes them standalone tasks. `one.rs` is `T=`, one task moved alone, and the waits that name it renamed. `lookups.rs` calls it for a closing
   feature's open lookups.

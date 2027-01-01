@@ -371,3 +371,67 @@ fn the_verdicts_on_its_process_rule_go_with_a_moved_task() {
     let to = root.join("specs/open/features/9002-y");
     holds(&to, "T04", json!(["9001 T05", "S3"]));
 }
+
+// Would catch: the rows a moved task leaves in its old plan left for a hand to put right, or put right with their blocks' verdicts lost, so that
+// the plan gate holds the feature's filing until they are read again; a verdict on another text made current by the move; a row of a task
+// that stays renamed; and the moved task's own block left in the record, owed as one removed.
+// Asserts FEATURE_TASK_CAP.one_task_moved.
+#[test]
+fn the_rows_a_moved_task_leaves_keep_their_plan_s_review() {
+    use karo_os::plan_text::blocks;
+    use karo_records::features::archive::plan_parts;
+    let (_dir, root) = world("one-rows");
+    let d = root.join("specs/open/features/9001-x");
+    let put_plan = |rows: &str, price: &str| {
+        let text = format!("# Plan\n\n## Tasks\n\n| task | after |\n|---|---|\n{rows}\n## The price\n\n| T05 | {price} |\n\n## Why\n\nAfter T05.\n");
+        put(&d.join("plan.md"), &text);
+    };
+    let rows = "| T05 The count | T06 |\n| T06 The bar | T05 |\n| T05, T06 both | - |\n";
+    put(&d.join("tasks.md"), "# Tasks\n\n- [x] T01 done\n");
+    put_plan(rows, "8");
+    let sha = |body: &str| karo_base::sha256::hex(body.as_bytes());
+    let all: serde_json::Map<String, Value> = blocks(&plan_parts::full(&d))
+        .into_iter()
+        .map(|(k, b, _)| (k, json!({"sha256": sha(&b), "verdict": "CLEAR", "text": b})))
+        .collect();
+    let review = json!({"feature": "9001-x", "blocks": all});
+    karo_records::features::testkit::review(&d, review.to_string());
+    let commit = || {
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "more"]);
+        git(&root, &["rev-parse", "HEAD"]).trim().to_owned()
+    };
+    let before = commit();
+    let done = moved(&root, &["T05", "9001", "standalone"]);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let said = "task-move: plan.md: the rows of what moved name its new id, their review carried";
+    assert!(done.stdout.contains(said), "{}", done.stdout);
+    let plan = read(&d.join("plan.md"));
+    let want =
+        "| S3 (was T05) The count | T06 |\n| T06 The bar | T05 |\n| S3 (was T05), T06 both | - |\n";
+    assert!(plan.contains(want), "{plan}");
+    assert!(plan.contains("| S3 (was T05) | 8 |\n\n## Why\n\nAfter T05.\n"));
+    assert_eq!(git(&root, &["diff", "--name-only"]), "");
+    let after = commit();
+    let held = karo_gate_plan::plan::newly_held(&root, &before, &after);
+    assert!(held.is_empty(), "{held:?}");
+    let record = || karo_records::features::review_record::value(&d).unwrap();
+    let left = record();
+    assert!(left["blocks"].get("### T05 (why)").is_none(), "{left}");
+    assert!(left["blocks"].get("### T06 (why)").is_some(), "{left}");
+    for (key, body, _) in blocks(&plan_parts::full(&d)) {
+        assert_eq!(left["blocks"][&key]["sha256"], sha(&body), "{key}");
+        assert_eq!(left["blocks"][&key]["text"], body, "{key}");
+    }
+    // a price written since the review: the move names T06's new id in its table, and the verdict on the old price stays the old price's
+    put_plan("| T06 The bar | - |\n", "9");
+    let text = read(&d.join("plan.md")).replace("| T05 | 9 |", "| T06 | 9 |");
+    put(&d.join("plan.md"), &text);
+    commit();
+    let price = left["blocks"]["## The price"].clone();
+    assert_eq!(moved(&root, &["T06", "9001", "standalone"]).code, 0);
+    assert!(read(&d.join("plan.md")).contains("| S4 (was T06) | 9 |"));
+    assert_eq!(record()["blocks"]["## The price"], price);
+    let held = karo_gate_plan::plan::newly_held(&root, &after, &commit());
+    assert!(held[0].1.contains("## The price"), "{held:?}");
+}

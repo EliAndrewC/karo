@@ -131,3 +131,15 @@
 - **Rejected**: a move when a whole kind of work is put on hold: that may lift the same day. The look names the feature once nothing else is left.
 - **Measurements**: `measurements/2026-12-31/s3456-late-tasks/results.md`.
 - **Reopens**: tasks split out and then moved back, or features that go on standing open for one task that waits.
+
+## The rows a moved task leaves name its new id, their review carried (2027-01-01, S3468, `one_task_moved`)
+
+- **Weighed**: a first attempt at this trouble: S2617 carried the moved task's own verdicts, and nobody had looked at the plan it leaves. **The
+  cause**: the move left the task's rows in that plan as they were, so a hand put them right, and the plan gate rightly asks a review of
+  what a hand changed.
+- **Taken**: the move names the new id in each row that opens with the old one, and carries the block's verdict where the review had read that
+  very text. The verdict on the task's own block leaves the old record with it.
+- **Rejected**: the plan gate forgiving a row taken out by hand: what the row said of its requirements would go with no reader told, and the line
+  written in its place would be owed a review all the same.
+- **Measurements**: `measurements/2027-01-01/s3468-plan-rows/results.md`.
+- **Reopens**: a feature's filing held for a block that only a move changed.

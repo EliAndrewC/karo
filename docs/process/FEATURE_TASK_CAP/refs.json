@@ -54,6 +54,10 @@
       "citation": "// PROCESS: FEATURE_TASK_CAP.one_task_moved"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/rows.rs",
+      "citation": "// PROCESS: FEATURE_TASK_CAP.one_task_moved"
+    },
+    {
       "file": "rust/guard/shared/lane/src/pool_hold/later.rs",
       "citation": "// PROCESS: FEATURE_TASK_CAP.late_task_split_out, FEATURE_TASK_CAP.moved_only_at_close"
     },
@@ -97,6 +101,7 @@
     "rust/gate/crates/task_add/src/task_add/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/task_move.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/one.rs",
+    "rust/gate/crates/task_add/src/task_add/task_move/rows.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs",
@@ -143,11 +148,19 @@
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "S2617"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "S3440"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "S3456"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "S3468"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
@@ -218,6 +231,10 @@
       "name": "S3456"
     },
     {
+      "file": "docs/process/FEATURE_TASK_CAP/ident.json",
+      "name": "S3468"
+    },
+    {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3440-no-cap/results.md",
       "name": "S3440"
     },
@@ -268,6 +285,18 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3456-late-tasks/results.md",
       "name": "537 T08"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/measurements/2027-01-01/s3468-plan-rows/results.md",
+      "name": "S3468"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/measurements/2027-01-01/s3468-plan-rows/rows.py",
+      "name": "specs/task-map.tsv"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/measurements/2027-01-01/s3468-plan-rows/rows.py",
+      "name": "S3468"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/CLAUDE.md",
@@ -349,6 +378,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/one.rs",
+      "rule": "FEATURE_TASK_CAP.one_task_moved"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/rows.rs",
       "rule": "FEATURE_TASK_CAP.one_task_moved"
     },
     {

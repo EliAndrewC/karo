@@ -12,6 +12,7 @@
 //   `pool-named.json` renamed, before any task's file is written; a hold of the whole closing feature goes on over each task that left it, and
 //   each hold carried is read back at the end ([`holds`]);
 // - ITS RULINGS, REVIEWS AND OWED REPAIRS ([`records`]);
+// - ITS ROWS IN THE PLAN IT LEAVES, each naming the new id, and the verdicts on the blocks that hold them ([`rows`]);
 // - A MAP LINE of `specs/task-map.tsv`, old to new with the date, by which a reader follows an old reference. A map that does not read,
 //   or a line that would close a loop, is refused before the feature's files are written.
 //
@@ -51,6 +52,7 @@ mod holds;
 pub(crate) mod one;
 pub(crate) mod records;
 pub(crate) mod rewrite;
+mod rows;
 mod ruled;
 
 use rewrite::Moved;
@@ -295,7 +297,10 @@ pub fn run(root: &Path, d: &Path, to: &Path, s: &Settings) -> Result<String, Str
     let copied = records::copied(d, to, &m.moved)?;
     let taken_out = s.one || is_home_dir(to);
     closed(d, &m.found, &m.moved, (&s.date, taken_out))?;
-    unreviewed(d, &m.moved, taken_out)?;
+    for name in rows::written(d, &m.moved)? {
+        let _ = writeln!(out, "task-move: {name}: the rows of what moved name its new id, their review carried - nothing there is left to edit");
+    }
+    unreviewed(d, &m.moved, &old, taken_out)?;
     let mut repaired = 0;
     if let Some(common) = &s.common {
         karo_lane::lane_log::write::edited(common, &mut |t: &str| {
@@ -488,7 +493,7 @@ fn closed(
 
 // The reviews of the moved tasks taken out of `d`'s record: they went with their tasks. Where its files stay, closed (`taken_out` false), the
 // plan reviews do too, and the verdicts on a process rule and the second reads go all the same: those of every record are counted together.
-fn unreviewed(d: &Path, moved: &Moved, taken_out: bool) -> Result<(), String> {
+fn unreviewed(d: &Path, moved: &Moved, old: &OldPlan, taken_out: bool) -> Result<(), String> {
     let was = review_record::value(d).unwrap_or_default();
     let mut rec = was.clone();
     let plans = taken_out.then_some("tasks");
@@ -502,6 +507,7 @@ fn unreviewed(d: &Path, moved: &Moved, taken_out: bool) -> Result<(), String> {
             rows.retain(|id, _| !moved.contains_key(&id_key(id)));
         }
     }
+    rows::carried(d, &mut rec, old, moved, taken_out);
     if rec == was {
         return Ok(());
     }
