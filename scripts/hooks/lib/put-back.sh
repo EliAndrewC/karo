@@ -35,7 +35,10 @@ sources_moved() {
   line=$(find "${up[@]}" "${paths[@]}" \( "${at[@]}" -false \) -printf '|%i %p\n' -prune -o \
     \( -newer "$stamp" -printf '.\n' -o -true \) \( -type f -o -type d \) -cnewer "$since" -printf '%y %T@ %C@ %p\n' 2>/dev/null); rc=$?
   # one mark says it, and a tree newer than its build prints one a path: 6,081 of them read here cost 95 to 136 ms a call (S1933)
-  case $'\n'$line$'\n' in *$'\n.\n'*) newer=1; [ "${#line}" -lt 20000 ] || line=$(grep -vxF . <<< "$line") ;; esac
+  case $'\n'$line$'\n' in *$'\n.\n'*) newer=1
+    # no other line begins with a point. The shell takes out a few thousand sooner than a program starts, and many more slower (535 T42)
+    if [ "${#line}" -lt 4000 ]; then line=$'\n'$line; line=${line//$'\n.'}; else line=$(grep -vxF . <<< "$line"); fi ;;
+  esac
   while IFS= read -r line; do
     case $line in
       ''|.) ;;

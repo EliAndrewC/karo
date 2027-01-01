@@ -30,7 +30,9 @@ mod places;
 mod scope;
 mod stubs;
 mod unbegun;
-pub(super) use kept::{at_texts, parsed, reviewed, written, written_of, Read, RECORD_MADE};
+#[cfg(test)]
+pub(super) use kept::parsed;
+pub(super) use kept::{at_texts, reviewed, written, written_of, Read, RECORD_MADE};
 use places::Places;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, rewritten_scope, scope_of, Scope};

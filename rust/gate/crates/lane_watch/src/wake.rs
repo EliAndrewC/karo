@@ -49,7 +49,6 @@ use serde_json::json;
 use crate::lines::{STOPPED, UNPARKED};
 use crate::locks::DEAD_GRACE_S;
 use crate::log::{self, Batch, HandIn};
-use crate::tier::lane_only;
 use crate::waiting::waiting_on;
 use crate::{ask, batch_ref, locks, offer, real, supervised};
 
@@ -405,7 +404,7 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
 // The events of the lane's log that show a batch moving: the landing runner's own steps. The log's other writers are left out - a
 // filing's `backup-push`, the `knob` of `make tiers`, `tree-held`, `hold` and `release` - because they go on while a lane is
 // stalled, and counting them would keep a stalled lane's heartbeat from waking the session. The correctness tier's lines are already
-// left out by [`lane_only`].
+// left out by [`crate::tier::lane_only`].
 const MOVES: [&str; 14] = [
     "batch",
     "run",
