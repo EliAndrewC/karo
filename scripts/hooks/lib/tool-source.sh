@@ -122,7 +122,7 @@ else
   tools_half tool-refresh tools_wait tools_alike tools_lane_waits tools_gives_way tools_watch tools_yielding tools_drive tools_target tools_target_lost tools_kept \
     tools_passes tools_files tools_shell tools_shell_linked tools_shell_none tools_shell_passes tools_slot tools_cargo_build tools_phase \
     tools_compile tools_lay tools_listed tools_build tools_adopt tools_refresh tools_prune tools_replaced tools_project_of tools_side_of \
-    tools_side_base tools_side_on_base tools_side_names tools_side_all_kept tools_side_owed tools_side_any tools_side_lib tools_side_start \
+    tools_side_base tools_side_on_base tools_side_names tools_side_all_kept tools_side_owed tools_side_any tools_side_lib tools_side_start tools_crate_at tools_crates_ask \
     tools_side_wait tools_side_slot tools_side_compile tools_side_lay tools_side_passes tools_side_build
   tools_half tool-command tools_paperwork tools_crate_of tools_closure tools_outside tools_command_paths tools_command_same tools_own tools_area_own tools_code_edited \
     tools_spare_build tools_unchanged_why tools_typed_spare tools_kept_any tools_unknown tools_beside_kept tools_beside tools_beside_take
@@ -162,7 +162,7 @@ tools_side_paths() {
   SIDE_READS=()
   case $1 in
     karo-gate*) return 1 ;;
-    karo-*-*) SIDE_PATHS=("rust/${rest%%-*}/$(rest=${rest#*-}; echo "${rest//-/_}")"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
+    karo-*-*) local crate=${rest#*-}; SIDE_PATHS=("rust/${rest%%-*}/${crate//-/_}"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
     *) kept_by_bin "$1" "${2:-}" || return 1; SIDE_PATHS=("${KEPT_PATHS[@]}") ;;
   esac
 }
@@ -753,7 +753,7 @@ tools_project_use() {
   tools_project_of "$tree"; TOOLS_BIN=
   tools_side_paths "$name" && [ -n "$TOOLS_CLONE" ] || return 0
   tools_develop "$TOOLS_CLONE"
-  if [ -n "$TOOLS_WANT" ] && git -C "$TOOLS_CLONE" cat-file -e "$TOOLS_WANT:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null; then
+  if [ -n "$TOOLS_WANT" ] && tools_crate_at "$TOOLS_CLONE" "$TOOLS_WANT" "${SIDE_PATHS[0]}"; then
     tools_use "$TOOLS_CLONE" "$name"
     if [ -n "${TOOLS_HOOK:-}" ]; then tools_side_start "$TOOLS_CLONE"
     elif [ -z "$TOOLS_BIN" ]; then

@@ -126,6 +126,10 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/hooks/lib/tool-source.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
     },
@@ -266,6 +270,7 @@
     "scripts/gates/static-run.sh",
     "scripts/hooks/lib/engines.sh",
     "scripts/hooks/lib/gate-ask.sh",
+    "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/hooks/lib/tool-store.sh",
     "scripts/land-tooling.sh",
@@ -1217,6 +1222,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T43"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T44"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
@@ -3839,6 +3848,18 @@
       "name": "535 T44"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t44-late-build/look.py",
+      "name": "535 T44"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t44-late-build/results.md",
+      "name": "tests/hooks/test-project-tools.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t44-late-build/results.md",
+      "name": "535 T44"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3465-passes-kept/look.py",
       "name": "S3465"
     },
@@ -4322,6 +4343,10 @@
     },
     {
       "file": "scripts/hooks/lib/gate-ask.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {

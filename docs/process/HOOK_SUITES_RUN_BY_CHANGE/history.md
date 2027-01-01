@@ -66,3 +66,13 @@
 - **Rejected**: fewer starts in `karo-gate.13` and `karo-gate.8`: each is the question of a case, and what one costs is F535.T42's. `project-tools` in this task: what it repeats is in the refresh library, F535.T44.
 - **Measurements**: `measurements/2027-01-01/535-t43-named/results.md`.
 - **Reopens**: a build is left `unkept unkeyed` for a file named `*_tests.rs`, or the four changed suites' middle green runs add up to more than 200 s (a GUESS; 212 before).
+
+## A launcher holds its detached build's lock as it returns, and a commit is asked once which crates it holds (2027-01-01, 535 T44, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T25 and r829, not enough because a case was left: 535 T25 had `test-project-tools.sh` wait on the lock after a 0.3 s pause, and r829 made the suite's wait scan for the build's processes, the launcher left as it was. **The cause**: `tools_side_start`
+  returned before its detached `flock` had the lock, so at a load near 48 the wait found it free and seven cases went red.
+- **Taken**: `tools_side_start` takes the lock itself and hands it to the build, so a wait on the lock is sound for every caller; r829's scan in the suite stays, for the other detached builds. A case asks that the lock is held as `check` returns. `tools_crates_ask` asks
+  git once per look which crates a commit holds, `tools_side_owed` asks nothing of a kept build of that very commit, and the names are no longer piped to `sort -u`.
+- **Rejected**: a longer pause: a guess at the load. The suite's scan alone: the next caller of a launcher would have the same race.
+- **Measurements**: `measurements/2027-01-01/535-t44-late-build/results.md`.
+- **Reopens**: a case of `test-project-tools.sh` red because a build had not begun.

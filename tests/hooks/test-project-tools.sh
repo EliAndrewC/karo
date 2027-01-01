@@ -68,8 +68,8 @@ LIB="$ROOT/scripts/hooks/lib"
 till() { local t=$1; shift; KARO_GATE_TARGET="$TMP/target/${t##*/}" KARO_PROJECT_TREE="$t" "$TOOLS/good/scripts/gates/karo-gate.sh" project "rust/shop/${CRATE:-till}" "$@" 2> "$TMP/err" < /dev/null; }
 built() { grep -c . "$CALLS" 2>/dev/null; : > "$CALLS"; }
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
-# THE END OF EVERY BUILD THE SUITE STARTED. A detached build takes its lock some time after the call that started it has returned: on a loaded
-# machine later than the 0.3 s once slept here, so the lock was found free, the build counted and its program not laid yet (r829). Each process
+# THE END OF EVERY BUILD THE SUITE STARTED. A side build's lock is held as the call that started it returns (535 T44); the other detached builds
+# take theirs later, on a loaded machine later than the 0.3 s once slept here (r829). Each process
 # of one has the suite's tools in its environment from its fork on, which the suite itself has not. The lock is waited on first, by one process (535 T25)
 settle() {
   flock -w 20 "$PLACE/lock" true 2>/dev/null
@@ -118,6 +118,8 @@ touch -d "2 hours ago" "$PLACE/failed.karo-shop-till"; till "$P" x > /dev/null; 
 rm "$BREAKS"; running newest; is "another running build: tried again" "till4 on tools2 for shop: x" "$(till "$P" x)"
 has "...and it builds there: said so" "$P: 0 of its programs did not build at their last try" "$("$LIB/tool-running.sh")"
 built > /dev/null; move rust/shop/till/src/main.rs; : > "$HOLDS"; bash "$LIB/tool-source.sh" check "$P"
+# Catches a launcher that returns before its build holds the lock: a wait on it then passes a build that has not begun
+flock -n "$PLACE/lock" true; is "a started build holds its lock as the call returns" 1 "$?"
 for _ in $(seq 200); do [ -s "$CALLS" ] && break; sleep 0.05; done; "$LIB/tool-running.sh" back > /dev/null 2>&1; : > "$GO"; settle; rm -f "$HOLDS" "$GO"
 is "the running build moved as it compiled: none of a mixture is kept, and it is built on the new one" "2 till5 on tools1 for shop: x" "$(built) $(till "$P" x)"
 echo "$TOOLS/running/source/rust/other/lib.rs" > "$ALSO"; move rust/shop/till/src/main.rs; check

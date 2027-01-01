@@ -575,7 +575,7 @@ tools_side_names() {
   while read -r at f; do
     f=${f#rust/}; f=karo-${f//[\/_]/-}
     case $at in */guards.toml:*) guards+=("$f") ;; *) more+=("$f") ;; esac
-  done < <(git -C "$1" grep -oE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
+  done < <(git -C "$1" grep -oE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null)
   SIDE_NAMES=()
   kept_all "$1"
   for f in "${guards[@]}" "${KEPT_BINS[@]}" "${more[@]}"; do [[ " ${SIDE_NAMES[*]} " == *" $f "* ]] || SIDE_NAMES+=("$f"); done
@@ -590,19 +590,37 @@ tools_side_all_kept() {
   for b in "${KEPT_BINS[@]}"; do [ -x "$TOOLS/side/$b/$b" ] || return 1; done
 }
 
+# tools_crates_ask <clone> <sha> <path>...: asks git once which of the crates at <path> commit <sha> holds, for `tools_crate_at`. A commit does not
+# change, so an answer stands as long as the shell does (535 T44: one git process a crate and a look, 326 of them in one suite)
+declare -gA TOOLS_CRATE_AT
+tools_crates_ask() {
+  local clone=$1 sha=$2 p line ask=()
+  shift 2
+  for p; do [ -n "${TOOLS_CRATE_AT["$clone $sha $p"]:-}" ] || ask+=("$p"); done
+  [ "${#ask[@]}" -gt 0 ] || return 0
+  while read -r line; do
+    p=${ask[0]}; ask=("${ask[@]:1}")
+    case $line in *" missing") TOOLS_CRATE_AT["$clone $sha $p"]=no ;; *) TOOLS_CRATE_AT["$clone $sha $p"]=yes ;; esac
+  done < <(printf "$sha:%s/Cargo.toml\n" "${ask[@]}" | git -C "$clone" cat-file --batch-check='%(objectname)' 2>/dev/null)
+}
+# tools_crate_at <clone> <sha> <path>: true where commit <sha> holds the crate at <path>
+tools_crate_at() { tools_crates_ask "$@"; [ "${TOOLS_CRATE_AT["$1 $2 $3"]:-}" = yes ]; }
+
 # tools_side_owed <clone> <name> <sha>: true where develop's <sha> holds other sources of <name> than its kept build's, comments apart, and
 # no build of those failed within the hour. The workspace's files count here; the store's key then says whether what <name> reads of them moved
 tools_side_owed() {
   local clone=$1 name=$2 sha=$3 at was
   tools_side_of "$clone"; at=$SIDE_AT/$name
   [ -z "$SIDE_OTHER" ] || [ -n "$SIDE_BASE" ] || return 1
-  tools_side_paths "$name" "$clone" && git -C "$clone" cat-file -e "$sha:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null || return 1
+  tools_side_paths "$name" "$clone" || return 1
+  tools_first "$at/clone"; was=$TOOLS_LINE; tools_first "$at/commit"
+  local kept=; [ "$was" != "$clone" ] || [ ! -x "$at/$name" ] || ! tools_side_on_base "$at/base" || kept=1
+  [ -z "$kept" ] || [ "$TOOLS_LINE" != "$sha" ] || return 1
+  tools_crate_at "$clone" "$sha" "${SIDE_PATHS[0]}" || return 1
   local paths=("${SIDE_PATHS[@]}" "${SIDE_READS[@]}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml ':(exclude)*.md')
   # which of a project's crates its program is built on is not known here: the store's key then says whether what it reads moved
   [ -z "$SIDE_OTHER" ] || paths+=(rust)
-  tools_first "$at/clone"; was=$TOOLS_LINE; tools_first "$at/commit"
-  [ "$was" = "$clone" ] && [ -x "$at/$name" ] && tools_side_on_base "$at/base" \
-    && { [ "$TOOLS_LINE" = "$sha" ] || git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null; } && return 1
+  [ -z "$kept" ] || ! git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null || return 1
   tools_first "$SIDE_AT/failed.$name"
   # PROCESS: GUESS - an hour: a build stopped by the machine is tried again, one that cannot pass costs a try an hour
   [ -z "$TOOLS_LINE" ] || [ -z "$(find "$SIDE_AT/failed.$name" -mmin -60 2>/dev/null)" ] || ! tools_side_on_base "$SIDE_AT/failed-base.$name" \
@@ -620,6 +638,9 @@ tools_side_any() {
   tools_side_of "$1"
   if [ -z "$SIDE_OTHER" ]; then tools_first "$TOOLS/on"; [ "${TOOLS_LINE:-$1}" = "$1" ] || return 1; fi
   tools_side_names "$1" "$TOOLS_WANT"
+  local paths=()
+  for b in "${SIDE_NAMES[@]}"; do ! tools_side_paths "$b" "$1" || paths+=("${SIDE_PATHS[0]}"); done
+  tools_crates_ask "$1" "$TOOLS_WANT" "${paths[@]}"
   for b in "${SIDE_NAMES[@]}"; do ! tools_side_owed "$1" "$b" "$TOOLS_WANT" || return 0; done
   return 1
 }
@@ -633,16 +654,23 @@ tools_side_lib() {
 }
 
 # tools_side_start <clone>: the build of what is owed of the two started detached, where none runs. Called at the end of develop's refresh and by a
-# call of either. EVERY DESCRIPTOR BUT ITS STDIO IS CLOSED: the refresh's own lock is among them, and would be held to this build's end
+# call of either. ITS LOCK IS TAKEN HERE, before the build is started: as the call returns the lock tells a build is under way, however late that
+# begins (535 T44: a suite that waited 0.3 s and then on the lock read it free at a load near 48). EVERY OTHER DESCRIPTOR BUT ITS STDIO IS CLOSED:
+# the refresh's own lock is among them, and would be held to this build's end
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 tools_side_start() {
-  local f
+  local f lock
   [ -z "${KARO_TOOLS_NO_SIDE:-}" ] || return 0  # a suite's, that counts another build's calls of cargo
   tools_develop "$1"
   tools_side_any "$1" && mkdir -p "$SIDE_AT" || return 0
   [ -z "$SIDE_OTHER" ] || printf '%s\n' "$1" > "$SIDE_AT/clone"
-  tools_side_lib "$1"
-  ( for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
-    KARO_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 flock -n "$SIDE_AT/lock" bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$SIDE_AT/build.log" 2>&1 &
+  exec {lock}>> "$SIDE_AT/lock" || return 0
+  if flock -n "$lock"; then
+    tools_side_lib "$1"
+    ( for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255|"$lock") ;; *) eval "exec $f>&-" ;; esac; done
+      KARO_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$SIDE_AT/build.log" 2>&1 &
+  fi
+  exec {lock}>&-
 }
 
 # tools_side_wait <clone> <name> [<sha>]: for a call that finds no kept <name>, or with <sha> one that lacks its command: one build of what
