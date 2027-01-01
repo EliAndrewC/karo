@@ -35,6 +35,14 @@ fn numbered(i: &Value) -> String {
         "; {flag}; expected {}",
         i["should"].as_str().unwrap_or("not known")
     );
+    // its loss is that of several days' slow runs, and `longest` is of the last day alone
+    if let Some(slowest) = i["slowest"][0].as_str() {
+        let _ = write!(
+            out,
+            "; {} of {} runs were slow, one of them {slowest}",
+            i["slow"], i["slow_of"]
+        );
+    }
     if i["past"].is_number() {
         let _ = write!(out, "; the week before {} s", i["past"]);
     }
@@ -56,8 +64,50 @@ fn numbered(i: &Value) -> String {
     out + "\n"
 }
 
-// What an ended run has no answer to: each checklist that nobody read, and each finding or question that its agent said nothing of or that nobody
-// was asked of.
+// The steps of the report `r` that stand out and lose too little for anyone to be asked of them, by name alone: many of one kind may still have one cause.
+fn small(first: &Value, r: &Value) -> String {
+    let all = list(&first["items"]).filter(|i| i["report"] == r["name"] && i["id"].is_null());
+    let all: Vec<(&str, f64, &Value)> = all
+        .filter_map(|i| {
+            let loses = i["loss_s"].as_f64().unwrap_or_default();
+            Some((i["step"].as_str()?, loses, &i["figure"]))
+        })
+        .collect();
+    if all.is_empty() {
+        return String::new();
+    }
+    let named = all.iter().map(|(s, l, m)| format!("`{s}` {l:.0}, {m}"));
+    let named: Vec<String> = named.collect();
+    format!("\nNobody is asked of these {} by themselves, as each loses under {:.0} s a day, {:.0} s in all; each with what a day loses and its median: {}.\n", all.len(), r["least"].as_f64().unwrap_or_default(), all.iter().map(|(_, l, _)| l).sum::<f64>(), named.join("; "))
+}
+
+// What the cause reader of the run `of` was asked of; none where it was not started.
+fn asked(of: &[Value]) -> Option<Vec<String>> {
+    let row = of.iter().find(|r| r["took"] == super::CAUSE)?;
+    Some(words(&row["of"]))
+}
+
+// Whether a cause was given for the finding `id`.
+fn caused(of: &[Value], id: &String) -> bool {
+    of.iter()
+        .any(|r| list(&r["causes"]).any(|c| words(&c["of"]).contains(id)))
+}
+
+// The findings that the cause reader was not asked of, being past the number it takes, and named in no answer of its own accord.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+#[must_use]
+pub fn unasked(of: &[Value]) -> Vec<String> {
+    let Some(asked) = asked(of) else {
+        return Vec::new();
+    };
+    let wrong = super::wrong(of).into_iter();
+    wrong
+        .filter(|id| !asked.contains(id) && !caused(of, id))
+        .collect()
+}
+
+// What an ended run has no answer to: each checklist that nobody read, each finding or question that its agent said nothing of, and every cause
+// where the run ended before the reader of causes began. What that reader was never to be asked of is counted apart ([`unasked`]).
 #[must_use]
 pub fn unanswered(of: &[Value]) -> Vec<String> {
     let unread = list(&of[0]["reports"]).filter(|r| !of.iter().any(|t| t["of"] == r["ids"]));
@@ -69,11 +119,8 @@ pub fn unanswered(of: &[Value]) -> Vec<String> {
             .into_iter()
             .filter(|id| !r["answers"][id].is_string())
     });
-    let caused = |id: &String| {
-        of.iter()
-            .any(|r| list(&r["causes"]).any(|c| words(&c["of"]).contains(id)))
-    };
-    let wrong = super::wrong(of).into_iter().filter(|id| !caused(id));
+    let wrong = asked(of).unwrap_or_else(|| super::wrong(of));
+    let wrong = wrong.into_iter().filter(|id| !caused(of, id));
     unread
         .chain(silent)
         .chain(wrong.map(|id| format!("the cause of {id}")))
@@ -116,9 +163,11 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
             "\n## {name}\n\nIts text: {}\n\n",
             r["file"].as_str().unwrap_or_default()
         );
-        for i in list(&first["items"]).filter(|i| i["report"] == name && i["line"] != true) {
+        let flags = list(&first["items"]).filter(|i| i["report"] == name && i["line"] != true);
+        for i in flags.filter(|i| i["id"].is_string()) {
             out += &numbered(i);
         }
+        out += &small(first, r);
         let own = list(&first["items"]).filter(|i| i["report"] == name && i["line"] == true);
         let own = own.count();
         if own > 0 {
@@ -186,6 +235,10 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
         let silent = unanswered(of);
         if !silent.is_empty() {
             let _ = writeln!(out, "- not answered: {}", silent.join(", "));
+        }
+        let unasked = unasked(of).len();
+        if unasked > 0 {
+            let _ = writeln!(out, "- called wrong and not asked about: {unasked}, since the reader of causes takes {} at most, those that lose most", set.number("findings"));
         }
         for (title, field) in [
             ("Filed", "filed"),

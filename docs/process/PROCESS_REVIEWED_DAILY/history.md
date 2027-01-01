@@ -118,3 +118,17 @@
 - **Rejected**: to keep how far it varied when it was filed, and judge by that: for those 4 it was more than the loss then too.
 - **Measurements**: `measurements/2026-12-31/f537-t21-tail-varies/results.md`.
 - **Reopens**: a task called no help after 17 days whose slow runs are found to be gone, or one still `not settled` after that.
+
+## A reader is asked only of steps that lose enough, and what nobody was asked is counted apart (2026-12-31, F537.T22, `checklist_read_cheaply`)
+
+- **Weighed**: a further attempt after F537.T04, not enough because a case was left: it was tried on a page of four lines, and the first real one had 224. **The cause**: the program put every flag before the reader, whatever it lost, and the
+  reader was told to call each `WRONG` but for three cases. So 188 came back, mostly with the line's own figures as the reason. The page then took every finding with no cause for an unanswered one, though eight at most are asked about.
+- **Taken**: a step that loses under 2 in 1,000 of a day's step time has no number (`worth-a-look`). The page names it with its loss and its median, since question T1 may find one cause behind many small ones.
+- **Taken**: of two lines that hold the same seconds one is `WRONG`, and the reason says why the step's purpose should not need the time.
+- **Taken**: `not answered` holds only what an agent was asked and did not say, or a run cut short before its reader of causes. What was past the eight is a count, `called wrong and not asked about`.
+- **Taken**: a slow tail's line says how many runs were slow and names one, since its loss is that of several days and its `longest` of the last day alone.
+- **Rejected**: a fixed number of seconds: a day's work grows and shrinks.
+- **Rejected**: the reader told to call eight wrong at most: it would hide that more were, and the program orders them by loss already.
+- **Rejected**: more findings for the stronger reader: eight took it 1.2 million tokens, and a run files three tasks.
+- **Measurements**: `measurements/2026-12-31/f537-t22-sifted/results.md`.
+- **Reopens**: a step found by hand to be worth a mend stood only among the names; or the reader still calls over 16 steps wrong in a run.

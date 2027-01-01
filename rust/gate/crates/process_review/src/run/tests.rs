@@ -12,6 +12,7 @@ use super::{begin, cli, rows, said, take, Place};
 
 mod changes;
 mod judged;
+mod sifted;
 mod start;
 mod words;
 

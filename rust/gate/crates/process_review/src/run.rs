@@ -156,7 +156,9 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
     });
     let (flags, missing, total) = said::flags(&steps);
     let reports = set.reports();
-    let (mut read, mut items) = (Vec::new(), Vec::new());
+    let (mut read, mut items, mut asked) = (Vec::new(), Vec::new(), 0);
+    // the seconds a day that a step must lose for anyone to be asked of it
+    let least = set.number("worth-a-look") * total;
     for r in &reports {
         let Some(checklist) = place.file(&r.checklist) else {
             skipped.push(format!("{}: it has no checklist yet", r.name));
@@ -180,9 +182,14 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             .filter(|f| holder(&reports, f["step"].as_str().unwrap_or_default()) == r.name)
         {
             let mut item = flag.clone();
-            item["id"] = json!((items.len() + 1).to_string());
             item["report"] = json!(r.name);
-            ids.push(item["id"].clone());
+            // a small one is kept with no number: the page names it, and what the run before left is filed while its step still stands out
+            // PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+            if item["loss_s"].as_f64().unwrap_or_default() >= least {
+                asked += 1;
+                item["id"] = json!(asked.to_string());
+                ids.push(item["id"].clone());
+            }
             items.push(item);
         }
         for (id, share, theirs) in r.lines.then(|| said::lines(&text)).into_iter().flatten() {
@@ -190,7 +197,7 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             items.push(json!({"id": id, "report": r.name, "line": true, "tokens_share": share, "theirs": theirs}));
         }
         ids.extend(said::questions(&checklist).into_iter().map(Value::from));
-        read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids, "first": r.first, "number": said::number(&text).map(|(n, _)| n)}));
+        read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids, "first": r.first, "least": least, "number": said::number(&text).map(|(n, _)| n)}));
     }
     if !place.agent(READER) || !place.agent(CAUSE) {
         skipped.push("every checklist: its agents are not there yet".to_owned());
@@ -436,6 +443,10 @@ fn line(of: &[Value]) -> String {
     let silent = page::unanswered(of);
     if last["closed"] == true && !silent.is_empty() {
         let _ = write!(out, "; not answered: {}", silent.join(", "));
+    }
+    let unasked = page::unasked(of).len();
+    if last["closed"] == true && unasked > 0 {
+        let _ = write!(out, "; called wrong and not asked about: {unasked}");
     }
     for s in words(&first["skipped"]) {
         let _ = write!(out, "; skipped: {s}");

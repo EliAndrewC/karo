@@ -156,12 +156,14 @@ fn last_read(place: &Place<'_>) -> Option<(String, f64)> {
             let of = run_of(&all, utc);
             let reports = of[0]["reports"].as_array()?.iter();
             let own = reports.filter(|o| o["name"] == NAME).last()?;
-            let open = page::unanswered(&of);
+            let (open, unasked) = (page::unanswered(&of), page::unasked(&of));
             let asked = words(&own["ids"]).into_iter();
             let mut questions = asked.filter(|id| filed::item(&of, id).is_none());
             let whole = !open.contains(&format!("the checklist {NAME}"))
-                && questions
-                    .all(|q| !open.contains(&q) && !open.contains(&format!("the cause of {q}")));
+                && questions.all(|q| {
+                    let cause = format!("the cause of {q}");
+                    !open.contains(&q) && !open.contains(&cause) && !unasked.contains(&q)
+                });
             whole.then_some((utc.to_owned(), own["number"].as_f64()?))
         })
 }

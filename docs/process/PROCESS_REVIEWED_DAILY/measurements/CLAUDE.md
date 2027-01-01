@@ -6,3 +6,4 @@
 - Whether a slow tail's own command prints the figure its task is filed with: `2026-12-31/f537-t15-tail-figure/results.md`.
 - Whether each check of `make static` is a step of its own, with no run lost: `2026-12-31/f537-t16-static-checks/results.md`.
 - Whether an ordinary build is still called slow once a slow run must be past its step's estimate, and which flags that takes away: `2026-12-31/f537-t18-real-work/results.md`.
+- Which share of a day a flagged step must lose to be worth asking about: `2026-12-31/f537-t22-sifted/results.md`.

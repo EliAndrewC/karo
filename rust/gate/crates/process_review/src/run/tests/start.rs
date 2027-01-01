@@ -152,7 +152,20 @@ fn it_is_due_once_a_month_or_when_it_has_grown_by_a_tenth() {
     assert!(due());
     read(json!({"N1": "WRONG M1 can go"}), json!([]));
     assert!(due());
+    // the reader of causes took others, so nobody looked into it
+    read(json!({"N1": "WRONG M1 can go"}), json!([]));
+    let rows = w.read("git/karo-lane/process-review.jsonl");
+    let others = r#""n":2,"of":["1"],"took":"process-review-cause""#;
+    w.write(
+        "git/karo-lane/process-review.jsonl",
+        &rows.replace(r#""n":2"#, others),
+    );
+    assert!(w
+        .read("git/karo-lane/process-review.jsonl")
+        .contains(others));
+    assert!(due());
     // its run is still open
+    read(json!({"N1": "WRONG M1 can go"}), json!([]));
     let rows = w.read("git/karo-lane/process-review.jsonl");
     w.write(
         "git/karo-lane/process-review.jsonl",

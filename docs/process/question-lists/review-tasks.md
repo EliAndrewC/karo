@@ -9,12 +9,12 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 The report is the text of `make ttt` with `FULL=1`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
 the page has under `tasks`. Then answer these seven, each with the number it rests on, or the step.
 
-- **T1. Do several of the numbered lines have one thing in common?** The same step under several make goals, the same tool, the same day it began.
+- **T1. Do several of the numbered lines, or of the steps that the page only names, have one thing in common?** The same step under several make goals, the same tool, the same day it began.
   - `WRONG` where three or more do and no open task is named beside them: name what they share. The one cause is worth more than the lines.
 - **T2. How much of the time went to compiling?** In the table of all tasks, add `compiling` and `waiting for a turn to compile`, and set the sum beside `time`: once at the
   middle, once at the 90th percentile. Each row is ranked by itself, so this is a rough share.
   - `WRONG` where either is over a quarter. It was 12 in 100 at the middle and 14 at the 90th on 2026-12-30.
-- **T3. How long did the tests take?** The lines `test:<crate>` on the page, and in the tasks told step by step each step that ran tests: its time beside how many ran.
+- **T3. How long did the tests take?** The lines and names `test:<crate>` on the page, and in the tasks told step by step each step that ran tests: its time beside how many ran.
   - `WRONG` where a crate's tests take over 10 seconds at the median, or a step that ran under 300 tests took over a minute and compiled nothing. Where it compiled too, the report
     cannot part the two: say so, and leave it `FINE`.
 - **T4. Did each told task take about as long as its change is large?** Its minutes beside its lines of code: about 3 minutes for up to 10 lines, 5 for up to 40, 8 for up to 150,

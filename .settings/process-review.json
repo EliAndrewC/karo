@@ -7,6 +7,7 @@
   "shares": {"process-review": 600000, "step-sentence": 300000, "step-estimate": 300000},
   "steps-an-asking": 8,
   "tokens-a-point": 69000000,
+  "worth-a-look": 0.002,
   "findings": 8,
   "tasks": 3,
   "judged": 10,

@@ -83,6 +83,10 @@
     },
     {
       "file": "rust/gate/crates/process_review/src/run.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {
@@ -108,6 +112,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/landed.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/page.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/page.rs",
@@ -235,6 +243,7 @@
     "rust/gate/crates/process_review/src/run/tests.rs",
     "rust/gate/crates/process_review/src/run/tests/changes.rs",
     "rust/gate/crates/process_review/src/run/tests/judged.rs",
+    "rust/gate/crates/process_review/src/run/tests/sifted.rs",
     "rust/gate/crates/process_review/src/run/tests/start.rs",
     "rust/gate/crates/process_review/src/run/tests/words.rs",
     "rust/gate/crates/step_times/src/steps.rs",
@@ -319,6 +328,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T05"
     },
     {
@@ -356,6 +369,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T21"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T22"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -524,6 +541,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T21"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T22"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -2394,6 +2415,18 @@
       "name": "537 T21"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t22-sifted/results.md",
+      "name": ".settings/process-review.json"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t22-sifted/results.md",
+      "name": "537 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t22-sifted/results.md",
+      "name": "537 T22"
+    },
+    {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t23-sentences-lost/results.md",
       "name": "537 T23"
     },
@@ -2717,6 +2750,10 @@
     },
     {
       "file": "rust/gate/crates/process_review/src/run.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run.rs",
       "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
     {
@@ -2738,6 +2775,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/landed.rs",
       "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/page.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/page.rs",
@@ -2774,6 +2815,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/tests/judged.rs",
       "rule": "PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/tests/sifted.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/tests/start.rs",
