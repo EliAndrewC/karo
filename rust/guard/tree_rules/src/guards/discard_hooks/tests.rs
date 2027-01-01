@@ -52,6 +52,7 @@ fn every_spelling_that_discards_a_modified_file_is_refused() {
         "git restore dirty.py",
         "git restore --worktree dirty.py",
         "git checkout -- .",
+        "git restore .",
         "echo x && git checkout -- dirty.py",
         "git checkout abcdef1 dirty.py",
         "git checkout -- clean.py dirty.py",
@@ -176,6 +177,7 @@ fn a_discard_is_found_on_any_line_and_in_the_directory_it_runs_in() {
     }
     for cmd in [
         format!("cd {at} && git checkout -- dirty.py"),
+        format!("cd / && cd {at} && git checkout -- dirty.py"),
         format!("W={at}\ncd $W\ngit checkout -- dirty.py"),
     ] {
         assert!(refused(&run(&cmd, "/"), "dirty.py"), "{cmd}");

@@ -998,6 +998,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T15"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T17"
     },
     {
@@ -3291,6 +3295,46 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t14-third-group/results.md",
       "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "S2365"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "S2453"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "S2771"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "468 T263"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "472 T23"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "477 T232"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "477 T413"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "497 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "499 T20"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t15-third-group-moved/results.md",
+      "name": "535 T15"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t22-karo-gate/look.py",

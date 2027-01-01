@@ -103,8 +103,7 @@
     "rust/guard/builders/src/guards/builder_confine_hooks/light.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/light.rs",
     "rust/guard/shared/base/src/light_builds.rs",
-    "scripts/gates/karo-gate.sh",
-    "tests/hooks/test-builder-confine-hooks.sh"
+    "scripts/gates/karo-gate.sh"
   ],
   "names": [
     {
@@ -379,10 +378,6 @@
     },
     {
       "file": "scripts/gates/karo-gate.sh",
-      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
-    },
-    {
-      "file": "tests/hooks/test-builder-confine-hooks.sh",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     }
   ]

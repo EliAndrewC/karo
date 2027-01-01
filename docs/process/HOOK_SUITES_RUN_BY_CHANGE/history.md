@@ -104,3 +104,15 @@
 - **Rejected**: the step left naming, for its 206 minutes a day: the GM ruled on 2027-01-01 that it stays, and a dear suite is made faster.
 - **Measurements**: `measurements/2027-01-01/535-t08-refusal/results.md`.
 - **Reopens**: over 2 suites refused and then within their bar on the same content by the look (a GUESS), or lines added to `tests/hooks/slow-suites.txt` with no reason a reader accepts.
+
+## The third group's mapped cases are Rust tests, and two of its six changed suites come within their bars (2027-01-01, 535 T15, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T14, not enough because left by plan (a step of a job cut into steps): it mapped every case of the third group and moved none. **The cause**: a start of the guard, a shell and a `jq` or
+  two for a case that turns on one decision.
+- **Taken**: every group that `measurements/2027-01-01/535-t14-third-group/cases.tsv` marks `move` is out of `discard-hooks`, `measure-hooks`, `builder-brief-hooks`, `idle-tests-hooks`, `review-round-hooks` and
+  `builder-confine-hooks`, with the Rust rows it names as lacking written first. Each line's count in `tests/hooks/expected-suites.tsv` is lowered. `discard-hooks` and `builder-confine-hooks` are off
+  `tests/hooks/slow-suites.txt`; the other four have their reasons there. The case of `535 T40` in `test-builder-confine-hooks.sh`, added after the map, stays,
+  and so do two of `measure-hooks` for the cadence window as shipped and one of `idle-tests-hooks` for the root of the real repository, which the Rust tests hand in themselves. By turns the six take
+  9.7 processor seconds for 32.4, with 85 starts of the guard for 357. A fault planted for each of the 57 groups turned a test of its row red.
+- **Rejected**: fewer real starts before `guard_named` than the map keeps: they are what proves the launcher.
+- **Reopens**: a fault that a moved case would have caught gets past the Rust tests, or the six suites' middle green runs add up to more than 40 s (a GUESS; 22.3 by `make expected-suites` at this work, 2027-01-01).

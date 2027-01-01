@@ -511,10 +511,6 @@
     },
     {
       "file": "tests/hooks/test-review-round-hooks.sh",
-      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
-    },
-    {
-      "file": "tests/hooks/test-review-round-hooks.sh",
       "rule": "LATER_ROUND_READS_DIFF.later_round_rewritten"
     },
     {
@@ -527,19 +523,11 @@
     },
     {
       "file": "tests/hooks/test-review-round-hooks.sh",
-      "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
-    },
-    {
-      "file": "tests/hooks/test-review-round-hooks.sh",
       "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
     },
     {
       "file": "tests/hooks/test-review-round-hooks.sh",
       "rule": "LATER_ROUND_READS_DIFF.spent_when_sent"
-    },
-    {
-      "file": "tests/hooks/test-review-round-hooks.sh",
-      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
     }
   ]
 }

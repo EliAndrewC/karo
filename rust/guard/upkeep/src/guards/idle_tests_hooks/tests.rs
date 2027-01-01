@@ -415,6 +415,12 @@ fn an_unchanged_clone_after_a_green_run_is_skipped() {
                 .any(|r| state_of(r, "skipped").contains("unchanged since the green run"))
     );
     assert!(!clone.join(".git/idle-tests.json").exists());
+    // the next prompt tells the skip, and a new commit is run again
+    let told = judge(&event("UserPromptSubmit", &clone), &c, "/");
+    assert!(matches!(&told[..], [Answer::Print(l)] if l.contains("skipped - unchanged")));
+    assert!(git::run(&d, &commit).ok());
+    let t = timer_of(&c, &clone);
+    assert!(!t.skipped("u", &super::short_head(&clone), "t"));
     let t = timer_of(&c, &clone);
     assert!(!t.skipped("u", "other-commit", "t"));
 }

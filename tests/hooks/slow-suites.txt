@@ -11,14 +11,12 @@ agent-model-hooks 2.4 standing
 agent-prefix-hooks 2.5 standing
 agent-stall-hooks 2.1 standing
 batching-hooks 7.2 standing
-builder-brief-hooks 6.4 standing
-builder-confine-hooks 5.9 standing
+builder-brief-hooks 2.7 two real starts of the launcher, make expanding the real Makefile three times and a live process the guard finds, which only a run proves; at a load near 50 (535 T15)
 builder-pool-hooks 3.4 standing
 checks-hooks 2.3 standing
 conflict-marker-hooks 3.9 standing
 context-cap-hooks 11.7 real starts of the launcher and of the whole chain of guards, and make context-ok with the guard, which only a run proves (535 T11)
 coordinator-hooks 2.0 real starts of the launcher and of the whole chain of guards, which only a run proves, and cases that write the rows the log on disk is asked for (535 T13)
-discard-hooks 5.6 standing
 escalation-hooks 2.7 five real starts of the launcher, one real hook for each form of answer, make over the real Makefile, and git for the filings that staging lacks; at a load of 35 to 43 (535 T11, T30)
 event-log-hooks 2.0 standing
 feature-approval-hooks 7.2 standing
@@ -28,7 +26,7 @@ gate-hooks 2.2 standing
 gate-write-hooks 6.1 standing
 gm-tree-hooks 2.6 standing
 guard-log 9.2 one start of the guard for each guard, since each case asks that the log on disk gets the entry of that guard (535 T12, T13)
-idle-tests-hooks 16.2 standing
+idle-tests-hooks 10.1 real detached timers, a real lock and clock: each wait left ends on what it waits for, or is the wait the case is about; at a load near 50 (535 T15)
 karo-gate.13 24.6 real launches, refreshes and builds beside each other; section 8a's reads of each compiled-in file are F535.T25's (535 T11)
 karo-gate.14 5.0 standing
 karo-gate.15 2.3 standing
@@ -50,7 +48,7 @@ last-run-hooks 3.3 standing
 layout-world 1.9 standing
 ledger-hooks 2.5 standing
 make-only-hooks 6.0 real starts of the launcher, make and the shell driven over the real Makefile for its free text, and the reads of every recipe and message; at a load of 35 to 43 (535 T11, T30)
-measure-hooks 10.8 standing
+measure-hooks 3.4 real starts of the launcher, the cadence window as shipped by the real clock and the guard log read back from disk, which only a run proves; at a load near 50 (535 T15)
 no-branch-hooks 5.8 standing
 no-poll-hooks 3.8 real processes and their descriptors (writer-alive.sh, own-make) and a wait really run to its ceiling (535 T13)
 parts.2 22.0 the runner of every suite, in bash: about 100 real starts of hookrun.sh, each at a third of its old price since 535 T26 (half the suite's processor time), and runs that wait out a bound, already side by side (535 T12, T13)
@@ -61,7 +59,7 @@ pool-idle-hooks 5.1 standing
 project-suites 7.9 the launchers' starts inside a project's own runs, which are F535.T25's (535 T11)
 project-tools 39.1 real starts of the launcher and builds beside them; what is left of a start and the polls are F535.T25's (535 T11)
 review-gate 14.1 some 550 asks of the gate, to be made in one by F535.T18 (535 T11)
-review-round-hooks 10.6 standing
+review-round-hooks 4.0 real starts of the launcher, one search through the gate's launcher and the plan tool's recorder run with the guard, which only a run proves; at a load near 50 (535 T15)
 set-down-hooks 7.6 standing
 spec-commit-hooks 3.8 standing
 stall-watchdog-hooks 2.3 standing

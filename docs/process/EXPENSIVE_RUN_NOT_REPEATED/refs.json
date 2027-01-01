@@ -737,27 +737,11 @@
     },
     {
       "file": "tests/hooks/test-measure-hooks.sh",
-      "rule": "EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
-    },
-    {
-      "file": "tests/hooks/test-measure-hooks.sh",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
     },
     {
       "file": "tests/hooks/test-measure-hooks.sh",
-      "rule": "EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
-    },
-    {
-      "file": "tests/hooks/test-measure-hooks.sh",
-      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
-    },
-    {
-      "file": "tests/hooks/test-measure-hooks.sh",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once"
-    },
-    {
-      "file": "tests/hooks/test-measure-hooks.sh",
-      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
     }
   ]
 }

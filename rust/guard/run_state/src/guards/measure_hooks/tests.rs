@@ -105,11 +105,13 @@ fn each_branch_is_logged_under_its_rule() {
 #[test]
 fn the_second_expensive_measurement_is_refused_once() {
     let (root, s) = tree("streak");
+    // a cheap run is not reminded
+    assert!(run(&bash("make quick", &root), &s).is_empty());
     assert!(
-        matches!(&run(&bash("make done FULL=1", &root), &s)[..], [Answer::Notice(n)] if n.contains("median of 70 s"))
+        matches!(&run(&bash("make done FULL=1", &root), &s)[..], [Answer::Notice(n)] if n.contains("median of 70 s") && n.contains("make static") && !n.contains("make cov-file"))
     );
     assert!(
-        matches!(&run(&bash("make done FULL=1", &root), &s)[..], [Answer::Refuse(r)] if r.contains("second EXPENSIVE"))
+        matches!(&run(&bash("make done FULL=1", &root), &s)[..], [Answer::Refuse(r)] if r.contains("second EXPENSIVE") && r.contains("Measure ONCE") && r.contains("make quick") && r.contains("make static") && !r.contains("make cov-file"))
     );
     // the refusal reset the count, so the next run is a first again
     assert!(matches!(
@@ -200,6 +202,8 @@ fn measure_ok_stands_aside_with_a_reason_and_refuses_without() {
         &s
     )
     .is_empty());
+    // the escape resets the count, so the next run is a first again
+    assert_eq!(super::count(&s.streak), 0);
     assert!(
         matches!(&run(&bash("make done FULL=1  # MEASURE_OK", &root), &s)[..], [Answer::Refuse(r)] if r.contains("MEASURE_OK with no reason"))
     );
@@ -457,6 +461,11 @@ fn the_streak_counts_the_full_gates_a_command_runs_however_they_are_spelled() {
         ("make -n done FULL=1 && make done FULL=1", 1),
         ("bash -c 'make done FULL=1'", 1),
         ("bash -c 'make -n done FULL=1'", 0),
+        ("make done", 0),
+        ("make quick ALL=1", 0),
+        ("make test-file FILE=tests/x.py", 0),
+        ("grep -rn \"make done FULL=1\" docs/", 0),
+        ("python3 - <<PY\nprint(\"make done FULL=1\")\nPY", 0),
     ] {
         let (root, s) = tree("spelled");
         run(&bash(cmd, &root), &s);
@@ -586,4 +595,37 @@ fn a_dry_run_frees_itself_alone_and_not_the_gate_beside_it() {
         let (_d, s, a, _b) = two_trees("dry-beside");
         assert_eq!(held(&run(&bash(cmd, &a), &s)), refused, "{cmd}");
     }
+}
+
+// Catches a cadence hold that an engine edit or a commit lifts, one that misses `FULL=1`, a red preflight that frees the gate
+// though it is older than the green one, and an escape that the cadence does not read.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape.
+#[test]
+fn only_a_reason_lifts_the_hold_of_a_green_gate() {
+    let gated = |tag: &str, before: &[&str], cmd: &str| {
+        let (_d, s, a, _b) = two_trees(tag);
+        for c in before {
+            run(&bash(c, &a), &s);
+        }
+        run(&bash(cmd, &a), &s)
+    };
+    let edits = [
+        "sed -i s/a/b/ rust/phases/src/ways.rs",
+        "git commit -q -m wave",
+    ];
+    assert!(held(&gated("edited", &edits, "make done")));
+    assert!(held(&gated("full", &[], "make done FULL=1")));
+    assert!(gated("reason", &[], "MEASURE_OK=\"the batch close\" make done").is_empty());
+    let (_d, s, a, _b) = two_trees("old-red");
+    let marker = tree_of(&a).1.join("gate-preflight-red");
+    std::fs::write(&marker, "").unwrap();
+    let old = std::time::SystemTime::UNIX_EPOCH;
+    std::fs::File::options()
+        .write(true)
+        .open(&marker)
+        .unwrap()
+        .set_modified(old)
+        .unwrap();
+    assert!(held(&run(&bash("make done", &a), &s)));
 }

@@ -4,7 +4,7 @@
 # Throwaway worlds of the develop branch layout (476 T65, step 11 unit R-X6: layout-world.sh, each session the coordinator's tree
 # of a world of its own, its state in that world's git common directory); the clocks, the tick, the wait, the lock's home,
 # the sessions directory and the command run are injected through the IDLE_* seams, which the
-# hook honors only inside a fixture (proved below too).
+# hook honors only inside a fixture (asked by its Rust tests).
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HOOK="$(cd "$(dirname "$0")" && pwd)/idle-tests-hooks.sh"
@@ -34,7 +34,6 @@ trap 'rm -rf "$TMP"' EXIT
 source "$(dirname "${BASH_SOURCE[0]}")/layout-world.sh"
 for w in a b c; do mkdir -p "$TMP/w$w" && layout_world "$TMP/w$w" >/dev/null 2>&1 || { echo "FAIL: no layout world built in $TMP/w$w"; exit 1; }; done
 CA="$TMP/wa/karo/.worktrees/coordinator"; CB="$TMP/wb/karo/.worktrees/coordinator"; CC="$TMP/wc/karo/.worktrees/coordinator"
-MAIN="$TMP/wa/karo"; B1A="$TMP/wa/karo/.worktrees/b1"
 GA=$(gd "$CA")
 # THE IDLE RUNS' RECORDS are each world's run records store, never its tree (484 T12)
 LA="$GA/karo-records/idle-log"; LB="$(gd "$CB")/karo-records/idle-log"; LC="$(gd "$CC")/karo-records/idle-log"
@@ -52,8 +51,8 @@ RUNNER="$TMP/run.sh"; RUNLOG="$TMP/runs.log"
 printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; sleep 0.05; echo "end $(date +%%s.%%N) $PWD" >> %s; echo FAKE-OK\n' "$RUNLOG" "$RUNLOG" > "$RUNNER"; chmod +x "$RUNNER"
 # IDLE_ARM=1: the GM disabled ARMING on 2026-09-06 (DEF_ARM=0 in the hook), and the machinery it
 # switches off is still wanted and still tested - so the fixture arms explicitly and every case below
-# goes on exercising the timer, the stagger, the lock and the abort. Section 11 is the one case that
-# leaves IDLE_ARM unset, and it is what proves the switch actually reaches `do_stop`.
+# goes on exercising the timer, the stagger, the lock and the abort. The disable itself, DEF_ARM and a Stop that
+# arms nothing, is asked by the guard's Rust tests.
 # THE WAITS IN FRACTIONS OF A SECOND (feature 449 T122): the timer counts awake time in its own ticks, so a wait of N whole seconds
 # was N real seconds, and the suite took 35.0 s, the full hook run's longest (2026-11-12). The seams take fractions, and a tick
 # of 0.05 s keeps a fraction exact; the ticker's simulated second a 0.1 s still drifts far under the 100 s suspend threshold.
@@ -97,11 +96,9 @@ check "stagger in band ($a)" '[ "$a" -ge 60 ] && [ "$a" -le 120 ]'
 check "stagger deterministic" '[ "$a" = "$a2" ]'
 check "stagger differs between names ($a vs $b)" '[ "$a" != "$b" ]'
 
-# --- 2. never in main
-# Asserts IDLE_SESSION_RUNS_TESTS.main_never.
-hook stop "$MAIN"
-check "stop in main arms nothing" '[ "$RC" -eq 0 ] && [ ! -f "$GA/idle-tests.json" ]'
-guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
+# GUARD_EDIT_OK: 535 T15 - never in main, a session in another tree, the skip of an unchanged clone, the seams outside a
+# fixture and the disable are the guard's Rust tests (rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs).
+guard_named  # the case above started the launcher; those below ask the guard alone (535 T24)
 
 # --- 3. arm, no-op re-arm, disarm kills the timer
 # Asserts IDLE_SESSION_RUNS_TESTS.stop_arms.
@@ -115,15 +112,6 @@ check "re-arm is a no-op" '[ "$pid1" = "$pid2" ]'
 hook prompt "$CA"
 for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc/$pid1 ] && break; nap $LOOK; done
 check "prompt disarms and the timer exits" '[ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc/$pid1 ]'
-
-# --- 3b. the develop branch layout: a session in a builder's tree arms its COORDINATOR'S tree's run (463 T019, `locate`), and a
-# Asserts IDLE_SESSION_RUNS_TESTS.coordinator_tree.
-# prompt there disarms it (476 T65)
-hook stop "$B1A"; check "a stop in another tree arms the coordinator's tree's run" '[ "$(jq -r .session "$GA/idle-tests.json" 2>/dev/null)" = coordinator ]'
-pid3=$(jq -r .timer_pid "$GA/idle-tests.json" 2>/dev/null)
-hook prompt "$B1A"
-for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d "/proc/$pid3" ] && break; nap $LOOK; done
-check "...and a prompt there disarms it" '[ ! -f "$GA/idle-tests.json" ] && [ ! -d "/proc/$pid3" ]'
 
 # --- 4. the wait runs the tests once, records, surfaces once, does not re-arm
 # Asserts IDLE_SESSION_RUNS_TESTS.once_an_idle.
@@ -139,27 +127,6 @@ check "arming consumed" '[ ! -f "$GA/idle-tests.json" ]'
 check "the run happened once, in the clone" '[ "$(grep -c "^start" "$RUNLOG")" = 1 ] && grep -q "$CA" "$RUNLOG"'
 hook prompt "$CA"; check "verdict surfaced at the next prompt" 'seen OUT -q "idle-tests: ran .* clean"'
 hook prompt "$CA"; check "surfaced once only" '! seen OUT -q "idle-tests: ran"'
-# --- 4b. D10: a new arming on a clone unchanged since that green run rolls nothing and records the skip
-# Asserts IDLE_SESSION_RUNS_TESTS.unchanged_skipped.
-# a record is named by its second, so a skip within the second of the run's own record wrote over it, and one record stood (2 of 62 runs, once the
-# run's 0.6 s of sleep had gone, 535 T14): that second is waited out
-rec4=$(ls "$LA"/*-coordinator.json | tail -1); rec4=${rec4##*/}
-while [[ ! $(TZ=UTC printf '%(%Y%m%dT%H%M%SZ)T' -1) > ${rec4%%-*} ]]; do nap $LOOK; done
-hook stop "$CA"
-# the wait is an upper bound, so a green run pays nothing for it: 10 s timed out in land-tooling's worktree under load (feature 449 T065)
-# (case 4b's one red, 3 of 34 on 2026-11-21, was never reproduced in the suite: 0 of T99's 472 copies. Its shape - no record ever, the
-# next Stop arming afresh - is a timer that read its state file while the arming rewrote it, a guard defect fixed by 451 T104 in
-# `write_json`; the bound stays, and a red here now prints the timer's state.)
-check "second record (the skip)" 'wait_count "$LA/*-coordinator.json" 2 30' || timer_state "$CA"
-check "no second run on unchanged content" '[ "$(grep -c "^start" "$RUNLOG")" = 1 ] && grep -q "skipped" "$(ls -t "$LA"/*-coordinator.json | head -1)"'
-hook prompt "$CA"; check "the skip surfaces" 'seen OUT -q "skipped - unchanged"'
-# a change to the clone makes the next arming roll again
-git -C "$CA" -c user.email=t@t -c user.name=t commit -q --allow-empty -m change
-hook stop "$CA"
-# GUARD_EDIT_OK: feature 374 batch 5 - this wait timed out once in land-tooling's worktree under load (passed in the clone at once):
-# the background roll is the hook's own, so give it 90 s, as all 56 suites side by side need (twice under 30, 2026-11-08)
-check "changed content rolls again" 'wait_grep_n "^end" "$RUNLOG" 2 90 && [ "$(grep -c "^start" "$RUNLOG")" = 2 ]'
-hook prompt "$CA"
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null
 
 # --- 5. a suspend restarts the full wait: the clock jumps past the threshold mid-wait
@@ -318,25 +285,12 @@ check "an aborted record exists and surfaces" 'grep -q "aborted" "$LA"/*.json &&
 touch "$TMP/slow-ends"; nap 0.3; check "no end line ever" '! grep -q "^end" "$RUNLOG"'
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
 
-# --- 10. seams are refused outside a fixture: the real tree ignores them and says so
+# --- 10. seams are refused outside a fixture: the real tree ignores them and says so. The Rust tests hand the repository's root in; which
+# root the running guard takes for its own, only a run in the real tree shows (535 T15).
 # Asserts IDLE_SESSION_RUNS_TESTS.seams_fixture_only.
 REAL=$(cd "$(dirname "$HOOK")/../.." && pwd)
 out=$(cd "$REAL" && IDLE_FIXTURE=1 IDLE_ROOT="$REAL" IDLE_WAIT_MIN=1 IDLE_WAIT_SPAN=0 "$HOOK" stagger sess-a 2>&1)
 check "seams ignored in the repository's own tree" 'seen out -q "ignored" && [ "$(printf "%s" "$out" | tail -1)" -ge 60 ]'
-
-# --- 11. THE GM'S DISABLE (2026-09-06). Two properties, because "disabled" has to mean both halves:
-# Asserts IDLE_SESSION_RUNS_TESTS.arming_off.
-# arming does nothing, and everything else is untouched. Proven by DELETING the guard line and
-# watching this go red, per the add-a-guard rule.
-rm -f "$GA/idle-tests.json"
-OUT=$(printf '{"cwd":"%s","session_id":"sid-a"}' "$CA" | (cd "$CA" && IDLE_ARM=0 IDLE_ROOT="$CA" "$HOOK" stop 2>&1)); RC=$?
-check "disabled: a Stop arms nothing"        '[ "$RC" -eq 0 ] && [ ! -f "$GA/idle-tests.json" ]'
-check "disabled: and says nothing"           '[ -z "$OUT" ]'
-check "the shipped default IS disabled"      'grep -q "pub const DEF_ARM: bool = false;" "$REAL/rust/guard/upkeep/src/guards/idle_tests_hooks.rs"'
-# the disarm half stays live: a timer armed BEFORE the switch must still be cleanable
-printf '{"session":"s","session_id":"sid-a","armed_at":1,"wait_min":9,"timer_pid":999999}' > "$GA/idle-tests.json"
-hook prompt "$CA" >/dev/null 2>&1
-check "disabled: prompt still disarms a leftover" '[ ! -f "$GA/idle-tests.json" ]'
 
 echo "idle-tests hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

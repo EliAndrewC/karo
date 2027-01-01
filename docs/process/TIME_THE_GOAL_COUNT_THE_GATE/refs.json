@@ -215,8 +215,7 @@
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/trial/repeat.rs",
-    "scripts/make/rust.mk",
-    "tests/hooks/test-builder-confine-hooks.sh"
+    "scripts/make/rust.mk"
   ],
   "names": [
     {
@@ -3004,10 +3003,6 @@
     {
       "file": "scripts/make/rust.mk",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
-    },
-    {
-      "file": "tests/hooks/test-builder-confine-hooks.sh",
-      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     }
   ]
 }

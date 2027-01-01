@@ -419,6 +419,12 @@ fn the_history_is_the_fallback_and_nothing_is_said_as_much() {
         .as_str()
         .unwrap()
         .contains("as the SESSION recorded it"));
+    assert!(rewritten(&o)["prompt"]
+        .as_str()
+        .unwrap()
+        .contains("CHANGES REQUIRED, an item."));
+    // once only: the snapshot stands now, so a second dispatch says no more that there is none
+    assert_ne!(o.rule, "history-without-snapshot");
     spec("MODE 2 of specs/open/features/301-x", &d, &c);
     let bare = spec("MODE 3 of specs/open/features/301-x", &d, &c);
     assert!(rewritten(&bare)["prompt"]
@@ -752,4 +758,68 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
     // A root with no `.git` of its own is not walked up from: its rounds are its own.
     let bare = d.join("specs");
     assert_eq!(cli(&args(&bare)).stdout, "round=0 snapshot=no");
+}
+
+// Catches an escape that leaves the snapshot behind, a hand dispatch of the twin sent on with no diff or under the reader's type,
+// a refused round that moves the snapshot, and a reading that was not reviewable counted or rewritten.
+// Asserts LATER_ROUND_READS_DIFF.full_read_escapes.
+// Asserts LATER_ROUND_READS_DIFF.routed_to_verify.
+// Asserts LATER_ROUND_READS_DIFF.spent_when_sent.
+// Asserts LATER_ROUND_READS_DIFF.pass_restarted.
+#[test]
+fn what_a_round_leaves_behind_for_the_next_one() {
+    let d = world("leaves");
+    let c = plain(&d);
+    let spec_md = d.join("specs/open/features/301-x/spec.md");
+    let add = |line: &str| {
+        let text = std::fs::read_to_string(&spec_md).unwrap();
+        std::fs::write(&spec_md, text + line + "\n").unwrap();
+    };
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
+    add("ESCAPED-LINE");
+    spec(
+        "MODE 3 of specs/open/features/301-x REVIEW_ROUND_OK=\"restructured, read it whole\"",
+        &d,
+        &c,
+    );
+    add("LATER-LINE");
+    let twin = "Round N of specs/open/features/301-x, by hand";
+    let o = dispatch("spec-fidelity-verify", twin, "", &d, &c).unwrap();
+    let v = rewritten(&o);
+    let sent = v["prompt"].as_str().unwrap();
+    assert!(sent.contains("+LATER-LINE") && !sent.contains("+ESCAPED-LINE"));
+    assert_eq!(v["subagent_type"], "spec-fidelity-verify");
+
+    let held = ctx(&d, "2 1\nthe rendered lines", NO_ACTIVE);
+    let snapshot = d.join(".git/review-round/301-x/snapshot/spec.md");
+    let before = std::fs::read_to_string(&snapshot).unwrap();
+    add("REFUSED-LINE");
+    assert_eq!(
+        spec("MODE 3 of specs/open/features/301-x", &d, &held).rule,
+        "stale-terms"
+    );
+    assert_eq!(std::fs::read_to_string(&snapshot).unwrap(), before);
+
+    std::fs::write(round_file(&d, "301-x"), "1\n").unwrap();
+    let tr = subagent(
+        &d,
+        "agent-1.jsonl",
+        "MODE 2 of specs/open/features/301-x",
+        "**Verdict: NOT-REVIEWABLE.**",
+        1000,
+    );
+    let o = dispatch(
+        "spec-fidelity",
+        "MODE 2 of specs/open/features/301-x",
+        &tr,
+        &d,
+        &c,
+    )
+    .unwrap();
+    assert_eq!(o.rule, "first-reading-after-not-reviewable");
+    assert!(rewrite_of(&o).is_none());
+    assert_eq!(
+        std::fs::read_to_string(round_file(&d, "301-x")).unwrap(),
+        "1\n"
+    );
 }

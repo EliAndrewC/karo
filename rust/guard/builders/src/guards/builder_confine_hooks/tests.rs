@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{judge, GUARD};
+use super::{judge, GUARD, OPEN};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
 use karo_os::tempdir::TempDir;
@@ -150,6 +150,32 @@ fn its_tree_the_open_places_and_its_handoff_and_report_pass() {
         w.clone.join(".git/karo-reports/470-T06.md"),
     ] {
         assert!(w.write(&file).is_empty(), "{}", file.display());
+    }
+}
+
+// The guard's own list of open places, which `World::open` stands in for elsewhere. Catches a place dropped from it, or one that opens more.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn the_guard_s_own_open_places_are_the_scratch_roots_and_the_devices() {
+    let w = world("open", &["T06"], "");
+    let open: Vec<String> = OPEN.iter().map(|p| (*p).to_owned()).collect();
+    let said = |file: &str| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Bash", "tool_input": {"command": format!("echo x > {file}")}, "cwd": w.tree,
+                "transcript_path": w.base.join("s.jsonl"), "agent_id": "a1", "agent_type": "general-purpose"}),
+        };
+        judge(&e, &Session::from_input(&e.input), &open, "/home/x")
+    };
+    for file in [
+        "/dev/tty",
+        "/tmp/claude-1000/x/scratchpad/n.txt",
+        "/tmp/karo-check/out.log",
+    ] {
+        assert!(said(file).is_empty(), "{file}");
+    }
+    for file in ["/zz/f", "/tmp/other/f"] {
+        assert!(matches!(&said(file)[..], [Answer::Refuse(_)]), "{file}");
     }
 }
 
@@ -842,6 +868,8 @@ fn a_command_misread_as_a_write_outside_passes() {
         format!("cd {tree}/d; cd {out}; a=$(grep -l x a.log | wc -l); cd - >/dev/null; echo $a | tee n.tsv"),
         format!("cd {out}; for f in a.log; do [ \"$(date -r $f +%F)\" \\> 2026-12-23 ] && cat $f; done"),
         format!("cat > {tree}/t.py <<'E'\nrun \"bash -s <<'E'\necho x\nE\"\necho x >{out}/new\nE"),
+        // a quoted message holding a quote, a redirect after it
+        format!("cd {tree} && make x MSG='it'\\''s; echo x > /zz/f' > /dev/null"),
         // the word behind blanks ends no body (S2656)
         format!("cat > {tree}/t.sh <<'E'\ncat <<E\n  E\necho x >{out}/new\nE"),
         py(&format!("import subprocess\nf='{out}/a.log'\nx=subprocess.run(['tail','-c','9',f],capture_output=True)")),
@@ -928,6 +956,10 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
     let _runner = karo_lane_facts::agent::testkit::hook(true);
     // one call given 590 s is cut to 240; an id the transcript does not hold yet likewise
     assert_eq!(given(&ask("zz", check(590_000))), Some(240_000));
+    let told = ask("zz", check(590_000));
+    let says =
+        |a: &Answer| matches!(a, Answer::Notice(t) if t.contains("this wait is cut to 240 s"));
+    assert!(told.iter().any(says), "{told:?}");
     // within the 240 s nothing is changed, the default timeout among it
     assert!(ask("a", check(200_000)).is_empty());
     assert!(ask("zz", json!({"command": "make wait-reply FORM=x"})).is_empty());

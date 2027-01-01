@@ -21,22 +21,14 @@ batching-hooks	12	decision 1	-	Whether an allowed single call just below the bar
 batching-hooks	4	decision 1	-	Whether the refusal message reports the recent calls and says what to do and what not to do.
 batching-hooks	3	decision 1	-	Whether the guard's log records the notice as a reminder and records the state of the recent calls.
 batching-hooks	3	decision 2	-	Whether one session's run of lookups leaves another session and the same session's agents unaffected.
-builder-brief-hooks	8	decision 1	launcher 1	Whether a builder's dispatch written by hand, with no brief marker or only a mention of it, or with an escape lacking a reason, is refused with the command that prints the brief.
-builder-brief-hooks	14	decision 1	-	Whether a brief's marker passes only when its tree, task, kind and job count are borne out by the pool registry and its text orders nothing its kind or tree forbids.
-builder-brief-hooks	3	decision 1	-	Whether a valid brief sent as any agent type other than the builder is refused.
-builder-brief-hooks	10	decision 1	-	Whether dispatches that are not a builder's, such as checks, readers, mentions of a tree or reasoned escapes, pass.
-builder-brief-hooks	10	decision 1	-	Whether a builder's brief that asks it to run coverage is refused, while check names, negated asks, descriptions of the rule and reasoned escapes pass.
-builder-brief-hooks	6	decision 1	-	Whether a brief sent as a message to an existing agent is refused or passed according to the project's builder-reuse setting, its marker and its escape, and an ordinary message passes.
+builder-brief-hooks	2	decision 1	launcher 1	Whether a builder's dispatch written by hand, with no brief marker or only a mention of it, or with an escape lacking a reason, is refused with the command that prints the brief.
+builder-brief-hooks	1	decision 1	-	Whether a brief's marker passes only when its tree, task, kind and job count are borne out by the pool registry and its text orders nothing its kind or tree forbids.
 builder-brief-hooks	2	decision 1	shell 1	Whether a dispatch into a tree where a launched builder process is still alive is refused, and passes once that process has ended.
 builder-brief-hooks	3	make 1, shell 1	-	Whether the builder's check target in the project's Makefile includes no coverage step and is whole shell under each coverage setting.
 builder-brief-hooks	1	decision 1	-	Whether an empty payload passes.
-builder-confine-hooks	18	decision 1	launcher 1	Whether a builder's file or shell write outside its own tree and permitted places is refused, while writes inside them, reasoned escapes and calls by anyone else pass.
-builder-confine-hooks	16	decision 1	-	Whether a builder's direct read or search of its task's plan files is refused in favour of the plan-section command, while partial reads, counts, other files, reasoned escapes and non-builders pass.
-builder-confine-hooks	5	decision 1	-	Whether a builder's long check sent to the background is rewritten to run in the foreground, while other targets and the main session are left alone.
-builder-confine-hooks	8	decision 1	-	Whether a builder's bare sleep or overlong wait is refused or cut short, naming what to wait on, while a wait on a process, an answered review, a reasoned escape and the main session pass.
-builder-confine-hooks	10	decision 1	-	Whether a builder that has already waited long on timed trials or replays is refused another on the task types so limited, unless it gives a reason.
-builder-confine-hooks	11	decision 1	-	Whether a builder's call that reads more file content than the limit allows is refused, naming the sizes and the ranged read, while smaller reads, counts, reasoned escapes and the main session pass.
-builder-confine-hooks	3	decision 1	-	Whether a builder in a light tree is refused a compiling command and allowed its document checks.
+builder-confine-hooks	4	decision 1	launcher 1	Whether a builder's file or shell write outside its own tree and permitted places is refused, while writes inside them, reasoned escapes and calls by anyone else pass.
+builder-confine-hooks	1	decision 1	-	Whether a builder's long check sent to the background is rewritten to run in the foreground, while other targets and the main session are left alone.
+builder-confine-hooks	1	decision 1	-	Whether a builder's bare sleep or overlong wait is refused or cut short, naming what to wait on, while a wait on a process, an answered review, a reasoned escape and the main session pass.
 builder-confine-hooks	1	decision 1	-	Whether an empty payload passes.
 builder-memory-hooks	6	decision 1.5	launcher 1	Whether a stored memory warning for a builder's tree is told, with its figures and process, to that tree's builder only and only once.
 builder-memory-hooks	4	decision 1.5	-	Whether a stored note of a repair filed for a task is told only to the builder it was written for, once, with the command that briefs the repair.
@@ -88,10 +80,9 @@ coordinator-hooks	12	decision 2	-	Whether a stated reason opens a permit that le
 coordinator-hooks	13	decision 1	-	Whether the guard log holds each refusal, escape and permit under its rule with its detail, and does not count the opening of a permit as an escape.
 coordinator-hooks	2	decision 1	-	Whether a subagent's edit of the coordinator's tree passes when its dispatch states why it has no builder brief, and that escape is logged.
 coordinator-hooks	11	decision 1.5	-	Whether the main session's read of a scratchpad file is refused unless a reason opens a permit, and whether the guard log records the refusals, the reason and the permitted read.
-discard-hooks	9	decision 1, git 1	copy 2, git 8, launcher 1	Whether the guard, given a command that takes one side of a file in a scratch repository with a conflicted merge or cherry-pick, lets it through for a file in conflict and refuses it outside a conflict or where it would discard an uncommitted edit.
-discard-hooks	30	decision 1, git 1	copy 1, git 2	Whether the guard refuses each form of checkout or restore that would discard uncommitted changes in a scratch repository, and lets through one that loses nothing, only mentions such a command, restores a generated list or gives a discard reason.
-discard-hooks	7	decision 1, git 1	copy 1, git 3	Whether the guard refuses removing a worktree that holds modified or untracked files, and lets through removing a clean one, listing worktrees, quoting the command or giving a discard reason.
-discard-hooks	6	decision 1	-	Whether the guard refuses a desk helper's deletion of anything but its own scratch, even with a reason, and lets through deletion of that scratch or the same deletion from a session that is no such helper.
+discard-hooks	3	decision 1, git 1	copy 2, git 8, launcher 1	Whether the guard, given a command that takes one side of a file in a scratch repository with a conflicted merge or cherry-pick, lets it through for a file in conflict and refuses it outside a conflict or where it would discard an uncommitted edit.
+discard-hooks	2	decision 1, git 1	copy 1, git 2	Whether the guard refuses each form of checkout or restore that would discard uncommitted changes in a scratch repository, and lets through one that loses nothing, only mentions such a command, restores a generated list or gives a discard reason.
+discard-hooks	1	decision 1	-	Whether the guard refuses a desk helper's deletion of anything but its own scratch, even with a reason, and lets through deletion of that scratch or the same deletion from a session that is no such helper.
 discard-hooks	2	decision 1	-	Whether the guard does nothing for an event of another kind or an empty input.
 escalation-hooks	1	shell 1	program 1	Whether a lane runner's marker is kept out of the suite's own environment.
 escalation-hooks	12	decision 2	-	Whether a session's review dispatch requires its findings to be filtered, so that a turn's end is refused once after the review returns, while a builder's own review does not and an escape with a reason disarms it and is recorded.
@@ -141,12 +132,12 @@ guard-log	1	decision 1	-	Whether the messages rendered by these cases stay out o
 house-style-hooks	13	decision 1, launcher 0.1	copy 1, launcher 1	Whether British spellings and long dashes in edits, shell-written text and commit messages are rewritten to house style, including when the guard's helper module is broken in a copy of the scripts.
 house-style-hooks	7	decision 1	-	Whether a change to the GM's recorded words is refused or only reported, and whether a replacement command or search-and-sweep holding a forbidden form is warned about rather than rewritten.
 house-style-hooks	30	decision 1	-	Whether American text, quotations, mentions, searches, paths, rule files, fixtures, the GM's own writing and writes outside the project are left untouched.
-idle-tests-hooks	10	decision 1, program 0.3	copy 1, git 1, launcher 1	Whether a session's turn end arms one timer for the coordinating tree, with a stable per-session wait, never from the main checkout, and a new prompt disarms it and ends the timer process.
-idle-tests-hooks	9	decision 2, git 1, wait 0.3	copy 1	Whether an armed wait runs the tests once and records it, tells the verdict at the next prompt only once, skips an unchanged tree and runs again after a commit.
+idle-tests-hooks	7	decision 1, program 0.3	copy 1, git 1, launcher 1	Whether a session's turn end arms one timer for the coordinating tree, with a stable per-session wait, never from the main checkout, and a new prompt disarms it and ends the timer process.
+idle-tests-hooks	5	decision 2, git 1, wait 0.3	copy 1	Whether an armed wait runs the tests once and records it, tells the verdict at the next prompt only once, skips an unchanged tree and runs again after a commit.
 idle-tests-hooks	6	decision 2, wait 0.2	-	Whether a jump in the clock during the wait, standing for a suspended machine, is counted and makes the timer wait its full period again before the run starts.
 idle-tests-hooks	6	decision 2, wait 0.5	copy 1	Whether runs from several sessions defer to one another without overlapping, and a run waits while a make is running in the tree.
 idle-tests-hooks	5	decision 2, program 0.4, wait 0.2	-	Whether no run happens for a session that no longer exists, and a prompt during a run ends the running process and records and tells the abort.
-idle-tests-hooks	5	decision 1	-	Whether test overrides are ignored in the real repository, and with arming disabled (the shipped default) a turn end arms nothing while a prompt still clears a leftover arming.
+idle-tests-hooks	1	decision 1	-	Whether test overrides are ignored in the real repository.
 karo-gate.1	31	decision 1, git 2, copy 0.5	copy 1, git 1, launcher 1	In scratch repositories and a worktree, whether the push check and freshness check accept or refuse committed or uncommitted changes according to which areas' code has a matching green stamp, and name what is missing.
 karo-gate.1	14	launcher 1	copy 1	Whether the tool's launcher, by the program it starts or the build it attempts, refuses where no build is allowed, uses a scratch or already named fresh build where it should, starts no refresh, and otherwise rebuilds.
 karo-gate.1	26	launcher 1, copy 0.3	copy 1	When a build of the tool fails from uncompilable source or stale build state, whether the command is refused or recovers after one rebuild, what is removed or kept, and what the caller is told.
@@ -322,10 +313,9 @@ makefile-layout	29	make 1, git 1	copy 1, git 2	Which builder check results count
 makefile-layout	24	make 1.5, git 2	copy 1, git 2	When a green result is kept, reused or lost: it must record the tree and crates that passed, survive document-only moves as the rules allow, be lost on red or changed code, and the test run must be told which build judges.
 makefile-layout	18	make 1, git 3, wait 0.1	copy 1, git 3	Whether a conflict with staging is refused before anything compiles, with escapes, unanswered and timed-out asks handled, the right copy answering, and nothing it writes left behind.
 makefile-layout	7	make 1	copy 1, git 2	Whether targets taking a feature number find that feature where it stands, and refuse an unknown number with nothing changed.
-measure-hooks	15	decision 2, git 0.5	copy 1, git 2, launcher 1	Whether a second full gate run with no engine edit or commit between is refused once, saying what to do, and is let through after a reset or reasoned escape, with the count reported.
-measure-hooks	10	decision 1	-	Which commands count as a measurement: quick loops, mentions and removed targets must not, and a real run must.
-measure-hooks	17	decision 1, git 0.2	copy 1, git 1	Whether a full gate soon after a green one in the same tree is refused once, and let through after a red, an old green, another tree's green, an escape or a dry run.
-measure-hooks	6	decision 1	-	Whether the first measurement carries a reminder naming a live command, not repeated and not given to cheap runs.
+measure-hooks	5	decision 2, git 0.5	copy 1, git 2, launcher 1	Whether a second full gate run with no engine edit or commit between is refused once, saying what to do, and is let through after a reset or reasoned escape, with the count reported.
+measure-hooks	1	decision 1	-	Whether the first measurement carries a reminder naming a live command, not repeated and not given to cheap runs.
+measure-hooks	2	decision 1	-	Whether a full gate soon after a green one is refused and one past the shipped window goes through, by the real clock.
 measure-hooks	5	decision 1	-	Whether each firing is logged with its command, an unwritable log leaves the verdicts unchanged, and the suite's own entries stay out of the real log.
 no-branch-hooks	10	decision 1	copy 1, git 1, launcher 1	Whether each spelling of creating a local branch is refused.
 no-branch-hooks	9	decision 1	-	Whether commands that create no local branch, including remote backup pushes and deletes, are allowed.
@@ -409,15 +399,12 @@ review-gate	11	decision 1.5, copy 1, git 4	-	Whether a question the gate cannot 
 review-gate	2	decision 1, copy 1, git 5	-	Whether the documented escape lets a push through, and whether a spec another session pushed to main is left out of this tree's default range.
 review-gate	8	decision 1, copy 1, git 5	-	Whether a push that changes what a map is drawn from has the map redrawn before reviews are asked, and is refused when the redraw fails or leaves the drawing not current.
 review-gate	16	decision 1, copy 1, git 7	-	Whether, where a project defers reviews, a push ships with the owed or unknown ones recorded and committed in its repository, refuses what may not wait or cannot be recorded, and records a deferred review as done only on a push that ships.
-review-round-hooks	14	decision 1	launcher 1, copy 1	Whether other tool calls, other agents, plan reviews, exception checks and unknown features pass without being rewritten or counted as a spec review round, and a plan or exception sent to the verifying reviewer is redirected.
-review-round-hooks	6	decision 1, git 1	copy 1, git 2	Whether a spec's first review dispatch in a repository passes unchanged and saves a copy of the spec, saying so when the spec has review history but no saved copy.
-review-round-hooks	19	decision 1, git 1	copy 1, git 4	Whether a later review dispatch is rewritten to carry the round number, the changes since the last round and the previous verdict, from the transcript or failing that the spec's history, with the session's prompt kept.
-review-round-hooks	8	decision 2, git 1	copy 1, git 2	Whether the round starts over after an acceptance, and a first reading that could not be reviewed is not counted as a round.
-review-round-hooks	6	decision 1, git 1	copy 1, git 2	Whether the full-read escape passes a dispatch unchanged and still updates the saved spec, only when it gives a reason.
-review-round-hooks	8	decision 1, git 1	copy 1, git 2	Whether a later round is sent to the verifying reviewer with its other fields kept, and a hand dispatch of that reviewer is treated as a round of the same review.
-review-round-hooks	15	decision 1, git 1	copy 1, git 4	Whether a later round over a spec that may still carry an old value is refused, told or let through with a reasoned escape, and says so when the search for old values fails.
-review-round-hooks	10	decision 1, git 1	copy 1, git 2	Whether a spec review past the round cap waits for the arbiter's ruling, and how each ruling, escape or new pass changes the round counted.
-review-round-hooks	14	decision 1	-	Whether a plan review's further round after blocked or repeated ones is refused until the arbiter rules, counted from recorded verdicts and against the task the dispatch reviews.
+review-round-hooks	10	decision 1	launcher 1, copy 1	Whether other tool calls, other agents, plan reviews, exception checks and unknown features pass without being rewritten or counted as a spec review round, and a plan or exception sent to the verifying reviewer is redirected.
+review-round-hooks	4	decision 1, git 1	copy 1, git 2	Whether a spec's first review dispatch in a repository passes unchanged and saves a copy of the spec, saying so when the spec has review history but no saved copy.
+review-round-hooks	12	decision 1, git 1	copy 1, git 4	Whether a later review dispatch is rewritten to carry the round number, the changes since the last round and the previous verdict, from the transcript or failing that the spec's history, with the session's prompt kept.
+review-round-hooks	5	decision 1, git 1	copy 1, git 4	Whether a later round over a spec that may still carry an old value is refused, told or let through with a reasoned escape, and says so when the search for old values fails.
+review-round-hooks	3	decision 1, git 1	copy 1, git 2	Whether a spec review past the round cap waits for the arbiter's ruling, and how each ruling, escape or new pass changes the round counted.
+review-round-hooks	4	decision 1	-	Whether a plan review's further round after blocked or repeated ones is refused until the arbiter rules, counted from recorded verdicts and against the task the dispatch reviews.
 scratch-sweep-hooks	8	decision 1	launcher 1	Whether the disk check refuses below the free-space floor, naming the space, the build directories, what cleanup frees and the escape, and is silent above it.
 scratch-sweep-hooks	4	make 0.5, shell 0.5	-	Whether the full check and the landing stop at the disk floor before anything else, and whether an escape with a reason takes the floor's place.
 scratch-sweep-hooks	4	decision 1	copy 1, git 2	Whether cache cleanup removes a gone tree's idle build directory and keeps a live tree's, even while a build runs elsewhere, and removes nothing on a dry run.

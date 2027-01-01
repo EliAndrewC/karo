@@ -3861,31 +3861,11 @@
     },
     {
       "file": "tests/hooks/test-builder-brief-hooks.sh",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
-    },
-    {
-      "file": "tests/hooks/test-builder-brief-hooks.sh",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
-    },
-    {
-      "file": "tests/hooks/test-builder-brief-hooks.sh",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.marker_borne_out"
     },
     {
       "file": "tests/hooks/test-builder-brief-hooks.sh",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing"
-    },
-    {
-      "file": "tests/hooks/test-builder-brief-hooks.sh",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.no_build_on"
-    },
-    {
-      "file": "tests/hooks/test-builder-brief-hooks.sh",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
-    },
-    {
-      "file": "tests/hooks/test-builder-brief-hooks.sh",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob"
     }
   ]
 }

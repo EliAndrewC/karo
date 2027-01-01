@@ -89,6 +89,11 @@ fn only_a_builder_s_dispatch_is_judged() {
     for prompt in [format!("Work in {T271}."), format!("Read {T271}/Makefile")] {
         assert!(matches!(said(&prompt), Said::NoMarker(..)), "{prompt}");
     }
+    // a marker only mentioned is none, the pool tree named beside it
+    let mentioned = format!(
+        "Work in {T271}. The block opens `BUILDER-BRIEF <feature> <task> KIND=<kind> TREE=<path>`."
+    );
+    assert!(matches!(said(&mentioned), Said::NoMarker(..)));
     // a neighbor's free tree named beside the held one: the held one's task is the command's; a free tree alone names none
     let both = "Another builder is in /m/.worktrees/b2. Work in /m/.worktrees/b3.";
     assert_eq!(said(both), Said::NoMarker("T9".to_owned(), String::new()));

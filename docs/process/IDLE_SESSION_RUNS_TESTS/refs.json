@@ -372,19 +372,7 @@
     },
     {
       "file": "tests/hooks/test-idle-tests-hooks.sh",
-      "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"
-    },
-    {
-      "file": "tests/hooks/test-idle-tests-hooks.sh",
-      "rule": "IDLE_SESSION_RUNS_TESTS.coordinator_tree"
-    },
-    {
-      "file": "tests/hooks/test-idle-tests-hooks.sh",
       "rule": "IDLE_SESSION_RUNS_TESTS.gone_session"
-    },
-    {
-      "file": "tests/hooks/test-idle-tests-hooks.sh",
-      "rule": "IDLE_SESSION_RUNS_TESTS.main_never"
     },
     {
       "file": "tests/hooks/test-idle-tests-hooks.sh",
@@ -413,10 +401,6 @@
     {
       "file": "tests/hooks/test-idle-tests-hooks.sh",
       "rule": "IDLE_SESSION_RUNS_TESTS.suspend_restarts"
-    },
-    {
-      "file": "tests/hooks/test-idle-tests-hooks.sh",
-      "rule": "IDLE_SESSION_RUNS_TESTS.unchanged_skipped"
     },
     {
       "file": "tests/hooks/test-idle-tests-hooks.sh",

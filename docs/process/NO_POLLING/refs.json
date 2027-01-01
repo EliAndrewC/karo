@@ -295,7 +295,6 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/benefit.rs",
     "rust/guard/shared/text/src/measurements.rs",
     "scripts/make/gm.mk",
-    "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
   ],
   "names": [
@@ -792,10 +791,6 @@
     {
       "file": "scripts/make/gm.mk",
       "rule": "NO_POLLING.waiter_backgrounded"
-    },
-    {
-      "file": "tests/hooks/test-builder-confine-hooks.sh",
-      "rule": "NO_POLLING.review_waited_by_reply"
     },
     {
       "file": "tests/hooks/test-no-poll-hooks.sh",

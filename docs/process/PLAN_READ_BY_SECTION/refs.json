@@ -93,8 +93,7 @@
     "rust/guard/shared/records/src/features/archive/merge.rs",
     "rust/guard/shared/records/src/features/archive/merge/tests.rs",
     "rust/guard/shared/records/src/features/archive/report.rs",
-    "rust/guard/shared/records/src/features/archive/tests.rs",
-    "tests/hooks/test-builder-confine-hooks.sh"
+    "rust/guard/shared/records/src/features/archive/tests.rs"
   ],
   "names": [
     {
@@ -1102,10 +1101,6 @@
     {
       "file": "rust/guard/shared/records/src/features/archive/tests.rs",
       "rule": "PLAN_READ_BY_SECTION.records_cut"
-    },
-    {
-      "file": "tests/hooks/test-builder-confine-hooks.sh",
-      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
     }
   ]
 }

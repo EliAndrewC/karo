@@ -54,6 +54,13 @@ fn past_the_spec_cap_the_arbiter_rules() {
             .unwrap()
             .contains("round 1 of feature")
     );
+    // a ruling is of its own pass: the next pass's sixth round asks for its own, whatever pass 1 was ruled
+    std::fs::write(d.join(".git/review-round/301-x/pass"), "2\n").unwrap();
+    std::fs::write(round_file(&d, "301-x"), "5\n").unwrap();
+    assert!(refused(
+        &spec("MODE 2 of specs/open/features/301-x", &d, &c),
+        "round:spec-fidelity|301-x#2@6"
+    ));
 }
 
 // A task's own section rounds count through its CLEAR; a CLEAR of a review that names another task's section too ends the count

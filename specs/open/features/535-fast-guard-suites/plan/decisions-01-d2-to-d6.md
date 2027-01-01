@@ -9,15 +9,7 @@ success criteria.
 
 - Turned down: `hookrun.sh` reading the event log at each suite's start, a search of large files for one number.
 
-<!-- plan-archive: T07 to T08 moved to plan-done.md, 2027-01-01 (feature 375 FR-044) -->
-### D5. One list holds every suite past the bar (T07, T08, T10 to T15; FR-010)
-
-`tests/hooks/slow-suites.txt`: a line a suite, with its time and either `standing` or its reason answered against the four usual causes. A `standing` time only goes down;
-the other is raised only with a new reason. A task that makes a suite fast takes its line out. It follows `git_starts_standing.txt`, which does this for tests that start git.
-Whichever task first needs the list makes it; T07 added the `standing` lines it has, by the flat bar of that day.
-
-T21 makes the lines again from the expected times: a suite past its bar gets a `standing` line at its least green time, and a suite on it that is within its bar loses its line unless the line holds a reason answered against the four usual causes: such a line stays. A suite within its bar is never named or refused for its line. S3407 adds no line.
-
+<!-- plan-archive: T07 to T15 moved to plan-done.md, 2027-01-01 (feature 375 FR-044) -->
 ### D6. How a suite is made fast, and what goes to Sonnet (T04 to T06, T09 to T15, S3276; FR-003 to FR-006)
 
 1. The script times the suite line by line, and the largest cause goes first. What is asked of each case is what it must do to test what it tests (FR-007).

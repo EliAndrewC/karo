@@ -251,7 +251,6 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/make/hooks.mk",
     "scripts/make/measure.mk",
-    "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-context-cap-hooks.sh"
   ],
   "names": [
@@ -3803,10 +3802,6 @@
     },
     {
       "file": "scripts/make/measure.mk",
-      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
-    },
-    {
-      "file": "tests/hooks/test-builder-confine-hooks.sh",
       "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
