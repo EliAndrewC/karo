@@ -294,6 +294,10 @@
       "name": "535 T36"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T37"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
       "name": "docs/process/process-decisions/part-6.md"
     },
@@ -804,6 +808,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T36"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T37"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
@@ -3100,6 +3108,26 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t36-slot-decisions/results.md",
       "name": "535 T36"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t37-one-name/look.py",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t37-one-name/look.py",
+      "name": "535 T37"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t37-one-name/results.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t37-one-name/results.md",
+      "name": "tests/hooks/make-only-hooks.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t37-one-name/results.md",
+      "name": "535 T37"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3465-passes-kept/look.py",

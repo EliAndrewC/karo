@@ -74,3 +74,12 @@
 - **Rejected**: fewer runs in `test-parts.2.sh`: each is a case of the runner, and the price of a run is what every suite pays.
 - **Measurements**: `measurements/2027-01-01/535-t26-runner/results.md`.
 - **Reopens**: a run on an empty suite starts more than 20 programs (a GUESS), or a suite runs on the disk where a tmpfs can be mounted.
+
+## The runner of one suite refuses a SUITE= of two names (2027-01-01, 535 T37, `long_suite_split`)
+
+- **Weighed**: a first attempt at this trouble: no entry names a green of no suite. **The cause**: `hookrun.sh --jobs` parts a suite from its jobs by a space, so the second name was run as a job, and that file is the guard's own link, green on an empty stdin.
+- **Taken**: `one_names` in `tests/hooks/hookrun.sh` refuses a name with a space in it, for `make hooks-test` and `make guard-messages` both; a project with no tools of its own gets the words as one name, which no suite of it has. The two false records are deleted.
+- **Rejected**: running each name in turn: `make suite-lines` takes several, and a call of one suite is followed and logged by its one name.
+- **Rejected**: `expected-suites.sh` passing over such a record: it hides the false green and leaves it written.
+- **Measurements**: `measurements/2027-01-01/535-t37-one-name/results.md`.
+- **Reopens**: a green is kept in `hooks-test` of the common git directory under a name that no suite has.

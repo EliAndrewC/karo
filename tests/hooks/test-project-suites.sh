@@ -59,6 +59,9 @@ rm "$P/tests/hooks/bare-hooks.sh"; mkdir -p "$P/scripts/make"; : > "$P/scripts/m
 printf 'TOOLS_AT := %s\ninclude $(TOOLS_AT)/Makefile\n' "$TOOLS" > "$P/Makefile"
 OUT=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL make -C "$P" --no-print-directory hooks-test 2>&1); RC=$?
 [ "$RC" = 0 ] && seen OUT -q "1 of 1 of this project's guard suites green" && ok "the recipe hands the run on" || no "the recipe did not run the project's suite" "(rc=$RC) $OUT"
+# Would catch: two names handed on as two words, the second dropped and the run green (535 T37).
+OUT=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL make -C "$P" --no-print-directory hooks-test SUITE="mine-hooks absent-hooks" 2>&1); RC=$?
+[ "$RC" != 0 ] && seen OUT -q "no tests/hooks/test-mine-hooks absent-hooks.sh" && ok "two names in SUITE= are refused" || no "two names in SUITE= passed" "(rc=$RC) $OUT"
 
 echo "4. make guard-messages SUITE= renders and judges a project's suite, the tools' runner laid beside it"
 # the suite fires a guard of the tools' through its link in the world, so the message is the guard's own
@@ -99,7 +102,7 @@ echo "6. each run is recorded, passed or refused"
 USED=$(cat "$P/.git/tool-usage.jsonl" 2>/dev/null)
 seen USED -q "project-suites.*passed" && ok "a green run is recorded passed" || no "no green run recorded" "$USED"
 seen USED -q "project-suites.*refused" && ok "a red run is recorded refused" || no "no red run recorded" "$USED"
-[ "$(grep -c project-suites <<< "$USED")" = 9 ] && ok "every run, once" || no "not one record a run" "$USED"
+[ "$(grep -c project-suites <<< "$USED")" = 10 ] && ok "every run, once" || no "not one record a run" "$USED"
 
 echo
 echo "$PASS passed, $FAIL failed"

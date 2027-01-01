@@ -411,6 +411,15 @@ check "... and keeps no trace of the files of a tree around it" '[ -n "$shim" ] 
 check "... and no other" '[ "$(runs "$A" state-sync)" = "$s0" ]'
 out=$(mk "$A" hooks-test SUITE=no-such-hooks); rc=$?
 check "... and refuses a guard with no suite, naming the form" '[ "$rc" != 0 ] && case $out in *"hooks-test: no tests/hooks/test-no-such-hooks.sh"*"fix: SUITE=<a guard"*) true ;; *) echo "$out"; false ;; esac'
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+# 535 T37: would catch two names run as one suite, the second's link of a guard green with no case run, and that green kept. The link is laid here.
+printf '#!/bin/sh\nexit 0\n' > "$A/tests/hooks/state-sync.sh"; chmod +x "$A/tests/hooks/state-sync.sh"
+f0=$(runs "$A" fx-hooks); out=$(mk "$A" hooks-test SUITE="fx-hooks state-sync"); rc=$?
+check "... and refuses two names, naming the form" '[ "$rc" != 0 ] && case $out in *"hooks-test: SUITE= takes one guard, not \"fx-hooks state-sync\""*"fix: one run for each: make hooks-test SUITE=<guard>"*) true ;; *) echo "$out"; false ;; esac'
+check "... with no suite run and nothing kept of them" '[ "$(runs "$A" fx-hooks)" = "$f0" ] && ! ls "$A/.git/hooks-test/"*" "* > /dev/null 2>&1'
+out=$(cd "$A" && tests/hooks/hookrun.sh --stored "$D/none" "fx-hooks state-sync" "$D/two" 2>&1); rc=$?
+check "... as guard-messages does where it runs none (BUNDLE=1)" '[ "$rc" = 1 ] && [ ! -e "$D/two" ] && case $out in "guard-messages: SUITE= takes one guard"*) true ;; *) echo "$out"; false ;; esac'
+rm "$A/tests/hooks/state-sync.sh"
 
 # Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 # S2882: A SUITE THAT PASSED ON OLDER TOOLS IS RUN AGAIN ONCE THE TOOLS HOLD ITS GUARD'S CHANGE. Promotion compiles no tool, so S3099's

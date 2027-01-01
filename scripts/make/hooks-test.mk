@@ -27,7 +27,7 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	@$(if $(HOOKS_TEST_UNREAD),$(HOOKS_TEST_REFUSED),:)
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "A PROJECT WITH NO TOOLS OF ITS OWN (S2839; 532 FR-024): it holds suites and neither their runner nor their helpers, so they run in a world laid out for them, the tools' beside its own"; \
-	[ -f "$$root/tests/hooks/hookrun.sh" ] || KARO_HOOKS_LOGS="$(LOGS)" exec "$(TOOLS_AT)/scripts/gates/project-suites.sh" "$$root" $(SUITE); \
+	[ -f "$$root/tests/hooks/hookrun.sh" ] || KARO_HOOKS_LOGS="$(LOGS)" exec "$(TOOLS_AT)/scripts/gates/project-suites.sh" "$$root" "$(SUITE)"; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
 	if [ -n "$(SUITE)" ]; then export KARO_SUITE_BUILD="$${KARO_SUITE_BUILD:-kept}"; st=$$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages store "$$root") && [ -n "$$st" ] || { echo "hooks-test: no store of rendered messages (karo-guard messages store $$root said nothing)" >&2; exit 1; }; \
 	  exec "$$root/tests/hooks/hookrun.sh" --suite "$$gitdir" "$$st" "$(SUITE)" hooks-test; fi; \

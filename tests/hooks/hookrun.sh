@@ -262,8 +262,14 @@ kill_tree() { # <pid>: TERM the tree, then KILL what outlives the grace, found a
 shard_k() { SK=${1%.sh}; SK=${SK##*.}; case $SK in '' | *[!0-9]*) return 1 ;; esac; }
 shards_of() { local f; local -a by=(); for f in "$1/${2%.sh}".*.sh; do [ -f "$f" ] && shard_k "$f" && by[10#$SK]=${f##*/}; done; SH="${by[*]}"; }
 # a guard as `make guard-messages SUITE=` names it - `static-runs-hooks`, `static-runs-hooks.sh` or `test-static-runs-hooks.sh`, a
-# path before any - as the guard's file name B and its suite's T
-one_names() { local n=${1##*/}; n=${n#test-}; n=${n%.sh}; B=$n.sh; T=test-$n.sh; }
+# path before any - as the guard's file name B and its suite's T.
+# ONE NAME ALONE (535 T37): of SUITE="<a> <b>" the --jobs line, split at its spaces, gave <b>.sh as the job: the guard's own link, which is
+# green on an empty stdin, so a green of no suite was kept under both names
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+one_names() { # <guard> <target>
+  local n=${1##*/}; n=${n#test-}; n=${n%.sh}; B=$n.sh; T=test-$n.sh
+  case $1 in *[[:space:]]*) printf '%s: SUITE= takes one guard, not "%s"\n  fix: one run for each: make %s SUITE=<guard>\n' "$2" "$1" "$2" >&2; exit 1 ;; esac
+}
 # a guard's suite key at this tree's content, as the full run computes it (`deps --keys`, a split suite's hashed with its shards')
 suite_key() { # <launcher> <guard file> <its jobs>
   local keys sha j
@@ -400,7 +406,7 @@ case ${1:-} in
   # tier forbids, so a builder's changed wording met its message-check at the landing tier (467 T21, T22, T32, T51, 2026-12-01: the
   # session reviewed 23 and 15 keys while hooks-test stayed red on staging). Each job runs as the full run's does, at the key the full
   # run computes (`deps --keys`, a split suite's hashed with its shards'), so a green suite is stamped there and the full run skips it.
-  GITDIR=${2:?gitdir}; HOOKS_MESSAGES=${3:?tree store}; export HOOKS_MESSAGES; one_names "${4:?guard}"; say=${5:-guard-messages}
+  GITDIR=${2:?gitdir}; HOOKS_MESSAGES=${3:?tree store}; export HOOKS_MESSAGES; say=${5:-guard-messages}; one_names "${4:?guard}" "$say"
   # `make hooks-test SUITE=<guard>` RUNS IT TOO (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite
   # with it, got "0 guard suites green" and nothing run; its lines name the target asked (<target>), never the other
   # make exports its command line's SUITE= (and BUNDLE=) to the recipe: a suite that runs `make guard-messages` in a fixture
@@ -457,7 +463,7 @@ case ${1:-} in
   # ran them here). The rendering at the suite's key here is taken; with none, the newest is a guess that only keeps rows - copied to
   # <kept dir> for `messages prune`, given one (PRUNE=1) - and otherwise the suite is named with its run here, its wordings neither
   # owed nor cleared (exit 3: judge the rest, then fail). A suite this tree lacks has no key here and no run to name.
-  S=${2:?tree store}; O=${4:?out dir}; R=${5:-}; K=${6:-}; one_names "${3:?guard}"
+  S=${2:?tree store}; O=${4:?out dir}; R=${5:-}; K=${6:-}; one_names "${3:?guard}" guard-messages
   mkdir -p "$O"; for f in "$S/$B.jsonl" "$S/$B".[0-9]*.jsonl; do [ -f "$f" ] && cp "$f" "$O/"; done
   ls "$O"/*.jsonl > /dev/null 2>&1 && own=1 || own=""
   G=${B%.sh}; seen=" "; named=""; declare -A key=()
