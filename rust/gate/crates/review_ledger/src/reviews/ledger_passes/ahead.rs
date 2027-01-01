@@ -15,13 +15,31 @@ pub struct Ahead {
     passes: Vec<Pass>,
 }
 
+// Where the reading finds the log, the kept costs and the transcripts: all of it that git is asked, on the thread of whoever asks for the
+// reading. A test's repository in memory answers its own thread alone, so a reader that asked from its thread started the real git once for
+// each hand-in of the tests, was told of no repository, and read a log that is not there.
+pub struct Places {
+    log: PathBuf,
+    kept: Option<PathBuf>,
+    root: PathBuf,
+}
+
+impl Places {
+    #[must_use]
+    pub fn of(env: &Env) -> Self {
+        Self {
+            log: env.default_log(),
+            kept: env.kept_file(),
+            root: super::py_path(&env.default_root()),
+        }
+    }
+}
+
 // The default log's passes, costed from the default transcripts; none where they cannot be read, which the run that asks then says.
 #[must_use]
-pub fn read_ahead(env: &Env) -> Option<Ahead> {
-    let log = env.default_log();
+pub fn read_ahead(at: Places) -> Option<Ahead> {
+    let Places { log, kept, root } = at;
     let stood = settle::stat(&log);
-    let kept = env.kept_file();
-    let root = super::py_path(&env.default_root());
     let mut found = settle::Transcripts::owned(root, kept.clone());
     let passes = costed_log(&log, kept.as_deref(), &mut found).ok()?;
     Some(Ahead {

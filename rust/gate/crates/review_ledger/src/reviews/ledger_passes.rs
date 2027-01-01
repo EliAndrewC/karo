@@ -52,7 +52,7 @@ mod rows;
 mod settle;
 mod trace;
 
-pub use ahead::{read_ahead, Ahead};
+pub use ahead::{read_ahead, Ahead, Places};
 pub use left::Lane;
 pub use settle::{line_key, settled, unanswered, RowKey, SETTLED};
 

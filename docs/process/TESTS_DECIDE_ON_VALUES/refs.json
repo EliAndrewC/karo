@@ -34,6 +34,10 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/rows.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
@@ -233,6 +237,8 @@
     "rust/gate/crates/checks/src/checks/documents/own_program.rs",
     "rust/gate/crates/checks/src/checks/md_size.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/rows.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
     "rust/gate/crates/lane/src/asks/tests.rs",
     "rust/gate/crates/lane/src/quiet_job.rs",
@@ -320,11 +326,23 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2313"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2346"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2348"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2500"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2927"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -672,10 +690,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/plan.rs"
     },
     {
@@ -788,10 +802,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "S2313"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2345"
     },
     {
@@ -805,6 +815,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2431"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2500"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -2859,6 +2873,22 @@
       "name": "rust/gate/crates/lane_flow"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/S2500-hand-in-starts/red.py",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/S2500-hand-in-starts/results.md",
+      "name": "S2313"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/S2500-hand-in-starts/results.md",
+      "name": "S2500"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/S2500-hand-in-starts/results.md",
+      "name": "S2927"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f538-t17-lane-snapshot/results.md",
       "name": "rust/gate/crates/lane_snapshot"
     },
@@ -3204,18 +3234,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/branch/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/fixup/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate/e2e.rs"
     },
     {
@@ -3531,6 +3549,14 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/rows.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",

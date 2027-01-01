@@ -1,11 +1,10 @@
-// The tests on real git: the repository in memory runs no hook.
+// What a fix-up's hand-in leaves where git refuses a step of it, as a hook or a held lock makes git do: the refusal is given by the test.
 
-use super::super::on_git;
+use super::super::{refusing, stepping};
 use super::*;
 
 #[test]
 fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
-    on_git();
     let (_dir, root, tree, base) = awaiting("fixup-refused");
     // nothing to commit: the tree's own refusal
     let empty = handed(&tree, &clear);
@@ -13,8 +12,7 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
     has(&empty.stderr, "refused - nothing to commit in ");
     put(&tree, REACH, "fn reach() {}\n");
     // a commit git refuses: nothing committed, nothing left staged
-    let hook = root.join(".git/hooks/pre-commit");
-    write_executable(&hook, "#!/bin/sh\necho no >&2\nexit 1\n");
+    stepping(refusing("commit", "no"));
     let said = handed(&tree, &clear);
     refused(
         &root,
@@ -25,20 +23,15 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
         "hand-in: git commit failed in ",
     );
     assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
-    std::fs::remove_file(&hook).unwrap();
     // a ref git will not move: the commit left unreferenced, the work back uncommitted on the base
-    let hook = root.join(".git/hooks/reference-transaction");
-    write_executable(
-        &hook,
-        "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\nwhile read -r old new name; do case \"$name\" in refs/karo/batch/*) exit 1 ;; esac; done\nexit 0\n",
-    );
+    stepping(refusing(&format!("update-ref {AT}"), "no"));
     let said = handed(&tree, &clear);
     let why = format!(
         "hand-in: refused - nothing handed in: {AT} could not be moved from the batch's base "
     );
     refused(&root, &tree, &base, &said, 2, &why);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
-    std::fs::remove_file(&hook).unwrap();
+    stepping(|_| None);
     // a commit made by hand: HEAD is not the base
     commit(
         &tree,
@@ -70,7 +63,6 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
 // held, the way to free it named.
 #[test]
 fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held() {
-    on_git();
     let (_dir, root, tree, _base) = awaiting("fixup-superseded-empty");
     let lane = root.join(".git/karo-lane/lane.jsonl");
     let text = std::fs::read_to_string(&lane).unwrap();
@@ -96,8 +88,7 @@ fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held()
     assert!(held(&root) && !holds(&root, DONE));
     // a commit git refuses: nothing committed, nothing left staged, the tree still held
     put(&tree, REACH, "fn reach() {}\n");
-    let hook = root.join(".git/hooks/pre-commit");
-    write_executable(&hook, "#!/bin/sh\nexit 1\n");
+    stepping(refusing("commit", "no"));
     let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     has(
@@ -107,10 +98,7 @@ fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held()
     assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
     assert!(held(&root) && !holds(&root, DONE));
     // a commit made whose ref git refuses: undone, its work in the tree still
-    std::fs::remove_file(&hook).unwrap();
-    let lock = root.join(".git").join(format!("{CARRIED}.lock"));
-    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    std::fs::write(&lock, "").unwrap();
+    stepping(refusing(&format!("update-ref {CARRIED}"), "no"));
     let head = git(&tree, &["rev-parse", "HEAD"]);
     let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));

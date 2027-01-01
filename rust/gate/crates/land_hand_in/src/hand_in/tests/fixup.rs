@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::ci::fixtures::{git, put};
-use karo_gate_core::{write_executable, Reply};
+use karo_gate_core::Reply;
 use karo_os::tempdir::TempDir;
 use karo_queue::builder_queue::repairs;
 
@@ -15,7 +15,7 @@ use super::{
     Asked, CARRIED, DONE, SCRATCH,
 };
 
-mod e2e;
+mod git_refuses;
 
 pub(super) const AT: &str = "refs/karo/batch/9001-1";
 

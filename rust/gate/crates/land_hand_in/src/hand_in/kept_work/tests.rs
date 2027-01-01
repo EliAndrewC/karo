@@ -80,4 +80,4 @@ fn work_that_cannot_be_kept_is_refused_with_nothing_done() {
     assert!(git(&tree, &["status", "--porcelain"]).contains("rust/new.rs"));
 }
 
-mod e2e;
+mod kept_index;

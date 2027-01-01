@@ -234,7 +234,7 @@ split-rename:  ## [project] the move's renaming (F532.T38): this repository's ow
 	  git diff --name-only --diff-filter=M | git check-attr --stdin merge | sed -n 's/: merge: keyed$$//p' | grep -v '^rust/Cargo\.lock$$' | \
 	  while read -r f; do "$$gate" land --merge-keyed "$$f" "$$f" "$$f" "$$f" || exit 1; done && git add -A .
 # PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
-test-starts:   ## [project] the most real git processes that the tests of lane and pace, mended by S2301, and on a line of its own of land_hand_in, by S2313, started in one run of the last three days, and their mean seconds at promotion
+test-starts:   ## [project] the most real git processes that the tests of lane and pace, mended by S2301, and on a line of its own of land_hand_in, by S2313 and S2500, started in one run of the last three days, their mean seconds at promotion, and the starts of its last run
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace starts
 pace-answered: ## [project] {internal} the lane's runner, once a look's reader has ended: its answers taken from its last message, a figure without one filed   LOOK=<utc> LOG=<its log> (S1927)
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace answered "$(LOOK)" "$(LOG)"

@@ -6,7 +6,7 @@ use super::super::starts::report;
 use super::{time, World, T0};
 
 // Catches a run that counted nothing read as none started, a run of several crates or of a builder's in promotion's mean, a figure told
-// before each crate has a run, and a crate mended since counted into the two figures.
+// before each crate has a run, the last promotion's count taken from a builder's run or an earlier one, and a crate mended since counted into the two figures.
 // Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
 #[test]
 fn the_two_figures_are_of_the_runs_that_counted() {
@@ -27,11 +27,14 @@ fn the_two_figures_are_of_the_runs_that_counted() {
     ran(&[lane, pace], "check-tier", Some(900));
     assert!(ends("\nMENDED SECONDS none\nMOST STARTS 90\n"));
     ran(&[pace], "check-tier", Some(0));
-    ran(&["rust/gate/crates/land_hand_in"], "check-tier", Some(700));
+    let hand_in = "rust/gate/crates/land_hand_in";
+    ran(&[hand_in], "check-tier", Some(700));
+    ran(&[hand_in], "check-tier", Some(300));
+    ran(&[hand_in], "builder-checks", Some(310));
     let lines = [
-        "rust/gate/crates/lane: runs counted 2, at most 90 git starts; 60.0 s in the mean of 1 at promotion",
-        "rust/gate/crates/pace: runs counted 1, at most 0 git starts; 60.0 s in the mean of 1 at promotion",
-        "rust/gate/crates/land_hand_in: runs counted 1, at most 700 git starts; 60.0 s in the mean of 1 at promotion",
+        "rust/gate/crates/lane: runs counted 2, at most 90 git starts; 60.0 s in the mean of 1 at promotion, 84 git starts in the last",
+        "rust/gate/crates/pace: runs counted 1, at most 0 git starts; 60.0 s in the mean of 1 at promotion, 0 git starts in the last",
+        "rust/gate/crates/land_hand_in: runs counted 3, at most 700 git starts; 60.0 ± 0.00 s in the mean of 2 at promotion, 300 git starts in the last",
         "MENDED SECONDS 120.0\nMOST STARTS 90\n",
     ];
     assert_eq!(report(&w.place.common, time(T0)), lines.join("\n"));

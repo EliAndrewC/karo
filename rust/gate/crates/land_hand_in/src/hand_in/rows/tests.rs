@@ -48,6 +48,20 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
     assert_eq!(written(&dir, "901", &tasks, "", None), "");
 }
 
+// Would catch the reader asking git from its own thread, where no test's repository answers: it then reads a log beside a linked tree, which
+// is not there, and every hand-in of the tests starts a real git.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn the_reading_ahead_is_of_the_log_that_the_tree_s_repository_holds() {
+    let (_dir, root, linked) = super::super::tests::pool("hand-in-rows-ahead");
+    let read = || reading(&linked, "").join().unwrap();
+    put(&root, ".git/check-passes.jsonl", "{}\n");
+    assert!(read().is_some());
+    // a log that is no text is the one way the reading fails
+    std::fs::write(root.join(".git/check-passes.jsonl"), [0xff, 0xfe]).unwrap();
+    assert!(read().is_none());
+}
+
 #[test]
 fn a_write_that_cannot_run_is_said() {
     let dir = tree("hand-in-rows-unread");

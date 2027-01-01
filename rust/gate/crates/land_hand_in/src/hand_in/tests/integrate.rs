@@ -20,7 +20,7 @@ use super::super::integrate::{entry, is, of, ready, swapped, Carry};
 use super::super::staged::{BETWEEN, HAND_IN_TRIES};
 use super::super::{none as clear, run};
 use super::phases::{named, steps};
-use super::{commit, held, holds, pool};
+use super::{commit, held, holds, pool, refusing, stepping};
 
 mod e2e;
 mod unbriefed;
@@ -588,6 +588,34 @@ fn back(tree: &Path, root: &Path, broken: impl Fn(&Path, &Path) + 'static) -> (R
     assert!(holds(root, SCRATCH) && held(root));
     assert!(events(root, "done").is_empty());
     (said, other)
+}
+
+// Would catch a resolution lost, or left in a merge half begun, where git refuses the merge onto the moved tip.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept.
+#[test]
+fn a_lost_swap_whose_merge_does_not_start_puts_the_work_back_on_its_head() {
+    let (_dir, root, tree, _staging, main) = main_world("integrate-back-merge", true);
+    resolved(&tree);
+    // a merge refused before it starts, nothing left unmerged, as git's own check of the merged commit's signature refuses it
+    let (said, other) = back(&tree, &root, |_, _| {
+        stepping(refusing(
+            "merge",
+            "fatal: Commit does not have a GPG signature.",
+        ));
+    });
+    has(&said.stderr, "did not start: ");
+    has(&said.stderr, "does not have a GPG signature");
+    // the resolution back uncommitted, nothing of the merge in progress
+    has(&git(&tree, &["status", "--porcelain"]), "rust/lib.rs");
+    let merging = git(&tree, &["rev-parse", "--git-path", "MERGE_HEAD"]);
+    assert!(!tree.join(merging).exists());
+    // the cause gone, the next run carries it onto the tip that stands
+    stepping(|_| None);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    let ps = parents(&root, &tip(&root));
+    assert_eq!(ps, [other, main]);
+    answered(&root, "r1");
 }
 
 #[test]

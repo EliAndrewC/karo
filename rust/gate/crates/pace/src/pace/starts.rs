@@ -15,7 +15,7 @@ const DAYS: f64 = 3.0;
 // The crates mended when the count began (S2301).
 // PROCESS: NONE - the crates of one task's looks
 const MENDED: [&str; 2] = ["rust/gate/crates/lane", "rust/gate/crates/pace"];
-// One mended since (S2313), with a line of its own and no part of the two figures, whose limits were set for the two above.
+// One mended since (S2313, S2500), with a line of its own and no part of the two figures, whose limits were set for the two above.
 // PROCESS: NONE - the crate of one task's looks
 const SINCE: &str = "rust/gate/crates/land_hand_in";
 
@@ -46,6 +46,9 @@ pub fn report(common: &Path, now: f64) -> String {
         let mean = mean(&took);
         let error = scatter::mean(&took);
         let starts = counted.iter().map(|(_, n)| *n).max();
+        // what the crate starts as it now stands: the most of three days is for that long the number of the code before a mend
+        let promoted = counted.iter().filter(|(l, _)| l.in_promotion());
+        let last = promoted.max_by(|(a, _), (b, _)| a.from.total_cmp(&b.from));
         if krate != SINCE {
             sum = sum.zip(mean).map(|(a, b)| a + b);
             errors = errors.zip(error).map(|(a, b)| a + b * b);
@@ -53,12 +56,13 @@ pub fn report(common: &Path, now: f64) -> String {
         }
         let _ = writeln!(
             out,
-            "{krate}: runs counted {}, at most {} git starts; {}{} s in the mean of {} at promotion",
+            "{krate}: runs counted {}, at most {} git starts; {}{} s in the mean of {} at promotion, {} git starts in the last",
             counted.len(),
             said(starts),
             said(mean.map(|s| format!("{s:.1}"))),
             scatter::behind(error),
-            took.len()
+            took.len(),
+            said(last.map(|(_, n)| *n))
         );
     }
     let sum = said(sum.map(|s| format!("{s:.1}")));

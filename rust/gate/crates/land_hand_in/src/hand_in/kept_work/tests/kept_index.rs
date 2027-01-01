@@ -1,12 +1,11 @@
 // The work kept through an index of git's own, which the hand-in goes on with.
 
 use std::cell::Cell;
-use std::process::Command;
 use std::rc::Rc;
 
 use karo_gate_core::ci::fixtures::{git, put};
 
-use super::super::super::tests::{at_head, commit, handed_out, on_git, pool};
+use super::super::super::tests::{at_head, commit, handed_out, pool, stepping};
 use super::super::super::{none as clear, run};
 
 // The work is read and written to git's store once, as it is kept, and an edit made after that is still in the commit. Would catch a
@@ -14,15 +13,14 @@ use super::super::super::{none as clear, run};
 // Asserts UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept.
 #[test]
 fn the_work_is_staged_once_and_an_edit_made_since_goes_in_with_it() {
-    on_git();
     for edited in [false, true] {
         let (_dir, root, tree) = pool("hand-in-staged-once");
         at_head(&tree);
         put(&tree, "rust/new.rs", "fn one() {}\n");
         let (adds, commits, own) = (Rc::new(Cell::new(0)), Cell::new(0), Rc::new(Cell::new(0)));
         let (added, again, at) = (Rc::clone(&adds), Rc::clone(&own), tree.clone());
-        let seen = move |cmd: &Command, _: &str| {
-            let has = |w: &str| cmd.get_args().any(|x| x == w);
+        let seen = move |words: &[String]| {
+            let has = |w: &str| words.iter().any(|x| x == w);
             if has("add") && has("rust/new.rs") {
                 added.set(added.get() + 1);
             }
@@ -35,10 +33,10 @@ fn the_work_is_staged_once_and_an_edit_made_since_goes_in_with_it() {
             }
             None
         };
-        karo_os::spawn::answering(Some(Rc::new(seen)));
+        stepping(seen);
         let args = ["T01".to_owned(), "9001".to_owned()];
         let said = run(&args, &tree, ("9001 T01: the work", "", ""), &clear);
-        karo_os::spawn::answering(None);
+        stepping(|_| None);
         assert_eq!(said.code, 0, "{}", said.stderr);
         assert_eq!(adds.get(), 1 + usize::from(edited));
         // the scratch commit is the one the work was kept in
@@ -53,7 +51,6 @@ fn the_work_is_staged_once_and_an_edit_made_since_goes_in_with_it() {
 // Asserts UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept.
 #[test]
 fn an_edit_made_since_that_stops_the_checkout_is_kept_as_a_commit() {
-    on_git();
     let (_dir, root, tree) = pool("hand-in-late-edit");
     commit(&root, "held", &[("rust/both.rs", "fn both() {}\n")]);
     handed_out(&root, &tree);
@@ -61,16 +58,16 @@ fn an_edit_made_since_that_stops_the_checkout_is_kept_as_a_commit() {
     at_head(&tree);
     put(&tree, "rust/new.rs", "fn one() {}\n");
     let (commits, at) = (Cell::new(0), tree.clone());
-    let seen = move |cmd: &Command, _: &str| {
-        if cmd.get_args().any(|x| x == "commit-tree") && commits.replace(1) == 0 {
+    let seen = move |words: &[String]| {
+        if words.iter().any(|w| w == "commit-tree") && commits.replace(1) == 0 {
             put(&at, "rust/both.rs", "fn mine() {}\n");
         }
         None
     };
-    karo_os::spawn::answering(Some(Rc::new(seen)));
+    stepping(seen);
     let args = ["T01".to_owned(), "9001".to_owned()];
     let said = run(&args, &tree, ("9001 T01: the work", "", ""), &clear);
-    karo_os::spawn::answering(None);
+    stepping(|_| None);
     assert_eq!(said.code, 2, "{}", said.stdout);
     let kept = "refs/karo/hand-in-work/9001-T01";
     let line = format!("on its old base, and an edit made while this ran stands in {kept}");
@@ -86,7 +83,6 @@ fn an_edit_made_since_that_stops_the_checkout_is_kept_as_a_commit() {
 // Asserts UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept.
 #[test]
 fn work_whose_index_is_gone_is_staged_and_committed_again() {
-    on_git();
     let (_dir, root, tree) = pool("hand-in-index-gone");
     at_head(&tree);
     put(&tree, "rust/new.rs", "fn one() {}\n");
@@ -94,8 +90,8 @@ fn work_whose_index_is_gone_is_staged_and_committed_again() {
     let (made, commits) = (Rc::new(Cell::new(0)), Rc::new(Cell::new(0)));
     let told = Rc::clone(&commits);
     let gone = Rc::clone(&made);
-    let seen = move |cmd: &Command, _: &str| {
-        let has = |w: &str| cmd.get_args().any(|x| x == w);
+    let seen = move |words: &[String]| {
+        let has = |w: &str| words.iter().any(|x| x == w);
         // the kept commit is of a message in words, the tree's own of one in a file
         if has("commit-tree") && has("-F") {
             told.set(told.get() + 1);
@@ -105,10 +101,10 @@ fn work_whose_index_is_gone_is_staged_and_committed_again() {
         }
         None
     };
-    karo_os::spawn::answering(Some(Rc::new(seen)));
+    stepping(seen);
     let args = ["T01".to_owned(), "9001".to_owned()];
     let said = run(&args, &tree, ("9001 T01: the work", "", ""), &clear);
-    karo_os::spawn::answering(None);
+    stepping(|_| None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(commits.get(), 1);
     let text = git(&root, &["show", "refs/heads/staging:rust/new.rs"]);

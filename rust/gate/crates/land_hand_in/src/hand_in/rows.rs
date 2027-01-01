@@ -9,16 +9,17 @@
 
 use std::path::Path;
 
-use karo_gate_review_ledger::reviews::ledger_passes::{cli_ahead, read_ahead, Ahead, Env};
+use karo_gate_review_ledger::reviews::ledger_passes::{cli_ahead, read_ahead, Ahead, Env, Places};
 
 // What a write reads that is not in the tree, being read beside the apply ([`begun`]).
 pub type Reading = std::thread::JoinHandle<Option<Ahead>>;
 
 // The reading begun on its own thread: the pass log and the transcripts its passes are priced from under `home`, so that only the
-// rows themselves wait for the work to stand in `tree`.
+// rows themselves wait for the work to stand in `tree`. Where they stand is asked of git here, whose thread a test's repository answers.
+// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
 pub fn begun(tree: &Path, home: &str) -> Reading {
-    let (tree, home) = (tree.to_path_buf(), home.to_owned());
-    std::thread::spawn(move || read_ahead(&Env::in_tree(&tree, &home)))
+    let at = Places::of(&Env::in_tree(tree, home));
+    std::thread::spawn(move || read_ahead(at))
 }
 
 // The hand-in's mark: the trailer put in the commit's message unless a write of the rows failed, by which the landing tells a

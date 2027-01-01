@@ -116,3 +116,16 @@
 - **Rejected**: looking for the commit in a pack too: an index of a pack to read, for commits that are seldom new.
 - **Measurements**: `measurements/2027-01-01/s3450-repeated-answers/results.md`.
 - **Reopens**: a path said to be missing that a commit holds; or a check inside one of the two holds that comes to write a file.
+
+## Whole hand-ins leave the real git, and a second thread asks it nothing (2027-01-01, S2500, `real_git_tests_kept_few`)
+
+- **Weighed**: a further attempt after S2313, not enough because a case was left: eight tests still ran a whole hand-in on the real git for a refusal or to
+  watch its commands, and a thread that S2927 added the day after started git once in every hand-in held in memory. **The cause**: whatever the tests run
+  whole takes each git question that a later change adds, and the git in memory answers only the test's own thread.
+- **Taken**: `real_git_tests_kept_few`, unchanged. The eight run in memory, where the test itself gives git's refusal (`refusing`), and the places that the
+  thread reads from are found before it starts (`ledger_passes::Places`), which in a builder's tree asks git nothing. 1,354 starts to 438.
+- **Taken**: `make test-starts` says the starts of each crate's last run at promotion: the most of three days is the old code's for as long.
+- **Rejected**: the line of 1,300 raised: the starts were not needed. A cap on a crate's starts: no second crate shows this growth, by the same count.
+- **Rejected**: the git in memory answering every thread: tests side by side hold a repository each.
+- **Measurements**: `measurements/2027-01-01/S2500-hand-in-starts/results.md`.
+- **Reopens**: the crate's last run past 600 starts with no end-to-end test added, or a hand-in's fault that the given refusals hid.
