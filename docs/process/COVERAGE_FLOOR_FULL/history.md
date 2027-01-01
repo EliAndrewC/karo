@@ -98,3 +98,17 @@
   takes `tick_env` of `own_tick.rs` in place of its own copy of that closure.
 - **Rejected**: a test that makes `make` fail to start in `unread`: its program name is fixed, and changing `PATH` reaches the whole process.
 - **Reopens**: the next validation lists more than 10 lines of these two crates that no later task brought in.
+
+## A task's checks run the tests of a crate that coverage took on the coverage build (2027-01-01, 538 T42, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T33, not enough because a case was left: it served the filtered `make rust-test` alone, and trial 5's
+  (F538.T09) `make builder-checks` built 12 crates in the ordinary folder, 173 and 193 s. **The cause**: coverage keeps a crate's tests' green only
+  where no line is left and the task wrote no test there (`new_slow::owed`, 538 T38), and a coverage task writes tests in every crate it holds.
+- **Taken**: in `builder-checks` and `crate-checks` each crate that a coverage run of this hold took is built and tested in the coverage folder
+  (`cover/part.rs`), by the same bars, and its green kept. The page tells of the `// SLOW:` reason, the cause of the second red run.
+- **Taken**: new tests are timed there too. 538 T33 held them to no time as several times slower; one by one, 13 of 779 tests were past 10 ms only
+  in the coverage build and 15 only in the ordinary one.
+- **Rejected**: the green of a coverage run that leaves lines, or that wrote tests, kept as it is: it times no new test and counts no real `git`.
+- **Rejected**: new tests timed by the coverage run: a reason added above a test moves no key, so the next run would not see it.
+- **Measurements**: `measurements/2027-01-01/538-t42-checks/results.md`.
+- **Reopens**: a task's checks compile over 5 crates in the ordinary folder that its coverage took, or refuse a test as slow that the ordinary build does not.

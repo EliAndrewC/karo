@@ -14,6 +14,9 @@ file's module, cites a decision (a `PROCESS:` line). Any decision's rule will do
 a seam) is listed with why in `untested_by_design` of the `ident.json` of each decision cited; one entry may name a whole test file.
 `make builder-checks` refuses every other: 22 tests and two red runs in F538.T02.
 
+**And each that takes 10 ms or more says why**, directly above it: `// SLOW: <why>` passes it under 100 ms, and the same command refuses it without one
+(a red run over ten such tests in F538.T09). A test of a whole command on a repository in memory takes that long; one on values does not.
+
 ## The order of the work
 
 1. **Start from the list, with no coverage run.** Your brief's `LIST:` line names a file that holds your task's lines as they stand at your
@@ -36,8 +39,8 @@ a seam) is listed with why in `untested_by_design` of the `ident.json` of each d
      with every edit made.
    **A run over about two minutes goes to the background**, whatever timeout you give: ask the very same command again, and it follows the run to its end.
 5. **Mend all that it lists, then run again over the crates that were red**, and no others.
-6. **When coverage is clean, and not beside it**: `timeout 170 make builder-checks CRATE="<all your crates>"`. A clean coverage run answers for the
-   ordinary tests of a crate that has unit tests alone, so these are not run again while no code moves.
+6. **When coverage is clean, and not beside it**: `timeout 170 make builder-checks CRATE="<all your crates>"`. It runs the tests once more, to time the new ones,
+   on the coverage run's own build, so it compiles nothing that coverage has compiled as it stands (538 T42).
 7. **Hand in.**
 
 **To mend a red batch or a red validation**, run `make lint-fix CRATE="<the crates you edited>"` once the tests for every line stand, and mend what it

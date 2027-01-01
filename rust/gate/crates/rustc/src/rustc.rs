@@ -625,12 +625,12 @@ fn answer_wide(
     } else {
         false
     };
-    // a coverage task's named tests run in the coverage folder, which holds their build (`cover/part.rs`): no key is asked
-    let served = cover::part::serves(world, cmd, &found);
+    // a coverage task's tests run in the coverage folder, which holds their build (`cover/part.rs`)
+    let (served, plain) = cover::part::parted(world, cmd, &found);
     let tests = Part {
         cmd,
         found: &found,
-        inputs: inputs.filter(|_| !served),
+        inputs,
     };
     let compiled = compiles.as_ref().map(|k| Part {
         cmd: "check",
@@ -639,19 +639,21 @@ fn answer_wide(
     });
     // every crate's kept result is asked first, so that what the rest owe is built together and run side by side
     // (a promotion's a family at a time, `side.rs`)
-    let (mut built, compiles_built) = side::family_by_family(world, tests, compiled)
-        .unwrap_or_else(|| {
-            let parts: Vec<Part> = std::iter::once(tests).chain(compiled).collect();
+    let owed = Part {
+        found: &plain,
+        ..tests
+    };
+    let (built, compiles_built) =
+        side::family_by_family(world, owed, compiled).unwrap_or_else(|| {
+            let parts: Vec<Part> = std::iter::once(owed).chain(compiled).collect();
             let mut each = once::built(world, &parts, None).into_iter();
             let mut built = each.next().unwrap_or_default();
-            let ran = if served {
-                cover::part::tested(world, &found)
-            } else {
-                owed_together(world, cmd, &built.asked, (inputs, wide))
-            };
+            let ran = owed_together(world, cmd, &built.asked, (inputs, wide));
             built.done.extend(ran);
             (built, each.next())
         });
+    let covered = cover::part::built(world, &served, inputs);
+    let mut built = side::placed(&found, vec![built, covered]);
     let clean = clean_of(&built);
     let mut reply = finished(world, tests, &mut built, formatting_check, (stdout, stood));
     if cmd == "cover" {

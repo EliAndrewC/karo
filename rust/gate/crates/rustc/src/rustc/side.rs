@@ -37,9 +37,6 @@ pub(super) struct Job {
     pub(super) exes: Vec<String>,
     pub(super) readers: Vec<String>,
     pub(super) standing: bool,
-    // Whether a new test that is slow is refused (`new_slow.rs`): not in a program built for coverage, whose tests take up to several times
-    // their plain time (`cover/part.rs`).
-    pub(super) timed: bool,
     // The crate's asked result, kept by the worker the moment its run ends green; none for a run that keeps nothing.
     pub(super) verdict: Option<Verdict>,
 }
@@ -52,7 +49,6 @@ impl Job {
             exes,
             readers: Vec::new(),
             standing: false,
-            timed: true,
             verdict: None,
         }
     }
@@ -91,7 +87,6 @@ pub(super) fn tests_beside<T>(
                             exes: verdict.exes.clone(),
                             readers: verdict.readers.clone(),
                             standing: false,
-                            timed: true,
                             verdict: Some(verdict.clone()),
                         });
                     }
@@ -186,7 +181,7 @@ pub(super) fn family_by_family<'a>(
 }
 
 // The crates of `found` asked in several goes, put together in its order.
-fn placed<'a>(found: &'a [PathBuf], goes: Vec<Built<'_>>) -> Built<'a> {
+pub(super) fn placed<'a>(found: &'a [PathBuf], goes: Vec<Built<'_>>) -> Built<'a> {
     let mut all = Built::default();
     let mut asked = BTreeMap::new();
     for go in goes {
@@ -338,7 +333,7 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
             }
         }
         // the slow tests are timed alone once every program has passed (`new_slow.rs`); the file `git` keeps no start of theirs
-        for (exe, tests) in green.iter().filter(|_| all.code == 0 && job.timed) {
+        for (exe, tests) in green.iter().filter(|_| all.code == 0) {
             let alone = |words: &[String], most: Option<Duration>| {
                 let told = std::fs::read(&git).unwrap_or_default();
                 let most = most.unwrap_or(alive::CEILING);

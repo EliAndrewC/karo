@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::super::super::cover::part::{serves, tested};
+use super::super::super::cover::part::{built, parted};
 use super::super::super::cover::tries::{begin, files_of, passed};
 use super::super::fakes::{self, lcov_cargo, world_of};
 use super::super::{answer, calls, two_crates, World};
@@ -177,18 +177,19 @@ fn a_narrower_repeat_is_held_too() {
 #[test]
 fn a_coverage_task_s_named_tests_run_in_the_coverage_folder() {
     let (_root, mut world, a) = failing_world();
-    let crates = std::slice::from_ref(&a);
+    let served =
+        |world: &World, cmd: &str| !parted(world, cmd, std::slice::from_ref(&a)).0.is_empty();
     let named = ["rust/a".to_owned()];
     let lib = a.with_file_name("src").join("lib.rs");
     std::fs::write(lib, "#[cfg(test)]\nmod tests;\n").unwrap();
     world.make = "rust-test".to_owned();
     world.only = vec!["tests::one".to_owned()];
-    assert!(!serves(&world, "test", crates));
+    assert!(!served(&world, "test"));
     world.only.clear();
     cover(&world);
-    assert!(!serves(&world, "test", crates) && !serves(&world, "cover", crates));
+    assert!(!served(&world, "test") && !served(&world, "cover"));
     world.only = vec!["tests::one".to_owned()];
-    assert!(serves(&world, "test", crates));
+    assert!(served(&world, "test"));
 
     let was = calls(&world).len();
     let red = answer(&world, "test", &named, false);
@@ -213,6 +214,37 @@ fn a_coverage_task_s_named_tests_run_in_the_coverage_folder() {
     );
 }
 
+// A task's checks run a crate that coverage took, with a line still unreached, on the coverage build, and keep its green for the next ask; a
+// crate that coverage did not take is built in the ordinary folder beside it. It would catch every crate of a coverage task compiled a
+// second time by its last check, as in trial 5 of 538.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+// SLOW: it goes through a coverage run and two test runs over files, the one way that shows where each was built.
+#[test]
+fn a_task_s_checks_take_the_coverage_build_and_keep_the_crate_s_green() {
+    let (_root, mut world, a) = failing_world();
+    let lib = a.with_file_name("src").join("lib.rs");
+    std::fs::write(lib, "#[cfg(test)]\nmod tests;\n").unwrap();
+    std::fs::remove_file(world.target.join("failtest")).unwrap();
+    let left = cover(&world).stderr;
+    assert!(left.contains("lines no test reaches: 7"), "{left}");
+    world.make = "builder-checks".to_owned();
+    let both = ["rust/a".to_owned(), "rust/b".to_owned()];
+    let was = calls(&world).len();
+    let first = answer(&world, "test", &both, false);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let asked = calls(&world).split_off(was);
+    let (a, b): (Vec<_>, Vec<_>) = asked
+        .iter()
+        .filter(|c| c.starts_with("test --no-run"))
+        .partition(|c| c.contains("--lib"));
+    assert!(a.len() == 1 && b.len() == 1, "{asked:?}");
+
+    let was = builds(&world);
+    let again = answer(&world, "test", &both, false).stdout;
+    assert!(again.contains("test unchanged on rust/a"), "{again}");
+    assert_eq!(builds(&world), was);
+}
+
 // A crate that does not compile for coverage answers its named tests with the compiler's words. It would catch a red build read as a pass.
 // Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
 #[test]
@@ -226,7 +258,7 @@ fn a_named_test_whose_crate_does_not_compile_is_red_with_its_error() {
         fakes::says(0, "")
     });
     world.only = vec!["tests::one".to_owned()];
-    let ran = tested(&world, std::slice::from_ref(&a));
+    let ran = built(&world, std::slice::from_ref(&a), None).done;
     assert!(ran[&a].code == 1 && ran[&a].stderr.contains("error[E1]: one"));
 }
 

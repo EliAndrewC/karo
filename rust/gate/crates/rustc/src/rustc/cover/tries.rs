@@ -283,14 +283,10 @@ pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Re
     Ok(escaped)
 }
 
-// Whether a coverage run of the tree's present hold took every one of `crates`, in one run or several.
-pub(in crate::rustc) fn covered(world: &World, crates: &[PathBuf]) -> bool {
-    let Some(hold) = hold(&world.root) else {
-        return false;
-    };
-    let runs = state(world, &hold).runs;
-    let took = |dir: &String| runs.iter().any(|r| r.contains(dir));
-    dirs(world, crates).iter().all(took)
+// Whether a coverage run of the tree's present hold took a crate.
+pub(in crate::rustc) fn covered(world: &World) -> impl Fn(&Path) -> bool + '_ {
+    let runs = hold(&world.root).map_or_else(Vec::new, |hold| state(world, &hold).runs);
+    move |m| runs.iter().any(|r| r.contains(&shown(world, m)))
 }
 
 // After a coverage run that left the crates `clean` of those it took: its state kept, its line logged, and what it says of the order of
