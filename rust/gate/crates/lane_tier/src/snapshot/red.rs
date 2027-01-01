@@ -91,8 +91,8 @@ pub(super) fn moves(t: &Tier, snap: &Snap) -> Result<(), String> {
 
 // Whether the snapshot `sha` is one to promote though its run was red: a stop or a conflict may have come before `develop` moved.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop
-pub(super) fn promotes(own: &[Value], sha: &str) -> bool {
-    let of = |l: &&Value| {
+pub(super) fn promotes(own: &[&Value], sha: &str) -> bool {
+    let of = |l: &&&Value| {
         (l["event"] == "owed" || l["event"] == "cleared")
             && l["snapshot"] == sha
             && l["promotes"].is_boolean()

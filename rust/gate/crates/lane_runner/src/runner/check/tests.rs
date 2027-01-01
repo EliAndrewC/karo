@@ -8,16 +8,22 @@ use karo_gate_core::ci::fixtures::{commit, git};
 use karo_gate_core::Reply;
 use karo_gate_task_tree::told::Told;
 use karo_os::tempdir::TempDir;
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::{
     argv, holder, lock_path, ready, snapshot_ref, start, stop, stop_path, stop_within, work,
     work_cli, Run,
 };
 use crate::runner::stand_in::{holding, on_clock};
-use crate::tier::{lines, TIER};
+use crate::tier::TIER;
 
 mod e2e;
+
+// The tier's lines of the log under `common`, as the tests read them: copies, each log read for the call alone.
+pub(super) fn lines(common: &Path) -> Vec<Value> {
+    let log = crate::log::read(common);
+    crate::tier::lines(&log).into_iter().cloned().collect()
+}
 
 const WAIT_S: f64 = 600.0;
 

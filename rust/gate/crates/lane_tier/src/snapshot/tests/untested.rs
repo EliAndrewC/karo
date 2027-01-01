@@ -156,10 +156,13 @@ fn a_move_over_a_run_that_asked_no_rust_test_settles_nothing() {
         moved("check-2", "d1"),
         moved("check-3", "d2"),
     ];
-    assert_eq!(since(&own).as_deref(), Some("d0"));
+    assert_eq!(
+        since(&own.iter().collect::<Vec<_>>()).as_deref(),
+        Some("d0")
+    );
     own.push(run("check-4", json!({"target": "rust-test"})));
     own.push(moved("check-4", "d3"));
-    assert_eq!(since(&own), None);
+    assert_eq!(since(&own.iter().collect::<Vec<_>>()), None);
 }
 
 // Catches a move read against another snapshot's run, and a run written after a
@@ -179,10 +182,13 @@ fn a_move_is_read_against_its_own_snapshots_runs_before_it() {
         moved("check-3", "d1"),
         run("check-3", &ran),
     ];
-    assert_eq!(since(&own).as_deref(), Some("d0"));
+    assert_eq!(
+        since(&own.iter().collect::<Vec<_>>()).as_deref(),
+        Some("d0")
+    );
     own.push(run("check-5", &ran));
     own.push(moved("check-5", "d3"));
-    assert_eq!(since(&own), None);
+    assert_eq!(since(&own.iter().collect::<Vec<_>>()), None);
 }
 
 // Catches a log read again from its top for each move: at this size that took minutes, one pass a fraction of a second.
@@ -201,7 +207,7 @@ fn a_long_log_is_read_in_one_pass() {
         .collect();
     let bound = std::time::Duration::from_secs(4);
     assert_eq!(
-        karo_os::testkit::cpu_within(bound, move || since(&own)),
+        karo_os::testkit::cpu_within(bound, move || since(&own.iter().collect::<Vec<_>>())),
         None
     );
 }

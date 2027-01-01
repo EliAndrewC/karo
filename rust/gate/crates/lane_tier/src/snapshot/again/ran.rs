@@ -53,7 +53,8 @@ pub(super) fn cases(common: &Path, id: &str) -> Vec<Case> {
     if told.is_empty() {
         return Vec::new();
     }
-    let log = crate::tier::lines(common);
+    let log = crate::log::read(common);
+    let log = crate::tier::lines(&log);
     let mut all: Vec<Case> = Vec::new();
     for (f, records) in told {
         let ran = at(&log, id, &f);
@@ -68,10 +69,10 @@ pub(super) fn cases(common: &Path, id: &str) -> Vec<Case> {
 }
 
 // The commit the attempt `file` of the batch `id` ran at, by its last row in `log`; the batch's own run, by the batch's.
-fn at(log: &[Value], id: &str, file: &Path) -> Option<String> {
+fn at(log: &[&Value], id: &str, file: &Path) -> Option<String> {
     let file = file.to_string_lossy();
     let own = file.ends_with(&format!("/{id}.log"));
-    let of = |r: &&Value| {
+    let of = |r: &&&Value| {
         let its = if own {
             r["event"] == "snapshot"
         } else {
@@ -79,7 +80,7 @@ fn at(log: &[Value], id: &str, file: &Path) -> Option<String> {
         };
         its && r["id"] == id
     };
-    log.iter().rev().filter(of).find_map(ran)
+    log.iter().rev().filter(of).find_map(|r| ran(r))
 }
 
 // The commit the row `r` of an attempt says it ran at; none for a row that tells of a run and is not one's.

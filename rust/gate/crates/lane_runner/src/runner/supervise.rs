@@ -165,7 +165,7 @@ pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Valu
 // PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work
 #[must_use]
 pub fn lane_work(common: &Path) -> Option<String> {
-    let lane = crate::tier::lane_only(&log::read(common));
+    let lane = log::read(common);
     if let Some(b) = log::batches(&lane).pop().filter(log::Batch::open) {
         // A batch stopped because it had run red too often or for too long, or because its next attempt would only repeat a refused
         // one, is the session's to answer: a restarted runner would stop on it at once.
@@ -212,7 +212,7 @@ pub fn freed(common: &Path) -> bool {
     if crate::hold::standing(common).is_some() {
         return false;
     }
-    let lane = crate::tier::lane_only(&log::read(common));
+    let lane = log::read(common);
     let open = log::batches(&lane).pop().filter(log::Batch::open);
     let by = karo_os::kept_build::serving(&crate::built::launcher_tree(common));
     karo_gate_lane_batch::run::freed_by(&lane, open.as_ref().map(|b| b.id.as_str()), by.as_deref())

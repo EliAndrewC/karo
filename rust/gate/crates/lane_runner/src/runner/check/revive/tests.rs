@@ -11,7 +11,8 @@ use serde_json::{json, Value};
 
 use super::{errored, killed, live_start, look, with, Ask, Watch, ERROR_WAIT_S, EVENT, GRACE_S};
 use crate::log;
-use crate::tier::{lines, TIER};
+use crate::runner::check::tests::lines;
+use crate::tier::TIER;
 
 // 10 GiB, the memory cap of the containers.
 const MAX: u64 = 10_737_418_240;

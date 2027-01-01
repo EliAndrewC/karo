@@ -9,13 +9,19 @@ use karo_gate_core::ci::fixtures::{git, held, put};
 use karo_gate_core::Reply;
 use karo_gate_land_base::branches::{DEVELOP, STAGING};
 use karo_gate_land_base::testkit::held::rival;
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::{develop_fix, Ask, Fix, EVENT, TRIES};
 use crate::snapshot::skipped;
-use crate::tier::{line, lines};
+use crate::tier::line;
 
 const CRATE: &str = "rust/gate/crates/core";
+
+// The tier's lines of the log under `common`, as the tests read them: copies, each log read for the call alone.
+fn lines(common: &Path) -> Vec<Value> {
+    let log = crate::log::read(common);
+    crate::tier::lines(&log).into_iter().cloned().collect()
+}
 
 struct World {
     _dir: karo_os::tempdir::TempDir,

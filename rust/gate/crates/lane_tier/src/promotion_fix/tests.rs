@@ -15,10 +15,16 @@ use serde_json::{json, Value};
 
 use super::{promotion_fix, CONFLICT, TRIES};
 use crate::snapshot::{Tier, REVERTS};
-use crate::tier::{lines, CLOSES, TAKEN};
+use crate::tier::{CLOSES, TAKEN};
 
 const FILED: &str = "specs/open/features/9-x/notes.md";
 const SPEC: &str = "specs/open/features/448-y/spec.md";
+
+// The tier's lines of the log under `common`, as the tests read them: copies, each log read for the call alone.
+fn lines(common: &Path) -> Vec<Value> {
+    let log = crate::log::read(common);
+    crate::tier::lines(&log).into_iter().cloned().collect()
+}
 
 struct World {
     _dir: karo_os::tempdir::TempDir,

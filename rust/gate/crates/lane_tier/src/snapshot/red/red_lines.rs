@@ -39,9 +39,9 @@ pub(super) fn events(common: &Path, span: (&str, &str)) -> Vec<Value> {
     }
     // the lines of a run made again because its drive went away are no reds of the snapshot's
     // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red
-    let lost = lines(common);
-    let lost: Vec<&Value> = lost
-        .iter()
+    let log = crate::log::read(common);
+    let lost: Vec<&Value> = lines(&log)
+        .into_iter()
         .filter(|l| l["event"] == super::super::DRIVE_LOST)
         .collect();
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();

@@ -190,7 +190,8 @@ fn asked(f: &Fix, ask: &Ask) -> Result<Read, No> {
     if !named || !karo_base::escape::enough(ask.reason.trim()) {
         return Err(No(2, USAGE.to_owned()));
     }
-    let own = lines(f.common);
+    let log = log::read(f.common);
+    let own = lines(&log);
     let unbroken = |c: &String| stopped::not_broken(f, &own, &batches, c);
     let no = stopped::not_stopped(f, &own, &batches).or_else(|| skip.as_ref().and_then(unbroken));
     if let Some(why) = no {

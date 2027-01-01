@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use super::{promotion, DEAD, GAVE_UP, HOLD, MOVES};
 use crate::lines::{PARKED, UNPARKED};
-use crate::tier::{lane_only, TIER};
+use crate::tier::TIER;
 use crate::{log, supervised};
 
 // The rows added before the kept ones are gone through again. GUESS: a knob. Each row is about 2 KB.
@@ -82,7 +82,7 @@ impl Seen {
 // answer of `super`, [`promotion`] or [`super::drained`], now or after more lines: a batch that landed or stopped is taken up again only while
 // no later one has formed.
 fn needed(rows: Vec<Value>) -> Vec<Value> {
-    let batches = log::batches(&lane_only(&rows));
+    let batches = log::batches(&rows);
     let last = batches.len().saturating_sub(1);
     let standing = batches.iter().enumerate();
     let standing: Vec<&str> = standing

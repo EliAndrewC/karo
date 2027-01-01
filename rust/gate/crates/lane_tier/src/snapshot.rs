@@ -168,8 +168,8 @@ pub struct Seen {
 
 // `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0, but for a red it is promoted with
 // (`red.rs`).
-fn ran_red(own: &[Value], sha: &str) -> bool {
-    let red = |l: &Value| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0;
+fn ran_red(own: &[&Value], sha: &str) -> bool {
+    let red = |l: &&Value| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0;
     own.iter().any(red) && !red::promotes(own, sha)
 }
 
@@ -239,7 +239,8 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         *seen = None;
         return Ok(false);
     }
-    let own = lines(t.common);
+    let log = log::read(t.common);
+    let own = lines(&log);
     if ran_red(&own, &s) {
         return Ok(false);
     }
@@ -260,10 +261,13 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         *seen = None;
         return Ok(true);
     }
-    let (mut own, mut s, mut d) = (lines(t.common), s, d);
+    drop(log);
+    let (mut s, mut d) = (s, d);
     // each blocking hand-in's prefix is taken first at most once, so the chain's length bounds the runs
     let mut ran = false;
     while s != d {
+        let log = log::read(t.common);
+        let own = lines(&log);
         let first = first::blocking(t.common, &tree, &own, &d, &s)?;
         let (at, first) = first.map_or((s.clone(), None), |(c, of)| (c, Some(of)));
         // a green kept over a conflict waits for develop to move, then is promoted on the run it has
@@ -271,12 +275,14 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
             if held["stands"] == d.as_str() {
                 return Ok(ran);
             }
-            return kept::again(t, held).map(|()| true);
+            let held = held.clone();
+            drop(log);
+            return kept::again(t, &held).map(|()| true);
         }
         ran = true;
-        // the tier's lines are not held through the run's checks, which take minutes
+        // the log is not held through the run's checks, which take minutes
         let nth = next(&own);
-        drop(own);
+        drop(log);
         let checked = || run(t, nth, &at, &d, first.as_deref());
         let (filed, ended) = beside::run(t, way, nth, checked);
         ended?;
@@ -285,7 +291,6 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         if first.is_none() || whole::held(t)?.is_some() {
             return Ok(true);
         }
-        own = lines(t.common);
         let tree = (t.tree)("")?;
         (s, d) = tips(&tree)?;
     }
@@ -299,7 +304,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
 // meets the conflict again until the repair lands. Its `id` is `take-main-<main>` and no snapshot's, since the builder's marker
 // and output file are named by it.
 fn conflict(t: &Tier, main: &str, files: &[String], repair: &str) -> Result<(), String> {
-    let owed = lines(t.common)
+    let owed = lines(&log::read(t.common))
         .iter()
         .any(|l| l["event"] == "owed" && l["repair"] == repair);
     if owed {
@@ -330,7 +335,7 @@ fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
 
 // The number of the next snapshot: one past the greatest `check-<n>` of the tier's lines `own`. They are not counted: a runner keeps none of the
 // old ones (`karo_lane::lane_log::tail`), and a count of the rest would name a check by an id used before.
-fn next(own: &[Value]) -> usize {
+fn next(own: &[&Value]) -> usize {
     let used = own.iter().filter(|l| l["event"] == "snapshot");
     let used = used.filter_map(|l| {
         l["id"]
@@ -368,7 +373,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<()
         .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
     let t0 = now_stamp(SystemTime::now());
     let questions = questions::ask(&tree, &attempt, (s, d), &changes)?;
-    let since = untested::since(&lines(t.common));
+    let since = untested::since(&lines(&log::read(t.common)));
     let at = early::At {
         id: &id,
         s,

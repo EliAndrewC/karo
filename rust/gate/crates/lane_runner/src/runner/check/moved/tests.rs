@@ -11,8 +11,8 @@ use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::outrun;
+use crate::runner::check::tests::lines;
 use crate::runner::check::{holder, lock_path, stop};
-use crate::tier::lines;
 
 mod e2e;
 

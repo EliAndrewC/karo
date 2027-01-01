@@ -420,3 +420,25 @@ fn a_failure_whose_task_was_closed_since_is_filed_nowhere_but_one_withdrawn_is()
         assert!(of(&w, "owed").iter().all(|r| r["why"] != "test-again"));
     }
 }
+
+// Would catch a filing made while the log's rows are held: it runs beside the checks, and the runner's memory could not be given back to them.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+#[test]
+fn a_filing_holds_no_rows_of_the_log() {
+    let w = World::new("again-holds-none");
+    batch(&w, 100.0, "rust/c/a.rs", &said(&w, &["t::a"], &[]));
+    let (common, gone) = (w.common.clone(), Rc::new(RefCell::new(Vec::new())));
+    let seen = Rc::clone(&gone);
+    karo_os::testkit::program("timeout", move |_, _| {
+        // nothing was added since the filing read the log, so its rows are these
+        let rows = Arc::downgrade(&crate::log::read(&common));
+        seen.borrow_mut().push(let_go(&common, &rows));
+        karo_os::testkit::says(2, "refused\n")
+    });
+    let files = crate::snapshot::beside::Files {
+        common: &w.common,
+        now: 101.0,
+    };
+    again::report(&files, 1).unwrap();
+    assert_eq!(*gone.borrow(), [true]);
+}

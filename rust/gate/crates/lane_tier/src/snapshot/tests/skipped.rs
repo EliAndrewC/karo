@@ -48,9 +48,12 @@ impl Put {
     // One pass of the debts, the check answering `code` and printing `said`: the targets it was asked as.
     fn asked(&self, code: i32, said: &str) -> Vec<String> {
         let calls = RefCell::new(Vec::new());
+        let rows = watched(&self.w.common);
         let make = |tree: &Path, target: &str, attempt: &Path| {
             assert_eq!(git(tree, &["rev-parse", "HEAD"]), self.to);
             calls.borrow_mut().push(target.to_owned());
+            // the log is not held through a check of minutes
+            assert!(let_go(&self.w.common, &rows));
             std::fs::write(attempt, said).unwrap();
             code
         };

@@ -147,12 +147,18 @@ fn names_test(r: &Value, (krate, test): &Test) -> bool {
 
 // Each test of `found`, the reruns of the batch `id`, that has no row yet: filed where it passed, and given its row.
 fn reported(t: &Files, id: &str, found: &[Case]) -> Result<(), String> {
-    let log = lines(t.common);
-    let told = |test: &Test| log.iter().any(|r| names_test(r, test) && r["id"] == id);
-    let row = log
+    // the log is not held through the filings, which are made beside a run whose checks give the runner's memory back
+    let log = log::read(t.common);
+    let own = lines(&log);
+    let row = own
         .iter()
         .find(|r| r["event"] == "snapshot" && r["id"] == id);
-    let sha = |key: &str| row.and_then(|r| r[key].as_str()).unwrap_or_default();
+    let row = row.map_or(Value::Null, |r| (*r).clone());
+    let rows = own.into_iter().filter(|r| r["event"] == EVENT);
+    let rows: Vec<Value> = rows.cloned().collect();
+    drop(log);
+    let told = |test: &Test| rows.iter().any(|r| names_test(r, test) && r["id"] == id);
+    let sha = |key: &str| row[key].as_str().unwrap_or_default();
     let (s, d) = (
         sha("snapshot"),
         sha(karo_project::text("{branches.develop}")),
@@ -184,7 +190,7 @@ fn reported(t: &Files, id: &str, found: &[Case]) -> Result<(), String> {
         at(&dir, std::fs::create_dir_all(&dir))?;
         let shas = held(&batch, found, &cases);
         let cases: Vec<String> = cases.iter().map(|r| case(&dir, *r, &found[*r])).collect();
-        let soon = log.iter().any(|r| {
+        let soon = rows.iter().any(|r| {
             let then = r["at"].as_f64().unwrap_or(f64::MIN);
             names_test(r, &test) && r["passed"] == true && r["why"].is_null() && now - then < SOON_S
         });

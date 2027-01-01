@@ -36,7 +36,7 @@ use crate::log;
 pub(super) fn blocking(
     common: &Path,
     tree: &Path,
-    own: &[Value],
+    own: &[&Value],
     d: &str,
     s: &str,
 ) -> Result<Option<(String, String)>, String> {

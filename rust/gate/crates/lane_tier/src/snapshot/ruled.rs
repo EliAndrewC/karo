@@ -16,6 +16,7 @@ use serde_json::Value;
 
 use super::again::{on_lines, open_at, ran};
 use super::beside::Files;
+use crate::log;
 use crate::tier::{at, lines};
 
 // A kind of finding: what opens its line, and the field of the record that names the thing.
@@ -61,12 +62,17 @@ pub(super) fn kept(
     if found.is_empty() {
         return Ok(());
     }
-    let log = lines(t.common);
+    // the log is not held through the filings, which are made beside a run whose checks give the runner's memory back
+    let log = log::read(t.common);
+    let cuts = lines(&log).into_iter().filter(|l| {
+        let id = l["id"].as_str().unwrap_or_default();
+        l["event"] == "snapshot" && found.values().any(|(of, _)| of == id)
+    });
+    let cuts: Vec<Value> = cuts.cloned().collect();
+    drop(log);
     for (name, (id, records)) in found {
         let one = filing(&name, &id, &records);
-        let cut = log
-            .iter()
-            .find(|l| l["event"] == "snapshot" && l["id"] == id.as_str());
+        let cut = cuts.iter().find(|l| l["id"] == id.as_str());
         let snapshot = cut.and_then(|l| l["snapshot"].as_str()).unwrap_or(*STAGING);
         let open = |rev: &str| open_at(&tree, rev, &one.header()).is_some();
         if !open(*STAGING) && !open(snapshot) {

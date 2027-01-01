@@ -21,6 +21,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs::a_step_holds_no_rows_of_the_log_through_its_checks", "why": "that the runner's memory of the log can be given back during a check, which no rule of the card states"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs::the_next_snapshot_is_numbered_past_the_last", "why": "how a check is numbered, which no rule of the card states"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs::a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error", "why": "what stops a step before any check, not what this decision rules"},
     {"tests": "rust/gate/crates/land_filing/src/fast_track/tests.rs", "why": "a git call that fails, the direct route's tick, and how two copies of a spec file, an archive part or a list are merged on a tree, the carry's rules, which no rule of this card states"},

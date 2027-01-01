@@ -24,6 +24,7 @@ use serde_json::json;
 
 use super::red::{self, Snap};
 use super::{asked, develop_held, leftover, Tier, RED};
+use crate::log;
 use crate::tier::{line, lines};
 
 // The seconds after which a repair still open is told to the session.
@@ -42,7 +43,10 @@ pub(super) fn held(t: &Tier) -> Result<Option<f64>, String> {
     };
     // a killed runner's check would run beside the builder's
     leftover::ended(t.common)?;
-    if lines(t.common).iter().any(|l| l["late"] == id.as_str()) {
+    if lines(&log::read(t.common))
+        .iter()
+        .any(|l| l["late"] == id.as_str())
+    {
         return Ok(Some(f64::INFINITY));
     }
     let entries = crate::repairs::read(t.common);

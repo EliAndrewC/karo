@@ -171,3 +171,31 @@ fn a_long_step_s_titles_are_in_form_as_written() {
         assert_eq!(titled(&title), title);
     }
 }
+
+// Would catch the same of a finding: its filing made while the log's rows are held, so that no check beside it has the runner's memory back.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed.
+#[test]
+fn a_finding_is_filed_with_no_rows_of_the_log_held() {
+    let w = World::new("ruled-holds-none");
+    batch(&w, 100.0, "rust/c/a.rs", &said("brief", &["no row"]));
+    let gone = RefCell::new(Vec::new());
+    let filing = |name: &str, _: &str, _: &[Value]| {
+        // nothing was added since the finding was read, so its rows are these
+        let rows = Arc::downgrade(&crate::log::read(&w.common));
+        gone.borrow_mut().push(let_go(&w.common, &rows));
+        karo_lane_facts::watch_filing::Filing {
+            key: name.to_owned(),
+            ..Default::default()
+        }
+    };
+    let files = crate::snapshot::beside::Files {
+        common: &w.common,
+        now: 101.0,
+    };
+    let kind = crate::snapshot::ruled::Kind {
+        said: "check-builder-steps: TO FILE ",
+        field: "step",
+    };
+    crate::snapshot::ruled::kept(&files, 1, &kind, &filing).unwrap();
+    assert_eq!(*gone.borrow(), [true]);
+}

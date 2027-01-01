@@ -44,8 +44,7 @@ pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
         return None;
     }
     let mut log = super::seen::Seen::of(common);
-    let lane = super::lane_only(log.read());
-    if crate::log::batches(&lane)
+    if crate::log::batches(log.read())
         .iter()
         .any(crate::log::Batch::open)
     {

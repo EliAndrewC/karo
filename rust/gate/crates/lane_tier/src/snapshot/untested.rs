@@ -17,6 +17,7 @@ use karo_gate_land_base::branches::short;
 use serde_json::{json, Value};
 
 use super::{line, lines, Tier};
+use crate::log;
 
 // What a tool's launcher says in the tier's tree of a command that `develop`'s kept copy does not know (`tools_left`,
 // `scripts/hooks/lib/tool-source.sh`), before the command in single quotes.
@@ -76,7 +77,7 @@ fn tested(run: &Value) -> bool {
 //
 // The log is read once, each snapshot's runs kept by its id: read again from its top for each move, its 25,844 lines and 3,828 moves
 // took 26 s a batch, and more with every batch (S2046).
-pub(crate) fn since(own: &[Value]) -> Option<String> {
+pub(crate) fn since(own: &[&Value]) -> Option<String> {
     let mut from = None;
     let mut ran: HashMap<Option<&str>, Vec<&Value>> = HashMap::new();
     for l in own {
@@ -96,9 +97,9 @@ pub(crate) fn since(own: &[Value]) -> Option<String> {
 }
 
 // The command left in the last run of the snapshot `id` that left one.
-fn untested<'a>(own: &'a [Value], id: &str) -> Option<&'a str> {
+fn untested<'a>(own: &[&'a Value], id: &str) -> Option<&'a str> {
     let runs = own.iter().filter(|l| l["event"] == "run" && l["id"] == id);
-    runs.filter_map(left).next_back()
+    runs.filter_map(|l| left(l)).next_back()
 }
 
 // The `owed` line of `develop`'s move to `to` over the snapshot `id`, written where its Rust tests were left.
@@ -107,7 +108,8 @@ fn untested<'a>(own: &'a [Value], id: &str) -> Option<&'a str> {
 //
 // The line that could not be written.
 pub(super) fn owe(t: &Tier, id: &str, to: &str) -> Result<(), String> {
-    let own = lines(t.common);
+    let log = log::read(t.common);
+    let own = lines(&log);
     let Some(command) = untested(&own, id) else {
         return Ok(());
     };

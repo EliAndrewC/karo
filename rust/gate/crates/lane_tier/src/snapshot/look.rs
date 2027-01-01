@@ -37,7 +37,7 @@ const AGAIN_S: f64 = 3600.0;
 // Whether a filing under `event` failed less than [`AGAIN_S`] ago, so that this batch does not try it.
 pub(super) fn put_off(t: &Files, event: &str) -> bool {
     let now = t.now;
-    lines(t.common).iter().any(|r| {
+    lines(&log::read(t.common)).iter().any(|r| {
         (r["event"] == "owed" || r["event"] == UNFILED)
             && r["why"] == event
             && r["at"].as_f64().is_some_and(|at| now - at < AGAIN_S)
@@ -50,7 +50,7 @@ pub(super) fn put_off(t: &Files, event: &str) -> bool {
 // The line could not be written.
 pub(super) fn unfiled_quietly(t: &Files, event: &str) -> Result<bool, String> {
     let now = t.now;
-    let failed = lines(t.common).iter().any(|r| {
+    let failed = lines(&log::read(t.common)).iter().any(|r| {
         r["event"] == UNFILED && r["why"] == event && now - r["at"].as_f64().unwrap_or(0.0) < SAID_S
     });
     line(t.common, UNFILED, &json!({"why": event, "at": now}))?;
@@ -104,7 +104,7 @@ pub(super) fn unfiled(
     let said = |r: &serde_json::Value| {
         r["event"] == "owed" && r["why"] == event && now - r["at"].as_f64().unwrap_or(0.0) < SAID_S
     };
-    if lines(t.common).iter().any(said) {
+    if lines(&log::read(t.common)).iter().any(|r| said(r)) {
         return line(t.common, UNFILED, &json!({"why": event, "at": now}));
     }
     let said = format!(

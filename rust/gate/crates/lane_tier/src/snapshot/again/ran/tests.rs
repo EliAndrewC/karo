@@ -29,7 +29,11 @@ fn each_attempt_s_row_names_the_commit_it_ran_at() {
         ("check-1-other", None),
         ("check-1-p9", None),
     ] {
-        let ran = at(&log, "check-1", Path::new(&format!("/a/{file}.log")));
+        let ran = at(
+            &log.iter().collect::<Vec<_>>(),
+            "check-1",
+            Path::new(&format!("/a/{file}.log")),
+        );
         assert_eq!(ran.as_deref(), commit, "{file}");
     }
 }

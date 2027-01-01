@@ -15,6 +15,7 @@ use serde_json::json;
 
 use super::red::Snap;
 use super::{minutes_since, tip_of, untested, waited, Tier};
+use crate::log;
 use crate::tier::{line, lines};
 
 // The event of a red asked again with `develop`'s present code.
@@ -107,7 +108,7 @@ pub(super) fn mended(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let attempt = snap
         .attempt
         .with_file_name(format!("{}-mended.log", snap.id));
-    let since = untested::since(&lines(t.common));
+    let since = untested::since(&lines(&log::read(t.common)));
     let passes =
         |c: &String| waited(t, &tree, &untested::words(c, since.as_deref()), &attempt) == 0;
     let passed = snap.red.iter().all(passes);

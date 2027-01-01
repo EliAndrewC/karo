@@ -52,8 +52,8 @@ pub fn owe(
 }
 
 // Each debt among the tier's lines `own` that no later line ends, with its place there.
-fn owed(own: &[Value]) -> Vec<(usize, Value)> {
-    let of = |l: &&Value| l["event"] == EVENT;
+fn owed(own: &[&Value]) -> Vec<(usize, Value)> {
+    let of = |l: &&&Value| l["event"] == EVENT;
     let ended = |o: &Value| {
         own.iter()
             .filter(of)
@@ -61,7 +61,7 @@ fn owed(own: &[Value]) -> Vec<(usize, Value)> {
     };
     let all = own.iter().enumerate().filter(|(_, l)| of(l));
     all.filter(|(_, l)| l["state"] == OWED && !ended(l))
-        .map(|(i, l)| (i, l.clone()))
+        .map(|(i, l)| (i, (*l).clone()))
         .collect()
 }
 
@@ -77,10 +77,11 @@ fn holds(t: &Tier, a: &str, b: &str) -> bool {
 // The tree that could not be brought, the ejection's own error, or a line that could not be written.
 // PROCESS: EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after
 pub(super) fn ask(t: &Tier) -> Result<(), String> {
-    let own = lines(t.common);
-    for (i, debt) in owed(&own) {
-        let word = |k: &str| debt[k].as_str().unwrap_or_default();
-        let to = word("to");
+    let log = log::read(t.common);
+    let own = lines(&log);
+    let mut due = owed(&own);
+    due.retain(|(i, debt)| {
+        let to = debt["to"].as_str().unwrap_or_default();
         let built = |l: &Value| {
             l["event"] == "rebuilt"
                 && l["ok"] == true
@@ -88,17 +89,21 @@ pub(super) fn ask(t: &Tier) -> Result<(), String> {
                     .as_str()
                     .is_some_and(|b| !b.is_empty() && holds(t, to, b))
         };
-        if holds(t, to, *DEVELOP) && own[i..].iter().any(built) {
-            run(
-                t,
-                &Fix {
-                    check: word("check"),
-                    change: word("change"),
-                    from: word("from"),
-                    to,
-                },
-            )?;
-        }
+        holds(t, to, *DEVELOP) && own[*i..].iter().any(|l| built(l))
+    });
+    // the log is not held through the checks, which take minutes
+    drop(log);
+    for (_, debt) in due {
+        let word = |k: &str| debt[k].as_str().unwrap_or_default();
+        run(
+            t,
+            &Fix {
+                check: word("check"),
+                change: word("change"),
+                from: word("from"),
+                to: word("to"),
+            },
+        )?;
     }
     Ok(())
 }

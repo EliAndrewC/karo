@@ -5,16 +5,23 @@
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Weak};
 
 use karo_gate_core::ci::fixtures::{commit, git};
 use serde_json::Value;
 
 use super::{step, tree, Seen, Tier, RED};
-use crate::tier::{lines, TIER};
+use crate::tier::TIER;
 
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";
 const MAIN: &str = "refs/remotes/origin/main";
+
+// The tier's lines of the log under `common`, as the tests read them: copies, each log read for the call alone.
+fn lines(common: &Path) -> Vec<Value> {
+    let log = crate::log::read(common);
+    crate::tier::lines(&log).into_iter().cloned().collect()
+}
 
 struct World {
     // the described repository; none on real `git`, whose directory is the next field
@@ -178,6 +185,19 @@ fn brought(common: &Path, commit: &str) -> Result<PathBuf, String> {
     tree(common, commit)
 }
 
+// The lane's rows as the log under `common` stands, held by nobody but this thread's last reading, and [`let_go`]'s question of them.
+fn watched(common: &Path) -> Weak<karo_lane::lane_log::tail::Rows> {
+    crate::tier::line(common, "rebuilt", &serde_json::json!({"ok": false})).unwrap();
+    Arc::downgrade(&crate::log::read(common))
+}
+
+// Whether no reader holds `rows` any more: a line is added and the log read again, which lets this thread's last reading go.
+fn let_go(common: &Path, rows: &Weak<karo_lane::lane_log::tail::Rows>) -> bool {
+    crate::tier::line(common, "rebuilt", &serde_json::json!({"ok": false})).unwrap();
+    drop(crate::log::read(common));
+    rows.strong_count() == 0
+}
+
 // The commit `develop` was moved to: its tip, since the promotion makes no tick commit on it.
 fn develop_at(w: &World) -> String {
     w.tip(DEVELOP)
@@ -290,6 +310,35 @@ fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>)
         second: None,
     };
     step(&tier, seen).unwrap()
+}
+
+// Would catch: a step that holds the log's rows through a check of minutes, so that the runner's memory cannot be given back meanwhile.
+#[test]
+fn a_step_holds_no_rows_of_the_log_through_its_checks() {
+    let w = World::new("check-holds-none");
+    w.hand_in("b.txt");
+    let rows = watched(&w.common);
+    let seen_gone = RefCell::new(Vec::new());
+    let make = |_: &Path, _: &str, _: &Path| {
+        seen_gone.borrow_mut().push(let_go(&w.common, &rows));
+        0
+    };
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &["rust-test".to_owned()],
+        tree: &|c: &str| brought(&w.common, c),
+        make: &make,
+        together: None,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &refreshed,
+        env: &no_env,
+        second: None,
+    };
+    assert!(step(&tier, &mut None).unwrap());
+    assert_eq!(*seen_gone.borrow(), [true]);
 }
 
 #[test]
@@ -657,6 +706,6 @@ fn the_next_snapshot_is_numbered_past_the_last() {
         line("run", "check-12"),
         line("snapshot", "check-fix-abc"),
     ];
-    assert_eq!(super::next(&own), 11);
+    assert_eq!(super::next(&own.iter().collect::<Vec<_>>()), 11);
     assert_eq!(super::next(&[]), 1);
 }

@@ -19,7 +19,7 @@ use crate::snapshot::{GOAL, REPORTED};
 pub(super) const STILL_S: f64 = 1800.0;
 
 // Question 1 of the lane's lines `own`: why this is no stopped promotion, None where it is one.
-pub(super) fn not_stopped(f: &Fix, own: &[Value], batches: &[String]) -> Option<String> {
+pub(super) fn not_stopped(f: &Fix, own: &[&Value], batches: &[String]) -> Option<String> {
     let red = |b: &&String| !own.iter().any(|l| ran_red(l, b));
     if let Some(b) = batches.iter().find(red) {
         return Some(format!("the lane's log holds no red run of {b} - BATCH= names the snapshots of promotion (check-<n>) the fault turned red; a change that mends no red one reaches develop in its turn"));
@@ -37,7 +37,7 @@ fn ran_red(l: &Value, id: &str) -> bool {
 }
 
 // Whether the oldest change `develop` lacks, and the last move of `develop`, are both [`STILL_S`] old.
-fn still(f: &Fix, own: &[Value]) -> bool {
+fn still(f: &Fix, own: &[&Value]) -> bool {
     let range = format!(
         "{DEVELOP}..{STAGING}",
         STAGING = *STAGING,
@@ -55,7 +55,12 @@ fn still(f: &Fix, own: &[Value]) -> bool {
 }
 
 // Question 2: why the check `skip` may not be left out, None where it may.
-pub(super) fn not_broken(f: &Fix, own: &[Value], batches: &[String], skip: &str) -> Option<String> {
+pub(super) fn not_broken(
+    f: &Fix,
+    own: &[&Value],
+    batches: &[String],
+    skip: &str,
+) -> Option<String> {
     let stops = |c: &&String| !REPORTED.contains(&c.as_str());
     let checks: Vec<&str> = f.checks.iter().filter(stops).map(String::as_str).collect();
     if !checks.contains(&skip) {
@@ -70,7 +75,7 @@ pub(super) fn not_broken(f: &Fix, own: &[Value], batches: &[String], skip: &str)
 }
 
 // The check the last snapshot is still inside, by its attempt's file; None where that snapshot's run ended.
-fn hung(f: &Fix, own: &[Value]) -> Option<String> {
+fn hung(f: &Fix, own: &[&Value]) -> Option<String> {
     let last = own.iter().rfind(|l| l["event"] == "snapshot")?;
     if own
         .iter()

@@ -9,10 +9,13 @@ fn the_tier_s_lines_are_written_under_its_name_and_left_out_of_the_lane_s() {
     log::append(common, "2026-11-28T03:00:00Z", "start", &json!({"pid": 1})).unwrap();
     line(common, "stop", &json!({"pid": 2})).unwrap();
     line(common, "stop", &Value::Null).unwrap();
-    let own = lines(common);
+    let all = log::read(common);
+    let own = lines(&all);
     assert_eq!(own.len(), 2);
+    // the log's own rows, no copies of them
+    assert!(std::ptr::eq(own[0], &all[1]) && std::ptr::eq(own[1], &all[2]));
     assert_eq!((&own[0]["tier"], &own[0]["pid"]), (&json!(TIER), &json!(2)));
-    let lane = lane_only(&log::read(common));
+    let lane = lane_only(&all);
     assert_eq!(lane.len(), 1);
     assert_eq!(lane[0]["pid"], 1);
 }

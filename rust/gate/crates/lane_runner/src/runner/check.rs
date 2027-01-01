@@ -598,7 +598,8 @@ fn work_cli_with(
 // second one would count as lines no test reached.
 #[must_use]
 pub fn status(common: &Path, tip: &dyn Fn(&str) -> Option<String>) -> String {
-    let own = crate::tier::lines(common);
+    let log = log::read(common);
+    let own = crate::tier::lines(&log);
     if own.is_empty() && !ready(common) {
         return String::new();
     }

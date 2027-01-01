@@ -112,7 +112,7 @@ fn steps(t: &Tier, cwd: &Path, words: Words) -> Result<Reply, No> {
     let began = (t.now)();
     committed(&fix.found)?;
     let tree = fix.found.tree();
-    let since = untested::since(&lines(t.common));
+    let since = untested::since(&lines(&log::read(t.common)));
     let mut green = checked(&fix, since.as_deref())?;
     for _ in 0..TRIES {
         let d = tip(tree, *DEVELOP)?;
@@ -189,7 +189,8 @@ fn own(why: &str) -> String {
 
 // Where `develop` was moved for `repair`, once it was.
 fn landed(common: &Path, repair: &str) -> Option<String> {
-    let own = lines(common);
+    let log = log::read(common);
+    let own = lines(&log);
     let moved = own
         .iter()
         .rfind(|l| l["event"] == "moved" && l["repair"] == repair)?;

@@ -21,11 +21,11 @@ use crate::tier::line;
 pub(super) const EVENT: &str = "laid";
 
 // Whether the last snapshot of the tier's lines `own` stands without its move of `develop`.
-fn held(own: &[Value]) -> bool {
+fn held(own: &[&Value]) -> bool {
     let Some(last) = own.iter().rposition(|l| l["event"] == "snapshot") else {
         return false;
     };
-    let moved = |l: &Value| l["event"] == "moved" && l["id"] == own[last]["id"];
+    let moved = |l: &&Value| l["event"] == "moved" && l["id"] == own[last]["id"];
     !own[last..].iter().any(moved)
 }
 
@@ -38,7 +38,7 @@ fn held(own: &[Value]) -> bool {
 pub(super) fn laid(
     t: &Tier,
     tree: &Path,
-    own: &[Value],
+    own: &[&Value],
     (s, d): (&str, &str),
 ) -> Result<bool, String> {
     if held(own) || !records_alone(tree, d, s)? {

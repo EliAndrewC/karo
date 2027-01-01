@@ -17,7 +17,7 @@ use karo_gate_land_base::branches::short;
 pub(super) const KEPT: &str = "kept";
 
 // The last `kept` line of snapshot commit `at` among the tier's lines `own`, where no move of `develop` ended it.
-pub(super) fn standing<'a>(own: &'a [Value], at: &str) -> Option<&'a Value> {
+pub(super) fn standing<'a>(own: &[&'a Value], at: &str) -> Option<&'a Value> {
     let i = own
         .iter()
         .rposition(|l| l["event"] == KEPT && l["snapshot"] == at)?;

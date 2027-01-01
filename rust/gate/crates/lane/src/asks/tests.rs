@@ -292,7 +292,7 @@ impl Asks for Told<'_> {
 
     // Read for real where the tier has lines; with none, the real one asks `git` whether the clone has the tier's branches.
     fn check(&self, common: &Path, tip: &dyn Fn(&str) -> Option<String>) -> String {
-        if crate::tier::lines(common).is_empty() {
+        if crate::tier::lines(&crate::log::read(common)).is_empty() {
             String::new()
         } else {
             Programs(self.0).check(common, tip)

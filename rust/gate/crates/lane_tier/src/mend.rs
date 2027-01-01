@@ -19,7 +19,7 @@ use serde_json::Value;
 
 use crate::git::git;
 use crate::log;
-use crate::tier::lines;
+use crate::tier::TIER;
 
 const USAGE: &str = "make promotion-mend C=<the mend's commit on staging> [BATCH=\"<the check-n it is for> ...\", default the red one standing] [ANSWERS=<file, each answer opening its line with 1. to 4.>; without it the questions are printed]";
 
@@ -61,7 +61,7 @@ pub fn cli(common: &Path, cwd: &Path, ask: &Ask, now: u64) -> Reply {
 
 fn recorded(common: &Path, cwd: &Path, ask: &Ask, now: u64) -> Result<String, String> {
     let commit = mended(cwd, ask.change.trim())?;
-    let log = lines(common);
+    let log = log::read(common);
     let batches = red_ones(&log, &ask.batches)?;
     let file = ask.answers.trim();
     if file.is_empty() {
@@ -126,7 +126,7 @@ fn red_ones(log: &[Value], named: &str) -> Result<Vec<String>, String> {
 
 fn red_run<'a>(log: &'a [Value], id: &str) -> Option<&'a Value> {
     log.iter()
-        .find(|l| l["event"] == "run" && l["id"] == id && l["code"] != 0)
+        .find(|l| l["tier"] == TIER && l["event"] == "run" && l["id"] == id && l["code"] != 0)
 }
 
 // The questions beside what is known of each, for the mend `commit` of `batches`.

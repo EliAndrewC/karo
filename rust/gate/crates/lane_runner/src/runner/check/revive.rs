@@ -64,7 +64,8 @@ pub struct Watch {
 // on a stop or names no start. This module's own lines do not count.
 #[must_use]
 pub fn killed(common: &Path) -> Option<u64> {
-    let own = crate::tier::lines(common);
+    let log = crate::log::read(common);
+    let own = crate::tier::lines(&log);
     let last = own.iter().rev().find(|l| l["event"] != EVENT)?;
     // A supervisor that gave up on its runner has told the session, so the runner is not started again here either.
     if last["event"] == "stop" || last["event"] == crate::supervised::GAVE_UP {
@@ -80,7 +81,8 @@ pub fn killed(common: &Path) -> Option<u64> {
 // whose `why` opens with [`ERROR`]. This module's own lines do not count.
 #[must_use]
 pub fn errored(common: &Path) -> Option<(u64, String)> {
-    let own = crate::tier::lines(common);
+    let log = crate::log::read(common);
+    let own = crate::tier::lines(&log);
     let last = own.iter().rev().find(|l| l["event"] != EVENT)?;
     let why = last["why"].as_str().filter(|w| w.starts_with(ERROR))?;
     (last["event"] == "stop")

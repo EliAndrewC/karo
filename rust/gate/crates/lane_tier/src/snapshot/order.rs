@@ -15,6 +15,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::{command, listed, Tier};
+use crate::log;
 use crate::tier::lines;
 
 // PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first - GUESS
@@ -40,7 +41,8 @@ pub(crate) struct Order {
 // The order of `checks` on a snapshot whose tree is `tree`.
 // PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first
 pub(crate) fn of(t: &Tier, tree: &Path, checks: &[String]) -> Order {
-    let own = lines(t.common);
+    let log = log::read(t.common);
+    let own = lines(&log);
     let mut placed: Vec<(f64, &String)> = checks.iter().map(|c| (median(&own, c), c)).collect();
     // a stable sort: checks alike stay as the setting names them
     placed.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -57,7 +59,7 @@ pub(super) fn name(target: &str) -> &str {
 }
 
 // The median minutes of the check `target` over its [`LAST`] runs in the tier's lines `own`; below every time where it has none.
-fn median(own: &[Value], target: &str) -> f64 {
+fn median(own: &[&Value], target: &str) -> f64 {
     let mut took: Vec<f64> = own
         .iter()
         .rev()
