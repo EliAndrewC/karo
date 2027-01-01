@@ -23,3 +23,5 @@ A guard file is edited only with its reason stated
   `sed -i` over a search's list, an archive unpacked, a patch applied), is told after the command, where the command, a permit
   or the commit's message gives no reason. It is put back, or its reason stated then by `make guard-edit`. The trees looked at are the one
   the command starts in and those it or its script names, but no builder's tree of the pool: its hand-in asks the reason of every guard file.
+  A file that stands as staging, develop or a merge left open has it, and a switch whose entry says a new why, is not told: its reason was
+  given where it was written.

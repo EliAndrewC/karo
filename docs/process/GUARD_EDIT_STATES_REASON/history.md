@@ -153,3 +153,17 @@
 - **Rejected**: the look dropped in every tree: in the coordinator's nothing asks later.
 - **Measurements**: `measurements/2026-12-31/s3447-builders-look/results.md`.
 - **Reopens**: a hand-in that changed a guard file with no reason; or harm done by a builder's hook entry or switch before its hand-in.
+
+## A file that another command or a merge wrote is not laid to the command beside it (2027-01-01, S2444, `script_judged_after`)
+
+- **Weighed**: a further attempt after S1399, S1918, S2091 and S2173, not enough because a case was left: each asked which files changed while
+  the command ran, and the coordinator's tree is written by others meanwhile. Of 29 tellings outside the builders' trees since 2026-12-27, 29 named
+  only such files: 20 that `staging` had just taken, 9 the switches, set by their target. S3447 had ended the tellings in builders' trees.
+  **The cause**: a change is laid to a command by its time alone, and two writers of one tree have the same time.
+- **Taken**: before it tells, the look asks git whether the file stands as staging, develop or a merge left open has it, and reads whether a
+  changed switch says a new why. Such a file's reason was given where it was written. It passes, with a row `written-elsewhere` in the guard log.
+  Git is asked only where there is something to tell.
+- **Rejected**: following the command's processes to see what each wrote: no tool here does, and it would cost every call. Nothing looked for in
+  the coordinator's tree: nothing asks later there. Every file passed while a filing holds the tree: a script's own write beside it would go unsaid.
+- **Measurements**: `measurements/2027-01-01/s2444-brought/results.md`.
+- **Reopens**: a guard file told of that the command did not write; or one a script wrote, as no branch had it, passed as `written-elsewhere`.

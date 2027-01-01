@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::judge;
 use super::super::tests::{p, refused, world};
-use super::text;
+use super::{text, LANDED};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
 use karo_os::testkit::git;
@@ -356,5 +356,118 @@ fn a_builders_tree_is_looked_at_for_recipe_comments_alone() {
         });
         assert!(refused(&left, &p(&tree, "scripts/make/a.mk")), "{name}");
         assert!(!refused(&left, "b.mk"), "{name}");
+    }
+}
+
+// A world of [`committed`] with a commit beside it, `landed`, of the source changed and the budgets gone; its own commit and that one.
+fn beside(tag: &str) -> (karo_os::tempdir::Held<std::path::PathBuf>, String, String) {
+    let d = committed(tag);
+    let at = d.to_string_lossy().into_owned();
+    let head = || git::run(&at, &["rev-parse", "HEAD"]).out.trim().to_owned();
+    let base = head();
+    carried(&d);
+    git::run(&at, &["add", "-A"]);
+    git::run(&at, &["commit", "-q", "-m", "landed"]);
+    let landed = head();
+    back(&d, &base);
+    (d, base, landed)
+}
+
+// What another command brings of [`beside`]'s commit.
+fn carried(d: &Path) {
+    write(d, SOURCE, "landed\n", 10);
+    let _ = std::fs::remove_file(d.join(budgets()));
+}
+
+// The tree put back at `base`, on no branch.
+fn back(d: &Path, base: &str) {
+    let at = d.to_string_lossy();
+    git::run(&at, &["checkout", "-q", "--detach", base]);
+    git::run(&at, &["checkout", "-q", base, "--", "."]);
+}
+
+// Catches a command blamed for what another brought into the tree while it ran, a file written or taken out as staging or develop has it, or
+// as a merge left open brings it.
+#[test]
+fn a_file_brought_from_a_landed_branch_is_not_told() {
+    karo_project::testkit::shop();
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+    let run = "python3 /tmp/e.py";
+    let (d, base, landed) = beside("after-brought");
+    let at = d.to_string_lossy();
+    let told = during(&d, run, || carried(&d));
+    assert!(refused(&told, &p(&d, SOURCE)) && refused(&told, budgets()));
+    for name in LANDED.iter() {
+        back(&d, &base);
+        git::run(&at, &["update-ref", name, &landed]);
+        assert!(during(&d, run, || carried(&d)).is_empty(), "{name}");
+        git::run(&at, &["update-ref", "-d", name]);
+    }
+    back(&d, &base);
+    git::run(&at, &["update-ref", "refs/heads/other", &landed]);
+    let merge = || {
+        git::run(&at, &["merge", "-q", "--no-ff", "--no-commit", "other"]);
+        write(&d, SOURCE, "landed\n", 10);
+    };
+    assert!(during(&d, run, merge).is_empty());
+}
+
+// Catches the tree's move onto a landed commit laid to the command; and passed with it a file that no branch holds so, or the command's own
+// commit on the branch the tree stands on.
+#[test]
+fn a_file_no_landed_branch_holds_is_told_beside_one_it_does() {
+    karo_project::testkit::shop();
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+    let run = "python3 /tmp/e.py";
+    let (d, base, landed) = beside("after-beside");
+    let at = d.to_string_lossy();
+    let staging = LANDED[0];
+    git::run(&at, &["update-ref", staging, &landed]);
+    let moved = || drop(git::run(&at, &["checkout", "-q", "--detach", &landed]));
+    assert!(during(&d, run, moved).is_empty());
+    back(&d, &base);
+    let told = during(&d, run, || {
+        carried(&d);
+        write(&d, "Makefile", "new:\n", 10);
+    });
+    assert!(refused(&told, &p(&d, "Makefile")) && !refused(&told, SOURCE));
+    back(&d, &base);
+    git::run(&at, &["update-ref", staging, &base]);
+    git::run(&at, &["symbolic-ref", "HEAD", staging]);
+    let told = during(&d, run, || {
+        write(&d, SOURCE, "mine\n", 10);
+        git::run(&at, &["add", "-A"]);
+        git::run(&at, &["commit", "-q", "-m", "a change"]);
+    });
+    assert!(refused(&told, &p(&d, SOURCE)));
+}
+
+// Catches a command told of a switch that a target set beside it, whose why stands in the file; and a switch changed by hand, its why left
+// as it was, too short or gone with its entry, passed with no word.
+#[test]
+fn a_switch_that_says_its_why_is_not_told() {
+    karo_project::testkit::shop();
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+    let d = committed("after-switch");
+    let run = "python3 /tmp/e.py";
+    let entry = |state: &str, why: &str, utc: &str| {
+        format!("[builders]\nstate = \"{state}\"\nwhy = \"{why}\"\nutc = \"{utc}\"\n")
+    };
+    let set = |body: &str| during(&d, run, || write(&d, SWITCHES, body, 10));
+    let first = entry("4", "four run side by side", "1");
+    // what HEAD holds does not parse
+    assert!(refused(&set(&first), SWITCHES));
+    let at = d.to_string_lossy();
+    git::run(&at, &["add", "-A"]);
+    git::run(&at, &["commit", "-q", "-m", "set"]);
+    assert!(set(&entry("6", "six cost the same", "2")).is_empty());
+    assert!(set(&entry("6", "four run side by side", "2")).is_empty());
+    for body in [
+        entry("6", "four run side by side", "1"),
+        entry("6", "x", "2"),
+        String::new(),
+        "not a table\n".to_owned(),
+    ] {
+        assert!(refused(&set(&body), SWITCHES), "{body}");
     }
 }

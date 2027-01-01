@@ -4,6 +4,7 @@
 // none of them, as an archive unpacked or a patch applied does not. So such a command leaves a mark before it runs, and git is asked after it which files stand changed: each written or
 // deleted since the mark (by the file's own change time too, since an archive gives its files their old dates), committed by the command or not. Which of them are held, and what is said, is each guard's own.
 
+use std::collections::HashMap;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -17,7 +18,7 @@ use crate::protocol::{Answer, Event, OnPass};
 use karo_base::escape::{enough, reasons_used};
 use karo_base::make::POS;
 use karo_base::state::field;
-use karo_os::tool::ask;
+use karo_os::tool::{ask, command};
 use karo_text::regex::Lazy;
 use karo_text::spelled::{command_at, name_of};
 use karo_tree_walk::tree::realpath;
@@ -226,6 +227,52 @@ fn standing(tree: &Path, look: &Look) -> Value {
     let head = ask(tree, "git", &["rev-parse", "HEAD"], "");
     let head = if head.code == 0 { head.out.trim() } else { "" };
     json!({"tree": tree, "head": head, "gone": gone})
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after
+// Those of `files`, each a file of `tree` changed or gone, that stand as one of the branches `refs` has them, or as the commit that a
+// merge left open brings: another command carried them into the tree while this one ran, or a merge did, and their reason was asked when
+// they landed. A branch that the tree itself stands on is none, since this command's own commit is its newest.
+#[must_use]
+pub fn brought<'a>(tree: &Path, files: &[&'a str], refs: &[&str]) -> Vec<&'a str> {
+    let own = ask(tree, "git", &["symbolic-ref", "-q", "HEAD"], "").out;
+    let fed = |args: &[&str], text: String| {
+        let mut git = command("git");
+        let said = karo_os::spawn::fed(git.arg("-C").arg(tree).args(args), text);
+        said.map_or_else(
+            |_| String::new(),
+            |o| String::from_utf8_lossy(&o.stdout).into_owned(),
+        )
+    };
+    let top = format!("{}/", tree.display());
+    let path = |f: &'a str| f.strip_prefix(&top).unwrap_or(f);
+    let there = |f: &&str| Path::new(f).is_file();
+    let here: Vec<&str> = files.iter().copied().filter(there).collect();
+    let paths: Vec<&str> = here.iter().map(|f| path(f)).collect();
+    let ids = fed(&["hash-object", "--stdin-paths"], paths.join("\n"));
+    let ids: HashMap<&str, &str> = here.into_iter().zip(ids.lines()).collect();
+    // of each branch a line for itself and one for each file: an id, or what was asked and `missing`
+    let refs = refs.iter().chain(&["MERGE_HEAD"]).filter(|r| **r != own);
+    let asked: String = refs
+        .flat_map(|r| {
+            let of = files.iter().map(move |f| format!("{r}:{}\n", path(f)));
+            std::iter::once(format!("{r}\n")).chain(of)
+        })
+        .collect();
+    let held = fed(&["cat-file", "--batch-check=%(objectname)"], asked);
+    let held: Vec<&str> = held.lines().collect();
+    let gone = |said: &str| said.ends_with(" missing");
+    let stands = |k: usize, f: &str| {
+        held.chunks_exact(files.len() + 1)
+            .any(|branch| match ids.get(f) {
+                Some(id) => *id == branch[k + 1],
+                None => !gone(branch[0]) && gone(branch[k + 1]),
+            })
+    };
+    let all = files.iter().enumerate();
+    all.filter(|(k, f)| stands(*k, f))
+        .map(|(_, f)| *f)
+        .collect()
 }
 
 // When a file was last written, renamed or put in its place, whatever date it was given.

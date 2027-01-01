@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use super::{
     budget, hazard_text, held, hit, permit_reason, project_makefile, re, real_path, recipe_hazards,
@@ -13,13 +13,16 @@ use super::{
 use karo_base::escape::{enough, reasons_used};
 use karo_base::make::invoked;
 use karo_base::state::field;
-use karo_hooks::after_script::{trees, unread, Look};
+use karo_hooks::after_script::{brought, trees, unread, Changed, Look};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::log;
 use karo_os::session::Session;
+use karo_os::tool::ask;
 use karo_paths::guard_files::places;
+use karo_project::Kept;
 use karo_text::makefile::{top_of, PIECES, ROOT};
 use karo_text::regex::Lazy;
+use karo_text::settings_file::{committed, entries, SWITCHES};
 
 // A Makefile, or a piece of the root one, that a redirect or a file tool writes by name: `unread` passes it, since its file is named, but what
 // its recipe comments would run is read from the file alone.
@@ -49,6 +52,55 @@ fn builders_makefiles(tree: &Path) -> Option<Vec<PathBuf>> {
         let pieces = pieces.into_iter().flatten().flatten().map(|e| e.path());
         pieces.chain([tree.join(ROOT)]).collect()
     })
+}
+
+// The branches whose files had their reason asked when they landed.
+static LANDED: Kept<[&str; 2]> = Kept::new(|| {
+    [
+        karo_project::text("refs/heads/{branches.staging}"),
+        karo_project::text("refs/heads/{branches.develop}"),
+    ]
+});
+
+// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after
+// Whether `file` is the switches of `tree` and each entry that is not as HEAD has it says a `why` of its own, as every target that sets one
+// writes it: the reason stands in the file. An entry taken out leaves no why, so it counts as one that says none.
+fn switches_say_why(tree: &Path, file: &str) -> bool {
+    if Path::new(file) != tree.join(SWITCHES) {
+        return false;
+    }
+    let show = |p: &str| {
+        let said = ask(tree, "git", &["show", &format!("HEAD:{p}")], "");
+        (said.code == 0).then_some(said.out)
+    };
+    let now = std::fs::read_to_string(file).ok();
+    let now = now.and_then(|t| entries(&t).ok());
+    let (Some(was), Some(now)) = (committed(SWITCHES, show), now) else {
+        return false;
+    };
+    let said = |of: &Map<String, Value>, name: &str| {
+        let entry = of.get(name).unwrap_or(&Value::Null);
+        ["why", "utc"].map(|key| field(entry, key).to_owned())
+    };
+    let mut changed = was.keys().chain(now.keys());
+    changed.all(|name| {
+        let new = said(&now, name);
+        was.get(name) == now.get(name) || (enough(&new[0]) && new != said(&was, name))
+    })
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after
+// The files of `files` whose reason was given where they were written, by another command or a merge, and not by this one.
+fn reasoned_elsewhere(was: &[Changed], files: &[String]) -> Vec<String> {
+    let of_tree = |w: &Changed| {
+        let tree = Path::new(&w.tree);
+        let of = files.iter().filter(|f| w.files.contains(f));
+        let of: Vec<&str> = of.map(String::as_str).collect();
+        let mut out = brought(tree, &of, &*LANDED);
+        out.extend(of.into_iter().filter(|f| switches_say_why(tree, f)));
+        out.into_iter().map(str::to_owned).collect::<Vec<_>>()
+    };
+    was.iter().flat_map(of_tree).collect()
 }
 
 // PROCESS: NONE - how much a message shows, no process decision lies behind it.
@@ -147,6 +199,18 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         .filter(|f| !reasoned || project_makefile(&real_path(f)))
         .filter(|f| !(made && (budget(f) || karo_text::settings_dir::is_file(f, "switches.toml"))))
         .filter(|f| permit_reason(f, at).is_empty())
+        .collect();
+    if files.is_empty() {
+        return told;
+    }
+    let elsewhere = reasoned_elsewhere(&was, &files);
+    if !elsewhere.is_empty() {
+        let (of, rule) = (elsewhere.join(" "), "written-elsewhere");
+        log::fire("guard-file", "passed", &of, rule, &event.input, session);
+    }
+    let files: Vec<String> = files
+        .into_iter()
+        .filter(|f| !elsewhere.contains(f))
         .collect();
     if files.is_empty() {
         return told;

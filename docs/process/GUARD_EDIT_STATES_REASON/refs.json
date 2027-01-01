@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after -->"
     },
     {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2027-01-01/s2444-brought/results.md",
+      "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after -->"
+    },
+    {
       "file": "docs/process/conversion-sites.md",
       "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
     },
@@ -94,6 +98,14 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/after.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/after.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
     },
@@ -172,6 +184,10 @@
     {
       "file": "rust/guard/shared/base/src/escape/edit.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/after_script.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after"
     },
     {
       "file": "rust/guard/shared/paths/src/guard_files.rs",
@@ -282,6 +298,7 @@
     "rust/guard/command_rules/src/guards/reached/tests.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/base/src/escape/edit.rs",
+    "rust/guard/shared/hooks/src/after_script.rs",
     "rust/guard/shared/hooks/src/after_script/tests.rs",
     "rust/guard/shared/paths/src/guard_files.rs",
     "rust/guard/shared/paths/src/guard_files/tests.rs",
@@ -419,6 +436,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S2340"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2444"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -886,6 +907,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2444"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "S2473"
     },
     {
@@ -1059,6 +1084,22 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/results.md",
       "name": "S3447"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2027-01-01/s2444-brought/look.py",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2027-01-01/s2444-brought/look.py",
+      "name": "S2444"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2027-01-01/s2444-brought/results.md",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2027-01-01/s2444-brought/results.md",
+      "name": "S2444"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
@@ -1557,6 +1598,10 @@
     {
       "file": "rust/guard/shared/base/src/escape/edit.rs",
       "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/after_script.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.script_judged_after"
     },
     {
       "file": "rust/guard/shared/hooks/src/after_script/tests.rs",
