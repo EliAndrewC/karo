@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use karo_text::builder_pool;
-use karo_text::names::own;
+use karo_text::names::{own, STAGING};
 
 use super::{opener, strip};
 use karo_gate_core::plan::git_line;
@@ -19,6 +19,8 @@ pub const HAND_IN_REFS: &str = "refs/karo/hand-in/";
 // while a hand-in of one of its tasks stands stopped, else the start the registry records; none where it records neither. A
 // stopped hand-in leaves the work uncommitted on `staging`'s tip with the recorded start as it was, so read from that start
 // every commit `staging` gained since would count as the tree's own.
+// A start behind what HEAD shares with `staging` is read from there: a tree can stand on `staging`'s commits with no hand-in stopped
+// (`ALREADY_BUILT=` filed and was then refused, `ONTO_STAGING=1`), and what `staging` holds is no work of the tree's.
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 #[must_use]
 pub fn work_base(common: &Path, tree: &Path) -> Option<String> {
@@ -34,7 +36,16 @@ pub fn work_base(common: &Path, tree: &Path) -> Option<String> {
     if stopped {
         return Some(git_line(tree, &["rev-parse", "HEAD"]));
     }
-    builder_pool::started(common, tree).map(|at| at.base)
+    builder_pool::started(common, tree).map(|at| {
+        let shared = git_line(tree, &["merge-base", "HEAD", *STAGING]);
+        let past =
+            !shared.is_empty() && git_line(tree, &["merge-base", &at.base, &shared]) == at.base;
+        if past {
+            shared
+        } else {
+            at.base
+        }
+    })
 }
 
 // Is `path` a file whose comments open `#` - a shell file, a Makefile, a TOML or YAML file - by the table the close-out's scope

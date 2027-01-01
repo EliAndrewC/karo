@@ -183,3 +183,33 @@ fn a_hash_comment_is_a_comment_in_every_file_the_table_opens_with_one() {
     ));
     assert!(!comments_only("a/b.json", old, new));
 }
+
+// Would catch a held tree standing on `staging`'s commits with no hand-in stopped read from its recorded start, what `staging`
+// gained then taken as its own work.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+// SLOW: the fault is in what git answers of a real tree and `staging`, so the test builds both
+#[test]
+fn a_start_behind_what_head_shares_with_staging_is_read_from_there() {
+    let dir = repo("s3727-work-base");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    commit(&root, "a.rs", "fn a() {}\n");
+    let start = git(&root, &["rev-parse", "HEAD"]);
+    commit(&root, "b.rs", "fn b() {}\n");
+    let staged = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    // a commit of the tree's own on top
+    git(&root, &["checkout", "-q", "--detach"]);
+    commit(&root, "c.rs", "fn c() {}\n");
+    let common = root.join(".git");
+    let held = |base: &str| {
+        let entry = serde_json::json!({"tree": root, "feature": "9001", "tasks": ["T1"], "start": "develop", "base": base});
+        let pool = serde_json::json!({ "trees": [entry] });
+        std::fs::write(common.join(karo_text::builder_pool::FILE), pool.to_string()).unwrap();
+    };
+    held(&start);
+    assert_eq!(work_base(&common, &root), Some(staged));
+    // a start past what `staging` holds stands
+    let own = git(&root, &["rev-parse", "HEAD"]);
+    held(&own);
+    assert_eq!(work_base(&common, &root), Some(own));
+}

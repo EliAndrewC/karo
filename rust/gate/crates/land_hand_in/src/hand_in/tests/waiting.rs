@@ -8,6 +8,7 @@ use std::rc::Rc;
 use karo_gate_core::ci::fixtures::{git, put};
 use karo_gate_core::Reply;
 use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::staged::BETWEEN;
@@ -237,4 +238,27 @@ fn waits_given_to_the_hand_in_ends_the_task_here() {
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, "9001 T01 waits on T02");
     assert!(!held(&root) && holds(&root, KEPT));
+}
+
+// Would catch a tree left at `staging`'s tip past its recorded start (a refused `ALREADY_BUILT=` after its filing) keeping what
+// `staging` gained as the waiting task's work.
+// SLOW: the fault is in what git answers of a real tree and `staging`, so the test builds both
+#[test]
+fn what_staging_gained_since_the_start_is_not_kept_as_the_task_s_work() {
+    let (_dir, root, tree) = world("waits-on-staging");
+    let start = git(&tree, &["rev-parse", "HEAD"]);
+    let common = root.join(".git");
+    let at = builder_pool::Started {
+        start: "develop".to_owned(),
+        base: start,
+    };
+    builder_pool::set_started(&common, &tree, &at).unwrap();
+    moved(&root, 1);
+    let tip = git(&root, &["rev-parse", STAGING]);
+    git(&tree, &["checkout", "-q", "--detach", &tip]);
+    let said = ran(&tree, "T02");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(git(&root, &["rev-parse", &format!("{KEPT}^")]), tip);
+    let names = ["diff", "--name-only", &tip, KEPT];
+    assert_eq!(git(&root, &names), "rust/new.rs");
 }
