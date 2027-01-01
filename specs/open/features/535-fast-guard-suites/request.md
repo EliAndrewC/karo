@@ -61,3 +61,7 @@ They replace the last sentence of the session's account above (no new task past 
 ## The GM, 2027-01-01, minutes later (verbatim), on a file that many guard tests share
 
 > I would count changing a file that many guard tests share and then testing it on our stuff that seems fine for the builder to do, because testing it on everything that's affected really does seem more like completeness, and that is okay to run at promotion.
+
+## The GM, 2027-01-01, about 9:55 AM ET (verbatim): what is to be closed on their return
+
+> I would hope that by the time I get back, we would have closed out 535, 536, 537, and 538.
