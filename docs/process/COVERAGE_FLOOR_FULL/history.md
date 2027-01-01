@@ -160,3 +160,15 @@
   `windows_of`, `within_seconds`, `Held::lent`), or names no closure (`held::made`).
 - **Rejected**: a test per instantiation: it breaks again with the next caller's type.
 - **Reopens**: a line run by a test of its crate still listed in a function that is not generic.
+
+## Lines no test runs are filled with coverage runs alone, the lowest crate first (2027-01-01, F538.T22, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T15, not enough because a case was left: in F538 trial 2 (78 minutes, 2026-12-31) two ordinary test
+  runs, 11.0 minutes, ran what the coverage run after them ran again, and the crates built on `karo_os` were built anew in 4 runs of 13.
+  **The cause**: `docs/process/filling-coverage.md` asked for an ordinary run first and the checks beside the coverage, and did not say how
+  many crates are built on one.
+- **Taken**: the page's order: coverage with no run before it, the low crate finished first and alone, the others once, then the checks, which a
+  clean coverage run already answers for (`keep_green`). The tool needed no change.
+- **Rejected**: `make crate-checks` without its test step: a batch's fix-up gets its quick red there, and a crate with a `tests/` folder needs it.
+- **Rejected**: coverage over every crate built on a low one: validation runs them all.
+- **Reopens**: the next trial's minutes show an ordinary run that a coverage run repeats, or a low crate's users built anew more than once.

@@ -13,18 +13,22 @@ a wait it met, or a mistake it made. Mend this page when a run shows a new one.
    code has moved since, find a line by its file and by what stands there.
 2. **Read everything first**: the functions that hold the lines, and the tests beside them, for all your crates, in one or two rounds of calls.
 3. **Write the tests for all the lines of all the crates.** No run for each line or each file.
-4. **Compile and run them once**: `timeout 170 make rust-test CRATE="<all your crates>"`. A compile error costs seconds here and minutes in a coverage build.
-   While you mend one, `ONLY="<module::path>"` runs that module alone.
-5. **One coverage run over your crates, beside the checks**, both asked in one message:
-   - `timeout 170 make rust-recheck STEP=cover CRATE="<all your crates>"`
-   - `timeout 170 make builder-checks CRATE="<all your crates>"`
-6. **Mend all that it lists, then run again over the crates that were red**, and no others.
+4. **Run coverage, and no ordinary test run before it**: `timeout 170 make rust-recheck STEP=cover CRATE="<crates>"`. It compiles and runs every test of
+   those crates itself, and tells each crate's compile errors and red tests. `make rust-test` first would compile and run the same tests twice: 11 of
+   trial 2's 78 minutes (F538.T22). A single red test is mended with `make rust-test CRATE=<dir> ONLY="<module::path>"`, where its crate has few users.
+   **The lowest crate goes first.** `make crate-users CRATE="<all your crates>"` says how many crates are built on each: `karo_os` has 88 of 89, and each
+   edit of it builds anew every one of them that you then run.
+   - Is one of your crates built on another of them? Run the low one alone until it is clean, each time with every edit it still needs made at once.
+     Then leave it as it is.
+   - Then run all the others, once, in one call.
+5. **Mend all that it lists, then run again over the crates that were red**, and no others.
+6. **When coverage is clean, and not beside it**: `timeout 170 make builder-checks CRATE="<all your crates>"`. A clean coverage run answers for the
+   ordinary tests of a crate that has unit tests alone, so these are not run again while no code moves.
 7. **Hand in.**
 
-**To mend a red batch or a red validation**, run `make crate-checks CRATE="<the crates named>"` in place of 4 and 5, once, after the tests for every line
-stand; a second run is only for what that one still shows. Run `make lint-fix CRATE=<dir>` over each crate you edited before it, and mend what it
-leaves. `make crate-checks` runs the lint, the tests and then the coverage, and stops at the first red (468 T230), so a lint or format red costs
-seconds and no coverage build.
+**To mend a red batch or a red validation**, run `make lint-fix CRATE="<the crates you edited>"` once the tests for every line stand, and mend what it
+leaves. Then do steps 4 and 5, and in place of step 6 `make crate-checks CRATE="<the crates named>"`, once. It asks the lint, the tests and the coverage,
+stops at the first red (468 T230), and takes the greens you have; asked before the coverage is clean, it would run the tests twice.
 
 ## How a line is tested
 
@@ -47,7 +51,8 @@ seconds and no coverage build.
 
 ## What costs time for nothing
 
-- **Coverage over crates you did not touch.** The build alone takes minutes.
+- **Coverage over crates you did not touch**, those built on yours too: validation runs every crate. The build alone takes minutes.
+- **A low crate edited again after the crates built on it have run.** They are all built anew, and their greens no longer hold.
 - **Starting a cut run again in other words, or after an edit.** A run that outlives its call goes on: the very same command follows it to its end. Any edit
   of the code makes the next ask a new run, so finish editing first.
 - **`KARO_GATE_OWN_BUILD=1`**, unless your change is to the gate's own program. It builds the tool again after each edit of a crate the tool is made from.
