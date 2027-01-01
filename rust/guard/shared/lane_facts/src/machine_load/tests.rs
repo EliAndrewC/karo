@@ -349,6 +349,21 @@ fn a_line_s_opening_reads_as_the_standard_reading_reads_it() {
     assert!(!super::ran::head(cut.as_bytes()).contains("tail"));
 }
 
+// Would catch a step's line dated by its start or by a word in its text, or not at all, so that a log is read on to its end or left too early.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn a_line_s_own_time_is_found_first_in_it_or_behind_its_step_s() {
+    let at = |line: &str| {
+        let found = super::ran::written(line.as_bytes());
+        found.map(|t| String::from_utf8_lossy(&t[..1]).into_owned())
+    };
+    assert_eq!(at("{\"t\":\"1\",\"x\":\"\"}").as_deref(), Some("1"));
+    let step = "{\"ev\":\"t\",\"t0\":\"2\",\"t1\":\"3\",\"t\":\"4\"}";
+    assert_eq!(at(step).as_deref(), Some("4"));
+    let late = format!("{}{step}", "x".repeat(400));
+    assert_eq!([at(""), at("t\":\"5"), at(&late)], [None, None, None]);
+}
+
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
 // Would catch a step that waits taken for one that computes, the runs not summed, and one with no processor time on record given a kind.
 #[test]

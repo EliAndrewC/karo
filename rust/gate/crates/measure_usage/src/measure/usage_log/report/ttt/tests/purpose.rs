@@ -56,6 +56,11 @@ fn what_a_call_was_for_is_read_from_its_command() {
         calls::runs("(make x; true) > log; r(){ A=1 ./go; }"),
         ["make x", "A=1 ./go"]
     );
+    // what stands in quotes parts nothing, and a longer letter stands whole
+    assert_eq!(
+        calls::parts("a '\u{5c71};b' c|d \"e\n&\"&\u{5c71}"),
+        ["a '\u{5c71};b' c", "d \"e\n&\"", "\u{5c71}"]
+    );
     assert_eq!(
         calls::told(&call("Bash", "make a && make b")),
         "running `make a` and running `make b`"

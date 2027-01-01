@@ -27,11 +27,11 @@ use super::super::super::reply;
 use super::super::super::shared::{iso_of, since_of, ticked};
 use super::super::beside::{each, ended};
 use super::super::phases::{each_of, Logged};
-use super::super::read::{agents, session, Agent, Call, Head, Index};
-use super::super::{log, secs};
+use super::super::read::{agents_alone, session, Agent, Call, Head, Index};
+use super::super::{log_of, secs};
 use super::token_spend::of_a_point;
 use super::{
-    common_of, float, key_of, millions, percentiles, read, weigh, Known, Row, Task, BACK_S,
+    common_of, float, id_key, key_of, millions, percentiles, read, weigh, Known, Row, Task, BACK_S,
 };
 use crate::Reply;
 use brief::Briefs;
@@ -330,8 +330,24 @@ fn totals(w: &Whole, machine: &machine::Machine) -> Value {
 // What a log's `line` holds under `key`, written `"key":`, found without parsing it: the search ends there, near the line's start, where one
 // for a word it does not hold would read all of it.
 fn held<'a>(line: &'a str, key: &str) -> Option<&'a str> {
-    let (_, rest) = line.split_once(key)?;
+    // a hook's line opens with its time and a step's with what it is of: of most, one look at each field tells (S3653)
+    let near = line
+        .strip_prefix('{')
+        .map(|l| match l.strip_prefix("\"t\":\"") {
+            Some(l) => l.split_once("\",").map_or(l, |(_, l)| l),
+            None => l,
+        });
+    let rest = match near.and_then(|l| l.strip_prefix(key)) {
+        Some(rest) => rest,
+        None => line.split_once(key)?.1,
+    };
     rest.trim_start().strip_prefix('"')?.split('"').next()
+}
+
+// Whether an id, as the log writes it, may be of one of the tasks `done`: asked by the id alone, its feature left to [`read`].
+fn of_any(done: &[(String, String)]) -> impl Fn(&str) -> bool {
+    let ids: BTreeSet<String> = done.iter().map(|(_, id)| id_key(id)).collect();
+    move |id| ids.contains(&id_key(id.rsplit(':').next().unwrap_or_default()))
 }
 
 // When the work on the tasks `known` was done that the log's `rows` hold after `hi`, the end of the stretch: a task opened again is told whole, and
@@ -508,7 +524,7 @@ fn whole<'a>(
 ) -> Whole<'a> {
     let (feature, ids) = key(task);
     let found = index.of(&feature, &ids);
-    let all = agents(&found);
+    let all = agents_alone(&found);
     let at = calls.started(&all);
     let is_builder = |a: &&Agent| matches!(a.head, Head::Builder(_)) && !a.turns.is_empty();
     let others: Vec<&Agent> = at
@@ -580,11 +596,11 @@ fn run(
     now: u64,
 ) -> Result<Report, String> {
     let common = common_of(root)?;
-    let lines = log(&common);
     let files = Files::of(root, &common);
     let (lo, hi) = bounds((since, until), now)?;
     let done = ticked::on_develop(root, (lo, hi))?;
     let done: Vec<(String, String)> = done.into_iter().map(|(_, k)| k).collect();
+    let lines = log_of(&common, &of_any(&done));
     let got = read(&lines, &done, lo - BACK_S, &mut |_, _| None);
     let known: Vec<&Task> = got
         .tasks

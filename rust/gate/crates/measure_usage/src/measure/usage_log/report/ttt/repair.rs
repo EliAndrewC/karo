@@ -59,7 +59,12 @@ pub(crate) fn repairs(
     if done.is_empty() {
         return Vec::new();
     }
-    let got = read(&log(common), &done, since - BACK_S, &mut |_, _| None);
+    let got = read(
+        &log_of(common, &of_any(&done)),
+        &done,
+        since - BACK_S,
+        &mut |_, _| None,
+    );
     let projects = super::super::super::folders::projects(common, &home.join(".claude/projects"));
     let index = Index::between(&projects, &[(since, until)]);
     let found = done

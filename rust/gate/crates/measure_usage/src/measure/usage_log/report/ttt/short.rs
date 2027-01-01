@@ -97,7 +97,12 @@ pub fn asked(target: &str, helps: &Helps) -> String {
 }
 
 // What `call` was for.
-pub fn called(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> String {
+pub fn called(call: &Call, words: (&Scripts, &Helps)) -> String {
+    called_as(call, words.1, || why(call, words))
+}
+
+// The same where the caller has what it was for.
+pub fn called_as(call: &Call, helps: &Helps, was_for: impl FnOnce() -> String) -> String {
     let mut each = each_made(&call.command, |t| asked(t, helps));
     each.sort();
     each.dedup();
@@ -108,7 +113,7 @@ pub fn called(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> String {
         return said;
     }
     if calls::by_program(call) {
-        return why(call, (scripts, helps));
+        return was_for();
     }
     plain(&calls::told(call))
 }

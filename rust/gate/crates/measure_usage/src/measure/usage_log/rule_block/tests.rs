@@ -3,6 +3,7 @@
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
+use super::super::read::{agents, agents_alone, Agent, Index};
 use super::super::tests::{brief_at, homes, logged, put, tasks, turn_at, NOW};
 use super::super::{after::sweep, finished};
 
@@ -41,6 +42,14 @@ fn a_task_s_line_says_what_the_six_questions_took() {
     put(&at("s1/subagents/agent-r.jsonl"), &review);
     finished(&common, ("529", &tasks(&["T86"])), &homes, NOW);
     sweep(&common, &homes, NOW + 600);
+    // a report that does not tell it asks no call for it, and reads the rest the same
+    let index = Index::of_project(&dir.join(".claude/projects/-karo--worktrees-b2"), 0.0);
+    let found = index.of("529", &tasks(&["T86"]));
+    let (with, alone) = (agents(&found), agents_alone(&found));
+    let blocks = |of: &[Agent]| -> f64 { of.iter().flat_map(|a| &a.turns).map(|t| t.block).sum() };
+    assert!(blocks(&with) > 1.0 && blocks(&alone).abs() < 1e-9);
+    let calls = |of: &[Agent]| of.iter().map(|a| a.calls.len()).sum::<usize>();
+    assert_eq!(calls(&with), calls(&alone));
     let line = &logged(&common)[1];
     assert_eq!(line["turns"], 5);
     assert_eq!(line["rule_block"], json!({"turns": 3, "tokens": 200}));

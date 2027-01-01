@@ -2292,6 +2292,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
       "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
     },
     {

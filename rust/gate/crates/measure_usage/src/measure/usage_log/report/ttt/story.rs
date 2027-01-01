@@ -463,21 +463,18 @@ fn innermost<'a>(on: &[&'a Step]) -> Option<&'a Step> {
 }
 
 // The window `w` run, `steps` those of the builder.
-fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch) {
+fn run(
+    w: &Window,
+    (steps, first): (&[&Step], &HashMap<u64, f64>),
+    (words, whys): ((&Scripts, &Helps), &Whys),
+    out: &mut Stretch,
+) {
     let of = |c: &Call| Asked::of(&c.command, words.0);
     let on = steps.iter().copied().filter(|s| overlap(s, w.span) > 0.0);
     let on: Vec<&Step> = on.collect();
     // what the calls asked for is told of a step alone
     let calls = w.calls.iter().filter(|_| !on.is_empty());
     let asked: Vec<Asked> = calls.map(of).collect();
-    // when each run began, by the first of its steps
-    let mut first: HashMap<u64, f64> = HashMap::new();
-    for s in steps {
-        if let Some(run) = s.run {
-            let at = first.entry(run).or_insert(s.span.0);
-            *at = at.min(s.span.0);
-        }
-    }
     let ours = |s: &&Step| {
         let from = s.run.map_or(s.span.0, |run| first[&run]);
         asked.iter().any(|a| a.started(&s.make, from >= w.span.0))
@@ -489,10 +486,10 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
     out.sides = side_by_side(&moments);
     let edited = w.calls.iter().any(|c| writes(&c.command));
     let main = main_ones(&w.calls);
-    let beside = beside_row(&own, &main, words, &of, out);
+    let beside = beside_row(&own, &main, (words, whys), &of, out);
     // a command that no step tells has its row by its purpose, and its own line behind that
     for c in main.iter().filter(|c| by_program(c)) {
-        out.hold(&on_page(c, &why::why(c, words)), &c.command);
+        out.hold(&on_page(c, whys.of(c)), &c.command);
     }
     // a wait that stands beside a `make` ran as long as what it waited for
     let waited = main
@@ -512,6 +509,7 @@ fn run(w: &Window, steps: &[&Step], words: (&Scripts, &Helps), out: &mut Stretch
         beside,
         edited,
         words,
+        whys,
     };
     around.rows_told(w.span.0, out);
 }
@@ -592,7 +590,7 @@ fn pieces_of<'a>(
 fn beside_row(
     own: &[&Step],
     main: &[&Call],
-    words: (&Scripts, &Helps),
+    (words, whys): ((&Scripts, &Helps), &Whys),
     of: &dyn Fn(&Call) -> Asked,
     out: &mut Stretch,
 ) -> Option<(String, String)> {
@@ -613,7 +611,7 @@ fn beside_row(
             why::why(&own, words)
         };
         let command = by_program(&own).then_some(c.command.as_str());
-        Some((on_page(&own, &why), why::why(c, words), command))
+        Some((on_page(&own, &why), whys.of(c).to_owned(), command))
     });
     beside.next_back().map(|(row, ran, command)| {
         if let Some(command) = command {
@@ -634,6 +632,26 @@ struct Around<'a> {
     beside: Option<(String, String)>,
     edited: bool,
     words: (&'a Scripts<'a>, &'a Helps),
+    whys: &'a Whys<'a>,
+}
+
+// What each call of a window was for, each found once: its rows, its name and the words of its step all ask it (S3653).
+struct Whys<'a> {
+    words: (&'a Scripts<'a>, &'a Helps),
+    each: Vec<(&'a Call, OnceCell<String>)>,
+}
+
+impl<'a> Whys<'a> {
+    fn new(calls: &'a [Call], words: (&'a Scripts<'a>, &'a Helps)) -> Self {
+        let each = calls.iter().map(|c| (c, OnceCell::new())).collect();
+        Self { words, each }
+    }
+
+    // That of `call`, one of the window's own and no copy of one.
+    fn of(&self, call: &Call) -> &str {
+        let held = self.each.iter().find(|(c, _)| std::ptr::eq(*c, call));
+        held.map_or("", |(c, said)| said.get_or_init(|| why::why(c, self.words)))
+    }
 }
 
 // A row of a gap: its name, the words said of it, and whether it is a gap no name was found for.
@@ -672,7 +690,10 @@ impl Around<'_> {
     // What the window's commands are called, those side by side as one.
     fn called(&self) -> String {
         let all = self.called.get_or_init(|| {
-            let each = self.main.iter().map(|c| short::called(c, self.words));
+            let each = self
+                .main
+                .iter()
+                .map(|c| short::called_as(c, self.words.1, || self.whys.of(c).to_owned()));
             let mut each: Vec<String> = each.collect();
             each.sort();
             each.dedup();
@@ -709,7 +730,7 @@ impl Around<'_> {
 
     // The row of a gap of `secs` that stands between no named pieces: its own commands, laid side by side where they are several.
     fn both(&self, secs: f64, out: &mut Stretch) -> String {
-        let named = |c: &Call| on_page(c, &why::why(c, self.words));
+        let named = |c: &Call| on_page(c, self.whys.of(c));
         let mut each: Vec<String> = self.main.iter().map(|c| named(c)).collect();
         each.sort();
         each.dedup();
@@ -848,6 +869,14 @@ pub fn stretches(
     // each piece with the kind of what it is on the way to: none for a read once the work began, till what follows says
     let mut pieces: Vec<(Option<Kind>, Stretch)> = Vec::new();
     let (mut at, mut began) = (lo, false);
+    // when each run began, by the first of its steps
+    let mut first: HashMap<u64, f64> = HashMap::new();
+    for s in steps {
+        if let Some(run) = s.run {
+            let at = first.entry(run).or_insert(s.span.0);
+            *at = at.min(s.span.0);
+        }
+    }
     for w in windows(agent) {
         let asks = w.calls.iter().map(|c| hands(&c.command, scripts));
         let (hand, brings) = asks.fold((false, false), |a, b| (a.0 || b.0, a.1 || b.1));
@@ -872,20 +901,21 @@ pub fn stretches(
         thought.whys.push(Why::of(&thought, None, None));
         pieces.push((of.map(|_| on), thought));
         let mut ran = Stretch::new(kind, (w.span.0.max(at), w.span.1.max(at)));
-        run(&w, steps, (scripts, helps), &mut ran);
+        let whys = Whys::new(&w.calls, (scripts, helps));
+        run(&w, (steps, &first), ((scripts, helps), &whys), &mut ran);
         // the longest of them is what its seconds went on
         let took = |c: &Call| c.t1.unwrap_or(c.t0) - c.t0;
         let main = main_ones(&w.calls).into_iter();
         let main = main.max_by(|a, b| took(a).total_cmp(&took(b)));
         let said = main.filter(|_| kind == Kind::Own);
-        let said = said.map(|c| why::why(c, (scripts, helps)));
+        let said = said.map(|c| whys.of(c).to_owned());
         // what else ran in the same moments, of what a reader would call work
         let mut too = Vec::new();
         for c in &w.calls {
             let work =
                 [Kind::Own, Kind::Check, Kind::HandIn, Kind::Onto].contains(&super::calls::kind(c));
             if work && main.is_some_and(|m| m.id != c.id) && targets(&c.command).is_empty() {
-                let words = why::why(c, (scripts, helps));
+                let words = whys.of(c).to_owned();
                 if said.as_ref() != Some(&words) {
                     too.push((words, (c.t0, c.t1.unwrap_or(c.t0))));
                 }

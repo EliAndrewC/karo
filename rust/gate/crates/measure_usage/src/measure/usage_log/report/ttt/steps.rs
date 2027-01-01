@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::AddAssign;
 
-use serde_json::Value;
+use serde::Deserialize;
 
 use super::super::super::super::events::ts;
 use super::super::super::read::{Agent, Head};
@@ -80,19 +80,48 @@ impl Step {
     }
 }
 
+// What is read of a `Phase` line: the rest, the tests that a run was asked for among it, is passed over unkept (S3653).
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Row {
+    ev: String,
+    sid: Option<String>,
+    step: Option<String>,
+    t0: Option<String>,
+    t1: Option<String>,
+    make: Option<String>,
+    run: Option<u64>,
+    clone: Option<String>,
+    compiled: Option<u64>,
+    hits: Option<u64>,
+    units: Option<Vec<Unit>>,
+    crates: Option<Vec<String>>,
+    code: Option<i64>,
+}
+
+// A crate that a build went through: its name, which of its programs, and whether it was finished.
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Unit {
+    #[serde(rename = "crate")]
+    name: String,
+    kind: String,
+    made: Option<bool>,
+}
+
 // The session that a `Phase` line names, and its step.
 pub fn step(line: &str) -> Option<(String, Step)> {
-    let row: Value = serde_json::from_str(line).ok()?;
-    let text = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().to_owned();
-    let at = |k: &str| ts(row[k].as_str()?).ok();
-    let name = text(&row, "step");
-    if row["ev"] != "Phase" || name == WHOLE {
+    let row: Row = serde_json::from_str(line).ok()?;
+    let name = row.step.unwrap_or_default();
+    if row.ev != "Phase" || name == WHOLE {
         return None;
     }
+    let began = row.t0.unwrap_or_default();
+    let span = (ts(&began).ok()?, ts(&row.t1.unwrap_or_default()).ok()?);
     let units = |made: bool| {
-        let units = row["units"].as_array().into_iter().flatten();
-        let units = units.filter(move |u| (u["made"] != false) == made);
-        units.map(|u| format!("{} {}", text(u, "crate"), text(u, "kind")))
+        let all = row.units.iter().flatten();
+        let units = all.filter(move |u| (u.made != Some(false)) == made);
+        units.map(|u| format!("{} {}", u.name, u.kind))
     };
     let (finished, unfinished): (Vec<String>, Vec<String>) =
         (units(true).collect(), units(false).collect());
@@ -102,25 +131,20 @@ pub fn step(line: &str) -> Option<(String, Step)> {
         .collect();
     let crates = crates.len() as u64;
     let step = Step {
-        span: (at("t0")?, at("t1")?),
+        span,
         step: name,
-        make: text(&row, "make"),
-        run: row["run"].as_u64(),
-        tree: text(&row, "clone"),
-        compiled: row["compiled"].as_u64().unwrap_or(crates),
-        hits: row["hits"].as_u64().unwrap_or(0),
+        make: row.make.unwrap_or_default(),
+        run: row.run,
+        tree: row.clone.unwrap_or_default(),
+        compiled: row.compiled.unwrap_or(crates),
+        hits: row.hits.unwrap_or(0),
         finished,
         unfinished,
-        crates: row["crates"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|c| Some(c.as_str()?.to_owned()))
-            .collect(),
-        code: row["code"].as_i64().unwrap_or(0),
-        began: text(&row, "t0"),
+        crates: row.crates.unwrap_or_default(),
+        code: row.code.unwrap_or(0),
+        began,
     };
-    Some((text(&row, "sid"), step))
+    Some((row.sid.unwrap_or_default(), step))
 }
 
 // The steps by the session that ran them.

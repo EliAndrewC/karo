@@ -467,3 +467,39 @@ fn the_hook_s_own_variables_name_its_files() {
     assert_eq!(homes.credentials.as_deref(), Some(Path::new("/cred.json")));
     assert_eq!(homes.projects, None);
 }
+
+// Would catch a line of a task asked for cut short, the percentage of another task's lost to what a point of the week is worth, and a filled line, whose
+// percentage is that of the line it stands in for, counted as a reading of its own.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_report_of_some_tasks_reads_their_lines_whole_and_of_the_others_the_percentage_alone() {
+    let dir = TempDir::new("usage-log-of");
+    let line = |id: &str, more: &str| {
+        format!("{{\"utc\":\"u\",\"percent\":5,\"account\":{{\"id\":\"a\"}},\"feature\":\"494\",\"tasks\":[{id}],\"turns\":3{more}}}")
+    };
+    let text = [
+        line("\"T1\"", ""),
+        line("\"T2\",\"501:T3\"", ""),
+        line("\"T4\"", ""),
+        line("\"T4\"", ",\"filled\":true"),
+        line("\"T1\"", ",\"filled\":true"),
+        "{\"percent\":6}".to_owned(),
+        "{\"tasks\":[\"T4\"],\"feature\":\"494\"}".to_owned(),
+        "cut".to_owned(),
+    ];
+    put(&dir.join(FILE), &text.join("\n"));
+    let got = super::log_of(&dir, &|id| ["T1", "501:T3"].contains(&id));
+    let all = super::log(&dir);
+    let opening = json!({"utc": "u", "percent": 5, "account": {"id": "a"}});
+    let opening = opening.as_object().unwrap().clone();
+    let want = [
+        all[0].clone(),
+        all[1].clone(),
+        opening,
+        Map::new(),
+        all[4].clone(),
+        all[5].clone(),
+        all[6].clone(),
+    ];
+    assert_eq!(got, want);
+}

@@ -188,6 +188,31 @@ fn log(common: &Path) -> Vec<Map<String, Value>> {
     rows.filter_map(Result::ok).collect()
 }
 
+// The log as a report of the tasks `asked` alone needs it: each line of theirs whole, of one that names none of them the percentage and its week, which
+// stand first, and any other whole. The lines of all the tasks were nine tenths of the log, parsed for a day's hundred (S3653).
+fn log_of(common: &Path, asked: &dyn Fn(&str) -> bool) -> Vec<Map<String, Value>> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    let rows = text.lines().map(|l| match opening(l, asked) {
+        Some(opening) => serde_json::from_str(&format!("{opening}}}")),
+        None => serde_json::from_str(l),
+    });
+    rows.filter_map(Result::ok).collect()
+}
+
+// What stands in the log's line `line` before its task, where it names tasks and none of `asked`; none where it names one, names no task, or is of
+// another shape than a line is written in.
+fn opening<'a>(line: &'a str, asked: &dyn Fn(&str) -> bool) -> Option<&'a str> {
+    let (opening, rest) = line.split_once(",\"feature\":\"")?;
+    let (_, named) = rest.split_once("\",\"tasks\":[\"")?;
+    let (ids, _) = named.split_once("\"]")?;
+    if ids.split("\",\"").any(asked) {
+        return None;
+    }
+    // a filled line's percentage is of the line it stands in for, and its mark may stand last: of one of another task nothing is read
+    let filled = line.contains("\"filled\":");
+    Some(if filled { "{" } else { opening })
+}
+
 // The lines without a task, one for each account whose percentage is not the one the log last knew for it; none for one whose week is
 // unknown. The usage hook keeps a file for each account it has met, and all are asked ([`readings`]), so the week of one that nobody is
 // logged in to here counts too. A reading of another account's week is logged as that account's ([`weeks`]), so the column of each stays its own.

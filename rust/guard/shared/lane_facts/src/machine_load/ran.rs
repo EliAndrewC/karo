@@ -87,6 +87,19 @@ pub fn stretches(
     Ok(())
 }
 
+// The time that `line` was written at, and what follows it. A hook's line opens with it. A step's has it behind the step's start and end,
+// whose own names are longer by a letter, so the quote before the name tells it: that is looked for, and not the whole name (S3653).
+pub(super) fn written(line: &[u8]) -> Option<&[u8]> {
+    const NAME: &[u8] = b"\"t\":\"";
+    if let Some(rest) = line.strip_prefix(b"{").and_then(|l| l.strip_prefix(NAME)) {
+        return Some(rest);
+    }
+    let head = &line[..line.len().min(HEAD)];
+    let at =
+        (0..head.len()).find(|n| head[*n] == b't' && *n > 0 && head[n - 1..].starts_with(NAME))?;
+    Some(&head[at - 1 + NAME.len()..])
+}
+
 // Shows `see` the lines of `log` from the place `from` on, until those of `until` are over, and says where it ended.
 fn one(log: &mut File, from: u64, until: f64, see: &mut dyn FnMut(&[u8])) -> std::io::Result<u64> {
     let last = utc(until + AFTER_S);
@@ -96,13 +109,10 @@ fn one(log: &mut File, from: u64, until: f64, see: &mut dyn FnMut(&[u8])) -> std
     while younger < PROBE && lines.read_until(b'\n', &mut line)? > 0 {
         at += line.len() as u64;
         see(&line);
-        let head = head(&line);
-        // most lines open with it
-        let first = head.strip_prefix("{\"t\":\"");
-        let t = first.or_else(|| Some(head.split_once("\"t\":\"")?.1));
-        younger = match t {
-            Some(t) if t <= last.as_str() => 0,
-            _ => younger + line.len() as u64,
+        younger = if written(&line).is_some_and(|t| t <= last.as_bytes()) {
+            0
+        } else {
+            younger + line.len() as u64
         };
         line.clear();
     }

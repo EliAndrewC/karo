@@ -1,5 +1,6 @@
 // WHAT A TOOL CALL WAS FOR, for `make ttt`: read from its command by rule.
 
+use std::borrow::Cow;
 use std::collections::{BTreeSet, HashMap};
 
 use super::super::super::super::shared::program;
@@ -31,13 +32,17 @@ pub enum Kind {
 // PROCESS: GUESS (48 Edit and Write calls of 2026-12-29 took 0.2 s at the middle, one more than 30 s; S3017)
 const EDIT_S: f64 = 5.0;
 
-// What a command does beside its run: looks, small moves of files, and the shell's own words.
-const SMALL: [&str; 47] = [
-    "tr", "tee", "read", "test", "local", "[", "wait", "cd", "echo", "printf", "cat", "sed", "awk",
-    "grep", "head", "tail", "cut", "sort", "uniq", "wc", "ls", "ps", "pgrep", "fuser", "mkdir",
-    "cp", "mv", "rm", "chmod", "touch", "date", "uptime", "diff", "git", "export", "set", "sleep",
-    "true", "for", "done", "if", "fi", "kill", "pkill", "xargs", "time", "exit",
-];
+// Whether `word` is of what a command does beside its run: looks, small moves of files, and the shell's own words.
+#[rustfmt::skip]
+fn small(word: &str) -> bool {
+    matches!(
+        word,
+        "tr" | "tee" | "read" | "test" | "local" | "[" | "wait" | "cd" | "echo" | "printf" | "cat" | "sed" | "awk"
+            | "grep" | "head" | "tail" | "cut" | "sort" | "uniq" | "wc" | "ls" | "ps" | "pgrep" | "fuser" | "mkdir"
+            | "cp" | "mv" | "rm" | "chmod" | "touch" | "date" | "uptime" | "diff" | "git" | "export" | "set" | "sleep"
+            | "true" | "for" | "done" | "if" | "fi" | "kill" | "pkill" | "xargs" | "time" | "exit"
+    )
+}
 
 pub const CHECKS: [&str; 8] = [
     "builder-checks",
@@ -87,7 +92,8 @@ pub fn bare(command: &str) -> String {
     let mut end: Option<String> = None;
     for line in command.lines() {
         if let Some(word) = &end {
-            if line.trim() == word {
+            // asked by its first letters: a text handed on is most of a long command
+            if line.trim_start().starts_with(word.as_str()) && line.trim() == word {
                 end = None;
             }
             continue;
@@ -178,7 +184,7 @@ pub fn hands(command: &str, scripts: &Scripts) -> (bool, bool) {
     let (mut hands, mut brings) = (false, false);
     for text in texts.iter().filter(|t| t.contains("builder-done")) {
         let all = text.contains("export ONTO_STAGING=");
-        let asks = |p: &String| targets(p).iter().any(|t| t == "builder-done");
+        let asks = |p: &&str| targets(p).iter().any(|t| t == "builder-done");
         for part in parts(text).iter().filter(|p| asks(p)) {
             let onto = all || part.contains("ONTO_STAGING=");
             brings |= onto;
@@ -345,30 +351,32 @@ fn waits_on_its_own(bare: &str) -> bool {
 }
 
 // The commands of `bare`, apart where the shell parts them: nothing inside quotes does.
-pub fn parts(bare: &str) -> Vec<String> {
-    let (mut out, mut quote) = (vec![String::new()], None);
-    for c in bare.chars() {
+pub fn parts(bare: &str) -> Vec<&str> {
+    let (mut out, mut quote, mut from) = (Vec::new(), None, 0);
+    // each of these is one byte, and no byte of a longer letter: each part is a piece of the command's own text (S3653)
+    for (at, b) in bare.bytes().enumerate() {
         match quote {
-            Some(q) if c == q => quote = None,
-            None if c == '"' || c == '\'' => quote = Some(c),
-            None if "\n;&|".contains(c) => {
-                out.push(String::new());
-                continue;
+            Some(q) if b == q => quote = None,
+            None if b == b'"' || b == b'\'' => quote = Some(b),
+            None if matches!(b, b'\n' | b';' | b'&' | b'|') => {
+                out.push(&bare[from..at]);
+                from = at + 1;
             }
             _ => {}
         }
-        if let Some(last) = out.last_mut() {
-            last.push(c);
-        }
     }
+    out.push(&bare[from..]);
     out
 }
 
 // The parts of the command `bare` that are more than a look or a small move of files.
 pub fn runs(bare: &str) -> Vec<String> {
-    let whole = bare.replace("2>&1", "").replace("&>", ">");
-    let parts = parts(&whole);
-    let parts = parts.iter().map(String::as_str).map(|p| {
+    let whole = if bare.contains("2>&1") || bare.contains("&>") {
+        bare.replace("2>&1", "").replace("&>", ">").into()
+    } else {
+        Cow::Borrowed(bare)
+    };
+    let parts = parts(&whole).into_iter().map(|p| {
         // `r(){ A=1 ./x` runs `./x`
         let p = p
             .split_once("(){")
@@ -385,7 +393,7 @@ pub fn runs(bare: &str) -> Vec<String> {
     let runs = parts.filter(|p| {
         let first = p.split_whitespace().find(|w| !w.contains('='));
         first.is_some_and(|w| {
-            !SMALL.contains(&w.trim_end_matches(')')) && !w.starts_with(['#', ')', '}', '-'])
+            !small(w.trim_end_matches(')')) && !w.starts_with(['#', ')', '}', '-'])
         })
     });
     runs.map(str::to_owned).collect()
@@ -411,13 +419,11 @@ pub fn beside_make(command: &str) -> Option<String> {
 // Whether `command` waits for something, beside its `make`, that the `make` is not: its seconds are that wait's.
 pub fn waits_beside(command: &str) -> bool {
     let bare = bare(command);
-    let first = |p: &String| {
-        p.split_whitespace()
-            .find(|w| !w.contains('='))
-            .map(str::to_owned)
+    let sleeps = |p: &str| {
+        let first = p.split_whitespace().find(|w| !w.contains('='));
+        first.is_some_and(|w| ["sleep", "wait"].contains(&w))
     };
-    let sleeps = |w: String| ["sleep", "wait"].contains(&w.as_str());
-    bare.contains("tail --pid=") || parts(&bare).iter().filter_map(first).any(sleeps)
+    bare.contains("tail --pid=") || parts(&bare).into_iter().any(sleeps)
 }
 
 // What words of a command say that it was for, by its key in the purposes, the first that any holds: no command says so itself, and a script's text

@@ -509,6 +509,9 @@ struct Row {
     message: Value,
 }
 
+// [`on_block`], or nothing in its place.
+type Block = fn(&str, &Value) -> f64;
+
 // A transcript being read into its agent's turns and calls.
 struct Rows {
     agent: Agent,
@@ -518,6 +521,8 @@ struct Rows {
     red: bool,
     // the text of the message being read
     words: String,
+    // how much of a call was the process block's
+    block: Block,
     // the last hand-in asked, and whether one is known to have finished
     asked: Option<usize>,
     done: bool,
@@ -581,7 +586,7 @@ impl Rows {
             }
             let text = |k: &str| b[k].as_str().unwrap_or_default().to_owned();
             let (tool, command) = (text("name"), said(&b["input"]));
-            turn.block += on_block(&said(&b["input"]), &b["input"]);
+            turn.block += (self.block)(&said(&b["input"]), &b["input"]);
             turn.uses.push((tool.clone(), command.clone()));
             if asks(&command) {
                 self.asked = Some(self.agent.calls.len());
@@ -605,7 +610,7 @@ impl Rows {
 }
 
 // The transcript at `path` of head `head`: its turns and calls. A row that does not parse (the last of one being written) is skipped.
-pub fn read((path, head): &(PathBuf, Head)) -> Agent {
+fn read((path, head): &(PathBuf, Head), block: Block) -> Agent {
     let agent = Agent {
         head: head.clone(),
         kind: match (meta(path, "agentType"), head) {
@@ -624,6 +629,7 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
         from: None,
         red: false,
         words: String::new(),
+        block,
         asked: None,
         done: false,
     };
@@ -655,7 +661,16 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
 // The agents of `found`, in the order they began, each message counted once: a session resumed into a new transcript opens with the
 // rows of the one before.
 pub fn agents(found: &[&(PathBuf, Head)]) -> Vec<Agent> {
-    let mut all: Vec<Agent> = found.iter().map(|one| read(one)).collect();
+    each(found, on_block)
+}
+
+// The same for a report that does not tell what the questions on a process change took: no call is looked through for them ([`Turn::block`] is 0).
+pub fn agents_alone(found: &[&(PathBuf, Head)]) -> Vec<Agent> {
+    each(found, |_, _| 0.0)
+}
+
+fn each(found: &[&(PathBuf, Head)], block: Block) -> Vec<Agent> {
+    let mut all: Vec<Agent> = found.iter().map(|one| read(one, block)).collect();
     let start = |a: &Agent| a.turns.first().map_or(f64::MAX, |t| t.at);
     all.sort_by(|a, b| start(a).total_cmp(&start(b)));
     let mut seen = HashSet::new();

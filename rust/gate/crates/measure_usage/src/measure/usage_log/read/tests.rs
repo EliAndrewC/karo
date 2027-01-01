@@ -237,7 +237,7 @@ fn a_transcript_gives_its_turns_and_its_calls_with_their_ends() {
     );
     let index = Index::new(&[dir.to_path_buf()], 0.0);
     let found = index.of("494", &tasks(&["T1"]));
-    let one = read(found[0]);
+    let one = read(found[0], on_block);
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
     let since = |t: f64| t - NOW as f64;
     assert_eq!((one.kind.as_str(), one.sid.as_str()), ("builder", "co"));
@@ -301,7 +301,7 @@ fn a_call_that_waits_on_is_no_red_and_a_failure_is() {
     text.push(turn_at((NOW + 99, "last"), (1, 0, 0, 1), &[]));
     put(&path, &text.join("\n"));
     let index = Index::new(&[dir.to_path_buf()], 0.0);
-    let one = read(index.of("494", &tasks(&["T1"]))[0]);
+    let one = read(index.of("494", &tasks(&["T1"]))[0], on_block);
     let reds: Vec<bool> = one.turns.iter().skip(1).map(|t| t.after_red).collect();
     assert_eq!(reds, told.map(|(_, red)| red));
 }
@@ -347,7 +347,7 @@ fn a_hand_in_moved_to_the_background_is_found_where_its_end_is_told() {
     let index = |rows: &[String]| {
         put(&dir.join("-karo/s1.jsonl"), &rows.join("\n"));
         let index = Index::new(&[dir.to_path_buf()], 0.0);
-        let one = read(index.of("494", &tasks(&["T1"]))[0]);
+        let one = read(index.of("494", &tasks(&["T1"]))[0], on_block);
         one.calls.iter().map(|c| c.handed_in).collect::<Vec<_>>()
     };
     let line = "builder-done: /t/b2 committed as 1a2b";
