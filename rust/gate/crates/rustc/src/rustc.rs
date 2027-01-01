@@ -329,6 +329,10 @@ fn stepped(
     let _held = phase::step_of(cmd).map(|step| phase::opened(world, step, &[manifest], began));
     if cmd == "lint" {
         let (done, count) = lint::linted(world, manifest, inputs);
+        // a library's error that its own lint told is not told again, nor by a line that names this crate for it
+        if let Some(waits) = world.broken.repeated(world, manifest, &done) {
+            return waits;
+        }
         // a red lint names its lints on its line (`lint::named`)
         let lints = (done.code != 0).then(|| lint::named(&done.stderr));
         phase::wrote_lint(world, manifest, (began, done.code), &count, lints.as_ref());
@@ -433,7 +437,7 @@ fn owed_together(
         "lint" if wide > 0 && lint::wide::pays(world, owed_of(asked).len()) => {
             lint::wide::linted_side_by_side(world, asked, (wide, inputs))
         }
-        "lint" if world.critical.count > 0 => once::lints(world, asked, inputs),
+        "lint" => once::lints(world, asked, inputs),
         "cover" => owed_coverage(world, asked, inputs)
             .into_iter()
             .map(|(m, got)| (m, cover_ran(&got)))

@@ -204,8 +204,11 @@ fn asked(world: &World, part: &Part<'_, '_>, manifest: &Path, compile: bool) -> 
     } else {
         None
     };
-    if let Some(ran) = &done {
-        world.broken.noted(&ran.stderr);
+    match &done {
+        // a lint's kept red may be a lint's alone, which breaks no crate above it
+        Some(ran) if cmd == "lint" => world.broken.noted_kept(manifest, &ran.stderr),
+        Some(ran) => world.broken.noted(&ran.stderr),
+        None => {}
     }
     ((verdict, false), None, done)
 }
@@ -218,24 +221,37 @@ fn rebuilt(world: &World, cmd: &str, manifest: &Path, verdict: &mut Verdict) -> 
     (!verdict.built).then_some(ran)
 }
 
-// The lints of `owed` for a critical run, in turn on one place, which the first pass that compiles takes and the last lets go: each
-// crate's answer, its `lint` line written. `lint.rs`'s header has why.
-// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run
+// The crates of `asked` whose lint is owed, no kept result standing, each after those it is built on.
+pub(super) fn owed_lints<'a>(
+    world: &World,
+    asked: &'a [(&'a PathBuf, (Verdict, bool))],
+) -> Vec<(&'a PathBuf, &'a Verdict)> {
+    let owed = asked.iter().filter_map(|(m, ask)| match ask {
+        (verdict, false) if !verdict.red_stands => Some((*m, verdict)),
+        _ => None,
+    });
+    waiting::after_those_below(world, owed.collect(), |(m, _)| m)
+}
+
+// The lints a run owes, in turn, each crate's after those it is built on: each crate's answer, its `lint` line written. A crate built on
+// a library that an earlier one showed broken is not linted, and writes no line (`waiting.rs`). A critical run's are on one place, which
+// the first pass that compiles takes and the last lets go; `lint.rs`'s header has why.
+// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run, COMPILER_PLACES_SHARED.builds_joined_by_family
 pub(super) fn lints(
     world: &World,
     asked: &[(&PathBuf, (Verdict, bool))],
     inputs: Option<&Kept>,
 ) -> BTreeMap<PathBuf, Ran> {
-    let _place = world.stay.open();
+    let _place = (world.critical.count > 0).then(|| world.stay.open());
     let mut done = BTreeMap::new();
-    for (m, ask) in asked {
-        let (verdict, stands) = ask;
-        if !stands && !verdict.red_stands {
-            let ran = stepped(world, "lint", m, false, (false, &Told::wide()), inputs);
-            // kept before the next crate's starts: a run killed then loses no crate that had passed (S3526)
-            said::early(world, ("lint", m), verdict.clone(), inputs, &ran);
-            done.insert((*m).clone(), ran);
-        }
+    for (m, verdict) in owed_lints(world, asked) {
+        let ran = world
+            .broken
+            .waits(world, m)
+            .unwrap_or_else(|| stepped(world, "lint", m, false, (false, &Told::wide()), inputs));
+        // kept before the next crate's starts: a run killed then loses no crate that had passed (S3526)
+        said::early(world, ("lint", m), verdict.clone(), inputs, &ran);
+        done.insert(m.clone(), ran);
     }
     done
 }

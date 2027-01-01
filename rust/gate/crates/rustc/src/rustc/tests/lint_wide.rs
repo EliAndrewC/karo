@@ -95,6 +95,7 @@ fn steps_since(root: &Path, before: usize) -> Vec<String> {
         .collect()
 }
 
+// SLOW: four passes that wait for one another, and a second run over the same tree that must ask none.
 #[test]
 fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the_lane() {
     let (root, _) = fixture();
@@ -139,7 +140,7 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
     let mark: serde_json::Value = serde_json::from_str(&marks[0]).unwrap();
     assert_eq!(mark["slot"], "wide");
     assert_eq!(mark["step"], "lint");
-    assert_eq!(mark["crates"], serde_json::json!(["rust/a", "rust/b"]));
+    assert_eq!(mark["crates"], serde_json::json!(["rust/b", "rust/a"]));
     let steps = steps_since(&root, before);
     assert!(!steps.iter().any(|s| s == "slot-small"), "{steps:?}");
     assert_eq!(
@@ -201,10 +202,10 @@ fn a_crate_s_red_passes_are_its_answer_beside_the_rest_green() {
 fn a_wide_lint_killed_partway_keeps_the_green_of_each_crate_that_ended() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-killed");
-    // one place, so `a`'s two passes have ended when `b`'s second starts
+    // one place, and `a` built on `b`, so `b`'s two passes have ended when `a`'s second starts
     let dies = |c: &Call| {
         let second = c.words.iter().any(|w| w == "--all-features");
-        assert!(!(second && c.line().contains("/rust/b/")), "killed");
+        assert!(!(second && c.line().contains("/rust/a/")), "killed");
         says(0, "")
     };
     let first = wide(lane_of(&root, dies, &dir), &root, "1");
@@ -215,12 +216,12 @@ fn a_wide_lint_killed_partway_keeps_the_green_of_each_crate_that_ended() {
     let got = routed(&next, &lint);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     assert!(
-        got.stdout.contains("lint unchanged on rust/a"),
+        got.stdout.contains("lint unchanged on rust/b"),
         "{}",
         got.stdout
     );
     assert!(
-        !got.stdout.contains("unchanged on rust/b"),
+        !got.stdout.contains("unchanged on rust/a"),
         "{}",
         got.stdout
     );

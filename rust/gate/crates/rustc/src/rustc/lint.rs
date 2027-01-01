@@ -46,6 +46,10 @@
 // `--` make cargo compile each workspace dependency again, then and at the next strict lint. On 2027-01-01, of the 89 crates with a
 // library 10 had a bin, a `main.rs` each, and none an integration test.
 //
+// A CRATE BUILT ON A LIBRARY THAT DOES NOT COMPILE IS NOT LINTED (S3693): it is red, told as waiting on that library (`waiting.rs`), and
+// one whose first pass found the library broken runs no further pass, which could only say that error again. Where that library's own lint
+// has told the error already, the crate is told as waiting too.
+//
 // A RED LINT NAMES ITS LINTS: the crate's `lint` line carries `lints`, each clippy lint the red passes named with its count ([`named`]),
 // so a mechanical red (`similar_names`) is told from a structural one (`too_many_lines`, `type_complexity`) by its line and not by how
 // long its fix took.
@@ -153,14 +157,28 @@ fn pass(
     phase::pass(|| told.lane_with(world, &counted, manifest, &STRICT))
 }
 
-// The lint of `manifest`'s crate: every pass in order, and their one answer ([`joined`]).
+// The lint of `manifest`'s crate: every pass in order, up to a first one that another crate's broken library stopped, and their one
+// answer ([`joined`]).
 pub(super) fn linted(
     world: &World,
     manifest: &Path,
     inputs: Option<&Kept>,
 ) -> (Ran, phase::Compiled) {
-    let each = |words: &&[&str]| pass(world, words, manifest, inputs);
-    joined(passes(manifest).iter().map(each).collect())
+    let mut done = Vec::new();
+    let mut marks = String::new();
+    for words in passes(manifest) {
+        done.push(pass(world, words, manifest, inputs));
+        if done.len() == 1 {
+            let (says, stopped) = world.broken.noted_lint(manifest, &done[0].0);
+            marks = says;
+            if stopped {
+                break;
+            }
+        }
+    }
+    let (mut ran, count) = joined(done);
+    ran.stderr.push_str(&marks);
+    (ran, count)
 }
 
 // A crate's answer from its passes' outcomes, in order: where none is red the last; else the first red one's code with every red one's

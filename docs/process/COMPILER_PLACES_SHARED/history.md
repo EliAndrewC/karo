@@ -120,3 +120,24 @@
 - **Rejected**: a `(lib test)` failure counted too: no crate above is broken by another's tests.
 - **Measurements**: `measurements/2027-01-01/standalone-s3275-waiting/waiting.py`: 61 red builds of a crate above a red one from 2026-12-31.
 - **Reopens**: a crate told waiting that compiles once the library does not change, or a red build of a crate above a red one in the same run.
+
+## A crate built on a library that does not compile is not linted either (2027-01-01, S3693, `builds_joined_by_family`)
+
+- **Weighed**: a further attempt after S3275, not enough because a case was left: the lint, which asked each crate above the broken library
+  and said its error once a crate and a pass. **The cause**: cargo's `could not compile` reads the same of a library clippy only denied a
+  lint in, so the names S3275 keeps could not be used there.
+- **Taken**: a lint's first pass is read: another crate's library it names is broken, since a dependency is compiled and never linted; the
+  crate's own only where every error is the compiler's own (`error[E...]`). The crates above are red, told as waiting, with no pass run,
+  whichever of its three ways the lint goes, and are asked after those below them.
+- **Taken**: a crate linted beside its broken library (three passes go at once in a large batch) is judged after the last crate, and told as
+  waiting where the error was told. The kept red lint names the library, so a rerun waits too.
+- **Rejected**: each crate held until the first passes below it ended: places idle on every green batch, for a fault seen in one run.
+- **Rejected**: any red library counted: a crate red by a lint alone would hide the faults of every crate above it for a round.
+- **Rejected**: the later passes read too: a library broken under every feature alone stops no crate built without them.
+- **Rejected**: the lint fix (`lint/fix.rs`) told so too: it writes as it goes, so a library broken at one crate's turn may compile at the next
+  (S3698).
+- **Measurements**: `measurements/2027-01-01/standalone-s3693-lint-waiting/waiting.py`: from 2026-12-10 5 red lints of a crate above a red one, 101 s, all
+  in one `make land` of 2026-12-16; from 2026-12-31 none. The order over 89 crates took 8.2 s with each manifest read a crate at a
+  time and 0.12 s with each read once, in a test build, 2027-01-01.
+- **Reopens**: a crate told waiting whose lint passes once the library does not change, or a red lint of a crate above a red one in the same run
+  that names no lint.
