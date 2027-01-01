@@ -154,3 +154,14 @@
   nothing; `unready` joins every refusal, and a first-pass refusal carries the tick's.
 - **Rejected**: a dry run of the whole hand-in inside the checks: it applies the work onto the base and writes the tick.
 - **Reopens**: a builder refused again for a question these asks cover.
+
+## Going on to the tests where a citation alone is missing, turned down (2027-01-01, S3592, `builder_checks_cheap_first`)
+
+- **Weighed**: a further attempt after S2765, not enough because a case was left: its word at the end of `make rust-test` reaches 27 of 64 such stops.
+  **The cause**: a test is written before the rule it asserts is named, and the check is the first to ask in a session that ran no `make rust-test` since.
+- **Taken**: neither built nor changed, `builder_checks_cheap_first` served as it stands. Of 49 stops on citations alone in 37 hours, the next test run was
+  green after 31, where going on spares no call, and red after 9: at most 9 calls of some 16 s in 2,015 runs.
+- **Rejected**: an exit of its own for `process-idents` and a red held to the end of the run: a second way through the recipe for 2.5 min in 37 hours,
+  and the one exception to the GM's order of 497 T36 that what is quick comes first.
+- **Measurements**: `measurements/2027-01-01/s3592-go-on/results.md`.
+- **Reopens**: the next test run red after half of such stops or more, or 1 run in 10 stopped on citations alone (both a GUESS).

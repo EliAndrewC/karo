@@ -381,6 +381,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2765"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2897"
     },
     {
@@ -406,6 +410,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S3518"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S3592"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -738,6 +746,18 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/2026-12-31/s2608-process-idents-cpu/results.md",
       "name": "S3464"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/2027-01-01/s3592-go-on/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/kept.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/2027-01-01/s3592-go-on/results.md",
+      "name": "S2765"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/2027-01-01/s3592-go-on/results.md",
+      "name": "S3592"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
