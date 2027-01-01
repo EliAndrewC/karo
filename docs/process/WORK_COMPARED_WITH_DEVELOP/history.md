@@ -111,3 +111,11 @@
 - **Taken**: the case is out of `staging_start`, and the close-out out of `handed_in_from_staging`.
 - **Rejected**: leaving the words, which would name a round nothing files.
 - **Reopens**: work whose own commits stand on `staging` before its builder is briefed.
+
+## The repairs of promotions say why they name main (2027-01-01, S3435, `main_name_refused`)
+
+- **Weighed**: a further attempt after S2642 and S2658, not enough because other: S2642 mended the list of its day, and S2658 put the
+  reason at the code, where new code has still to say it. `repair.rs`, written since, had not.
+- **Taken**: `main_name_refused` as it stands, and a `NAMES MAIN:` mark: the usage log holds a promotion's repair under main.
+- **Rejected**: the scan asked of each builder: S2642 refused it, since such a red stops no other work.
+- **Reopens**: the scan naming code that compares work with main.

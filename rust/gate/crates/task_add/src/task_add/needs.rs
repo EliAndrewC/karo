@@ -12,7 +12,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use karo_records::features::lookup::{self, At, Word};
+use karo_records::features::lookup::{self, At};
 
 use super::speed_up::{by_program, by_watchdog};
 use crate::re;
@@ -23,7 +23,8 @@ const FIELD: &str = "TASK_WAITS";
 const NO: &str = "no";
 
 // A task as a filing's words name it, `T07` alone being one of its own feature or of the one named just before it.
-const ID: &str = r"(?:S\d+|F\d+\.T\d+[a-z]?|\d{3} T\d+[a-z]?|T\d+[a-z]?)\b";
+// PROCESS: `FEATURE_NAMED_BY_NUMBER.whole_id_read`
+const ID: &str = r"(?:S\d+|F?\d{3,}(?: |\.)T\d+[a-z]?|T\d+[a-z]?)\b";
 static IDS: LazyLock<Regex> = LazyLock::new(|| re(ID));
 
 // The words of need and the tasks named right after them (group 1). `after` and `waits for` count where they open a clause, or before a
@@ -59,9 +60,10 @@ fn named(list: &str, own: Option<&str>) -> Vec<String> {
         let id = id.as_str();
         if id.starts_with('T') {
             out.extend(feature.as_ref().map(|f| format!("F{f}.{id}")));
-        } else if let Some(Word::Task { feature: of, id }) = lookup::word(id) {
+        } else if let Some((of, id)) = id.split_once([' ', '.']) {
+            let of = of.trim_start_matches('F');
             out.push(format!("F{of}.{id}"));
-            feature = Some(of);
+            feature = Some(of.to_owned());
         } else {
             out.push(id.to_owned());
         }

@@ -37,3 +37,15 @@
 - **Rejected**: the four leftovers deleted alone: the next one would turn the scan red again.
 - **Measurements**: `measurements/2026-12-31/s3279-hidden-folders/results.md`.
 - **Reopens**: a tracked page in a hidden folder below one of the trees, or a red on an ignored page in a folder that is not hidden.
+
+## The links of four saved prompts repointed (2027-01-01, S3435, `relative_link_checked`)
+
+- **Weighed**: a further attempt after 484 T24, not enough because other: it repointed the dead links of its day. **The cause**: a page of
+  `docs/process/question-lists/` was copied into four saved prompts of a measurement with its link as it stood, and the scan is asked at
+  validation, not of the builder who saved them.
+- **Taken**: `relative_link_checked` as it stands: each link leads to `question-lists/speed-ups.md`, and the measurement's `results.md` says
+  that it was changed afterwards.
+- **Rejected**: saved measurements left out of the scan: a reader follows their links too, and only these four were dead.
+- **Rejected**: the scan asked of each builder: S2642 and S2290 refused that for its neighbors, since such a red stops no other work.
+- **Measurements**: `measurements/s3435-look.sh`.
+- **Reopens**: a saved copy of a page red again for the link it was copied with.

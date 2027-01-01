@@ -50,6 +50,8 @@ pub(crate) fn repairs(
     ids: &[String],
     (since, until): (f64, f64),
 ) -> Vec<Repaired> {
+    // PROCESS: `WORK_COMPARED_WITH_DEVELOP.main_name_refused`
+    // NAMES MAIN: a promotion, and so its repair, lands there, and the usage log holds the repair under that name
     let main = karo_project::text("{branches.main}").to_owned();
     let done: Vec<(String, String)> = ids.iter().map(|id| (main.clone(), id.clone())).collect();
     // the words are those of the tasks' report, of a repair and of the time that no step covers

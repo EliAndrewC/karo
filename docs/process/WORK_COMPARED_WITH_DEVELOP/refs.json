@@ -42,6 +42,10 @@
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repair.rs",
+      "citation": "// PROCESS: `WORK_COMPARED_WITH_DEVELOP.main_name_refused`"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/quick/before.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
     },
@@ -136,6 +140,7 @@
     "rust/gate/crates/lane_base/src/ask.rs",
     "rust/gate/crates/lane_base/src/ask/tests.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/old_base_row.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repair.rs",
     "rust/gate/crates/task_add/src/task_add/quick/before.rs",
     "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
@@ -248,6 +253,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
       "name": "S2658"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S3435"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
@@ -750,6 +759,10 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/old_base_row.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repair.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.main_name_refused"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/quick/before.rs",

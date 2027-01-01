@@ -122,3 +122,13 @@
 - **Rejected**: only `\d{3}` taken for a feature: `(\d+|standalone)\s+` is a form the scan must refuse.
 - **Measurements**: `measurements/2026-12-31/s3344-counts/results.md`.
 - **Reopens**: the scan naming a count again, or a reader of a feature passed for one of the three phrases.
+
+## The filing's pattern reads a task by one form of its id (2027-01-01, S3435, `whole_id_read`)
+
+- **Weighed**: a further attempt after S1935, S2290 and S3334, not enough because other: S1935 and S3334 mended the patterns of their day,
+  and S2290's scan names the next only at validation. `needs.rs` read `F498.T14` and `498 T14` by two patterns side by side, so no whole id
+  was missed; a number of four digits before a space was.
+- **Taken**: `whole_id_read` as it stands: one pattern, with `F` or without, a space or a dot.
+- **Rejected**: the line left by an exemption in `task_readers.rs`: those are for marks our own tools write, and this reads prose.
+- **Rejected**: the scan taught to pass two patterns side by side: this was the one line named, and one pattern says it more simply.
+- **Reopens**: the scan naming a pattern that misses no whole id, again.

@@ -16,7 +16,7 @@ A step was taken where it is among those that hold 97 in 100 of the standing ste
 
 **How blind it was.** `step-estimate` has no tools: asked to list them, it answered NONE, and that it had been told no time, commit or git status. The program that starts it tells it one: how fast it writes itself, which it used for the length of a review. Its prompts are in
 `estimate-prompts/`: the checklist, the project's counts, the sentences, in alphabetical order. The only times in them are the ends of the six sizes. The names tell it that these steps were
-worth asking about, and no more. The builder who mended sentences had seen the times; so each mend is in `mends.tsv`, to be read for a hint.
+worth asking about, and no more. One link in each was repointed afterwards, so that it opens from there (S3435). The builder who mended sentences had seen the times; so each mend is in `mends.tsv`, to be read for a hint.
 
 **The sentences.** `step-sentence` wrote 320, all read by hand. Of the 261 used, 14 were mended or written by hand: one it did not know, seven that `prompts.py` sent back for a word on speed
 or method, five that the estimator called unclear, and one that was wrong (`figures:suite`). In the sentences on crates' tests, `sentences.py` says that the program was compiled in a step before, the build

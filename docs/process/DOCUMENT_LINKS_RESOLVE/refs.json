@@ -9,12 +9,29 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
+    "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "rust/gate/crates/checks/src/checks/documents/md_links.rs"
   ],
   "names": [
     {
       "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "S2290"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "S2642"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
       "name": "S3279"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "S3435"
     },
     {
       "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
@@ -41,6 +58,10 @@
       "name": "S3279"
     },
     {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/ident.json",
+      "name": "S3435"
+    },
+    {
       "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/2026-12-31/s3279-hidden-folders/hidden.py",
       "name": ".tooling/logs"
     },
@@ -55,6 +76,18 @@
     {
       "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/looks.jsonl",
       "name": "S3279"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/s3435-look.sh",
+      "name": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/s3435-look.sh",
+      "name": "rust/gate/crates/task_add/src/task_add/needs.rs"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/s3435-look.sh",
+      "name": "S3435"
     }
   ],
   "rules": [

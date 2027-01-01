@@ -4,6 +4,8 @@
 // deleted file leaves dead the links to it. A link to a directory resolves where the directory stands, so a link to a deleted file may be
 // pointed at the nearest directory of its old path. A page in a hidden directory below one of the trees is not read: no tracked page stands in
 // one, and a tool's leftovers that git ignores do (a map roll's `.roll-*`).
+//
+// A saved measurement is read as any page is: a page copied into one, as into the prompts of an estimate, has its links repointed (S3435).
 
 use std::path::Path;
 

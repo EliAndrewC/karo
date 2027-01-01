@@ -25,6 +25,7 @@ use karo_base::once::hhmm;
 use karo_base::state::field;
 use karo_base::transcript::backward;
 use karo_hooks::protocol::{Answer, OnPass};
+use karo_text::regex::build;
 use karo_text::shape::strip_quotes;
 
 // The escape's token, in the command.
@@ -36,7 +37,7 @@ const WAITS: [&str; 4] = ["wait-for", "lane-wait", "watchdog", "verify-wait"];
 
 // A wait on a process by its pid, which `LIVE_RUN_NOT_ABANDONED.wait_named` asks for on a live run.
 static PID_WAIT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\btail\b[^|;&\n]*--pid").expect("the wait's pattern"));
+    LazyLock::new(|| build(r"\btail\b[^|;&\n]*--pid").expect("the wait's pattern"));
 
 // How long after a job the next is a second one, in seconds.
 // PROCESS: GUESS

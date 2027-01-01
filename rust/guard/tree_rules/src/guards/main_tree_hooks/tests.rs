@@ -291,7 +291,7 @@ fn every_command_the_old_guard_refused_is_allowed_or_moved() {
     let kept =
         include_str!("../../../../../../tests/hooks/fixtures/main-tree-refusals-2026-09.json");
     let v: serde_json::Value = serde_json::from_str(kept).unwrap();
-    let root = fancy_regex::Regex::new(r#"(?<![\w./-])/karo(?=/|[\s"';&|):]|$)"#).unwrap();
+    let root = karo_text::regex::build(r#"(?<![\w./-])/karo(?=/|[\s"';&|):]|$)"#).unwrap();
     let ms = m.to_string_lossy().into_owned();
     let swap = |s: &serde_json::Value| {
         root.replace_all(s.as_str().unwrap(), ms.as_str())

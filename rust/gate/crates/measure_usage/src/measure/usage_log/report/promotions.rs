@@ -37,6 +37,7 @@ const FORM: Form = Form {
 
 // The four promotions of each kind that are told, by the tenths of the way through the shortest first.
 // PROCESS: NONE (the GM's own four ranks, quoted in S3354)
+// no setting: "max" is the longest of the promotions told, no effort of a model
 const RANKS: [(&str, usize); 4] = [("p10", 1), ("p50", 5), ("p90", 9), ("max", 10)];
 
 // A step is named as far longer than its own middle one from this many times it, this many seconds and this many runs of it on.

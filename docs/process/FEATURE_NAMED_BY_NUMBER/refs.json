@@ -38,6 +38,10 @@
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/needs.rs",
+      "citation": "// PROCESS: `FEATURE_NAMED_BY_NUMBER.whole_id_read`"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/lookup.rs",
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup"
     },
@@ -72,6 +76,8 @@
     "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs",
+    "rust/gate/crates/task_add/src/task_add/needs.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/needs.rs",
     "rust/guard/shared/records/src/features/lookup.rs",
     "rust/guard/shared/records/src/features/lookup/tests.rs",
     "rust/guard/shared/records/src/features/lookup/tests/dead.rs",
@@ -152,6 +158,10 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "S3344"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S3435"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
@@ -398,6 +408,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
       "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/needs.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.whole_id_read"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/needs.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.whole_id_read"
     },
     {
       "file": "rust/guard/shared/records/src/features/lookup.rs",

@@ -18,7 +18,7 @@ of slow steps. Whoever has seen one of these does not estimate that step.
 2. **For what amount?**
    - **SETTLED BY**: where the work grows with the change, one stated amount: a crate, a hundred changed lines, a suite, a task. Else `run`.
 3. **What does the sum come to?**
-   - **SETTLED BY**: the sum that question 12 of [speed-ups.md](speed-ups.md) asks for, in one line: each thing with its count and its rate. Here it is
+   - **SETTLED BY**: the sum that question 12 of [speed-ups.md](../../../../../question-lists/speed-ups.md) asks for, in one line: each thing with its count and its rate. Here it is
      the time somebody would wait, so work that can go side by side on this machine counts once.
 4. **Is part of it a wait?**
    - **SETTLED BY**: a wait for an answer is as long as the work of giving that answer. A wait for a turn, a lock or a free place accomplishes nothing: the

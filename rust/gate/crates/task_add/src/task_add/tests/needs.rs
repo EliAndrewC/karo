@@ -28,8 +28,8 @@ fn said(root: &std::path::Path, text: &str, given: &str) -> Result<(), String> {
     asks(root, text, ("", Some("9001")), &env)
 }
 
-// Would catch a word of need passed over, and a mention for another reason asked about.
-// Asserts POOL_TREES_KEPT_BUSY.need_held_at_filing.
+// Would catch a word of need passed over, a mention for another reason asked about, and a task's id not read in one of its forms.
+// Asserts POOL_TREES_KEPT_BUSY.need_held_at_filing, FEATURE_NAMED_BY_NUMBER.whole_id_read.
 #[test]
 fn a_word_of_need_beside_an_open_task_is_asked_and_another_mention_is_not() {
     let (_dir, root) = built("task-add-needs-words");
@@ -47,6 +47,9 @@ fn a_word_of_need_beside_an_open_task_is_asked_and_another_mention_is_not() {
         ("first\nAfter T01.", "F9001.T01"),
         ("x (after 9001 T02)", ""),
         ("x, after F9001.T02, T01", "F9001.T01"),
+        ("x, after 9001 T01", "F9001.T01"),
+        ("it needs F9001.T01", "F9001.T01"),
+        ("it needs 9001.T01", "F9001.T01"),
         ("waits for S1's figures", "S1"),
         ("built on S2", ""),
         ("built on S77", ""),

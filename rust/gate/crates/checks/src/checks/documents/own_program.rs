@@ -52,6 +52,11 @@ const READS: &[(&str, &str, &str)] = &[
         "the file's inode and time, which a kept pass is kept by",
     ),
     (
+        "rust/gate/crates/lane_watch/src/watchdog/overload/who.rs",
+        "first.contains(",
+        "the words of another program's command line, told as one of our own tools",
+    ),
+    (
         "rust/gate/crates/land_run/src/lib.rs",
         "scripts_for(",
         "the scripts beside it",
