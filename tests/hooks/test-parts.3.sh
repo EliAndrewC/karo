@@ -13,6 +13,7 @@ unset KARO_SUITE_CASES   # the runner's, for a suite's own parts: those that the
 # run always as under a lane fix-up's attempt that keeps hooks, its red attempt the same (470 T117): the fixture's recipes must not see it
 export KARO_LANE_ATTEMPT=lane-1-1 KARO_KEPT_ACROSS="abc1234 lane-1-1 hooks"
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
+. "$HERE/seen.sh"
 pass=0 fail=0
 check() { if eval "$2"; then pass=$((pass + 1)); echo "ok    $1"; else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
 D=$(mktemp -d)
@@ -277,10 +278,10 @@ check "a guard with no suite is refused with its fix" '[ "$rc" != 0 ] && case $o
 # WHICH renderings are taken is hookrun.sh's decision, so most cases ask it as the recipe does and read what it copied (535 T06): by
 # `make` stand the first PRUNE=1, the first run at a key not this tree's (the recipe makes its exit 3 no red) and BUNDLE=1. That a row
 # nothing renders is dropped: rust/guard/src/suite_tools/messages/tests.rs, a_recorded_wording_no_suite_renders_is_named_and_pruned.
-stored() { # [<kept dir>]: fx-hooks' renderings into $D/taken, its words into $out, its exit into $rc
+stored() { # [<kept dir>]: fx-hooks' renderings into $D/taken, their text into $took, its words into $out, its exit into $rc
   rm -rf "$D/taken" "$D/kept"; out=$(cd "$A" && tests/hooks/hookrun.sh --stored "$M" fx-hooks "$D/taken" "$R" "$@" 2>&1); rc=$?
+  took=$(cat "$D/taken"/*.jsonl)
 }
-taken() { cat "$D/taken"/*.jsonl; }
 R="$A/.git/hooks-test/rendered"; M="$A/.git/hooks-test/messages"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"an older keyed wording of fx, superseded"}\n' > "$R/zz-hooks.sh@0000000000000001.jsonl"
 touch -d '1 hour ago' "$R/zz-hooks.sh@0000000000000001.jsonl"
@@ -288,11 +289,11 @@ printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"the old
 out=$(mk "$A" guard-messages SUITE=fx-hooks PRUNE=1); rc=$?
 check "PRUNE=1 keeps a guard's recorded wording another suite renders (its newest keyed rendering)" '[ "$rc" = 0 ] && grep -q "	fx-hooks	refuse	fixture	a fixture	the old wording of fx" "$A/.tooling/logs/guard-messages.tsv" || { echo "$out"; false; }'
 stored
-check "... and outside PRUNE=1 neither rendering of a suite this tree lacks is taken (477 T137: no key of it here)" '[ "$rc" = 0 ] && [ ! -e "$D/taken/also-zz-hooks.sh.jsonl" ] && [ -n "$(taken)" ] || { echo "$out"; false; }'
+check "... and outside PRUNE=1 neither rendering of a suite this tree lacks is taken (477 T137: no key of it here)" '[ "$rc" = 0 ] && [ ! -e "$D/taken/also-zz-hooks.sh.jsonl" ] && [ -n "$took" ] || { echo "$out"; false; }'
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx only another suite renders%s"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an over-long state-sync wording in that suite%s"}\n' "$LONG" "$LONG" > "$M/yy-hooks.sh.jsonl"
 stored
-check "a guard's wording another suite in the tree's store renders is taken" '[ "$rc" = 0 ] && taken | grep -q "a wording of fx only another suite renders" || { echo "$out"; false; }'
-check "... never that suite's renderings of another guard" '! taken | grep -q "an over-long state-sync wording"'
+check "a guard's wording another suite in the tree's store renders is taken" '[ "$rc" = 0 ] && seen took -q "a wording of fx only another suite renders" || { echo "$out"; false; }'
+check "... never that suite's renderings of another guard" '! seen took -q "an over-long state-sync wording"'
 rm -f "$M/yy-hooks.sh.jsonl"
 # feature 477 T137: ONLY A RENDERING AT THIS TREE'S KEY IS JUDGED. T128 judged a suite the store lacks on its NEWEST keyed rendering,
 # its key not computed, so another tree's content stood for this one's: ba4d3d828f's builder was judged on checks-hooks' and
@@ -309,12 +310,12 @@ bundled=$(mk "$A" guard-messages SUITE=fx-hooks BUNDLE=1); rc=$?
 check "... but a bundle names that suite with its run here, and fails" '[ "$rc" != 0 ] && case $bundled in *"fix: make guard-messages SUITE=state-sync"*) true ;; *) echo "$bundled"; false ;; esac'
 check "... and judges nothing of it" 'case $out in *"at another tree"*) echo "$out"; false ;; *) true ;; esac'
 stored "$D/kept"
-check "under PRUNE=1 it is kept apart to keep rows alone, never to be judged" '[ "$rc" = 0 ] && ! taken | grep -q "at another tree" && grep -q "at another tree" "$D/kept"/*.jsonl || { echo "$out"; false; }'
+check "under PRUNE=1 it is kept apart to keep rows alone, never to be judged" '[ "$rc" = 0 ] && ! seen took -q "at another tree" && grep -q "at another tree" "$D/kept"/*.jsonl || { echo "$out"; false; }'
 cp "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx at this tree'"'"'s content%s"}\n' "$LONG" >> "$R/state-sync.sh@$ssk.jsonl"
 touch "$R/state-sync.sh@ffffffffffffffff.jsonl"
 stored
-check "its rendering at this tree's key is taken, the newer one at another tree's not" '[ "$rc" = 0 ] && taken | grep -q "a wording of fx at this tree" && ! taken | grep -q "at another tree" || { echo "$out"; false; }'
+check "its rendering at this tree's key is taken, the newer one at another tree's not" '[ "$rc" = 0 ] && seen took -q "a wording of fx at this tree" && ! seen took -q "at another tree" || { echo "$out"; false; }'
 mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"; rm -f "$R/state-sync.sh@ffffffffffffffff.jsonl"
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 # 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held
