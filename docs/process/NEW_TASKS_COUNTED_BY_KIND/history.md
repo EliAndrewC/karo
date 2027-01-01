@@ -43,4 +43,6 @@
   half left.
 - **Rejected**: judging at 2 days alone: of 48 mends whose cause is known, 23 were filed within 2 days of it and 29 within 7.
 - **Rejected**: asking how a fault was found beside it: a question with a cost of its own, S3589.
+- **Taken**: of the notes that waited for this (S3630): Answers RN-076 with `kinds_apart`. Answers RN-110 with `kinds_apart`.
+  Answers RN-129 with `kinds_apart`. Answers RN-240 with `regression_tagged`, in part: how a fault was found is S3589's.
 - **Reopens**: over a fifth of a week's filings `unknown` or not told, or another origin that the four do not hold.

@@ -121,3 +121,13 @@
 - **Rejected**: a task for each note: 30 tasks, where many share one answer.
 - **Measurements**: `measurements/2027-01-01/s3429-marked-as-met/results.md`.
 - **Reopens**: over half of the 30 found to have been answered already by a rule their marks did not name (a GUESS): then the agent is to be shown more than the mark names.
+
+## The notes whose task had closed are marked again (2027-01-01, S3630, `marks_in_shared_store`)
+
+- **Weighed**: a further attempt after S3370, not enough because left by plan: it named a task for what each note leaves open, and seven of those tasks closed within a
+  day, some with parts undone, and no note was read again. **The cause**: a task's close marks no note; `make note-marks` tells it afterwards.
+- **Taken**: all 33 on the list read against what their task did: 15 name an open task (S3445, S3589, S3621, S3632), 2 are settled by the GM's answer on the cap of tasks, 16 are
+  marked as addressed. S3636 has those 16 judged by another.
+- **Rejected**: every rest sent to S3445, the one open task at hand: it asks of standing duties alone.
+- **Rejected**: a close refused until its notes are marked: a note is a record, and no work should wait for it (S2661).
+- **Reopens**: S3636 finds more than half of the 16 met only in part (a GUESS): then a note is marked as addressed by another than its marker from the start.

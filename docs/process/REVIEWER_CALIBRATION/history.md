@@ -62,6 +62,8 @@
   pass rate would show it.
 - **Rejected**: a stricter reviewer: it blocks most of what it reads, and 40 of its 55 refusals name no harm.
 - **Measurements**: `measurements/2026-12-31/s3426-past-faults/results.md`.
+- **Taken**: of the notes that waited for this (S3630): Answers RN-206 with `too_lenient`. Answers RN-212 with `too_lenient`.
+  Answers RN-244 with `too_lenient`.
 - **Reopens**: a like replay on twenty faults or more that catches half of them.
 
 ## A step that makes the plan review search for who else meets the change: tried, and put to the GM (2027-01-01, S3462, `too_lenient`)
@@ -95,4 +97,6 @@
 - **Rejected**: CANNOT TELL for a gain seen and not shown: a step has to show what it is for, since it is paid at every
   review. OUT can so turn away a step that is worth having, which the command says; a new trial on more cases is open to it.
 - **Rejected**: new faults found counted as a gain in themselves: S3462's count of them only showed that the step was obeyed.
+- **Taken**: of the notes that waited for S3426 (S3630): Answers RN-100 with `step_judged_by_numbers`. Answers RN-184 with
+  `step_judged_by_numbers`. Answers RN-244 with `step_judged_by_numbers`.
 - **Reopens**: a step put OUT whose faults then did harm twice in 30 days (a GUESS).

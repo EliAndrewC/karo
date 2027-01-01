@@ -41,6 +41,8 @@
 - **Rejected**: the pile by crate: an open bug has no commit yet to tell its crate. The crates whose finished tasks brought follow-ups stand in the report already.
 - **Rejected**: `make bug-origins` run by the review. It asks a model of every task that is no bug's, and one failed read would lose the report. Where too many origins are not told, the checklist calls the figure `UNTOLD`.
 - **Rejected**: a total of all tasks filed and finished as a verdict: the GM, filing many is fine (RN-246).
+- **Taken**: of the notes that waited for this (S3630): Answers RN-067 with `bugs_against_fixes`. Answers RN-076 with `bugs_against_fixes`.
+  Answers RN-129 with `bugs_against_fixes`.
 - **Reopens**: the same finding three days running with no task and no reason; or the new bugs for every ten fixed still `UNTOLD` two weeks after the landing.
 
 ## The first two runs cost 1.72 and 3.62 million tokens, and the limit stays at 5 million (2027-01-01, F537.T19, `run_after_a_days_tasks`)
@@ -73,6 +75,7 @@
 - **Rejected**: questions on the trend over weeks, the hours `main` stood (RN-232) and faults in crates built on a changed one (RN-051, RN-175): the report holds none of them. The list says so.
 - **Rejected**: a practice run's `TEXT=` named in the stretch for a further command: the review follows one name, and there may be several runs.
 - **Measurements**: `measurements/2027-01-01/f537-t07-validation/results.md`: two readings of one practice run, the same word on all seven.
+- **Taken**: of the notes that waited for this (S3630): Answers RN-090 with `checklist_read_cheaply`. Answers RN-161 with `checklist_read_cheaply`.
 - **Reopens**: `look.py` beside it counts a run that passed one over; or a bar is found wrong at the first validation that moves `main`. A practice run is `UNTOLD` on V3, which `UNTOLD` of `make process-review-report` counts.
 
 ## The daily run judges how long tasks and promotions take, and the four-hourly look no longer does (2027-01-01, F537.T06, `one_judge_a_figure`)
