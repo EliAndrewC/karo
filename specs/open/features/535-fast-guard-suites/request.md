@@ -65,3 +65,9 @@ They replace the last sentence of the session's account above (no new task past 
 ## The GM, 2027-01-01, about 9:55 AM ET (verbatim): what is to be closed on their return
 
 > I would hope that by the time I get back, we would have closed out 535, 536, 537, and 538.
+
+## The GM, 2027-01-01, about 11:04 AM ET (verbatim), raising the ceiling from 9 points to 10
+
+> Okay, that all sounds pretty good. And it sounds like for 535, we are not that concerned about exceeding a limit of nine points if it's only four tests remaining, right?  Because I do want that one done badly enough to be willing to raise that limit, so maybe we should set the limit to 10 or something just to be safe, even though it sounds like that won't be necessary.
+
+The ceiling for the whole feature, counted from its start, is 10 points of the week. It replaces the 9 of 2026-12-31.
