@@ -8,6 +8,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
       "citation": "// PROCESS: DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/removed_targets.rs",
+      "citation": "// PROCESS: DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected"
     }
   ],
   "named_by": [
@@ -24,7 +28,9 @@
     "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/process-idents.md",
     "docs/process/question-lists/rule-text.md",
-    "rust/gate/crates/checks/src/checks/audit_register/detect.rs"
+    "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+    "rust/gate/crates/checks/src/checks/removed_targets.rs",
+    "rust/gate/crates/checks/src/checks/removed_targets/tests.rs"
   ],
   "names": [
     {
@@ -73,6 +79,10 @@
     },
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "449 T213"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
       "name": "496 T08"
     },
     {
@@ -90,6 +100,34 @@
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
       "name": "528 T93"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/ident.json",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/ident.json",
+      "name": "S3548"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/2027-01-01/S3548-replay/look.sh",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/2027-01-01/S3548-replay/results.md",
+      "name": "rust/guard/command_rules/src/guards/static_runs_hooks.rs"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/2027-01-01/S3548-replay/results.md",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/2027-01-01/S3548-replay/results.md",
+      "name": "S3548"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/2027-01-01/S3548-replay/results.md",
+      "name": "503 T105"
     },
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/looks.jsonl",
@@ -127,6 +165,14 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "rule": "DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/removed_targets.rs",
+      "rule": "DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/removed_targets/tests.rs",
       "rule": "DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected"
     }
   ]

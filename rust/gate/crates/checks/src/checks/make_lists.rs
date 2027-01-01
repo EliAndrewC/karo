@@ -4,6 +4,7 @@
 // of a program's `VERBS` does not test. So it is asked where one of those files moved as well. It compiles
 // nothing and reads the lists from the tree. The base is the hand-in's (`KARO_DELTA_BASE`), else the merge base with `develop`. A line that
 // stood at the base is another change's to mend, so it is not read here; `core`'s own tests hold every line at promotion.
+// A target the change takes away is looked for where it is still named (`removed_targets`), the root `Makefile`'s too.
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder
 
 use std::collections::BTreeSet;
@@ -11,14 +12,15 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_base::diff::{rows, Row};
-use karo_gate_core::make_files::{unlisted, unsided, Kept, VERB_FILES};
+use karo_gate_core::make_files::{target, unlisted, unsided, Kept, VERB_FILES};
 
-use super::{git_z, Outcome};
+use super::{git_z, removed_targets, Outcome};
 
 // The name the runs of `cli` are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-make-lists";
 const USAGE: &str = "usage: karo-gate check make-lists --delta ROOT\n";
 const DIR: &str = "scripts/make/";
+const ROOT_MAKE: &str = "Makefile";
 
 // What the change adds: each make file under `scripts/make/` with its lines, and the words of each line it adds to a file of the gate's
 // verbs or takes out of one.
@@ -26,11 +28,21 @@ const DIR: &str = "scripts/make/";
 struct Change {
     pieces: Vec<(String, String)>,
     words: BTreeSet<String>,
+    // the targets on lines taken out of a make file
+    taken: BTreeSet<String>,
 }
 
 impl Change {
     // One line of the file `path`, `added` or taken out.
     fn line(&mut self, path: &str, added: bool, line: &str) {
+        if path == ROOT_MAKE || path.starts_with(DIR) {
+            if !added {
+                self.taken.extend(target(line).map(str::to_owned));
+            }
+            if path == ROOT_MAKE {
+                return;
+            }
+        }
         let Some(piece) = path.strip_prefix(DIR) else {
             // the strings of the line, each by its first word, as a row of OPERATIONS is read
             let strings = line.split('"').skip(1).step_by(2);
@@ -59,7 +71,7 @@ impl Change {
 // disk.
 fn added(root: &Path, base: &str) -> Option<Change> {
     let pieces = format!("{DIR}*.mk");
-    let mut paths = vec![pieces.as_str()];
+    let mut paths = vec![pieces.as_str(), ROOT_MAKE];
     paths.extend(VERB_FILES);
     let since = karo_base::untracked::since(root, base);
     let mut args = vec!["diff", "--no-renames", "--no-color", "--no-ext-diff", "-U0"];
@@ -118,6 +130,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     };
     let found = unlisted(root, &added.pieces).and_then(|mut found| {
         found.extend(unsided(root, &added.words)?);
+        found.extend(removed_targets::named(root, &added.taken)?);
         Ok(found)
     });
     match found {

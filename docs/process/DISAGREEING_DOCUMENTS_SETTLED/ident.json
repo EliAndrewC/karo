@@ -3,12 +3,13 @@
   "summary": "Where two live documents disagree, the GM's latest words win, then the decision that owns the rule",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3548", "rule": "wrong_one_corrected", "figures": {"works": {"target": "look-script SCRIPT=docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/2027-01-01/S3548-replay/look.sh ARGS={start}", "figure": "stale names ([0-9.]+)", "above": 0, "before": 135, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/2027-01-01/S3548-replay/look.sh ARGS={start}", "figure": "marked lines ([0-9.]+)", "above": 5, "clock": false}, "used": {"by_hand": "the changes since {start} that removed a target of Makefile or scripts/make/*.mk; none means the ask was not used; line: at least 1", "no_command": "no log says which run of check make-lists had a removed target to look for", "clock": false}}},
     {
       "kind": "event",
       "case": "the GM's word; or two decisions found to disagree that this order cannot settle"
     }
   ],
-  "enforcement": {"none": "no tool compares two documents; whoever meets a disagreement settles it by the order"},
+  "enforcement": {"none": "no tool compares two documents; whoever meets a disagreement settles it by the order, save a removed make target still named, which `karo-gate check make-lists --delta` refuses"},
   "self_assessment": [
     {"kind": "tool", "what": "the pages that state the order, and the pairs of decisions the survey of 2026-12-24 found at odds or stating one rule twice, with those still unsettled, by a run's commands.txt"}
   ]

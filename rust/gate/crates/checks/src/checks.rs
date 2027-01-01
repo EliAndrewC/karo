@@ -35,6 +35,7 @@ mod named_root;
 mod own_program;
 mod pipe_race;
 mod procedures;
+mod removed_targets;
 mod run_plausible;
 mod rust_tooling;
 mod spec_figures;

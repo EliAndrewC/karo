@@ -5,5 +5,6 @@ Where two live documents disagree, the GM's latest words win, then the decision 
   checklist, or another decision that only mentions it.
 - `wrong_one_corrected`: the document found wrong is corrected, so that the two no longer disagree.
 
-No tool finds a disagreement or refuses one, so there is no escape: whoever meets it settles it by this order. Where no decision owns the
+One kind alone is found: `make builder-checks` refuses a change that removes a make target still named (`removed-name-ok: <why>` keeps a
+line). No other disagreement is found by a tool or has an escape: whoever meets one settles it by this order. Where no decision owns the
 rule, `docs/process/placement-checklist.md` finds or makes its owner.

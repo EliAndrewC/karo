@@ -181,7 +181,8 @@ fn plain(word: &str) -> bool {
 }
 
 // The target a make file's line makes, if it makes one.
-fn target(line: &str) -> Option<&str> {
+#[must_use]
+pub fn target(line: &str) -> Option<&str> {
     let (name, rest) = line.split_once(':')?;
     let opens = name.starts_with(|c: char| c.is_ascii_lowercase() || c == '_');
     // a line of two targets (`static format test: | guard`) makes neither, and `x := 1` is a variable

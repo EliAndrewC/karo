@@ -51,3 +51,14 @@
 - **Rejected**: taking it out of the cases that assert the command is judged no longer (`tests/hooks/test-static-runs-hooks.sh`,
   `static_runs_hooks/tests/closing.rs`): they need the name to say what they assert.
 - **Reopens**: a message, brief or list found naming `make closing-checks` as a command to run.
+
+## A change that removes a make target is refused while anything still names it (2027-01-01, S3548, `wrong_one_corrected`)
+
+- **Weighed**: a further attempt after 449 T213, T218, T225 and S3374, S3375, not enough because nothing enforced the rule: each stale name was met by
+  whoever ran the command. **The cause**: removing a target shows its author none of the places that name it.
+- **Taken**: a second ask of `check make-lists` (`removed_targets.rs`), which `make builder-checks` already runs when a make file changes, so no
+  new step of every builder. A name of one word is read after `make` alone; a longer one also quoted whole or beside a target in a list.
+- **Rejected**: a step of its own in `builder-checks`: a second start of the gate and a second diff for the same trigger.
+- **Rejected**: every bare occurrence of the name: it takes script and module names for the command.
+- **Measurements**: `measurements/2027-01-01/S3548-replay/results.md`.
+- **Reopens**: a stale name of a removed target met after its removal was handed in; or more than 5 lines marked `removed-name-ok`.
