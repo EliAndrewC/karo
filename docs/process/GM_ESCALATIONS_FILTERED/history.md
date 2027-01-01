@@ -121,3 +121,13 @@
 - **Weighed**: a light edit of question 4 of `aim.md`, after rows #77, #86 of `make question-misses`. **The cause**: the tests of 499 T44 stopped an edit of the words alone, and the question was written five days after them
 - **Taken**: the words on its page, with no task and no plan review, by the count of its misses.
 - **Reopens**: a later row of `make question-misses` that names one of them.
+
+## A task that holds a promise gets no rank for it (2027-01-01, S3539, `standing_change_ruled`)
+
+- **Weighed**: a further attempt after 461 T224 and S2924, not enough because other: S2924 took out the rank `[bugfix]` of such a task because the command that gave it
+  went, and did not say whether the rank itself was wanted. RN-158 asks for it, lest the promise wait for days behind other work. **The cause**: the
+  rank hung on a ruling that only the old hold asked for.
+- **Taken**: no rank of its own. `make task-add` refuses a filing that does not say how it ranks: a bug's severity, or for a `local` task `BLOCKING=1`, `PERF=1`
+  or neither, and whether the GM's words call it a priority. So a promise that mends something costly is ranked for that. Answers RN-158 with `standing_change_ruled`.
+- **Rejected**: `[bugfix]` for each again: that a promise was made says nothing of what its delay costs, and it would pass work that costs more.
+- **Reopens**: a promise broken while the task that holds it waited in the queue.

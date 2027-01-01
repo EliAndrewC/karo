@@ -49,3 +49,16 @@
   promotion's ejected commits, and their request of 2026-12-30 (533's `request.md`) asks one builder for the whole red batch: one builder
   still, for more than before. `briefed_as_its_repair` stands, as validation's repairs still hold tasks.
 - **Reopens**: a stage that ejects changes one after another while a repair of an earlier one is open.
+
+## Validation's several repairs stay until it ejects nothing (2027-01-01, S3539)
+
+- **Weighed**: a further attempt after 533 T07, not enough because a case was left: it settled promotion, and validation still files several repairs for one batch.
+  One builder for all of them, as the GM leaned to (RN-078), or the code left as it is. **The cause**: a repair names one feature, and its builder is handed from
+  that feature's queue (`whole` in `rust/gate/crates/lane_batch/src/run/eject.rs`). Nobody had written that reason here.
+- **Weighed**: how often it came up. Of 78 validation batches that ejected a change, 19 filed more than one repair, 10 of them over several features; in 3 of those 10 two
+  repairs shared a red check. The last was on 2026-12-21, and validation has been held since 2026-12-22.
+- **Taken**: left as it is. Feature 534 gives the GM's answer for validation too: no change is ejected (its FR-014), and one regular builder mends what is not
+  mechanical (its FR-015). The card now says which repairs are filed: it had one for each feature, and a red placed on changes files one for each change.
+- **Rejected**: one repair over several features built now: FR-014 takes the code out.
+- **Measurements**: `../REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3539-five-notes/results.md`.
+- **Reopens**: validation turned on for good with ejection still in it.

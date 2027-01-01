@@ -113,3 +113,14 @@
   message that answers is the commit's own.
 - **Rejected**: the whole delta since the handout: a `Rule unchanged` line in an earlier commit's message would be asked again.
 - **Reopens**: a changed exit found on `develop` from a mend committed by hand in the tree, which this command takes as it stands.
+
+## A limit or a size that others pick too is asked what they do (2027-01-01, S3539, `outside_practice_dated`)
+
+- **Weighed**: a further attempt after 530 T17 and S2170, not enough because a question was missing: a new way of working, a speed-up and a measurement were
+  asked, and a limit set anew in other work was not. **The cause**: the question stood in the lists of some types of work alone.
+- **Taken**: item 3 of `docs/process/tooling-checklist.md`, which already asks where each limit comes from, asks it of a limit or a size that others
+  must pick too. The GM named those: the best size of a CLAUDE.md, how long a function or a Rust file may be. Answers RN-012 with `outside_practice_dated`.
+- **Rejected**: the same of every tweak. The GM: "it would be a mistake if our process reviewer were to do a whole bunch of exhaustive research every time it
+  considered tweaking a setting". Most of our settings are about our own lane and machine, on which nobody else has a word.
+- **Rejected**: the same of a small change, which answers no item of that checklist (`TASK_APPROACH_ANSWERED.small_change_not_asked`).
+- **Reopens**: a limit or a size chosen in a small change, and found to have a standard answer that nobody had looked for.

@@ -161,3 +161,14 @@
 - **Taken**: the trigger is taken out: its figures can only hold.
 - **Rejected**: a new cut to replay: nobody has proposed one, and the crate's 22 compiles in 68 hours leave little to spare.
 - **Reopens**: a cut of that crate proposed again.
+
+## Nobody is set to keep the advice on splitting crates current (2027-01-01, S3539, `users_not_lines`)
+
+- **Weighed**: a first attempt at this trouble; RN-207 calls the advice found then "a knob set for the reviewer to keep current", and nothing does that. A look at a fixed
+  interval, or one when somebody needs it.
+- **Taken**: when somebody needs it. The look was made on 2026-12-17, in two sources: matklad's "Fast Rust Builds" (2021) and the Rust Performance Book. It found
+  no standard size, and advice on shape: a small common crate, independent crates over it, no generic code where two crates meet, and the crates that
+  hold up a build broken up. We are fairly sure of it: both are written by people who do this work, and we measured none of it. Whoever weighs the question again reads this first
+  (`DECISION_RECORDED_WHERE_MADE.outside_practice_dated`). Answers RN-207 with `users_not_lines`.
+- **Rejected**: a look at a fixed interval: no cut rests on the advice. Who uses which part, and a replay of our own commits, decide each one.
+- **Reopens**: a cut made or declined on that advice alone, or cargo changing what it compiles again after an edit.

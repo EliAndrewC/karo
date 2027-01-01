@@ -98,3 +98,13 @@
 - **Rejected**: mending the five here: a light tree, and each needs its own choice of adopting or declining.
 - **Measurements**: `measurements/2027-01-01/s3537-remarked-notes/results.md`.
 - **Reopens**: a run of the agent on the same marks that differs on more than 2 notes in 10 (a GUESS).
+
+## The five notes S3537 left are each adopted or declined (2027-01-01, S3539, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3537, not enough because left by plan: it judged the marks and left what was unanswered to this task. **The cause**: a rule
+  that answered a note was later taken out or narrowed, and its entry did not say what became of the note.
+- **Taken**: RN-012 adopted, as words in item 3 of the tooling checklist. RN-158, RN-207 and RN-231 declined, each with its reason in the decision its mark rests on. RN-078
+  rests on feature 534, whose FR-014 and FR-015 give the GM's answer.
+- **Rejected**: RN-078 marked as answered now: validation's code still files several repairs.
+- **Measurements**: `measurements/2027-01-01/s3539-five-notes/results.md`.
+- **Reopens**: `note-mark-check` ruling one of the four others `PARTIAL` or `MISSED` on the same words.

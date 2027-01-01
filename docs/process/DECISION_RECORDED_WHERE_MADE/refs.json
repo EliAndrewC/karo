@@ -30,6 +30,10 @@
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded, DECISION_RECORDED_WHERE_MADE.same_landing -->"
     },
     {
+      "file": "docs/process/tooling-checklist.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.outside_practice_dated -->"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
       "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.measurement_named"
     },
@@ -62,6 +66,8 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+    "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/history/01.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
@@ -89,11 +95,13 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/read-by-another.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3539-five-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
     "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
@@ -104,6 +112,7 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/rule-text.md",
     "docs/process/question-lists/speed-ups.md",
+    "docs/process/tooling-checklist.md",
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
@@ -136,6 +145,10 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "docs/process/tooling-checklist.md"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "name": "S1194"
     },
     {
@@ -145,6 +158,10 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "name": "S2249"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "S3539"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
@@ -209,6 +226,10 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "S3539"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
@@ -657,6 +678,10 @@
       "rule": "DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
     },
     {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.outside_practice_dated"
+    },
+    {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.measurement_named"
     },
@@ -715,6 +740,10 @@
     {
       "file": "docs/process/question-lists/speed-ups.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.same_landing"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.outside_practice_dated"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",

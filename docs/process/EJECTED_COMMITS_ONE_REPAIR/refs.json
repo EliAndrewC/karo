@@ -33,6 +33,7 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s2661-missing-halves/told.txt",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3539-five-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
@@ -42,6 +43,14 @@
     {
       "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
       "name": "docs/process/process-decisions/part-9.md"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "rust/gate/crates/lane_batch/src/run/eject.rs"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "S3539"
     },
     {
       "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",

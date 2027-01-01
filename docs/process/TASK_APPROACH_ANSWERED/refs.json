@@ -233,6 +233,8 @@
     "docs/instructions/any-code.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -650,6 +652,10 @@
     {
       "file": "docs/instructions/any-code.md",
       "rule": "TASK_APPROACH_ANSWERED.property_traced"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "rule": "TASK_APPROACH_ANSWERED.small_change_not_asked"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",

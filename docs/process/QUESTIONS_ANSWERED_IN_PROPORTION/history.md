@@ -183,3 +183,17 @@
 - **Rejected**: the GM's go asked of every overhaul: "the goal in the long run is for me to not need to look at that" (the GM, 2026-12-31).
 - **Rejected**: the causes of the last trial alone: one left open since an earlier trial is as known.
 - **Reopens**: a good trial refused by the bar of twice, or a rollout stopped by a fault its last trial had shown.
+
+## No standing count of what each question catches (2027-01-01, S3539, `cheap_look_first`)
+
+- **Weighed**: a further attempt after S1092 and S2681, not enough because left by plan: the trial was read once and its notes ended, so nothing tells from then on which
+  questions catch things, which are always answered alike and what each costs (RN-231). **The cause**: an answer does not say whether it changed the work, and only a note
+  beside it did.
+- **Taken**: no standing count. What a question misses is still kept: `make question-misses` names the question that should have caught each correction of
+  the GM's and each serious bug, and the daily helper mends its words. The ten questions that the trial found to change nothing are S2678's.
+- **Rejected**: the notes for good: each is a builder's own word on its own work, asked of every answer, and the trial's 758 found ten questions that
+  changed nothing and one that needed a stricter line.
+- **Rejected**: the cost of each question: no log tells a look made for a question from the work itself
+  (`measurements/2026-12-28/s1092-list-trial/results.md`).
+- **Reopens**: the GM finding the lists too long or answered without thought, or a list that has grown by half since the trial (a GUESS): then a second trial,
+  with notes of its own.

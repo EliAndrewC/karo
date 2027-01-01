@@ -25,6 +25,9 @@ questions in the map project's checklist.
    was weighed, or take a better one. A figure in a task's title, the GM's guess too, is kept as his words and
    is never the aim: what the work should take is worked out. A figure with no source or measurement is called a guess, and is not what shows the work done.
    <!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->
+   **Where the work picks a limit or a size that others must pick too** (how long a page, a function or a file may be), say also what they
+   do: the entry of an earlier look, or one search of the web, with its date. No more than one.
+   <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.outside_practice_dated -->
 9. **Done, measured.** What shows it done: the test that is red now, or the figure, beside what it is today. One goal: a second one found
    on the way is a task of its own.
 12. **Before any fix.** What is actually wrong: the finding, the check or the tool this puts right? If nothing, it is not a defect
