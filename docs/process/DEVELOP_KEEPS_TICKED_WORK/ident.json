@@ -5,7 +5,6 @@
     {"name": "AGAIN_S", "value": 60, "date": "2026-12-17", "measurement": null, "at": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs:AGAIN_S#1"}
   ],
   "triggers": [
-    {"kind": "looks", "task": "F533.T02", "rule": "standing_revert_holds_snapshot", "figures": {"works": {"by_hand": "the session: repairs of the week in karo-lane/repairs.jsonl with why promotion for which lane.jsonl holds a check snapshot line between the repair's filing and its own moved line; above 0 is a miss", "no_command": "no make target joins a repair with the snapshots taken while it was open"}, "unbroken": {"by_hand": "the session: moved lines of the week in lane.jsonl that name a repair, whose next check run is red in something develop fails alike; above 0 is a miss", "no_command": "no make target joins a move with the reds of the run after it", "ongoing": true}, "used": {"by_hand": "the session: moved lines of the week in lane.jsonl that name a repair; below 1 is a miss once F533.T04 is on develop", "no_command": "no make target counts the moves by their repair"}}},
     {
       "kind": "event",
       "case": "a snapshot held for a standing revert, or a ticked task's work found missing from develop"

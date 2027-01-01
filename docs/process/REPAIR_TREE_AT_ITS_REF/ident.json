@@ -2,7 +2,6 @@
   "label": "CONVENTION",
   "summary": "A lane repair's builder starts in a tree that holds what is to be mended, whatever brief held the tree before",
   "triggers": [
-    {"kind": "looks", "task": "F533.T01", "rule": "change_applied_at_staging", "figures": {"works": {"by_hand": "the session: repairs of the week in karo-lane/repairs.jsonl with why promotion whose tree, by its take line in builder-pool.log, began short of staging's tip or has a later merge of staging in its history before develop moved; above 0 is a miss", "no_command": "no make target joins a repair's take line with the merges in its tree"}, "unbroken": {"by_hand": "the session: repairs of the week with why promotion named by an owed line of lane.jsonl whose why is unheld; above 0 is a miss", "no_command": "no make target joins the unheld lines with the why of their repairs", "ongoing": true}, "used": {"by_hand": "the session: lines of repairs.jsonl in the week with why promotion; below 1 is a miss once F533.T04 is on develop", "no_command": "no make target counts the repairs filed by their why"}}},
     {
       "kind": "event",
       "case": "a repair's builder starting in a tree without the change it mends, or a repair refused a tree for a conflict"
