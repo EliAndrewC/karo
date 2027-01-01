@@ -57,5 +57,21 @@ pub fn cli(args: &[String], cwd: &Path, link: &[&str], tools: Option<&Path>) -> 
     }
 }
 
+// `karo-gate project-links` in a project's folder `cwd`, asked by each move of the running build (`scripts/hooks/lib/tool-running.sh`): the
+// agent files and instructions that the tools gained since it was added, linked there. Nothing is said where it lacks none.
+#[must_use]
+pub fn links_cli(cwd: &Path, tools: Option<&Path>) -> Reply {
+    let at = cwd.display();
+    match tools.map_or(Ok(0), |tools| new_project::linked_since(cwd, tools)) {
+        Ok(0) => reply(String::new(), String::new(), 0),
+        Ok(made) => reply(
+            format!("project-links: {made} linked in {at}\n"),
+            String::new(),
+            0,
+        ),
+        Err(why) => reply(String::new(), format!("project-links: {at}: {why}\n"), 1),
+    }
+}
+
 #[cfg(test)]
 mod tests;

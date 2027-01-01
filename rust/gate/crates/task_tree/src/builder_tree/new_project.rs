@@ -6,6 +6,8 @@
 // agents of its own: a name it holds already is left. They are committed on `develop`, where a builder's tree starts, and `staging` takes
 // that commit.
 //
+// What the tools gain after that is linked by [`linked_since`], at each move of the running build.
+//
 // The registry is written last. Its coordinator's entry says that all is made, so a run that was cut short is made whole by the next, and
 // a project that has one is left as it is.
 // PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
@@ -65,7 +67,8 @@ pub fn ready(folder: &Path, tools: &Path, now: &str) -> Result<String, String> {
         return Ok(format!("not ready for a task yet: {at} holds no repository with a commit on `{main}` - put the project's there and run this again\n"));
     };
     if Layout::from_common(&common).shape() == Shape::Layout {
-        return Ok("its trees are there already, left as they are\n".to_owned());
+        let made = linked_since(folder, tools)?;
+        return Ok(format!("its trees are there already, left as they are; {made} agent files and instructions that the tools gained since linked on `{develop}`\n"));
     }
     let source = karo_os::kept_build::link(tools).join("source");
     for branch in [main, develop, staging] {
@@ -163,6 +166,9 @@ fn linked(tree: &Path, source: &Path, (develop, staging): (&str, &str)) -> Resul
     git(tree, &["checkout", "-q", "--detach", develop])?;
     Ok(made.len())
 }
+
+mod later;
+pub use later::linked_since;
 
 #[cfg(test)]
 mod tests;

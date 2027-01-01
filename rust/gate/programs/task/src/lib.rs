@@ -44,6 +44,7 @@ pub const VERBS: &[&str] = &[
     "prioritize",
     "paperwork-tree",
     "project-add",
+    "project-links",
     "project-sample",
 ];
 

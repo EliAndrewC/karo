@@ -22,7 +22,7 @@ pub(super) fn of(common: &Path, d: &Value) -> Option<String> {
     let project = Layout::from_common(common).main_checkout();
     let (feature, tasks) = feature_ids(d["task"].as_str().unwrap_or_default());
     Some(format!(
-        "it never began: {} has no agent file `.claude/agents/{agent}.md` on its develop, so it is not started again. Commit a link there to the tools' own, as make project-add does for a new project, then make builder-tree-release T={tasks} F={feature}",
+        "it never began: {} has no agent file `.claude/agents/{agent}.md` on its develop, so it is not started again. make project-add NAME=<its name>, in the tools' project, links it there where the tools have one; then make builder-tree-release T={tasks} F={feature}",
         project.display()
     ))
 }

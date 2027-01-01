@@ -8,8 +8,8 @@ use karo_gate_core::ci::fixtures::{git, put};
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::take_main::TAKE_TRIES;
 use super::{
-    carried, commit, filed, lacks_code, must, promotable, promote, spec_only, under_staging, Track,
-    Unmoved,
+    carried, commit, filed, lacks_code, must, not_spec, promotable, promote, spec_only,
+    under_staging, Track, Unmoved,
 };
 use karo_gate_land_base::testkit::{held, TASKS};
 
@@ -380,6 +380,36 @@ fn the_tier_s_move_takes_a_spec_only_filing_develop_took_meanwhile_and_a_move_by
         promote(&root, &s3, &to, &c).unwrap(),
         Err(Unmoved::Moved(c))
     );
+}
+
+// Catches a promotion stopped, as by code, by the links that a move of the tools' running build lays on `develop` (S3421), and one that goes
+// on over an agent of the project's own. With git itself: the one in memory holds no link.
+#[test]
+fn a_link_to_a_file_of_the_tools_is_no_code_and_an_agent_of_the_projects_own_is() {
+    let dir = karo_os::tempdir::TempDir::new("fast-track-links");
+    let root = dir.path();
+    let link = ".claude/agents/later.md";
+    let commit = |what: &str| {
+        git(root, &["add", "-A"]);
+        git(root, &["commit", "-qm", what, "--allow-empty"]);
+        git(root, &["rev-parse", "HEAD"])
+    };
+    git(root, &["init", "-q"]);
+    let bare = commit("base");
+    std::fs::create_dir_all(root.join(".claude/agents")).unwrap();
+    std::os::unix::fs::symlink(format!("/tools/good/source/{link}"), root.join(link)).unwrap();
+    let linked = commit("linked");
+    std::fs::remove_file(root.join(link)).unwrap();
+    std::os::unix::fs::symlink("../elsewhere.md", root.join(link)).unwrap();
+    let elsewhere = commit("a link of its own");
+    std::fs::remove_file(root.join(link)).unwrap();
+    std::fs::write(root.join(link), "an agent\n").unwrap();
+    let own = commit("its own");
+    assert_eq!(not_spec(root, &bare, &linked), Ok(None));
+    let named = Ok(Some(link.to_owned()));
+    assert_eq!(not_spec(root, &bare, &own), named);
+    assert_eq!(not_spec(root, &bare, &elsewhere), named);
+    assert_eq!(not_spec(root, &own, &linked), named);
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.

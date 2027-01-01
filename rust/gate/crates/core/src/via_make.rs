@@ -306,10 +306,12 @@ fn asks() -> impl Iterator<Item = &'static str> {
     ASKS.iter().chain(&*PROJECT).copied()
 }
 
-// The forms of an operation that write, and that the lane's runner starts with no make above it, each read as a row of [`operations`] is:
-// `make spec-cycle` asks for a cycle, and the runner's sweep starts it by its `run` form.
+// The forms of an operation that write, and that a program of ours starts with no make above it, each read as a row of [`operations`] is:
+// `make spec-cycle` asks for a cycle, and the runner's sweep starts it by its `run` form; a move of the running build starts the lane that an
+// older build refused (`scripts/hooks/lib/tool-running.sh`), which was refused here at all its 84 starts to 2027-01-01 (S3421).
 // PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop
-const RUNNER_STARTS: [&str; 1] = ["lane spec-cycle run"];
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work
+const RUNNER_STARTS: [&str; 2] = ["lane spec-cycle run", "lane start --mended"];
 
 // The words of `args` that say which command it is: the repository it is asked for left out (`--root <dir>`, shortened as `claims` takes
 // it, or `--root=<dir>`), which some recipes give before the form.

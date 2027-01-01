@@ -95,17 +95,21 @@ running_link() { ln -sfn "$1" "$2.new" && mv -T "$2.new" "$2"; }
 
 # running_lanes <clone>: in each other listed project whose lane stands still on a refusal of a build before this one, the lane's runner started
 # by this one, which may hold the mend. The gate says which those are (`lane start --mended`); the move waits for none of them. Without it a
-# quiet project stood still until somebody started its lane (S3556). A start that failed is asked again at the next move
+# quiet project stood still until somebody started its lane (S3556). A start that failed is asked again at the next move.
+# Before that, in each listed project, the agent files and instructions that this build gained are linked (`project-links`, S3421): an agent
+# of karo's later than the project ended there at once, `--agent not found`
 # PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work
+# PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
 running_lanes() {
-  local p f own
+  local p f own gate=$TOOLS/running/scripts/gates/karo-gate.sh
   own=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
   while IFS= read -r p; do
-    [ -f "$p/.git/karo-lane/lane.jsonl" ] && ! [ "$p/.git" -ef "$own" ] || continue
+    [ -d "$p/.git" ] && ! [ "$p/.git" -ef "$own" ] || continue
     # no descriptor of ours goes along: the runner would hold the move's lock for as long as it lives
     ( for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
-      cd "$p" && exec env -u CLAUDE_PROJECT_DIR -u KARO_GATE_TREE -u KARO_GATE_STARTED -u MAKEFLAGS -u MFLAGS -u MAKELEVEL KARO_PROJECT_TREE="$p" KARO_TOOLS_DIR="$TOOLS" \
-        setsid "$TOOLS/running/scripts/gates/karo-gate.sh" lane start --mended ) < /dev/null >> "$TOOLS/running-lanes.log" 2>&1 &
+      cd "$p" && unset CLAUDE_PROJECT_DIR KARO_GATE_TREE KARO_GATE_STARTED MAKEFLAGS MFLAGS MAKELEVEL && export KARO_PROJECT_TREE="$p" KARO_TOOLS_DIR="$TOOLS" || exit
+      setsid "$gate" project-links
+      [ ! -f .git/karo-lane/lane.jsonl ] || exec setsid "$gate" lane start --mended ) < /dev/null >> "$TOOLS/running-lanes.log" 2>&1 &
   done < <(git -C "$1" show "refs/heads/$BRANCH_DEVELOP:.settings/project/projects.toml" 2>/dev/null | awk -F'"' '/^path[ \t]*=/ { print $2 }')
 }
 

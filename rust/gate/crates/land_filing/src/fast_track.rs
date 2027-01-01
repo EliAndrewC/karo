@@ -70,13 +70,27 @@ fn holds(tree: &Path, a: &str, b: &str) -> Result<bool, String> {
     Ok(git(tree, &["merge-base", "--is-ancestor", a, b])?.0 == 0)
 }
 
-// The first path `from`..`to` changes that is neither spec-only, an agent's tier nor an ident's `refs.json`, which a
-// filing's lay writes on `develop`; `Ok(None)` where every one is.
+// The first path `from`..`to` changes that is neither spec-only, an agent's tier, a link to an agent file or an instruction of the tools, nor
+// an ident's `refs.json`, which a filing's lay writes on `develop`; `Ok(None)` where every one is.
 fn not_spec(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     let names = must(tree, &["diff", "--no-renames", "--name-only", from, to])?;
-    Ok(lines(&names)
-        .into_iter()
-        .find(|p| !spec_only(p) && !regenerated(p) && !agent_tier::alone(tree, [from, to], p)))
+    Ok(lines(&names).into_iter().find(|p| {
+        !spec_only(p)
+            && !regenerated(p)
+            && !agent_tier::alone(tree, [from, to], p)
+            && !tools_link(tree, [from, to], p)
+    }))
+}
+
+// Whether `from`..`to` adds at `path` a link to a file of the tools' running build, as a move of that build lays it on `develop` and `staging`
+// beside a promotion (`builder_tree::new_project::linked_since`): without this the promotion would stop on it as on code (S3421).
+fn tools_link(tree: &Path, [from, to]: [&str; 2], path: &str) -> bool {
+    let row = |rev| must(tree, &["ls-tree", rev, "--", path]).unwrap_or_default();
+    let leads = || must(tree, &["cat-file", "-p", &format!("{to}:{path}")]).unwrap_or_default();
+    (path.starts_with(".claude/agents/") || path.starts_with("docs/instructions/"))
+        && row(to).starts_with("120000 ")
+        && row(from).is_empty()
+        && leads().ends_with(&format!("/source/{path}"))
 }
 
 fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, String> {

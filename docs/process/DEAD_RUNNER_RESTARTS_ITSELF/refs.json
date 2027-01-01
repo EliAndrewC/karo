@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/core/src/via_make.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/orphan.rs",
       "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log"
     },
@@ -107,6 +111,7 @@
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "rust/gate/crates/core/src/via_make.rs",
     "rust/gate/crates/lane/src/lane/tests/over_git.rs",
     "rust/gate/crates/lane_batch/src/run/orphan.rs",
     "rust/gate/crates/lane_batch/src/run/orphan/tests.rs",
@@ -241,6 +246,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/core/src/via_make.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
     {
       "file": "rust/gate/crates/lane/src/lane/tests/over_git.rs",
       "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"

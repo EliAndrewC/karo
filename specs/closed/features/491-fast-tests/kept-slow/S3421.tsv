@@ -1,0 +1,7 @@
+# S3421: this task's tests kept at 10 ms or more. Milliseconds: make rust-test, 2027-01-01, at a load of 8.
+test	crate	status	ms	why
+builder_tree::new_project::later::tests::links_that_cannot_be_laid_move_neither_branch_and_say_why	karo_gate_task_tree	kept	70	git itself: whether its index refuses a link over a file, and which of two branches moved, are what is tested
+builder_tree::new_project::later::tests::what_the_tools_gained_since_is_linked_on_both_branches	karo_gate_task_tree	kept	50	git itself writes the trees and moves two branches in one transaction, which is what is tested
+project_add::tests::a_move_of_the_running_build_links_what_the_tools_gained	karo_gate_task	kept	40	git itself: a project made ready and then linked, the two ends of the one command
+fast_track::tests::a_link_to_a_file_of_the_tools_is_no_code_and_an_agent_of_the_projects_own_is	karo_gate_land_filing	kept	20	git itself: the one in memory holds no link, and a link is what is tested
+builder_tree::new_project::later::tests::a_coordinators_tree_with_work_in_it_is_left_and_takes_the_links_once_it_has_none	karo_gate_task_tree	kept	60	git itself: whether a worktree with a change or a commit is left, and moved once it has neither, is what is tested

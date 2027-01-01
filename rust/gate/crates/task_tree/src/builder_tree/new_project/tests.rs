@@ -7,24 +7,24 @@ use karo_text::builder_pool;
 
 use super::{git, ready};
 
-const NOW: &str = "2026-12-31T20:00:00Z";
+pub(super) const NOW: &str = "2026-12-31T20:00:00Z";
 const BUILDER: &str = ".claude/agents/builder.md";
 const GUIDE: &str = "docs/instructions/any-code.md";
 
-fn put(root: &Path, file: &str, text: &str) {
+pub(super) fn put(root: &Path, file: &str, text: &str) {
     let at = root.join(file);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::write(at, text).unwrap();
 }
 
-fn commit(root: &Path, file: &str, text: &str) {
+pub(super) fn commit(root: &Path, file: &str, text: &str) {
     put(root, file, text);
     git(root, &["add", "-A"]).unwrap();
     git(root, &["commit", "-q", "-m", file]).unwrap();
 }
 
 // The project's folder, its `main` holding an agent of its own, and the tools' directory.
-fn project(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+pub(super) fn project(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(tag);
     let top = dir.path().canonicalize().unwrap();
     let (folder, tools) = (top.join("shop"), top.join("tools"));
@@ -37,7 +37,7 @@ fn project(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, folder, tools)
 }
 
-fn show(folder: &Path, name: &str) -> String {
+pub(super) fn show(folder: &Path, name: &str) -> String {
     git(folder, &["show", name]).unwrap_or_default()
 }
 

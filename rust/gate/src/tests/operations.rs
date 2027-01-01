@@ -24,6 +24,7 @@ const BARE: [(&str, &[&str]); 5] = [
             "json-field",
             "open-features",
             "page-session",
+            "project-links",
             "preflight",
             "make-docs",
             "layout",

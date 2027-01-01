@@ -31,6 +31,7 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "project-add" => {
             project_add::cli(args, cwd, &karo_project::projects::LINK, tools().as_deref())
         }
+        "project-links" => project_add::links_cli(cwd, tools().as_deref()),
         "project-sample" => {
             project_sample::cli(cwd, &karo_project::projects::LINK, tools().as_deref())
         }

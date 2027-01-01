@@ -164,6 +164,7 @@ fn a_question_and_a_command_started_without_make_pass() {
         "lane segment",
         "lane tiers",
         "lane spec-cycle run 498",
+        "lane start --mended",
         "lane review state 461-1",
         "claims --root . gate",
         "claims --root . coverage --rust",
