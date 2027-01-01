@@ -38,6 +38,7 @@ fn filed(title: &str, env: &[(&str, &str)]) -> (crate::Reply, String) {
         ("TASK_FIGURES", "none asked"),
         ("TASK_POPULATION", "one page read"),
         ("TASK_BEFORE", "nothing waits"),
+        ("TASK_ORIGIN", "new"),
     ];
     let env = [&others, env].concat();
     let words = words(&["9001"]);

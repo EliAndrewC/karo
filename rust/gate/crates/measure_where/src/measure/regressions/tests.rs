@@ -229,3 +229,42 @@ fn a_standalone_task_is_a_filing_and_a_regression_s_target() {
         assert_eq!(r.filed, 1);
     }
 }
+
+// Catches a count of tasks filed beside tasks landed that does not say where they come from, and an origin read from a body's words.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.kinds_apart.
+#[test]
+fn tasks_filed_beside_landed_say_where_they_come_from() {
+    let dir = tempfile_dir();
+    let root = dir.path();
+    world(root);
+    let fields = [
+        "origin: new\n",
+        "origin: old\n",
+        "origin: recent S1\n",
+        "regresses: S1\n",
+        "origin: unfinished S1\n",
+        "origin: unknown\n",
+        "",
+    ];
+    let files: Vec<(String, String)> = (1..)
+        .zip(fields)
+        .map(|(n, field)| {
+            let path = format!("specs/open/standalone-tasks/S{n}.md");
+            let text =
+                format!("---\nid: S{n}\ntitle: a slip\ntype: Lane\n{field}---\n\norigin: new\n");
+            (path, text)
+        })
+        .collect();
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(f, t)| (f.as_str(), t.as_str()))
+        .collect();
+    commit(root, "2026-12-01T22:10:00Z", &files);
+    let window = (
+        ts("2026-12-01T22:05:00Z").unwrap(),
+        ts("2026-12-01T23:00:00Z").unwrap(),
+    );
+    let text = window_text(root, window, &[]);
+    let want = "new work 1, an old fault 1, a recent task's fault 2, left half done by a task 1, not told 2\n";
+    assert!(text.contains(want), "{text}");
+}

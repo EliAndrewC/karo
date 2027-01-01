@@ -157,6 +157,7 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
             "TASK_TYPE" => "Hook",
             "TASK_SORT" => "changed",
             "TASK_RULE" => "none: a test's own task",
+            "TASK_ORIGIN" => "new",
             _ => return None,
         };
         Some(given.to_owned())

@@ -117,6 +117,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         others,
         [
             "detection=yes",
+            "origin=new",
             "kind=mechanism/tooling",
             "questions=Aim, Lane",
             "rule=none: a test's own task",

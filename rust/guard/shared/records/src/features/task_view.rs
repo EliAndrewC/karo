@@ -45,6 +45,8 @@ pub const BUILT_INSIDE: &str = "built-inside";
 pub const WITHDRAWN: &str = "withdrawn";
 // The field `make task-move` writes: the task's id before it, `F498.T06`. Its line has it as a tag.
 pub const MOVED_FROM: &str = "moved-from";
+// Where a task comes from. No list's line shows it: it is read for the count of follow-ups alone.
+pub const ORIGIN: &str = "origin";
 // What opens a folded finding's line under a box: `make task-add FOLD_INTO=` (the plan crate's `folded`). A task's file has these lines
 // at the opening of its text ([`notes_of`]).
 pub const FOLDED: &str = "      folded in: ";
@@ -518,7 +520,7 @@ pub fn line(file: &Listed) -> String {
 
 // Whether the field `key` is a tag of its line.
 fn is_tag(key: &str) -> bool {
-    key != BUILT_INSIDE && key != WITHDRAWN && !UNDER.contains(&key)
+    key != BUILT_INSIDE && key != WITHDRAWN && key != ORIGIN && !UNDER.contains(&key)
 }
 
 // The file `file` of the feature directory `d` moved to its `closed/` - a standalone task's to `closed/standalone-tasks/` -, its header saying `fields`: the tick of a task that is a file,

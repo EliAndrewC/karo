@@ -104,7 +104,10 @@ fn the_task_ends_its_details_with_where_the_fault_was_found() {
     let (said, _) = file(&root, &[], "the lane stops", &untold);
     assert_eq!((said.code, changed(&root)), (2, before));
     let line = said.stderr.lines().last().unwrap();
-    assert!(line.contains(" DETAILS='one' FACTORY='1' "), "{line}");
+    assert!(
+        line.contains(" DETAILS='one' ORIGIN='new' FACTORY='1' "),
+        "{line}"
+    );
     let (said, _) = file(&root, &[], "the lane stops", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let text = read(&root, &format!("{STANDALONE}/S1.md")).text;

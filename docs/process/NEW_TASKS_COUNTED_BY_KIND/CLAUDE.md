@@ -5,9 +5,9 @@ New tasks are counted by where they came from, never as one number set against t
 - `undertagging_shown`: beside the rate stand the `[bugfix]` tasks that name a commit of the window and carry no such tag.
 - `nothing_dropped`: a tag that cannot be read, or that names what the record cannot find, is listed as unclassified, and the rate is
   given a second time with those counted.
-- `kinds_apart`: a figure of tasks opened against tasks closed says which kinds it mixes. Four are told apart so far: a regression; a
-  finding at a landing that is no defect, such as lint; an old defect found nearby; and tasks a feature had planned to file. The
-  process review may set others.
+- `kinds_apart`: every task says where it comes from, in the field `origin` of its file: `new` work decided on, an `old` fault, one a
+  `recent` task brought in, or what a task left `unfinished`, the last two naming it. A cause given tells it; every other filing by hand is
+  asked `ORIGIN=`, and `unknown` is an answer. `make task-origins` counts by it; filed stands against finished with the origins beside, as no verdict.
 - `origins_backfilled`: which commit brought each bug that was mended is looked up afterwards, by `make bug-origins`, which catches up from
   its last run. No filing and no mend is asked for it.
 

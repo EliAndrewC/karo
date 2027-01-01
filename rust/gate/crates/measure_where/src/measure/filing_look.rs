@@ -109,6 +109,7 @@ pub fn answers(new: usize) -> Vec<(&'static str, String)> {
     let rest = [
         ("TASK_KIND", "docs/tooling"),
         ("TASK_RULE", "unsettled"),
+        ("TASK_ORIGIN", "new"),
         ("TASK_PRIORITY", "no"),
         ("TASK_RESEARCH", "rendering"),
         ("TASK_TYPE", "Measurement"),

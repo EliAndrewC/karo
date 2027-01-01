@@ -10,7 +10,7 @@ joins the run list or is held from it.
 In `src/task_add/`:
 
 - What a task gets: `id.rs` (the next free id, over every tree and branch), `kind.rs`, `procedure.rs`,
-  `rank.rs`, `severity.rs` (how bad a bug is), `priority.rs` (its place on the priority's list), `waits.rs`, `needs.rs` (the open task its words say it is built on),
+  `rank.rs`, `severity.rs` (how bad a bug is), `origin.rs` (where the task comes from), `priority.rs` (its place on the priority's list), `waits.rs`, `needs.rs` (the open task its words say it is built on),
   `touched.rs` (the paths its words name), `checklist.rs` (what a measurement or a documents task answers).
 - What refuses a filing: `closed.rs` (a closed feature), `trivial.rs`, `twice.rs` (a title an open task bears),
   `held.rs` (a tree whose hand-in would not carry the task).

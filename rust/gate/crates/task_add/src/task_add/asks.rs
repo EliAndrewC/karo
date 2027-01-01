@@ -81,6 +81,11 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("FILES", "TASK_FILES", ""),
     ("WAITS", "TASK_WAITS", "<the id of each task it waits for, or no>"),
     ("NOT_BEFORE", "TASK_NOT_BEFORE", "<a UTC time, or no>"),
+    (
+        "ORIGIN",
+        "TASK_ORIGIN",
+        "<new, old, recent <task>, unfinished <task>, or unknown>",
+    ),
     ("REGRESSES", "TASK_REGRESSES", ""),
     ("PROCEDURE", "TASK_PROCEDURE", ""),
     ("FOLD_INTO", "TASK_FOLD_INTO", ""),
@@ -342,6 +347,10 @@ impl<'a> Asks<'a> {
                 format!("task-add: refused, nothing written - all of these:\n{whys}")
             }
         };
+        // what the question costs by itself: `make guard-log GUARD=task-add`
+        if self.refused.len() == 1 && self.owed == ["ORIGIN"] {
+            super::record("refused", self.title, "origin:alone");
+        }
         if !self.owed.is_empty() {
             said += &format!(
                 "Run it again with each '<...>' filled in:\n{}\n",

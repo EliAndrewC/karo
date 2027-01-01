@@ -302,6 +302,8 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
     // before the rank, which a bug's severity answers
     let (title, raised) = severity::written(root, title, asks);
     let m = asks.or(regresses(&title, env), &[], || title.clone());
+    // by the cause, which the two before it write
+    let m = origin::written(root, &m, asks);
     // a title that carries a kind tag, malformed, is mended there
     let own = karo_os::change_kind::carried(&m);
     let fields: &[&str] = if own { &[] } else { &["KIND"] };
@@ -576,6 +578,7 @@ pub mod late;
 pub mod lookups;
 mod needed;
 mod needs;
+mod origin;
 mod own_file;
 mod parents;
 mod parts;

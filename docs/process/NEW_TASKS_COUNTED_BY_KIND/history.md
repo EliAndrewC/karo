@@ -31,3 +31,16 @@
 - **Rejected**: more weight on `regression_tagged`: a filer seldom knows the commit, and 2 of 9,998 task lines carried the tag on 2026-12-22.
 - **Rejected**: the tasks filed as a bug's mend alone: the tag is often left off, and some mends belong to no task.
 - **Reopens**: the GM settling who reads the record, or a sample read by hand where fewer than half the named commits hold.
+
+## Every task says where it comes from, and one report counts what follows the tasks we finish (2027-01-01, S1222, `kinds_apart`)
+
+- **Weighed**: a further attempt after 471 T18, not enough because nothing enforced the rule: 22 task files held `regresses` beside 822 bugs'.
+  And after the entry of 2026-12-05, not enough because a case was left: an old fault, new work and a half-done task had no mark and no
+  report. **The cause**: the filer knows where a task comes from and was never asked.
+- **Taken**: the field `origin`, worked out from a cause that is given and asked in one word otherwise, and `make task-origins`, which judges each
+  finished task at the same age, 7 days and an early look at 2. Answers RN-246 with `kinds_apart`.
+- **Rejected**: `new` written where the filer says nothing: 331 of 409 tasks filed as no bug name another task, so new work cannot be told from a
+  half left.
+- **Rejected**: judging at 2 days alone: of 48 mends whose cause is known, 23 were filed within 2 days of it and 29 within 7.
+- **Rejected**: asking how a fault was found beside it: a question with a cost of its own, S3589.
+- **Reopens**: over a fifth of a week's filings `unknown` or not told, or another origin that the four do not hold.

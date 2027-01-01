@@ -17,13 +17,13 @@ use fancy_regex::Regex;
 
 use karo_os::plan_text::{leading_tasks, section_places};
 
-use super::task_view::{BUILT_INSIDE, VERIFY, WITHDRAWN};
+use super::task_view::{BUILT_INSIDE, ORIGIN, VERIFY, WITHDRAWN};
 use super::tasks::{block_end, id_key, line_id, POINTER};
 use super::{re, task_file, waits};
 
 const RESEARCH: &str = "research";
 // The fields a task has beside the known ones: each is a tag on a line but the last, which is a line's research line.
-const TAGS: [&str; 12] = [
+const TAGS: [&str; 13] = [
     "kind",
     "bugfix",
     "severity",
@@ -35,6 +35,7 @@ const TAGS: [&str; 12] = [
     "benefit",
     "procedure",
     "regresses",
+    ORIGIN,
     RESEARCH,
 ];
 

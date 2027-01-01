@@ -361,13 +361,16 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
     let printed = karo_lane_facts::hand_over::HAND_OVER;
     let given = printed.strip_prefix("make task-add FORM=file ").unwrap();
     let mut env = answers(given);
-    // the place left open is filled in by who runs it
-    let bug = env
-        .iter_mut()
-        .find(|(name, _)| name == "TASK_BUGFIX")
-        .unwrap();
-    assert!(bug.1.starts_with('<') && bug.1.ends_with('>'), "{}", bug.1);
-    bug.1 = "major 2026-12-25".to_owned();
+    // the places left open are filled in by who runs it
+    for (name, answer) in [("TASK_BUGFIX", "major 2026-12-25"), ("TASK_ORIGIN", "old")] {
+        let place = env.iter_mut().find(|(own, _)| own == name).unwrap();
+        assert!(
+            place.1.starts_with('<') && place.1.ends_with('>'),
+            "{}",
+            place.1
+        );
+        place.1 = answer.to_owned();
+    }
     for (name, value) in &mut env {
         if ["TASK_DESCRIPTION", "TASK_DETAILS"].contains(&name.as_str()) {
             assert!(value.starts_with('<'), "{value}");

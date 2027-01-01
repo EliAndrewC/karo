@@ -241,6 +241,7 @@ fn a_subject_names_the_tasks_it_was_made_for() {
         ("529 T01 repair r729: a rule", vec!["529 T01"]),
         ("F503 T52, T53 (f418): a cache", vec!["503 T52", "503 T53"]),
         ("standalone S1944: a hand-in", vec!["S1944"]),
+        ("F532.T03: a count", vec!["532 T03"]),
         ("449-rust-codebase T150: a writer", vec!["449 T150"]),
         ("S1758 and S1073: found", vec!["S1758", "S1073"]),
         ("S16 filed from a tree: x", vec![]),

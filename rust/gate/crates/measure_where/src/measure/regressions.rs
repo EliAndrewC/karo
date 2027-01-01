@@ -17,10 +17,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use karo_gate_core::origin::{self, Origin};
 use karo_gate_core::regresses::{self, Target};
 use karo_lane::class_tags::{bugfix, severity};
 use karo_records::features::lookup::{dir_named, is_home};
-use karo_records::features::task_diff;
+use karo_records::features::task_view::{own_text, ORIGIN};
+use karo_records::features::{task_diff, task_file};
 use karo_text::names::key_for;
 
 use super::events::{box_log, git, Raised};
@@ -52,6 +54,35 @@ pub struct Rate {
     // the bugs of each severity, in the order of `severity::ALL`, and those that say none
     pub bugs: [usize; 5],
     pub unsaid: usize,
+    // how many were filed of each origin, in the order of `ORIGINS`
+    pub origins: [usize; 5],
+}
+
+// Where a filed task comes from, as the report's line has it.
+const ORIGINS: [&str; 5] = [
+    "new work",
+    "an old fault",
+    "a recent task's fault",
+    "left half done by a task",
+    "not told",
+];
+
+// The place in [`ORIGINS`] of the task `f`, by the field of its file.
+fn origin_of(root: &Path, f: &Filed) -> usize {
+    let key = Some(f.feature.as_str())
+        .filter(|n| is_home(n))
+        .unwrap_or(number(&f.feature));
+    let text = feature_dir(root, key).map_or_else(String::new, |d| own_text(&d, &f.id));
+    let (fields, _) = task_file::split(&text).unwrap_or_default();
+    let field = |name: &str| fields.iter().find(|(k, _)| *k == name).map(|(_, v)| *v);
+    match field(ORIGIN).and_then(|v| origin::parse(v).ok()) {
+        Some(Origin::New) => 0,
+        Some(Origin::Old) => 1,
+        Some(Origin::Recent(_)) => 2,
+        Some(Origin::Unfinished(_)) => 3,
+        _ if field("regresses").is_some() => 2,
+        _ => 4,
+    }
 }
 
 // The number of a feature directory: `451` of `451-x`.
@@ -155,18 +186,21 @@ fn listed(out: &mut String, head: &str, lines: &[String]) {
     out.push('\n');
 }
 
+// PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart
 // The section of `make task-time`'s report; `landed` is the number of tasks landed in the window.
 #[must_use]
 pub fn section(r: &Rate, landed: usize) -> String {
     let mut out = String::from("## The regression rate (471 T18): tasks filed whose line ties a defect to a change landed in the window, per task landed\n\n");
     let _ = writeln!(
         out,
-        "{} task lines filed in the window, {landed} tasks landed.\n\n\
+        "{} task lines filed in the window, {landed} tasks landed.\n\
+         - where the filed ones come from, without which filed against landed says nothing (`make task-origins`): {}\n\
          - regressions, tagged `REGRESSES=` (make task-add), the change landed in the window: {}\n\
          - cross-check, untagged `[bugfix]` lines naming a commit of the window: {} - both together: {}\n\
          - unclassified (a tag or sha that resolves to nothing): {} - with them counted as regressions too, the rate is at most {}\n\
          - tagged, the change landed outside the window (not in the rate): {}\n- {}\n",
         r.filed,
+        ORIGINS.iter().zip(r.origins).map(|(word, n)| format!("{word} {n}")).collect::<Vec<_>>().join(", "),
         per(r.tagged.len(), landed),
         r.named.len(),
         per(r.tagged.len() + r.named.len(), landed),
@@ -362,9 +396,12 @@ pub fn window(
 ) -> Result<String, Raised> {
     let filed = filed_in(root, window, only)?;
     let all = commits(root)?;
-    let r = classify(&filed, &|sha| commit_at(&all, sha, window), &|n, id| {
+    let mut r = classify(&filed, &|sha| commit_at(&all, sha, window), &|n, id| {
         task_at(root, landed, (n, id))
     });
+    for f in &filed {
+        r.origins[origin_of(root, f)] += 1;
+    }
     Ok(section(&r, landed.len()))
 }
 

@@ -26,7 +26,7 @@ use super::reply;
 use crate::Reply;
 
 mod blame;
-mod fixes;
+pub(super) mod fixes;
 pub mod read;
 mod reviews;
 
@@ -35,7 +35,7 @@ use fixes::{promotions, tasks_of, window, Commit, History, Promoted, Task};
 use read::{prompt, said, Reader, Said};
 use reviews::Reviews;
 
-const DIR: &str = "karo-bug-origins";
+pub(super) const DIR: &str = "karo-bug-origins";
 const LAST: &str = "last.json";
 const NO_BUG: &str = "no-bug.tsv";
 const CANNOT: &str = "cannot tell";
@@ -95,7 +95,7 @@ fn base(all: &[Promoted], last: Option<&Promoted>, since: &str) -> Result<Promot
     })
 }
 
-fn last_of(home: &Path) -> Option<Promoted> {
+pub(super) fn last_of(home: &Path) -> Option<Promoted> {
     let v: Value = serde_json::from_str(&std::fs::read_to_string(home.join(LAST)).ok()?).ok()?;
     Some(Promoted {
         utc: v["utc"].as_str()?.to_owned(),
@@ -352,7 +352,7 @@ fn only_adds() -> Said {
 }
 
 // The UTC day of `at`, seconds since the epoch.
-fn day(at: u64) -> String {
+pub(super) fn day(at: u64) -> String {
     let (y, m, d, ..) = karo_os::log::civil(at);
     format!("{y:04}-{m:02}-{d:02}")
 }

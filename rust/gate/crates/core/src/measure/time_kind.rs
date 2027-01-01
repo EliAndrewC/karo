@@ -269,6 +269,7 @@ pub const NO_TIME: &[&str] = &[
     "prompt-head",
     "usage-fill",
     "bug-origins",
+    "task-origins",
     "docs-audit",
     "reads",
     "hook-output",

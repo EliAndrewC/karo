@@ -6,7 +6,7 @@ cannot say which happened, and whoever is judged by it can improve it by not fil
 - **`undertagging_shown`: a tag lowers the rate by being left off.** A bug task that names a recent commit is the likeliest one to be
   missing its tag. It is shown and not counted, because it may name the commit for another reason.
 - **`nothing_dropped`: a figure that quietly leaves lines out is the easiest kind to game.**
-- **`kinds_apart`: the four were given as examples.** Only the first has a mark of its own. An old defect found nearby and a planned
-  filing are marked by nothing, so today's counts of opened against closed read both as growth: a gap.
-  - The kind of change that `BUILDER_PRE_REVIEW` asks of each task says what the task does and not where it came from, so it does not fill
-    that gap.
+- **`kinds_apart`: what matters is how many new bugs, and tasks left half done, come of the tasks we finish.** That needs a mark on every
+  task, and the filer knows it best on the day. The title cannot tell it: of 409 tasks filed as no bug, 331 name another task. So the word is
+  asked, and nothing is written as `new` unasked. A finished task is judged at the same age as any other, since a young one has shown nothing yet.
+  - The kind of change that `BUILDER_PRE_REVIEW` asks of each task says what the task does and not where it came from.

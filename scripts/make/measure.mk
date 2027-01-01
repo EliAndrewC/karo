@@ -4,6 +4,11 @@
 bug-origins:    ## [project] which commit brought each bug that was mended, caught up from where the last run stopped and kept as a small file a mend under karo-bug-origins/<day>/ of the shared git directory; run it when the data is wanted, never at a filing or a mend (529 T14)   [SINCE=<YYYY-MM-DD>, the first time]
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure bug-origins $(if $(SINCE),--since "$(SINCE)",)
 
+# PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart
+.PHONY: task-origins
+task-origins:   ## [project] whether bugs are filed faster than they are fixed, and how many new bugs and half-done tasks came of every ten tasks finished, over 1, 3 and 7 days beside the 7 before, by week, kind and crate, each finished task judged at the same age, early and in full; all tasks filed and finished with where they came from beside them; run make bug-origins first, which finds the cause of the bugs filed without one (S1222)   [AGE=<days, 3 to 14; 7>]
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure task-origins $(if $(AGE),--age "$(AGE)",)
+
 fix-yield:      ## [project] did each tooling fix save what it was meant to: its measure's rate before its ruling and since it was made (feature 385 T119)   F=<feature>
 	@if [ -z "$(F)" ]; then printf 'make fix-yield: F=<feature> is required\n' >&2; exit 2; fi
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure fix-yield "$(F)" --root "$$(git rev-parse --show-toplevel)"
@@ -40,7 +45,7 @@ standard-change: ## [project] the standard 4-line change, built by real builders
 	if [ -n "$$KARO_LANE_AGENT" ]; then echo "standard-change: the coordinating session alone starts the runs; the report runs anywhere: make standard-change" >&2; exit 2; fi; \
 	text="$$(mktemp)" && "$$gate" measure standard-change task > "$$text" || exit 1; ids=; \
 	for i in $$(seq "$(RUNS)"); do \
-	  said="$$($(MAKE) -s --no-print-directory task-add F= RUNS= TASKS= FORM=file KIND=local/tooling PRIORITY=no BLOCKING=0 TYPE=Check SORT=changed RESEARCH=rendering LANDS_CODE="one function and its test" DOCS_MINUTES=0 TOKENS="no: a timed run, which saves no tokens" BENEFIT="no: a timed run, which saves nothing" RULE="none: a run of the standard change, whose code never lands" DESCRIPTION="A run that times the builders' steps on one small change, how make standard-change writes a long time. Its code never lands." TITLE="the standard 4-line change, run $$i of $(RUNS)" SECTION="$$text")" || { printf '%s\n' "$$said" >&2; exit 1; }; \
+	  said="$$($(MAKE) -s --no-print-directory task-add F= RUNS= TASKS= FORM=file KIND=local/tooling ORIGIN=new PRIORITY=no BLOCKING=0 TYPE=Check SORT=changed RESEARCH=rendering LANDS_CODE="one function and its test" DOCS_MINUTES=0 TOKENS="no: a timed run, which saves no tokens" BENEFIT="no: a timed run, which saves nothing" RULE="none: a run of the standard change, whose code never lands" DESCRIPTION="A run that times the builders' steps on one small change, how make standard-change writes a long time. Its code never lands." TITLE="the standard 4-line change, run $$i of $(RUNS)" SECTION="$$text")" || { printf '%s\n' "$$said" >&2; exit 1; }; \
 	  ids="$$ids $$(printf '%s\n' "$$said" | sed -n 's/^task-add: \(S[0-9]*\) filed in .*/\1/p')"; \
 	done; rm -f "$$text"; \
 	$(MAKE) -s --no-print-directory builders-start RUNS= TASKS="standalone$$ids" REASON="the standard change timed: $(RUNS) runs at once"

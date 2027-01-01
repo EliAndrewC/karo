@@ -9,7 +9,9 @@ const PLACE: &str = "BUGFIX='<severity> <day it happened>'";
 
 // The answers with `bugfix`, and BLOCKING= not among them.
 fn with(bugfix: &str) -> Vec<(&str, &str)> {
-    let rest = ANSWERS.into_iter().filter(|(k, _)| *k != "TASK_BLOCKING");
+    // a cause tells the origin by itself
+    let told = |k: &str| k == "TASK_BLOCKING" || (k == "TASK_ORIGIN" && bugfix.contains(" by "));
+    let rest = ANSWERS.into_iter().filter(|(k, _)| !told(k));
     rest.chain([("TASK_BUGFIX", bugfix)]).collect()
 }
 

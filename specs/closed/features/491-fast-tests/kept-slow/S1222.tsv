@@ -1,0 +1,5 @@
+# S1222: this task's tests kept at 10 ms or more. Milliseconds: the run of make rust-test, 2027-01-01.
+test	crate	status	ms	why
+task_add::tests::origin::the_origin_is_worked_out_or_asked_in_one_word	karo_gate_task_add	kept	129	it files whole tasks in a real repository, since the field and the regression beside it are read in the file that a filing writes
+task_add::tests::origin::a_builder_is_asked_and_its_own_task_is_what_it_left_unfinished	karo_gate_task_add	kept	38	a filing from a builder's tree needs a real second tree, since the registry names the tree by its path
+measure::task_origins::tests::the_report_is_read_from_the_repository	karo_gate_measure	kept	16	the one test that reads the report from git; every figure is tested on values beside it

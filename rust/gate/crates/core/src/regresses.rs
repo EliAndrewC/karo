@@ -8,7 +8,7 @@
 // the `[bugfix]` lines that carry no tag but name a commit ([`shas`]).
 //
 // THE FORM: a commit's sha (7 to 40 hex digits, written lowercase), or a task - `T<n>` for one of the filing's own feature, else
-// `<feature number> T<n>` (also given as `<n>:T<n>`), or `S<n>` for a standalone task. It stands here and not beside the class tags in the guards' shared crate,
+// `<feature number> T<n>` (also given as `<n>:T<n>` or `F<n>.T<n>`), or `S<n>` for a standalone task. It stands here and not beside the class tags in the guards' shared crate,
 // because that crate is guard files and this is no guard.
 
 use karo_text::names::STANDALONE;
@@ -61,6 +61,9 @@ pub fn parse(given: &str) -> Result<Target, String> {
     let words: Vec<&str> = given.split([' ', ':']).filter(|w| !w.is_empty()).collect();
     let number = |f: &str| f.chars().all(|c| c.is_ascii_digit());
     match words.as_slice() {
+        [one] if one.starts_with(['F', 'f']) && one.contains('.') => {
+            parse(&one[1..].replacen('.', " ", 1)).map_err(|_| refused(given))
+        }
         [one] => match task_id(one) {
             Some(id) => Ok(Target::Task(None, id)),
             None if hex(one) => Ok(Target::Commit(one.to_ascii_lowercase())),
@@ -102,13 +105,18 @@ pub fn of(title: &str) -> Option<Result<Target, String>> {
 // `title` with the tag of `target` written after its leading bracketed tags.
 #[must_use]
 pub fn tagged(title: &str, target: &Target) -> String {
+    after_tags(title, &format!("{OPEN}{}]", target.written()))
+}
+
+// `title` with `tag` written after its leading bracketed tags.
+#[must_use]
+pub fn after_tags(title: &str, tag: &str) -> String {
     let mut rest = title;
     while let Some(after) = past_tag(rest) {
         rest = after;
     }
     let head = title[..title.len() - rest.len()].trim_end();
-    let tag = format!("{OPEN}{}]", target.written());
-    [head, tag.as_str(), rest]
+    [head, tag, rest]
         .into_iter()
         .filter(|p| !p.is_empty())
         .collect::<Vec<_>>()
@@ -145,6 +153,7 @@ mod tests {
         assert_eq!(parse(" 468 t63 "), Ok(task(Some("468"), "T63")));
         assert_eq!(parse("468:T63"), Ok(task(Some("468"), "T63")));
         assert_eq!(parse("s12"), Ok(task(None, "S12")));
+        assert_eq!(parse("F529.T14"), Ok(task(Some("529"), "T14")));
         assert_eq!(parse("standalone S12"), Ok(task(Some("standalone"), "S12")));
         assert_eq!(parse("C44D9A1"), Ok(Target::Commit("c44d9a1".to_owned())));
         for bad in ["", "c44d9a", "landing", "x T3", "468 T", "468 T6 T7"] {

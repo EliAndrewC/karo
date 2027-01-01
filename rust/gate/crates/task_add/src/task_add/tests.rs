@@ -126,8 +126,13 @@ fn cli_no_priority(
 fn answered<'a>(title: &'a str, env: crate::tick::Env<'a>) -> impl Fn(&str) -> Option<String> + 'a {
     let light = karo_queue::builder_queue::light::line(title)
         || env("TASK_KIND").is_some_and(|k| k.starts_with("docs"));
+    let given = |k: &str| env(k).unwrap_or_default();
+    let caused = title.contains("[regresses: ")
+        || !given("TASK_REGRESSES").is_empty()
+        || given("TASK_BUGFIX").contains(" by ");
     move |k| {
         let left = match k {
+            "TASK_ORIGIN" if !caused => "new",
             "TASK_PRIORITY" => "no",
             "TASK_RESEARCH" => "rendering",
             "TASK_LANDS_CODE" if !light => "the gate's code",
@@ -667,6 +672,7 @@ mod md_size;
 mod needed;
 mod needs;
 mod one_writer;
+mod origin;
 pub(super) mod own_file;
 mod parts;
 mod priority;

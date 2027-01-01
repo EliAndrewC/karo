@@ -98,7 +98,7 @@ impl History {
 }
 
 // The tasks a commit was made for, by what its subject opens with: `S16: ...`, `529 T14: ...`, `529 T01 repair r729: ...`, `S1758 and
-// S1073: ...`. Each is named as [`named`] writes it. None where any other word stands before the colon, as in a filing's subject.
+// S1073: ...`, `F529.T14: ...`. Each is named as [`named`] writes it. None where any other word stands before the colon, as in a filing's subject.
 pub fn tasks_of(subject: &str) -> Vec<String> {
     let Some((head, _)) = subject.split_once(':') else {
         return Vec::new();
@@ -108,7 +108,10 @@ pub fn tasks_of(subject: &str) -> Vec<String> {
         // `529`, `F529`, or the feature's whole name, as older subjects have it
         let number = word.strip_prefix('F').unwrap_or(word);
         let number = number.split('-').next().unwrap_or_default();
-        if word.starts_with('(') {
+        let whole = word.strip_prefix('F').and_then(|w| w.split_once('.'));
+        if let Some((feature, id)) = whole.filter(|(_, id)| is_feature_task(id)) {
+            out.push(named(feature, id));
+        } else if word.starts_with('(') {
             break;
         } else if number.len() > 2 && number.bytes().all(|b| b.is_ascii_digit()) {
             number.clone_into(&mut feature);

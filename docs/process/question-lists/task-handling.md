@@ -189,8 +189,8 @@ too: when a setting is changed, a wait is typed into a script of your own, or th
 ## 10. What will show whether it worked, and when do we look?
 
 - **SETTLED BY**: the figure as it is today, the figure that would mean "take it back", and the date someone looks, in the decision's
-  own files or the audit register. If the figure counts tasks, the kinds it mixes: a fault newly made, an old one found, and planned
-  work are three different things.
+  own files or the audit register. If the figure counts tasks, the origins it mixes, which `make task-origins` counts: new work
+  decided on, an old fault found, a fault a recent task brought in, and what a task left half done.
   Then each value in the code of the work that someone may want changed later (a model's name, a count, a time, a switch), with the one
   command that changes it and compiles nothing, or that there is none. One with no such command is made a setting, or you say why nobody
   will want it changed (question 12 of `checks.md`).

@@ -45,6 +45,7 @@ impl World {
                 ("TASK_RESEARCH", "rendering"),
                 code,
                 ("TASK_DOCS_MINUTES", "0"),
+                ("TASK_ORIGIN", "new"),
             ],
             more,
         ]

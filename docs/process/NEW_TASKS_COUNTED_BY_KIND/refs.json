@@ -6,12 +6,24 @@
       "citation": "<!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->"
     },
     {
+      "file": "rust/gate/crates/core/src/origin.rs",
+      "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
       "file": "rust/gate/crates/core/src/regresses.rs",
       "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.regression_tagged"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/bug_origins.rs",
       "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins.rs",
+      "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/regressions.rs",
+      "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/regressions.rs",
@@ -26,8 +38,24 @@
       "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.undertagging_shown"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/origin.rs",
+      "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/busy_day.rs",
+      "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
     }
   ],
   "named_by": [
@@ -37,17 +65,33 @@
     "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "docs/process/question-lists/task-handling.md",
+    "rust/gate/crates/core/src/origin.rs",
     "rust/gate/crates/core/src/regresses.rs",
     "rust/gate/crates/measure/src/measure/bug_origins.rs",
     "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
+    "rust/gate/crates/measure/src/measure/task_origins.rs",
+    "rust/gate/crates/measure/src/measure/task_origins/read.rs",
+    "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
     "rust/gate/crates/measure_where/src/measure/regressions.rs",
     "rust/gate/crates/measure_where/src/measure/regressions/tests.rs",
-    "scripts/make/measure.mk"
+    "rust/gate/crates/task_add/src/task_add/origin.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/origin.rs",
+    "rust/guard/shared/lane_facts/src/busy_day.rs",
+    "scripts/make/measure.mk",
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
       "name": "docs/process/process-decisions/part-5.md"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
+      "name": "S1222"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
+      "name": "S3589"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
@@ -71,16 +115,32 @@
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/task_origins.rs"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
       "name": "rust/gate/crates/measure_where/src/measure/regressions.rs"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
       "name": "rust/gate/crates/measure_where/src/measure/regressions/tests.rs"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/origin.rs"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
+      "name": "S1222"
     }
   ],
   "rules": [
     {
       "file": "docs/process/question-lists/task-handling.md",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/gate/crates/core/src/origin.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
     },
     {
@@ -96,6 +156,26 @@
       "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/task_origins.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/read.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.nothing_dropped"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/regressions.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/regressions.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.nothing_dropped"
     },
@@ -109,6 +189,10 @@
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/regressions/tests.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/regressions/tests.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.nothing_dropped"
     },
     {
@@ -118,10 +202,30 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/regressions/tests.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.undertagging_shown"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/origin.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/origin.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/busy_day.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
     },
     {
       "file": "scripts/make/measure.mk",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
     }
   ]
 }

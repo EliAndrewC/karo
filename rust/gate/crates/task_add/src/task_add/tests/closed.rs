@@ -139,14 +139,14 @@ fn a_feature_that_takes_no_task_prints_the_standalone_filing_and_it_files() {
     .concat();
     let said = by_hand(&root, &["9003", "--bugfix"], title, &env);
     assert_eq!(said.code, 2);
-    let whole = "make task-add FORM='file' KIND='local/tooling' PRIORITY='no' BLOCKING='0' BUGFIX='minor 2026-12-01' RESEARCH='rendering' LANDS_CODE='the hook'\\''s code' DOCS_MINUTES='0' TYPE='Hook' SORT='changed' SPEEDUP='no: it tells what a fault cost' RULE='none: a test'\\''s own task' BENEFIT='no: it tells what a fault cost' DESCRIPTION='why' WAITS='F9003.T07 F9002.T01' TITLE='mend the hook'\\''s refusal'";
+    let whole = "make task-add FORM='file' KIND='local/tooling' PRIORITY='no' BLOCKING='0' BUGFIX='minor 2026-12-01' RESEARCH='rendering' LANDS_CODE='the hook'\\''s code' DOCS_MINUTES='0' TYPE='Hook' SORT='changed' SPEEDUP='no: it tells what a fault cost' RULE='none: a test'\\''s own task' BENEFIT='no: it tells what a fault cost' DESCRIPTION='why' WAITS='F9003.T07 F9002.T01' ORIGIN='new' TITLE='mend the hook'\\''s refusal'";
     assert_eq!(last(&said), whole);
     let tail = format!("Or file it as a standalone task:\n{whole}\n");
     assert!(said.stderr.contains("a Closed feature takes no task"));
     assert!(said.stderr.contains("claim one first") && said.stderr.ends_with(&tail));
     // with no wait in its title the title and WAITS= stand as given
     let plain = by_hand(&root, &["9003"], "mend a hook", &env);
-    assert!(last(&plain).ends_with(" WAITS='F9002.T01' TITLE='mend a hook'"));
+    assert!(last(&plain).ends_with(" WAITS='F9002.T01' ORIGIN='new' TITLE='mend a hook'"));
     assert_eq!(changed(&root), before);
     // the line as it was printed, run
     let waits = [

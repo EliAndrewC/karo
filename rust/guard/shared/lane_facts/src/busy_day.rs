@@ -49,6 +49,8 @@ pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
         // its aim is fewer wakes and turns
         ("TASK_TYPE", "Lane, Token-efficiency"),
         ("TASK_SORT", "changed"),
+        // PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart
+        ("TASK_ORIGIN", "unknown"),
         ("TASK_SPEEDUP", "no: a count of wakes and commands"),
         (
             "TASK_LANDS_CODE",

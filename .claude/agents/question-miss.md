@@ -36,7 +36,7 @@ The answers, the first that is true:
   name an earlier row has for the same thing: a name is counted, and the question is added once enough was let through.
 - `make question-miss ID=<n> TASK=<id> [LIST=<list> Q=<number>]`: more than words is needed, by "Light or full" below. Look first for an open task
   that does it already (`make task-files`). With none, file one and answer with its id:
-  `make task-add FORM=file TYPE="Rule text" SORT=changed KIND=docs/tooling PRIORITY=no RESEARCH=rendering RULE="<serves, changes or adds IDENT.rule, or none: why>" FIGURES="none: a question is written, not counted" POPULATION="the rows it names" BEFORE="nothing waits for it" TITLE="<the list and the question in plain words, to 120 characters, no colon>" DESCRIPTION="<the rows it comes from and what it would have caught, to 800>"`.
+  `make task-add FORM=file TYPE="Rule text" SORT=changed KIND=docs/tooling ORIGIN=new PRIORITY=no RESEARCH=rendering RULE="<serves, changes or adds IDENT.rule, or none: why>" FIGURES="none: a question is written, not counted" POPULATION="the rows it names" BEFORE="nothing waits for it" TITLE="<the list and the question in plain words, to 120 characters, no colon>" DESCRIPTION="<the rows it comes from and what it would have caught, to 800>"`.
   One question for all the rows it would have caught, and as general as they are: a question that fits one case only is no use to the next.
 
 Do not stretch a question to fit: if you have to explain how it might have caught the fault, it did not ask it.
