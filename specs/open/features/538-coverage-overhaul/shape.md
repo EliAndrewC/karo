@@ -18,9 +18,18 @@ no escape passes it".
 | trial | piece | lines | crates | model and effort | tokens | expected minutes | minutes | faults that count | causes |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | S3324 | 271 | 17 | Sonnet, the start and the hand-in on Opus | 27.6 M | 1.4 | 101 | 4 | S3400, S3408, S3409, S3410 |
+| 2 | T01 | 216 | 6 | Sonnet | 12.9 M | 1.6 | 78 | 5 | F538.T22, S1066, F538.T23, F538.T24, S3486 |
 
 S3324's figures: `specs/open/standalone-tasks/measurements/2026-12-31/S3324-uncovered/results.md`, its tokens from the plan's price. Its expected minutes are those of a
 piece of 206 lines in 3 crates, below, since none were worked out for its own 271 lines in 17.
+
+T01's figures: split on 2026-12-31 from the builder's transcript and the gate's phase records; its tokens are all that the transcript counts, cache reads too. Its 58.8 minutes in 13
+runs: 34.0 compiling (waits for further compiler places inside it), 0.6 waiting for a lock or a first place, 9.6 running tests, 14.6 of no known kind (F538.T23). Runs that could be
+spared: 14.2 minutes (two ordinary test runs, 11.0, whose tests the coverage run after them ran again; 1.6 for a coverage run over a `tests/` file, which it does not count; 1.6 for
+checks run again after the hand-in refused). The processor's median speed was 0.55 GHz, at a power cap of 17.5 W in 321 of 323 samples (S3486).
+
+**What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
+the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
 
 ## What a piece should take
 

@@ -37,6 +37,9 @@ The look names it beside its word, and the session is told: **UP** where builder
 It is of the builders that asked for a compile, and under 4 of them it cannot say. Nothing is set by itself. The processor does not hold it back,
 since the four lines leave it out: read its stall in the look's line, and what got worse, before going up.
 
+Read at one power cap: two windows at different processor power caps are not set against each other (S3486). The trial of 13 to 10, set 2027-01-01T04:04Z, was set on such a
+comparison (02-04Z at 17.5 W, 00-02Z mostly at 25 W), and its look must be read at one cap.
+
 Compile minutes and waiting minutes are read together: a place more turns waiting into compiling, and past what the processor carries each
 compile grows by as much as the wait falls.
 
