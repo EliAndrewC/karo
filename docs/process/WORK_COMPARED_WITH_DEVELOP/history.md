@@ -128,3 +128,19 @@
   every conflict is with work that `staging` alone held, so the figure is at most. The start is weighed again by S3640; until then it stays.
 - **Rejected**: a start at `staging` now: nobody has counted how many trees would have started on a red.
 - **Reopens**: S3640's answer.
+
+## The start stays at `develop`, and a tree whose text names a crate `staging` is ahead in is to start there (2027-01-01, S3640, `starts_at_develop`)
+
+- **Weighed**: a further attempt after 461 T134 and S3622, not enough because nothing enforced the rule: 461 T134's line was never read, and S3622 read it
+  without knowing which conflicts the start is to blame for. **The cause**: the line was a guess with no price on either side.
+- **Taken**: `develop` stays. A start at `staging` would have spared 37 of 120 conflicts in 68 hours, 35 of them a builder's, 6 in 100 of its starts; their 455 minutes
+  are about what 585 such starts would cost in compiling (about 300) and in reds in a task's own crate (at most 12). The part worth having is told by
+  the task's text: naming a crate that `staging` is ahead in picks 309 of the 585 starts and 28 of the 35 conflicts, so S3664 adds it to `staging_start`.
+  S1872 took out a crate read from a task's queue entry, since no task had an entry; S2048 stopped starts that compiled for no need, which this case may bring
+  back, so S3664 is judged by the compiling too. In minutes it cannot be told from even either (about 27 a day, reds and compiling taken off); it rests on
+  about 2% of the tokens builders read.
+- **Rejected**: every tree at `staging`: no gain in minutes that the figures can tell, and about 3% of the tokens builders read, most of which S3664 gets with half the starts.
+- **Rejected**: the old line, one among 100: at a conflict's 12 minutes it is worth a tenth of a minute a start, less than the compiling.
+- **Measurements**: `measurements/2027-01-01/standalone-s3640-start-again/results.md`.
+- **Reopens**: over 11 conflicts spared in 100 starts of a builder's tree at `develop`, where they outweigh even the highest price of the compiling (1.33 minutes a start), reds left out;
+  or S3664 landed and over 3 left.

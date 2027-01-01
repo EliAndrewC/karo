@@ -339,6 +339,8 @@
     "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
     "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/537-t06-one-judge/results.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3640-start-again/conflicts.tsv",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/process-review.md",
     "docs/process/audits/step-estimates.md",
     "docs/process/question-lists/expected-times.md",

@@ -1,0 +1,323 @@
+conflict	task	tree	start	verdict	minutes to done	files in conflict by hand
+2026-12-27T00:06:04Z	standalone S1455	b5	2026-12-27T00:02:32Z	spared	20.9	docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md rust/gate/crates/plan_procedure/src/procedure/close.rs
+2026-12-27T00:06:14Z	standalone S1450	b4	2026-12-26T23:51:29Z	cannot say: the log of the tree is gone	0.9	
+2026-12-27T00:30:24Z	standalone S2083	b9	2026-12-27T00:25:23Z	cannot say: the log of the tree is gone	64.5	
+2026-12-27T00:32:32Z	standalone S1467	b7	2026-12-27T00:01:05Z	cannot say: the log of the tree is gone	0.7	
+2026-12-27T00:33:04Z	standalone S1479	b15	2026-12-27T00:05:47Z	cannot say: the log of the tree is gone	23.3	
+2026-12-27T00:41:06Z	standalone S1435	b14	2026-12-26T23:45:48Z	cannot say: the log of the tree is gone	4.7	
+2026-12-27T00:41:58Z	standalone S1499	b2	2026-12-27T00:29:20Z	not told apart: both	None	docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json
+2026-12-27T00:57:33Z	standalone S2088	b10	2026-12-27T00:33:47Z	cannot say: the log of the tree is gone	3.5	
+2026-12-27T00:59:14Z	standalone S1536	b6	2026-12-27T00:11:13Z	met anyway: the tree started at staging	57.9	
+2026-12-27T01:02:15Z	standalone S1536	b6	2026-12-27T00:11:13Z	met anyway: the tree already stood on a later staging	54.9	
+2026-12-27T01:18:55Z	standalone S1548	b15	2026-12-27T01:01:18Z	cannot say: the log of the tree is gone	44.8	
+2026-12-27T01:24:37Z	standalone S1536	b6	2026-12-27T00:11:13Z	met anyway: the tree already stood on a later staging	32.5	
+2026-12-27T01:35:40Z	standalone S1536	b6	2026-12-27T00:11:13Z	met anyway: the tree already stood on a later staging	21.5	
+2026-12-27T01:55:01Z	standalone S1577	b3	2026-12-27T01:24:34Z	met anyway: with work handed in after the start	1.2	docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl
+2026-12-27T02:02:24Z	standalone S1548	b15	2026-12-27T01:01:18Z	cannot say: the log of the tree is gone	1.3	
+2026-12-27T02:06:31Z	standalone S2077	b1	2026-12-27T00:56:11Z	met anyway: the tree already stood on a later staging	15.9	
+2026-12-27T02:20:16Z	standalone S1610	b10	2026-12-27T01:34:42Z	cannot say: the log of the tree is gone	0.9	
+2026-12-27T02:21:24Z	standalone S2077	b1	2026-12-27T00:56:11Z	met anyway: the tree already stood on a later staging	1.0	
+2026-12-27T02:23:41Z	standalone S2100	b3	2026-12-27T01:57:43Z	met anyway: the tree started at staging	2.1	
+2026-12-27T02:24:25Z	standalone S1805	b4	2026-12-27T02:22:11Z	cannot say: the log of the tree is gone	None	
+2026-12-27T02:30:25Z	standalone S1677	b6	2026-12-27T02:21:27Z	spared	None	docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md
+2026-12-27T02:37:31Z	standalone S1765	b9	2026-12-27T02:20:23Z	cannot say: the log of the tree is gone	1.1	
+2026-12-27T15:52:21Z	standalone S1774	b15	2026-12-27T15:33:08Z	cannot say: the log of the tree is gone	28.7	
+2026-12-27T15:57:09Z	standalone S1776	b16	2026-12-27T15:33:17Z	cannot say: the log of the tree is gone	81.6	
+2026-12-27T16:03:50Z	530 T12	b1	2026-12-27T15:41:14Z	spared	0.6	docs/process/COORDINATOR_KEPT_AWAKE/history.md docs/process/COORDINATOR_KEPT_AWAKE/ident.json
+2026-12-27T16:04:13Z	standalone S2134	b12	2026-12-27T15:49:08Z	cannot say: the log of the tree is gone	1.4	
+2026-12-27T16:05:01Z	standalone S1776	b16	2026-12-27T15:33:17Z	cannot say: the log of the tree is gone	73.8	
+2026-12-27T16:14:19Z	standalone S2138	b20	None	cannot say: no start	12.7	
+2026-12-27T16:19:30Z	standalone S1059,S2134	b19	2026-12-27T16:11:56Z	cannot say: the log of the tree is gone	None	
+2026-12-27T16:24:01Z	standalone S1776	b16	2026-12-27T15:33:17Z	cannot say: the log of the tree is gone	54.8	
+2026-12-27T16:44:57Z	standalone S1776	b16	2026-12-27T15:33:17Z	cannot say: the log of the tree is gone	33.8	
+2026-12-27T16:46:02Z	530 T14	light6	2026-12-27T16:36:00Z	met anyway: the tree started at staging	0.6	
+2026-12-27T16:55:42Z	530 T15	light5	2026-12-27T16:47:30Z	met anyway: the tree already stood on a later staging	0.3	
+2026-12-27T17:07:52Z	530 T16	light6	2026-12-27T16:56:14Z	met anyway: the tree started at staging	2.9	
+2026-12-27T17:17:01Z	standalone S2139	b1	2026-12-27T16:44:35Z	met anyway: the tree started at staging	0.2	
+2026-12-27T17:57:43Z	529 T18	b3	2026-12-27T02:27:15Z	met anyway: the tree started at staging	2.6	
+2026-12-27T18:12:24Z	standalone S2159	b1	2026-12-27T17:44:59Z	met anyway: with work handed in after the start	0.4	docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json
+2026-12-27T18:33:19Z	503 T70	b2	2026-12-27T18:12:59Z	met anyway: the tree already stood on a later staging	27.8	
+2026-12-27T18:34:46Z	530 T26	light1	2026-12-27T18:28:30Z	met anyway: with work handed in after the start	3.4	docs/process/REVIEWER_NOTE_NEVER_LOST/history.md docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json
+2026-12-27T18:53:25Z	503 T70	b2	2026-12-27T18:12:59Z	met anyway: the tree already stood on a later staging	7.7	
+2026-12-27T19:35:31Z	standalone S2173	b3	2026-12-27T19:29:17Z	met anyway: with work handed in after the start	85.2	rust/gate/crates/task_brief/src/builder_done/tests.rs rust/guard/command_rules/src/guards/make_only_hooks.rs rust/guard/shared/paths/src/guard_files/tests.rs rust/guard/shared/text/src/settings_file.rs tests/hooks/test-guard-file-hooks.sh
+2026-12-27T19:36:38Z	standalone S2186	b1	2026-12-27T19:27:47Z	met anyway: with work handed in after the start	51.8	rust/gate/crates/checks/src/checks/tool_signals.rs
+2026-12-27T20:49:33Z	standalone S2187	b2	2026-12-27T19:34:21Z	met anyway: the tree already stood on a later staging	1.1	
+2026-12-27T20:53:57Z	standalone S2173	b3	2026-12-27T19:29:17Z	met anyway: the tree already stood on a later staging	6.8	
+2026-12-27T23:38:22Z	standalone S2195	b1	2026-12-27T23:30:52Z	met anyway: with work handed in after the start	0.6	.settings/CLAUDE.md docs/CLAUDE.md
+2026-12-28T01:38:30Z	standalone S1811	b3	2026-12-28T01:32:39Z	met anyway: with work handed in after the start	0.9	docs/process/RUST_BUILD_SETTINGS/history.md
+2026-12-28T02:55:55Z	standalone S2225	b2	2026-12-28T02:37:17Z	met anyway: with work handed in after the start	12.6	scripts/gates/builder-green.sh scripts/make/builder-checks.mk
+2026-12-28T03:00:06Z	standalone S2233	light2	2026-12-28T02:57:45Z	met anyway: the tree started at staging	0.4	
+2026-12-28T03:58:56Z	standalone S2170	light14	2026-12-28T03:50:44Z	met anyway: with work handed in after the start	2.0	docs/process/question-lists/measurements.md
+2026-12-28T04:05:46Z	standalone S2216	b7	2026-12-28T03:45:46Z	cannot say: the log of the tree is gone	1.2	
+2026-12-28T04:17:00Z	standalone S1805	b1	2026-12-28T04:05:25Z	spared	7.3	docs/process/POOL_TREES_KEPT_BUSY/history.md
+2026-12-28T04:32:44Z	standalone S2236	b3	2026-12-28T03:45:40Z	met anyway: with work handed in after the start	1.5	specs/open/standalone-tasks/S2236.md
+2026-12-28T04:35:12Z	standalone S2114	b12	2026-12-28T03:46:02Z	cannot say: the log of the tree is gone	5.4	
+2026-12-28T04:49:55Z	standalone S2237	b2	2026-12-28T03:45:37Z	met anyway: with work handed in after the start	14.4	rust/gate/crates/lane/Cargo.toml
+2026-12-28T04:58:14Z	standalone S2113	b11	2026-12-28T03:45:58Z	cannot say: the log of the tree is gone	1.1	
+2026-12-28T05:02:23Z	standalone S1918	b6	2026-12-28T04:48:08Z	met anyway: with work handed in after the start	12.7	docs/process/GUARD_EDIT_STATES_REASON/why.md rust/guard/command_rules/src/guards/guard_file_hooks/after.rs
+2026-12-28T05:16:17Z	standalone S1935	b12	2026-12-28T05:04:26Z	cannot say: the log of the tree is gone	23.8	
+2026-12-28T05:16:18Z	standalone S1877	b1	2026-12-28T04:24:49Z	met anyway: with work handed in after the start	0.7	scripts/make/CLAUDE.md
+2026-12-28T05:58:32Z	standalone S2284	b13	2026-12-28T05:13:43Z	cannot say: the log of the tree is gone	16.7	
+2026-12-28T06:08:53Z	standalone S2264	b9	2026-12-28T05:30:44Z	cannot say: the log of the tree is gone	2.8	
+2026-12-28T06:43:53Z	standalone S2292	b5	2026-12-28T05:50:52Z	met anyway: with work handed in after the start	57.0	docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json rust/gate/crates/process_checks/src/checks/process_idents/finished.rs rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs specs/open/standalone-tasks/S2292.md
+2026-12-28T06:44:25Z	standalone S2289	b1	2026-12-28T05:39:45Z	met anyway: the tree started at staging	10.4	
+2026-12-28T06:47:17Z	standalone S2302	b9	2026-12-28T06:12:10Z	cannot say: the log of the tree is gone	31.4	
+2026-12-28T06:50:42Z	standalone S2307	light1	2026-12-28T06:36:47Z	met anyway: with work handed in after the start	1.3	docs/process/question-lists/speed-ups.md
+2026-12-28T06:59:28Z	standalone S2302	b9	2026-12-28T06:12:10Z	cannot say: the log of the tree is gone	19.2	
+2026-12-28T07:19:03Z	standalone S2292	b5	2026-12-28T05:50:52Z	met anyway: the tree already stood on a later staging	21.8	
+2026-12-28T07:20:56Z	standalone S2304	b10	2026-12-28T06:14:41Z	cannot say: the log of the tree is gone	29.5	
+2026-12-28T07:40:13Z	standalone S2292	b5	2026-12-28T05:50:52Z	met anyway: the tree already stood on a later staging	0.7	
+2026-12-28T07:40:54Z	standalone S2288	b14	2026-12-28T06:33:11Z	cannot say: the log of the tree is gone	18.2	
+2026-12-28T07:50:53Z	standalone S862	b1	2026-12-28T07:37:45Z	spared	84.7	rust/gate/src/tests/operations.rs
+2026-12-28T07:50:56Z	standalone S2288	b14	2026-12-28T06:33:11Z	cannot say: the log of the tree is gone	8.2	
+2026-12-28T08:06:37Z	standalone S1959	b5	2026-12-28T07:47:48Z	met anyway: with work handed in after the start	1.3	docs/process/COORDINATOR_KEPT_AWAKE/history/09.md
+2026-12-28T08:13:08Z	standalone S2312	b4	2026-12-28T07:04:19Z	cannot say: the log of the tree is gone	19.4	
+2026-12-28T08:13:32Z	standalone S2331	light1	2026-12-28T08:08:56Z	met anyway: the tree already stood on a later staging	1.6	
+2026-12-28T08:13:38Z	standalone S2298	b11	2026-12-28T06:24:04Z	cannot say: the log of the tree is gone	30.3	
+2026-12-28T08:18:05Z	standalone S2329	b6	2026-12-28T08:04:28Z	met anyway: with work handed in after the start	6.0	docs/process/TARGET_TIME_RATCHETED/history.md docs/process/TARGET_TIME_RATCHETED/history/03.md
+2026-12-28T08:29:33Z	standalone S2301	b7	2026-12-28T06:15:14Z	cannot say: the log of the tree is gone	17.5	
+2026-12-28T08:32:35Z	standalone S2298	b11	2026-12-28T06:24:04Z	cannot say: the log of the tree is gone	11.4	
+2026-12-28T08:47:05Z	standalone S2320	b3	2026-12-28T08:16:56Z	met anyway: the tree started at staging	30.8	
+2026-12-28T08:50:53Z	standalone S2326	b9	2026-12-28T08:20:33Z	cannot say: the log of the tree is gone	5.5	
+2026-12-28T08:50:53Z	standalone S1974	b13	2026-12-28T07:56:47Z	cannot say: the log of the tree is gone	8.6	
+2026-12-28T08:56:34Z	standalone S2311	b10	2026-12-28T08:41:03Z	cannot say: the log of the tree is gone	5.4	
+2026-12-28T09:39:41Z	standalone S2314	b6	2026-12-28T08:49:02Z	met anyway: the tree started at staging	16.2	
+2026-12-28T09:42:22Z	standalone S1111	b2	2026-12-28T08:08:43Z	met anyway: the tree already stood on a later staging	14.0	
+2026-12-28T09:57:27Z	standalone S2333	b12	2026-12-28T08:59:59Z	cannot say: the log of the tree is gone	5.2	
+2026-12-28T10:23:18Z	standalone S2346	b6	2026-12-28T09:57:35Z	met anyway: the tree started at staging	0.7	
+2026-12-28T11:12:39Z	standalone S2056	b10	2026-12-28T11:04:51Z	cannot say: the log of the tree is gone	81.0	
+2026-12-28T11:21:58Z	standalone S2363	b13	2026-12-28T10:39:05Z	cannot say: the log of the tree is gone	68.3	
+2026-12-28T11:23:23Z	standalone S2365	b3	2026-12-28T10:38:41Z	met anyway: the tree started at staging	6.4	
+2026-12-28T11:37:28Z	standalone S2066	b11	2026-12-28T11:23:35Z	cannot say: the log of the tree is gone	3.9	
+2026-12-28T11:38:54Z	standalone S2064	b9	2026-12-28T11:20:50Z	cannot say: the log of the tree is gone	3.0	
+2026-12-28T11:50:11Z	standalone S2348	b4	2026-12-28T09:57:45Z	cannot say: the log of the tree is gone	118.6	
+2026-12-28T11:59:49Z	standalone S2063	b6	2026-12-28T11:08:32Z	spared	0.8	rust/guard/guide/02-shared.md
+2026-12-28T12:11:05Z	standalone S2388	b5	2026-12-28T12:00:26Z	spared	26.6	Makefile
+2026-12-28T12:41:57Z	standalone S2348	b4	2026-12-28T09:57:45Z	cannot say: the log of the tree is gone	66.8	
+2026-12-28T12:44:35Z	standalone S2075	b2	2026-12-28T11:53:03Z	met anyway: with work handed in after the start	13.0	rust/guard/command_rules/src/guards/readme_hooks/by_dir.rs
+2026-12-28T12:54:11Z	standalone S2400	b12	2026-12-28T12:38:18Z	cannot say: the log of the tree is gone	0.9	
+2026-12-28T12:59:18Z	standalone S2089	b6	2026-12-28T12:55:18Z	met anyway: the tree already stood on a later staging	57.2	
+2026-12-28T13:01:23Z	standalone S2391	b13	2026-12-28T12:31:04Z	cannot say: the log of the tree is gone	104.8	
+2026-12-28T13:01:32Z	standalone S2091	b10	2026-12-28T12:56:31Z	cannot say: the log of the tree is gone	156.9	
+2026-12-28T13:03:17Z	standalone S2090	b14	2026-12-28T12:55:25Z	cannot say: the log of the tree is gone	77.9	
+2026-12-28T13:08:52Z	standalone S2374	b9	2026-12-28T11:46:15Z	cannot say: the log of the tree is gone	11.7	
+2026-12-28T13:26:13Z	standalone S2348	b4	2026-12-28T09:57:45Z	cannot say: the log of the tree is gone	22.6	
+2026-12-28T13:53:14Z	standalone S2415	b9	2026-12-28T13:21:14Z	cannot say: the log of the tree is gone	23.9	
+2026-12-28T13:59:13Z	standalone S2090	b14	2026-12-28T12:55:25Z	cannot say: the log of the tree is gone	21.9	
+2026-12-28T14:08:56Z	standalone S2438	b2	2026-12-28T13:56:44Z	spared	55.0	rust/gate/crates/checks/src/checks/builder_steps/tests.rs
+2026-12-28T14:09:57Z	standalone S2441	b6	2026-12-28T14:04:44Z	spared	69.7	rust/guard/questions/src/guards/escalation_hooks/owed/news.rs
+2026-12-28T14:15:39Z	standalone S2091	b10	2026-12-28T12:56:31Z	cannot say: the log of the tree is gone	82.8	
+2026-12-28T14:19:38Z	standalone S2428	b3	2026-12-28T13:47:42Z	met anyway: the tree already stood on a later staging	41.0	
+2026-12-28T14:22:56Z	standalone S2275	b11	2026-12-28T14:13:12Z	cannot say: the log of the tree is gone	75.2	
+2026-12-28T14:25:37Z	standalone S2091	b10	2026-12-28T12:56:31Z	cannot say: the log of the tree is gone	72.8	
+2026-12-28T14:29:06Z	standalone S2391	b13	2026-12-28T12:31:04Z	cannot say: the log of the tree is gone	17.0	
+2026-12-28T14:48:32Z	standalone S2448	b7	2026-12-28T14:16:48Z	cannot say: the log of the tree is gone	1.4	
+2026-12-28T14:48:36Z	standalone S2455	b4	2026-12-28T14:31:11Z	cannot say: the log of the tree is gone	76.8	
+2026-12-28T14:52:17Z	standalone S2453	b5	2026-12-28T14:21:18Z	met anyway: the tree already stood on a later staging	1.4	
+2026-12-28T14:53:11Z	standalone S2417	b1	2026-12-28T13:20:17Z	met anyway: the tree started at staging	8.0	
+2026-12-28T15:01:48Z	standalone S2277	b9	2026-12-28T14:42:50Z	cannot say: the log of the tree is gone	14.3	
+2026-12-28T15:06:16Z	standalone S2460	b7	2026-12-28T14:55:58Z	cannot say: the log of the tree is gone	51.7	
+2026-12-28T15:10:46Z	standalone S2274	b13	2026-12-28T14:48:27Z	cannot say: the log of the tree is gone	16.6	
+2026-12-28T15:27:51Z	532 T01	b5	2026-12-28T15:11:42Z	spared	11.5	docs/process/measurement/part-4.md
+2026-12-28T15:40:48Z	standalone S2445	b9	2026-12-28T15:16:28Z	cannot say: the log of the tree is gone	14.3	
+2026-12-28T15:44:22Z	standalone S2276	b1	2026-12-28T15:40:03Z	spared	18.1	rust/gate/crates/land_hand_in/src/hand_in.rs rust/gate/crates/land_hand_in/src/hand_in/committed.rs rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs
+2026-12-28T15:45:14Z	standalone S2279	b13	2026-12-28T15:28:01Z	cannot say: the log of the tree is gone	33.7	
+2026-12-28T15:48:31Z	standalone S2497	b6	2026-12-28T15:38:08Z	met anyway: the tree already stood on a later staging	29.9	
+2026-12-28T15:56:32Z	standalone S2276	b1	2026-12-28T15:40:03Z	met anyway: the tree already stood on a later staging	5.9	
+2026-12-28T15:56:32Z	standalone S2425	b5	2026-12-28T15:40:09Z	met anyway: the tree started at staging	6.2	
+2026-12-28T15:58:25Z	standalone S2425	b5	2026-12-28T15:40:09Z	met anyway: the tree already stood on a later staging	4.3	
+2026-12-28T16:04:55Z	standalone S2455	b4	2026-12-28T14:31:11Z	cannot say: the log of the tree is gone	0.5	
+2026-12-28T16:07:55Z	standalone S2497	b6	2026-12-28T15:38:08Z	met anyway: the tree already stood on a later staging	10.5	
+2026-12-28T16:12:18Z	standalone S2513	b1	2026-12-28T16:08:27Z	spared	12.2	rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs
+2026-12-28T16:13:41Z	standalone S2279	b13	2026-12-28T15:28:01Z	cannot say: the log of the tree is gone	5.2	
+2026-12-28T16:26:00Z	standalone S2507	b6	2026-12-28T16:19:12Z	met anyway: with work handed in after the start	3.2	rust/gate/crates/checks/builder-steps.json
+2026-12-28T16:43:52Z	standalone S2532	b2	2026-12-28T16:30:51Z	met anyway: the tree already stood on a later staging	1.6	
+2026-12-28T16:48:25Z	standalone S2535	b7	2026-12-28T16:42:45Z	cannot say: the log of the tree is gone	1.6	
+2026-12-28T16:59:56Z	standalone S137	b4	2026-12-28T16:45:06Z	cannot say: the log of the tree is gone	1.7	
+2026-12-28T17:10:14Z	standalone S2556	b4	2026-12-28T17:02:25Z	cannot say: the log of the tree is gone	4.2	
+2026-12-28T18:12:51Z	standalone S2596	b5	2026-12-28T18:02:18Z	met anyway: the tree started at staging	0.3	
+2026-12-28T18:24:46Z	standalone S2465	b3	2026-12-28T16:20:10Z	met anyway: with work handed in after the start	5.6	scripts/make/measure.mk
+2026-12-28T18:31:18Z	standalone S2592	b1	2026-12-28T17:54:47Z	met anyway: with work handed in after the start	5.1	docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md rust/gate/crates/plan/src/plan/rule_first/alone.rs rust/gate/crates/plan/src/plan/rule_first/alone/named.rs
+2026-12-28T19:24:30Z	standalone S2609	b6	2026-12-28T19:10:15Z	met anyway: with work handed in after the start	18.1	rust/gate/crates/checks/src/checks/documents/agent_models.rs
+2026-12-28T19:27:28Z	standalone S2625	b3	2026-12-28T18:40:38Z	met anyway: the tree already stood on a later staging	13.0	
+2026-12-28T19:46:35Z	standalone S2617	b6	2026-12-28T19:43:15Z	met anyway: the tree already stood on a later staging	22.3	
+2026-12-28T19:48:56Z	standalone S2633	b2	2026-12-28T19:14:10Z	met anyway: with work handed in after the start	17.9	rust/gate/crates/plan/src/plan/record.rs
+2026-12-28T19:51:00Z	standalone S2633	b2	2026-12-28T19:14:10Z	met anyway: the tree already stood on a later staging	15.8	
+2026-12-28T19:56:23Z	standalone S2647	b4	2026-12-28T19:39:24Z	met anyway: the tree started at staging	0.8	
+2026-12-28T19:57:02Z	standalone S2617	b6	2026-12-28T19:43:15Z	met anyway: the tree already stood on a later staging	11.8	
+2026-12-28T20:26:04Z	standalone S2662	b2	2026-12-28T20:07:39Z	met anyway: the tree started at staging	17.0	
+2026-12-28T20:53:33Z	standalone S904	b12	2026-12-28T20:48:42Z	cannot say: the log of the tree is gone	32.4	
+2026-12-28T21:10:23Z	standalone S2676	b13	2026-12-28T20:49:48Z	cannot say: the log of the tree is gone	0.8	
+2026-12-28T21:16:06Z	standalone S2658	b4	2026-12-28T19:59:51Z	met anyway: the tree already stood on a later staging	0.8	
+2026-12-28T21:41:18Z	standalone S2672	b10	2026-12-28T20:47:49Z	cannot say: the log of the tree is gone	0.7	
+2026-12-28T22:26:41Z	standalone S2570	b1	2026-12-28T22:17:48Z	met anyway: with work handed in after the start	3.7	docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md rust/guard/session/src/guards/foreground_hooks/filing.rs
+2026-12-28T23:38:24Z	532 T06	b2	2026-12-28T23:03:19Z	cannot say: the conflict does not come again	2.0	
+2026-12-29T00:40:02Z	532 T15	b2	2026-12-29T00:36:26Z	met anyway: with work handed in after the start	0.3	docs/instructions/CLAUDE.md
+2026-12-29T00:43:59Z	532 T10	b1	2026-12-29T00:26:29Z	met anyway: with work handed in after the start	7.3	rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs
+2026-12-29T01:24:10Z	532 T18	b1	2026-12-29T01:11:13Z	spared	8.2	rust/gate/crates/spec_files/src/stale_terms/tests.rs
+2026-12-29T01:54:40Z	532 T22	b3	2026-12-29T01:25:48Z	met anyway: the tree started at staging	0.7	
+2026-12-29T01:57:11Z	532 T21	b2	2026-12-29T01:25:43Z	met anyway: the tree started at staging	1.1	
+2026-12-29T02:17:38Z	532 T25	b1	2026-12-29T01:32:38Z	met anyway: with work handed in after the start	205.8	.settings/split/by-hand.json rust/gate/CLAUDE.md
+2026-12-29T02:24:18Z	532 T24	b4	2026-12-29T01:26:26Z	met anyway: the tree started at staging	61.8	
+2026-12-29T02:36:25Z	532 T33	b2	2026-12-29T02:17:15Z	met anyway: the tree started at staging	23.8	
+2026-12-29T03:12:27Z	532 T24	b4	2026-12-29T01:26:26Z	met anyway: the tree already stood on a later staging	13.6	
+2026-12-29T03:20:47Z	standalone S2764	b2	2026-12-29T03:18:22Z	met anyway: the tree started at staging	6.4	
+2026-12-29T03:52:26Z	532 T64	b4	2026-12-29T03:28:04Z	met anyway: the tree started at staging	49.7	
+2026-12-29T03:59:48Z	532 T68	b9	2026-12-29T03:29:51Z	cannot say: the log of the tree is gone	2.2	
+2026-12-29T04:27:51Z	532 T25	b1	2026-12-29T01:32:38Z	met anyway: the tree already stood on a later staging	75.6	
+2026-12-29T04:33:31Z	532 T60	b7	2026-12-29T03:26:43Z	cannot say: the log of the tree is gone	26.8	
+2026-12-29T04:41:08Z	532 T64	b4	2026-12-29T03:28:04Z	met anyway: the tree already stood on a later staging	1.0	
+2026-12-29T05:02:32Z	532 T62	b5	2026-12-29T04:42:30Z	met anyway: with work handed in after the start	12.9	rust/guard/shared/os/src/listed/tests.rs
+2026-12-29T05:17:54Z	532 T48	b6	2026-12-29T05:01:13Z	spared	None	rust/gate/crates/split/src/lib.rs rust/gate/programs/measure/src/lib.rs
+2026-12-29T05:28:38Z	532 T67	b4	2026-12-29T05:01:30Z	met anyway: with work handed in after the start	27.5	rust/Cargo.lock rust/maps/checks/CLAUDE.md rust/maps/checks/Cargo.toml rust/maps/checks/src/lib.rs
+2026-12-29T05:43:09Z	532 T71	b2	2026-12-29T05:36:44Z	spared	60.0	rust/gate/crates/task_tick/src/tick/text.rs
+2026-12-29T05:59:35Z	532 T48	b6	2026-12-29T05:01:13Z	met anyway: the tree already stood on a later staging	None	
+2026-12-29T06:05:31Z	532 T26	b5	2026-12-29T05:58:06Z	spared	63.7	rust/gate/programs/rest/src/lib.rs
+2026-12-29T06:06:19Z	532 T75	b4	2026-12-29T05:59:11Z	spared	29.4	.settings/split/sides.json rust/maps/checks/src/lib.rs
+2026-12-29T06:43:56Z	532 T26	b5	2026-12-29T05:58:06Z	met anyway: the tree already stood on a later staging	25.3	
+2026-12-29T07:09:12Z	532 T77	b2	2026-12-29T06:43:41Z	met anyway: the tree already stood on a later staging	41.1	
+2026-12-29T07:10:19Z	532 T77	b2	2026-12-29T06:43:41Z	met anyway: the tree already stood on a later staging	40.0	
+2026-12-29T07:28:21Z	532 T83	b7	2026-12-29T07:13:33Z	cannot say: the log of the tree is gone	None	
+2026-12-29T07:30:37Z	532 T79	b5	2026-12-29T07:10:20Z	met anyway: the tree started at staging	19.3	
+2026-12-29T10:28:53Z	standalone S2810	b2	2026-12-29T10:18:19Z	met anyway: with work handed in after the start	42.6	rust/guard/command_rules/src/guards/make_only_hooks/interp.rs
+2026-12-29T10:44:55Z	532 T91	b3	2026-12-29T10:38:14Z	met anyway: the tree already stood on a later staging	41.8	
+2026-12-29T10:49:08Z	532 T91	b3	2026-12-29T10:38:14Z	met anyway: the tree already stood on a later staging	37.6	
+2026-12-29T11:04:56Z	standalone S2810	b2	2026-12-29T10:18:19Z	met anyway: the tree already stood on a later staging	6.5	
+2026-12-29T12:20:27Z	532 T95	b3	2026-12-29T12:02:50Z	met anyway: the tree started at staging	10.0	
+2026-12-29T12:30:59Z	532 T97	b2	2026-12-29T12:24:16Z	met anyway: with work handed in after the start	25.3	rust/CLAUDE.md rust/guard/shared/os/src/listed/tests.rs
+2026-12-29T12:37:55Z	532 T96	b1	2026-12-29T12:20:22Z	met anyway: with work handed in after the start	0.4	rust/CLAUDE.md
+2026-12-29T12:55:47Z	532 T97	b2	2026-12-29T12:24:16Z	met anyway: the tree already stood on a later staging	0.5	
+2026-12-29T15:17:20Z	standalone S2841	b5	2026-12-29T15:11:19Z	met anyway: the tree started at staging	5.0	
+2026-12-29T15:24:36Z	standalone S2839	b7	2026-12-29T10:21:06Z	cannot say: no start	None	
+2026-12-29T15:43:15Z	standalone S2843	b5	2026-12-29T15:22:34Z	met anyway: the tree started at staging	4.2	
+2026-12-29T15:47:39Z	standalone S2844	b11	2026-12-28T20:41:24Z	cannot say: no start	1.4	
+2026-12-29T15:48:29Z	standalone S2838	b3	2026-12-29T15:09:13Z	met anyway: the tree already stood on a later staging	16.4	
+2026-12-29T16:04:33Z	standalone S2837	b1	2026-12-29T14:55:39Z	met anyway: the tree already stood on a later staging	25.2	
+2026-12-29T16:05:17Z	standalone S2854	b4	2026-12-29T15:45:25Z	met anyway: the tree already stood on a later staging	3.1	
+2026-12-29T16:08:55Z	standalone S2861	b7	2026-12-29T16:04:08Z	met anyway: the tree started at staging	26.3	
+2026-12-29T16:10:17Z	standalone S2855	b5	2026-12-29T15:47:45Z	met anyway: with work handed in after the start	22.8	.settings/sheets/builds-outside.md docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/why.md rust/guard/shared/lane_facts/src/builds_outside.rs rust/guard/shared/lane_facts/src/builds_outside/tests.rs scripts/hooks/lib/tool-refresh.sh
+2026-12-29T16:17:21Z	standalone S2837	b1	2026-12-29T14:55:39Z	met anyway: the tree already stood on a later staging	12.4	
+2026-12-29T16:25:55Z	standalone S2860	b9	2026-12-29T16:06:55Z	cannot say: the log of the tree is gone	15.1	
+2026-12-29T16:36:34Z	standalone S2860	b9	2026-12-29T16:06:55Z	cannot say: the log of the tree is gone	4.5	
+2026-12-29T16:46:19Z	standalone S1079	b2	2026-12-29T16:43:25Z	spared	6.9	rust/gate/crates/lane_dispatch/Cargo.toml
+2026-12-29T16:54:57Z	standalone S1508	b5	2026-12-29T16:43:33Z	met anyway: with work handed in after the start	7.2	rust/gate/crates/measure/src/measure.rs scripts/make/CLAUDE.md
+2026-12-29T19:34:21Z	standalone S2911	b1	2026-12-29T19:23:34Z	spared	12.6	.settings/switches.toml
+2026-12-29T19:40:51Z	standalone S2905	b5	None	cannot say: no start	11.8	
+2026-12-29T19:48:01Z	standalone S2905	b5	None	cannot say: no start	4.6	
+2026-12-29T19:50:04Z	standalone S2900	b3	2026-12-29T19:42:45Z	met anyway: with work handed in after the start	14.0	scripts/make/builder-checks.mk
+2026-12-29T20:02:12Z	standalone S2900	b3	2026-12-29T19:42:45Z	met anyway: the tree already stood on a later staging	1.9	
+2026-12-29T20:37:43Z	standalone S2892	b2	2026-12-29T20:13:48Z	met anyway: with work handed in after the start	2.8	rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs
+2026-12-29T21:23:48Z	standalone S2888	b5	2026-12-29T20:42:27Z	met anyway: with work handed in after the start	5.8	docs/process/measurement/part-2.md rust/gate/programs/measure/src/lib.rs
+2026-12-29T21:27:35Z	standalone S1634	b4	2026-12-29T21:23:35Z	spared	25.6	rust/gate/crates/lane_watch/CLAUDE.md rust/gate/crates/lane_watch/src/turns.rs rust/gate/crates/lane_watch/src/turns/tests.rs
+2026-12-29T21:33:01Z	standalone S1307	b1	2026-12-29T21:29:39Z	spared	16.9	rust/guard/tree_rules/src/guards/batching_hooks.rs
+2026-12-29T21:44:48Z	532 T48	b6	2026-12-29T20:12:22Z	met anyway: with work handed in after the start	24.4	rust/gate/programs/measure/src/lib.rs scripts/make/CLAUDE.md
+2026-12-29T21:59:49Z	standalone S2977	b4	2026-12-29T21:53:32Z	met anyway: with work handed in after the start	0.6	specs/open/standalone-tasks/S2897.md specs/open/standalone-tasks/S2979.md
+2026-12-29T22:07:07Z	standalone S2953	b3	2026-12-29T21:56:05Z	met anyway: with work handed in after the start	1.6	docs/process/BUILDER_CONTEXT_CAP/ident.json
+2026-12-29T22:19:45Z	standalone S2955	b2	2026-12-29T22:16:33Z	spared	8.2	rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs
+2026-12-29T23:04:48Z	standalone S2874	b3	2026-12-29T22:20:11Z	spared	1.0	scripts/make/CLAUDE.md
+2026-12-29T23:07:44Z	standalone S2471	b7	2026-12-29T22:33:11Z	met anyway: the tree already stood on a later staging	9.9	
+2026-12-30T04:58:40Z	standalone S3017	b3	2026-12-30T04:49:57Z	met anyway: with work handed in after the start	11.7	rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/calls.rs
+2026-12-30T18:55:06Z	standalone S3105	b2	2026-12-30T18:42:49Z	met anyway: with work handed in after the start	14.8	docs/process/TASK_USAGE_LOGGED/CLAUDE.md rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs
+2026-12-30T19:09:39Z	standalone S3106	b1	2026-12-30T18:42:45Z	met anyway: with work handed in after the start	6.1	docs/process/TASK_USAGE_LOGGED/CLAUDE.md
+2026-12-30T19:10:16Z	standalone S3106	b1	2026-12-30T18:42:45Z	met anyway: the tree already stood on a later staging	5.5	
+2026-12-30T19:18:38Z	standalone S3108	b2	2026-12-30T19:10:44Z	met anyway: the tree started at staging	16.8	
+2026-12-30T20:30:22Z	standalone S3124	b1	2026-12-30T20:25:16Z	met anyway: the tree started at staging	11.5	
+2026-12-30T20:52:25Z	standalone S3113	b4	2026-12-30T20:49:07Z	spared	12.6	rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs
+2026-12-30T21:22:10Z	533 T02	b2	2026-12-30T21:15:26Z	met anyway: with work handed in after the start	2.5	rust/gate/crates/lane_tier/CLAUDE.md rust/gate/crates/lane_tier/src/promotion_fix.rs
+2026-12-30T21:47:10Z	533 T11	b1	2026-12-30T21:43:43Z	met anyway: the tree started at staging	1.9	
+2026-12-30T22:28:41Z	standalone S3149	b6	2026-12-30T22:24:42Z	met anyway: with work handed in after the start	5.5	rust/gate/crates/lane_dispatch/src/dispatch/run.rs
+2026-12-30T22:36:11Z	standalone S3152	b5	2026-12-30T22:32:58Z	met anyway: with work handed in after the start	2.7	docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md rust/gate/crates/plan/src/plan/tests/questions.rs
+2026-12-30T22:36:36Z	standalone S3154	b7	2026-12-30T22:33:33Z	met anyway: with work handed in after the start	3.8	docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md rust/gate/crates/plan/src/plan/show.rs
+2026-12-30T22:39:06Z	standalone S3154	b7	2026-12-30T22:33:33Z	met anyway: the tree already stood on a later staging	1.3	
+2026-12-30T22:58:05Z	533 T06	b4	2026-12-30T22:34:18Z	spared	5.0	rust/gate/crates/plan/src/plan.rs
+2026-12-30T23:16:30Z	533 T13	b1	2026-12-30T23:03:22Z	met anyway: the tree started at staging	4.1	
+2026-12-31T03:21:41Z	standalone S2759	light11	2026-12-31T03:15:41Z	met anyway: with work handed in after the start	0.3	docs/process/question-lists/speed-ups-tried.md
+2026-12-31T03:22:09Z	standalone S3014	light1	2026-12-31T03:19:27Z	spared	0.9	docs/process/question-lists/measurements.md
+2026-12-31T03:23:23Z	standalone S3016	light12	2026-12-31T03:20:30Z	not told apart: both	0.9	docs/process/question-lists/measurements.md
+2026-12-31T03:26:34Z	standalone S3173	light3	2026-12-31T03:22:24Z	met anyway: with work handed in after the start	0.7	docs/instructions/main-session.md docs/process/question-lists/CLAUDE.md docs/process/question-lists/measurements.md
+2026-12-31T03:37:47Z	standalone S2756	light5	2026-12-31T03:13:49Z	met anyway: with work handed in after the start	0.8	docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json docs/process/POOL_TREES_KEPT_BUSY/ident.json
+2026-12-31T03:58:28Z	standalone S3197	b4	2026-12-31T03:44:24Z	met anyway: with work handed in after the start	7.7	rust/gate/crates/plan/src/plan.rs
+2026-12-31T03:58:50Z	standalone S3186	b5	2026-12-31T03:48:20Z	met anyway: the tree started at staging	6.2	
+2026-12-31T04:02:54Z	standalone S3199	b1	2026-12-31T03:49:44Z	spared	0.9	docs/process/DECISION_REMEASURED_AT_TRIGGER/CLAUDE.md
+2026-12-31T04:02:56Z	standalone S3177	b2	2026-12-31T03:55:18Z	met anyway: the tree started at staging	11.1	
+2026-12-31T04:03:44Z	534 T02	b3	2026-12-31T03:33:59Z	met anyway: with work handed in after the start	137.9	rust/gate/crates/lane_batch/src/run/fixup/step.rs rust/gate/crates/lane_batch/src/run/stream/step/tests.rs
+2026-12-31T04:08:35Z	standalone S3189	b7	2026-12-31T04:04:29Z	met anyway: the tree started at staging	15.9	
+2026-12-31T04:16:37Z	main r788	b8	2026-12-31T03:53:46Z	met anyway: the tree already stood on a later staging	0.8	
+2026-12-31T04:19:46Z	standalone S3189	b7	2026-12-31T04:04:29Z	met anyway: the tree already stood on a later staging	4.7	
+2026-12-31T04:40:31Z	standalone S3201	b6	2026-12-31T03:52:36Z	met anyway: with work handed in after the start	8.0	scripts/make/CLAUDE.md specs/open/standalone-tasks/S3201.md
+2026-12-31T04:44:38Z	standalone S3204	light2	2026-12-31T04:42:41Z	cannot say: the conflict does not come again	0.3	
+2026-12-31T04:46:20Z	standalone S3180	light3	2026-12-31T04:43:18Z	met anyway: with work handed in after the start	1.0	specs/open/standalone-tasks/S2133.md
+2026-12-31T04:48:34Z	standalone S3210	b4	2026-12-31T04:35:56Z	met anyway: the tree started at staging	11.6	
+2026-12-31T04:53:25Z	standalone S3212	b2	2026-12-31T04:44:22Z	spared	1.4	tests/hooks/test-karo-hook.sh
+2026-12-31T04:58:30Z	534 T02	b3	2026-12-31T03:33:59Z	met anyway: the tree already stood on a later staging	83.2	
+2026-12-31T05:08:06Z	534 T02	b3	2026-12-31T03:33:59Z	met anyway: the tree already stood on a later staging	73.6	
+2026-12-31T05:13:30Z	standalone S3222	b1	2026-12-31T05:04:02Z	spared	32.8	rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/purpose.rs
+2026-12-31T06:09:46Z	standalone S3231	b2	2026-12-31T05:51:34Z	met anyway: the tree started at staging	7.1	
+2026-12-31T06:42:14Z	main r793	b2	2026-12-31T06:25:11Z	met anyway: the tree already stood on a later staging	0.2	
+2026-12-31T09:50:13Z	532 T59	b1	2026-12-31T09:44:55Z	spared	14.8	.settings/CLAUDE.md rust/guard/shared/project/Cargo.toml rust/guard/shared/project/src/tests.rs
+2026-12-31T10:00:21Z	532 T55	b5	2026-12-31T09:41:53Z	met anyway: the tree started at staging	3.8	
+2026-12-31T10:02:02Z	532 T56	b6	2026-12-31T09:41:58Z	met anyway: the tree started at staging	3.7	
+2026-12-31T10:08:15Z	standalone S3265	b1	2026-12-31T10:05:03Z	met anyway: the tree started at staging	8.7	
+2026-12-31T10:23:40Z	standalone S3270	b5	2026-12-31T10:18:32Z	spared	41.7	.settings/project/names.toml rust/guard/shared/project/src/text.rs
+2026-12-31T10:38:43Z	standalone S3256	b1	2026-12-31T10:17:48Z	met anyway: the tree started at staging	29.4	
+2026-12-31T11:09:01Z	main r798	b2	2026-12-31T10:39:57Z	met anyway: the tree already stood on a later staging	0.3	
+2026-12-31T11:16:48Z	standalone S3272	b4	2026-12-31T11:09:46Z	spared	3.6	rust/gate/crates/checks/src/checks/audit_register/detect.rs
+2026-12-31T12:06:12Z	standalone S3292	b1	2026-12-31T11:46:37Z	met anyway: with work handed in after the start	15.4	scripts/container/setup-dev-env.sh scripts/hooks/lib/engines.sh scripts/hooks/lib/tool-command.sh scripts/hooks/lib/tool-refresh.sh scripts/hooks/lib/tool-store.sh
+2026-12-31T18:23:10Z	standalone S3337	b1	2026-12-31T17:40:46Z	met anyway: with work handed in after the start	0.7	specs/open/standalone-tasks/S3337.md
+2026-12-31T18:52:49Z	535 T02	b5	2026-12-31T17:41:09Z	met anyway: the tree started at staging	0.6	
+2026-12-31T19:03:02Z	standalone S3322	b2	2026-12-31T18:20:30Z	spared	18.1	rust/guard/shared/held_git/src/state/commands.rs
+2026-12-31T19:26:44Z	standalone S3326	b3	2026-12-31T16:18:41Z	met anyway: the tree already stood on a later staging	61.7	
+2026-12-31T19:53:20Z	standalone S3361	b2	2026-12-31T19:48:18Z	spared	12.2	rust/gate/crates/lane/src/segment/active.rs
+2026-12-31T19:54:07Z	standalone S3354	b1	2026-12-31T19:22:34Z	met anyway: with work handed in after the start	39.9	rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs
+2026-12-31T20:01:56Z	standalone S3363	b6	2026-12-31T19:59:14Z	spared	16.4	rust/gate/crates/lane/src/segment/format/tests/tracked.rs
+2026-12-31T20:11:56Z	main r805	b8	2026-12-31T19:23:21Z	met anyway: the tree already stood on a later staging	0.3	
+2026-12-31T20:15:41Z	standalone S3363	b6	2026-12-31T19:59:14Z	met anyway: the tree already stood on a later staging	2.7	
+2026-12-31T20:37:27Z	standalone S3355	b9	2026-12-31T19:55:17Z	met anyway: the tree already stood on a later staging	34.6	
+2026-12-31T20:41:37Z	537 T02	b8	2026-12-31T20:28:48Z	met anyway: the tree already stood on a later staging	19.6	
+2026-12-31T21:02:09Z	537 T03	b1	2026-12-31T20:36:59Z	met anyway: the tree started at staging	9.0	
+2026-12-31T21:06:46Z	537 T01	b6	2026-12-31T20:19:54Z	met anyway: the tree already stood on a later staging	17.5	
+2026-12-31T21:43:46Z	standalone S3373	b3	2026-12-31T21:01:56Z	met anyway: with work handed in after the start	1.1	docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md
+2026-12-31T21:47:03Z	standalone S3324	b2	2026-12-31T20:28:00Z	met anyway: with work handed in after the start	23.0	rust/gate/crates/core/src/record/testkit.rs
+2026-12-31T22:03:39Z	534 T09	b1	2026-12-31T21:11:38Z	met anyway: the tree started at staging	79.0	
+2026-12-31T22:10:15Z	standalone S3379	b3	2026-12-31T22:02:48Z	spared	34.6	rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs
+2026-12-31T22:42:47Z	standalone S3378	b6	2026-12-31T22:03:08Z	met anyway: the tree started at staging	6.1	
+2026-12-31T22:42:59Z	534 T09	b1	2026-12-31T21:11:38Z	met anyway: the tree already stood on a later staging	39.6	
+2026-12-31T22:46:48Z	standalone S3378	b6	2026-12-31T22:03:08Z	met anyway: the tree already stood on a later staging	2.1	
+2026-12-31T22:53:39Z	534 T09	b1	2026-12-31T21:11:38Z	met anyway: the tree already stood on a later staging	29.0	
+2026-12-31T23:13:09Z	535 T04	b7	2026-12-31T17:55:27Z	met anyway: the tree already stood on a later staging	22.9	
+2026-12-31T23:30:58Z	standalone S3372	b6	2026-12-31T23:26:55Z	spared	6.1	docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md docs/process/CHECK_OUTLIVES_ITS_CALL/why.md rust/guard/builders/src/guards/last_run_hooks.rs scripts/gates/last-run.sh
+2026-12-31T23:35:56Z	535 T04	b7	2026-12-31T17:55:27Z	met anyway: the tree already stood on a later staging	0.2	
+2027-01-01T00:37:35Z	standalone S3370	b3	2027-01-01T00:17:35Z	met anyway: with work handed in after the start	18.4	rust/guard/shared/lane/src/pool_hold/reviewer.rs rust/guard/shared/queue/src/builder_queue/tests/reads.rs
+2027-01-01T00:54:58Z	standalone S3370	b3	2027-01-01T00:17:35Z	met anyway: the tree already stood on a later staging	1.0	
+2027-01-01T00:55:24Z	main r809	b7	2027-01-01T00:28:57Z	met anyway: the tree already stood on a later staging	0.2	
+2027-01-01T01:19:06Z	537 T15	b1	2027-01-01T01:14:21Z	spared	11.7	rust/gate/crates/step_times/src/steps/page.rs
+2027-01-01T01:33:10Z	standalone S3424	b8	2027-01-01T01:27:36Z	spared	10.4	tests/hooks/test-karo-gate.5.sh
+2027-01-01T02:59:54Z	535 T09	b3	2027-01-01T02:22:45Z	met anyway: the tree started at staging	2.5	
+2027-01-01T04:18:15Z	535 T21	b3	2027-01-01T03:33:08Z	met anyway: the tree already stood on a later staging	3.9	
+2027-01-01T04:31:49Z	537 T16	b8	2027-01-01T04:16:37Z	spared	0.9	rust/gate/crates/step_times/src/steps/read.rs
+2027-01-01T04:39:14Z	standalone S3446	b7	2027-01-01T04:27:48Z	spared	21.7	rust/guard/command_rules/src/guards/readme_hooks/by_merge/tests.rs
+2027-01-01T04:41:12Z	537 T18	b6	2027-01-01T04:38:26Z	spared	12.7	rust/gate/crates/step_times/src/steps.rs rust/gate/crates/step_times/src/steps/tests.rs
+2027-01-01T04:52:26Z	standalone S3446	b7	2027-01-01T04:27:48Z	met anyway: the tree already stood on a later staging	8.5	
+2027-01-01T05:08:32Z	537 T24	b6	2027-01-01T05:05:56Z	spared	1.6	docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md rust/gate/crates/process_review/src/run.rs rust/gate/crates/process_review/src/run/page.rs
+2027-01-01T05:25:33Z	standalone S3448	b6	2027-01-01T05:10:16Z	spared	3.7	.settings/project/build.toml
+2027-01-01T05:34:44Z	537 T26	b5	2027-01-01T05:19:11Z	met anyway: with work handed in after the start	1.1	rust/gate/crates/step_times/src/steps/tests.rs
+2027-01-01T06:35:05Z	standalone S2629	b4	2027-01-01T06:22:54Z	spared	53.8	rust/gate/crates/task_tree/src/builder_tree/finds.rs scripts/make/CLAUDE.md
+2027-01-01T06:46:03Z	standalone S3504	b6	2027-01-01T06:18:56Z	spared	0.2	scripts/make/CLAUDE.md
+2027-01-01T06:54:36Z	standalone S3521	b9	2027-01-01T06:44:22Z	met anyway: with work handed in after the start	14.0	rust/gate/crates/lane_watch/src/watchdog/desk.rs
+2027-01-01T06:56:31Z	standalone S3493	b5	2027-01-01T06:35:15Z	met anyway: with work handed in after the start	0.3	scripts/make/CLAUDE.md
+2027-01-01T07:02:04Z	standalone S3498	b5	2027-01-01T06:57:11Z	spared	0.6	scripts/make/CLAUDE.md
+2027-01-01T07:10:00Z	standalone S2629	b4	2027-01-01T06:22:54Z	met anyway: the tree already stood on a later staging	18.9	
+2027-01-01T07:10:44Z	standalone S3518	b1	2027-01-01T06:46:20Z	met anyway: with work handed in after the start	4.9	scripts/make/builder-checks.mk
+2027-01-01T07:17:54Z	standalone S2629	b4	2027-01-01T06:22:54Z	met anyway: the tree already stood on a later staging	11.0	
+2027-01-01T07:28:14Z	standalone S3457	b7	2027-01-01T07:08:39Z	met anyway: the tree already stood on a later staging	15.3	
+2027-01-01T07:44:34Z	standalone S3520	b5	2027-01-01T07:34:30Z	spared	5.0	docs/process/DECISION_REMEASURED_AT_TRIGGER/CLAUDE.md rust/guard/shared/lane_facts/src/machine_load.rs rust/guard/shared/lane_facts/src/machine_load/tests.rs
+2027-01-01T07:51:51Z	standalone S3513	b4	2027-01-01T07:49:44Z	spared	1.1	.claude/workflows/close-out.js
+2027-01-01T07:58:32Z	537 T29	b3	2027-01-01T07:54:43Z	spared	20.7	.settings/step-times.json rust/gate/crates/step_times/src/steps/read.rs rust/gate/crates/step_times/src/steps/tests.rs rust/gate/crates/step_times/src/steps/tests/worked_tests.rs rust/gate/crates/step_times/src/steps/worked.rs
+2027-01-01T08:48:25Z	standalone S3497	b2	2027-01-01T08:45:30Z	spared	23.9	rust/guard/shared/queue/src/builder_queue/policy/ranked.rs
+2027-01-01T09:27:30Z	standalone S3545	b6	2027-01-01T09:23:02Z	spared	6.3	rust/gate/crates/lane_runner/src/runner/supervise/tests.rs
+2027-01-01T11:42:26Z	standalone S3558	b6	2027-01-01T10:33:32Z	met anyway: the tree already stood on a later staging	118.2	
+2027-01-01T12:34:15Z	standalone S3357	b8	2027-01-01T08:26:25Z	met anyway: with work handed in after the start	24.4	rust/gate/crates/plan/src/plan/bundle.rs
+2027-01-01T12:59:48Z	535 T29	b5	2027-01-01T12:56:04Z	spared	0.3	tests/hooks/expected-suites.sh
+2027-01-01T13:47:34Z	standalone S3494	b7	2027-01-01T13:34:01Z	spared	16.1	rust/gate/crates/land_filing/src/file_staged/tests/held.rs
+2027-01-01T15:21:48Z	534 T23	b4	2027-01-01T15:19:13Z	met anyway: with work handed in after the start	6.0	rust/gate/crates/rustc/src/rustc/lint/wide.rs rust/gate/crates/rustc/src/rustc/once.rs
+2027-01-01T15:27:47Z	standalone S3621	light1	2027-01-01T15:22:57Z	spared	1.1	docs/process/TESTS_DECIDE_ON_VALUES/history.md docs/process/question-lists/review-tasks.md

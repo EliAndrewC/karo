@@ -3,6 +3,7 @@
   "summary": "Work starts from `develop` and is compared with it, with `staging` once handed in, and with main only at a landing",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3640", "rule": "starts_at_develop", "figures": {"works": {"target": "look-script SCRIPT=docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3640-start-again/starts.py ARGS={start}", "figure": "spared of a hundred of them: ([0-9.]+)", "above": 11, "before": 6.0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3640-start-again/starts.py ARGS={start}", "figure": "a later ejected change under, of a hundred: ([0-9.]+)", "above": 16, "before": 1.4, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2027-01-01/standalone-s3640-start-again/starts.py ARGS={start}", "figure": "builder's starts at develop: ([0-9.]+)", "below": 50, "before": 585, "clock": false}}},
     {
       "kind": "event",
       "case": "a place found comparing work with main that the scan passes; or a builder that lays staging's work into its tree by hand"
