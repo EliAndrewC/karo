@@ -146,3 +146,12 @@
 - **Rejected**: both halves left to any caller's first ask: a refresh outlives the folder its copy stands in, so it reads them at once.
 - **Measurements**: `measurements/2027-01-01/535-t32-start/results.md`.
 - **Reopens**: a launcher stops on a function it does not find, or a start costs over 8.5 times its program (a GUESS; 9.4 before).
+
+## Every section of the first group's guard suites has its row, and ten of the twelve left unmapped are Rust tests (2027-01-01, 535 T30, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T11, not enough because a case was left: 535 T10's `cases.tsv` named no row for six sections of `test-escalation-hooks.sh` and one of `test-make-only-hooks.sh`, so T11 left them. **The cause**: each of their cases started a shell, the guard and `jq` for a decision that Rust tests mostly held already. every case: 7 found by a grep of the two suites' section titles, 7 mended, 0 filed.
+- **Taken**: a map of the seven sections; 18 cases out; three Rust tests written or widened where the suite alone asked a thing; and the suites' counts in `tests/hooks/expected-suites.tsv` lowered by as many.
+- **Rejected**: taking out all twelve rows: `owed-done` by its shim name and the form of a wake's `systemMessage` are proved only by a run.
+- **Rejected**: calling either suite within its bar: both are still past it, and the timed runs do not tell the gain from the machine's load.
+- **Measurements**: `measurements/2027-01-01/535-t30-unmapped-sections/results.md`.
+- **Reopens**: a fault that a moved case would have caught gets past the Rust tests, or the two suites' middle green runs add up to more than 24 s (a GUESS; 24.8 from 535 T11's landing to this one).

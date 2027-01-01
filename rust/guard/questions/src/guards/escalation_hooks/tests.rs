@@ -449,6 +449,22 @@ fn a_question_is_held_by_no_stop_and_a_dispatch_since_the_gm_settles_it() {
     assert!(judge_ask(&json!({"last_assistant_message": "All done."}), &d).is_none());
 }
 
+// Would catch a Stop held for its words alone, on a defect left open, on hours or on a landing waited for: each such hold was wrong and cost
+// the GM a second message (S2945).
+#[test]
+fn words_on_a_defect_on_hours_or_on_a_landing_hold_no_stop() {
+    let d = world("words-alone");
+    let tr = transcript(&d, &[gm("2026-11-08T01:00:00Z")]);
+    for words in [
+        "S7 is still open and should be fixed soon.",
+        "463 is about 6 to 12 hours from done.",
+        "I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out.",
+    ] {
+        let said = json!({"session_id": "t", "transcript_path": tr, "last_assistant_message": words, "cwd": d});
+        assert_eq!(stop_with(&said, &d), [], "{words}");
+    }
+}
+
 // Asserts GM_REVIEW_AFTER_LANDING.said_until_answered.
 // Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]

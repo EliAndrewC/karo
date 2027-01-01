@@ -124,6 +124,10 @@ fn news_that_asks_is_told_only_with_its_question() {
     // and the refusal says why that telling did not count
     let why = "told at 1970-01-01T00:16:40Z without its question, so it stays";
     assert!(w.done().stderr.contains(why));
+    // as does the Stop that it holds once an hour has gone by
+    karo_text::env::set("KARO_OWED_NOW", "4600");
+    let held = w.turn(&["Good morning."]);
+    assert!(matches!(&held[..], [Answer::Refuse(t)] if t.contains(why)));
     w.turn(&[&other]);
     assert!(w.open());
     assert!(holds("So. Is it up?", "Is it up?") && !holds("It is up.", "Is it up?"));

@@ -391,7 +391,11 @@ fn each_refusal_names_what_to_run() {
             "make guard-edit FILE=",
         ),
     ] {
-        assert!(refused(&run(cmd, &d), words), "{cmd}");
+        let got = run(cmd, &d);
+        assert!(refused(&got, words), "{cmd}");
+        // a guard file's write has its own two routes, which the_guard_file_refusal_says_its_route_once reads
+        let named = ["Run this instead:  ", "make guard-edit FILE="];
+        assert!(named.iter().any(|n| refused(&got, n)), "{cmd}");
     }
     assert!(run("ls", &d).is_empty());
 }

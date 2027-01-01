@@ -775,15 +775,7 @@
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
-      "rule": "GM_REVIEW_AFTER_LANDING.answer_closes"
-    },
-    {
-      "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "GM_REVIEW_AFTER_LANDING.said_until_answered"
-    },
-    {
-      "file": "tests/hooks/test-escalation-hooks.sh",
-      "rule": "GM_REVIEW_AFTER_LANDING.whole_list_on_return"
     }
   ]
 }

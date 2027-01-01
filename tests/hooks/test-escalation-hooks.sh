@@ -135,31 +135,18 @@ out=$(prompt_call); want=$(printf 'owed: 1 open, none due - `make owed`\nARBITER
 rm -f "$FIXG/arbiter-owed.json"
 export KARO_OWED_NOW=2018000
 
-echo "14b. NEWS FOR THE GM closes by their answer, and says why a telling did not count (S2388)"
+echo "14b. NEWS FOR THE GM closes by their answer (S2388)"
+echo "   (what tells it, what does not and what closes nothing are owed/news/tests's, 535 T30)"
 # Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 OWED="$FIXG/karo-owed.jsonl"; KEPT="$(cat "$OWED")"
 jq -nc '{utc:"1970-01-24T06:20:00Z",at:2010000,note:"news for the GM: The split is built. Keep it whatever the figures show?",when:"1970-01-24T06:20:00Z",state:"open",reminded:0,gm:"The split is built. Keep it whatever the figures show?"}' >> "$OWED"
-: > "$TR"; turn_starts "1970-01-24T08:33:00.000Z"
-rc=0; final_stop 'The split is built, whatever the figures show.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "told at 1970-01-24T08:33:20Z without its question" "$HOOK_ERR" && ok "news told without its question holds the Stop and says so" || no "the unasked question" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(owe_cmd owed-done "$FIX" 2 "told them" 2>&1) || true; seen out -q "no NOTE= closes it" && ok "...and no note closes it" || no "a note on news" "$out"
-out=$(owe_cmd owed-done "$FIX" 2 "" "yes, keep it" 2>&1) || true; seen out -q 'holds ANSWERED="yes, keep it"' && ok "...nor words that the GM never wrote" || no "words not found" "$out"
 mkdir -p "$FIXG/karo-lane"; jq -nc '{type:"user",timestamp:"1970-01-24T08:40:00.000Z",origin:{kind:"human"},message:{content:"Yes, keep it."}}' > "$FIXG/said.jsonl"
 jq -nc '{files:{($ARGS.positional[0]):1}}' --args -- "$FIXG/said.jsonl" > "$FIXG/karo-lane/turns.json"
-out=$(owe_cmd owed-done "$FIX" 2 "" "yes, keep it" 2>&1) || true; seen out -q "closed #2" && ok "...and the words they did write close it" || no "the GM's answer" "$out"
+out=$(owe_cmd owed-done "$FIX" 2 "" "yes, keep it" 2>&1) || true; seen out -q "closed #2" && ok "the words the GM wrote close it" || no "the GM's answer" "$out"
 rm -f "$FIXG/karo-lane/turns.json" "$FIXG/said.jsonl"; printf '%s\n' "$KEPT" > "$OWED"
 
 unset KARO_OWED_NOW
 rm -f "$TR" "$FIXG/karo-owed.jsonl"
-
-echo "16. a final message's words on a defect, on hours, on a landing hold no Stop (S2945: each hold was wrong, and cost the GM a second message)"
-# GUARD_EDIT_OK: S2945 - the holds these cases drove are taken out at the GM's word
-: > "$TR"; turn_starts "1970-02-04T18:00:00.000Z"
-for s in "S7 is still open and should be fixed soon." "463 is about 6 to 12 hours from done." "I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out."; do
-  rc=0; final_stop "$s" || rc=$?
-  [ "$rc" -eq 0 ] && ok "it passes: ${s:0:40}" || no "words alone held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
-done
-rm -f "$TR"
 
 echo "17. a final message that says work is under way is held while nothing of the session runs (489 T55: 2026-12-18 14:26Z, only an idle watchdog)"
 : > "$TR"; turn_starts "1970-02-04T18:00:00.000Z"
@@ -172,29 +159,6 @@ rc=0; listed_stop "$UNDERWAY" '[]' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "WORK SAID TO BE UNDER WAY, NOTHING RUNNING" "$HOOK_ERR" && grep -q "once it closes" "$HOOK_ERR" && ok "work said to be under way with nothing running is held, its line quoted" || no "a promise of work passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; listed_stop "$UNDERWAY" '[{"id":"b1","type":"shell","command":"make watchdog"}]' || rc=$?
 rm -f "$TR"
-
-echo "18. make owe refuses a LANDING said in words, which nothing would read (489 T54)"
-# GUARD_EDIT_OK: S3071 - two cases read the new refusal; where the guard that answered is develop's kept one, of other code than the tree's
-# (promotion's check tree compiles none, check-5020), a miss is left to the crate's own tests, which assert the same, and said
-other="$GUARD_LOG_ROOT/other-guard"
-no_new() { if [ -e "$other" ]; then echo "  left    $1: the kept guard, of other code than this tree's, answered"; else no "$1" "$2"; fi; }
-rc=0; out=$(KARO_SUITE_OTHER=$other owe_cmd owe "$FIX" "tick 490 T53" "490 T51 landed") || rc=$?
-[ "$rc" -eq 2 ] && seen out -qF 'WHEN="on-develop:490 T51"' && ok "make owe refuses a landing said in words, its condition named" || no_new "a landing in words was owed" "(rc=$rc) $out"
-out=$(KARO_SUITE_OTHER=$other owe_cmd owe "$FIX" "resume the close-out" "landed:490 T54") || true
-# Asserts COORDINATOR_KEPT_AWAKE.nothing_waits_on_main.
-seen out -qF 'on-develop:490 T54' && seen out -qF 'MAIN_OK=' && ok "...and a wait on main, its form on develop and MAIN_OK named" || no_new "a wait on main was owed" "$out"
-
-echo "18b. a task HELD FOR THE GM whose waits have landed is named to the session once (501 T17: 495 T43, two days untold)"
-# GUARD_EDIT_OK: feature 501 T17 - new cases for the ready-for-the-GM rule
-mkdir -p "$FIX/specs/open/features/495-x"
-printf -- '- [x] T42 the lists\n- [ ] T43 (waits: T42 lands) HELD FOR THE GM: his review of the lists\n' > "$FIX/specs/open/features/495-x/tasks.md" && task_files "$FIX/specs/open/features/495-x"
-printf '%s\n' '{"kind": "question", "status": "kept", "question": "the question lists are ready for his review (495 T43)", "source": "x"}' > "$FIX/specs/open/features/495-x/gm-review.jsonl"
-: > "$TR"
-rc=0; final_stop "Landed 495 T42." || rc=$?
-first=$(cat "$HOOK_ERR")
-rc2=0; final_stop "Landed 495 T42." || rc2=$?
-[ "$rc" -eq 2 ] && seen first -q "READY FOR THE GM" && seen first -qF "495 T43 (495#0)" && seen first -qF "make gm-answered ID=495#0" && ! grep -q "READY FOR THE GM" "$HOOK_ERR" && ok "a GM-held task whose wait landed is named once, its question and make gm-answered with it" || no "a ready GM-held task went untold or was told twice" "(rc=$rc rc2=$rc2) $first $(cat "$HOOK_ERR")"
-rm -rf "$FIX/specs/open/features/495-x" "$TR" "$FIXG/karo-gm-questions.jsonl"
 
 echo "19. a FILING waits on nothing: make owe refuses one put off, and a Stop on unfiled filings is held (494 T51: 2026-12-19's fifteen minutes of held filings)"
 # GUARD_EDIT_OK: feature 494 T51 - new cases for the filing refusal and the unfiled Stop rule
@@ -280,44 +244,21 @@ out=$(owe_cmd complaints "$FIX"); seen out -q '#1 open since .*"still super chat
 out=$(owe_cmd complaint-sources "$FIX" ID=1 "SOURCES=notices=9 S7"); seen out -q "is for one that is tried" && ok "...no fix is chosen before its number stands" || no "a fix was chosen with no number" "$out"
 out=$(owe_cmd complaint-verdict "$FIX" ID=1 VERDICT=DROPPED "WHY=the GM said to leave it"); seen out -q "#1 is dropped" && ok "...until the GM drops it" || no "a complaint could not be dropped" "$out"
 
-echo "7z. a turn that the GM did not start opens with the line on what to tell them (S153)"
-# Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
+echo "7z. a hook's wake shows the GM what came"
+echo "   (the line on a turn he did not start and the list on his return are unasked/tests's and questions/tests's, 535 T30)"
 # the owed list of the sections above is set aside, so that the line is judged alone
 rm -f "$FIXG/karo-owed.jsonl"
 TURNS=$(mktemp); printf '{"type":"system","subtype":"turn_duration"}\n' > "$TURNS"
 prompted() { # prompted <prompt> -> what the prompt hook prints over a transcript whose last turn has ended
   jq -nc '{session_id:"t1",prompt:$ARGS.positional[0],transcript_path:$ARGS.positional[1]}' --args -- "$1" "$TURNS" \
     | ( cd "$FIX" && env -u KARO_LANE_AGENT "$HOOK" UserPromptSubmit 2>/dev/null ); }
-out=$(prompted "<task-notification><task-id>b1</task-id>")
-seen out -q "The GM did not start this turn" && ok "a job's end says it" || no "a job's end said nothing" "$out"
-out=$(prompted "how is it going?")
-seen out -q "The GM did not start this turn" && no "the GM's own prompt was given it" "$out" || ok "...and the GM's own prompt does not"
 # S1832: a hook's wake says on the screen what came, and the session is asked for no line on it (S2916)
 # Asserts GM_ESCALATIONS_FILTERED.wake_said.
 WAKE=$(printf '%s\n' "<task-notification>" "<summary>Stop hook feedback</summary>" "</task-notification>" "<system-reminder>" \
   'Stop hook blocking error from command "Stop": watchdog: a builder tree is free' "</system-reminder>")
 out=$(prompted "$WAKE")
 [ "$(jq -r .systemMessage <<< "$out")" = "Woken: a builder tree is free" ] && ok "a hook's wake shows the GM what came" || no "a hook's wake shows nothing" "$out"
-seen out -q "No line on whether the wake was needed" && ok "...and asks for no line on whether it was needed" || no "a verdict is asked for" "$out"
-out=$(prompted "Go on")
-[ -z "$out" ] && ok "...and the GM's prompt after it lists nothing as held" || no "the GM's prompt was told of held texts" "$out"
-# Asserts GM_REVIEW_AFTER_LANDING.whole_list_on_return.
-# Asserts GM_REVIEW_AFTER_LANDING.answer_closes.
-printf '%s\n' '{"utc": "2026-12-01T00:00:00Z", "id": "Q1", "event": "asked", "question": "which wall is his?", "source": "s", "level": "normal", "about": "S77", "waits": "S78"}' \
-  '{"utc": "2026-12-01T00:00:00Z", "id": "Q1", "event": "kept", "reason": "his"}' \
-  '{"utc": "2026-12-01T00:00:00Z", "id": "Q2", "event": "asked", "question": "the gate was made wider", "source": "s", "level": "know", "about": "", "waits": ""}' > "$FIXG/karo-gm-questions.jsonl"
-out=$(prompted "I'm back. S77 looks fine.")
-seen out -q "THE GM IS BACK" && seen out -qF "Q1 (normal; waits on it: S78): which wall is his?" && seen out -q "Q2 (know)" && seen out -q "HIS MESSAGE MAY ANSWER Q1" && ok "his return hands the session the whole open list, and the question he may have answered" || no "his return was handed no list" "$out"
-rc=0; final_stop 'All of it landed.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "QUESTIONS WAIT ON THE GM" "$HOOK_ERR" && grep -q "HIS MESSAGE MAY ANSWER Q1. Close each" "$HOOK_ERR" && ! grep -q "Q2" "$HOOK_ERR" && ok "...and an answer to him that leaves them out is refused, but not for the know one" || no "an answer without the list passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-rm -f "$FIXG/karo-gm-questions.jsonl"
 rm -f "$TURNS"
-
-echo "8. outside a work tree the hook does nothing"
-OUT=$(mktemp -d)
-rc=0; printf '{"session_id":"t1"}' | ( cd "$OUT" && "$HOOK" stop 2>/dev/null ) || rc=$?
-[ "$rc" -eq 0 ] && ok "stop is silent outside a git tree" || no "stop fired outside a git tree" "(rc=$rc)"
-rm -rf "$OUT"
 
 echo
 echo "escalation-hooks: $PASS passed, $FAIL failed"

@@ -5,6 +5,7 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 
 use super::{may_answer, note, stop, write_fields, RETURN};
+use crate::guards::escalation_hooks::judge;
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::iso::epoch;
 use karo_os::session::Session;
@@ -223,4 +224,51 @@ fn a_know_question_is_handed_over_at_his_message_and_refused_at_no_end() {
     // said in passing, it is recorded as any other
     assert_eq!(end(&root, "Q1: told, the gate is wider now", t + 3.0), "");
     assert_eq!(read(&common)[0].times, 1);
+}
+
+// Would catch the list left out of what the prompt hook itself prints on his return, or an answer that leaves it out let past the Stop
+// hook; and a task that waits on a question, unnamed beside it.
+// Asserts GM_REVIEW_AFTER_LANDING.whole_list_on_return.
+// Asserts GM_REVIEW_AFTER_LANDING.answer_closes.
+#[test]
+fn the_hooks_hand_him_the_list_on_his_return_and_refuse_an_answer_without_it() {
+    karo_os::log::quiet();
+    let (_d, root, common) = world("gmq-hooks");
+    let then = "2026-12-01T00:00:00Z";
+    let new = New {
+        question: "which wall is his?",
+        source: "s",
+        level: Level::Normal,
+        about: "S77",
+        waits: "S78",
+    };
+    let id = ask(&common, &new, then).unwrap();
+    keep(&common, &id, "his", None, then).unwrap();
+    asked(&common, "told: the gate is wider", Level::Know, "");
+    let hook = |name: &str, input: serde_json::Value| {
+        let event = Event {
+            name: name.to_owned(),
+            input,
+        };
+        judge(&event, &Session::from_input(&event.input), &root)
+    };
+    let prompt = json!({"session_id": "t", "prompt": "I'm back. S77 looks fine."});
+    let got = hook("UserPromptSubmit", prompt);
+    let words = [
+        "THE GM IS BACK",
+        "Q1 (normal; waits on it: S78): which wall is his?",
+        "Q2 (know)",
+        "HIS MESSAGE MAY ANSWER Q1",
+    ];
+    let all = |t: &str| words.iter().all(|w| t.contains(w));
+    assert!(matches!(&got[..], [Answer::Print(t)] if all(t)), "{got:?}");
+    let end = json!({"session_id": "t", "last_assistant_message": "All of it landed."});
+    let got = hook("Stop", end);
+    let both = |t: &str| {
+        t.contains("QUESTIONS WAIT ON THE GM")
+            && t.contains("HIS MESSAGE MAY ANSWER Q1. Close each")
+            && !t.contains("Q2")
+    };
+    let held = matches!(&got[..], [Answer::Refuse(t)] if both(t));
+    assert!(held, "{got:?}");
 }

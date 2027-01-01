@@ -19,7 +19,7 @@ conflict-marker-hooks 3.9 standing
 context-cap-hooks 11.7 real starts of the launcher and of the whole chain of guards, and make context-ok with the guard, which only a run proves (535 T11)
 coordinator-hooks 2.0 real starts of the launcher and of the whole chain of guards, which only a run proves, and cases that write the rows the log on disk is asked for (535 T13)
 discard-hooks 5.6 standing
-escalation-hooks 11.2 real hooks, make and git; five sections 535 T10's map does not name are as they were (535 T11)
+escalation-hooks 2.7 five real starts of the launcher, one real hook for each form of answer, make over the real Makefile, and git for the filings that staging lacks; at a load of 35 to 43 (535 T11, T30)
 event-log-hooks 2.0 standing
 feature-approval-hooks 7.2 standing
 finished-run-hooks 17.2 real processes read from /proc, each waited for till it stands (535 T11)
@@ -49,7 +49,7 @@ land-tooling 12.9 some twenty-five real landings in scratch repositories, each s
 last-run-hooks 3.3 standing
 layout-world 1.9 standing
 ledger-hooks 2.5 standing
-make-only-hooks 22.1 real starts of the launcher, make and the shell driven over the real Makefile for its free text, and the reads of every recipe and message (535 T11)
+make-only-hooks 6.0 real starts of the launcher, make and the shell driven over the real Makefile for its free text, and the reads of every recipe and message; at a load of 35 to 43 (535 T11, T30)
 measure-hooks 10.8 standing
 no-branch-hooks 5.8 standing
 no-poll-hooks 3.8 real processes and their descriptors (writer-alive.sh, own-make) and a wait really run to its ceiling (535 T13)

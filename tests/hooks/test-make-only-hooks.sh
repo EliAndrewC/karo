@@ -86,11 +86,6 @@ check "sed -i on a hook script"               blocked "sed -i 's/foo/bar/' scrip
 check "the escape, with a reason"             ok      "sed -i 's/a/b/' scripts/hooks/gate-hooks.sh  # GUARD_EDIT_OK: it fired on correct work"
 
 echo
-echo "3. THE REFUSAL IS USEFUL (FR-006) - it must name the target, not just say no"
-# Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.
-names_a_target "a blocked cohort names a target"  "python3 -m l7r.diagram.tools.cohort_audit"
-names_a_target "a forged makefile names a target" "make -f /tmp/evil.mk x"
-
 rewritten() { # label, command, the exact rewritten command
   ev "$2" | "$HOOK" pretool >"$MO_OUT" 2>"$HOOK_ERR"; local rc=$?
   local got; got=$(jq -r '.hookSpecificOutput.updatedInput.command // empty' < "$MO_OUT" 2>/dev/null)
@@ -101,6 +96,7 @@ rewritten() { # label, command, the exact rewritten command
   fi
 }
 echo
+echo "   (that each refusal names what to run is make_only_hooks/tests's, 535 T30)"
 echo "5. AN ENGINE ENTRY POINT A MAKE TARGET WRAPS IS REWRITTEN INTO IT (feature 212)"
 # Asserts EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten.
 # the switches are the one Python-shaped wrapper left in the real Makefile: render-sync, the last `$(RUN).<module>` recipe, runs the Rust

@@ -3186,10 +3186,6 @@
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
-      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
-    },
-    {
-      "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "GM_ESCALATIONS_FILTERED.wake_said"
     }
   ]

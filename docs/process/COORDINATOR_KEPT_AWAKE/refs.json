@@ -4767,10 +4767,6 @@
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
-      "rule": "COORDINATOR_KEPT_AWAKE.nothing_waits_on_main"
-    },
-    {
-      "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
