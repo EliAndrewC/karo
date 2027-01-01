@@ -17,6 +17,7 @@
     "leave-out": ["overlap *", "* *:shared-build", "* *:shared-fill", "* builder-done:check:*", "* watchdog:task-add:start", "call make:quiet-job"],
     "each": {"step": "test", "field": "crates", "as": "test", "unless": "only"},
     "apart": {"steps": ["static *:static"], "field": "name"},
+    "whole": "run",
     "followed": ["builder-checks", "rust-test"],
     "about": ["run-start", "run-keep"],
     "amounts": {"a crate": "crates", "a changed crate": "crates"},

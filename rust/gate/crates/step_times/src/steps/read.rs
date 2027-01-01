@@ -65,6 +65,8 @@ struct Reader<'a> {
     set: &'a Settings,
     words: Words,
     runs: Vec<Run>,
+    // where in `runs` the whole of a command stands, by its step, tree and run
+    wholes: HashMap<String, usize>,
     // the runs of the followed commands, from the first line to the last: by command, session and tree, then by the run's id
     followed: BTreeMap<String, BTreeMap<Rc<str>, Run>>,
     // the lines before and after such runs, by command, session and tree
@@ -97,6 +99,7 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
         set,
         words: Words::default(),
         runs: Vec::new(),
+        wholes: HashMap::new(),
         followed: BTreeMap::new(),
         about: BTreeMap::new(),
         moved: BTreeSet::new(),
@@ -274,7 +277,30 @@ impl Reader<'_> {
                 make,
             );
         }
-        self.runs.push(run);
+        if own == self.set.events.whole && !run.id.is_empty() {
+            self.once(format!("{step} {} {}", v.text("clone"), run.id), run);
+        } else {
+            self.runs.push(run);
+        }
+    }
+
+    // The line of a whole command, `of` its step, tree and run. Each program that one command starts writes such a line, and all of them begin where
+    // the command did (`by_name` in `walked.rs`), so they are one run, told by the one that ended last. One that begins after the last had ended is another command's, whose
+    // process got the same number.
+    // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+    fn once(&mut self, of: String, run: Run) {
+        let at = self.wholes.get(&of).copied();
+        match at.and_then(|at| self.runs.get_mut(at)) {
+            Some(had) if run.from <= had.to && had.from <= run.to => {
+                if run.to >= had.to {
+                    *had = run;
+                }
+            }
+            _ => {
+                self.wholes.insert(of, self.runs.len());
+                self.runs.push(run);
+            }
+        }
     }
 
     // The line `run` of the step `own` put to its followed run. The lines before and after a run name none: were they

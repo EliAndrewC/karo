@@ -248,6 +248,39 @@ fn a_day_is_added_once_and_read_anew_when_asked() {
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the minutes of one command counted once for each program it started (S3420: 91,069 s told of a day's 21,630), and two commands, two
+// trees or lines that name no run taken for one.
+#[test]
+fn a_command_of_several_programs_is_counted_once() {
+    let mut w = World::new("steps-whole");
+    let mut line = |run: Option<i32>, clone: &str, from: f64, to: f64, code: i32| {
+        let at = |s: f64| moment(begins(DAY - 1) + s);
+        let mut v = json!({"ev": "Phase", "src": "shop", "step": "all", "make": "market", "clone": clone, "code": code, "t0": at(from), "t1": at(to), "t": at(to)});
+        if let Some(run) = run {
+            v["run"] = run.into();
+        }
+        w.events.push(v.to_string());
+    };
+    // their starts differ by what the clock was read apart, and a short one may be written last
+    line(Some(7), "/a", 0.003, 637.0, 1);
+    line(Some(7), "/a", 0.0, 643.0, 0);
+    line(Some(7), "/a", 0.001, 640.0, 1);
+    line(Some(7), "/b", 0.0, 20.0, 0);
+    // the same process number, an hour later
+    line(Some(7), "/a", 3600.0, 3610.0, 0);
+    line(None, "/a", 0.0, 3.0, 0);
+    line(None, "/a", 0.0, 4.0, 0);
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    let all = of(&kept, "market:all");
+    assert_eq!(
+        (all.runs, all.red, all.total, all.longest),
+        (5, 0, 680.0, 643.0)
+    );
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch the lines about a followed run, which name none, taken for one run as long as the session's day: on 2026-12-28 that made 283
 // slow runs of the checks, the longest of 1,228 s, that nobody had waited for (F537.T02).
 #[test]

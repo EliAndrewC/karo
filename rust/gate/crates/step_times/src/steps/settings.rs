@@ -103,6 +103,8 @@ pub struct Events {
     pub leave_out: Vec<String>,
     pub each: Each,
     pub apart: Apart,
+    // The step whose line is of a whole command, written by each program that the command starts.
+    pub whole: String,
     // The commands that one run of is followed over many calls: their time is from the first line of a run to its last.
     pub followed: Vec<String>,
     // The step before a followed run's first line and the one after its last, which name no run.

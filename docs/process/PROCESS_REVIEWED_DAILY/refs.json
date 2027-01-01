@@ -170,6 +170,10 @@
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     },
     {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
       "file": "rust/gate/crates/step_times/src/steps/settings.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks"
     },
@@ -312,11 +316,19 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "S3102"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S3238"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S3370"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "S3420"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -497,6 +509,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "S3238"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "S3420"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -2445,6 +2461,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t23-sentences-lost/results.md",
       "name": "537 T23"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/s3420-run-once/results.md",
+      "name": "S3420"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/looks.jsonl",

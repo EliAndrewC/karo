@@ -143,3 +143,12 @@
 - **Rejected**: such a question called `WRONG`: it would start the dear agent on each such day, as F537.T04 found.
 - **Rejected**: develop's own form in place of the last one that read, as `make step-times` does: that one had every part.
 - **Reopens**: the same question is `UNTOLD` in two runs one after the other, and nobody mended its report or the question.
+
+## The lines of one command's programs are one run (2027-01-01, S3420, `wide_gap_flagged`)
+
+- **Weighed**: a first attempt at this trouble, which S3102 brought with it: since then each program that a make starts writes a line `run`, and all begin where the make did. **The cause**: `read.rs` took each line for a run of its own, so the same minutes counted once for each program.
+- **Taken**: lines of the step that the settings call `whole`, of one make, tree and process number, whose times overlap are one run, told by the line that ended last, its exit too. It holds for every make, and for the days already logged once they are read again.
+- **Rejected**: each program's line begun at its own start: the time between two programs would have no name, which S3102 mended, and a make's whole would be told nowhere.
+- **Rejected**: a red line making the whole red: a recipe asks some programs a question whose answer is exit 1, and 42 makes of two days would have been left unjudged.
+- **Measurements**: `measurements/2027-01-01/s3420-run-once/results.md`.
+- **Reopens**: a `:run` step of `make step-times` tells more runs in a day than makes of that name ran.
