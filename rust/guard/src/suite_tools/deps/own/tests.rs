@@ -29,7 +29,7 @@ fn tree(tag: &str) -> karo_os::tempdir::TempDir {
         ),
         (
             "tests/hooks/test-gate-hooks.sh",
-            ". \"$HERE/guard-cases.sh\"\n",
+            ". \"$HERE/shared-cases.sh\"\n",
         ),
         (
             "tests/hooks/test-entry-gate.sh",
@@ -82,6 +82,7 @@ fn a_guards_module_its_shim_and_its_suite_select_it_alone() {
     assert_eq!(ask(&root, &[&module]), ["pool-idle-hooks.sh"]);
 }
 
+// SLOW: it asks a small tree laid on disk many times over
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
 fn a_script_its_shards_and_a_helper_it_names_select_it() {
@@ -100,7 +101,7 @@ fn a_script_its_shards_and_a_helper_it_names_select_it() {
     );
     assert_eq!(ask(&root, &["tests/hooks/test-parts.1.sh"]), ["parts.sh"]);
     assert_eq!(
-        ask(&root, &["tests/hooks/guard-cases.sh"]),
+        ask(&root, &["tests/hooks/shared-cases.sh"]),
         ["gate-hooks.sh"]
     );
     // a roster hook another suite names selects only its own suite: the launcher is named by nearly every suite
@@ -492,4 +493,48 @@ fn the_gates_code_behind_a_scripts_word_selects_its_suite() {
     ] {
         assert!(of(path, false).is_empty(), "{path}");
     }
+}
+
+// The sources under `dir`, by repository path.
+fn sources(root: &Path, dir: &str, out: &mut Vec<String>) {
+    for e in std::fs::read_dir(root.join(dir)).unwrap().flatten() {
+        let path = format!("{dir}{}", e.file_name().to_string_lossy());
+        if e.path().is_dir() {
+            sources(root, &format!("{path}/"), out);
+        } else if path.ends_with(".rs") {
+            out.push(path);
+        }
+    }
+}
+
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
+// Would catch a shared module that one of the four guards newly reads and whose change would wake no case of them. A guard's edit that
+// reads it is a change of `tests_of` itself, so this runs then.
+// SLOW: it reads the sources of the four guards and lists those of the shared crates
+#[test]
+fn the_case_tables_wake_with_what_their_guards_are_made_of() {
+    let root = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let manifest = include_str!("../../../../Cargo.toml");
+    let list = manifest.split_once("tests_of = [").unwrap().1;
+    let list = list.split_once(']').unwrap().0;
+    let named: Vec<&str> = list.split('"').skip(1).step_by(2).collect();
+    let tables = ["house-style", "repo-safety", "shell-check", "source-block"];
+    let entries: Vec<String> = tables
+        .iter()
+        .flat_map(|g| super::module_entries(root, &format!("{g}-hooks.sh")))
+        .collect();
+    let mut shared = Vec::new();
+    sources(root, "rust/guard/shared/", &mut shared);
+    let held = |p: &String| {
+        named
+            .iter()
+            .any(|n| p.starts_with(n) || *n == format!("{p}/"))
+    };
+    let own: Vec<&String> = entries.iter().filter(|p| !held(p)).collect();
+    shared.retain(|p| !held(p));
+    let left = super::readers::named(&shared);
+    // the fix: the path in `tests_of` of rust/guard/Cargo.toml
+    assert_eq!(own, Vec::<&String>::new());
+    // which one: `karo-guard deps --own <a list of sources> <guard>.sh`
+    assert!(!super::readers::read_by(root, &entries, &left));
 }

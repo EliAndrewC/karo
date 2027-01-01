@@ -126,6 +126,13 @@ suite_way() {
   way=run; [ -z "$own" ] || case "$picked " in *" $1 "*) ;; *) way=left ;; esac
 }
 
+# rust_cases <guard file>: whether the guard's cases are all in the Rust tests' case tables, which the check of the Rust crates runs, and the guard
+# is started for real by test-guard-log.sh: such a guard owes no suite of its own (S3436)
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
+rust_cases() {
+  grep -qsF "\"${1%.sh}\"" "$root/rust/guard/src/guards/case_tables.rs" && grep -qs "^fires ${1%.sh} " "$root/tests/hooks/test-guard-log.sh"
+}
+
 # stamp_for: for whom a green run writes the hooks stamp, into `stamp`: all, attempt (its own lane attempt) or none, and then `why`. It reads `unpicked`
 # and `across`, the suites left and kept across a fix-up, `moved`, the words for a path changed meanwhile, and asks `messages_green` of a tier run.
 # THE CORRECTNESS TIER'S STAMP (464 T65 part 2; the session's ruling, the record silent: the algorithmically safe route): a HOOKS_OWN run writes the

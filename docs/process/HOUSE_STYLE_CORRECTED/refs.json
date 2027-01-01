@@ -231,6 +231,7 @@
     "rust/gate/crates/reviews/src/reviews/gm_review/questions/tests.rs",
     "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
     "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs",
+    "rust/guard/src/guards/case_tables.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/style.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/style/tests.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
@@ -671,6 +672,46 @@
       "rule": "HOUSE_STYLE_CORRECTED.tool_writes_corrected"
     },
     {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.american_spellings"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.bash_corrected"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.corrected_not_refused"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.fix_warned"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.gm_words_reported"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.hyphens_only"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.names_left"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.outside_left"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.quotations_held"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.rule_files_exempt"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/style.rs",
       "rule": "HOUSE_STYLE_CORRECTED.spec_commit_read"
     },
@@ -692,43 +733,7 @@
     },
     {
       "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.american_spellings"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
       "rule": "HOUSE_STYLE_CORRECTED.bash_corrected"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.corrected_not_refused"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.fix_warned"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.gm_words_reported"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.hyphens_only"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.names_left"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.outside_left"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.quotations_held"
-    },
-    {
-      "file": "tests/hooks/test-house-style-hooks.sh",
-      "rule": "HOUSE_STYLE_CORRECTED.rule_files_exempt"
     },
     {
       "file": "tests/hooks/test-spec-commit-hooks.sh",

@@ -1,4 +1,4 @@
-// The decider over a fixture file; `tests/hooks/test-source-block-hooks.sh` runs the guard's case table
+// The decider over a fixture file; `case_tables.rs` of the guard crate holds the guard's case table
 // (`rust/guard/src/guards/case_tables.rs`).
 
 use serde_json::{json, Value};

@@ -7,7 +7,7 @@
 // A crate's own inputs are: a file its directory holds most nearly (the gate's `crates/*` stand inside the binary's); a workspace
 // manifest that every build reads (`WORKSPACE`; the manifest and the lock only by what changed in them for it, `changed/shift.rs`); a
 // path its tests declare they read (`[package.metadata.karo] reads`, the append-only records left out), which is how a test of the
-// whole tree is picked; and a file its own Rust files compile in (`include_str!`). A file of a crate it builds from is not one: that is
+// whole tree is picked; a source of a crate below that its tests are the tests of ([`TESTS_OF`]); and a file its own Rust files compile in (`include_str!`). A file of a crate it builds from is not one: that is
 // a dependent's test. A picked crate's run keeps its green as any whole run does.
 //
 // For a test, a Rust file of the crate whose change is comments alone (`comment_form::only`, the builders' own rule) is no input: the
@@ -30,12 +30,19 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use karo_gate_rustc_base::metadata_list;
+
 use super::kept::{declared_reads, git_z, rel_dir, under, Kept};
 use super::World;
 
 mod callers;
 mod shift;
 pub(super) use shift::{items, member_line, Shift};
+
+// The sources of crates below it that a crate's tests are the tests of (`[package.metadata.karo] tests_of`), each the start of a path. A
+// change there picks the crate as its own file's does, and its tests run on a program built with the change: a declared read is asked
+// first of the program that stood before it (`standing.rs`), which holds the old code and would answer green.
+const TESTS_OF: &str = "tests_of";
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation, CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion
 // The command-line flag; its value is the revision whose merge base with HEAD the delta is taken from.
@@ -165,9 +172,16 @@ fn owns_but(
         .filter(|(from, _)| is_mine(from))
         .flat_map(|(_, inc)| inc.iter().map(String::as_str))
         .collect();
+    // a lint reads no test, so what a crate's tests are of is none of its inputs
+    let tested = if cmd == "test" {
+        metadata_list(manifest, TESTS_OF)
+    } else {
+        Vec::new()
+    };
+    let compiled = |p: &str| is_mine(p) || tested.iter().any(|d| p.starts_with(d.as_str()));
     shift.reaches(manifest)
         || files.iter().any(|p| {
-            (is_mine(p) && !notes(p) && !quiet.contains(p))
+            (compiled(p) && !notes(p) && !quiet.contains(p))
                 || compiled_in.contains(p.as_str())
                 || declared.iter().any(|d| under(p, d))
         })
@@ -214,10 +228,17 @@ pub(super) fn pick(
     let (mut picked, mut left): (Vec<PathBuf>, Vec<PathBuf>) = found
         .into_iter()
         .partition(|m| owns_but(kept, (&world.root, cmd), m, (&files, &shift), &quiet));
-    // a lint's own inputs are a test's less the declared reads
+    // a lint's own inputs are a test's less the declared reads and the sources its tests are of
+    let of_tested = |m: &Path| {
+        let tested = metadata_list(m, TESTS_OF);
+        let code = files.iter().filter(|p| !quiet.contains(*p));
+        code.into_iter()
+            .any(|p| tested.iter().any(|d| p.starts_with(d.as_str())))
+    };
     let mut reading: Vec<PathBuf> = picked
         .iter()
         .filter(|m| !owns_but(kept, (&world.root, "lint"), m, (&files, &shift), &quiet))
+        .filter(|m| !of_tested(m))
         .cloned()
         .collect();
     let shown =

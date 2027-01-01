@@ -27,7 +27,7 @@
       "stages": [["repair", "promotion-fix"], ["", "check-tier"]],
       "built": {"field": "units", "name": "crate", "why": "why", "only": ["dep *", "none: same", "UnitDependencyInfoChanged"]}},
     "named": {"step": "suite", "field": "name", "as": "suites"},
-    "mixed": {"steps": ["check-tier:run"], "with": ["suite", "suite-checks", "suite-pick", "guard-cases"], "as": "of-suites"},
+    "mixed": {"steps": ["check-tier:run"], "with": ["suite", "suite-checks", "suite-pick"], "as": "of-suites"},
     "in-common": ["clone", "make", "code", "name", "drive", "wide", "sid"]
   },
   "hooks": {"whole": ["Stop", "SubagentStop", "UserPromptSubmit"], "guards": ["Stop", "SubagentStop"]},

@@ -29,7 +29,7 @@ use crate::suite_tools::deps::{found, re};
 // The tests' own directory, as a suite writes it, two up from which is the root.
 const UP_TWO: &str =
     r#"(?:\$\{?HERE\}?|\$\(dirname [^()]*\)|\$\{BASH_SOURCE\[0\]%/\*\})"?/\.\./\.\."#;
-// The end of `${here%/tests/hooks}`, the root by taking that directory off a path, as `guard-cases.sh` has it.
+// The end of `${here%/tests/hooks}`, the root by taking that directory off a path as well.
 const TAKEN_OFF: &str = r"%%?/tests/hooks(?:/\*)?\}";
 // What may follow the root where one file under it is meant: neither the Makefile, its pieces, nor `scripts` whole.
 const ONE_FILE: &str = r#"\}?"?/(?!Makefile|scripts/make\b|scripts/?\.?(?:[^\w/.]|$))\.?\w"#;

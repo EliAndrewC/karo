@@ -18,6 +18,16 @@
 - **Rejected**: another file in its place: the suite copies none from outside `scripts/` by that form now.
 - **Reopens**: the sync suite copies a file of the real tree outside `scripts/` again.
 
+## A guard whose cases are a Rust case table has no shell suite beside it (2027-01-01, S3436, `suite_on_no_roster_refused`)
+
+- **Weighed**: a first attempt at this trouble, the same cases run twice in a promotion; 535 T15 moved cases to Rust and left these. **The cause**: 449 T050 kept a suite a guard so that `make hooks-test` still
+  answered for it, each starting cargo for tests that the Rust check runs as well.
+- **Taken**: the suites of `repo-safety`, `shell-check` and `source-block` and `guard-cases.sh` are gone. 134 sources of crates below the guard crate woke a suite and not that crate's tests, so the crate names them (`tests_of`) and promotion
+  builds and tests it for them. Each table holds its own messages to their budget. The real starts are `test-guard-log.sh`'s.
+- **Rejected**: the sources as declared reads: promotion asks those of the program built before the change, which holds the old code.
+- **Rejected**: the tables moved into the guards' own crates: a private line of a shared module would still wake none.
+- **Reopens**: a case table is red on `develop` after a promotion that passed it, or `guard-cases` stands in a promotion's log again.
+
 ## A suite past its bar is refused in the builder, and one edited after a stop is asked for at the hand-in (2027-01-01, 535 T08, `long_suite_refused`)
 
 - **Weighed**: a further attempt after 535 T07, not enough because left by plan (a step of a job cut into steps): it named a slow suite and let it land. **The cause**: nothing stopped for a suite grown slow, and a resumed hand-in

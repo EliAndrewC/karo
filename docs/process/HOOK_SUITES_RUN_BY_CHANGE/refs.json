@@ -10,6 +10,10 @@
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
     },
     {
+      "file": "rust/guard/Cargo.toml",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/estimate.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -24,6 +28,10 @@
     {
       "file": "rust/guard/shared/paths/src/guard_suites.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "rust/guard/src/suite_tools/deps.rs",
@@ -265,11 +273,13 @@
     "rust/gate/crates/cohort/src/sync_plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
+    "rust/guard/Cargo.toml",
     "rust/guard/builders/src/guards/builder_confine_hooks/estimate.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/estimate.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/os/src/waited.rs",
     "rust/guard/shared/paths/src/guard_suites.rs",
+    "rust/guard/src/guards/case_tables.rs",
     "rust/guard/src/lib.rs",
     "rust/guard/src/suite_tools/deps.rs",
     "rust/guard/src/suite_tools/deps/check.rs",
@@ -333,6 +343,14 @@
     "tests/hooks/test-review-gate.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+      "name": "rust/guard/Cargo.toml"
+    },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
       "name": "tests/hooks/expected-suites.tsv"
@@ -403,6 +421,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3436"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3437"
     },
     {
@@ -416,6 +438,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3654"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "449 T050"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1083,6 +1109,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "rust/guard/builders/src/guards/builder_confine_hooks/estimate.rs"
     },
     {
@@ -1136,6 +1166,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3407"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3436"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -2424,10 +2458,6 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
       "name": "scripts/sync-with-main.sh"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "tests/hooks/guard-cases.sh"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
@@ -4388,6 +4418,10 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
     },
     {
+      "file": "rust/guard/Cargo.toml",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/estimate.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -4406,6 +4440,10 @@
     {
       "file": "rust/guard/shared/paths/src/guard_suites.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "rust/guard/src/lib.rs",
@@ -4442,6 +4480,10 @@
     {
       "file": "rust/guard/src/suite_tools/deps/own/tests.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "rust/guard/src/suite_tools/deps/own/tree_root.rs",
@@ -4658,6 +4700,10 @@
     {
       "file": "tests/hooks/hooks-pick.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "tests/hooks/hooks-pick.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "tests/hooks/karo-gate-fakes.sh",

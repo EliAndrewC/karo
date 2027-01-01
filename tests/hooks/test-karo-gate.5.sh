@@ -302,36 +302,21 @@ flock -w 30 "$T12/lock" true
 has "a move during a refresh: the first tip's build held the lock" "building develop's ${first13:0:10}" "$(cat "$T12/build.log")"
 is "a move during a refresh: the newer tip is the tools' build" "$second13" "$(cat "$T12/good/commit" 2>/dev/null)"
 
-# 14. THE GUARD CRATE'S CASE SUITES TAKE A SLOT (470 T44): tests/hooks/guard-cases.sh (the house-style, source-block, repo-safety and
-# shell-check suites) ran a bare `cargo test -p karo_guard --lib`, no slot taken - 12-15 runs of 30 s or more from 2026-12-01T12Z to
-# 12-02T10Z, up to 175 s, 73.5 min together (470 T42). Now its cargo runs under the mark in a wide slot, and waits while every one is held
-mkdir -p "$C/tests/hooks"; cp "$ROOT/tests/hooks/guard-cases.sh" "$C/tests/hooks/"
-cases() { KARO_GUARD_TARGET="$TMP/ctarget" KARO_GUARD_CARGO="$TMP/cargo" "$C/tests/hooks/guard-cases.sh" some_cases 2> "$TMP/err"; }
-fresh
-cases; rc=$?
-is "guard cases: exit 0 with their cargo's" 0 "$rc"
-is "guard cases: their cargo under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
-is "guard cases: they hold the checks' directory's turn" "$TMP/ctarget/debug/.karo-turn" "$(last "$TURNS")"
-has "guard cases: their start mark names its own step" '"step":"guard-cases","name":"karo_guard"' "$(lasthold "$SLOTS/holds.jsonl")"
-has "guard cases: their Phase line, src rust, step guard-cases" "measure event-log phase --root $C --src rust guard-cases:" "$(last "$PHASES")"
-has "guard cases: the line's code and name, the mark's join key" ":0:karo_guard" "$(last "$PHASES")"
-case $(last "$PHASES") in *--nested*) is "guard cases in their own slot: not nested" no yes ;; *) is "guard cases in their own slot: not nested" 1 1 ;; esac
-fresh; hold small-0 slot-0 slot-1
-( seen_waiting; kill "$HELD_slot_0" ) &
-cases
-is "guard cases, every slot held: waited, the freed one taken" "mark=1 small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
-release
-fresh
-KARO_BUILD_SLOT_HELD=1 cases
-is "guard cases under a holder's mark: no slot of their own" "mark=1 small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
-has "guard cases under a holder's mark: their line marked nested" "--src rust --nested guard-cases:" "$(last "$PHASES")"
-
-# 14b. A SUITE'S WAIT IS TOLD (527 T07): a real cargo's wait, for a slot or for a token, is written with its end where hookrun.sh asks
+# 14. A SUITE'S WAIT IS TOLD (527 T07): a real cargo's wait, for a slot or for a token, is written with its end where hookrun.sh asks
 # (KARO_SUITE_WAITS), so its watchdog leaves it out of the suite's bound; a stand-in's never is, nor a call that waited for nothing. The
 # real one is the fake cargo standing at an account home's own `.cargo/bin/cargo`
 W14="$TMP/waits14"; H14="$TMP/home14"; mkdir -p "$W14" "$H14/.cargo/bin" "$H14/.cache/karo-build-slots"; ln -s "$TMP/cargo" "$H14/.cargo/bin/cargo"
+# a compile that a suite starts itself, in a slot
+cat > "$C/suite-compile.sh" <<'EOS'
+tree=$1 cargo=$2
+. "$tree/scripts/hooks/lib/build-slot.sh"
+build_slot_cargo "$cargo"
+BUILD_SLOT_TARGET=$CARGO_TARGET_DIR/debug HOME=$BUILD_SLOT_HOME build_slot_take "tree (pid $$): cargo test some_cases" "" "$tree" karo_guard test
+"$cargo" test some_cases; build_slot_drop
+EOS
+cases() { CARGO_TARGET_DIR="$TMP/ctarget" bash "$C/suite-compile.sh" "$C" "$TMP/cargo" 2> "$TMP/err"; }
 told() { cat "$W14"/* 2>/dev/null | sed -E 's/^[0-9]{16}/T/; s/\(pid [0-9]+\)/(pid N)/'; rm -f "$W14"/*; }
-told14="T tree (pid N): cargo test -p karo_guard --lib some_cases
+told14="T tree (pid N): cargo test some_cases
 T"
 fresh; KARO_SUITE_WAITS="$W14" KARO_TOOLS_HOME="$H14" cases
 is "a suite's wait: none told where the build waited for nothing" "" "$(told)"
@@ -347,17 +332,6 @@ fresh; flock "$H14/.cache/karo-build-slots/token-0" sleep 60 & held14=$!
 for _ in {1..100}; do flock -n "$H14/.cache/karo-build-slots/token-0" true || break; nap 0.05; done; ( seen_waiting; pkill -P "$held14" ) &
 KARO_BUILD_TOKENS=1 KARO_SUITE_WAITS="$W14" KARO_TOOLS_HOME="$H14" cases
 is "a suite's wait: a real cargo's for a compiler token" "$told14" "$(told)"
-
-# 15. THE GUARD CASES' MARK IS CLOSED BY A PHASE LINE (470 T78): their start mark named step `guard-cases`, but the script exec'd
-# cargo and no Phase line ever closed it - 24 of 1,271 marks 2026-12-02 19:00Z-23:15Z (470 T75's tally) - so `make holder-peaks`
-# read no span for them, and no kill. Now cargo runs as a child; at its end the slot is let go and the line written, step
-# `guard-cases`, name `karo_guard` (the mark's join key), its code cargo's, which the script exits with
-# (read of section 14's first run)
-printf '#!/usr/bin/env bash\n"%s" "$@"; exit 3\n' "$TMP/cargo" > "$TMP/cargo15"; chmod +x "$TMP/cargo15"
-fresh
-KARO_GUARD_TARGET="$TMP/ctarget" KARO_GUARD_CARGO="$TMP/cargo15" "$C/tests/hooks/guard-cases.sh" some_cases 2> "$TMP/err"; rc=$?
-is "guard cases, a red cargo: its code the script's" 3 "$rc"
-has "guard cases, a red cargo: its code on the line" ":3:karo_guard" "$(last "$PHASES")"
 
 # 16. THE COORDINATOR'S OWN TOOL BUILD WAITS AHEAD (477 T358): a build in the registry's coordinator tree that finds every wide slot
 # held holds the slot directory's `ahead` file while it waits, so no other taker (a check, another tree's tool build)

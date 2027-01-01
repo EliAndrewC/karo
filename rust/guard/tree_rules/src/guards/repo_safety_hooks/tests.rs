@@ -1,4 +1,4 @@
-// The decider on the shapes of its rules; `tests/hooks/test-repo-safety-hooks.sh` runs the guard's case table
+// The decider on the shapes of its rules; `case_tables.rs` of the guard crate holds the guard's case table
 // (`rust/guard/src/guards/case_tables.rs`).
 
 use serde_json::json;

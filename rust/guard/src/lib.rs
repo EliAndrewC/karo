@@ -442,11 +442,15 @@ mod tests {
     fn every_guard_has_its_link_and_its_suite() {
         let hooks = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/hooks"));
         let here = |f: String| hooks.join(f).is_file();
-        let suite = |n: &str| here(format!("test-{n}.sh")) || here(format!("test-{n}.1.sh"));
+        // a guard whose cases are all Rust tests names itself in their tables (`rust_cases` of tests/hooks/hooks-pick.sh)
+        let tables = include_str!("guards/case_tables.rs");
+        let table = |n: &str| tables.contains(&format!("\"{n}\""));
+        let suite =
+            |n: &str| here(format!("test-{n}.sh")) || here(format!("test-{n}.1.sh")) || table(n);
         let all = guards();
         let bare = all.iter().map(|g| g.name);
         let bare = bare.filter(|n| !here(format!("{n}.sh")) || !suite(n));
-        // the fix: ln -s guard-shim.sh tests/hooks/<guard>.sh, and its suite tests/hooks/test-<guard>.sh
+        // the fix: ln -s guard-shim.sh tests/hooks/<guard>.sh, and its suite tests/hooks/test-<guard>.sh or its case table
         assert_eq!(bare.collect::<Vec<_>>(), Vec::<&str>::new());
     }
 

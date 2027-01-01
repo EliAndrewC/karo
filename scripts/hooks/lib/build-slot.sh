@@ -533,7 +533,7 @@ build_slot_writer() {
 }
 
 # build_slot_phase <gate binary> <root> <t0> <code> <name> [feature] [task] [step]: the build's `Phase` line (src rust, step <step>, default
-# `tool-build` - `guard-cases` for `tests/hooks/guard-cases.sh`, 470 T78, the step its start mark names - its `name` the binary
+# `tool-build` - the step its start mark names - its `name` the binary
 # built, its span <t0> to now), after its `slot-wait` line where it waited (code 1 where it ran without a slot) - written through the gate's
 # one writer (`measure event-log phase`), which `make task-time` books: `slot-wait` as waiting, `tool-build` as compile. None where the
 # gate binary is not there to write it. UNDER A HOLDER'S MARK (`build_slot_take` took no slot: a check's cargo - a test binary `make
@@ -577,8 +577,7 @@ build_slot_phase() {
 
 # _build_slot_mark <dir> <place> <who> <tree> <name> <step>: THE HOLD'S START MARK (feature 470 T49) - one JSON line appended to
 # <dir>/holds.jsonl at the take, the line `rust/gate/crates/rustc/src/rustc/slot/mark.rs` writes for a check's cargo (its header says
-# why and how a reader joins it to the Phase line that closes it), here its step (`tool-build`; `guard-cases` for `tests/hooks/guard-cases.sh`,
-# whose Phase line closes it since 470 T78), `name` the binary and `who` the slot's signature. WHY: a step's Phase line is written at its end, so a build the memguard killed wrote none and no census saw it (the
+# why and how a reader joins it to the Phase line that closes it), here its step (`tool-build`, or the one named), `name` the binary and `who` the slot's signature. WHY: a step's Phase line is written at its end, so a build the memguard killed wrote none and no census saw it (the
 # 2026-12-02 01:40:20Z kill, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-02/470-t45-holder-peaks/results.md`). The file is moved aside to holds.1.jsonl
 # past 4 MiB, as mark.rs moves it; a mark that cannot be written is skipped. Its `make` is the outermost make's first goal
 # (`_build_slot_make`), as the Phase writer reads it.

@@ -76,6 +76,7 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	  t=test-$${b%.py}; case $$t in *.sh) ;; *) t=$$t.sh ;; esac; \
 	  row "$$t" "$$pairs"; jobs=$$row; \
 	  if [ "$$jobs" = "!" ]; then fail="$$fail $$b"; continue; fi; \
+	  if [ -z "$$jobs" ] && rust_cases "$$b"; then continue; fi; \
 	  if [ -z "$$jobs" ]; then \
 	    printf '\n\033[1mGUARD WITHOUT A TEST: %s has no tests/hooks/%s, nor its shards tests/hooks/%s.<k>.sh\033[0m\n' "$$b" "$$t" "$${t%.sh}"; \
 	    printf 'A guard ships with its companion. Without one, nothing can tell whether it still\n'; \

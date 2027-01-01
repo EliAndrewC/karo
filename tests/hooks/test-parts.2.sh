@@ -75,7 +75,7 @@ check "a Rust run's first case is timed from the run's start" '! awk "\$1 >= 1.4
 check "a suite dealt into parts times its own cases" '[ "$(cut -f2 "$H/w/dealt.cases" | paste -sd,)" = "case_a,case_b" ] && awk "NR == 1 { exit !(\$1 >= 0.5) }" "$H/w/dealt.cases"'
 check "a case hands its runner's file to none of its own" '[ "$(cat "$H/seen")" = unset ]'
 # a suite whose passes are silent has no case to time
-unsaid=$(for f in "$(dirname "$P")"/test-*.sh; do grep -qE "(echo|printf) .{0,3}(ok |ok  *%s)|^run_parts |guard-cases\.sh" "$f" || echo "${f##*/}"; done)
+unsaid=$(for f in "$(dirname "$P")"/test-*.sh; do grep -qE "(echo|printf) .{0,3}(ok |ok  *%s)|^run_parts " "$f" || echo "${f##*/}"; done)
 check "every suite says each case that passed (silent: $unsaid)" '[ -z "$unsaid" ]'
 TMPDIR="$H/tmp2" bash "$H/hookrun.sh" "$H/w" "$H/g" slow slow.sh sha &
 pid=$!

@@ -7,18 +7,7 @@
 # which is the habit these guards exist to break.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Asserts HOUSE_STYLE_CORRECTED.hyphens_only.
-# Asserts HOUSE_STYLE_CORRECTED.american_spellings.
-# Asserts HOUSE_STYLE_CORRECTED.corrected_not_refused.
-# Asserts HOUSE_STYLE_CORRECTED.quotations_held.
-# Asserts HOUSE_STYLE_CORRECTED.gm_words_reported.
-# Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
-# Asserts HOUSE_STYLE_CORRECTED.outside_left.
-# Asserts HOUSE_STYLE_CORRECTED.bash_corrected.
-# Asserts HOUSE_STYLE_CORRECTED.names_left.
-# Asserts HOUSE_STYLE_CORRECTED.fix_warned.
-"$HERE/guard-cases.sh" house_style_cases_hold
-TABLE=$?
+# Its cases are a table of the guard crate's tests (`rust/guard/src/guards/case_tables.rs`), which the check of the Rust crates runs.
 
 # A HELPER THAT CANNOT BE IMPORTED MUST DEGRADE, NOT SILENCE THE GUARD (feature 236 amendment 2).
 # The hook reaches `_hm_house` behind a try/except whose stub stands in when the import fails - and
@@ -41,4 +30,4 @@ case "$OUT" in
   *hookSpecificOutput*) echo "  ok     the guard still acts with the helper unimportable"; STUB=0 ;;
   *) echo "  FAIL   the guard went silent: $(head -c 160 "$TMP/err")" ;;
 esac
-exit $(( TABLE != 0 || STUB != 0 ))
+exit $STUB

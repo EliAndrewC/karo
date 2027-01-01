@@ -17,7 +17,6 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 C="$TMP/tree"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/tests/hooks" "$C/rust/gate" "$C/rust/guard"
 cp "$ROOT"/scripts/gates/{karo-gate,rust-compiles}.sh "$C/scripts/gates/" 2>/dev/null
 cp "$ROOT/scripts/hooks/karo-guard.sh" "$C/scripts/hooks/"; cp "$ROOT/scripts/hooks/lib/"*.sh "$C/scripts/hooks/lib/"
-cp "$ROOT/tests/hooks/guard-cases.sh" "$C/tests/hooks/"
 for f in Cargo.toml Cargo.lock gate/Cargo.toml gate/lib.rs guard/Cargo.toml guard/lib.rs; do : > "$C/rust/$f"; done
 git init -q "$C"
 H="$TMP/account"; MACHINE="$H/.cache/karo-build-slots"; SCRATCH="$TMP/scratch"; mkdir -p "$H/.cargo/bin" "$SCRATCH" "$TMP/cgroup"
@@ -43,7 +42,6 @@ fresh() { rm -rf "$CALLS" "$CALLS.words" "$PHASES" "$TMP/target" "$MACHINE"; }
 ran() { sort -u "$CALLS" 2>/dev/null; }
 gate() { KARO_GATE_TARGET="$TMP/target" KARO_GATE_CARGO="$1" "$C/scripts/gates/karo-gate.sh" x > /dev/null 2>&1; }
 guard() { echo '{}' | KARO_GUARD_BUILD_SECS=20 KARO_GUARD_TARGET="$TMP/target" KARO_GUARD_CARGO="$1" "$C/scripts/hooks/karo-guard.sh" Stop > /dev/null 2>&1; }
-cases() { KARO_GUARD_TARGET="$TMP/target" KARO_GUARD_CARGO="$1" "$C/tests/hooks/guard-cases.sh" some > /dev/null 2>&1; }
 
 # 1. the target named (guard-shim.sh, land-tooling.sh, test-pair-hooks.sh), the cargo the account's own: pooled
 # Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
@@ -67,7 +65,7 @@ done
 # 3. a scratch slot directory holds slots, never a second pool of tokens for a real cargo
 # Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
 export KARO_BUILD_SLOT_DIR="$SCRATCH"
-for who in gate guard cases; do
+for who in gate guard; do
   fresh; "$who" "$REAL"
   is "$who, a scratch slot directory: its tokens the machine's" "$POOLED" "$(ran)"
 done

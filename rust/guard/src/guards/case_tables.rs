@@ -1,5 +1,7 @@
 // The shared case tables of four guards: structured payloads - file paths, edit anchors, whole file contents - read better as a table
-// than in shell quoting. Each case runs through `--only <guard> PreToolUse`, the entry the guard's suite uses.
+// than in shell quoting. Each case runs through `--only <guard> PreToolUse`, the entry a guard's suite uses. They are these guards' suites: all but `house-style-hooks`
+// have no other, and one real start of each through the launcher is in `tests/hooks/test-guard-log.sh`.
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
 
 mod house_style_cases;
 mod repo_safety;
@@ -8,6 +10,7 @@ mod shell_check;
 use serde_json::{json, Value};
 
 use crate::cli;
+use crate::suite_tools::messages;
 use karo_hooks::protocol::Reply;
 use karo_os::log::quiet;
 
@@ -26,18 +29,8 @@ pub(super) fn write(path: &str, content: &str) -> String {
     json!({"tool_name": "Write", "tool_input": {"file_path": path, "content": content}}).to_string()
 }
 
-// A table's messages reach the budget check only through this: its suite (`tests/hooks/guard-cases.sh`, under `hookrun.sh`) runs this
-// crate's tests, whose environment is the test thread's own (`karo_text::env`), so the corpus directory that `hookrun.sh` exports to
-// the process is named in the thread's too. Without it the tables' messages would be kept nowhere and never judged.
-fn kept(corpus: Option<std::ffi::OsString>) {
-    if let Some(dir) = corpus {
-        karo_text::env::set("KARO_MESSAGE_CORPUS", dir);
-    }
-}
-
 fn drive(guard: &str, payload: &str) -> Reply {
     quiet();
-    kept(std::env::var_os("KARO_MESSAGE_CORPUS"));
     cli(
         &[
             String::from("--only"),
@@ -74,28 +67,42 @@ fn matches(got: &str, want: &str) -> bool {
 }
 
 fn replay(guard: &str, cases: &[Case]) {
-    let rows = cases
-        .iter()
-        .map(|(label, payload, want)| (*label, *want, verdict(&drive(guard, payload))));
-    let wrong: Vec<(&str, &str, String)> =
-        rows.filter(|(_, want, got)| !matches(got, want)).collect();
-    assert_eq!(wrong, Vec::new()); // every wrong case: (label, wanted, got)
+    let (wrong, long) = replayed(guard, cases);
+    assert_eq!(wrong, Vec::<String>::new());
+    assert_eq!((long.code, long.stderr.as_str()), (0, ""));
 }
 
+// The cases whose verdict is not the one wanted, and the budget check over every message they rendered: no suite renders these guards'
+// wordings for `make guard-messages`.
+fn replayed(guard: &str, cases: &[Case]) -> (Vec<String>, Reply) {
+    let dir = karo_os::tempdir::TempDir::new("case-table-messages");
+    karo_text::env::set("KARO_MESSAGE_CORPUS", dir.path().as_os_str());
+    let rows = cases
+        .iter()
+        .map(|(label, payload, want)| (label, want, verdict(&drive(guard, payload))));
+    let wrong = rows
+        .filter(|(_, want, got)| !matches(got, want))
+        .map(|(label, want, got)| format!("{label}: wanted {want}, got {got}"))
+        .collect();
+    karo_text::env::unset("KARO_MESSAGE_CORPUS");
+    (wrong, messages::unrecorded(dir.path()))
+}
+
+// Asserts GUARD_MESSAGE_TERSE.budget_by_kind.
+// Would catch a table that passes a wrong verdict, or a message past its budget.
+// SLOW: it runs the guard twice, as a table does
 #[test]
-fn a_suites_corpus_keeps_what_a_table_renders() {
-    let dir = karo_os::tempdir::TempDir::new("case-table-corpus");
-    kept(None);
-    assert_eq!(karo_text::env::opt("KARO_MESSAGE_CORPUS"), None);
-    kept(Some(dir.join("m").into_os_string()));
-    assert_eq!(
-        verdict(&drive("repo-safety-hooks", &cmd("git push -f"))),
-        "blocked"
-    );
-    let said = std::fs::read_to_string(dir.join("m").join("messages.jsonl")).unwrap_or_default();
-    let refused =
-        said.contains("\"guard\":\"repo-safety-hooks\"") && said.contains("\"kind\":\"refuse\"");
-    assert!(refused, "{said}");
+fn a_table_is_red_for_a_wrong_verdict_and_for_a_message_past_its_budget() {
+    let push = |want| [("a push", cmd("git push -f"), want)];
+    let (wrong, long) = replayed("repo-safety-hooks", &push("blocked"));
+    assert_eq!((wrong.len(), long.code), (0, 0));
+    assert!(long.stdout.contains("1 wordings"), "{}", long.stdout);
+    let (wrong, _) = replayed("repo-safety-hooks", &push("ok"));
+    assert_eq!(wrong, ["a push: wanted ok, got blocked"]);
+    let dir = karo_os::tempdir::TempDir::new("case-table-long");
+    let long = json!({"guard": "x-hooks", "event": "PreToolUse", "kind": "refuse", "text": "word ".repeat(400)});
+    std::fs::write(dir.join("messages.jsonl"), format!("{long}\n")).unwrap();
+    assert_eq!(messages::unrecorded(dir.path()).code, 1);
 }
 
 #[test]
@@ -103,6 +110,16 @@ fn repo_safety_cases() {
     replay("repo-safety-hooks", &repo_safety::cases());
 }
 
+// Asserts HOUSE_STYLE_CORRECTED.hyphens_only.
+// Asserts HOUSE_STYLE_CORRECTED.american_spellings.
+// Asserts HOUSE_STYLE_CORRECTED.corrected_not_refused.
+// Asserts HOUSE_STYLE_CORRECTED.quotations_held.
+// Asserts HOUSE_STYLE_CORRECTED.gm_words_reported.
+// Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
+// Asserts HOUSE_STYLE_CORRECTED.outside_left.
+// Asserts HOUSE_STYLE_CORRECTED.bash_corrected.
+// Asserts HOUSE_STYLE_CORRECTED.names_left.
+// Asserts HOUSE_STYLE_CORRECTED.fix_warned.
 #[test]
 fn house_style_cases_hold() {
     replay("house-style-hooks", &house_style_cases::cases());
@@ -315,7 +332,7 @@ fn replay_shell_directories(at: &str, path: &str) {
 }
 
 // The two routes round the block that are not a plain Edit inside it: an Edit that only partly lies in a block, and the shell's
-// writes. Its name opens as the first table's, so the suite's one filter runs both.
+// writes. Its name opens as the first table's, so one filter runs both.
 #[test]
 fn source_block_cases_of_the_two_open_routes() {
     let dir = karo_os::tempdir::TempDir::new("guard-case-routes");

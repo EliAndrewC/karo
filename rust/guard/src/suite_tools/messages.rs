@@ -404,6 +404,13 @@ fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, stale
     )
 }
 
+// `check` of the messages kept in `dir` with nothing recorded of them: a guard whose cases are Rust tests alone has no suite whose
+// renderings the store would hold, so its case table asks this.
+#[cfg(test)]
+pub(crate) fn unrecorded(dir: &Path) -> Reply {
+    check(&corpus(dir), &BTreeMap::new(), "")
+}
+
 // The bundle `make guard-messages BUNDLE=1` writes for the tree at `tree` (its suite's guard, `only`, or `all`), under `bundles`. Each
 // tree and suite has its own, or a second builder's bundle would replace the first's before its message-check read it. The tree is
 // spelled with `-` for `/`, never as its own path: the ledger's pool rung (`ledger_passes/left/pool.rs` of the gate's `reviews` crate)

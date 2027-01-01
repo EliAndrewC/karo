@@ -163,6 +163,40 @@ fn a_change_of_comments_alone_tests_no_crate_but_one_that_reads_the_file() {
 }
 
 // Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
+// Would catch a crate left untested, or asked of the program built before the change, where the code its tests are of moved below it.
+// SLOW: three looks at a real repository's change, which the pick asks git for
+#[test]
+fn a_crate_is_tested_for_the_code_below_it_that_its_tests_are_of() {
+    let (root, world) = based("tests-of");
+    let toml = root.join("rust/b/Cargo.toml");
+    let text = std::fs::read_to_string(&toml).unwrap();
+    std::fs::write(
+        &toml,
+        text.replace("reads = [", "tests_of = [\"rust/a/src/l\"]\nreads = ["),
+    )
+    .unwrap();
+    git(&root, &["commit", "-qam", "b's tests are of a"]);
+    git(&root, &["branch", "-f", "base"]);
+    let lib = root.join("rust/a/src/lib.rs");
+    let was = std::fs::read_to_string(&lib).unwrap();
+    let picked = || {
+        let reads = super::super::kept::Reads::Tests;
+        let kept = super::super::kept::Kept::read(&world, "test", reads, &[]);
+        let all = kept.all.clone();
+        let got = super::super::changed::pick(&world, "test", Some(&kept), all).unwrap();
+        (got.found.len(), got.reading.len())
+    };
+    // its comments alone pick neither
+    std::fs::write(&lib, format!("// why it is so\n{was}")).unwrap();
+    assert_eq!(picked(), (0, 0));
+    // a private line of it picks both, and b is not one that only reads a file
+    std::fs::write(&lib, format!("{was}fn more() {{}}\n")).unwrap();
+    assert_eq!(picked(), (2, 0));
+    let done = answer(&world, "test", &[], false);
+    assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
+}
+
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 #[test]
 fn nothing_changed_tests_nothing_and_an_unknown_revision_is_refused() {
     let (root, world) = based("none");

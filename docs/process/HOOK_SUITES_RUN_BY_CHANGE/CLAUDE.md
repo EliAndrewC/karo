@@ -1,7 +1,9 @@
 Every guard has a suite that runs, and a change runs again only the suites it can affect, side by side
 
 - `suite_on_no_roster_refused`: every guard has a suite, and every suite is on the roster of `make hooks-test`. A guard with no suite, or a
-  suite that no name on the roster runs, fails the run, and the message names the fix. No escape.
+  suite that no name on the roster runs, fails the run, and the message names the fix. No escape. A guard whose cases are a table of the Rust
+  tests (`case_tables.rs`) has its suite there, where `test-guard-log.sh` starts it for real: promotion runs the table where the guard or a
+  shared module it reads changed (`tests_of` in `rust/guard/Cargo.toml`), and a builder by `make rust-test CRATE=rust/guard ONLY=guards::case_tables`.
 - `affected_alone`: `make hooks-test` skips a suite that went green on the content it depends on now. A change that reaches no suite
   runs none, and a full gate then skips the whole target (`PUSH_NEEDS_GREEN_GATE.hooks_test_skipped`). `HOOKS_ALL=1` runs every
   suite; `SUITE=<guard>` runs that guard's. A lane's fix-up attempt also skips the suites `CHECKS_RERUN_ONLY_WHAT_CHANGED` keeps.

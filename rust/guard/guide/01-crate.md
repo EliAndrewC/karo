@@ -14,6 +14,6 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `bench` (the frozen window replayed through a guard), |
 |  | `pylex` (what a Python file imports and quotes, in `shared/base/src/suite_tools/`, 451 T58), |
 |  | `messages` (`suite_tools/messages.rs`, 451 T170: every message a suite renders through `protocol::keep` held to its kind's budget and to a verdict in `.tooling/logs/guard-messages.tsv`, `make guard-messages`); |
-|  | `src/guards/case_tables.rs` the four guards' shared case tables, run by `tests/hooks/guard-cases.sh` |
+|  | `src/guards/case_tables.rs` the four guards' shared case tables, which are the suites of `repo-safety`, `shell-check` and `source-block` |
 | `src/main.rs` | the binary: prints `cli`'s reply and exits with its code |
 | `src/stop_budget.rs` | the shipped guard's Stop held under `timing::STOP_BUDGET_SECS` (one second, the GM 2026-12-16), computing and waiting together, by hand alone, run over a coordinator's world in small (477 T648; test-only) |

@@ -220,6 +220,7 @@
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/hooks/src/protocol.rs",
     "rust/guard/shared/hooks/src/protocol/tests.rs",
+    "rust/guard/src/guards/case_tables.rs",
     "rust/guard/src/suite_tools/messages.rs",
     "rust/guard/src/suite_tools/messages/tests.rs",
     "rust/guard/src/suite_tools/messages/tests/unreached.rs",
@@ -855,6 +856,10 @@
     {
       "file": "rust/guard/shared/hooks/src/protocol/tests.rs",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
       "file": "rust/guard/src/suite_tools/messages.rs",

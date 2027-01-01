@@ -1,5 +1,5 @@
-// The guard's reading of each shape of edit and command, and the decider's branches. `tests/hooks/test-house-style-hooks.sh`
-// tests the hook as a session runs it. The forbidden words are assembled from parts here, because the hook would correct them
+// The guard's reading of each shape of edit and command, and the decider's branches. `case_tables.rs` of the guard
+// crate tests the hook as a session runs it. The forbidden words are assembled from parts here, because the hook would correct them
 // typed whole.
 
 use serde_json::{json, Value};

@@ -12,7 +12,7 @@ seen() { local __seen_var=$1; shift; grep "$@" <<< "${!__seen_var}"; }
 # guard_named: from here on the suite's guard is asked as the program the launcher would run, the launcher asked for its name once (535 T10;
 # `start` in guard-shim.sh). A suite calls it after its first cases, which so stay real starts of the launcher, and show the guard is wired in.
 # Where the launcher names none, every call goes on through it.
-# Every suite that drives a guard through its link calls it (535 T24), but for those of guard-cases.sh, which start the launcher once or never, and
+# Every suite that drives a guard through its link calls it (535 T24), but for house-style's, which starts the launcher once, and
 # test-scratch-sweep-hooks.sh, which tries the launcher itself.
 guard_named() {
   KARO_SHIM_PROGRAM=$(KARO_GUARD_PRINT_FRESH=1 "$HOOK" PreToolUse 2>/dev/null </dev/null)
