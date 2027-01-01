@@ -132,12 +132,11 @@ fn since_start(root: &Path, since: &str) -> Vec<String> {
 // The commits since the task's start would not do in its place: in a lane batch they hold other tasks' hand-ins too, and the task would be
 // refused for those.
 fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
-    let pool = karo_lane::lane_log::kept::pool_lines(common, &["\"done\""]);
     let me = (key.to_owned(), task.to_owned());
-    karo_lane::lane_log::hand_ins(&pool)
-        .into_iter()
+    karo_lane::lane_log::kept::pool_hand_ins(common)
+        .iter()
         .filter(|h| h.owned().contains(&me))
-        .map(|h| h.commit)
+        .map(|h| h.commit.clone())
         .collect()
 }
 

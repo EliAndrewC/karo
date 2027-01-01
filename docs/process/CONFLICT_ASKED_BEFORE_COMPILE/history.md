@@ -148,3 +148,15 @@
 - **Rejected**: the hold alone: `builder_done`'s `status --porcelain -unormal` goes through no held reader. A higher limit: not to be raised.
 - **Measurements**: `measurements/2027-01-01/S3572-ask-git/results.md`.
 - **Reopens**: more than 5 of 100 asks passed over for time.
+
+## An ask parses the pool's hand-ins once, and cuts the plan's headings by hand (2027-01-01, S3574, `hand_in_question`)
+
+- **Weighed**: a further attempt after S3572, not enough because a case was left: the tree's reading was shared across the ask, what is
+  parsed of the pool's log was not. **The cause**: what is parsed of a file is kept by no reader unless the reader asks for it.
+- **Taken**: `pool_hand_ins` held a call; `heads` and `built_here` read a line at a time in place of patterns over megabytes. 4,316
+  million instructions an ask before, 3,146 million after, the same answer.
+- **Rejected**: the kept fold `done_lines` for the hand-ins: it missed a log rewritten at the same length in two tests
+  (`a_closing_half_is_asked_of_its_build_half_s_code`, `a_checklist_s_task_may_change_comments_alone`).
+- **Rejected**: a higher limit: it is not to be raised.
+- **Measurements**: `measurements/2027-01-01/S3574-ask-cpu/results.md`.
+- **Reopens**: more than 5 of 100 asks passed over for time.

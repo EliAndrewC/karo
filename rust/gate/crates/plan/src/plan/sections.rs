@@ -5,7 +5,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use karo_os::plan_text::HEAD;
 pub(super) use karo_os::plan_text::{
     blocks, leading_task, leading_tasks, ordered_sections, TASK_ID,
 };
@@ -485,7 +484,7 @@ pub fn wording_only(section: &str) -> bool {
 
 // A heading's text, its `#`s and spaces gone.
 pub(super) fn heading_text(key: &str) -> String {
-    HEAD.replace_all(key, "$2").trim().to_owned()
+    karo_os::plan_text::heading_title(key).to_owned()
 }
 
 #[cfg(test)]

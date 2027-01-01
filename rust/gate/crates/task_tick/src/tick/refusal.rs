@@ -178,17 +178,18 @@ pub(crate) fn ejected_refusal(
             return format!("{task}'s hand-in cannot be read against the lane's log, so whether the lane ejected it is unknown - run this again: {why}")
         }
     };
-    let pool = karo_lane::lane_log::kept::hand_in_lines(&common);
     let lane = karo_lane::lane_log::kept::fate_lines(&common);
-    if pool.is_empty() || lane.is_empty() {
+    if lane.is_empty() {
         return String::new();
     }
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let key = karo_text::names::key_of(&name);
-    let all = karo_lane::lane_log::hand_ins(&pool);
+    let all = karo_lane::lane_log::kept::pool_hand_ins(&common);
     let Some((h, repair)) = karo_lane::lane_log::ejected_task(&all, &lane, &key, task) else {
         return String::new();
     };
+    // the lines are read only for an ejected task, which few are
+    let pool = karo_lane::lane_log::kept::hand_in_lines(&common);
     // a repair answered as moot by `make repair-moot`, its change already landed, owes no hand-in
     if karo_lane::lane_log::mooted(&pool, &repair).is_some() {
         return String::new();

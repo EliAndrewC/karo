@@ -108,3 +108,23 @@ fn a_runner_s_done_lines_are_a_command_s() {
     std::fs::write(&log, format!("{brief}\n{done}\n{more}\n")).unwrap();
     assert_eq!(super::done_lines(dir.path()).hand_ins(false).len(), 2);
 }
+
+// Would catch the held hand-ins differing from those read of the log's lines, or the log parsed again by a second asker in one call.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn the_pool_s_hand_ins_are_parsed_once_a_held_call() {
+    let t = TempDir::new("kept-held-hand-ins");
+    let line = r#"{"event":"done","handed_in":true,"tree":"a","detail":"standalone S1","commit":"abc","utc":"u"}"#;
+    std::fs::write(
+        t.path().join(karo_text::names::POOL_LOG),
+        format!("{line}\n"),
+    )
+    .unwrap();
+    let want = crate::lane_log::hand_ins(&super::hand_in_lines(t.path()));
+    karo_os::held::held(|| {
+        let first = super::pool_hand_ins(t.path());
+        assert_eq!(*first, want);
+        assert!(std::rc::Rc::ptr_eq(&first, &super::pool_hand_ins(t.path())));
+    });
+    assert_eq!(want.len(), 1);
+}

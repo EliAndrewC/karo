@@ -290,15 +290,15 @@ pub fn build_halves(root: &Path, key: &str, tasks: &[&str]) -> Vec<String> {
     let Some(common) = karo_text::layout::common_dir(root) else {
         return Vec::new();
     };
-    let lines = karo_lane::lane_log::kept::hand_in_lines(&common);
-    let halves = karo_lane::lane_log::hand_ins(&lines).into_iter();
+    let halves = karo_lane::lane_log::kept::pool_hand_ins(&common);
     halves
+        .iter()
         .filter(|h| h.build_half)
         .filter(|h| {
             let mine = |(f, t): &(String, String)| f == key && tasks.contains(&t.as_str());
             h.owned().iter().any(mine)
         })
-        .map(|h| h.commit)
+        .map(|h| h.commit.clone())
         .collect()
 }
 

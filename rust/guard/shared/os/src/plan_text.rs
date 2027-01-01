@@ -65,19 +65,41 @@ pub fn led_spans(plan: &str) -> Vec<(Vec<&str>, (usize, usize))> {
     own.filter(|(ids, _)| !ids.is_empty()).collect()
 }
 
-// Every heading of `plan`: where it starts, its level and its title.
+// Every heading of `plan`, as [`HEAD`] matches them: where it starts, its level and its title. By hand: the sections of the standalone
+// tasks' plan, megabytes, are cut several times a tick, and the pattern's captures cost some 8% of the asks before a hand-in (S3574).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
 fn heads(plan: &str) -> Vec<(usize, usize, &str)> {
-    HEAD.captures_iter(plan)
-        .map_while(Result::ok)
-        .map(|c| {
-            let at = c.get(0).map_or(0, |g| g.start());
-            (
-                at,
-                c.get(1).map_or(0, |g| g.as_str().len()),
-                c.get(2).map_or("", |g| g.as_str()),
-            )
-        })
-        .collect()
+    let (mut found, mut past) = (Vec::new(), 0);
+    for (at, _) in plan.match_indices("##") {
+        if at < past || !(at == 0 || plan.as_bytes()[at - 1] == b'\n') {
+            continue;
+        }
+        if let Some((level, title, end)) = head_at(&plan[at..]) {
+            found.push((at, level, title));
+            past = at + end;
+        }
+    }
+    found
+}
+
+// The heading `line` opens with: its level, its title and how far the match reaches; None where it opens with none. The space after
+// the `#`s takes line ends too, as `\s+` does, so a bare `## ` takes the next line with text as its title.
+fn head_at(line: &str) -> Option<(usize, &str, usize)> {
+    let after = line.trim_start_matches('#');
+    let level = line.len() - after.len();
+    let title = after.trim_start();
+    if !(2..=4).contains(&level) || title.len() == after.len() {
+        return None;
+    }
+    let title = title.split('\n').next().unwrap_or_default();
+    let end = title.as_ptr() as usize - line.as_ptr() as usize + title.len();
+    Some((level, title, end))
+}
+
+// The title of the heading `key`, one line, its `#`s and spaces gone; all of it, trimmed, where it is no heading.
+#[must_use]
+pub fn heading_title(key: &str) -> &str {
+    head_at(key).map_or(key, |(_, title, _)| title).trim()
 }
 
 // The level `make task-add` heads a task's section at.
@@ -225,17 +247,21 @@ static BUILT_HERE: LazyLock<Regex> = LazyLock::new(|| {
 // Each `Built here:` line of `section`: (its offset, the task it names, what was built).
 #[must_use]
 pub fn built_here(section: &str) -> Vec<(usize, String, String)> {
-    BUILT_HERE
-        .captures_iter(section)
-        .map_while(Result::ok)
-        .filter_map(|c| {
-            Some((
-                c.get(0)?.start(),
-                c[1].to_owned(),
-                c[2].trim_end().to_owned(),
-            ))
-        })
-        .collect()
+    // the pattern is run only on a line that holds the label's words: over the whole archive it was 4% of a tick (S3574)
+    let (mut found, mut start) = (Vec::new(), 0);
+    for line in section.split_inclusive('\n') {
+        let at = start;
+        start += line.len();
+        if !line.contains("Built here") {
+            continue;
+        }
+        let line = line.strip_suffix('\n').unwrap_or(line);
+        let Some(c) = BUILT_HERE.captures(line).ok().flatten() else {
+            continue;
+        };
+        found.push((at, c[1].to_owned(), c[2].trim_end().to_owned()));
+    }
+    found
 }
 
 // (key, text, offset) of every block: each heading line to the next heading, and the text before the first as `preamble`.
@@ -267,8 +293,9 @@ pub fn blocks(plan: &str) -> Vec<(String, String, usize)> {
 #[cfg(test)]
 mod tests {
     use super::{
-        blocks, built_here, headed_spans, leading_task, leading_tasks, led_spans, ordered_sections,
-        section_places, task_sections, tasks_in, BUNDLE, TASK_ID,
+        blocks, built_here, headed_spans, heading_title, heads, leading_task, leading_tasks,
+        led_spans, ordered_sections, section_places, task_sections, tasks_in, BUNDLE, HEAD,
+        TASK_ID,
     };
 
     // Catches a section that runs into the next heading at its level, and a mention taken for a task's own heading.
@@ -411,6 +438,30 @@ mod tests {
             assert_eq!(tasks_in(title).collect::<Vec<_>>(), ids, "{title}");
             let first = found.first().filter(|(at, _)| *at == 0);
             assert_eq!(leading_task(title), first.map(|(_, id)| *id), "{title}");
+        }
+    }
+
+    // Would catch the hand scanner cutting a plan where the pattern it stands for does not, or a title read otherwise.
+    // Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+    #[test]
+    fn headings_are_read_by_hand_as_the_pattern_reads_them() {
+        let plan =
+            "## a\r\nx ## no\n# one\n##### five\n##none\n### b  \n##\n\n## c\n#### \nlast\n## ";
+        let pattern: Vec<(usize, usize, &str)> = HEAD
+            .captures_iter(plan)
+            .map(|c| c.unwrap())
+            .map(|c| {
+                (
+                    c.get(0).unwrap().start(),
+                    c[1].len(),
+                    c.get(2).unwrap().as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(heads(plan), pattern);
+        assert_eq!(pattern.len(), 5);
+        for key in ["## T1 a ", "###  b#2", "plain ", "##x", "preamble"] {
+            assert_eq!(heading_title(key), HEAD.replace_all(key, "$2").trim());
         }
     }
 }

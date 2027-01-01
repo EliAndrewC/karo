@@ -3,12 +3,13 @@
 // with.
 
 use std::path::Path;
+use std::rc::Rc;
 use std::sync::Arc;
 
 use serde_json::Value;
 
 use super::tail::{grown::Grown, Rows};
-use super::DoneLines;
+use super::{DoneLines, HandIn};
 
 // The lines of `file` holding one of `tokens` (as [`super::lines_with`] keeps them), parsed in order; the index of them kept under
 // `common`'s [`CACHE`](karo_base::kept_file::CACHE) and folded over only the bytes appended since. A `done` line of the pool's log comes
@@ -84,6 +85,17 @@ pub fn done_lines(common: &Path) -> Arc<DoneLines> {
         &super::DONE_LINES_READ,
         DoneLines::fold,
     ))
+}
+
+// The pool's hand-ins under `common` ([`super::hand_ins`] of [`hand_in_lines`]), parsed once in a call that holds its reads
+// (`karo_os::held`). WHY: a tick asks from four places, and each parsed the hand-ins' lines of a log of 57 MB again, a fifth of the
+// processor time of the asks before a hand-in (S3574).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+#[must_use]
+pub fn pool_hand_ins(common: &Path) -> Rc<Vec<HandIn>> {
+    karo_os::held::made("pool hand-ins", common, || {
+        super::hand_ins(&hand_in_lines(common))
+    })
 }
 
 // The lines of the lane's log under `common` that settle whether a change is ejected and name its repair ([`super::ejected_task`]).
