@@ -145,3 +145,14 @@
 - **Rejected**: finding the follow-on by the mark: two named tasks share one figure's mark, and one's note would go into the other's.
 - **Measurements**: `measurements/2027-01-01/s3717-full-named/results.md`.
 - **Reopens**: a note refused for the 20,000-byte bar again.
+
+## News of one event in two helpers' words is joined by the clock time they name (2027-01-01, S3729, `desk_answers_first`)
+
+- **Weighed**: a further attempt after S2441, not enough because the rule was too loose: owed items 1041 and 1042 shared under half their words. **The cause**:
+  two helpers at work at once each word one event their own way, and `matter` in `owed_due/news.rs` went by the share of words alone.
+- **Taken**: texts that name one clock time are one matter at a third of their words. News on a matter told within the hour is marked for the session, and the very words told are not laid again.
+- **Rejected**: a lower share for every text: texts on different matters shared up to 0.43 (`owed_due/news.rs`, 2026-12-28).
+- **Rejected**: the helper's line refused till it names what it replaces: the runner reads it after that helper has ended (`watchdog/desk.rs`).
+- **Rejected**: news on a matter just told dropped: item 1042 held facts item 1041 did not.
+- **Measurements**: `measurements/2027-01-01/s3729-one-event/results.md`.
+- **Reopens**: one event standing or told as two items, or two matters joined into one.

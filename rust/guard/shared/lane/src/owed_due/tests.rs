@@ -230,6 +230,55 @@ fn one_matter_has_one_text_which_waits_its_hours_from_the_first() {
         .starts_with("not json\n"));
 }
 
+// Would catch one event laid twice from two helpers' words, as owed items 1041 and 1042 were; news of a matter just told laid with no word
+// of the telling, or its very words laid again; and an old telling or another matter's marking a text.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn one_event_in_two_helpers_words_is_one_item_and_a_telling_marks_what_follows() {
+    let d = TempDir::new("owed-news-event");
+    let first = "A test wrote fake commits into the local copy of the develop branch at about 5:14 PM ET, breaking a script our checks run through; GitHub is not affected, and the repair now in work has been given the fix.";
+    let second = "An unfinished test written by one of the builders wrote into the real project at 5:14 PM ET. It damaged the local `develop` branch and cut your 8-builder trial to 4 for about six minutes. The 8 is restored; repairing `develop` has been passed to the coordinating session as urgent. When last checked at 5:17 PM, the shared online copy of `develop` was clean.";
+    news::keep(&d, 0, first, false).unwrap();
+    news::keep(&d, 50, second, false).unwrap();
+    assert_eq!(news::untold(&d).len(), 1);
+    // told: the same words write nothing, other words of the matter say that it was told
+    let mut row = news::untold(&d).remove(0).1;
+    row["state"] = json!("done");
+    row["done"] = json!(stamp(100));
+    std::fs::write(d.join(FILE), format!("{row}\n")).unwrap();
+    news::keep(&d, 200, second, false).unwrap();
+    assert!(news::untold(&d).is_empty());
+    news::keep(&d, 200, first, false).unwrap();
+    let note = news::untold(&d)[0].1["note"].as_str().unwrap().to_owned();
+    let held = note.ends_with(&format!(
+        "told of this matter at {} (#1): tell only what is new in it]",
+        stamp(100)
+    ));
+    assert!(held, "{note}");
+    // another matter, and an hour on
+    news::keep(
+        &d,
+        300,
+        "The memory limit of the containers went back down at 5:14.",
+        false,
+    )
+    .unwrap();
+    news::keep(
+        &d,
+        100 + 3601,
+        "The memory limit of the containers stays down today.",
+        false,
+    )
+    .unwrap();
+    std::fs::write(d.join(FILE), format!("{row}\n")).unwrap();
+    news::keep(&d, 100 + 3601, first, false).unwrap();
+    assert!(!news::untold(&d)[0].1["note"]
+        .as_str()
+        .unwrap()
+        .contains("told of"));
+}
+
 // Would catch late news not counted once it was told, or news counted that came before the time asked for or was told in time.
 // Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 #[test]

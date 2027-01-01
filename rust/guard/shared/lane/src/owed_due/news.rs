@@ -2,7 +2,8 @@
 // told all together at their next message, or [`TELL_S`] after the first of it came, whichever is first. News of work that stands still is
 // due at once.
 //
-// One matter has one text: news that shares half its words with open news takes its place ([`matter`]).
+// One matter has one text: news on the matter of open news takes its place ([`matter`]). News on the matter of news told within
+// [`JUST_S`] is marked so, for the session to tell only what is new in it; the very words told are not laid again.
 //
 // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
 
@@ -31,6 +32,9 @@ pub const TELL_S: u64 = 4 * 3600;
 // The age at which news not told counts as late.
 // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
 pub const LATE_S: u64 = 6 * 3600;
+// How long after its telling news still marks a later text on its matter.
+// PROCESS: GUESS
+const JUST_S: u64 = 3600;
 // The fewest words two texts on one matter share, whatever their length.
 // PROCESS: GUESS
 const SHARED: usize = 3;
@@ -81,12 +85,34 @@ pub fn words(text: &str) -> Vec<String> {
     out
 }
 
+// The clock times a text names, as `5:14`: when what it tells of happened.
+fn clocks(text: &str) -> Vec<&str> {
+    let digits = |t: &str, most: usize| {
+        (1..=most).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_digit())
+    };
+    text.split(|c: char| !c.is_ascii_digit() && c != ':')
+        .map(|w| w.trim_matches(':'))
+        .filter(|w| {
+            w.split_once(':')
+                .is_some_and(|(h, m)| digits(h, 2) && m.len() == 2 && digits(m, 2))
+        })
+        .collect()
+}
+
 // Whether the texts `a` and `b` are on one matter: half (GUESS) of the shorter one's words stand in the other. Of the 25 texts on the list on
-// 2026-12-28, those on one matter shared 0.98, 0.68, 0.58 and 0.45 of them, those on different ones 0.43 at most.
+// 2026-12-28, those on one matter shared 0.98, 0.68, 0.58 and 0.45 of them, those on different ones 0.43 at most. Two that name one clock
+// time tell of one moment, and a third (GUESS) will do: two helpers' texts of the stray write of 2027-01-01 at 5:14 shared less than half.
+// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 fn matter(a: &str, b: &str) -> bool {
+    let at = clocks(b);
+    let part = if clocks(a).iter().any(|t| at.contains(t)) {
+        3
+    } else {
+        2
+    };
     let (a, b) = (words(a), words(b));
     let shared = a.iter().filter(|w| b.contains(w)).count();
-    shared >= SHARED && shared * 2 >= a.len().min(b.len())
+    shared >= SHARED && shared * part >= a.len().min(b.len())
 }
 
 // Whether the text `new` may take the place of `old`: on its matter, and with no question of the old one lost.
@@ -96,7 +122,7 @@ fn replaces(new: &str, old: &str) -> bool {
 
 // Writes `news`, a helper's words for the GM, on the list at `now`, due at once where it is `urgent` and else [`TELL_S`] on. Open news on the
 // same matter takes the new words and keeps its place and the earlier of the two times, so a runner cut short may write it again and a
-// matter told anew waits no longer.
+// matter told anew waits no longer. The words of news told within [`JUST_S`] write nothing.
 //
 // # Errors
 // The list cannot be written.
@@ -109,7 +135,22 @@ pub fn keep(common: &Path, now: u64, news: &str, urgent: bool) -> Result<(), Str
             let old = field(r, GM_NEWS);
             !old.is_empty() && replaces(news, old)
         };
-        let note = format!("news for the GM: {news}");
+        // the latest telling of this matter, of those within the hour
+        let since = stamp(now.saturating_sub(JUST_S));
+        let told = text
+            .lines()
+            .enumerate()
+            .filter_map(|(n, l)| Some((n + 1, serde_json::from_str::<Value>(l).ok()?)))
+            .filter(|(_, r)| field(r, "done") >= since.as_str() && matter(news, field(r, GM_NEWS)))
+            .max_by(|(_, a), (_, b)| field(a, "done").cmp(field(b, "done")));
+        let mut note = format!("news for the GM: {news}");
+        if let Some((id, row)) = told {
+            if field(&row, GM_NEWS) == news {
+                return Ok(());
+            }
+            let at = field(&row, "done");
+            note = format!("{note} [they were told of this matter at {at} (#{id}): tell only what is new in it]");
+        }
         if let Some((id, mut row)) = open(common).into_iter().find(had) {
             row["note"] = json!(note);
             row[GM_NEWS] = json!(news);

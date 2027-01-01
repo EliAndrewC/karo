@@ -30,7 +30,8 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
   (`COORDINATOR_KEPT_AWAKE.wait_for_conditions`).
 - `gm_news_kept`: a helper's `GM:` line (`COORDINATOR_KEPT_AWAKE.desk_answers_first`) is written on the owed list by the runner and wakes nobody;
   `GM NOW:`, for work that stands still, is written there and then wakes the session. News on a matter already there, by half (GUESS) of the
-  shorter text's words, takes its place. It is told at the GM's next message, whose prompt names all of it, or 4 hours (GUESS) on. It leaves the list by itself, at the Stop of a turn that showed the GM a message with a third (GUESS) of its words or more, and where it
+  shorter text's words, or a third (GUESS) where both name one clock time, takes its place; news on a matter told within the hour (GUESS) is
+  marked to tell only what is new, and the very words told are not laid again. It is told at the GM's next message, whose prompt names all of it, or 4 hours (GUESS) on. It leaves the list by itself, at the Stop of a turn that showed the GM a message with a third (GUESS) of its words or more, and where it
   asks something, a question with a third of that question's: any text of the turn, whoever started it. Told without that question it stays, and says so. News they have answered
   closes by `make owed-done ID= ANSWERED="<their words>"`: two words or more of a message of theirs since it came, or all of one, looked up in the
   transcripts; or, answered in another session, words of that session's message that name the GM. Said before the item was written, it closes by the same with

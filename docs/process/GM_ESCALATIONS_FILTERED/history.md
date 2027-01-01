@@ -142,3 +142,10 @@
   `tests/look.rs` already did for its own.
 - **Rejected**: a dev-dependency of the guard's and the lane's crates on `task_add`: a field added there would not run their tests.
 - **Reopens**: a program's filing refused again for a field it does not give.
+
+## One clock time in two texts makes them one matter at a third of their words (2027-01-01, S3729, `gm_news_kept`)
+
+- **Weighed**: a further attempt after S2441, not enough because the rule was too loose: owed items 1041 and 1042 stood as two. **The cause**: one event worded two ways shares under half its words.
+- **Taken**: as the entry of `COORDINATOR_KEPT_AWAKE` of S3729 says.
+- **Rejected**: a lower share for every text: different matters shared up to 0.43 (`owed_due/news.rs`).
+- **Reopens**: two matters joined into one because they name one time.
