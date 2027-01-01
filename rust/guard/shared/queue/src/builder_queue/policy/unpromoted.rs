@@ -129,19 +129,26 @@ fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
 // the clone's Makefile alone, a task that names a target already handed in would be sized as a new mechanism, two builders' work.
 #[must_use]
 pub fn known(clone: &Path) -> BTreeSet<String> {
-    let mut known = added(clone);
-    known.extend(targets_at(clone, *DEVELOP));
+    let mut known = targets_at(clone, *DEVELOP);
     known.extend(targets_at(clone, *STAGING));
+    let more = added(clone, |t| !known.contains(t));
+    known.extend(more);
     known
 }
 
-// The targets that the clone's own tree adds to the Makefile of the commit it parted from `staging` at: a tree left at an old commit also has
+// Of the targets `asked`, those that the clone's own tree adds to the Makefile of the commit it parted from `staging` at: a tree left at an old commit also has
 // those taken out since, which are built nowhere. Every one of its targets where there is no `staging`.
 // PROCESS: TASK_TICK_BRANCH.waits_read_develop
-fn added(clone: &Path) -> BTreeSet<String> {
+//
+// Where the clone has none of `asked`, as mostly, no commit is looked for (S3579).
+// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
+fn added(clone: &Path, asked: impl Fn(&str) -> bool) -> BTreeSet<String> {
     let mut own = here(clone);
-    let base = git_ok(clone, &["merge-base", "HEAD", *STAGING]);
-    if let Some(base) = base.filter(|_| !own.is_empty()) {
+    own.retain(|t| asked(t));
+    if own.is_empty() {
+        return own;
+    }
+    if let Some(base) = git_ok(clone, &["merge-base", "HEAD", *STAGING]) {
         let then = targets_at(clone, base.trim());
         own.retain(|t| !then.contains(t));
     }
@@ -178,9 +185,10 @@ impl Staged {
         if only.is_empty() {
             return Self::default();
         }
-        let here = added(clone);
         let develop = targets_at(clone, *DEVELOP);
-        only.retain(|t| !here.contains(t) && !develop.contains(t));
+        only.retain(|t| !develop.contains(t));
+        let here = added(clone, |t| only.contains(t));
+        only.retain(|t| !here.contains(t));
         Self { only }
     }
 

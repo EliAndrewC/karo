@@ -65,12 +65,14 @@ fn ls_tree(dir: &Path, rev: &str, words: &[&str]) -> Result<Vec<(String, bool)>,
         let why = String::from_utf8_lossy(&out.stderr).trim().to_owned();
         return Err(format!("git cannot list {rev}: {why}"));
     }
-    // `<mode> <type> <oid>\t<path>`
-    Ok(String::from_utf8_lossy(&out.stdout)
-        .split('\0')
-        .filter_map(|line| line.split_once('\t'))
-        .map(|(head, path)| (path.to_owned(), head.contains(" tree ")))
-        .collect())
+    Ok(entries_of(&String::from_utf8_lossy(&out.stdout), '\0'))
+}
+
+// The entries `git ls-tree` prints, `<mode> <type> <oid>\t<path>` each, `end` after every one.
+fn entries_of(said: &str, end: char) -> Vec<(String, bool)> {
+    let rows = said.split(end).filter_map(|line| line.split_once('\t'));
+    rows.map(|(head, path)| (path.to_owned(), head.contains(" tree ")))
+        .collect()
 }
 
 // The features of the spec root `specs` as a working tree holds them, in number order, their paths from the root.
@@ -125,10 +127,15 @@ fn rev_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
     Ok(found)
 }
 
-// The features of `rev`, in number order: one `git ls-tree`.
+// The features of `rev`, in number order: by the two folders' own objects, else by one `git ls-tree`.
 fn listed_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
     let folders = Folder::ALL.map(|f| (f, format!("{}/", folder_path(f, FEATURES))));
-    let listed = ls_tree(dir, rev, &[rev, &folders[0].1, &folders[1].1])?;
+    let homes = folders.each_ref().map(|(_, at)| at.clone());
+    let listed = match karo_os::objects::listed(dir, rev, &homes) {
+        Some(lines) => entries_of(&lines, '\n'),
+        // a folder that is not there, or no such commit: git says it
+        None => ls_tree(dir, rev, &[rev, &homes[0], &homes[1]])?,
+    };
     let mut found = Vec::new();
     for (path, _) in listed.iter().filter(|(_, is_dir)| *is_dir) {
         for (folder, at) in &folders {

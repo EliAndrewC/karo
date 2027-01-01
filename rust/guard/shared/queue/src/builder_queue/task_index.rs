@@ -131,7 +131,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
     out
 }
 
-// `staging`'s commit and its feature directories' tree ids by name, read by one `rev-parse` and one `ls-tree`: `None` where
+// `staging`'s commit and its feature directories' tree ids by name, read by one `rev-parse` and the folders' own objects, or one `ls-tree`: `None` where
 // either fails.
 pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
     let commit = karo_os::ref_tips::id(clone, *super::facts::STAGING)?;
@@ -140,7 +140,8 @@ pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, Stri
     let homes = karo_records::features::spec_dir::folders();
     let mut args = vec!["ls-tree", commit.as_str()];
     args.extend(homes.iter().map(String::as_str));
-    let listed = super::facts::git_ok(clone, &args)?;
+    let listed = karo_os::objects::listed(clone, &commit, &homes)
+        .or_else(|| super::facts::git_ok(clone, &args))?;
     let gens = listed
         .lines()
         .filter_map(|l| {

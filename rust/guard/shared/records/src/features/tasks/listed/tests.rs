@@ -314,6 +314,7 @@ fn a_directory_outside_the_spec_root_is_left_to_git() {
 
 // Would catch: a ranking's reads each asking git where the branch stands, a text made in it asking again, and a branch that moves in it
 // read at two commits or leaving a text of the one kept as the other's.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_ranking_asks_where_a_branch_stands_once_and_reads_it_at_one_commit() {
     let t = TempDir::new("specs-listed-ranking");
@@ -344,7 +345,7 @@ fn a_ranking_asks_where_a_branch_stands_once_and_reads_it_at_one_commit() {
         assert_eq!(made(what), "- [ ] T1 [touches: none] ranking one\n");
     }
     karo_os::spawn::answering(before);
-    assert_eq!(asked.get(), 2, "the commit, and its spec root");
+    assert_eq!(asked.get(), 1, "the commit alone");
     tasks(root, "9-x", "- [ ] T1 ranking two\n");
     let still = (one(&many()[..1]), made("c"));
     assert!(still.0.contains("title: ranking one\n"), "{}", still.0);
@@ -357,6 +358,7 @@ fn a_ranking_asks_where_a_branch_stands_once_and_reads_it_at_one_commit() {
 
 // Would catch: a branch that moved since it was listed read by git itself for each text made of it, the listing never brought up to it
 // (S1728), and one listed again for each text.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_moved_branch_is_listed_once_for_all_that_is_made_of_it() {
     let t = TempDir::new("specs-listed-moved");
@@ -371,11 +373,13 @@ fn a_moved_branch_is_listed_once_for_all_that_is_made_of_it() {
     let counted = std::rc::Rc::new(Cell::new((0, 0)));
     let count = std::rc::Rc::clone(&counted);
     let before =
-        karo_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
+        karo_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, asks: &str| {
             let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
             let (lists, reads) = count.get();
             // the spec root's listing and a feature's own files, not the two asks that name the features
-            count.set((lists + has("-r"), reads + has("cat-file")));
+            // what the branch's commit holds is asked by name (`<commit>:specs`)
+            let by_id = usize::from(!asks.contains(':'));
+            count.set((lists + has("-r"), reads + has("cat-file") * by_id));
             None
         })));
     let reading = ref_tips::Reading::begin();
@@ -413,4 +417,55 @@ fn commits_asked_on_another_thread_leave_this_ones_listing_kept() {
     // on one thread the last few alone stay kept, as in a run
     (2..=1 + crate::features::recent::KEPT).for_each(keep);
     assert!(!holds(1));
+}
+
+// Would catch: the whole spec root listed again at each move of a branch; a file the move added, edited or took away read as it stood before;
+// and a listing made of an answer that git did not give (S3579).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_moved_branch_s_listing_is_made_of_the_last_by_what_moved() {
+    let id = |n: &str| n.repeat(40);
+    // what the spec root is, what moved since the last one, and how often the whole was listed
+    let now = std::rc::Rc::new(std::cell::RefCell::new((id("1"), String::new(), 0)));
+    let say = std::rc::Rc::clone(&now);
+    let answer = move |cmd: &Command, _: &str| {
+        let mut now = say.borrow_mut();
+        let verb = cmd.get_args().nth(2).and_then(|a| a.to_str());
+        let said = match verb.unwrap() {
+            "rev-parse" => now.0.clone(),
+            "diff-tree" => now.1.clone(),
+            _ => {
+                now.2 += 1;
+                let row = |n: &str, name: &str| format!("100644 blob {}\t{name}\0", id(n));
+                row("a", "edited") + &row("b", "gone") + &row("c", "stands")
+            }
+        };
+        Some(std::process::Output {
+            status: std::process::ExitStatus::default(),
+            stdout: said.into_bytes(),
+            stderr: Vec::new(),
+        })
+    };
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(answer)));
+    let list = || files(Path::new("/no-such-repository/moved"), "main", LIST_FROM).unwrap();
+    let first = list();
+    let none = id("0");
+    let row = |modes: &str, to: &str, how: &str| format!(":{modes} {none} {} {how}\0", id(to));
+    let moved = [
+        row("100644 100644", "d", "M") + "edited\0",
+        row("100644 000000", "0", "D") + "gone\0",
+        row("000000 100644", "e", "A") + "deep/new\0",
+        row("000000 160000", "f", "A") + "another\0",
+    ];
+    *now.borrow_mut() = (id("2"), moved.concat(), 1);
+    let second = list();
+    assert_eq!(now.borrow().2, 1, "not listed whole again");
+    // an answer that is none: the whole is listed
+    *now.borrow_mut() = (id("3"), ":100644\0edited\0".to_owned(), 1);
+    let third = list();
+    karo_os::spawn::answering(before);
+    let want = [("deep/new", "e"), ("edited", "d"), ("stands", "c")];
+    let want = want.map(|(name, n)| (name.to_owned(), id(n)));
+    assert_eq!(*second, Files::from(want));
+    assert_eq!((now.borrow().2, &third), (2, &first));
 }

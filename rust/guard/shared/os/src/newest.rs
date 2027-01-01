@@ -30,6 +30,13 @@ pub fn text(root: &Path, rel: &str) -> Option<String> {
         return own;
     }
     let tip = crate::ref_tips::pinned(root, *STAGING);
+    let id = own.as_ref().map_or_else(|| NONE.to_owned(), |t| id_of(t));
+    // the tree's own text is `staging`'s too: no commit between says otherwise. Asked where a git is kept for it, else the `log` is as cheap
+    if crate::ref_tips::standing()
+        && crate::objects::id(root, &format!("{tip}:{rel}")) == Some(id.clone())
+    {
+        return own;
+    }
     let since = format!("HEAD..{tip}");
     // each commit's line of the file: `:<mode> <mode> <id before> <id after> <status><tab><path>`, a merge's against each parent
     let log = ["log", "-m", "--raw", "--no-abbrev", "--no-renames"];
@@ -38,7 +45,6 @@ pub fn text(root: &Path, rel: &str) -> Option<String> {
         &[&log[..], &["--format=", &since, "--", rel]].concat(),
     );
     let held = held.unwrap_or_default();
-    let id = own.as_ref().map_or_else(|| NONE.to_owned(), |t| id_of(t));
     if !held.split_whitespace().any(|w| w == id) {
         return own;
     }

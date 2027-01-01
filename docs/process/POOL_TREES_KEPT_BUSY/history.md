@@ -70,3 +70,16 @@
 - **Rejected**: the links on `staging` alone: a builder's tree starts at `develop`, and a quiet project promotes nothing.
 - **Measurements**: `measurements/2027-01-01/s3421-later-links/results.md`.
 - **Reopens**: an agent ended with `--agent not found` in a listed project for a file the running build holds.
+
+## A move of `staging` has git list what moved alone (2027-01-01, S3579, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S3558, not enough because a case was left: it kept the pages a pick reads, and each move still started some 17 programs of git, two of them through whole folders of the tree.
+  **The cause**: an answer kept by a branch's tip ends at every hand-in, though that moves one file or two.
+- **Taken**: the listing of the specs made of the last one by `git diff-tree`, the whole listed only where git gives no such answer.
+- **Taken**: the crates looked for in the top folders that may hold code alone, 5,000 or so of 21,243 files.
+- **Taken**: the folders of features, and what a commit holds under a name, read from the one `git cat-file --batch` of a reading.
+- **Taken**: no `git log` for a setting whose text is `staging`'s own, and no `merge-base` where the tree adds no make target.
+- **Rejected**: the listing of a commit asked by its id made of another commit's: the runner asks by the branch, and no such program was in the trace.
+- **Rejected**: the refs read from git's own files in place of `for-each-ref`, 3 programs a move: it is the look that tells whether anything moved, and some 8 ms.
+- **Measurements**: `measurements/2027-01-01/s3579-gits-a-move/results.md`: 206 programs to 122 in twelve moves, git's processor time a third less, the answers the same.
+- **Reopens**: a task briefed or held by the runner that a command's own ranking, over the same records, would have otherwise.

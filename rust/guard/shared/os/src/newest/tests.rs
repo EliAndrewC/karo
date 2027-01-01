@@ -47,6 +47,22 @@ fn a_tree_left_behind_gives_staging_s_text_and_one_that_changed_the_file_its_own
     staged(at, Some("two"));
     staged(at, Some("three"));
     assert_eq!(now().as_deref(), Some("three"), "left at one");
+    {
+        let _one = crate::ref_tips::Reading::begin();
+        assert_eq!(now().as_deref(), Some("three"), "left at one, in a reading");
+        // the tree's text is staging's: no log is asked (S3579)
+        std::fs::write(at.join(FILE), "three").unwrap();
+        let logs = std::rc::Rc::new(std::cell::Cell::new(0));
+        let count = std::rc::Rc::clone(&logs);
+        let asked = move |cmd: &std::process::Command, _: &str| {
+            count.set(count.get() + usize::from(cmd.get_args().any(|a| a == "log")));
+            None
+        };
+        let before = crate::spawn::answering(Some(std::rc::Rc::new(asked)));
+        assert_eq!(now().as_deref(), Some("three"));
+        crate::spawn::answering(before);
+        assert_eq!(logs.get(), 0);
+    }
     // filed from the tree, the tree not moved: one that staging has replaced since
     std::fs::write(at.join(FILE), "two").unwrap();
     assert_eq!(now().as_deref(), Some("three"));

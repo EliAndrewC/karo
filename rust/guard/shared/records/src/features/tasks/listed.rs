@@ -208,18 +208,57 @@ fn listing(dir: &Path, rev: &str, root: &str, ask: bool) -> Option<Arc<Files>> {
     if !ask {
         return None;
     }
-    let listed = git(dir, &["ls-tree", "-r", "-z", "--full-tree", root])?;
-    // `<mode> <type> <oid>\t<path>`
-    let blob = |line: &str| {
-        let (head, path) = line.split_once('\t')?;
-        let (_, id) = head.split_once(" blob ")?;
-        Some((path.to_owned(), id.to_owned()))
+    // the branch's own of before its move; a commit asked by its id has none
+    let key = (dir.to_path_buf(), rev.to_owned());
+    let last = kept(|k| k.listings.get(&key).cloned());
+    let listed = || {
+        let listed = git(dir, &["ls-tree", "-r", "-z", "--full-tree", root])?;
+        // `<mode> <type> <oid>\t<path>`
+        let blob = |line: &str| {
+            let (head, path) = line.split_once('\t')?;
+            let (_, id) = head.split_once(" blob ")?;
+            Some((path.to_owned(), id.to_owned()))
+        };
+        Some(listed.split('\0').filter_map(blob).collect())
     };
-    let files: Arc<Files> = Arc::new(listed.split('\0').filter_map(blob).collect());
+    let files: Files = last.and_then(|l| moved(dir, &l, root)).or_else(listed)?;
+    let files = Arc::new(files);
     kept(|k| {
         k.keep(dir, rev, (root.to_owned(), Arc::clone(&files)));
         k.drop_unnamed();
     });
+    Some(files)
+}
+
+// The files of the spec root `root`, made of the listing `last` of another by what differs between the two: a hand-in moves a file or two of
+// some thousands, and git goes into the folders that differ alone (S3579). None where git cannot say.
+// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
+fn moved(dir: &Path, last: &Listing, root: &str) -> Option<Files> {
+    let diff = [
+        "diff-tree",
+        "-r",
+        "-z",
+        "--raw",
+        "--no-abbrev",
+        "--no-renames",
+    ];
+    let said = git(dir, &[&diff[..], &[&last.0, root]].concat())?;
+    let mut files = Files::clone(&last.1);
+    // `:<mode> <mode> <id before> <id after> <status>`, then the path
+    let mut words = said.split_terminator('\0');
+    while let Some(head) = words.next() {
+        let path = words.next()?;
+        let told: Vec<&str> = head.split(' ').collect();
+        let [_, mode, _, id, _] = told[..] else {
+            return None;
+        };
+        // taken away, or another repository's commit, which is no file
+        if matches!(mode, "000000" | "160000") {
+            files.remove(path);
+        } else {
+            files.insert(path.to_owned(), id.to_owned());
+        }
+    }
     Some(files)
 }
 

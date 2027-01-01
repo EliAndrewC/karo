@@ -123,6 +123,56 @@ pub fn batch(dir: &Path, names: String) -> Option<Vec<u8>> {
     kept(dir, &names).or_else(|| alone(dir, names))
 }
 
+// The id the object `name` has, by its reply's head (`<oid> <type> <size>`, else `<name> missing`), so that where a git is kept none is
+// started. None of an empty one too: a git in memory says no more of a folder than that it is one.
+#[must_use]
+pub fn id(dir: &Path, name: &str) -> Option<String> {
+    let said = batch(dir, format!("{name}\n"))?;
+    head(&said).filter(|h| h.1 > 0).map(|h| h.0)
+}
+
+// A reply's head, as the object's id and size, with what follows it.
+fn head(said: &[u8]) -> Option<(String, usize, &[u8])> {
+    let end = said.iter().position(|b| *b == b'\n')?;
+    let head = String::from_utf8_lossy(&said[..end]);
+    let mut words = head.rsplit(' ');
+    let size = words.next()?.parse().ok()?;
+    Some((words.nth(1)?.to_owned(), size, &said[end + 1..]))
+}
+
+// What stands in the folders `homes` (each ending in `/`) of `commit`, in the words of `git ls-tree <commit> <homes>`, a line each, read from
+// the folders' own objects by one ask: `git ls-tree` is a program for each asker. None where one of them is not there, is no folder, or is
+// said to hold nothing ([`id`]).
+#[must_use]
+pub fn listed(dir: &Path, commit: &str, homes: &[String]) -> Option<String> {
+    let names = homes
+        .iter()
+        .map(|h| format!("{commit}:{}\n", h.trim_end_matches('/')));
+    let said = batch(dir, names.collect())?;
+    let (mut rest, mut lines) = (&said[..], String::new());
+    for home in homes {
+        let (id, size, from) = head(rest).filter(|h| h.1 > 0)?;
+        let mut body = from.get(..size)?;
+        rest = from.get(size + 1..)?;
+        // each entry: `<mode> <name>`, a zero byte, and the id's own bytes
+        while !body.is_empty() {
+            let end = body.iter().position(|b| *b == 0)?;
+            let told = String::from_utf8_lossy(&body[..end]);
+            let (mode, name) = told.split_once(' ')?;
+            let after = end + 1 + id.len() / 2;
+            let hex: String = body
+                .get(end + 1..after)?
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            let kind = if mode == "40000" { "tree" } else { "blob" };
+            lines += &format!("{mode:0>6} {kind} {hex}\t{home}{name}\n");
+            body = &body[after..];
+        }
+    }
+    Some(lines)
+}
+
 // [`batch`] of a git started for these names alone.
 fn alone(dir: &Path, names: String) -> Option<Vec<u8>> {
     let mut cmd = command(dir);

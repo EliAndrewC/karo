@@ -231,6 +231,50 @@ fn a_tree_that_stands_behind_reads_staging_s_crates_targets_and_headings() {
     });
 }
 
+// Would catch: the whole tree listed for the crates, the folders that hold no code among it, and a commit looked for where the tree adds no
+// target of its own (S3579).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn no_git_goes_through_what_holds_no_code_or_looks_for_what_no_target_needs() {
+    use crate::builder_queue::policy::{
+        held::Crates,
+        unpromoted::{known, Staged},
+    };
+    let (_dir, clone) = world("behind-asks", "");
+    let build = "[package]\nmarker = \"Cargo.toml\"\nline = \"[package]\"\n\n[kinds]\ncode = [\".rs\"]\nother = [\"docs/\"]\n";
+    put(&clone.join(karo_project::build::FILE), build);
+    put(&clone.join("Makefile"), "stands:\n\ttrue\n");
+    for file in [
+        "rust/a/src/lib.rs",
+        "docs/a/lib.rs",
+        ".hid/lib.rs",
+        "top.rs",
+    ] {
+        put(&clone.join(file), "");
+    }
+    commit(&clone, &BOTH);
+    let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let keep = std::rc::Rc::clone(&asked);
+    let note = move |cmd: &std::process::Command, _: &str| {
+        let words = cmd.get_args().map(|a| a.to_string_lossy().into_owned());
+        keep.borrow_mut().push(words.collect::<Vec<_>>());
+        None
+    };
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(note)));
+    let _ = Crates::newest(&clone);
+    let targets = known(&clone);
+    let _ = Staged::read(&clone);
+    karo_os::spawn::answering(before);
+    assert!(targets.contains("stands"));
+    let asked = asked.borrow();
+    let has = |words: &[String], word: &str| words.iter().any(|w| w == word);
+    let whole: Vec<_> = asked.iter().filter(|a| has(a, "-r")).collect();
+    assert_eq!(whole.len(), 1);
+    assert!(has(whole[0], "rust") && has(whole[0], "top.rs"));
+    assert!(!has(whole[0], "docs") && !has(whole[0], ".hid"));
+    assert!(!asked.iter().any(|a| has(a, "merge-base")));
+}
+
 // Would catch a tooling fix filed since on `staging` not seen as worked, its feature's other work held back for it; and, the fix worked,
 // the ruling's own task, moved since, handed out to be refused at its tick.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.

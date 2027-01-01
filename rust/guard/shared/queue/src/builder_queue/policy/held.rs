@@ -160,16 +160,23 @@ impl Crates {
     #[must_use]
     pub fn newest(clone: &Path) -> Self {
         let rev = newest_rev(clone);
-        let listed = Some(rev).filter(|r| *r != HEAD);
+        let staged = rev != HEAD;
         let _one_git = karo_os::ref_tips::Reading::joined();
         let rev = &karo_os::ref_tips::pinned(clone, rev);
-        let list = ["ls-tree", "-r", "-z", "--name-only", rev];
-        let Some(listed) = listed.and_then(|_| git_ok(clone, &list)) else {
+        let text = |rel: &str| file_at(clone, rev, rel);
+        let told = || text(karo_project::build::FILE).and_then(|t| Build::read(&t, clone).ok());
+        let told = staged.then(told).flatten();
+        let build = told.unwrap_or_else(|| karo_project::build::of(clone));
+        // the folders at the top that may hold code, and the files there: git goes into no other, where most of the tree's files stand (S3579)
+        let listed = staged.then(|| top(clone, rev)).flatten().and_then(|top| {
+            let goes = |(d, is_dir): &(&str, bool)| !is_dir || holds_code(&build, d);
+            let tops = rows(&top).filter(goes).map(|(d, _)| d);
+            let list = ["ls-tree", "-r", "-z", "--name-only", rev];
+            git_ok(clone, &list.into_iter().chain(tops).collect::<Vec<_>>())
+        });
+        let Some(listed) = listed else {
             return Self::read(clone);
         };
-        let text = |rel: &str| file_at(clone, rev, rel);
-        let told = text(karo_project::build::FILE).and_then(|t| Build::read(&t, clone).ok());
-        let build = told.unwrap_or_else(|| karo_project::build::of(clone));
         // each folder's answer, kept: many files share one
         let mut into: HashMap<&str, bool> = HashMap::new();
         let mut rels = Vec::new();
@@ -672,6 +679,17 @@ fn newest_rev(clone: &Path) -> &'static str {
     }
 }
 
+// What stands at the top of `rev`, as `git ls-tree` lists it: asked in the same words by both its readers, so that one program answers both.
+fn top(clone: &Path, rev: &str) -> Option<String> {
+    git_ok(clone, &["ls-tree", rev])
+}
+
+// The name of each row of [`top`], and whether it is a folder.
+fn rows(top: &str) -> impl Iterator<Item = (&str, bool)> {
+    let rows = top.lines().filter_map(|l| l.split_once('\t'));
+    rows.map(|(head, name)| (name, head.contains(" tree ")))
+}
+
 // [`Crates::newest`] of `clone`, kept in the lane's runner while [`newest_rev`] stands: a package or a file of code new to it comes with a
 // commit, and the walk goes through every folder.
 pub(super) fn crates(clone: &Path) -> Arc<Crates> {
@@ -682,7 +700,7 @@ pub(super) fn crates(clone: &Path) -> Arc<Crates> {
     let tip = || karo_os::ref_tips::id(clone, newest_rev(clone));
     let tops = || {
         let build = karo_project::build::of(clone);
-        let all = git_ok(clone, &["ls-tree", &tip()?])?;
+        let all = top(clone, &tip()?)?;
         let of = |l: &&str| l.split_once('\t').is_some_and(|(_, d)| !no_code(&build, d));
         Some(all.lines().filter(of).map(|l| format!("{l}\n")).collect())
     };

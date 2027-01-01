@@ -94,7 +94,9 @@ pub fn id(dir: &Path, name: &str) -> Option<String> {
     if kept.is_some() {
         return kept;
     }
-    let id = now(dir, name)?;
+    // what a commit holds is asked of the reading's one git (`crate::objects`)
+    let held = (fixed && name.contains(':') && standing()).then(|| crate::objects::id(dir, name));
+    let id = held.flatten().or_else(|| now(dir, name))?;
     if fixed {
         OF_IDS.with_borrow_mut(|ids| ids.insert(key, id.clone()));
     } else {

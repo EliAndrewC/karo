@@ -1,6 +1,6 @@
 // The kept git over a real repository: no description of one stands in for a process that is asked again and again.
 
-use super::{batch, OPEN};
+use super::{batch, id, listed, OPEN};
 use crate::ref_tips::Reading;
 use crate::tempdir::TempDir;
 use std::io::Write as _;
@@ -174,4 +174,57 @@ fn a_git_that_cannot_answer_is_told_from_a_missing_object() {
     let d = TempDir::new("objects-none");
     let _reading = Reading::begin();
     assert_eq!(ask(&d.path().join("nowhere"), "a\n"), None);
+}
+
+// Would catch: a folder's entries read wrongly out of its object, one folder's taken for the next one's, and a place that is no folder, is not
+// there, or is said to hold nothing, read as an empty one.
+#[test]
+fn folders_are_read_out_of_their_own_objects() {
+    let entry = |mode: &str, name: &str, id: u8| {
+        [format!("{mode} {name}\0").as_bytes(), &[id; 20]].concat()
+    };
+    let object = |kind: &str, body: &[u8]| {
+        let head = format!("{} {kind} {}\n", "9".repeat(40), body.len());
+        [head.as_bytes(), body, b"\n"].concat()
+    };
+    // an id's bytes may be a zero or a line's end
+    let a = [entry("40000", "b c", 0), entry("100644", "one.md", 10)].concat();
+    let answer = move |_: &Command, asks: &str| {
+        let one = |name: &str| match name {
+            "x:a" => object("tree", &a),
+            "x:d" => object("tree", &entry("120000", "link", 255)),
+            "x:file" => object("blob", b"plain text"),
+            "x:empty" => object("tree", b""),
+            _ => format!("{name} missing\n").into_bytes(),
+        };
+        Some(std::process::Output {
+            status: std::process::ExitStatus::default(),
+            stdout: asks.lines().flat_map(one).collect(),
+            stderr: Vec::new(),
+        })
+    };
+    let before = crate::spawn::answering(Some(std::rc::Rc::new(answer)));
+    let at = Path::new("/no-such-repository/folders");
+    let of = |homes: &[&str]| {
+        listed(
+            at,
+            "x",
+            &homes.iter().map(|h| format!("{h}/")).collect::<Vec<_>>(),
+        )
+    };
+    let told = [
+        of(&["a", "d"]),
+        of(&["a", "gone"]),
+        of(&["file"]),
+        of(&["empty"]),
+    ];
+    let ids = ["a", "gone", "empty"].map(|n| id(at, &format!("x:{n}")));
+    crate::spawn::answering(before);
+    let rows = [
+        format!("040000 tree {}\ta/b c\n", "00".repeat(20)),
+        format!("100644 blob {}\ta/one.md\n", "0a".repeat(20)),
+        format!("120000 blob {}\td/link\n", "ff".repeat(20)),
+    ];
+    assert_eq!(told, [Some(rows.concat()), None, None, None]);
+    assert_eq!(ids, [Some("9".repeat(40)), None, None]);
 }
