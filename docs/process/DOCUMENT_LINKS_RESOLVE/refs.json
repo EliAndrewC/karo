@@ -78,6 +78,10 @@
       "name": "S3279"
     },
     {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/looks.jsonl",
+      "name": "S3435"
+    },
+    {
       "file": "docs/process/DOCUMENT_LINKS_RESOLVE/measurements/s3435-look.sh",
       "name": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t03-first-estimates/estimate-prompts"
     },
