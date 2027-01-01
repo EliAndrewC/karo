@@ -475,7 +475,8 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
         let (said, _) = file(&root, &["--section", "own.md"], &all[0].1, &rest);
         assert_eq!(said.code, 0, "{}", said.stderr);
         let filed = text(&root, &format!("S{}", n + 1));
-        let head = format!("\n{}\n", one.header());
+        let forms = karo_records::features::task_file::forms(&one.header());
+        let head = format!("\n{}\n", forms.last().unwrap());
         assert!(
             filed.contains(&head) && filed.contains(questions),
             "{filed}"

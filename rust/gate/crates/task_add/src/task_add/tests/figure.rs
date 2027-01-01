@@ -55,11 +55,14 @@ fn a_speed_up_names_its_figure_and_it_stands_in_its_header() {
         "FIGURE='<a name in",
     );
     assert_eq!(changed(&root), before);
-    for figure in ["turns", "none: a page's own load"] {
+    for (figure, line) in [
+        ("turns", "turns"),
+        ("none: a page's own load", "\"none: a page's own load\""),
+    ] {
         let (said, wrote) = file(&root, &[], "t", &[&of(figure)[..], &[AGAIN]].concat());
         assert_eq!(said.code, 0, "{}", said.stderr);
         let text = wrote.moved[0].after.clone().unwrap();
-        assert!(text.contains(&format!("\nfigure: {figure}\n")), "{text}");
+        assert!(text.contains(&format!("\nfigure: {line}\n")), "{text}");
     }
 }
 

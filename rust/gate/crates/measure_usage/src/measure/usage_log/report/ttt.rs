@@ -485,6 +485,7 @@ fn titles(root: &Path, ids: &[String]) -> HashMap<String, (String, bool)> {
     // the first of each: a line of the body can open as a field does
     let mut fields: HashMap<(&str, &str), &str> = HashMap::new();
     for (key, said) in each {
+        let said = karo_records::features::task_file::unquoted(said);
         fields.entry(key).or_insert(said);
     }
     let of = |id: &String| {

@@ -26,6 +26,7 @@ use karo_gate_land_base::branches::{short, STAGING};
 use karo_lane_facts::program_filing;
 use karo_os::tool::{ask, Said};
 use karo_records::features::lookup::{home, Kind};
+use karo_records::features::task_file::forms;
 use karo_text::layout::Layout;
 use serde_json::{json, Value};
 
@@ -412,15 +413,24 @@ pub(super) fn fits(tree: &Path, id: &str, note: &str) -> bool {
 
 // The tasks under `dir` in `rev` whose header holds the line `header`.
 pub(super) fn with_header(tree: &Path, rev: &str, dir: &str, header: &str) -> Vec<String> {
-    let found = git(tree, &["grep", "-F", header, rev, "--", dir]).unwrap_or_default();
-    let paths = whole_header(&found, header);
+    let forms = forms(header);
+    let asked = [&["grep"], &any_of(&forms)[..], &[rev, "--", dir]].concat();
+    let found = git(tree, &asked).unwrap_or_default();
+    let paths = whole_header(&found, &forms);
     paths.map(|p| id_of(p).to_owned()).collect()
 }
 
-// The `<branch>:<path>` of each line of `found`, what `git grep` said, that is `header` whole: the name of one test may open another's.
-fn whole_header<'f>(found: &'f str, header: &str) -> impl Iterator<Item = &'f str> {
-    let whole = format!(":{header}");
-    found.lines().filter_map(move |l| l.strip_suffix(&whole))
+// The words by which `git grep` finds a line that holds one of `forms`.
+fn any_of(forms: &[String]) -> Vec<&str> {
+    let each = forms.iter().flat_map(|f| ["-e", f.as_str()]);
+    std::iter::once("-F").chain(each).collect()
+}
+
+// The `<branch>:<path>` of each line of `found`, what `git grep` said, that is one of `forms` whole: the name of one test may open another's.
+fn whole_header<'f>(found: &'f str, forms: &[String]) -> impl Iterator<Item = &'f str> {
+    let whole: Vec<String> = forms.iter().map(|f| format!(":{f}")).collect();
+    let of = move |l: &'f str| whole.iter().find_map(|w| l.strip_suffix(w.as_str()));
+    found.lines().filter_map(of)
 }
 
 // The id of the task file at `path`.
@@ -482,12 +492,13 @@ impl Filing {
             return (written && lacks).then(|| id.clone());
         }
         let text = std::fs::read_to_string(self.args.get(4)?).ok()?;
-        let header = text.lines().nth(1)?;
+        let forms = forms(text.lines().nth(1)?);
         let open = home(Kind::Standalone);
         let closed = open.replacen("/open/", "/closed/", 1);
-        let there = ["grep", "--untracked", "-F", "-e", header, "--", &open];
+        let there = ["grep", "--untracked"];
+        let there = [&there[..], &any_of(&forms), &["--", &open]].concat();
         let found = git(tree, &there)?;
-        let mut ids = whole_header(&found, header).map(id_of);
+        let mut ids = whole_header(&found, &forms).map(id_of);
         let filed = |id: &str| {
             let at = |dir: &str| git(tree, &["show", &format!("{}:{dir}/{id}.md", *STAGING)]);
             at(&open).or_else(|| at(&closed)).is_some()

@@ -226,6 +226,18 @@ fn quoted(value: &str) -> Cow<'_, str> {
     }
 }
 
+// The header line `line`, `key: value`, in each form it stands in: bare, as it did in every file before S3730, and as [`written`] has it
+// where that differs. What looks a line up whole asks for each.
+#[must_use]
+pub fn forms(line: &str) -> Vec<String> {
+    let mut all = vec![line.to_owned()];
+    if let Some((key, value)) = line.split_once(": ") {
+        all.push(format!("{key}: {}", quoted(value)));
+    }
+    all.dedup();
+    all
+}
+
 // A header line's value without the quotes around it; one that only opens and ends with a quoted word is given whole.
 #[must_use]
 pub fn unquoted(value: &str) -> &str {

@@ -148,6 +148,7 @@ impl Tasks {
             let task = out.all.entry(own.to_owned()).or_default();
             task.closed = path.contains("/closed/");
             let (head, said) = line.split_once(": ").unwrap_or_default();
+            let said = karo_records::features::task_file::unquoted(said);
             match head {
                 "title" => task.title = said.to_owned(),
                 "withdrawn" => task.withdrawn = said.to_owned(),

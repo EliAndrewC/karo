@@ -156,7 +156,7 @@ fn a_title_that_speaks_of_a_day_to_come_is_asked_for_its_time_which_holds_the_ta
     assert_eq!(said.code, 0, "{}", said.stderr);
     let text = wrote.moved[0].after.clone().unwrap();
     let about = "why (waits: 2999-01-01T05:00Z)";
-    let head = format!("\ntitle: {day}\ndescription: {about}\n");
+    let head = format!("\ntitle: {day}\ndescription: '{about}'\n");
     assert!(text.contains(&head), "{text}");
     let line = format!("{day} [description] {about}");
     assert!(karo_queue::builder_queue::readings::until_waits(&line).is_some());

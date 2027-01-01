@@ -756,7 +756,7 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
     let text = std::fs::read_to_string(&own).unwrap();
     let text = text.replacen(
         "\n---\n",
-        "\ndescription: the GM: 'and one more that is in no request'\n---\n",
+        "\ndescription: 'the GM: \u{2019}and one more that is in no request\u{2019}, \"his\"'\n---\n",
         1,
     );
     std::fs::write(&own, text).unwrap();

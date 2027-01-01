@@ -98,7 +98,7 @@ fn known(w: &World) {
         ("closed/S34.md", "withdrawn: the count is wrong"),
         ("closed/S38.md", "watch: the daily review, S8 taken out"),
         ("closed/S41.md", "watch: look S11 A.r works"),
-        ("closed/S7.md", "watch: the daily review, a step"),
+        ("closed/S7.md", "watch: 'the daily review, a step'"),
     ];
     let heads: String = heads
         .iter()

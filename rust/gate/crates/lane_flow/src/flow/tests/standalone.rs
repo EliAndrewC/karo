@@ -14,7 +14,7 @@ pub(super) const OPEN: &str = "specs/open/standalone-tasks/S2.md";
 pub(super) const CLOSED: &str = "specs/closed/standalone-tasks/S2.md";
 // A line of work: ten of them are no small change, whose hand-in is asked its questions.
 pub(super) const LARGE: &str = "the standalone task's work\n";
-pub(super) const OWN: &str = "---\nid: S2\ntitle: the flow's own task\ntype: Lane\nrule: none: the flow's own work\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
+pub(super) const OWN: &str = "---\nid: S2\ntitle: the flow's own task\ntype: Lane\nrule: \"none: the flow's own work\"\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
 
 // `OPEN` filed onto `staging`, the pool tree at that tip and held for S2.
 pub(super) fn filed(w: &World) -> String {

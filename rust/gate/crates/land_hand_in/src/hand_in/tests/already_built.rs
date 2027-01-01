@@ -112,7 +112,10 @@ fn an_already_built_task_is_withdrawn_onto_staging_and_its_tree_freed() {
     let now = tip(&root);
     assert_eq!(git(&root, &["rev-parse", &format!("{now}^")]), was);
     assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", &now]),
+        git(
+            &root,
+            &["show", "--no-renames", "--name-only", "--format=", &now]
+        ),
         format!("{HOME}/tasks/F9001.T01.md\n{HOME}/tasks/closed/F9001.T01.md")
     );
     let line = of(&root, &now, "T01");

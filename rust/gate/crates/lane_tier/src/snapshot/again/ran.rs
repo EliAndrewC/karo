@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 
 use karo_gate_land_base::branches::STAGING;
 use karo_records::features::lookup::{home, Folder, Kind};
+use karo_records::features::task_file::forms;
 use serde_json::Value;
 
-use super::{id_of, said, whole_header, Batch, Test};
+use super::{any_of, id_of, said, whole_header, Batch, Test};
 use crate::git::{git, lacks};
 use crate::log;
 
@@ -105,10 +106,11 @@ pub(super) fn mended(
 ) -> Option<(String, String)> {
     let [open, closed] = [Folder::Open, Folder::Closed].map(|f| format!("/{}/", f.name()));
     let dir = home(Kind::Standalone).replace(&open, &closed);
-    let header = format!("again: {krate} {name}");
-    let found = git(tree, &["grep", "-F", &header, *STAGING, "--", &dir])?;
+    let forms = forms(&format!("again: {krate} {name}"));
+    let asked = [&["grep"], &any_of(&forms)[..], &[*STAGING, "--", &dir]].concat();
+    let found = git(tree, &asked)?;
     let span = format!("{}..{STAGING}", batch.d, STAGING = *STAGING);
-    let mut paths = whole_header(&found, &header);
+    let mut paths = whole_header(&found, &forms);
     paths.find_map(|path| {
         let text = git(tree, &["show", path])?;
         if text.lines().any(|l| l.starts_with("withdrawn: ")) {

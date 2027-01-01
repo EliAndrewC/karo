@@ -52,7 +52,7 @@ fn a_filing_names_its_rule_and_one_on_no_card_is_refused() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let text = wrote.moved[0].after.clone().unwrap();
     assert!(
-        text.contains("\nrule: none: a file split alone\n"),
+        text.contains("\nrule: 'none: a file split alone'\n"),
         "{text}"
     );
 }

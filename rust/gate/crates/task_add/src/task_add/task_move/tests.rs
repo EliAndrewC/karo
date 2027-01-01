@@ -286,7 +286,7 @@ fn a_closing_feature_moves_into_its_successor() {
     assert_eq!(block["moved_from"]["task"], "9001 T02");
     assert!(read(&to.join("tasks/F9002.T07.md")).contains("moved-from: F9001.T06\n"));
     assert!(read(&d.join("tasks/closed/F9001.T02.md"))
-        .contains("withdrawn: 2026-12-17: moved to 9002 T04\n"));
+        .contains("withdrawn: '2026-12-17: moved to 9002 T04'\n"));
     assert_eq!(
         karo_records::features::tasks::open_text(&d).unwrap(),
         "# Tasks\n\n- [ ] GM review\n"

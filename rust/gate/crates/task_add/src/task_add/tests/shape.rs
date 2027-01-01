@@ -68,7 +68,7 @@ fn a_task_takes_the_shape_the_phase_and_its_question() {
     let no = "no: the tests' speed, beside the trials";
     let (_, text) = filed(&[("TASK_SHAPE", no)]);
     assert!(
-        text.contains(&format!("\nshape: {no}\n")) && !text.contains("Questions: Overhaul"),
+        text.contains(&format!("\nshape: \"{no}\"\n")) && !text.contains("Questions: Overhaul"),
         "{text}"
     );
 }

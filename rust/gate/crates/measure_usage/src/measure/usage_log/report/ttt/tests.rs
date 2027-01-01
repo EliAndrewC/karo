@@ -201,7 +201,7 @@ impl World {
         held(&root, &["-b", "develop"]);
         // the first task has a file of its own, whose title the report's heading opens
         let title =
-            "---\nid: F494.T1\ntitle: a tool, made faster: and more words\n---\ntitle: no\n";
+            "---\nid: F494.T1\ntitle: 'a tool, made faster: and more words'\n---\ntitle: no\n";
         put_in(&root, "specs/closed/F494.T1.md", title);
         for (at, mark) in [(NOW - 90_000, " "), (NOW - 600, "x")] {
             let boxes: Vec<String> = ticked

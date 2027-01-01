@@ -302,6 +302,28 @@ fn a_listed_task_is_put_on_the_gm_s_list_and_told_once_waking_nobody() {
     assert!(waiting(&w.common).iter().any(|f| f.key == "n"));
 }
 
+// The marks of a builders' step have a colon, and S3730 writes such a value quoted. Would catch a finding filed anew at every look since its
+// open task, filed quoted or before that bare, is not found by its mark, and one found whose mark only opens with it.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+// SLOW: one batch of the runner over a real repository
+#[test]
+fn a_task_is_found_by_its_mark_however_its_header_writes_it() {
+    let w = World::new("watched-quoted");
+    batch(&w, 50.0, "rust/c/z.rs", "");
+    let header = "watch: builders-step read: a.md";
+    let heads = [
+        "watch: 'builders-step read: a.md'",
+        header,
+        "watch: 'builders-step read: a.md more'",
+    ];
+    for (n, head) in heads.iter().enumerate() {
+        let text = format!("---\n{head}\n---\n");
+        on_staging(&w.root, &format!("{TASKS}/S{n}.md"), Some(&text));
+    }
+    let found = super::super::again::with_header(&w.root, STAGING, TASKS, header);
+    assert_eq!(found, ["S0", "S1"]);
+}
+
 // A task's file of `head` lines, filled to the 20,000-byte bar.
 fn full(head: &str) -> String {
     format!("---\n{head}\n---\n\n{}\n", "x".repeat(19_900))
