@@ -218,11 +218,19 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier, CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
     {
+      "file": "scripts/state-sync.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/take-tip.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     }
   ],
@@ -309,7 +317,9 @@
     "scripts/make/builder-checks.mk",
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
+    "scripts/state-sync.sh",
     "scripts/sync-with-main.sh",
+    "scripts/take-tip.sh",
     "tests/hooks/expected-rates.tsv",
     "tests/hooks/expected-suites.sh",
     "tests/hooks/guard-shim.sh",
@@ -319,6 +329,7 @@
     "tests/hooks/seen.sh",
     "tests/hooks/slow-suites.txt",
     "tests/hooks/sync-with-main-cases.land.sh",
+    "tests/hooks/sync-with-main-cases.sync.sh",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-guard-file-hooks.sh",
     "tests/hooks/test-idle-tests-hooks.sh",
@@ -361,35 +372,7 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": ".tooling/affects.json"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "rust/gate/crates/cohort/src/sync_plan.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "scripts/gates/plan-gate.sh"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "scripts/gates/project-suites.sh"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "scripts/gates/review-gate.sh"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "scripts/hooks/lib/gate-ask.sh"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "scripts/sync-with-main.sh"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -405,23 +388,11 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "tests/hooks/slow-suites.txt"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S1368"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3300"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3317"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3436"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -441,7 +412,7 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "449 T050"
+      "name": "S3709"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -453,39 +424,7 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "534 T24"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T02"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T04"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T07"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T08"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T10"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T12"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T14"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T15"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -502,10 +441,6 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T32"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T40"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1108,6 +1043,110 @@
       "name": "535 T40"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": ".tooling/affects.json"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "rust/gate/crates/cohort/src/sync_plan.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "scripts/gates/plan-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "scripts/gates/project-suites.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "scripts/hooks/lib/gate-ask.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "tests/hooks/expected-suites.tsv"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "S1368"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "S3436"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "S3437"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "449 T050"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "534 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T07"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T08"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T10"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T12"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T14"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T15"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T18"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T25"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T32"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/07.md",
+      "name": "535 T40"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "rust/guard"
     },
@@ -1190,6 +1229,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3618"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3709"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -4112,6 +4155,38 @@
       "name": "S3618"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3709-one-launch/count.sh",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3709-one-launch/look.py",
+      "name": "scripts/state-sync.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3709-one-launch/look.py",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3709-one-launch/look.py",
+      "name": "scripts/take-tip.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3709-one-launch/look.py",
+      "name": "S3709"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3709-one-launch/results.md",
+      "name": "S3437"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3709-one-launch/results.md",
+      "name": "S3709"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3709-one-launch/results.md",
+      "name": "535 T18"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "rust/guard/src/suite_tools/deps.rs"
     },
@@ -4642,7 +4717,15 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {
+      "file": "scripts/state-sync.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/take-tip.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
@@ -4719,6 +4802,10 @@
     },
     {
       "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {

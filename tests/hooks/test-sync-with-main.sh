@@ -88,6 +88,12 @@ syncmain() { # $1 = topology dir, then args
   local d=$1; shift
   ( cd "$d/main/.worktrees/c" && CLONE_MAIN="$d/main" CLONE_GITHUB="$d/github.git" GITHUB_TOKEN=unused "$SYNC" "$@" 2>&1 )
 }
+# <topology dir>: a sync-in by the tree's own script, whose launcher logs each of its starts in <topology dir>/starts (S3709)
+sync_logged() {
+  local d=$1 c=$1/main/.worktrees/c; : > "$d/starts"
+  printf '#!/usr/bin/env bash\necho "$*" >> "%s/starts"\nexec "%s" "$@"\n' "$d" "$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh" > "$c/scripts/gates/karo-gate.sh"
+  ( cd "$c" && CLONE_MAIN="$d/main" CLONE_GITHUB="$d/github.git" GITHUB_TOKEN=unused scripts/sync-with-main.sh sync-in 2>&1 )
+}
 stamp_hooks() { ( cd "$1/main/.worktrees/c" && scripts/gates/karo-gate.sh stamp --write hooks >/dev/null && scripts/gates/karo-gate.sh stamp --write karo >/dev/null ); }
 
 # GUARD_EDIT_OK: feature 321 - new cases for the backup step at the stop; nothing existing loosened. (Feature 375 amendment 4: the

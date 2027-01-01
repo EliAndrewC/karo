@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# gate-ask.sh - MANY ASKS OF THE GATE FOR ONE START OF ITS LAUNCHER (535 T18), sourced by a push and the gates it runs.
+# gate-ask.sh - MANY ASKS OF THE GATE FOR ONE START OF ITS LAUNCHER (535 T18), sourced by a sync-in, a push and the gates it runs, and run as
+# `bash gate-ask.sh <launcher> <word>...` by what cannot source it: a merge driver, which git starts in a shell of its own, and take-tip's Python (S3709).
 # The launcher (scripts/gates/karo-gate.sh) finds which build of the program answers a tree, which takes 5 to 9 times what the answer does.
 # A push asked some fifteen questions one after another, each by a launch of its own, and the answer to "which build" was the same each time.
 # So the first ask has the launcher write down what it ran (KARO_GATE_NAME_TO), and each later ask starts that program itself.
@@ -32,3 +33,4 @@ gate_ask() {
     exec "$program" "$@"
   )
 }
+[ "${BASH_SOURCE[0]}" != "$0" ] || gate_ask "$@"

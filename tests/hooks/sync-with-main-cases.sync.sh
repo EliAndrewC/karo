@@ -197,7 +197,10 @@ c="$D/main/.worktrees/c"
 takes "$D"
 printf -- '- [ ] T1 one\n- [ ] T2 two, the clone'"'"'s\n' > "$c/specs/open/features/461-x/tasks.md"
 ( cd "$D/seed" && printf -- '- [x] T1 one\n- [ ] T2 two\n' > specs/open/features/461-x/tasks.md && git commit -qam tick && git push -q "$D/github.git" HEAD:main )
-OUT=$(syncmain "$D" sync-in); check "sync-in over the dirty tasks file" 0 $?
+OUT=$(sync_logged "$D"); check "sync-in over the dirty tasks file" 0 $?
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+# Would catch an ask of take-tip, of state-sync or of the tasks driver that starts the launcher again (six starts before S3709).
+[ "$(grep -c . "$D/starts")" = 1 ] && yes_ || no_ "the sync-in, its take and its state's restore started the launcher more than once: $(cat "$D/starts")"
 expect_out "a pull would stop on the clone's uncommitted specs/open/features/461-x/tasks.md"
 [ "$(git -C "$c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the clone did not take GitHub main"
 [ "$(cat "$c/specs/open/features/461-x/tasks.md")" = "$(printf -- '- [x] T1 one\n- [ ] T2 two, the clone'"'"'s')" ] && yes_ || no_ "the tick and the clone's edit not both kept: $(cat "$c/specs/open/features/461-x/tasks.md")"
@@ -240,7 +243,9 @@ p=$(git -C "$D/github.git" show main:$f/plan.md) && seen p -q 'T68' && no_ "the 
 ( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| u | both |\n| g | main |\n' >> $l && git commit -qam "main rows 3" && git push -q "$D/github.git" HEAD:main )
 printf '| h | clone |\n| u | both |\n' >> "$c/$l" && git -C "$c" commit -qam "clone rows 3"
 printf '| i | uncommitted |\n' >> "$c/$l"
-OUT=$(syncmain "$D" sync-in); check "sync-in over the dirty ledger" 0 $?
+OUT=$(sync_logged "$D"); check "sync-in over the dirty ledger" 0 $?
+# Would catch the same of the union driver and of the stale stubs' drop.
+[ "$(grep -c . "$D/starts")" = 1 ] && yes_ || no_ "a merge driver started the launcher again: $(cat "$D/starts")"
 expect_out "a pull would stop on the clone's uncommitted $l"
 [ "$(git -C "$c" show HEAD:$l | grep -c '^| u | both |$')" = 1 ] && yes_ || no_ "take-tip's merge wrote the shared row twice: $(git -C "$c" show HEAD:$l)"
 grep -q '^| i | uncommitted |$' "$c/$l" && yes_ || no_ "take-tip lost the uncommitted row"

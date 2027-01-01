@@ -53,4 +53,4 @@ workspace = true
 
 # the take-tip tests run the script itself (461 T30, the take land-alone ran since 451 T88)
 [package.metadata.karo]
-reads = ["scripts/take-tip.sh"]
+reads = ["scripts/take-tip.sh", "scripts/hooks/lib/gate-ask.sh"]

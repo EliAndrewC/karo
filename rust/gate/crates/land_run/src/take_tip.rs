@@ -47,12 +47,13 @@ fn world(tag: &str, base: &[(&str, &str)]) -> (karo_os::tempdir::TempDir, PathBu
     let c = m.join(".worktrees/coordinator");
     // the checkout's own identity, so that the take's `git commit-tree` does not read the machine's `~/.gitconfig`
     sh(&dir, "git init -q --bare -b main origin.git && git init -q -b main karo && git -C karo config user.name t && git -C karo config user.email t@t");
-    // its gate, which answers the lookup alone: not executable, so no archive merge is asked of it
+    // its gate, which answers the lookup alone: asked for an archive merge's common directory, it fails, and none is made
     put(
         &m,
         "scripts/gates/karo-gate.sh",
         &format!("{FIND}\nexit 1\n"),
     );
+    sh(&m, "chmod +x scripts/gates/karo-gate.sh");
     for (rel, text) in base {
         put(&m, rel, text);
     }

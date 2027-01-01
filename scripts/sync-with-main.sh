@@ -56,6 +56,9 @@ SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/karo-gate.sh"
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # GUARD_EDIT_OK: 535 T18 - a push asks its questions of the program that its first ask named, and each keeps its refusal
 . "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/gate-ask.sh"
+# The merge drivers and the merges' finishers below ask by it too (S3709). It is the one beside this script, never the tree's: an older one there,
+# run and not sourced, answers nothing and exits 0, which git takes for a merge made
+export KARO_ASK=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hooks/lib/gate-ask.sh
 case "${1:-}" in sync-in|push|done|backup|render-sync-runner) gate_asks_open; trap gate_asks_close EXIT ;; esac
 gate() { gate_ask "$TS/gates/karo-gate.sh" "$@"; }
 # PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
@@ -157,25 +160,24 @@ settings_missing() {
 # merge it (NO_UNION, 461 T149). Passed on the pulls alone, never set in the clone's config, so no other merge of the clone changes.
 # The stale binary runs (KARO_GATE_STALE_OK, as the plan driver); where it cannot (no binary, or one older than the verb),
 # git's own union writes the file, as before.
-UNION_BY_ROW='KARO_GATE_STALE_OK=1 "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-union %O %A %B %P || git merge-file --union %A %O %B'
+UNION_BY_ROW='KARO_GATE_STALE_OK=1 bash "$KARO_ASK" "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-union %O %A %B %P || git merge-file --union %A %O %B'
 # A FEATURE'S TASKS.MD BY THE CARRY'S RULES ON THE SAME PULLS (461 T240): `.gitattributes` names every `tasks.md` the `tasks`
 # driver, defined here alone, so a tick's archived boxes and the clone's newly filed ones at the same end merge (2026-11-30's sync-in
 # stopped on 464's tasks.md, main's tick 5918d55993 against the clone's filing fc0eedd15d, its other files left staged); a hunk the
 # rules do not settle, or no binary, falls to git's own merge, a conflict as before. Any other merge names no such driver: text.
-TASKS_BY_BLOCK='KARO_GATE_STALE_OK=1 "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-tasks %O %A %B %P || git merge-file %A %O %B'
+TASKS_BY_BLOCK='KARO_GATE_STALE_OK=1 bash "$KARO_ASK" "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-tasks %O %A %B %P || git merge-file %A %O %B'
 # A PULL STOPPED ON A FEATURE'S ARCHIVE ALONE IS FINISHED BY ITS RULE (464 T133): two ticks on two branches number their archive parts
 # alike (main's 461 T240 and the coordinator's T92 both 093, 2026-11-30), so archive/index.json and INDEX.md conflict; a driver sees one
 # file and cannot rename the part, so after a pull that stops, `land --merge-archive` keeps main's parts, renumbers the clone's after
 # them, unions both indexes and commits the merge. A feature's conflicted plan.md it merges by the carry's section rule (477 T145), main
 # standing as the clone: a section main archived (its marker) and the stopped side left open is dropped, the stopped side's new sections
 # kept; where that rule stops it names the stop, and anything else unmerged it says, the conflict staying, as before.
-MERGE_ARCHIVE='KARO_GATE_STALE_OK=1 "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-archive'
+MERGE_ARCHIVE='KARO_GATE_STALE_OK=1 bash "$KARO_ASK" "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-archive'
 # A CLOSED TASK'S STALE STUB DROPPED AFTER EACH PULL (468 T74): the tasks driver keeps a withdrawn box withdrawn (468 T72), but plan.md
 # merges as text, so the side that filed the task open brought its unfilled stub back; a driver cannot help (git runs one only where both
 # sides changed the file). `land --pull-stubs <HEAD before the pull>` reads the pull's merge commit against its two parents and commits
 # the stubs it drops on their own; a fast-forward or no merge does nothing, and it never fails the pull.
-# (a push's goes by the program its first ask named, 535 T18, in a bash of its own, for the push's locked unit is run by `sh`)
-PULL_STUBS='KARO_GATE_STALE_OK=1 bash -c ". \"\$0\"/hooks/lib/gate-ask.sh; gate_ask \"\$0\"/gates/karo-gate.sh land --pull-stubs \"\$@\"" "$KARO_SCRIPTS"'
+PULL_STUBS='KARO_GATE_STALE_OK=1 bash "$KARO_ASK" "$KARO_SCRIPTS"/gates/karo-gate.sh land --pull-stubs'
 
 # GITHUB MAIN IS MAIN (feature 130, FR-001, research R7). The trees' `origin` is the main checkout's
 # GitHub over HTTPS - the container has no SSH key, and the public repository needs no credential

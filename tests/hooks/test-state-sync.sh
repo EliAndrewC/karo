@@ -15,7 +15,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_c
 REPO="$(cd "$HERE/../.." && pwd)"
 SYNC="$REPO/scripts/state-sync.sh"
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+# the first run starts the gate's launcher, and the later ones ask the program it named, as a sync-in's does: one launch for some 50 (S3709). A
+# detached run asks the launcher anew
+source "$HERE/fresh-gate.sh"; name_fresh_gate "the layout's answers"
+source "$REPO/scripts/hooks/lib/gate-ask.sh"; gate_asks_open
+T=$(mktemp -d); trap 'rm -rf "$T"; gate_asks_close' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 seen() { local text=$1; shift; grep -q "$@" <<< "$text"; }  # a here-string, never a pipe under pipefail (451 T253)
@@ -280,7 +284,7 @@ OUT=$(run "$N2/.worktrees/coordinator" restore)
 [ -f "$N2/.git/record-checks/quote-check%3A0011.json" ] && [ -f "$N2/.git/karo-events/463-z.jsonl" ] && ok "a restore from the coordinator's tree, with no name, reads the branch coordinator into /karo/.git" || no "a restore lands in /karo/.git from the branch coordinator" "$OUT"
 grep -q 'gates/karo-gate.sh" layout common' "$SYNC" && ! grep -q 'rev-parse.*--git-common-dir' "$SYNC" && ok "the common directory is the resolver's, asked, never derived" || no "state-sync derives the common directory itself"
 # shellcheck disable=SC2016  # the script's own text, matched literally
-grep -q 'basename "$("$HERE/gates/karo-gate.sh" layout coordinator' "$SYNC" && ok "the branch is the resolver's coordinator tree's name, asked, never built" || no "state-sync names its branch some other way than layout coordinator's basename"
+grep -q 'basename "$(gate_ask "$HERE/gates/karo-gate.sh" layout coordinator' "$SYNC" && ok "the branch is the resolver's coordinator tree's name, asked, never built" || no "state-sync names its branch some other way than layout coordinator's basename"
 
 echo "18. the cutover's carry (463 T87, migration.md step 8): the old clone's branch carried onto coordinator, its history kept, never rewritten"
 # the old clone's branch as the old shape left it: its mirror's commit of its answers, on the remote under the clone's name (a

@@ -44,14 +44,15 @@ for a in "$@"; do case "$a" in --detach) DETACH=1 ;; --if-fresh) FRESH=1 ;; *) F
 
 # THE COMMON DIRECTORY IS THE LAYOUT RESOLVER'S (463 T072, plan D2): `karo-gate layout common`, asked in the working directory -
 # `/karo/.git` in the develop branch layout, every tree under `/karo/.worktrees/` sharing it.
-C=$("$HERE/gates/karo-gate.sh" layout common 2>/dev/null) || { echo "$SAY: not inside a git checkout" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
-# THE BRANCH IS THE ONE THE PROJECT'S SETTINGS NAME (below). Under STATE_REMOTE, which asks no settings, it is named for the
+# Asked of the program a sync-in's first ask named, where one runs this (S3709).
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+. "$HERE/hooks/lib/gate-ask.sh"
+C=$(gate_ask "$HERE/gates/karo-gate.sh" layout common 2>/dev/null) || { echo "$SAY: not inside a git checkout" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
+# THE BRANCH IS THE ONE THE PROJECT'S SETTINGS NAME (below). Under STATE_REMOTE alone, which asks no settings, it is asked and named for the
 # coordinator's tree (463 T87): the basename of `karo-gate layout coordinator` - `coordinator`
 # (`/karo/.worktrees/coordinator`, the registry's entry). Not the checkout's directory, `karo`, a session name the root CLAUDE.md
 # forbids. The session clone's branch (before 463) was carried onto `coordinator` at the cutover, its history kept (migration.md, step 8's
 # tooling-state branch), and stays readable by name (`restore <its name>`).
-TREE=$(basename "$("$HERE/gates/karo-gate.sh" layout coordinator 2>/dev/null)")
-[ -n "$TREE" ] && [ "$TREE" != / ] || { echo "$SAY: the layout resolver named no coordinator's tree" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
 M="$C/tooling-state.git"; STAGE="$C/tooling-state.stage"; LOG="$C/tooling-state.log"; LOCK="$C/tooling-state.lock"
 # 8 MB a segment: a GUESS knob. Smaller is less re-sent and re-stored per landing (the last segment of each log that grew, about a
 # tenth of it once compressed) and more files; anything under GitHub's 100 MB a file works.
@@ -75,6 +76,9 @@ if [ -z "$REMOTE" ]; then
   elif [ "$ORIGIN" != "$OWN" ]; then SKIP="this checkout's origin is ${ORIGIN:-not set}, not $OWN, which [state-backup] of $NAMES names"; fi
   if [ -n "$SKIP" ]; then [ -n "$FRESH" ] || echo "$SAY: skipped - $SKIP"; exit 0; fi
   TREE=$BRANCH
+else
+  TREE=$(basename "$(gate_ask "$HERE/gates/karo-gate.sh" layout coordinator 2>/dev/null)")
+  [ -n "$TREE" ] && [ "$TREE" != / ] || { echo "$SAY: the layout resolver named no coordinator's tree" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
 fi
 FROM=${FROM:-$TREE}
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
@@ -82,17 +86,17 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 # --if-fresh (sync-with-main.sh sync-in, a checkout's setup): a common directory with no mirror yet restores once, in the background;
 # the mirror is made here, so it is asked once whatever the fetch does (a later push fetches again).
 # The edit hook's sync-in asks it under KARO_GATE_STALE_OK and KARO_GATE_NO_BUILD (sync-with-main.sh `built_only`, 477 T184), for its layout
-# queries above alone: the detached restore runs without them, its gate built where stale, as a restore by hand.
+# query above alone: the detached restore runs without them and without the sync-in's folder of names, which goes with it, its gate built where stale, as a restore by hand.
 if [ -n "$FRESH" ]; then
   [ -e "$M" ] && exit 0
   git init -q --bare "$M" 2>/dev/null || exit 0
-  env -u KARO_GATE_STALE_OK -u KARO_GATE_NO_BUILD setsid "$0" restore </dev/null >/dev/null 2>&1 &
+  env -u KARO_GATE_STALE_OK -u KARO_GATE_NO_BUILD -u KARO_GATE_ASKS setsid "$0" restore </dev/null >/dev/null 2>&1 &
   exit 0
 fi
 if [ -n "$DETACH" ]; then
   last=$(grep '"action": "push"' "$LOG" 2>/dev/null | tail -1)
   case "$last" in *'"outcome": "failed'*) echo "$SAY: the last push FAILED (${last#*\"outcome\": }) - log: $LOG" ;; esac
-  setsid "$0" push </dev/null >/dev/null 2>&1 &
+  env -u KARO_GATE_ASKS setsid "$0" push </dev/null >/dev/null 2>&1 &
   echo "$SAY: started in the background (log: $LOG)"
   exit 0
 fi

@@ -27,8 +27,13 @@ ROOT=$(git rev-parse --show-toplevel) || exit 2
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 export TAKE_GATE=$ROOT/scripts/gates/karo-gate.sh
 [ -f "$TAKE_GATE" ] || { TAKE_GATE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gates/karo-gate.sh; export KARO_PROJECT_TREE=$ROOT; }
+# a sync-in's take asks the program that the sync-in's first ask named; a take run alone names none, and each of its asks is a launch (S3709)
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+export TAKE_ASK=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hooks/lib/gate-ask.sh
 if [ "${1:-}" = "--owed" ]; then MODE=owed; shift; else MODE=take; fi
 TIP=${1:?usage: take-tip.sh [--owed] <tip>}
+# a tree that holds no work uncommitted owes none, told by the one git call the Python below would begin with, which costs less than its start
+if [ "$MODE" = owed ] && held=$(git -C "$ROOT" status --porcelain=v1 -uall) && [ -z "$held" ]; then exit 0; fi
 
 read -r -d '' PYLIB <<'PY'
 import os, re, shutil, subprocess, sys, tempfile
@@ -217,7 +222,7 @@ def in_features(root, paths):
     if not asked:
         return {}
     gate = os.environ['TAKE_GATE']
-    r = subprocess.run(['bash', gate, 'find', '--paths'], cwd=root, input=''.join(p + '\n' for p in asked).encode(),
+    r = subprocess.run(['bash', os.environ['TAKE_ASK'], gate, 'find', '--paths'], cwd=root, input=''.join(p + '\n' for p in asked).encode(),
                        capture_output=True, env=dict(os.environ, KARO_GATE_STALE_OK='1'))
     if r.returncode:
         sys.exit(r.stderr.decode(errors='replace') + 'take-tip: nothing moved: karo-gate find --paths failed (above), so which files are a feature\'s is unknown')
@@ -239,7 +244,7 @@ def archive_merge(root, old, tip, msg, conflicted):
     if not all(p in feats and ARCHIVE.match(feats[p][1]) for p in conflicted):
         return None
     # the common directory is the layout resolver's (463 T072, plan D2): `karo-gate layout common`, asked in the tree
-    r = subprocess.run(['bash', gate, 'layout', 'common'], cwd=root, capture_output=True)
+    r = subprocess.run(['bash', os.environ['TAKE_ASK'], gate, 'layout', 'common'], cwd=root, capture_output=True)
     common = r.stdout.decode().strip()
     if r.returncode or not common:
         sys.stderr.write(r.stderr.decode(errors='replace'))
@@ -262,7 +267,7 @@ def archive_merge(root, old, tip, msg, conflicted):
         open(os.path.join(info, 'sparse-checkout'), 'w').write('/*\n!/*/\n' + cone)
         git(at, 'read-tree', '-mu', 'HEAD', env=env)
         if git(at, 'merge', '-q', '--no-ff', '--no-edit', '-m', msg, tip, ok=(0, 1), env=env).returncode:
-            r = subprocess.run(['bash', gate, 'land', '--merge-archive'], cwd=at, capture_output=True, env=env)
+            r = subprocess.run(['bash', os.environ['TAKE_ASK'], gate, 'land', '--merge-archive'], cwd=at, capture_output=True, env=env)
             sys.stderr.write(r.stderr.decode(errors='replace'))
             if r.returncode:
                 return None
