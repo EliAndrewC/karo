@@ -613,10 +613,6 @@
       "name": "S3123"
     },
     {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
-      "name": "S3459"
-    },
-    {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2307-trial-waits/day.txt",
       "name": "S2118"
     },
@@ -2639,6 +2635,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
       "name": "S3377"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
+      "name": "S3459"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
