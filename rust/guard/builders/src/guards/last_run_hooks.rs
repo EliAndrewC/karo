@@ -33,6 +33,8 @@
 //
 // `scratch-build` IS FOLLOWED AND NEVER KEPT: it builds what stands outside the tree, which the stand-in reads for itself.
 //
+// `split-count`, `task-time` AND `task-add` ARE FOLLOWED AND NEVER KEPT: none is a check, and each was lost to a call's own `timeout`.
+//
 // A CHECK IN A SCRIPT FILE IS READ THERE ([`scripted`]): `bash <file>` names no target, so make would run bare and die with its
 // call. So is one in a script which that script runs. The hand-in's recipe puts itself under the stand-in besides, for a way of
 // asking no command shows.
@@ -78,7 +80,13 @@ pub(crate) const SLOW: &[&str] = &[
     "hooks-test",
     "doc-checks",
     "scratch-build",
+    RUN_NOT_CHECK[0],
+    RUN_NOT_CHECK[1],
+    RUN_NOT_CHECK[2],
 ];
+
+// The followed targets that check nothing of the tree: a count, a report and a filing.
+pub(crate) const RUN_NOT_CHECK: [&str; 3] = ["split-count", "task-time", "task-add"];
 
 // PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed
 // The targets that hand a builder's work in: any task's, and the repair of a red promotion, checked and put onto `develop` at once.

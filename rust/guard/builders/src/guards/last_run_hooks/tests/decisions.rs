@@ -143,6 +143,38 @@ fn the_hook_suites_and_the_document_checks_are_followed_and_never_kept() {
     );
 }
 
+// Catches a count, a report or a filing left to die with its call; a filing stopped in the middle of its writing by an edit; and one of
+// them asked again over text that moved, which for a filing is a second filing.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn a_count_a_report_and_a_filing_are_followed_alone_and_told_as_they_ran() {
+    check(
+        "asis",
+        r#"
+        of() { read_words "$@"; echo "$how|$unkept|$asis|$filing"; }
+        of split-count TIES=words
+        of task-time SINCE=48h
+        of task-add F=standalone TITLE='a b'
+        of task-add rust-test
+        read_words task-add; code; side
+        mkdir run; echo filing > run/state; echo filing > run/beside
+        stands run && echo stands
+        echo text > run/beside; told_as run 0; told_as run 2
+        "#,
+        &[
+            "check|1|1|",
+            "check|1|1|",
+            "check|1|1|1",
+            "make|||",
+            "filing",
+            "filing",
+            "stands",
+            "whole",
+            "whole",
+        ],
+    );
+}
+
 // A scratch build taken for a check of the tree would follow a run of other sources or settings, and hand over its answer.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]

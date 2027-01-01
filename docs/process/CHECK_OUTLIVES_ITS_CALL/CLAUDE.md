@@ -3,7 +3,7 @@ A builder's slow check or hand-in outlives the call that asked for it, and the s
 Held by `scripts/gates/last-run.sh`, which `last_run_hooks.rs` puts in place of `make` for a pool builder's call:
 
 - `run_followed_not_restarted`: `builder-checks`, `crate-checks`, `rust-test`, `rust-recheck`, `lint-fix`, `decide`, `plan-delta`,
-  `process-refs`, `hooks-test`, `doc-checks`, `scratch-build` and `guard-messages SUITE=` run in a session of their own, and the call only prints their output. After a cut call, the same command on
+  `process-refs`, `hooks-test`, `doc-checks`, `scratch-build`, `split-count`, `task-time`, `task-add` and `guard-messages SUITE=` run in a session of their own, and the call only prints their output. After a cut call, the same command on
   the same code joins that run or is given its end.
   Instead of one long call: `timeout 170 make ...`, repeated until it ends. The lane's and the tiers' runs and any other target
   end with their call.

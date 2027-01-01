@@ -88,11 +88,15 @@
 # outside the tree, so its code is a listing of DIR, what cargo writes there left out, and no edit of the tree moves it; the words, TARGET
 # and cargo's settings in the environment are its ask. It is followed, never kept: a toolchain and a path dependency outside DIR are no
 # part of the listing. Such a dependency edited under a cut run is not seen till that run has ended.
+# `split-count`, `task-time` AND `task-add` TOO (S3644): eight runs of theirs in builders' trees since 2026-12-30 were stopped, seven by the
+# `timeout` the call itself wrote, as a followed check is asked, and one by the builder's own stop. Each is asked alone, is never kept, and
+# its answer is told as it ran: none is asked again for what moved beside the code. A `task-add` reads as one code whatever moves, so no
+# edit stops it in the middle of its writing; an ask after it ended and was told is refused by its own check of the title.
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 BEGAN=${EPOCHREALTIME/,/.}
-GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages hooks-test doc-checks scratch-build '
+GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages hooks-test doc-checks scratch-build split-count task-time task-add '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
@@ -308,7 +312,7 @@ make_words() {
 # beside the goal `other`; with the `goals`, the directory `at`, the revision `own`, the `crates` named, and `hand` for a hand-in.
 read_words() {
   local w takes='' suite='' act=${KEY:-}${BUNDLE:-}${PRUNE:-}${REHEAD:-}
-  unkept='' scratch='' sdir=${DIR:-} swords=${CARGO:-} starget=${TARGET:-} goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other='' in_by=''
+  unkept='' asis='' filing='' scratch='' sdir=${DIR:-} swords=${CARGO:-} starget=${TARGET:-} goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other='' in_by=''
   # PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed
   for w in "$@"; do case $w in builder-done | promotion-fix) hand=1 what='the hand-in' in_by=${in_by:-$w} ;; esac; done
   for w in "$@"; do
@@ -345,6 +349,11 @@ read_words() {
     [ "$goals" = scratch-build ] && [ -n "$sdir" ] || return 0
     [[ $sdir == /* ]] || sdir=$at/$sdir
     unkept=1 scratch=1
+  fi
+  if [[ " $goals " =~ \ (split-count|task-time|task-add)\  ]]; then
+    [[ $goals != *' '* ]] || return 0
+    unkept=1 asis=1
+    [ "$goals" != task-add ] || filing=1
   fi
   [ -z "$goals" ] || how=check
 }
@@ -397,11 +406,11 @@ apart_of() {
         if (!keep) print d }
     }' "${manifests[@]}"
 }
-# The code the words are asked of, and what stands beside it; a hand-in reads as one code whatever moves.
-code() { if [ -n "$hand" ]; then echo hand-in; elif [ -n "${scratch:-}" ]; then listing; else state; fi; }
+# The code the words are asked of, and what stands beside it; a hand-in, and a filing, reads as one code whatever moves.
+code() { if [ -n "$hand" ]; then echo hand-in; elif [ -n "${filing:-}" ]; then echo filing; elif [ -n "${scratch:-}" ]; then listing; else state; fi; }
 side() {
   local -a now
-  if [ -n "$hand" ]; then echo hand-in; elif [ -n "${scratch:-}" ]; then echo scratch; else mapfile -t now < <(both "$own"); [ ${#now[@]} -eq 2 ] && echo "${now[1]}"; fi
+  if [ -n "$hand" ]; then echo hand-in; elif [ -n "${filing:-}" ]; then echo filing; elif [ -n "${scratch:-}" ]; then echo scratch; else mapfile -t now < <(both "$own"); [ ${#now[@]} -eq 2 ] && echo "${now[1]}"; fi
 }
 
 # The names of the knobs in the environment: the checks' own, not the launcher's, which says only what binary it ran, nor the fresh-run
@@ -414,7 +423,7 @@ knobs() {
     case $n in
       KARO_GATE_BUILD | KARO_GATE_FRESH | KARO_GATE_KEPT | KARO_GATE_STARTED | KARO_GATE_TREE) ;;
       KARO_RUST_FRESH) [ -z "$KARO_RUST_FRESH" ] || found+=("$n") ;;
-      BUILDER_* | CRATE | ONLY | STEP | RUST_OWN | DEFER_FORM_OK | SUITE | HOOKS_* | KARO_SUITE_* | KARO_DELTA_BASE | KARO_RUST_* | KARO_TESTS_* | KARO_GATE_*) found+=("$n") ;;
+      BUILDER_* | CRATE | ONLY | STEP | RUST_OWN | DEFER_FORM_OK | SUITE | HOOKS_* | KARO_SUITE_* | KARO_DELTA_BASE | KARO_RUST_* | KARO_TESTS_* | KARO_GATE_* | LIST | TIES | SINCE | UNTIL | BACK | TITLE | FOLD_INTO) found+=("$n") ;;
     esac
   done
   in_byte_order "${found[@]}"
@@ -532,6 +541,7 @@ told_as() {
   local line
   line_of "$1/beside"
   if unread "$1"; then echo unread
+  elif [ -n "${asis:-}" ]; then echo whole
   elif [ "$(side)" = "$line" ]; then echo whole
   elif [ "$2" -eq 0 ] && answered; then echo whole
   elif [ "$2" -eq 0 ]; then echo green
@@ -722,6 +732,8 @@ taken() {
   if [ -n "$scratch" ]; then
     began=$(listing) || exec make "$@" 8>&-  # no DIR: make says so
     wrote=scratch
+  elif [ -n "$filing" ]; then
+    began=filing wrote=filing
   elif [ -z "$hand" ]; then
     seen=$(look) || exec make "$@" 8>&-
     set_apart=$(apart "$seen")

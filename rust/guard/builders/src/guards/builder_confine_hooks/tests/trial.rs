@@ -580,3 +580,14 @@ fn a_wait_with_no_name_after_a_detached_launch_is_counted() {
         assert_eq!(counted(&[], wait), None, "{wait}");
     }
 }
+
+// Catches a callgrind run beside a followed count or report going uncounted, as though the call were a check for naming one.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn a_followed_count_or_report_makes_no_check_of_its_call() {
+    for target in ["split-count", "task-time"] {
+        let cmd = format!("make {target}; make callgrind CMD=x");
+        let rows = [(Some(sh(&cmd)), 0, 12, "ok")];
+        assert_eq!(counted(&rows, &cmd), Some(12.0), "{cmd}");
+    }
+}

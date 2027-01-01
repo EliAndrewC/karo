@@ -55,7 +55,7 @@ use karo_records::features::{spec_dir, task_file};
 use karo_text::regex::{build, Lazy};
 use karo_text::shape::{strip_heredocs, strip_quotes};
 
-use crate::guards::last_run_hooks::SLOW;
+use crate::guards::last_run_hooks::{RUN_NOT_CHECK, SLOW};
 
 // The escape's token, in a Bash command.
 // ESCAPE RECORDED ELSEWHERE: TRIAL_OK
@@ -406,10 +406,11 @@ impl Seen {
         }
         let targets = invoked(cmd);
         // a scratch build is followed as a check is, and is still a trial where it is an optimized one
-        if targets
-            .iter()
-            .any(|t| t != "scratch-build" && SLOW.contains(&t.as_str()))
-        {
+        // nor is a followed count, report or filing a check
+        if targets.iter().any(|t| {
+            let t = t.as_str();
+            t != "scratch-build" && !RUN_NOT_CHECK.contains(&t) && SLOW.contains(&t)
+        }) {
             return false;
         }
         let text = strip_heredocs(cmd);
