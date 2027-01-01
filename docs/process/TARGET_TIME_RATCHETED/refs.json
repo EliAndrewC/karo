@@ -1708,6 +1708,10 @@
       "name": "532 T26"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "537 T06"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
       "name": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs"
     },

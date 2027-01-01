@@ -621,18 +621,6 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "S3649"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "S3650"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "S3651"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "S3667"
     },
     {
@@ -1154,6 +1142,18 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
       "name": "S3637"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
+      "name": "S3649"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
+      "name": "S3650"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
+      "name": "S3651"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
