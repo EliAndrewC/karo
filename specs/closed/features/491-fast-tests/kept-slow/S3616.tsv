@@ -1,0 +1,4 @@
+# S3616: this task's tests kept at 10 ms or more. Milliseconds: make rust-test, 2027-01-01, at a load of 6.
+test	crate	status	ms	why
+guards::last_run_hooks::tests::decisions::a_scratch_build_is_followed_and_asks_by_its_own_directory_and_settings	karo_guard_builders	kept	44	the real script in one bash, whose find and sha256sum over a directory of its own are what is decided
+guards::last_run_hooks::tests::e2e::a_cut_scratch_build_is_followed_while_its_directory_stands_and_never_kept	karo_guard_builders	kept	130	a run that outlives its killed call is the kernel's to show, by real processes and make

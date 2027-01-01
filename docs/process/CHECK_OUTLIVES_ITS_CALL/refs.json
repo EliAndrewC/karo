@@ -63,6 +63,10 @@
     },
     {
       "file": "scripts/gates/last-run.sh",
+      "citation": "# PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
       "citation": "# PROCESS: CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run"
     },
     {
@@ -215,6 +219,10 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S3616"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
       "name": "468 T263"
     },
     {
@@ -336,6 +344,10 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "S3406"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "S3616"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/calls.py",
@@ -464,6 +476,14 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md",
       "name": "538 T01"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3616-scratch-cuts/results.md",
+      "name": "S3574"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3616-scratch-cuts/results.md",
+      "name": "S3616"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",

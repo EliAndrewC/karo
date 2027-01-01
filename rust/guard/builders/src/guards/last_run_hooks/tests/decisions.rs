@@ -143,6 +143,44 @@ fn the_hook_suites_and_the_document_checks_are_followed_and_never_kept() {
     );
 }
 
+// A scratch build taken for a check of the tree would follow a run of other sources or settings, and hand over its answer.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn a_scratch_build_is_followed_and_asks_by_its_own_directory_and_settings() {
+    check(
+        "scratch",
+        r#"
+        of() { read_words "$@"; echo "$how|$unkept|$sdir|$swords"; }
+        of scratch-build DIR=/s CARGO='build -p x'
+        DIR=d CARGO=test of -C /t scratch-build
+        of scratch-build CARGO=test
+        of scratch-build rust-test DIR=/s
+        scratch=1; side
+        mkdir -p s/src s/target s/out; echo a > s/src/a.rs
+        read_words scratch-build DIR=s TARGET="$PWD/s/out"
+        was=$(code)
+        echo b > s/Cargo.lock; : > s/target/CACHEDIR.TAG; : > s/target/lib; : > s/out/lib
+        [ "$(code)" = "$was" ] && echo stands
+        echo bb > s/src/a.rs
+        [ "$(code)" = "$was" ] || echo moved
+        asked() { top=$PWD; read_words scratch-build DIR=s CARGO=test; asked_as scratch-build DIR=s; }
+        [ "$(asked)" = "$(CARGO_PROFILE_DEV_OPT_LEVEL=2 asked)" ] || echo apart
+        sdir=none; code || echo unlisted
+        "#,
+        &[
+            "check|1|/s|build -p x",
+            "check|1|/t/d|test",
+            "make|||test",
+            "make||/s|",
+            "scratch",
+            "stands",
+            "moved",
+            "apart",
+            "unlisted",
+        ],
+    );
+}
+
 // A green asked again with its crates in another order, or one named twice, must not run whole again; a value make itself works out is
 // read as it was typed.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.

@@ -31,6 +31,8 @@
 // `hooks-test` AND `doc-checks` ARE FOLLOWED AND NEVER KEPT EITHER: what they read, the host, the repository's stamps and records and the tools in
 // use, is no part of what the stand-in compares.
 //
+// `scratch-build` IS FOLLOWED AND NEVER KEPT: it builds what stands outside the tree, which the stand-in reads for itself.
+//
 // A CHECK IN A SCRIPT FILE IS READ THERE ([`scripted`]): `bash <file>` names no target, so make would run bare and die with its
 // call. So is one in a script which that script runs. The hand-in's recipe puts itself under the stand-in besides, for a way of
 // asking no command shows.
@@ -75,6 +77,7 @@ pub(crate) const SLOW: &[&str] = &[
     "guard-messages",
     "hooks-test",
     "doc-checks",
+    "scratch-build",
 ];
 
 // PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed

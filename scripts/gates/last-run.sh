@@ -84,11 +84,15 @@
 # step of a program's own (S3102): the worker holds the file (`KARO_STEP_SPANS`) that the launcher, the reading of the tree and the ask of
 # staging add their spans to, and tells make's own start from its first; `make builder-checks` holds one of its own. No step held them: 2 to 15 s a
 # call before make on 2026-12-28, 04:00Z to 06:20Z. The worker writes both once the answer is given, so no call waits for it. A hand-in logs its own steps; a run ended early logs neither.
+# `scratch-build` TOO (S3616: five builds of S3574's in a row, cut at about 170 s each on 2027-01-01, began again). What it builds stands
+# outside the tree, so its code is a listing of DIR, what cargo writes there left out, and no edit of the tree moves it; the words, TARGET
+# and cargo's settings in the environment are its ask. It is followed, never kept: a toolchain and a path dependency outside DIR are no
+# part of the listing. Such a dependency edited under a cut run is not seen till that run has ended.
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 BEGAN=${EPOCHREALTIME/,/.}
-GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages hooks-test doc-checks '
+GOALS=' builder-checks crate-checks rust-test rust-recheck lint-fix builder-done promotion-fix decide plan-delta process-refs guard-messages hooks-test doc-checks scratch-build '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
@@ -304,7 +308,7 @@ make_words() {
 # beside the goal `other`; with the `goals`, the directory `at`, the revision `own`, the `crates` named, and `hand` for a hand-in.
 read_words() {
   local w takes='' suite='' act=${KEY:-}${BUNDLE:-}${PRUNE:-}${REHEAD:-}
-  unkept='' goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other='' in_by=''
+  unkept='' scratch='' sdir=${DIR:-} swords=${CARGO:-} starget=${TARGET:-} goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other='' in_by=''
   # PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed
   for w in "$@"; do case $w in builder-done | promotion-fix) hand=1 what='the hand-in' in_by=${in_by:-$w} ;; esac; done
   for w in "$@"; do
@@ -315,6 +319,9 @@ read_words() {
       RUST_OWN=?*) own=${w#*=} ;;
       CRATE=*) crates=${w#*=} ;;
       SUITE=?*) suite=1 ;;
+      DIR=*) sdir=${w#*=} ;;
+      CARGO=*) swords=${w#*=} ;;
+      TARGET=*) starget=${w#*=} ;;
       KEY=?* | BUNDLE=?* | PRUNE=?* | REHEAD=?*) act=1 ;;
       *=*) case $w in --directory=*) at=${w#*=} ;; --jobs=*) ;; -*) return 0 ;; esac ;;
       -C | --directory) takes=dir ;;
@@ -333,8 +340,23 @@ read_words() {
     unkept=1
   fi
   [[ ! " $goals " =~ \ (hooks-test|doc-checks)\  ]] || unkept=1
+  # PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
+  if [[ " $goals " == *' scratch-build '* ]]; then
+    [ "$goals" = scratch-build ] && [ -n "$sdir" ] || return 0
+    [[ $sdir == /* ]] || sdir=$at/$sdir
+    unkept=1 scratch=1
+  fi
   [ -z "$goals" ] || how=check
 }
+# The code of a scratch build, as one hash: each file under DIR by its size and time, but for git's own, each target directory and the
+# lock file cargo writes. Red where DIR cannot be listed.
+listing() (
+  set -o pipefail
+  cd "$sdir" 2> /dev/null || exit 1
+  skip=(-name .git -o -name 'target*' -exec test -e '{}/CACHEDIR.TAG' ';')
+  [ -z "$starget" ] || skip+=(-o -path "./${starget#"$PWD"/}")
+  find . '(' "${skip[@]}" ')' -prune -o '(' -type f -o -type l ')' ! -name Cargo.lock -printf '%p %s %T@ %l\n' | LC_ALL=C sort | sha256sum
+)
 # The crates under rust/ the check the words ask for does not read, a directory a line: none where a word names no crate, which
 # leaves all of rust/ code. It reads the crates named and what they build from; builder-checks the crates built on them and what those
 # build from too, which it compiles and tests. A directory holding a crate it reads stays. $1 is a look at the tree, for a crate not yet tracked.
@@ -376,10 +398,10 @@ apart_of() {
     }' "${manifests[@]}"
 }
 # The code the words are asked of, and what stands beside it; a hand-in reads as one code whatever moves.
-code() { if [ -n "$hand" ]; then echo hand-in; else state; fi; }
+code() { if [ -n "$hand" ]; then echo hand-in; elif [ -n "${scratch:-}" ]; then listing; else state; fi; }
 side() {
   local -a now
-  if [ -n "$hand" ]; then echo hand-in; else mapfile -t now < <(both "$own"); [ ${#now[@]} -eq 2 ] && echo "${now[1]}"; fi
+  if [ -n "$hand" ]; then echo hand-in; elif [ -n "${scratch:-}" ]; then echo scratch; else mapfile -t now < <(both "$own"); [ ${#now[@]} -eq 2 ] && echo "${now[1]}"; fi
 }
 
 # The names of the knobs in the environment: the checks' own, not the launcher's, which says only what binary it ran, nor the fresh-run
@@ -438,6 +460,11 @@ asked_words() {
   printf '%q\n' "$PWD"
   for w in "$@"; do case $w in CRATE=*) w="CRATE=$(in_order "${w#*=}")" ;; esac; printf '%q\n' "$w"; done
   for n in $(knobs); do case $n in CRATE) v=$(in_order "$CRATE") ;; *) v=${!n} ;; esac; printf '%s=%q\n' "$n" "$v"; done
+  # a scratch build's own: its words, named or exported, and cargo's settings
+  if [ -n "${scratch:-}" ]; then
+    printf '%q\n' "$sdir" "$swords" "$starget"
+    for n in $(compgen -e | LC_ALL=C grep -E '^(CARGO_|RUSTC|RUSTFLAGS$)' | LC_ALL=C sort); do printf '%s=%q\n' "$n" "${!n}"; done
+  fi
   held_for
   if [ -n "$hand" ]; then
     mapfile -d '' -t had < <(env -0 | grep -zE '^(T|F|MSG|GUARD|ALSO|MOVED|RULED|REVERTED|ARBITER_FIX|NOTE|TEST|ALREADY_BUILT|WAITS|ONTO_STAGING|SPECIFY_FEATURE)=')
@@ -692,7 +719,10 @@ taken() {
   local -a olds now
   [ -d "$store/live" ] || mkdir -p "$store/live"
   exec 8> "$store/live/lock" && flock 8 || exec make "$@"  # one call at a time finds or starts a run
-  if [ -z "$hand" ]; then
+  if [ -n "$scratch" ]; then
+    began=$(listing) || exec make "$@" 8>&-  # no DIR: make says so
+    wrote=scratch
+  elif [ -z "$hand" ]; then
     seen=$(look) || exec make "$@" 8>&-
     set_apart=$(apart "$seen")
     aside "$set_apart"

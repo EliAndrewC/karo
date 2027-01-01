@@ -225,3 +225,15 @@
 - **Taken**: nothing here. The time report names what a wait was for (`TASK_USAGE_LOGGED`), so that the next count need not read transcripts.
 - **Measurements**: `measurements/2027-01-01/s3500-waits/results.md`.
 - **Reopens**: a count by its script where the gaps between a cut and its next ask pass 5% of the time of the cut makes.
+
+## A scratch build is followed too (2027-01-01, S3616, `run_followed_not_restarted`)
+
+- **Weighed**: a further attempt after 489 T68, 497 T14, S123, S3401, S3372 and S3406, not enough because a case was left: `scratch-build`, a
+  build of what stands outside the tree, whose code the script did not know how to read.
+- **Taken**: `make scratch-build` in the script and its guard. Its code is a listing of `DIR`; its words, `TARGET` and cargo's settings are its
+  ask; it is followed and never kept. An optimized one is still counted as a trial.
+- **Rejected**: the tree's code as its code: an edit of the copy would follow the run of the old sources.
+- **Rejected**: its output kept for the next ask: the toolchain and a path dependency outside `DIR` are no part of the listing.
+- **Reopens**: a cut call of it whose next ask begins anew with `DIR` unmoved, or an answer given for other sources or settings.
+- **Measurements**: the builders' calls of it, and those cut.
+  - `measurements/2027-01-01/s3616-scratch-cuts/` - 9 calls cut and their run lost, of 67 since 2026-12-28.

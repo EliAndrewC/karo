@@ -175,6 +175,28 @@ fn a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask() 
     assert!(at.is_sorted(), "{line}");
 }
 
+// Kept: the run that outlives its call is the kernel's to show, here for a build of what stands outside the tree.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn a_cut_scratch_build_is_followed_while_its_directory_stands_and_never_kept() {
+    let w = gated("last-run-scratch", "scratch-build", ":", ":");
+    put(&w.base.join("copy/a.rs"), "fn a() {}\n");
+    let words = format!(
+        "make scratch-build DIR={}/copy CARGO=build",
+        w.base.display()
+    );
+    let cmd = left(&w, &words);
+    assert!(cut(begun(&w, &cmd), SIGTERM).contains("its check goes on"));
+    // an edit of the tree moves nothing it builds
+    put(&w.tree.join("rust/new.rs"), "fn x() {}\n");
+    let next = begun(&w, &cmd);
+    open(&w);
+    assert!(next.wait_with_output().unwrap().status.success());
+    assert_eq!(runs(&w), 1);
+    assert!(ended(&w, &cmd).status.success());
+    assert_eq!(runs(&w), 2);
+}
+
 // Kept: the watch, its locks and its signal are the kernel's. A run no call follows ends itself once its code moved, and leaves no process.
 // Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]

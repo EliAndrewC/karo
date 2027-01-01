@@ -405,7 +405,11 @@ impl Seen {
             return true;
         }
         let targets = invoked(cmd);
-        if targets.iter().any(|t| SLOW.contains(&t.as_str())) {
+        // a scratch build is followed as a check is, and is still a trial where it is an optimized one
+        if targets
+            .iter()
+            .any(|t| t != "scratch-build" && SLOW.contains(&t.as_str()))
+        {
             return false;
         }
         let text = strip_heredocs(cmd);
