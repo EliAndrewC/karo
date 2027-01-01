@@ -173,8 +173,9 @@ fn daily(root: &Path, now: &str) -> Outcome {
 fn costed(root: &Path, day: &str) -> Result<String, String> {
     let rows = list::read(root)?;
     let common = cost::common(root)?;
-    let took = cost::day(&common, day, &list::commands(&rows));
-    Ok(cost::table(&rows, &took) + &cost::busy(&common, day) + "\n")
+    let of = cost::day(&common, day, &list::commands(&rows));
+    let rowless = cost::rowless_table(&rows, &of.called);
+    Ok(cost::table(&rows, &of.took) + &rowless + &cost::busy(&common, day) + "\n")
 }
 
 #[cfg(test)]

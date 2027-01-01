@@ -92,7 +92,9 @@
       "measured": "0: taken out",
       "later": "rust test --reaching answers it from the change it reads to pick its tests, and builds nothing there",
       "approved": "taken out by S2502, after two readers refused it (S2256, and a7c23f8a4fce64514 on 2026-12-28)",
-      "logged": [],
+      "logged": [
+        "builder-checks:comments"
+      ],
       "state": "out"
     },
     {
@@ -348,7 +350,9 @@
       "measured": "0: taken out",
       "later": "the two stand in repositories of their own since 2026-12-29 (F532.T40), where a call across does not compile; the names left in the factory's code are counted by make split-count when F532.T30 closes that work",
       "approved": "taken out by S2901, the GM 2026-12-29: \"when we do that split, we shouldn't then check every single time forever to see if the split is still done\"",
-      "logged": [],
+      "logged": [
+        "builder-checks:check:split-ties"
+      ],
       "state": "out"
     },
     {
@@ -745,7 +749,9 @@
       "measured": "0: taken out",
       "later": "nothing is left to catch: .gitignore names *.profraw, so the staging takes none",
       "approved": "taken out by S2275 on the refusal of the reader ac6576f2b848989c2 (S2256, 2026-12-28)",
-      "logged": [],
+      "logged": [
+        "builder-done:apply:sweep"
+      ],
       "state": "out"
     },
     {
@@ -1377,7 +1383,9 @@
       "measured": "0: taken out",
       "later": "the memory sampler writes the line at its next sample, some 10 s on, from the hand-in's own row of the pool's log",
       "approved": "taken out by S2537 on its reader's refusal (builder-step-check-2026-12-28T163327Z)",
-      "logged": [],
+      "logged": [
+        "builder-done:usage"
+      ],
       "state": "out"
     },
     {

@@ -14,7 +14,7 @@ fn the_record_of_an_apply_is_no_carry_of_the_day() {
     };
     let log = [of("overlap", 7), of("hand-in", 2)];
     w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
-    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
+    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new()).took;
     let carry = &took["builder-done:carry"];
     assert_eq!((carry.times, carry.min), (1, 2.0));
 }
@@ -33,7 +33,7 @@ fn the_server_and_what_runs_inside_another_step_are_no_steps_of_the_day() {
         phase(day, "builder-done", "write:lists", 5),
     ];
     w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
-    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
+    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new()).took;
     let named: Vec<&str> = took.keys().map(String::as_str).collect();
     assert_eq!(
         named,
@@ -64,7 +64,7 @@ fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() 
         ".git/karo-events/samples/mem-samples.jsonl",
         &sample.to_string(),
     );
-    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
+    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new()).took;
     assert_eq!(took.len(), 2, "{took:?}");
     assert_eq!(
         took["builder-checks:format"],
@@ -140,7 +140,7 @@ fn a_command_builders_are_told_of_is_timed_by_their_calls_alone() {
     rows[4]["commands"] = json!(["decide", "tiers", "builder-done"]);
     w.list(&rows);
     let told: BTreeSet<String> = ["decide", "tiers"].map(str::to_owned).into();
-    let took = cost::day(&w.root().join(".git"), "2026-12-22", &told);
+    let took = cost::day(&w.root().join(".git"), "2026-12-22", &told).took;
     let decide = cost::Took {
         min: 30.0,
         gb_min: 1.0,
@@ -310,6 +310,84 @@ fn a_reading_is_told_apart_from_a_step_with_no_row() {
     assert!(said.contains("no row names: make tiers - for"), "{said}");
 }
 
+// A call of session `sid` that ended on 2026-12-22 after half a minute and named `makes`.
+fn called(sid: usize, makes: &[&str]) -> String {
+    json!({"t": "2026-12-22T10:30:00.000Z", "sid": sid.to_string(), "ev": "PostToolUse", "id": "x", "make": makes[0], "makes": makes, "ms": 30_000}).to_string()
+}
+
+// Catches a command missed because it stood second in its call, one counted twice for being named twice, and one that no builder called.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_day_counts_each_command_s_calls_and_callers_whether_or_not_it_is_told_of() {
+    let w = World::new("steps-called");
+    let log = [
+        called(1, &["builder-checks"]),
+        called(2, &["builder-done"]),
+        called(1, &["docs"]),
+        called(1, &["docs"]),
+        called(2, &["docs", "rule-history", "rule-history"]),
+        called(3, &["help"]),
+    ];
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
+    let of = cost::day(&w.root().join(".git"), "2026-12-22", &BTreeSet::new());
+    let want =
+        [("docs", 3, 2, 1.5), ("rule-history", 1, 1, 0.0)].map(|(m, calls, callers, min)| {
+            let what = cost::Called {
+                calls,
+                callers,
+                min,
+            };
+            (m.to_owned(), what)
+        });
+    assert_eq!(of.called, want.into());
+    assert!(of.took.is_empty(), "{:?}", of.took);
+}
+
+// `make rule-history` was called 273 times on 2026-12-28 and `make docs` 61 times on 2026-12-26 with no row, and nobody was told. One called
+// seldom, one of few builders and one a row names in any field are not told of.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_command_called_often_by_many_that_no_row_names_is_said_with_its_calls_and_time() {
+    let rows = [
+        json!({"step": "brief", "commands": ["decide"], "readings": ["census"]}),
+        json!({"step": "make claims-triage", "logged": []}),
+        json!({"step": "the tiers", "logged": ["make tiers"]}),
+    ];
+    let of = |make: &str, calls, callers| {
+        let min = 16.3;
+        let what = cost::Called {
+            calls,
+            callers,
+            min,
+        };
+        (make.to_owned(), what)
+    };
+    let mut all = vec![of("docs", 50, 25), of("rule-history", 126, 113)];
+    all.extend([of("seldom", 49, 49), of("ttt", 96, 24)]);
+    all.extend(["decide", "census", "claims-triage", "tiers"].map(|m| of(m, 99, 99)));
+    let said = cost::rowless_table(&rows, &all.into_iter().collect());
+    let want = "no row names make rule-history, which builders called often: 126 calls by 113 builders, 16.3 min\n\
+        no row names make docs, which builders called often: 50 calls by 25 builders, 16.3 min\n";
+    assert_eq!(said, want);
+}
+
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn the_session_is_told_of_the_commands_called_often_that_no_row_names() {
+    let w = World::new("steps-rowless");
+    let each = (0..25).flat_map(|n| {
+        let docs = called(n, &["docs"]);
+        [called(n, &["builder-checks"]), docs.clone(), docs]
+    });
+    let log: Vec<String> = each.collect();
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
+    let told = cost::tell(w.root(), &w.rows(), "2026-12-23T09:00:00Z").unwrap();
+    let line = "builders called often what no row names: make docs (50 calls by 25 builders, 25.0 min) - give each a row";
+    assert!(told.contains(line), "{told}");
+    let lately = cost::lately(&w.root().join(".git"));
+    assert!(lately.contains("\nROWLESS 1 command(s)"), "{lately}");
+}
+
 // Of 3,788 s given to make decide on 2026-12-28, 2,143 lay within its own runs, and a run followed over three calls was counted as three.
 // Asserts BUILDER_STEP_WEIGHED.day_told
 #[test]
@@ -336,7 +414,7 @@ fn a_call_s_time_is_a_command_s_only_as_far_as_it_ran_and_a_followed_run_is_one(
     ];
     w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let told: BTreeSet<String> = ["decide", "task-add"].map(str::to_owned).into();
-    let took = cost::day(&w.root().join(".git"), day, &told);
+    let took = cost::day(&w.root().join(".git"), day, &told).took;
     let of = |make: &str| (took[make].times, took[make].min);
     assert_eq!(of("make decide"), (2, 9.0));
     assert_eq!(of("make task-add"), (1, 8.0));
@@ -364,7 +442,7 @@ fn the_time_the_machine_slept_is_no_step_s() {
     let took = |log: &[&str], of: &str| {
         w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
         let told: BTreeSet<String> = ["decide".to_owned()].into();
-        cost::day(&w.root().join(".git"), day, &told)[of].min
+        cost::day(&w.root().join(".git"), day, &told).took[of].min
     };
     let near = |a: f64, b: f64| (a - b).abs() < 1e-9;
     assert!(near(took(&[&slept], "builder-checks:format"), 8.0));

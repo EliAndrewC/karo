@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
-use karo_lane_facts::call_time::{builders_calls, no_step, span, step, text, Runs, MAKES};
+use karo_lane_facts::call_time::{builders_calls, makes, no_step, span, step, text, Runs, MAKES};
 use karo_lane_facts::machine_load;
 use karo_os::iso::{parse, utc};
 use karo_text::names::LANE_DIR;
@@ -42,6 +42,14 @@ const WOKE_S: f64 = 30.0;
 // The seconds between two of the sampler's lines.
 // PROCESS: NONE (the sampler's own interval, read here)
 const SAMPLED_S: f64 = 10.0;
+// A make command no row names is told of where builders called it this many times in the day, and this many of them did: one that few
+// called is mostly what their own tasks were changing (`make ttt`, 96 calls by 22 builders on 2026-12-30).
+// PROCESS: BUILDER_STEP_WEIGHED.day_told
+// PROCESS: GUESS
+const CALLS: usize = 50;
+// PROCESS: BUILDER_STEP_WEIGHED.day_told
+// PROCESS: GUESS
+const CALLERS: usize = 25;
 // How many days running a step is told of before the audit calls it left (`docs/process/audits/builder-steps.md`).
 // PROCESS: BUILDER_STEP_WEIGHED.day_told
 // PROCESS: GUESS
@@ -62,6 +70,22 @@ impl Took {
         self.gb_min += gb_min;
         self.times += 1;
     }
+}
+
+// What the builders' calls of one make command came to: how many calls named it, of how many builders, and the minutes they gave it. A call
+// gives what none of its commands logged to the first that logs nothing, so a command named behind such a one has its call counted and no time.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub(super) struct Called {
+    pub calls: usize,
+    pub callers: usize,
+    pub min: f64,
+}
+
+// A day of the builders: the time of each step, and every command they called but the two whose own steps are listed.
+#[derive(Debug, Default)]
+pub(super) struct Day {
+    pub took: BTreeMap<String, Took>,
+    pub called: BTreeMap<String, Called>,
 }
 
 // The git common directory, where every tree's logs stand.
@@ -163,9 +187,9 @@ fn awake(slept: &[(f64, f64)], from: f64, to: f64) -> f64 {
 
 // Each step's time in `day` over every builder: a `Phase` line of the two commands keyed `<make target>:<step>`, a call of another
 // command of `told` keyed `make <target>`, by the part of the call in which it ran, a run followed over several calls counted once. A line
-// that is of [`no_step`] is none. A span ending in the day is the day's, without what the machine slept of it.
+// that is of [`no_step`] is none. A span ending in the day is the day's, without what the machine slept of it. Beside them, every command called.
 // PROCESS: BUILDER_STEP_WEIGHED.day_told
-pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap<String, Took> {
+pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> Day {
     let held = memory(common, day);
     let ends = [format!("\"t1\":\"{day}"), format!("\"t\":\"{day}")];
     let keeps = |t: &str| {
@@ -209,12 +233,23 @@ pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap
     }
     let runs = Runs::of(&spans);
     let mut counted = BTreeSet::new();
+    let mut called: BTreeMap<String, Called> = BTreeMap::new();
+    let mut callers = BTreeSet::new();
     for (v, whole) in builders_calls(read.iter().map(|(_, v)| v)) {
         let sid = text(v, "sid");
         // a session that held several trees names none of them for a call
         let tree = trees.get(sid).filter(|t| t.len() == 1);
         let tree = tree.and_then(BTreeSet::first);
+        let named: BTreeSet<&str> = makes(v).into_iter().collect();
+        for make in named.into_iter().filter(|m| !MAKES.contains(m)) {
+            let c = called.entry(make.to_owned()).or_default();
+            c.calls += 1;
+            c.callers += usize::from(callers.insert((make, sid, text(v, "by"))));
+        }
         for (make, (from, to), run) in runs.shared(v, whole) {
+            if let Some(c) = called.get_mut(make) {
+                c.min += awake(&slept, from, to).max(0.0) / 60.0;
+            }
             if !told.contains(make) {
                 continue;
             }
@@ -227,7 +262,7 @@ pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap
             }
         }
     }
-    out
+    Day { took: out, called }
 }
 
 // The gigabyte-minutes `tree` held from `from` to `to`.
@@ -310,6 +345,42 @@ fn unlisted<'a>(rows: &[Value], took: &'a BTreeMap<String, Took>) -> Vec<&'a str
 fn reading(rows: &[Value], logged: &str) -> bool {
     let command = logged.strip_prefix("make ");
     command.is_some_and(|c| rows.iter().any(|r| words(r, "readings").contains(c)))
+}
+
+// Each make command builders called often in the day that no row names, the most called first, with its calls and its time. A row names one in
+// its `commands`, its `readings` or its `logged`, or by its own step.
+// PROCESS: BUILDER_STEP_WEIGHED.day_told
+fn rowless(rows: &[Value], called: &BTreeMap<String, Called>) -> Vec<(String, String)> {
+    let named = |make: &str| {
+        let step = format!("make {make}");
+        rows.iter().any(|r| {
+            let listed = ["commands", "readings"]
+                .iter()
+                .any(|f| words(r, f).contains(make));
+            listed || name(r) == step || logged(r).contains(&step.as_str())
+        })
+    };
+    let often = |c: &Called| c.calls >= CALLS && c.callers >= CALLERS;
+    let mut each: Vec<_> = called
+        .iter()
+        .filter(|(make, c)| often(c) && !named(make))
+        .collect();
+    each.sort_by_key(|(_, c)| std::cmp::Reverse(c.calls));
+    let said = |(make, c): (&String, &Called)| {
+        let what = format!(
+            "{} calls by {} builders, {:.1} min",
+            c.calls, c.callers, c.min
+        );
+        (format!("make {make}"), what)
+    };
+    each.into_iter().map(said).collect()
+}
+
+// The same for the table of a day, a line each.
+pub(super) fn rowless_table(rows: &[Value], called: &BTreeMap<String, Called>) -> String {
+    let each = rowless(rows, called).into_iter();
+    each.map(|(make, what)| format!("no row names {make}, which builders called often: {what}\n"))
+        .collect()
 }
 
 // Every step with its time, the longest first.
@@ -435,11 +506,12 @@ fn unnamed<'a>(rows: &[Value], took: &'a BTreeMap<String, Took>) -> Vec<&'a str>
 }
 
 // What the coordinating session is told of a day; None where no step cost far more a run than its row says, none that ran more often is new,
-// and the log holds no step without a row that is worth naming.
+// the log holds no step without a row that is worth naming, and builders called no command often that no row names.
 fn said(
     dear: &[(&str, String)],
     often: &[(&Value, Took)],
     unnamed: &[&str],
+    rowless: &[(String, String)],
     day: &str,
 ) -> Option<String> {
     let mut parts: Vec<String> = dear.iter().map(|(_, l)| l.clone()).collect();
@@ -462,6 +534,13 @@ fn said(
         parts.push(format!(
             "the log holds steps no row names: {}",
             unnamed.join(", ")
+        ));
+    }
+    if !rowless.is_empty() {
+        let each: Vec<String> = rowless.iter().map(|(m, w)| format!("{m} ({w})")).collect();
+        parts.push(format!(
+            "builders called often what no row names: {} - give each a row, name it in the `readings` of the row whose page asks for it, or have the page ask no more",
+            each.join(", ")
         ));
     }
     let mut line = format!("lane: builders' steps on {day} past twice their stated minutes or memory a run (rust/gate/crates/checks/builder-steps.json): ");
@@ -493,9 +572,10 @@ pub(super) fn lately(common: &Path) -> String {
         .filter(|s| last.iter().all(|d| d.contains(*s)))
         .map(String::as_str)
         .collect();
-    let unnamed = told.last().map_or(0, |d| words(d, "unnamed").len());
+    let of_last = |field| told.last().map_or(0, |d| words(d, field).len());
+    let (unnamed, rowless) = (of_last("unnamed"), of_last("rowless"));
     format!(
-        "RUNNING {} step(s) dearer a run on each of the last {RUNNING} days told: {}\nUNNAMED {unnamed} step(s) with no row on the last\nTOLD {} day(s) compared by the run\n",
+        "RUNNING {} step(s) dearer a run on each of the last {RUNNING} days told: {}\nUNNAMED {unnamed} step(s) with no row on the last\nROWLESS {rowless} command(s) called often that no row names, on the last\nTOLD {} day(s) compared by the run\n",
         running.len(),
         running.join(", "),
         told.len()
@@ -528,10 +608,11 @@ pub(super) fn tell(root: &Path, rows: &[Value], now: &str) -> Result<String, Str
     {
         return Ok(String::new());
     }
-    let took = day(&common, before, &commands(rows));
+    let Day { took, called } = day(&common, before, &commands(rows));
+    let rowless = rowless(rows, &called);
     let often = oftener(rows, &took, &said_often(&past));
     let (dear, unnamed) = (dear(rows, &took), unnamed(rows, &took));
-    let line = said(&dear, &often, &unnamed, before);
+    let line = said(&dear, &often, &unnamed, &rowless, before);
     // read only where something is told: two days' samples take a second
     let line = line.map(|l| format!("{l}. {}", busy(&common, before)));
     if let Some(line) = &line {
@@ -547,7 +628,7 @@ pub(super) fn tell(root: &Path, rows: &[Value], now: &str) -> Result<String, Str
         .map(|(k, t)| (k, (t.min * 10.0).round() / 10.0))
         .collect();
     let more: BTreeMap<&str, f64> = often.iter().map(|(r, t)| (name(r), t.min)).collect();
-    let row = json!({"day": before, "told": line.is_some(), "minutes": mins, "often": more, "dear": dear.iter().map(|(step, _)| step).collect::<Vec<_>>(), "unnamed": unnamed});
+    let row = json!({"day": before, "told": line.is_some(), "minutes": mins, "often": more, "dear": dear.iter().map(|(step, _)| step).collect::<Vec<_>>(), "unnamed": unnamed, "rowless": rowless.iter().map(|(make, _)| make).collect::<Vec<_>>()});
     std::fs::create_dir_all(dir)
         .and_then(|()| std::fs::write(&kept, format!("{past}{row}\n")))
         .map_err(|e| format!("{}: {e}", kept.display()))?;

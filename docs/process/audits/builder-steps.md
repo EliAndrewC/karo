@@ -22,6 +22,8 @@ covers: OFTEN_MIN
 covers: SLEPT_S
 covers: WOKE_S
 covers: RUNNING
+covers: CALLS
+covers: CALLERS
 ---
 What it does is `docs/process/BUILDER_STEP_WEIGHED/`; the questions are `docs/process/builder-step-checklist.md`.
 

@@ -183,3 +183,14 @@
   files the same removal. Exempting `until`: that is the end of the need, which no cost settles.
 - **Measurements**: `measurements/2027-01-01/535-t41-ruled/results.md`.
 - **Reopens**: a removal filed for a ruled step's cost, or a row that holds words of the GM's which did not rule that the step stays.
+
+## The day's telling names a make command that many builders call and no row names (2027-01-01, S2467, `day_told`)
+
+- **Weighed**: a further attempt after S2296, not enough because a case was left: it had the look's walk of one task ask for such a command, and 537 T06 took the
+  walk out. **The cause**: the day's count was given the rows' own commands, and dropped every other before anyone saw it.
+- **Taken**: a command called `CALLS` times by `CALLERS` builders in the day is told of with its calls and time, and printed by `make builder-steps-cost`. By calls and
+  not by minutes, since a call that names two silent commands gives its time to the first.
+- **Taken**: a row that is `out` keeps its `logged` names: four had lost theirs, and the telling of 2026-12-28 named three of them as steps with no row.
+- **Rejected**: a bar on calls alone: it names the command a few tasks are changing (`make ttt`, 96 calls by 22 builders on 2026-12-30).
+- **Rejected**: every page searched for the commands it names: most are for few, and only the calls say which are not.
+- **Reopens**: a command that costs builders over an hour a day and that the telling did not name.

@@ -51,6 +51,17 @@ pub fn span(v: &Value) -> Option<Span> {
     parse(text(v, "t0")).zip(parse(text(v, "t1")))
 }
 
+// The commands the call `v` ran, in their order.
+#[must_use]
+pub fn makes(v: &Value) -> Vec<&str> {
+    let named = v["makes"].as_array().into_iter().flatten();
+    let mut makes: Vec<&str> = named.filter_map(Value::as_str).collect();
+    if makes.is_empty() {
+        makes.push(text(v, "make"));
+    }
+    makes
+}
+
 fn whose(v: &Value) -> [&str; 3] {
     [text(v, "make"), text(v, "sid"), text(v, "clone")]
 }
@@ -109,15 +120,10 @@ impl<'a> Runs<'a> {
     // no command's.
     #[must_use]
     pub fn shared<'v>(&self, v: &'v Value, whole: Span) -> Vec<(&'v str, Span, String)> {
-        let named = v["makes"].as_array().into_iter().flatten();
-        let mut makes: Vec<&str> = named.filter_map(Value::as_str).collect();
-        if makes.is_empty() {
-            makes.push(text(v, "make"));
-        }
         let mut out = Vec::new();
         let mut held = Vec::new();
         let mut silent = None;
-        for make in makes {
+        for make in makes(v) {
             let its = self.ran.get(&(make, text(v, "sid"))).into_iter().flatten();
             let cut = its.map(|((a, b), run)| ((a.max(whole.0), b.min(whole.1)), run));
             let cut: Vec<_> = cut.filter(|((a, b), _)| a < b).collect();

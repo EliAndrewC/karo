@@ -58,7 +58,7 @@ nobody was asked. Changing an answer afterward asks for a new verdict.
 
 <!-- PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next -->
 A step that stood before the list is judged the same way, with its measured minutes and reds beside the row. Refused, it runs on until a
-task of its own takes it out or moves it. The row's `task` names that task, and the verdict's command puts it next (`refused_taken_out_next`).
+task of its own takes it out or moves it; its row, then `out`, keeps its names in `logged`, or the day's telling calls its last lines a step with no row. The row's `task` names that task, and the verdict's command puts it next (`refused_taken_out_next`).
 
 ## What holds it
 
@@ -66,4 +66,4 @@ task of its own takes it out or moves it. The row's `task` names that task, and 
   `develop`; it is never run in a builder.
 - Once a day the same run sets what a run of each step took against what its row states a run, the other commands builders are told to run included,
   and tells the coordinating session of each past twice in minutes or in memory, saying whether builders wait on it.
-  `make builder-steps-cost DAY=YYYY-MM-DD` prints every step.
+  `make builder-steps-cost DAY=YYYY-MM-DD` prints every step. Both name each make command that many builders called and no row names.
