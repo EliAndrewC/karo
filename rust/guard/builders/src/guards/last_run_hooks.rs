@@ -31,8 +31,7 @@
 // `hooks-test` AND `doc-checks` ARE FOLLOWED AND NEVER KEPT EITHER: what they read, the host, the repository's stamps and records and the tools in
 // use, is no part of what the stand-in compares.
 //
-// `scratch-build` IS FOLLOWED AND NEVER KEPT: it builds what stands outside the tree, which the stand-in reads for itself. So is
-// `optimized-build`, which builds on what develop's refresh last compiled.
+// `scratch-build` IS FOLLOWED AND NEVER KEPT: it builds what stands outside the tree, which the stand-in reads for itself.
 //
 // `split-count`, `task-time` AND `task-add` ARE FOLLOWED AND NEVER KEPT: none is a check, and each was lost to a call's own `timeout`.
 //
@@ -81,7 +80,6 @@ pub(crate) const SLOW: &[&str] = &[
     "hooks-test",
     "doc-checks",
     "scratch-build",
-    "optimized-build",
     RUN_NOT_CHECK[0],
     RUN_NOT_CHECK[1],
     RUN_NOT_CHECK[2],

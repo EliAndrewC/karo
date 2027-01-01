@@ -14,7 +14,7 @@
 #
 # IT COMPILES NOTHING (the GM, 2026-12-24: "are you sure that these commands actually need to compile an old version at all?"). The before
 # is REF=, develop's kept build whose tool sources are that commit's (`tool-source.sh kept-at`); with none kept it stops and names the
-# nearest that is. The after is BIN=, the `karo-gate` that `make optimized-build` made of the change, which compiles the changed crates and those above them alone (S3682).
+# nearest that is. The after is BIN=, the `karo-gate` the change's own tree has built already (KARO_GATE_OWN_BUILD=1 there).
 # The binary runs from this tree's top with `KARO_GATE_TREE` set to it, as `karo-gate.sh` runs it, so `--root .` is this tree.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 set -uo pipefail
@@ -23,7 +23,7 @@ set -uo pipefail
 {
 die() { echo "make callgrind: $*" >&2; exit 2; }
 [ -n "${CMD:-}" ] || die 'no CMD - the karo-gate arguments to run, e.g. CMD="measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h" REF=<commit>'
-[ -n "${REF:-}${BIN:-}" ] || die 'no REF and no BIN - REF=develop (or a commit) runs the build kept of it, BIN=<path> the one make optimized-build made of your change'
+[ -n "${REF:-}${BIN:-}" ] || die 'no REF and no BIN - REF=develop (or a commit) runs the build kept of it, BIN=<path> a karo-gate your tree has built'
 [ -z "${REF:-}" ] || [ -z "${BIN:-}" ] || die 'REF and BIN both - one program a run: the before by REF=, then the after by BIN='
 { command -v valgrind && command -v callgrind_annotate; } >/dev/null || die 'valgrind or callgrind_annotate is not installed: apt-get install valgrind'
 root=$(git rev-parse --show-toplevel) || die 'not inside a git tree'

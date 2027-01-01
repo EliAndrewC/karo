@@ -152,7 +152,7 @@ another step, at another time, or under another name.
   difference. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
   **No trial is waited out**: none is made where a replay or a count has already decided whether the change stays. For any other, run each side
   once and multiply. No program is built at another `opt-level` for a trial: count
-  its instructions, old and new, on the builds there are (`make callgrind`, `make optimized-build`), or run the debug build of both sides.
+  its instructions, old and new, on the builds there are (`make callgrind`), or run the debug build of both sides.
   Past 10 minutes of waiting (GUESS) on all of the task's trials, over all its builders, their builds, processor seconds and callgrind runs too, or where only clock time would tell and the load (`/proc/loadavg`) is above the
   cores (`nproc`), leave it: write `not timed: <the load, or the minutes>` and give the figure to the change's `looks` trigger or to a task of its own.
   **What works only once it stands on `develop`** (promotion, the runner or the built tool runs it), where no count above settles it: write
