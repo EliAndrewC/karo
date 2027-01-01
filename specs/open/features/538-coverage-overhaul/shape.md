@@ -1,7 +1,7 @@
 # 538-coverage-overhaul: Overhaul
 
 **Phase**: trials
-**Trial**: T08
+**Trial**: T09
 **The GM's go**: 2027-01-01, "do one trial at a time in sequence, where between trials, you fix up anything that seems to be wrong, and then after there's nothing left, you can proceed at that point with rolling out the whole remainder of the coverage tasks"
 **Ready to roll out**:
 
@@ -48,6 +48,13 @@ built again (T34); the guard's suites built 12 crates from nothing (T35); the fi
 before (T36). The estimate took no crate beyond the piece's own five to be built: `measure` is built on `records` and needs 30 others under coverage. Not mended: the 3
 compile errors cost 134 s of builds, less than a check of its own would. The size of a piece stays: the first builder's context was mostly code read for five crates, the second
 was at work a minute and a half after the first ended, and smaller pieces would each pay the checks, the guard's build and the hand-in again.
+
+T09, written before it starts (trial 5, 2027-01-01, 20:00Z): about 1.9 minutes for 227 lines in 5 crates. Start 5 s, reading 8, writing 58 (8,000 tokens), one coverage build 10 (GUESS), its
+tests 26 (`land_hand_in` 25.5 in a run of many, the others beside it; `still-owed/times.tsv`), checks 6, hand-in 3. The three checks: of its crates `land_hand_in` has the most built on it,
+10 (`lane_tier` 7, `lane_runner` 4, `split` and `process_review` 2; counted from the `Cargo.toml` files), and the run must build none but what those edits reach; one run; 0.6 GHz when
+written, so the 42 s of computing double: about 2.6 minutes. Not in it: waits for a place. Chosen for having little built on it, where piece 8 had the most.
+
+F538.T38 was weighed before this trial and does not hold it: it leaves new tests of a coverage piece untimed, and makes no builder wait, repeat or go wrong. It stays open.
 
 **What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
 the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
