@@ -19,8 +19,8 @@ use super::minutes::{AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW}
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
 use super::settings::Settings;
 use super::{
-    cli, finished, git, keep, limits, line, lines, page_of, refusals, refused, rows, run, slower,
-    turns, Place,
+    cli, finished, git, keep, limits, line, lines, look, page_of, refusals, refused, rows, run,
+    slower, turns, Place,
 };
 
 mod before_tests;

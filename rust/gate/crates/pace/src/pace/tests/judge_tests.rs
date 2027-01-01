@@ -110,6 +110,42 @@ fn a_figure_of_the_daily_run_is_told_to_it_alone() {
     );
 }
 
+// Would catch a checklist's look that asks `make` for the session's turns and refusals, or reads the tasks for promotion's two, as it did when each
+// checklist's call made the whole look; and the look's own reader given less than all.
+// Asserts PROCESS_REVIEWED_DAILY.one_judge_a_figure.
+#[test]
+fn a_checklist_s_look_reads_only_what_its_figures_need() {
+    let w = World::new("pace-parts");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 90);
+    w.says("NUMBER 7.0 WORK 3");
+    let settings = Settings::Tree(&w.place.tree);
+    let hours = (time("2026-12-26T04:00:00Z"), time(T0));
+    let row = |judge: &str| {
+        let limits = limits::read(settings).unwrap();
+        look(&w.place, (settings, &limits, &[]), hours, judge)
+            .unwrap()
+            .0
+    };
+    give(&w, "review-tasks", &[TURNS]);
+    let tasks = row("review-tasks");
+    assert_eq!(tasks["tasks"].as_array().unwrap().len(), 1);
+    for part in ["turns", "refusals", "repeats", "promotion", "tests"] {
+        assert_eq!(tasks[part], Value::Null, "{part}");
+    }
+    assert_eq!(tasks["lacks"], json!([]));
+    let whole = row(READER);
+    assert_eq!(whole["tasks"].as_array().unwrap().len(), 1);
+    assert_eq!(whole["turns"]["rate"], 7.0);
+    give(&w, "review-promotion", &[COMPILE, TO_DEVELOP]);
+    let promoted = row("review-promotion");
+    assert_eq!(promoted["tasks"], json!([]));
+    assert!(promoted["promotion"].is_object(), "{promoted}");
+    assert_eq!(
+        (&promoted["turns"], &promoted["lacks"]),
+        (&Value::Null, &json!([]))
+    );
+}
+
 // Would catch a closed task that lowered nothing told to nobody, its figure being the daily run's.
 // Asserts PROCESS_REVIEWED_DAILY.one_judge_a_figure, TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]

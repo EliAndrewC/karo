@@ -1290,6 +1290,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/537-t06-one-judge/results.md",
+      "name": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/f537-t32-one-look/results.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/537-t06-one-judge/results.md",
       "name": "S2308"
     },
     {
@@ -1319,6 +1323,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/537-t06-one-judge/results.md",
       "name": "537 T06"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/537-t06-one-judge/results.md",
+      "name": "537 T32"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3457-trials/results.md",

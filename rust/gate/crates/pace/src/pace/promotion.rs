@@ -21,7 +21,7 @@ use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 use super::figures::Spent;
-use super::finished::{self, Closings, Commit, Done};
+use super::finished::{self, Closings, Commit, Owners};
 use super::git;
 use super::lines::Line;
 use super::stood;
@@ -258,8 +258,9 @@ fn landed(
 ) -> usize {
     let hours = (super::utc(since - super::lines::BACK_S), super::utc(now));
     let done = finished::between(common, (&hours.0, &hours.1));
-    let here = |d: &&Done| !d.change(carried, closings).0.is_empty();
-    done.iter().filter(here).count()
+    let owners = Owners::of(&done);
+    let own = |c: &Commit| owners.owning((&c.0, &c.1), closings);
+    carried.iter().flat_map(own).collect::<BTreeSet<_>>().len()
 }
 
 // What the look `row` saw of promotion, in words; none for a look that did not read it.

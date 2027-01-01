@@ -23,7 +23,7 @@ About once a day a program and cheap agents read what our work took against what
   skills, agents and hooks' text of its last start. `make start-load` lists them with their bytes, and the daily review asks it each time whether a reading is due. The checklist, `review-start-load.md`, asks of each part whether a session would go wrong
   without it, whether something else says it, and whether a page would do. Cuts of our files become a task; cuts of the GM's own file are told to them, and no task is filed for it. A reading that broke off counts as none. What it finds is looked into and filed before the day's own findings, and is kept till it is filed.
 - `one_judge_a_figure`: no figure is judged both here and by the four-hourly look (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`). That one keeps what a task did needlessly, which is
-  worth knowing within hours; how long things take is asked here. Each row of `.settings/pace.json` names its figure's one `judge`, and `make pace JUDGE=` gives this run its own.
+  worth knowing within hours; how long things take is asked here. Each row of `.settings/pace.json` names its figure's one `judge`, and `make pace JUDGE=` gives this run its own, reading only what those figures need.
 
 The review is on since F537.T05; its first two runs took 1.72 and 3.62 million tokens (F537.T19, 2027-01-01).
 

@@ -198,8 +198,34 @@ fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     Value::Object(out)
 }
 
+// Which parts of a look the figures `asked` of `judge` are read from.
+// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure
+struct Parts<'a> {
+    judge: &'a str,
+    asked: &'a [Limit],
+}
+
+impl Parts<'_> {
+    // What `read` gives, where one of the whole look's figures `names` is asked; else a null, and nothing read.
+    fn of(&self, names: &[&str], read: impl FnOnce() -> Value) -> Value {
+        let is = |l: &Limit| names.contains(&l.name.as_str());
+        if self.judge == READER || self.asked.iter().any(is) {
+            read()
+        } else {
+            Value::Null
+        }
+    }
+
+    // Whether the tasks are read: for any figure that is not of the whole look.
+    fn tasks(&self) -> bool {
+        let is = |l: &Limit| !WHOLE.contains(&l.name.as_str());
+        self.judge == READER || self.asked.iter().any(is)
+    }
+}
+
 // The look at `now` over the tasks finished since `since`: its row, and where the time went, by figure. The row names a figure past its limit
-// where `judge` is asked of it; what each task was past is of them all.
+// where `judge` is asked of it; what each task was past is of them all. Only the look's own reader gets every part: a checklist of the daily run
+// is asked of a few figures, and a part that none of them is read from is left out, null and not lacking ([`Parts`]).
 fn look(
     place: &Place,
     (settings, limits, looks): (Settings<'_>, &[Limit], &[Value]),
@@ -207,9 +233,16 @@ fn look(
     judge: &str,
 ) -> Result<(Value, figures::Spent), String> {
     let asked = limits::of(limits, judge);
+    let parts = Parts {
+        judge,
+        asked: &asked,
+    };
     let from = (utc(since), utc(now));
-    let mut done = finished::between(&place.common, (&from.0, &from.1));
-    held_off::leave_out(&place.common, &mut done, now);
+    let mut done = Vec::new();
+    if parts.tasks() {
+        done = finished::between(&place.common, (&from.0, &from.1));
+        held_off::leave_out(&place.common, &mut done, now);
+    }
     let rev = finished::branch(&place.common);
     let on = (rev.as_str(), &*utc(since - lines::BACK_S));
     let closings = finished::closings(&place.common, on)?;
@@ -219,7 +252,9 @@ fn look(
     let tree = crates::Crates::at(&place.common, &rev)?;
     let read = lines::read(&place.common, (since - lines::BACK_S, now));
     let (read, beside): (Vec<_>, Vec<_>) = read.into_iter().partition(lines::Line::built);
-    let before = before::Before::of(&read, &tree);
+    // what was compiled before is asked of a task alone
+    let earlier = if parts.tasks() { &read[..] } else { &[] };
+    let before = before::Before::of(earlier, &tree);
     let mut spent = figures::Spent::default();
     let mut tasks = Vec::new();
     let mut worked_on = Vec::new();
@@ -250,13 +285,26 @@ fn look(
             .collect();
         tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "lines": lines.code, "test_lines": lines.tests(), "size": lines.size(), "figures": of, "past": past, "cap_w": cap}));
     }
-    let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
+    let talk = parts.of(&[turns::NAME], || {
+        turns::read(&place.make, &place.tree, (&from.0, &from.1))
+    });
     let from_then = refusals::from(looks, &from.0);
-    let held = refusals::read(&place.make, &place.tree, (from_then, &from.1));
-    let (promoted, gone) =
-        promotion::read(&place.common, (&read, &closings), (since, now), &mut spent);
-    let tests = slower::read(&place.common, (since, now));
-    let suites = slower::read_suites(&place.common, (since, now));
+    let held = parts.of(&[refusals::NAME], || {
+        refusals::read(&place.make, &place.tree, (from_then, &from.1))
+    });
+    let mut gone = None;
+    let promoted = parts.of(&[promotion::COMPILE, promotion::WAIT], || {
+        let (row, lost) =
+            promotion::read(&place.common, (&read, &closings), (since, now), &mut spent);
+        gone = lost;
+        row
+    });
+    let tests = parts.of(&[slower::NAME], || {
+        slower::read(&place.common, (since, now))
+    });
+    let suites = parts.of(&[slower::SUITES], || {
+        slower::read_suites(&place.common, (since, now))
+    });
     let totals = totals(&tasks, limits);
     let worked = read.iter().any(|l| l.from >= since && l.in_pool());
     let steps = refused::listed(settings).ok();
@@ -283,7 +331,9 @@ fn look(
             tests.is_null() && promoted["code"].as_u64() > Some(0),
         ),
     ];
-    let lacks = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n);
+    // a part left out is not gone, and no checklist is told what is
+    let lacks = lacks.iter().filter(|(_, l)| *l && judge == READER);
+    let lacks = lacks.map(|(n, _)| *n);
     let lacks = lacks.chain(gone).chain(unlisted);
     let lacks: Vec<&str> = lacks.collect();
     let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "suites": suites, "lacks": lacks});
@@ -292,7 +342,9 @@ fn look(
     row["by_cap"] = by_cap::read(&row, &asked);
     row["refused"] = refused::read(steps.as_deref(), now);
     row["refusals"] = held;
-    row["repeats"] = refusals::repeats(&place.make, &place.tree, looks, &from.1);
+    row["repeats"] = parts.of(&[refusals::REPEATS], || {
+        refusals::repeats(&place.make, &place.tree, looks, &from.1)
+    });
     if let Some((rule, [n, did])) = refusals::vain(&row, looks) {
         row["refusals"]["vain"] = json!([rule, n, did]);
     }

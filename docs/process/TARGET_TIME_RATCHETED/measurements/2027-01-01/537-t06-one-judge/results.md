@@ -16,3 +16,4 @@ transcript by the builder's own script, 173.5 s (S2471). `make ttt` tells such a
 
 **What the new command takes**, measured 2027-01-01 by bash's `time` at a load of some 36: `make pace SINCE=2026-12-31T23:54:19Z UNTIL=2027-01-01T14:27:16Z JUDGE=review-promotion`, 480 s by the clock, 343 processor seconds, on the tree's own build.
 The kept looks of four hours took 32 and 43 on develop's. The daily run makes the same look twice, once for each checklist.
+That build was not optimized: the same look took 47 processor seconds on develop's (537 T32, `docs/process/PROCESS_REVIEWED_DAILY/measurements/2027-01-01/f537-t32-one-look/results.md`).

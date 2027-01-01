@@ -100,3 +100,13 @@
 - **Rejected**: that T9 leads the findings: S3633 puts right which findings the reader of causes is asked of.
 - **Measurements**: `../REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md`: `WRONG` on the report of 2026-12-31 (40 in 100 of the minutes, and no question named it), `FINE` on the next.
 - **Reopens**: T9 called wrong three runs running with nothing owed; or the GM finds a bottleneck that a run's T9 passed.
+
+## Each checklist's call for its figures reads only what those figures need (2027-01-01, F537.T32, `one_judge_a_figure`)
+
+- **Weighed**: a further attempt after F537.T06, not enough because this was left by plan (its `results.md` says that the run makes the same look twice). **The cause**: `make pace JUDGE=` reused the look of a reader that asks for every figure.
+- **Taken**: a part that no asked figure is read from is not read: no task for promotions, no promotion for tasks, and for neither the session's turns, its refusals or the test times. The four-hourly look reads all, as before.
+- **Taken**: the tasks an hour that reached `develop` are found by the index of 534 T14, and no longer by holding each task against each commit.
+- **Taken**: the 343 processor seconds it was filed on were an unoptimized build; on develop's the whole look takes 47, so the two calls took some 94 a day. Small, but the change is 50 lines.
+- **Rejected**: one look for both, kept between the two calls: a kept file to make, name and clear away, for the build lines that are still read twice.
+- **Measurements**: `measurements/2027-01-01/f537-t32-one-look/results.md`. The calls after the change are not timed on develop's build; its `look.py` reads them from the daily runs.
+- **Reopens**: a run that takes over 130 s for its reports (a GUESS: the 57 to 67 s without these calls, and one whole look), or a checklist left without its figures.
