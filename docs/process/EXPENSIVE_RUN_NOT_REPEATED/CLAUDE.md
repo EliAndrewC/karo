@@ -32,6 +32,12 @@ Of a pool builder's slow check, held by `scripts/gates/last-run.sh`, which `last
   `make guard-log GUARD=last-run COUNT=red-read-again OF=answered-from-last-run`. So is a red run again by the escape, over the output kept
   of it: `COUNT=red-run-again OF=red-output-given`; `kept-run-again` counts a green's too, and `last-run-ok` every escape, a timing's among them.
 
+Of a crate's red in the Rust checks, held by `rust/gate/crates/rustc/src/rustc/kept/red.rs`:
+
+- `red_stands_unchanged`: a lint red that names a place stands, red, while no byte of what the lint reads has moved, and is not linted
+  again. Lines no test reaches stand once two runs over the same test binary and inputs left the same ones. A failed test, a failed
+  report and a failure that names no place run again. `KARO_RUST_FRESH=1` stands on no red.
+
 Of the landing lane's batch, held by `rust/gate/crates/lane_batch/src/run/repeat.rs`:
 
 - `refused_batch_not_rerun`: a batch refused after a red gate is not gated again with the same changes on the same content. It stays

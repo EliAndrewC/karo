@@ -26,6 +26,8 @@ pub(super) fn early(
     inputs: Option<&Kept>,
     ran: &Ran,
 ) {
+    // a red is kept at once too: a run killed before its end loses no crate's
+    verdict.keep_red(ran);
     // a filtered run's end is judged by its lines (`only.rs`), so its green waits for them
     if ran.code == 0 && world.only_of(manifest).is_empty() && again::passed(ran).is_none() {
         keep_green(world, cmd, manifest, verdict, inputs, false);
@@ -100,6 +102,7 @@ impl Said {
             across::mark(world, cmd, manifest, inputs);
             return;
         }
+        verdict.keep_red(&done);
         kept::after_red(world, cmd, manifest, inputs);
         self.bad += 1;
         let _ = writeln!(

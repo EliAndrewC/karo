@@ -11,7 +11,7 @@ use fancy_regex::Regex;
 use karo_base::sha256;
 use serde_json::Value;
 
-use super::{crates, own, re, run, rust_text, World};
+use super::{crates, own, re, run, rust_text, Ran, World};
 pub(super) use karo_gate_rustc_base::built::{built_from, depended, rel_dir, relative, WORKSPACE};
 pub(super) use karo_gate_rustc_base::{
     blanked, declared_reads, library_tests_only, metadata_list, under, unit_tests_only,
@@ -27,6 +27,7 @@ pub(super) mod program;
 mod reach;
 pub(super) mod reached;
 pub(super) mod readers;
+pub(super) mod red;
 mod run_key;
 mod said;
 pub(super) mod same_code;
@@ -712,6 +713,9 @@ pub(super) struct Verdict {
     pub(super) readers: Vec<String>,
     // What a green whole run writes of its programs, for promotion to run them unbuilt (`kept/program.rs`).
     program: program::Record,
+    // A lint's kept red (`kept/red.rs`), and whether this run's answer is it.
+    red: Option<red::Red>,
+    pub(super) red_stands: bool,
 }
 
 impl Verdict {
@@ -789,8 +793,25 @@ impl Verdict {
         );
     }
 
+    // The crate's kept red, where it answers for this run.
+    pub(super) fn kept_red(&mut self, world: &World) -> Option<Ran> {
+        let ran = self.red.as_ref()?.lint(world);
+        self.red_stands = ran.is_some();
+        ran
+    }
+
+    // A red run, kept for the next one over the same code.
+    pub(super) fn keep_red(&self, ran: &Ran) {
+        if let Some(red) = self.red.as_ref().filter(|_| !self.red_stands) {
+            red.keep_lint(ran);
+        }
+    }
+
     // A green run: its key kept, and its binary among those that passed.
     pub(super) fn keep(self) {
+        if let Some(red) = &self.red {
+            red.forget();
+        }
         keep_line(self.at.as_deref(), self.kept, self.key, Some(now()));
         keep_line(
             self.passed_at.as_deref(),

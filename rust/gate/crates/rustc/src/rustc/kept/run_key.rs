@@ -5,10 +5,12 @@ use std::path::{Path, PathBuf};
 
 use karo_base::sha256;
 
+use super::red::Red;
 use super::stood::{keep_line, kept_lines, line_of, now};
 use super::{
     declared_reads, hash_file, inputs, kept_path, rel_dir, under, Kept, Reads, World, WORKSPACE,
 };
+use crate::rustc::cover::Missed;
 
 // A run's key over built binaries: `tag`, the compiler, each binary's bytes, and every input of the crate's tests but its Rust
 // sources - which the binaries are - and all of what it declares it reads ([`binary_key`]'s, and the coverage run's).
@@ -62,6 +64,7 @@ pub(in super::super) struct Covered {
     at: Option<PathBuf>,
     kept: Vec<String>,
     key: String,
+    red: Option<Red>,
 }
 
 impl Covered {
@@ -73,10 +76,12 @@ impl Covered {
         exe: &Path,
     ) -> (Self, bool) {
         let at = kept_path(&kept.git_dir, "cover-binary", manifest);
+        let key = run_key(&world.root, manifest, kept, "cover-binary", &[exe]);
         let covered = Covered {
             kept: kept_lines(at.as_deref()),
             at,
-            key: run_key(&world.root, manifest, kept, "cover-binary", &[exe]),
+            red: Red::new(kept, "cover-red", manifest, key.clone()),
+            key,
         };
         let stands = !world.no_reuse
             && covered.at.is_some()
@@ -84,8 +89,22 @@ impl Covered {
         (covered, stands)
     }
 
-    // A clean coverage run: its binary's key kept.
-    pub(in super::super) fn keep(self) {
+    // The lines this binary's last run left unreached, where that red stands.
+    pub(in super::super) fn red(&self, world: &World) -> Option<Missed> {
+        self.red.as_ref()?.cover(world)
+    }
+
+    // A coverage run's end: a clean one keeps its binary's key, one with lines unreached keeps them.
+    pub(in super::super) fn ended(self, missed: &Missed) {
+        if !missed.is_empty() {
+            if let Some(red) = &self.red {
+                red.keep_cover(missed);
+            }
+            return;
+        }
+        if let Some(red) = &self.red {
+            red.forget();
+        }
         keep_line(self.at.as_deref(), self.kept, Some(self.key), Some(now()));
     }
 }

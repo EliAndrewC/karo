@@ -299,3 +299,51 @@ fn a_crate_s_answer_joins_its_red_passes_words_under_the_first_one_s_code() {
     // each pass's crates are said
     assert_eq!(count.units.len(), 2);
 }
+
+// A fake cargo whose clippy calls over crate `a` fail as a lint does, naming a place, and note each call over it.
+fn a_red_placed(c: &Call) -> Ran {
+    if !c.opens("clippy ") || !c.line().contains("/rust/a/") {
+        return says(0, "");
+    }
+    noted(c.beside, "red-calls", "a");
+    errs(101, "error: unused\n  --> a/src/lib.rs:1:1\n")
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged.
+// Catches a red lint worked out again though nothing it reads changed, wide and a crate at a time; and one kept over a moved text
+// or a fresh run.
+#[test]
+fn a_red_lint_stands_until_its_text_moves() {
+    for (name, width) in [("lint-red-kept-wide", "3"), ("lint-red-kept", "0")] {
+        let (root, _) = fixture();
+        let dir = scratch(name);
+        let world = wide(lane_of(&root, a_red_placed, &dir), &root, width);
+        let lint = words(&["lint", "--wide"]);
+        assert_eq!(routed(&world, &lint).code, 1);
+        let ran = || lines(&world.target.join("red-calls")).len();
+        let first = ran();
+        let before = phases(&root).len();
+        let again = routed(&world, &lint);
+        // the lane reads the red crate from its line
+        let reds = phases(&root).split_off(before);
+        assert!(
+            reds.iter().any(|l| l["step"] == "lint" && l["code"] != 0),
+            "{reds:?}"
+        );
+        assert_eq!((again.code, ran()), (1, first), "{}", again.stderr);
+        assert!(again.stderr.contains("lint FAILED on rust/a"));
+        assert!(again.stderr.contains("--> a/src/lib.rs:1:1"));
+        assert!(again.stderr.contains("its last red stands"));
+        // a comment alone moves the text the red was found in
+        std::fs::write(root.join("rust/a/src/lib.rs"), "// moved\n").unwrap();
+        assert_eq!(routed(&world, &lint).code, 1);
+        assert!(ran() > first);
+        let second = ran();
+        let fresh = world.map(|w| World {
+            no_reuse: true,
+            ..w
+        });
+        assert_eq!(routed(&fresh, &lint).code, 1);
+        assert!(lines(&fresh.target.join("red-calls")).len() > second);
+    }
+}

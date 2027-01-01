@@ -108,3 +108,14 @@
 - **Rejected**: the supervisor kept alive until the build changes, in this task: it is another rule's, and is filed as a task of its own.
 - **Measurements**: `measurements/2027-01-01/s3545-run-again/results.md`.
 - **Reopens**: a batch run again by builds that change nothing of its check until it meets the bar.
+
+## A crate's red stands while what it read has not moved (2027-01-01, 534 T20, `red_stands_unchanged`)
+
+- **Weighed**: a further attempt after 489 T86, 497 T64, 500 T89, 499 T36, 528 T57 and S2081, not enough because a case was left: each answered an unmoved check by the
+  whole of what was run, and the Rust checks kept a crate's greens alone. **The cause**: nothing of a red was kept by the crate's inputs.
+- **Weighed**: S2081 (`RED_BATCH_SEARCH`) turned down a kept red for every run: it could outlive its mending, and the machine is to be
+  asked again. The key holds every file's text; the runs that ask whether the machine causes a red are fresh, and stand on none.
+- **Taken**: `red_stands_unchanged`. A coverage red waits for a second run that agrees, as a chance branch can miss a line once.
+- **Rejected**: a coverage red kept at its first run, for that reason. A test red kept: the machine can cause it.
+- **Measurements**: `measurements/2027-01-01/534-t20-red-stands/results.md`, and 534 T04's practice run, `specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md`.
+- **Reopens**: a kept red found standing over code that a fresh run passes.

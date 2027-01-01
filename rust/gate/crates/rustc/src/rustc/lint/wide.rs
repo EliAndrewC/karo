@@ -79,7 +79,7 @@ pub(in crate::rustc) fn linted_side_by_side(
     let (owed, verdicts): (Vec<&PathBuf>, Vec<&Verdict>) = asked
         .iter()
         .filter_map(|(m, ask)| match ask {
-            Some((verdict, false)) => Some((*m, verdict)),
+            Some((verdict, false)) if !verdict.red_stands => Some((*m, verdict)),
             _ => None,
         })
         .unzip();

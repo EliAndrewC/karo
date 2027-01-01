@@ -429,6 +429,11 @@ pub(super) fn covered_each(
                     skipped.insert(manifest, (Missed::new(), String::new()));
                     continue;
                 }
+                if let Some(missed) = covered.red(world) {
+                    let why = format!("rust-checks: cover of {} is still red - the same test binary and inputs left these lines unreached, so no test runs (KARO_RUST_FRESH=1 runs them)\n", tag(&manifest));
+                    skipped.insert(manifest, (missed, why));
+                    continue;
+                }
                 covers.insert(manifest.clone(), covered);
             }
             jobs.push(match built {
@@ -461,8 +466,8 @@ pub(super) fn covered_each(
                         .lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner)
                         .remove(&manifest);
-                    if let Some(covered) = covered.filter(|_| missed.0.is_empty()) {
-                        covered.keep();
+                    if let Some(covered) = covered {
+                        covered.ended(&missed.0);
                     }
                     drop(held);
                     super::phase::wrote_long(world, READ, &[&manifest], read);

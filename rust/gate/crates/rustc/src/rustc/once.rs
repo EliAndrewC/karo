@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 
 use super::kept::joined::{self, Owed};
 use super::kept::{Kept, Told, Verdict};
-use super::{across, features, said, shown, stepped, test_built, Asked, Ran, World};
+use super::{across, features, phase, said, shown, stepped, test_built, Asked, Ran, World};
 
 // How many crates, each told alone, a run builds in turn in the short lane before it joins them (GUESS, a knob). They hold a lane place
 // no longer than a place each would, and a joined build would stand in the common line: four crates of 2 to 4 s each took 170 s joined,
@@ -177,7 +177,20 @@ fn asked(world: &World, part: &Part<'_, '_>, manifest: &Path, compile: bool) -> 
     if line.is_some() {
         return (Some((verdict, true)), line, None);
     }
-    let done = if verdict.red() {
+    let done = if let Some(ran) = verdict.kept_red(world) {
+        // its line all the same: the lane names a red crate by it (`lane_base`'s `attribute.rs`)
+        let began = karo_event_log::guards::event_log_hooks::began();
+        let span = (began, ran.code);
+        let lints = super::lint::named(&ran.stderr);
+        phase::wrote_lint(
+            world,
+            manifest,
+            span,
+            &phase::Compiled::default(),
+            Some(&lints),
+        );
+        Some(ran)
+    } else if verdict.red() {
         rebuilt(world, cmd, manifest, &mut verdict)
     } else if compile && cmd == "check" {
         let lane = (false, &Told::wide());
@@ -207,7 +220,8 @@ pub(super) fn lints(
     let _place = world.stay.open();
     let mut done = BTreeMap::new();
     for (m, ask) in asked {
-        if let Some((verdict, false)) = ask {
+        // one whose kept red stands is answered already
+        if let Some((verdict, false)) = ask.as_ref().filter(|(v, _)| !v.red_stands) {
             let ran = stepped(world, "lint", m, false, (false, &Told::wide()), inputs);
             // kept before the next crate's starts: a run killed then loses no crate that had passed (S3526)
             said::early(world, ("lint", m), verdict.clone(), inputs, &ran);

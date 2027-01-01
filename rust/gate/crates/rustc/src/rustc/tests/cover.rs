@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use super::super::cover::{uncovered_each, workspace_only};
 use super::fakes::{self, errs, lcov_cargo, says, world_of, Call};
-use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with, Ran};
+use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with, Ran, World};
 
 mod e2e;
 mod past;
@@ -476,7 +476,7 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
         0
     );
     assert_eq!(runs(), 4);
-    // a run with a line no test reaches keeps nothing: asked again, it runs again
+    // a run with a line no test reaches keeps no green: asked again it runs once more, and then its red stands
     write("version", "# three\n");
     let source = std::fs::canonicalize(root.join("rust/a/src/lib.rs")).unwrap();
     write(
@@ -493,7 +493,8 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
         1
     );
     assert_eq!(runs(), 6);
-    // a fresh run stands on nothing
+    // a new binary is asked again
+    write("version", "# four\n");
     write("lcov", "");
     assert_eq!(
         answer(&world, "cover", &["rust/a".to_owned()], false).code,
@@ -667,4 +668,52 @@ fn the_joined_families_the_guard_among_them_build_in_one_call_and_another_apart(
     );
     let _ = uncovered_each(&apart, &[&browser, &embed, &guard, &other]);
     assert_eq!(builds(&apart).len(), 4, "{:?}", builds(&apart));
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged.
+// Catches a coverage red of unreached lines worked out again over the same test binary, one kept over a moved binary or a fresh run,
+// and a failed run's red kept as if it were lines.
+#[test]
+fn unreached_lines_stand_red_until_the_binary_moves() {
+    let (root, a, _) = super::kept_crates();
+    let world = world_of(&root, lcov_cargo);
+    let write = |name: &str, text: &str| std::fs::write(world.target.join(name), text).unwrap();
+    let at = std::fs::canonicalize(a.with_file_name("src").join("lib.rs")).unwrap();
+    write(
+        "lcov",
+        &format!("SF:{}\nDA:1,0\nend_of_record\n", at.display()),
+    );
+    let cover = || answer(&world, "cover", &["rust/a".to_owned()], false);
+    let ran = || {
+        let runs = std::fs::read_to_string(world.target.join("runs")).unwrap_or_default();
+        runs.lines().count()
+    };
+    // a failed test keeps nothing
+    write("failtest", "");
+    assert_eq!(cover().code, 1);
+    std::fs::remove_file(world.target.join("failtest")).unwrap();
+    assert_eq!(cover().code, 1);
+    // one run's lines may be a chance branch's: run again, and stand from then
+    assert_eq!(cover().code, 1);
+    assert_eq!(ran(), 3);
+    let again = cover();
+    assert_eq!((again.code, ran()), (1, 3), "{}", again.stderr);
+    assert!(again.stderr.contains("lines no test reaches: 1\n"));
+    assert!(again.stderr.contains("is still red"), "{}", again.stderr);
+    write("version", "2");
+    assert_eq!(cover().code, 1);
+    assert_eq!(ran(), 4);
+    let fresh = world.map(|w| World {
+        no_reuse: true,
+        ..w
+    });
+    write_lcov_clean(&fresh);
+    assert_eq!(
+        answer(&fresh, "cover", &["rust/a".to_owned()], false).code,
+        0
+    );
+}
+
+fn write_lcov_clean(world: &World) {
+    std::fs::write(world.target.join("lcov"), "").unwrap();
 }

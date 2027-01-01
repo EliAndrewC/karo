@@ -38,6 +38,10 @@
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/red.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged"
+    },
+    {
       "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     },
@@ -173,6 +177,9 @@
     "rust/gate/crates/lane_batch/src/run/repeat.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/red.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/lint_wide.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
     "rust/guard/builders/src/guards/last_run_hooks/red.rs",
     "rust/guard/builders/src/guards/last_run_hooks/red/tests.rs",
@@ -192,6 +199,10 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
+      "name": "rust/gate/crates/rustc/src/rustc/kept/red.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
       "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
     },
     {
@@ -205,6 +216,14 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "S2081"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
@@ -236,6 +255,10 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "489 T86"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "497 T64"
     },
     {
@@ -249,6 +272,14 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "528 T57"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "534 T04"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "534 T20"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history/01.md",
@@ -407,6 +438,10 @@
       "name": "S3545"
     },
     {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "534 T20"
+    },
+    {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
       "name": "scripts/gates/last-run.sh"
     },
@@ -441,6 +476,14 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-29/s2899-red-outputs/results.md",
       "name": "S2899"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/534-t20-red-stands/results.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/534-t20-red-stands/results.md",
+      "name": "534 T20"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py",
@@ -559,6 +602,18 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/red.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/lint_wide.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged"
     },
     {
       "file": "rust/guard/builders/src/guards/last_run_hooks.rs",

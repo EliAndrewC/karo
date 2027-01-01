@@ -27,8 +27,8 @@ use super::super::cover::{errors, package_name, PAST_RED};
 use super::super::run::{cargo_call, run_in};
 use super::super::{family, phase, reaching, slot, Ran};
 use super::{
-    binary_args, kept_lines, kept_path, line_of, part, readers, time_of, verdict_key_with, Kept,
-    Told, Verdict, World,
+    binary_args, kept_lines, kept_path, line_of, part, readers, red, time_of, verdict_key_with,
+    Kept, Told, Verdict, World,
 };
 
 // The words of a crate's own ask, which its telling is keyed by.
@@ -173,6 +173,20 @@ impl Verdict {
                     .filter(|_| !(cmd == "lint" && k.comment_lints)),
             )
         });
+        // a red stands only on the very text it was found in: no views, so a comment or a dependency's body moves it
+        let red = k.filter(|_| cmd == "lint").and_then(|k| {
+            let key = verdict_key_with(
+                &world.root,
+                manifest,
+                cmd,
+                k.reads,
+                &k.all,
+                &k.ids,
+                &k.compiler,
+                None,
+            );
+            red::Red::new(k, "lint-red", manifest, key)
+        });
         let mut verdict = Verdict {
             kept: kept_lines(at.as_deref()),
             at,
@@ -189,6 +203,8 @@ impl Verdict {
             whole: readers::Whole::default(),
             readers: Vec::new(),
             program: None,
+            red,
+            red_stands: false,
         };
         let (Some(k), Some(key), false) = (k, verdict.key.as_deref(), world.no_reuse) else {
             return (verdict, Some(false));

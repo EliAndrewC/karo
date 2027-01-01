@@ -75,3 +75,5 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
   - Some refusals come after green gates and ask the session for something the tree does not show. There a runner started by hand is
     the sign that it was answered, and a restart by the supervisor is not.
   - Content that cannot be read holds nothing. That the supervisor starts no runner for such a batch is `DEAD_RUNNER_RESTARTS_ITSELF`'s.
+- **`red_stands_unchanged`**: a red is worked out from the same things as a green, so over unmoved inputs it answers the same. Where chance
+  or the machine can make the difference, the red is run again.
