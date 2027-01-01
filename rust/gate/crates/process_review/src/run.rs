@@ -334,9 +334,16 @@ fn go_on(
         filed::close(place, set, of, &mut row, capped)?;
     }
     *of.last_mut().ok_or("a run has a row")? = row.clone();
-    let utc = row["run"].as_str().unwrap_or_default();
+    let at = place.of_run(row["run"].as_str().unwrap_or_default(), ".md");
+    if row["closed"] == true {
+        // what the lane's runner wakes the session with
+        row["tell"] = json!(format!(
+            "{}; its page: {}",
+            line(of).trim_end(),
+            at.display()
+        ));
+    }
     // the page first, since the runner starts a reader of it as soon as the row stands
-    let at = place.of_run(utc, ".md");
     std::fs::write(&at, page::text(set, of)).map_err(|e| format!("{}: {e}", at.display()))?;
     keep(&place.common, &row)
 }

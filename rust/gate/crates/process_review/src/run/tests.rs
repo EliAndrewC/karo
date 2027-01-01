@@ -224,6 +224,10 @@ fn a_run_goes_through_its_agents_and_files_three_at_most() {
     let line = w.answer(&said, 100, false);
     assert_eq!(line, "RUN 2026-12-31T12:00:00Z: 5 findings, 3 tasks filed, 1 left; 0.00 million tokens; skipped: moves: there is no such report yet\n");
     assert_eq!(w.filed(), ["B", "C", "D"]);
+    // what the session is woken with: the run's line and its page
+    let tell = w.last()["tell"].as_str().unwrap().to_owned();
+    assert!(tell.starts_with(line.trim_end()));
+    assert!(tell.ends_with("/karo-lane/process-review-2026-12-31T120000Z.md"));
     assert!(w
         .page()
         .contains("## Left for the next run\n\na run files no more\n\n- A: now 5.8 s"));

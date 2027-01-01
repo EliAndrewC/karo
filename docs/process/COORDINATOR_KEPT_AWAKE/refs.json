@@ -94,6 +94,10 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/review.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.runner_takes_step`"
     },
@@ -1081,6 +1085,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c4.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c7.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/PROCESS_REVIEWED_DAILY/history.md",
     "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/RED_BATCH_SEARCH/history.md",
@@ -1145,10 +1150,12 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/asks.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/review.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/steps.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/steps/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/stop.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/review.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/desk.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/ends.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/mend.rs",
@@ -3584,6 +3591,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
     },
     {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
       "file": "docs/process/RED_BATCH_SEARCH/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.promotion_idle"
     },
@@ -3768,6 +3779,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/review.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.runner_takes_step"
     },
@@ -3782,6 +3797,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/stop.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.nothing_waits_on_main"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/review.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/desk.rs",

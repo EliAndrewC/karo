@@ -84,6 +84,11 @@ impl World {
         std::fs::read_to_string(self.t.path().join("ran")).unwrap_or_default()
     }
 
+    // What a wake of the session would take now, each line once.
+    fn woken(&self) -> Vec<String> {
+        karo_lane::lane_wake::take_unread(&self.common)
+    }
+
     fn living(&self) -> bool {
         in_flight(&log::read(&self.common), &self.t.proc())
     }
@@ -189,4 +194,53 @@ fn an_agent_is_ended_at_its_share_and_one_without_by_its_time() {
         assert_eq!(w.at("2030-12-26T12:32:00Z")[0]["move"], REAP);
         assert!(!w.living());
     }
+}
+
+// Catches a run whose end nobody is told of, and one told again at the next sweep or by a runner started again.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks, COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn a_run_at_its_end_wakes_the_session_once_though_the_review_is_off() {
+    let w = World::new("review-told", "#!/bin/sh\n");
+    w.on(false);
+    w.row(&json!({"run": ASKS, "n": 3}));
+    w.at("2030-12-26T12:01:00Z");
+    assert!(w.woken().is_empty());
+    w.row(
+        &json!({"run": ASKS, "n": 4, "closed": true, "tell": "RUN a: 2 findings; its page: /p.md"}),
+    );
+    w.at("2030-12-26T12:02:00Z");
+    w.at("2030-12-26T12:03:00Z");
+    assert_eq!(w.woken(), ["lane: the daily process review ended - tell the GM in a line of plain words: RUN a: 2 findings; its page: /p.md"]);
+    w.row(&json!({"run": "2030-12-27T12:00:00Z", "closed": true, "tell": "RUN b"}));
+    w.at("2030-12-27T12:02:00Z");
+    assert!(w.woken()[0].ends_with("RUN b"));
+}
+
+// Catches a run that broke off, at its start or after an agent's answers, told of only when the next begins; and one still at work called broken off.
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+#[test]
+fn a_run_that_broke_off_wakes_the_session_once() {
+    let w = World::new("review-broke", "#!/bin/sh\n");
+    let mv = |utc: &str, mv: &Value| log::append(&w.common, utc, moves::MOVE, mv).unwrap();
+    mv("2030-12-25T12:00:00Z", &json!({"move": BEGUN}));
+    w.at("2030-12-25T12:29:00Z");
+    assert!(w.woken().is_empty());
+    w.at("2030-12-25T12:31:00Z");
+    w.at("2030-12-25T12:32:00Z");
+    let said = w.woken();
+    assert!(said.len() == 1 && said[0].contains("RUN 2030-12-25T12:00:00Z: it broke off"));
+    mv("2030-12-26T11:59:59Z", &json!({"move": BEGUN}));
+    w.row(&json!({"run": ASKS, "n": 1}));
+    mv(
+        "2030-12-26T12:10:00Z",
+        &json!({"move": CLOSED, "run": ASKS, "n": 0}),
+    );
+    w.at("2030-12-26T13:00:00Z");
+    assert!(w.woken().is_empty());
+    mv(
+        "2030-12-26T13:10:00Z",
+        &json!({"move": CLOSED, "run": ASKS, "n": 1}),
+    );
+    w.at("2030-12-26T13:41:00Z");
+    assert!(w.woken()[0].contains("process-review-2030-12-26T120000Z.md"));
 }

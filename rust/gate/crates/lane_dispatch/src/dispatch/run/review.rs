@@ -7,6 +7,8 @@
 // A RUN IS DUE when the tasks finished since the last began reach the median of a day's count, never within `least-hours` of it and at the latest
 // after `most-hours` where any was finished. Nothing of the lane waits for it. A run that never closed is filed as a task when the next begins
 // ([`late`]). While the settings' file does not say `on`, no run begins and no agent is started; one at work is still read.
+//
+// A RUN THAT ENDED, whole or broken off, wakes the session once ([`tell`]).
 // PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -84,6 +86,50 @@ fn late(since: &str) -> Filing {
     }
 }
 
+// The run that is at its end, and its words: closed by the row `last`, or broken off, where nothing followed its start or its last answers for
+// [`REVIEW_S`].
+fn ended(lines: &[Value], last: Option<&Value>, clock: f64) -> Option<(String, String)> {
+    let row = last.unwrap_or(&Value::Null);
+    let step = lines
+        .iter()
+        .rfind(|l| is(l, BEGUN) || is(l, ASKED) || is(l, CLOSED));
+    let broken = step.filter(|s| {
+        let silent = if is(s, BEGUN) {
+            // a run is stamped as it begins, a moment after its start
+            text(row, "run") < text(s, "utc")
+        } else {
+            is(s, CLOSED) && s["run"] == row["run"] && s["n"] == row["n"]
+        };
+        silent && clock - super::started_at(s) > REVIEW_S
+    });
+    if let Some(s) = broken {
+        let run = text(s, if is(s, BEGUN) { "utc" } else { "run" });
+        let words = format!("RUN {run}: it broke off and filed nothing, see karo-lane/process-review.out and its page, if it has one: karo-lane/process-review-{}.md", run.replace(':', ""));
+        return Some((run, words));
+    }
+    let words = row["tell"].as_str().filter(|_| row["closed"] == true)?;
+    Some((text(row, "run"), words.to_owned()))
+}
+
+// Wakes the session with the words of a run at its end, once a run: the line that wakes it is itself the record that it was told, so a runner
+// started again, or one cut off, neither repeats nor loses it.
+// PROCESS: COORDINATOR_KEPT_AWAKE.woken_only_to_act
+fn tell(at: At<'_>, lines: &[Value], (run, words): &(String, String)) {
+    let told = |l: &Value| l["event"] == "owed" && l["review"] == run.as_str();
+    if !lines.iter().any(told) {
+        let line = format!(
+            "lane: the daily process review ended - tell the GM in a line of plain words: {words}"
+        );
+        // one that could not be written is tried again at the next sweep
+        let _ = log::append(
+            at.common,
+            at.now,
+            "owed",
+            &json!({"review": run, "line": line}),
+        );
+    }
+}
+
 // The tokens of every kind that the agent of the move `a` has used, by its transcript and its sub-agents'.
 fn tokens(at: At<'_>, a: &Value) -> u64 {
     use karo_records::ledger::cost;
@@ -137,6 +183,11 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
         };
         return bounded(at, proc, &lines, a, past).into_iter().collect();
     }
+    let rows = log::lines_of(&lane_dir(at.common).join("process-review.jsonl"));
+    let clock = karo_os::iso::parse(at.now).unwrap_or(0.0);
+    if let Some(run) = ended(&lines, rows.last(), clock) {
+        tell(at, &lines, &run);
+    }
     let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
     let set =
         std::fs::read_to_string(karo_text::settings_dir::at(&tree, SETTINGS)).unwrap_or_default();
@@ -144,8 +195,6 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
     if set["on"] != true {
         return Vec::new();
     }
-    let rows = log::lines_of(&lane_dir(at.common).join("process-review.jsonl"));
-    let clock = karo_os::iso::parse(at.now).unwrap_or(0.0);
     if due(&set, &lines, clock) {
         let ended: BTreeSet<&str> = rows
             .iter()

@@ -8,7 +8,7 @@ About once a day a program and cheap agents read what our work took against what
   not judged that day and the page says so. A flag whose runs the laptop's low power cap may alone have slowed, what they are held against having had none, is marked, and no task is filed for such steps alone. `make step-times` lists them by the seconds a day loses; every limit is in `.settings/step-times.json`. A guard's runs on
   tool calls are counted by time in ten-minute slots, a step for each event, whose slow runs count where they lose 10 s that day.
 - `run_after_a_days_tasks`: the lane's runner starts the review after about a day's worth of finished tasks, never twice within 12 hours, and after 48 at the latest if any task
-  landed (GUESSES). Nobody asks for it and nothing waits for it. Past 5 million tokens it starts no further agent, and it files at most three tasks (GUESSES), those that lose most first; past the week's soft cap
+  landed (GUESSES). Nobody asks for it and nothing waits for it. When a run ends, whole or broken off, the session is woken once with its line and its page, to tell the GM. Past 5 million tokens it starts no further agent, and it files at most three tasks (GUESSES), those that lose most first; past the week's soft cap
   it files none, and its findings stand on its page. Each task names its figure, what that should become and the command that prints it. Once it has landed the figure is read again:
   a change that did not help is taken out, unless it also mended a fault. Where over half of the last ten did not help, the runs file nothing more and the GM is told.
 - `checklist_read_cheaply`: an agent at low effort on the cheaper model answers one short checklist for each report, `docs/process/question-lists/review-tasks.md`,
