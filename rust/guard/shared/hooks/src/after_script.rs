@@ -35,6 +35,8 @@ pub struct Look<'a> {
     pub places: &'a [&'a str],
     // The reason token that frees a commit the command made, by its message; None where commits are not looked at.
     pub token: Option<&'a str>,
+    // The files of a tree that are judged by their own time alone, with git not asked; None for a tree that git is asked about.
+    pub by_time: fn(&Path) -> Option<Vec<PathBuf>>,
 }
 
 // The files of one tree that a command changed.
@@ -214,6 +216,9 @@ fn committed(tree: &Path, head: &str, since: SystemTime, look: &Look) -> Vec<Pat
 
 // How a tree stands before the command: its commit, and the files already gone from it, which only a file git holds can be.
 fn standing(tree: &Path, look: &Look) -> Value {
+    if (look.by_time)(tree).is_some() {
+        return json!({"tree": tree});
+    }
     let gone: Vec<PathBuf> = changed(tree, look.places)
         .into_iter()
         .filter(|p| !p.exists())
@@ -234,6 +239,20 @@ fn stood(file: &std::fs::Metadata) -> SystemTime {
 // its commit has it, put back or brought by a merge or a checkout, is none.
 fn left(was: &Value, since: SystemTime, look: &Look) -> Changed {
     let tree = Path::new(field(was, "tree"));
+    // git is asked between any write before the command and the mark, so a file put in place in the mark's own tick is the command's
+    let written =
+        |m: &std::fs::Metadata| m.modified().is_ok_and(|at| at > since) || stood(m) >= since;
+    if let Some(files) = (look.by_time)(tree) {
+        let new = |p: &PathBuf| std::fs::metadata(p).is_ok_and(|m| written(&m));
+        return Changed {
+            tree: tree.to_string_lossy().into_owned(),
+            files: files
+                .into_iter()
+                .filter(new)
+                .map(|p| p.to_string_lossy().into_owned())
+                .collect(),
+        };
+    }
     let gone: Vec<&str> = was["gone"]
         .as_array()
         .map_or_else(Vec::new, |g| g.iter().filter_map(Value::as_str).collect());
@@ -244,9 +263,6 @@ fn left(was: &Value, since: SystemTime, look: &Look) -> Changed {
     let new = karo_base::untracked::under(tree, look.places);
     all.extend(new.iter().map(|p| tree.join(p)));
     all.extend(committed(tree, field(was, "head"), since, look));
-    // git is asked between any write before the command and the mark, so a file put in place in the mark's own tick is the command's
-    let written =
-        |m: &std::fs::Metadata| m.modified().is_ok_and(|at| at > since) || stood(m) >= since;
     let mut files: Vec<String> = all
         .into_iter()
         .filter(|p| {

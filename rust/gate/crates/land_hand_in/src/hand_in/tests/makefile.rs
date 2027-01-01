@@ -26,15 +26,8 @@ fn a_hand_in_conflicting_in_the_makefile_prints_the_gate_script_s_own_form() {
     put(&tree, "Makefile", "all:\n\t@echo builder\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
     super::at_head(&tree);
-    let hand = || {
-        run(
-            &args,
-            &tree,
-            ("9001 T01: the work", "the reason", ""),
-            &super::clear,
-        )
-    };
-    let said = hand();
+    let hand = |why: &str| run(&args, &tree, ("9001 T01: the work", why, ""), &super::clear);
+    let said = hand("the reason");
     nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
     has(&said.stderr, "Makefile (");
     let t = tree.display();
@@ -50,7 +43,10 @@ fn a_hand_in_conflicting_in_the_makefile_prints_the_gate_script_s_own_form() {
     // resolved and added, the markers gone: the resume runs as the script form said, and lands
     put(&tree, "Makefile", "all:\n\t@echo both\n");
     git(&tree, &["add", "--", "Makefile"]);
-    landed(&hand());
+    // Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
+    let bare = hand("");
+    nothing_done(&root, &bare, 2, "changes a guard file (Makefile)");
+    landed(&hand("the reason"));
 }
 
 // A conflict in a file the Makefile includes (S1813) stops make as one in the Makefile does: the script's form is printed, and the

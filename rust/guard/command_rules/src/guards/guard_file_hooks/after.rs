@@ -1,14 +1,14 @@
 // The guard files that a script, or a write whose files the command does not name, left changed (`karo_hooks::after_script`): one with
 // no reason in the command and no permit is told, and so is a Makefile left with a recipe comment that would run what it names.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
 use serde_json::Value;
 
 use super::{
-    budget, hazard_text, held, permit_reason, project_makefile, re, real_path, recipe_hazards,
-    shown, TOKEN,
+    budget, hazard_text, held, hit, permit_reason, project_makefile, re, real_path, recipe_hazards,
+    shown, BUILDERS_TREE, TOKEN,
 };
 use karo_base::escape::{enough, reasons_used};
 use karo_base::make::invoked;
@@ -18,7 +18,7 @@ use karo_hooks::protocol::{Answer, Event};
 use karo_os::log;
 use karo_os::session::Session;
 use karo_paths::guard_files::places;
-use karo_text::makefile::top_of;
+use karo_text::makefile::{top_of, PIECES, ROOT};
 use karo_text::regex::Lazy;
 
 // A Makefile, or a piece of the root one, that a redirect or a file tool writes by name: `unread` passes it, since its file is named, but what
@@ -36,7 +36,19 @@ fn look() -> Look<'static> {
         name: "guard-file",
         places: places(),
         token: Some(TOKEN),
+        by_time: builders_makefiles,
     }
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after
+// The Makefile and its pieces in a builder's tree of the pool, None for any other tree. The hand-in asks the reason of every guard file
+// there, so git is not asked what a script changed; what a recipe comment would run the hand-in does not ask, and is looked for still.
+fn builders_makefiles(tree: &Path) -> Option<Vec<PathBuf>> {
+    hit(&BUILDERS_TREE, &tree.to_string_lossy()).then(|| {
+        let pieces = std::fs::read_dir(tree.join(PIECES));
+        let pieces = pieces.into_iter().flatten().flatten().map(|e| e.path());
+        pieces.chain([tree.join(ROOT)]).collect()
+    })
 }
 
 // PROCESS: NONE - how much a message shows, no process decision lies behind it.

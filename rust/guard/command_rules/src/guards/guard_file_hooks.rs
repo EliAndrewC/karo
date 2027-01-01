@@ -393,6 +393,9 @@ static BUILDERS_OWN: LazyLock<Regex> = LazyLock::new(|| {
     re(r"/\.worktrees/(?:b|light)\d+/(?:rust/guard/|Makefile$|scripts/make/[^/]+\.mk$)")
 });
 
+// A builder's tree of the pool itself, by its real path.
+static BUILDERS_TREE: LazyLock<Regex> = LazyLock::new(|| re(r"/\.worktrees/(?:b|light)\d+$"));
+
 // PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in
 // Whether the reason for an edit of this file is asked by `make builder-done` alone. A hook runs `develop`'s guards, so a guard's source in
 // a builder's tree guards nothing before it lands, and the hand-in, the one way out of that tree, refuses it with no `GUARD=` reason. A

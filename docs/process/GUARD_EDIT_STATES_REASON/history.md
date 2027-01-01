@@ -139,3 +139,17 @@
 - **Rejected**: the three commits of F532.T40 called good: they have no reason. They were made outside a builder's tree, so S3027's own `unbroken` counts such commits apart.
 - **Measurements**: `measurements/2026-12-30/s3027-reasons/results.md`.
 - **Reopens**: a builder's hand-in that `reasons.py` counts among the others, or a guard's source changed by hand with no reason after this.
+
+## The look after a script is left out in a builder's tree (2026-12-31, S3447, `script_judged_after`)
+
+- **Weighed**: a further attempt after S2541, not enough because a case was left: it and S2220 moved the reason for a builder's guard sources and
+  Makefile to the hand-in, and the look for the other guard files went on asking git in every builder's tree, 1.0 s a timed run on 2026-12-31.
+  **The cause**: one reason was asked at two places, after the command and at the hand-in, which holds the whole list of `files_held`.
+- **Taken**: git is not asked about a builder's tree, before the command or after it. The Makefile and its pieces there are still read for a
+  recipe comment that would run, by their own times, since the hand-in does not ask that.
+- **Taken**: `builders_source_at_hand_in` is asked again of a hand-in that resumes after a conflict. It was not, and S2292's work went in so on
+  2026-12-28 with a guard's source changed and no reason.
+- **Rejected**: the look dropped whole there: `RECIPE_COMMENT_NEVER_RUNS.shell_write_read` would lose its only reader of what a script file left.
+- **Rejected**: the look dropped in every tree: in the coordinator's nothing asks later.
+- **Measurements**: `measurements/2026-12-31/s3447-builders-look/results.md`.
+- **Reopens**: a hand-in that changed a guard file with no reason; or harm done by a builder's hook entry or switch before its hand-in.

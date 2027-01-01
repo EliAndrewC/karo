@@ -17,6 +17,7 @@ const LOOK: Look = Look {
     places: &[],
     // ESCAPE RECORDED ELSEWHERE: README_OK
     token: Some("README_OK"),
+    by_time: |_| None,
 };
 
 // The mark of a command that starts a script, applies a patch, unpacks an archive or writes files it does not name, in the project's trees that it can write in. One that
