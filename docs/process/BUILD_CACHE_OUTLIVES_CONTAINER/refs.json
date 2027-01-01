@@ -245,10 +245,6 @@
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
-      "name": "S3048"
-    },
-    {
-      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
       "name": "S3351"
     },
     {

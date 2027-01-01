@@ -228,6 +228,14 @@
       "name": "S3556"
     },
     {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/looks.jsonl",
+      "name": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/looks.jsonl",
+      "name": "S3556"
+    },
+    {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/why.md",
       "name": "rust/gate/crates/memory/src/memuse.rs"
     }

@@ -1604,15 +1604,7 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "docs/process/question-lists/measurements.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "docs/process/question-lists/speed-ups.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "docs/process/question-lists/task-handling.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -1816,31 +1808,11 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "S3014"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "S3015"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "S3016"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3019"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3100"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "S3173"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "S3174"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",

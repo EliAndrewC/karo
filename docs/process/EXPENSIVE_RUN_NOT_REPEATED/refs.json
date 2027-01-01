@@ -138,6 +138,7 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/results.md",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/looks.jsonl",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
