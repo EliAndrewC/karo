@@ -3,7 +3,6 @@
   "summary": "A decision's reviewer criterion stays in the decision's own files and is given to a shared agent in its bundle",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "F534.T06", "rule": "shared_agent_fed_criteria", "past_cases": "none on record: the change takes code and words out and stops nothing", "figures": {"works": {"clock": false, "by_hand": "the session: git grep -n -E 'cli_wrote|for_agent|KARO_TASK_ADD_PARENTS' over rust/gate less for_agent_, and the signatures of rust/gate/crates/task_add/src that hold the word need; 43 lines and 19 signatures on 2026-12-31, 0 of each after it, above 0 is a miss", "no_command": "a signature is told from a comment by reading"}, "unbroken": {"clock": false, "by_hand": "the session: git grep -nE '^regresses: .*534.*T06' develop -- specs, the task files make task-add REGRESSES= tags; 0 on 2026-12-31, above 0 is a miss", "no_command": "no make target counts the regressions of one task alone", "ongoing": true}, "used": {"clock": false, "by_hand": "the session: task files added in the week, git log --diff-filter=A over specs/open; 2,908 in the week to 2026-12-31, 0 is a miss", "no_command": "the count is asked at the looks only"}}},
     {
       "kind": "event",
       "case": "a decision declares a reviewer criterion, or an agent is made or its bundle's writer changed"
