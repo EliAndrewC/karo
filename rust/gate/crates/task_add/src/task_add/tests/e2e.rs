@@ -67,6 +67,17 @@ fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     assert!(root.join("ruffed").exists(), "the ruff line did not run");
 }
 
+// Waits until the quick of the filing on `first` has started. No clock bounds it: on a loaded machine that start has taken past 20 s
+// (S3471), so it fails only where the filing ended and its quick never ran. The second look is for a filing that ran it and ended
+// between the first look and the question.
+fn until_quick_runs<T>(root: &Path, first: &std::thread::JoinHandle<T>) {
+    let running = root.join("running");
+    while !running.exists() {
+        assert!(!first.is_finished() || running.exists(), "quick never ran");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
 // Two `make task-add` of one feature at once, its quick red already and slow. The second starts a tenth of a second into the
 // first's run of quick, which takes three tenths: both are kept, the second under the next id. The second waits on the feature's
 // filing lock until the first's end; without it, each could take the other's id.
@@ -84,11 +95,7 @@ fn two_filings_at_once_are_both_kept_under_two_ids() {
         let root = root.clone();
         std::thread::spawn(move || cli(&words(&["9001"]), &root, "the first filing"))
     };
-    let started = std::time::Instant::now();
-    while !root.join("running").exists() {
-        assert!(started.elapsed().as_secs() < 20, "quick never ran");
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    }
+    until_quick_runs(&root, &first);
     std::thread::sleep(std::time::Duration::from_millis(100));
     let second = cli(&words(&["9001"]), &root, "the second filing");
     let first = first.join().unwrap();
@@ -120,11 +127,7 @@ fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
         let root = root.clone();
         std::thread::spawn(move || cli(&words(&["9001"]), &root, "the first tree's"))
     };
-    let started = std::time::Instant::now();
-    while !root.join("running").exists() {
-        assert!(started.elapsed().as_secs() < 20, "quick never ran");
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    }
+    until_quick_runs(&root, &first);
     let second = cli(&words(&["9001"]), &other, "the second tree's");
     let first = first.join().unwrap();
     assert!(first.stdout.contains("T10 filed"), "{}", first.stdout);
