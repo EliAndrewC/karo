@@ -54,6 +54,10 @@ pub(crate) struct Config {
     pub clones: PathBuf,
     // The mirror (the main checkout), whose build directory holds the guard hook's kept binary, never removed whole.
     pub mirror: PathBuf,
+    // The git common directory the hourly sweep records in: that of the project whose runner started it (`SCRATCH_SWEEP_RECORD`, since a
+    // runner starts it from `/`, where the mirror is the checkout the shared tools serve), else none, and the mirror's
+    // (`records_in`).
+    pub record: Option<PathBuf>,
     // Claude Code's registry of running sessions (`~/.claude/sessions`), read so a live session's scratch is never swept.
     pub sessions: PathBuf,
     // The stamp and the lock (`~/.claude/scratch-sweep`), outside the root so they are never a loose entry.
@@ -153,6 +157,7 @@ impl Config {
                 || base(&main).join(karo_text::layout::CLONES),
                 PathBuf::from,
             ),
+            record: set("SCRATCH_SWEEP_RECORD").map(PathBuf::from),
             mirror,
             sessions: set("SCRATCH_SWEEP_SESSIONS")
                 .map_or_else(|| home.join(".claude/sessions"), PathBuf::from),
@@ -213,6 +218,12 @@ impl Config {
                 .map_or_else(|| home.join(".claude/guard-log"), PathBuf::from),
             hourly: sweep::hourly::Knobs::of(&knob),
         }
+    }
+
+    pub(crate) fn records_in(&self) -> PathBuf {
+        self.record
+            .clone()
+            .unwrap_or_else(|| self.mirror.join(".git"))
     }
 
     // The folder whose disk is asked for its room: the build cache, or the home's `.cache` where the project names none, since what else

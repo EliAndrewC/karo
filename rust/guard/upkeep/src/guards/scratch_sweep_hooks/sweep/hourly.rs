@@ -684,7 +684,13 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
     let sweep = || {
         let live = live_paths(&c.proc)?;
         let mut round = Round::new(c, now, act);
-        let before = super::super::disk::free(c.room());
+        // the image's disk: the build folder's, and with none named the repository's, never that of the home's `.cache`
+        let image = if c.cargo == Path::new(karo_project::builds::NOWHERE) {
+            c.records_in()
+        } else {
+            c.cargo.clone()
+        };
+        let before = super::super::disk::free(&image);
         let outside = round.outside();
         round.sweep(&live);
         let took = round.began.elapsed();
@@ -701,7 +707,8 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
                 "cut": round.cut,
                 "folders": {"reached": round.reached.len(), "of": round.folders},
                 "free_before": before,
-                "free_after": super::super::disk::free(c.room()),
+                "free_after": super::super::disk::free(&image),
+                "disk": std::fs::metadata(&image).ok().map(|m| m.dev()),
                 "tmp_free_after": super::super::disk::free(&c.tmp),
                 "freed": json!({(passed::DISKS[0]): freed[0], (passed::DISKS[1]): freed[1]}),
                 "passed": over,
@@ -739,7 +746,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
 
 // A line added to the sweeps' record, in one write, since a start's is made outside the lock.
 fn record(c: &Config, line: &serde_json::Value) -> std::io::Result<()> {
-    let dir = names::lane_dir(&c.mirror.join(".git"));
+    let dir = names::lane_dir(&c.records_in());
     std::fs::create_dir_all(&dir)?;
     let mut file = std::fs::OpenOptions::new()
         .create(true)

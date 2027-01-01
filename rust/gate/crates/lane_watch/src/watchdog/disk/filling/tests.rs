@@ -265,3 +265,28 @@ fn no_record_an_old_sweep_and_a_line_without_the_figures_say_nothing() {
     let bare = json!({"utc": "2026-12-24T10:00:00Z", "free_after": 1});
     assert!(ask(&[bare], &[], 10.1).is_empty());
 }
+
+// Catches the free space of another disk taken as the image's low point: a line with no build folder written before lines named their
+// disk, or one naming another disk than the last does. A real fall on the one disk is still said.
+// Asserts DISK_SWEPT_BY_AGE.swept_hourly.
+#[test]
+fn the_forecast_takes_the_image_s_rows_of_one_disk_alone() {
+    let roomy = image(12.0, &[160.0, 159.0, 158.0, 157.0, 156.0]);
+    let mut old = sweep(50.0, (0.0, 45.0), (0.0, 90.0));
+    old["folders"] = json!({"reached": 0, "of": 0});
+    let mut other = sweep(51.0, (0.0, 45.0), (0.0, 90.0));
+    other["disk"] = json!(57);
+    let mut last = sweep(52.0, (0.0, 155.0), (0.0, 90.0));
+    last["disk"] = json!(1809);
+    let mut lines = roomy;
+    lines.extend([old, other, last.clone()]);
+    assert!(ask(&lines, &[], 52.1)
+        .iter()
+        .all(|f| !f.line.contains("image")));
+    // the same disk's own fall is said
+    last["utc"] = json!(super::stamp(start() + 53.0 * HOUR));
+    last["free_after"] = json!(50.0e9);
+    lines.push(last);
+    let got = ask(&lines, &[], 53.1);
+    assert!(got.iter().any(|f| f.line.contains("to 50.0 GB")), "{got:?}");
+}

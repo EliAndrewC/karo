@@ -121,3 +121,15 @@
   Dropping a dip only once wholly given back: /tmp came back to 43.7 of 51.9 GB on 2026-12-29, and the warning went on.
 - **Measurements**: `measurements/2027-01-01/S2799-forecasts/results.md`.
 - **Reopens**: a disk that ran short with no forecast the day before, or one forecast told from space since given back.
+
+## A sweep records in its runner's project and names the disk it measured; the forecast takes one disk (2027-01-01, S3303, `swept_hourly`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: a runner starts the sweep from `/`, where the guard takes for its
+  checkout the one its build serves, so every project's runner wrote into that checkout's record; and one naming no build folder gave
+  the home's `.cache` disk (device 57) as the image's (device 1809, `stat` on 2027-01-01).
+- **Taken**: the runner tells the sweep its own git directory to record in; with no build folder the repository's disk is measured; each
+  line names its disk, and the forecast takes the image's lines of the latest one alone, passing over an unnamed one with 0 build folders.
+- **Rejected**: moving the sweep's whole mirror to the runner's project: the mirror also names the live trees by which a build folder
+  is judged dead, in a folder projects share. Skipping every line with 0 build folders: a project that names none would have no forecast.
+- **Measurements**: `measurements/2027-01-01/S3303-rows/results.md`.
+- **Reopens**: a line in one project's record from another's runner, or a forecast silent because a disk's number changed.

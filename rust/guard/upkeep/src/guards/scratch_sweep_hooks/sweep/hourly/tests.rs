@@ -1,6 +1,6 @@
 // The hourly sweep on a scratch main checkout, build cache and `/tmp`: the clock is set on, so that what a test does not freshen is old.
 
-use std::os::unix::fs::symlink;
+use std::os::unix::fs::{symlink, MetadataExt as _};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
@@ -628,4 +628,27 @@ fn the_build_directories_on_the_external_drive_are_swept_and_counted_apart() {
     let at = drive.display().to_string();
     assert!(last()[&at].as_u64().unwrap() > 0);
     assert_eq!(entries(&c, "incremental"), 0);
+}
+
+// Catches a sweep that a runner started recording in the checkout the tools serve, and one with no build folder named giving another
+// disk than the repository's as the image's.
+// Asserts DISK_SWEPT_BY_AGE.swept_hourly.
+#[test]
+fn a_sweep_records_where_it_is_told_and_names_the_disk_it_measured() {
+    let (base, mut c) = world("record");
+    let told_to = base.join("other/.git");
+    std::fs::create_dir_all(&told_to).unwrap();
+    c.record = Some(told_to.clone());
+    c.cargo = karo_project::builds::NOWHERE.into();
+    act(&c, at(30));
+    assert!(lines(&c).is_empty(), "nothing in the mirror's record");
+    let text = std::fs::read_to_string(told_to.join("karo-lane/disk-sweep.jsonl")).unwrap();
+    let last: serde_json::Value = serde_json::from_str(text.lines().last().unwrap()).unwrap();
+    assert_eq!(last["disk"], std::fs::metadata(&told_to).unwrap().dev());
+    assert!(last["free_after"].as_u64().is_some());
+    let told = |k: &str| (k == "SCRATCH_SWEEP_RECORD").then(|| "/p/.git".to_owned());
+    assert_eq!(
+        Config::from_env(&told, 0).records_in(),
+        Path::new("/p/.git")
+    );
 }

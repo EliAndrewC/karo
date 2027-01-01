@@ -97,6 +97,8 @@ fn look(common: &Path, exe: Option<&Path>, env: &dyn Fn(&str) -> Option<String>)
             .arg(guard)
             .args(["--scratch-sweep", "hourly", "act"])
             .env("SCRATCH_SWEEP_CARGO", builds)
+            // and where to record: this project's own, not that of the checkout the guard's build serves
+            .env("SCRATCH_SWEEP_RECORD", common)
             .current_dir("/")
             .stdin(Stdio::null())
             .stdout(Stdio::null())

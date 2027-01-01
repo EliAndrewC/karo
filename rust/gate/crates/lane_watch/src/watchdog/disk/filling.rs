@@ -61,11 +61,23 @@ struct Pass<'a> {
     passed: &'a Value,
 }
 
-// `disk`'s part of each sweep in `record`, in order, its free space under `free`. A line that lacks one of the figures is no pass.
+// Whether line `l`'s image figures are of the disk `on`, that of the last line to name one. A line that names none is taken, but where it
+// found no build folder: those written before a line named its disk gave the free space of the home's `.cache`.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+fn of_image(l: &Value, on: Option<u64>) -> bool {
+    l["disk"]
+        .as_u64()
+        .map_or(l["folders"]["of"] != 0, |d| Some(d) == on)
+}
+
+// `disk`'s part of each sweep in `record`, in order, its free space under `free`. A line that lacks one of the figures is no pass, and
+// the image's are those of one disk alone ([`of_image`]).
 fn passes<'a>(record: &'a [Value], disk: &str, free: &str) -> Vec<Pass<'a>> {
     let gb = |v: &Value| v.as_f64().map(|b| b / 1e9);
+    let on = record.iter().rev().find_map(|l| l["disk"].as_u64());
     record
         .iter()
+        .filter(|l| disk != "image" || of_image(l, on))
         .filter_map(|l| {
             Some(Pass {
                 t: karo_os::iso::parse(l["utc"].as_str()?)?,

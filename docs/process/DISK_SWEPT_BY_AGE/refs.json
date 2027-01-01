@@ -66,6 +66,10 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
       "file": "rust/guard/shared/project/src/builds.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.only_under_root"
     },
@@ -626,6 +630,10 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "S3303"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "449 T101"
     },
     {
@@ -883,6 +891,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
       "name": "S2799"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "S3303"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
