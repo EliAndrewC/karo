@@ -439,16 +439,18 @@ impl Tree {
         self.names_by(guard, &|g| self.deps_for(g))
     }
 
+    // The names of the files of `guard`'s suite: the whole one, and each shard.
+    fn suite_files(&self, guard: &str) -> Vec<String> {
+        let stem = own::stem(guard);
+        let names = self.index.iter().map(|(n, _)| n);
+        names.filter(|n| own::suite_of(n, stem)).cloned().collect()
+    }
+
     // What `deps` says of `guard` and of each shard of its suite.
     fn names_by(&self, guard: &str, deps: &dyn Fn(&str) -> Vec<String>) -> BTreeSet<String> {
-        let (stem, suite) = (own::stem(guard), suite_of(guard));
-        let shards = self
-            .index
-            .iter()
-            .map(|(n, _)| n.as_str())
-            .filter(|n| *n != suite && own::suite_of(n, stem));
+        let whole = suite_of(guard);
         let mut names: BTreeSet<String> = deps(guard).into_iter().collect();
-        for shard in shards {
+        for shard in self.suite_files(guard).iter().filter(|n| **n != whole) {
             names.extend(deps(shard));
         }
         names

@@ -137,3 +137,18 @@
 - **Rejected**: the calls followed further (S2092).
 - **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/results.md`.
 - **Reopens**: five or more such breaks of `develop` in a week, or one that holds promotion for an hour. This takes the place of S1991's "more than 1" for these two crates.
+
+## A suite is chosen by the compiled code of the other hooks it starts (2027-01-01, S3317, `correctness_at_promotion`)
+
+- **Weighed**: a further attempt after S2882 and 535 T02, not enough because a case was left: they settled when a chosen suite runs, and none asked about a suite that starts
+  other hooks. **The cause**: the pick read a suite's own guard's module alone. 532 T49 changed escalation-hooks in check-5100; `guard-log.sh`, which starts every guard, was
+  red for it in check-5107, in another's batch. No change of the gate's Rust chose any suite.
+- **Taken**: a suite that starts its guards by a computed name is chosen by each guard it names, and a suite by the gate's crates and modules behind the words that it or its script hands
+  `karo-gate.sh`, by their names and the programs' own tables. The words are read after its path, a function that
+  calls it or a variable set to it, and `karo-guard deps --check` asks six such pairs of the real tree: 535 T18 put a wrapper around the call while this was built. It is read from the code, so no list is kept. On older tools it is put off and owed, as a guard's own is. By a replay of 41
+  promotions its first form costs 1.2 suites a promotion; what the later parts add was not measured.
+- **Rejected**: every change under `rust/gate/` choosing all these suites: a gate's suite asks a few crates. Only `sync-with-main.sh`, held to every script, is chosen by most.
+- **Rejected**: every suite that names a guard: `parts.sh` has four as words of its fixtures.
+- **Rejected**: a list of such suites by hand: `HOOK_SUITES_RUN_BY_CHANGE.derived_from_code`.
+- **Measurements**: `measurements/2027-01-01/s3317-driven-code/results.md`.
+- **Reopens**: a suite red for code it starts that an earlier promotion took, where the pick did not name it: a crate that the word's own code calls in turn, say.

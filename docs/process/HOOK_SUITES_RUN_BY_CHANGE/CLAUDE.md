@@ -20,7 +20,8 @@ Every guard has a suite that runs, and a change runs again only the suites it ca
   names runs all the same.
 - `own_hook_at_tier`: `make hooks-changed`, the correctness tier's run, runs the suites of the hooks whose own sources changed since
   `develop`, and skips one of them only on a green of the tier's own. The `Makefile` counts only for a suite that can read the tree's
-  own, by its name or by a make started there. On tools older than the tree, a guard's change in Rust puts its suite off to the first
+  own, by its name or by a make started there. The compiled code of other hooks that a suite starts is its own source too: each guard it
+  starts by a computed name, and the gate's crates behind the words that it or its script hands `karo-gate.sh`. On tools older than the tree, a guard's change in Rust puts its suite off to the first
   promotion whose tools hold it, a suite changed with it too, where `develop` has both as well. `HOOKS_NAMED=<guard>,...` adds suites; one that passed on older tools is added by
   `CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion`.
 - `suites_in_parallel`: up to 8 suites run at once. One that fails only beside others is run alone, never retried.

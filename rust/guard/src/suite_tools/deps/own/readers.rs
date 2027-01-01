@@ -17,7 +17,7 @@ use std::path::Path;
 const SHARED: &str = "rust/guard/shared/";
 
 // A module's tests: a `tests` directory or a `tests.rs` below its top.
-fn is_test(parts: &[&str]) -> bool {
+pub(super) fn is_test(parts: &[&str]) -> bool {
     parts.iter().any(|p| *p == "tests" || *p == "tests.rs")
 }
 

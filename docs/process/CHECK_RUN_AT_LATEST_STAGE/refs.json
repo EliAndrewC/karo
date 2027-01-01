@@ -122,6 +122,10 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in, MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "rust/guard/src/suite_tools/deps/own/driven.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
       "file": "scripts/gates/builder-green.sh",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
@@ -188,6 +192,7 @@
     "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
@@ -271,6 +276,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
     "rust/guard/shared/project/src/build.rs",
     "rust/guard/shared/project/src/build/tests.rs",
+    "rust/guard/src/suite_tools/deps/own/driven.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/hooks-test.mk",
@@ -308,6 +314,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": ".settings/project/build.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "rust/gate"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -372,6 +382,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3315"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3317"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -440,6 +454,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "535 T08"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "535 T18"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -700,6 +718,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S3315"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S3317"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -1358,6 +1380,50 @@
       "name": "S3314"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/looks.py",
+      "name": "S3317"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "S3253"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "S3254"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "S3266"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "S3267"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "S3280"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "S3317"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "532 T49"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "534 T02"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3317-driven-code/results.md",
+      "name": "535 T02"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
@@ -1910,6 +1976,10 @@
     {
       "file": "rust/guard/shared/project/src/build/tests.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/driven.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
     {
       "file": "scripts/gates/builder-green.sh",

@@ -136,3 +136,10 @@
 - **Rejected**: the builds' brokers left out of `karo-gate.18` too: no gain. Fewer looks by the builds that wait: no gain. A change of `review-gate`, `karo-gate.16` or `karo-gate.17`: what they start is what their cases ask about.
 - **Measurements**: `measurements/2027-01-01/535-t25-five-dearest/results.md`.
 - **Reopens**: a suite is stamped at a key the launcher would not have given, or the five changed suites' middle green runs add up to more than 260 s (a GUESS; 290 before).
+
+## The code of other hooks that a suite starts is its own source (2027-01-01, S3317, `own_hook_at_tier`)
+
+- **Weighed**: a further attempt after 467 T38 and 535 T02, not enough because a case was left: both asked what a suite's own guard reads, not what else the suite starts.
+  **The cause**: as in the entry of `CHECK_RUN_AT_LATEST_STAGE` of the same day.
+- **Taken**: `own/driven.rs`. The reasons, the figures and what was turned down stand in that entry.
+- **Reopens**: what reopens that entry.

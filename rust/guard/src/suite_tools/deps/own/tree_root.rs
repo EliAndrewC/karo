@@ -50,14 +50,20 @@ static FUNCTION: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^(?P<name>\w+)\(\) *\{(?P<body>(?:.*\}$|[\s\S]*?^\}))"));
 static KEPT_FIRST: LazyLock<Regex> =
     LazyLock::new(|| re(r#"\b(?P<name>[A-Za-z_]\w*)="?\$\{?1\}?"?; *shift(?=[\s;]|$)"#));
-static COMPUTED_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"\$\{?HERE\}?/\$"));
+pub(super) static COMPUTED_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"\$\{?HERE\}?/\$"));
 static MAKE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w./-])make(?=\s)"));
-static GATE_SET: LazyLock<Regex> =
+pub(super) static GATE_SET: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?m)\b(?P<name>[A-Za-z_]\w*)="?[^\s"]*/karo-gate\.sh"?(?=[\s;]|$)"#));
 
 // A variable's use, by its name.
 fn use_of(c: &fancy_regex::Captures) -> String {
     format!(r"\$(?:{0}\b|\{{{0}\b)", &c["name"])
+}
+
+// The uses in `code` of each variable that `set` finds set there.
+pub(super) fn uses(set: &Regex, code: &str) -> Vec<String> {
+    let sets = set.captures_iter(code).map_while(Result::ok);
+    sets.map(|c| use_of(&c)).collect()
 }
 
 // `code` names the Makefile by a root that `root`, a pattern, matches, or hands that root on whole.
@@ -83,11 +89,7 @@ pub(in crate::suite_tools::deps) fn reads<S: Borrow<str>>(codes: &[S]) -> (bool,
     let whole = MADE_ABSOLUTE
         .replace_all(&codes.join("\n"), "$root")
         .into_owned();
-    let uses = |set: &Regex| -> Vec<String> {
-        let sets = set.captures_iter(&whole).map_while(Result::ok);
-        sets.map(|c| use_of(&c)).collect()
-    };
-    let mut roots = uses(&SET);
+    let mut roots = uses(&SET, &whole);
     roots.extend([r"/\.\./\.\.", TAKEN_OFF, "--show-toplevel"].map(str::to_owned));
     let root = roots.join("|");
     let named = re(&format!(r#"(?:{root})\}}?"?/(?P<path>[\w.][\w./-]*)"#))
@@ -102,7 +104,7 @@ pub(in crate::suite_tools::deps) fn reads<S: Borrow<str>>(codes: &[S]) -> (bool,
             left = re(&given).replace_all(&left, "").into_owned();
         }
     }
-    let mut gates = uses(&GATE_SET);
+    let mut gates = uses(&GATE_SET, &whole);
     gates.push(r"/karo-gate\.sh".to_owned());
     let checked = re(&format!(
         r#"(?m)^(?!.*(?:--root|\bcd )).*(?:{})\}}?"? check "#,

@@ -380,3 +380,116 @@ fn rust_as_text_selects_only_the_suites_that_read_the_file() {
     let both = format!("{shared}\ntests/hooks/test-pool-idle-hooks.sh\n");
     assert_eq!(said(&both, true), "pool-idle-hooks.sh\n");
 }
+
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
+// Catches a suite that starts every guard left unrun while one of them changes: 532 T49 broke `test-guard-log.sh` by escalation-hooks' Rust in
+// check-5100, and it ran next in check-5107 (S3317). A suite with a guard's name as a word of its fixture is not chosen.
+#[test]
+fn a_suite_that_starts_guards_by_a_computed_name_is_selected_by_their_code() {
+    let root = tree("starts");
+    put(
+        &root,
+        "tests/hooks/test-entry-gate.sh",
+        "\"$HERE/$1.sh\" x\nfires gate-hooks deny\nfires gone-hooks deny\n",
+    );
+    put(
+        &root,
+        "tests/hooks/test-parts.1.sh",
+        "echo gate-hooks\n# \"$HERE/$1.sh\"\n",
+    );
+    put(
+        &root,
+        "rust/guard/src/guards/gate_hooks.rs",
+        "use karo_hooks::payload;\n",
+    );
+    let both = ["gate-hooks.sh", "entry-gate.sh"];
+    for moved in [
+        "rust/guard/src/guards/gate_hooks/rules.rs",
+        "rust/guard/shared/hooks/src/payload.rs",
+    ] {
+        assert_eq!(ask(&root, &[moved]), both, "{moved}");
+    }
+    for other in [
+        "rust/guard/src/guards/pool_idle_hooks.rs",
+        "rust/guard/src/guards/gone_hooks.rs",
+    ] {
+        let held = !ask(&root, &[other]).contains(&both[1].to_owned());
+        assert!(held, "{other}");
+    }
+    // compiled code: put off on older tools, as the guard's own suite is
+    let changed = ["rust/guard/src/guards/gate_hooks.rs".to_owned()];
+    assert!(select(&Tree::at(&root), &changed, &roster(), true).is_empty());
+}
+
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
+// Catches a shell gate's suite left unrun while the gate binary's code it asks changes, and the sync suite's, which starts every script (S3317).
+#[test]
+fn the_gates_code_behind_a_scripts_word_selects_its_suite() {
+    let root = tree("gate-words");
+    let gate = "\"$PG/karo-gate.sh\" plan push x\n# karo-gate.sh cohort port\n\"$PG/karo-gate.sh\" own-make\n";
+    put(&root, "scripts/gates/entry-gate.sh", gate);
+    put(&root, "scripts/gates/karo-gate.sh", "echo\n");
+    put(&root, "scripts/sync-with-main.sh", "echo\n");
+    put(
+        &root,
+        "scripts/state-sync.sh",
+        "\"$H/gates/karo-gate.sh\" land --pull\n",
+    );
+    put(&root, "tests/hooks/test-sync-with-main.sh", "echo\n");
+    let of = |path: &str, as_text: bool| {
+        let guards = ["entry-gate.sh", "sync-with-main.sh", "pool-idle-hooks.sh"];
+        let guards: Vec<String> = guards.iter().map(|g| (*g).to_owned()).collect();
+        select(&Tree::at(&root), &[path.to_owned()], &guards, as_text)
+    };
+    let both = ["entry-gate.sh", "sync-with-main.sh"];
+    for path in [
+        "rust/gate/crates/plan/src/lib.rs",
+        "rust/gate/crates/plan_rows/src/rows.rs",
+        "rust/gate/crates/core/src/own_make.rs",
+        "rust/gate/src/plan/push.rs",
+    ] {
+        assert_eq!(of(path, false), both, "{path}");
+        assert!(of(path, true).is_empty(), "{path}");
+    }
+    assert_eq!(
+        of("rust/gate/crates/land_carry/src/carry.rs", false),
+        ["sync-with-main.sh"]
+    );
+    // called through a function of the script's, and by a variable set to the launcher (535 T18)
+    let form = "gate() { gate_ask \"$PG/karo-gate.sh\" \"$@\"; }\nOWED=\"$(gate reviews owed)\"\nLT=\"$X/karo-gate.sh\"\n\"$LT\" tasks --unfinished\n";
+    put(
+        &root,
+        "scripts/gates/entry-gate.sh",
+        &format!("{gate}{form}"),
+    );
+    for named in ["reviews", "tasks"] {
+        let path = format!("rust/gate/crates/{named}/src/lib.rs");
+        assert_eq!(of(&path, false), both, "{named}");
+    }
+    // a word whose code has another name, by the program's table: an arm with a block, and one of another crate
+    let table = "\"own-make\" => |a| lock::cli(a),\n\"plan\" => |a| {\n  rows::cli(a)\n},\n\"land\" => karo_gate_carry::cli(a),\n\"queue\" => |a| lanes::cli(a),\n";
+    put(&root, "rust/gate/programs/rest/src/lib.rs", table);
+    assert_eq!(of("rust/gate/crates/core/src/lock.rs", false), both);
+    assert_eq!(of("rust/gate/crates/core/src/rows.rs", false), both);
+    assert_eq!(
+        of("rust/gate/crates/carry/src/lib.rs", false),
+        ["sync-with-main.sh"]
+    );
+    assert!(of("rust/gate/crates/core/src/lanes.rs", false).is_empty());
+    // a suite that calls this tree's launcher itself; one that calls a fixture's is not chosen
+    for (root_word, chosen) in [("$HERE/../..", true), ("$ROOT", true), ("$FIX", false)] {
+        let call = format!("\"{root_word}/scripts/gates/karo-gate.sh\" claims owed\n");
+        put(&root, "tests/hooks/test-pool-idle-hooks.sh", &call);
+        let picked = of("rust/gate/crates/claims/src/lib.rs", false);
+        assert_eq!(picked == ["pool-idle-hooks.sh"], chosen, "{root_word}");
+    }
+    for path in [
+        "rust/gate/crates/plan/src/plan/tests.rs",
+        "rust/gate/crates/plan/src/tests/push.rs",
+        "rust/gate/crates/plan/Cargo.toml",
+        "rust/gate/crates/cohort/src/lib.rs",
+        "rust/gate/crates/planner/src/lib.rs",
+    ] {
+        assert!(of(path, false).is_empty(), "{path}");
+    }
+}

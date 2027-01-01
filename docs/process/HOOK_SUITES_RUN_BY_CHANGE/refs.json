@@ -54,7 +54,15 @@
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
     {
+      "file": "rust/guard/src/suite_tools/deps/check.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
       "file": "rust/guard/src/suite_tools/deps/own.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/driven.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {
@@ -192,6 +200,7 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
@@ -236,6 +245,7 @@
     "rust/guard/src/suite_tools/deps.rs",
     "rust/guard/src/suite_tools/deps/check.rs",
     "rust/guard/src/suite_tools/deps/own.rs",
+    "rust/guard/src/suite_tools/deps/own/driven.rs",
     "rust/guard/src/suite_tools/deps/own/readers.rs",
     "rust/guard/src/suite_tools/deps/own/tests.rs",
     "rust/guard/src/suite_tools/deps/own/tree_root.rs",
@@ -361,6 +371,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3317"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3368"
     },
     {
@@ -381,7 +395,15 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "467 T38"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "534 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T02"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -4006,6 +4028,14 @@
   ],
   "rules": [
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derived_from_code"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
@@ -4095,6 +4125,10 @@
     },
     {
       "file": "rust/guard/src/suite_tools/deps/own.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/driven.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {

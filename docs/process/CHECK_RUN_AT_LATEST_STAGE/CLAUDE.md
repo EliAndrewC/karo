@@ -8,7 +8,8 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
   cost. Those are the tests of its own work, the code it changed tried on what the task is about; completeness waits: coverage, lint and every other suite a shared file reaches,
   which is promotion's. Applied by judgment, no escape.
 - `correctness_at_promotion`: promotion asks only whether the changed code is correct: the tests of each crate whose own inputs changed (a
-  file its tests declare they read is one, a comment is not) and the suites of the hooks whose own sources changed. A suite of a
+  file its tests declare they read is one, a comment is not) and the suites of the hooks whose own sources changed, the code of other hooks
+  that a suite starts among them (`HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier`). A suite of a
   guard changed in Rust is put off, or if it ran on tools older than the change run again, to the first promotion whose tools hold it;
   one whose suite file changed too is always put off, also where only `develop`'s tools lag `develop`. A red takes no
   change out: one builder mends it (`RED_BATCH_SEARCH.red_promotion_given_whole`). No escape. Beside it stands one more check, that no builder step was

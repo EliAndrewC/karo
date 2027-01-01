@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::Tree;
+use super::{own, Tree};
 
 const HELD: &str = "sync-with-main.sh";
 // A gate that sources the log library and reads a part of the tree alone.
@@ -31,6 +31,21 @@ const GATE_SHARDS: usize = 6;
 const WIDEST_FLOOR: usize = 75;
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested
 const LOG_FLOOR: usize = 33;
+
+// A change to this Rust chooses this suite at promotion, since the suite starts that code. Another way of calling the gate (535 T18 put a
+// wrapper around it) would hide it from the pick, and nothing else would say so (S3317).
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested
+const CHOSEN: [(&str, &str); 6] = [
+    ("rust/gate/crates/plan/src/plan.rs", "plan-gate.sh"),
+    ("rust/gate/crates/reviews/src/lib.rs", "review-gate.sh"),
+    ("rust/gate/crates/arbiter/src/lib.rs", "review-gate.sh"),
+    ("rust/gate/crates/land/src/lib.rs", "land-tooling.sh"),
+    ("rust/gate/crates/plan/src/plan.rs", HELD),
+    (
+        "rust/guard/questions/src/guards/escalation_hooks.rs",
+        "guard-log.sh",
+    ),
+];
 
 const FOLLOW: &str = "the derivation (rust/guard/src/suite_tools/deps.rs) no longer follows what the suite reads, so a change there would leave the suite unrun: mend the derivation, or this rule where the suite truly reads it no more";
 
@@ -113,6 +128,19 @@ pub(super) fn problems(tree: &Tree) -> Vec<String> {
             out.push(format!(
                 "scripts/hooks/lib/{name}: no helper that a guard's suite is followed through - {FOLLOW}"
             ));
+        }
+    }
+    for (code, suite) in CHOSEN {
+        let (code, suite) = (code.to_owned(), suite.to_owned());
+        if own::select(
+            tree,
+            std::slice::from_ref(&code),
+            std::slice::from_ref(&suite),
+            false,
+        )
+        .is_empty()
+        {
+            out.push(format!("{suite}: a change to {code}, which its suite starts, does not choose it - {FOLLOW}"));
         }
     }
     out.extend(under_floor(tree));

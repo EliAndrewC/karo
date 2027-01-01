@@ -402,7 +402,26 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
         ("scripts/gates/karo-gate.sh", "echo\n"),
         ("rust/gate/crates/checks/tool-registry.json", "{}\n"),
         ("tests/hooks/test-sync-with-main.sh", "echo\n"),
-        ("scripts/gates/plan-gate.sh", ". \"$X/lib/guardlog.sh\"\n"),
+        (
+            "scripts/gates/plan-gate.sh",
+            ". \"$X/lib/guardlog.sh\"\ngate() { gate_ask \"$X/karo-gate.sh\" \"$@\"; }\ngate plan push\n",
+        ),
+        (
+            "scripts/gates/review-gate.sh",
+            "\"$X/karo-gate.sh\" reviews owed\n\"$X/karo-gate.sh\" arbiter x\n",
+        ),
+        (
+            "scripts/land-tooling.sh",
+            "LT=\"$X/karo-gate.sh\"\n\"$LT\" land x\n",
+        ),
+        (
+            "tests/hooks/test-guard-log.sh",
+            ". guardlog.sh\n\"$HERE/$1.sh\"\nfires escalation-hooks\n",
+        ),
+        (
+            "rust/guard/questions/src/guards/escalation_hooks.rs",
+            "fn x() {}\n",
+        ),
         ("scripts/hooks/gate-write-hooks.sh", ". lib/guardlog.sh\n"),
         ("tests/hooks/test-gate-write-hooks.sh", "echo\n"),
         ("scripts/hooks/karo-guard.sh", "exec karo-guard \"$@\"\n"),
@@ -412,6 +431,19 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
     let said = check(&root);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert!(said.stdout.starts_with("deps --check: the "));
+    // a script that calls the gate in a way the pick does not read, its own suite then unrun at a change of that code
+    put(
+        &root,
+        "scripts/gates/review-gate.sh",
+        "other \"$X\" reviews owed\n",
+    );
+    let said = check(&root);
+    let part = "review-gate.sh: a change to rust/gate/crates/reviews/src/lib.rs";
+    assert!(
+        said.stderr.contains(part) && said.stderr.lines().count() == 2,
+        "{}",
+        said.stderr
+    );
     // a file that no index names is a helper no suite is followed through
     let mut lost = Tree::at(&root);
     lost.shared.retain(|s| s != "guardlog.sh");

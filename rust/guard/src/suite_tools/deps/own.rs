@@ -16,6 +16,8 @@
 //   these two are the guard's compiled code, and `RUST_AS_TEXT` leaves them out: promotion compiles no tool, so where its tools are older
 //   than the tree a suite run for them would judge the guard of before the change (535 T02). `make hooks-changed` puts such a suite off
 //   to the first promotion whose tools hold the change. Rust that a suite reads as text, by the tree's root, still selects it;
+// - the code of another hook that its suite starts, compiled and put off as its own is (`own/driven.rs`): the guards named by a suite that starts
+//   its guards by a computed name, and the gate's crates behind the words that it or its script hands `karo-gate.sh`;
 // - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
 // - a shell source the suite's key holds (`Tree::pick_paths`): a helper reached only through another helper, and every `scripts/` file
 //   and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures. The tier writes the hooks stamp only where no
@@ -24,8 +26,8 @@
 // - a file of the tree that its suite names by the tree's root (`own/tree_root.rs`).
 //
 // The launcher that nearly every suite names, `karo-gate.sh`, selects only its own suite (and `sync-with-main.sh`'s, as any `scripts/`
-// file does): at this tier the Rust behind a launcher is checked by the crates' own tests, and every suite runs at the develop-to-main
-// promotion. A guard's link in `tests/hooks/` that another suite names is in that suite's key, and selects it too.
+// file does): at this tier the Rust that a suite reaches by the launcher's name alone is checked by the crates' own tests, and every suite
+// runs at the develop-to-main promotion. A guard's link in `tests/hooks/` that another suite names is in that suite's key, and selects it too.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -163,7 +165,19 @@ pub(super) fn select(
                     let held = tree.pick_paths(g);
                     changed.iter().any(|p| held.contains(p))
                 }
-                || readers::read_by(root, &module_entries(root, g), &shared)
+                || driven::gate_moved(tree, g, &built)
+                || {
+                    let started = driven::guards(tree, g);
+                    let with_own = || started.iter().chain([*g]);
+                    built
+                        .iter()
+                        .any(|p| started.iter().any(|d| module_of(p, d)))
+                        || (!shared.is_empty() && {
+                            let entries: Vec<String> =
+                                with_own().flat_map(|d| module_entries(root, d)).collect();
+                            readers::read_by(root, &entries, &shared)
+                        })
+                }
         })
         .cloned()
         .collect()
@@ -203,6 +217,7 @@ fn answer(tree: &Tree, list: &str, guards: &[String], as_text: bool) -> Reply {
     }
 }
 
+mod driven;
 mod readers;
 pub(super) mod tree_root;
 
