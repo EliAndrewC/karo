@@ -170,9 +170,12 @@ fn a_run_is_counted_once_and_a_crate_over_a_changed_one_is_due_again() {
         14,
         &json!({"rebuilt": ["karo-rust"], "units": program}),
     );
+    // an optimized build of a scratch copy, which tells no crate: its minute counts
+    w.line(s1, "build", 15, &json!({"name": "placed-cargo-optimized"}));
     let look = w.look(T0);
     let f = figures(&look);
     let of = |k: &str| f[k].as_f64().unwrap();
+    assert_eq!(of(OPTIMIZED), 60.0);
     // line 3's `top` stood on the old `low` still
     assert_eq!((of(TWICE), of(IDLE)), (3.0, 1.0));
     assert_eq!((of(REDS), of(TOOLS)), (2.0, 0.0));

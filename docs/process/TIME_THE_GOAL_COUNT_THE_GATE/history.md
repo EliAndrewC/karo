@@ -165,3 +165,13 @@
 - **Rejected**: the parsed lines kept between readings: parsing was 15 s of 240, and a changed rule is often what is read from a line.
 - **Rejected**: the 10 minutes laid on measurements: S2365's replay refused two sound ones.
 - **Reopens**: a reading of 14 days by a builder's own build past 3 minutes, or a measurement that waits over 10 minutes on another tool that is quick as we use it.
+
+## An optimized scratch build, and any wait after a detached launch, are trials; a speed-up that measures too is held (2027-01-01, S3602, `trial_not_waited_out`)
+
+- **Weighed**: a further attempt after S3501, not enough because a case was left: S3574 built by `make scratch-build --profile tool` for 58 minutes, S3558 waited on
+  `setsid` launches by bare pids and `tail -f /dev/null`, S3575 was typed `Measurement, Speed-up`. **The cause**: the guard knows a trial by a list of forms.
+- **Taken**: those forms counted (`an_optimized_scratch_build_is_a_trial`, `a_wait_with_no_name_after_a_detached_launch_is_counted`); a detached launch tells no end, so each wait after it counts.
+- **Taken**: `placed/cargo` names an optimized build in its line, and `make pace` adds its time to `optimized-s`, which read 0.0 for S3574.
+- **Rejected**: every scratch build: a debug build of both sides is what `trial_not_waited_out` allows, and a toy crate's is no trial.
+- **Rejected**: a higher limit, or a hold on a pure measurement: neither was asked, and S2365's replay refused two sound ones.
+- **Reopens**: a speed-up's builder past 10 minutes on trials with no refusal, or a refusal of a wait on something that was no trial.

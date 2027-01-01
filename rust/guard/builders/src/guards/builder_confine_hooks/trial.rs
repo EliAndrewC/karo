@@ -22,6 +22,12 @@
 // by a bare pid, and none was counted. The call is left running where its result says it went to the background, and ends at the
 // transcript's notice of that task; a pid file a counted call wrote is known by its name. A wait that runs a slow check is that check's.
 //
+// A BUILD AT AN OPTIMIZED SETTING is one made for a trial ([`optimized`]): S3574 waited an hour on `make scratch-build --profile tool`. So is
+// a script that holds one, or runs a script that counts: S3558's `all.sh` ran its build and its count.
+//
+// A DETACHED LAUNCH (`setsid`, `nohup`, `&` with no `wait`) leaves no task whose end is told, so any wait after one counts, by a pid or with
+// none ([`POLL`]): S3558 waited on `tail --pid` of a bare number and in loops of `grep` and `tail -f /dev/null`.
+//
 // PROCESSOR SECONDS ARE A CLOCK TOO ([`CLOCKS`]): S2431's builder waited 7.7 minutes on two scripts that read `getrusage`, none of them seen.
 //
 // THE LOAD IS SAID ONCE ([`load_note`]), at a builder's first timed trial begun with the load above the cores: S2431's builder timed the same
@@ -29,8 +35,8 @@
 //
 // A PROOF BY REPETITION is counted too, and refused where each run of it is a whole check (`trial/repeat.rs`, S3499).
 //
-// WHO IS HELD, by the task file's `type` ([`held`]): a speed-up's builder to its trials and replays together, any other to its replays
-// alone, a measurement's to neither, since such runs are its job. The escape, recorded: [`TOKEN`] in the command.
+// WHO IS HELD, by the task file's `type` ([`held`]): a speed-up's builder to its trials and replays together, a measurement too or not,
+// any other to its replays alone, a measurement's that is no speed-up to neither, since such runs are its job. The escape, recorded: [`TOKEN`] in the command.
 
 pub(crate) mod repeat;
 
@@ -125,6 +131,31 @@ static WAIT: Lazy = Lazy::new(
     || build(r"\btail\b[^|;&\n]*--pid").expect("the wait's pattern"),
 );
 
+// A wait on nothing: for a time, or in a loop that sleeps between looks.
+static POLL: Lazy = Lazy::new(
+    |t| t.contains("/dev/null") || t.contains("sleep"),
+    || {
+        build(r"\btail\b[^|;&\n]*-f[ \t]+/dev/null|\b(?:while|until|for)\b[\s\S]*?\bdo\b[\s\S]*?\bsleep[ \t]+\d")
+            .expect("the poll's pattern")
+    },
+);
+// What starts a process that outlives its call.
+static DETACH: Lazy = Lazy::new(
+    |t| t.contains('&') || t.contains("setsid") || t.contains("nohup"),
+    || {
+        build(r"\b(?:setsid|nohup)[ \t]|(?<![&>|<\\])&(?![&>])")
+            .expect("the detached launch's pattern")
+    },
+);
+// An optimized setting asked of a build: by cargo's words or by its environment.
+static OPTIMIZED: Lazy = Lazy::new(
+    |t| t.contains("scratch-build"),
+    || {
+        build(r#"--release\b|--profile[ =]+(?!(?:dev|test)\b)\w|CARGO="(?:[^"\n]*[ \t])?-r[ \t"]|CARGO_PROFILE_\w+_OPT_LEVEL=["']?[1-3sz]"#)
+            .expect("the optimized build's pattern")
+    },
+);
+
 // A setting above 0 that a manifest is given.
 static OPT: Lazy = Lazy::new(
     |t| t.contains("opt-level"),
@@ -165,8 +196,24 @@ pub(crate) enum Held {
     Replays,
 }
 
+// Whether `text` holds a `make scratch-build` at an optimized setting.
+fn optimized(text: &str) -> bool {
+    text.contains("scratch-build") && OPTIMIZED.is_match(text)
+}
+
+// Whether `cmd` leaves a process running that no result tells of.
+fn detaches(cmd: &str) -> bool {
+    let body = strip_quotes(&strip_heredocs(cmd));
+    DETACH.is_match(&body)
+        && (body.contains("setsid")
+            || body.contains("nohup")
+            || !body
+                .split_whitespace()
+                .any(|w| w.trim_end_matches(';') == "wait"))
+}
+
 // What the builder of `tasks` (`T06,T07`) of `feature` is held to, by the `type` of each one's file in the tree `home`: its trials where one
-// is a speed-up, else its replays. None where every one is a measurement or has no file there.
+// is a speed-up, else its replays. None where every one is a measurement and no speed-up, or has no file there.
 pub(crate) fn held(home: &Path, feature: &str, tasks: &str) -> Option<Held> {
     let dirs = spec_dir::matching(home, feature);
     let files = dirs.iter().flat_map(|d| {
@@ -186,7 +233,7 @@ pub(crate) fn held(home: &Path, feature: &str, tasks: &str) -> Option<Held> {
                     .iter()
                     .any(|(k, v)| *k == task_file::TYPE && v.contains(w))
             };
-            (!kind("Measurement")).then(|| kind("Speed-up"))
+            (kind("Speed-up") || !kind("Measurement")).then(|| kind("Speed-up"))
         });
     let speed_up = kinds.reduce(|a, b| a || b)?;
     Some(if speed_up {
@@ -254,6 +301,8 @@ struct Seen {
     left: BTreeSet<String>,
     // the pid files counted calls wrote
     pids: BTreeSet<String>,
+    // whether a counted call started a process that outlives it
+    detached: bool,
 }
 
 impl Seen {
@@ -266,6 +315,7 @@ impl Seen {
             raised: false,
             left: BTreeSet::new(),
             pids: BTreeSet::new(),
+            detached: false,
         }
     }
 
@@ -273,7 +323,7 @@ impl Seen {
     // arguments it starts alone: most are edits, and the section or the test they write may show a timed command, S2345's did.
     fn keep(&mut self, path: &str, text: &str) {
         let name = path.rsplit('/').next().unwrap_or_default();
-        let (timed, other) = if name.ends_with(".py") || name.ends_with(".pl") {
+        let (timed, mut other) = if name.ends_with(".py") || name.ends_with(".pl") {
             let argument = |q: &str| text.contains(&format!("{q}{CALLGRIND}{q}"));
             (
                 CLOCKS.iter().any(|c| text.contains(c)),
@@ -286,6 +336,10 @@ impl Seen {
                 own.contains(CALLGRIND) || repeat::counted(&own),
             )
         };
+        let code = strip_heredocs(text);
+        // one that runs a script that counts, or builds for a trial
+        other |= self.scripts.iter().any(|p| runs(&code, p))
+            || (self.held == Held::Trials && optimized(&code));
         if name.contains(REPLAY) || other || (timed && self.held == Held::Trials) {
             self.scripts.insert(path.to_owned());
         }
@@ -357,8 +411,13 @@ impl Seen {
         let text = strip_heredocs(cmd);
         let body = strip_quotes(&text);
         self.look(&body);
-        (WAIT.is_match(&text)
-            && (!self.left.is_empty() || self.pids.iter().any(|p| waits(&text, p))))
+        let by_pid = WAIT.is_match(&text);
+        let behind = self.detached || !self.left.is_empty();
+        (behind && (by_pid || POLL.is_match(&text)))
+            || (by_pid && self.pids.iter().any(|p| waits(&text, p)))
+            || (self.held == Held::Trials
+                && targets.iter().any(|t| t == "scratch-build")
+                && optimized(&text))
             || (self.held == Held::Trials && FORM.is_match(&body))
             || body.contains(CALLGRIND)
             || targets.iter().any(|t| t == "callgrind")
@@ -376,7 +435,9 @@ pub(crate) fn may_count(cmd: &str) -> bool {
     FORM.is_match(cmd)
         || repeat::may(cmd)
         || WAIT.is_match(cmd)
+        || POLL.is_match(cmd)
         || cmd.contains("callgrind")
+        || cmd.contains("scratch-build")
         || cmd.contains("rust-test")
         || [".sh", ".py", ".pl"].iter().any(|e| cmd.contains(e))
 }
@@ -481,6 +542,7 @@ fn waited(own: &Path, seen: &mut Seen) -> Vec<(f64, f64)> {
             seen.wrote(input);
             let cmd = field(input, "command");
             if seen.counts(cmd) {
+                seen.detached |= detaches(cmd);
                 for file in PID_FILE.captures_iter(cmd).map_while(Result::ok) {
                     seen.pids.insert(file[1].to_owned());
                 }

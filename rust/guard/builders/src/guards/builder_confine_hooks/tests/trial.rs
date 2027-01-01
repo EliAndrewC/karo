@@ -146,7 +146,12 @@ fn a_task_that_is_no_speed_up_and_the_minutes_of_a_check_are_not_counted() {
     assert!(w.bash("time ./new").is_empty());
     ran(&w, &[(sh("time ./old"), 0, 40)]);
     assert!(refusal(&w.bash("time ./new")).is_some());
-    for kind in ["Measurement", "Measurement, Speed-up", "Lane"] {
+    typed(&w, "Measurement, Speed-up");
+    assert!(
+        refusal(&w.bash("time ./new")).is_some(),
+        "a speed-up that measures too"
+    );
+    for kind in ["Measurement", "Lane"] {
         typed(&w, kind);
         assert!(w.bash("time ./new").is_empty(), "{kind}");
     }
@@ -513,4 +518,65 @@ fn a_wait_by_the_pid_file_of_a_detached_trial_is_counted() {
         (Some(sh(its)), 2, 13, "ok"),
     ];
     assert_eq!(counted(&rows, its), Some(12.0));
+}
+
+// Catches S3574's hour: an optimized build of a scratch copy and the waits on it uncounted; with it, a debug build counted.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn an_optimized_scratch_build_is_a_trial() {
+    let wait = "p=$(fuser /tmp/b.log); timeout 170 tail --pid=$p -f /dev/null";
+    for words in ["build --profile tool -p x", "build --release", "test -r"] {
+        let cmd = format!("make scratch-build DIR=/tmp/470-t06 CARGO=\"{words}\" > /tmp/b.log");
+        assert_eq!(
+            counted(&[(Some(sh(&cmd)), 0, 12, "ok")], &cmd),
+            Some(12.0),
+            "{cmd}"
+        );
+        let left = "Command running in background with ID: bv83.";
+        assert_eq!(
+            counted(
+                &[(Some(sh(&cmd)), 0, 0, left), (Some(sh(wait)), 1, 13, "ok")],
+                wait
+            ),
+            Some(12.0)
+        );
+    }
+    for cmd in [
+        "make scratch-build DIR=/tmp/x CARGO=\"build --profile dev -p x\"",
+        "make scratch-build DIR=/tmp/x CARGO=\"test -p x\"",
+        "grep -n 'scratch-build --release' notes.md",
+    ] {
+        assert_eq!(counted(&[], cmd), None, "{cmd}");
+    }
+}
+
+// Catches S3558's waits: on a build and a count started detached, by a bare pid, by `tail -f /dev/null` and in a loop, each uncounted.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn a_wait_with_no_name_after_a_detached_launch_is_counted() {
+    let built = "cat > /tmp/470-t06-build.sh <<'E'\nexport CARGO_PROFILE_DEV_OPT_LEVEL=2\nmake scratch-build DIR=x CARGO=\"test\"\nE\n";
+    let all = "cat > /tmp/470-t06-all.sh <<'E'\nbash /tmp/470-t06-build.sh old\nE\n(setsid bash /tmp/470-t06-all.sh > /tmp/o 2>&1 &)";
+    let amp = "bash /tmp/470-t06-build.sh > /tmp/o 2>&1 &";
+    for wait in [
+        "timeout 84 tail -n 0 --pid=1139895 -f /tmp/o",
+        "timeout 170 tail -f /dev/null; tail /tmp/o",
+        "for i in $(seq 9); do grep -q built /tmp/o && break; sleep 10; done",
+    ] {
+        // each form of launch, on the first wait alone
+        let launches: &[&str] = if wait.contains("--pid") {
+            &[all, amp]
+        } else {
+            &[all]
+        };
+        for &launch in launches {
+            let rows = [
+                (Some(sh(&format!("{built}ls"))), 0, 0, "ok"),
+                (Some(sh(launch)), 0, 0, "ok"),
+                (Some(sh(wait)), 1, 13, "ok"),
+            ];
+            assert_eq!(counted(&rows, wait), Some(12.0), "{launch}: {wait}");
+        }
+        // nothing left running: a wait is none of a trial's
+        assert_eq!(counted(&[], wait), None, "{wait}");
+    }
 }

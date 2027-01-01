@@ -39,7 +39,7 @@ A speed change aims at time, and the count of work is what refuses
   are counted, or the debug build of both sides is run. Nor is it where only clock time would tell and the load is
   above the cores; processor seconds, by turns, may be compared then. The change is handed in saying `not timed: <the load, or the
   minutes>`, and its `looks` trigger or a task of its own takes the figure. Past the 10 minutes the builder's next trial is refused (`builder-confine`), where
-  its task's type is a speed-up and no measurement; `TRIAL_OK="<reason>"` in the command passes it.
+  its task's type is a speed-up, a measurement too or not; `TRIAL_OK="<reason>"` in the command passes it.
   A replay over past cases, in any task but a measurement, is held to the same 10 minutes and refused alike: where all the cases would take
   longer, a sample is named beforehand and the section says how many of how many; one process judges them all, not a start for each; and it runs beside
   the plan section and the tests, its output read once it is there. The guard knows a replay by a script's name that holds `replay`, and counts a wait on one by its pid;

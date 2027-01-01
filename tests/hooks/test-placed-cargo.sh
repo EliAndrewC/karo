@@ -31,6 +31,8 @@ PATH="$PLACED:$PATH" bash "$TMP/script.sh"; rc=$?
 is "a script's cargo, by its name: on a machine's place, its words and its exit its own" \
   "7 place=yes in=copy target= words=+stable --config a=b test -p x" "$rc $(cat "$TMP/ran")"
 is "...and its build's line written" 1 "$(grep -c -- '--root .*:7:placed-cargo' "$TMP/phases")"
+(cd "$TMP/copy" && "$PLACED/cargo" check --profile tool; cd "$TMP/copy" && CARGO_PROFILE_DEV_OPT_LEVEL=2 "$PLACED/cargo" check; "$PLACED/cargo" check --profile dev)
+is "...an optimized build, by its words or its environment, is named so in its line" 2 "$(grep -c -- ':placed-cargo-optimized' "$TMP/phases")"
 "$PLACED/cargo" metadata; rc=$?
 is "a question of cargo's takes no place" "7 place=no" "$rc $(cut -d' ' -f1 "$TMP/ran")"
 KARO_BUILD_SLOT_HELD=1 "$PLACED/cargo" check

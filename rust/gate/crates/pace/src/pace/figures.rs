@@ -134,6 +134,9 @@ impl Work<'_> {
         if minutes::small(self.size) {
             of.extend(small::of(&mine, then.tree, self.own));
         }
+        // a scratch copy's build lists no crate: its whole time, where it asked for an optimized setting
+        let scratch = mine.iter().filter(|l| l.name == "placed-cargo-optimized");
+        *of.entry(OPTIMIZED).or_default() += scratch.map(|l| l.took()).sum::<f64>();
         let count = |n: usize| f64::from(u32::try_from(n).unwrap_or(u32::MAX));
         let ran = |l: &Line| (l.is("build") || l.is("test")) && !l.in_runs(&tries);
         let red = |l: &Line| ran(l) && l.code != Some(0);

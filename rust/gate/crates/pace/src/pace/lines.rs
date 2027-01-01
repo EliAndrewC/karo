@@ -28,6 +28,8 @@ pub struct Line {
     t1: String,
     src: String,
     step: String,
+    // what ran: a tool's binary, or the cargo a script called
+    pub name: String,
     clone: String,
     make: Option<String>,
     // the process that ran it

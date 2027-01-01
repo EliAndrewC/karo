@@ -27,12 +27,17 @@ case $verb in
 esac
 [ -z "${KARO_BUILD_SLOT_HELD:-}" ] || exec "$real" "$@"
 
+# an optimized build is named so in its line, which `make pace` counts
+name=placed-cargo
+[[ " $*" =~ \ (-r|--release|--profile[\ =]([^d\ t]|d[^e]|t[^e])[^\ ]*)(\ |$) ]] && name=placed-cargo-optimized
+[[ $(env) =~ CARGO_PROFILE_[A-Z_]+_OPT_LEVEL=[1-3sz] ]] && name=placed-cargo-optimized
+
 job= life= t0= rc=1
 ended() {
   trap '' TERM INT HUP
   [ -z "$job" ] || { kill -KILL -- "-$job"; wait "$job"; } 2>/dev/null
   build_slot_drop
-  [ -z "$t0" ] || build_slot_phase "$(build_slot_writer "" "${KARO_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}")" "$top" "$t0" "$1" placed-cargo "" "" build
+  [ -z "$t0" ] || build_slot_phase "$(build_slot_writer "" "${KARO_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}")" "$top" "$t0" "$1" "$name" "" "" build
 }
 trap 'ended "$?"' EXIT; trap 'exit 143' TERM; trap 'exit 130' INT; trap 'exit 129' HUP
 build_slot_cargo "$real"
