@@ -1,0 +1,14 @@
+==2854206== Callgrind, a call-graph generating cache profiler
+==2854206== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==2854206== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==2854206== Command: /ext/builds/scratch/534-t14-bins/new measure ttt --root . --since 2026-12-24T00:00Z --until 2026-12-24T03:00Z
+==2854206== 
+==2854206== For interactive control, run 'callgrind_control -h'.
+==2854206== brk segment overflow in thread #1: can't grow to 0x79b2000
+==2854206== (see section Limitations in user manual)
+==2854206== NOTE: further instances of this message will not be shown
+==2854206== 
+==2854206== Events    : Ir
+==2854206== Collected : 159826219012
+==2854206== 
+==2854206== I   refs:      159,826,219,012

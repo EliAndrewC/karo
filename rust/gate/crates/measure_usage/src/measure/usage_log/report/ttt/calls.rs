@@ -168,7 +168,7 @@ pub fn hands(command: &str, scripts: &Scripts) -> (bool, bool) {
     let mut texts: Vec<String> = ran.map(bare).collect();
     texts.push(own);
     let (mut hands, mut brings) = (false, false);
-    for text in &texts {
+    for text in texts.iter().filter(|t| t.contains("builder-done")) {
         let all = text.contains("export ONTO_STAGING=");
         let asks = |p: &String| targets(p).iter().any(|t| t == "builder-done");
         for part in parts(text).iter().filter(|p| asks(p)) {
@@ -182,7 +182,7 @@ pub fn hands(command: &str, scripts: &Scripts) -> (bool, bool) {
 
 // Whether `command` brings work onto `staging` and hands in nothing.
 pub fn only_brings(command: &str) -> bool {
-    hands(command, &Scripts::new()) == (false, true)
+    command.contains("builder-done") && hands(command, &Scripts::new()) == (false, true)
 }
 
 // The make targets `command` asks, in words: `of` each, but for a hand-in that only brings the work onto `staging`.

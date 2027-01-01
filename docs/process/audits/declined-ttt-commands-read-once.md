@@ -18,5 +18,12 @@ together. That is the most that keeping their answers could save. The tasks are 
 of a second where the processors are free, in a report asked for about once a day (GUESS). A store of answers, or a parsed command handed through a
 dozen functions, is not worth a change of its own; F534.T18, which mends a larger cost of the same report, weighs it again beside that.
 
-Two things cost more, each about 22% of the instructions: finding each task's transcripts (`Index::of`, filed as F534.T18), and reading the
+**F534.T18, 2027-01-01: still no store, two cheap looks instead.** `hands` and `only_brings` cut a command up only where it holds `builder-done`. Counted by
+`make callgrind` on 2026-12-24T00:00Z to 03:00Z, old and new code, both unoptimized, the report the same byte for byte
+(`specs/open/features/534-validation-back-on/measurements/2027-01-01/callgrind-ttt-by-folder/`, old `bin-e0d33661cf`, new `bin-798133d50c`), in thousand
+million instructions: `bare` 2.83 to 2.03, `parts` 2.99 to 1.98, `hands` 3.09 to 1.20; `Index::of`, with the making of its list by folder, 1.80 to
+0.20; the whole report 159.8 to 157.2. The new program also looked for the word `make` first in `targets`, whose own cost rose from 2.01 to 2.32: that
+look was taken out afterwards and the whole not counted again. The optimized build of the new code is not measured: a builder's tree builds none.
+
+Two things cost more in the profile above, each about 22% of the instructions: finding each task's transcripts (`Index::of`, mended by F534.T18), and reading the
 event logs' days (`machine_load::ran::stretches`), which the report needs.

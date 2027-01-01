@@ -5,8 +5,9 @@
 // `CLOSE-OUT <feature> <task>` (its close-out's agents, `.claude/workflows/close-out.js`), and every agent under one of them. A prompt
 // is every text before the first answer: a workflow's agent gets the user's request first and its own task second.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{BufRead as _, BufReader};
+use std::ops::Bound;
 use std::path::{Path, PathBuf};
 
 use karo_base::soft_cap::object;
@@ -37,6 +38,9 @@ pub enum Head {
 // Every transcript of the project, each with its head.
 pub struct Index {
     pub all: Vec<(PathBuf, Head)>,
+    // Where in `all` those with no head of their own are, by their folder: taking every path apart for each builder was a fifth of a
+    // report's instructions (534 T18).
+    free: BTreeMap<PathBuf, Vec<usize>>,
 }
 
 // One transcript of a task's.
@@ -269,9 +273,18 @@ impl Index {
     // Each of `paths` with its head.
     fn read(paths: Vec<PathBuf>) -> Self {
         let heads = beside::each(&paths, |p| head(p));
-        Self {
-            all: paths.into_iter().zip(heads).collect(),
+        Self::made(paths.into_iter().zip(heads).collect())
+    }
+
+    fn made(all: Vec<(PathBuf, Head)>) -> Self {
+        let mut free: BTreeMap<PathBuf, Vec<usize>> = BTreeMap::new();
+        for (at, (path, head)) in all.iter().enumerate() {
+            if *head == Head::Other {
+                let folder = path.parent().unwrap_or(path);
+                free.entry(folder.to_owned()).or_default().push(at);
+            }
         }
+        Self { all, free }
     }
 
     // Those of the one project directory `dir`.
@@ -282,22 +295,17 @@ impl Index {
     // The transcripts the tasks' lines are read from, each last written at or after `since`, a time no transcript of theirs is older
     // than. A builder's workflow is read whole whatever its times: whose fix round the builder is, an agent done before it may say.
     pub fn with_flows(projects: &[PathBuf], since: f64) -> Self {
-        let mut index = Self::new(projects, since);
-        let builders = index
-            .all
-            .iter()
-            .filter(|(_, h)| matches!(h, Head::Builder(_)));
+        let mut all = Self::new(projects, since).all;
+        let builders = all.iter().filter(|(_, h)| matches!(h, Head::Builder(_)));
         let flows: BTreeSet<&Path> = builders.filter_map(|(p, _)| flow(p)).collect();
         let mut beside = Vec::new();
         for dir in flows {
             walk(dir, 0.0, &mut beside);
         }
-        beside.retain(|p| index.all.iter().all(|(q, _)| q != p));
-        index
-            .all
-            .extend(beside.into_iter().map(|p| (p.clone(), head(&p))));
-        index.all.sort_by(|a, b| a.0.cmp(&b.0));
-        index
+        beside.retain(|p| all.iter().all(|(q, _)| q != p));
+        all.extend(beside.into_iter().map(|p| (p.clone(), head(&p))));
+        all.sort_by(|a, b| a.0.cmp(&b.0));
+        Self::made(all)
     }
 
     // When the oldest of them was last written; one whose time cannot be read, deleted since it was listed, is not asked.
@@ -364,12 +372,20 @@ impl Index {
     // names. One with a head of its own is its own task's, found by it.
     fn under(&self, path: &Path) -> Vec<&(PathBuf, Head)> {
         let stem = path.file_stem().unwrap_or_default().to_string_lossy();
-        let free = self.all.iter().filter(|(_, h)| *h == Head::Other);
+        let each = |of: &Vec<usize>| of.iter().map(|at| &self.all[*at]).collect::<Vec<_>>();
         let Some(agent) = stem.strip_prefix("agent-") else {
             let folder = path.with_extension("");
-            return free.filter(|(p, _)| p.starts_with(&folder)).collect();
+            // a path's order is its parts', so the folders under one follow it
+            let from = (Bound::Included(folder.as_path()), Bound::Unbounded);
+            let under = self.free.range::<Path, _>(from);
+            let under = under.take_while(|(f, _)| f.starts_with(&folder));
+            return under.flat_map(|(_, of)| each(of)).collect();
         };
-        free.filter(|(p, _)| p.parent() == path.parent())
+        let beside = path.parent().and_then(|f| self.free.get(f));
+        beside
+            .map(each)
+            .into_iter()
+            .flatten()
             .filter(|(p, _)| meta(p, "parentAgentId") == agent)
             .collect()
     }

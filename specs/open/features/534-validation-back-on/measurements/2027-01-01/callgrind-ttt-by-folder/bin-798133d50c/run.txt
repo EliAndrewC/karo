@@ -1,0 +1,6 @@
+binary: /tmp/534-t18-new
+command: karo-gate measure ttt --root . --since 2026-12-24T00:00Z --until 2026-12-24T03:00Z
+run from: /karo/.worktrees/b3 (data), the program: /tmp/534-t18-new
+instructions (Ir): 157161330889
+output sha256: 4c4c08ef4aa69be939fc8e0be9c43377799c68f727a42a323c682133c2f3ffd3
+exit: 0; wall under callgrind: 2772 s; measured 2027-01-01T06:46:33Z

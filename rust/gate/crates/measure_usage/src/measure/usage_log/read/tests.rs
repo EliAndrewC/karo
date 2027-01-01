@@ -147,6 +147,46 @@ fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
     assert!(written(&dir.join("none.jsonl")).abs() < f64::EPSILON);
 }
 
+// Would catch what a builder started lost or given to another where the transcripts are kept by folder: one deep under its session, one under a
+// session whose name only begins alike, one in another folder that names the same parent, and one with a head of its own.
+#[test]
+fn what_a_builder_started_is_found_by_its_folder_and_by_its_parent() {
+    let dir = TempDir::new("usage-read-under");
+    let at = |p: &str| dir.join(format!("-karo/{p}.jsonl"));
+    let other = |p: &str| put(&at(p), &prompt(NOW, "look"));
+    let of = |p: &str, parent: &str| {
+        other(p);
+        let parent = json!({"parentAgentId": parent}).to_string();
+        put(&at(p).with_extension("meta.json"), &parent);
+    };
+    put(&at("co"), &brief_at(NOW, "494", "T1"));
+    other("co/subagents/agent-near");
+    other("co/subagents/workflows/w1/agent-deep");
+    other("co-2/subagents/agent-alike");
+    put(&at("co/subagents/agent-own"), &brief_at(NOW, "494", "T2"));
+    of("co/subagents/agent-child", "own");
+    of("co/subagents/agent-grandchild", "child");
+    of("co-2/subagents/agent-far", "own");
+    put(&at("zz/subagents/agent-alone"), &brief_at(NOW, "494", "T3"));
+    let index = Index::new(&[dir.to_path_buf()], 0.0);
+    let found = |task: &str| names(&index.of("494", &tasks(&[task])));
+    assert_eq!(
+        found("T1"),
+        [
+            "agent-child",
+            "agent-grandchild",
+            "agent-near",
+            "agent-deep",
+            "co"
+        ]
+    );
+    assert_eq!(
+        found("T2"),
+        ["agent-child", "agent-grandchild", "agent-own"]
+    );
+    assert_eq!(found("T3"), ["agent-alone"]);
+}
+
 #[test]
 fn a_transcript_gives_its_turns_and_its_calls_with_their_ends() {
     let dir = TempDir::new("usage-read-rows");
