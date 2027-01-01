@@ -563,3 +563,20 @@ fn each_branch_of_an_agent_s_feature_passes_its_word_check() {
         ],
     );
 }
+
+// A copy of a commit `staging` holds is not unfiled where the kept ref holds `staging`'s copy (S3540).
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_copy_of_what_staging_holds_passes_beside_a_kept_ref() {
+    let d = world("kept-copy");
+    let main = checkout(&d);
+    git(&main, &["checkout", "-q", "staging"]);
+    write(&main, "other.md", "x\n");
+    git(&main, &["add", "other.md"]);
+    git(&main, &["commit", "-q", "-m", "staging's own"]);
+    git(&d, &["update-ref", KEPT, "staging"]);
+    write(&d, "other.md", "x\n");
+    git(&d, &["add", "other.md"]);
+    git(&d, &["commit", "-q", "-m", "the tree's copy"]);
+    assert_eq!(idle(&d), "");
+}

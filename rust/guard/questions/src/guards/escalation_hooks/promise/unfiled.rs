@@ -150,28 +150,33 @@ fn of_file(tree: &Path, path: &str) -> Open {
 // The commits of `tree`'s HEAD whose change `staging` lacks, newest first, those [`KEPT`] holds left out, and those whose every
 // path one of `agents` owns.
 fn commits(tree: &Path, agents: &[Agent]) -> Vec<Open> {
+    let out = git_stdout(
+        tree,
+        &[
+            "log",
+            "--no-merges",
+            "--cherry-pick",
+            "--right-only",
+            "--name-only",
+            "--format=%x00%ct %h %s",
+            karo_project::text("refs/heads/{branches.staging}...HEAD"),
+        ],
+    );
+    // [`KEPT`]'s are taken out after the patch ids are compared: excluded in that walk, they would take `staging`'s copy of a
+    // commit with them, and HEAD's would read as unfiled (S3540)
     let kept = git_stdout(tree, &["rev-parse", "--verify", "-q", KEPT]);
-    let but = format!("^{kept}");
-    let mut args = vec![
-        "log",
-        "--no-merges",
-        "--cherry-pick",
-        "--right-only",
-        "--name-only",
-        "--format=%x00%ct %h %s",
-        karo_project::text("refs/heads/{branches.staging}...HEAD"),
-    ];
-    if !kept.is_empty() {
-        args.push(&but);
-    }
-    let out = git_stdout(tree, &args);
+    let past_kept = (!kept.is_empty())
+        .then(|| git_stdout(tree, &["log", "--format=%h", "HEAD", &format!("^{kept}")]));
     out.split('\0')
         .filter_map(|one| one.split_once('\n'))
         .filter_map(|(head, paths)| {
             let (at, subject) = head.split_once(' ')?;
             let mut each = paths.lines().filter(|p| !p.is_empty());
             let sha = subject.split_whitespace().next().unwrap_or_default();
-            let open = !each.all(|p| owned(agents, p)) && !held::held(tree, sha);
+            let filed = past_kept
+                .as_ref()
+                .is_some_and(|past| !past.lines().any(|p| p == sha));
+            let open = !filed && !each.all(|p| owned(agents, p)) && !held::held(tree, sha);
             open.then(|| Open {
                 line: format!("  {}", short(subject)),
                 at: at.parse().unwrap_or_default(),

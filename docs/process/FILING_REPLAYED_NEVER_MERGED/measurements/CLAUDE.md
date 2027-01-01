@@ -5,3 +5,5 @@
 - `bash docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh <since>` counts the coordinator's filings that stopped on a replay and the
   held ones that left its tree on `staging`, both from the lane's job outputs, and on `staging` the ended tasks that stand open and the filings that
   kept its side (S3494).
+- `bash docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/held-laid-again.sh <since>` counts the handout filings that stopped on a file added by both sides, from
+  the lane's log, and the filings that put commits onto `staging` (S3540).

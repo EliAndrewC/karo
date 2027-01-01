@@ -266,3 +266,37 @@ fn nothing_to_file_off_the_clone_s_own_head_says_the_clone_was_not_moved() {
 }
 
 mod e2e;
+
+// The clone's copy of a commit `staging` took, appended to and then put on `develop`: `develop` holding `staging`'s copy must not
+// make the clone's count as its own again, which stopped the filing on a file added by both sides (S3540).
+// SLOW: a real filing through git is what shows which commits it picks.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
+#[test]
+fn a_commit_staging_holds_is_not_replayed_where_develop_holds_staging_s_copy() {
+    let w = World::new("file-staged-replay-develop-copy", UNSET);
+    let copy = w.hand_in(&[("docs/records/t.md", "one\n")]);
+    git(
+        &w.root,
+        &[
+            "update-ref",
+            karo_project::text("refs/heads/{branches.develop}"),
+            &copy,
+        ],
+    );
+    let appended = w.hand_in(&[("docs/records/t.md", "one\ntwo\n")]);
+    put(&w.root, "docs/records/t.md", "one\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the clone's copy"]);
+    put(&w.root, "docs/records/y.md", "y\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the clone's y"]);
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains("(replayed, 1 commit(s))"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev(&format!("{STAGING}^", STAGING = *STAGING)), appended);
+    assert_eq!(at_tip(&w, "docs/records/t.md"), "one\ntwo");
+}

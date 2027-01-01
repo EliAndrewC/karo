@@ -11,6 +11,7 @@
 // every path outside `specs/` that the clone's own commits changed and the tip did not (against their merge base) holding the clone's
 // text. A change the replay dropped is said.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use karo_gate_core::Reply;
@@ -36,28 +37,36 @@ pub(super) static NOT_OWN: karo_project::Kept<[&str; 2]> = karo_project::Kept::n
 
 // `head`'s own commits that `tip` lacks, oldest first: `tip...head`'s right side. Left out are merges, a commit whose change `tip` holds
 // (its patch id), a task filing `tip` holds by its boxes' ids and words and its plan lines (`carry/taken/filed.rs`), and [`NOT_OWN`]'s
-// commits. Empty where `staging` holds every change of the clone's own.
+// commits. Empty where `staging` holds every change of the clone's own. [`NOT_OWN`]'s are taken out after the patch ids are compared:
+// excluded in that walk, they would take with them `staging`'s copy of a clone's commit once `develop` holds it, and the clone's
+// would be laid again (S3540).
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.own_commits_replayed
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.held_commit_skipped
 pub fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, String> {
     let range = format!("{tip}...{head}");
-    let mut args = vec![
-        "rev-list".to_owned(),
-        "--reverse".to_owned(),
-        "--no-merges".to_owned(),
-        "--cherry-pick".to_owned(),
-        "--right-only".to_owned(),
-        range,
-    ];
+    let lacked = must(
+        tree,
+        &[
+            "rev-list",
+            "--reverse",
+            "--no-merges",
+            "--cherry-pick",
+            "--right-only",
+            &range,
+        ],
+    )?;
+    let past = format!("{tip}..{head}");
+    let mut args = vec!["rev-list".to_owned(), "--no-merges".to_owned(), past];
     for r in *NOT_OWN {
         if git(tree, &["rev-parse", "-q", "--verify", r])?.0 == 0 {
             args.push(format!("^{r}"));
         }
     }
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let theirs: BTreeSet<String> = lines(&must(tree, &args)?).into_iter().collect();
     let mut out = Vec::new();
-    for sha in lines(&must(tree, &args)?) {
-        if !filing_held(tree, &sha, tip)? {
+    for sha in lines(&lacked) {
+        if theirs.contains(&sha) && !filing_held(tree, &sha, tip)? {
             out.push(sha);
         }
     }

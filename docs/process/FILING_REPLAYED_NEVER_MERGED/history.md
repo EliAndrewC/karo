@@ -109,3 +109,13 @@
 - **Rejected**: `staging`'s side on every conflict: of the incident's nine, two held words of the tree's own, which would be lost unsaid.
 - **Rejected**: the net change wherever it merges clean: it brings back what `staging` had undone.
 - **Reopens**: a filing stopped on a replay right after a held one, or a tree's own words lost to `staging`'s side.
+
+## A commit `staging` holds is left out of a replay even where `develop` holds `staging`'s copy (2027-01-01, S3540, `held_commit_skipped`)
+
+- **Weighed**: a further attempt after 477 T619, S3494 and S3323, not enough because of a plain bug: `replay::own` excluded `develop` inside its
+  `--cherry-pick` walk, so `staging`'s copy 083f42f2ae was not compared and b5e25db59f was laid again. **The cause**: an exclusion given to
+  such a walk narrows the side compared against too.
+- **Taken**: the patch ids compared over the whole of `tip...head`, `develop`'s and `origin/main`'s commits taken out afterwards; the same
+  in the unfiled Stop rule's walk with its kept ref.
+- **Rejected**: leaving it to `old_copy_gives_way`: it files the whole tree as one commit and settles no stop with another conflict.
+- **Reopens**: a filing that lays a commit whose patch `staging` holds.
