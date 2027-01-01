@@ -340,3 +340,27 @@ fn a_moved_branch_has_the_moved_task_alone_parsed_again() {
     assert!(cut.is_err() || !own(&cut.unwrap()));
     assert!(own(&read(&id())));
 }
+
+// Would catch a header GitHub shows as a YAML error, and a quoted value that a reader gets back with its quotes or changed.
+// Asserts TASK_IS_ITS_OWN_FILE.form_refused.
+#[test]
+fn a_value_yaml_would_refuse_is_written_quoted_and_read_back() {
+    let values = [
+        ("a: b", "'a: b'"),
+        ("ends:", "'ends:'"),
+        ("`make x` fails", "'`make x` fails'"),
+        ("the GM's: words", "\"the GM's: words\""),
+        ("a #2", "'a #2'"),
+        ("- a", "'- a'"),
+        ("\"a\" or \"b\"", "'\"a\" or \"b\"'"),
+        ("a:b, c#d", "a:b, c#d"),
+    ];
+    for (value, line) in values {
+        let file = written(&[("title", value)], "");
+        assert_eq!(file, format!("---\ntitle: {line}\n---\n\n"));
+        assert_eq!(split(&file).unwrap().0, [("title", value)]);
+    }
+    let both = written(&[("title", "it's: \"x\"")], "");
+    assert_eq!(split(&both).unwrap().0, [("title", "it\u{2019}s: \"x\"")]);
+    assert_eq!(unquoted("\"a\" or \"b\""), "\"a\" or \"b\"");
+}

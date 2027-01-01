@@ -166,7 +166,7 @@ fn snapshots(log: &Log, since: f64) -> Value {
 fn filed(common: &Path, now: f64) -> Result<Value, String> {
     let rev = branch(common);
     let of = |mark: &str| {
-        let header = format!("^watch: {mark} ");
+        let header = format!("^watch: [\"']?{mark} ");
         let mut words = vec!["grep", "-l", "-E", &header, &rev, "--"];
         words.extend(FILED);
         // git grep that finds nothing says so by its exit alone

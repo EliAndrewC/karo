@@ -141,6 +141,7 @@ fn gm_waits(common: &Path, holds: &mut [Hold]) {
         }
         let text = git(common, &["show", &format!("{rev}:{path}")]).unwrap_or_default();
         let title = text.lines().find_map(|l| l.strip_prefix("title: "));
+        let title = title.map(karo_records::features::task_file::unquoted);
         let why = h.why.as_deref().unwrap_or_default();
         h.gm = gm_word::awaited(why, title.unwrap_or_default(), &text);
     }

@@ -167,6 +167,10 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/task_file.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read"
     },
     {
@@ -472,6 +476,14 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S3510"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S3600"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S3730"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -800,6 +812,14 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S3111"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S3119"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S3730"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -3645,11 +3665,19 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/task_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.header_fields_read"
     },
     {
       "file": "rust/guard/shared/records/src/features/task_file.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.form_refused"
     },
     {
       "file": "rust/guard/shared/records/src/features/task_file/tests.rs",

@@ -34,7 +34,8 @@ fn left(w: &World) -> Vec<Filing> {
 fn task(w: &World, id: &str, figure: &str, closed: bool) {
     let old = w.place.tree.join(format!("{}/{id}.md", TASKS[0]));
     let _ = std::fs::remove_file(old);
-    let text = format!("---\nid: {id}\nwatch: {}\n---\n", of_look(figure));
+    // quoted, as a mark YAML would refuse bare is written
+    let text = format!("---\nid: {id}\nwatch: '{}'\n---\n", of_look(figure));
     w.file(&format!("{}/{id}.md", TASKS[usize::from(closed)]), &text);
     git(&w.place.tree, &["add", "-A", "."]).unwrap();
     w.commit(id);

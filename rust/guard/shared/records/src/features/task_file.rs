@@ -21,6 +21,7 @@
 // PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read
 // PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
+use std::borrow::Cow;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -115,7 +116,7 @@ pub fn split(text: &str) -> Result<Split<'_>, Vec<String>> {
             };
         }
         match line.split_once(':').filter(|(key, _)| is_key(key)) {
-            Some((key, value)) => fields.push((key, value.trim())),
+            Some((key, value)) => fields.push((key, unquoted(value.trim()))),
             None => faults.push(format!("line {} is not `key: value`: `{line}`", n + 2)),
         }
     }
@@ -199,13 +200,48 @@ fn words(value: &str) -> Vec<String> {
         .collect()
 }
 
+// Whether GitHub, which reads a header as YAML, would refuse `value` or misread it written bare.
+fn not_plain(value: &str) -> bool {
+    let opens = [
+        '[', ']', '{', '}', '*', '&', '!', '|', '>', '\'', '"', '%', '@', '`', '#', ',',
+    ];
+    value.starts_with(opens)
+        || ["- ", "? ", ": "].iter().any(|o| value.starts_with(o))
+        || [": ", ":\t", " #"].iter().any(|m| value.contains(m))
+        || value.ends_with(':')
+}
+
+// `value` as a header's line has it: quoted where it cannot stand bare. No quoting here escapes anything, so that [`unquoted`] only
+// slices: a value with an apostrophe beside a double quote or a backslash has its apostrophes written as `\u{2019}`.
+// PROCESS: TASK_IS_ITS_OWN_FILE.form_refused
+fn quoted(value: &str) -> Cow<'_, str> {
+    if !not_plain(value) {
+        Cow::Borrowed(value)
+    } else if !value.contains('\'') {
+        Cow::Owned(format!("'{value}'"))
+    } else if !value.contains(['"', '\\']) {
+        Cow::Owned(format!("\"{value}\""))
+    } else {
+        Cow::Owned(format!("'{}'", value.replace('\'', "\u{2019}")))
+    }
+}
+
+// A header line's value without the quotes around it; one that only opens and ends with a quoted word is given whole.
+#[must_use]
+pub fn unquoted(value: &str) -> &str {
+    let inside = |q: char| value.strip_prefix(q)?.strip_suffix(q);
+    let single = inside('\'').filter(|v| !v.contains('\''));
+    let double = inside('"').filter(|v| !v.contains(['"', '\\']));
+    single.or(double).unwrap_or(value)
+}
+
 // A task's file: `fields` in order, those of no value left out, then `text`.
 #[must_use]
 pub fn written(fields: &[(&str, &str)], text: &str) -> String {
     let head: String = fields
         .iter()
         .filter(|(_, value)| !value.is_empty())
-        .flat_map(|(key, value)| [*key, ": ", *value, "\n"])
+        .map(|(key, value)| format!("{key}: {}\n", quoted(value)))
         .collect();
     format!("{FENCE}\n{head}{FENCE}\n\n{text}")
 }

@@ -85,3 +85,14 @@
   later is red there. It is the one filing written in a recipe (`grep 'task-add ' scripts`, 2027-01-01).
 - **Rejected**: other words in the description: the text would still be refused for its minutes, and the next word asked about would stop it again.
 - **Reopens**: a run of `make standard-change RUNS=` refused at its filing.
+
+## A header value YAML would refuse is written quoted, and the open files are quoted once (2027-01-01, S3730, `form_refused`)
+
+- **Weighed**: a further attempt after S3111, not enough because a case was left: it refused a colon in a new title and left the other header fields, so
+  `description:` still showed the error (27 of the 54 open tasks numbered past S3600, counted 2027-01-01 by reading their headers). **The cause**:
+  `task_file::written` put every value into the front matter as typed.
+- **Taken**: `written` quotes a value YAML would refuse and `split` takes the quotes off by slicing; the open task files are quoted once. No word of
+  theirs changes but an apostrophe, written `’` where a value also holds a double quote or a backslash.
+- **Rejected**: taking the colons out of the open titles: they carry `(waits: ...)` and `[kind: ...]` clauses that are read, and `titled` cuts long ones.
+- **Rejected**: quoting by escapes: every reader of a header would have to hold its own copy of each value.
+- **Reopens**: a task page showing the error for a file a tool wrote, or a reader seen to take the quotes as part of a value.

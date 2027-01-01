@@ -13,7 +13,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
   cut at 120. What looks for a duplicate, a wait, a type or the GM's words reads the description too, and a builder and a plan review the details.
   Which reader reads what: `why.md`. A task with a long title alone is read by all of it.
 - `form_refused`: `make task-add` refuses a title past 120 characters or with a colon, no description, and one past 800, each with its mend. A wait
-  written in the title goes to the description's end, or to `waits-on`. A `FOLD_INTO=` note is no task and is not held. Every program, workflow and
+  written in the title goes to the description's end, or to `waits-on`. A `FOLD_INTO=` note is no task and is not held. A header value YAML would refuse is written quoted. Every program, workflow and
   agent that files gives the parts in form, cut to length by `karo_text::task_parts`, with what is cut in the task's text.
 - `type_owed`: an open task's `type` is required too, one or more of the twelve in
   `docs/process/question-lists/types.md`. A filing with no `TYPE=` is refused, with the types its line and `FILES=` suggest; one that gives some is told of any other they show, and refused for none but

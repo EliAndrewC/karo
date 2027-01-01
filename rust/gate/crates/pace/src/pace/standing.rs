@@ -56,7 +56,8 @@ fn task(common: &Path, figure: &str) -> Result<Task, String> {
     let rev = finished::branch(common);
     let words = ["ls-tree", "-r", "--name-only", &rev, "--", "specs"];
     let files = git(common, &words)?;
-    let line = format!("^watch: {mark}$");
+    // quoted where the mark holds what YAML would refuse bare
+    let line = format!("^watch: [\"']?{mark}[\"']?$");
     // it ends on 1 where no file has the line
     let words = ["grep", "-n", "-E", &line, &rev, "--", "specs"];
     let found = git(common, &words).unwrap_or_default();

@@ -51,7 +51,10 @@ pub fn title(w: &World, id: &str) -> Option<String> {
     let found = w.git(&["grep", "-l", "-E", &own, staging, "--", "specs"]);
     let (_, path) = found.lines().next()?.split_once(':')?;
     let text = w.at(staging, path);
-    let field = |key: &str| text.lines().find_map(|l| l.strip_prefix(key));
+    let field = |key: &str| {
+        let line = text.lines().find_map(|l| l.strip_prefix(key));
+        line.map(karo_records::features::task_file::unquoted)
+    };
     let words = karo_records::features::task_words::joined(
         field("title: ")?,
         field("description: ").unwrap_or_default(),
