@@ -41,13 +41,14 @@ fn step(s: &told::Told) -> Value {
         "under": bullets(&under)})
 }
 
-// The repairs `ids` that the usage log under `common` holds whole, none of a repair that no model worked on. `since` is the start of the first.
+// The repairs `ids` that the usage log under `common` holds whole, none of a repair that no model worked on. The first began at `since`, and all were
+// over by `until`.
 pub(crate) fn repairs(
     root: &Path,
     common: &Path,
     home: &Path,
     ids: &[String],
-    since: f64,
+    (since, until): (f64, f64),
 ) -> Vec<Repaired> {
     let main = karo_project::text("{branches.main}").to_owned();
     let done: Vec<(String, String)> = ids.iter().map(|id| (main.clone(), id.clone())).collect();
@@ -58,14 +59,11 @@ pub(crate) fn repairs(
     }
     let got = read(&log(common), &done, since - BACK_S, &mut |_, _| None);
     let projects = super::super::super::folders::projects(common, &home.join(".claude/projects"));
-    let index = Index::new(&projects, since - BACK_S);
+    let index = Index::between(&projects, (since, until));
     let found = done
         .iter()
         .flat_map(|(f, id)| index.of(f, std::slice::from_ref(id)));
-    let sids: BTreeSet<String> = found
-        .map(|(p, _)| super::super::super::read::session(p))
-        .collect();
-    let logs = logged(common, since - BACK_S, &sids);
+    let logs = logged(common, since, found.map(|(p, _)| p));
     let (again, helps) = (Again::default(), names::helps(root));
     let tell = |task: &Task| {
         let w = whole(task, &index, &logs, (&again, &helps), (root, &[]));

@@ -43,14 +43,20 @@ struct Told<'a> {
 fn report(
     what: &Told,
     all: &[Validation],
-    steps: &mut [Step],
+    steps: &mut Vec<Step>,
     (lo, hi): (f64, f64),
     mend: &dyn Fn(&[String], f64) -> Vec<Repaired>,
 ) -> Value {
+    let window = what.of == "window";
+    // one not over by the end is in no figure, so no step of it counts as done again
+    let open = |s: &Step| {
+        all.iter()
+            .any(|v| s.of.as_ref() == Some(&v.own.id) && !v.over(hi))
+    };
+    steps.retain(|s| !window || !open(s));
     let redone = stages::mark_again(steps, what.of != "practice");
     let steps = &*steps;
-    let window = what.of == "window";
-    let ended = |v: &&Validation| !window || v.ended && v.own.to.is_some_and(|to| to <= hi);
+    let ended = |v: &&Validation| !window || v.over(hi);
     let off = |v: &&Validation| window && !v.reached;
     let (mut failed, mut done): (Vec<&Promotion>, Vec<&Promotion>) = (Vec::new(), Vec::new());
     for v in all.iter().filter(ended) {
@@ -126,9 +132,9 @@ fn batches(
         }
         None => span,
     };
-    let mut steps = read::steps(common, span.0, &all);
+    let mut steps = read::steps(common, span, &all);
     lay_again(&mut steps, (common, None), span, again)?;
-    let mend = |ids: &[String], from: f64| repairs(root, common, home, ids, from);
+    let mend = |ids: &[String], from: f64| repairs(root, common, home, ids, (from, span.1));
     let what = Told {
         of: if one { "batch" } else { "window" },
         name,
@@ -188,7 +194,7 @@ fn samples() -> Vec<Value> {
             &nobody,
         ),
         practice(run, "sample", &|_, _| Ok(())).unwrap_or_default(),
-        report(&what("window", ""), &[], &mut [], span, &nobody),
+        report(&what("window", ""), &[], &mut Vec::new(), span, &nobody),
     ]
 }
 

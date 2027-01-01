@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
+use super::super::super::super::events::ts;
 use super::*;
 
 // Made once for all the tests that read them.
@@ -353,4 +354,29 @@ fn the_command_tells_a_batch_a_practice_run_and_a_stretch() {
     // the shared parts that last read stand in too
     assert!(run("p1").stdout.starts_with("practice 2 told\n"));
     assert_eq!(ask(&["--nothing"], home).code, 2);
+}
+
+// THE FAULT OF 2026-12-31 (534 T12): a validation left open for three days, which the page says is in no figure, had its steps counted as done
+// again, and every log of those days was read for them.
+#[test]
+fn a_validation_not_over_by_the_end_counts_no_step_as_done_again() {
+    let run = "{\"utc\":\"2026-12-31T04:30:00Z\",\"event\":\"run\",\"batch\":\"lane-4\",\"n\":1,\"code\":0,\"minutes\":29}\n";
+    let end = "{\"utc\":\"2026-12-31T05:00:00Z\",\"event\":\"landed\",\"batch\":\"lane-4\",\"landed\":[\"e\"]}\n";
+    let all = read::batches(&format!("{LANE}{run}{end}"));
+    let line = |a: u32| {
+        format!("{{\"ev\":\"Phase\",\"step\":\"lint\",\"src\":\"rust\",\"name\":\"a\",\"clone\":\"/k/land\",\"t0\":\"2026-12-31T04:{a}:00Z\",\"t1\":\"2026-12-31T04:{a}:30Z\"}}\n")
+    };
+    let unknown = |hi: &str| {
+        let mut steps = read::steps_of(&(line(10) + &line(20)), &all);
+        assert_eq!(steps.len(), 2);
+        let what = Told {
+            of: "window",
+            name: "",
+            notes: &[],
+        };
+        let span = (all[0].own.from, ts(hi).unwrap());
+        report(&what, &all, &mut steps, span, &nobody)["redone"]["unknown"].clone()
+    };
+    assert_eq!(unknown("2026-12-31T06:00:00Z"), 1);
+    assert_eq!(unknown("2026-12-31T04:45:00Z"), 0);
 }

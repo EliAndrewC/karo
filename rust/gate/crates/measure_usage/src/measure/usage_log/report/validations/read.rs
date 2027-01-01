@@ -14,10 +14,11 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use karo_os::iso;
 use serde_json::{json, Value};
 
 use super::super::super::super::events::ts;
-use super::super::super::phases::{each, TAIL};
+use super::super::super::phases::each;
 use super::super::promotions::read::{logged, text, texts, Check, Promotion, Run, Sent, Step};
 use super::stages::{self, STAGES};
 
@@ -39,6 +40,13 @@ pub struct Validation {
     pub ended: bool,
     // What each of its runs ran on, in their order, null where the log does not name it.
     pub contents: Vec<Value>,
+}
+
+impl Validation {
+    // Whether it was over by `at`.
+    pub fn over(&self, at: f64) -> bool {
+        self.ended && self.own.to.is_some_and(|to| to <= at)
+    }
 }
 
 fn run(span: (f64, f64), code: i64) -> Run {
@@ -162,10 +170,10 @@ pub fn steps_of(text: &str, all: &[Validation]) -> Vec<Step> {
     out
 }
 
-// Those of the event logs under `common` since `since`, in the order they began.
-pub fn steps(common: &Path, since: f64, all: &[Validation]) -> Vec<Step> {
+// Those of the event logs under `common` from `since` to `until`, in the order they began.
+pub fn steps(common: &Path, (since, until): (f64, f64), all: &[Validation]) -> Vec<Step> {
     let mut out = Vec::new();
-    each(common, since, TAIL, &mut |text| {
+    each(common, (since, until), &mut |text| {
         out.extend(steps_of(text, all));
     });
     out.sort_by(|a, b| a.span.0.total_cmp(&b.span.0));
@@ -274,5 +282,5 @@ pub fn practice_of(
 pub fn practice(folder: &Path) -> Result<Practice, String> {
     let at = folder.join(STEPS);
     let lines = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
-    practice_of(&lines, &mut |see| each(folder, 0.0, TAIL, see))
+    practice_of(&lines, &mut |see| each(folder, (0.0, iso::now()), see))
 }

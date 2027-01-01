@@ -25,6 +25,28 @@ fn a_task_s_transcripts_are_found_by_either_name_of_the_project_and_once() {
     assert_eq!(names(&index.of("494", &tasks(&["T90"]))), ["old", "both"]);
 }
 
+// Would catch every transcript begun since a stretch long over opened and read for it (534 T12: 778 MB of them), one of the stretch written on
+// after it left out, and one whose time cannot be read passed over.
+// Asserts TASK_USAGE_LOGGED.spend_by_rule.
+#[test]
+fn of_a_past_stretch_no_transcript_begun_later_is_kept() {
+    let dir = TempDir::new("usage-read-between");
+    let put = |name: &str| {
+        let at = dir.join(format!("-karo/{name}.jsonl"));
+        put(&at, &brief_at(NOW, "494", "T90"));
+        begun(&at).unwrap_or_default()
+    };
+    let until = put("in");
+    while put("late") <= until {
+        std::fs::remove_file(dir.join("-karo/late.jsonl")).unwrap();
+    }
+    put("in");
+    let index = Index::between(&[dir.to_path_buf()], (0.0, until));
+    let all: Vec<_> = index.all.iter().collect();
+    assert_eq!(names(&all), ["in"]);
+    assert_eq!(begun(&dir.join("none.jsonl")), None);
+}
+
 #[test]
 fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
     let dir = TempDir::new("usage-read-head");

@@ -4,19 +4,15 @@
 // message that sent it, so one sent behind a `make` in one message would be booked the whole wait for it.
 
 use std::collections::HashMap;
-use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
+use karo_lane_facts::machine_load::ran::stretch;
+use karo_os::iso;
 use serde_json::Value;
 
 use super::super::events::{or_s, ts, Event, Word};
 use super::super::where_time::columns::{category, scratch_wait};
 use super::read::{written, Agent};
-
-// The bytes first read from a log's end, then eight times as many until they reach back far enough. GUESS: a busy log grows by some 2 MB
-// an hour, and a task takes one to three.
-// PROCESS: NONE (a record's reading, no process decision)
-pub const TAIL: u64 = 8 << 20;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Phase {
@@ -44,32 +40,6 @@ pub const HANDED: [&str; 3] = ["found:make", "end", "lane-start"];
 fn named(src: &str, step: &str) -> bool {
     ["rust", "check", "gate"].contains(&src) && step != SERVED
         || src == "hand-in" && HANDED.contains(&step)
-}
-
-// The text of `file` from a line written before `since` on, or the whole of it.
-fn tail(file: &Path, since: f64, first: u64) -> Option<String> {
-    let mut f = std::fs::File::open(file).ok()?;
-    let len = f.metadata().ok()?.len();
-    let mut take = first;
-    loop {
-        let from = len.saturating_sub(take);
-        f.seek(SeekFrom::Start(from)).ok()?;
-        let mut bytes = Vec::new();
-        f.read_to_end(&mut bytes).ok()?;
-        let text = String::from_utf8_lossy(&bytes).into_owned();
-        // the first line may be cut, so the second says how far back the tail reaches
-        let oldest = text.lines().skip(1).find_map(time);
-        if from == 0 || oldest.is_some_and(|t| t < since) {
-            return Some(text);
-        }
-        take *= 8;
-    }
-}
-
-// A log line's time.
-fn time(line: &str) -> Option<f64> {
-    let row: Value = serde_json::from_str(line).ok()?;
-    ts(row["t"].as_str()?).ok()
 }
 
 // A line's phase, where it is one of a category or a step told by its name.
@@ -138,23 +108,24 @@ fn start(line: &str) -> Option<(String, f64)> {
 
 // What the logs under the git common directory `common` hold that ended at or after `since`.
 pub fn load(common: &Path, since: f64) -> Logged {
-    load_by(common, since, TAIL)
-}
-
-fn load_by(common: &Path, since: f64, first: u64) -> Logged {
     let mut out = Logged::default();
-    each(common, since, first, &mut |text| out.take(text, since));
+    each(common, (since, iso::now()), &mut |text| {
+        out.take(text, since)
+    });
     out
 }
 
-// Every feature's event log under `common` written at or after `since`, `see` given the text of each from then on.
-pub fn each(common: &Path, since: f64, first: u64, see: &mut dyn FnMut(&str)) {
+// Every feature's event log under `common` written at or after `since`, `see` given the text of each from then until a while after `until`.
+pub fn each(common: &Path, (since, until): (f64, f64), see: &mut dyn FnMut(&str)) {
     let logs = std::fs::read_dir(common.join("karo-events"));
     for file in logs.into_iter().flatten().flatten().map(|e| e.path()) {
         if file.extension().is_none_or(|x| x != "jsonl") || written(&file) < since {
             continue;
         }
-        see(&tail(&file, since, first).unwrap_or_default());
+        let mut text = Vec::new();
+        // a log that cannot be opened, or read on, gives what was read of it
+        let _ = stretch(&file, (since, until), &mut |l| text.extend_from_slice(l));
+        see(&String::from_utf8_lossy(&text));
     }
 }
 
@@ -188,22 +159,20 @@ mod tests {
         std::fs::write(logs.join("494-x.jsonl"), text.join("\n")).unwrap();
         std::fs::write(logs.join("notes.log"), text.join("\n")).unwrap();
         let since = ts("2026-12-19T10:05:00Z").unwrap();
-        for first in [10, 900, TAIL] {
-            let got = load_by(&dir, since, first).phases;
-            let cats: Vec<_> = got
-                .iter()
-                .map(|p| (p.cat, p.step.as_str(), p.make.as_str()))
-                .collect();
-            // the cache's span and a step inside a hand-in are none
-            let want = [
-                (Some("compile"), "build", ""),
-                (Some("waiting on a build slot"), "slot-wait", ""),
-                (Some("tests"), "test", "rust-test"),
-                (None, "end", "builder-done"),
-                (None, "format", "builder-checks"),
-            ];
-            assert_eq!(cats, want, "{first}");
-        }
+        let got = load(&dir, since).phases;
+        let cats: Vec<_> = got
+            .iter()
+            .map(|p| (p.cat, p.step.as_str(), p.make.as_str()))
+            .collect();
+        // the cache's span and a step inside a hand-in are none
+        let want = [
+            (Some("compile"), "build", ""),
+            (Some("waiting on a build slot"), "slot-wait", ""),
+            (Some("tests"), "test", "rust-test"),
+            (None, "end", "builder-done"),
+            (None, "format", "builder-checks"),
+        ];
+        assert_eq!(cats, want);
         let one = load(&dir, since).phases.pop().unwrap();
         assert_eq!(one.run, Some(7));
         assert_eq!((one.sid.as_str(), one.tree), ("s1", "/t/b2".into()));
@@ -211,6 +180,25 @@ mod tests {
         // a log last written before the time asked is not read, and none at all is none
         assert_eq!(load(&dir, karo_os::iso::now() + 60.0).phases, []);
         assert_eq!(load(&dir.join("none"), since).phases, []);
+    }
+
+    // Would catch a log read on to its end for a stretch long over, which made a report of three days read ten days more, and a step of the stretch left
+    // out since it ended after it.
+    // Asserts TASK_USAGE_LOGGED.spend_by_rule.
+    #[test]
+    fn a_log_is_read_no_further_than_the_stretch_asked() {
+        let dir = TempDir::new("usage-past");
+        let logs = dir.join("karo-events");
+        std::fs::create_dir_all(&logs).unwrap();
+        let line = |t: &str| format!("{{\"t\":\"{t}\",\"more\":\"{}\"}}\n", "x".repeat(1000));
+        let old = line("2026-12-19T10:00:00Z") + &line("2026-12-19T18:00:00Z");
+        let text = old.clone() + &line("2026-12-25T10:00:00Z").repeat(900);
+        std::fs::write(logs.join("494-x.jsonl"), text).unwrap();
+        let [since, until] =
+            ["2026-12-19T09:00:00Z", "2026-12-19T12:00:00Z"].map(|t| ts(t).unwrap());
+        let mut got = String::new();
+        each(&dir, (since, until), &mut |text| got += text);
+        assert!(got.starts_with(&old) && got.len() < 80 << 10);
     }
 
     // Asserts TASK_USAGE_LOGGED.spend_by_rule. A read sent beside a `make` in one message began when the `make` ended.

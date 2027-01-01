@@ -400,13 +400,13 @@ fn run(
     let common = common_of(root)?;
     let (lo, hi) = as_page::span(since, until, now)?;
     let lines = lane_log(&common)?;
-    let mut steps = read::steps(&common, lo);
+    let mut steps = read::steps(&common, (lo, hi));
     lay_again(&mut steps, (&common, None), (lo, hi), again)?;
     let mut all = read::promotions(&lines);
     all.retain(|p| p.from >= lo && p.from < hi);
     let first = committed(root, &all);
     let first = |p: &Promotion| first.get(&p.id).copied();
-    let mend = |ids: &[String], from: f64| repairs(root, &common, home, ids, from);
+    let mend = |ids: &[String], from: f64| repairs(root, &common, home, ids, (from, hi));
     let values = report((&lines, &steps), (lo, hi), &first, &mend);
     let of = page::name((&iso_of(lo), &iso_of(hi)));
     as_page::write(&FORM, root, &common, (&of, &values), None)

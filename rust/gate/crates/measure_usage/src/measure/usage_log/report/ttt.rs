@@ -25,7 +25,7 @@ use serde_json::{json, Value};
 use super::super::super::events::{fixed, ts};
 use super::super::super::reply;
 use super::super::super::shared::{iso_of, since_of, ticked};
-use super::super::phases::{each, Logged, TAIL};
+use super::super::phases::{each, Logged};
 use super::super::read::{agents, Agent, Call, Head, Index};
 use super::super::{log, secs};
 use super::token_spend::of_a_point;
@@ -324,12 +324,21 @@ fn held<'a>(line: &'a str, key: &str) -> Option<&'a str> {
     rest.trim_start().strip_prefix('"')?.split('"').next()
 }
 
-// The steps the event logs under `common` hold since `since` of the sessions `sids`, and when each call of
+// The steps the event logs under `common` hold of the sessions of the transcripts `found`, from `since` to the last time that one of these was written, and when each call of
 // theirs began; and the pool's briefs, whose runs are the runner's session's. The other lines, nine in ten, are never parsed.
-fn logged(common: &Path, since: f64, sids: &BTreeSet<String>) -> ((Steps, Logged), Briefs) {
+fn logged<'a>(
+    common: &Path,
+    since: f64,
+    found: impl Iterator<Item = &'a PathBuf>,
+) -> ((Steps, Logged), Briefs) {
+    let (mut sids, mut until) = (BTreeSet::new(), since);
+    for p in found {
+        sids.insert(super::super::read::session(p));
+        until = until.max(super::super::read::written(p));
+    }
     let (mut by, mut calls) = (Steps::new(), Logged::default());
     let mut runs = Vec::new();
-    each(common, since, TAIL, &mut |text| {
+    each(common, (since, until), &mut |text| {
         let mut own = String::new();
         for l in text.lines() {
             if brief::is_run(l) {
@@ -544,8 +553,7 @@ fn run(
     let index = Index::new(&projects, lo - BACK_S);
     let keys: Vec<(String, Vec<String>)> = known.iter().map(|t| key(t)).collect();
     let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
-    let sids: BTreeSet<String> = found.map(|(p, _)| super::super::read::session(p)).collect();
-    let logs = logged(&common, lo - BACK_S, &sids);
+    let logs = logged(&common, lo - BACK_S, found.map(|(p, _)| p));
     let account = places::account(&common, &projects, window, &done, &logs.1);
     // what the report says of the whole time, on the screen and on the page
     let mut data = json!({"done": got.done, "from": iso_of(lo), "to": iso_of(hi), "lacking": lacking, "all": known.len(), "found": 0, "ranked": false,

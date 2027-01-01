@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::super::super::super::events::ts;
-use super::super::super::phases::{each, TAIL};
+use super::super::super::phases::each;
 
 pub struct Check {
     pub name: String,
@@ -237,10 +237,10 @@ pub fn logged(row: Value, again: bool) -> Option<Step> {
     })
 }
 
-// The steps of every promotion's checks since `since`, in the order they began.
-pub fn steps(common: &Path, since: f64) -> Vec<Step> {
+// The steps of every promotion's checks from `since` to `until`, in the order they began.
+pub fn steps(common: &Path, (since, until): (f64, f64)) -> Vec<Step> {
     let mut all = Vec::new();
-    each(common, since, TAIL, &mut |text| {
+    each(common, (since, until), &mut |text| {
         all.extend(text.lines().filter_map(step))
     });
     all.retain(|s| s.span.1 >= since);

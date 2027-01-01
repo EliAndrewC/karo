@@ -173,3 +173,37 @@ fn each_minute_has_the_mean_of_its_own_samples() {
     assert!(super::minutes(&d.join("none"), (0.0, 1.0)).is_empty());
     assert!((super::slowed(12.0) - 2.0).abs() < 1e-9);
 }
+
+// Would catch a log read on to its end for a stretch long over (534 T12: a gigabyte of younger lines, three times over), a step of the stretch
+// that ended hours after it left out, and one put in late behind a few younger lines.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn a_log_is_read_for_a_past_stretch_alone() {
+    let d = karo_os::testkit::dir("machine-load-stretch");
+    let at = d.join("a.jsonl");
+    let line = |t: &str, n: usize| {
+        let pad = "x".repeat(1000);
+        format!("{{\"t\":\"2026-12-{t}:00:00.000Z\",\"n\":{n},\"pad\":\"{pad}\"}}\n")
+    };
+    let own = [line("20T08", 1), line("20T20", 2), line("20T09", 3)];
+    let young = line("25T08", 9);
+    let text = [
+        line("10T08", 0).repeat(2000),
+        own[..2].concat(),
+        young.repeat(20),
+        "no time\n".to_owned(),
+        own[2].clone(),
+        young.repeat(3000),
+    ];
+    std::fs::write(&at, text.concat()).unwrap();
+    let span = ["2026-12-20T07:00:00Z", "2026-12-20T10:00:00Z"].map(iso::epoch);
+    let mut seen = Vec::new();
+    let read = super::ran::stretch(&at, (span[0], span[1]), &mut |l| {
+        seen.push(String::from_utf8_lossy(l).into_owned());
+    });
+    assert!(read.is_ok() && own.iter().all(|l| seen.contains(l)));
+    let count = |l: &str| seen.iter().filter(|s| *s == l).count();
+    assert!(count(&line("10T08", 0)) < 1000);
+    // twenty before the late one, then what it takes to tell that none of the stretch follows
+    assert!((80..100).contains(&count(&young)));
+}

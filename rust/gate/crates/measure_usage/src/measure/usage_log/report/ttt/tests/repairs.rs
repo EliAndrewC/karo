@@ -16,16 +16,19 @@ fn a_repair_is_told_by_the_steps_of_a_task() {
     );
     put(&w.common().join("karo-events/494.jsonl"), &steps_of_it());
     let [root, home] = ["root", "home"].map(|d| w.dir.join(d));
-    let of = |ids: &[&str]| {
+    let of_by = |ids: &[&str], until: f64| {
         let ids: Vec<String> = ids.iter().map(|i| (*i).to_owned()).collect();
         repairs(
             &root,
             &w.common(),
             &home,
             &ids,
-            float(i64::try_from(T0).unwrap()),
+            (float(i64::try_from(T0).unwrap()), until),
         )
     };
+    let of = |ids: &[&str]| of_by(ids, f64::MAX);
+    // one whose builder began after the time asked is not looked for
+    assert!(of_by(&["r1"], 0.0)[0].steps.is_empty());
     assert!(of(&[]).is_empty() && of(&["r2"]).is_empty());
     let got = of(&["r1", "r2"]);
     assert_eq!(

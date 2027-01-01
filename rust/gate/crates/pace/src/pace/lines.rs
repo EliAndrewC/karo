@@ -1,11 +1,9 @@
 // THE BUILD LINES of the event logs (`karo-events/*.jsonl`), read once a look: what each build compiled and why, each wait for a place at the
 // compiler, each tool built and each test run.
 
-use std::fs::File;
-use std::io::{BufRead as _, BufReader, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
-use karo_lane_facts::machine_load::ran::start;
+use karo_lane_facts::machine_load::ran::stretch;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -266,17 +264,11 @@ fn wanted(line: &[u8], day: &str) -> bool {
 // The lines of `at` that began from `since` to `until`, added to `out`.
 fn one(at: &Path, (since, until): (f64, f64), out: &mut Vec<Line>) -> std::io::Result<()> {
     let day = super::utc(since);
-    let mut file = File::open(at)?;
-    let from = start(&mut file, &day)?;
-    file.seek(SeekFrom::Start(from))?;
     let log = at.file_name().unwrap_or_default().to_string_lossy();
-    let mut lines = BufReader::with_capacity(1 << 20, file);
-    let mut line = Vec::new();
-    while lines.read_until(b'\n', &mut line)? > 0 {
-        let read = wanted(&line, &day).then(|| serde_json::from_slice::<Line>(&line));
-        line.clear();
+    stretch(at, (since, until), &mut |line| {
+        let read = wanted(line, &day).then(|| serde_json::from_slice::<Line>(line));
         let Some(Ok(mut l)) = read else {
-            continue;
+            return;
         };
         if let (Some(from), Some(to)) = (karo_os::iso::parse(&l.t0), karo_os::iso::parse(&l.t1)) {
             if since <= from && from < until {
@@ -284,8 +276,7 @@ fn one(at: &Path, (since, until): (f64, f64), out: &mut Vec<Line>) -> std::io::R
                 out.push(l);
             }
         }
-    }
-    Ok(())
+    })
 }
 
 // The logs of `common` written to since `since`.

@@ -194,6 +194,13 @@ fn head(path: &Path) -> Head {
         .unwrap_or(Head::Other)
 }
 
+// When the file at `path` was made, which a renamed folder leaves as it was; none where the disk keeps no such time.
+fn begun(path: &Path) -> Option<f64> {
+    let made = std::fs::metadata(path).and_then(|m| m.created()).ok()?;
+    let made = made.duration_since(std::time::UNIX_EPOCH).ok()?;
+    Some(made.as_secs_f64())
+}
+
 // Every `.jsonl` under `dir` last written at or after `since`.
 pub(super) fn walk(dir: &Path, since: f64, out: &mut Vec<PathBuf>) {
     for path in std::fs::read_dir(dir)
@@ -241,6 +248,14 @@ impl Index {
     pub fn new(projects: &[PathBuf], since: f64) -> Self {
         let own = projects.iter().flat_map(|p| folders(p));
         Self::read(once(under_all(own, since)))
+    }
+
+    // Those of [`Self::new`] begun by `until`, none of the later ones opened: of a stretch nine days old those were 17,500 of 18,400.
+    pub fn between(projects: &[PathBuf], (since, until): (f64, f64)) -> Self {
+        let own = projects.iter().flat_map(|p| folders(p));
+        let mut all = once(under_all(own, since));
+        all.retain(|p| written(p) <= until || begun(p).is_none_or(|at| at <= until));
+        Self::read(all)
     }
 
     // Every transcript under `projects`, whatever its folder is called: whose it is, [`super::sources`] tells. For tokens alone: a

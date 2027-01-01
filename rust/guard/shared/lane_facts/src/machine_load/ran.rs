@@ -18,6 +18,10 @@ const STEP: u64 = 512 << 10;
 // How much is read there to tell its age.
 // PROCESS: GUESS
 const PROBE: u64 = 64 << 10;
+// How long after a stretch a line of it may still be written: one is written as its step ends, and no build, check or land ran nine hours in the
+// logs of 2026-10-10 to 2026-12-31.
+// PROCESS: GUESS
+const AFTER_S: f64 = 12.0 * 3600.0;
 // Whose timed steps do the work that is timed: compiling, lint, tests, coverage and their places (`rust`), the guards' suites (`hooks`) and
 // the checks (`check`, `static`). A command's own run (`gate`) and a hand-in's end are not among them: those hold waits.
 const DOING: [&str; 4] = ["rust", "hooks", "check", "static"];
@@ -40,6 +44,44 @@ pub fn start(log: &mut File, day: &str) -> std::io::Result<u64> {
         }
     }
     Ok(0)
+}
+
+// Shows `see` each line of the log `at` that may be of the stretch from `since` to `until`, without reading what stands long before or after it:
+// some gigabyte of logs stood behind a stretch nine days old, which three readings went through (534 T12). It ends where [`PROBE`] bytes on end
+// are all younger, since a few lines are put in late.
+//
+// # Errors
+// The log cannot be opened, or read on.
+pub fn stretch(
+    at: &Path,
+    (since, until): (f64, f64),
+    see: &mut dyn FnMut(&[u8]),
+) -> std::io::Result<()> {
+    let (day, last) = (utc(since), utc(until + AFTER_S));
+    let mut log = File::open(at)?;
+    let from = start(&mut log, day.trim_end_matches('Z'))?;
+    log.seek(SeekFrom::Start(from))?;
+    let mut lines = BufReader::with_capacity(1 << 20, log);
+    let (mut line, mut younger) = (Vec::new(), 0);
+    while younger < PROBE && lines.read_until(b'\n', &mut line)? > 0 {
+        see(&line);
+        let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
+        younger = match head.split_once("\"t\":\"") {
+            Some((_, t)) if t <= last.as_str() => 0,
+            _ => younger + line.len() as u64,
+        };
+        line.clear();
+    }
+    Ok(())
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "seconds since the epoch, after it"
+)]
+fn utc(at: f64) -> String {
+    iso::utc(at.max(0.0) as u64)
 }
 
 // Spans in UTC seconds, none meeting another, the oldest first.
@@ -74,29 +116,10 @@ fn step(line: &[u8]) -> Option<(f64, f64)> {
     Some((time("\"t0\":\"")?, time("\"t1\":\"")?))
 }
 
-fn one(at: &Path, day: &str, out: &mut Vec<(f64, f64)>) -> std::io::Result<()> {
-    let mut file = File::open(at)?;
-    let from = start(&mut file, day)?;
-    file.seek(SeekFrom::Start(from))?;
-    let mut lines = BufReader::with_capacity(1 << 20, file);
-    let mut line = Vec::new();
-    while lines.read_until(b'\n', &mut line)? > 0 {
-        out.extend(step(&line));
-        line.clear();
-    }
-    Ok(())
-}
-
 // The spans in which steps ran, those that could reach past `since`, [`merged`]; none where no event log of `common` tells of one, so that
 // when steps ran cannot be told.
 pub(super) fn since(common: &Path, since: f64) -> Option<Vec<(f64, f64)>> {
     let day = since - BACK_S;
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "seconds since the epoch, after it"
-    )]
-    let day_said = iso::utc(day.max(0.0) as u64);
     let mut out = Vec::new();
     for file in std::fs::read_dir(common.join("karo-events"))
         .ok()?
@@ -110,7 +133,7 @@ pub(super) fn since(common: &Path, since: f64) -> Option<Vec<(f64, f64)>> {
         let moved = moved.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
         if moved.is_some_and(|t| t.as_secs_f64() >= since) {
             // a log that cannot be opened, or read on, gives what was read of it
-            let _ = one(&at, day_said.trim_end_matches('Z'), &mut out);
+            let _ = stretch(&at, (day, iso::now()), &mut |l| out.extend(step(l)));
         }
     }
     (!out.is_empty()).then(|| merged(out))
