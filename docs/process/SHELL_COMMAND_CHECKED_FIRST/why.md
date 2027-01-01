@@ -64,6 +64,10 @@ of 2 (`SHALLOW`, a GUESS) reads little and passes; `du -d 1` does not, since tha
 `pkill -f` of a `find` is held here because a session's shell runs `find` as `bfs`: the pattern matches nothing and the walk goes
 on. An `rg` that names no place after a `cd /` passes, since it may be reading a pipe. The escape is for a file that may be
 anywhere.
+Most `find /` are one clause of a longer command, by sessions that no page had told where a file stands, and the refusal lost the rest of it
+too; so a plain one runs over the folders that held three quarters of what such searches sought, `DEEP` (4, a GUESS) levels down. The
+notice is what makes that honest: without it an empty answer would read as the whole disk's. It is held to a find whose only place
+is `/`, written out with its tests after it, and to a command where those words stand in no text, which would be changed too.
 
 **`whole_history`.** Such a search compares every file of every commit, minutes of reading from the disk every session shares, and up to
 nine builders ask such questions at once. `make word-origin` answers in seconds, since it asks only the files that hold the word. It

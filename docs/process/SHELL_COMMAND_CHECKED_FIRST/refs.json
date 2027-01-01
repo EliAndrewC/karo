@@ -95,6 +95,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
     },
     {
@@ -224,6 +228,14 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "S2831"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "S3308"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "S3481"
     },
     {
@@ -348,6 +360,10 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
       "name": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs"
     },
     {
@@ -368,6 +384,10 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "S2831"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
       "name": "S3481"
     },
     {
@@ -381,6 +401,10 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-29/permission-prompts/tried.txt",
       "name": "S2308"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s2831-known-folders/results.md",
+      "name": "S2831"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s3481-leftover/orphans.txt",

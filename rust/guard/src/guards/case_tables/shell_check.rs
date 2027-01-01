@@ -69,8 +69,9 @@ pub(super) fn cases() -> Vec<Case> {
         ("...but `${n:?}` stops on an empty one", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n:?}s/$/ y/\" f"), "ok"),
         // (8) A SEARCH OF THE WHOLE CONTAINER, which pushes the sessions' programs out of memory
         // Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
-        ("a find from the root", cmd("cd /tmp && timeout 60 find / -name 'karo_gate_reviews-*' 2>/dev/null"), "blocked"),
-        ("...of plain words alone", cmd("find / -name x"), "blocked"),
+        ("a find from the root, run over the known folders", cmd("cd /tmp && timeout 60 find / -name 'karo_gate_reviews-*' 2>/dev/null"), "rewritten:cd /tmp && timeout 60 find /karo/.git /karo/.tooling /tmp ~/.claude ~/.cache/l7r-tools ~/.cache/l7r-cargo-target -maxdepth 4 -name 'karo_gate_reviews-*' 2>/dev/null"),
+        ("...of plain words alone", cmd("find / -name x"), "rewritten:find /karo/.git /karo/.tooling /tmp ~/.claude ~/.cache/l7r-tools ~/.cache/l7r-cargo-target -maxdepth 4 -name x"),
+        ("a du of the root", cmd("du -sh /"), "blocked"),
         ("a recursive grep of the root", cmd("grep -rn pat / | head"), "blocked"),
         ("a pkill by the name find does not run under", cmd("pkill -f \"find / -name\""), "blocked"),
         ("a find of a folder", cmd("find /karo/rust -name x"), "ok"),

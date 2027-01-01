@@ -356,6 +356,12 @@ fn the_answers() {
     assert!(
         matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(n)] if v["command"] == "git commit -F - <<'EOF'\na\nb\nEOF" && v["description"] == "d" && n.contains("moved from -m"))
     );
+    // a search of the whole disk runs over the known folders, but not in a command that another rule holds
+    let got = run("find / -name x");
+    assert!(
+        matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(n)] if v["command"].as_str().is_some_and(|c| c.ends_with(" -maxdepth 4 -name x")) && v["description"] == "d" && n.contains("NOT that no such file exists"))
+    );
+    assert!(refused(&run("du -sh /"), "walks the whole container"));
     assert!(verdict("echo ok", Path::new("/")).is_none());
     // a heredoc body holding a recipe's substitution, refused under its own rule
     let body = concat!(
@@ -369,7 +375,7 @@ fn the_answers() {
     assert!(refused(&edited, "BLOCKED: `sed -i` with the script"));
     assert!(!refused(&edited, "Refused correct work:"));
     // a search of the whole container, refused whole under its own rule: of plain words alone, and with a quote
-    for walk in ["find / -name x", "find / -name 'x*'"] {
+    for walk in ["find -L / -name x", "find -L / -name 'x*'"] {
         let walked = run(walk);
         assert!(refused(&walked, "BLOCKED: this `find` walks the whole"));
         assert!(!refused(&walked, "Refused correct work:"));

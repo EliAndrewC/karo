@@ -21,7 +21,9 @@ A Bash command that cannot work, or that parses into something its writer did no
 - `sed_address`: a `sed -i` whose script opens on a variable or a `$(...)` that may be empty. Instead: `${n:?}`, a substitution's
   result assigned to `n` first.
 - `whole_disk`: a `find`, `bfs`, `du`, recursive `grep` or `rg` over `/`, or over `.` after a `cd /`, and a `pkill -f` of a `find`.
-  Instead: search the folder that holds the file, or `/` to a depth of 2 with `find` or `rg`; list the walks with
+  A `find /` followed by its tests is not refused but searches the folders of the state files, scratch and builds alone, 4 levels deep
+  (`DEEP`), and a notice says so and that nothing found there proves nothing of the rest. Instead of the others: search the folder that
+  holds the file, or `/` to a depth of 2 with `find` or `rg`; list the walks with
   `pgrep -af '^bfs '` and `kill` your own. One that runs all the same, begun where no hook is or in a script, is ended by the memory
   sampler at `SEARCH_S` (60 s), unless the call's command carries the escape.
 - `ended_call`: what an agent's Bash call left running when the call, or its Claude Code, ended is ended by the memory sampler at `LEFT_S`

@@ -8,6 +8,9 @@
 // What a search is and where it starts is read by `karo_tree_walk::disk`, which the memory sampler asks of a running process too, since an
 // agent without hooks and a script of its own pass this guard (S3481).
 //
+// A `find /` is not refused but run over the folders that hold what such searches look for (`over_known`, S2831): by what 127 refused ones
+// sought, 96 stand there within [`DEEP`], read in 2 s, and the refusal had stopped the rest of each command with the search.
+//
 // A `find` or an `rg` held to a depth of [`SHALLOW`] walks little and passes; `du -d 1` does not, since that shortens only its print.
 // A `pkill -f` of a `find` is refused too: the shell of a session runs `find` as `bfs`, so the pattern stops nothing.
 //
@@ -15,7 +18,9 @@
 // names no place after a `cd /`, which may be reading a pipe.
 
 use std::path::Path;
+use std::sync::LazyLock;
 
+use fancy_regex::{Captures, Regex};
 use karo_project::builds::{or_tools, TOOLS};
 use karo_text::shape::shlex;
 use karo_text::spelled;
@@ -37,7 +42,7 @@ fn walk_refusal(program: &str) -> String {
 that holds the file:
 - a test program `make rust-test` built: `ls -t ~/{builds}/<tree>/debug/deps/<crate>-* | grep -v '[.]d$' | head -1`, <tree> the worktree's name, in another project than karo `<project>.<name>`
 - a tool's build (`karo-gate`, `karo-guard`): `~/{TOOLS}/<tree>/{{tool,debug}}/`; the shared copies, `~/.cache/l7r-tools/good/`
-- a log or state file (`lane.jsonl`, `builder-pool.log`, a plan review's): `find {main}/.git/[bl]* -maxdepth 3 -name '<name>'`; the \
+- a log or state file (`lane.jsonl`, `builder-pool.log`, a plan review's): `find {main}/.git -maxdepth 3 -name '<name>'`; the \
 hooks', `~/.claude/guard-log/`
 - a background task's or workflow's output: `ls /tmp/claude-*/*/*/tasks/<id>.output`, a workflow's there once it ends
 - an archived source: `make archive-find KEY=<key>`; by its hash, `{main}/.tooling/{{source-archive,page-cache}}/<its first 2>/<hash>`
@@ -96,9 +101,53 @@ fn judged(name: &str, rest: &[String], at_root: bool) -> Option<String> {
 
 // The rule's problem with `cmd`, run from `base`, or None.
 pub(super) fn whole_disk(cmd: &str, base: &Path) -> Option<String> {
+    refusals(cmd, base).into_iter().next()
+}
+
+// PROCESS: GUESS - a knob: how deep `over_known` searches each folder; 96 of 127 sought names stood within 4, 99 within 5.
+const DEEP: usize = 4;
+
+// `cmd` with each `find /` searching the known folders in place of the root, and what its session is told; None where a search of it is not
+// written so plainly (a `-maxdepth` of its own gives way: at 6 to 8 such searches took 9 to 33 s where others took 2), or where the same words also stand in a text, which would be changed with them.
+pub(super) fn over_known(cmd: &str, base: &Path) -> Option<(String, String)> {
+    static ROOT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\b(find|bfs) / +([-(!\\][^|;&\n]*)").expect("a pattern"));
+    static DEPTH: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"-maxdepth +\d+ *").expect("a pattern"));
+    if ROOT.find_iter(cmd).count() != refusals(cmd, base).len() {
+        return None;
+    }
+    let git = crate::guards::guard_file_hooks::main_checkout();
+    let builds = or_tools(Path::new(""));
+    let mut folders = vec![
+        format!("{git}/.git"),
+        format!("{git}/.tooling"),
+        "/tmp".to_owned(),
+        "~/.claude".to_owned(),
+        "~/.cache/l7r-tools".to_owned(),
+        format!("~/{TOOLS}"),
+        format!("~/{}", builds.display()),
+    ];
+    folders.dedup();
+    let folders = folders.join(" ");
+    let over = ROOT.replace_all(cmd, |c: &Captures| {
+        let rest = DEPTH.replace_all(&c[2], "");
+        format!("{} {folders} -maxdepth {DEEP} {rest}", &c[1])
+    });
+    let told = format!(
+        "shell-check: `find /` walks the whole container, so yours searched {folders} alone, {DEEP} levels deep. \
+Nothing found means not there, NOT that no such file exists: a project file is found by `git ls-files '*<name>'`; else search the folder that \
+holds it. The whole disk: `<your command>  # SHELL_CHECK_OK: <reason: 2+ words, 8+ characters>`"
+    );
+    Some((over.into_owned(), told))
+}
+
+// The refusal of each search in `cmd`, run from `base`, in the order they run.
+fn refusals(cmd: &str, base: &Path) -> Vec<String> {
+    let mut out = Vec::new();
     const PROGRAMS: [&str; 6] = ["find", "bfs", "du", "grep", "rg", "pkill"];
     if !PROGRAMS.iter().any(|p| cmd.contains(p)) {
-        return None;
+        return out;
     }
     let mut at_root = base == Path::new("/");
     // where the shell stood as each open subshell began, since a subshell's `cd` ends with it
@@ -114,12 +163,12 @@ pub(super) fn whole_disk(cmd: &str, base: &Path) -> Option<String> {
                 if name == "cd" {
                     at_root = rest.last().is_some_and(|to| is_root(to, at_root));
                 } else if let Some(refused) = judged(name, rest, at_root) {
-                    return Some(refused);
+                    out.push(refused);
                 }
             }
         }
     }
-    None
+    out
 }
 
 #[cfg(test)]

@@ -98,4 +98,4 @@ A LANDING YOUR WORK WAITS ON that `develop` does not hold is never waited out or
 - Plan sections are read by `make plan-section T=<task[,task]>` alone; a unit of one by `STEP=<n>` or `HEADING="<its opening text>"`.
 - A task you build inside yours: `Built here: T<n> - <what>`, its own line of your plan section; once reviewed, `ALSO=T<n>` at the hand-in.
 - Filing a stall or deadlock you found and a tool missed: `DETECTION=1`.
-- Logs, state: `/karo/.git/[bl]*`, tool and test builds: `~/.cache/l7r-cargo-target/<tree>/`.
+- Logs, state: `find /karo/.git -maxdepth 3 -name '<name>'`, tool and test builds: `~/.cache/l7r-cargo-target/<tree>/`.

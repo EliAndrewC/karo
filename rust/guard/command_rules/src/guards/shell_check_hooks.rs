@@ -578,6 +578,14 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
             ];
         }
     }
+    // PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk
+    let known = (rule == "whole-disk").then(|| disk_walk::over_known(cmd, &base));
+    if let Some((over, told)) = known.flatten().filter(|(o, _)| verdict(o, &base).is_none()) {
+        fire("rewrote", &shown, "whole-disk-known-folders");
+        let mut updated = input.clone();
+        updated["command"] = Value::String(over);
+        return vec![Answer::Rewrite(updated), Answer::Notice(told)];
+    }
     fire("blocked", &shown, rule);
     // These messages are whole as they stand: each names its own fix or escape, so the wrapper of the other rules would only add words. For
     // a heredoc-prompt or an rm-prompt the escape would be wrong too: past it the command stops on the prompt.

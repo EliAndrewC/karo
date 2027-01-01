@@ -127,3 +127,16 @@
 - **Measurements**: `measurements/2027-01-01/s3481-leftover/results.md`.
 - **Reopens**: a line of `sampler.log` that ended work somebody waited for, a process of an ended call that runs on because it writes elsewhere, or such a command
   seen in a gap of the sampler's (27 over 2 minutes from 2026-12-24 to 2027-01-01, the longest 47).
+
+## A plain `find /` runs over the folders that hold what such searches seek, and is not refused (2027-01-01, S2831, `whole_disk`)
+
+- **Weighed**: a further attempt after 519 T94, S2043 and S3481, not enough because other: S2043 told the places in the refusal, which comes after the
+  search is written, and 2 of 20 refused went on to one of them (S3308); 41, 22, 42 and 22 were refused on 2026-12-29 to 2027-01-01. A plain bug
+  besides: its place for logs, `.git/[bl]*`, held none of the folders named `karo-*` since 2026-12-29. **The cause**: a session knows a file's name and not its
+  folder, and a search of `/` is the one command that asks no folder of it.
+- **Taken**: the guard gives the search the folders itself and lets the whole command run, with a notice of where it looked; 124 of the 127 are of that form.
+  This is the second way S2043 rejected, as its answer would look like one for the whole disk: the notice says it is not.
+- **Rejected**: a make target that finds a file by name: the sessions that do not read the refusal's list would not know of it before the search either.
+- **Rejected**: an index of the disk's names: a third of the searches ask for files minutes old.
+- **Measurements**: `measurements/2027-01-01/s2831-known-folders/results.md`.
+- **Reopens**: a session that took an empty answer for the whole disk's, refusals still over five a day, or one of these searches that takes over 20 s.

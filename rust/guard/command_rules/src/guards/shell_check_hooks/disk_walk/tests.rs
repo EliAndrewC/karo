@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::whole_disk;
+use super::{over_known, whole_disk};
 
 fn said(cmd: &str) -> String {
     whole_disk(cmd, Path::new("/karo")).unwrap_or_default()
@@ -65,7 +65,7 @@ fn the_refusal_names_each_place_the_walks_looked_for() {
     for place in [
         "`~/.cache/l7r-cargo-target/<tree>/{tool,debug}/`",
         "`~/.cache/l7r-tools/good/`",
-        "`find /karo/.git/[bl]* -maxdepth 3 -name '<name>'`; the hooks', `~/.claude/guard-log/`",
+        "`find /karo/.git -maxdepth 3 -name '<name>'`; the hooks', `~/.claude/guard-log/`",
         "`ls /tmp/claude-*/*/*/tasks/<id>.output`",
         "`make archive-find KEY=<key>`",
         "`/karo/.tooling/{source-archive,page-cache}/<its first 2>/<hash>`",
@@ -134,5 +134,47 @@ fn a_pkill_of_a_find_by_its_command_line_is_refused() {
         "echo \"pkill -f 'find /'\"",
     ] {
         assert_eq!(said(cmd), "", "{cmd}");
+    }
+}
+
+// Catches a search refused that could run over the known folders, one run over them with its tests or the rest of its command changed, and
+// the same words changed in a text.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
+#[test]
+fn a_find_of_the_root_runs_over_the_known_folders() {
+    let over = |cmd: &str| over_known(cmd, Path::new("/karo"));
+    let known = "/karo/.git /karo/.tooling /tmp ~/.claude ~/.cache/l7r-tools ~/.cache/l7r-cargo-target -maxdepth 4";
+    for (cmd, now) in [
+        ("find / -name x", "find @ -name x"),
+        (
+            "find / -xdev -maxdepth 8 -name x; find /t -maxdepth 8",
+            "find @ -xdev -name x; find /t -maxdepth 8",
+        ),
+        (
+            "ls a; find / \\( -name a -o -name b \\) -print 2>/dev/null | head; cat c",
+            "ls a; find @ \\( -name a -o -name b \\) -print 2>/dev/null | head; cat c",
+        ),
+        (
+            "p=$(find / -path /proc -prune -o -name x -print); timeout 9 bfs / ! -name y",
+            "p=$(find @ -path /proc -prune -o -name x -print); timeout 9 bfs @ ! -name y",
+        ),
+    ] {
+        let (got, told) = over(cmd).unwrap_or_default();
+        assert_eq!(got, now.replace('@', known), "{cmd}");
+        assert!(whole_disk(&got, Path::new("/karo")).is_none(), "{cmd}");
+        assert!(
+            told.contains("searched /karo/.git /karo/.tooling /tmp ") && told.contains("4 levels")
+        );
+    }
+    for cmd in [
+        "echo 'find / -name x'; find / -name x",
+        "find / /karo -name x",
+        "find -L / -name x",
+        "find /",
+        "du -sh /",
+        "cd / && find . -name x",
+        "find / -name x; grep -rn pat /",
+    ] {
+        assert!(over(cmd).is_none(), "{cmd}");
     }
 }
