@@ -59,6 +59,7 @@ rest is the session's account. A direction a rule holds names the rule instead. 
 - Trials: 10 good samples are enough, about 20 at most. A review stays if it finds something serious in 5% or more, or edge cases in 20% or more.
 - Big work has its price told before it starts. All agents and builders low effort, the main session medium. Test fixes, moves, renames and small tooling changes go to Sonnet.
 - Goals: "finish the karo split (feature 532) / implement priority scheduling for the scheduler / get validation working again (feature 534) / make it possible to do Python work / do the followups from a bunch of our standalone tasks" (priority scheduling is done). `make goals` keeps them, each with what serves it; when the work runs out they are checked by `docs/process/question-lists/out-of-work.md`.
+- Categories (2027-01-01): our lists of types, labels and kinds are the groupings in use, not all that exist; say what fits none and propose a better one. "I want to make sure that we don't inadvertently try to start fitting square pegs into round holes". No process for judging the categories (S3641).
 
 ## Writing to the GM
 
