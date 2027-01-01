@@ -381,6 +381,40 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
     assert!(text.contains(&named), "{text}");
 }
 
+// A TASK ANOTHER TASK'S COMMIT BUILT (535 T20, built by 535 T09): the commit its builder names is what built it, so that a reviewed
+// section is closed by a tick, where `staging` holds the commit and it carries code. Refused, the task could not be closed at all.
+#[test]
+fn a_reviewed_task_built_by_another_task_s_commit_is_decided_by_the_commit_named() {
+    let dir = repo("withdraw-built-by-another");
+    let root = root_of(&dir);
+    let t02 = words(&["T02"]);
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
+        &stub("T02", false),
+    );
+    let ruled = "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-12-23\"}}}";
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), ruled);
+    let build = |file: &str, message: &str| {
+        put(&root, file, "x = 1\n");
+        git(&root, &["add", file]);
+        git(&root, &["commit", "-qm", message]);
+        git(&root, &["rev-parse", "HEAD"])
+    };
+    let code = build("scripts/c.py", "9001 T01: built T02 too");
+    let record = build("specs/note.md", "9001 T01: a record alone");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let unstaged = build("scripts/d.py", "9001 T03: not on staging");
+    let decided = |why: &str| super::built(&root, "9001", &t02, why).unwrap()[0].decided;
+    assert!(decided(&format!("already built - {}", &code[..10])));
+    for sha in [&record, &unstaged] {
+        assert!(!decided(&format!("already built - {sha}")), "{sha}");
+    }
+    assert!(!decided("already built - deadbeef1, see the page"));
+    let refused = super::in_own_tree(&root, "9001", &t02, WHY).unwrap_err();
+    let held = refused.contains("name that commit in ALREADY_BUILT=");
+    assert!(held, "{refused}");
+}
+
 // A TASK MOVED WITH ITS BOX OPEN AFTER ITS CODE LANDED (493 T34, built as 477 T622): the commits under each id it had are its own, so
 // its builder closes it as built, `make task-withdraw` refuses it while `develop` lacks them, and an old commit that leaves the old id
 // open leaves the task open.

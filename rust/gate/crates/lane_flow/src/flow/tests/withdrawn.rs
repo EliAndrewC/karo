@@ -142,6 +142,26 @@ fn a_task_whose_own_commit_was_promoted_is_closed_as_built_and_its_tick_promoted
     assert!(closed(DEVELOP), "{}", w.tasks_at(DEVELOP));
 }
 
+// A REVIEWED TASK ANOTHER TASK'S COMMIT BUILT (535 T20): its builder's `ALREADY_BUILT=` naming that commit ticks the box.
+#[test]
+fn a_reviewed_task_built_by_another_task_s_commit_is_closed_by_naming_it() {
+    let w = World::new("flow-built-by-another");
+    let c = &w.coordinator;
+    put(c, "notes/by-another.md", "the first task's work\n");
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "900 T09: built T01 too"]);
+    let built = git(c, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &built]);
+    let args = ["T01".to_owned(), FEATURE.to_owned()];
+    let var = |name: &str| match name {
+        "ALREADY_BUILT" => format!("built by {}", &built[..10]),
+        _ => String::new(),
+    };
+    let said = karo_gate_land::hand_in_with(&args, &w.tree, &var);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert!(w.ticked_at(STAGING, "T01"), "{}", w.tasks_at(STAGING));
+}
+
 // A TASK ANOTHER HAND-IN TICKED while its own builder was at work (527 T77): the builder's `ALREADY_BUILT=` leaves `staging` where it
 // stands and frees the tree, where a refusal would leave it held.
 #[test]
@@ -182,9 +202,16 @@ fn a_find_filed_beside_a_task_already_built_is_filed_and_promoted_with_its_withd
         "ALREADY_BUILT" => "it stands".to_owned(),
         _ => String::new(),
     };
+    // on its task branch, as a hold leaves a tree
+    git(&w.tree, &["checkout", "-q", "-B", "task/900-T01"]);
+    let branch = "refs/heads/task/900-T01";
+    let stood = git(&w.root, &["rev-parse", branch]);
     let said = karo_gate_land::hand_in_with(&args, &w.tree, &var);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert_eq!(builder_pool::holding(&w.common, FEATURE, "T01"), None);
+    // the filing was never put on the task's branch, which a refusal after it would have left there
+    let kept = git(&w.root, &["for-each-ref", "--format=%(objectname)", branch]);
+    assert!(kept.is_empty() || kept == stood, "{kept} {stood}");
     let holds = |rev: &str| git(&w.root, &["ls-tree", "--name-only", rev, "--", &find]) == find;
     assert!(holds(STAGING) && w.ticked_at(STAGING, "T01"));
     assert!(w.promote());

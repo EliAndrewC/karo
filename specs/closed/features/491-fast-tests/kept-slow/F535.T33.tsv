@@ -1,0 +1,4 @@
+# F535.T33: two tests of a task built by another task's commit. Milliseconds: one run each, 2027-01-01, load 2.5 and 8.4
+test	status	ms	why, or checked by
+task_add task_withdraw::tests::a_reviewed_task_built_by_another_task_s_commit_is_decided_by_the_commit_named	kept	11	a real repository and its git runs are what is judged: which commits staging holds
+lane_flow flow::tests::withdrawn::a_reviewed_task_built_by_another_task_s_commit_is_closed_by_naming_it	kept	81	the whole hand-in over a laid-out world, which is what the task could not do

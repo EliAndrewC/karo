@@ -26,6 +26,7 @@
 // - A task whose own commit `staging` holds and whose plan section is filled in or reviewed (`task_withdraw::built`): each is
 //   ticked as above with no report, so its section stays and the plan gate is asked of it. The gate asks it here because the
 //   promotion's gate would ask it all the same and stop the batch; `PLAN_REVIEW_OK` is its recorded escape.
+//   Where another task's commit built it, the commit the evidence names stands for its own, `staging` holding it with code.
 // - A lane repair (the tree briefed with `REPAIR=`, `Found::repair`), which has no tasks.md to withdraw from. It is answered moot
 //   as `make repair-moot` answers it (the lane's verb, reached through [`Close::moot`]), and `Found::mooted` frees the tree. A
 //   refused moot (its change on neither main nor staging, say) is said, nothing done, the tree still held. Its tasks are then

@@ -161,6 +161,19 @@ fn carried(read: &Read, task: &str) -> Result<Vec<String>, String> {
     Ok(code.iter().map(|(c, _)| c.sha.clone()).collect())
 }
 
+// Whether `why`, a builder's evidence, names a commit that `staging` holds and that carries code: what built a task whose own
+// commits there are none, another task's hand-in having done its work. A word is read as a sha from seven hex digits on.
+fn names_staged_code(root: &Path, why: &str) -> bool {
+    why.split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| w.len() >= 7 && w.bytes().all(|b| b.is_ascii_hexdigit()))
+        .any(|sha| {
+            let staging = karo_project::text("refs/heads/{branches.staging}");
+            let held = git(root, &["merge-base", "--is-ancestor", sha, staging]).0 == Some(0);
+            let log = ["log", "-1", "--format=%x01%H %s", "--name-only", sha];
+            held && !code_commits(&String::from_utf8_lossy(&git(root, &log).1)).is_empty()
+        })
+}
+
 // A sha as a box names it.
 fn short(sha: &str) -> &str {
     sha.get(..10).unwrap_or(sha)
@@ -256,13 +269,19 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
     if let Err(why) = carried(read, task) {
         return Some(why);
     }
+    // a builder's own closing is told how it names what built the task
+    let named = if read.own.is_some() {
+        "; where another task's commit built it, name that commit in ALREADY_BUILT= (one staging holds that carries code)"
+    } else {
+        ""
+    };
     if reviewed(read, task) {
-        return Some(format!("{task}'s plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F={number} T={task}"));
+        return Some(format!("{task}'s plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F={number} T={task}{named}"));
     }
     if filled(read, task) {
         let files = task_view::of_dir(&read.dir);
         let place = task_view::holding(&files, task).map_or(name.as_str(), |f| f.path.as_str());
-        return Some(format!("{task}'s plan section has been filled in ({place}): it is no withdrawal but a landing - make land F={number} T={task} - or empty the section back to its template first"));
+        return Some(format!("{task}'s plan section has been filled in ({place}): it is no withdrawal but a landing - make land F={number} T={task} - or empty the section back to its template first{named}"));
     }
     None
 }
@@ -511,7 +530,7 @@ pub struct Built {
     pub task: String,
     // The reason given, the commits of its code named after it.
     pub why: String,
-    // Its plan section is filled in or reviewed while `staging` holds its code: a decision that landed with its box left open. It is
+    // Its plan section is filled in or reviewed while `staging` holds its code, its own commit or one the reason names: a decision that landed with its box left open. It is
     // closed by a tick, which keeps the section and asks the plan gate of it, since a withdrawal is of a task that decided nothing.
     pub decided: bool,
 }
@@ -536,11 +555,15 @@ pub fn built(own: &Path, feature: &str, tasks: &[String], why: &str) -> Result<V
     let raise = |r: String| raised("task-withdraw", String::new(), "", &r).stderr;
     let read = read_of(&root, &d, tasks, Some(own)).map_err(raise)?;
     let one = |t: &String| {
-        let shas = carried(&read, t).unwrap_or_default();
+        // a task whose own commit refuses its closing is not closed by another's
+        let own_code = carried(&read, t);
+        let coded = own_code
+            .as_ref()
+            .is_ok_and(|s| !s.is_empty() || names_staged_code(&read.root, why));
         Built {
             task: t.clone(),
-            why: naming(why, &shas),
-            decided: !shas.is_empty() && (reviewed(&read, t) || filled(&read, t)),
+            why: naming(why, &own_code.unwrap_or_default()),
+            decided: coded && (reviewed(&read, t) || filled(&read, t)),
         }
     };
     Ok(tasks.iter().map(one).collect())
