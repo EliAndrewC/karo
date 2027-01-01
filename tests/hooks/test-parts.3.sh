@@ -119,6 +119,15 @@ stamps() { grep '^stamp --write' "$D/stamp-calls"; : > "$D/stamp-calls"; }
 stamps_are() { [ "$(stamps | sed -E 's/ [0-9a-f]{16}( |$)/ KEY\1/')" = "$1" ]; }
 owed() { printf '%s\n' "$1" | grep -c "OVER BUDGET: $2 "; }
 
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
+# S3718: A GUARD OWES NO SHELL SUITE ONLY WITH BOTH a Rust case table and a real start in the firing-log suite. Catches either half being dropped:
+# ta has both, tb the table alone, tc the start alone.
+R="$D/rc"; mkdir -p "$R/rust/guard/src/guards" "$R/tests/hooks"
+echo 'const T: &[&str] = &["ta-hooks", "tb-hooks"];' > "$R/rust/guard/src/guards/case_tables.rs"
+printf 'fires ta-hooks x\nfires tc-hooks x\n' > "$R/tests/hooks/test-guard-log.sh"
+check "a guard goes without a suite only with both a case table and a real start" '[ "$(root=$R; for g in ta tb tc; do rust_cases $g-hooks.sh && printf "%s " $g; done)" = "ta " ]'
+
 # the main tree's first run renders every suite; each wording is then recorded as needing its length
 out=$(mk "$A" hooks-test)
 MF="$MK/Makefile"

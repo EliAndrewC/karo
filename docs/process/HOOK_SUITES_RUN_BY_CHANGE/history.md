@@ -95,3 +95,11 @@
 - **Rejected**: a fix in each suite (its own exit code): the next suite with an early exit would be timed again.
 - **Measurements**: `measurements/2027-01-01/s3720-unrun-times/results.md`.
 - **Reopens**: a suite is never stamped or timed because a passing run prints that line at the start of a line, or `sync-with-main` is again within its bar on a time of a few seconds.
+
+## A case tries both halves of what lets a guard go without a suite (2027-01-01, S3718, `suite_on_no_roster_refused`)
+
+- **Weighed**: a further attempt after S3436, not enough because a case was left: no test showed that `rust_cases` refuses a guard with only
+  a case table or only a real start. **The cause**: S3436's builder stood at its context cap (S3718).
+- **Taken**: one check in `tests/hooks/test-parts.3.sh` asks `rust_cases` of three guards in a fixture root; no suite run is started for it.
+- **Rejected**: a whole `make hooks-test` run in the fixture per guard: the function alone decides, and a run costs seconds.
+- **Reopens**: `rust_cases` lets a guard with one half alone through while the check is green.
