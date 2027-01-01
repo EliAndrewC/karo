@@ -11,6 +11,7 @@
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use std::fs::Metadata;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -53,14 +54,19 @@ impl Holds {
     }
 }
 
-// The file's stamp, and whether it has stood long enough to be kept by it; none for a file that is not there.
-fn stamped(path: &Path, settled: Duration) -> Option<(String, bool)> {
-    let m = std::fs::metadata(path).ok()?;
+// The files of a tree as one walk met them, and when it began: what [`holds`] need not ask of each again.
+pub(super) struct Listing {
+    pub(super) began: SystemTime,
+    pub(super) of: BTreeMap<String, Metadata>,
+}
+
+// The file's stamp, by what was read of it at `asked` or later, and whether it had stood long enough by then to be kept by it.
+fn stamped(m: &Metadata, asked: SystemTime, settled: Duration) -> (String, bool) {
     let changed = Duration::new(
         m.ctime().unsigned_abs(),
         u32::try_from(m.ctime_nsec()).unwrap_or(0),
     );
-    let stood = SystemTime::now() >= UNIX_EPOCH + changed + settled;
+    let stood = asked >= UNIX_EPOCH + changed + settled;
     let wrote = (m.mtime(), m.mtime_nsec());
     let stamp = format!(
         "{}.{}.{}.{}.{}",
@@ -70,7 +76,7 @@ fn stamped(path: &Path, settled: Duration) -> Option<(String, bool)> {
         m.size(),
         m.ino()
     );
-    Some((stamp, stood))
+    (stamp, stood)
 }
 
 // A kept line: `<stamp> <digest> <what it compiles in, as JSON, or ->`, a tab and the path.
@@ -88,11 +94,26 @@ fn parsed(line: &str) -> Option<(String, (String, Holds))> {
 // What each of `paths`, from the tree's `root`, holds; one that cannot be read is left out. The files whose stamp moved are read, and the
 // answers kept beside those of the files not asked about, but for the ones that are gone.
 pub(in crate::rustc) fn holds(root: &Path, paths: &[String]) -> BTreeMap<String, Holds> {
-    holds_after(SETTLED, root, paths)
+    holds_after(SETTLED, root, paths, None)
+}
+
+// [`holds`], the files of `listing` stamped by what it says of them: each start and end of a run asked the system of every source twice (S3562).
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
+pub(super) fn holds_listed(
+    root: &Path,
+    paths: &[String],
+    listing: &Listing,
+) -> BTreeMap<String, Holds> {
+    holds_after(SETTLED, root, paths, Some(listing))
 }
 
 // [`holds`], a file kept once it has stood for `settled`.
-fn holds_after(settled: Duration, root: &Path, paths: &[String]) -> BTreeMap<String, Holds> {
+fn holds_after(
+    settled: Duration,
+    root: &Path,
+    paths: &[String],
+    listing: Option<&Listing>,
+) -> BTreeMap<String, Holds> {
     let file = layout::own_git_dir(root).join(KEPT);
     let text = std::fs::read_to_string(&file).unwrap_or_default();
     let mut kept: BTreeMap<String, (String, Holds)> = text
@@ -104,7 +125,15 @@ fn holds_after(settled: Duration, root: &Path, paths: &[String]) -> BTreeMap<Str
     for path in paths {
         let at = root.join(path);
         // before the reading, so that an edit made meanwhile leaves a stamp that no longer holds
-        let Some((stamp, stood)) = stamped(&at, settled) else {
+        let listed = listing.and_then(|l| Some(stamped(l.of.get(path)?, l.began, settled)));
+        let asked = || {
+            Some(stamped(
+                &std::fs::metadata(&at).ok()?,
+                SystemTime::now(),
+                settled,
+            ))
+        };
+        let Some((stamp, stood)) = listed.or_else(asked) else {
             continue;
         };
         if let Some((_, holds)) = kept.get(path).filter(|(was, _)| *was == stamp) {
@@ -150,7 +179,7 @@ mod tests {
 
     fn asked(root: &Path, settled: Duration, paths: &[&str]) -> BTreeMap<String, Holds> {
         let paths: Vec<String> = paths.iter().map(|p| (*p).to_owned()).collect();
-        holds_after(settled, root, &paths)
+        holds_after(settled, root, &paths, None)
     }
 
     // Returns once the file system's clock has passed the last change of `of`, so that a write made after it leaves another stamp:
@@ -230,6 +259,34 @@ mod tests {
         assert_eq!(asked(&root, hour, &["a.rs"]).len(), 1);
         let said = std::fs::read_to_string(root.join(".git").join(KEPT)).unwrap();
         assert_eq!(said.lines().count(), 1);
+    }
+
+    // Catches the system asked again of a file the walk met (S3562), one the walk did not meet left out, and an edit made after the walk kept
+    // under a stamp that still holds.
+    // Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+    #[test]
+    fn a_walks_answer_stands_in_for_the_files_own() {
+        let root = scratch("source-texts-listed");
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        for name in ["a.rs", "b.rs"] {
+            std::fs::write(root.join(name), "one").unwrap();
+        }
+        let listing = Listing {
+            began: SystemTime::now(),
+            of: BTreeMap::from([("a.rs".to_owned(), root.join("a.rs").metadata().unwrap())]),
+        };
+        past_the_tick_of(&root.join("a.rs"));
+        std::fs::write(root.join("a.rs"), "two").unwrap();
+        let paths = ["a.rs".to_owned(), "b.rs".to_owned()];
+        let listed = || holds_after(NONE, &root, &paths, Some(&listing));
+        assert_eq!(listed().len(), 2);
+        let kept = root.join(".git").join(KEPT);
+        let said = std::fs::read_to_string(&kept).unwrap();
+        std::fs::write(&kept, said.replace(&sha256::hex(b"two"), "told")).unwrap();
+        assert_eq!(listed()["a.rs"].id, "told");
+        let own = asked(&root, NONE, &["a.rs", "b.rs"]);
+        assert_eq!(own["a.rs"].id, sha256::hex(b"two"));
+        assert_eq!(own["b.rs"].id, sha256::hex(b"one"));
     }
 
     // Catches a list taken for whole where a run was stopped over it: its half beside the list is not read, and of a list that ends in

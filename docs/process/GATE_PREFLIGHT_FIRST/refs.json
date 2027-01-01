@@ -114,6 +114,14 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/sources.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/sources.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },

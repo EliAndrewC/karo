@@ -19,6 +19,7 @@ use crate::checks::scratch;
 use crate::rustc::kept::same_code::{
     around, give, give_back, lines_said, takes, time, Takes, RECORD,
 };
+use crate::rustc::kept::sources::KEPT;
 use crate::Reply;
 
 const CODE: &str = "// one\nfn f() {}\n";
@@ -308,6 +309,24 @@ fn a_file_held_as_text_is_compiled_at_any_change() {
         let first = pool.run("test");
         pool.put(REWORDED, 50);
         assert_eq!(pool.run("test") != first, held, "{by}");
+    }
+}
+
+// Catches every source of the tree asked what it compiles in where no file holds its old code again, as after most edits (S3562).
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn the_files_held_as_text_are_asked_only_for_a_change_of_comments() {
+    let pool = Pool::new();
+    let list = pool.root.join(".git").join(KEPT);
+    for (text, asked) in [(OTHER, false), (REWORDED, true)] {
+        pool.put(CODE, 50);
+        pool.go("test", true);
+        std::fs::remove_file(&list).unwrap();
+        pool.put(text, 40);
+        around(&pool.world, "test", &|| {
+            assert_eq!(list.exists(), asked, "{text}");
+            reply(0)
+        });
     }
 }
 

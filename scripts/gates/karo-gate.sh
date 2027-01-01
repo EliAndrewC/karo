@@ -628,7 +628,7 @@ elif stale; then
       # A PAPERWORK COMMAND (489 T65, `tools_paperwork`) takes the same rule for `karo-gate`: its own are the crates it lives in and the
       # dispatch; an edit beneath them no longer rebuilds the whole gate to answer it.
       own=("$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml") stamp=
-      cmd=${1:-} how= own_way=
+      cmd=${1:-} how= own_way= words=("${@:2}")
       if [ "$SHARED" = karo-rust ]; then
         stamp="$TARGET/tool/.tools-same.beside-karo-rust"; own+=("${SOURCES[@]}")
         kept=("karo-rust is" "the crates it builds on (the checks it runs compile them)" T66)
@@ -642,6 +642,23 @@ elif stale; then
       # `mine` alone. Both were asked of every edited tree, 0.6 s each at a load of 36 (S3235)
       narrower() { [ "$SHARED" = karo-rust ] && [ -n "$any" ] && [ -e "$TREE/rust/gate/crates/rustc/Cargo.toml" ]; }
       mine() { tools_command_same "$TREE" "$SHARED" "$cmd" "$TARGET/tool" "$@"; }
+      # knows: true where the kept answer, `any`, was given of this command's words too: its fourth line is the key, or for karo-rust every word it has
+      # been asked of, a new one asked of that build now (`tools_unknown`) and added at the answer's own time
+      knows() {
+        local sha had w new=
+        { read -r sha; read -r had; read -r had; IFS= read -r had; } < "$any"
+        narrower || { [ "$had" = "$key" ]; return; }
+        for w in $key; do case "$had" in *" $w "*) ;; *) new+=" $w " ;; esac; done
+        [ -n "$new" ] || return 0
+        ! tools_unknown "$TREE" "$sha" "$SHARED" "$cmd" "${words[@]}" || return 1
+        sed "4s/\$/$new/" "$any" > "$any.$$.w" && touch -r "$any" "$any.$$.w" && mv -f "$any.$$.w" "$any"
+      }
+      # mended: true where the tree holds work of its own on what karo-rust's crates are made of, tests and notes apart; `code`, whether on its own code
+      code=
+      mended() {
+        if tools_code_edited "$TREE" "$SHARED"; then code=1; return 0; fi
+        code=0; tools_own_work "$TREE" "${own[@]}" ':(exclude)*tests*' ':(exclude)*.md'
+      }
       # WHY NO KEPT BUILD RAN (499 T84): the build's Phase line names it as `kept_why` - the tools off for this clone, the tree's own
       # build asked, a command with no kept-build rule, or `tools_beside`'s own TOOLS_BESIDE_WHY - so `make tool-builds` classes it
       TOOLS_BESIDE_WHY=; [ -n "$stamp" ] || TOOLS_BESIDE_WHY="no kept-build rule"
@@ -651,23 +668,33 @@ elif stale; then
       if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ -z "${KARO_GATE_OWN_BUILD:-}$fresh" ]; then
         # THE LAST ANSWER OF ALL IS KEPT TOO, a stamp a command line: the compares before it took 0.8 to 1.6 s a call (load 60, 2026-12-23).
         # It stands while no source, HEAD or kept build moved. The key is what `tools_kept_any` reads of the words
-        any= key=
+        # karo-rust's commands are one crate's (`narrower`), so one stamp answers them all, of the paths it is built from alone: a stamp a command
+        # line had `make rust-test` compare the tree again for each set of its flags, and for an edit of a guard (S3562)
+        any= key= at=("${from[@]}")
         if [ -z "${SUITE_RUN:-}" ] && tools_builder_tree "$TREE"; then
           key="$cmd ${2:-}"; for w in "${@:3}"; do case $w in --*) key+=" ${w%%=*}" ;; esac; done
           any=${key//[!A-Za-z0-9]/_}; any="$TARGET/tool/.tools-any.$SHARED$TAG.${any:0:120}"
-          if [ -r "$any" ] && ! [ "$TOOLS" -nt "$any" ] && [ "$(sed -n 4p "$any")" = "$key" ] && tools_beside_kept "$TREE" "$SHARED" "$any" "${from[@]}"; then how=any own_way=$(sed -n 5p "$any") any=
+          if narrower; then
+            any="$TARGET/tool/.tools-any.$SHARED" key= at=("${own[@]}" "$TREE/rust/guard/shared")
+            # (the words `tools_unknown` looks for: every flag, and the first two words)
+            n=0; for w in "$@"; do n=$((n + 1)); case $w in --*) w=${w%%=*} ;; *) [ "$n" -le 2 ] || continue ;; esac; [[ ! $w =~ ^[a-z-]+$ ]] || key+=" $w "; done
+          fi
+          if [ -r "$any" ] && ! [ "$TOOLS" -nt "$any" ] && knows && tools_beside_kept "$TREE" "$SHARED" "$any" "${at[@]}"; then how=any own_way=$(sed -n 5p "$any") any=
           else mkdir -p "$TARGET/tool" && : > "$any.$$"; fi
         fi
         if [ -n "$how" ]; then :
         elif mine kept; then how=mine
         elif [ -n "$stamp" ] && tools_beside_kept "$TREE" "$SHARED" "$stamp" "${own[@]}"; then how=beside
+        # WORK OF THE TREE'S OWN ON karo-rust'S CODE IS IN NO KEPT BUILD, each being a commit of develop's: none is compared with the tree. The
+        # compares were most of a start after an edit, 4 of its 5 s at a load of 55 (S3562)
+        elif narrower && mended && tools_kept_any "$TREE" "$SHARED" "$TOOLS_CLONE" "$@"; then how=any
         elif ! narrower && same; then :
         elif mine; then how=mine
         elif [ -n "$stamp" ] && tools_beside "$TREE" "$SHARED" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside
         elif { [ -z "${SUITE_RUN:-}" ] || { [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED" "$GATE_AREA" "$@"; }; } && tools_kept_any "$TREE" "$SHARED" "$TOOLS_CLONE" "$@"; then how=any; fi
         # the setting is named only to a task that changed the tool's code: to any other it is refused. A command whose own crates the task
         # left alone has no use for it
-        [ "$how" != any ] || [ -z "${any:-${SUITE_RUN:-}}" ] || ! tools_code_edited "$TREE" "$SHARED" "$GATE_AREA" "$@" || own_way="; KARO_GATE_OWN_BUILD=1 builds and runs the tree's own"
+        [ "$how" != any ] || [ -z "${any:-${SUITE_RUN:-}}" ] || [ "$code" = 0 ] || { [ -z "$code" ] && ! tools_code_edited "$TREE" "$SHARED" "$GATE_AREA" "$@"; } || own_way="; KARO_GATE_OWN_BUILD=1 builds and runs the tree's own"
         if [ -n "$any" ]; then
           # (written into the file made before the compares, so an edit made during them is newer than its time)
           if [ "$how" = any ]; then

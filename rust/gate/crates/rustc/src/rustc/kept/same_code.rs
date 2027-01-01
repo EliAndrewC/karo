@@ -47,7 +47,7 @@ use karo_text::{builder_pool, given_times, layout};
 use super::super::{phase, World};
 use super::blob_ids;
 use super::code::compiled;
-use super::sources::holds;
+use super::sources::{holds_listed, Listing};
 use crate::Reply;
 
 // The record, in the tree's own git directory.
@@ -169,8 +169,8 @@ impl Record {
             said(closed)
         };
         text.push('\n');
-        let mut all = files(root);
-        let named = Texts::of(root, &rust_of(&all)).named;
+        let (mut all, listing) = files(root);
+        let named = Texts::of(root, &rust_of(&all), &listing).named;
         for path in named {
             // the files under `rust/` stand in the listing
             if let Some(at) = time(&root.join(&path)) {
@@ -288,8 +288,9 @@ fn held<'a>(root: &Path, ids: impl Iterator<Item = &'a String>) -> BTreeSet<Stri
 type Files = BTreeMap<String, SystemTime>;
 
 // What a crate of the tree may be made of: every file under `rust/`, but for what a build left in its `target`.
-fn files(root: &Path) -> Files {
-    fn walk(dir: &Path, at: &str, out: &mut Files) {
+// Each is asked about by its name in the open directory, not by its whole path from the top, and once.
+fn files(root: &Path) -> (Files, Listing) {
+    fn walk(dir: &Path, at: &str, out: &mut BTreeMap<String, Metadata>) {
         for e in read_dir(dir).into_iter().flatten().flatten() {
             let name = e.file_name();
             let Some(name) = name.to_str() else { continue };
@@ -298,14 +299,18 @@ fn files(root: &Path) -> Files {
                 if path != "rust/target" {
                     walk(&e.path(), &path, out);
                 }
-            } else if let Some(time) = time(&e.path()) {
-                out.insert(path, time);
+                continue;
             }
+            let met = e.metadata().ok().filter(|m| !m.is_symlink());
+            out.extend(met.or_else(|| metadata(e.path()).ok()).map(|m| (path, m)));
         }
     }
-    let mut out = Files::new();
-    walk(&root.join("rust"), "rust", &mut out);
-    out
+    let (began, mut of) = (SystemTime::now(), BTreeMap::new());
+    walk(&root.join("rust"), "rust", &mut of);
+    let times = of
+        .iter()
+        .filter_map(|(path, m)| Some((path.clone(), m.modified().ok()?)));
+    (times.collect(), Listing { began, of })
 }
 
 // The Rust files among `files`.
@@ -386,27 +391,37 @@ fn put_back_same(root: &Path, target: &Path, record: &Record, files: &mut Files)
 }
 
 // The files of `root` that hold again the code the record knows, each given its time of then.
-fn put_back(root: &Path, target: &Path, record: &Record, files: &mut Files) {
+//
+// WHICH FILES ARE HELD AS TEXT IS ASKED ONLY WHERE A FILE HOLDS THE SAME CODE (S3562): that asks of every source of the tree, and most edits are
+// of code, which has no old time to be given.
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
+fn put_back(root: &Path, target: &Path, record: &Record, (files, listing): (&mut Files, &Listing)) {
     let Some(closed) = record.closed else { return };
     let sources = rust_of(files);
     let moved = |path: &&String| {
         let seen = record.files.get(*path);
         seen.is_some_and(|s| s.at != files[*path])
     };
-    let mut found: Vec<String> = sources.iter().filter(moved).cloned().collect();
+    let found: Vec<String> = sources.iter().filter(moved).cloned().collect();
     if found.is_empty() || built_since(target, closed) || !stamps_gone(target, closed, 0) {
         return;
     }
-    let texts = Texts::of(root, &sources);
-    found.retain(|path| !texts.hold(path));
+    let same = |(path, code): (String, String)| {
+        let text = read_to_string(root.join(&path)).unwrap_or_default();
+        (compiled(&text) == code).then_some((path, text))
+    };
+    let same: Vec<(String, String)> = (record.codes(root, &found).into_iter())
+        .filter_map(same)
+        .collect();
+    if same.is_empty() {
+        return;
+    }
+    let texts = Texts::of(root, &sources, listing);
     let mut given = Vec::new();
-    for (path, code) in record.codes(root, &found) {
+    for (path, text) in same.into_iter().filter(|(path, _)| !texts.hold(path)) {
         let file = root.join(&path);
-        let text = read_to_string(&file).unwrap_or_default();
-        if compiled(&text) == code {
-            given.extend(give_back(&file, record.files[&path].at, &text));
-            files.extend(time(&file).map(|now| (path, now)));
-        }
+        given.extend(give_back(&file, record.files[&path].at, &text));
+        files.extend(time(&file).map(|now| (path, now)));
     }
     given_times::note(root, &given);
 }
@@ -463,9 +478,9 @@ struct Texts {
 
 impl Texts {
     // Those of `paths`, the tree's Rust sources.
-    fn of(root: &Path, paths: &[String]) -> Self {
+    fn of(root: &Path, paths: &[String], listing: &Listing) -> Self {
         let mut found = Self::default();
-        for (by, holds) in holds(root, paths) {
+        for (by, holds) in holds_listed(root, paths, listing) {
             found.named.extend(holds.named);
             let (handed, built): (Vec<_>, Vec<_>) =
                 holds.built.into_iter().partition(Vec::is_empty);
@@ -530,9 +545,11 @@ fn given(world: &World, (whose, takes): (Whose, Takes), record: &Record) {
             give(&root.join(path), SystemTime::now());
         }
     }
-    let mut files = files(root);
+    let (mut files, listing) = files(root);
     match (whose, takes) {
-        (Whose::Builder, Takes::Code) => put_back(root, &world.target, record, &mut files),
+        (Whose::Builder, Takes::Code) => {
+            put_back(root, &world.target, record, (&mut files, &listing));
+        }
         (Whose::Other, _) if !world.no_reuse => {
             put_back_same(root, &world.target, record, &mut files);
         }

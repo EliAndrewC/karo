@@ -751,8 +751,24 @@ exec $(command -v git) "\$@"
 EOF
 rm -f "$TMP/asked"
 is "an edit of karo-rust: the kept build" "develop v40 karo-rust y --one --two" "$(PATH="$TMP/shim:$PATH" lgate rust y --one --two)"
-is "...the kept builds' paths read once, its words in one look, no diff of one build asked twice" "1 1 0" \
+is "...no kept build's paths read, its words in one look, no diff of one build asked twice" "0 1 0" \
   "$(grep -c cat-file "$TMP/asked") $(grep -c 'grep -ohF' "$TMP/asked") $(grep 'diff .*'"$dev40" "$TMP/asked" | sort | uniq -d | wc -l)"
+# 14b. A START AFTER AN EDIT OF karo-rust COMPARES NO KEPT BUILD (S3562): the tree's own work is in none, each a commit of develop's, and the
+# compares were 4 of a start's 5 s. Would catch a compare made all the same, a stamp for each set of flags, one lost to an edit of a guard, and
+# a flag the kept build lacks taken for known
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+asks() { rm -f "$TMP/asked"; echo "$(PATH="$TMP/shim:$PATH" lgate "$@") $(grep -c cat-file "$TMP/asked") $(grep -c 'grep -ohF' "$TMP/asked")"; }
+echo again > "$L/rust/gate/crates/rustc/lib.rs"
+is "another edit: the kept build, no build compared, its words asked once" "develop v40 karo-rust y --one 0 1" "$(asks rust y --one)"
+is "the same start again asks neither" "develop v40 karo-rust y --one 0 0" "$(asks rust y --one)"
+is "a flag not asked before is asked of that build alone" "develop v40 karo-rust y --two 0 1" "$(asks rust y --two)"
+is "...and known from then on, beside the first" "develop v40 karo-rust y --one --two 0 0" "$(asks rust y --one --two)"
+mkdir -p "$L/rust/guard/builders"; echo b > "$L/rust/guard/builders/lib.rs"
+is "an edit of a guard karo-rust is not built on: the answer stands" "develop v40 karo-rust y --one 0 0" "$(asks rust y --one)"
+echo '"--brand-new"' > "$L/rust/gate/crates/rustc/words.rs"
+is "a flag this tree's karo-rust has and the kept one lacks: its own build" "cheap y --brand-new" "$(lgate rust y --brand-new)"
+btree; echo '// said' >> "$L/rust/gate/crates/rustc/Cargo.toml"
+is "an edit of a comment alone is no work of its own: the kept builds are compared still" "develop v40 karo-rust y compared" "$(asks rust y | sed 's/ [1-9][0-9]* [0-9]*$/ compared/')"
 # the nearest kept build is among the newest commits: git is left at the match. Would catch the whole history waited for, 39,000 commits, 0.4 s
 is "the nearest kept build: git's list left at the match, a pipefail caller's too" "$dev40 left" "$(set -o pipefail; . "$ROOT/scripts/hooks/lib/tool-source.sh"; rm -f "$TMP/whole"
   git() { printf '%s\n' "$dev40"; for ((i = 0; i < 100000; i++)); do echo older || exit; done; : > "$TMP/whole"; }
