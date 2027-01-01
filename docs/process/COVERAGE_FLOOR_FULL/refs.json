@@ -1026,6 +1026,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
+      "name": "S1066"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "S1187"
     },
     {
