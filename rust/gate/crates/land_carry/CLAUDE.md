@@ -39,7 +39,7 @@ And its rules by file:
 | a decision's `history.md` or `history/<nn>.md` | `history.rs` |
 | a task's own file, a note folded in beside its plan section | `noted.rs` |
 | prose, a comment or a help line | `words.rs` |
-| lines both sides added at one place | `added.rs` |
+| lines both sides added at one place, a row of `scripts/make/CLAUDE.md` | `added.rs` |
 | a page's checks brief, or a merge with two merge bases | `crossed.rs` |
 | `docs/process/claims-index.json`, `claims-blocks.json` | `claims_rows.rs`; what each key becomes: `../process_claims/src/process/merge.rs` |
 | any other file a tool writes as records under keys (`keyed.rs`'s `kind` lists them), and those files in every `git merge` | `keyed.rs`; a new file with no rule: `core`'s `merge_rules.rs`, held over the whole tree by `keyed/tests/tree.rs` |

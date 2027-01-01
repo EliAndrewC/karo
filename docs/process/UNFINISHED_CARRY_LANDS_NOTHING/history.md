@@ -118,3 +118,16 @@
 - **Taken**: `keyed_files_by_key` takes in the table, by agent. One agent set differently by both sides still stops.
 - **Rejected**: a merge by field within a row: a model, its effort and its reason are one decision.
 - **Reopens**: a set or a hand-in stopped on the table where each side changed other agents.
+
+## Two tasks' new make targets in one row are both kept (2027-01-01, S3413, `conflict_ruled_or_stopped`)
+
+- **Weighed**: a further attempt after S2210, not enough because a case was left: a passage both sides changed still stops, and a row of
+  `scripts/make/CLAUDE.md` holds the targets of a whole make file. **The cause**: two tasks that each add a target write one line; it stopped 14
+  hand-ins from 2026-12-27 on.
+- **Taken**: `conflict_ruled_or_stopped` merges the targets' cell as a set, and takes another cell from the side that changed it. Of the 14
+  stops, 11 are settled so; the other 3 could not be made again.
+- **Rejected**: a line for each target: the table is read whole by whoever looks for a target.
+- **Rejected**: only targets in their order: the row that stopped ten of the 14 was out of it, and no check keeps it (found by the plan review).
+- **Rejected**: the same for any table: a cell of prose in lowercase words would be merged by guess.
+- **Measurements**: `../POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/results.md`.
+- **Reopens**: a merged row lacks a target one side added, or holds one a side took out.

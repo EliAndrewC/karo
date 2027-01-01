@@ -329,6 +329,56 @@ fn added_blocks_are_kept_both_only_where_the_files_kind_says_what_a_block_is() {
     );
 }
 
+// Catches two tasks that each added a make target stopped at the second's hand-in by the one row of `scripts/make/CLAUDE.md` they share,
+// 14 stops from 2026-12-27 to 2027-01-01; a row whose targets stand out of order stopped still; and a cell of prose, or a row moved, merged by guess.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn a_make_rows_targets_take_what_both_sides_put_in_and_out() {
+    let meet = |ours: &str, base: &str, theirs: &str| {
+        added::merged(&conflict("", ours, base, theirs), Prose::Markdown).map(|(text, _)| text)
+    };
+    let row = |says: &str, names: &str| format!("| `measure.mk` | {says} | {names} |\n");
+    let next = "| `tasks.mk` | The tasks. | claim tick |\n";
+    let base = row("Time.", "census figures pace") + next;
+    let ours = row("Time.", "census figures fixed-compile pace") + next;
+    let theirs = row("Time, tokens.", "builds census pace") + &next.replace("claim ", "accept ");
+    assert_eq!(
+        meet(&ours, &base, &theirs),
+        Ok(row("Time, tokens.", "builds census fixed-compile pace")
+            + &next.replace("claim ", "accept "))
+    );
+    // what both put in is there once, and a whole cell both wrote alike stands
+    let both = row("Time, tokens.", "census figures pace slow") + next;
+    let more = row("Time, tokens.", "all census figures pace slow") + next;
+    assert_eq!(meet(&both, &base, &more), Ok(more));
+    // the row that stopped most hand-ins stood out of order: both sides' are kept all the same
+    assert_eq!(
+        meet(
+            &row("Time.", "holder fixed pace slow"),
+            &row("Time.", "holder fixed pace"),
+            &row("Time.", "gone holder zoom")
+        ),
+        Ok(row("Time.", "gone holder slow zoom"))
+    );
+    let stops = [
+        // a sentence both wrote anew
+        row("Time, by day.", "census figures pace") + next,
+        // a name twice, a row added, a row gone, another row, another number of cells, and no row
+        row("Time.", "census pace pace") + next,
+        format!("{base}| `new.mk` | New. | a |\n"),
+        row("Time.", "census"),
+        base.replace("measure.mk", "times.mk"),
+        base.replace("Time.", "Time. | More."),
+        base.replace("| `measure.mk`", "measure.mk"),
+        base.replace("| `measure.mk`", "| measure.mk"),
+    ];
+    let mine = row("Time, tokens.", "census figures pace slow") + next;
+    for side in stops {
+        let why = meet(&mine, &base, &side).unwrap_err();
+        assert!(why.starts_with("both sides changed the passage"), "{side}");
+    }
+}
+
 // Two rewrites of process decisions in flight each named a rule at one place of a test file, and the hand-in stopped (519 T85).
 #[test]
 fn lines_that_only_name_a_rule_are_kept_from_both_sides_each_once() {

@@ -430,6 +430,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.overlap_by_decision`"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/held/changed.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.overlap_by_change`"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
     },
@@ -600,6 +604,7 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
     "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
     "docs/process/COORDINATOR_HANDOVER_NOTE/refs.json",
@@ -660,6 +665,7 @@
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/history/01.md",
@@ -878,6 +884,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/early/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/goal.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/held.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/held/changed.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
@@ -1012,6 +1019,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3413"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3417"
     },
     {
@@ -1041,6 +1052,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3558"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3561"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2636,6 +2651,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3413"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S3417"
     },
     {
@@ -3193,6 +3212,54 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s2328-false-hand-in/results.md",
       "name": "S3447"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/left.py",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/left.py",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/left.py",
+      "name": "S3413"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/replay.py",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/replay.py",
+      "name": "S958"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/replay.py",
+      "name": "S3413"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/results.md",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/results.md",
+      "name": "S958"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/results.md",
+      "name": "S1280"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/results.md",
+      "name": "S3413"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/rows.py",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/rows.py",
+      "name": "S3413"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3439-pick-kept/results.md",
@@ -5389,6 +5456,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.overlap_by_decision"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/held/changed.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.overlap_by_change"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
@@ -5435,6 +5506,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/goal.rs",
       "rule": "POOL_TREES_KEPT_BUSY.designated_for_a_goal"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.overlap_by_change"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",

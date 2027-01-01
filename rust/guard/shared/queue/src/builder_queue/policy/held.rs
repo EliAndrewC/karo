@@ -28,6 +28,9 @@
 // writes that decision's card, history or triggers, so two at once meet there, whatever code each names.
 // PROCESS: `POOL_TREES_KEPT_BUSY.overlap_by_decision`
 //
+// WHAT A HELD TREE HAS CHANGED SO FAR ([`changed`]) counts beside what its task's file says: in 116 of the 118 stopped hand-ins that
+// no file foretold, the waiting task said where it works and the other's file named none of it.
+//
 // A lane repair is never held back: it is the lane's own entry, answered by the task's own builder.
 //
 // NOR IS A BLOCKING OR DETECTION TASK: its paths are read out of its line's prose, a guess, and a clash
@@ -47,6 +50,8 @@ use karo_project::build::{Build, Kind};
 use karo_records::features::{lookup, task_view};
 use karo_text::builder_pool::crates_of;
 use karo_text::measurements;
+
+mod changed;
 
 // The repository's top directories a path in a line starts with, beside those that hold code ([`Crates::at_code`]).
 static TOPS: karo_project::Kept<[&str; 12]> = karo_project::Kept::new(|| {
@@ -87,6 +92,10 @@ pub const EVIDENCE: &str = ", a path its line names (there as evidence, not a fi
 
 // The same for a decision, which the tasks' `rule` names.
 const DECISION: &str = ", a decision both change or serve: it waits till that task is handed in";
+
+// The same for a file the held tree has changed already, and for a page of the decision its `rule` names, which no rewording frees.
+const CHANGED: &str = ", which that tree has changed already: it waits till that task is handed in (rewording its line to name no such file frees it)";
+const PAGE: &str = ", a page of its rule's decision that that tree has changed already: it waits till that task is handed in";
 
 // Where the decisions stand.
 const DECISIONS: &str = "docs/process/";
@@ -609,8 +618,9 @@ struct Lines<'a> {
 }
 
 impl Lines<'_> {
-    // The paths the box lines of `tasks` in the feature keyed `key` name, and the decisions their `rule` names.
-    fn of(&mut self, key: &str, tasks: &[String]) -> (Vec<String>, Vec<String>) {
+    // The paths the box lines of `tasks` in the feature keyed `key` name, the decisions their `rule` names, and the words that named the
+    // paths, as the lines have them.
+    fn of(&mut self, key: &str, tasks: &[String]) -> (Vec<String>, Vec<String>, Vec<String>) {
         let (clone, reads) = (self.clone, self.reads);
         let open = self.by_key.entry(key.to_owned()).or_insert_with(|| {
             dir_of(clone, key)
@@ -618,20 +628,23 @@ impl Lines<'_> {
                 .map(|d| open_boxes(d, reads))
                 .unwrap_or_default()
         });
-        let (mut out, mut rules) = (Vec::new(), Vec::new());
+        let (mut out, mut rules, mut words) = (Vec::new(), Vec::new(), Vec::new());
         for (id, title) in open.iter().filter(|(id, _)| tasks.contains(id)) {
             let crates = self.crates.get_or_insert_with(|| crates(clone));
             let line = format!("- [ ] {id} {title}");
-            add(&mut out, named_in(&line, crates));
+            for (word, at) in each_named(&line, crates) {
+                words.push(word);
+                add(&mut out, at);
+            }
             rules.extend(ruled(&line));
         }
-        (out, rules)
+        (out, rules, words)
     }
 }
 
 // A held tree's paths: its tasks' lines', else the crates its brief named ([`crates_of`]); and its tasks' decisions.
 fn of_tree(lines: &mut Lines<'_>, common: &Path, t: &Tree) -> Vec<String> {
-    let (named, rules) = lines.of(&t.feature, &t.tasks);
+    let (named, rules, _) = lines.of(&t.feature, &t.tasks);
     let named = if named.is_empty() {
         crates_of(common, &t.tree)
     } else {
@@ -702,35 +715,38 @@ pub fn unclash(
     if trees.is_empty() {
         return;
     }
-    let mut paths_of = |w: &Work| -> Option<Entry> {
-        asked(w).then(|| {
-            let (named, rules) = lines.of(&w.key, &w.tasks);
-            as_entry([named, rules].concat())
-        })
-    };
+    let mut edits = changed::Edits::of(clone);
     work.retain(|w| {
-        let Some(mine) = paths_of(w) else {
+        if !asked(w) {
             return true;
-        };
+        }
+        let (named, rules, words) = lines.of(&w.key, &w.tasks);
+        let files = changed::files(&words, &rules);
+        let mine = as_entry([named, rules.clone()].concat());
         // a tree held for this very work is no clash: its own task is never offered beside it anyway
         let other = |t: &&(&Tree, Entry)| {
             !(t.0.feature == w.key && t.0.tasks.iter().any(|x| w.tasks.contains(x)))
         };
         // the tree it overlaps is named, so a pool with no pick says why
-        let Some((t, at)) = trees
-            .iter()
-            .filter(other)
-            .find_map(|(t, e)| overlap(&mine, e).map(|at| (t, at)))
-        else {
+        let said = (trees.iter().filter(other))
+            .find_map(|(t, e)| overlap(&mine, e).map(|at| (t, at, None)))
+            .or_else(|| {
+                let mut met = |t: &Tree| files.iter().find(|f| edits.holds(t, f)).cloned();
+                let of = |at: &str| rules.iter().any(|r| Path::new(at).starts_with(r));
+                let said = |at: String| (if of(&at) { PAGE } else { CHANGED }, at);
+                (trees.iter().filter(other))
+                    .find_map(|(t, _)| met(t).map(said).map(|(why, at)| (t, at, Some(why))))
+            });
+        let Some((t, at, done)) = said else {
             return true;
         };
         // a path named as evidence holds the task back too, so the way to free it is said
         let decision = at.strip_prefix(DECISIONS);
-        let freed = if decision.is_some_and(|d| !d.contains('/')) {
+        let freed = done.unwrap_or(if decision.is_some_and(|d| !d.contains('/')) {
             DECISION
         } else {
             EVIDENCE
-        };
+        });
         let why = format!(
             "overlaps {} {}'s held tree at {at}{freed}",
             t.feature,

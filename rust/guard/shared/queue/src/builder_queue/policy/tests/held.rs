@@ -681,6 +681,79 @@ fn two_tasks_whose_rule_names_one_decision_are_not_handed_out_together() {
     assert_eq!(why.why, "overlaps 9101 T12's held tree at docs/process/A_RULE, a decision both change or serve: it waits till that task is handed in");
 }
 
+// Catches a task handed out beside a tree that has changed the very file it names, or its decision's pages, where the tree's own task says
+// nothing of them: 15 of the stops of 2026-12-27 to 2027-01-01. And one held back by another file of the package, by a file put back as it was,
+// by a page its decision's tools write, or though it is blocking.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_change.
+#[test]
+fn a_task_waits_for_the_tree_that_has_changed_the_file_it_names() {
+    let (_dir, clone) = world("held-changed", "");
+    answered(&clone);
+    let home = clone.join("specs/open/features/9101-open");
+    put(
+        &home.join("spec.md"),
+        &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
+    );
+    karo_os::testkit::tasks::put(&home, "- [ ] T12 says nothing\n- [ ] T13 [touches: docs/a.md] a\n- [ ] T14 [touches: docs/b.md] b\n- [ ] T15 [rule: serves A_RULE.one] [touches: none] c\n- [ ] T16 [rule: serves B_RULE.one] [touches: none] d\n- [ ] T17 [touches: docs/gone.md] e\n- [ ] T18 [touches: docs/new.md] f\n- [ ] T19 [blocking] [touches: docs/a.md] g\n- [ ] T20 [touches: docs/never.md] h\n");
+    let b1 = clone.join(".worktrees/b1");
+    let pages = [
+        "docs/a.md",
+        "docs/b.md",
+        "docs/gone.md",
+        "docs/process/A_RULE/history.md",
+        "docs/process/B_RULE/refs.json",
+    ];
+    let git = |args: &[&str]| crate::testkit::git(&clone, args);
+    for page in pages {
+        put(&clone.join(page), "was\n");
+    }
+    git(&["add", "docs"]);
+    git(&[
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-qm",
+        "x",
+    ]);
+    git(&["worktree", "add", "-q", "--detach", ".worktrees/b1"]);
+    let held = tree(&b1.to_string_lossy(), "9101", &["T12"]);
+    karo_text::builder_pool::write(&clone.join(".git"), std::slice::from_ref(&held)).unwrap();
+    let offered = || names(&ranked(&clone, "").work);
+    let has = |all: &[String], task: &str| all.contains(&format!("9101 {task}"));
+    let before = offered();
+    for task in ["T13", "T14", "T15", "T16", "T17", "T18", "T19", "T20"] {
+        assert!(has(&before, task), "{task}: {before:?}");
+    }
+    for page in [pages[0], pages[3], pages[4], "docs/new.md"] {
+        put(&b1.join(page), "now\n");
+    }
+    // written again as it was
+    put(&b1.join("docs/b.md"), "was\n");
+    std::fs::remove_file(b1.join("docs/gone.md")).unwrap();
+    let r = ranked(&clone, "");
+    let all = names(&r.work);
+    for task in ["T14", "T16", "T19", "T20"] {
+        assert!(has(&all, task), "{task}: {all:?}");
+    }
+    for task in ["T13", "T15", "T17", "T18"] {
+        assert!(!has(&all, task), "{task}: {all:?}");
+    }
+    let why = r.passed.iter().find(|p| p.name == "9101 T13").unwrap();
+    assert_eq!(why.why, "overlaps 9101 T12's held tree at docs/a.md, which that tree has changed already: it waits till that task is handed in (rewording its line to name no such file frees it)");
+    let why = r.passed.iter().find(|p| p.name == "9101 T15").unwrap();
+    assert_eq!(why.why, "overlaps 9101 T12's held tree at docs/process/A_RULE/history.md, a page of its rule's decision that that tree has changed already: it waits till that task is handed in");
+    // a file written before the handout is no work of the tree's; one taken out has no time to tell
+    let held = Tree {
+        since: "2999-01-01T00:00:00Z".to_owned(),
+        ..held
+    };
+    karo_text::builder_pool::write(&clone.join(".git"), &[held]).unwrap();
+    let all = offered();
+    assert!(has(&all, "T13") && !has(&all, "T17"), "{all:?}");
+}
+
 // Catches a rule's field read by its sentence or its reason, which may cite rules the task does not write.
 // Asserts POOL_TREES_KEPT_BUSY.overlap_by_decision.
 #[test]

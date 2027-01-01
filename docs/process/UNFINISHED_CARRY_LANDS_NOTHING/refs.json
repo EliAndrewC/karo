@@ -320,6 +320,10 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
       "name": "scripts/sync-with-main.sh"
     },
     {
@@ -337,6 +341,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "rust/gate/crates/task_tree/src/builder_tree/large.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "scripts/make/CLAUDE.md"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -437,6 +445,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "S2875"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S3413"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",

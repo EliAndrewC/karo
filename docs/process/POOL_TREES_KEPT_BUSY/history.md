@@ -142,3 +142,16 @@
 - **Rejected**: an index by the lines' event alone: 6,270 done and 8,626 owed lines would still be gone through each time.
 - **Measurements**: `measurements/2027-01-01/s3538-logs-added-to/results.md`: the repairs a median of 37 processor milliseconds, 320 before; a pick with nothing to rank in 28, 344 before. The holds are not shown to be much quicker, and a pick that ranks a task in still takes some 300: S3558.
 - **Reopens**: a repair offered or passed over by the runner that a command, reading the logs whole, has otherwise.
+
+## A task waits for the tree that has changed the file it names (2027-01-01, S3413, `overlap_by_change`)
+
+- **Weighed**: a further attempt after S958, not enough because a case was left: it reads what both tasks say, and 118 of 228 stopped hand-ins were
+  of pairs that say nothing in common. **The cause**: what a task will change is mostly found out as it is built, and no handout looked at that.
+- **Taken**: the files a held tree has changed by the handout count as its paths, met by a whole file or a page of the decision: 15 of the 32 pairs so
+  held stopped a hand-in.
+- **Rejected**: met by the package, as named paths are: 10 more stops for 209 more pairs made to wait.
+- **Rejected**: two trees told of each other at a builder's check: both have done the work by then, and the merge costs the same. The check already
+  asks what the hand-in would stop on (`CONFLICT_ASKED_BEFORE_COMPILE`).
+- **Taken**: 86 of the 118 are left, which nothing either task said or had changed foretold, most of them passages of Rust sources. Filed as S3561.
+- **Measurements**: `measurements/2027-01-01/s3413-changed-so-far/results.md`.
+- **Reopens**: a place left empty because every ready task waits on a changed file, or a pair handed out beside a change of the file it names.

@@ -14,10 +14,15 @@
 // ONE HUNK WITH BASE LINES IS NO STOP: a Makefile's list of variable names (`FREE_TEXT`), where each side only added names. Their order
 // says nothing, so the names of both are kept ([`names`]).
 //
+// NOR ARE ROWS OF THE TABLE OF MAKE FILES (`scripts/make/CLAUDE.md`), where what both changed in a row is its targets: their order says
+// nothing, so each side's are put in or taken out ([`cells`]).
+//
 // In any file but a Markdown one, lines that each only name a rule, as a comment above a test or an item does, are kept from both
 // sides, each once ([`rule_lines`]): what such a line says does not turn on its place among the others.
 //
 // Anything else both added at one place - two functions of a Rust source, two paragraphs - stops, since their order can matter.
+
+use std::collections::BTreeSet;
 
 use super::words::Prose;
 use super::{both, Kind};
@@ -120,6 +125,61 @@ fn names(ours: &str, base: &str, theirs: &str) -> Option<String> {
     let new: String = new.flat_map(|w| [" ", w.as_str()]).collect();
     let body = ours.trim_end_matches(['\n', '\\', ' ', '\t']);
     Some(format!("{body}{new}{}", &ours[body.len()..]))
+}
+
+// Rows of a table of make files, each of the same name on every side, a cell that one side changed taken from it and one that both did
+// merged as a list ([`listed`]); `None` where a row was added, taken out or moved, or both changed a cell that is no such list.
+fn cells(ours: &str, base: &str, theirs: &str) -> Option<String> {
+    let mut out = String::new();
+    let (mut mine, mut yours) = (ours.lines(), theirs.lines());
+    for was in base.lines() {
+        let split = |line: &'_ str| -> Option<Vec<String>> {
+            let row = line.strip_prefix("| ")?.strip_suffix(" |")?;
+            let row: Vec<String> = row.split(" | ").map(str::to_owned).collect();
+            row[0].ends_with(".mk`").then_some(row)
+        };
+        let (was, mine, yours) = (split(was)?, split(mine.next()?)?, split(yours.next()?)?);
+        if was[0] != mine[0]
+            || was[0] != yours[0]
+            || [&mine, &yours].iter().any(|r| r.len() != was.len())
+        {
+            return None;
+        }
+        let sides = was.iter().zip(mine.iter().zip(&yours));
+        let row: Option<Vec<String>> = sides
+            .map(|(was, (mine, yours))| match (mine == was, yours == was) {
+                (true, _) => Some(yours.clone()),
+                (_, true) => Some(mine.clone()),
+                _ if mine == yours => Some(mine.clone()),
+                _ => listed(mine, was, yours),
+            })
+            .collect();
+        out += &format!("| {} |\n", row?.join(" | "));
+    }
+    (mine.next().is_none() && yours.next().is_none()).then_some(out)
+}
+
+// A list of targets, each once on every side: ours, less what theirs took out, with each name theirs put in before the first that sorts
+// after it; `None` where a side is no such list, as a sentence is not. The lists need not be in order: no check keeps them so.
+fn listed(ours: &str, base: &str, theirs: &str) -> Option<String> {
+    let names = |side: &'_ str| -> Option<Vec<String>> {
+        let name = |w: &str| {
+            let mut all = w.bytes();
+            all.all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"_-*".contains(&b))
+        };
+        let all: Vec<String> = side.split(' ').map(str::to_owned).collect();
+        let once = all.iter().collect::<BTreeSet<_>>().len() == all.len();
+        (once && all.iter().all(|w| name(w))).then_some(all)
+    };
+    let (was, mut mine, yours) = (names(base)?, names(ours)?, names(theirs)?);
+    mine.retain(|w| yours.contains(w) || !was.contains(w));
+    for new in yours.iter().filter(|w| !was.contains(w)) {
+        if !mine.contains(new) {
+            let at = mine.iter().position(|w| w > new).unwrap_or(mine.len());
+            mine.insert(at, new.clone());
+        }
+    }
+    Some(mine.join(" "))
 }
 
 // Is `line` a comment opened by `marker` that names rules and says nothing else: `Asserts`, or the citation's mark, then idents, each
@@ -254,8 +314,12 @@ pub fn merged(text: &str, kind: Prose) -> Result<(String, &'static str), String>
     let mut rule = HELD;
     let out = hunks(text, &mut |[ours, base, theirs]| {
         if !base.is_empty() {
-            let list = Some(base).filter(|_| kind == Prose::Makefile);
-            let Some(text) = list.and_then(|b| names(ours, b, theirs)) else {
+            let both = match kind {
+                Prose::Makefile => names(ours, base, theirs),
+                Prose::Markdown => cells(ours, base, theirs),
+                Prose::Audit | Prose::Rust => None,
+            };
+            let Some(text) = both else {
                 return Err(changed(base));
             };
             rule = "both sides' names";
