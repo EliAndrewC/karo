@@ -321,6 +321,8 @@ cat > "$Q/scripts/gates/karo-gate.sh" <<EOF
 [ ! -e "$T/together" ] || . "$T/together"
 [ "\$1" != check ] || echo "\${KARO_GATE_AS_BUILT:-}" >> "$T/handed"
 case "\$1 \${2:-}" in "check "*) echo "\${KARO_TREE_READ:-}" >> "$T/read" ;; "rust test") echo "\${KARO_TREE_READ:-none} \${KARO_PICK_TREE:-}" > "$T/picked"; echo "\${KARO_GATE_RUN_AS_BUILT:-none}" > "$T/runner" ;; esac
+# the hand-in's questions (S3518) are an ask of their own, with an answer of their own
+[ "\$1 \${2:-}" != "meets-staging asks" ] || { echo "\$*" >> "$T/hand-asked"; echo "the hand-in's questions"; exit "\$(cat "$T/hand" 2>/dev/null || echo 0)"; }
 [ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$KARO_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$KARO_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
@@ -360,14 +362,14 @@ for red in "check process-idents" "check md-size"; do
   steps "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
-# S2905: would catch a quick check that waits for another: each of three goes on only once the last of them has begun
+# S2905: would catch a quick check that waits for another: each of four goes on only once the last of them has begun
 rm -f "$T/begun" "$T/alone"; cat > "$T/together" <<EOF
 case "\$1 \${2:-}" in "check md-size" | "check process-idents" | "meets-staging "*) echo "\$1" >> "$T/begun"
-  for i in \$(seq 100); do [ "\$(wc -l < "$T/begun")" -lt 3 ] || break; sleep 0.1; done; [ "\$i" -lt 100 ] || touch "$T/alone" ;; esac
+  for i in \$(seq 100); do [ "\$(wc -l < "$T/begun")" -lt 4 ] || break; sleep 0.1; done; [ "\$i" -lt 100 ] || touch "$T/alone" ;; esac
 EOF
 steps '1 check process-idents'; rm "$T/together"
-ok "the quick checks and the ask of staging run together, and one's red still stops the run" \
-   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && [ "$(wc -l < "$T/begun")" = 3 ] && [ ! -e "$T/alone" ]'
+ok "the quick checks, the ask of staging and the hand-in's questions run together, and one's red still stops the run" \
+   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && [ "$(wc -l < "$T/begun")" = 4 ] && [ ! -e "$T/alone" ]'
 # S2900: would catch the two asks which build answers and the first reading of the tree put in a row again: each ask goes on only once the
 # other has begun and the reading is told, or says after ten seconds that it stood alone
 cat > "$T/opening" <<'EOF'
@@ -560,8 +562,13 @@ echo "case 11: a conflict with staging is told before anything compiles (scripts
 told() { case $OUT in *"the conflict"*) true ;; *) false ;; esac; }
 echo 3 > "$T/meets"; steps ''
 ok "make builder-checks refuses it beside the quick checks, nothing compiled" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && told && stops'
-rm -f "$T/met"; run "$Q" builder-checks
+rm -f "$T/met" "$T/hand-asked"; run "$Q" builder-checks
 ok "a run with no CRATE= is not asked" '[ "$RC" = 0 ] && [ ! -e "$T/met" ]'
+ok "...but is asked the hand-in's questions" '[ "$(cat "$T/hand-asked")" = "meets-staging asks" ]'
+# S3518: would catch a fault the hand-in would refuse told and then compiled past, or let by with a reason given for a conflict
+echo 0 > "$T/meets"; echo 3 > "$T/hand"; steps '' STAGING_CONFLICT_OK="measuring it first"; rm "$T/hand"; echo 3 > "$T/meets"
+ok "what the hand-in would refuse stops it too, nothing compiled, a conflict's reason no answer to it" \
+   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the hand-in'"'"'s questions"*) true ;; *) false ;; esac'
 steps '' STAGING_CONFLICT_OK=one
 ok "an escape of one word is no reason" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && case $OUT in *"two words or more"*) true ;; *) false ;; esac'
 steps '' STAGING_CONFLICT_OK="measuring it first"

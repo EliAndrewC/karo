@@ -13,14 +13,15 @@ const AFTER: &str = "2026-12-20T12:30:00Z..2026-12-20T16:00:00Z";
 
 // A sample a minute from 08:00 to 16:00. Before the set 6 builders, no wait and 2 GHz: 6.5 / 2 = 3.25 s. From it on 12 builders, a wait of 12
 // per cent, which doubles a time, and 1.3 GHz: 6.5 * 2 / 1.3 = 10 s. So 3.08 times, 2.00 by the wait and 1.54 by the speed; 1.85 to 1.20.
-fn sampled(w: &World) {
+// The power limit is 25 W before the set and `limit_after` from it on.
+fn sampled(w: &World, limit_after: u32) {
     let mut out = "no sample\n".to_owned();
     for minute in 0..480 {
         let at = epoch("2026-12-20T08:00:00Z") + 60.0 * f64::from(minute);
         let (held, wait, ghz, limit) = if at < epoch(SET) {
             (6, 0, 2.0, 25)
         } else {
-            (12, 12, 1.3, 18)
+            (12, 12, 1.3, limit_after)
         };
         let held = vec!["\"S1\""; held].join(",");
         let _ = writeln!(out, "{{\"utc\":\"{}\",\"cpu_ghz\":{ghz},\"cpu_limit_w\":{limit},\"held\":[{held}],\"own\":{{\"cpu_some\":[90,{wait},90]}}}}", stamp(at));
@@ -48,7 +49,7 @@ fn a_fixed_compile_is_reckoned_over_any_hours_from_the_samples() {
     assert!(ask(BEFORE)
         .stderr
         .starts_with("trials: under ten minutes of the sampler's lines"));
-    sampled(&w);
+    sampled(&w, 18);
     // hand-ins every five minutes, so that no hour stands still
     let done = |n: u32| {
         format!(
@@ -75,7 +76,8 @@ fn the_look_tells_the_fixed_compile_where_its_sheet_asks() {
     let page = sheet("None.\n").replace("| waits | explains", row);
     w.put(".settings/sheets/builders.md", &page);
     w.squeezed();
-    sampled(&w);
+    // one power cap: a trial over two is not judged
+    sampled(&w, 25);
     w.set("builders", "12", SET, "");
     assert_eq!(w.ask(DUE, &["look"]).code, 0);
     let line = &w.kept()[0];
@@ -83,7 +85,10 @@ fn the_look_tells_the_fixed_compile_where_its_sheet_asks() {
         .as_str()
         .unwrap()
         .ends_with("a squeeze of compiled work"));
-    assert!(line["tell"].as_str().unwrap().ends_with(SAID));
+    assert!(line["tell"]
+        .as_str()
+        .unwrap()
+        .ends_with(&SAID.replace("18 W", "25 W")));
     assert_eq!(line["fixed_compile"]["after"]["seconds"], 10.0);
     let listed = w.ask(DUE, &["list"]).stdout;
     assert!(
