@@ -1,13 +1,17 @@
 # 538-coverage-overhaul: Overhaul
 
 **Phase**: reference change
-**Trial**:
+**Trial**: T01
 **The GM's go**:
 
 No piece goes to a builder but the one task that the `**Trial**:` line names. The GM's go, once they give it, is written on its line as
 `<YYYY-MM-DD>, "<their words>"`. `make feature-shape F=538 GATE=1` ends each phase, and reads the table below where it ends the trials.
 
 In `plan.md` its own three tasks are named T01, T02 and T03: they were filed as T14, T15 and T16, and T01 to T13 are the pieces.
+
+The gate seen on a real piece (SC-001), 2026-12-31 7:24 PM ET: `make builder-brief F=538 T=T13 KIND=fix`, its dated wait taken out before, answered "refused - T13 waits
+on the trials of its overhaul: 538 is still in reference change, and only the piece on the `**Trial**:` line of its shape.md goes out before the rollout (538 T14), and
+no escape passes it".
 
 ## The trials, the latest last
 
