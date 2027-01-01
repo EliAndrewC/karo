@@ -15,3 +15,6 @@ were given. What they object to is a piece of work that takes far more than it s
 - `new_price_is_told`: a price raised in silence would never be passed.
 - `no_daily_cap`: the GM turned a daily cap down. It would stop work they had chosen on a day they meant to use, and would let a badly priced
   feature run on from day to day.
+- `replay_trial_priced`: a trial is the one kind of standalone work that alone can take a point, since it starts whole sessions by the dozen. The
+  price is told and not asked, as a step of a review's is (`REVIEWER_CALIBRATION`): a wait for an answer would stop work the GM already
+  wants. Its folders count together because one trial may stand in several, each under a point. It waits for the machine because nobody waits for it.

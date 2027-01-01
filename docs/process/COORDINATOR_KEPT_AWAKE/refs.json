@@ -570,6 +570,10 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.mend_owed_till_passed"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/price.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.overload_answered"
+    },
+    {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`"
     },
@@ -1252,6 +1256,7 @@
     "rust/gate/crates/plan/src/plan/hand_fix.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/price.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks/again.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks/again/tests.rs",
@@ -4325,6 +4330,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/price.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.overload_answered"
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",

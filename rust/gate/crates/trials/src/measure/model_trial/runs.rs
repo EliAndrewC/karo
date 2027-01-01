@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::fs::File;
 use std::os::unix::process::CommandExt as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
 use serde_json::Value;
@@ -36,6 +36,10 @@ const HELD: std::time::Duration = std::time::Duration::from_secs(60);
 // The shorter of the prompt cache's two lives; an opening kept an hour is at worst waited for once more.
 const LIFE: std::time::Duration = std::time::Duration::from_secs(300);
 
+// The most runs side by side, whichever trials they are of. S3462 held to two for the container's memory, and was still the most of what the machine did.
+// PROCESS: GUESS
+const MOST: usize = 3;
+
 // Has the transcript at `path` a reply, and been written to in the cache's life?
 fn answered(path: &Path) -> bool {
     let age = std::fs::metadata(path).and_then(|m| m.modified());
@@ -43,7 +47,7 @@ fn answered(path: &Path) -> bool {
         && read(path).records.iter().any(|r| r["type"] == "assistant")
 }
 
-fn parsed(path: &Path) -> Option<Value> {
+pub(super) fn parsed(path: &Path) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
 
@@ -191,31 +195,47 @@ impl Trial {
         Ok(shown)
     }
 
-    // Every prepared case under `root`, `runs` runs each, at most `parallel` sessions at once (each holds a few hundred MB); a run already finished
-    // (its `run-<i>.json` parses) is not started again. Prints as it goes: a queue runs for hours.
+    // Every prepared case under `root`, `runs` runs each, at most `parallel` sessions at once (each holds a few hundred MB) and never over [`MOST`] with other trials';
+    // a run already finished (its `run-<i>.json` parses) is not started again. Its price is said first, and of a dear trial nothing starts
+    // before the GM was `told`. No run starts while the machine is overloaded; those begun go on. Prints as it goes: a queue runs for hours.
     //
     // # Errors
     //
     // Where what it reads, writes or runs fails: the error says which and why.
-    pub fn run_all(&self, root: &Path, runs: usize, parallel: usize) -> Result<String, String> {
-        let mut queue: Vec<(PathBuf, usize)> = Vec::new();
-        for out in children(root)
-            .into_iter()
-            .filter(|d| d.join("meta.json").is_file())
-        {
-            queue.extend(
-                (1..=runs)
-                    .filter(|i| parsed(&out.join(format!("run-{i}.json"))).is_none())
-                    .map(|i| (out.clone(), i)),
-            );
-        }
-        let mut live: Vec<Child> = Vec::new();
+    pub fn run_all(
+        &self,
+        root: &Path,
+        (runs, parallel): (usize, usize),
+        told: Option<&str>,
+    ) -> Result<String, String> {
+        let parallel = parallel.clamp(1, MOST);
+        let queue = super::price::unfinished(root, runs);
+        print!(
+            "{}",
+            super::price::priced(self, (root, runs, parallel), &queue, told)?
+        );
+        let common = karo_text::layout::common_dir(&self.clone).unwrap_or_default();
+        let mut live: Vec<(Child, File)> = Vec::new();
         let total = queue.len();
         for (n, (out, i)) in queue.into_iter().enumerate() {
-            while live.len() >= parallel.max(1) {
-                live.retain_mut(|c| matches!(c.try_wait(), Ok(None)));
+            let mut said = "";
+            let place = loop {
+                let why = if super::price::overloaded(&common) {
+                    "the machine is overloaded"
+                } else if live.len() >= parallel {
+                    ""
+                } else if let Some(place) = super::price::place(&common, MOST)? {
+                    break place;
+                } else {
+                    "other trials' replays have every place"
+                };
+                if !why.is_empty() && why != said {
+                    println!("{} {why}: the next run waits", clock());
+                }
+                said = why;
                 std::thread::sleep(POLL);
-            }
+                live.retain_mut(|(c, _)| matches!(c.try_wait(), Ok(None)));
+            };
             let meta = meta_of(&out)?;
             let log = out.join(format!("run-{i}.json"));
             let mut child = self.start(&out, &meta, &log, false)?;
@@ -227,9 +247,9 @@ impl Trial {
             if n + 1 < total {
                 self.hold(&out, &meta, &mut child, HELD);
             }
-            live.push(child);
+            live.push((child, place));
         }
-        for child in &mut live {
+        for (child, _) in &mut live {
             let _ = child.wait();
         }
         Ok(format!("{} all {total} run(s) finished\n", clock()))

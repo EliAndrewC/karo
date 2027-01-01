@@ -24,6 +24,8 @@ use serde_json::Value;
 use super::super::super::events::ts;
 use super::super::super::shared::iso_of;
 use super::super::after::QUIET_S;
+use super::super::list_prices::BASE_DOLLARS;
+use super::super::log;
 use super::super::sources::{hour_of, HOUR, HOUR_UNKNOWN};
 use super::super::{secs, utc_of};
 use super::busy_spend::Changed;
@@ -142,6 +144,13 @@ fn middle(each: &[(f64, String)]) -> Option<f64> {
 // The weighted tokens a point of the week went with before `hi`, for a report that tells a task's points; none where no day tells.
 pub(super) fn of_a_point(common: &Path, home: &Path, rows: &[Row], hi: f64) -> Option<f64> {
     middle(&each_day(rows, &starts(common, home), hi))
+}
+
+// The dollars of list price a point of the week went with before `now` (epoch seconds), by the log under `common`; none where no day tells.
+#[must_use]
+pub fn dollars_of_a_point(common: &Path, home: &Path, now: f64) -> Option<f64> {
+    let tokens = of_a_point(common, home, &log(common), now)?;
+    Some(tokens * BASE_DOLLARS[0] / 1e6)
 }
 
 // That, told.

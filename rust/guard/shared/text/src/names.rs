@@ -42,6 +42,9 @@ pub fn lane_dir(common: &Path) -> PathBuf {
     common.join(LANE_DIR)
 }
 
+// The watchdog's note of the overload under way or the last, in that directory: its `last` is the last minute past a line.
+pub const OVERLOAD: &str = "overload.json";
+
 // The key of the standalone tasks (`S123`, 498 T24), where a feature's is its number: the tools that work a task take it by its feature
 // and its id, and a standalone task has no feature.
 pub const STANDALONE: &str = "standalone";

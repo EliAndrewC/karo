@@ -998,3 +998,111 @@ fn a_snapshot_of_a_clone_in_no_git_tree_reads_the_clone_as_its_checkout() {
     std::fs::write(out.join("meta.json"), "{}").unwrap();
     assert!(t.snapshot(&out).is_err());
 }
+
+// Runs `run-all` on `root`, one run a case.
+fn run_all(t: &Trial, root: &Path, more: &[&str]) -> crate::Reply {
+    let root = root.display().to_string();
+    let mut args = words(&["run-all", &root, "--runs", "1"]);
+    args.extend(words(more));
+    cli(&args, t)
+}
+
+// Catches a dear trial started with nobody told, one laid out in two folders priced without what the other spent or has still to run, and a `--told` that is no time gone by.
+// Asserts WORK_PRICED_BEFORE_START.replay_trial_priced.
+#[test]
+fn a_trial_of_a_point_is_told_first_with_its_parts_together() {
+    let (top, t, out, _) = case("mt-price", "p", &["--head"]);
+    let arm = |name: &str| top.join(format!("standalone-s1-{name}"));
+    std::fs::create_dir(arm("with")).unwrap();
+    std::fs::rename(&out, arm("with").join("c")).unwrap();
+    // the checkout goes by its case's place, so the moved case gets one
+    std::fs::create_dir(super::case::arm_checkout(&arm("with").join("c"), "")).unwrap();
+    let done = arm("without").join("c");
+    std::fs::create_dir_all(&done).unwrap();
+    std::fs::write(done.join("meta.json"), "{}").unwrap();
+    std::fs::write(done.join("run-1.json"), r#"{"total_cost_usd": 10.0}"#).unwrap();
+    // two more wait in that folder, none of them begun
+    for n in ["d", "e"] {
+        std::fs::create_dir(arm("without").join(n)).unwrap();
+        std::fs::write(arm("without").join(n).join("meta.json"), "{}").unwrap();
+    }
+    // 10 dollars spent, 10 to come here and 20 there, of the 40 a point takes where no log tells
+    let got = run_all(&t, &arm("with"), &[]);
+    assert_eq!(got.code, 2);
+    let said =
+        "1 run(s) to start, at most 2 at once: about 0.25 points of the week (10.00 dollars)";
+    assert!(got.stderr.contains(said), "{}", got.stderr);
+    assert!(got.stderr.contains(
+        "1 run(s) finished for 0.25 points and 3 to come: about 1.00 points.\nNOTHING IS STARTED"
+    ));
+    for no in ["yes", "2999-01-01T00:00:00Z"] {
+        let got = run_all(&t, &arm("with"), &["--told", no]);
+        assert!(got.stderr.contains("not a UTC time gone by"), "{no}");
+    }
+    assert!(!arm("with").join("c/run-1.json").exists());
+    let got = run_all(&t, &arm("with"), &["--told", "2026-12-31T00:00:00Z"]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(arm("with").join("c/run-1.json").exists());
+}
+
+// Catches a first run priced at nothing: with none finished, its recorded run's tokens tell.
+// Asserts WORK_PRICED_BEFORE_START.replay_trial_priced.
+#[test]
+fn a_first_run_is_priced_by_its_recorded_one() {
+    let (top, t, out, _) = case("mt-first", "p", &["--head"]);
+    let recorded = meta(&out)["recorded"].as_str().unwrap().to_owned();
+    let usage = json!({"input_tokens": 2_000_000, "cache_read_input_tokens": 10_000_000, "output_tokens": 900_000});
+    let call =
+        json!({"type": "assistant", "message": {"id": "m", "model": "opus", "usage": usage}});
+    lines(Path::new(&recorded), &[call]);
+    // at Sonnet's price, 2.5, 0.1 and 10 dollars a million: 15, and 2.6 times that
+    let got = run_all(&t, &top, &[]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    std::fs::remove_file(out.join("run-1.json")).unwrap();
+    let root = top.display().to_string();
+    let got = cli(&words(&["run-all", &root, "--runs", "2"]), &t);
+    assert!(got.stderr.contains("(78.00 dollars)"), "{}", got.stderr);
+}
+
+// Catches a run started on an overloaded machine, and one held for ever by an overload long over.
+#[test]
+fn no_run_starts_while_the_machine_is_overloaded() {
+    let (top, t, out, _) = case("mt-full", "p", &["--head"]);
+    let common = karo_text::layout::common_dir(&t.clone).unwrap();
+    let note = karo_text::names::lane_dir(&common).join(karo_text::names::OVERLOAD);
+    std::fs::create_dir_all(note.parent().unwrap()).unwrap();
+    let last = |ago: f64| {
+        let text = json!({"last": super::price::now() - ago}).to_string();
+        karo_os::file_swap::put(&note, text.as_bytes()).unwrap();
+    };
+    last(0.0);
+    std::thread::scope(|s| {
+        let ran = s.spawn(|| run_all(&t, &top, &[]));
+        std::thread::sleep(std::time::Duration::from_millis(40));
+        let begun = out.join("run-1.json").exists();
+        last(400.0);
+        assert_eq!(ran.join().unwrap().code, 0);
+        assert!(!begun);
+    });
+    assert!(out.join("run-1.json").exists());
+}
+
+// Catches three replays a trial where it is three in all: a run waits while other trials hold every place.
+// Asserts WORK_PRICED_BEFORE_START.replay_trial_priced.
+#[test]
+fn the_places_are_shared_by_every_trial() {
+    let (top, t, out, _) = case("mt-places", "p", &["--head"]);
+    let common = karo_text::layout::common_dir(&t.clone).unwrap();
+    let take = || super::price::place(&common, 3).unwrap();
+    let others = [take(), take(), take()];
+    assert!(others.iter().all(Option::is_some) && take().is_none());
+    std::thread::scope(|s| {
+        let ran = s.spawn(|| run_all(&t, &top, &[]));
+        std::thread::sleep(std::time::Duration::from_millis(40));
+        let begun = out.join("run-1.json").exists();
+        drop(others);
+        assert_eq!(ran.join().unwrap().code, 0);
+        assert!(!begun);
+    });
+    assert!(out.join("run-1.json").exists());
+}

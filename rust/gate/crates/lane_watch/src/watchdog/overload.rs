@@ -30,7 +30,7 @@ pub const ANSWER: &str = "overload-answer";
 // whether it was handed on.
 pub(super) const NOTE: Note = Note {
     kind: KIND,
-    file: "overload.json",
+    file: karo_text::names::OVERLOAD,
 };
 
 // The waits read, each with its field in a sample, its words, its line in per cent of the time and that line's knob. The lines are near the

@@ -144,6 +144,15 @@ fn a_point_is_told_by_the_days_without_the_hours_on_a_key() {
         day(62)
     );
     assert!(out.contains(&told), "{out}");
+    // 6.5 million at the 4 dollars a fresh token of the base model takes; the key's hours hold 900 more, and no start is on record here
+    let dir = TempDir::new("a-point");
+    let kept: Vec<String> = log
+        .iter()
+        .filter(|r| **r != plain(20, 900))
+        .map(Value::to_string)
+        .collect();
+    put(&dir.join(FILE), &kept.join("\n"));
+    assert_eq!(dollars_of_a_point(&dir, &dir, secs(NOW)), Some(26.0));
 }
 
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.

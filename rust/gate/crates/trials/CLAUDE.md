@@ -5,7 +5,7 @@ Paths are under `src/`.
 
 | file | look here when |
 |---|---|
-| `measure/model_trial.rs`, `model_trial/` | `model-trial`: a check run again on another model against known findings |
+| `measure/model_trial.rs`, `model_trial/` | `model-trial`: a check run again on another model against known findings; `price.rs`, what its replays cost, said before they start, and the wait while the machine is overloaded |
 | `measure/subagent_cache.rs` | what subagents write to the prompt cache |
 | `measure/how_sure.rs`, `how_sure/` | `make how-sure`: two periods or two lists of figures compared, and how sure the difference is; the arithmetic is `sums.rs`, the scatter of earlier hours `known.rs`, the hand-ins it reads `pool.rs` |
 | `measure/reviewer_step.rs` | `make reviewer-step`: a step of a reviewer's prompt judged TAKEN, OUT or CANNOT TELL, by lines sealed before the runs |

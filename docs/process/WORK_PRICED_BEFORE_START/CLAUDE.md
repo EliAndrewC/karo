@@ -19,7 +19,11 @@ and follow-ups. The coordinating session gives the price; the lane's runner coun
 - `new_price_is_told`: a price is raised only by telling the GM the new one and why, the old one left standing beside it. The stop is reckoned
   from the last price the GM has answered: a second `**Price**` line under the first, for the whole, the spend still counted from the first. The
   runner then takes its hold off.
+- `replay_trial_priced`: before its first replay `measure model-trial run-all` says how many runs it starts and what the whole trial comes to in
+  points, what its other folders spent and have still to run counted in. One that comes to a point or more starts only with `--told <UTC time>`: the GM is told what it
+  asks and its price, and need not answer. A builder writes both for the session in its report and ends there. At most 3 replays run at once, of all trials together (a
+  GUESS), 2 where none is named, and none starts while `make watchdog`'s last look finds the machine overloaded.
 - `no_daily_cap`: nothing here limits a day's or a week's usage. The soft cap is the GM's to set.
 
-No price is owed for a standalone task that came of no feature. No call is refused, so there is no escape; the session lets a held task go with
+No other price is owed for a standalone task that came of no feature. Nothing but a dear trial's start is refused, and `--told` is its way on; the session lets a held task go with
 `make pool-hold CLEAR=1 TASKS=`, and the runner does not hold it again at that price.

@@ -32,3 +32,16 @@
   one and a half times and let go on by the GM unchanged (a GUESS).
 - **Measurements**:
   - `measurements/results/2026-12-29T16-13-21Z/`: before the rule, no open feature had a price in its plan; the one price told, 532's, was passed about twice over.
+
+## A replay trial says its price, and gives way (2027-01-01, S3478, `replay_trial_priced`)
+
+- **Weighed**: a first attempt at a trial's price: no earlier entry here prices anything but a feature. S3462 ran 76 replays for 1.2 points and nobody had been told; its
+  copies took 3.3 of the 13.4 cores then seen. **The cause**: `run-all` took its count from
+  the caller and asked nothing of price or load.
+- **Taken**: `run-all` prices a trial by its finished runs, or before any by its recorded runs at 2.6 times their list price; a trial of a point or more wants `--told`.
+  Two replays at once and never over three of all trials together, where the default was six. It reads the watchdog's own note of an overload, so that the two go by one line.
+- **Rejected**: the recorded run's own price: the 104 replays on disk took 2.6 times it, with the step tried and without it.
+- **Rejected**: handing the copies more built tools: of the 26 of S3462, 24 built no tool of ours (the gate is handed since S2614); the two that did had a
+  reviewer who asked for a build of the old code or compiled it on purpose.
+- **Reopens**: a trial of a point or more that the GM was not told of, or one that waited a day for an overload to end.
+- **Measurements**: `measurements/2027-01-01/s3478-replay-trials/results.md`.

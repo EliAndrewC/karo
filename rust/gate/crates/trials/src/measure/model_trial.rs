@@ -8,6 +8,7 @@
 
 mod case;
 mod fair;
+mod price;
 mod runs;
 
 use std::collections::BTreeMap;
@@ -406,7 +407,7 @@ impl Words<'_> {
 }
 
 pub fn words(args: &[String]) -> Words<'_> {
-    const VALUED: [&str; 8] = [
+    const VALUED: [&str; 9] = [
         "--since",
         "--model",
         "--omit-claude-md",
@@ -415,6 +416,7 @@ pub fn words(args: &[String]) -> Words<'_> {
         "--parallel",
         "--effort",
         "--change",
+        "--told",
     ];
     let mut out = Words {
         plain: Vec::new(),
@@ -435,7 +437,7 @@ pub fn words(args: &[String]) -> Words<'_> {
 }
 
 const USAGE: &str =
-    "usage: karo-gate measure model-trial catalog <agent> [--since D] [--replayable] | prepare <transcript> <out> [--model M] [--effort E] [--change C|none] [--head] [--omit-claude-md yes|no] [--as-subagent] [--at C] | run <out> [--runs N] | usage <out> | run-all <root> [--runs N] [--parallel N] | snapshot <out> | collect <out>\n";
+    "usage: karo-gate measure model-trial catalog <agent> [--since D] [--replayable] | prepare <transcript> <out> [--model M] [--effort E] [--change C|none] [--head] [--omit-claude-md yes|no] [--as-subagent] [--at C] | run <out> [--runs N] | usage <out> | run-all <root> [--runs N] [--parallel 1-3] [--told <UTC time the GM was told its price>] | snapshot <out> | collect <out>\n";
 
 impl Trial {
     fn dispatch(&self, verb: &str, w: &Words) -> Result<(String, i32), String> {
@@ -455,7 +457,11 @@ impl Trial {
             "run" => self.run_case(first, w.number("--runs", 3)).map(|o| (o, 0)),
             "usage" => runs::usage(first).map(|o| (o, 0)),
             "run-all" => self
-                .run_all(first, w.number("--runs", 3), w.number("--parallel", 6))
+                .run_all(
+                    first,
+                    (w.number("--runs", 3), w.number("--parallel", 2)),
+                    w.get("--told"),
+                )
                 .map(|o| (o, 0)),
             "snapshot" => self.snapshot(first),
             "collect" => Ok(self.collect(first)),
