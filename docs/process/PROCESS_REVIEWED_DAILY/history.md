@@ -77,6 +77,7 @@
 - **Rejected**: a practice run's `TEXT=` named in the stretch for a further command: the review follows one name, and there may be several runs.
 - **Measurements**: `measurements/2027-01-01/f537-t07-validation/results.md`: two readings of one practice run, the same word on all seven.
 - **Taken**: of the notes that waited for this (S3630): Answers RN-090 with `checklist_read_cheaply`. Answers RN-161 with `checklist_read_cheaply`.
+- **Rejected**: a standing breakdown of a repair that stays within the 24 minutes of V3 (RN-090, S3651): V2 names `repair` and its longest step once it holds one up for over ten minutes and over a third of the whole, 468 T252 took such repairs apart once, and `make fixup-builders` does it again when asked.
 - **Reopens**: `look.py` beside it counts a run that passed one over; or a bar is found wrong at the first validation that moves `main`. A practice run is `UNTOLD` on V3, which `UNTOLD` of `make process-review-report` counts.
 
 ## The daily run judges how long tasks and promotions take, and the four-hourly look no longer does (2027-01-01, F537.T06, `one_judge_a_figure`)

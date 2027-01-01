@@ -40,6 +40,11 @@ One is of the crates' tests: `crates-tests-slower` counts those whose tests take
 landing began it (question 4, over that crate's files) and which test holds the time: the page names the slowest where the run did, else
 `karo-lane/attempts/check-*.log`. A test that waits in real time is the cause to file, and so is work repeated for every test.
 
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->
+`hook-suites-slower` is the same of the hook suites, and its page names no case. Name them yourself: the line of the suite in `karo-events/*.jsonl` of the git common
+directory (`"step":"suite"`, its `name`) holds its three slowest cases under `slowest`. Set those of a slow run beside those of a run from before it grew, and put the cases
+that took the time into the task.
+
 <!-- PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next -->
 `steps-refused-a-day-on` counts steps that a reader refused and builders still run. Ask only of those marked OVER A DAY, and answer once for all: an
 open task that is to take the step out and has not moved, `NOTE <id>`; none named, or a closed one, the task that takes it out, or that has a row put right

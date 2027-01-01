@@ -2,6 +2,14 @@ A builder's minutes, and promotion's, hold up the next task: nobody can build on
 validation in the same way. So the same check costs more the earlier it runs, and the earlier stages run it many times where validation
 runs it once for a batch. The price, accepted, is that some faults live on `develop` for a while before they are found.
 
+How long each stage should take, which the GM asked on 2026-11-28 (RN-161), as expected on 2027-01-01. Where each number stands is the place that is kept up to date:
+
+| stage | expected | where it stands |
+|---|---|---|
+| the hand-in to `staging` | about 1 s | `make:builder-done` in `.settings/step-estimates.json` |
+| `staging` to `develop` | a run about 2 minutes; a change there in about 5, and over 15 is looked into | `promotion:run` in the same file; `wait-to-develop-min` in `.settings/pace.json` |
+| `develop` to `main` | under an hour, or under two with a red (GUESSES) | question V1 of `docs/process/question-lists/review-validation.md` |
+
 - **`earlier_only_if_develop_breaks`: a late find is not a failure.** Validation is the stage for the many small faults, and it may take long
   over them. What makes a late find costly is a fault that stops others' work on `develop`, so that alone earns a check an earlier place.
   How many such faults are enough is not set by any source.

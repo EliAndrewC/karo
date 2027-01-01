@@ -194,6 +194,7 @@
 - **Rejected**: the suite's output through a pipe that stamps it: a process the suite leaves running holds the pipe open, and the runner would wait on it.
 - **Rejected**: the times of a crate run through `cargo test`: libtest gives them only under `RUSTC_BOOTSTRAP`, which cargo would compile the crate anew for.
 - **Measurements**: `measurements/2026-12-31/s3366-slowest-cases/results.md`.
+- **Taken**: of the notes judged again (S3651): Answers RN-193 with `parts_with_total`.
 - **Reopens**: a slow suite whose three named cases are a small part of its time.
 
 ## The small steps around a check's compiles and tests are a kind of their own (2027-01-01, F538.T23, `parts_with_total`)

@@ -95,3 +95,13 @@
 - **Rejected**: the agent run again here: a builder writes the marks and does not judge them, and S3652 settles first what it is shown.
 - **Measurements**: `docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md`.
 - **Reopens**: `note-mark-check` ruling one of the four `PARTIAL` or `MISSED` on the same words.
+
+## What three notes still asked of stage times, batch repairs and slow tests is answered or declined (2027-01-01, S3651, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3636, not enough because left by plan: it judged the marks and left these three to this task. **The cause**: as S3621 found, a mark names the rule for a note's main ask,
+  and the agent sees nothing else.
+- **Taken**: 6 parts held against the cards, lists and tools: 3 answered by what the mark did not name, 2 adopted (RN-161, a table in `CHECK_RUN_AT_LATEST_STAGE/why.md`; RN-193, the cases of a hook suite in
+  `.claude/agents/pace-look.md`), 1 declined (RN-090). Each is marked `unmeasured`, with the figure that would settle it.
+- **Rejected**: asking the GM: what is declined is the session's text. Their own words in RN-090 ask that the reviewer look at it, which V3 does.
+- **Measurements**: `measurements/2027-01-01/s3651-three-notes/results.md`.
+- **Reopens**: `note-mark-check` ruling one of the three `PARTIAL` or `MISSED` on the same words, shown what S3652 settles.

@@ -199,7 +199,9 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3651-three-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history/03.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
@@ -383,6 +385,14 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3630"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3651"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "491 T30"
     },
     {
@@ -392,6 +402,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "516 T03"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "530 T06"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -1504,6 +1518,18 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": "537 T09"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",
+      "name": ".settings/pace.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",
+      "name": "docs/process/question-lists/review-validation.md"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",

@@ -91,6 +91,7 @@
   taken from the suites themselves.
 - **Rejected**: a record of its own for the look: feature 535's D3 has one record, and the bound already writes it.
 - **Rejected**: the crates' figure counting suites too: a reader could not tell which grew, and the load of one is not the other's.
+- **Taken**: the look's reader names the cases behind a suite's jump (S3651), from the three slowest that the suite's line of the event log holds since S3366; for a crate its page named them already. Answers RN-193 with `finished_tasks_looked_at`.
 - **Reopens**: a suite found twice as slow that no look named, or looks that name suites for load alone.
 
 ## The look asks what was needless, and how long things take goes to the daily run (2027-01-01, F537.T06, `finished_tasks_looked_at`)

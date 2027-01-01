@@ -35,6 +35,7 @@
 - **Weighed**: the whole gate after a fix-up, as 461 had it, against what the fix-up reaches.
 - **Taken**: `partial_rerun`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`. Answers RN-065 with `partial_rerun`.
   Answers RN-080 with `partial_rerun`. Answers RN-105 with `partial_rerun`. Answers RN-113 with `partial_rerun`.
+  Answers RN-090 with `partial_rerun` (S3651): 468 T252 read whether the re-run's speed-ups showed.
 - **Reopens**: the re-runs no shorter than whole ones. 468 T205 found the first batches too few to say. Over the next four, reach kept 36
   to 66 of 74 guard suites, none red later, and no crate's check that its kept green did not spare already (468 T223,
   `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-06/468-t223-partial-rerun/results.md`).

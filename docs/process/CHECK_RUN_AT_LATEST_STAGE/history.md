@@ -118,3 +118,11 @@
 - **Rejected**: the hand-in reading `builder-suites`, the suites' own lines: a second record of one green.
 - **Rejected**: a repair asked for the suites its files owe: it runs the red one it mends, and promotion the rest.
 - **Reopens**: a promotion red on a suite whose own files were edited after a hand-in's stop.
+
+## How long each stage should take is written down in one place (2027-01-01, S3651, `correctness_at_promotion`)
+
+- **Weighed**: a further attempt after 530 T06 and S3630, not enough because a case was left: they marked RN-161 on the stages and on what judges them, and nothing gave the GM's "what are the times we expect those tests to take?" a number a reader could find. **The cause**: the answer of 2026-11-28, 2 to 4 minutes to `develop` and 3 to 15 to `main` (a GUESS), stood only in F461's `request.md`.
+- **Taken**: a table in `why.md`, each stage with its expected time and the place that holds it. Answers RN-161 with `correctness_at_promotion`.
+- **Rejected**: an estimate of a whole validation by the blind reader of `expected_time_blind`: its largest size ends at ten minutes, and each step of a validation is held to its own.
+- **Rejected**: the numbers on the card: they move, and the card is read at every launch that touches the rule.
+- **Reopens**: one of the three places giving another number than the table; or the first validation that moves `main` showing the hour wrong.
