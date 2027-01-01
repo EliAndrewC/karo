@@ -151,19 +151,43 @@ pub(super) fn waits(
         on.retain(|t| seen.insert(*t));
         return Ok(Some(on.join(", ")));
     }
+    beyond_tasks(root, feature, (id, title), lands)
+}
+
+// What a task waits on that is no open task, as [`waits`] says it once every task it waits on has landed.
+fn beyond_tasks(
+    root: &Path,
+    feature: &str,
+    (id, title): (&str, &str),
+    lands: &mut Lands,
+) -> Result<Option<String>, String> {
     if let Some(on) = rollout_waits(root, feature, (id, title)) {
         return Ok(Some(on.on));
     }
     if let Some(at) = until_waits(title) {
         return Ok(Some(format!("the time its line gives, {at}")));
     }
-    if let Some((true, named)) = clause {
+    if let Some((true, named)) = landing(title) {
         if within_day(root, feature, &named, lands)? {
             return Ok(Some("the day its line gives after a landing".to_owned()));
         }
     }
     // asked last, so that it is said only where nothing else holds the task: the ready-for-the-GM list reads it so
     Ok(asks_the_gm(root, feature, id).then(|| GM_ANSWER.to_owned()))
+}
+
+// Whether the task of `feature` can start as soon as the tasks it waits on land: it waits on nothing else, a day after the landing neither.
+pub(super) fn tasks_alone(
+    root: &Path,
+    feature: &str,
+    (id, title): (&str, &str),
+    lands: &mut Lands,
+) -> bool {
+    // a clause of its own may give a time beside the tasks
+    let rest = karo_records::features::waits::cut(title);
+    let rest = rest.as_ref().map_or(title, |(rest, _)| rest);
+    !landing(title).is_some_and(|(day, _)| day)
+        && beyond_tasks(root, feature, (id, rest), lands) == Ok(None)
 }
 
 // What the task `id` of `feature`, its line `title`, waits on while its overhaul's trials run (`karo_records::features::shape::rollout`), read

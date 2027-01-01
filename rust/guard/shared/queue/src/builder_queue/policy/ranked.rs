@@ -145,6 +145,10 @@ fn finished(
     let priority = run::unticked(ground, &first, &mut passed);
     let mut work = rank(policy, work, ground.held, prefer);
     placed(&mut work, list, &first);
+    // a run list is an order of its own
+    if list.is_none() {
+        clear_way::held_back(&mut work, (policy, &first), ground, &mut passed);
+    }
     Ranking {
         run,
         priority,

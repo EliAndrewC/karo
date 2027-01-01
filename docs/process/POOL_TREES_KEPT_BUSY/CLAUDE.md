@@ -8,6 +8,9 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `overlap_by_crate`: two tasks overlap where both name one package, a Rust crate or what else `build.toml` marks, even in different files; any
   other path overlaps as written. A folder of packages named bare (`rust/gate`) is where a search ran and overlaps nothing.
 - `overlap_by_decision`: two tasks overlap where the `rule` of each serves, changes or adds a rule of one decision, whatever code they name.
+  A task with no rank is given no tree, a light one neither, while it overlaps, in any of these ways, a task of a feature ranked `first` that can
+  start now or once work under way is in. A rank is an owed repair, `[detection]`, `[blocking]`, a label that weighs `next`, such a feature, or a
+  `make prioritize` name the GM's words put there (`NAMED=`); what such a feature's task waits on goes on too. A run list keeps its own order.
 - `overlap_by_change`: a task waits while a held tree has changed a file the task names by its whole path, or the card, history or `ident.json`
   of the decision its `rule` names, whatever the tree's own task says. Read at each ranking; a package changed elsewhere holds nothing.
 - `paths_written_at_filing`: a filing with no `FILES=` has the paths its title and description name written as its `touches`, and its filer is told.

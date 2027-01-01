@@ -256,7 +256,7 @@ pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
 }
 
 // A task held off, with the time its hold lapses by the clock, where a time bounds it.
-type Lapsing = (Early, Option<f64>);
+pub(super) type Lapsing = (Early, Option<f64>);
 
 // [`standing_in`] of the lane's log under `common`: kept in the lane's runner, whose every pick asks it several times, while the two logs,
 // the repairs, the two branches and the minute stand.
@@ -365,15 +365,20 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
     stands.then_some((early, lapses))
 }
 
-// Each piece of `out` but a lane repair with a task held off, read from the ranking's one reading of the lane's log, dropped and
-// said in `passed`; the earliest time a hold lapses by the clock is told to the kept ranking (`super::kept::lapses_at`).
-pub(super) fn held_back(out: &mut Vec<super::Work>, g: &super::Ground, passed: &mut Vec<Passed>) {
+// The tasks held off now, over the ranking's own reading of the lane's log.
+pub(super) fn over(g: &super::Ground) -> Vec<Lapsing> {
     let now = karo_os::iso::now();
-    let early = if lasting::held() {
+    if lasting::held() {
         standing_kept(&super::super::common_of(g.clone), g.clone, now)
     } else {
         standing_in(g.reads.lane(), g.clone, now)
-    };
+    }
+}
+
+// Each piece of `out` but a lane repair with a task held off, read from the ranking's one reading of the lane's log, dropped and
+// said in `passed`; the earliest time a hold lapses by the clock is told to the kept ranking (`super::kept::lapses_at`).
+pub(super) fn held_back(out: &mut Vec<super::Work>, g: &super::Ground, passed: &mut Vec<Passed>) {
+    let early = over(g);
     for (_, t) in &early {
         #[expect(
             clippy::cast_possible_truncation,

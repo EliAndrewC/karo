@@ -94,6 +94,8 @@ pub mod stopped;
 pub mod held;
 // the work passed over with why, and the sizing's set-aside beside it
 pub mod passed;
+// what the next tasks of a feature ranked first take, kept clear of work with no rank
+mod clear_way;
 // a task its run-list builder found too early, and one whose hand-in its feature's open tooling fix would refuse, passed over
 pub mod early;
 mod fix_wait;
@@ -970,6 +972,12 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
         held::unclash(&mut out, g.clone, g.reads, &met, &mut passed);
     }
     cover::held_back(&mut out, g.clone, g.reads, g.held, &mut passed);
+    settled(&mut out, g, &mut passed);
+    (out, passed)
+}
+
+// `out` less what cannot start though it overlaps nothing, each said in `passed` with why.
+fn settled(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) {
     // work whose every task is handed in is owed its tick or its promotion, not a builder; a repair stays: the
     // lane's own entry, answered by its own hand-in
     let done = |w: &Work| {
@@ -997,12 +1005,11 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
         }
     });
     // the held trees are passed in, so a SCHED_OK pass on an owed repair ends once it holds a tree
-    passed::held_over(&mut out, g.clone, g.reads, g.held, &mut passed);
-    unpromoted::held_back(&mut out, g, &mut passed); // a line its tree's start lacks
-    fix_wait::held_back(&mut out, g, &mut passed); // a task waiting on its feature's tooling fix
-    repaired::held_back(&mut out, g, &mut passed); // a task whose repair waits for its promotion
-    early::held_back(&mut out, g, &mut passed); // a task its builder found too early
-    (out, passed)
+    passed::held_over(out, g.clone, g.reads, g.held, passed);
+    unpromoted::held_back(out, g, passed); // a line its tree's start lacks
+    fix_wait::held_back(out, g, passed); // a task waiting on its feature's tooling fix
+    repaired::held_back(out, g, passed); // a task whose repair waits for its promotion
+    early::held_back(out, g, passed); // a task its builder found too early
 }
 
 #[cfg(test)]

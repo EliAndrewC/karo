@@ -616,7 +616,7 @@ fn before_src(path: &str) -> Option<&str> {
 }
 
 // The open box lines of each feature asked, by key, read once.
-struct Lines<'a> {
+pub(super) struct Lines<'a> {
     clone: &'a Path,
     reads: &'a super::super::Reads,
     by_key: BTreeMap<String, Vec<(String, String)>>,
@@ -624,7 +624,22 @@ struct Lines<'a> {
     crates: Option<Arc<Crates>>,
 }
 
-impl Lines<'_> {
+impl<'a> Lines<'a> {
+    pub(super) fn new(clone: &'a Path, reads: &'a super::super::Reads) -> Self {
+        Self {
+            clone,
+            reads,
+            by_key: BTreeMap::new(),
+            crates: None,
+        }
+    }
+
+    // What `w` takes, as [`overlap`] reads it: its paths and its decisions.
+    pub(super) fn entry(&mut self, w: &Work) -> Entry {
+        let (named, rules, _) = self.of(&w.key, &w.tasks);
+        as_entry([named, rules].concat())
+    }
+
     // The paths the box lines of `tasks` in the feature keyed `key` name, the decisions their `rule` names, and the words that named the
     // paths, as the lines have them.
     fn of(&mut self, key: &str, tasks: &[String]) -> (Vec<String>, Vec<String>, Vec<String>) {
@@ -725,12 +740,7 @@ pub fn unclash(
     held: &[Tree],
     passed: &mut Vec<super::Passed>,
 ) {
-    let mut lines = Lines {
-        clone,
-        reads,
-        by_key: BTreeMap::new(),
-        crates: None,
-    };
+    let mut lines = Lines::new(clone, reads);
     let common = super::super::common_of(clone);
     let trees: Vec<(&Tree, Entry)> = held
         .iter()

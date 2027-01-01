@@ -256,6 +256,10 @@ fn a_priority_that_moved_and_a_passed_task_that_may_start_are_ranked_in() {
     assert_eq!(lets(&r, &[], &shut), none);
     for (why, may) in [
         ("overlaps 462 T4's held tree at docs/a.md", true),
+        (
+            "overlaps 462 T4, of a feature ranked first, at docs/a.md",
+            true,
+        ),
         ("waits on T4", true),
         ("waits on T40", false),
         (super::super::designated::LAST, true),

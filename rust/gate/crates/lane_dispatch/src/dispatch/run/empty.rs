@@ -2,7 +2,7 @@
 // place empty for minutes read as one filled (S1815). The line wakes no one, and is written only where the number of empty places
 // or the reason is no longer what the last one said, so that a sweep every few seconds writes it once.
 //
-// Where nothing could start, `held` names each task that overlaps one at work, with the task and the path it shares, so that a place
+// Where nothing could start, `held` names each task that overlaps one at work, or the next one of a feature ranked first, with the task and the path it shares, so that a place
 // empty for an overlap is told from one empty for want of work. Under `make designate` the designated tasks alone are named. `left` counts
 // what each task not begun stands on: `overlaps`, `waits` (on another task), `gm` (his go), `held` (a time, a note, its size), `refused`
 // (its start failed, and it is held back for a while) or `offered` (ready, and not picked). `make ttt` tells the empty minutes by these (S3347).

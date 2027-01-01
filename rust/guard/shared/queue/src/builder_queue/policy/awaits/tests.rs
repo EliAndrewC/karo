@@ -33,6 +33,11 @@ fn a_reason_names_the_tasks_it_waits_for() {
             "overlaps standalone S1572's held tree at rust/gate",
             "standalone S1572",
         ),
+        // the one its way is kept clear for
+        (
+            "overlaps 536 T03, of a feature ranked first, at docs/a.md: that one goes first",
+            "536 T03",
+        ),
     ] {
         let line = why.starts_with("it waits");
         let want = if line {

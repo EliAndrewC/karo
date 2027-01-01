@@ -12,7 +12,7 @@ pub enum Awaits {
     // Nothing anybody owes: it is in work or handed in, a time given for it is still to come, or a ruling or the
     // project holds it on record.
     Itself,
-    // The task that has its files in a held tree (`491 T61`).
+    // The task that has its files in a held tree (`491 T61`), or for which they are kept clear ([`super::clear_way`]).
     Tasks(Vec<String>),
     // These tasks, which its line waits on, still open.
     Landing(Vec<String>),
@@ -43,7 +43,8 @@ pub fn awaits(key: &str, why: &str) -> Awaits {
         // a tree that holds several tasks is one tree: its first names it
         task.split(',').next()
     };
-    let clash = between("overlaps ", "'s held tree");
+    let clash = between("overlaps ", "'s held tree")
+        .or_else(|| between("overlaps ", super::clear_way::KEPT));
     let on = why.strip_prefix("it waits on ");
     let named: Vec<String> = clash
         .or(on)

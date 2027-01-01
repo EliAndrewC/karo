@@ -102,3 +102,17 @@
 - **Rejected**: a handoff alone: every stop before building leaves a notes file. Any change in the tree: every builder writes a line
   in its task's file under `specs/` before its first edit.
 - **Reopens**: a builder cut short that is held off, or one that stopped too early briefed again at once.
+
+## A task with no rank is not started in the way of a feature ranked first (2027-01-01, S3617, `overlap_by_decision`)
+
+- **Weighed**: a further attempt after S958, not enough because a case was left: it holds a task apart from trees at work alone, and nothing
+  from the ranked task that waits for one of those. **The cause**: a free place goes to the best task that can start, and the ranking says nothing of the
+  next one's paths, so lower tasks took them one after another while it waited.
+- **Taken**: an unranked task is passed over while it overlaps a ranked feature's task that is ready, or that waits on work under way
+  alone. One behind a task not begun, a time, a hold, or a tree that itself waits keeps nothing clear, so no two wait for each other.
+- **Taken**: a name of `make prioritize` has a rank only where the GM's words put it there. S3610, one of the two seen in the way, was the 55th
+  of its hundred, placed by its number.
+- **Rejected**: the two tasks' lengths compared: none is known at the pick, and of two at work the earlier ended first in 49% of 3,708 pairs.
+- **Rejected**: a place kept empty for the ranked task: only the paths are wanted, and any other task may take the place.
+- **Measurements**: `measurements/2027-01-01/s3617-clear-way/results.md`.
+- **Reopens**: builders' places empty for this rule in more than a tenth of the lane log's lines on empty places, or a ranked task behind a later start.

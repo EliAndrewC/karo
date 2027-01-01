@@ -1,0 +1,4 @@
+# S3617: the tests it added that take 10 ms or more, each under the 100 ms at which a unit test is rewritten. Milliseconds: one reading by make rust-test, 2027-01-01, each alone, the machine's load taken out
+test	status	ms	why
+builder_queue::policy::tests::clear_way::work_with_no_rank_waits_for_the_next_tasks_of_a_feature_ranked_first	kept	25	two whole rankings of one world of task files, since what is asked is which tasks a ranking offers as the trees change
+builder_queue::policy::tests::clear_way::no_way_is_kept_clear_for_a_ranked_task_that_stands_still	kept	16	a whole ranking over the lane log and the hold that stop the ranked tasks

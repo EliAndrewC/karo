@@ -779,6 +779,7 @@ fn an_open_feature_with_no_live_start_names_its_class_work_to_every_caller() {
 mod behind;
 mod benefit;
 mod bugfix_rank;
+mod clear_way;
 mod closed;
 mod designated;
 mod goal;
