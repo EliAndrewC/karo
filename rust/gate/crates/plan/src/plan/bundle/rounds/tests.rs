@@ -59,6 +59,8 @@ fn t87_s_fifth_round_names_the_four_before() {
             {"verdict": "BLOCKED", "blocks": ["### T90 (another)"]},
         ],
         "tasks": {"T87": {"section_sha256": "0".repeat(64), "verdict": "CLEAR"}},
+        // entries kept beside it, so that the record at its texts is a copy, which holds no round (S3629)
+        "earlier": {"blocks": {}},
     });
     karo_records::features::testkit::review(&dir, review.to_string());
     let text = earlier(&task_prompt(&dir, &out, "T87", false).unwrap());

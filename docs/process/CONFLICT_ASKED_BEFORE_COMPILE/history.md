@@ -184,3 +184,14 @@
 - **Rejected**: the review rounds left out of the record at its texts: `bundle/rounds.rs` and `second::told` read them there.
 - **Measurements**: `measurements/2027-01-01/S3604-ask-memory/results.md`.
 - **Reopens**: more than 5 of 100 asks passed over for time.
+
+## An ask holds its open plan as one text, and copies no review rounds (2027-01-01, S3629, `hand_in_question`)
+
+- **Weighed**: a further attempt after S3604, not enough because a case was left: the archive's text was shared, the open plan was still made
+  twice and copied seven times, each cut kept a copy of its text, and the rounds were copied with the record. **The cause**: a reader of
+  what is held gets a copy of it.
+- **Taken**: `plan_parts::full_shared` and `once::plan` are the one plan of a held call; `sections::share` keeps the shared text itself for its
+  cuts; the record at its texts is without `block_reviews`, whose two readers take the record as written; `with_sections` takes its room at
+  once. Counted by its tests, not timed: a build of the old program ran past the minutes a task has for trials.
+- **Rejected**: a higher limit: it is not to be raised.
+- **Reopens**: more than 5 of 100 asks passed over for time.

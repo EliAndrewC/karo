@@ -47,7 +47,7 @@ fn blocked(decisions: &Value) -> Vec<&'static str> {
 fn row(spec_dir: &Path, task: &str, by: &str, day: &str, blocked: &[&str]) -> Value {
     let boxes = once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default();
-    let section = task_sections(&once::text(&spec_dir.join("plan.md")))
+    let section = task_sections(&once::plan(spec_dir))
         .remove(task)
         .unwrap_or_default();
     json!({

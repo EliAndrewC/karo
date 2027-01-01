@@ -101,6 +101,12 @@ fn a_file_is_found_by_its_task_and_its_text_headed_once() {
         with_sections("x".to_owned(), &files, false),
         format!("x\n\n{}", said("T03"))
     );
+    // would catch the whole grown by doubling, twice the memory of what it holds: one allocation has room for every section
+    let mut long = holding(&files, "T03").unwrap().clone();
+    long.task.as_mut().unwrap().text = "a word ".repeat(200);
+    let every = vec![long; 50];
+    let whole = with_sections(String::new(), &every, false);
+    assert!(whole.capacity() <= whole.len() + 50 * 60 && whole.len() > 50 * 1000);
     assert!(of_dir(t.path()).is_empty());
     // a name that is no task's id is its own
     let odd = Listed {

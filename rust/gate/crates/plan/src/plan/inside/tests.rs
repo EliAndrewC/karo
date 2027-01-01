@@ -122,7 +122,7 @@ fn a_host_builds_what_its_clear_open_section_names() {
     let _ = karo_os::held::makes();
     assert!(builds(d, "T11").is_empty());
     let made = karo_os::held::makes();
-    assert!(made.contains_key("plan.md"), "{made:?}");
+    assert!(made.contains_key("whole plan"), "{made:?}");
     assert!(!made.contains_key("plan-done.md"), "{made:?}");
     std::fs::rename(d.join("plan.md"), d.join("plan-done.md")).unwrap();
     assert!(builds(d, "T10").is_empty());

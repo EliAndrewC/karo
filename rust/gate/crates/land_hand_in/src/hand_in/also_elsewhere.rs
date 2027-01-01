@@ -98,7 +98,9 @@ fn stub_asked(tree: &Path, feature: &str, task: &str) -> bool {
     };
     let text = tasks::all_text(&dir).unwrap_or_default();
     !tasks::archived(&text, task)
-        && (matches!(without_stub(&plan_parts::full(&dir), task), Ok(Some(_)))
-            || filed::unchanged(&dir, task))
+        && (matches!(
+            without_stub(&plan_parts::full_shared(&dir), task),
+            Ok(Some(_))
+        ) || filed::unchanged(&dir, task))
         && !replaces_plan_review(&dir, task)
 }

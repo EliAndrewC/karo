@@ -226,7 +226,7 @@ fn reviewed(
         let all = r["blocks"].as_array().into_iter().flatten();
         all.filter_map(Value::as_str).map(str::to_owned).collect()
     };
-    let plan = once::text(&spec_dir.join("plan.md"));
+    let plan = once::plan(spec_dir);
     let plans = of_the_plan(&plan);
     // a block since removed from the plan has no text left to judge, and holds no other block's mend back
     let held: BTreeSet<String> = blocks(&plan).into_iter().map(|(k, ..)| k).collect();

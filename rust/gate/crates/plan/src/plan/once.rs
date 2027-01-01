@@ -42,38 +42,46 @@ pub(super) fn files(dir: &Path) -> Rc<Vec<Listed>> {
 // line for each open task's file (`task_view::added`).
 pub(super) fn read(path: &Path) -> Option<String> {
     use karo_records::features::archive::plan_parts;
-    use karo_records::features::{lookup::is_home_dir, task_view, tasks};
+    use karo_records::features::{task_view, tasks};
     let own = match path.file_name().and_then(|n| n.to_str()) {
-        Some(plan_parts::PLAN) => Some(plan_parts::PLAN),
-        Some(tasks::OPEN) => Some(tasks::OPEN),
+        Some(plan_parts::PLAN) => return whole_plan(path.parent()?).map(|p| p.as_ref().clone()),
+        Some(tasks::OPEN) => path.parent(),
         _ => None,
     };
-    match (own, path.parent()) {
-        (Some(own), Some(dir)) => made(own, dir, || {
-            let head = match karo_base::held::read(path) {
-                Some(head) => head,
-                // the standalone tasks' home has no plan and no list, an open feature has no list and may have no plan: each of its tasks
-                // is a file, its line and its section read there
-                // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
-                None if is_home_dir(dir) || !files(dir).is_empty() => String::new(),
-                None => return None,
-            };
-            // a task that is a file of its own is read with them: its text with the plan, its line with the tasks
-            let files = files(dir);
-            if own == tasks::OPEN {
-                return Some(task_view::added(own, head, &files));
-            }
-            let whole = own_plan(dir, &head);
-            Some(task_view::with_sections(
-                task_view::apart(&whole, &files),
-                &files,
-                true,
-            ))
+    match own {
+        Some(dir) => made(tasks::OPEN, dir, || {
+            let head = head_of(dir, tasks::OPEN)?;
+            // a task that is a file of its own is read with them
+            Some(task_view::added(tasks::OPEN, head, &files(dir)))
         })
         .as_ref()
         .clone(),
         _ => karo_base::held::read(path),
     }
+}
+
+// The text of `dir`'s own `name`, its plan or its list; None where it has neither that nor a task that is a file. The standalone tasks' home has
+// no plan and no list, an open feature has no list and may have no plan: each of its tasks is a file, its line and its section read there.
+// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
+fn head_of(dir: &Path, name: &str) -> Option<String> {
+    let filed = || karo_records::features::lookup::is_home_dir(dir) || !files(dir).is_empty();
+    karo_base::held::read(&dir.join(name)).or_else(|| filed().then(String::new))
+}
+
+// [`read`] of `dir`'s plan, shared and not copied: the one text that the crates beside this one read too (`plan_parts::full_shared`), and that
+// its cuts are found by.
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+fn whole_plan(dir: &Path) -> Option<Rc<String>> {
+    use karo_records::features::archive::plan_parts;
+    head_of(dir, plan_parts::PLAN)?;
+    let whole = plan_parts::full_shared(dir);
+    super::sections::share(&whole);
+    Some(whole)
+}
+
+// [`whole_plan`], or "".
+pub(super) fn plan(dir: &Path) -> Rc<String> {
+    whole_plan(dir).unwrap_or_default()
 }
 
 // The plan of the feature directory `dir` as its own files hold it, `head` the text of its plan.md: every part in its place, and nothing of a
@@ -94,14 +102,14 @@ pub(super) fn tasks(dir: &Path) -> String {
     text(&dir.join(karo_records::features::tasks::OPEN))
 }
 
-// [`read`]'s bytes of a feature directory's whole plan, or None where it has no plan.md: its judges hold a feature for the plan stage it
+// A feature directory's whole plan ([`plan`]), or None where it has no plan.md: its judges hold a feature for the plan stage it
 // owes (`status::base`), which its tasks' own sections do not answer. The standalone tasks' home owes none.
-pub(super) fn plan_bytes(dir: &Path) -> Option<Vec<u8>> {
+pub(super) fn staged_plan(dir: &Path) -> Option<Rc<String>> {
     let path = dir.join(karo_records::features::archive::plan_parts::PLAN);
     if !karo_records::features::lookup::is_home_dir(dir) {
         karo_base::held::read(&path)?;
     }
-    read(&path).map(String::into_bytes)
+    whole_plan(dir)
 }
 
 // The text of `path`, or "".
@@ -112,12 +120,10 @@ pub(super) fn text(path: &Path) -> String {
 // The sections of `dir`'s open plan by their tasks ([`task_sections`]), parsed once in a held call: the standalone tasks' plan is megabytes, and a
 // `make decide` asked for one section of it at a dozen places (S2304).
 pub(super) fn sections(dir: &Path) -> Rc<Sections> {
-    let plan = made("plan sections", dir, || {
-        super::sections::sections_once(&text(
-            &dir.join(karo_records::features::archive::plan_parts::PLAN),
-        ))
+    let cut = made("plan sections", dir, || {
+        super::sections::sections_once(&plan(dir))
     });
-    Rc::clone(&plan)
+    Rc::clone(&cut)
 }
 
 // Every archived plan section of `dir` (`archive::plan_done`, its parts and flat file read through here). Shared and not copied: the standalone
@@ -125,10 +131,12 @@ pub(super) fn sections(dir: &Path) -> Rc<Sections> {
 // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
 pub(super) fn plan_done(dir: &Path) -> Rc<String> {
     use karo_records::features::{archive, task_view};
-    made(archive::PLAN_DONE, dir, || {
+    let whole = made(archive::PLAN_DONE, dir, || {
         let done = archive::text(&|rel| read(&dir.join(rel)), archive::PLAN_DONE);
         task_view::with_sections(done, &files(dir), false)
-    })
+    });
+    super::sections::share(&whole);
+    whole
 }
 
 // The archived tasks of `dir`, or "" (`tasks::done_text`, its parts and flat file read through here).

@@ -73,7 +73,7 @@ fn blocks(spec_dir: &Path, second: &Value, task: &str) -> bool {
     let plan = spec_dir.join("plan.md");
     let history = History::new(&plan, "HEAD");
     let alone = json!({"tasks": {task: as_clear}});
-    task_current(&alone, &once::text(&plan), task, Some(&history))
+    task_current(&alone, &once::plan(spec_dir), task, Some(&history))
 }
 
 // `make decide`'s dispatches on the section of `task`, each under the line that names its agent: the first read's unless its verdict

@@ -32,7 +32,7 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
     let mut text = tasks.to_owned();
     text += &done_text(dir).unwrap_or_default();
     // the whole plan, its rolled-over parts too, then its archive
-    text += &karo_records::features::archive::plan_parts::full(dir);
+    text += &karo_records::features::archive::plan_parts::full_shared(dir);
     text += &std::fs::read_to_string(dir.join("plan-done.md")).unwrap_or_default();
     text.split(|c: char| !c.is_ascii_alphanumeric())
         .filter(|w| {

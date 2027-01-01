@@ -400,7 +400,7 @@ pub const LINT_REFUSED: &str = "plan-delta: refused, no bundle written";
 
 pub(super) fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let plan = dir.join("plan.md");
-    let text = once::text(&plan);
+    let text = once::plan(dir);
     // PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead
     let own = status::decided_here(dir);
     let decides = |t: &str| own.as_ref().is_none_or(|own| own.contains(t));

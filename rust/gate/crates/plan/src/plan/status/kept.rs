@@ -23,6 +23,9 @@ const AT_TEXTS: &str = "review record";
 const AS_TEXT: &str = "review text";
 pub(in super::super) const RECORD_MADE: [&str; 3] = [WRITTEN, AT_TEXTS, AS_TEXT];
 
+// The rounds before, of every task: a field of the record that no verdict is taken from.
+const ROUNDS: &str = "block_reviews";
+
 // `dir`'s record as it is written, parsed once a held call for the readers of a task's own rows and for [`reviewed`]: `make decide`
 // parsed its 13 MB four times more, 1.4 of its 7.6 billion instructions (S2789). The text itself is let go once parsed, held by no reader:
 // kept with the held files it was two copies of 16 MB to the call's end (S3604).
@@ -39,8 +42,10 @@ pub(in super::super) fn reviewed(dir: &Path) -> Rc<Read> {
     super::super::once::made(AT_TEXTS, dir, || {
         let own = written(dir).as_ref().clone();
         at_texts(own, || {
-            let plan = super::super::once::text(&dir.join("plan.md"));
-            [Rc::new(plan), super::super::once::plan_done(dir)]
+            [
+                super::super::once::plan(dir),
+                super::super::once::plan_done(dir),
+            ]
         })
     })
 }
@@ -59,7 +64,7 @@ pub(in super::super) fn at_texts(own: Read, texts: impl FnOnce() -> [Rc<String>;
     let mut read = own?;
     if let Ok(own) = &read {
         if let Some(kept) = own.get(EARLIER) {
-            let mut record = without_earlier(own);
+            let mut record = judged_fields(own);
             for text in texts() {
                 for (key, body, _) in blocks_once(&text).iter() {
                     take(&mut record, kept, KEYED[0], key, || block_digest(body));
@@ -76,12 +81,12 @@ pub(in super::super) fn at_texts(own: Read, texts: impl FnOnce() -> [Rc<String>;
     Some(read)
 }
 
-// `own` but for the entries kept beside it, which no reader of a record at its texts asks: copied, they were a fifth of the standalone
-// tasks' record (S3588).
+// `own` but for the entries kept beside it, which no reader of a record at its texts asks, and the rounds before, which are on no one text and
+// are read of the record as it is written ([`written`]): copied, they were a fifth and a third of the standalone tasks' record (S3588, S3629).
 // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
-fn without_earlier(own: &Value) -> Value {
+fn judged_fields(own: &Value) -> Value {
     let fields = own.as_object().into_iter().flatten();
-    let but = fields.filter(|(k, _)| *k != EARLIER);
+    let but = fields.filter(|(k, _)| *k != EARLIER && *k != ROUNDS);
     Value::Object(but.map(|(k, v)| (k.clone(), v.clone())).collect())
 }
 

@@ -169,7 +169,7 @@ fn hosted_in(
     let text = if archived {
         super::once::plan_done(dir)
     } else {
-        Rc::new(super::once::text(&plan_path))
+        super::once::plan(dir)
     };
     if !said(&text) {
         return None;

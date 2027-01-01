@@ -6,7 +6,7 @@ use super::*;
 // read. `delta`, plan-delta's read, takes a missing or unparsed record as `{}`, as `make plan-delta` bundles a first review where a tick is
 // held for it.
 pub(super) fn read_base(spec_dir: &Path, delta: bool) -> Base {
-    let plan = super::super::once::plan_bytes(spec_dir);
+    let plan = super::super::once::staged_plan(spec_dir);
     let mut review = reviewed(spec_dir).as_ref().clone();
     // the standalone tasks have no plan stage, so a record not begun owes each task its own review and never a whole plan's
     let unbegun = review.is_none() && karo_records::features::lookup::is_home_dir(spec_dir);
@@ -14,7 +14,7 @@ pub(super) fn read_base(spec_dir: &Path, delta: bool) -> Base {
         review = Some(Ok(Rc::new(json!({}))));
     }
     let done = super::super::once::plan_done(spec_dir);
-    base(plan.as_deref(), review, done)
+    base(plan, review, done)
 }
 
 // [`judge`], the blocks read only as far as `scope` reaches ([`in_scope`]); None reads every block.
@@ -44,6 +44,7 @@ pub(in crate::plan) fn judge_held(
     done: &str,
     scope: Option<&Scope>,
 ) -> Option<Held> {
+    let plan = plan.map(|p| Rc::new(String::from_utf8_lossy(p).into_owned()));
     finish(
         &base(plan, review, Rc::new(done.to_owned())),
         history,
@@ -57,7 +58,7 @@ pub(in crate::plan) enum Base {
     Missing(Held),
     Judged {
         review: Rc<Value>,
-        text: String,
+        text: Rc<String>,
         // the plan's task sections, parsed once for the judgment and its scoped asks
         sections: Rc<BTreeMap<String, String>>,
         // plan-done.md
@@ -71,13 +72,12 @@ pub(in crate::plan) enum Base {
 }
 
 // [`Base`] of a plan, its record and plan-done.md.
-fn base(plan: Option<&[u8]>, read: Read, done: Rc<String>) -> Base {
+fn base(plan: Option<Rc<String>>, read: Read, done: Rc<String>) -> Base {
     #[cfg(test)]
     JUDGED.with(|n| n.set(n.get() + 1));
-    let Some(plan) = plan else {
+    let Some(text) = plan else {
         return Base::Missing(("plan-missing", format!("no plan.md - the plan stage is owed before its review can be (spec D5); then {HOW}"), Vec::new()));
     };
-    let text = String::from_utf8_lossy(plan).into_owned();
     let begun = read.is_some();
     let Ok(mut review) = read.unwrap_or_else(|| Ok(Rc::new(json!({})))) else {
         return Base::Missing((
@@ -89,7 +89,7 @@ fn base(plan: Option<&[u8]>, read: Read, done: Rc<String>) -> Base {
     let unbegun = Unbegun::of(begun.then_some(&*review), &text, &done);
     if !review.get("blocks").is_some_and(Value::is_object)
         && text_of(&review, "plan_text").is_none()
-        && text_of(&review, "plan_sha256") == Some(digest(plan).as_str())
+        && text_of(&review, "plan_sha256") == Some(digest(text.as_bytes()).as_str())
     {
         let verdict = review.get("verdict").cloned().unwrap_or(Value::Null);
         let whole: Map<String, Value> = blocks(&text)
@@ -310,13 +310,9 @@ fn stale_reason(owed: &[String], text: &str) -> String {
 // What this feature owes, read from its directory.
 pub(in crate::plan) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     let plan_path = spec_dir.join("plan.md");
-    let plan = super::super::once::plan_bytes(spec_dir);
-    let done = karo_records::features::archive::plan_done(spec_dir);
-    let read = base(
-        plan.as_deref(),
-        reviewed(spec_dir).as_ref().clone(),
-        Rc::new(done),
-    );
+    let plan = super::super::once::staged_plan(spec_dir);
+    let done = Rc::new(karo_records::features::archive::plan_done(spec_dir));
+    let read = base(plan, reviewed(spec_dir).as_ref().clone(), done);
     let held = finish(&read, Some(&History::new(&plan_path, "HEAD")), None);
     held.map(|(rule, reason, _)| (rule, reason))
 }

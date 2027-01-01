@@ -895,7 +895,9 @@ pub(super) fn prompt_of(
     let name = format!("{task}-{}", &digest(keyed.as_bytes())[..8]);
     let under = [(format!("{SECTION_OF}{task}"), section.clone())];
     let manifest = build_for((spec_dir, out_root), &name, &under, &earlier, (&how, alone))?;
-    let review = super::second::told(&review, task);
+    // the rounds stand in the record as it is written alone (`status::kept`)
+    let written = super::once::written_record(spec_dir);
+    let review = super::second::told(&written, task);
     rounds::name_rounds(&manifest, &review, &[task.to_owned()]);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let what = if alone.is_some() {
@@ -980,7 +982,7 @@ pub(super) fn delta_prompt(
         .filter(|(_, t, _)| !t.is_empty())
         .collect();
     let manifest = build(spec_dir, out_root, &name, &under, &kept, &how)?;
-    rounds::name_rounds(&manifest, &review_of(spec_dir), &listed);
+    rounds::name_rounds(&manifest, &super::once::written_record(spec_dir), &listed);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let bodies: Vec<&str> = under.iter().map(|(_, b)| b.as_str()).collect();
     let but = but_named(&bodies, false);

@@ -48,6 +48,7 @@ fn each_tree_reads_the_verdict_on_the_text_it_holds() {
             },
             "tasks": {"T05": [bath]},
         },
+        "block_reviews": [{"verdict": "BLOCKED"}],
     });
     let path = review_record::path(&dir);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -59,8 +60,11 @@ fn each_tree_reads_the_verdict_on_the_text_it_holds() {
     assert_eq!(read["tasks"]["T05"]["verdict"], "CLEAR");
     assert_eq!(read["tasks"]["T09"], json!({}));
     assert!(read["tasks"].get("T08").is_none());
-    // the entries kept beside it are not copied
-    assert!(read.get("earlier").is_none());
+    // the entries kept beside it are not copied, nor the rounds before, which the record as it is written has
+    // Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+    assert!(read.get("earlier").or(read.get("block_reviews")).is_none());
+    let as_written = super::super::super::once::written_record(&dir);
+    assert_eq!(as_written["block_reviews"], own["block_reviews"]);
     // the block another tree added is no removal of this one's; one this tree's own commit held is
     let owed = || delta_keys(&dir, &History::new(&dir.join("plan.md"), "HEAD"));
     assert_eq!(owed(), ["## Shared"]);

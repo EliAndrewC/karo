@@ -117,6 +117,7 @@ fn decide_reads_each_file_once_flat_and_split() {
 
 // Catches the standalone tasks' files listed and parsed again for each block judged, and the texts, the boxes and the record made of them.
 // Outside a hold each is made anew, so that a call which writes reads what stands.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]
 fn what_is_made_of_the_task_files_is_made_once_a_call() {
     let root = repo();
@@ -136,7 +137,7 @@ fn what_is_made_of_the_task_files_is_made_once_a_call() {
         let got = run(&root, verb);
         assert!(got.stdout.contains("MODE 4"), "{}", got.stderr);
         let made = makes();
-        for what in ["task files", "task boxes", "plan.md", "tasks.md"] {
+        for what in ["task files", "task boxes", "whole plan", "tasks.md"] {
             assert_eq!(made.get(what), Some(&1), "{verb:?}: {what} in {made:?}");
         }
         assert!(made.values().all(|n| *n == 1), "{verb:?}: {made:?}");
@@ -146,7 +147,7 @@ fn what_is_made_of_the_task_files_is_made_once_a_call() {
 }
 
 // Would catch an open task's section passed over where its feature has no plan.md (S2094): `make plan-section`, `make decide` and every
-// other reader of the plan's text took the task for having none. The plan stage the feature owes is still said, by `plan_bytes`.
+// other reader of the plan's text took the task for having none. The plan stage the feature owes is still said, by `staged_plan`.
 // Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
 #[test]
 fn a_task_s_section_is_read_from_its_own_file_where_the_feature_has_no_plan() {
@@ -154,16 +155,16 @@ fn a_task_s_section_is_read_from_its_own_file_where_the_feature_has_no_plan() {
     let dir = root.join("specs/open/features/380-x");
     let plan = dir.join("plan.md");
     std::fs::create_dir_all(&dir).unwrap();
-    assert_eq!((read(&plan), super::plan_bytes(&dir)), (None, None));
+    assert_eq!((read(&plan), super::staged_plan(&dir)), (None, None));
     std::fs::create_dir_all(dir.join("tasks")).unwrap();
     let own = "---\nid: F380.T05\ntitle: the bath\ntype: Lane\n---\n\n### T05 (the bath)\n\n- **Approach**: one tub by the door.\n";
     std::fs::write(dir.join("tasks/F380.T05.md"), own).unwrap();
     assert!(super::sections(&dir)["T05"].contains("one tub by the door"));
     let got = run(&root, &["section", "380", "T05"]);
     assert!(got.stdout.contains("one tub by the door"), "{}", got.stderr);
-    assert_eq!(super::plan_bytes(&dir), None);
+    assert_eq!(super::staged_plan(&dir), None);
     std::fs::write(&plan, "# plan\n").unwrap();
-    let whole = String::from_utf8(super::plan_bytes(&dir).unwrap()).unwrap();
+    let whole = super::staged_plan(&dir).unwrap();
     assert!(whole.starts_with("# plan\n") && whole.contains("one tub by the door"));
 }
 
@@ -187,4 +188,30 @@ fn a_text_is_cut_once_a_held_call() {
     });
     let _ = sections_once(PLAN);
     assert_eq!(parses(), before + 5);
+}
+
+// Would catch the whole plan made a second time under another word, copied for a reader that shares it, or copied again to find its cuts by.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn the_plan_and_its_archive_are_one_text_each_a_held_call() {
+    use super::super::sections::{cut, sections_shared};
+    use karo_records::features::archive::plan_parts::{full, full_shared};
+    let root = repo();
+    let dir = changed(&root);
+    held(|| {
+        let _ = (reads(), makes());
+        let before = full_shared(&dir);
+        let (plan, done) = (super::plan(&dir), super::plan_done(&dir));
+        assert!(std::rc::Rc::ptr_eq(&before, &plan));
+        assert_eq!(read(&dir.join("plan.md")), Some(full(&dir)));
+        assert_eq!(makes().get("whole plan"), Some(&1));
+        assert!(reads().values().all(|n| *n == 1));
+        for text in [&plan, &done] {
+            let sections = sections_shared(text);
+            assert!(std::rc::Rc::ptr_eq(&cut(text).text, text));
+            // the same words elsewhere find the same cut
+            let again = sections_shared(&std::rc::Rc::new(text.to_string()));
+            assert!(std::rc::Rc::ptr_eq(&sections, &again));
+        }
+    });
 }

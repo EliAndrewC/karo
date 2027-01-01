@@ -468,7 +468,7 @@ pub(super) fn refusal_of(
     host: Option<&str>,
     part_a: bool,
 ) -> Option<String> {
-    let text = super::once::text(&spec_dir.join("plan.md"));
+    let text = super::once::plan(spec_dir);
     let domain = domain_of(root, spec_dir, task);
     if let Some(why) = no_domain(root, task).filter(|_| part_a && domain.is_none()) {
         return Some(why);

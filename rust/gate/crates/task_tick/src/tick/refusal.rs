@@ -4,6 +4,7 @@
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -591,16 +592,16 @@ fn gate_of(ask: &Ask, closing: Option<&str>, gated: &str) -> (bool, String) {
 //
 // # Errors
 // A `plan.md` that does not read.
-fn whole_plan(dir: &Path) -> Raise<String> {
+fn whole_plan(dir: &Path) -> Raise<Rc<String>> {
     let plan = dir.join("plan.md");
     // the whole plan, its rolled-over parts too: a section in a part is the task's section, and so is the text of a task's own file
     Ok(if karo_records::features::spec_dir::has_plan(dir) {
         if plan.is_file() {
             read_strict(&plan)?;
         }
-        karo_records::features::archive::plan_parts::full(dir)
+        karo_records::features::archive::plan_parts::full_shared(dir)
     } else {
-        String::new()
+        Rc::default()
     })
 }
 
@@ -655,7 +656,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
     let (permitted, message) = gate_of(ask, closing, gated);
     let plan_text = whole_plan(dir)?;
-    let sections = karo_gate_plan::plan::sections_once(&plan_text);
+    let sections = karo_gate_plan::plan::sections_shared(&plan_text);
     // a hand-in's tree holds its work alone, and a small change owes no part A and the aims at most; a tick by hand has no such tree
     // a host is closed first in its own hand-in, and its section is then in the open plan no more: read from the host itself, wherever it is
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none

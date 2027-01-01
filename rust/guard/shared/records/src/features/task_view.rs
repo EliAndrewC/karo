@@ -741,8 +741,16 @@ pub fn place_in(
 // `plan` with the sections of those of `files` that are open, or of those that are not, after its own.
 #[must_use]
 pub fn with_sections(plan: String, files: &[Listed], open: bool) -> String {
+    let ours = || files.iter().filter(|f| f.open == open);
     let mut out = plan;
-    for text in files.iter().filter(|f| f.open == open).map(section) {
+    // room for them all at once, a heading and what parts them with each: grown by doubling, the archive's 12 MB took 24 (S3629)
+    let long = |f: &Listed| {
+        f.task
+            .as_ref()
+            .map_or(0, |t| t.text.len() + t.title.len() + 32)
+    };
+    out.reserve(ours().map(long).sum());
+    for text in ours().map(section) {
         if text.is_empty() {
             continue;
         }

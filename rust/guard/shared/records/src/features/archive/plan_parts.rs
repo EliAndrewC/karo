@@ -25,6 +25,7 @@
 // paragraph that names it (`Series::named`), so a review is shown it as it is a listed one.
 
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use super::series::Series;
 #[cfg(test)]
@@ -173,11 +174,19 @@ pub fn full_with(read: super::Read) -> String {
 // read of it (`task_view::apart`).
 #[must_use]
 pub fn full(d: &Path) -> String {
-    let whole = karo_os::held::made("whole plan", d, || {
+    full_shared(d).as_ref().clone()
+}
+
+// [`full`], the one text that every reader of a held call shares: the standalone tasks' is megabytes, and an ask before a hand-in made it
+// twice and copied it seven times more (S3629).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+#[must_use]
+pub fn full_shared(d: &Path) -> Rc<String> {
+    karo_os::held::made("whole plan", d, || {
         let files = task_view::once_of(d);
-        task_view::with_sections(task_view::apart(&SERIES.full(d), &files), &files, true)
-    });
-    whole.as_ref().clone()
+        let own = SERIES.full_with(&karo_os::held::files(d));
+        task_view::with_sections(task_view::apart(&own, &files), &files, true)
+    })
 }
 
 // [`full_with`] of the feature directory `home` (`specs/<name>`, a `/` after it or not) as the revision `rev` of the repository at

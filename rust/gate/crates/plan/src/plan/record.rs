@@ -327,13 +327,13 @@ pub(super) fn record(
     if declared != REVIEWER {
         return Err(Stop::Declined(format!("declined: only the `{REVIEWER}` subagent records a plan review (AS={REVIEWER}). Nothing distinguishes the shells, so this is a declaration, recorded - not a proof.")));
     }
-    let Ok(bytes) = super::once::plan_bytes(spec_dir).ok_or(()) else {
+    let Some(text) = super::once::staged_plan(spec_dir) else {
         return refused(format!(
             "{} has no plan.md to have reviewed",
             feature_name(spec_dir)
         ));
     };
-    if text_of(review, "plan_sha256") != Some(digest(&bytes).as_str()) {
+    if text_of(review, "plan_sha256") != Some(digest(text.as_bytes()).as_str()) {
         return refused("plan_sha256 does not match plan.md - the plan changed while it was being reviewed (P1), so this review is of a plan that no longer exists; review it again");
     }
     let Some(decisions) = house_style(review.get("decisions")) else {
@@ -342,7 +342,6 @@ pub(super) fn record(
         );
     };
     let verdict = derive_verdict(&decisions)?;
-    let text = String::from_utf8_lossy(&bytes);
     let unwritten = unwritten(&text);
     let all = blocks(&text);
     let mut headings: Vec<&str> = all.iter().map(|(k, ..)| k.as_str()).collect();

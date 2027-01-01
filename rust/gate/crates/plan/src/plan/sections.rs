@@ -39,7 +39,7 @@ pub(super) type Sections = Rc<BTreeMap<String, String>>;
 // One text cut: its task sections and its blocks, each made when it is first asked.
 #[derive(Default)]
 pub(super) struct Cut {
-    text: String,
+    pub(super) text: Rc<String>,
     sections: OnceCell<Sections>,
     blocks: OnceCell<Rc<Vec<Block>>>,
 }
@@ -51,19 +51,31 @@ pub(super) type Block = (String, String, usize);
 // tasks' plan, megabytes, five times into sections and four into blocks, and its archive twice each (S3588). Found by its text, since a
 // judge is given texts and not the files they are of.
 // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
-fn cut(text: &str) -> Rc<Cut> {
+pub(super) fn cut(text: &str) -> Rc<Cut> {
+    found(text, || Rc::new(text.to_owned()))
+}
+
+// `text`, which a held call shares, kept for its cuts as it is: a judge given it finds them with no copy of it made (S3629).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+pub(super) fn share(text: &Rc<String>) {
+    found(text, || Rc::clone(text));
+}
+
+// The cut of `text` there is, else one of what `own` gives to keep.
+fn found(text: &str, own: impl FnOnce() -> Rc<String>) -> Rc<Cut> {
     let held = super::once::made(
         "plan texts cut",
         Path::new(""),
         RefCell::<Vec<Rc<Cut>>>::default,
     );
     let mut all = held.borrow_mut();
-    if let Some(have) = all.iter().find(|c| c.text == text) {
+    // the very text is known by its place, unread
+    let same = |c: &&Rc<Cut>| std::ptr::eq(c.text.as_str(), text) || *c.text == text;
+    if let Some(have) = all.iter().find(same) {
         return Rc::clone(have);
     }
-    let text = text.to_owned();
     let new = Rc::new(Cut {
-        text,
+        text: own(),
         ..Cut::default()
     });
     all.push(Rc::clone(&new));
@@ -75,6 +87,13 @@ fn cut(text: &str) -> Rc<Cut> {
 pub fn sections_once(plan: &str) -> Rc<BTreeMap<String, String>> {
     let cut = cut(plan);
     Rc::clone(cut.sections.get_or_init(|| Rc::new(task_sections(plan))))
+}
+
+// [`sections_once`] of a text its caller shares, which is not copied for it.
+#[must_use]
+pub fn sections_shared(plan: &Rc<String>) -> Rc<BTreeMap<String, String>> {
+    share(plan);
+    sections_once(plan)
 }
 
 // [`blocks`] of `plan`, cut once a held call ([`cut`]).
