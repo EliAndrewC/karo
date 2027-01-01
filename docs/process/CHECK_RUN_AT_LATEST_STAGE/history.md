@@ -152,3 +152,15 @@
 - **Rejected**: a list of such suites by hand: `HOOK_SUITES_RUN_BY_CHANGE.derived_from_code`.
 - **Measurements**: `measurements/2027-01-01/s3317-driven-code/results.md`.
 - **Reopens**: a suite red for code it starts that an earlier promotion took, where the pick did not name it: a crate that the word's own code calls in turn, say.
+
+## Validation is told week by week, and the tests of crates built on a changed one stay with it (2027-01-01, S3632, `dependents_at_validation`)
+
+- **Weighed**: a first attempt at this trouble: no report told whether validation gets worse, nor what it is the first to find in a crate built on a changed one; S1991 counted promotion's repairs and
+  said that validation's reds were not read. **The cause**: `make validation-report` told one stretch of time and nothing beside it.
+- **Taken**: the report also tells the last five weeks, and the crates first red there by what the batch changed; questions V8 and V9 of the daily checklist read them. The rule is unchanged: 9 such
+  crates in 24 days, 6 h 24 min until `main` moved, against some 190 hours of builds and tests spared, reckoned. The week with 4 was over the threshold of its time, more than 3, and the one with 3 was not; all came before S1991 made promotion test the crates
+  that name an altered item. Answers RN-051 with `dependents_at_validation`. Answers RN-175 with `dependents_at_validation`.
+- **Rejected**: a report of its own: the daily reviewer reads this one already.
+- **Rejected**: reading why each crate was red: the kept logs say what failed, not whether the change did it. Each is listed with its batch.
+- **Measurements**: `measurements/2027-01-01/s3632-validation-weeks/results.md`.
+- **Reopens**: more than one such crate in a week once validation runs again, which is the threshold of `docs/process/audits/builder-dependents-tests.md`; builders ran these tests until 2026-12-23, so the count so far is kind to the rule.

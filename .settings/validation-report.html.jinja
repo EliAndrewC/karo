@@ -6,6 +6,8 @@
      practices, of a window: of each practice run that ended in it name, and page and text, or unread
      redone: count, secs, red, red_secs, unknown, unknown_secs, edited, edited_secs (run before on another content), each (kind, name, count, secs, red)
      told, more: reached, stages, lacks (stages, content, steps, trees)
+     weeks, of a window, the latest first: from, to, ended, reached, runs (of those that reached main), refused, still, longest, off (seconds), faults (own, below, elsewhere,
+       unread), apart (batch, crate, of, at, mend or none), mend, checks, spared: what each is stands in weeks.rs beside validations.rs
        stages: name, ran, from, to, secs, held, steps, beside (name, secs), after (kind, name), and failed, waits, again, unknown, edited (each count, secs)
        a step's detail, more: same (known, ended, failed), where it had run before #}
 {% from "report-parts.html.jinja" import ranks, t, step, bullets, cached, style, compiled, longer, machine %}
@@ -33,6 +35,25 @@
 {{ machine(processor) }}
 {% endif %}
 {% if notes %}<p>What whoever made the run says of it:</p><ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+{% if weeks is defined and weeks %}
+<h2>Whether validation gets better or worse, week by week</h2>
+<table>
+<tr><th>the seven days to</th><th>validations that moved main, of those that ended</th><th>runs of the checks to land one</th><th>changes put out, for each validation</th><th>main stood still</th><th>longest wait by then</th><th>of it switched off</th></tr>
+{% for w in weeks %}<tr><td>{{ w.to|date }}</td><td>{{ w.reached }} of {{ w.ended }}</td><td>{{ (w.runs / w.reached)|round(1) if w.reached else "-" }}</td><td>{{ (w.refused / w.ended)|round(2) if w.ended else "-" }}</td><td>{{ t(w.still) }}</td><td>{{ t(w.longest) }}</td><td>{{ t(w.off) }}</td></tr>
+{% endfor %}
+</table>
+<p>Main stands still while nothing validated has reached it for over two hours. The weeks run back from this report's end, whatever stretch it tells; the earliest may be short, where the log begins.</p>
+<h2>Crates whose tests validation was the first to find red</h2>
+<table>
+<tr><th>the seven days to</th><th>changed by the batch itself</th><th>built on a crate that it changed</th><th>neither</th><th>not known any more</th><th>mending those built on a changed one, at most</th><th>spared by not testing them at each promotion</th></tr>
+{% for w in weeks %}<tr><td>{{ w.to|date }}</td><td>{{ w.faults.own }}</td><td>{{ w.faults.below }}</td><td>{{ w.faults.elsewhere }}</td><td>{{ w.faults.unread }}</td><td>{{ t(w.mend) }}</td><td>{% if w.checks %}{{ t(w.spared) }}, {{ w.checks }} runs{% else %}-{% endif %}</td></tr>
+{% endfor %}
+</table>
+<p>Each is a crate red in one batch and not in the one before. Why it was red is not read, so a test that failed by chance counts. A crate that did not compile is not here, since the log does not name it. Mending runs from the red to the next time main moved, and other faults were mended in the same time.
+What is spared is reckoned, not timed: 9.3 minutes, added up, for each run of promotion's checks since 2026-12-24, when that was measured.</p>
+<ul>{% for w in weeks %}{% for f in w.apart %}<li>{{ f.batch }}, {{ f.at|date }}: <code>{{ f.crate }}</code>, {{ {"below": "built on a changed one", "elsewhere": "neither", "unread": "not known"}[f.of] }}, {% if f.mend is none %}main has not moved since{% else %}{{ t(f.mend) }} until main moved{% endif %}</li>
+{% endfor %}{% endfor %}</ul>
+{% endif %}
 {% for k in kinds %}
 <h2>{{ k.count }} validations {{ "that reached main," if k.reached else "that did not reach main," }} {{ "with a problem: a check was red, or a repair was made" if k.problem else "without a problem" }}</h2>
 {% if k.count %}

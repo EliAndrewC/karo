@@ -91,7 +91,8 @@ pub fn batches(lines: &str) -> Vec<Validation> {
             });
             continue;
         }
-        let Some(v) = all.get_mut(&id) else {
+        // a line written of it later, a repair folded into another batch's, moves no end
+        let Some(v) = all.get_mut(&id).filter(|v| !v.ended) else {
             continue;
         };
         v.own.to = Some(at);

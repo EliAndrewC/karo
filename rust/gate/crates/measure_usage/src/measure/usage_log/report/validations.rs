@@ -6,6 +6,8 @@
 // of time: every batch that was over or begun in it, ranked as promotions are, and after them each practice run that ended in it ([`practices`]), by
 // its own text. A practice run is told leg by leg: each leg is one time through validation's steps.
 //
+// A stretch of time has also the last weeks up to its end, side by side ([`weeks`]).
+//
 // NOTHING HERE STARTS A VALIDATION: it reads logs alone.
 
 use std::path::Path;
@@ -25,6 +27,7 @@ use read::Validation;
 
 mod read;
 mod stages;
+mod weeks;
 
 // The report's command and its two templates.
 const FORM: Form = Form {
@@ -103,7 +106,7 @@ fn report(
     let sum = |of: &[&Promotion]| of.iter().map(|p| p.secs()).sum::<f64>();
     let off = json!({"count": failed.len(), "sum": sum(&failed)});
     let mut out = json!({"of": what.of, "name": what.name, "notes": what.notes, "from": lo, "to": hi, "count": done.len(), "sum": sum(&done), "off": off,
-        "kinds": kinds, "open": open, "told": told, "redone": redone, "practices": []});
+        "kinds": kinds, "open": open, "told": told, "redone": redone, "practices": [], "weeks": []});
     join(&mut out, stands_out(&[done, failed].concat(), steps));
     out
 }
@@ -116,8 +119,19 @@ fn batches(
     (name, span): (&str, (f64, f64)),
     again: Recompiled,
 ) -> Result<Value, String> {
-    let mut all = read::batches(&lane_log(common)?);
+    let log = lane_log(common)?;
+    let mut all = read::batches(&log);
     let one = !name.is_empty();
+    let weeks = if one {
+        Vec::new()
+    } else {
+        let see = |changes: &[String], tip: &str| weeks::seen(root, changes, tip);
+        let kept = |name: &str| {
+            std::fs::read_to_string(common.join("karo-lane/attempts").join(name))
+                .unwrap_or_default()
+        };
+        weeks::table(&log, &all, span.1, (&see, &kept))
+    };
     all.retain(|v| {
         if one {
             v.own.id == name
@@ -146,7 +160,9 @@ fn batches(
         name,
         notes: &[],
     };
-    Ok(report(&what, &all, &mut steps, span, &mend))
+    let mut out = report(&what, &all, &mut steps, span, &mend);
+    out["weeks"] = json!(weeks);
+    Ok(out)
 }
 
 // `values` with what the processor was let do from their start to their end, or to `now` where what they tell is not over: the sampler's lines are in
@@ -203,6 +219,17 @@ fn samples() -> Vec<Value> {
     let run = read::practice_of(LEGS, &mut |see| see(LEG_STEPS)).unwrap_or_default();
     let mut window = report(&what("window", ""), &all, &mut steps, span, &nobody);
     window["processor"] = machine();
+    window["weeks"] = json!(weeks::table(
+        LANE,
+        &all,
+        span.1,
+        (&|_, _| None, &|_| String::new())
+    ));
+    let fault =
+        json!({"batch": "lane-1", "crate": "rust/a", "of": "below", "at": lo, "mend": 60.0});
+    let mut last = fault.clone();
+    last["mend"] = Value::Null;
+    window["weeks"][0]["apart"] = json!([fault, last]);
     window["practices"] = json!([{"name": "sample", "unread": null, "page": "validation-report.sample", "text": "its text"}, {"name": "x", "unread": "why", "page": null, "text": null}]);
     let mut told = vec![
         window,

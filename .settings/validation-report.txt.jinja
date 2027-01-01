@@ -15,6 +15,10 @@ Validations {{ from|date }} to {{ to|date }}: {{ count }} moved main, {{ sum|clo
 {% for k in kinds if k.count %}
 {{ "" if k.reached else "not on main, " }}{{ "with a problem" if k.problem else "without a problem" }}, {{ k.count }}: 10th percentile {{ k.rows[0].p10|clock }}, middle {{ k.rows[0].p50|clock }}, 90th {{ k.rows[0].p90|clock }}, longest {{ k.rows[0].max|clock }}, sum {{ k.rows[0].sum|clock }}
 {% endfor %}
+{% if weeks is defined and weeks %}{% set w = weeks[0] %}
+last 7 days: {{ w.reached }} of {{ w.ended }} reached main, runs to land {{ (w.runs / w.reached)|round(1) if w.reached else "-" }}, refusals a batch {{ (w.refused / w.ended)|round(2) if w.ended else "-" }} ({{ w.refused }} in all), main stood still {{ (w.still / 3600)|round(1) }} h ({{ (w.off / 3600)|round(1) }} of them switched off); first met in crates built on a changed one: {{ w.faults.below }}
+
+{% endif %}
 {% if of != "window" %}{% for p in told %}
 {{ p.id }}: {{ p.secs|clock }} from start to finish{% if of == "batch" and not p.reached %}, main not moved{% endif %}; held up longest by {% for s in (p.stages|sort(attribute="held", reverse=true))[:3] %}{{ s.name }} {{ s.held|clock }}{{ "" if loop.last else ", " }}{% endfor %}
 
@@ -27,6 +31,24 @@ not over by the end, so in no figure: {% for o in open %}{{ o.id }}{{ "" if loop
 {% for n in notes %}
 note: {{ n }}
 {% endfor %}
+{% if weeks is defined and weeks %}
+WEEK BY WEEK, back from the end, whatever stretch was asked. main stood still: the hours in which nothing validated had reached it for over two, and the longest such wait by the week's end; off: how many of them validation was switched off. refusals: changes put out of a batch
+week to | reached main of ended | runs to land | refusals a batch | main stood still h | longest h | off h
+{% for w in weeks %}
+{{ w.to|date }} | {{ w.reached }} of {{ w.ended }} | {{ (w.runs / w.reached)|round(1) if w.reached else "-" }} | {{ (w.refused / w.ended)|round(2) if w.ended else "-" }} | {{ (w.still / 3600)|round(1) }} | {{ (w.longest / 3600)|round(1) }} | {{ (w.off / 3600)|round(1) }}
+{% endfor %}
+
+CRATES WHOSE TESTS WERE RED IN A BATCH AND NOT IN THE ONE BEFORE, by what the batch changed: the crate itself; one it is built on, whose tests promotion leaves out; or neither. Why each was red is not read, so a chance failure counts; one that did not compile is not here, since the log names no crate for it. mending: from the red to the next time main moved, at most, since other reds were mended in it. spared: promotion's runs since 2026-12-24, when that was measured, at 9.3 minutes each for the tests left out, added up, reckoned and not timed
+week to | changed itself | built on a changed one | neither | git no longer has it | mending | spared
+{% for w in weeks %}
+{{ w.to|date }} | {{ w.faults.own }} | {{ w.faults.below }} | {{ w.faults.elsewhere }} | {{ w.faults.unread }} | {{ w.mend|clock }} | {{ (w.spared|clock) ~ " in " ~ w.checks ~ " runs" if w.checks else "-" }}
+{% endfor %}
+{% for w in weeks %}{% for f in w.apart %}
+{{ f.batch }} {{ f.at|date }}: {{ f.crate }}, {{ {"below": "built on a changed one", "elsewhere": "neither", "unread": "not known"}[f.of] }}, {% if f.mend is none %}main has not moved since{% else %}{{ f.mend|clock }} until main moved{% endif %}
+
+{% endfor %}{% endfor %}
+
+{% endif %}
 STAGES. forming: the batch made ready; fixes: the cheap automatic ones; tools: building ours; coverage: every crate's tests with it; suites: of guards and scripts; others: all other checks; repair: with the wait for it; again: the checks after a repair; bare: no step logged
 {% for k in kinds if k.count %}
 {{ "" if k.reached else "not on main, " }}{{ "with a problem" if k.problem else "without a problem" }}: held up by, each column one validation, that of the rank by whole time, so it adds up | {% for p in k.told %}{{ p.rank }} {{ p.id }} | {% endfor %}validations | sum | middle and p90 of the row by itself
