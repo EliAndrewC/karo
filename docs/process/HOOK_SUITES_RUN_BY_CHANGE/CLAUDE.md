@@ -30,5 +30,5 @@ Every guard has a suite that runs, and a change runs again only the suites it ca
   script or its guard's own Rust module; a file that several suites share, `karo-gate.sh` too, owes none. A red one is red there, or only shown where it ran on a kept guard older than the
   tree. One past its bar (`long_suite_split`) with the machine's load taken out is run again alone, and still past it is named with both times and the usual causes: named only, until 535 T08
   makes it a refusal. A builder always runs the tests of the code it changed: a slow suite is made faster (F535), and its run is never
-  put off or taken out for what it costs; a shared file owes its suites in the builder once S3611 lands. A suite in `tests/hooks/slow-suites.txt` is held to its own time there; one with neither that nor an expected time is said to have
+  put off or taken out for what it costs. Those are the tests of its own work; every other suite a shared file reaches is completeness, and promotion's. A suite in `tests/hooks/slow-suites.txt` is held to its own time there; one with neither that nor an expected time is said to have
   none and is not called slow. No escape.

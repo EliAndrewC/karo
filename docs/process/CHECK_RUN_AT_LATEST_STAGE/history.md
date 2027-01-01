@@ -100,12 +100,13 @@
 - **Measurements**: `measurements/2027-01-01/f537-t09-together/results.md`.
 - **Reopens**: a mean run no shorter than before at a like load, or more suites out of time and crate tests that pass only when run again alone (7.4 in 100 runs before).
 
-## The tests of changed code are never put off to a later stage (2027-01-01, S3611, S3612, `earlier_only_if_develop_breaks`)
+## The tests of changed code are never put off to a later stage (2027-01-01, `earlier_only_if_develop_breaks`)
 
 - **Weighed**: a further attempt after 535 T07 and S3407, not enough because the rule was too loose: it let a builder's run of its changed code's tests be weighed by
   cost like any other check. The GM ruled on 2027-01-01, about 9:45 AM ET (F535's `request.md`).
-- **Taken**: tests of correctness of changed code run in its builder; coverage and lint, being of completeness, may wait. A dear test is made faster.
-  The gaps found: a shared shell file (S3611) and a make recipe (S3612).
+- **Taken**: a builder runs the tests of its own work, the code it changed tried on what the task is about; a dear one is made faster. Completeness may wait: coverage,
+  lint, and every other suite a shared file reaches. The GM, minutes after the first words: "I would count changing a file that many guard tests share and then testing it on our stuff that seems fine for the builder to do, because testing it on everything that's affected really does seem more like completeness, and that is okay to run at promotion."
+  A gap is only changed code handed in with no test of it run at all. S3611 and S3612, filed for other suites or tests a shared file reaches, are withdrawn.
 - **Rejected**: a crate's callers tested in the builder: they are code it did not change (`callers_at_promotion`).
 - **Rejected**: the suites of a guard reached through a changed shared Rust module: they need tools no builder rebuilds; the module's own crate tests run.
 - **Reopens**: the GM's word alone.

@@ -5,7 +5,8 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
 - `earlier_only_if_develop_breaks`: a check moves to promotion or to the builders only where the faults it finds keep reaching `develop`
   and breaking it for others, not because validation is slow or finds them first. A proposal states how often the fault has broken
   `develop` and what the check costs each run; without that, mend validation instead. It weighs no test of the code a builder changed: the builder always runs those, whatever they
-  cost, and only checks of completeness (coverage, lint) wait for a later stage. Applied by judgment, no escape.
+  cost. Those are the tests of its own work, the code it changed tried on what the task is about; completeness waits: coverage, lint and every other suite a shared file reaches,
+  which is promotion's. Applied by judgment, no escape.
 - `correctness_at_promotion`: promotion asks only whether the changed code is correct: the tests of each crate whose own inputs changed (a
   file its tests declare they read is one, a comment is not) and the suites of the hooks whose own sources changed. A suite of a
   guard changed in Rust is put off, or if it ran on tools older than the change run again, to the first promotion whose tools hold it;

@@ -57,3 +57,7 @@ They replace the last sentence of the session's account above (no new task past 
 ## The GM, 2027-01-01, about 9:45 AM ET (verbatim), on whether builders keep running the suites of a guard they change
 
 > I mean... I don't know that we would ever want a scenario under which a builder is changing code and then not testing whether or not that code that it changed worked, right?  I mean, it's one thing to defer certain types of tests, like coverage tests or linting, until a later phase, because those are more about completeness than correctness. But, like... I don't know. Not testing at all? That seems... like it's never what we would want. Unless I misunderstood your question.
+
+## The GM, 2027-01-01, minutes later (verbatim), on a file that many guard tests share
+
+> I would count changing a file that many guard tests share and then testing it on our stuff that seems fine for the builder to do, because testing it on everything that's affected really does seem more like completeness, and that is okay to run at promotion.

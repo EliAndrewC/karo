@@ -37,7 +37,7 @@ rest is the session's account. A direction a rule holds names the rule instead. 
 
 ## How to work
 
-- A builder always runs the tests of the code it changed; only checks of completeness (coverage, lint) may wait for a later stage, and cost is a reason to make a slow test faster. "I mean... I don't know that we would ever want a scenario under which a builder is changing code and then not testing whether or not that code that it changed worked, right? … Not testing at all? That seems... like it's never what we would want." (2027-01-01; `CHECK_RUN_AT_LATEST_STAGE`, `HOOK_SUITES_RUN_BY_CHANGE`).
+- A builder always runs the tests of the code it changed; only checks of completeness (coverage, lint) may wait for a later stage, and cost is a reason to make a slow test faster. "I mean... I don't know that we would ever want a scenario under which a builder is changing code and then not testing whether or not that code that it changed worked, right? … Not testing at all? That seems... like it's never what we would want." Those are the tests of its own work; running every other suite a shared file reaches is completeness, promotion's: "I would count changing a file that many guard tests share and then testing it on our stuff that seems fine for the builder to do, because testing it on everything that's affected really does seem more like completeness, and that is okay to run at promotion." (2027-01-01; `CHECK_RUN_AT_LATEST_STAGE`, `HOOK_SUITES_RUN_BY_CHANGE`).
 - "neither your memory nor mine should be the determining factor".
 - "Don't presume my complaints are valid when they are about … 'this seems too chatty'".
 - "any time you put a question to me, you must explain why it is that you have ruled out being able to answer it for yourself".
