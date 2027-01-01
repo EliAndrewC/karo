@@ -218,7 +218,7 @@ fn the_load_is_taken_out_and_a_day_past_it_is_not_judged() {
         (DAY - 1, 3.5),
         (DAY - 20, 1.0),
     ] {
-        w.runs(day, 6, secs, &json!({}));
+        w.runs(day, 6, secs, &json!({"cpu": 1.0}));
     }
     w.write();
     let said = w.says(&["STEP=dough:knead"]);

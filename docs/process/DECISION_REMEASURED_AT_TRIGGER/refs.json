@@ -230,6 +230,22 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/machine_load/ran.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
@@ -332,6 +348,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
     "rust/gate/crates/step_times/src/steps/page.rs",
+    "rust/gate/crates/step_times/src/steps/tests/cap_tests.rs",
     "rust/gate/crates/trials/src/measure/how_sure.rs",
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
@@ -458,6 +475,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3520"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3607"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -1034,6 +1055,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3520"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3607"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -3688,6 +3713,18 @@
       "name": "S3520"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3607-who-goes-by-the-speed/kinds.py",
+      "name": "S3607"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3607-who-goes-by-the-speed/results.md",
+      "name": "S3520"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3607-who-goes-by-the-speed/results.md",
+      "name": "S3607"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/CLAUDE.md",
       "name": "S850"
     },
@@ -4556,6 +4593,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/step_times/src/steps/tests/cap_tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/how_sure.rs",

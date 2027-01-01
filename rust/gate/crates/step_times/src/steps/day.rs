@@ -4,8 +4,8 @@
 // A run's time is first divided by how many times as long the machine's load made it ([`Load::slowed`], over the minutes it ran in). One
 // past the trusted slowdown, or with no sample, is counted and not judged: the quiet minutes of a busy day still tell what a step takes.
 //
-// The processor's speed is taken out as far as a step of the usual kind goes by it, which is not the whole: a line says too how many of its runs,
-// and of its slow ones, ran under a low power cap ([`capped`]).
+// The processor's speed is taken out of a step that mostly computes alone ([`Kind`], by what its runs of the day logged), and there as far as such a
+// step goes by it, which is not the whole: a line says too how many of its runs, and of its slow ones, ran under a low power cap ([`capped`]).
 //
 // A slow run is one many times the usual that is also past what its step was estimated to take for the amount it was of: where most runs have nothing
 // to do, ten times the usual one is far less than the real work needs. That grows less than the amount does, which is worked on side by side
@@ -15,7 +15,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use karo_lane_facts::machine_load::{self, Load, LOW_W};
+use karo_lane_facts::machine_load::{self, Kind, Load, LOW_W};
 use karo_os::guard_times::{Counted, SLOT_S};
 use serde::{Deserialize, Serialize};
 
@@ -61,6 +61,9 @@ pub struct Row {
     pub low: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub low_slow: Option<usize>,
+    // what the step spent its time on that day; none in a line written before S3607
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<Kind>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub slowest: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -119,14 +122,23 @@ pub fn at_part(of: &mut [f64], part: f64) -> Option<f64> {
     of.get(place.saturating_sub(1)).copied()
 }
 
-// How many times as long the load made what ran from `from` to `to`; none where no sample stands for its minutes.
-fn slowdown((from, to): (f64, f64), load: &BTreeMap<i64, Load>) -> Option<f64> {
+// How many times as long the load made what a step of `kind` ran from `from` to `to`; none where no sample stands for its minutes.
+fn slowdown((from, to): (f64, f64), load: &BTreeMap<i64, Load>, kind: Kind) -> Option<f64> {
     let minute = machine_load::minute;
     let met: Vec<f64> = load
         .range(minute(from)..=minute(to))
-        .map(|(_, l)| l.slowed())
+        .map(|(_, l)| l.slowed_for(kind))
         .collect();
     (!met.is_empty()).then(|| met.iter().sum::<f64>() / count(met.len()))
+}
+
+// What the step of `runs` spends its time on, by those that logged their processor seconds and have a sample.
+fn kind(runs: &[&Run], load: &BTreeMap<i64, Load>) -> Kind {
+    Kind::of(runs.iter().filter_map(|r| {
+        // the wait alone, which is in every step's time
+        let met = slowdown((r.from, r.to), load, Kind::Waits)?;
+        Some((r.cpu?, r.secs / met))
+    }))
 }
 
 // Whether what ran over `span` ran under a power cap of [`LOW_W`] or less, at the mean.
@@ -172,9 +184,10 @@ fn row(
     estimate: Option<&Estimate>,
     set: &Settings,
 ) -> Row {
+    let kind = kind(runs, load);
     let met: Vec<Option<f64>> = runs
         .iter()
-        .map(|r| slowdown((r.from, r.to), load))
+        .map(|r| slowdown((r.from, r.to), load, kind))
         .collect();
     // each run whose load can be taken out, and its time without it
     let clean = runs
@@ -226,6 +239,7 @@ fn row(
         ),
         low: Some(well.iter().filter(|(r, _)| low(r)).count()),
         low_slow: Some(slow.iter().filter(|(r, _)| low(r)).count()),
+        kind: Some(kind),
         slowest: slow
             .iter()
             .take(NAMED)
@@ -252,7 +266,10 @@ pub fn counted_rows(
     for c in counted {
         let met = slots
             .entry(machine_load::minute(c.from))
-            .or_insert_with(|| slowdown((c.from, c.from + f64::from(SLOT_S) - 1.0), load));
+            .or_insert_with(|| {
+                let span = (c.from, c.from + f64::from(SLOT_S) - 1.0);
+                slowdown(span, load, Kind::Unknown)
+            });
         by.entry((number(c.from), &c.guard, &c.event))
             .or_default()
             .push((c, *met));
@@ -302,6 +319,8 @@ pub fn counted_rows(
                     .map(|(c, _)| runs(c))
                     .sum(),
             ),
+            // the guards count no processor seconds
+            kind: Some(Kind::Unknown),
             slowest: clean
                 .iter()
                 .take(NAMED)

@@ -1,6 +1,6 @@
 use karo_os::iso;
 
-use super::{cap_over, caps_apart, compared, minutes, moved, over, times, words, Load};
+use super::{cap_over, caps_apart, compared, minutes, moved, over, times, words, Kind, Load};
 
 fn load(cpu: f64) -> Load {
     Load {
@@ -82,6 +82,11 @@ fn a_slower_processor_is_told_from_a_slower_step() {
     let took = |a: &Load, b: &Load| times(Some(a), Some(b)).unwrap();
     assert!((took(&fast, &slow) - 2.0).abs() < 1e-9);
     assert_eq!(moved(times(Some(&slow), Some(&fast))), Some(false));
+    // a step that waits is slowed by the wait alone, as one of which it is not known
+    assert!((slow.slowed_for(Kind::Computes) / fast.slowed_for(Kind::Computes) - 2.0).abs() < 1e-9);
+    for kind in [Kind::Waits, Kind::Unknown] {
+        assert!((slow.slowed_for(kind) - 2.0).abs() < 1e-9);
+    }
     for unknown in [at(0.3, 5), at(0.0, 0), at(0.0, 10)] {
         assert!((took(&fast, &unknown) - 1.0).abs() < 1e-9);
         assert!((took(&unknown, &fast) - 1.0).abs() < 1e-9);
@@ -342,4 +347,15 @@ fn a_line_s_opening_reads_as_the_standard_reading_reads_it() {
         assert_eq!(super::ran::head(line), String::from_utf8_lossy(opening));
     }
     assert!(!super::ran::head(cut.as_bytes()).contains("tail"));
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a step that waits taken for one that computes, the runs not summed, and one with no processor time on record given a kind.
+#[test]
+fn a_step_is_of_the_kind_its_processor_seconds_say() {
+    let of = |runs: &[(f64, f64)]| Kind::of(runs.iter().copied());
+    assert_eq!(of(&[(0.9, 1.0)]), Kind::Computes);
+    assert_eq!(of(&[(0.1, 9.0), (4.9, 1.0)]), Kind::Computes);
+    assert_eq!(of(&[(0.1, 9.0), (1.0, 1.0)]), Kind::Waits);
+    assert_eq!(of(&[]), Kind::Unknown);
 }

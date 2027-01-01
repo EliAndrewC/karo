@@ -19,6 +19,7 @@ use std::io::{BufRead as _, BufReader};
 use std::path::Path;
 
 use karo_os::iso;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 // The samples' folder, under the git common directory (`measure_where`'s `shared/samples.rs` reads it by the same name).
@@ -35,6 +36,11 @@ const BY_SPEED: f64 = 0.5;
 // what it was by the wait alone.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 const USUAL_GHZ: f64 = 1.28;
+// The part of a step's time, the wait for a processor taken out, that its processor seconds come to where it is one that computes. Of 74 steps
+// that logged both at two power caps, 67 came to 0.7 of it or more and 4 to under a tenth; the 3 between, at 0.40, 0.48 and 0.66, are the
+// keeping of a run's test times (measurements/2027-01-01/s3607-who-goes-by-the-speed/ there).
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+const COMPUTES: f64 = 0.5;
 // How many times as long an unchanged step takes in one span as in another from which the load is said to have moved. Of three tried on three
 // unchanged steps, hour against hour, it caught the most false misses: 18 of 24 on days it was not chosen by, where 1.25 caught 7 (the same
 // folder's past-cases.txt).
@@ -65,6 +71,34 @@ pub struct Load {
     pub watts: f64,
     pub capped: u32,
     pub most: [(f64, u32); 2],
+}
+
+// What a step spends its time on, which says whether the processor's speed is in that time: one that waits for the disk, the network, a
+// model or a lock is not excused by a slow processor. A step that logs no processor seconds is of unknown kind.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    Computes,
+    Waits,
+    #[default]
+    Unknown,
+}
+
+impl Kind {
+    // By runs of one step, each its processor seconds and its clock seconds with the wait for a processor taken out ([`slowed`]).
+    // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+    #[must_use]
+    pub fn of(runs: impl Iterator<Item = (f64, f64)>) -> Self {
+        let (cpu, secs) = runs.fold((0.0, 0.0), |(a, b), (cpu, secs)| (a + cpu, b + secs));
+        if secs <= 0.0 {
+            Self::Unknown
+        } else if cpu >= secs * COMPUTES {
+            Self::Computes
+        } else {
+            Self::Waits
+        }
+    }
 }
 
 impl Load {
@@ -132,6 +166,16 @@ impl Load {
     pub fn slowed(&self) -> f64 {
         let ghz = self.known_ghz().unwrap_or(USUAL_GHZ);
         slowed(self.cpu) * (USUAL_GHZ / ghz).powf(BY_SPEED)
+    }
+
+    // As [`Load::slowed`] for a step of `kind`: the speed is in the time of one that computes alone, and the wait in every one's.
+    // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+    #[must_use]
+    pub fn slowed_for(&self, kind: Kind) -> f64 {
+        match kind {
+            Kind::Computes => self.slowed(),
+            Kind::Waits | Kind::Unknown => slowed(self.cpu),
+        }
     }
 
     // The mean speed in words, with how many of the samples hold one where not all do; nothing where none does.

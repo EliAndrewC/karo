@@ -1769,6 +1769,7 @@ dependencies = [
  "karo_os",
  "karo_project",
  "karo_text",
+ "serde",
  "serde_json",
 ]
 

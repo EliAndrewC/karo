@@ -29,6 +29,7 @@ karo_text = { path = "../text" }
 karo_project = { path = "../project" }
 karo_os = { path = "../os" }
 karo_base = { path = "../base" }
+serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 

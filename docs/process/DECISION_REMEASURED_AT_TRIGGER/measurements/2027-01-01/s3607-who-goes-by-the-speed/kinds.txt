@@ -1,0 +1,137 @@
+32371 samples; speed 0.76 GHz at 20 W or less, 1.56 at 24 or more; 115 steps of 627 with runs enough at both
+share of the time computed: steps, runs, TIMES (quartiles), SLOPE (median)
+none logged    41   19149  1.78 (1.34 to 2.11)  0.77
+under 0.1       4    1864  1.20 (0.82 to 1.56)  0.76
+0.3 to 0.5      2     152  1.40 (0.98 to 1.83)  -0.10
+0.5 to 0.7      1     366  1.95 (1.95 to 1.95)  0.52
+0.7 to 1        4    1383  1.43 (1.10 to 1.69)  0.55
+1 and over     63   42642  1.76 (1.48 to 1.92)  0.75
+
+step, runs low and high, share, TIMES, SLOPE
+builder-checks:green-tree                     1015  2343     - 1.83 0.57
+check-tier:suite                               342  1667     - 2.32 1.62
+builder-checks:format                          326  1013     - 3.59 1.32
+builder-checks:meets-staging                   428   881     - 1.92 0.97
+promotion-fix:suite                            208   586     - 1.86 1.83
+rust-test:tool-start                           197   571     - 1.79 0.66
+rust:tool-build                                219   474     - 2.30 1.28
+check-tier:run                                 144   501     - 1.29 0.89
+task-files:run                                 231   364     - 1.98 0.73
+task-add:task-add:start                        258   327     - 1.63 0.77
+plan-section:run                               196   355     - 1.88 0.76
+decide:decide:start                            175   345     - 1.86 0.61
+plan-section:plan-section:start                165   284     - 2.06 0.78
+builder-brief:run                               92   330     - 0.32 0.96
+queue:run                                      212   209     - 0.75 0.70
+help:run                                       196   222     - 2.15 0.68
+check-tier:shared-fill                          86   303     - 0.94 0.78
+rust-test:meets-staging                         97   282     - 1.77 0.64
+builder-done:found:make                        111   216     - 1.78 0.72
+builder-next:run                                72   197     - 1.01 0.90
+designate:run                                   52   190     - 1.65 0.98
+rule-history:run                                59   182     - 1.11 0.53
+builder-checks:slot-wait                        59   153     - 0.52 0.01
+plan-verdict:run                                68   131     - 1.70 1.00
+process-looks:run                               97    89     - 0.98 0.90
+rust-test:slot-wait                             56   122     - 1.20 0.16
+hooks-test:suite                               144    27     - 0.95 -1.44
+guard-log:run                                   49   121     - 2.50 1.16
+pool-hold:run                                   31   124     - 1.97 0.62
+wait-reply:run                                  34   109     - 1.38 0.16
+check-tier:guard-cases                          25   108     - 1.69 1.15
+static:run                                      60    66     - 2.69 2.62
+builder-done:format                             25    90     - 1.78 0.69
+task-withdraw:run                               54    57     - 2.88 0.77
+split-count:split-count:start                   52    48     - 1.63 1.13
+rust:slot-wait                                  59    40     - 1.85 -0.02
+rust-test:shared-back                           29    54     - 1.67 0.70
+complaints:run                                  43    29     - 1.47 0.42
+static:static                                   34    38     - 9.76 2.88
+hooks-test:run                                  30    22     - 3.29 3.00
+promotion-fix:guard-cases                       22    27     - 21.53 4.43
+
+step, runs low and high, share, TIMES, SLOPE
+rust-test:shared-build                         174   607  0.00 1.27 0.71
+builder-checks:shared-build                    136   431  0.00 1.66 1.18
+check-tier:shared-build                         92   343  0.01 0.72 0.81
+builder-checks:times-kept                       36    48  0.40 1.12 -0.64
+rust-tool-cache:shared-build                    39    42  0.00 1.13 0.38
+check-tier:times-kept                           28    40  0.48 1.68 0.43
+
+step, runs low and high, share, TIMES, SLOPE
+check-tier:build                              1633  3934  4.42 2.07 0.66
+check-tier:test                               1070  3467  5.39 1.88 0.85
+builder-checks:build                           871  1711  3.08 1.62 0.61
+builder-checks:test                            500  1154  6.24 1.35 0.62
+builder-checks:run-start                       481  1053  1.75 1.90 0.77
+builder-checks:check:md-size                   479  1034  1.24 2.05 0.76
+builder-checks:run-keep                        414  1025  2.23 1.85 0.75
+builder-checks:check:process-idents            416   917  2.57 1.85 0.68
+decide:run-start                               366   838  1.98 1.90 0.75
+decide:run-keep                                361   839  2.16 1.97 0.77
+rust-test:build                                250   771  2.21 1.21 0.53
+rust-test:run-start                            273   624  1.56 1.77 0.74
+rust-test:run-keep                             226   651  1.92 1.76 0.62
+builder-checks:reach-pick                      351   515  1.74 1.85 0.76
+builder-done:found                             208   479  0.74 1.66 0.54
+rust-test:test                                 187   430  4.64 1.03 0.67
+promotion-fix:build                            174   428 12.36 1.49 1.04
+builder-done:ready                             180   409  1.65 1.73 0.80
+builder-done:carry                             153   387  0.79 1.70 0.56
+builder-done:settle                            157   381  1.78 2.01 0.67
+decide:decide:read                             174   342  1.00 2.04 0.94
+rust-test:kept-read                            174   341  1.64 1.90 0.78
+decide:decide:lint                             173   341  2.27 2.11 0.95
+decide:decide:change                           168   342  1.36 1.39 0.45
+builder-done:apply:pick                        149   359  1.65 1.58 0.59
+builder-done:write:own                         141   346  1.37 1.96 0.79
+builder-done:write                             131   355  1.42 1.70 0.67
+builder-done:write:lists                       137   347  1.73 1.79 0.70
+builder-done:tick:stage                        134   330  1.98 1.84 0.66
+builder-done:write:rows                        133   320  1.15 1.58 0.58
+builder-done:end                               123   325  1.52 1.48 0.51
+builder-done:first-pass                        129   310  2.57 1.89 0.78
+builder-done:commit                            125   313  1.26 2.28 0.87
+builder-done:tick                              124   312  1.59 1.69 0.64
+builder-done:apply                             129   305  1.56 1.67 0.56
+task-add:task-add:asks                         171   261  1.44 1.82 0.93
+builder-done:tick:tick                         121   303  1.73 1.57 0.70
+builder-done:keep:release                      118   285  1.56 1.57 0.58
+builder-done:keep                              114   286  1.45 1.70 0.63
+builder-done:keep:refs                         117   281  1.33 2.19 0.80
+builder-done:keep:list                         114   278  1.41 1.86 0.65
+promotion-fix:test                             104   277  4.38 1.74 1.13
+rust-test:times-kept                            86   280  0.66 1.95 0.52
+builder-checks:check:split-ties                103   258  1.39 2.30 1.18
+rust-test:times-back                           109   239  1.07 1.68 0.44
+builder-done:ready:kept                        110   216  2.00 2.09 0.87
+builder-checks:check:feature-sets              117   185  1.21 2.34 0.96
+rust-test:shared-began                          93   165  1.27 1.92 0.58
+decide:decide:told                              88   169  1.62 1.84 1.46
+decide:decide:bundle                            82   152  1.60 1.41 0.45
+static:format                                   73   135  1.47 1.67 0.52
+task-add:task-add:id                            67   123  1.98 1.26 0.87
+task-add:task-add:checks                        63   121  3.56 1.04 0.83
+task-add:task-add:holds                         68   114  1.54 1.29 0.24
+check-tier:kept-read                            64   108  1.62 2.49 1.06
+format:format                                   45   120  1.15 1.08 0.94
+guard-messages:run-start                        47   102  2.00 1.47 0.41
+builder-done:tick:format                        28   102  3.14 1.55 0.93
+builder-done:resume                             33    90  1.91 1.01 0.64
+split-count:split-count:lists                   54    48  1.30 1.96 1.13
+split-count:split-count:reader                  54    46  1.18 1.46 0.91
+split-count:split-count:ties                    44    46  1.60 1.91 1.28
+check-tier:unwired                              23    56  0.94 1.07 1.00
+builder-checks:shared-began                     35    42  0.98 1.21 0.24
+builder-checks:times-back                       40    31  1.05 1.17 -0.23
+builder-checks:unwired                          35    20  1.36 1.03 -0.20
+check-tier:cache-stop                           23    32  1.06 2.08 0.94
+format:kept-read                                27    21  2.56 1.39 1.57
+
+git's own steps, 5 runs or more at each: step, runs low and high, share, TIMES, SLOPE
+builder-checks:green-tree                     1015  2343     - 1.83 0.57
+builder-checks:meets-staging                   428   881     - 1.92 0.97
+rust-test:meets-staging                         97   282     - 1.77 0.64
+builder-done:apply:pick                        149   359  1.65 1.58 0.59
+builder-done:tick:stage                        134   330  1.98 1.84 0.66
+builder-done:commit                            125   313  1.26 2.28 0.87

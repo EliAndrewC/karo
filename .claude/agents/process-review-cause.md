@@ -26,6 +26,8 @@ Your prompt names the page, the reports' texts and the findings, each by its num
    <!-- PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged -->
    One marked `LOW POWER CAP` rests on hours in which the laptop's heat held the processor to half its speed or less, which a night without an ice pack does and is no fault: it is
    `NOTHING` unless another finding shows the same cause at full speed, and a task for such steps alone is not filed.
+   One marked `UNKNOWN KIND` ran in such hours too, and logs no processor time: read from its code whether it mostly computes, git's work on local files with it, and then it is
+   `NOTHING` as above; one that waits for the disk, the network, a model or a lock has no such excuse.
 2. **What does the step do in that time?** Now read its code, and one slow run beside a quick one. Look for what has been behind it before: the same thing read or
    compiled twice, a program started a hundred times where once would do, a whole tree or log read for a small part of it, no index, nothing kept from the last run, a real wait inside
    a test, one thing after another that need not wait.

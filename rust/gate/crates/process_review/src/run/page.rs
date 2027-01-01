@@ -58,6 +58,9 @@ fn numbered(i: &Value) -> String {
     if i["low_cap"] == true {
         out += "; LOW POWER CAP: half or more of its runs behind this had a processor held back by its heat, so no task is filed for it alone";
     }
+    if i["kind_unknown"] == true {
+        out += "; UNKNOWN KIND: half or more of its runs behind this had a processor held back by its heat, and it logs no processor time, so whether that slowed it is not known";
+    }
     if !word("by").is_empty() {
         let _ = write!(out, "; what is to fall is the number of `{}`", word("by"));
     }

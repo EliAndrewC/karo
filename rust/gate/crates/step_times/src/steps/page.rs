@@ -4,7 +4,7 @@
 
 use std::fmt::Write as _;
 
-use karo_lane_facts::machine_load::LOW_W;
+use karo_lane_facts::machine_load::{Kind as Spends, LOW_W};
 use serde_json::{json, Value};
 
 use super::day::{self, count, fine, round, Row};
@@ -15,11 +15,14 @@ use super::{Place, Steps};
 // The days over which a figure's change from day to day is told, and those a step's own page shows.
 // PROCESS: GUESS
 const SHOWN: usize = 14;
-// How many times as long a low power cap may still have made a time once the speed is taken out of it: the processor takes 2.1 times as long, a
-// median of 0.65 GHz at 17.5 W beside 1.38 at 25 under like load, and `machine_load` takes out the root of that, 1.45 (docs/process/
+// How many times as long a low power cap may still have made the time of a step that computes once the speed is taken out of it: the processor takes
+// 2.1 times as long, a median of 0.65 GHz at 17.5 W beside 1.38 at 25 under like load, and `machine_load` takes out the root of that, 1.45 (docs/process/
 // DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01, s3486-power-caps and s3520-speed-in-the-factor).
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
 const LOW_TIMES: f64 = 1.45;
+// As [`LOW_TIMES`] for a step of unknown kind, out of whose time no speed is taken: the whole 2.1.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+const LOW_TIMES_WHOLE: f64 = LOW_TIMES * LOW_TIMES;
 // The landings that a slower step names.
 // PROCESS: NONE - how much a page prints
 const LANDED: usize = 3;
@@ -54,11 +57,30 @@ fn low_share(rows: &[&Row]) -> Option<f64> {
     (all > 0).then(|| count(low) / count(all))
 }
 
-// Whether the power cap may be all that is behind the flag `f`: half or more of the runs it rests on ran at a low one, and what they are held
+// What the step spent its time on, on the day its flags rest on last.
+fn spends(steps: &Steps, step: &str) -> Spends {
+    let rows = &steps.rows[step];
+    let now = judged(steps, rows).next_back().or(rows.last());
+    now.and_then(|r| r.kind).unwrap_or_default()
+}
+
+// The mark of the flag `f` where the power cap may be all that is behind it: that of a step that computes, or that it is not known whether this
+// one does. A step that waits has none, a slow processor being no excuse for it.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+fn cap_mark(steps: &Steps, step: &str, f: &Flag) -> Option<&'static str> {
+    let (mark, times) = match spends(steps, step) {
+        Spends::Computes => ("low_cap", LOW_TIMES),
+        Spends::Unknown => ("kind_unknown", LOW_TIMES_WHOLE),
+        Spends::Waits => return None,
+    };
+    low_cap(steps, step, f, times).then_some(mark)
+}
+
+// Whether the flag `f` is one that a low power cap, which makes a time up to `times` as long, could raise: half or more of the runs it rests on ran at a low one, and what they are held
 // against did not. A step slower than its own week, or a run slower than the day's usual one, is held against runs that may have had the same cap,
 // and then the cap explains nothing. One past its estimate is marked only as far as the cap could have put it there. Too quick, none is.
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
-fn low_cap(steps: &Steps, step: &str, f: &Flag) -> bool {
+fn low_cap(steps: &Steps, step: &str, f: &Flag, times: f64) -> bool {
     let rows = &steps.rows[step];
     let now = || judged(steps, rows).next_back();
     let most = |share: Option<f64>| share.is_some_and(|s| s >= 0.5);
@@ -81,7 +103,7 @@ fn low_cap(steps: &Steps, step: &str, f: &Flag) -> bool {
         }
         Kind::Above => now().is_some_and(|r| {
             let estimate = steps.estimates.get(step);
-            let takes = of_one(r, estimate).unwrap_or_default() / LOW_TIMES;
+            let takes = of_one(r, estimate).unwrap_or_default() / times;
             let top = estimate.map_or(0.0, |e| steps.set.sizes[e.size].1);
             most(low_share(&[r])) && takes < steps.set.above.ended * top
         }),
@@ -94,8 +116,8 @@ pub(super) fn told(steps: &Steps, place: &Place<'_>, tasks: &str, step: &str, f:
     let estimate = steps.estimates.get(step);
     let now = judged(steps, rows).next_back().or(rows.last());
     let mut out = json!({"step": step, "flag": f.kind.word(), "since": day::name(f.since), "loss_s": round(f.loss)});
-    if low_cap(steps, step, f) {
-        out["low_cap"] = json!(true);
+    if let Some(mark) = cap_mark(steps, step, f) {
+        out[mark] = json!(true);
     }
     if let Some(now) = now {
         out["runs"] = json!(now.runs);
@@ -333,6 +355,12 @@ pub fn table(steps: &Steps, place: &Place<'_>) -> String {
             let _ = writeln!(
                 more,
                 "- {step}: LOW POWER CAP - half or more of the runs behind this flag ran at {LOW_W} W or less, where the processor is half as fast or slower, and what they are held against did not: no task for it alone"
+            );
+        }
+        if v["kind_unknown"] == true {
+            let _ = writeln!(
+                more,
+                "- {step}: UNKNOWN KIND - half or more of the runs behind this flag ran at {LOW_W} W or less, and the step logs no processor time: if it computes, the cap alone may have slowed it"
             );
         }
         if f.kind == Kind::Tail {

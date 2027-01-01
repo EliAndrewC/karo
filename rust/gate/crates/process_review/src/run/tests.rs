@@ -380,6 +380,17 @@ fn a_step_slow_under_a_low_power_cap_alone_gets_no_task() {
     assert!(w.filed()[0].contains("a real one"));
     assert_ne!(w.last()["nothing"], json!(["b"]));
     assert!(w.page().contains("LOW POWER CAP"));
+    // a step of which it is not known is said to be so, and its task is filed where the reader asks one
+    let w = World::new("review-cap-unknown");
+    w.prints(
+        "steps",
+        &flag("a", "above", 40).replacen('{', "{\"kind_unknown\":true,", 1),
+    );
+    w.begin(NOW);
+    w.answer("1: WRONG slow", 5, false);
+    w.answer(&task("1", "it waits"), 5, false);
+    assert_eq!(w.filed().len(), 1);
+    assert!(w.page().contains("UNKNOWN KIND"));
 }
 
 // Catches a run begun while it is off, words of the command misread, and a run that never closed called whole.

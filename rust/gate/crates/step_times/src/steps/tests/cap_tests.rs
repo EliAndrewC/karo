@@ -1,5 +1,6 @@
 // Flags on the days that the processor was held to a low power cap.
 
+use karo_lane_facts::machine_load::Kind;
 use serde_json::{json, Value};
 
 use super::super::day::begins;
@@ -43,7 +44,8 @@ impl World {
 #[test]
 fn a_flag_is_marked_where_the_cap_alone_may_have_raised_it() {
     let mut w = World::new("steps-cap");
-    let own = |make: &str| json!({"make": make});
+    // every step here computes
+    let own = |make: &str| json!({"make": make, "cpu": 90.0});
     for d in DAY - 9..DAY {
         let late = d >= DAY - 3;
         w.runs(d, 50, if late { 3.0 } else { 1.0 }, &own("rise"));
@@ -54,7 +56,7 @@ fn a_flag_is_marked_where_the_cap_alone_may_have_raised_it() {
         w.runs(d, 50, 0.01, &own("quick"));
     }
     let evening = |d: i64, n: i64| {
-        json!({"ev": "Phase", "src": "shop", "step": "knead", "make": "tenth", "code": 0, "run": 9_000 + n, "sid": "s",
+        json!({"ev": "Phase", "src": "shop", "step": "knead", "make": "tenth", "code": 0, "cpu": 40.0, "run": 9_000 + n, "sid": "s",
         "t0": stamp(begins(d) + 600.0 * (130.0 + f64::from(i32::try_from(n).unwrap()))), "t1": stamp(begins(d) + 600.0 * (130.0 + f64::from(i32::try_from(n).unwrap())) + 40.0),
         "t": stamp(begins(d) + 600.0 * (130.0 + f64::from(i32::try_from(n).unwrap())) + 40.0)}).to_string()
     };
@@ -100,4 +102,49 @@ fn a_flag_is_marked_where_the_cap_alone_may_have_raised_it() {
     assert_eq!(w.marked(), want(false, false, false));
     w.samples(|_| 0.0);
     assert_eq!(w.marked(), want(false, false, false));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged, DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a step that waits excused by a slow processor, its time put right by the speed, one that logs no processor time passed over in
+// silence or marked as one that computes, and a stall that hides what a step computes.
+#[test]
+fn the_speed_excuses_a_step_that_computes_alone() {
+    let mut w = World::new("steps-kind");
+    for d in DAY - 9..DAY {
+        let secs = if d >= DAY - 3 { 3.0 } else { 1.0 };
+        for (make, cpu) in [("sums", Some(0.95)), ("waits", Some(0.02)), ("mute", None)] {
+            let cpu = cpu.map(|share: f64| share * secs);
+            w.runs(d, 10, secs, &json!({"make": make, "cpu": cpu}));
+        }
+    }
+    w.write();
+    w.capped(|d, _| if d >= DAY - 3 { 17.5 } else { 25.0 });
+    let rises = |step: &str, low| (format!("{step}:knead"), "slower".to_owned(), low);
+    assert_eq!(
+        w.marked(),
+        [
+            rises("mute", false),
+            rises("sums", true),
+            rises("waits", false)
+        ]
+    );
+    let kept = w.kept();
+    let last = |step: &str| {
+        let row = kept.iter().rfind(|r| r.step == format!("{step}:knead"));
+        row.map(|r| (r.median.unwrap(), r.kind.unwrap())).unwrap()
+    };
+    assert_eq!(last("waits"), (3.0, Kind::Waits));
+    assert_eq!(last("mute"), (3.0, Kind::Unknown));
+    let (secs, kind) = last("sums");
+    assert!(secs < 2.2 && kind == Kind::Computes);
+    let page = w.says(&[]);
+    assert!(page.contains("- mute:knead: UNKNOWN KIND - "));
+    assert!(!page.contains("- waits:knead: LOW") && !page.contains("- waits:knead: UNKNOWN"));
+    // a processor waited for half the time and more leaves a step that computes 0.5 of its clock or less
+    let mut w = World::new("steps-kind-stall");
+    w.runs(DAY - 1, 5, 2.0, &json!({"make": "sums", "cpu": 0.9}));
+    w.write();
+    w.samples(|_| 12.0);
+    w.says(&["TEXT=1"]);
+    assert_eq!(w.kept()[0].kind, Some(Kind::Computes));
 }

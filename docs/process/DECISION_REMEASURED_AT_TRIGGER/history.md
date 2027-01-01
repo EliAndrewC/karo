@@ -125,3 +125,16 @@
 - **Rejected**: the launcher's GUESS replaced by its reading of 0.059: it is no timed row, and was left.
 - **Measurements**: `../HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3610-rates/results.md`.
 - **Reopens**: a suite within its cases' needs on a quiet machine that the table still calls past its bar.
+
+## The speed is taken out of a step's time only where the step mostly computes (2027-01-01, S3607, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3520, not enough because the rule was too loose: it took the speed out of every step's time, whatever
+  the step waited for. **The cause**: a slow processor lengthens what is computed, and a wait for the disk, a model or a lock not.
+- **Taken**: a step's kind by its own logged processor seconds of the day over its time without the wait for a processor: half or more computes, less waits, none logged is
+  unknown. Of 74 steps that log them, 67 stood at 0.7 or more, 4 under 0.1 and 3 between. Git's steps compute: 1.58 to 2.28 times as long at the low cap.
+- **Taken**: a flag of unknown kind in low-cap hours says so, its time being put right by the wait alone, and the daily review's reader looks in the code.
+- **Rejected**: the speed taken out by the share computed: with 3 of 74 steps between 0.1 and 0.7 it gives nearly the same as the line, and moves a step's figure with its share each day.
+- **Rejected**: the kind by the clock seconds as logged: a stall shrinks the share, so a step that computes would read as one that waits on a busy day.
+- **Rejected**: the two spans of `compared` and the looks by kind: a figure there names no step, and two caps 1.1 apart are not compared anyway.
+- **Measurements**: `measurements/2027-01-01/s3607-who-goes-by-the-speed/results.md`.
+- **Reopens**: a fifth of the steps told as computing not going by the speed, or steps often told of two kinds on two days.
