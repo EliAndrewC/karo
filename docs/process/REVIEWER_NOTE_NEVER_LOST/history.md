@@ -172,3 +172,16 @@
 - **Rejected**: asking the GM: what is declined is the session's text, and the one rest that restates their words is adopted.
 - **Measurements**: `measurements/2027-01-01/s3625-eight-notes/results.md`.
 - **Reopens**: `note-mark-check` ruling more than 2 of the eight `PARTIAL` or `MISSED` on the marks as they stand now (a GUESS).
+
+## Of the 16 notes S3630 marked as met, 12 are met in part (2027-01-01, S3636, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3630, not enough because left by plan: it marked the 16 and left their second reading to this task. Its own line to be weighed again,
+  more than half of the 16 met only in part, is passed. **The cause**, inferred from the rulings and not measured: as S3429 found, a mark names the rule for a note's main ask, and
+  the rest of its words was not held against it.
+- **Taken**: the 16 sent to `note-mark-check` in two bundles, each read whole: 4 `CAPTURED` (RN-099, RN-100, RN-129, RN-184), 12 `PARTIAL`, 0 `MISSED`. RN-129 was judged on its
+  title alone, as the bundle found no words for it, so its ruling says less.
+- **Taken**: each `PARTIAL` is marked `partly` on an open task: the counts of new tasks on S3649 (RN-067, RN-075, RN-076, RN-110, RN-246), the reviews on S3650 (RN-048, RN-206,
+  RN-212, RN-244), stage times, repairs and slow tests on S3651 (RN-090, RN-161, RN-193).
+- **Taken**: who marks a note as addressed, and what its judge is shown, is settled in S3652, as S3630's line asks.
+- **Rejected**: the 12 mended here or called undone: the agent sees only what a mark names, and of 22 parts left so, S3621 found 19 answered elsewhere or settled since.
+- **Reopens**: a run of the agent on the same marks that differs on more than 2 notes in 10 (a GUESS).
