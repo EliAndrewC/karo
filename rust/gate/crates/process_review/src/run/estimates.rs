@@ -181,7 +181,12 @@ pub fn keep(
     let at = karo_text::settings_dir::at(&place.tree, path);
     let text = format!("[\n{}\n]\n", lines.join(",\n"));
     std::fs::write(&at, text).map_err(|e| format!("{}: {e}", at.display()))?;
-    let msg = format!("MSG=the daily review's estimates: {} steps", done.len());
+    // opened as a tool's commit: the filing takes any other for a fix made by hand, and stops on it for answers nobody has
+    // PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit
+    let msg = format!(
+        "MSG=chore: the daily review's estimates: {} steps",
+        done.len()
+    );
     (place.make)(&["file-staged", &format!("FILES={path}"), &msg])?;
     Ok(done)
 }

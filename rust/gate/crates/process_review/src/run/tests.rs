@@ -185,7 +185,7 @@ fn a_run_goes_through_its_agents_and_files_three_at_most() {
         .unwrap()
         .ends_with("- `new`: every page is known\n"));
     w.prints(
-        "file-staged FILES=.settings/estimates.json MSG=the daily review's estimates: 1 steps",
+        "file-staged FILES=.settings/estimates.json MSG=chore: the daily review's estimates: 1 steps",
         "",
     );
     w.answer("`new` | some tenths | page | 10 pages read", 1, false);

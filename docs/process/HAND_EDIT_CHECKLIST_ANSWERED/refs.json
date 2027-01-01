@@ -36,6 +36,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
       "citation": "// PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/estimates.rs",
+      "citation": "// PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
     }
   ],
   "named_by": [
@@ -61,7 +65,8 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/hand_answers.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/hand_fix_filed.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
-    "rust/gate/crates/plan/src/plan/hand_fix/unanswered/tests.rs"
+    "rust/gate/crates/plan/src/plan/hand_fix/unanswered/tests.rs",
+    "rust/gate/crates/process_review/src/run/estimates.rs"
   ],
   "names": [
     {
@@ -192,6 +197,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/hand_fix/unanswered/tests.rs",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/estimates.rs",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
     }
   ]
