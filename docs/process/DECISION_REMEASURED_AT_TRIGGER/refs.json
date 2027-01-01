@@ -902,10 +902,6 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs"
     },
     {
@@ -986,15 +982,7 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "S2609"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2620"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "S2645"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -1011,10 +999,6 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3199"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "S3209"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",

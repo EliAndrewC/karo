@@ -280,6 +280,10 @@
       "name": "S3048"
     },
     {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/looks.jsonl",
+      "name": "S3563"
+    },
+    {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/results/2026-12-29T15-28-37Z/commands.txt",
       "name": "rust/gate/crates/lane"
     },
