@@ -187,7 +187,7 @@ fn heard(event: &mut Event, guards: &[Guard], part_of: &str) -> Heard {
             timings.extend(
                 parts
                     .into_iter()
-                    .map(|(p, took)| (format!("{part_of}{}/{p}", guard.name), took, 0.0)),
+                    .map(|(p, took, cpu)| (format!("{part_of}{}/{p}", guard.name), took, cpu)),
             );
         }
         for answer in answers {

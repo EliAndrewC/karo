@@ -13,13 +13,16 @@ fn a_row_is_one_line_a_guard_its_fields_kept_to_their_columns() {
     let text = rows(
         ("Stop", "a\tb"),
         &s,
-        &[("pool-idle-hooks", 6.4), ("finished-run-hooks", 0.0123)],
+        &[
+            ("pool-idle-hooks", 6.4, 0.25),
+            ("finished-run-hooks", 0.0123, 0.0117),
+        ],
         at,
     );
     assert_eq!(
         text,
-        "2026-12-09T06:33:18Z\tStop\tpool-idle-hooks\t6.400\ta b\t/x y\ta b\n\
-         2026-12-09T06:33:18Z\tStop\tfinished-run-hooks\t0.012\ta b\t/x y\ta b\n"
+        "2026-12-09T06:33:18Z\tStop\tpool-idle-hooks\t6.400\ta b\t/x y\ta b\t0.250\n\
+         2026-12-09T06:33:18Z\tStop\tfinished-run-hooks\t0.012\ta b\t/x y\ta b\t0.012\n"
     );
 }
 
@@ -38,13 +41,16 @@ fn every_event_outside_a_suite_is_timed() {
 // Asserts STOP_HOOKS_TIME_BUDGET.whole_time_kept.
 #[test]
 fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
-    let timings = [("fast-hooks", ROW_SECS - 0.001), ("slow-hooks", SLOW_SECS)];
-    assert_eq!(kept("PreToolUse", &timings), [("slow-hooks", SLOW_SECS)]);
+    let timings = [
+        ("fast-hooks", ROW_SECS - 0.001, 0.0),
+        ("slow-hooks", SLOW_SECS, 0.5),
+    ];
+    assert_eq!(kept("PreToolUse", &timings), [timings[1]]);
     assert_eq!(
-        kept("Notification", &[("near-hooks", SLOW_SECS - 0.001)]),
+        kept("Notification", &[("near-hooks", SLOW_SECS - 0.001, 0.0)]),
         []
     );
-    let total = (TOTAL, timings[0].1 + timings[1].1);
+    let total = (TOTAL, timings[0].1 + timings[1].1, 0.5);
     assert_eq!(kept("Stop", &timings), [timings[0], timings[1], total]);
     assert_eq!(
         kept("SubagentStop", &timings),
@@ -59,20 +65,20 @@ fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
 #[test]
 fn a_prompt_keeps_its_total_beside_the_guards_that_took_it() {
     let fast = [
-        ("fast-hooks", 0.25),
-        ("fast-hooks/read", 0.2),
-        ("quick-hooks", 0.5),
+        ("fast-hooks", 0.25, 0.25),
+        ("fast-hooks/read", 0.2, 0.125),
+        ("quick-hooks", 0.5, 0.125),
     ];
-    assert_eq!(kept("UserPromptSubmit", &fast), [(TOTAL, 0.75)]);
+    assert_eq!(kept("UserPromptSubmit", &fast), [(TOTAL, 0.75, 0.375)]);
     // past the bar together, though no one of them is: each that took a share is named, its parts too
     let slow = [
         fast[0],
         fast[1],
         fast[2],
-        ("still-hooks", 0.5),
-        ("idle-hooks", ROW_SECS / 2.0),
+        ("still-hooks", 0.5, 0.0),
+        ("idle-hooks", ROW_SECS / 2.0, 0.0),
     ];
-    let total = (TOTAL, 1.25 + ROW_SECS / 2.0);
+    let total = (TOTAL, 1.25 + ROW_SECS / 2.0, 0.375);
     assert_eq!(
         kept("UserPromptSubmit", &slow),
         [slow[0], slow[1], slow[2], slow[3], total]
@@ -115,9 +121,13 @@ fn the_file_rolls_past_its_size_and_an_unwritable_one_is_dropped() {
     assert_eq!(std::fs::read_to_string(d.join("plain")).unwrap(), "");
 }
 
-// A guard whose decision is timed in two parts.
+// A guard whose decision is timed in two parts, the first of which computes.
 fn parted(_: &crate::protocol::Event, _: &Session) -> Vec<crate::protocol::Answer> {
-    let n = super::part("first", || 1);
+    let n = super::part("first", || {
+        let spent = karo_os::cpu::used();
+        while karo_os::cpu::used() - spent < 0.02 {}
+        1
+    });
     super::part("second", || {
         std::thread::sleep(Duration::from_millis(20));
     });
@@ -129,10 +139,11 @@ fn quiet(_: &crate::protocol::Event, _: &Session) -> Vec<crate::protocol::Answer
     Vec::new()
 }
 
-// The parts of a guard timed with `part` leave rows `<guard>/<part>` after the guard's own row, in the order they ended. A part
+// The parts of a guard timed with `part` leave rows `<guard>/<part>` after the guard's own row, in the order they ended, each with its processor seconds. A part
 // timed outside a run is taken by no guard.
 // Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 // Asserts STOP_HOOKS_TIME_BUDGET.whole_time_kept.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
 #[test]
 fn a_guards_parts_leave_rows_after_its_own() {
     let d = karo_os::tempdir::TempDir::new("timing-parts");
@@ -166,7 +177,11 @@ fn a_guards_parts_leave_rows_after_its_own() {
             TOTAL
         ]
     );
-    assert!(rows[2][3].parse::<f64>().unwrap() >= 0.02);
+    let of = |row: usize, field: usize| rows[row][field].parse::<f64>().unwrap();
+    assert!(of(2, 3) >= 0.02);
+    // the part that computed says so, and the guard and the whole hold it. No bar from above: the count is the process's, other tests in it
+    assert!(of(1, 7) >= 0.02);
+    assert!(of(0, 7) >= of(1, 7) && of(4, 7) >= of(0, 7));
     assert!(super::parts().is_empty());
 }
 
@@ -174,11 +189,15 @@ fn a_guards_parts_leave_rows_after_its_own() {
 // Asserts STOP_HOOKS_TIME_BUDGET.whole_time_kept.
 #[test]
 fn a_stops_rows_end_with_its_total_its_parts_counted_once() {
-    let timings = [("a-hooks", 0.25), ("a-hooks/read", 0.2), ("b-hooks", 0.5)];
+    let timings = [
+        ("a-hooks", 0.25, 0.25),
+        ("a-hooks/read", 0.2, 0.125),
+        ("b-hooks", 0.5, 0.125),
+    ];
     assert_eq!(
         kept("Stop", &timings),
-        [timings[0], timings[1], timings[2], (TOTAL, 0.75)]
+        [timings[0], timings[1], timings[2], (TOTAL, 0.75, 0.375)]
     );
     assert_eq!(kept("Stop", &[]), []);
-    assert_eq!(kept("PreToolUse", &[("a-hooks", 0.1)]), []);
+    assert_eq!(kept("PreToolUse", &[("a-hooks", 0.1, 0.0)]), []);
 }

@@ -704,6 +704,9 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 let step = format!("hook:{}", if all { event } else { guard });
+                // a row of a tree older than S3679 ends before them
+                // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+                let cpu = rest.get(2).and_then(|s| s.parse().ok());
                 let tree = rest.first().copied().unwrap_or_default();
                 let said = [("clone", tree), ("sid", session), ("event", event)];
                 let fields = said
@@ -716,7 +719,7 @@ impl<'a> Reader<'a> {
                     secs,
                     red: false,
                     waited: true,
-                    cpu: None,
+                    cpu,
                     id: self.words.of(session),
                     of: Vec::new(),
                     fields,

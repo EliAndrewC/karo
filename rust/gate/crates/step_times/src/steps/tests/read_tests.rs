@@ -46,8 +46,10 @@ fn the_other_logs_are_written(w: &mut World, at: &dyn Fn(f64) -> f64) {
     };
     let old = row("Stop", "(all)", "0.5").replace(&stamp(at(600.0)), "2025-01-01T00:00:00Z");
     let rows = [
-        row("Stop", "(all)", "0.5"),
+        row("Stop", "(all)", "0.5").replace("/shop", "/shop\t\t0.3"),
+        // a tree that does not say its processor seconds yet
         row("Stop", "lock-up", "0.4"),
+        row("Stop", "lock-up", "0.4").replace("/shop", "/shop\t"),
         row("Stop", "lock-up/door", "0.3"),
         row("Prompt", "bell", "4"),
         row("Stop", "bell", "x"),
@@ -134,6 +136,11 @@ fn the_steps_read_are_these(w: &mut World, at: &dyn Fn(f64) -> f64) {
     assert_eq!(
         knead.slowest,
         [format!("900.0 s to {} (run late)", stamp(at(900.0)))]
+    );
+    // the hook's own processor seconds, and none where its rows end before them
+    assert_eq!(
+        (of(&kept, "hook:Stop").cpu, of(&kept, "hook:lock-up").cpu),
+        (Some(0.3), None)
     );
     // the first line of the followed run to its last, which was red, and the most loaves of any
     let oven = of(&kept, "make:oven");

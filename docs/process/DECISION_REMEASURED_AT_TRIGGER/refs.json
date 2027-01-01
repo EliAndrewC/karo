@@ -194,6 +194,10 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
+      "file": "rust/gate/crates/step_times/src/steps/read.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/gate/crates/step_times/src/steps/worked.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
@@ -215,6 +219,10 @@
     },
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/steps.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
@@ -438,6 +446,8 @@
     "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/steps.rs",
+    "rust/guard/shared/hooks/src/protocol/timing.rs",
+    "rust/guard/shared/hooks/src/protocol/timing/tests.rs",
     "rust/guard/shared/lane_facts/src/machine_load.rs",
     "rust/guard/shared/lane_facts/src/machine_load/processor.rs",
     "rust/guard/shared/lane_facts/src/machine_load/processor/tests.rs",
@@ -550,6 +560,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3658"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3679"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
@@ -1250,6 +1264,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3658"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3679"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -3932,6 +3950,14 @@
       "name": "S3658"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3679-hook-rows/results.md",
+      "name": "S3679"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3679-hook-rows/told.py",
+      "name": "S3679"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/CLAUDE.md",
       "name": "S850"
     },
@@ -4955,6 +4981,14 @@
     },
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/steps.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {

@@ -111,3 +111,14 @@
 - **Rejected**: a call given the seconds of however small a run: a call does other work too, and by a part of its seconds one that computes is told as one that waits.
 - **Measurements**: `measurements/2027-01-01/s3658-lane-and-calls/results.md`.
 - **Reopens**: a check that says more seconds than the machine's cores have, or one told as waiting that computes.
+
+## The rows of a Stop, a prompt and a Stop's guards say their processor seconds (2027-01-01, S3679, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3638, not enough because left by plan: it gave the guards' counts the seconds and left the rows of `stop-timing.tsv`, as S3658 did.
+  **The cause**: each guard's seconds were read and then dropped before its row was written, so nobody had them for a whole Stop.
+- **Taken**: a last column, the processor seconds. A whole's are its guards' added up, as its time is. Last, since guards of older trees write the row without it for a while and
+  other readers go by the place of the columns before it.
+- **Taken**: a guard's own parts say theirs too, read where each is timed, so that a row means one thing whatever it is of.
+- **Rejected**: a file of its own, as the guards' counts have: theirs are records of a fixed length, and a row's end is its line's.
+- **Measurements**: `measurements/2027-01-01/s3679-hook-rows/results.md`.
+- **Reopens**: a row that says more seconds than the machine's cores have, or a Stop guard told as waiting that computes.

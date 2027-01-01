@@ -1,6 +1,7 @@
 // The seconds each guard takes, a row each in `stop-timing.tsv` in the guard log's directory (`log::dir`), so that a guard grown
 // slow shows without anyone timing it by hand. A row holds the UTC second, the event, the guard, its seconds, the session id,
-// its directory and the tool of a tool's event, tab-separated. An event and its tool fix which guards run, so the watchdog can count a
+// its directory, the tool of a tool's event and the processor seconds, tab-separated. The last is missing from the rows of a tree older than
+// S3679, so a reader takes it where it stands. An event and its tool fix which guards run, so the watchdog can count a
 // guard's runs from the event logs, quick ones too, which leave no row here. Their times are counted beside it (`karo_os::guard_times`).
 //
 // Every guard that decides a `Stop` or `SubagentStop` leaves its row. A guard of any other event leaves one only at or past
@@ -45,27 +46,32 @@ const STOPS: [&str; 2] = ["Stop", "SubagentStop"];
 // PROCESS: STOP_HOOKS_TIME_BUDGET.whole_time_kept
 const WHOLE: [&str; 3] = ["Stop", "SubagentStop", "UserPromptSubmit"];
 
+// A guard or a part of one: its name, its seconds by the clock and those of the processor, which tell whether it computed or waited.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+type Timing<'a> = (&'a str, f64, f64);
+
 // A guard's own parts leave a row each too: a guard times the parts of its decision with [`part`], and each leaves a row named
 // `<guard>/<part>` beside the guard's own, kept by the same rule. One row for a guard with several slow reads cannot say which of
 // them spent the time.
 thread_local! {
     // The parts [`part`] timed since [`parts`] last took them, in the order they ended.
     // PROCESS: NONE - a buffer between a guard's decision and the run that records its rows.
-    static PARTS: std::cell::RefCell<Vec<(&'static str, f64)>> = const { std::cell::RefCell::new(Vec::new()) };
+    static PARTS: std::cell::RefCell<Vec<Timing<'static>>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 // Runs `f`, the part of a guard's decision named `name`, and keeps its seconds for the run to record after the guard's own row.
 pub fn part<T>(name: &'static str, f: impl FnOnce() -> T) -> T {
-    let began = std::time::Instant::now();
+    let (began, spent) = (std::time::Instant::now(), karo_os::cpu::used());
     let out = f();
     let took = began.elapsed().as_secs_f64();
-    PARTS.with(|p| p.borrow_mut().push((name, took)));
+    let cpu = karo_os::cpu::used() - spent;
+    PARTS.with(|p| p.borrow_mut().push((name, took, cpu)));
     out
 }
 
 // Takes the parts timed since the last call. Asked right after a guard's decision, they are that guard's own.
 #[must_use]
-pub fn parts() -> Vec<(&'static str, f64)> {
+pub fn parts() -> Vec<Timing<'static>> {
     PARTS.with(|p| std::mem::take(&mut *p.borrow_mut()))
 }
 
@@ -92,43 +98,42 @@ pub const TOTAL: &str = "(all)";
 // past [`ROW_SECS`] where the event took that long in all, and the
 // [`TOTAL`] of every guard timed for a Stop or a prompt.
 // A program's run ([`super::judged`]) has parts alone, and so no [`TOTAL`].
-fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
-    let guards = timings.iter().filter(|(name, _)| !name.contains('/'));
-    let total: f64 = guards.map(|(_, took)| took).sum();
+fn kept<'a>(event: &str, timings: &[Timing<'a>]) -> Vec<Timing<'a>> {
+    let guards = timings.iter().filter(|(name, ..)| !name.contains('/'));
+    let (total, cpu) = guards.fold((0.0, 0.0), |(t, c), (_, took, cpu)| (t + took, c + cpu));
     let bar = match () {
         () if STOPS.contains(&event) => 0.0,
         () if total >= SLOW_SECS => ROW_SECS,
         () => SLOW_SECS,
     };
-    let mut out: Vec<(&'a str, f64)> = timings
+    let mut out: Vec<Timing<'a>> = timings
         .iter()
-        .filter(|(_, took)| *took >= bar)
+        .filter(|(_, took, _)| *took >= bar)
         .copied()
         .collect();
-    if WHOLE.contains(&event) && timings.iter().any(|(name, _)| !name.contains('/')) {
-        out.push((TOTAL, total));
+    if WHOLE.contains(&event) && timings.iter().any(|(name, ..)| !name.contains('/')) {
+        out.push((TOTAL, total, cpu));
     }
     out
 }
 
-// Appends one row for each guard of `timings` (its name, its seconds and, of a guard, those of the processor) that `event` keeps ([`kept`]) for `session`, in the guard
+// Appends one row for each guard of `timings` ([`Timing`]) that `event` keeps ([`kept`]) for `session`, in the guard
 // log's directory.
 pub fn record(
     (event, tool): (&str, &str),
     session: &karo_os::session::Session,
-    timings: &[(&str, f64, f64)],
+    timings: &[Timing],
 ) {
     // a test's rows go to the crate's shared test log where the test names none, never to a session's
     karo_os::log::quiet();
     let (dir, now) = (karo_os::log::dir(), SystemTime::now());
     // a part lies inside its guard's time
     let guards = timings.iter().filter(|(name, ..)| !name.contains('/'));
-    let guards: Vec<(&str, f64, f64)> = guards.copied().collect();
+    let guards: Vec<Timing> = guards.copied().collect();
     if !STOPS.contains(&event) && !guards.is_empty() {
         karo_os::guard_times::add(&dir, event, &guards, now);
     }
-    let timings: Vec<(&str, f64)> = timings.iter().map(|(n, took, _)| (*n, *took)).collect();
-    let timings = kept(event, &timings);
+    let timings = kept(event, timings);
     if !timings.is_empty() {
         write_rows(&dir, &rows((event, tool), session, &timings, now));
     }
@@ -138,7 +143,7 @@ pub fn record(
 fn rows(
     (event, tool): (&str, &str),
     session: &karo_os::session::Session,
-    timings: &[(&str, f64)],
+    timings: &[Timing],
     now: SystemTime,
 ) -> String {
     let secs = now.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
@@ -147,11 +152,11 @@ fn rows(
     let clean = |t: &str| t.replace(['\t', '\n'], " ");
     let (id, cwd, tool) = (clean(&session.id), clean(&session.cwd), clean(tool));
     let mut text = String::new();
-    for (guard, took) in timings {
+    for (guard, took, cpu) in timings {
         // writing to a String cannot fail
         let _ = writeln!(
             text,
-            "{utc}\t{event}\t{guard}\t{took:.3}\t{id}\t{cwd}\t{tool}"
+            "{utc}\t{event}\t{guard}\t{took:.3}\t{id}\t{cwd}\t{tool}\t{cpu:.3}"
         );
     }
     text
