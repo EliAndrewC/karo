@@ -324,6 +324,10 @@
       "name": "535 T34"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T36"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
       "name": "docs/process/process-decisions/part-6.md"
     },
@@ -706,6 +710,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T34"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
@@ -2814,6 +2822,26 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t24-other-suites/results.md",
       "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t34-karo-gate-starts/look.py",
+      "name": "tests/hooks/test-karo-gate.6.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t34-karo-gate-starts/look.py",
+      "name": "535 T34"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t34-karo-gate-starts/results.md",
+      "name": "535 T22"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t34-karo-gate-starts/results.md",
+      "name": "535 T34"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t34-karo-gate-starts/results.md",
+      "name": "535 T36"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3465-passes-kept/look.py",

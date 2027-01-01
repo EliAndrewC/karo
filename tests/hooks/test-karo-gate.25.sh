@@ -49,10 +49,9 @@ is "kept back: at the word one it grows by the second" token-1 "$(KARO_BUILD_POL
 is "kept back: at the word all by the first" token-0 "$(KARO_BUILD_POLICY=all asks grown)"
 share token-want-critical
 is "lent: none while a critical build waits for its first" none "$(KARO_BUILD_POLICY=all asks grown)"
-release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-4 token-5 token-6 token-7
-KARO_BUILD_CRITICAL=1 GROW_ONCE=1 lent
+release; hold token-0 token-2 token-3 token-4 token-5 token-6 token-7  # the first its own, as it holds it while it grows
 # S1716: catches a critical build that grows onto the place the next one starts on
-is "kept back: a critical build grows by neither, every other held" "grown=none" "$(jobs_of grown)"
+is "kept back: a critical build grows by neither, every other held" none "$(KARO_BUILD_CRITICAL=1 asks grown)"
 release
 # (that a build which waits so goes on once the mark is gone is a real build's below, "gate first: a long build")
 freed() { kill "$wanting"; wait "$wanting" 2>/dev/null; }
@@ -148,9 +147,8 @@ is "one place lent: none while a critical build is short of one" none "$(asks le
 echo $((9 << 30)) > "$SLOTS/mem-used"
 is "one place lent: none with memory near its line" none "$(asks lent)"
 echo $((1 << 30)) > "$SLOTS/mem-used"
-hold token-1; fresh; rm -f "$SLOTS/holds.jsonl"; hold token-2 token-3 token-4 token-5 token-6 token-7
-KARO_BUILD_CRITICAL=1 lent
-is "one place lent: a critical build starts at once on the other" token-0 "$(started)"
+hold token-1 token-2 token-3 token-4 token-5 token-6 token-7
+is "one place lent: a critical build starts at once on the other" token-0 "$(KARO_BUILD_CRITICAL=1 asks first)"
 release
 # (the broker alone, its launcher a sleep: the lent token open here as the launcher holds it, a common one free)
 sleep 60 & parent=$!

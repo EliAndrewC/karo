@@ -38,10 +38,10 @@ karo-gate.18 23.3 real processes waiting in one line for a build slot, which is 
 karo-gate.20 15.1 a dozen real refreshes and the builds waited for, each the thing tested; no wait in it runs out (535 T10, T11)
 karo-gate.21 10.5 standing
 karo-gate.23 7.5 standing
-karo-gate.25 13.4 some thirty real builds that take, wait for and give back real locks; its one reading since the cut, traced, at a load of 41; what can still go is F535.T34 (535 T22)
+karo-gate.25 13.4 real builds that take, wait for and give back real locks, each the thing tested; traced, at a load of 41 (535 T22, T34)
 karo-gate.4 6.8 standing
-karo-gate.5 69.3 real launches, refreshes and builds beside each other; its one reading since the cut, traced, at a load of 36; what can still go is F535.T34 (535 T22)
-karo-gate.6 135.6 some 170 starts of the launcher and eleven real refreshes; its one reading since the cut, traced, at a load of 33 (65.4 was the old suite); fewer starts are F535.T34's, a cheaper one F535.T32's (535 T22)
+karo-gate.5 69.3 real launches, refreshes and builds beside each other; its one reading since the cut, traced, at a load of 36; what can still go is F535.T36 (535 T22, T34)
+karo-gate.6 135.6 some 95 starts of the launcher, most for its stamps, its settings, the order of its asks or a real build, and twelve real refreshes; traced, at a load of 33, before half its starts went; a cheaper start is F535.T32's (535 T22, T34)
 karo-gate.8 21.2 a start of the gate's launcher for each case that asks whether a build is owed; its cost is F535.T20's (535 T11)
 karo-guard 53.3 some 190 real starts of the guard's launcher, which is what it tests; a start's cost is S3535's, and its waits show that nothing happens past a limit (535 T23)
 karo-hook 10.5 standing

@@ -118,3 +118,12 @@
 - **Rejected**: `guard_named` in `scratch-sweep-hooks` and the four suites of `guard-cases.sh`: the first tries the launcher, the four start it once or never.
 - **Measurements**: `measurements/2027-01-01/535-t24-other-suites/results.md`.
 - **Reopens**: a fault of the launcher, or of a guard under it, gets past the first cases of these suites; or the 35 suites' middle green runs add up to more than 350 s (a GUESS; 588 before).
+
+## karo-gate.6 asks the library which build a tree runs, and starts the launcher where the launcher is the question (2027-01-01, 535 T34, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T22, not enough because left by plan (a step of a job cut into steps): it took out refreshes and left the starts. **The cause**: a case of which build a tree runs started the launcher to ask one function of `tool-source.sh`, and often started it again for its line.
+- **Taken**: `role`, `nearest`, `matches` and `mine` in the suite ask `tools_which`, `tools_kept_any`, `tools_same` and `tools_command_same`; one start answers for its output, its line and its code. Starts through `lgate` went from 152 to 78. Seven planted faults turned moved cases red, one of them seen by no case before.
+- **Rejected**: one start a section: the stamps, the setting and the order of the launcher's own asks are in no function, and only a start shows them.
+- **Rejected**: the slot builds of `karo-gate.5` in this work: no function names the slot a build takes. F535.T36 takes them.
+- **Measurements**: `measurements/2027-01-01/535-t34-karo-gate-starts/results.md`.
+- **Reopens**: a fault in the order in which the launcher asks these functions gets past `karo-gate.6`, or the suite's places that start it pass 125 (a GUESS; 117 now, 190 before).

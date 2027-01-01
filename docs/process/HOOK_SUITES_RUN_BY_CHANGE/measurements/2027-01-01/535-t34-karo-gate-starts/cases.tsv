@@ -1,0 +1,63 @@
+suite	case	asked of
+karo-gate.6	a docs edit: still shared	tools_same
+karo-gate.6	a builder's edit of $f: none of the good build's sources, the kept build	tools_kept_any, tools_same
+karo-gate.6	...and once committed	tools_kept_any, tools_same
+karo-gate.6	the lane's tree, an uncommitted guard edit: develop's, none its own	tools_which
+karo-gate.6	the lane's tree, a new untracked gate file: develop's, none its own	tools_which
+karo-gate.6	the lane's tree, a committed workspace change: develop's, none its own	tools_which
+karo-gate.6	karo-rust's sources are its own: a gate-only edit outside them still shares karo-rust	tools_which
+karo-gate.6	an edit of karo-rust's own sources: the kept karo-rust, none built	tools_kept_any
+karo-gate.6	the lane's tree, an edit of karo-rust's own sources: develop's	tools_which
+karo-gate.6	a tree at the old tip, tools unchanged since: the same	tools_same
+karo-gate.6	a tree behind a tools change: the build kept from before	tools_same
+karo-gate.6	a lane's tree matching no kept build: develop's	tools_which
+karo-gate.6	two tools changes behind, its build kept: shared	tools_same
+karo-gate.6	a lane's tree past the kept builds: develop's	tools_which
+karo-gate.6	a runner's call too	tools_which
+karo-gate.6	switch home, an uncommitted edit and a new file: the tools	tools_which
+karo-gate.6	a builder's tree at staging, ahead of develop in a tool: the nearest kept build	tools_kept_any
+karo-gate.6	a tree at staging, karo-rust's own sources develop's: develop's build of it	tools_which
+karo-gate.6	staging moved, no tool changed: develop's kept build answers, nothing built	tools_which
+karo-gate.6	a hook's query at staging, ahead of develop in a tool: develop's, none built	tools_which
+karo-gate.6	the check tree with a tool edited: the kept build, none its own	tools_which
+karo-gate.6	...beside a kept one: that one, the query of a hook the same	tools_which
+karo-gate.6	another shared-crate edit: the kept build still	tools_kept_any
+karo-gate.6	karo-gate over the same edit: the kept build, none its own	tools_kept_any
+karo-gate.6	an edit of the $k crate: the kept build	tools_kept_any
+karo-gate.6	a command the tree adds, another command run: the kept build	tools_kept_any
+karo-gate.6	a word no build knows: the kept build, which refuses it	tools_kept_any
+karo-gate.6	a flag the tree adds: its own	tools_kept_any
+karo-gate.6	a word added in a crate the program only builds on: the kept build, no exception	tools_kept_any
+karo-gate.6	another check: the kept build	tools_kept_any
+karo-gate.6	the same word in a shared crate alone: the kept build	tools_kept_any
+karo-gate.6	an edit of the workspace's lockfile: the kept build	tools_kept_any
+karo-gate.6	a pool tree on no branch: the kept karo-rust, none its own	tools_kept_any
+karo-gate.6	the $k tree: develop's, none its own	tools_which
+karo-gate.6	the check tree, karo-rust's own crate changed: the kept build, none its own	tools_which
+karo-gate.6	...asked by the setting: the kept build still	tools_which
+karo-gate.6	a HEAD outside develop and staging: the kept build	tools_kept_any
+karo-gate.6	a tree behind develop: its own commit's kept build	tools_kept_any
+karo-gate.6	its commit's build not kept: the nearest its HEAD holds, not a newer develop's	tools_kept_any
+karo-gate.6	a lane edit, a check: the kept build	tools_command_same
+karo-gate.6	...beside a runner's setting: develop's	tools_which
+karo-gate.6	a new untracked file in a crate it builds on: not the same code, the kept build	tools_kept_any, tools_command_same
+karo-gate.6	a pool tree on no branch, a lane edit, a check: the kept build	tools_command_same
+karo-gate.6	the lane's tree: develop's	tools_which
+karo-gate.6	the lane edit committed: a check runs the kept build still	tools_command_same
+karo-gate.6	$words, an edit of its own crate $k: not the same code, the kept build	tools_kept_any, tools_command_same
+karo-gate.6	an edit of the $k crate, which make decide only builds on: the kept build	tools_kept_any
+karo-gate.6	the setting over a shared-crate edit: the kept build	tools_kept_any
+karo-gate.6	a paperwork command in a pool tree on no branch: the kept build	tools_kept_any
+karo-gate.6	a paperwork command in the check tree: the kept build, none its own	tools_which
+karo-gate.6	a paperwork command at a HEAD outside develop: the kept build	tools_kept_any
+karo-gate.6	a paperwork command, the edit committed: the kept build	tools_kept_any
+karo-gate.6	a paperwork command behind develop: its own commit's kept build	tools_kept_any
+karo-gate.6	a paperwork command, its commit's build not kept: the nearest its HEAD holds, not a newer develop's	tools_kept_any
+karo-gate.6	a skipped commit whose own crates moved since the older build (core, karo-rust's own): that build, none its own	tools_kept_any
+karo-gate.6	the hand-in on staging, the lane's tree: develop's of both, none its own	tools_which
+karo-gate.6	the hand-in on staging, the check tree: the kept build, none its own	tools_which
+karo-gate.6	the same tree, the plan crate edited: that build still	tools_kept_any
+karo-gate.6	an uncommitted edit back to develop's: develop's build, none its own	tools_same
+karo-gate.6	an uncommitted removal back to a kept build's: that build, none its own	tools_same
+karo-gate.25	kept back: a critical build grows by neither, every other held	_build_slot_grown
+karo-gate.25	one place lent: a critical build starts at once on the other	_build_slot_first
