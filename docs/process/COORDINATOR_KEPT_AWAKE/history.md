@@ -92,3 +92,15 @@
 - **Rejected**: the last red batch looked up in the lane's log whatever the tip: a second reading still, which the next change of the runner's would leave behind.
 - **Measurements**: `measurements/2026-12-31/s3432-idle-over-repair/results.md`.
 - **Reopens**: a line that calls promotion idle over a repair in work, or a repair nobody works that no line names.
+
+## A desk helper past its time hands on what it left (2027-01-01, S3522, `desk_answers_first`)
+
+- **Weighed**: a first attempt at this trouble: S1844 set the bound and gave the whole ask back, and nobody complained of it till turns an hour stood at 4.5.
+  **The cause**: what a helper had finished was known to it alone until its one report, so that its end at the bound left nothing to hand on.
+- **Measurements**: `measurements/2027-01-01/s3522-handed-on/results.md`: 4 of the 53 helpers of 2027-01-01 passed the bound, against 1 of 742 in the six days before. They
+  had finished points, and 23 to 29 of their minutes went on commands that took over 45 s each.
+- **Taken**: notes of each finished point, and a next helper with the asks and those notes, three in all. One that died with no report is handed on alike.
+- **Taken**: news among the notes is told at the bound, and no finding is laid a second time while helpers still have it.
+- **Rejected**: a longer bound: a helper that hangs would be found later, and the points done would still be lost at its end.
+- **Rejected**: the points cut out of the ask by the program: an ask is free text, and a point cut wrongly is lost. The next helper has all of it, and what is done.
+- **Reopens**: an ask that wakes the session after three helpers, or one handed on that ended nowhere.

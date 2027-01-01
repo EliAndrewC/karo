@@ -221,12 +221,19 @@ fn an_ask_that_judges_the_desk_goes_to_a_reader_of_its_own() {
 fn what_still_holds_is_asked_again_after_an_hour() {
     let w = World::new("desk-again");
     let due = || vec![finding("owed-due", "#5 is due")];
-    for at in [0.0, 60.0, 3599.0] {
+    let _ = w.step(0.0, due());
+    w.end(0, "Done.");
+    for at in [60.0, 3599.0] {
         let _ = w.step(at, due());
     }
     assert_eq!(w.prompts.borrow().len(), 1);
     let _ = w.step(3601.0, due());
     assert_eq!(w.prompts.borrow().len(), 2);
+    // while helpers still have it, one after another, no other is asked beside them
+    let _ = w.step(3602.0 + BOUND_S, Vec::new());
+    assert_eq!(w.prompts.borrow().len(), 3);
+    let _ = w.step(7202.0, due());
+    assert_eq!(w.prompts.borrow().len(), 3);
 }
 
 // Would catch an item that the wait's step gave one helper going to a second as the watchdog's own finding, as #587 did on 2026-12-26.
@@ -248,6 +255,8 @@ fn an_item_the_lane_named_is_no_second_ask_as_a_finding() {
     assert_eq!(w.prompts.borrow().len(), 1);
     let _ = w.step(120.0, due("#5 judge both"));
     assert_eq!(w.prompts.borrow().len(), 2);
+    w.end(0, "Done.");
+    w.end(1, "Done.");
     let _ = w.step(3700.0, due("#5 judge it"));
     assert_eq!(w.prompts.borrow().len(), 3);
 }
@@ -262,16 +271,90 @@ fn an_ask_no_helper_answered_wakes_the_session_as_it_stands() {
     assert_eq!(woke, ["watchdog: no helper answered what follows (no room) - it is this session's:\nlane: red"]);
     super::told(w.dir.path());
     w.refused.set(false);
-    // one dead with no report
+    // one dead with no report, and one alive past its bound, whose pid is past any a signal is sent to: each of an ask's helpers but the
+    // last hands it on and wakes nobody
+    let die = |n| process(&w.dir.path().join("proc"), World::pid(n), None);
     assert!(w.step(2.0, one("lane: a")).is_empty());
-    process(&w.dir.path().join("proc"), World::pid(0), None);
-    let woke = w.step(3.0, Vec::new());
-    assert!(woke[0].contains("it ended with no report") && woke[0].ends_with("\nlane: a"),);
+    die(0);
+    assert!(w.step(3.0, Vec::new()).is_empty());
+    assert!(w.step(4.0 + BOUND_S, Vec::new()).is_empty());
+    assert_eq!(w.prompts.borrow().len(), 3);
+    let woke = w.step(5.0 + 2.0 * BOUND_S, Vec::new());
+    assert!(
+        woke[0].contains("it passed its bound") && woke[0].ends_with("this session's:\nlane: a")
+    );
     super::told(w.dir.path());
-    // one alive past its bound: its pid is past any a signal is sent to
-    assert!(w.step(4.0, one("lane: b")).is_empty());
-    let woke = w.step(5.0 + BOUND_S, Vec::new());
-    assert!(woke[0].contains("it passed its bound") && woke[0].ends_with("\nlane: b"),);
+    assert!(w.step(6.0 + 2.0 * BOUND_S, Vec::new()).is_empty());
+    assert_eq!(w.prompts.borrow().len(), 3);
+}
+
+// The notes of the helper whose prompt is `prompt`, `said` written to them.
+fn note(prompt: &str, said: &str) {
+    let (_, file) = prompt.split_once("is finished, add to ").unwrap();
+    std::fs::write(file.split_once(" the lines").unwrap().0, said).unwrap();
+}
+
+// Would catch a helper's finished points done again by the next, its news lost with it, a next one that waits for ever or wakes the session
+// while a place is free, and a failed job told as unfinished though the first helper mended it.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn a_helper_at_its_bound_hands_on_what_it_left_with_what_it_finished() {
+    let w = World::new("desk-handed");
+    let at = w.dir.path();
+    std::fs::create_dir_all(karo_lane::quiet_job::dir(at).join("untold")).unwrap();
+    let prompt = |n: usize| w.prompts.borrow()[n].clone();
+    let job = "lane: quiet job FAILED: file it (its output /x/jobs/7-file.log)";
+    let ask = format!("{job}\n(1) file (2) tell the GM");
+    assert!(w.step(1.0, vec![finding(find::LANE, &ask)]).is_empty());
+    assert!(!prompt(0).contains("A helper before you"));
+    note(
+        &prompt(0),
+        "JOB 7-file: refiled as S9\nGM NOW: it stands still\n",
+    );
+    // its news is told, the rest wakes nobody, and the next has the asks with what was finished
+    let woke = w.step(2.0 + BOUND_S, Vec::new());
+    assert_eq!(woke, ["watchdog: news for the GM: it stands still"]);
+    super::told(at);
+    let next = prompt(1);
+    assert!(next.contains("JOB 7-file: refiled as S9") && next.ends_with(&ask));
+    let log = lines(at);
+    let end = log.iter().find(|l| l["event"] == "desk").unwrap();
+    assert_eq!((&end["handed"], &end["woke"]), (&json!(true), &json!(1)));
+    // the second adds its own, and the third's report closes all of it, the first one's word on the job told
+    note(&prompt(1), "(1) filed");
+    assert!(w.step(3.0 + 2.0 * BOUND_S, Vec::new()).is_empty());
+    assert!(prompt(2).contains("GM NOW: it stands still\n(1) filed"));
+    w.end(2, "(2) told.");
+    assert!(w.step(4.0 + 2.0 * BOUND_S, Vec::new()).is_empty());
+    let told = karo_lane::quiet_job::untold::taken(at);
+    assert!(told[0].contains("refiled as S9"), "{told:?}");
+    let left = std::fs::read_dir(super::dir(at)).unwrap().count();
+    assert_eq!(left, 0);
+}
+
+// Would catch a handed-on ask lost or kept waiting for ever while every place is taken, or its finished points kept from the session.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn an_ask_handed_on_waits_for_a_place_only_so_long() {
+    let w = World::new("desk-handed-full");
+    let handed = || {
+        let r = json!({"agent": AGENT, "asks": "file it", "done": "half of it", "turn": 2});
+        super::put(w.dir.path(), 10.0, super::NEXT, &r.to_string()).unwrap();
+    };
+    for n in 0..MOST {
+        let _ = w.step(9.0, vec![finding("pick", &format!("ask {n}"))]);
+    }
+    handed();
+    assert!(w.step(11.0, Vec::new()).is_empty());
+    assert_eq!(w.prompts.borrow().len(), MOST);
+    let woke = w.step(10.0 + WAIT_S, Vec::new());
+    assert!(woke[0].contains("finished:\nhalf of it\n") && woke[0].ends_with(":\nfile it"));
+    super::told(w.dir.path());
+    // and none that can start
+    w.end(0, "Done.");
+    w.refuse();
+    handed();
+    assert!(w.step(11.0 + WAIT_S, Vec::new())[0].contains("(no room)"));
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
@@ -296,6 +379,8 @@ fn an_ask_by_hand_and_a_standing_one_are_laid_by_the_command() {
     let _ = w.step(100.0 + STANDING_S, Vec::new());
     assert_eq!(w.prompts.borrow().len(), 2);
     assert_eq!(run("", "none").code, 0);
+    w.end(0, "Done.");
+    w.end(1, "Done.");
     let _ = w.step(200.0 + 2.0 * STANDING_S, Vec::new());
     assert_eq!(w.prompts.borrow().len(), 2);
     assert!(news("").is_empty());

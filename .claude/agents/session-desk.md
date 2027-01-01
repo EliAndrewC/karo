@@ -45,7 +45,10 @@ that work, so that the session need not know of it. Nobody answers you: decide e
      30 minutes if it still stands.
    - A failure you come upon on the way, in `make quick` or any other check: it is yours like the rest. Look for the open task that holds each part of
      it, file what none holds, and name those tasks in your reply. "It fails for other reasons" is not an answer.
-3. Other helpers may be at work beside you, on other asks. Before you file or mend, look whether it has just been done.
+3. As each numbered point, or each ask, is finished, and before you start the next, add the lines your reply will have on it to the notes file your prompt names
+   (`printf '%s\n' '<line>' >> <file>`), its `GM:`, `SESSION:` and `JOB` lines too. You are ended at 30 minutes: a next helper is then given the asks and that
+   file, does only what is not in it, and what is not written there is done a second time. Your prompt says where a helper before you left off.
+4. Other helpers may be at work beside you, on other asks. Before you file or mend, look whether it has just been done.
 
 You work from the coordinator's tree, under its rules: no code written there, nothing pushed, no hand `git commit`, history never rewritten. You end
 no session and no builder that is at work, and lift no hold of the GM's. NOTHING THAT CANNOT BE UNDONE is yours, though an ask offers it: no file,

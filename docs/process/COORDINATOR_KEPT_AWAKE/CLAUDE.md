@@ -102,8 +102,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `desk_answers_first`: what would wake the session, the lane's lines and the watchdog's findings, goes at once to a headless helper
   (`session-desk`) that does it and reports once; but promotion idle only if it still stands 5 minutes
   (GUESS) on, and an owed item only if it is open as the helper starts. A report's `SESSION:` line, or `GM NOW:` for work that stands still, wakes the session; any other wakes nobody. A `GM:`
-  line waits on the owed list (`GM_ESCALATIONS_FILTERED.gm_news_kept`). An ask no helper
-  answered, for want of one, by its death or past 30 minutes (GUESS), wakes it as it stood. With three helpers at work (GUESS) an ask waits for
+  line waits on the owed list (`GM_ESCALATIONS_FILTERED.gm_news_kept`). A helper
+  writes down each point as it finishes it. Past 30 minutes (GUESS), or dead with no report, its asks go with those notes to a next helper, three in all (GUESS), and wake nobody;
+  what the last leaves, or an ask no helper could be started on, wakes the session, with what was finished. With three helpers at work (GUESS) an ask waits for
   one, 10 minutes at most (GUESS), then wakes it. An ask that judges the desk goes to a reader that did none of its work (`desk-read`).
   A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of
   the GM's not put to them, a lost priority of theirs, a standstill past its helper's time, news for them that has waited its time and the

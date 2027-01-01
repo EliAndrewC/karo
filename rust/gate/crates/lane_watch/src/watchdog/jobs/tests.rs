@@ -91,9 +91,13 @@ fn the_desk_tells_the_session_of_a_job_it_took() {
         untold::taken(common),
         ["quiet job a: its helper: refiled as S7"]
     );
-    // one that ends with no report, and one that does not start
+    // one that none of its helpers reports on, which one has till the last ends, and one that does not start
     assert!(lay("b", 30.0).is_empty());
-    w.end(1, "");
+    for n in [1, 2] {
+        w.end(n, "");
+        assert!(w.step(40.0, Vec::new()).is_empty());
+    }
+    w.end(3, "");
     assert!(w.step(40.0, Vec::new())[0].contains("it is this session's"));
     super::super::desk::told(common);
     w.refuse();

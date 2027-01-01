@@ -131,9 +131,9 @@ pub fn due_idle(common: &Path, now: u64, briefs: &dyn Fn() -> Vec<String>) -> Ve
 }
 
 // The desk's directory in the lane's, and the endings of its files that hold asks: one laid for a helper, one laid for the reader that
-// judges the desk, and a helper at work with its asks (the lane's watchdog writes them, `watchdog/desk.rs`).
+// judges the desk, a helper at work with its asks, and asks a helper left unfinished (the lane's watchdog writes them, `watchdog/desk.rs`).
 pub const DESK: &str = "desk";
-pub const DESK_ASKS: [&str; 3] = ["ask", "judge", "run"];
+pub const DESK_ASKS: [&str; 4] = ["ask", "judge", "run", "next"];
 
 // The asks that a helper of the session's desk works on or that wait there for one, each file's text: laid within [`crate::quiet_job::KEEPS`],
 // since a file older than that is one no watchdog has read.

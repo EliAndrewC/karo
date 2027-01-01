@@ -15,7 +15,9 @@
 //   News for the GM is on the owed list first (`karo_lane::owed_due::news`), since a session that thinks it can wait
 //   would else be the only one to know of it; what opens [`GM`] stops no work and waits there ([`super::kept`]). Either way the watchdog's log keeps it, as an [`EVENT`] line. What is to wake it stands in a file ([`TOLD`]) until
 //   the wake's own line is written ([`told`]).
-// - An ask no helper answered wakes the session as it stands: none could be started, or it died, said nothing or passed [`BOUND_S`].
+// - A helper writes down each point it finishes ([`NOTES`]). One that passes [`BOUND_S`] or ends with no report hands its asks with those notes
+//   to a next helper ([`NEXT`]), [`TURNS`] in all, and wakes nobody but by the news among its notes.
+// - An ask no helper answered wakes the session: none could be started, or the last of its helpers left it unfinished.
 //
 // All of it is on disk, so a watchdog that ends leaves the desk to the next. What cannot wait skips it ([`AT_ONCE`]), and so does the line
 // that the work has run out ([`out_of_work_apart`]).
@@ -46,9 +48,13 @@ pub const EVENT: &str = "desk";
 pub const GM: &str = "GM:";
 pub const GM_NOW: &str = "GM NOW:";
 pub const SESSION: &str = "SESSION:";
-// How long a helper may take before it is ended and the session woken with its asks.
+// How long a helper may take before it is ended and a next one started on what it left.
 // PROCESS: GUESS
 pub const BOUND_S: f64 = 1800.0;
+// How many helpers, one after another, an ask has before it wakes the session. The four that came back on 2027-01-01 had spent 23 to 29 of
+// their minutes waiting for commands, with points finished; a third that does not end it either is a matter for the session.
+// PROCESS: GUESS
+pub const TURNS: u64 = 3;
 // How often the standing ask is laid on the desk.
 // PROCESS: GUESS
 pub const STANDING_S: f64 = 1800.0;
@@ -73,13 +79,17 @@ pub const MOST: usize = 3;
 pub const WAIT_S: f64 = 600.0;
 pub mod settle;
 
-// The endings of an ask's file, of one for the reader, a helper's at work, and one of what the session is still to be woken with.
+// The endings of an ask's file, of one for the reader, a helper's at work, one that a helper left unfinished, what a helper wrote down as
+// finished, and what the session is still to be woken with.
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 const ASK: &str = owed_due::DESK_ASKS[0];
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 const JUDGE: &str = owed_due::DESK_ASKS[1];
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 const RUN: &str = owed_due::DESK_ASKS[2];
+// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
+const NEXT: &str = owed_due::DESK_ASKS[3];
+const NOTES: &str = "notes";
 const TOLD: &str = "told";
 // The standing ask, and the time it was last laid.
 const STANDING: &str = "standing.md";
@@ -99,13 +109,15 @@ pub fn dir(common: &Path) -> PathBuf {
     karo_text::names::lane_dir(common).join(owed_due::DESK)
 }
 
-// Writes `text` at `now` as a file of the desk's that ends in `kind`, under a name no other has.
-fn put(common: &Path, now: f64, kind: &str, text: &str) -> Result<(), String> {
+// Writes `text` at `now` as a file of the desk's that ends in `kind`, under a name no other has: its path.
+fn put(common: &Path, now: f64, kind: &str, text: &str) -> Result<PathBuf, String> {
     let at = dir(common);
     let file = |n: usize| at.join(format!("{now:017.3}-{n:03}.{kind}"));
     let free = (0..usize::MAX).map(file).find(|f| !f.exists());
+    let free = free.unwrap_or_default();
     std::fs::create_dir_all(&at)
-        .and_then(|()| std::fs::write(free.unwrap_or_default(), text))
+        .and_then(|()| std::fs::write(&free, text))
+        .map(|()| free)
         .map_err(|e| format!("desk: {}: {e}", at.display()))
 }
 
@@ -153,9 +165,16 @@ pub fn news(said: &str) -> Vec<(&'static str, String)> {
 // How the watchdog opens a line of a report for the session alone; [`state::NEWS`] opens one for the GM.
 const OWN: &str = "watchdog: its helper leaves to this session:";
 
-// The asks `asks` as the session is told them where no helper answered, `why` none did.
-fn unanswered(asks: &str, why: &str) -> String {
-    format!("watchdog: no helper answered what follows ({why}) - it is this session's:\n{asks}")
+// The asks `asks` as the session is told them where no helper answered, `why` none did and what was written down as `done` of them.
+fn unanswered(asks: &str, done: &str, why: &str) -> String {
+    let done = if done.is_empty() {
+        String::new()
+    } else {
+        format!(", less what its helpers wrote down as finished:\n{done}\nAll that was asked")
+    };
+    format!(
+        "watchdog: no helper answered what follows ({why}) - it is this session's{done}:\n{asks}"
+    )
 }
 
 // Reads each helper at work: what its end wakes the session with is kept to be told, and its file removed. How many still work.
@@ -174,32 +193,44 @@ fn helpers(d: &Desk, now: f64) -> Result<usize, String> {
         }
         ended(d.common, now, &r, over)?;
         let _ = std::fs::remove_file(file);
+        let _ = std::fs::remove_file(r[NOTES].as_str().unwrap_or_default());
     }
     Ok(busy)
 }
 
-// The end of the helper that the record `r` names, `over` where it passed its bound: its report in the log, and kept what is to be told.
+// The end of the helper that the record `r` names, `over` where it passed its bound: its report in the log, and kept what is to be told. One
+// with no report leaves its asks to a next helper, or to the session after the last ([`TURNS`]); what it wrote down is then its report.
 fn ended(common: &Path, now: f64, r: &Value, over: bool) -> Result<(), String> {
     let of = |k: &str| r[k].as_str().unwrap_or_default();
     let (asks, log) = (of("asks"), of("log"));
     let said = std::fs::read_to_string(log).unwrap_or_default();
+    let noted = std::fs::read_to_string(of(NOTES)).unwrap_or_default();
+    let done = format!("{}\n{}", of("done"), noted.trim());
+    let done = done.trim();
+    let turn = r["turn"].as_u64().unwrap_or(1);
+    let silent = said.trim().is_empty();
+    let handed = silent && turn < TURNS;
     let why = if over {
         "it passed its bound"
     } else {
         "it ended with no report"
     };
     let mut lines = Vec::new();
-    if said.trim().is_empty() {
-        lines.push(unanswered(asks, &format!("{why}; its output {log}")));
+    if handed {
+        let agent = r["agent"].as_str().unwrap_or(AGENT);
+        let next = json!({"agent": agent, "asks": asks, "done": done, "turn": turn + 1});
+        put(common, now, NEXT, &next.to_string())?;
+    } else if silent {
+        lines.push(unanswered(asks, done, &format!("{why}; its output {log}")));
         untold::unsay(common, asks);
     } else {
-        super::jobs::told(common, asks, &said);
+        super::jobs::told(common, asks, &format!("{said}\n{done}"));
     }
     let at = owed_due::news::secs(now);
     let mut waits = Vec::new();
     // on the list before the wake: a runner that ends between the two reads the report again
     // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
-    for (head, words) in news(&said) {
+    for (head, words) in news(if silent { &noted } else { &said }) {
         if head == SESSION {
             lines.push(format!("{OWN} {words}"));
             continue;
@@ -222,7 +253,7 @@ fn ended(common: &Path, now: f64, r: &Value, over: bool) -> Result<(), String> {
     }
     record(
         common,
-        &json!({"utc": stamp(now), "t": now, "event": EVENT, "asks": asks, "report": said.trim(), "log": log, "woke": lines.len()}),
+        &json!({"utc": stamp(now), "t": now, "event": EVENT, "asks": asks, "report": said.trim(), "noted": done, "handed": handed, "log": log, "woke": lines.len()}),
     )
 }
 
@@ -239,9 +270,16 @@ fn standing(common: &Path, now: f64) -> Result<(), String> {
     std::fs::write(dir(common).join(LAID), now.to_string()).map_err(|e| format!("desk: {e}"))
 }
 
-// The prompt of a helper on `asks`.
-fn prompt(asks: &str) -> String {
-    format!("What waits on the coordinating session's desk is below. Answer all of it as your instructions say, then report once.\n\n{asks}")
+// The prompt of a helper on `asks`, which writes what it finishes in the file `notes`, `done` being what those before it wrote.
+fn prompt(asks: &str, notes: &Path, done: Option<&str>) -> String {
+    let before = done.map_or_else(String::new, |done| {
+        let done = if done.is_empty() { "nothing" } else { done };
+        format!("\n\nA helper before you ended with this unfinished. Look first how far it came, and do only what is left. It wrote down as finished, and what opens GM, GM NOW or SESSION there has been told:\n{done}\n\nAll that was asked:")
+    });
+    format!(
+        "What waits on the coordinating session's desk is below. Answer all of it as your instructions say, then report once. As soon as one point of it is finished, add to {} the lines your reply will have on it: if your time runs out, a next helper does only the rest.{before}\n\n{asks}",
+        notes.display()
+    )
 }
 
 // Whether the line `ask` asks for a judgment of the desk itself: a reminder or a word by hand that names the desk and says to judge it. A
@@ -289,14 +327,21 @@ fn waited(f: &Path, now: f64) -> bool {
     now - laid.unwrap_or(0.0) >= WAIT_S
 }
 
-// Starts a helper on all that was laid for one, and the reader on what judges the desk, `busy` at work already.
-fn start(d: &Desk, now: f64, busy: usize) -> Result<(), String> {
+// Starts a helper on each ask that one before it left, one on all that was laid since, and the reader on what judges the desk, `busy` at work
+// already.
+fn start(d: &Desk, now: f64, mut busy: usize) -> Result<(), String> {
+    for (file, text) in files(d.common, NEXT) {
+        if busy < MOST || waited(&file, now) {
+            let r: Value = serde_json::from_str(&text).unwrap_or_default();
+            busy += usize::from(hand(d, now, busy >= MOST, r)?);
+            let _ = std::fs::remove_file(file);
+        }
+    }
     let first = usize::from(start_on(d, now, busy, (ASK, AGENT))?);
     start_on(d, now, busy + first, (JUDGE, READER)).map(|_| ())
 }
 
-// Starts `agent` on the asks that end in `kind`: its record written, or, where none starts, the asks kept to be told. With no place free
-// they wait, but for those that have waited their time. Whether one started.
+// Starts `agent` on the asks that end in `kind` ([`hand`]). With no place free they wait, but for those that have waited their time. Whether one started.
 fn start_on(d: &Desk, now: f64, busy: usize, (kind, agent): (&str, &str)) -> Result<bool, String> {
     let mut asks = files(d.common, kind);
     let full = busy >= MOST;
@@ -307,33 +352,52 @@ fn start_on(d: &Desk, now: f64, busy: usize, (kind, agent): (&str, &str)) -> Res
     }
     let text: Vec<&str> = asks.iter().map(|(_, t)| t.trim()).collect();
     let text = text.join("\n\n");
+    let started = hand(d, now, full, json!({"agent": agent, "asks": text}))?;
+    remove(asks);
+    Ok(started)
+}
+
+// Starts a helper on what `r` names: its agent, the asks, and, where others had them before, its turn and what those wrote as done. `r` is then its
+// record; where none starts, or no place is free (`full`), the asks are kept to be told. Whether one started.
+fn hand(d: &Desk, now: f64, full: bool, mut r: Value) -> Result<bool, String> {
+    let of = |k: &str| r[k].as_str().unwrap_or_default();
+    let (asks, done) = (of("asks"), of("done"));
     let sent = if full {
         let min = WAIT_S / 60.0;
         Err(format!(
             "{MOST} have been at work, the most there may be, for the {min} minutes it waited"
         ))
     } else {
-        (d.start)(agent, &prompt(&text))
+        let notes = put(d.common, now, NOTES, "")?;
+        let before = r["turn"].is_u64().then_some(done);
+        let sent = (d.start)(of("agent"), &prompt(asks, &notes, before));
+        if sent.is_err() {
+            let _ = std::fs::remove_file(&notes);
+        }
+        sent.map(|s| (s, notes))
     };
-    let started = sent.is_ok();
     match sent {
-        Ok(s) => {
-            let r = json!({"pid": s.pid, "agent": agent, "t": now, "log": s.log.to_string_lossy(), "asks": text});
+        Ok((s, notes)) => {
+            r["pid"] = json!(s.pid);
+            r["t"] = json!(now);
+            r["log"] = json!(s.log.to_string_lossy());
+            r[NOTES] = json!(notes.to_string_lossy());
             put(d.common, now, RUN, &r.to_string())?;
+            Ok(true)
         }
         Err(why) => {
-            put(d.common, now, TOLD, &unanswered(&text, &why))?;
-            untold::unsay(d.common, &text);
+            put(d.common, now, TOLD, &unanswered(asks, done, &why))?;
+            untold::unsay(d.common, asks);
+            Ok(false)
         }
     }
-    remove(asks);
-    Ok(started)
 }
 
 // Whether `f` was laid on the desk in these words in the hour before `now`. A condition that holds is found at every check, and one that
 // a helper left standing is worth a second ask, though not each minute. So is one that the wait's step laid in its own words
 // ([`super::find::AS_LANE`]). A lane's line is never dropped: the wait says each once, and the same words again are a second event.
-fn laid(log: &[Value], now: f64, f: &Finding) -> bool {
+// Nor is one laid while the asks that hold it are at work or wait for a next helper (`held`), however long that takes.
+fn laid(log: &[Value], held: &[Value], now: f64, f: &Finding) -> bool {
     let recent = |l: &&Value| {
         let t = l["t"].as_f64();
         l[state::DESK] == true && t.is_some_and(|t| now - t < super::stall::AGAIN_S)
@@ -347,7 +411,11 @@ fn laid(log: &[Value], now: f64, f: &Finding) -> bool {
         (x["kind"] == f.kind && x["line"] == f.line)
             || (x["kind"] == super::find::LANE && by_lane(&x["line"]))
     };
-    f.kind != super::find::LANE && found.any(same)
+    let holds = |r: &Value| {
+        let asks = r["asks"].as_str().unwrap_or_default();
+        asks.contains(&f.line) || as_lane.is_some_and(|l| asks.contains(l))
+    };
+    f.kind != super::find::LANE && (found.any(same) || held.iter().any(holds))
 }
 
 // The finding `f` with the line that the work has run out, if it holds one, in a finding of its own: what is left of each goal is the
@@ -383,11 +451,15 @@ pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, Str
     for news in out.iter().filter_map(|f| f.evidence[stuck::GM].as_str()) {
         owed_due::news::keep(d.common, owed_due::news::secs(now), news, true)?;
     }
+    let busy = helpers(d, now)?;
     if !asks.is_empty() {
         let log = state::since(d.common, now - super::stall::AGAIN_S);
-        asks.retain(|f| !laid(&log, now, f));
+        let held = [RUN, NEXT].into_iter().flat_map(|k| files(d.common, k));
+        let held: Vec<Value> = held
+            .filter_map(|(_, t)| serde_json::from_str(&t).ok())
+            .collect();
+        asks.retain(|f| !laid(&log, &held, now, f));
     }
-    let busy = helpers(d, now)?;
     // while every place is taken a stall is not laid till the last, so that it is asked again as one comes free
     let wait = if busy >= MOST {
         WAIT_S

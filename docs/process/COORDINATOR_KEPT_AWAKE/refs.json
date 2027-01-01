@@ -211,6 +211,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`"
     },
     {
@@ -1383,6 +1387,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3522"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "468 T94"
     },
     {
@@ -2510,6 +2518,10 @@
       "name": "S3432"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3522"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md",
       "name": "468 T129"
     },
@@ -2676,6 +2688,18 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s2510-overload-lines/results.md",
       "name": "S2510"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3522-handed-on/results.md",
+      "name": "S3451"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3522-handed-on/results.md",
+      "name": "S3522"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3522-handed-on/results.md",
+      "name": "532 T41"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/CLAUDE.md",
