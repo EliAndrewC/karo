@@ -6,7 +6,8 @@
 use std::path::{Path, PathBuf};
 
 use super::{branches, dashed, git_args, git_operands, in_order, patched, Way};
-use crate::tree::{normpath, walk_judged, GitRun};
+use crate::tree::edits::from_command;
+use crate::tree::{edits, git_writes_a_file, normpath, steps, walk_judged, Edit, GitRun, Step};
 
 // What the `git apply`s of a command that run at one place take, told from the words and the disk as they stand before it runs.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -17,6 +18,37 @@ pub struct Applied {
     pub diffs: Vec<DiffRun>,
     // The command adds files to the index, so a diff of it may name one git does not yet track.
     pub adds: bool,
+    // The patches a `sed` of the command rewrites, whose names only the text it makes tells.
+    pub rewritten: Vec<Rewritten>,
+}
+
+// A patch a `sed` of the command rewrites.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Rewritten {
+    pub base: Base,
+    // The words of each `sed` over it, in order.
+    pub seds: Vec<Vec<String>>,
+    // The apply's `-p`.
+    pub strip: usize,
+}
+
+// The text a `sed` is first given.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Base {
+    Disk(String),
+    Text(String),
+    Diff(DiffRun),
+}
+
+// One write of a file by the command.
+struct Made<'a> {
+    path: &'a str,
+    // Whether a diff's redirect writes it whole, and the text a heredoc puts there.
+    diff: bool,
+    text: Option<&'a str>,
+    sed: bool,
+    redirect: bool,
+    at: Option<&'a str>,
 }
 
 // One `git diff` or `git show` to ask: where it runs, and its words.
@@ -34,8 +66,7 @@ pub struct DiffRun {
 pub fn applied(command: &str, cwd: &str, home: &str, at: &str) -> Option<Applied> {
     let walk = walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
     let diffing = |head: &str| matches!(git_args(head), Some((s, _)) if s == "diff" || s == "show");
-    // each file the command writes, with whether a diff's redirect writes it and the text a heredoc puts there
-    let made: Vec<(&str, bool, Option<&str>)> = walk
+    let made: Vec<Made> = walk
         .targets
         .iter()
         .filter(|t| t.how != "read")
@@ -43,7 +74,15 @@ pub fn applied(command: &str, cwd: &str, home: &str, at: &str) -> Option<Applied
         .filter_map(|t| {
             let whole = t.redirect && !t.head.contains(">>");
             let text = t.text.as_deref().filter(|_| whole);
-            Some((t.path.as_deref()?, whole && diffing(&t.head), text))
+            let tool = t.head.split_whitespace().next();
+            Some(Made {
+                path: t.path.as_deref()?,
+                diff: whole && diffing(&t.head),
+                text,
+                sed: tool.is_some_and(|w| karo_text::spelled::name_of(w) == "sed"),
+                redirect: t.redirect,
+                at: t.at.as_deref(),
+            })
         })
         .collect();
     let (mut out, mut seen) = (Applied::default(), false);
@@ -68,22 +107,140 @@ pub fn applied(command: &str, cwd: &str, home: &str, at: &str) -> Option<Applied
             } else {
                 normpath(&format!("{at}/{op}"))
             };
-            let writers: Vec<_> = made.iter().filter(|m| m.0 == p).collect();
+            seen = true;
+            let writers: Vec<_> = made.iter().filter(|m| m.path == p).collect();
+            if writers.iter().any(|m| m.sed) {
+                rewritten((&p, at, strip), command, &made, &walk.gits, &mut out)?;
+                continue;
+            }
+            // git refuses a patch that is not there, and takes nothing
+            let unplaced = || walk.targets.iter().any(|t| t.path.is_none());
+            if writers.is_empty() && !Path::new(&p).exists() && !unplaced() && stays(&p, command) {
+                continue;
+            }
             if writers.is_empty() {
                 out.names
                     .extend(patched(&std::fs::read_to_string(&p).ok()?, strip));
             }
-            for (_, diff, text) in writers {
-                match text {
+            for m in writers {
+                match m.text {
                     Some(text) => out.names.extend(patched(text, strip)),
-                    None if *diff && strip == 1 => diffs_into(&p, command, &walk.gits, &mut out)?,
+                    None if m.diff && strip == 1 => diffs_into(&p, command, &walk.gits, &mut out)?,
                     None => return None,
                 }
             }
-            seen = true;
         }
     }
     seen.then_some(out)
+}
+
+// Whether nothing before the last apply of `command` may make the file `p`, which nothing of it names as written: each command is a plain
+// reader, or a git command that writes none there.
+fn stays(p: &str, command: &str) -> bool {
+    let readers = "[ basename cat cd cut date dirname echo export false grep head jq kill ls mkdir printf ps pwd rg rm set sleep sort \
+        tail test tr true uniq wc";
+    let reading = "add branch diff log ls-files rev-parse show status";
+    let writing = "apply checkout commit fetch merge reset restore stash switch";
+    let among = |list: &str, w: &str| list.split_whitespace().any(|l| l == w);
+    let held = Path::new(p).ancestors().any(|a| a.join(".git").exists());
+    let runs: Vec<Vec<String>> = steps(command)
+        .iter()
+        .filter_map(|s| match s {
+            Step::Run { text, .. } => Some(from_command(text).unwrap_or_default()),
+            Step::Open | Step::Close => None,
+        })
+        .collect();
+    let git = |words: &[String]| git_args(&words.join(" ")).map(|(sub, _)| sub);
+    let last = runs
+        .iter()
+        .rposition(|w| git(w).as_deref() == Some("apply"));
+    runs[..last.unwrap_or(runs.len())].iter().all(|words| {
+        // a step of assignments alone runs nothing
+        let Some(name) = words.first().map(|w| karo_text::spelled::name_of(w)) else {
+            return true;
+        };
+        if name != "git" {
+            return among(readers, name);
+        }
+        let sub = git(words).unwrap_or_default();
+        let free = among(reading, &sub) || (!held && among(writing, &sub));
+        free && !git_writes_a_file(&words.join(" "))
+    })
+}
+
+// The patch `p` of an apply run at `at`, which a `sed` of the command writes, put into `out` with what it is made from; None where that
+// cannot be told: a `sed` that cannot be tried, more writers than its base and the `sed`s, or a base that is not one diff, one heredoc or
+// a file on disk.
+fn rewritten(
+    (p, at, strip): (&str, &str, usize),
+    command: &str,
+    made: &[Made],
+    gits: &[GitRun],
+    out: &mut Applied,
+) -> Option<()> {
+    let placed = |f: &str| {
+        if f.starts_with('/') {
+            normpath(f)
+        } else {
+            normpath(&format!("{at}/{f}"))
+        }
+    };
+    let is = |f: &Option<String>, path: &str| f.as_deref().is_some_and(|f| placed(f) == path);
+    let all = edits(command);
+    let over: Vec<&Edit> = all
+        .iter()
+        .filter(|e| is(&e.out, p) || (e.in_place && e.files.iter().any(|f| is(f, p))))
+        .collect();
+    let first = made.iter().position(|m| m.path == p && m.sed)?;
+    let own = || made.iter().enumerate().filter(|(_, m)| m.path == p);
+    let here = own().all(|(_, m)| m.at == Some(at));
+    let seds = own().filter(|(_, m)| m.sed).count();
+    let in_place = !made[first].redirect;
+    let later = over.iter().skip(usize::from(!in_place));
+    if !here || seds != over.len() || later.clone().any(|e| !e.in_place || e.out.is_some()) {
+        return None;
+    }
+    // the file the first `sed` reads
+    let from = if in_place {
+        p.to_owned()
+    } else {
+        let [Some(f)] = over[0].files.as_slice() else {
+            return None;
+        };
+        placed(f)
+    };
+    let bases: Vec<(usize, &Made)> = made
+        .iter()
+        .enumerate()
+        .filter(|(_, m)| m.path == from && !(in_place && m.sed))
+        .collect();
+    // no write of `p` but its base's and the `sed`s'
+    let others = own().count() - seds - if in_place { bases.len() } else { 0 };
+    let base = match bases[..] {
+        _ if others > 0 || (from == p && !in_place) => return None,
+        [] => Base::Disk(from),
+        [(n, m)] if n < first => match m.text {
+            Some(text) => Base::Text(text.to_owned()),
+            None if m.diff => {
+                let mut one = Applied::default();
+                diffs_into(&from, command, gits, &mut one)?;
+                let whole = gits.iter().filter(|g| g.out.contains(&from));
+                let unread = whole.flat_map(|g| &g.args).any(|a| a.contains(['$', '`']));
+                let diff = one.diffs.pop().filter(|_| one.diffs.is_empty());
+                Base::Diff(diff.filter(|_| !one.adds && !unread)?)
+            }
+            None => return None,
+        },
+        _ => return None,
+    };
+    let seds: Option<Vec<_>> = over.iter().map(|e| e.args.clone()).collect();
+    // an apply may stand before a `sed -i` of its patch, so the text is judged at each step
+    out.rewritten.push(Rewritten {
+        base,
+        seds: seds?,
+        strip,
+    });
+    Some(())
 }
 
 // The diffs of `gits` that write the patch `p`, put into `out`; None where one cannot be asked, or where what it says may have been moved
@@ -98,8 +255,12 @@ fn diffs_into(p: &str, command: &str, gits: &[GitRun], out: &mut Applied) -> Opt
         let diff = asked(run).ok()??;
         let mut before = gits[..n].iter();
         let moved = |g: &GitRun| moves_first(g) && one_repository(g, run);
-        if moves_a_ref(command) || before.any(moved) {
+        let settled = |g: &GitRun| !moved(g) || settles(g);
+        if moves_a_ref(command) || !before.clone().all(settled) {
             return None;
+        }
+        if before.any(moved) {
+            out.diffs.extend(since_head(&diff)?);
         }
         out.adds |= gits[..n].iter().any(|g| g.sub == "add");
         if !out.diffs.contains(&diff) {
@@ -107,6 +268,28 @@ fn diffs_into(p: &str, command: &str, gits: &[GitRun], out: &mut Applied) -> Opt
         }
     }
     found
+}
+
+// Whether a git command that moves a revision brings no other revision's text: a commit, and a reset that names none but HEAD.
+fn settles(run: &GitRun) -> bool {
+    let (ops, _) = git_operands(&run.args, &[]);
+    run.sub == "commit" || (run.sub == "reset" && ops.iter().all(|o| *o == "HEAD"))
+}
+
+// The diffs that name now every file `diff` may name once a command that [`settles`] has run: what differs from HEAD and from the index.
+// None for one that names another revision, which may be another commit by then.
+fn since_head(diff: &DiffRun) -> Option<[DiffRun; 2]> {
+    let cut = diff.args.iter().position(|a| a == "--");
+    let (head, paths) = diff.args.split_at(cut.unwrap_or(diff.args.len()));
+    if diff.sub != "diff" || head.iter().any(|a| !a.starts_with('-') && a != "HEAD") {
+        return None;
+    }
+    let asked = |rev: &[String]| DiffRun {
+        at: diff.at.clone(),
+        sub: diff.sub.clone(),
+        args: [rev, paths].concat(),
+    };
+    Some([asked(&["HEAD".to_owned()]), asked(&[])])
 }
 
 // Whether two git commands may run in one repository, whose work trees share its revisions: a place that tells none may be any.
@@ -397,14 +580,22 @@ mod tests {
             ("cat >> p <<'E'\n--- a/y\nE\ngit apply p", None),
             (
                 "cat > p <<'E'\n--- a/y\nE\nsed -i s/y/z/ p; git apply p",
-                None,
+                Some(0),
             ),
         ] {
             assert_eq!(read(heredoc).map(|a| a.names.len()), names, "{heredoc}");
         }
+        assert_eq!(read("F=x; cd . && git apply gone").unwrap().names.len(), 0);
+        assert_eq!(
+            read("git diff -- $(ls) > q; sed s/x/y/ q > p; git apply p"),
+            None
+        );
+        let after = read("git commit -qm x; git diff --cached > p; git apply p").unwrap();
+        let asked: Vec<String> = after.diffs.iter().map(|d| d.args.join(" ")).collect();
+        assert_eq!(asked, ["HEAD", "", "--cached"]);
         for none in [
             "git show HEAD:a > p; git apply p",
-            "git apply gone",
+            "make gone; git apply gone",
             "git apply $(ls)",
             "git apply --directory=a p1",
             "cp p1 p; git apply p",

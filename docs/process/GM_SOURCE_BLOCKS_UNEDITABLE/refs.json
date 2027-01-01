@@ -14,6 +14,10 @@
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/edits.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/python.rs",
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
@@ -106,6 +110,10 @@
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/trial.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks/under.rs",
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     }
@@ -134,6 +142,7 @@
     "rust/guard/shared/base/src/escape/made.rs",
     "rust/guard/shared/hooks/src/brought.rs",
     "rust/guard/shared/hooks/src/brought/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/edits.rs",
     "rust/guard/shared/tree_walk/src/tree/python.rs",
     "rust/guard/shared/tree_walk/src/tree/reach.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
@@ -142,6 +151,8 @@
     "rust/guard/tree_rules/src/guards/source_block_hooks/by_dir.rs",
     "rust/guard/tree_rules/src/guards/source_block_hooks/by_dir/tests.rs",
     "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/source_block_hooks/trial.rs",
+    "rust/guard/tree_rules/src/guards/source_block_hooks/trial/tests.rs",
     "rust/guard/tree_rules/src/guards/source_block_hooks/under.rs",
     "rust/guard/tree_rules/src/guards/source_block_hooks/under/tests.rs"
   ],
@@ -223,6 +234,10 @@
       "name": "S3597"
     },
     {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/2027-01-01/s3597-tried/look.py",
+      "name": "S3597"
+    },
+    {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/looks.jsonl",
       "name": "rust/guard"
     },
@@ -297,6 +312,10 @@
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/edits.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/python.rs",
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
@@ -358,6 +377,14 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/trial.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/trial/tests.rs",
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
     {

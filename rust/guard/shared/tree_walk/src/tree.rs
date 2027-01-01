@@ -14,6 +14,7 @@ mod bind;
 mod carried;
 mod cdpath;
 mod class;
+mod edits;
 mod git;
 mod git_run;
 mod last_word;
@@ -40,6 +41,7 @@ pub mod written;
 pub use carried::fed_by;
 pub use class::classify;
 use class::{class_under, TREE_DIRS};
+pub use edits::{edits, Edit};
 pub use git::{git_valued, git_writes_a_file};
 pub use git_run::GitRun;
 use git_run::Runs;
@@ -500,13 +502,13 @@ fn path_write(p: &str, env: &Env, home: &str, eff: Option<&str>) -> Write {
 }
 
 // Whether a perl switch cluster edits in place (`-i`, `-pi`, `-i.bak`, `-pi.orig`): the switches before its `i` take no argument, so
-// `-Ilib` (an include path) and `-Mstrict` (a module) are not one.
+// `-Ilib` (an include path) and `-Mstrict` (a module) are not one; `-0` and `-l` may hold an octal number (`-0777pi`).
 fn perl_in_place(token: &str) -> bool {
     let Some(cluster) = token.strip_prefix('-').filter(|c| !c.starts_with('-')) else {
         return false;
     };
     cluster
-        .trim_start_matches(|c| "pnlaswWtTcuU0".contains(c))
+        .trim_start_matches(|c| "pnlaswWtTcuU01234567".contains(c))
         .starts_with('i')
 }
 

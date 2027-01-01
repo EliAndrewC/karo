@@ -10,6 +10,8 @@ names: a NotebookEdit names its file by another field, so a notebook is not judg
 
 `shell_write_refused`: what a command leaves in a file is not known before it runs, so it is judged by the files it writes and not
 by what it would change; that is why it refuses more than an Edit does, and why the Edit tool is the way to the session's own text.
+The exception is an edit that can be tried first: a `sed`, run with `--sandbox`, and a `perl` of `s` and `tr` commands with no code in
+them, each on a copy; perl's own opcode mask stands behind that reading, since three readings of it each missed a form with code in it. Any other `perl` is a program, which the guard would be running for the session before it had said yes.
 An append and a git discard are the routine writes to such files, one adding after the standing text and the other putting the
 committed text back. A file under `/tmp` that no repository holds is a session's own copy, none of the project's text.
 A checkout of an older commit's text is a change and is refused, and so is removing the file. A file named by a
@@ -21,13 +23,16 @@ merge or a cherry-pick is left to the coordinator guard, which judges it as a ca
 
 A directory removed or moved, by a file tool or by git, and one a file is copied or moved into, are judged by what git says lies there.
 What git ignores and what lies outside a work tree are not held, being builds and scratch. A whole checkout goes freely, since its
-repository keeps what was committed; the one whose `.git` the other work trees stand on does not.
+repository keeps what was committed; the one whose `.git` the other work trees stand on does not. A session's copy of the repository in a scratch folder goes with the work trees inside
+it, since nothing of the project stands on it, but not where a tree of it stands elsewhere.
 
 A git write that names a directory (`git checkout <old rev> -- <dir>`), a stash or a patch does not say which files it takes, so git
 is asked before it runs, and it is refused where one of them holds a block. To judge by the directory alone would refuse every
 `git stash pop` in this repository, which always holds blocks somewhere. A patch the command makes by `git diff` or `git show` is asked of git with the same words, and a loop's patches are
 each read. So is a patch a quoted heredoc of the command holds. What moved another repository's revisions, or moved them after the diff, changes
-nothing the diff says. A commit's hash is no such proof: after a switch of branch on the line, the files it replaces are not those git is asked about. Where git cannot say, as with a patch a substitution names, one something else writes, or a revision moved
+nothing the diff says. A commit, and a reset to HEAD, bring no other text, so a `git diff` after one names no file that does not differ already, or that a
+`make` between them writes, which is not seen; a `git show` after one prints the last commit, which may be any. A patch not on disk
+that nothing before it can have made takes nothing, since git refuses it. A commit's hash is no such proof: after a switch of branch on the line, the files it replaces are not those git is asked about. Where git cannot say, as with a patch a substitution names, one something else writes, or a revision moved
 earlier on the same line, every file the write can reach counts, since it may change any of them. Paths git reads from
 a file (`--pathspec-from-file`) are not seen. A bare `git stash pop` after a stash of the same command is judged
 by the stash that stood before: its own stash brings back what was there, but one that took nothing leaves the older to be popped. One that a variable

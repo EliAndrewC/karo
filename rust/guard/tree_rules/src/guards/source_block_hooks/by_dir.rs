@@ -5,10 +5,11 @@
 //
 // Git says what lies under a directory: what it ignores and what another checkout there holds are left out, and outside a work tree
 // (a scratch directory) nothing is held. A whole checkout goes freely, since its repository keeps the text, but not the one whose `.git`
-// the other work trees stand on.
+// the other work trees stand on. A session's own clone in a scratch folder goes with the work trees inside it.
 
 use std::path::Path;
 
+use karo_lane_facts::builds_outside::scratch_over;
 use karo_os::tool::{ask, Said};
 use karo_tree_walk::tree::written::git_operands;
 use karo_tree_walk::tree::{reach, walk_judged, GitRun, Reach};
@@ -59,11 +60,28 @@ fn landing(from: &str, to: &str, at: Option<&str>) -> Vec<String> {
 fn under_dir(dir: &str) -> Option<String> {
     let path = Path::new(dir);
     let git = path.join(".git");
-    let spared = git.exists() && !git.join("worktrees").is_dir();
+    let spared = git.exists() && (!git.join("worktrees").is_dir() || scratch_alone(path));
     if !path.is_dir() || path.is_symlink() || spared {
         return None;
     }
     taken(dir, &[".".to_owned()], &["--untracked"])
+}
+
+// Whether the clone `dir` lies in a scratch folder, `/tmp` or the external drive's, and no work tree of it stands outside it.
+fn scratch_alone(dir: &Path) -> bool {
+    let Ok(real) = dir.canonicalize() else {
+        return false;
+    };
+    if !real.starts_with("/tmp") && scratch_over(&real).is_none() {
+        return false;
+    }
+    let said = ask(&real, "git", &["worktree", "list", "--porcelain"], "");
+    said.ok()
+        && said
+            .out
+            .lines()
+            .filter_map(|l| l.strip_prefix("worktree "))
+            .all(|tree| Path::new(tree).starts_with(&real) || !Path::new(tree).exists())
 }
 
 // The first file with a block among those git finds for `specs` where `at` stands.

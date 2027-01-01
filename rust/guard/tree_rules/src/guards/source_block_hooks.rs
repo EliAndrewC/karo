@@ -5,7 +5,8 @@
 //
 // An Edit is made on the file's text in memory and the blocks compared, since one whose anchor begins outside a block can run into it. A
 // Bash command that may change the standing text of a file holding a block (`karo_tree_walk::tree::written::changes`: any write but an
-// append or a git discard) is refused, whatever it means to change, since its result is not known before it runs. A git
+// append or a git discard) is refused, whatever it means to change, since its result is not known before it runs; but a `sed` or a `perl`
+// that only edits its text is tried on a copy and judged as an Edit is ([`trial`]). A git
 // write that names a directory, a stash or a patch is judged by the files git says it takes ([`under`]), and so is a directory removed,
 // moved or copied into, by a file tool or by git ([`by_dir`]). Not seen: a file named by a
 // substitution or by `xargs`, and what a `make` target or a script file writes.
@@ -25,6 +26,7 @@ use karo_tree_walk::tree::glob_is;
 use karo_tree_walk::tree::written::changes;
 
 mod by_dir;
+mod trial;
 mod under;
 
 // The guard.
@@ -197,18 +199,26 @@ fn scratch(path: &str) -> bool {
     real.starts_with("/tmp") && !real.ancestors().any(|a| a.join(".git").exists())
 }
 
-// What a shell command run in `cwd` would do to a file holding a block, or None.
+// What a shell command run in `cwd` would do to a file holding a block, or None; and how many files holding one it edits with each block
+// kept, told by a try ([`trial`]).
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
-fn shell(cmd: &str, cwd: &str) -> Option<String> {
+fn shell(cmd: &str, cwd: &str) -> (Option<String>, usize) {
     let home = karo_text::env::opt("HOME").unwrap_or_default();
-    changes(cmd, cwd, &home)
+    let mut kept = 0;
+    let found = changes(cmd, cwd, &home)
         .iter()
         .flat_map(|p| named(p))
-        .find(|p| !scratch(p) && text_of(p).is_some_and(|t| !blocks(&t).is_empty()))
-        .map(|p| {
-            let name = name_of(&p);
-            format!("a shell write to {name}, which holds a SOURCE block")
-        })
+        .filter(|p| !scratch(p) && text_of(p).is_some_and(|t| !blocks(&t).is_empty()))
+        .find(|p| {
+            let whole = trial::kept_by_edits(p, cmd, cwd, &home);
+            kept += usize::from(whole);
+            !whole
+        });
+    let what = found.map(|p| {
+        let name = name_of(&p);
+        format!("a shell write to {name}, which holds a SOURCE block")
+    });
+    (what, kept)
 }
 
 // What a git write of `cmd` over a directory, or of a stash or a patch, would do to a file holding a block, or None.
@@ -232,7 +242,8 @@ fn by_directory(cmd: &str, cwd: &str) -> Option<String> {
 const SHELL_WAY: &str =
     "To change your own text in this file, use the Edit tool; an append (`>>`) passes.";
 const GIT_WAY: &str = "To bring the other files alone, name them: `git checkout <rev or stash> -- <files>`. For a patch, write it
-by `git diff` in this command, or name one already made.";
+by `git diff` in this command, or name one already made. Where a git command before it in this line moves a revision, run that
+one first, in a call of its own.";
 const DIR_WAY: &str = "To remove, move or copy the other files alone, name them.";
 
 const NO_REASON: &str = "BLOCKED: SOURCE_EDIT_OK with no reason given.
@@ -269,11 +280,15 @@ fn decide_shell(event: &Event, session: &Session, cmd: &str) -> Vec<Answer> {
         log::fire("source-block", what, &detail, rule, &event.input, session);
     };
     let cwd = field(&event.input, "cwd");
-    let found = shell(cmd, cwd).map(|what| (what, TEMPTING, SHELL_WAY));
+    let (found, kept) = shell(cmd, cwd);
+    let found = found.map(|what| (what, TEMPTING, SHELL_WAY));
     let Some((what, tempting, way)) = found
         .or_else(|| git_wide(cmd, cwd).map(|what| (what, "", GIT_WAY)))
         .or_else(|| by_directory(cmd, cwd).map(|what| (what, "", DIR_WAY)))
     else {
+        if kept > 0 {
+            fire("passed", cmd, "gm-source-block-kept");
+        }
         return Vec::new();
     };
     match escape_or_refuse(cmd, TOKEN) {

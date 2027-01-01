@@ -250,6 +250,11 @@ fn the_marker_named_in_prose_opens_no_block() {
     assert_eq!(super::blocks(&format!("a\n  {OPEN}\n  > his\n")).len(), 1);
 }
 
+// What the command would do, its tries left out.
+fn shell(cmd: &str, dir: &str) -> Option<String> {
+    super::shell(cmd, dir).0
+}
+
 // The shell's writes, a glob's files among them; a path that is no regular file is never read.
 // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
 #[test]
@@ -257,13 +262,15 @@ fn a_shell_write_to_a_file_holding_a_block_is_named() {
     let path = file("shell", &format!("{BLOCK}\n"));
     let dir = path.trim_end_matches("/doc.md");
     for cmd in [
-        "sed -i s/a/b/ doc.md",
-        "perl -pi -e s/a/b/ doc.md",
-        "sed -i s/a/b/ *.md",
-        "sed -i s/a/b/ ./d?c.md",
+        "sed -i s/sky/b/ doc.md",
+        "perl -pi -e s/sky/b/ doc.md",
+        // its octal `-0777` was read as no switch, and the write passed unseen (S3597)
+        "perl -0777pi -e s/sky/b/ doc.md",
+        "sed -i s/sky/b/ *.md",
+        "sed -i s/sky/b/ ./d?c.md",
         "cp other.md doc.md",
     ] {
-        let said = super::shell(cmd, dir).unwrap_or_default();
+        let said = shell(cmd, dir).unwrap_or_default();
         assert!(said.contains("doc.md, which holds"), "{cmd}: {said}");
     }
     for cmd in [
@@ -274,7 +281,7 @@ fn a_shell_write_to_a_file_holding_a_block_is_named() {
         "git checkout -- doc.md",
         "cp doc.md other.md",
     ] {
-        assert_eq!(super::shell(cmd, dir), None, "{cmd}");
+        assert_eq!(shell(cmd, dir), None, "{cmd}");
     }
 }
 
@@ -282,6 +289,7 @@ fn a_shell_write_to_a_file_holding_a_block_is_named() {
 // command that writes none let through.
 // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
 // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape.
+// SLOW: each answer is logged, and the edits are tried by the real `sed`
 #[test]
 fn a_shell_write_is_refused_and_its_escape_needs_a_reason() {
     let path = file("shell-decide", &format!("{BLOCK}\n"));
@@ -305,6 +313,10 @@ fn a_shell_write_is_refused_and_its_escape_needs_a_reason() {
     let bare = format!("{write}  # SOURCE_EDIT_OK");
     assert!(refused(&bash(&bare), "SOURCE_EDIT_OK with no reason"));
     assert!(bash("cat doc.md").is_empty());
+    // one that keeps the block passes, and its try is logged
+    let own = "sed -i s/zzz/b/ doc.md";
+    assert_eq!(super::shell(own, dir), (None, 1));
+    assert!(bash(own).is_empty());
 }
 
 // A git write that names a directory is refused by the file it reaches, with the way to the other files, and its escape passes.
@@ -351,7 +363,7 @@ fn a_scratch_file_in_tmp_passes_and_a_clones_is_held() {
     for f in ["own/gm.md", "clone/gm.md"] {
         std::fs::write(format!("{dir}/{f}"), BLOCK).unwrap();
     }
-    let bash = |cmd: &str| super::shell(cmd, &dir);
+    let bash = |cmd: &str| shell(cmd, &dir);
     assert_eq!(bash(&format!("rm -rf {dir}/own/*")), None);
     assert_eq!(bash(&format!("sed -i d {dir}/own/gm.md")), None);
     assert!(bash(&format!("rm -f {dir}/clone/*.md")).is_some());

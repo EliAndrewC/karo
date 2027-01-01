@@ -3,6 +3,7 @@
 use std::path::Path;
 
 use super::held_by_dir;
+use karo_lane_facts::builds_outside::MARKER;
 use karo_os::tempdir::TempDir;
 use karo_os::testkit::git::run;
 
@@ -139,4 +140,45 @@ fn a_whole_checkout_goes_but_the_one_the_others_stand_on() {
     write(side.path(), "loose/request.md", BLOCK);
     let loose = format!("rm -rf {}/loose", side.path().display());
     assert_eq!(held_by_dir(&loose, "/", ""), None);
+}
+
+// Catches a session kept from clearing its own scratch clone for a work tree inside it (2026-12-29T15:10:19Z), and one let go that a tree
+// elsewhere stands on, or that lies in no scratch folder.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
+#[test]
+fn a_scratch_clone_goes_with_the_work_trees_inside_it() {
+    let drive = TempDir::new("source-by-dir-drive");
+    let clone = |under: &str| {
+        let at = drive.path().join(under).join("s1-maps");
+        write(&at, "gm/request.md", BLOCK);
+        let at = at.to_string_lossy().into_owned();
+        run(&at, &["init", "-q"]);
+        run(&at, &["add", "gm"]);
+        run(&at, &["commit", "-qm", "one"]);
+        run(
+            &at,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "--detach",
+                &format!("{at}/.worktrees/t"),
+            ],
+        );
+        at
+    };
+    write(drive.path(), MARKER, "");
+    let scratch = clone("scratch");
+    let gone = |at: &str| held_by_dir(&format!("rm -rf {at}"), "/", "").is_none();
+    // the test's own folder may itself lie under `/tmp`
+    let in_tmp = drive.path().canonicalize().unwrap().starts_with("/tmp");
+    assert!(gone(&scratch));
+    assert!(gone(&scratch.replace("s1-maps", "s1-*")));
+    assert_eq!(gone(&clone("work")), in_tmp);
+    let out = TempDir::new("source-by-dir-out");
+    let side = out.path().join("wt").to_string_lossy().into_owned();
+    run(&scratch, &["worktree", "add", "-q", "--detach", &side]);
+    assert!(!gone(&scratch));
+    std::fs::remove_dir_all(&side).unwrap();
+    assert!(gone(&scratch));
 }

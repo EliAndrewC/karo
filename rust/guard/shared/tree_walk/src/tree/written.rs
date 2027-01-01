@@ -25,7 +25,7 @@ mod acts;
 mod git_writes;
 
 pub use acts::{acts, Act};
-pub use git_writes::{applied, git_writes, Applied, DiffRun, GitWrite};
+pub use git_writes::{applied, git_writes, Applied, Base, DiffRun, GitWrite, Rewritten};
 
 // A git command's subcommand and its words past it, from a walk target's `head`: its global options (`-C <dir>`, `-c <x>`, any flag)
 // read past, its redirects left out; None where the head runs no git.
@@ -291,7 +291,8 @@ pub(super) fn apply_reads(args: &[&str]) -> bool {
 }
 
 // The files a patch's `---` and `+++` lines name, `strip` leading components dropped (git apply's `-p`), `/dev/null` left out.
-fn patched(text: &str, strip: usize) -> Vec<String> {
+#[must_use]
+pub fn patched(text: &str, strip: usize) -> Vec<String> {
     text.lines()
         .filter_map(|l| l.strip_prefix("+++ ").or_else(|| l.strip_prefix("--- ")))
         .map(|name| name.split('\t').next().unwrap_or(name).trim())

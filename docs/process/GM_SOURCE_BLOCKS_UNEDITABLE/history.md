@@ -121,3 +121,20 @@
 - **Rejected**: a commit named by its hash read as settled whatever moved before it: after a switch on the same line it can put old words over newer ones.
 - **Rejected**: leaving every clone in a scratch folder unheld: a commit made there can be fetched into the project.
 - **Reopens**: a block changed by a git command that passed, or more than 5 of 20 such refusals changing no block, the forms of S3597 left out.
+
+## A shell's edit is tried on a copy, and what git or the command can settle first is settled (2027-01-01, S3597, `shell_write_refused`)
+
+- **Weighed**: a further attempt after S3025, S2430, S2089, 523 T37 and S1349, not enough because a case was left: 7 of the 19 refusals that S3025 read, none of
+  which changed a block. **The cause**: a command is judged before it runs, by its words alone, and what they left open was held even where a
+  try or git could answer it.
+- **Taken**: an in-place `sed` (`--sandbox`), or a `perl` of plain `s` and `tr` commands, is tried on a copy and its blocks compared, which takes back 496
+  T27's refusal of every such edit; a patch `sed` rewrites is read as `sed` leaves it; a `git diff` after a commit or a reset to HEAD is asked of
+  HEAD and the index too; a patch not on disk takes nothing; a scratch copy of the repository goes with the work trees inside it. Replayed on the 20 refusals
+  since 2026-12-28, work trees and copies named by stand-ins: 18 pass. Mended beside it: `perl -0777pi` passed unseen.
+- **Taken**: every such `perl` runs under perl's opcode mask too (`-M-ops`), because reading its program by hand let code by three times in review.
+- **Rejected**: trying any `perl`: it is a program, and the guard would run it before the call was allowed.
+- **Rejected**: a `git show` after a commit or a reset asked the same way: it prints the last commit, whatever differs.
+- **Rejected**: reading a commit named by its hash after a switch on the line, the 2 still refused: what it replaces is known only once the switch has run.
+  The refusal says to run that one first.
+- **Reopens**: a block changed by an edit or a patch that passed, or more than 2 such refusals a day by
+  `measurements/2027-01-01/s3597-tried/look.py`.

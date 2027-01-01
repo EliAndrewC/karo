@@ -9,9 +9,11 @@ use std::path::Path;
 use karo_hooks::brought::{files, stash};
 use karo_os::tool::{ask, ask_git_private, Said};
 use karo_tree_walk::tree::written::{
-    applied, conflict_side, git_operands, git_writes, source_of, Applied, GitWrite,
+    applied, conflict_side, git_operands, git_writes, patched, source_of, Applied, Base, GitWrite,
+    Rewritten,
 };
 
+use super::trial::tried;
 use super::{blocks, text_of};
 
 // The first file holding a block that a git write of `cmd` may take under a directory, from its repository's top, or None.
@@ -61,6 +63,9 @@ fn wide(path: &str, at: &str) -> Option<String> {
 // own diffs. None where git cannot say one of them.
 fn of_patches(a: Applied) -> Option<Vec<String>> {
     let mut found = a.names;
+    for r in a.rewritten {
+        found.extend(of_rewritten(&r)?);
+    }
     for d in a.diffs {
         let ask_in = |words: &[&str]| files(ask_git_private(Path::new(&d.at), &d.at, words));
         let format: &[&str] = if d.sub == "show" { &["--format="] } else { &[] };
@@ -81,6 +86,33 @@ fn of_patches(a: Applied) -> Option<Vec<String>> {
         }
     }
     Some(found)
+}
+
+// The files a patch that `sed` rewrites names, each from the repository's top: those of the text it is given and of what each `sed` makes of
+// it. None where one fails.
+fn of_rewritten(r: &Rewritten) -> Option<Vec<String>> {
+    let mut text = match &r.base {
+        Base::Disk(path) => std::fs::read_to_string(path).ok()?,
+        Base::Text(text) => text.clone(),
+        Base::Diff(d) => {
+            let mut words = vec![
+                d.sub.as_str(),
+                "--no-renames",
+                "--no-ext-diff",
+                "--no-color",
+            ];
+            words.extend(d.args.iter().map(String::as_str));
+            Some(ask_git_private(Path::new(&d.at), &d.at, &words))
+                .filter(Said::ok)?
+                .out
+        }
+    };
+    let mut names = patched(&text, r.strip);
+    for args in &r.seds {
+        text = tried("sed", args, &text)?;
+        names.extend(patched(&text, r.strip));
+    }
+    Some(names)
 }
 
 // The files `w` takes under `specs`, each from the repository's `top`.
