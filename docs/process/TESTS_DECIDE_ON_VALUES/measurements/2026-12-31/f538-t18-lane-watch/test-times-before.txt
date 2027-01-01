@@ -1,0 +1,14 @@
+Which minutes block (never add one kind to another):
+- not measured whether the work waits: each test's time, run alone
+
+How busy the machine was is not on this page, and the same step takes several times as long on a busy one: before a time here is held against another's, make sampler-report SINCE= UNTIL= over both (its cpu stall and load).
+
+test-times: rust/gate/crates/lane_watch: 379 test(s), each alone (--exact), best of 3, a fresh TMPDIR each run, the machine's load taken out; FR-008's bar 0.100 s
+  OVER 3.709 s  wake::seen::tests::a_poll_on_a_long_log_reads_what_was_added_and_keeps_little (load 8.9)
+  OVER 0.140 s  wake::seen::tests::the_lines_kept_answer_as_the_whole_log_does (load 9.1)
+  OVER 0.112 s  wake::tests::info::a_heartbeat_while_the_lane_s_log_moves_wakes_nothing (load 5.9)
+  OVER 0.101 s  watchdog::line::live::tests::a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open (load 35.1)
+       0.069 s  wake::tests::heartbeat::staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling (load 8.6)
+       0.060 s  passed_over::worth::tests::a_task_weighs_the_most_that_any_text_of_it_tells (load 8.1)
+       0.054 s  turns::asked::tests::since_the_gm_wants_the_page_its_link_meets_an_ask (load 7.9)
+test-times: rust/gate/crates/lane_watch: 4 over the bar, 0 of them declared end-to-end; 375 under

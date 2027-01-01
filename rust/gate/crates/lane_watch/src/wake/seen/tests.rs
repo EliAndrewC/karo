@@ -182,13 +182,18 @@ fn read_bytes() -> usize {
     read.unwrap().parse().unwrap()
 }
 
+// The rounds of the long log: some 1,900 lines, which pass the bound [`MORE`] over and over. The lines kept grow with the rounds and are gone
+// through at each pass, so the time grows with their square: 600 rounds took 12 s under coverage.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+const LONG: usize = 60;
+
 // A poll of the wait over a long log. Catches one that reads or parses the whole log again, and one that keeps it.
 #[test]
 fn a_poll_on_a_long_log_reads_what_was_added_and_keeps_little() {
     let t = TempDir::new("lane-seen-long");
     let c = t.path();
     // each but the supervisor's end that no line has told of, which would wake it
-    let quiet = lines(600)
+    let quiet = lines(LONG)
         .into_iter()
         .filter(|l| l["supervisor"] != "check");
     let whole = text(&quiet.collect::<Vec<_>>());
@@ -228,5 +233,5 @@ fn a_poll_on_a_long_log_reads_what_was_added_and_keeps_little() {
     let mut seen = Seen::of(c);
     let kept = seen.read().len();
     // of a round, its error stop, the supervisor's end, the two moves of a park and the six `owed` lines the wait wrote
-    assert!(kept < 10 * 600 + 2 * MORE, "{kept} kept");
+    assert!(kept < 10 * LONG + 2 * MORE, "{kept} kept");
 }
