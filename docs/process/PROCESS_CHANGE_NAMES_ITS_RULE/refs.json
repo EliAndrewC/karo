@@ -546,6 +546,9 @@
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/refs.json",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/bbe472971f/valgrind.txt",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/e0e89f7155/valgrind.txt",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
@@ -740,24 +743,12 @@
       "name": "S1509"
     },
     {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
-      "name": "S3197"
-    },
-    {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md",
       "name": "docs/process/placement-checklist.md"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": ".settings/knobs.json"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "docs/process/placement-checklist.md"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -777,22 +768,6 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2023"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2040"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2042"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2066"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2095"
     },
     {
@@ -805,39 +780,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2281"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2302"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2304"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2335"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2431"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2442a"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2457"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2474"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2544"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -845,67 +788,11 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2561"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2587"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2938"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2955"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2982"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3009"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3012"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3083"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3101"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3102"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3105"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3106"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3108"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3110"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3120"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S3122"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -945,23 +832,11 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S3659"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "483 T19"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "522 T50"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "529 T02"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "529 T03"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "529 T04"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -970,10 +845,6 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "529 T12"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "529 T18"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1701,6 +1572,162 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/08.md",
+      "name": "529 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2023"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2040"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2042"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2066"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2095"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2281"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2302"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2335"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2431"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2457"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2474"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2561"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2938"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S2955"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3009"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3012"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3083"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3101"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3102"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3105"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3106"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3108"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3110"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3120"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3122"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "S3147"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "522 T50"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "529 T02"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "529 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "529 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "529 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
+      "name": "529 T12"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
       "name": "529 T18"
     },
     {
@@ -5256,6 +5283,14 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/refs.json",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/bbe472971f/valgrind.txt",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/e0e89f7155/valgrind.txt",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked"
     },
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",

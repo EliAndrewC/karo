@@ -1,0 +1,6 @@
+ref: e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d
+command: karo-gate meets-staging asks
+run from: /karo/.worktrees/b4 (data), the program: /home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate
+instructions (Ir): 2449924623
+output sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+exit: 0; wall under callgrind: 74 s; measured 2027-01-01T16:37:06Z

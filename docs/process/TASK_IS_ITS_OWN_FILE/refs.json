@@ -284,8 +284,8 @@
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
-    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
@@ -3259,7 +3259,7 @@
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/09.md",
       "rule": "TASK_IS_ITS_OWN_FILE.three_parts"
     },
     {

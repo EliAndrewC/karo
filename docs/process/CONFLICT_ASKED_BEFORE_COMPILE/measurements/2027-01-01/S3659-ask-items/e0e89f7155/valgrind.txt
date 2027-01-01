@@ -1,0 +1,24 @@
+==3891293== Callgrind, a call-graph generating cache profiler
+==3891293== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==3891293== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==3891293== Command: /home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate meets-staging asks
+==3891293== 
+==3891293== For interactive control, run 'callgrind_control -h'.
+==3891293== brk segment overflow in thread #1: can't grow to 0x8dfd000
+==3891293== (see section Limitations in user manual)
+==3891293== NOTE: further instances of this message will not be shown
+what make builder-done will ask beside the checks - answer it before you hand in:
+the work changes a guard file: give make builder-done GUARD="<what the edit does, and why it is right>"
+hand-in: tick: refused - 
+  (1) tick: refused - standalone-tasks's plan decisions have no current CLEAR review (feature 243).
+  S3659's section is the unfilled `make task-add` stub (### S3659 (An ask before a hand-in reads each changed file's, ### S3659 (<why: the finding or measurement that files it>), ### S3659 Approach (checklist part A), ### S3659 Questions: Aim, any work (docs/process/question-li, ### S3659 Questions: Check, standing (docs/process/question- and 2 more), which `make plan-delta` never bundles (451 T462): write it, then `make plan-delta F=<n>`; or, built inside another task's section, write `Built here: <task> - <what>` there
+  A case that is genuinely exempt: PLAN_REVIEW_OK="<reason>", which is recorded.
+  (2) S3659's Approach block leaves part A item(s) 1, 3, 9, 12 unanswered (feature 385 D8)
+  (3) S3659's questions are not all answered - Aim: 1, 2, 3, 4 not answered; Check: 1, 3, 4, 5, 7, 8 not answered; Speed-up: 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13 not answered; 6, 7, 12 not answered for after the work. An answer names what was seen, as code or a test's name in backquotes, a path, a file's name, a task or decision by its id, a date, or `question <n>` of the list; `not settled: <what is missing>` is one too (docs/process/question-lists/answering.md; `make plan-section T=<task> LISTS=1` prints what settles each). A change under 10 code lines owes none of them, and one under the setting `small-change-lines` whose section says small change its aims alone: make it first, then ask again
+  (4) the functions this work alters cite 2 rule(s) that its task does not name. Does the work make any of them untrue? Read the card of one in doubt; start no agent. Answer once the code is written, in the section, above its question lists and not while a review runs (it voids no verdict), by a line of its own: `**Cited rules.** none`, or `**Cited rules.** <IDENT>.<rule>: <what you put right, its text or the code>`. They are: PLAN_READ_BY_SECTION.part_by_index: `archive/index.json` names each task's parts. For one task's plan section run `make plan-section F=<feature> T=T<n>`; for its task line or its review, open the parts the index names. A tool that needs one task does the same. | PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked: a builder whose change alters the body of a function, of Rust or shell, that cites a rule its task does not name says, in one line of its section, whether the change makes that rule untrue: `**Cited rules.** none`, or the rule and what was put right. Tests, moves, renames and formatting are no change, and a new function is left out. `make decide` prints the rules with their sentences, by name alone past five; `make builder-checks` tells it again; the hand-in refuses it unanswered, but not a build half's or a procedure task's. No agent is started and no review reads the answer. Its trial is over: of 190 answers 37 named a rule, so it is asked for good (`make cited-rules`).
+  (5) S3659 changes our process, and its field `rule` or its questions on a process change are not answered: make decide says which, answer them, then run make builder-done again
+==3891293== 
+==3891293== Events    : Ir
+==3891293== Collected : 2449924623
+==3891293== 
+==3891293== I   refs:      2,449,924,623

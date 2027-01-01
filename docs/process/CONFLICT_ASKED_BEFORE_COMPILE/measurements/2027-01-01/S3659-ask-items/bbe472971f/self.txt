@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file '/karo/.worktrees/b4/docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/callgrind-s3659-ask/bbe472971f/callgrind.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 501810720
+Trigger: Program termination
+Profiled target:  /home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate meets-staging asks (PID 3929292, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+2,543,883,241 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                    file:function
+--------------------------------------------------------------------------------
+331,657,172 (13.04%)  ???:karo_base::sha256::compress_all [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+248,203,383 ( 9.76%)  ./malloc/./malloc/malloc.c:_int_malloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+128,488,473 ( 5.05%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+101,613,368 ( 3.99%)  ???:core::slice::memchr::memchr_aligned [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+100,876,426 ( 3.97%)  ???:<serde_json::read::StrRead as serde_json::read::Read>::parse_str [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 85,883,930 ( 3.38%)  ???:karo_os::plan_text::heads [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 73,957,791 ( 2.91%)  ./malloc/./malloc/malloc.c:_int_free_merge_chunk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 62,140,685 ( 2.44%)  ???:core::hash::BuildHasher::hash_one [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 57,965,547 ( 2.28%)  ./malloc/./malloc/malloc.c:__libc_malloc2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 55,031,412 ( 2.16%)  ???:<core::hash::sip::Hasher<S> as core::hash::Hasher>::write [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 47,101,558 ( 1.85%)  ./string/../sysdeps/x86_64/multiarch/memcmp-avx2-movbe.S:__memcmp_avx2_movbe [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 45,334,808 ( 1.78%)  ???:<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 43,496,249 ( 1.71%)  ./malloc/./malloc/malloc.c:malloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 41,099,871 ( 1.62%)  ???:<core::str::lossy::Utf8Chunks as core::iter::traits::iterator::Iterator>::next [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 40,449,661 ( 1.59%)  ???:<serde_json::de::MapAccess<R> as serde_core::de::MapAccess>::next_key_seed::has_next_key [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 38,119,212 ( 1.50%)  ./malloc/./malloc/malloc.c:free [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 34,985,591 ( 1.38%)  ???:core::str::converts::from_utf8 [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 32,710,776 ( 1.29%)  ???:indexmap::inner::Core<K,V>::insert_full [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 31,079,588 ( 1.22%)  ???:memchr::arch::x86_64::avx2::packedpair::Finder::find_impl [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 27,032,455 ( 1.06%)  ./malloc/./malloc/malloc.c:_int_free_chunk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 26,975,085 ( 1.06%)  ???:hashbrown::raw::RawTable<T,A>::reserve_rehash [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 25,231,452 ( 0.99%)  ./malloc/./malloc/malloc.c:_int_free_maybe_trim [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 23,167,628 ( 0.91%)  ???:serde_json::value::de::<impl serde_core::de::Deserialize for serde_json::value::Value>::deserialize'2 [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 22,322,751 ( 0.88%)  ./malloc/./malloc/malloc.c:unlink_chunk.isra.0 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 22,203,846 ( 0.87%)  ???:hashbrown::table::HashTable<T,A>::entry [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 21,394,593 ( 0.84%)  ???:core::str::pattern::StrSearcher::new [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 21,160,959 ( 0.83%)  ???:<serde_json::value::de::<impl serde_core::de::Deserialize for serde_json::value::Value>::deserialize::ValueVisitor as serde_core::de::Visitor>::visit_map [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 21,063,530 ( 0.83%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 19,955,340 ( 0.78%)  ???:<serde_json::value::de::<impl serde_core::de::Deserialize for serde_json::value::Value>::deserialize::ValueVisitor as serde_core::de::Visitor>::visit_map'2 [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 18,557,628 ( 0.73%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter'2 [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 18,378,353 ( 0.72%)  ???:<alloc::string::String as core::clone::Clone>::clone [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 18,335,934 ( 0.72%)  ???:__rustc::__rdl_alloc [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 17,730,381 ( 0.70%)  ???:indexmap::map::IndexMap<K,V,S>::get_index_of [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 17,059,925 ( 0.67%)  ???:core::str::pattern::TwoWaySearcher::next [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 16,511,053 ( 0.65%)  ???:<serde_json::de::MapAccess<R> as serde_core::de::MapAccess>::next_key_seed [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 16,376,150 ( 0.64%)  ???:karo_gate_core::codeid::rust_tokens [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 14,950,518 ( 0.59%)  ???:<core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::try_fold [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 14,586,118 ( 0.57%)  ./malloc/./malloc/malloc.c:realloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 13,072,696 ( 0.51%)  ???:karo_records::features::splitlines [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]
+ 12,573,445 ( 0.49%)  ???:indexmap::inner::Core<K,V>::push_entry [/home/agent/.cache/l7r-tools/good.bbe472971fa9f59ce92041c34a63b05d61af59c4/karo-gate]

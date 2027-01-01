@@ -11,6 +11,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use karo_text::builder_pool;
+use serde_json::Value;
 
 use super::filed::unworked;
 use super::history::History;
@@ -182,15 +183,14 @@ fn hosted_in(
     // an archived section is read without history: its text moved byte for byte, so its recorded digest still holds
     let history = Some(&history).filter(|_| !archived);
     let splits = super::status::splits_of(&text, history);
-    // an archived host's verdict may stand in the review's parts, read for that host alone
+    let live = super::once::record(dir);
+    // an archived host's verdict may stand in the review's parts, read for that host alone; with none the record itself is judged, which was
+    // written out and parsed again, megabytes of it
+    // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
     let review = if archived {
-        Rc::new(karo_records::features::archive::review(
-            &karo_records::features::archive::files(dir),
-            super::status::reviewed_text(dir),
-            &host,
-        ))
+        with_parts(dir, &host, live)
     } else {
-        super::once::record(dir)
+        live
     };
     // the last archived section, where closed task files follow it, ends in the blank line `with_sections` parts them by, which its review
     // never read (527 T23's hand-in, refused 2026-12-25): judged as it stands, then without that line
@@ -210,6 +210,17 @@ fn hosted_in(
         archived,
         section,
     })
+}
+
+// The record `live` of `dir` with what the review's archived parts hold of `host`: `live` itself where they hold nothing.
+fn with_parts(dir: &Path, host: &str, live: Rc<Value>) -> Rc<Value> {
+    use karo_records::features::archive::{files, review};
+    let empty = |map: &Value| map.as_object().is_none_or(serde_json::Map::is_empty);
+    let parts = review(&files(dir), None, host);
+    if empty(&parts["blocks"]) && empty(&parts["tasks"]) {
+        return live;
+    }
+    Rc::new(review(&files(dir), Some(live.to_string()), host))
 }
 
 // THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=`: the first task of the last `done` line of the pool's log

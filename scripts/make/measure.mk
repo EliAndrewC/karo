@@ -307,5 +307,5 @@ review-yield:     ## [performance] each review check's passes, findings acted on
 
 .PHONY: cited-rules
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked
-cited-rules:      ## [project] the trial of asking a builder whether the rules cited at the functions it altered still hold (S3197): how many tasks answered, how many named a rule that no longer held, the tokens, and how many of the last landed tasks it would ask   [LAST=50]
+cited-rules:      ## [project] the question whether the rules cited at the functions a builder altered still hold (S3197): how many tasks answered, how many named a rule that no longer held, the tokens, and how many of the last landed tasks it would ask   [LAST=50]
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" plan cited-rules $(LAST)

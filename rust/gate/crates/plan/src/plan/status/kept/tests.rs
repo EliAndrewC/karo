@@ -57,7 +57,7 @@ fn each_tree_reads_the_verdict_on_the_text_it_holds() {
     let path = review_record::path(&dir);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, own.to_string()).unwrap();
-    let read: Value = serde_json::from_str(&reviewed_text(&dir).unwrap()).unwrap();
+    let read = super::super::super::once::record(&dir);
     assert_eq!(read["blocks"]["## D4 - another"]["verdict"], "CLEAR");
     assert_eq!(read["blocks"]["## D3 - a rule"]["verdict"], "CLEAR");
     assert_eq!(read["blocks"]["## Shared"]["verdict"], "BLOCKED");
@@ -85,10 +85,7 @@ fn a_checked_in_record_is_not_read_at_the_tree() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN), None, "243-x");
     std::fs::write(dir.join(review_record::FILE), "{\"blocks\": {}}").unwrap();
-    assert_eq!(
-        (reviewed(&dir).as_ref(), reviewed_text(&dir)),
-        (&None, None)
-    );
+    assert_eq!(reviewed(&dir).as_ref(), &None);
 }
 
 // Catches a record read through its plan where nothing asks it, one that is no JSON hidden, and a map the record lacks.
@@ -118,8 +115,7 @@ fn a_blocked_preamble_blocks_no_task_s_section() {
     assert_eq!(super::super::small_blocked(&dir, "T05", section), None);
 }
 
-// Catches the record, 12 MB for the standalone tasks, parsed again by each question that one tick asks of it, and a reader of its text
-// given another reading; a record that is no JSON is still said by its text.
+// Catches the record, 12 MB for the standalone tasks, parsed again by each question that one tick asks of it; and a record that is no JSON no longer said by its text.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree.
 #[test]
 fn a_held_call_parses_the_record_once_for_every_question() {
@@ -140,11 +136,10 @@ fn a_held_call_parses_the_record_once_for_every_question() {
         assert_eq!(super::super::super::once::record(&dir).as_ref(), &blocked);
         let own = super::super::super::once::written_record(&dir);
         assert_eq!(own.as_ref(), &blocked);
-        assert_eq!(reviewed_text(&dir), Some(blocked.to_string()));
     });
     assert_eq!(PARSES.get(), 1);
     std::fs::write(&path, "no json").unwrap();
-    assert_eq!(reviewed_text(&dir).as_deref(), Some("no json"));
+    assert_eq!(reviewed(&dir).as_ref(), &Some(Err("no json".to_owned())));
     assert!(super::super::owed(&dir).unwrap().1.contains("is not JSON"));
 }
 

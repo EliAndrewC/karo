@@ -374,7 +374,7 @@
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
-    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",

@@ -183,17 +183,13 @@ fn the_answer_changes_nothing_a_review_read() {
     assert_eq!(with_later(bare, &last), format!("{bare}\n"));
 }
 
-// Would catch: the trial ended with a rule found, or never ended; and a figure that `make cited-rules` miscounts.
+// Would catch: a figure that `make cited-rules` miscounts, and the question no longer asked once many have answered that none stopped holding.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked.
 #[test]
-fn the_trial_ends_when_no_task_found_a_rule_that_stopped_holding() {
-    let none = vec!["none".to_owned(); TRIAL];
-    assert!(over(&none) && !over(&none[1..]));
-    let mut one = none;
-    one.push("None - ONE_RULE.first still holds".to_owned());
-    assert!(over(&one));
-    one.push("ONE_RULE.first: its card reworded".to_owned());
-    assert!(!over(&one));
+fn the_figures_are_told_and_many_answers_end_no_question() {
+    const MANY: usize = 41;
+    assert!(!found("None - ONE_RULE.first still holds"));
+    assert!(found("ONE_RULE.first: its card reworded"));
     let (root, dir) = held();
     plan_files(&dir, format!("{PLAN}\n{LINE} ONE_RULE.inside: reworded\n"));
     git(&root, &["add", "-A"]);
@@ -203,11 +199,11 @@ fn the_trial_ends_when_no_task_found_a_rule_that_stopped_holding() {
         &["commit", "-q", "--allow-empty", "-m", "file-staged: x"],
     );
     let told = run(&root, &["cited-rules", "1"]).stdout;
-    assert!(told.contains("ANSWERED 1 of the 40"), "{told}");
+    assert!(told.contains("ANSWERED 1 tasks"), "{told}");
     assert!(told.contains("\nNAMED 1 of them"), "{told}");
     assert!(told.contains("\nASKABLE 1 of the last 1 landed commits of tasks, with the rules of each\n  375 T05: "), "{told}");
     let (root, dir) = held();
-    let boxes = (100..100 + TRIAL).fold("# Tasks\n\n".to_owned(), |all, n| {
+    let boxes = (100..100 + MANY).fold("# Tasks\n\n".to_owned(), |all, n| {
         all + &format!("- [ ] T{n} a door\n")
     });
     task_files(&dir, &boxes);
@@ -216,9 +212,8 @@ fn the_trial_ends_when_no_task_found_a_rule_that_stopped_holding() {
         let text = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{text}\n{LINE} none\n")).unwrap();
     }
-    assert_eq!(answers(&root).len(), TRIAL);
-    assert_eq!(unanswered(&root, &dir, "T100"), None);
-    assert!(figures(&root, 0).contains("take the question out"));
+    assert_eq!(answers(&root).len(), MANY);
+    assert!(unanswered(&root, &dir, "T05").is_some());
     assert_eq!(run(&root, &["cited-rules", "x"]).code, 2);
     // the answer of the task that wrote the question is no part of it
     let own = format!(
@@ -230,9 +225,9 @@ fn the_trial_ends_when_no_task_found_a_rule_that_stopped_holding() {
         &own,
     );
     let other = own.replace(AUTHOR, "S9");
-    assert_eq!(answers(&root).len(), TRIAL);
+    assert_eq!(answers(&root).len(), MANY);
     put(&root, "specs/open/standalone-tasks/S9.md", &other);
-    assert_eq!(answers(&root).len(), TRIAL + 1);
+    assert_eq!(answers(&root).len(), MANY + 1);
 }
 
 // Would catch: a commit of no task counted as a landed one.
@@ -275,4 +270,19 @@ fn a_closing_half_is_asked_of_its_build_half_s_code() {
     let asked = unanswered(&root, &dir, "T05").unwrap();
     assert!(asked.contains("ONE_RULE.inside: The one"), "{asked}");
     assert_eq!(checklist::work_paths(&root), ["rust/a.rs"]);
+}
+
+// Would catch: an item left as it was cut into its tokens again, which was a tenth of an ask before a hand-in; and the one that took its name,
+// or a like one beside it, hiding a change.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn only_an_item_that_was_touched_is_cut_into_its_tokens() {
+    let was = &citing(CITED);
+    let now = was.replace("x + y", "x - y");
+    UNITS.set(0);
+    assert_eq!(names(&[file("a.rs", was, &now)]), ["ONE_RULE.other"]);
+    assert_eq!(UNITS.get(), 2);
+    let twice = was.replace("x + y", "b(x, 1)");
+    let found = names(&[file("a.rs", was, &twice), file("c.rs", was, was)]);
+    assert_eq!(found, ["ONE_RULE.other"]);
 }

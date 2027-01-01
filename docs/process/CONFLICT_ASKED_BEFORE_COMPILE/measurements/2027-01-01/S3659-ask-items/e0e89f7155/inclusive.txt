@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file '/karo/.worktrees/b4/docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/callgrind-s3659-ask/e0e89f7155/callgrind.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 481193366
+Trigger: Program termination
+Profiled target:  /home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate meets-staging asks (PID 3891293, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+2,449,924,623 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+2,448,256,502 (99.93%)  ???:std::sys::backtrace::__rust_begin_short_backtrace [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,189,771,315 (89.38%)  ???:0x00000000000232c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+2,188,284,112 (89.32%)  ???:(below main) [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,188,284,100 (89.32%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,188,283,916 (89.32%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,188,283,861 (89.32%)  ???:main [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,188,283,852 (89.32%)  ???:std::rt::lang_start_internal [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,188,172,726 (89.32%)  ???:std::rt::lang_start::{{closure}} [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,188,172,721 (89.32%)  ???:karo_gate::main [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,187,467,519 (89.29%)  ???:karo_gate_core::own_tool::run [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,187,462,755 (89.29%)  ???:karo_gate::cli_os [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,187,462,740 (89.29%)  ???:karo_gate_program::cli_os [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,187,462,721 (89.29%)  ???:karo_gate_program::walked::by_name [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,167,823,528 (88.49%)  ???:karo_gate_program::by_bytes [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,164,862,767 (88.36%)  ???:karo_gate_program::cli [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,164,799,044 (88.36%)  ???:core::ops::function::Fn::call [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,164,795,272 (88.36%)  ???:karo_gate::dispatch [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,164,791,593 (88.36%)  ???:karo_gate_program_land::dispatch_with [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,164,791,544 (88.36%)  ???:karo_gate_land_hand_in::hand_in::foreseen::cli [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,164,790,447 (88.36%)  ???:karo_gate_land_hand_in::hand_in::foreseen::asks::cli [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,152,317,133 (87.85%)  ???:karo_gate_land_hand_in::hand_in::foreseen::asks::read_once [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,151,658,007 (87.83%)  ???:karo_base::untracked::given [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,151,653,654 (87.83%)  ???:karo_os::held::held_last [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,151,653,087 (87.83%)  ???:karo_gate_land_hand_in::hand_in::foreseen::asks::asked [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,061,599,498 (84.15%)  ???:karo_gate_land_hand_in::hand_in::foreseen::asks::tick [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,061,001,194 (84.13%)  ???:karo_gate_task_tick::tick::foreseen [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,061,001,128 (84.13%)  ???:karo_os::held::held [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+2,060,995,859 (84.12%)  ???:karo_gate_task_tick::tick::refusal::refusal [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+1,614,468,097 (65.90%)  ???:<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_any'2 [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+1,351,805,629 (55.18%)  ???:karo_os::held::made [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+1,155,232,954 (47.15%)  ???:karo_gate_plan::plan::tick_gate_in [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+1,155,139,428 (47.15%)  ???:karo_gate_plan::plan::status::tick_held [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+  972,738,945 (39.70%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+  949,112,738 (38.74%)  ???:<serde_json::value::de::<impl serde_core::de::Deserialize for serde_json::value::Value>::deserialize::ValueVisitor as serde_core::de::Visitor>::visit_map'2 [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+  940,135,460 (38.37%)  ???:karo_gate_plan::plan::status::held::read_base [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+  679,395,762 (27.73%)  ???:karo_os::held::made'2 [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+  652,530,774 (26.63%)  ???:serde_json::de::from_str [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+  647,324,000 (26.42%)  ???:<serde_json::value::de::<impl serde_core::de::Deserialize for serde_json::value::Value>::deserialize::ValueVisitor as serde_core::de::Visitor>::visit_map [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+  564,137,549 (23.03%)  ???:karo_gate_plan::plan::status::kept::at_texts [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]
+  386,438,199 (15.77%)  ???:<core::iter::adapters::flatten::FlatMap<I,U,F> as core::iter::traits::iterator::Iterator>::next [/home/agent/.cache/l7r-tools/good.e0e89f71552a8ef457ac86fe9ce8213c15e2ce2d/karo-gate]

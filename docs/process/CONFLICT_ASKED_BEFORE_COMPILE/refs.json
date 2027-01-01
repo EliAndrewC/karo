@@ -30,6 +30,14 @@
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/cited_rules.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/inside.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/once.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
@@ -109,12 +117,18 @@
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+    "rust/gate/crates/plan/src/plan/cited_rules.rs",
+    "rust/gate/crates/plan/src/plan/cited_rules/tests.rs",
+    "rust/gate/crates/plan/src/plan/inside.rs",
+    "rust/gate/crates/plan/src/plan/inside/tests.rs",
     "rust/gate/crates/plan/src/plan/once.rs",
     "rust/gate/crates/plan/src/plan/once/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
@@ -137,46 +151,6 @@
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S8"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S121"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S152"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S1527"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S1572"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S1924"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S1947"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S1956"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S2033"
-    },
-    {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
-      "name": "S2034"
-    },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "S2502"
@@ -215,14 +189,58 @@
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S3659"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S8"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S121"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S152"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S1527"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S1924"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S1956"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S2033"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
+      "name": "S2034"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
       "name": "516 T01"
     },
     {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
       "name": "519 T77"
     },
     {
-      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history/01.md",
       "name": "528 T70"
     },
     {
@@ -260,6 +278,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
       "name": "S3645"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "S3659"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s1956-kept-program/ask.py",
@@ -426,6 +448,58 @@
       "name": "S3659"
     },
     {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/bbe472971f/valgrind.txt",
+      "name": "docs/process/question-lists/answering.md"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/bbe472971f/valgrind.txt",
+      "name": "S3659"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/bbe472971f/valgrind.txt",
+      "name": "451 T462"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/e0e89f7155/valgrind.txt",
+      "name": "docs/process/question-lists/answering.md"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/e0e89f7155/valgrind.txt",
+      "name": "S3659"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/e0e89f7155/valgrind.txt",
+      "name": "451 T462"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/results.md",
+      "name": "S3567"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/results.md",
+      "name": "S3588"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/results.md",
+      "name": "S3604"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/results.md",
+      "name": "S3629"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/results.md",
+      "name": "S3645"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/results.md",
+      "name": "S3659"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3659-ask-items/results.md",
+      "name": "S3669"
+    },
+    {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
       "name": "S1111"
     },
@@ -530,6 +604,22 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/cited_rules.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/cited_rules/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/inside.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/inside/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/once.rs",

@@ -1,10 +1,12 @@
 // A task built inside another's section: the line read, and the host found in plan.md or plan-done.md with its verdict.
 
+use std::rc::Rc;
+
 use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use karo_text::builder_pool;
 use serde_json::json;
 
-use super::{box_suffix, builds, built_inside, built_inside_box, named, Host};
+use super::{box_suffix, builds, built_inside, built_inside_box, named, with_parts, Host};
 use crate::checks::scratch;
 use crate::plan::sections::{block_digest, blocks, digest, task_sections};
 use crate::plan::template::{stubs, without_stub};
@@ -66,6 +68,10 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     let host = built_inside(d, "T12").unwrap();
     assert!(host.clear && host.archived && host.task == "T10");
     assert_eq!(host.section, task_sections(&done)["T10"]);
+    // no part holds it: the record is judged itself, and no copy of it made
+    // Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+    let live = super::super::once::record(d);
+    assert!(Rc::ptr_eq(&with_parts(d, "T10", Rc::clone(&live)), &live));
     // the archived host's verdict moved to a review part by the split, the flat record live only, still read
     let mut part = review_of(&done, "T10");
     part["part"] = serde_json::json!("a part");

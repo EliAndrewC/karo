@@ -20,8 +20,7 @@ pub(in super::super) type Read = Option<Result<Rc<Value>, String>>;
 // The words [`super::super::once::made`] holds a record's readings under.
 const WRITTEN: &str = "review record as written";
 const AT_TEXTS: &str = "review record";
-const AS_TEXT: &str = "review text";
-pub(in super::super) const RECORD_MADE: [&str; 3] = [WRITTEN, AT_TEXTS, AS_TEXT];
+pub(in super::super) const RECORD_MADE: [&str; 2] = [WRITTEN, AT_TEXTS];
 
 // The fields no reader of a record at its texts asks: what is kept beside it, the rounds before, which are on no one text, and what was ruled of
 // the process rules. They are read of the record as it is written ([`written`]), and are 11 of the standalone tasks' 14 MB (S3588, S3629, S3645).
@@ -50,15 +49,6 @@ pub(in super::super) fn reviewed(dir: &Path) -> Rc<Read> {
             ]
         })
     })
-}
-
-// [`reviewed`] as text, for a reader that joins it to a review's archived parts.
-pub(in super::super) fn reviewed_text(dir: &Path) -> Option<String> {
-    let text = super::super::once::made(AS_TEXT, dir, || {
-        let read = reviewed(dir).as_ref().clone()?;
-        Some(read.map_or_else(|text| text, |record| record.to_string()))
-    });
-    text.as_ref().clone()
 }
 
 // The same of a record as it is written, `own`. `texts`, the plan and its archive, are asked only where an entry has another to give way to.
