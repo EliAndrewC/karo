@@ -1,9 +1,10 @@
 // WHAT KEEPS AN OVERHAUL IN ITS TRIALS, whatever its answers say. The feature's `shape.md` has one table with a line for each trial; its last
-// line is the latest. The gate stays shut while that trial took more than [`TIMES`] its expected minutes, or has no expected minutes, while a
-// cause that any line names is a task still open, and while the GM's go is asked for and not written down.
+// line is the latest. The gate stays shut while that trial has no expected minutes or no minutes, while a cause that any line names is a task
+// still open, while the GM's go is asked for and not written down, and while the [`READY`] line does not hold the session's judgment of that
+// trial: a day, its name, that no big general fault is left, and its breakdown as a file of the tree. A later trial makes it stale.
 //
-// WHY: on 2026-12-31 the rollout of 538 was let go after a trial of 101 minutes, its causes known and open. Question 7 of `overhaul.md` asks
-// whether the trials get cheaper, and nothing refused on its answer.
+// WHY: on 2026-12-31 the rollout of 538 was let go after a trial of 101 minutes, its causes known and open. A bar of twice the expected
+// minutes stood here until the GM ruled on 2027-01-01 that no count and no time threshold ends the trials: a judgment does (538 T30).
 //
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout
 
@@ -12,12 +13,13 @@ use std::path::Path;
 use karo_records::features::lookup::{task, word, At, Word};
 use karo_records::features::shape::rollout::{go_owed, GO_FORM};
 use karo_records::features::shape::{Now, SHAPES};
+use karo_records::features::waits::time;
 
 use super::cells;
 
-// How many times its expected minutes a trial may take, the bar of `slow-run.md`.
-// PROCESS: GUESS
-const TIMES: f64 = 2.0;
+// What opens the line that holds the session's judgment, and how that line reads.
+const READY: &str = "**Ready to roll out**:";
+const READY_FORM: &str = "**Ready to roll out**: <YYYY-MM-DD>, after trial <n>: no big general fault is left that would also slow a validation's fix-up <and why>; evidence: <path of that trial's breakdown>";
 // The columns the gate reads, by their names in the table's first line; the table may have others.
 const EXPECTED: &str = "expected minutes";
 const MINUTES: &str = "minutes";
@@ -91,6 +93,45 @@ fn causes(root: &Path, number: &str, cell: &str) -> Option<String> {
     (!open.is_empty()).then(|| format!("a known cause is not mended: {}", open.join(", ")))
 }
 
+// Whether the record `text` holds, on its [`READY`] line, a judgment of the trial `last` whose evidence is a file of the tree at `root`.
+fn judged(root: &Path, text: &str, last: &str) -> Option<String> {
+    let line = text.lines().find_map(|l| l.trim().strip_prefix(READY));
+    let said = line.map_or("", str::trim);
+    let wrong = |what: String| Some(format!("{what}: write `{READY_FORM}`"));
+    if said.is_empty() {
+        return wrong(format!(
+            "no judgment ends the trials: the `{READY}` line is empty or missing"
+        ));
+    }
+    let (day, rest) = said.split_once(", after trial ").unwrap_or_default();
+    if time(&format!("{day}T00:00Z")).is_none() {
+        return wrong(format!(
+            "the `{READY}` line opens with no day and `after trial <n>`"
+        ));
+    }
+    let (named, words) = rest.split_once(':').unwrap_or_default();
+    if named.trim() != last {
+        return wrong(format!(
+            "the `{READY}` line does not judge the last trial, {last}"
+        ));
+    }
+    let (judgment, evidence) = words.split_once("evidence:").unwrap_or((words, ""));
+    let judgment = judgment.to_lowercase();
+    if !["no big general fault", "fix-up"]
+        .iter()
+        .all(|w| judgment.contains(w))
+    {
+        return wrong(format!("the `{READY}` line does not say that no big general fault is left that would also slow a validation's fix-up"));
+    }
+    let path = Path::new(evidence.trim().trim_end_matches('.').trim_matches('`'));
+    if path.is_absolute() || !root.join(path).is_file() {
+        return wrong(format!(
+            "the `{READY}` line names no evidence that is a file of the tree"
+        ));
+    }
+    None
+}
+
 // Why the trials of the feature numbered `number` do not end yet by its record `text`, "" where nothing keeps them or `now` is no
 // overhaul's trials.
 pub(super) fn unproven(root: &Path, number: &str, text: &str, now: Now) -> String {
@@ -104,10 +145,10 @@ pub(super) fn unproven(root: &Path, number: &str, text: &str, now: Now) -> Strin
         Some(t) => match (t.expected, t.minutes) {
             (None, _) => why.push(format!("the last trial, {}, has no {EXPECTED} (docs/process/question-lists/expected-times.md)", t.name)),
             (_, None) => why.push(format!("the last trial, {}, has no {MINUTES}", t.name)),
-            (Some(e), Some(m)) if m > e * TIMES => why.push(format!("the last trial, {}, took {m} minutes, more than {TIMES} times the {e} expected: mend what made it slow, then run another", t.name)),
             _ => {}
         },
     }
+    why.extend(trials.last().and_then(|t| judged(root, text, t.name)));
     let of = |t: &Trial| {
         Some(format!(
             "trial {}: {}",

@@ -72,9 +72,11 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   one at a time under a stopping rule set before the first, then the rollout. The GM's yes to the reference change and to the rollout is asked
   where the result is a matter of taste or has to read well to them. Where a build, a test or a count can say that it is right, that decides,
   and they are told only of trouble that changes the plan or of a cost far past what they were told.
-  The gate that ends the trials is refused, whatever the answers say, while the last line of the trials' table in `shape.md` has no expected minutes or took
-  more than twice them (a GUESS), while a cause any line names is an open task, and while a `**The GM's go**:` line there holds no
-  day and quoted words. The pieces wait on that gate (`BUILDER_SCHEDULING_POLICY.wait_never_passed`).
+  The trials end on the session's written judgment with its evidence, not on a count or a time: over twice the expected minutes, or more than 3 coverage
+  runs, is a flag to look at and no bar. The gate that ends them is refused, whatever the answers say, while the last line of the trials' table in `shape.md`
+  has no expected minutes or no minutes, while a cause any line names is an open task, while a `**The GM's go**:` line there holds no day and quoted words,
+  and while the `**Ready to roll out**:` line does not hold a day, `after trial <n>` naming that last line, that no big general fault is left that would
+  also slow a validation's fix-up, and `evidence:` with the path of a file in the tree. The pieces wait on that gate (`BUILDER_SCHEDULING_POLICY.wait_never_passed`).
 - `mechanical_task_marked`: a task of an overhaul that only moves files, renames, or replaces one form of reference by a pattern an earlier
   task settled opens its title with `Mechanical: `, and is meant for Sonnet. The first of each pattern, and any task that decides where a line
   is cut or what a rule becomes, stays on Opus and leaves its example and its list of places. What a script can do, a script does.
