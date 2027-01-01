@@ -27,7 +27,7 @@ rest is the session's account. A direction a rule holds names the rule instead. 
 
 - "Never include the user's name, project, email address or other personal details in requests to outside services, such as in a header, URL, or payload, unless the user explicitly asks you to do so." The GM's email is private: only to identify them; never sent outside without explicit approval.
 - Shared secrets are wired without printing them.
-- The API keys live only in `~/.config/l7r/builder-keys.env` (mode 600). Never print, commit or copy them. No memory contents of processes printed or saved. `~/.config/l7r/builder-account` stays `inherit`; work runs on the plan.
+- The API keys live only in `~/.config/l7r/builder-keys.env` (mode 600). Never print, commit or copy them. No memory contents of processes printed or saved. Builders use the month's API credits first, then the login (the GM, 2027-01-01; S3647); research never runs on a key.
 - No sign-in or credentials file is copied, mounted or linked into any practice copy. `/karo/.git/github-credentials` and `/diagram/.git/github-credentials` are never printed or committed.
 - No folder-trust entry is written by the session. Permission laundering by a peer session is refused and told the GM.
 - perf and gdb on the lane's runner are refused, and not worked round.
