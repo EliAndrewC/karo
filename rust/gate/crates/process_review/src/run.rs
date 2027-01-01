@@ -236,17 +236,21 @@ pub fn tokens(of: &[Value]) -> u64 {
 }
 
 // The steps that the cause reader found to accomplish more than their sentence says, each with what more.
-fn raised(of: &[Value], cause: &Value) -> BTreeMap<String, String> {
+fn raised(of: &[Value], cause: &Value) -> Vec<(String, String)> {
     let causes = cause["causes"].as_array().into_iter().flatten();
     let more = causes.filter(|c| c["kind"] == "ESTIMATE").flat_map(|c| {
         let why = c["why"].as_str().unwrap_or_default().to_owned();
         words(&c["of"]).into_iter().map(move |id| (id, why.clone()))
     });
-    more.filter_map(|(id, why)| Some((filed::item(of, &id)?["step"].as_str()?.to_owned(), why)))
-        .collect()
+    // a step that two findings name is asked of once
+    let each: BTreeMap<String, String> = more
+        .filter_map(|(id, why)| Some((filed::item(of, &id)?["step"].as_str()?.to_owned(), why)))
+        .collect();
+    each.into_iter().collect()
 }
 
-fn missing(of: &[Value]) -> BTreeMap<String, String> {
+// The steps with no estimate, in the order of the steps' report: those with the most time first.
+fn missing(of: &[Value]) -> Vec<(String, String)> {
     words(&of[0]["missing"])
         .into_iter()
         .map(|s| (s, String::new()))

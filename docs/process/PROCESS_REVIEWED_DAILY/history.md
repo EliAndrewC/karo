@@ -138,3 +138,14 @@
 - **Reopens**: the whole stands over a tenth above 31,926 bytes with a reading behind it; or a cut is put back because a session went wrong without it.
 - **Measurements**:
   - `2027-01-01T02-30-00Z`, whether the cheap reader answers the new checklist (`measurements/results/2027-01-01T02-30-00Z/answers.md`): all 58 lines and four questions in one reading of 37 s.
+
+## Sentences are asked for eight steps at a time, those with the most time first (2026-12-31, F537.T23, `expected_time_blind`)
+
+- **Weighed**: a further attempt after F537.T01, not enough because a case was left: it put every step with no estimate into one asking, and the first run had 53. **The cause**: an agent's reply comes whole at its end, and what it read is counted again each turn, so one asking of many steps reaches its share before it has said a word.
+- **Taken**: `steps-an-asking` in `.settings/process-review.json`, 8 (a GUESS): an asking that is ended loses eight steps and the next goes on. All are still asked for in one run, and their sizes together after the last sentence.
+- **Taken**: `make step-times TEXT=1` lists them by their time, not by name, so a run that stops early has asked for those that matter most.
+- **Rejected**: a larger share: the same loss at a higher price, as soon as more steps are new.
+- **Rejected**: taking what was written before the end: the agent had written no sentence.
+- **Rejected**: asking a lost eight again in the same run: the next run asks for them anyway.
+- **Measurements**: `measurements/2026-12-31/f537-t23-sentences-lost/results.md`.
+- **Reopens**: an asking of eight is ended at its share; or askings for sentences leave a run too few tokens to read its checklists.

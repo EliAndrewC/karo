@@ -2,7 +2,6 @@
 // step's days with its figure (`STEP=`), and the flags that came and went (`DAYS=`).
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
 
-use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use serde_json::{json, Value};
@@ -149,7 +148,7 @@ fn holder(tasks: &str, step: &str) -> Option<String> {
     })
 }
 
-// The steps without an estimate that hold most of the time of the last days or run often, by name.
+// The steps without an estimate that hold most of the time of the last days or run often, those with the most time first.
 fn unestimated(steps: &Steps) -> Vec<&String> {
     let u = &steps.set.unestimated;
     let of = steps
@@ -168,17 +167,17 @@ fn unestimated(steps: &Steps) -> Vec<&String> {
         .collect();
     of.sort_by(|a, b| b.1.total_cmp(&a.1));
     let whole: f64 = of.iter().map(|(_, s, _)| s).sum();
-    let (mut had, mut out) = (0.0, BTreeSet::new());
+    let (mut had, mut out) = (0.0, Vec::new());
     let days = usize::try_from(u.days).unwrap_or(1);
     for (step, secs, runs) in of {
         if (had < u.share * whole || runs >= u.runs_a_day * days)
             && !steps.estimates.contains_key(step)
         {
-            out.insert(step);
+            out.push(step);
         }
         had += secs;
     }
-    out.into_iter().collect()
+    out
 }
 
 // The seconds that all steps took on the last day, each second once.

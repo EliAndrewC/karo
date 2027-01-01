@@ -5,6 +5,7 @@
   "days": 14,
   "tokens": 5000000,
   "shares": {"process-review": 600000, "step-sentence": 300000, "step-estimate": 300000},
+  "steps-an-asking": 8,
   "tokens-a-point": 69000000,
   "findings": 8,
   "tasks": 3,

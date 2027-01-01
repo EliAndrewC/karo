@@ -135,6 +135,24 @@ fn what_stands_out_is_told_with_its_loss_the_most_first() {
     );
 }
 
+// Asserts PROCESS_REVIEWED_DAILY.expected_time_blind.
+// Would catch steps with no estimate listed by name, so that the review asks of the costly ones last.
+#[test]
+fn the_steps_with_no_estimate_come_with_the_most_time_first() {
+    let mut w = World::unsampled("steps-none");
+    for (make, secs) in [("a", 1.0), ("b", 3.0), ("c", 2.0)] {
+        w.runs(DAY - 1, 1, secs, &json!({"make": make}));
+    }
+    w.write();
+    w.put("tree/conf/guesses.json", "[]");
+    let said = w.asked(&["TEXT=1"], &no_git).stdout;
+    let of: Vec<_> = said
+        .lines()
+        .filter_map(|l| l.strip_prefix("UNESTIMATED "))
+        .collect();
+    assert_eq!(of, ["b:knead", "c:knead", "a:knead"]);
+}
+
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch a table that adds the time somebody waited to the time nobody did, and one that fails with git.
 #[test]
