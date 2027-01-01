@@ -387,6 +387,10 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
       "name": "S2055"
     },
     {
@@ -480,6 +484,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
       "name": "S2845"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "S2973"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
