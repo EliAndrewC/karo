@@ -25,20 +25,15 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
     assert_eq!(f[COMPILED], 5.0);
     assert!(line(&look).contains("compiled-crates 5.0"));
     assert_eq!((&f[MOVED], &f[KNOWN]), (&json!(70.0), &json!(70.0)));
-    assert_eq!((&f[OPTIMIZED], &f[EACH]), (&json!(90.0), &json!(3.0)));
+    assert_eq!(&f[OPTIMIZED], &json!(90.0));
     assert_eq!((&f[TURNS], &f[PAPER]), (&json!(20.0), &json!(4.0)));
-    assert_eq!(
-        look["past"],
-        json!({MOVED: 1, KNOWN: 1, OPTIMIZED: 1, EACH: 1})
-    );
+    assert_eq!(look["past"], json!({MOVED: 1, KNOWN: 1, OPTIMIZED: 1}));
     let page = w.page(T0);
     for has in [
         "## optimized-s",
         "What it is; a change needs none, its limit is 30.",
         "- karo_guard: 90 s in 1 tasks; cargo's reasons: none: same 1",
-        "- karo_guard: 60 s in 1 tasks; cargo's reasons: none: same 1",
         "- standalone S1 (",
-        "): 3; 1 files, 1 crates changed, 1 code lines and 0 of tests",
         "- karo_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
         "): 70; 1 files, 1 crates changed, 1 code lines and 0 of tests",
         "the oldest first: none yet",
@@ -264,45 +259,5 @@ fn a_crate_the_cache_served_is_in_no_figure_and_its_text_still_counts() {
     let f = figures(&look);
     let of = |k: &str| f[k].as_f64().unwrap();
     assert_eq!((of(MOVED), of(KNOWN), of(OPTIMIZED)), (0.0, 0.0, 15.0));
-    assert_eq!((of(EACH), of(TWICE), of(IDLE)), (2.5, 0.0, 1.0));
-}
-
-// Catches a small task named for the size of the one crate it tested (S1192's one build of `claims`, 57 s, on 2026-12-26), the library's time taken
-// for its tests', a task's own slow builds taken for the usual, and a crate hardly built by others judged all the same.
-// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
-#[test]
-fn a_crate_is_held_against_its_own_usual_time() {
-    let w = World::new("pace-usual");
-    w.file("rust/gate/low/src/lib.rs", "// one\n");
-    w.commit("S1: low");
-    let tests = |secs: f64| {
-        let mut unit = unit("karo_low", "1", "opt 0", secs, "none");
-        unit["kind"] = json!("test-karo_low");
-        unit
-    };
-    others(
-        &w,
-        &[unit("karo_low", "1", "opt 0", 2.0, "none"), tests(50.0)],
-    );
-    let task = |id: &str, tree: &str, units: &[Value]| {
-        w.finished("standalone", id, "2026-12-26T07:50:00Z", 20);
-        for (n, u) in (10..).zip(units) {
-            w.line((id, tree), "build", n, &json!({"units": [u]}));
-        }
-    };
-    task("S1", "b2", &[tests(60.0)]);
-    // four builds of its own outnumber the three of others, and S1's
-    let slow = [150.0, 150.0, 150.0, 150.0].map(tests);
-    task("S2", "b3", &slow);
-    task("S3", "b4", &[unit("karo_top", "1", "opt 0", 90.0, "none")]);
-    let look = w.look(T0);
-    let each: Vec<Value> = (0..3)
-        .map(|n| look["tasks"][n]["figures"][EACH].clone())
-        .collect();
-    // S1's usual is the middle of 50, 50, 50 and S2's four; S2's that of 50, 50, 50 and 60
-    assert_eq!(each, [json!(0.4), json!(3.0), Value::Null]);
-    assert_eq!(look["past"][EACH], 1);
-    // its mean is of the two that have it
-    let mean = "A task, over those that have it: 1.7 now";
-    assert!(w.page(T0).contains(mean) && line(&look).contains("crate-times-usual 1.7"));
+    assert_eq!((of(TWICE), of(IDLE)), (0.0, 1.0));
 }

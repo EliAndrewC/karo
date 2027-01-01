@@ -4,7 +4,7 @@
 // A figure with no such line, or a look whose reader never ran or said nothing, is left for promotion's runner to file
 // (`karo_lane_facts::watch_filing`), so that nothing found is lost. While its task is open a later one is a note in it. A figure past its limit is
 // left so only where the look before had no answer to it either: the next look asks of it again where it is still past, and a reader cut off says
-// nothing of the figure. A closed speed task and a step are asked of once, so each is filed at once.
+// nothing of the figure. A closed speed task is asked of once, so it is filed at once.
 //
 // Of a figure of the session's own ([`standing`]) the answer is `CAUSE <title>: <what mends it>`, filed from here as its one task, first and on the
 // GM's list. The task that an answer names for any other figure is put there too, once ([`raised`]): a note alone left it to nobody.
@@ -17,7 +17,7 @@ use std::path::Path;
 use karo_lane_facts::watch_filing::{of_look, Filing};
 use serde_json::{json, Map, Value};
 
-use super::{keep, mends, page_of, refusals, rows, standing, turns, walk, whole};
+use super::{keep, mends, page_of, refusals, rows, standing, turns, whole};
 
 // The answers there are, and whether each names a task: a note in an open task, a new task put first, a task that takes the landing out, chance
 // with its why, and a task that sets a wrong limit right.
@@ -74,7 +74,7 @@ const NONE: &str = "no answer";
 // Whether `figure`, with no answer to `look`, waits for the next look to ask again: it is one held to a limit, and the look before, in `all`, was
 // not left without an answer to it.
 fn asked_again(all: &[Value], look: &Value, figure: &str) -> bool {
-    if !mends::said(look, figure).is_empty() || walk::said(look, figure).is_some() {
+    if !mends::said(look, figure).is_empty() {
         return false;
     }
     let looks = all.iter().filter(|r| r["utc"].is_string());
@@ -105,17 +105,6 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
             title: format!("no look shows {figure} lower, though the task that was to lower it is closed"),
             note: format!("{unmended}, unanswered: {page}"),
             asks: "Read the page as `.claude/agents/pace-look.md` says and do what the closed task was to. It is done when the figure has fallen.".to_owned(),
-            ..Filing::default()
-        };
-    }
-    if let Some(stands) = walk::said(look, figure) {
-        let of = look["walk"]["task"].as_str().unwrap_or_default();
-        return Filing {
-            key: format!("pace-{figure}-{utc}"),
-            mark: format!("the look at finished tasks, the step {figure}"),
-            title: format!("the step {figure} is past what it should take, or nothing says what that is"),
-            note: format!("{figure} took {of} {stands}, unanswered: {page}"),
-            asks: "Read the page as `.claude/agents/pace-look.md` says and mend the cause. It is done when a look after it no longer asks of the step.".to_owned(),
             ..Filing::default()
         };
     }
@@ -168,7 +157,7 @@ fn raised(
     (look, figure): (&Value, &str),
     given: &str,
 ) -> Option<Filing> {
-    if !mends::said(look, figure).is_empty() || walk::said(look, figure).is_some() {
+    if !mends::said(look, figure).is_empty() {
         return None;
     }
     let mut words = given.split([' ', ',', ':']);

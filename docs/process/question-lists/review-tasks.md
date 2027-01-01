@@ -6,8 +6,8 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
 
-The report is the text of `make ttt` with `FULL=1`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
-the page has under `tasks`. Then answer these seven, each with the number it rests on, or the step.
+The report is the text of `make ttt` with `FULL=1`, then THE FIGURES WITH A LIMIT, by `make pace JUDGE=review-tasks`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
+the page has under `tasks`. Then answer these eight, each with the number it rests on, or the step.
 
 - **T1. Do several of the numbered lines, or of the steps that the page only names, have one thing in common?** The same step under several make goals, the same tool, the same day it began.
   - `WRONG` where three or more do and no open task is named beside them: name what they share. The one cause is worth more than the lines.
@@ -21,14 +21,16 @@ the page has under `tasks`. Then answer these seven, each with the number it res
   and more above that.
   - `WRONG` where one took over three times that and its own steps do not show why. A measurement, a trial or a search is such a reason, and so is a long wait for one: name the
     step. A task with no code has no such number: judge it by its longest step.
-- **T5. How much time has no step's name?** The report's closing line on time that no step logged.
-  - `WRONG` where it is over 5 in 100 of the told tasks' time, or over a minute of it is unaccounted for.
+- **T5. How much time has no step's name, or went to a search or script of the builder's own?** The report's closing line on time that no step logged, and the told tasks' steps.
+  - `WRONG` where the first is over 5 in 100 of the told tasks' time, or over a minute of it is unaccounted for, or where one call that ran no make goal took over two minutes: name the task and its step.
 - **T6. What could have run side by side?** The report's lists of steps that ran one at a time and need not have.
   - `WRONG` where one task could have saved over 30 seconds so. Name the steps.
 - **T7. Did a told task compile too often for the lines it changed?** Its compiles beside its lines of code and of tests added together, from its heading.
   - `WRONG` where one compiled more than 5 times for up to 50 lines, or more than one further time for each 50 lines beyond: 6 for 100, 7 for 150. Name the task, both numbers and the bar.
     The 5 are what such a change needs: its first version, its tests, a mend of what they find, the last check, and one after the review.
     It is not raised because many tasks pass it. Of the 49 told tasks in the reports kept from 2026-12-28 to 12-31, one did.
+- **T8. Is a figure with a limit past it?** The report's last part, over all finished tasks: `work-min-to-10`, `work-min-to-40`, `work-min-to-150` and `work-min-over-150`, the minutes at work by the lines changed, and `checks-other-min`.
+  - `WRONG` where a figure's mean is past its limit. Give the figure, its limit, and the largest part of where the minutes went. Past it in a few tasks alone is `FINE`.
 
 **Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): crates compiled again for nothing, compiles that answered no edit, checks that came back red, turns of the model, waits
 for a command of the builder's own. Seen in passing, they are no finding.

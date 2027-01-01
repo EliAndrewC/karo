@@ -13,7 +13,10 @@
 // Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
 // the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
 // `make pace-answered` ([`answers`]). A closed speed task whose figure has not fallen is named beside them ([`mends`]). A look with nothing to name
-// starts nobody, and so does one whose figures of the session have a task already ([`standing`]). One task of each look, the median, has its every step held to what the step should take ([`walk`]).
+// starts nobody, and so does one whose figures of the session have a task already ([`standing`]).
+//
+// Of the limits, only those whose `judge` is that reader name a figure past its limit to it; the daily run is told the others, by `make pace JUDGE=`
+// ([`judged`]).
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
@@ -55,11 +58,9 @@ pub mod starts;
 pub mod stood;
 pub mod trials;
 pub mod turns;
-pub mod usual;
 pub mod waits;
-pub mod walk;
 
-use limits::Limit;
+use limits::{Limit, READER};
 use settings::Settings;
 
 // The rows, in the lane's directory.
@@ -197,12 +198,15 @@ fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     Value::Object(out)
 }
 
-// The look at `now` over the tasks finished since `since`: its row, and where the time went, by figure.
+// The look at `now` over the tasks finished since `since`: its row, and where the time went, by figure. The row names a figure past its limit
+// where `judge` is asked of it; what each task was past is of them all.
 fn look(
     place: &Place,
     (settings, limits, looks): (Settings<'_>, &[Limit], &[Value]),
     (since, now): (f64, f64),
+    judge: &str,
 ) -> Result<(Value, figures::Spent), String> {
+    let asked = limits::of(limits, judge);
     let from = (utc(since), utc(now));
     let mut done = finished::between(&place.common, (&from.0, &from.1));
     held_off::leave_out(&place.common, &mut done, now);
@@ -216,10 +220,8 @@ fn look(
     let read = lines::read(&place.common, (since - lines::BACK_S, now));
     let (read, beside): (Vec<_>, Vec<_>) = read.into_iter().partition(lines::Line::built);
     let before = before::Before::of(&read, &tree);
-    let usual = usual::Usual::of(&read);
     let mut spent = figures::Spent::default();
     let mut tasks = Vec::new();
-    let mut walked = Vec::new();
     let mut worked_on = Vec::new();
     let caps = machine_load::minutes(&place.common, (since - lines::BACK_S, now));
     for d in &done {
@@ -232,13 +234,11 @@ fn look(
             files: &files,
             tree: &tree,
             before: &before,
-            usual: &usual,
             size: lines.size(),
             beside: &beside,
         };
         let of = work.figures(&read, &mut spent);
         let mine: Vec<_> = read.iter().chain(&beside).filter(|l| work.has(l)).collect();
-        walked.extend(walk::Walked::of(d, &mine));
         let ran: Vec<(f64, f64)> = mine.iter().map(|l| (l.from, l.to)).collect();
         let cap = machine_load::cap_over(&caps, &ran);
         worked_on.extend(mine);
@@ -259,9 +259,8 @@ fn look(
     let suites = slower::read_suites(&place.common, (since, now));
     let totals = totals(&tasks, limits);
     let worked = read.iter().any(|l| l.from >= since && l.in_pool());
-    let walk = walk::read(&place.common, settings, walked, looks);
-    let unlisted = walk.is_err().then_some(walk::LISTED);
-    let walk = walk.unwrap_or_default();
+    let steps = refused::listed(settings).ok();
+    let unlisted = steps.is_none().then_some(refused::LISTED);
     // each input is there, or quiet - read, with nothing in it for these hours -, or gone
     let lacks = [
         ("the session's turns (make screen-turns)", talk.is_null()),
@@ -288,25 +287,16 @@ fn look(
     let lacks = lacks.chain(gone).chain(unlisted);
     let lacks: Vec<&str> = lacks.collect();
     let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "suites": suites, "lacks": lacks});
-    let steps = read.iter().chain(&beside);
-    row["load"] = json!(busy::beside(
-        &place.common,
-        (steps, &worked_on),
-        (since, now)
-    ));
-    row["by_cap"] = by_cap::read(&row, limits);
-    row["refused"] = refused::read(walk::listed(settings).ok().as_deref(), now);
+    let ran = read.iter().chain(&beside);
+    row["load"] = json!(busy::beside(&place.common, (ran, &worked_on), (since, now)));
+    row["by_cap"] = by_cap::read(&row, &asked);
+    row["refused"] = refused::read(steps.as_deref(), now);
     row["refusals"] = held;
     row["repeats"] = refusals::repeats(&place.make, &place.tree, looks, &from.1);
     if let Some((rule, [n, did])) = refusals::vain(&row, looks) {
         row["refusals"]["vain"] = json!([rule, n, did]);
     }
-    row["past"] = json!(past_in(&row, limits));
-    row["walk"] = walk;
-    let asked: Vec<String> = walk::asked(&row).map(str::to_owned).collect();
-    for step in asked {
-        row["past"][step] = json!(0);
-    }
+    row["past"] = json!(past_in(&row, &asked));
     Ok((row, spent))
 }
 
@@ -362,7 +352,7 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
     let limits = limits::read(settings)?;
     let before = rows(&place.common);
     let hours = hours(&before, now);
-    let (mut row, spent) = look(place, (settings, &limits, &before), hours)?;
+    let (mut row, spent) = look(place, (settings, &limits, &before), hours, READER)?;
     mends::judge(&place.common, &mut row, &limits, &before)?;
     standing::held(&place.common, &mut row, &limits, &before)?;
     let at = row["utc"].as_str().unwrap_or_default().to_owned();
@@ -382,17 +372,35 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
 fn shown(place: &Place, before: &[Value], hours: (f64, f64)) -> Result<String, String> {
     let settings = Settings::Tree(&place.tree);
     let limits = limits::read(settings)?;
-    let (row, spent) = look(place, (settings, &limits, before), hours)?;
+    let (row, spent) = look(place, (settings, &limits, before), hours, READER)?;
     let page = page::text(&place.common, (&row, &spent), &limits, before);
     Ok(format!("{}\n\n{page}", line(&row)))
 }
 
+fn time(t: &str) -> Result<f64, String> {
+    karo_os::iso::parse(t).ok_or_else(|| format!("{t:?} is no time, as 2026-12-26T05:00:00Z"))
+}
+
 // `make pace SINCE= UNTIL=`: a look over hours gone by, printed.
 fn past(place: &Place, from: &str, to: &str) -> Result<String, String> {
-    let time = |t: &str| {
-        karo_os::iso::parse(t).ok_or_else(|| format!("{t:?} is no time, as 2026-12-26T05:00:00Z"))
-    };
     shown(place, &[], (time(from)?, time(to)?))
+}
+
+// `make pace SINCE= UNTIL= JUDGE=`: what the daily run's checklist `judge` is asked of, over hours gone by.
+// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure
+fn judged(place: &Place, hours: (&str, &str), judge: &str) -> Result<String, String> {
+    let settings = Settings::Tree(&place.tree);
+    let limits = limits::read(settings)?;
+    let its = limits::of(&limits, judge);
+    if its.is_empty() {
+        return Err(format!("no figure has the judge {judge:?}"));
+    }
+    let before = rows(&place.common);
+    let hours = (time(hours.0)?, time(hours.1)?);
+    let (row, spent) = look(place, (settings, &limits, &before), hours, judge)?;
+    let since = utc(hours.0);
+    let before = (&before[..], since.as_str());
+    Ok(page::judged(&place.common, (&row, &spent), &its, before))
 }
 
 // A look on one line, each figure as its mean a task with the standard error behind it.
@@ -442,9 +450,6 @@ fn line(row: &Value) -> String {
     if let Some(said) = refused::line(row) {
         let _ = write!(out, "  {said}");
     }
-    if let Some(said) = walk::line(row) {
-        let _ = write!(out, "  {said}");
-    }
     out += &standing::line(row);
     if let Some(cpu) = row["cpu"].as_f64() {
         let _ = write!(out, "  look-processor-s {cpu:.1}");
@@ -483,7 +488,7 @@ fn report(place: &Place) -> Result<String, String> {
     Ok(out)
 }
 
-// `karo-gate measure pace look [<since> <until>]|keep|report [<since>]|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
+// `karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -494,6 +499,7 @@ pub fn cli(args: &[String], place: &Place) -> Reply {
             shown(place, &before, hours(&before, karo_os::iso::now()))
         }
         ["look", from, to] => past(place, from, to),
+        ["look", from, to, judge] => judged(place, (from, to), judge),
         ["report"] | ["report", ""] => report(place),
         ["report", from] => match karo_os::iso::parse(from) {
             Some(since) => stood::since(&place.common, since, karo_os::iso::now()),
@@ -503,7 +509,7 @@ pub fn cli(args: &[String], place: &Place) -> Reply {
         ["crate-users", ref asked @ ..] => crates::report(&place.tree, asked),
         ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
         _ => {
-            let usage = "usage: karo-gate measure pace look [<since> <until>]|keep|report [<since>]|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
+            let usage = "usage: karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
             return reply(String::new(), usage.to_owned(), 2);
         }
     };

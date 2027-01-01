@@ -106,6 +106,18 @@
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.bugs_against_fixes"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/limits.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/page.rs",
+      "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure"
+    },
+    {
       "file": "rust/gate/crates/process_review/src/run.rs",
       "citation": "// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
@@ -293,6 +305,7 @@
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3429-marked-as-met/read-by-another.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/process-review.md",
     "docs/process/audits/step-estimates.md",
@@ -307,6 +320,10 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/review.rs",
     "rust/gate/crates/measure/src/measure/task_origins.rs",
     "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
+    "rust/gate/crates/pace/src/pace.rs",
+    "rust/gate/crates/pace/src/pace/limits.rs",
+    "rust/gate/crates/pace/src/pace/page.rs",
+    "rust/gate/crates/pace/src/pace/tests/judge_tests.rs",
     "rust/gate/crates/process_review/src/run.rs",
     "rust/gate/crates/process_review/src/run/changes.rs",
     "rust/gate/crates/process_review/src/run/estimates.rs",
@@ -335,6 +352,7 @@
     "rust/gate/crates/step_times/src/steps/tests/read_tests.rs",
     "rust/gate/crates/step_times/src/steps/tests/worked_tests.rs",
     "rust/gate/crates/step_times/src/steps/worked.rs",
+    "rust/gate/programs/measure/src/tests.rs",
     "rust/guard/shared/lane_facts/src/watch_filing.rs",
     "rust/guard/shared/lane_facts/src/watch_filing/tests.rs",
     "rust/guard/shared/os/src/guard_times.rs",
@@ -344,6 +362,10 @@
     "tests/hooks/expected-suites.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
+      "name": ".settings/pace.json"
+    },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
       "name": ".settings/process-review.json"
@@ -366,11 +388,11 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
-      "name": "537 T06"
+      "name": "537 T19"
     },
     {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
-      "name": "537 T19"
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/537-t06-one-judge/results.md"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -399,6 +421,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T06"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -3639,6 +3665,10 @@
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
+      "rule": "PROCESS_REVIEWED_DAILY.one_judge_a_figure"
+    },
+    {
       "file": "docs/process/audits/process-review.md",
       "rule": "PROCESS_REVIEWED_DAILY.checklist_read_cheaply"
     },
@@ -3689,6 +3719,22 @@
     {
       "file": "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
       "rule": "PROCESS_REVIEWED_DAILY.bugs_against_fixes"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.one_judge_a_figure"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/limits.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.one_judge_a_figure"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/page.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.one_judge_a_figure"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/judge_tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.one_judge_a_figure"
     },
     {
       "file": "rust/gate/crates/process_review/src/run.rs",
@@ -3757,6 +3803,10 @@
     {
       "file": "rust/gate/crates/process_review/src/run/tests.rs",
       "rule": "PROCESS_REVIEWED_DAILY.expected_time_blind"
+    },
+    {
+      "file": "rust/gate/crates/process_review/src/run/tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.one_judge_a_figure"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/tests.rs",
@@ -3885,6 +3935,10 @@
     {
       "file": "rust/gate/crates/step_times/src/steps/worked.rs",
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "rust/gate/programs/measure/src/tests.rs",
+      "rule": "PROCESS_REVIEWED_DAILY.one_judge_a_figure"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",

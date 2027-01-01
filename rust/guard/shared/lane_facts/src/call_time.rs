@@ -1,7 +1,7 @@
 // WHAT THE BUILDERS' CALLS AND STEPS IN THE EVENT LOGS SAY OF THE TIME EACH COMMAND TOOK, for the two that read it: the day's table of steps
 // (`rust/gate/crates/checks/src/checks/builder_steps/cost.rs`) and the walk of one task (`rust/gate/crates/pace/src/pace/walk.rs`). One reading, since
 // each had its own, and the table went on giving a call whole to the first command it named after the walk was mended.
-// PROCESS: BUILDER_STEP_WEIGHED.day_told, TARGET_TIME_RATCHETED.steps_walked
+// PROCESS: BUILDER_STEP_WEIGHED.day_told
 
 use std::collections::{BTreeMap, BTreeSet};
 

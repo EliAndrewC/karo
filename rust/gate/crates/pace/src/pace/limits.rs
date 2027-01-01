@@ -1,6 +1,10 @@
 // THE LIMITS, `.settings/pace.json`: a row a figure, with what it counts, how much of it a change needs, the limit and why it is that. A
 // limit comes from what the work should take and never from what it takes today, so that a slow week cannot carry its own limit upward. One
 // that grows with the change says by how much a file.
+//
+// `judge` says which one agent is asked of a figure: the look's own reader, [`READER`], or the daily run by the checklist of that name
+// (`docs/process/question-lists/`), which gets its figures by `make pace JUDGE=`.
+// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use serde_json::Value;
@@ -8,10 +12,13 @@ use serde_json::Value;
 use super::settings::Settings;
 
 const FILE: &str = ".settings/pace.json";
+// The judge that is the look's own reader, `.claude/agents/pace-look.md`.
+pub const READER: &str = "pace-look";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Limit {
     pub name: String,
+    pub judge: String,
     pub says: String,
     pub needs: String,
     limit: f64,
@@ -24,6 +31,7 @@ impl Limit {
         let text = |k: &str| v[k].as_str().map(str::to_owned);
         Some(Self {
             name: text("name")?,
+            judge: text("judge")?,
             says: text("says")?,
             needs: text("needs")?,
             limit: v["limit"].as_f64()?,
@@ -54,6 +62,13 @@ impl Limit {
             self.needs, self.limit
         )
     }
+}
+
+// Those of `limits` that `judge` is asked of.
+#[must_use]
+pub fn of(limits: &[Limit], judge: &str) -> Vec<Limit> {
+    let its = limits.iter().filter(|l| l.judge == judge);
+    its.cloned().collect()
 }
 
 // The limits as `from` has them.

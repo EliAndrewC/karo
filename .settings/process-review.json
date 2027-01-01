@@ -23,14 +23,14 @@
       "name": "tasks",
       "holds": "",
       "checklist": "docs/process/question-lists/review-tasks.md",
-      "commands": ["ttt SINCE={since} UNTIL={until}", "ttt TEXT={TEXT} FULL=1"],
+      "commands": ["ttt SINCE={since} UNTIL={until}", "ttt TEXT={TEXT} FULL=1", "pace SINCE={since} UNTIL={until} JUDGE=review-tasks"],
       "nothing": ""
     },
     {
       "name": "promotion",
       "holds": "promotion:",
       "checklist": "docs/process/question-lists/review-promotion.md",
-      "commands": ["promotion-report SINCE={since} UNTIL={until}", "promotion-report TEXT={TEXT}"],
+      "commands": ["promotion-report SINCE={since} UNTIL={until}", "promotion-report TEXT={TEXT}", "pace SINCE={since} UNTIL={until} JUDGE=review-promotion"],
       "nothing": ": 0 reached develop"
     },
     {

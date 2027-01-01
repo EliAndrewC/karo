@@ -104,7 +104,7 @@ fn holder<'r>(reports: &'r [settings::Report], step: &str) -> &'r str {
 }
 
 // The text of `report` over the hours `from` to `to`: its commands one after another, a `{TEXT}` in one taken from the `TEXT=` that the one before
-// printed; and the lines that say what the text lacks. Why there is none, else.
+// printed, which then stands in its place; and the lines that say what the text lacks. Why there is none, else.
 fn printed(
     place: &Place<'_>,
     report: &settings::Report,
@@ -124,14 +124,19 @@ fn printed(
         };
         let asked: Vec<String> = command.split_whitespace().map(fill).collect();
         let asked: Vec<&str> = asked.iter().map(String::as_str).collect();
-        text = (place.make)(&asked).map_err(|why| {
+        let said = (place.make)(&asked).map_err(|why| {
             if why.contains("No rule to make target") {
                 "there is no such report yet".to_owned()
             } else {
                 format!("its report failed: {why}")
             }
         })?;
-        lacks.extend(said::older(&text));
+        lacks.extend(said::older(&said));
+        if command.contains("{TEXT}") {
+            text = said;
+        } else {
+            text += &said;
+        }
     }
     lacks.extend(said::opening(&text));
     let quiet = !report.nothing.is_empty()

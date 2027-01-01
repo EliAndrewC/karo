@@ -27,7 +27,7 @@ fn parts<'v>(runs: &Runs<'_>, v: &'v Value, (from, to): (u32, u32)) -> Vec<(&'v 
 }
 
 // A call of 80 s that ran make decide for 19 of them was given to it whole (2026-12-28), and a run followed over three calls was three.
-// Asserts BUILDER_STEP_WEIGHED.day_told, TARGET_TIME_RATCHETED.steps_walked
+// Asserts BUILDER_STEP_WEIGHED.day_told
 #[test]
 fn a_call_is_shared_out_by_when_each_of_its_commands_ran() {
     let log = [
@@ -61,7 +61,7 @@ fn a_call_is_shared_out_by_when_each_of_its_commands_ran() {
     assert_ne!(name(&one, (0, 80)), name(&one, (100, 150)));
 }
 
-// Asserts TARGET_TIME_RATCHETED.steps_walked
+// Asserts BUILDER_STEP_WEIGHED.day_told
 #[test]
 fn a_run_is_named_by_its_line_or_by_when_it_began() {
     let log = [

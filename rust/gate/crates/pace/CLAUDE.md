@@ -8,7 +8,7 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace.rs` | a look from its start to its row; `make pace-report` |
 | `pace/figures.rs` | what a figure counts, and how a compiled crate is told as needed or not |
 | `pace/busy.rs` | the load beside a look's times, over the spans in which steps ran |
-| `pace/limits.rs` | the limits' file, `.settings/pace.json` |
+| `pace/limits.rs` | the limits' file, `.settings/pace.json`, and which agent judges each figure |
 | `pace/settings.rs` | whose limits and list of steps a look holds to: those of `develop` where it is kept, else of its caller's tree |
 | `pace/finished.rs` | which tasks finished, their turns, and the commit and files of each |
 | `pace/changed.rs` | the lines that given tasks changed, by commit, for `make busy-spend` |
@@ -26,6 +26,5 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace/promotion.rs` | promotion's two figures, each a change's: compiling, and the wait from `staging` to `develop`; the finished tasks landed an hour |
 | `pace/stood.rs` | how long `develop` took no code while a change waited, the snapshots red by kind, and the rules' findings filed |
 | `pace/refused.rs` | the steps that their reader refused and that still run, and those a day after the verdict |
-| `pace/walk.rs` | every step of the median task beside what the step should take |
-| `pace/page.rs` | the page that the look's reader judges by |
+| `pace/page.rs` | the page that the look's reader judges by, and what the daily run is told of its own figures |
 | `pace/answers.rs` | the reader's answers taken: a cause filed, a named task put first and on the GM's list, and a figure without an answer filed |

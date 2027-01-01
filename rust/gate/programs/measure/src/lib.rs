@@ -2,7 +2,8 @@
 // Being a program of its own, it is built from the crates its `Cargo.toml` names and those they build on, so an edit of any other crate
 // of the gate does not rebuild it. `karo-gate` answers the same verbs, through [`dispatch`].
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use karo_gate_core::Reply;
 use karo_gate_measure::measure::usage_log::report::{
@@ -113,16 +114,22 @@ fn step_times(rest: &[String]) -> Reply {
     steps::cli(rest, karo_os::iso::now(), &place)
 }
 
+// `program` with `words` in `tree`, told nothing of the make this runs under: that make's flags and its settings (`KEEP=1`), which make puts in the
+// environment by name too, would else reach each report's own make.
+fn command(program: &str, words: &[&str], tree: &Path) -> Command {
+    let mut c = Command::new(program);
+    c.args(words).current_dir(tree).env("LC_ALL", "C");
+    for v in ["MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL", "KEEP"] {
+        c.env_remove(v);
+    }
+    c
+}
+
 // `measure process-review` in this tree, `make` and `git` asked there.
 fn reviewed(rest: &[String]) -> Reply {
     let tree = top();
     let asked = |program: &str, words: &[&str]| {
-        let mut c = std::process::Command::new(program);
-        c.args(words).current_dir(&tree).env("LC_ALL", "C");
-        // else the flags and settings of the make this runs under (`KEEP=1`) reach each report's own make
-        for v in ["MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "MAKELEVEL"] {
-            c.env_remove(v);
-        }
+        let mut c = command(program, words, &tree);
         let out = karo_os::spawn::output(&mut c).map_err(|e| format!("{program}: {e}"))?;
         if out.status.success() {
             return Ok(String::from_utf8_lossy(&out.stdout).into_owned());

@@ -50,14 +50,15 @@ impl World {
         w.write("git/karo-lane/none", "");
         w.set(&json!({}));
         w.prints("tasks 2026-12-30T12:00:00Z", "see: made it TEXT=a-page");
-        w.prints("tasks TEXT=a-page", "the report");
+        w.prints("tasks TEXT=a-page", "the report\n");
+        w.prints("limits", "its figures");
         w
     }
 
     // The settings, with `more` over them.
     fn set(&self, more: &Value) {
         let mut set = json!({"on": true, "least-hours": 12, "days": 14, "tokens": 1000, "shares": {"process-review": 300}, "steps-an-asking": 2, "tokens-a-point": 100, "findings": 8, "tasks": 3, "judged": 2, "look-after-hours": 48, "look-tail-after-hours": 96, "varies-too-much": 0.5, "settled-after-hours": 408, "steps": "steps", "sizes": "lists/sizes.md", "estimates": ".settings/estimates.json", "reports": [
-            {"name": "tasks", "holds": "", "checklist": "lists/tasks.md", "commands": ["tasks {since}", "tasks TEXT={TEXT}"], "nothing": ""},
+            {"name": "tasks", "holds": "", "checklist": "lists/tasks.md", "commands": ["tasks {since}", "tasks TEXT={TEXT}", "limits"], "nothing": ""},
             {"name": "moves", "holds": "move:", "checklist": "lists/tasks.md", "commands": ["moves"], "nothing": "no moves"}]});
         for (k, v) in more.as_object().into_iter().flatten() {
             set[k] = v.clone();
@@ -413,4 +414,17 @@ fn the_commands_say_how_it_stands() {
     );
     assert_eq!(ask(&["answered", NOW, "x", &log, "7", "0"]).code, 1);
     assert!(ask(&[]).stderr.starts_with("process-review: usage: "));
+}
+
+// Catches a later report that takes the place of the one before, or a `TEXT=` that stays beside the page it names.
+// Asserts PROCESS_REVIEWED_DAILY.one_judge_a_figure.
+#[test]
+fn a_report_ends_with_its_judges_figures() {
+    let w = World::new("review-joined");
+    let set = super::settings::Settings::read(w.dir.path()).unwrap();
+    let hours = ("2026-12-30T12:00:00Z", NOW);
+    let (text, _) = w
+        .with(|p| super::printed(p, &set.reports()[0], hours))
+        .unwrap();
+    assert_eq!(text, "the report\nits figures");
 }

@@ -74,3 +74,13 @@
 - **Rejected**: a practice run's `TEXT=` named in the stretch for a further command: the review follows one name, and there may be several runs.
 - **Measurements**: `measurements/2027-01-01/f537-t07-validation/results.md`: two readings of one practice run, the same word on all seven.
 - **Reopens**: `look.py` beside it counts a run that passed one over; or a bar is found wrong at the first validation that moves `main`. A practice run is `UNTOLD` on V3, which `UNTOLD` of `make process-review-report` counts.
+
+## The daily run judges how long tasks and promotions take, and the four-hourly look no longer does (2027-01-01, F537.T06, `one_judge_a_figure`)
+
+- **Weighed**: a first attempt at two judges of one figure; F537.T04 wrote the rule and left the look as it was. **The cause**: this run was added beside the look, whose page still named the same minutes.
+- **Taken**: the reports on tasks and on promotions end with `make pace ... JUDGE=`, which prints each figure moved here with its limit. A command of a report with no `{TEXT}` adds to the report; one with it takes the place of the line that named the page.
+- **Taken**: the run's own makes are told no `KEEP`: make puts the runner's `KEEP=1` in the environment, and `make pace` would have run as the look that is kept, refused `JUDGE=` and lost both reports.
+- **Taken**: questions T8 and P6 ask of those figures, and T5 also of a call with no make goal from two minutes on (a GUESS).
+- **Rejected**: the moved figures asked in both places for a while: it is the double asking this takes away.
+- **Measurements**: `docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/537-t06-one-judge/results.md`.
+- **Reopens**: a daily report skipped because `make pace JUDGE=` failed, or a slow-down of the moved figures that stood over 48 hours unseen.

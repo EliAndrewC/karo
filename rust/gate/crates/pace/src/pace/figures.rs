@@ -18,7 +18,6 @@ use super::lines::{Line, Unit};
 use super::minutes;
 use super::small;
 use super::trials;
-use super::usual::Usual;
 
 // The seconds one crate took under one figure: in how many tasks, and cargo's own reasons.
 #[derive(Debug, Default)]
@@ -55,7 +54,6 @@ pub const COMPILED: &str = "compiled-crates";
 pub const OPTIMIZED: &str = "optimized-s";
 pub const TWICE: &str = "same-text-again";
 pub const IDLE: &str = "builds-without-an-edit";
-pub const EACH: &str = "crate-times-usual";
 pub const TOOLS: &str = "tools-not-its-own";
 pub const REDS: &str = "red-runs";
 pub const AFTER_RED: &str = "turns-after-a-red";
@@ -72,7 +70,6 @@ pub struct Work<'a> {
     pub files: &'a [String],
     pub tree: &'a Crates,
     pub before: &'a Before<'a>,
-    pub usual: &'a Usual<'a>,
     // the lines it is sized by, as `minutes::Lines` counts them
     pub size: usize,
     // the lines of checks and hand-ins that built nothing
@@ -173,8 +170,6 @@ impl Work<'_> {
         spent: &mut Spent,
     ) {
         let task = self.done.name();
-        // the seconds of the crates whose usual time is known, and those that they usually take
-        let (mut took, mut usual) = (0.0, 0.0);
         // each crate of one kind, profile and features as it was last compiled: its text, and those that the crates below it had by then
         let mut had = BTreeMap::new();
         let mut last: BTreeMap<&str, Option<&str>> = BTreeMap::new();
@@ -198,13 +193,6 @@ impl Work<'_> {
             for (u, secs) in l.compiled() {
                 *of.entry(COMPILED).or_default() += 1.0;
                 let name = u.name.as_str();
-                if let Some(usually) = self.usual.secs(u, |l| self.has(l)) {
-                    took += secs;
-                    usual += usually;
-                    if secs > usually {
-                        spent.add(EACH, u, secs - usually, &task);
-                    }
-                }
                 let mut past = |figure: &'static str, by: f64| {
                     *of.entry(figure).or_default() += by;
                     spent.add(figure, u, secs, &task);
@@ -242,8 +230,5 @@ impl Work<'_> {
         }
         let idle = runs.iter().skip(1).filter(|(_, edited)| !edited);
         of.insert(IDLE, idle.map(|_| 1.0).sum());
-        if usual > 0.0 {
-            of.insert(EACH, took / usual);
-        }
     }
 }

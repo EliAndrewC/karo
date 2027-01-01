@@ -6,8 +6,8 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
 
-A promotion moves finished work onto `develop`. The report is the whole text of `make promotion-report`, by its `TEXT=`. How an answer is written: `.claude/agents/process-review.md`. First answer
-each numbered line that the page has under `promotion`. Then answer these five, each with the number it rests on, or the step.
+A promotion moves finished work onto `develop`. The report is the whole text of `make promotion-report`, by its `TEXT=`, then THE FIGURES WITH A LIMIT, by `make pace JUDGE=review-promotion`. How an answer is written: `.claude/agents/process-review.md`. First answer
+each numbered line that the page has under `promotion`. Then answer these six, each with the number it rests on, or the step.
 
 - **P1. Did the longest promotion need its time for what it carried?** Always asked. Take the longest without a problem and the longest with one: minutes, changes carried, crates
   compiled, and the largest part of each.
@@ -23,5 +23,7 @@ each numbered line that the page has under `promotion`. Then answer these five, 
     time is its own work and no such step.
 - **P5. Is there time that no step covers?** The lines `UNCOVERED`.
   - `WRONG` where one is over 30 seconds, or they come to over 5 in 100 of a promotion.
+- **P6. Is a figure a change past its limit?** The report's last part: `compile-min-a-change`, the minutes of compiling over the changes with Rust in them, and `wait-to-develop-min`, how long a change waits for `develop`.
+  - `WRONG` where one is past its limit. Few changes with Rust in them make each dear: where the minutes of compiling themselves did not rise beside the looks before, it is `FINE`.
 
 **Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): how long `develop` took no code while a change waited.

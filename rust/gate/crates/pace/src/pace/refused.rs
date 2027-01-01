@@ -11,12 +11,29 @@ use std::fmt::Write as _;
 use karo_os::iso::parse;
 use serde_json::{json, Value};
 
+use super::settings::Settings;
+
 pub const NAME: &str = "steps-refused-a-day-on";
+// The steps' list, under a tree.
+const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
+// That list as a look names it where it cannot be read.
+pub const LISTED: &str = "the list of builders' steps (rust/gate/crates/checks/builder-steps.json)";
 // PROCESS: NONE (the seconds of a day)
 const DAY_S: f64 = 86_400.0;
 
 fn text<'a>(v: &'a Value, field: &str) -> &'a str {
     v[field].as_str().unwrap_or_default()
+}
+
+// The rows of the steps' list.
+//
+// # Errors
+// It is not there, or is no list.
+pub fn listed(from: Settings<'_>) -> Result<Vec<Value>, String> {
+    let said = from.text(LIST)?;
+    let whole: Value = serde_json::from_str(&said).map_err(|e| format!("{LIST}: {e}"))?;
+    let rows = whole["steps"].as_array().cloned();
+    rows.ok_or_else(|| format!("{LIST}: no steps"))
 }
 
 // The refused steps of the list `rows` at `now`, the dearest first; null where there is no list.

@@ -25,20 +25,17 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   judged; `test-full` is not armed.
 - `finished_tasks_looked_at`: every four hours the lane's runner holds what the tasks finished since the last look took against what each
   one's change needed, by the logs they left, building nothing. Only the look the runner starts (`make pace KEEP=1`) is kept, by the limits and the steps' list of `develop`; any other call prints its figures and keeps nothing. A library first compiled over a text new to every tree is due, and told apart. Which crates stand on which is told by the manifests and by the dependencies cargo named as it built. A library's text is the one its tree last made it from, a tool's build among them; a build of its tests tells none. A builder's trials, runs by name of a test file it threw away, are told by their count and minutes, and are no builds without an edit and no red runs; so are the runs that its builder said were over a fault planted on purpose (`make rust-test PLANTED=`). The limits, `.settings/pace.json`, come from what the work should take.
-  So are its minutes at work, by the size of its change (its code lines, and its test lines too where it took out more of them than it changed
+  Its minutes at work are counted, by the size of its change (its code lines, and its test lines too where it took out more of them than it changed
   code, or changed no code), and where they went beside the compiler: checks, refused hand-ins, plan review and the
   time between two builders, less what of it the task stood held off, which is told beside it. A repair's run of `make promotion-fix` is no part of them and is told beside. What they went to in all is told by part, held to no limit, and what no part names is told too, as is what of
   a run of checks no step names. So is what the
   builds of a change of 1 to 10 code lines compiled, by why: its own crates' tests, those crates, the crates above them, those the base moved, and libraries nothing used. So is, of the day before, how long `develop` took no code while a change waited, over an hour each time, and what the snapshots were red in. The reader asks of each figure whether it still measures the right thing.
-  Promotion is held in the same look by the changes it carried, never by the length of a run: its compile minutes a change with Rust in it, and
-  how long a change waits from `staging` to `develop`, with the tasks landed an hour beside them. So
+  How long a task or a promotion took is counted here and judged once a day, by `PROCESS_REVIEWED_DAILY.one_judge_a_figure`.
+  Promotion is counted in the same look by the changes it carried, never by the length of a run: its compile minutes a change with Rust in it, and
+  how long a change waits from `staging` to `develop`, with the tasks landed an hour beside them. Held here
   are the crates whose tests take over twice their week's time, the machine's load taken out, by the logs of promotion's own runs, and the hook suites whose green runs do, by the times each keeps. A
   figure past its limit goes to one reader, whose answer is a note in an open task, a new task put first, or a landing taken out by one. One left unanswered is asked of again at the next look, and filed where two looks running had no answer to it. A Speed-up names the figure it is to lower as
   it is filed (`FIGURE=`, or `none:` and why); a day of looks after it closed, that reader is told where the figure has not fallen, and files it anew.
-- `steps_walked`: the same look takes one task, the median by its minutes at work, and sets its every step beside what the step should take, the
-  `should` of its row in the list of builders' steps. The time no step names is a step of its own. Its reader answers each that stands `TIMES`
-  times above or more, has no row or a row that says no `should`, or is over `SHARE` of the task and unnamed or a call that no list names, by a task, a note or a chance; not one that a task still open goes on with. A step whose log line holds no
-  processor seconds is held by the clock, and said so. A call's time goes to a command only as far as that command ran, where its own log lines say when. The compiler cache's server, and a check that a hand-in runs inside its own step, are no steps. No builder runs or waits for any of it.
 - `past_figure_worked`: a figure past its limit has one task that is worked, and wakes nobody. For the session's turns and for the Stops that a hook
   refused, counted for every ten messages of the GM's and by the most times one rule spoke in a day, on one task, the reader names the largest cause and the program files its task, first and on the GM's list. While
   that task is open, or closed and not yet on `develop`, a look adds its figure and asks no reader. The first look whose hours all come after says

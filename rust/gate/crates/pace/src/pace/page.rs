@@ -1,19 +1,20 @@
 // THE PAGE A LOOK'S READER JUDGES BY (`karo-lane/pace-<utc>.md`): of each figure past its limit, the tasks past it, the crates its seconds went to
 // with cargo's own reasons, the looks before, and what was last answered; and of each closed speed task whose figure has not fallen, what the figure
-// was and is; and every step of one task ([`walk`]). Nothing else is on it.
+// was and is. Nothing else is on it, but that [`judged`] makes the same of the figures that the daily run judges.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::fmt::Write as _;
 use std::path::Path;
 
+use karo_lane_facts::figure::LIMITS;
 use serde_json::Value;
 
 use super::answers::is_id;
-use super::figures::{Of, Spent, EACH};
+use super::figures::{Of, Spent};
 use super::limits::Limit;
 use super::minutes;
 use super::{
-    by_cap, git, mends, promotion, refusals, refused, slower, standing, stood, trials, turns, walk,
+    by_cap, git, mends, promotion, refusals, refused, slower, standing, stood, trials, turns,
 };
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
@@ -211,7 +212,6 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
         refusals::REPEATS => "A day",
         refusals::NAME => "For ten messages of the GM's",
         promotion::COMPILE | promotion::WAIT => "A change",
-        EACH => "A task, over those that have it",
         n if minutes::sized(n) => "A task, over those of that size",
         slower::NAME | slower::SUITES | refused::NAME => "A look",
         _ => "A task, over all that finished",
@@ -274,9 +274,39 @@ pub fn text(
     }
     out += &trials::part(row);
     out += &stood::part(row);
-    out += &walk::part(row);
     for (task, _) in row["mends"].as_object().into_iter().flatten() {
         let _ = writeln!(out, "\n## {task}\n\n{}.", mends::said(row, task));
+    }
+    out
+}
+
+// The figures `limits`, all of one checklist of the daily run, in the look `row`: each with its limit, and those past it told as on the look's own page,
+// beside the kept looks of `before` up to `since`.
+// PROCESS: PROCESS_REVIEWED_DAILY.one_judge_a_figure
+#[must_use]
+pub fn judged(
+    common: &Path,
+    (row, spent): (&Value, &Spent),
+    limits: &[Limit],
+    (before, since): (&[Value], &str),
+) -> String {
+    let mut out = format!("\nTHE FIGURES WITH A LIMIT, over these hours ({LIMITS}):\n\n");
+    for l in limits {
+        let now = mends::of(row, &l.name).filter(|(_, n)| *n > 0.0);
+        let now = now.map_or_else(|| "none".to_owned(), |(sum, n)| format!("{:.1}", sum / n));
+        let past = match row["past"][&l.name].as_u64() {
+            None => String::new(),
+            Some(0) => "; PAST IT".to_owned(),
+            Some(n) => format!("; PAST IT in {n} tasks"),
+        };
+        let _ = writeln!(out, "- {}: {now}; {}{past}", l.name, l.words());
+    }
+    // a slow machine or a low power cap makes each of them longer
+    let _ = writeln!(out, "- {}", row["load"].as_str().unwrap_or_default());
+    let older = before.iter().filter(|r| r["utc"].as_str() <= Some(since));
+    let older: Vec<Value> = older.cloned().collect();
+    for l in limits.iter().filter(|l| !row["past"][&l.name].is_null()) {
+        out += &figure(common, (row, spent), l, &older);
     }
     out
 }

@@ -9,7 +9,7 @@ publish = false
 # the limits, and the one source its test compiles in: no other settings file is read by a test (S3369)
 # PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart
 [package.metadata.karo]
-reads = [".settings/pace.json", "rust/guard/shared/queue/src/builder_queue/policy/early.rs"]
+reads = [".settings/pace.json", ".claude/agents/pace-look.md", "docs/process/question-lists/review-tasks.md", "docs/process/question-lists/review-promotion.md", "rust/guard/shared/queue/src/builder_queue/policy/early.rs"]
 
 [dependencies]
 karo_project = { path = "../../../guard/shared/project" }

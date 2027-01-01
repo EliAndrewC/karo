@@ -1,0 +1,3 @@
+# F537.T06: this task's tests kept at 10 ms or more. Milliseconds: make builder-checks, 2027-01-01, at a load of 6.
+test	crate	status	ms	why
+pace::tests::judge_tests::a_closed_task_of_the_daily_run_s_figure_is_still_asked_of	karo_gate_pace	kept	27	seven days of looks, each kept, and the commit that closed the task are what the judging of a closed task reads

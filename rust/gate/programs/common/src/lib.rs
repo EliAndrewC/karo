@@ -44,7 +44,6 @@ pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
 // a walked verb are told from here, which `karo-gate` itself comes through too: it runs develop's kept build, so nearly every such command,
 // and told none of them while [`main`] alone walked (S2789).
 // PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
-// PROCESS: TARGET_TIME_RATCHETED.steps_walked
 #[must_use]
 pub fn cli_os(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
     walked::by_name(args, || by_bytes(name, args, dispatch))

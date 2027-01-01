@@ -12,8 +12,8 @@ use serde_json::{json, Value};
 
 use super::answers::is_id;
 use super::figures::{
-    AFTER_RED, COMPILED, EACH, IDLE, KNOWN, MOVED, NEW_TEXT, OPTIMIZED, PAPER, REDS, TOOLS, TURNS,
-    TWICE, WAIT,
+    AFTER_RED, COMPILED, IDLE, KNOWN, MOVED, NEW_TEXT, OPTIMIZED, PAPER, REDS, TOOLS, TURNS, TWICE,
+    WAIT,
 };
 use super::minutes::{AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW};
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
@@ -28,17 +28,18 @@ mod busy_tests;
 mod causes_tests;
 mod changed_tests;
 mod held_off_tests;
+mod judge_tests;
 mod judged_tests;
 mod minutes_tests;
 mod promotion_tests;
 mod recompiled_tests;
+mod refused_tests;
 mod slower_tests;
 mod small_tests;
 mod standing_tests;
 mod starts_tests;
 mod stood_tests;
 mod trials_tests;
-mod walk_tests;
 use slower_tests::{attempt, tested};
 
 struct World {
@@ -53,7 +54,6 @@ const LIMITS: &[(&str, f64)] = &[
     (OPTIMIZED, 30.0),
     (TWICE, 0.0),
     (IDLE, 0.0),
-    (EACH, 2.0),
     (TOOLS, 0.0),
     (REDS, 0.0),
     (AFTER_RED, 10.0),
@@ -111,9 +111,11 @@ impl World {
         w.says("HELD 0 OF_GM 0\nNUMBER 0.0 WORK 3");
         let all: Vec<Value> = LIMITS
             .iter()
-            .map(|(n, l)| json!({"name": n, "says": "What it is", "needs": "none", "limit": l, "reason": "a test's"}))
+            .map(|(n, l)| json!({"name": n, "judge": "pace-look", "says": "What it is", "needs": "none", "limit": l, "reason": "a test's"}))
             .collect();
         w.file(".settings/pace.json", &json!(all).to_string());
+        let steps = "rust/gate/crates/checks/builder-steps.json";
+        w.file(steps, "{\"steps\": []}");
         for (dir, name, on) in [
             ("shared/text", "karo_text", ""),
             (
@@ -476,7 +478,7 @@ fn the_answers_are_kept_and_a_figure_without_one_is_asked_of_again() {
     night(&w);
     w.look(T0);
     let log = w.t.path().join("reader.log");
-    std::fs::write(&log, "Read.\n- moved-s: NOTE S1516 the base moved\n`compiled-before-s: TASK F529.T02, one cause`\noptimized-s: OUT of order\ncrate-times-usual: CHANCE no\n").unwrap();
+    std::fs::write(&log, "Read.\n- moved-s: NOTE S1516 the base moved\n`compiled-before-s: TASK F529.T02, one cause`\noptimized-s: OUT of order\n").unwrap();
     let (said, code) = w.cli(&["answered", T0, log.to_str().unwrap()]);
     assert_eq!(code, 0, "{said}");
     assert!(said.contains("moved-s: NOTE S1516 the base moved"));

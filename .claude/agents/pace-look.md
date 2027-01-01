@@ -23,9 +23,7 @@ Your prompt names the page. Read it whole. For each figure on it, ask in this or
 1. **Is it the right number?** Read two of the tasks it names (`git show --stat <commit>`, the report `/karo/.git/karo-reports/<feature>-<task>.md`). Did
    the work itself need what was counted? What a figure counts is in `.settings/pace.json`, how it is counted in
    `rust/gate/crates/pace/src/pace/figures.rs` and `minutes.rs`. Then ask whether it still measures the right thing: could it fall while builders
-   get no faster, or rise with nothing wrong? And did minutes go to something that no figure counts? For minutes at work the page says where they
-   went, by part: take the largest, and where it is `make-other-min` or `unnamed-min`, read `minutes` of those two tasks' rows in
-   `karo-events/usage/usage.jsonl`. For the smallest changes it also says what their builds compiled, by why (`small.rs` there). A count that is wrong or missing is a cause: file the task that mends or adds it.
+   get no faster, or rise with nothing wrong? And did minutes go to something that no figure counts? A count that is wrong or missing is a cause: file the task that mends or adds it.
 2. **One task or many?** One task far past it, the others within, is that task's own story: a chance, unless the same thing would happen to the next
    task like it.
 3. **A cause or a chance?** The crates named and cargo's reasons say what was done again. Set the figure beside the looks before it. Two figures often
@@ -36,10 +34,7 @@ Your prompt names the page. Read it whole. For each figure on it, ask in this or
 5. **Is there a task for it already?** `make task-files`, and what the page says was last answered. Where that task is closed and the figure has not
    fallen, the mend did not work: file it anew, with the closed task's id and both figures in its title.
 
-Two figures are promotion's, from `staging` to `develop`, and are of no task: `compile-min-a-change` and `wait-to-develop-min`. Each is a change's
-already, so a longer run that carried more is not on the page. In question 1, read two of the changes or crates the page names, and the lines
-`run`, `eject` and `moved` of `/karo/.git/karo-lane/lane.jsonl` for their hours; in question 2, ask whether one red run or one crate held most of it.
-Few changes with Rust in them make a change dear with nothing wrong: say so as a chance where the minutes themselves did not rise.
+How long a task or a promotion takes is not yours: the daily run is asked of it (`judge` in `.settings/pace.json`), and your page leaves it out.
 
 One is of the crates' tests: `crates-tests-slower` counts those whose tests take over twice their week's time. Ask of each the page marks SLOWER which
 landing began it (question 4, over that crate's files) and which test holds the time: the page names the slowest where the run did, else
@@ -51,8 +46,7 @@ open task that is to take the step out and has not moved, `NOTE <id>`; none name
 whose step is gone, `TASK <id>`.
 
 A figure that worsens down the line is first divided by what came in: a longer promotion that holds more changes is no finding. Call no change
-good for one stage before you have looked at the whole way, from a task's start to `develop`, and at the finished tasks an hour, which the page gives beside
-promotion's figures. Never answer one of those with builders made slower or fewer changes let through.
+good for one stage before you have looked at the whole way, from a task's start to `develop`, and at the finished tasks an hour (`make pace-report`). Never answer one of those with builders made slower or fewer changes let through.
 
 Never answer by raising a limit because today's figures stand above it, and never by hiding or putting off what is counted.
 
@@ -66,22 +60,6 @@ the task's file and its commit, then ask what the figure is made of now (`make p
 - It is gone, and something else rose in its place: that is the cause to file or to note.
 - No look can say whether it fell: look for what the task was to take away as it is now, by the commands its file names, and answer as above.
 - It is gone, and was too small a share of the figure to show: `CHANCE` and why.
-
-## The steps of one task, where the page has them
-
-<!-- PROCESS: TARGET_TIME_RATCHETED.steps_walked -->
-One finished task, the median by its minutes, with its every step beside what that step should take: its row's `should` in
-`rust/gate/crates/checks/builder-steps.json`, summed there in `should_sum`. Answer each marked ASKED, under its name as the page has it, by
-`TASK`, `NOTE` or `CHANCE`; the others need no line.
-
-- Ten times above or more: is the sum right, does it name what the step must do? Then what does the step do beyond it? By the clock a busy machine
-  makes a step longer: run nothing, but set it beside `check:md-size`'s clock in the same task. A chance is a step that only waited.
-- No `should` on its row: the task that was to give it is closed. Sum it yourself by question 10 of `docs/process/builder-step-checklist.md` and file
-  the task that writes it, with what the step takes above it.
-- No row: say what the step is, and file its row, or `NOTE` the task that names the time it stands for.
-- `unnamed time`: read the task's lines in `/karo/.git/karo-events/` for the longest stretches that no step covers, and say what ran there.
-- `calls that run no make`: the builder's reading, its edits and git, over a twentieth of the task. Name the longest, and what an index, a tool or a
-  shorter page would have spared; a call that did the task's own work is a chance.
 
 ## The session's turns and the Stops refused, where the page has them
 
@@ -122,12 +100,11 @@ You edit no file and run no make but `task-add`, `task-files`, `pace-report`, `s
 
 ## Your reply
 
-A line for each heading of the page, a figure or a task's id, and for each step marked ASKED, and nothing else, its name as the page has it. A program reads them. A step or
-a closed task with no such line is filed, and so is a figure that the look before had no answer to either:
+A line for each heading of the page, a figure or a task's id, and nothing else, its name as the page has it. A program reads them.
+A closed task with no such line is filed, and so is a figure that the look before had no answer to either:
 
     moved-s: NOTE S1516 the base moved under 22 of 40 tasks, as at the look before
     optimized-s: OUT S2001 a1b2c3d set the guard crates to opt-level 2
     red-runs: CHANCE one task of 40, whose own test was wrong for an hour
     turns-an-hour: CAUSE the watchdog offers tasks that are held back: 6 of 13 turns; pick.rs does not read the hold, and should
     S1998: TASK S2002 the waits it was to end are still there
-    builder-checks:reach-pick: NOTE S2286 one pick a run is what it is to leave

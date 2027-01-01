@@ -1,6 +1,7 @@
 [
   {
     "name": "moved-s",
+    "judge": "pace-look",
     "says": "Seconds spent compiling our crates that the task neither changed nor stands above a changed one of, though some tree had compiled them before from the same text over the same texts: the shared build did not serve them, or a setting had moved",
     "needs": "none",
     "limit": 60,
@@ -8,6 +9,7 @@
   },
   {
     "name": "compiled-before-s",
+    "judge": "pace-look",
     "says": "Of those, the seconds of crates that had been compiled before with the same features and profile too, so that the shared build could have served them",
     "needs": "none",
     "limit": 60,
@@ -15,6 +17,7 @@
   },
   {
     "name": "optimized-s",
+    "judge": "pace-look",
     "says": "Seconds spent compiling with optimization, in builds whose tests only have to run once",
     "needs": "none",
     "limit": 30,
@@ -22,6 +25,7 @@
   },
   {
     "name": "same-text-again",
+    "judge": "pace-look",
     "says": "Times a crate the task changed was compiled again though since its last time neither its text had changed nor that of a crate it stands on",
     "needs": "none",
     "limit": 2,
@@ -29,20 +33,15 @@
   },
   {
     "name": "builds-without-an-edit",
+    "judge": "pace-look",
     "says": "Runs after the first that compiled something though since the last run no crate the task changed had a new text, however many crates it compiled; the runs of a trial, told as trial-runs, left out",
     "needs": "none",
     "limit": 3,
     "reason": "a build answers an edit; three let the base move at hand-in, a second crate's tests and one lost run pass (a GUESS)"
   },
   {
-    "name": "crate-times-usual",
-    "says": "The seconds of the crates the task compiled over those that the same crates usually take, each the median of others' builds of the same kind and profile in the last day; a crate that fewer than three others built is left out",
-    "needs": "about 1",
-    "limit": 2,
-    "reason": "1 is a build like any other's; the limit stays at twice the usual, as it was when the usual was one mean of 13 s for crates small and large (measured 2026-12-26, the compile hunt, section 4). Past it the machine was overloaded or the change made its crate slower"
-  },
-  {
     "name": "tools-not-its-own",
+    "judge": "pace-look",
     "says": "Programs of the tooling built again in the task's tree though it changed neither them nor a crate they stand on, or changed only a shared library, which a kept build serves",
     "needs": "none",
     "limit": 1,
@@ -50,6 +49,7 @@
   },
   {
     "name": "red-runs",
+    "judge": "pace-look",
     "says": "Runs of builds or tests in which something ended red, each once however many crates were red; the runs of a trial, told as trial-runs, left out",
     "needs": "one or two",
     "limit": 6,
@@ -58,6 +58,7 @@
   },
   {
     "name": "turns-after-a-red",
+    "judge": "pace-look",
     "says": "The builder's turns that followed a refusal or a red run",
     "needs": "a few",
     "limit": 10,
@@ -66,6 +67,7 @@
   },
   {
     "name": "wait-s",
+    "judge": "pace-look",
     "says": "Seconds waited for a place at the compiler",
     "needs": "none",
     "limit": 300,
@@ -73,6 +75,7 @@
   },
   {
     "name": "turns",
+    "judge": "pace-look",
     "says": "The turns of all the task's agents",
     "needs": "about 20",
     "limit": 40,
@@ -81,6 +84,7 @@
   },
   {
     "name": "paper-turns",
+    "judge": "pace-look",
     "says": "The builders' turns that filed, asked for a review or handed in; a reviewer's own turns are none",
     "needs": "about 6",
     "limit": 12,
@@ -88,6 +92,7 @@
   },
   {
     "name": "turns-an-hour",
+    "judge": "pace-look",
     "says": "Turns of the coordinating session an hour that the GM did not start and that drew a line with no news on their screen, the needless and the right together",
     "needs": "none",
     "limit": 2,
@@ -95,6 +100,7 @@
   },
   {
     "name": "refusals-ten",
+    "judge": "pace-look",
     "says": "Stops of the coordinating session that a hook refused, for every ten messages of the GM's, over the hours since the last look that had ten of them",
     "needs": "none",
     "limit": 1,
@@ -102,6 +108,7 @@
   },
   {
     "name": "rule-repeats",
+    "judge": "pace-look",
     "says": "The most times that one rule of the Stop hooks spoke of a message of the session's to the GM in the day before the look, by a Stop refused or a later wake",
     "needs": "none; one that catches a true fault once works as meant",
     "limit": 3,
@@ -109,6 +116,7 @@
   },
   {
     "name": "compile-min-a-change",
+    "judge": "review-promotion",
     "says": "Minutes of promotion's own builds (make check-tier), its red runs and searches with them and its waits and tools without, over the changes with Rust in them that reached develop in the same hours. A longer run that holds more changes is no finding",
     "needs": "about 0.7",
     "limit": 1.4,
@@ -116,6 +124,7 @@
   },
   {
     "name": "wait-to-develop-min",
+    "judge": "review-promotion",
     "says": "Minutes from a change's landing on staging to its reaching develop, the mean of all that arrived in these hours; filings under specs/ alone, and changes taken out again, are not counted",
     "needs": "about 5",
     "limit": 15,
@@ -123,6 +132,7 @@
   },
   {
     "name": "hook-suites-slower",
+    "judge": "pace-look",
     "says": "Hook suites' jobs whose green time, the fastest in these hours and with the machine's load taken out, is over twice its median of the week before and 30 seconds or more",
     "needs": "none",
     "limit": 0,
@@ -130,6 +140,7 @@
   },
   {
     "name": "crates-tests-slower",
+    "judge": "pace-look",
     "says": "Crates whose whole tests, in the fastest of promotion's runs of these hours and with the machine's load taken out, took over twice their median of the week before and 60 seconds or more",
     "needs": "none",
     "limit": 0,
@@ -137,6 +148,7 @@
   },
   {
     "name": "steps-refused-a-day-on",
+    "judge": "pace-look",
     "says": "Steps that every builder pays for though their reader refused them, still in the list of steps a day after the verdict",
     "needs": "none",
     "limit": 0,
@@ -144,6 +156,7 @@
   },
   {
     "name": "work-min-to-10",
+    "judge": "review-tasks",
     "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 1 to 10 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too. A repair's minutes in make promotion-fix, promotion's checks, are left out and told as promotion-checks-min",
     "needs": "about 3",
     "limit": 6,
@@ -151,6 +164,7 @@
   },
   {
     "name": "work-min-to-40",
+    "judge": "review-tasks",
     "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 11 to 40 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
     "needs": "about 5",
     "limit": 10,
@@ -158,6 +172,7 @@
   },
   {
     "name": "work-min-to-150",
+    "judge": "review-tasks",
     "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 41 to 150 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
     "needs": "about 8",
     "limit": 16,
@@ -165,6 +180,7 @@
   },
   {
     "name": "work-min-over-150",
+    "judge": "review-tasks",
     "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of more than 150 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
     "needs": "about 15",
     "limit": 30,
@@ -172,6 +188,7 @@
   },
   {
     "name": "checks-other-min",
+    "judge": "review-tasks",
     "says": "Minutes of the task's runs of make builder-checks in which nothing was compiled or tested and no place at the compiler was waited for, from each run's first step to its last, the gaps between its steps with them",
     "needs": "about 0.2",
     "limit": 1,
@@ -179,6 +196,7 @@
   },
   {
     "name": "check-runs",
+    "judge": "pace-look",
     "says": "The task's runs of make builder-checks, a run followed over several calls once",
     "needs": "about 2",
     "limit": 4,
@@ -186,6 +204,7 @@
   },
   {
     "name": "hand-ins-refused",
+    "judge": "pace-look",
     "says": "Runs of make builder-done that ended refused, a conflict left in the tree among them",
     "needs": "none",
     "limit": 1,
@@ -193,6 +212,7 @@
   },
   {
     "name": "plan-review-min",
+    "judge": "pace-look",
     "says": "Minutes the builders waited on a plan review or ran its commands; a review beside their work costs none of them",
     "needs": "none for a small change, about 1 for another",
     "limit": 4,
@@ -200,6 +220,7 @@
   },
   {
     "name": "between-builders-min",
+    "judge": "pace-look",
     "says": "Minutes in which nobody worked on the task, one builder's work having ended and the next one's not begun. A builder's own sleep between two wakes is not in it, nor is time in which the task was held off (held-off-min)",
     "needs": "none",
     "limit": 10,

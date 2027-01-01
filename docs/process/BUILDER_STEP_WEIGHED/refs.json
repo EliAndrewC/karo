@@ -335,7 +335,7 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/call_time.rs",
-      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told, TARGET_TIME_RATCHETED.steps_walked"
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/call_time.rs",
@@ -475,7 +475,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
     "rust/gate/crates/pace/src/pace/refused.rs",
-    "rust/gate/crates/pace/src/pace/tests/walk_tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/refused_tests.rs",
     "rust/gate/crates/plan/src/plan/small.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
@@ -857,6 +857,10 @@
       "name": "516 T08"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/02.md",
+      "name": "537 T06"
+    },
+    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/03.md",
       "name": "scripts/make/CLAUDE.md"
     },
@@ -1131,6 +1135,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
       "name": "532 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/05.md",
+      "name": "537 T06"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -2683,10 +2691,6 @@
       "rule": "BUILDER_STEP_WEIGHED.should_stated"
     },
     {
-      "file": "docs/process/TARGET_TIME_RATCHETED/refs.json",
-      "rule": "BUILDER_STEP_WEIGHED.day_told"
-    },
-    {
       "file": "docs/process/builder-step-checklist.md",
       "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
     },
@@ -2939,7 +2943,7 @@
       "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
     },
     {
-      "file": "rust/gate/crates/pace/src/pace/tests/walk_tests.rs",
+      "file": "rust/gate/crates/pace/src/pace/tests/refused_tests.rs",
       "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
     },
     {

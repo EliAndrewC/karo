@@ -22,7 +22,7 @@ never taking the setting as unset.
   measured first, and sets one, its row and its file together. The builders' are the settings `builder-model` and `builder-effort`.
   Its place - `sheets/model-and-effort.md`, which judges the builders' two settings too, by a trial or a reading of the agent's runs that its row names.
 <!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->
-- `pace.json` - the limits that the four-hourly look at finished tasks holds each figure to (`make pace-report`): what a figure counts, how
+- `pace.json` - the limits that the four-hourly look at finished tasks holds each figure to (`make pace-report`): what a figure counts, which one agent judges it, how
   much of it a change needs, the limit and its reason, read as the tree has them, with no Rust to change.
   Its place - never moved: a limit says what the work should take, so it changes with that reason, in a task that argues it, and never
   because today's figures stand above it.

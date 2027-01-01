@@ -15,7 +15,6 @@ use karo_lane_facts::figure::{FIELD, LIMITS};
 use serde_json::{json, Value};
 
 use super::answers::is_id;
-use super::figures::EACH;
 use super::limits::Limit;
 use super::minutes;
 use super::{promotion, refusals, refused, slower, turns};
@@ -36,7 +35,7 @@ const FALLEN: f64 = 0.9;
 // PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read
 const HEADER: usize = 40;
 
-// `figure` in the look `row`: its sum over the tasks finished and how many those were, for the ratio [`EACH`] and the minutes of one size of change those that have it; the session's
+// `figure` in the look `row`: its sum over the tasks finished and how many those were, for the minutes of one size of change those that have it; the session's
 // turns an hour or the crates grown slow, and one; or one of
 // promotion's two over all its changes and how many those were, so that a look with few changes weighs little.
 #[must_use]
@@ -71,8 +70,8 @@ pub fn of(row: &Value, figure: &str) -> Option<(f64, f64)> {
 // `figure` of each finished task in the look `row` that [`of`] counts.
 fn each(row: &Value, figure: &str) -> Option<Vec<f64>> {
     let tasks = row["tasks"].as_array()?.iter();
-    // a task without a sum has none of it, but one without a ratio says nothing of it
-    let some = figure == EACH || minutes::sized(figure);
+    // a task without a sum has none of it, but one of another size says nothing of it
+    let some = minutes::sized(figure);
     let has = |t: &&Value| !some || t["figures"][figure].is_number();
     let value = |t: &Value| t["figures"][figure].as_f64().unwrap_or_default();
     Some(tasks.filter(has).map(value).collect())
@@ -136,7 +135,8 @@ fn closed(common: &Path) -> Result<Vec<(String, String)>, String> {
     Ok(found)
 }
 
-// Names `task`, whose `figure` was `was` and is `is`, to the reader of the look `row`; both none where no look can say.
+// Names `task`, whose `figure` was `was` and is `is`, to the reader of the look `row`; both none where no look can say. So also where the figure is
+// the daily run's to judge: a task with no answer here is filed, and that run would name it once and let it go.
 fn name(row: &mut Value, (task, figure): (&str, &str), (was, is): (Option<f64>, Option<f64>)) {
     row["mends"][task] = json!({"figure": figure, "before": was, "after": is});
     row["past"][task] = json!(0);

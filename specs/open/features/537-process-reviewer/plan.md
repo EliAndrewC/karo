@@ -22,26 +22,7 @@ No map or generator is touched, so there is no single-artifact target and no per
 
 ## Decisions
 
-<!-- plan-archive: T01 to T02 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
-### D3. Readers of the same times that stay (T02, T06; FR-015)
-
-They are alarms or bars at another moment, not this look: `STOP_HOOKS_TIME_BUDGET.slow_hook_said` (a slow hook, at once), `BUILDER_STEP_WEIGHED.day_told` (a builders' step against the price it was
-let in at), `COORDINATOR_KEPT_AWAKE.slow_climb_told` (a whole stage over a week) and the ratchets of `make done` and `make quick`. A flag for which an open task already stands is shown with its id and gets no second.
-
-<!-- plan-archive: T01 to T05 moved to plan-done.md, 2026-12-31 (feature 375 FR-044) -->
-### D5. The four-hourly look, figure by figure (T06; FR-015)
-
-It asks what a task did needlessly, which is worth knowing within hours. How long things take goes to the daily run. `.settings/pace.json` gets a field that says which of the two judges a figure; `make pace` counts as before.
-
-| | figures |
-|---|---|
-| stay with `pace-look` | `moved-s`, `compiled-before-s`, `optimized-s`, `same-text-again`, `builds-without-an-edit`, `tools-not-its-own`, `red-runs`, `turns-after-a-red`, `wait-s`, `turns`, `paper-turns`, `check-runs`, `hand-ins-refused`, `plan-review-min`, `between-builders-min`, `steps-refused-a-day-on`, `turns-an-hour`, `refusals-ten`, `rule-repeats`; closed speed tasks whose figure did not fall |
-| go to the daily run, tasks' checklist | `work-min-to-10`, `-to-40`, `-to-150`, `-over-150`, `checks-other-min` |
-| go to the daily run, promotion's checklist | `compile-min-a-change`, `wait-to-develop-min` |
-| are taken out, `make step-times` asks it | `crate-times-usual`, `crates-tests-slower`, and the walk of the median task's steps (`steps_walked`) |
-
-A task the daily run files says `FIGURE=none:"step-times <step>"`, so that `pace-look` does not judge its gain too. An open task that names a figure taken out is given that form.
-
+<!-- plan-archive: T01 to T06 moved to plan-done.md, 2027-01-01 (feature 375 FR-044) -->
 ### D6. The rules' home (T01 to T08)
 
 A new ident, `PROCESS_REVIEWED_DAILY`: no standing one covers a run that reads all steps against blind estimates, and `TARGET_TIME_RATCHETED` holds pinned targets. T04 makes it, with a rule for each of D1, D2, D4 and D5's split. T01 to T03 are built

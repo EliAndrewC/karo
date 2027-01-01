@@ -201,7 +201,7 @@ fn a_chance_says_why() {
     night(&w);
     w.look(T0);
     let log = w.t.path().join("reader.log");
-    let said: String = [MOVED, KNOWN, OPTIMIZED, EACH]
+    let said: String = [MOVED, KNOWN, OPTIMIZED]
         .map(|f| format!("{f}: CHANCE one task of forty\n"))
         .concat();
     std::fs::write(&log, said).unwrap();

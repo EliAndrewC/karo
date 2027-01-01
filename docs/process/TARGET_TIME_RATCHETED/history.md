@@ -91,3 +91,15 @@
 - **Rejected**: a record of its own for the look: feature 535's D3 has one record, and the bound already writes it.
 - **Rejected**: the crates' figure counting suites too: a reader could not tell which grew, and the load of one is not the other's.
 - **Reopens**: a suite found twice as slow that no look named, or looks that name suites for load alone.
+
+## The look asks what was needless, and how long things take goes to the daily run (2027-01-01, F537.T06, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S2296 and S2036, not enough because a case was left: each mended what a part counted, and `crate-times-usual` still named the machine and no crate in 33 answers. **The cause**: the daily run was added beside
+  this look, and two agents asked after the same minutes.
+- **Taken**: each row of `.settings/pace.json` names its `judge`; `make pace SINCE= UNTIL= JUDGE=<checklist>` prints the figures of the daily run's checklists, and only the judge's page names a figure.
+- **Taken**: `crate-times-usual` and the walk of one task's steps, `steps_walked`, are out, the latter off the card. Of the walk's 146 askings `make step-times` had a flag for 98; of the 12 others that named a task, 9 were faults of the walk. The one
+  thing it alone found, a builder's own long search, is asked for by question T5 of `review-tasks.md`.
+- **Rejected**: `crates-tests-slower` and `hook-suites-slower` taken out too: `make step-times` raised no flag for the one crate that the first had named, and has all suites as one step.
+- **Rejected**: a closed speed task judged by the daily run where its figure went there: this look files one left unanswered, by a program.
+- **Measurements**: `measurements/2027-01-01/537-t06-one-judge/results.md`.
+- **Reopens**: a figure with two judges or none, or a fault found by hand that the walk would have named and no step-times flag did.
