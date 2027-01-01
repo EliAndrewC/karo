@@ -97,3 +97,13 @@
 - **Rejected**: a main checkout's `--git-common-dir` read from the files too: 39 starts a run.
 - **Measurements**: `measurements/2027-01-01/s3450-repeated-answers/results.md`.
 - **Reopens**: an answer of `known.rs` that git would not have given; or the starts above 34,000 with no tests added.
+
+## A test that asks a whole log at each line has two rounds of it (2027-01-01, F538.T25, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after F538.T18, not enough because a case was left by plan: it mended the one test that held the crate's time and filed two near the bar.
+  **The cause**: `the_lines_kept_answer_as_the_whole_log_does` asks every question of the whole log at each line, so its time grows with the square of the rounds, and it had three.
+- **Taken**: two rounds. Of 18 faults put into `needed`, the same twelve turn it red over two rounds as over three.
+- **Taken**: `a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open` is left and listed: 46 ms, its 101 having been read at a load of 35.
+- **Rejected**: one round: a dropped snapshot of the tier then passes.
+- **Measurements**: `measurements/2027-01-01/f538-t25-lane-watch/results.md`.
+- **Reopens**: more than one test of the crate over 100 ms by `make test-times`, or a line `needed` drops too early that a third round would have shown.
