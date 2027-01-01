@@ -6,7 +6,9 @@
 // folders are linked by their own refresh (`tools_target`, `scripts/hooks/lib/tool-refresh.sh`).
 //
 // - The drive is there where its [`MARKER`] is and a small file written beside it reads back once synced ([`there`]). The folder says
-//   nothing, since it stands empty with the drive away, and a dead drive still answers some reads out of memory.
+//   nothing, since it stands empty with the drive away, and a dead drive still answers some reads out of memory. Each ask writes a file
+//   of its own, and a drive is gone only where a second ask says so too: promotion's checks ask at once from two threads (S3563).
+// - One thread at a time moves a folder, since those two move the same one.
 // - With no drive a link gives way to a plain folder at once, whatever runs: nothing is moved, and a build through the link fails anyway.
 //   Every other move waits until no process uses the folder.
 // - A folder changed over starts empty, one full rebuild. What an unplugged drive last took may be half written, and cargo judges a file
@@ -17,6 +19,8 @@
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime};
 
 use karo_project::{builds, Kept};
@@ -34,6 +38,11 @@ pub const MARKER: &str = ".karo-drive-present";
 pub const SCRATCH: &str = "scratch";
 // The file written, synced and read back beside it.
 const TRIED: &str = ".karo-drive-tried";
+// The asks this process has made, so that no two of its threads write one file.
+// PROCESS: NONE - a count, no setting
+static ASKED: AtomicU64 = AtomicU64::new(0);
+// Held while a folder is changed over, from the look at its link to the end of the move.
+static MOVING: Mutex<()> = Mutex::new(());
 // The folder of the shared tools, on the laptop and on the drive, whose targets `tools_target` (`scripts/hooks/lib/tool-refresh.sh`) links.
 const TOOLS: &str = "l7r-tools";
 // A build's line for a folder on the machine's own drive.
@@ -112,10 +121,16 @@ impl Share {
 // No marker, or a file that could not be written, synced and read back.
 // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting
 pub fn there(at: &Path) -> Result<(), String> {
+    asked(at).or_else(|_| asked(at))
+}
+
+// One ask of [`there`].
+fn asked(at: &Path) -> Result<(), String> {
     if !at.join(MARKER).is_file() {
         return Err(format!("no {MARKER} in {}", at.display()));
     }
-    let path = at.join(format!("{TRIED}-{}", std::process::id()));
+    let n = ASKED.fetch_add(1, Ordering::Relaxed);
+    let path = at.join(format!("{TRIED}-{}-{n}", std::process::id()));
     let tried = || -> std::io::Result<bool> {
         let mut file = std::fs::File::create(&path)?;
         file.write_all(b"tried")?;
@@ -253,8 +268,13 @@ pub fn begun(share: &Share, caches: &Path, tree: &Path, held: bool, proc: &Path)
     moved(share, &cache, &|| false)
 }
 
+fn moving() -> MutexGuard<'static, ()> {
+    MOVING.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 // The folder `cache` put where `share` says, but left while `busy`.
 fn moved(share: &Share, cache: &Path, busy: &dyn Fn() -> bool) -> String {
+    let _one = moving();
     let name = cache.file_name().unwrap_or_default().to_string_lossy();
     let (named, stands) = (share.sends(&name), link(cache));
     if !named && stands.is_none() {
@@ -343,6 +363,7 @@ pub fn lost(cache: &Path, was: &Path, said: &str) -> Option<String> {
     };
     let why = there(root(was)).err().or_else(named)?;
     // a run beside this one may have brought it home first
+    let _one = moving();
     if link(cache).is_some_and(|to| to == was) {
         home(cache).ok()?;
     }

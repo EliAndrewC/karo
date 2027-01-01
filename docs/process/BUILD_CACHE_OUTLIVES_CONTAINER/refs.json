@@ -173,6 +173,10 @@
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+      "name": "S3563"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
       "name": "489 T01"
     },
     {
@@ -186,6 +190,10 @@
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
       "name": "532 T44"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+      "name": "537 T09"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
@@ -244,6 +252,10 @@
       "name": "S3351"
     },
     {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "S3563"
+    },
+    {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/by-turns.sh",
       "name": "rust/gate/crates/lane"
     },
@@ -282,6 +294,10 @@
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/results/2026-12-29T16-17-10Z/commands.txt",
       "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/side-by-side-moves.sh",
+      "name": "S3563"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/why.md",

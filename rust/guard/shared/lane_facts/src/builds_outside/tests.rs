@@ -382,3 +382,34 @@ fn a_project_that_names_no_build_folder_has_none_placed() {
     assert_eq!(said, "");
     assert!(!w.at("ext/builds/b1").exists());
 }
+
+// Would catch: one thread's ask taking another's file, so that a drive that is there reads as gone and a warm folder is dropped.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn many_threads_asking_at_once_all_find_the_drive() {
+    let w = world("outside-many-asks");
+    std::thread::scope(|s| {
+        let asking = || (0..50).find_map(|_| there(&w.share.at).err());
+        let all: Vec<_> = (0..8).map(|_| s.spawn(asking)).collect();
+        for one in all {
+            assert_eq!(one.join().unwrap(), None);
+        }
+    });
+    let left = std::fs::read_dir(&w.share.at).unwrap().count();
+    assert_eq!(left, 1);
+}
+
+// Would catch: two checks of one tree moving its folder at once, so that one fails on what the other half did or leaves a dead link.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn threads_placing_one_tree_at_once_move_it_once() {
+    let w = world("outside-many-moves");
+    let said: Vec<String> = std::thread::scope(|s| {
+        let all: Vec<_> = (0..8).map(|_| s.spawn(|| w.placed("b1"))).collect();
+        all.into_iter().map(|one| one.join().unwrap()).collect()
+    });
+    let lines: Vec<_> = said.iter().filter(|l| !l.is_empty()).collect();
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(lines[0].contains("now, empty"), "{lines:?}");
+    assert!(w.cache().is_dir());
+}

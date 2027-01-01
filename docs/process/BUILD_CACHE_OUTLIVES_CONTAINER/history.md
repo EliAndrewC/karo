@@ -106,3 +106,12 @@
   and the value left at `none`, since outside is not clearly slower.
 - **Rejected**: bringing trees back inside: 6 of 10 is under the 9 that the sheet's question 1 asks.
 - **Reopens**: a run by turns with outside slower in 9 or 10 of 10 at a middle ratio of 1.10 or more.
+
+## Each ask of the drive writes a file of its own, and one thread at a time moves a folder (2027-01-01, S3563, `outside_by_setting`)
+
+- **Weighed**: a further attempt after S2737, not enough because of a plain bug: the probe was named by the process alone. **The cause**:
+  since 537 T09 promotion's two checks ask from two threads of one process, one removed the other's file, and the loser read the drive as
+  gone and took the warm folder home, empty; both also moved the one folder at once.
+- **Taken**: a file for each ask (process and count), a second ask before a drive is called gone, and one move of a folder at a time.
+- **Rejected**: `check-tier-together` off: the checks would run in turn. A lock between processes: the two that raced are threads of one.
+- **Reopens**: a promotion's log that says the drive is not there, or that a folder could not be moved, with the drive mounted.
