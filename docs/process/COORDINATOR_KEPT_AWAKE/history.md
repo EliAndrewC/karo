@@ -178,3 +178,13 @@
   item #862 woke the session again. **The cause**: the wake was sought in a stretch of time, not since the news came.
 - **Taken**: the watchdog's log is read back to when the oldest due news came, and news that a turn's end was held over wakes nobody after.
 - **Reopens**: news of which the GM first heard a day late because no second wake said it.
+
+## Promotion's repair is found by being open, not by staging's tip (2026-12-31, S3432, `promotion_idle`)
+
+- **Weighed**: a further attempt after 533 T14, not enough because a case was left: T14 left the idle watch finding the repair by a red batch of `staging`'s very
+  tip, and 30 of the 30 lines since 533 T04 were said over a repair in work. **The cause**: the runner and the watchdog each had a reading of their own of what
+  holds promotion, and 533 changed the runner's alone.
+- **Taken**: one reading, `repairs::promotion`, asked by both. A repair nobody works is still told as a freeze.
+- **Rejected**: the last red batch looked up in the lane's log whatever the tip: a second reading still, which the next change of the runner's would leave behind.
+- **Measurements**: `measurements/2026-12-31/s3432-idle-over-repair/results.md`.
+- **Reopens**: a line that calls promotion idle over a repair in work, or a repair nobody works that no line names.

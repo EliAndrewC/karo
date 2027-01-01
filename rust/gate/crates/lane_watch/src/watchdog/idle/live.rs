@@ -87,6 +87,7 @@ pub fn found(common: &Path, now: f64, b: &Bounds) -> Option<Finding> {
         hold: karo_lane::lane_hold::read(common)
             .filter(|_| deliberate::held(common, deliberate::Tier::Promotion))
             .map(|h| h.said(now)),
+        open: &|| repairs::promotion(common).map(|r| r.id),
         repair: &|id| repair(common, id),
         held: held(common),
         holding: &|| holding(common, now),

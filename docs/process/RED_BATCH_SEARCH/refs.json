@@ -60,6 +60,10 @@
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole"
     }
   ],
   "named_by": [
@@ -127,7 +131,9 @@
     "rust/gate/crates/lane_watch/src/watchdog/idle.rs",
     "rust/gate/crates/trials/src/measure/how_sure/known.rs",
     "rust/guard/shared/lane/src/tiers.rs",
-    "rust/guard/shared/lane/src/tiers/tests.rs"
+    "rust/guard/shared/lane/src/tiers/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/repairs.rs",
+    "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs"
   ],
   "names": [
     {
@@ -786,6 +792,14 @@
     },
     {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs.rs",
+      "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs",
       "rule": "RED_BATCH_SEARCH.red_promotion_given_whole"
     }
   ]

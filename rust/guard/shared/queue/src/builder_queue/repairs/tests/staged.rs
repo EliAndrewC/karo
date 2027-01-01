@@ -228,6 +228,7 @@ fn a_spent_fix_up_s_stopping_findings_are_held_under_main_until_answered() {
 
 // A red promotion's one repair: no `eject` line, no task - held under `main`, open until answered, read from the promotion's output and
 // naming its red crates. Would catch an entry nobody is offered, or one still offered once its builder has landed it.
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
 #[test]
 fn a_red_promotion_s_repair_is_held_under_main_until_answered() {
     let (_dir, common, _base, _main) = clone("promotion");
@@ -239,6 +240,7 @@ fn a_red_promotion_s_repair_is_held_under_main_until_answered() {
     let all = open(&common);
     assert_eq!(ids(&all), ["r7"]);
     assert!(all[0].promotion());
+    assert_eq!(super::super::promotion(&common).as_ref(), Some(&all[0]));
     assert_eq!(
         (all[0].key.as_str(), &*all[0].tasks),
         ("main", &["r7".to_owned()][..])

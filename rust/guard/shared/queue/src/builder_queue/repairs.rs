@@ -397,6 +397,14 @@ pub fn open(common: &Path) -> Vec<Repair> {
     open_as(common, karo_lane::lane_log::tail::on())
 }
 
+// The open repair of a red promotion under `common`, which promotion waits for whatever `staging`'s tip is: the one reading of it, by the
+// tier's runner, which takes no snapshot meanwhile, and by the watchdog, which then calls promotion no idle one.
+// PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole
+#[must_use]
+pub fn promotion(common: &Path) -> Option<Repair> {
+    open(common).into_iter().find(Repair::promotion)
+}
+
 // [`open`], kept where `held`.
 fn open_as(common: &Path, held: bool) -> Vec<Repair> {
     static OPEN: super::lasting::Lasting<Vec<Repair>> = super::lasting::Lasting::new();

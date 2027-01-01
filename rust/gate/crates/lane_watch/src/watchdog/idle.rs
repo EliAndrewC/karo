@@ -77,7 +77,7 @@ pub enum Repair {
     Closed,
 }
 
-// What the finding is read from. The two that cost most are handed in as calls, made only while
+// What the finding is read from. The calls cost most, and are made only while
 // changes wait and nothing is in test.
 pub struct Seen<'a> {
     // The lane's log.
@@ -88,6 +88,8 @@ pub struct Seen<'a> {
     pub supervisor: bool,
     // The lane hold that holds promotion, said in a few words; none where none does.
     pub hold: Option<String>,
+    // The open repair of a red promotion, as the runner itself reads it (`repairs::promotion`); none where none is open.
+    pub open: &'a dyn Fn() -> Option<String>,
     pub repair: &'a dyn Fn(&str) -> Repair,
     // When promotion was last seen held on purpose, and what records that it is now.
     pub held: Option<f64>,
@@ -145,9 +147,12 @@ pub fn ended(lines: &[Value], alive: bool) -> Option<f64> {
 }
 
 // PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole
-// The repair that promotion waits on: the one a red batch of `staging`'s very tip filed, since the tier runs no commit twice that ran
-// red.
+// The repair that promotion waits on: the open one of the last red batch, whatever has come onto `staging` since. With none open it is the
+// closed one that a red batch of `staging`'s very tip filed, since the tier runs no commit twice that ran red.
 fn waited(s: &Seen) -> Option<String> {
+    if let Some(id) = (s.open)() {
+        return Some(id);
+    }
     let run = s.lines.iter().rev().find(|l| {
         l["event"] == "run"
             && l["tier"] == TIER

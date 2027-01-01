@@ -1392,6 +1392,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3432"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "468 T94"
     },
     {
@@ -1429,6 +1433,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "532 T52"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "533 T04"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "533 T14"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2395,6 +2407,10 @@
       "name": "S3139"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3432"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md",
       "name": "468 T129"
     },
@@ -2549,6 +2565,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-27/530-t12-slow-climb/results.md",
       "name": "530 T12"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-31/s3432-idle-over-repair/results.md",
+      "name": "S3432"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-31/s3432-idle-over-repair/results.md",
+      "name": "533 T04"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/CLAUDE.md",

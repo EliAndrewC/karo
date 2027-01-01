@@ -17,7 +17,7 @@ use std::path::Path;
 use karo_gate_land_base::branches::short;
 use karo_lane::lane_log::write;
 use karo_lane::pair::Pair;
-use karo_lane::repair_type::{Repair, INTEGRATE, WHY_PROMOTION};
+use karo_lane::repair_type::{INTEGRATE, WHY_PROMOTION};
 use karo_queue::builder_queue::repairs;
 use karo_text::layout::Layout;
 use serde_json::json;
@@ -37,8 +37,7 @@ const LATE_S: f64 = 2700.0;
 // A check left running that could not be ended, or a line that could not be written.
 // PROCESS: RED_BATCH_SEARCH.red_promotion_given_whole
 pub(super) fn held(t: &Tier) -> Result<Option<f64>, String> {
-    let open = repairs::open(t.common);
-    let Some(id) = open.into_iter().find(Repair::promotion).map(|r| r.id) else {
+    let Some(id) = repairs::promotion(t.common).map(|r| r.id) else {
         return Ok(None);
     };
     // a killed runner's check would run beside the builder's

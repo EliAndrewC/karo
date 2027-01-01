@@ -55,6 +55,7 @@ fn seen<'a>(lines: &'a [Value], staged: &'a Staged) -> Seen<'a> {
         runner: true,
         supervisor: true,
         hold: None,
+        open: &|| None,
         repair: &|_| Repair::Closed,
         held: None,
         holding: &|| (),
@@ -250,6 +251,29 @@ fn what_is_held_on_purpose_is_named_as_that_once_and_is_no_freeze() {
     assert!(l.contains("it waited on repair r7, which is closed"), "{l}");
 }
 
+// The repair of the last red batch is waited on whatever has come onto `staging` since: on 2026-12-31 check-5135's repair was in work, 34
+// changes stood on a later tip, and promotion was said idle. Nobody at work on it is still told. Would catch a repair found by the tip alone.
+// Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
+#[test]
+fn an_open_repair_is_waited_on_though_staging_has_moved_on() {
+    let (lines, mut c) = (red_tip("r809"), change(0.0));
+    c.tip = "later".to_owned();
+    let now = t("18:41:30");
+    let mut s = seen(&lines, &c);
+    s.open = &|| Some("r809".to_owned());
+    s.repair = &|id| {
+        assert_eq!(id, "r809");
+        Repair::Worked
+    };
+    let f = idle(&s, &[], now, &B).unwrap();
+    assert_eq!(f.evidence["on_purpose"], true, "{}", f.line);
+    assert!(f.line.contains("repair r809, which is in work"));
+    s.repair = &|_| Repair::Unworked("no builder in it".to_owned());
+    let l = idle(&s, &[], now, &B).unwrap().line;
+    let want = "it waits on repair r809, which nobody works (no builder in it)";
+    assert!(l.contains("STANDS IDLE") && l.contains(want), "{l}");
+}
+
 // The time promotion was held on purpose is no idle time: on 2026-12-25 the repair r715 closed a minute before 12:39, and the idle time was
 // counted from the batch's end at 12:24. Would catch the clock started before the hold's end, and a hold that is not recorded.
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
@@ -369,6 +393,20 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     assert_eq!(repair(&common, "r9"), Repair::Unworked(why));
     log("r9");
     assert_eq!(repair(&common, "r9"), Repair::Worked);
+    // no red promotion's repair holds promotion; as one it does, though no red run names `staging`'s tip
+    let late = 2000.0 + 4.0 * IDLE_S;
+    let f = found(&common, late, &B).unwrap();
+    assert!(f.line.contains("STANDS IDLE"), "{}", f.line);
+    let entry = entry
+        .to_string()
+        .replace(r#""why":"main""#, r#""why":"promotion""#);
+    std::fs::write(
+        common.join(crate::log::DIR).join(crate::repairs::FILE),
+        entry + "\n",
+    )
+    .unwrap();
+    let f = found(&common, late, &B).unwrap();
+    assert!(f.line.contains("repair r9, which is in work"), "{}", f.line);
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
