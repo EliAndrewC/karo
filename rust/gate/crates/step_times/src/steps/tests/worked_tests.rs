@@ -1,0 +1,138 @@
+// How many a whole command, a call and a stage worked on, where their own lines do not say.
+
+use serde_json::{json, Value};
+
+use super::super::day::{begins, Row};
+use super::{moment, World, DAY};
+
+const PAIR: &str = "* of one or two loaves";
+
+// A timed line of `make`'s step, `from` to `to` seconds after the day began.
+fn line(make: &str, step: &str, (from, to): (f64, f64), more: &Value) -> String {
+    let at = |s: f64| moment(begins(DAY - 1) + s);
+    let mut v = json!({"ev": "Phase", "src": "shop", "step": step, "t0": at(from), "t1": at(to), "t": at(to), "code": 0, "make": make, "clone": "/a", "run": 1, "sid": "s"});
+    for (k, x) in more.as_object().unwrap() {
+        v[k] = x.clone();
+    }
+    v.to_string()
+}
+
+fn baked(make: &str, at: f64, loaf: &str, more: &Value) -> String {
+    let mut v = more.clone();
+    v["loaves"] = json!([loaf]);
+    line(make, "bake", (at, at + 1.0), &v)
+}
+
+fn per(kept: &[Row], step: &str) -> Option<f64> {
+    let row = kept.iter().find(|r| r.step == step).unwrap();
+    row.per.get(PAIR).copied()
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the case of F537.T27: `promotion-fix:run` of 34 crates held to the time of two. Also a crate counted twice that two lines name, one whose
+// kept result alone was read counted as worked on, another run's or tree's crates counted, those of an earlier run that had the same number (`check-tier` 3732544), and a long list counted by the names kept of it.
+#[test]
+fn a_whole_command_is_of_what_its_steps_worked_on() {
+    let mut w = World::new("steps-worked");
+    for loaf in ["rye", "oat", "bun", "rye"] {
+        w.events.push(baked("dough", 5.0, loaf, &json!({})));
+    }
+    let shelf: Vec<String> = (0..20).map(|i| format!("loaf{i}")).collect();
+    w.events.extend([
+        line("dough", "shelf", (1.0, 2.0), &json!({"loaves": shelf})),
+        baked("dough", 5.0, "pie", &json!({"run": 2})),
+        baked("dough", 5.0, "tart", &json!({"clone": "/b"})),
+        line("dough", "all", (0.0, 30.0), &json!({})),
+        line("feast", "bake", (1.0, 2.0), &json!({"loaves": shelf})),
+        line("feast", "all", (0.0, 30.0), &json!({})),
+        line("idle", "all", (0.0, 30.0), &json!({})),
+        // the same number again, hours later, of a run that worked on nothing
+        baked("again", 5.0, "rye", &json!({})),
+        line("again", "all", (36000.0, 36030.0), &json!({})),
+        line("lone", "bake", (0.0, 30.0), &json!({"run": ""})),
+    ]);
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    assert_eq!(per(&kept, "dough:all"), Some(20.0));
+    assert_eq!(per(&kept, "feast:all"), Some(3.0));
+    assert_eq!(per(&kept, "idle:all"), None);
+    assert_eq!(per(&kept, "again:all"), None);
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch a call that sat through the end of a run counted as of nothing, its tests being over, and one that counts another session's run or an earlier one.
+#[test]
+fn a_call_is_of_what_the_run_it_sat_through_worked_on() {
+    let mut w = World::new("steps-worked-call");
+    for loaf in ["rye", "oat", "bun", "pie"] {
+        w.events.push(baked("dough", 5.0, loaf, &json!({})));
+        let other = json!({"run": 2, "sid": "other"});
+        w.events
+            .push(baked("dough", 605.0, &format!("{loaf}2"), &other));
+        w.events
+            .push(baked("dough", 9.0, &format!("{loaf}3"), &json!({"run": 3})));
+    }
+    w.events.extend([
+        line("dough", "all", (0.0, 620.0), &json!({})),
+        line(
+            "dough",
+            "all",
+            (0.0, 620.0),
+            &json!({"run": 2, "sid": "other"}),
+        ),
+        line("dough", "all", (0.0, 20.0), &json!({"run": 3})),
+        // the number of the run sat through, of an earlier day's
+        baked("dough", -4000.0, "old", &json!({})),
+        line("dough", "all", (-4010.0, -3990.0), &json!({})),
+        json!({"ev": "PostToolUse", "t": moment(begins(DAY - 1) + 620.0), "sid": "s", "id": "a", "make": "dough", "ms": 20000}).to_string(),
+    ]);
+    w.write();
+    w.says(&[]);
+    assert_eq!(per(&w.kept(), "make:dough"), Some(10.0));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch `promotion:rust-changed` of 33 crates held to the time of two, one that counts the run before it or the crates of two trees together, and a
+// repair's run counted by the tier's own command.
+#[test]
+fn a_stage_is_of_what_its_command_worked_on_meanwhile() {
+    let mut w = World::new("steps-worked-stage");
+    for loaf in ["rye", "oat", "bun", "pie"] {
+        w.events.extend([
+            baked("fair", 700.0, loaf, &json!({})),
+            baked("fair", 500.0, &format!("{loaf}2"), &json!({})),
+        ]);
+    }
+    // it ends within the second that the stage's line was written in
+    for loaf in ["nut", "fig"] {
+        w.events
+            .push(baked("fair", 1199.5, loaf, &json!({"run": 2})));
+        w.events
+            .push(baked("fair", 700.0, loaf, &json!({"clone": "/b"})));
+    }
+    w.events
+        .push(baked("patch", 2000.0, "rye", &json!({"run": 3})));
+    w.events.push(baked("fair", 2000.0, "oat", &json!({})));
+    for loaf in ["a", "b", "c", "d"] {
+        w.events
+            .push(baked("patch", 2000.0, loaf, &json!({"run": 3})));
+    }
+    w.write();
+    let ran = |to: f64, more: Value| {
+        let mut v = json!({"utc": super::stamp(begins(DAY - 1) + to), "event": "run", "tier": "taste", "id": "t-1", "code": 0, "minutes": 10.0, "checks": [{"target": "salt", "code": 0, "minutes": 2.0}]});
+        for (k, x) in more.as_object().unwrap() {
+            v[k] = x.clone();
+        }
+        v
+    };
+    let mended = json!({"mend": "r1", "checks": [{"target": "sugar", "code": 0, "minutes": 1.0}]});
+    w.put(
+        "git/karo-lane/lane.jsonl",
+        &format!("{}\n{}\n", ran(1200.0, json!({})), ran(2400.0, mended)),
+    );
+    w.says(&[]);
+    let kept = w.kept();
+    assert_eq!(per(&kept, "tasting:salt"), Some(40.0));
+    assert_eq!(per(&kept, "tasting:sugar"), Some(24.0));
+}

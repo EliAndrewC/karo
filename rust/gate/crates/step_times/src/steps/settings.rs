@@ -112,8 +112,18 @@ pub struct Events {
     // The amount an estimate may be for, in the form of [`Events::leave_out`], the field of a line that counts it, and how many of those one such amount is
     // at the most: a run of twenty crates is ten of `a task of one or two crates`.
     pub amounts: BTreeMap<String, (String, f64)>,
+    pub worked: WorkedBy,
     // The fields that slow runs are compared by.
     pub in_common: Vec<String>,
+}
+
+// What tells how many of `field` a whole command worked on where its own line does not: the lines of these `steps`. A stage's line names no
+// command: it is the first of `stages` whose field the line has, an empty one being had by all.
+#[derive(Debug, Deserialize)]
+pub struct WorkedBy {
+    pub field: String,
+    pub steps: Vec<String>,
+    pub stages: Vec<(String, String)>,
 }
 
 // The step told apart by what stands in one of its fields: `<as>:<each>`, unless the line has the field `unless`.

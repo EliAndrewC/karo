@@ -15,6 +15,7 @@ mod flags_tests;
 mod forms_tests;
 mod line_tests;
 mod read_tests;
+mod worked_tests;
 
 // 2026-03-02
 const DAY: i64 = 20_514;
@@ -29,7 +30,8 @@ fn limits() -> Value {
         "tail": {"times": 10, "runs": 3, "days": 3}, "in-common": {"slow": 0.8, "all": 0.5},
         "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
         "events": {"leave-out": ["note *", "call make:errand"], "each": {"step": "bake", "field": "loaves", "as": "loaf", "unless": "part"}, "apart": {"steps": ["stall *:taste"], "field": "what"},
-            "whole": "all", "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": ["loaves", 1], "* of one or two loaves": ["loaves", 2]}, "in-common": ["clone", "code"]},
+            "whole": "all", "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": ["loaves", 1], "* of one or two loaves": ["loaves", 2]},
+            "worked": {"field": "loaves", "steps": ["bake"], "stages": [["mend", "patch"], ["", "fair"]]}, "in-common": ["clone", "code"]},
         "hooks": {"whole": ["Stop"], "guards": ["Stop"]}, "stages": {"taste": "tasting"}, "in-another": ["make:*", "loaf:*"]
     })
 }

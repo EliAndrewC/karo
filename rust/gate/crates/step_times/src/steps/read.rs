@@ -21,6 +21,7 @@ use serde_json::Value;
 use super::day::count;
 use super::line::{peek, Line};
 use super::settings::{fits, Settings};
+use super::worked::{By, Command, Part, Worked};
 
 // The event logs' folder, under the git common directory.
 const EVENTS: &str = "karo-events";
@@ -45,6 +46,8 @@ pub struct Run {
     // how many it was of each of the settings' amounts, one at the least
     pub of: Vec<(Rc<str>, f64)>,
     pub fields: Vec<(Rc<str>, Rc<str>)>,
+    // what tells how many it was of, where its own line does not
+    pub by: By,
 }
 
 // Each text once, however many runs hold it.
@@ -75,6 +78,7 @@ struct Reader<'a> {
     // the calls that went on in the background, by their ids, and those that a session sat through
     moved: BTreeSet<String>,
     calls: Vec<(String, Run)>,
+    worked: Worked,
     // the lines that hold no whole JSON
     cut: usize,
 }
@@ -105,6 +109,7 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
         about: BTreeMap::new(),
         moved: BTreeSet::new(),
         calls: Vec::new(),
+        worked: Worked::default(),
         cut: 0,
     };
     let mut left = Vec::new();
@@ -143,6 +148,8 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
         followed,
         moved,
         calls,
+        mut worked,
+        mut words,
         ..
     } = r;
     runs.extend(followed.into_values().flat_map(BTreeMap::into_values));
@@ -153,11 +160,32 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
             .map(|(_, run)| run),
     );
     runs.retain(|r| r.to >= from && r.to < until);
+    worked.told();
+    for run in runs.iter_mut().filter(|r| r.of.is_empty()) {
+        if let Some(n) = worked.count(&run.by, (run.from, run.to)) {
+            run.of = amounts(set, &mut words, |f| {
+                (f == set.events.worked.field).then_some(n)
+            });
+        }
+    }
     Read {
         runs,
         counted,
         left,
     }
+}
+
+// How many of each of the settings' amounts a run was of, `held` saying how many of a field it had; one at the least.
+fn amounts(
+    set: &Settings,
+    words: &mut Words,
+    held: impl Fn(&str) -> Option<usize>,
+) -> Vec<(Rc<str>, f64)> {
+    let all = set.events.amounts.iter();
+    let all = all.filter_map(|(word, (field, holds))| {
+        Some((words.of(word), (count(held(field)?) / holds).max(1.0)))
+    });
+    all.collect()
 }
 
 // When `file` was last written, in UTC seconds.
@@ -258,7 +286,15 @@ impl Reader<'_> {
         };
         // a session that was guessed at, by whom the tree is held, did not wait
         let waited = v.has("sid") && !v.has("fallback");
-        let run = self.run(&step, v, (from, to), waited);
+        let mut run = self.run(&step, v, (from, to), waited);
+        if !run.id.is_empty() {
+            let key = format!("{make} {} {}", v.text("clone"), run.id);
+            let key = self.words.of(&key);
+            if own == self.set.events.whole {
+                run.by = By::Line(Rc::clone(&key));
+            }
+            self.works(key, v, (from, to));
+        }
         let each = &self.set.events.each;
         if own == each.step && !v.has(&each.unless) {
             // a run of several has no time for each
@@ -283,6 +319,27 @@ impl Reader<'_> {
         } else {
             self.runs.push(run);
         }
+    }
+
+    // The line `v` put to its command's run `key`, with what it worked on.
+    fn works(&mut self, key: Rc<str>, v: &Line, span: (f64, f64)) {
+        let by = &self.set.events.worked;
+        let whole = v.text("step") == self.set.events.whole;
+        let n = v.length(&by.field);
+        let n = n.filter(|_| by.steps.iter().any(|s| s == v.text("step")));
+        let part = n.map(|n| {
+            let names = v.words(&by.field).iter();
+            let names = names.map(|w| self.words.of(w)).collect();
+            Part { span, n, names }
+        });
+        let line = Command {
+            make: self.words.of(v.text("make")),
+            clone: self.words.of(v.text("clone")),
+            sid: self.words.of(v.text("sid")),
+            wholes: whole.then_some(span).into_iter().collect(),
+            parts: part.into_iter().collect(),
+        };
+        self.worked.add(key, line);
     }
 
     // The line of a whole command, `of` its step, tree and run. Each program that one command starts writes such a line, and all of them begin where
@@ -396,6 +453,7 @@ impl Reader<'_> {
         if let Some(from) = from {
             let mut run = self.run(&step, v, (from, to), !ended);
             run.id = self.words.of(&id);
+            run.by = By::Call(self.words.of(make), self.words.of(v.text("sid")));
             run.red |=
                 v.text("ev") == "PostToolUseFailure" || v.number("exit").is_some_and(|c| c != 0.0);
             if ended {
@@ -408,12 +466,7 @@ impl Reader<'_> {
 
     fn run(&mut self, step: &str, v: &Line, (from, to): (f64, f64), waited: bool) -> Run {
         let set = self.set;
-        let amounts = set.events.amounts.iter();
-        let amounts = amounts.filter_map(|(word, (field, holds))| {
-            let n = count(v.length(field)?) / holds;
-            Some((self.words.of(word), n.max(1.0)))
-        });
-        let of = amounts.collect();
+        let of = amounts(set, &mut self.words, |f| v.length(f));
         let fields = set.events.in_common.iter();
         let fields = fields.filter_map(|f| Some((f, v.said(f)?)));
         let fields = fields.map(|(f, said)| (self.words.of(f), self.words.of(&said)));
@@ -429,6 +482,7 @@ impl Reader<'_> {
             id: self.words.of(&v.said("run").unwrap_or_default()),
             of,
             fields,
+            by: By::Own,
         }
     }
 
@@ -446,6 +500,9 @@ impl Reader<'_> {
                 continue;
             };
             let id = self.words.of(v["id"].as_str().unwrap_or_default());
+            let mut commands = self.set.events.worked.stages.iter();
+            let command = commands.find(|(f, _)| f.is_empty() || v.get(f).is_some());
+            let by = command.map_or(By::Own, |(_, make)| By::Stage(self.words.of(make)));
             let checks = v["checks"].as_array().into_iter().flatten();
             let checks = checks.filter_map(|c| {
                 let name = c["target"].as_str()?.split(' ').next()?;
@@ -464,6 +521,7 @@ impl Reader<'_> {
                     id: Rc::clone(&id),
                     of: Vec::new(),
                     fields: Vec::new(),
+                    by: by.clone(),
                 });
             }
         }
@@ -519,6 +577,7 @@ impl Reader<'_> {
                     id: self.words.of(session),
                     of: Vec::new(),
                     fields,
+                    by: By::Own,
                 });
             }
         }

@@ -17,6 +17,7 @@ pub mod line;
 pub mod page;
 pub mod read;
 pub mod settings;
+pub mod worked;
 
 use day::Row;
 use settings::{Estimate, Settings};

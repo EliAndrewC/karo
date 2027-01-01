@@ -63,3 +63,14 @@
 - **Rejected**: 3 crates as two whole amounts. It lets a run take a third more than its share.
 - **Measurements**: `measurements/2027-01-01/f537-t26-one-or-two/results.md`: slow runs of `make:builder-checks` 91 to 48 in three days; no flag changed.
 - **Reopens**: an estimate for some other number of crates, or of another thing the lines count, is found counted as one a run.
+
+## A command is of the crates that its steps worked on (2027-01-01, F537.T27, `wide_gap_flagged`)
+
+- **Weighed**: a further attempt after F537.T26, not enough because a case was left: it counted a run by the field `crates` of its own line, and filed the four steps whose lines have none as this. **The cause**: the line of a whole command, a call and
+  a line of the lane's log are written by programs that do not know the crates; the command's own tests and lints each name theirs on a line beside it.
+- **Taken**: where a run's line has no count, `worked.rs` counts the different crates on the `test`, `lint` and `cover-run` lines of its command: by tree, run and time for a whole command, by session and time for a call, by time for a stage.
+- **Rejected**: a run's lines put together by its number alone. The number comes again within days, and a slow run of no crate was given the 24 of another.
+- **Rejected**: a count written by each program on its own line. It would need an edit in each writer and say nothing of the days already logged.
+- **Rejected**: counting every line that names crates. `kept-read` names all 88 that were looked at, so a run that tested one would be let take 44 times its estimate.
+- **Measurements**: `measurements/2027-01-01/f537-t27-other-lines/results.md`: slow runs of `promotion:rust-changed` 22 to 2 in four days; one flag gone, no new one.
+- **Reopens**: a run of these steps is found slow by hand that bears no flag because its crates were counted too many.

@@ -21,6 +21,7 @@
     "followed": ["builder-checks", "rust-test"],
     "about": ["run-start", "run-keep"],
     "amounts": {"a crate": ["crates", 1], "a changed crate": ["crates", 1], "* of one or two crates": ["crates", 2]},
+    "worked": {"field": "crates", "steps": ["test", "lint", "cover-run"], "stages": [["repair", "promotion-fix"], ["", "check-tier"]]},
     "in-common": ["clone", "make", "code", "name", "drive", "wide", "sid"]
   },
   "hooks": {"whole": ["Stop", "SubagentStop", "UserPromptSubmit"], "guards": ["Stop", "SubagentStop"]},
