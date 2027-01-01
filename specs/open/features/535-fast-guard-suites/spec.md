@@ -52,7 +52,7 @@ seconds (`tests/hooks/hookrun.sh`).
 
 - **FR-007**: No number of seconds is set for all suites. The GM: "That kind of target should come from a first-principles "what is being tested" estimate on a per-test
   basis." A suite's expected time is the sum over its test cases of the least that each has to read, start, compute or write to test what it tests. A case that tests a
-  decision needs no start of the whole program where the decision can be asked in-process; one that tests the launcher, or real git, does. One-off set-up counts once, and so does work that goes side by side. A suite is slow, past its bar, when its
+  decision needs no start of the whole program where the decision can be asked in-process; one that tests the launcher, or real git, does. One-off set-up counts once. The sum is of waited time, so the work of cases that a suite runs side by side is divided by the parts it runs them in today. A suite is slow, past its bar, when its
   run alone, the machine's load taken out, takes over 3 times (GUESS) its own expected time and at least 1 s (GUESS) more. This is weighed on the event log's suite runs before the check is
   switched on: how many suites it names, and how often it would name one only because the machine was busy.
 - **FR-018**: The expected time is made blind, by `docs/process/question-lists/expected-times.md`: whoever estimates is shown what the cases test, and neither the suite's present
@@ -117,7 +117,7 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
 
 - The bar was a flat 20 s, a guess that stood already, and then for an evening a flat 5 s, the session's own figure from a sum over an invented average suite. The GM proposed neither and agreed to neither: "TO BE CLEAR: I did not
   suggest a 5 second limit, I only suggested that 5 seconds was a lot more reasonable than 20 seconds" (2026-12-31). An earlier form of this page read their "Sounds good" as consent to it, wrongly.
-- "Do our checklists not cover that?" (the GM, the same message). They do in the main, and were not applied. Question 12 of `speed-ups.md`, there since 2026-12-25, asks for such a sum as soon as a time is called a goal, in a plan too.
+- "Do our checklists not cover that?" (the GM, the same message). They do in the main, and were not applied. Question 12 of `speed-ups.md`, there since 2026-12-25, and since the evening of 2026-12-30 asked as soon as a time is called a goal, in a plan too, asks for such a sum.
   `expected-times.md`, there some hours before the 5 s was written, asks for the least work that does the job, estimated blind. FR-007 had a sum, but of one suite that does not exist, made by someone who had seen the times, and no
   review asked for more. Two gaps are real: `expected-times.md` speaks of steps of our tooling and never says that a suite is estimated case by case, which F535.T21 mends; and the six lines of feature 536's checklist ask why a slow test is slow, not what it should take.
 - "Far above" is 3 times because `.settings/step-times.json` flags a step at 3 times its expected size. That figure and the 1 s are ours, not the GM's.
@@ -137,3 +137,4 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
 - 2026-12-31, plan 1, round 2: FAITHFUL. 1 item left (S2050's `waits-on: S3299` field): its file is outside this feature, so the session writes it.
 - 2026-12-31, the new bar, round 1: CHANGES REQUIRED, 4 items (S3407 names the new bar; FR-002 orders by worth; T09 files new task A; T14 not the last group), applied.
 - 2026-12-31, the new bar, round 2: FAITHFUL.
+- 2026-12-31, each suite's own expected time, round 1: FAITHFUL, 8 mended (T20's figures labeled; T09's builder told; T10, T12, T14 name their suites' source; FR-007's side-by-side work; the margin in the bar's short form; T08 weighs the new bar; T21 takes lines out; question 12's date).

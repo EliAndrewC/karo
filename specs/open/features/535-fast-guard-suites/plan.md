@@ -110,13 +110,13 @@ mends, so it is no rate.
 - **The check stays cheap**: it reads one number for a suite and compares. No agent runs in a builder's checks.
 - **A new case** of a kind the suite has: its author raises that line's count by one, in the same change. **A new suite, or a new kind of case**: one command asks the two agents for that suite alone, before the hand-in.
 - **T09 and T21 stand side by side.** T09 is with a builder and its file is left alone: it mends the shared causes and times the suites as filed, and holds no suite to the flat bar its file names. The order of the suites, how many are past their bar, and the groups for T10 to T15 are made from the expected
-  times by whichever of the two lands second, which also files what T09's file asks it to file.
+  times by whichever of the two lands second, which also files what T09's file asks it to file. The session tells T09's builder this when the amendment lands. Groups that T09 hands in by the flat bar are made again from the expected times before T10 starts.
 - Turned down: an estimate by the builder who speeds a suite up. It is the cheapest, but the builder has just seen the time.
 - Turned down: one of the six sizes of `expected-times.md` for a whole suite. Each size is several times as long at its upper end as at its lower one, too wide to hold a suite to.
 
 ## Tasks
 
-"Its bar" is each suite's own, 3 times (GUESS) its expected time (FR-007, D7): a suite run alone, with the machine's load taken out (D2).
+"Its bar" is each suite's own: it is past it at over 3 times (GUESS) its own expected time and at least 1 s (GUESS) more (FR-007, D7): a suite run alone, with the machine's load taken out (D2).
 
 | task | requirements | what will be seen when it is done | after | model |
 |---|---|---|---|---|
