@@ -243,7 +243,7 @@ impl Reader<'_> {
         let command = if make.is_empty() { src } else { make };
         let step = format!("{command}:{own}");
         let of = format!("{src} {step}");
-        if own.is_empty() || self.set.events.leave_out.iter().any(|f| fits(f, &of)) {
+        if own.is_empty() || self.set.events.leaves_out(&of) {
             return;
         }
         let apart = &self.set.events.apart;
@@ -356,13 +356,18 @@ impl Reader<'_> {
         let Some(to) = v.time("t") else {
             return;
         };
+        let step = format!("make:{make}");
+        // a command that runs what it is given has no time of its own
+        if self.set.events.leaves_out(&format!("call {step}")) {
+            return;
+        }
         let from = if ended {
             v.time("t0")
         } else {
             v.number("ms").map(|ms| to - ms / 1000.0)
         };
         if let Some(from) = from {
-            let mut run = self.run(&format!("make:{make}"), v, (from, to), !ended);
+            let mut run = self.run(&step, v, (from, to), !ended);
             run.id = self.words.of(&id);
             run.red |=
                 v.text("ev") == "PostToolUseFailure" || v.number("exit").is_some_and(|c| c != 0.0);

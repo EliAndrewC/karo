@@ -283,10 +283,6 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
-      "name": "537 T18"
-    },
-    {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md",
       "name": "537 T19"
     },
     {
@@ -344,6 +340,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "537 T17"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "537 T18"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -500,6 +500,10 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
       "name": "537 T17"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
+      "name": "537 T18"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/ident.json",
@@ -2348,6 +2352,22 @@
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t16-static-checks/results.md",
       "name": "537 T16"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t18-real-work/compared.txt",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t18-real-work/results.md",
+      "name": "537 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t18-real-work/results.md",
+      "name": "537 T18"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t18-real-work/results.md",
+      "name": "537 T26"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t23-sentences-lost/results.md",

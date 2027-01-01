@@ -14,12 +14,12 @@
   "in-common": {"slow": 0.8, "all": 0.5},
   "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
   "events": {
-    "leave-out": ["overlap *", "* *:shared-build", "* *:shared-fill", "* builder-done:check:*", "* watchdog:task-add:start"],
+    "leave-out": ["overlap *", "* *:shared-build", "* *:shared-fill", "* builder-done:check:*", "* watchdog:task-add:start", "call make:quiet-job"],
     "each": {"step": "test", "field": "crates", "as": "test", "unless": "only"},
     "apart": {"steps": ["static *:static"], "field": "name"},
     "followed": ["builder-checks", "rust-test"],
     "about": ["run-start", "run-keep"],
-    "amounts": {"a crate": "crates"},
+    "amounts": {"a crate": "crates", "a changed crate": "crates"},
     "in-common": ["clone", "make", "code", "name", "drive", "wide", "sid"]
   },
   "hooks": {"whole": ["Stop", "SubagentStop", "UserPromptSubmit"], "guards": ["Stop", "SubagentStop"]},

@@ -1,0 +1,42 @@
+above 70 -> 70 gone [] new []
+below 7 -> 7 gone [] new []
+slower 13 -> 13 gone [] new []
+tail 180 -> 170 gone ['make:quiet-job', 'promotion-fix:build', 'static:static', 'builder-done:commit', 'hook:builder-stop-hooks', 'builder-done:settle', 'builder-checks:slot-small', 'builder-done:lane-start', 'builder-done:keep:marks', 'builder-done:apply:detach'] new []
+28-30 slow runs 5179 -> 2498
+check-tier:build 10600 runs; slow 788 -> 4 ; s 14900 -> 105
+builder-checks:build 5325 runs; slow 674 -> 13 ; s 14492 -> 792
+rust:tool-build 1374 runs; slow 207 -> 189 ; s 13632 -> 11838
+make:builder-checks 3490 runs; slow 117 -> 91 ; s 12992 -> 7274
+check-tier:run 520 runs; slow 136 -> 94 ; s 12773 -> 6735
+check-tier:suite 2653 runs; slow 108 -> 108 ; s 8401 -> 7932
+make:quiet-job 264 runs; slow 21 -> - ; s 7990 -> -
+promotion:run 866 runs; slow 22 -> 22 ; s 5014 -> 5014
+make:watchdog-stop 5 runs; slow 1 -> 1 ; s 4782 -> 4782
+promotion:rust-changed 791 runs; slow 22 -> 22 ; s 4761 -> 3745
+rust-test:build 2418 runs; slow 52 -> 48 ; s 4176 -> 3483
+make:rust-test 1706 runs; slow 21 -> 16 ; s 3596 -> 2730
+check-tier:test 10280 runs; slow 460 -> 70 ; s 2836 -> 405
+make:task-add 1178 runs; slow 106 -> 106 ; s 2778 -> 2769
+builder-checks:slot-wait 696 runs; slow 16 -> 16 ; s 2526 -> 2526
+rust-test:test 1882 runs; slow 91 -> 90 ; s 1786 -> 1629
+make:designate 280 runs; slow 15 -> 15 ; s 1538 -> 1538
+promotion:hooks-changed 78 runs; slow 6 -> 6 ; s 1382 -> 1382
+wait-reply:run 92 runs; slow 37 -> 5 ; s 1232 -> 75
+make:lane 118 runs; slow 5 -> 5 ; s 1119 -> 1119
+make:task-files 722 runs; slow 29 -> 29 ; s 984 -> 984
+rust-test:slot-wait 601 runs; slow 10 -> 10 ; s 980 -> 980
+top now
+('promotion-fix:suite', 'above') 13794.0 8.0 None about 1 s, for a suite None
+('promotion:run', 'slower') 6279.241 102.406 None None None
+('make:wait-reply', 'slower') 5338.878 41.057 None tens of seconds, for a review None
+('promotion:rust-changed', 'slower') 4422.413 75.842 None tens of seconds, for a change of one or two crates None
+('check-tier:run', 'tail') 4053.966 0.255 None tens of seconds, for a changed crate 102
+('check-tier:suite', 'tail') 3420.082 7.2 None some seconds, for a suite 115
+('rust:tool-build', 'tail') 3184.581 11.563 None some seconds, for a changed crate 110
+('make:builder-checks', 'tail') 1746.818 5.883 None tens of seconds, for a task of one or two crates 66
+('promotion:run', 'tail') 1612.319 102.406 None None 14
+('rust:slot-wait', 'above') 1481.44 7.62 None under 0.1 s None
+('promotion:hooks-changed', 'above') 1187.053 18.261 None about 1 s, for a changed hook's suite None
+('test:rust/gate/crates/lane_flow', 'above') 1119.482 14.302 None about 1 s, for a suite None
+('promotion:hooks-changed', 'tail') 1097.168 18.261 None about 1 s, for a changed hook's suite 10
+('make:lane', 'tail') 906.088 7.594 None some tenths 12

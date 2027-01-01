@@ -71,8 +71,8 @@ pub struct Slower {
     pub loses: f64,
 }
 
-// Raised by `runs` runs of `times` the median in the last `days` days, however little they lose; ended when those days hold none, though they hold runs
-// enough to be judged by.
+// Raised by `runs` runs in the last `days` days that took `times` the median and more than the step was estimated to take, however little they lose;
+// ended when those days hold none, though they hold runs enough to be judged by.
 #[derive(Debug, Deserialize)]
 pub struct Tail {
     pub times: f64,
@@ -99,7 +99,7 @@ pub struct Unestimated {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Events {
-    // The lines that are no step: `<source> <step>`, a `*` standing for any words.
+    // The lines that are no step, `<source> <step>`, and the calls, `call make:<command>`; a `*` stands for any words.
     pub leave_out: Vec<String>,
     pub each: Each,
     pub apart: Apart,
@@ -135,6 +135,14 @@ pub struct Apart {
 pub struct Hooks {
     pub whole: Vec<String>,
     pub guards: Vec<String>,
+}
+
+impl Events {
+    // Whether `of`, in the form of [`Events::leave_out`], is no step.
+    #[must_use]
+    pub fn leaves_out(&self, of: &str) -> bool {
+        self.leave_out.iter().any(|f| fits(f, of))
+    }
 }
 
 impl Settings {
@@ -193,6 +201,19 @@ pub fn fits(form: &str, name: &str) -> bool {
 pub struct Estimate {
     pub size: usize,
     pub per: String,
+}
+
+// The estimate that `step` is held to: what a guard was estimated to take holds for each event it is told by.
+#[must_use]
+pub fn estimate_of<'a>(
+    estimates: &'a BTreeMap<String, Estimate>,
+    step: &str,
+) -> Option<&'a Estimate> {
+    let guard = || {
+        let (guard, _) = step.strip_prefix("hook:")?.rsplit_once(':')?;
+        estimates.get(&format!("hook:{guard}"))
+    };
+    estimates.get(step).or_else(guard)
 }
 
 // The estimates by step, and the words on what of the file does not hold. A file that is not there yet holds none.

@@ -4,7 +4,7 @@ About once a day a program and cheap agents read what our work took against what
   accomplishes and the size of the project, by a reader shown neither its code nor its present time nor its place among the slow ones. It is raised only for something the
   step was found to accomplish that was left out, written beside it with the date; never because the step is slow.
 - `wide_gap_flagged`: a step is flagged for a wide gap from its expected size, from its own past, or between its usual run and its slowest ones, over several runs. One run
-  on the wrong side of a line flags nothing, and a flag once raised ends only well inside the line. The machine's load is taken out first; where that cannot be done, the step is
+  on the wrong side of a line flags nothing, and a flag once raised ends only well inside the line. A run is slow only where it is also past its step's estimate, for the amount it was of. The machine's load is taken out first; where that cannot be done, the step is
   not judged that day and the page says so. `make step-times` lists them by the seconds a day loses; every limit is in `.settings/step-times.json`. A guard's runs on
   tool calls are counted by time in ten-minute slots, a step for each event, whose slow runs count where they lose 10 s that day.
 - `run_after_a_days_tasks`: the lane's runner starts the review after about a day's worth of finished tasks, never twice within 12 hours, and after 48 at the latest if any task
@@ -23,7 +23,7 @@ About once a day a program and cheap agents read what our work took against what
 - `one_judge_a_figure`: no figure is judged both here and by the four-hourly look (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`). That one keeps what a task did needlessly, which is
   worth knowing within hours; how long things take is asked here.
 
-The review is on since F537.T05; F537.T19 reads its first run. Until F537.T18 lands many slow tails are ordinary work: a step that mostly has nothing to do is flagged for the runs that do. Until F537.T06 the four-hourly look
+The review is on since F537.T05; F537.T19 reads its first run. Until F537.T06 the four-hourly look
 still judges the minutes of tasks and promotions too.
 
 **Escape**: none; nothing here refuses any work. A run is stopped by the switch in `.settings/process-review.json`, `on`.

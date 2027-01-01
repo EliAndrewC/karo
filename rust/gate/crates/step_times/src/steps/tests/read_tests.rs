@@ -57,6 +57,8 @@ fn a_made_up_project_s_steps_are_read_from_its_own_logs() {
         call(json!({"id": "b", "ev": "BgEnd", "t0": moment(at(10.0)), "exit": 1})),
         call(json!({"id": "c", "makes": ["sweep", "mop"]})),
         call(json!({"id": "d", "make": "oven"})),
+        // it runs what it is given, and is no step
+        call(json!({"id": "g", "make": "errand"})),
         call(json!({"id": "e", "ms": "none"})),
         call(json!({"id": "f", "t": "no time"})),
         json!({"ev": "Phase", "src": "shop", "step": "woke", "t": stamp(at(5.0))}).to_string(),
@@ -406,4 +408,65 @@ fn a_guard_slow_on_a_tenth_of_its_calls_is_flagged() {
     assert_eq!(bell.slowest, ["30 of 0.5 s from 2026-03-01T00:00:00Z"]);
     let gate = of(&kept, "hook:gate-hooks:PreToolUse");
     assert_eq!((gate.slow, gate.slow_s), (0, 0.0));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the case of F537.T18: a step that mostly has nothing to do flagged for the runs that do its work in the time that work should take, 617 of
+// the 674 slow runs of `builder-checks:build`. Also a run of three loaves held to the time of one, and the work itself counted as lost.
+#[test]
+fn a_run_within_its_estimate_is_not_slow_however_quick_the_usual_one() {
+    let mut w = World::unsampled("steps-two-kinds");
+    w.sampled(begins(DAY - 1), 21, |_| 0.0);
+    w.put(
+        "tree/conf/guesses.json",
+        r#"[{"step": "dough:knead", "size": "some seconds", "per": "a loaf"}]"#,
+    );
+    let all = [
+        (20, 0.1, json!(["rye"])),
+        (5, 9.0, json!(["rye"])),
+        (4, 27.0, json!(["rye", "oat", "bun"])),
+        (1, 14.0, json!(["rye"])),
+        (1, 35.0, json!(["rye", "oat", "bun"])),
+        // a line that counts no loaf is of one
+        (1, 12.0, json!("rye")),
+    ];
+    for make in ["dough", "guessed-by-nobody"] {
+        for (n, secs, loaves) in &all {
+            w.runs(DAY - 1, *n, *secs, &json!({"make": make, "loaves": loaves}));
+        }
+    }
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    let held = of(&kept, "dough:knead");
+    assert_eq!((held.median, held.slow, held.slow_s), (Some(0.1), 3, 11.0));
+    assert!(held.slowest[0].starts_with("35.0 s to "));
+    assert_eq!(of(&kept, "guessed-by-nobody:knead").slow, 12);
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the same of a guard, which is held to its estimate by each event.
+#[test]
+fn a_guard_s_call_within_its_estimate_is_not_slow() {
+    let w = World::unsampled("steps-counted-kinds");
+    w.sampled(begins(DAY - 2), 145, |_| 0.0);
+    w.put(
+        "tree/conf/guesses.json",
+        r#"[{"step": "hook:bell-hooks", "size": "about 1 s", "per": "a call"}]"#,
+    );
+    for (day, slow) in [(DAY - 2, 1.5), (DAY - 1, 3.0)] {
+        let mut all = vec![("bell-hooks", 0.005); 270];
+        all.resize(300, ("bell-hooks", slow));
+        let at = std::time::Duration::from_secs_f64(begins(day));
+        karo_os::guard_times::add(
+            &w.at("hooks"),
+            "PreToolUse",
+            &all,
+            std::time::UNIX_EPOCH + at,
+        );
+    }
+    w.says(&[]);
+    let kept = w.kept();
+    let slow: Vec<_> = kept.iter().map(|r| (r.slow, r.slow_s > 20.0)).collect();
+    assert_eq!(slow, [(0, false), (30, true)]);
 }

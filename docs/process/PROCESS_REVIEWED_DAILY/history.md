@@ -84,3 +84,15 @@
 - **Rejected**: a run put off until its steps can be read: a day's flags would wait for a promotion, which nothing in them needs.
 - **Rejected**: develop's file always: a builder who changes a limit would not see what it does.
 - **Reopens**: a daily run says `skipped: the steps' own times:` with a field or a form of `.settings/step-times.json` as the reason.
+
+## A slow run is also past what its step was estimated to take (2026-12-31, F537.T18, `wide_gap_flagged`)
+
+- **Weighed**: a further attempt after F537.T05, not enough because a case was left: it left out two false lines and filed this. **The cause**: a run was slow at ten times the usual one, and where most runs have nothing to do that line lies far inside the time of the real work.
+- **Taken**: a run is slow where it is ten times the usual one and past the top of its step's size, times the amount it was of. A step without an estimate stays as it was. The same holds for a guard's counted runs.
+- **Taken**: what a slow run lost is counted from the estimate where that is more than the usual time, or the expected work would be told as lost.
+- **Taken**: `a changed crate` is counted by the field `crates`, as `a crate` is.
+- **Taken**: `make:quiet-job` is no step: `leave-out` now takes calls too, as `call make:<command>`. It runs what it is given and has no time of its own.
+- **Taken**: the estimate is the one that stands when a day is added. One written later reaches the kept days by `AGAIN=`, and a slow tail within its three days.
+- **Rejected**: every slow run's time kept in the day's line, to be weighed as the page is made: a line would hold hundreds, for a change that settles in three days.
+- **Measurements**: `measurements/2026-12-31/f537-t18-real-work/results.md`: 788 and 674 slow builds became 4 and 13; no flag of another kind changed.
+- **Reopens**: a step is found slow by hand that bears no flag because its estimate is too high; or a tail is flagged for runs that had more work, and not by their amount.
