@@ -95,3 +95,15 @@
 - **Rejected**: a tool build counted to the followed command it stood in. The tasks' own crates are that command's amount, and not those of the tool.
 - **Measurements**: `measurements/2027-01-01/f537-t28-tool-builds/results.md`: slow runs of `rust:tool-build` 194 to 165 in four days; no flag changed.
 - **Reopens**: a tool build is found slow by hand that bears no flag because its crates were counted too many, or cargo words its reasons otherwise.
+
+## Promotion's runs of hook suites are a step of their own, and suites are counted (2027-01-01, F537.T29, `wide_gap_flagged`)
+
+- **Weighed**: a further attempt after F537.T28, not enough because a case was left: F537.T27 found that the slow runs of `check-tier:run` name no crate and filed this. **The cause**: that command runs the crates' tests or the hooks' suites, one a time, and
+  both write the same line `run`, so the suites were held to the estimate and the usual time of the crates' tests, most of which are over at once; and only crates could be counted.
+- **Taken**: the setting `mixed` names such a command and the steps whose lines tell its second kind; a run with one is the step `check-tier:run-of-suites`. A run that only picked suites is one too, or it would stay among those of crates.
+- **Taken**: the setting `named` counts a command's different `suite` lines, for estimates by `a suite` and `a changed hook's suite`. A suite told in parts counts once.
+- **Taken**: the new step has no estimate yet. The blind reader gives it one; who built this had seen its times.
+- **Rejected**: the estimate of `check-tier:run` raised or put by the suite. It would be wrong for the crates' tests, and an estimate is never raised because a step is slow.
+- **Rejected**: every command told apart by its lines. `promotion-fix` does both kinds in one run, and `hooks-test` has an estimate for its suites already.
+- **Measurements**: `measurements/2027-01-01/f537-t29-suite-runs/results.md`: slow runs of `check-tier:run` 28 to 0 in four days, 1 of the new step; the tail of the one and the `above` of `promotion:hooks-changed` are gone, no flag is new.
+- **Reopens**: a slow run of `check-tier:run` is found by hand to be of suites, or a run of few suites is not called slow because others ran many.

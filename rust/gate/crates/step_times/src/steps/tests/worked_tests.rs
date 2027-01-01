@@ -218,3 +218,35 @@ fn a_step_may_count_for_one_command_alone() {
     assert_eq!(per(&kept, "trim:all"), Some(15.0));
     assert_eq!(per(&kept, "fair:all"), None);
 }
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the case of F537.T29: `check-tier:run` of 92 hook suites held to the time of one changed crate. Also a suite run twice counted twice, a run that picked
+// suites and ran none left among those of crates, and any other command told apart.
+#[test]
+fn a_whole_command_of_the_other_kind_of_work_is_a_step_of_its_own() {
+    let mut w = World::new("steps-worked-kinds");
+    for guest in ["ann", "bob", "cid", "ann"] {
+        for make in ["feast", "fair"] {
+            let serve = line(make, "serve", (1.0, 2.0), &json!({"what": guest}));
+            w.events.push(serve);
+        }
+    }
+    let run = |n: u32| json!({"run": n});
+    w.events.extend([
+        line("feast", "all", (0.0, 30.0), &json!({})),
+        line("feast", "seat", (101.0, 102.0), &run(2)),
+        line("feast", "all", (100.0, 130.0), &run(2)),
+        baked("feast", 201.0, "rye", &run(3)),
+        line("feast", "all", (200.0, 230.0), &run(3)),
+        line("fair", "all", (0.0, 30.0), &json!({})),
+    ]);
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    let row = |step: &str| kept.iter().find(|r| r.step == step).unwrap();
+    let guests = |step: &str| row(step).per.get("a guest").copied();
+    assert_eq!((row("feast:all").runs, guests("feast:all")), (1, None));
+    assert_eq!(row("feast:all-of-guests").runs, 2);
+    assert_eq!(guests("feast:all-of-guests"), Some(10.0));
+    assert_eq!(guests("fair:all"), Some(10.0));
+}

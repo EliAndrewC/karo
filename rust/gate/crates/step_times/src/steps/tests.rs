@@ -31,8 +31,8 @@ fn limits() -> Value {
         "tail": {"times": 10, "runs": 3, "days": 3}, "in-common": {"slow": 0.8, "all": 0.5},
         "unestimated": {"share": 0.97, "runs-a-day": 100, "days": 3},
         "events": {"leave-out": ["note *", "call make:errand"], "each": {"step": "bake", "field": "loaves", "as": "loaf", "unless": "part"}, "apart": {"steps": ["stall *:taste"], "field": "what"},
-            "whole": "all", "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": ["loaves", 1], "* of one or two loaves": ["loaves", 2]},
-            "worked": {"field": "loaves", "steps": ["bake", "trim:cut"], "stages": [["mend", "patch"], ["", "fair"]], "built": {"field": "made", "name": "what", "why": "for", "only": ["with *"]}}, "in-common": ["clone", "code"]},
+            "whole": "all", "followed": ["oven"], "about": ["light", "clean"], "amounts": {"a loaf": ["loaves", 1], "* of one or two loaves": ["loaves", 2], "a guest": ["guests", 1]},
+            "worked": {"field": "loaves", "steps": ["bake", "trim:cut"], "stages": [["mend", "patch"], ["", "fair"]], "built": {"field": "made", "name": "what", "why": "for", "only": ["with *"]}}, "named": {"step": "serve", "field": "what", "as": "guests"}, "mixed": {"steps": ["feast:all"], "with": ["serve", "seat"], "as": "of-guests"}, "in-common": ["clone", "code"]},
         "hooks": {"whole": ["Stop"], "guards": ["Stop"]}, "stages": {"taste": "tasting"}, "in-another": ["make:*", "loaf:*"]
     })
 }
@@ -173,7 +173,13 @@ fn the_tracked_settings_read_whole() {
     let uncounted = all.values().filter(uncounted);
     assert!(uncounted.into_iter().all(|e| e.amount.is_some()));
     // F537.T28: a build's estimate is for a changed crate, and that of a joined lint for a family of them
-    for step in ["rust:tool-build", "lint-fix:lint-joined"] {
+    // F537.T29: and a suite's for a suite
+    for step in [
+        "rust:tool-build",
+        "lint-fix:lint-joined",
+        "make:hooks-test",
+        "promotion:hooks-changed",
+    ] {
         assert!(all[step].amount.is_some(), "{step}");
     }
 }

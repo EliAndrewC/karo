@@ -162,8 +162,22 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
     runs.retain(|r| r.to >= from && r.to < until);
     worked.told();
     for run in runs.iter_mut().filter(|r| r.of.is_empty()) {
-        let n = worked.count(&run.by, (run.from, run.to));
-        run.of = amounts_of(set, &mut words, n);
+        let n = [&set.events.worked.field, &set.events.named.called]
+            .map(|what| (what, worked.count(&run.by, (run.from, run.to), what)));
+        run.of = amounts(set, &mut words, |f| {
+            n.iter().find(|(what, _)| *what == f).and_then(|(_, n)| *n)
+        });
+    }
+    let mixed = &set.events.mixed;
+    for run in &mut runs {
+        // one estimate cannot hold for both kinds of its work
+        if mixed.steps.iter().any(|s| **s == *run.step)
+            && worked
+                .count(&run.by, (run.from, run.to), &mixed.called)
+                .is_some()
+        {
+            run.step = words.of(&format!("{}-{}", run.step, mixed.called));
+        }
     }
     Read {
         runs,
@@ -330,7 +344,11 @@ impl Reader<'_> {
 
     // The line `v` put to its command's run `key`, with what it worked on.
     fn works(&mut self, key: Rc<str>, v: &Line, span: (f64, f64)) {
-        let by = &self.set.events.worked;
+        let (by, named, mixed) = (
+            &self.set.events.worked,
+            &self.set.events.named,
+            &self.set.events.mixed,
+        );
         let whole = v.text("step") == self.set.events.whole;
         let n = v.length(&by.field);
         let (make, own) = (v.text("make"), v.text("step"));
@@ -339,14 +357,27 @@ impl Reader<'_> {
         let part = n.map(|n| {
             let names = v.words(&by.field).iter();
             let names = names.map(|w| self.words.of(w)).collect();
-            Part { span, n, names }
+            let of = self.words.of(&by.field);
+            Part { of, span, n, names }
+        });
+        let one = (own == named.step).then(|| Part {
+            of: self.words.of(&named.called),
+            span,
+            n: 1,
+            names: vec![self.words.of(v.text(&named.field))],
+        });
+        let kind = mixed.with.iter().any(|s| s == own).then(|| Part {
+            of: self.words.of(&mixed.called),
+            span,
+            n: 1,
+            names: Vec::new(),
         });
         let line = Command {
             make: self.words.of(v.text("make")),
             clone: self.words.of(v.text("clone")),
             sid: self.words.of(v.text("sid")),
             wholes: whole.then_some(span).into_iter().collect(),
-            parts: part.into_iter().collect(),
+            parts: part.into_iter().chain(one).chain(kind).collect(),
         };
         self.worked.add(key, line);
     }

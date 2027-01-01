@@ -113,6 +113,8 @@ pub struct Events {
     // at the most: a run of twenty crates is ten of `a task of one or two crates`.
     pub amounts: BTreeMap<String, (String, f64)>,
     pub worked: WorkedBy,
+    pub named: Named,
+    pub mixed: Mixed,
     // The fields that slow runs are compared by.
     pub in_common: Vec<String>,
 }
@@ -135,6 +137,24 @@ pub struct Built {
     pub name: String,
     pub why: String,
     pub only: Vec<String>,
+}
+
+// The other thing that a command works on, whose lines name one each: a line of `step` names it in `field`, and the amounts count them as `as`.
+#[derive(Debug, Deserialize)]
+pub struct Named {
+    pub step: String,
+    pub field: String,
+    #[serde(rename = "as")]
+    pub called: String,
+}
+
+// The whole commands `steps` that are of two kinds of work. One whose command has a line of a step in `with` is the second kind, a step of its own: `<step>-<as>`.
+#[derive(Debug, Deserialize)]
+pub struct Mixed {
+    pub steps: Vec<String>,
+    pub with: Vec<String>,
+    #[serde(rename = "as")]
+    pub called: String,
 }
 
 // The step told apart by what stands in one of its fields: `<as>:<each>`, unless the line has the field `unless`.

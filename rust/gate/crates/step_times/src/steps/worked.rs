@@ -1,5 +1,5 @@
-// HOW MANY CRATES A COMMAND WORKED ON, where the line of the whole command does not say: told by the lines of its steps that work on a crate each,
-// its tests and its lints. Such a run held to the time of one crate is called slow for being large. A crate whose kept result was read again was not worked on.
+// HOW MANY CRATES OR HOOK SUITES A COMMAND WORKED ON, where the line of the whole command does not say: told by the lines of its steps that work on one each,
+// its tests, its lints and its suites. Such a run held to the time of one crate is called slow for being large. A crate whose kept result was read again was not worked on.
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -21,8 +21,9 @@ pub enum By {
     Stage(Rc<str>),
 }
 
-// What one line worked on: when, how many, and as many of their names as were kept.
+// What one line worked on: of what, as the settings call it, when, how many, and as many of their names as were kept.
 pub struct Part {
+    pub of: Rc<str>,
     pub span: (f64, f64),
     pub n: usize,
     pub names: Vec<Rc<str>>,
@@ -77,20 +78,22 @@ impl Worked {
         keys.filter_map(|k| self.runs.get(k))
     }
 
-    // How many the run of `span` worked on; none where no line tells.
+    // How many of `what` the run of `span` worked on; none where no line tells.
     #[must_use]
-    pub fn count(&self, by: &By, (from, to): (f64, f64)) -> Option<usize> {
+    pub fn count(&self, by: &By, (from, to): (f64, f64), what: &str) -> Option<usize> {
+        let many = |parts: Vec<&Part>| many(parts.into_iter().filter(|p| *p.of == *what));
         match by {
             By::Own => None,
-            By::Line(key) => many(self.runs.get(key)?.within((from, to))),
+            By::Line(key) => many(self.runs.get(key)?.within((from, to)).collect()),
             By::Call(make, sid) => {
                 let own = self.of(make).filter(|c| c.sid == *sid);
-                many(own.flat_map(|c| {
+                let parts = own.flat_map(|c| {
                     let met = c.wholes.iter().copied();
                     let met = met.filter(|w| w.0 <= to && w.1 >= from);
                     // the program that did the work may write no line of a whole command, as the formatter does
                     met.chain([(from, to)]).flat_map(|w| c.within(w))
-                }))
+                });
+                many(parts.collect())
             }
             By::Stage(make) => {
                 // two trees may run the command at once, and the larger is taken
@@ -119,7 +122,7 @@ pub fn built(by: &Built, v: &Line) -> Option<usize> {
     Some(own.collect::<BTreeSet<_>>().len()).filter(|n| *n > 0)
 }
 
-// The crates of `parts`, each counted once. A long list keeps only some of its names, so there are at least as many as the longest holds.
+// The things of `parts`, each counted once. A long list keeps only some of its names, so there are at least as many as the longest holds.
 fn many<'a>(parts: impl IntoIterator<Item = &'a Part>) -> Option<usize> {
     let (mut names, mut longest) = (BTreeSet::new(), 0);
     for p in parts {
