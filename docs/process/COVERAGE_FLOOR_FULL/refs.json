@@ -1187,6 +1187,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
@@ -1224,6 +1228,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "S2734"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
+      "name": "S3395"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
