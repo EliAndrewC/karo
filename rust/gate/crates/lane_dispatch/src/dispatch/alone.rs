@@ -11,7 +11,7 @@
 // dispatched as a subagent has no process of its own to read; `make builder-brief` refuses that case.
 
 use std::io::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use karo_lane_facts::launched;
 use serde_json::json;
@@ -50,18 +50,50 @@ pub fn start(
     cmd: &[String],
     (prompt, account): (&str, &super::account::Chosen),
 ) -> Result<Sent, Unstarted> {
+    resume(common, (tree, marker), (cmd, None), (prompt, account))
+}
+
+// The file beside output file `out` that holds the builder's command as first started, for its resume (`super::account::refused`).
+#[must_use]
+pub fn cmd_of(out: &Path) -> PathBuf {
+    let mut name = out.as_os_str().to_owned();
+    name.push(".cmd");
+    PathBuf::from(name)
+}
+
+// [`start`] with `cmd` going on with a session, where `session` gives its id and the time of the refusal that ended it; its launch line
+// then names both, so that the same refusal is not read again as the new builder's.
+//
+// # Errors
+//
+// [`start`]'s.
+pub fn resume(
+    common: &Path,
+    (tree, marker): (&Path, &str),
+    (cmd, session): (&[String], Option<(&str, &str)>),
+    (prompt, account): (&str, &super::account::Chosen),
+) -> Result<Sent, Unstarted> {
     let _turn = karo_gate_task_tree::builder_tree::lock(common, TRIES);
     let file = launched::path(common);
     if let Some((w, at)) = working(&file, &super::proc(), tree) {
         return Err(Unstarted::Worked(w, at));
     }
-    let sent = super::start_fed(common, tree, marker, cmd, (prompt, account))
+    let mut argv = cmd.to_vec();
+    let goes_on = session.map(|(id, _)| ["--resume".to_owned(), id.to_owned()]);
+    argv.extend(goes_on.into_iter().flatten());
+    let sent = super::start_fed(common, tree, marker, &argv, (prompt, account))
         .map_err(Unstarted::Failed)?;
     let now = karo_gate_core::record::repo::utc_now();
     let mut line = json!({"utc": now, "tree": tree.to_string_lossy(), "pid": sent.pid, "marker": marker, "agent_log": sent.log.to_string_lossy()});
     if account.keyed() {
         line["account"] = json!(account.name);
     }
+    if let Some((id, refused)) = session {
+        line["session"] = json!(id);
+        line["after_refusal"] = json!(refused);
+    }
+    // one that cannot be written leaves the builder no resume on another account, but it works
+    let _ = std::fs::write(cmd_of(&sent.log), json!(cmd).to_string());
     // the start made the agents' directory; a record that cannot be written leaves this launch unguarded, but the builder works
     let _ = std::fs::OpenOptions::new()
         .create(true)

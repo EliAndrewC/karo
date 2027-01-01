@@ -77,7 +77,8 @@ pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply
     }
 }
 
-// [`show`], with what builds read under `slots` said where it is not the count on record, and each setting whose value differs
+// [`show`], with what builds read under `slots` said where it is not the count on record, the account builders start on
+// now with each key's dollars, and each setting whose value differs
 // from `staging`'s ([`off_staging`]).
 #[must_use]
 pub fn show_here(common: &Path, slots: &Path) -> Reply {
@@ -86,6 +87,9 @@ pub fn show_here(common: &Path, slots: &Path) -> Reply {
     shown
         .stdout
         .extend(laid.filter_map(|l| l.differs(slots, l.recorded(common))));
+    let env = |k: &str| karo_text::env::opt(k);
+    let account = karo_gate_lane_dispatch::dispatch::account::shown(common, &env);
+    shown.stdout.push_str(&account);
     shown.stdout.push_str(&off_staging::said(common));
     shown
 }

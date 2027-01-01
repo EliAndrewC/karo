@@ -57,12 +57,14 @@ pub const CLAIMED: &str = "claimed";
 pub const SHELL: &str = "KARO_LANE_SHELL";
 
 // A builder the runner started: its agent and the pool tree it works in.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Built {
     pub sent: Sent,
     pub tree: PathBuf,
     // What it was started at ([`super::effort`]); none where the user's settings decide.
     pub effort: Option<&'static str>,
+    // The account it runs on.
+    pub account: super::account::Chosen,
 }
 
 impl Built {
@@ -310,7 +312,12 @@ pub fn send_as(
     );
     // launched under the pool's turn, refused where a live builder the runner launched works the tree
     match super::alone::start(common, &tree, marker, &cmd, (&prompt(&block), &account)) {
-        Ok(sent) => Ok(Built { sent, tree, effort }),
+        Ok(sent) => Ok(Built {
+            sent,
+            tree,
+            effort,
+            account,
+        }),
         Err(u) => Err(Some((tree, u))),
     }
 }
@@ -426,6 +433,7 @@ pub fn owe_with(
     log::append(common, &now, "owed", &fields)?;
     if let Some(b) = &built {
         let mut mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, super::silent::BRIEF: brief_cmd, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        b.account.note(&mut mv);
         if mends {
             mv[super::model::FIELD] = json!(super::model::SONNET);
             mv[super::effort::FIELD] = json!(b.effort);
@@ -763,6 +771,8 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     made
 }
 
+// a builder whose API key ran out of credit, resumed on the next account
+pub mod switched;
 pub mod tier;
 pub mod wound;
 

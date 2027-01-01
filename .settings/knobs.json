@@ -153,8 +153,8 @@
       "eli"
     ],
     "default": "inherit",
-    "sets": "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from ~/.config/l7r/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)",
-    "place": "general"
+    "sets": "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key from ~/.config/l7r/builder-keys.env first (julie, eli), then the other key, then the logged-in account, each key until its month's credit is spent",
+    "place": "sheet"
   },
   "builder-effort": {
     "takes": [

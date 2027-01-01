@@ -621,7 +621,7 @@ fn a_refused_account_briefs_the_tier_s_repair_nothing() {
     let sh = shell(t.path(), &asked, &tree);
     let env = env_of("/no/such/claude".to_owned(), sh);
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
-    set(t.path(), karo_lane::tiers::BUILDER_ACCOUNT, "eli", BY).unwrap();
+    crate::dispatch::account::refused::described::misnamed(t.path());
     let fields = json!({"id": "check-7", "snapshot": "s", "why": "red", "repair": "r1", "line": "lane: check-7 red"});
     assert_eq!(owe(&common, &env, &fields), Ok(None));
     assert!(!asked.exists());

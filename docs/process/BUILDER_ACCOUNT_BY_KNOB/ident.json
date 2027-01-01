@@ -1,21 +1,24 @@
 {
   "label": "RULED",
-  "summary": "The lane's runner starts a builder on the account a setting names: the login, or an API key with budget left",
+  "summary": "The lane's runner starts builders on the API keys' monthly credit first, from the key a setting names, then on the login",
   "values": [
-    {"name": "MARGIN", "value": 30, "date": "2026-12-20", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs:MARGIN"},
+    {"name": "EARLY_S", "value": 172800, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs:EARLY_S"},
+    {"name": "AGAIN_S", "value": 86400, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs:AGAIN_S"},
+    {"name": "MARGIN", "value": 0, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs:MARGIN"},
     {"name": "WITHIN_S", "value": 600, "date": "2026-12-20", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs:WITHIN_S"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3647", "rule": "refused_not_login", "past_cases": "none: no builder had run out of a key's credit under the runner before 2027-01-01", "figures": {"works": {"by_hand": "the session: of the keys with a line of this month in karo-lane/agents/key-spent.jsonl of the git common directory, those a launch of launched.jsonl names as its account after that line's time, but for a day past a refusal in the month's first two days; 0 on 2027-01-01, above 0 is a miss", "no_command": "no command joins the two records", "clock": false}, "unbroken": {"by_hand": "the session: the run-refused moves of karo-lane/lane.jsonl since the landing whose said names builder-account; 0 on 2027-01-01, above 0 is a miss", "no_command": "no command counts the refusals by their words", "clock": false, "ongoing": true}, "used": {"by_hand": "the session: the run-ended moves of karo-lane/lane.jsonl since the landing that have a switched field; 0 on 2027-01-01, 0 with a line in key-spent.jsonl is a miss", "no_command": "no command counts that field", "clock": false}}},
     {
       "kind": "event",
-      "case": "a key's counted spending more than 10% under the Anthropic Console's at a month's end, or a builder started on a key past its budget less the margin"
+      "case": "a key's counted spending more than 10% under the Anthropic Console's at a month's end, or a builder started on a key past its budget or refused for want of credit"
     },
     {"kind": "looks", "task": "S1079", "rule": "spend_from_transcripts", "figures": {"works": {"by_hand": "the session: the models that make token-spend over the last 24 hours names as weighed as a model of another family though the table lists theirs; 0 on 2026-12-29, above 0 is a miss, minor", "no_command": "make token-spend prints the names, which are no figure to hold to a line, and no sentence where there is none"}, "unbroken": {"target": "token-spend SINCE={start}", "figure": "NUMBER ([0-9.]+) WORK", "below": 0.01, "before": 25.14}, "used": {"by_hand": "the session: the models in the hour lines of karo-events/usage/usage.jsonl in the git common directory, over the last 24 hours, each priced by the one table; 3 on 2026-12-29, below 1 is a miss, minor", "no_command": "no command prints the models the hours hold"}}}
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs chooses the account at each start, passes a spent key over and refuses; account/spend.rs counts the spending"
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs chooses the account at each start, passes a spent key over and ends at the login; account/marks.rs and month.rs say how long a key is spent, account/refused.rs resumes its builders, account/spend.rs counts the spending"
     },
     {
       "kind": "tool",

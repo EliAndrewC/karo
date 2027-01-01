@@ -102,7 +102,7 @@ pub(super) fn started(
     (name, cmd): (&str, &str),
     then: &str,
 ) -> Result<Value, launch::Unlaunched> {
-    // the account is chosen before the brief takes a tree, so a refused one (every key spent) holds none
+    // the account is chosen before the brief takes a tree, so a refused one holds none
     let account = super::super::account::at_dispatch(common, env)
         .map_err(|why| launch::Unlaunched::brief(format!("refused: {why}")))?;
     let before = launch::held(common);
@@ -155,6 +155,7 @@ pub(super) fn started(
     if let Some(arm) = on.arm {
         mv[model::ARM] = json!(arm);
     }
+    account.note(&mut mv);
     if let Some(one) = env(super::super::account::ONE) {
         mv[super::super::account::FIELD] = json!(one);
     }

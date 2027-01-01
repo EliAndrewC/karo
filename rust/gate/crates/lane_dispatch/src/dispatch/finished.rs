@@ -170,7 +170,7 @@ pub(super) fn session(home: &Path, tree: &str) -> Option<PathBuf> {
 }
 
 // The last [`TAIL`] bytes of `file`, its first line perhaps cut; none where it cannot be read or its last line is half written.
-fn tail(file: &Path) -> Option<String> {
+pub(super) fn tail(file: &Path) -> Option<String> {
     use std::io::{Read as _, Seek as _, SeekFrom};
     let mut f = std::fs::File::open(file).ok()?;
     let from = f.metadata().ok()?.len().saturating_sub(TAIL);

@@ -676,12 +676,13 @@ fn a_started_fix_up_s_builder_runs_while_its_process_lives() {
     assert!(super::running(&common, &proc));
 }
 
-// An account that refuses the start - a key account with no secrets file - briefs nothing, so no tree is taken.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
+// An account that refuses the start - a setting that does not read - briefs nothing, so no tree is taken.
 #[test]
 fn a_refused_account_briefs_nothing_and_starts_none() {
     let (t, common, _) = repo("t26-send-account");
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
-    set(t.path(), karo_lane::tiers::BUILDER_ACCOUNT, "eli", BY).unwrap();
+    crate::dispatch::account::refused::described::misnamed(t.path());
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let marker = t.path().join("briefed");
@@ -689,7 +690,7 @@ fn a_refused_account_briefs_nothing_and_starts_none() {
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     assert!(karo_lane::tiers::runner_dispatches(&common));
     let refused = crate::dispatch::account::at_dispatch(&common, &env).unwrap_err();
-    assert!(refused.contains("builder-account is eli"), "{refused}");
+    assert!(refused.contains("builder-account takes"), "{refused}");
     assert_eq!(send(&common, &env, ("lane-9", "r7"), &cmd, &[]), Err(None));
     assert!(!marker.exists());
 }

@@ -88,7 +88,8 @@ pub(in crate::dispatch) fn feature_ids(name: &str) -> (&str, &str) {
 }
 
 // Every builder of `d`'s task, oldest first: the dispatches of its name under its run list and, where the first of them resumed a
-// builder of an earlier list (an override's), those of that list too. One that the session stopped is left out, since that is no
+// builder of an earlier list (an override's), those of that list too. One that the session stopped, or that went on upon
+// another account (`super::switched`), is left out, since that is no
 // stop of the builder's own. Under the stand-in for a list, which is never set anew, the builders before the task's last hand-in are left
 // out too: a task turned back or opened again starts its count afresh.
 #[must_use]
@@ -112,7 +113,7 @@ pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
     while let Some(b) = all.first().and_then(|f| before(f)) {
         all.splice(0..0, under(&b["run"]));
     }
-    all.retain(|a| super::stop::of(lines, a).is_none());
+    all.retain(|a| super::stop::of(lines, a).is_none() && !super::switched::of(lines, a));
     all
 }
 

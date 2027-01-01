@@ -801,6 +801,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_words.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/restart.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/spent_key.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/stop.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/retry.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/review.rs",
@@ -5109,6 +5110,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/restart.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/spent_key.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

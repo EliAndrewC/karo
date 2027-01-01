@@ -83,3 +83,16 @@
 - **Taken**: the refusal, in the setting's own words, by the way every other refused account takes.
 - **Rejected**: the login with a line: the builder's spending is on the wrong account before anyone reads it.
 - **Reopens**: a run list held for over a day by such a record (a GUESS).
+
+## The keys' credit used up first, then the login, and no start refused for a spent key (2027-01-01, S3647, `refused_not_login`)
+
+- **Weighed**: a further attempt after 499 T26, not enough because other: its task asked for a refused start once every key was spent, and the GM
+  asked on 2027-01-01 for the login instead; no case left: each start goes through `choose`. **The cause**: the rule took a key for a
+  replacement of the login, where the GM means monthly credit to be used up before it.
+- **Taken**: `login_after_the_keys`, `refused_key_resumed` and a key marked spent till its month turns at 12:01 AM Eastern; no margin, since a
+  builder whose key runs out goes on. The refusal stays for a setting that does not read (S1688): it names no account to begin from.
+- **Rejected**: the month by UTC: the GM says the credits come back later than that.
+- **Rejected**: the builder briefed anew in its tree: it would lose all it had read and count as a try.
+- **Rejected**: the error's status alone: a bad request is a 400 too, and a rate limit a 429.
+- **Measurements**: one real refusal, 2026-12-28T00:47:24Z: `billing_error`, status 400, `Credit balance is too low`.
+- **Reopens**: a builder ended by a key out of credit that was not resumed; once (a GUESS).

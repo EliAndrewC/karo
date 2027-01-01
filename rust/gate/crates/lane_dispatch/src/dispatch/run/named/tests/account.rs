@@ -26,12 +26,11 @@ fn the_account_named_is_the_start_s_whatever_the_setting_says() {
     let launched = karo_lane_facts::launched::path(&c.common);
     let launched = std::fs::read_to_string(launched).unwrap();
     assert!(launched.contains("\"account\":\"eli\""), "{launched}");
-    // with none named the setting stands, and its key is not in the file
+    // with none named the setting stands: its key is not in the file, and the next is taken
     let r = c.ask(&[("TASKS", "standalone S2")]);
-    assert_eq!(r.code, 1);
-    assert!(
-        r.stdout.contains("builder-account is julie"),
-        "{}",
-        r.stdout
-    );
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    let second = &moves_named(&c.common, DISPATCHED)[1];
+    assert!(second[FIELD].is_null());
+    let why = second["passed"].as_str().unwrap();
+    assert!(why.starts_with("julie's key has no "), "{why}");
 }

@@ -112,10 +112,10 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
 
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`
 // Whether the runner's builders would run on an API key with budget left now: the account `builder-account` names is chosen as a
-// dispatch chooses it (`super::super::account::at_dispatch`), and it is a key's and not refused.
+// dispatch chooses it (`super::super::account::now_on`), and it is a key's and not refused.
 #[must_use]
 pub fn keyed(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
-    super::super::account::at_dispatch(common, env).is_ok_and(|c| c.keyed())
+    super::super::account::now_on(common, env).is_ok_and(|c| c.keyed())
 }
 
 // [`keyed`], but asked only where a soft cap's pause stands (the cap's directory comes from `env`), so that a sweep reads the

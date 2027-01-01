@@ -291,6 +291,7 @@ fn owe_in(
     log::append(common, &now, "owed", &v)?;
     if let Some(b) = &built {
         let mut mv = json!({"move": DISPATCH, "batch": id, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        b.account.note(&mut mv);
         if mends.is_some() {
             mv[model::FIELD] = json!(model::SONNET);
             mv[effort::FIELD] = json!(at);

@@ -6,10 +6,11 @@
 // [`FILE`], and the login's token (`CLAUDE_CODE_OAUTH_TOKEN`) is taken out of its environment. The header is needed because the
 // keys are not scoped to a workspace, and a request without it is refused with a 400.
 //
-// The budget guard: each key's month-to-date spend ([`spend`], its builders' transcripts at API prices) is held against its
-// budget less the margin. A key past that is passed over for the next key account of the knob. With every key past it no builder
-// starts, and none falls back to the login. Where the account named lacks its key, workspace or budget, the start is refused,
-// naming the line to add.
+// THE ORDER: the key named, then the knob's other key, then the login (the GM, 2027-01-01: the keys' monthly credits are used up first).
+// A key is passed over where the API has refused it for want of credit this month ([`marks`]), or its month-to-date spend ([`spend`],
+// its builders' transcripts at API prices) has reached its budget, which bounds a key whose account would reload by itself. No start is
+// refused for a spent key. A line the secrets file lacks is said once ([`at_dispatch`]) and that key passed over. A builder whose key
+// runs out under it is resumed on the next account ([`refused`]).
 //
 // A key is never printed: [`Chosen`]'s `Debug` shows only the names of its variables, and a refusal quotes nothing of the file's
 // values but the dollars.
@@ -23,6 +24,9 @@ use std::process::Command;
 
 use karo_gate_measure_usage::measure::usage_log::list_prices::{aside, Unlisted};
 
+pub mod marks;
+pub mod month;
+pub mod refused;
 pub mod spend;
 
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file`
@@ -35,15 +39,20 @@ pub const HEADERS_VAR: &str = "ANTHROPIC_CUSTOM_HEADERS";
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.key_replaces_login`
 // The login's token, taken out of a key account's builder.
 pub const OAUTH_VAR: &str = "CLAUDE_CODE_OAUTH_TOKEN";
-// The dollars kept back where the file names no `KARO_MARGIN`, for builders still running when a start is decided.
+// The dollars kept back where the file names no `KARO_MARGIN`: none, since a builder whose key runs out goes on upon the next account.
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`
-pub const MARGIN: f64 = 30.0;
+pub const MARGIN: f64 = 0.0;
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.named_start_own_account`
 // The account of one start, in place of the knob's: set by `make builders-start ACCOUNT=` and by the resume of a builder it
 // started, inside this program alone.
 pub const ONE: &str = "KARO_START_ACCOUNT";
 // The dispatch line's field that keeps it for a resume.
 pub const FIELD: &str = "account";
+// The dispatch line's fields that name the account a builder runs on, and why each account before it was passed over.
+pub const ON: &str = "on";
+pub const PASSED: &str = "passed";
+// The move that says what the secrets file lacks, once for the same words.
+pub const LACKS: &str = "key-lacks";
 
 // The account a builder is started on: its name and, for a key account, the environment it is given. `Debug` is written by hand
 // below, because a derived one would print the key.
@@ -51,6 +60,10 @@ pub const FIELD: &str = "account";
 pub struct Chosen {
     pub name: String,
     env: Vec<(String, String)>,
+    // Why each key tried before it was passed over.
+    pub passed: Vec<String>,
+    // What the secrets file lacks, and the line to add.
+    lacks: Vec<String>,
 }
 
 impl Chosen {
@@ -60,6 +73,8 @@ impl Chosen {
         Self {
             name: karo_lane::tiers::INHERIT.to_owned(),
             env: Vec::new(),
+            passed: Vec::new(),
+            lacks: Vec::new(),
         }
     }
 
@@ -67,6 +82,26 @@ impl Chosen {
     #[must_use]
     pub fn keyed(&self) -> bool {
         !self.env.is_empty()
+    }
+
+    // The account in words.
+    #[must_use]
+    pub fn said(&self) -> String {
+        if self.keyed() {
+            format!("{}'s API key", self.name)
+        } else {
+            "the logged-in account".to_owned()
+        }
+    }
+
+    // Writes on the dispatch line `mv` the account it runs on, and why no account before it. Nothing where the login is the setting's.
+    pub fn note(&self, mv: &mut serde_json::Value) {
+        if self.keyed() || !self.passed.is_empty() {
+            mv[ON] = serde_json::json!(self.said());
+        }
+        if !self.passed.is_empty() {
+            mv[PASSED] = serde_json::json!(self.passed.join("; "));
+        }
     }
 
     // `cmd` given the account's environment: a key account's key and workspace header, the login's token taken out.
@@ -236,96 +271,227 @@ pub fn order(common: &Path, named: &str) -> Vec<String> {
         .collect()
 }
 
-// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_not_login`
-// Chooses the account in the clone of `common` (see the module's comment), the secrets file read under the `HOME` of `env`; `spent`
-// gives each key account's dollars so far in `month`, `YYYY-MM` ([`spend::spent`]).
+// One key account as it stands at a moment.
+struct Standing {
+    account: String,
+    // Its dollars this month and its budget; none where the file lacks a line of it.
+    dollars: Option<(f64, f64)>,
+    // Why it is passed over; none where it is good.
+    passed: Option<String>,
+    lacks: Option<String>,
+    key: Option<Key>,
+}
+
+// Each key account of `names` at `now`, by the secrets file's `text` read from `file` ([`choose`]'s `spent`).
+fn standings(
+    common: &Path,
+    (file, text): (&Path, &str),
+    names: Vec<String>,
+    now: &str,
+    spent: &dyn Fn(&str) -> f64,
+) -> Vec<Standing> {
+    let vars = parse(text);
+    let margin = vars.iter().rev().find(|(k, _)| k == "KARO_MARGIN");
+    let margin = margin.and_then(|(_, v)| v.parse::<f64>().ok());
+    let margin = margin.unwrap_or(MARGIN);
+    let each = |account: String| match key_of(&vars, &account, &month::of(now)) {
+        Err(missing) => {
+            let why = format!(
+                "{account}'s key has no {}",
+                told(&missing, Lacks::said, ", ")
+            );
+            let line = told(&missing, Lacks::line, " ");
+            Standing {
+                lacks: Some(format!("{why} - add {line} to {}", file.display())),
+                passed: Some(why),
+                dollars: None,
+                key: None,
+                account,
+            }
+        }
+        Ok(key) => {
+            let usd = spent(&account) + key.before;
+            let budget = key.budget;
+            let passed = marks::standing(common, &account, now).map_or_else(
+                || {
+                    (usd >= budget - margin).then(|| format!("{account}'s key has spent ${usd:.2} of ${budget:.2} this month (margin ${margin:.2})"))
+                },
+                |at| Some(format!("{account}'s key was refused for want of credit at {at}")),
+            );
+            Standing {
+                dollars: Some((usd, budget)),
+                passed,
+                lacks: None,
+                key: Some(key),
+                account,
+            }
+        }
+    };
+    names.into_iter().map(each).collect()
+}
+
+// The secrets file under the `HOME` of `env` and its text, or what keeps it from being read and the mend.
+fn secrets(env: &dyn Fn(&str) -> Option<String>) -> Result<(PathBuf, String), String> {
+    let file = path(env).ok_or_else(|| {
+        format!("the secrets file ~/{FILE} is not looked for, the runner's environment naming no HOME - start the runner with HOME set")
+    })?;
+    match std::fs::read_to_string(&file) {
+        Ok(text) => Ok((file, text)),
+        Err(e) => Err(format!("the secrets file {} does not read ({e}) - write it (mode 600) with KARO_KEY_<ACCOUNT>=, KARO_WORKSPACE_<ACCOUNT>= and KARO_BUDGET_<ACCOUNT>= for each", file.display())),
+    }
+}
+
+// The account named at a start in the clone of `common`: the start's own ([`ONE`]), else the knob's.
+fn named(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<String, String> {
+    let one = env(ONE).filter(|a| !a.is_empty());
+    one.map_or_else(|| karo_lane::tiers::builder_account(common), Ok)
+}
+
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.login_after_the_keys`
+// Chooses the account in the clone of `common` at `now` (see the module's comment), the secrets file read under the `HOME` of `env`;
+// `spent` gives each key account's dollars so far in the keys' month ([`spend::spent`]).
 //
 // # Errors
 //
-// The words of a refused start, with its fix: a setting that does not read or holds a word it does not take, no `HOME`, no secrets file, the account named missing a variable (each named), or no key with
-// budget left (why each was passed over).
+// The words of a refused start: a setting that does not read or holds a word it does not take, which names no account to begin from.
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_not_login`
 pub fn choose(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
-    month: &str,
+    now: &str,
     spent: &dyn Fn(&str) -> f64,
 ) -> Result<Chosen, String> {
-    let one = env(ONE).filter(|a| !a.is_empty());
-    let named = one.map_or_else(|| karo_lane::tiers::builder_account(common), Ok)?;
+    let named = named(common, env)?;
+    let mut on = Chosen::inherit();
     if named == karo_lane::tiers::INHERIT {
-        return Ok(Chosen::inherit());
+        return Ok(on);
     }
-    let inherit = "or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account";
-    let file = path(env).ok_or_else(|| {
-        format!("builder-account is {named} but its secrets file ~/{FILE} is not looked for, the runner's environment naming no HOME - no builder started; start the runner with HOME set, {inherit}")
-    })?;
-    let text = std::fs::read_to_string(&file).map_err(|e| {
-        format!("builder-account is {named} but its secrets file {} does not read ({e}) - no builder started; write it (mode 600) with KARO_KEY_{}=, KARO_WORKSPACE_{}= and KARO_BUDGET_{}=, {inherit}", file.display(), named.to_uppercase(), named.to_uppercase(), named.to_uppercase())
-    })?;
-    let vars = parse(&text);
-    let margin = vars
-        .iter()
-        .rev()
-        .find(|(k, _)| k == "KARO_MARGIN")
-        .and_then(|(_, v)| v.parse::<f64>().ok())
-        .unwrap_or(MARGIN);
-    let mut passed = Vec::new();
-    for account in order(common, &named) {
-        let key = match key_of(&vars, &account, month) {
-            Ok(key) => key,
-            Err(missing) if account == named => {
-                return Err(format!("builder-account is {named} but {} has no {} - no builder started; add {} to it, {inherit}", file.display(), told(&missing, Lacks::said, ", "), told(&missing, Lacks::line, " ")));
-            }
-            Err(missing) => {
-                passed.push(format!(
-                    "{account}'s key has no {}",
-                    told(&missing, Lacks::said, ", ")
-                ));
-                continue;
-            }
-        };
-        let usd = spent(&account) + key.before;
-        if usd < key.budget - margin {
-            return Ok(keyed(account, key));
+    let (file, text) = match secrets(env) {
+        Ok(read) => read,
+        Err(why) => {
+            on.passed.push(why.clone());
+            on.lacks.push(why);
+            return Ok(on);
         }
-        passed.push(format!(
-            "{account}'s key has spent ${usd:.2} of ${:.2} this month (margin ${margin:.2})",
-            key.budget
-        ));
+    };
+    for s in standings(common, (&file, &text), order(common, &named), now, spent) {
+        on.lacks.extend(s.lacks);
+        match (s.passed, s.key) {
+            (None, Some(key)) => {
+                on.env = env_of(key);
+                on.name = s.account;
+                break;
+            }
+            (why, _) => on.passed.extend(why),
+        }
     }
-    Err(format!("builder-account is {named} but no API key has budget left - {} - no builder started; raise KARO_BUDGET_<ACCOUNT> in {}, {inherit}", passed.join("; "), file.display()))
+    Ok(on)
 }
 
-// The chosen key account `account` given `key`.
-fn keyed(account: String, key: Key) -> Chosen {
-    Chosen {
-        name: account,
-        env: vec![
-            (KEY_VAR.to_owned(), key.secret),
-            (
-                HEADERS_VAR.to_owned(),
-                format!("anthropic-workspace-id: {}", key.workspace),
-            ),
-        ],
-    }
+// The environment a builder on `key` is given.
+fn env_of(key: Key) -> Vec<(String, String)> {
+    let header = format!("anthropic-workspace-id: {}", key.workspace);
+    vec![
+        (KEY_VAR.to_owned(), key.secret),
+        (HEADERS_VAR.to_owned(), header),
+    ]
 }
 
-// [`choose`] at a dispatch in the clone of `common`, `env` the runner's environment (its `HOME` naming the secrets
-// file, it or `CLAUDE_CONFIG_DIR` the transcripts [`spend::spent`] reads), this month's spend.
-//
-// # Errors
-//
-// [`choose`]'s, and after its words each model that a key's dollars priced as another.
-pub fn at_dispatch(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Chosen, String> {
+// The dollars of each account in the keys' month that `now` is in, by `env`'s transcripts; `unlisted` gathers the models priced as another.
+fn dollars<'a>(
+    common: &'a Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    unlisted: &'a RefCell<Unlisted>,
+) -> impl Fn(&str) -> f64 + 'a {
     let projects = spend::projects(env);
-    let month = karo_gate_core::record::repo::utc_now()[..7].to_owned();
-    let unlisted = RefCell::new(Unlisted::new());
-    let chosen = choose(common, env, &month, &|a| {
+    let month = month::of(now);
+    move |a| {
         let spent = spend::spent(common, projects.as_deref(), a, &month);
         unlisted.borrow_mut().extend(spent.unlisted);
         spent.usd
-    });
-    chosen.map_err(|why| why + &aside(&unlisted.into_inner()))
+    }
+}
+
+// The account a builder would start on now in the clone of `common`, `env` the runner's environment (its `HOME` naming the secrets file,
+// it or `CLAUDE_CONFIG_DIR` the transcripts [`spend::spent`] reads). The last reason a key was passed over names each model that a key's
+// dollars priced as another.
+//
+// # Errors
+//
+// [`choose`]'s.
+pub fn now_on(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Chosen, String> {
+    let now = karo_gate_core::record::repo::utc_now();
+    let unlisted = RefCell::new(Unlisted::new());
+    let mut on = choose(common, env, &now, &dollars(common, env, &now, &unlisted))?;
+    if let Some(last) = on.passed.last_mut() {
+        last.push_str(&aside(&unlisted.into_inner()));
+    }
+    Ok(on)
+}
+
+// [`now_on`] at a dispatch: what the secrets file lacks is said, once for the same words in the keys' month, in a line that wakes the
+// session, since the file is mended by hand and the builders go on meanwhile on another account.
+//
+// # Errors
+//
+// [`choose`]'s.
+pub fn at_dispatch(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Chosen, String> {
+    let on = now_on(common, env)?;
+    if !on.lacks.is_empty() {
+        let now = karo_gate_core::record::repo::utc_now();
+        let said = on.lacks.join("; ");
+        let mv = serde_json::json!({"move": LACKS, "said": said, "month": month::of(&now)});
+        let told = crate::log::read(common)
+            .iter()
+            .any(|l| l["move"] == LACKS && l["said"] == mv["said"] && l["month"] == mv["month"]);
+        if !told {
+            let line = format!(
+                "lane: a key account is passed over, builders starting on {} - {said}",
+                on.said()
+            );
+            let owed = serde_json::json!({"why": LACKS, "line": line});
+            let _ = crate::log::written(common, &now, "owed", &owed);
+            let _ = crate::log::written(common, &now, crate::moves::MOVE, &mv);
+        }
+    }
+    Ok(on)
+}
+
+// What `make tiers` adds: the account builders start on now and why no other, then each key's dollars so far of its budget.
+#[must_use]
+pub fn shown(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
+    let now = karo_gate_core::record::repo::utc_now();
+    let mut out = match now_on(common, env) {
+        Err(why) => format!("builders start on no account now: {why}\n"),
+        Ok(on) => {
+            let why = on.passed.join("; ");
+            let why = if why.is_empty() {
+                why
+            } else {
+                format!(" ({why})")
+            };
+            format!("builders start now on {}{why}\n", on.said())
+        }
+    };
+    let Ok((file, text)) = secrets(env) else {
+        return out;
+    };
+    let unlisted = RefCell::new(Unlisted::new());
+    let spent = dollars(common, env, &now, &unlisted);
+    let names = order(common, karo_lane::tiers::INHERIT).split_off(1);
+    for s in standings(common, (&file, &text), names, &now, &spent) {
+        if let Some((usd, budget)) = s.dollars {
+            let from = month::turn(&month::of(&now));
+            out.push_str(&format!(
+                "  {}'s key: ${usd:.2} of ${budget:.2} since {from}\n",
+                s.account
+            ));
+        } else if let Some(why) = s.passed {
+            out.push_str(&format!("  {why}\n"));
+        }
+    }
+    out
 }
 
 #[cfg(test)]

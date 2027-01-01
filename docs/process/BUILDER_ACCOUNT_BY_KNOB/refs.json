@@ -27,6 +27,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.login_after_the_keys`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.named_start_own_account`"
     },
     {
@@ -46,16 +50,44 @@
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/month.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/refused.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/switched.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed`"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/switched.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed`"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/offer.rs",
@@ -92,13 +124,24 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/builder-account.md",
     "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account/marks/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account/month.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account/month/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account/refused.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account/refused/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/switched.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/switched/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/switched.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/account.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/spent_key.rs",
     "rust/gate/crates/lane_dispatch/src/offer.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
@@ -134,6 +177,10 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "S3647"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
       "name": "499 T26"
     },
     {
@@ -158,6 +205,10 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs"
     },
     {
@@ -179,6 +230,10 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "S1079"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "S3647"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
@@ -264,6 +319,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.login_after_the_keys"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.named_start_own_account"
     },
     {
@@ -277,6 +336,30 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/month.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/month/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/refused.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/refused/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
@@ -296,6 +379,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.login_after_the_keys"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_not_login"
     },
     {
@@ -305,6 +392,18 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/switched.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/switched/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_not_login"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",
@@ -319,6 +418,10 @@
       "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/switched.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/account.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
     },
@@ -329,6 +432,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/account.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.named_start_own_account"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/spent_key.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/offer.rs",

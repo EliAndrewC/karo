@@ -301,6 +301,7 @@ fn a_refused_set_of_the_compiler_places_and_another_knob_lay_nothing() {
 #[test]
 fn the_compiler_places_are_laid_where_builds_read_them_as_they_are_recorded() {
     let at = Places::new("lane-tiers-places");
+    karo_text::env::set("HOME", at.dir.path());
     for (to, count) in [("compiler-places=10", 10), ("compiler-places=8", 8)] {
         let said = at.set(to);
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
@@ -308,7 +309,8 @@ fn the_compiler_places_are_laid_where_builds_read_them_as_they_are_recorded() {
         assert_eq!((recorded, at.read()), (count, Some(count)));
     }
     let shown = super::show_here(&at.common, &at.slots).stdout;
-    assert_eq!(shown, super::show(&at.common).stdout);
+    let added = shown.strip_prefix(&super::show(&at.common).stdout);
+    assert_eq!(added, Some("builders start now on the logged-in account\n"));
     let short = karo_lane::compiler_places::SHORT;
     assert_eq!(at.set("short-places=3").code, 0);
     let told = (short.recorded(&at.common), short.read(&at.slots), at.read());
@@ -319,6 +321,7 @@ fn the_compiler_places_are_laid_where_builds_read_them_as_they_are_recorded() {
 #[test]
 fn compiler_places_that_builds_do_not_read_are_said_with_the_fix() {
     let mut at = Places::new("lane-tiers-places-lost");
+    karo_text::env::set("HOME", at.dir.path());
     assert_eq!(at.set("compiler-places=10").code, 0);
     let file = at.dir.path().join("file");
     std::fs::write(&file, "").unwrap();

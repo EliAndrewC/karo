@@ -1,4 +1,4 @@
-The lane's runner starts a builder on the account a setting names: the login, or an API key with budget left
+The lane's runner starts builders on the API keys' monthly credit first, from the key a setting names, then on the login
 
 - `account_by_knob`: the setting `builder-account` (`inherit`, `julie` or `eli`; `make tiers SET=builder-account=<account> REASON=`) is read
   at each start of a run-list builder, a resume, a fix-up or a repair, before its brief takes a tree. `inherit`, the default
@@ -9,16 +9,20 @@ The lane's runner starts a builder on the account a setting names: the login, or
   environment.
 - `keys_in_one_file`: the keys, workspaces and budgets are read from `~/.config/l7r/builder-keys.env` alone, under the runner's `HOME`.
   They are never copied, and a key is never printed.
-- `spent_key_passed_over`: a key whose spending this month has reached its budget less the margin ($30, a GUESS; `KARO_MARGIN` in the file
-  sets another) is passed over for the other: a spent `julie` for `eli`, a spent `eli` for `julie`. So is that other one where it lacks its
-  key, workspace or budget.
-- `refused_not_login`: with every key passed over, the file or `HOME` missing, the account named lacking its key, workspace or budget, or
-  the setting's record not reading or holding a word it does not take, no builder starts and the refusal says what to mend. It never falls
-  back to the login. Instead: mend the file, or set `inherit`.
-- `spend_from_transcripts`: a key's spending is counted from the transcripts of the builders the runner started on it in this calendar
-  month (UTC), each whole, and of their sub-agents, at API prices, plus the `KARO_SPENT_BEFORE_<ACCOUNT>=<YYYY-MM>:<dollars>` its
+- `spent_key_passed_over`: a key the API refused for want of credit is tried by no start till its month turns, at 12:01 AM Eastern
+  (America/New_York) on the 1st; one refused in the month's first two days is tried again a day later. So is a key passed over whose
+  counted spending reached its budget (less `KARO_MARGIN` in the file, 0 where it has none), or that lacks a line of the file.
+- `login_after_the_keys`: the key named is tried first, then the other, then the login, and the dispatch line says which and why. No start
+  is refused for a spent key. What the file lacks, or a file that does not read, is said to the session once a month for the same words.
+- `refused_key_resumed`: a builder whose key runs out under it is resumed at once on the next account, its tree and session kept: no
+  failure, no red, no try of its task. Only an error that says the money is gone counts, never a plain rate limit or bad request.
+- `refused_not_login`: a setting's record that does not read, or holds a word it does not take, starts no builder, and the refusal says
+  what to mend. It is never read as the login.
+- `spend_from_transcripts`: a key's spending is counted from the transcripts of the builders the runner started on it in this
+  month (`spent_key_passed_over`'s), each whole, and of their sub-agents; of a session resumed on another account, each its own part, at API prices, plus the `KARO_SPENT_BEFORE_<ACCOUNT>=<YYYY-MM>:<dollars>` its
   file gives, in that month alone; one with no month is a line the key lacks. A model version with no listed price is
-  counted at its family's newest listed one, and a refused start names it.
+  counted at its family's newest listed one, and named where a key is passed over. `make tiers` shows each key's dollars of its budget,
+  and the account builders start on now.
 - `soft_cap_not_for_keys`: while builders run on a key with budget left, the runner writes no pause when the login reaches its weekly soft
   cap, and a pause recorded as the soft cap's (the runner's, or `make pool-pause SOFT_CAP=1`) holds none of them. Any other pause does.
 

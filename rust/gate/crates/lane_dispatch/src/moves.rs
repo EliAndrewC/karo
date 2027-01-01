@@ -110,6 +110,9 @@ pub fn ended(
     let home = PathBuf::from(env("HOME").unwrap_or_default());
     let bound = karo_lane::lane_wake::silent::bound(env);
     let mut made = silent::reap(common, now, proc, &home, bound);
+    // one whose key ran out of credit goes on upon the next account before its end is read as any other's
+    let stranded = || builder::tier::stranded(common, proc);
+    made.extend(builder::switched::resume(common, env, now, &stranded));
     // A red merge's repair builder that ended with nothing handed in, one the lane's batch started through the tier's owe too: its
     // owed line written again, a wake. The tier's runner sweeps its own after each step, which can be a whole check away.
     // One a light builder gave back is started again in a Rust tree instead, waking no one.
@@ -135,7 +138,10 @@ pub fn fixups(
     let mut made = if karo_lane::validation::off(common) {
         Vec::new()
     } else {
-        silent::restart_fixups(common, env, now, proc)
+        let stranded = || builder::stranded(common, proc);
+        let mut made = builder::switched::resume(common, env, now, &stranded);
+        made.extend(silent::restart_fixups(common, env, now, proc));
+        made
     };
     made.extend(builder::wake(common, now, proc));
     made

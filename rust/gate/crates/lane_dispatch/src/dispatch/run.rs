@@ -234,6 +234,8 @@ fn ended_until(
         if let Some(s) = stop::of(&lines, d) {
             let (fields, mv) = stop::end(d, s);
             made.extend(said(common, now, &fields, &mv));
+        } else if let Some(went) = switched::resumed(at, d) {
+            made.extend(went);
         } else if let Some(end) = End::read(at, (&lines, d), &mut entries) {
             made.extend(end.told(at, &lines));
         }
@@ -449,10 +451,12 @@ fn emptied<'a>(
 // What a run builder's end owes where its report file was written before it started.
 pub const STALE: &str = "its report predates its start, another builder's of the same name, so it wrote none of its own";
 
-// When the builder of dispatch line `d` started, in epoch seconds: its line's `utc`, 0 where unread.
+// When the builder of dispatch line `d` started, in epoch seconds: its line's `utc`, or where it was
+// resumed on another account when it first began, so that the report it wrote before is its own; 0 where unread.
 fn started_at(d: &Value) -> f64 {
-    d["utc"]
+    d[switched::BEGAN]
         .as_str()
+        .or_else(|| d["utc"].as_str())
         .and_then(karo_os::iso::parse)
         .unwrap_or(0.0)
 }
@@ -912,6 +916,8 @@ pub mod stop;
 pub mod resume;
 // a task whose hand or repair builder stopped in its held tree, briefed again first
 pub mod stopped;
+// a builder whose API key ran out of credit, resumed on the next account
+pub mod switched;
 // the pool paused by the runner at the weekly soft cap
 pub mod soft_cap;
 // the other project worked, its builders started by the factory's runner

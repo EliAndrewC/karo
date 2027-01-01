@@ -10,6 +10,9 @@
 // dispatch would read all of the month's transcripts again. Tokens are kept, never dollars: a price put right then reaches what was
 // counted before it, and an entry that holds dollars alone (written before S1079) is counted again.
 
+// A session resumed on another account (`super::refused`) has one transcript and a launch for each account, the later ones naming it
+// (their `session`). Each launch is counted from its own start to the next launch of that session, so no dollar is put on two keys.
+
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -31,6 +34,35 @@ const FIELDS: [&str; 4] = [
 
 // Tokens by model: fresh, cache written, cache read, output.
 type Tokens = BTreeMap<String, [u64; 4]>;
+
+// The part of a transcript that one launch paid for, by its records' times; the whole where neither end is given.
+#[derive(Clone, Copy, Default)]
+struct Span<'a> {
+    from: Option<&'a str>,
+    until: Option<&'a str>,
+}
+
+impl Span<'_> {
+    // Whether a record of the time `at` is in it, whole seconds compared.
+    fn holds(self, at: &str) -> bool {
+        let whole = |t: &str| t.get(..19).unwrap_or_default().to_owned();
+        let at = whole(at);
+        self.from.is_none_or(|f| at >= whole(f)) && self.until.is_none_or(|u| at < whole(u))
+    }
+
+    // What the cache keeps its tokens under, for the transcript `file`.
+    fn key(self, file: &Path) -> String {
+        let file = file.to_string_lossy();
+        match (self.from, self.until) {
+            (None, None) => file.into_owned(),
+            (from, until) => format!(
+                "{file} {}..{}",
+                from.unwrap_or_default(),
+                until.unwrap_or_default()
+            ),
+        }
+    }
+}
 
 // What was spent: the dollars, and each model with no price of its own beside the one it was priced as.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -81,7 +113,7 @@ pub(super) fn launches(common: &Path, pair: Option<&karo_lane::pair::Pair>) -> S
     format!("{}\n{beside}", of(common))
 }
 
-// What this month so far was spent by `account`'s builders in the clone of `common`, `month` (`YYYY-MM`) the launches counted; nothing where
+// What this month so far was spent by `account`'s builders in the clone of `common`, the launches begun in the keys' month `month` (`YYYY-MM`, [`super::month`]) counted; nothing where
 // `projects` is unknown.
 #[must_use]
 pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str) -> Spent {
@@ -90,26 +122,33 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
         return spent;
     };
     let text = launches(common, karo_lane::pair::of(common).as_ref());
+    let rows: Vec<Value> = text
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
     let cache_file = karo_lane_facts::launched::path(common).with_file_name(CACHE);
     let mut cache: Map<String, Value> = std::fs::read_to_string(&cache_file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_default();
     let before = cache.clone();
-    for l in text
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-    {
+    for l in &rows {
         let utc = l["utc"].as_str().unwrap_or_default();
-        if l["account"] != account || !utc.starts_with(month) {
+        if l["account"] != account || super::month::of(utc) != month {
             continue;
         }
-        let Some(session) = transcript(projects, l["tree"].as_str().unwrap_or_default(), utc)
-        else {
+        let Some(session) = session_of(projects, l) else {
             continue;
         };
+        let id = session.file_stem().unwrap_or_default().to_string_lossy();
+        let later = rows.iter().filter(|r| r["session"] == id.as_ref());
+        let later = later.filter_map(|r| r["utc"].as_str());
+        let span = Span {
+            from: l["session"].as_str().map(|_| utc),
+            until: later.filter(|u| *u > utc).min(),
+        };
         for f in files(&session) {
-            spent.add(&cached(&mut cache, &f));
+            spent.add(&cached(&mut cache, &f, span));
         }
     }
     if cache != before {
@@ -124,15 +163,32 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
 pub fn of_session(session: &Path) -> Spent {
     let mut spent = Spent::default();
     for f in files(session) {
-        spent.add(&count(&std::fs::read_to_string(f).unwrap_or_default()));
+        let text = std::fs::read_to_string(f).unwrap_or_default();
+        spent.add(&count(&text, Span::default()));
     }
     spent
+}
+
+// The transcript of the launch `row`: the session it resumed, else the one it began ([`transcript`]).
+#[must_use]
+pub fn session_of(projects: &Path, row: &Value) -> Option<PathBuf> {
+    let tree = row["tree"].as_str().unwrap_or_default();
+    let Some(id) = row["session"].as_str() else {
+        return transcript(projects, tree, row["utc"].as_str().unwrap_or_default());
+    };
+    let file = folder(projects, tree).join(format!("{id}.jsonl"));
+    file.is_file().then_some(file)
+}
+
+// The directory of `projects` that holds the transcripts of the sessions started in `tree`.
+fn folder(projects: &Path, tree: &str) -> PathBuf {
+    projects.join(tree.replace(['/', '.'], "-"))
 }
 
 // The session transcript of a launch into `tree` at `utc` under `projects` (see the module's comment); none where none is found.
 #[must_use]
 pub fn transcript(projects: &Path, tree: &str, utc: &str) -> Option<PathBuf> {
-    let dir = projects.join(tree.replace(['/', '.'], "-"));
+    let dir = folder(projects, tree);
     let t0 = karo_os::iso::epoch(utc);
     let entries = std::fs::read_dir(dir).ok()?;
     entries
@@ -176,9 +232,9 @@ pub fn files(session: &Path) -> Vec<PathBuf> {
 }
 
 // The tokens of transcript `file`, from `cache` where its bytes are the cached ones, else counted and cached.
-fn cached(cache: &mut Map<String, Value>, file: &Path) -> Tokens {
+fn cached(cache: &mut Map<String, Value>, file: &Path, span: Span<'_>) -> Tokens {
     let bytes = std::fs::metadata(file).map_or(0, |m| m.len());
-    let key = file.to_string_lossy().into_owned();
+    let key = span.key(file);
     if let Some(tokens) = cache
         .get(&key)
         .filter(|c| c["bytes"] == bytes)
@@ -186,14 +242,15 @@ fn cached(cache: &mut Map<String, Value>, file: &Path) -> Tokens {
     {
         return tokens;
     }
-    let tokens = count(&std::fs::read_to_string(file).unwrap_or_default());
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    let tokens = count(&text, span);
     cache.insert(key, json!({"bytes": bytes, "tokens": tokens}));
     tokens
 }
 
-// The tokens of a transcript's text by model: each assistant message once (by its id), one of no tokens left out (Claude Code writes
+// The tokens of a transcript's text within `span` by model: each assistant message once (by its id), one of no tokens left out (Claude Code writes
 // its own notices as messages of a model `<synthetic>`).
-fn count(text: &str) -> Tokens {
+fn count(text: &str, span: Span<'_>) -> Tokens {
     let mut seen = HashSet::new();
     let mut tokens = Tokens::new();
     for r in text
@@ -201,7 +258,8 @@ fn count(text: &str) -> Tokens {
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
     {
         let m = &r["message"];
-        if r["type"] != "assistant" || !seen.insert(m["id"].to_string()) {
+        let at = r["timestamp"].as_str().unwrap_or_default();
+        if r["type"] != "assistant" || !span.holds(at) || !seen.insert(m["id"].to_string()) {
             continue;
         }
         let each = FIELDS.map(|f| m["usage"][f].as_u64().unwrap_or(0));
