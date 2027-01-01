@@ -51,16 +51,16 @@ The lane's own tests, which run its real steps on a small made-up repository, ar
 - **SETTLED BY**: the name of what would wake someone (`make watchdog`, or a line of the lane's log that asks for an action), how long
   that takes, and the test that shows it. For a step that takes in new work, also the point after which it takes in no more. And each
   standing duty that lives inside the part (a restart, a watch, a start, a cleanup): who does it while the part is switched off, and what
-  says so.
-- **DEEPER WHEN**: nothing would notice; it would take more than an hour (GUESS); or it relies on the session remembering to look. Then
+  says so, at each value of the switch. Of a notice, its words: what they ask the reader to look at or do. One that only tells news wakes nobody.
+- **DEEPER WHEN**: nothing would notice, or the notice asks for nothing; it would take more than an hour (GUESS); or it relies on the session remembering to look. Then
   write down each way it can stop - its program gone, hung, or waiting for a builder who never came - and what notices each. One that
   nothing notices is mended here or filed.
-- **What happened**: the lane waited about twelve hours for a repair nobody was making, and the GM found it. Another time a hung test
-  held it for almost five. And the scheduler that starts builders was written into validation's runner: with validation held off for a
-  day it started nobody, and a session's private script did its work unseen (2026-12-23).
-- **It would have caught**: the first two, if it had been asked of the wait for a repair and of the test run; and the scheduler, when it was
-  put there.
-- **From**: RN-021, RN-026, RN-028, RN-064, RN-188. Answers RN-026. Answers RN-064. Answers RN-135. Answers RN-238. Answers RN-247.
+- **What happened**: the lane waited about twelve hours for a repair nobody was making. A hung test held it for almost five. The
+  scheduler was written into validation's runner: with validation held off it started nobody. The hook suites ran for nobody for nine days
+  after a setting took them out. And a night's empty queue was told as news: the session passed it on and looked at nothing.
+- **It would have caught**: the first two, if it had been asked of the wait for a repair and of the test run; and the last three, if asked
+  of each value of the switch and of the notice's words.
+- **From**: rows 62, 79 and 84 of `make question-misses`; RN-021, RN-026, RN-028, RN-064, RN-188. Answers RN-026. Answers RN-064. Answers RN-135. Answers RN-238. Answers RN-247.
 
 <!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it -->
 ## 3. Can it wait forever on another rule, or on its own fix?

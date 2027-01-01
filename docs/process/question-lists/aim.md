@@ -62,6 +62,7 @@ fault does not show.
 It is asked again when what a task is for changes while it is under way: whoever changes it answers this of the new aim first, in the message or
 file that changes it, and the builder puts that answer in place of the old one. And a task that changes a thing which stood before this page
 (2026-12-25), or rests on it, asks it of that thing itself, not of its own change alone; so does the 30-day look at what already stands.
+It is asked with no task too, of a mend proposed in a message, and of a pile cleared by hand: what made the pile, and does that go on?
 
 - **SETTLED BY**: the cause, with the line, log or measurement that shows it, and which part of the change takes it away. Where nothing is
   broken, say so and name what the change adds or records. For a fault that load brought out, also the reading, under that load and not
@@ -71,15 +72,16 @@ file that changes it, and the builder puts that answer in place of the old one. 
   answer says what ends it. Where a thing that stood before hides a fault, file the task that mends its cause.
 - **What happened**: the GM, 2026-12-25, 7:19 PM ET: "Does our checklist-based apporach really allow "leave things broken but make a
   change that masks the brokenness"?! If so then that needs to be a question!"
-  It then missed three times (rows 11, 21 and 74 of `make question-misses`, S2762). A task under way was turned toward giving work to the builder whose
-  compiled files fit best, and nobody asked it again. Turns hidden from the GM, and a lint fixer whose breakage a later step undid, both stood before
-  the page: S1832 and S1030 changed them and answered it of their own change, which was sound, and not of the thing they changed.
+  It then missed four times (rows 11, 21, 74 and 85 of `make question-misses`, S2762). A task under way was turned toward giving work to the builder
+  whose compiled files fit best. Turns hidden from the GM, and a lint fixer whose breakage a later step undid, stood before the page, and the tasks
+  that changed them answered it of their own change alone. And 27 tasks not worth doing were to be closed by hand, while more were filed.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.purpose_above_numbers -->
 ## 4. What is this for, and what would each limit in it stop someone seeing or doing?
 
 It is for what somebody wants to be able to see or do with the result, never for a number reached. A limit is any "at most", smallest size,
-share, cut-off or shorter form: the title's, the plan's own, and one that stood before and is kept. A number is the GM's only where their words give it.
+share, cut-off or shorter form, a condition for acting ("at the second time", "only where the GM says so"), or exact words that a test holds: the
+title's, the plan's own, and one that stood before and is kept. Asked of a plan told in a message too. A number is the GM's only where their words give it.
 
 - **SETTLED BY**: the purpose in one sentence, from the GM's words or the task's `purpose` where it has them; and for each limit whose it is, and one
   concrete thing it would hide or stop, as it would happen: "twenty pointless 5-second steps in a row would vanish". "Nothing is hidden" names no such
@@ -87,8 +89,9 @@ share, cut-off or shorter form: the title's, the plan's own, and one that stood 
 - **DEEPER WHEN**: what a limit of ours would hide or stop is what the purpose wants. Then the limit goes, or is moved to where it does not, though the
   title names it. Or the limit is the GM's own: then put that one example to them, as a question.
 - **What happened**: the GM, 2026-12-30: "the whole point is to be able to see where the time goes, and seeing a bunch of 5 second tasks which are all
-  pointless and waste time, turns, and tokens wouldn't happen if we suppressed things! This is a good example of a metric being pursued **at the expense of
-  the thing we are trying to accomplish**."
+  pointless and waste time, turns, and tokens wouldn't happen if we suppressed things!" And twice more (rows 77 and 86 of `make question-misses`): a plan
+  to reword questions only where the GM had corrected something left out every bug found without them; and tests that held a template's exact words
+  would have turned promotion red at a change of wording.
 
 # The fourth tried on nine past cases
 

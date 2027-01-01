@@ -111,3 +111,13 @@
 - **Rejected**: the words alone, with the prompts as they were: they miss the case the GM asked about.
 - **Measurements**: `measurements/2026-12-31/s3412-slips/results.md`.
 - **Reopens**: over a third of these holds found wrong by one who did not write them, or a slip the GM meets in such a turn in words the pattern does not hold.
+
+## The daily helper gave new words to question 7 of `task-handling.md`, question 3 of `measurements.md`, question 2 of `lane.md`, question 3 of `aim.md`, question 4 of `aim.md` (2027-01-01, S3201, `correction_names_question`)
+
+- **Weighed**: a light edit of question 7 of `task-handling.md`, after rows #19, #28, #50 of `make question-misses`. **The cause**: It was not asked: the session told the GM in a message, with no task, that the processor was what ran out and 9 compile places should stay. That rested on a load figure, which also counts waiting for the disk, and on a trial of 12 places from 2026-12-21, before the crates were split. Read again, not
+- **Weighed**: a light edit of question 3 of `measurements.md`, after rows #22, #78, #87 of `make question-misses`. **The cause**: It was answered without a look. The task that built the promotion report (S3354) told what its figures count, and did not say that one run had been read whole by the rules for reports, as the question asks of a tool whose report the GM is shown. The GM then found a table whose times did not add up, 
+- **Weighed**: a light edit of question 2 of `lane.md`, after rows #62, #79, #84 of `make question-misses`. **The cause**: it asks who does a duty while its part is switched off, and S3310 wrote the silence at session down as the rule
+- **Weighed**: a light edit of question 3 of `aim.md`, after rows #74, #85 of `make question-misses`. **The cause**: It was not asked of that kind of work: the session proposed in a message to close 27 held follow-up tasks by hand. That clears the pile and leaves its cause, that a task was filed for every shortfall without asking whether it was worth one. Whether a change takes the cause away is what the question 
+- **Weighed**: a light edit of question 4 of `aim.md`, after rows #77, #86 of `make question-misses`. **The cause**: the tests of 499 T44 stopped an edit of the words alone, and the question was written five days after them
+- **Taken**: the words on its page, with no task and no plan review, by the count of its misses.
+- **Reopens**: a later row of `make question-misses` that names one of them.
