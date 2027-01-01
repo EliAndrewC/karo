@@ -159,7 +159,10 @@ fn the_authoring_tools_are_subcommands() {
     }
     assert_eq!(ask(&["patch", "--selftest"]).code, 0);
     let dir = karo_os::tempdir::TempDir::new("gate-cli-docs");
-    assert_eq!(ask(&["make-docs", dir.to_str().unwrap()]).code, 2);
+    assert_eq!(
+        ask(&["make-docs", dir.to_str().unwrap(), "--write"]).code,
+        2
+    );
     // the tree the wrapper names, or the directory here where there is no repository
     let named = std::env::var_os("KARO_GATE_TREE").unwrap_or(".".into());
     assert_eq!(super::gate_tree(), Path::new(&named));

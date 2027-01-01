@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->"
     },
     {
+      "file": "docs/process/filling-coverage.md",
+      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests, COVERAGE_FLOOR_FULL.nothing_marked_out -->"
+    },
+    {
       "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes -->"
     },
@@ -196,6 +200,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-3.md",
+    "docs/process/filling-coverage.md",
     "docs/process/process-decisions/part-7.md",
     "docs/process/rust-code.md",
     "rust/Cargo.toml",
@@ -1063,6 +1068,14 @@
     {
       "file": "docs/process/efficiency-tooling/part-3.md",
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "docs/process/filling-coverage.md",
+      "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "docs/process/filling-coverage.md",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "docs/process/rust-code.md",

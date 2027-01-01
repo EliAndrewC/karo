@@ -59,11 +59,11 @@ fn briefed_after(w: &World, last: &str) -> String {
         ] {
             c.env_remove(name);
         }
-        // every knob `last-run.sh` reads (its `knobs`), whoever runs the test: a batch gate sets some, and a builder the lane's runner
-        // started inherits its `KARO_GATE_STALE_OK`, which the check's words would then lead with
+        // every knob `last-run.sh` reads (its `knobs`), whoever runs the test: a batch gate sets some, `make rust-recheck` its `STEP`, and a
+        // builder the lane's runner started inherits its `KARO_GATE_STALE_OK`, which the check's words would then lead with
         for (name, _) in std::env::vars_os() {
             let n = name.to_string_lossy();
-            let one = ["CRATE", "ONLY", "RUST_OWN", "DEFER_FORM_OK"].contains(&&*n);
+            let one = ["CRATE", "ONLY", "STEP", "RUST_OWN", "DEFER_FORM_OK"].contains(&&*n);
             let of = ["BUILDER_", "KARO_RUST_", "KARO_TESTS_", "KARO_GATE_"];
             if one || of.iter().any(|p| n.starts_with(p)) {
                 c.env_remove(&name);

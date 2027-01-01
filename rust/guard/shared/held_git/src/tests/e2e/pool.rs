@@ -77,7 +77,8 @@ const SCRIPT: &[Step] = &[
     Git("log --format= --raw --no-abbrev HEAD -- docs/log.md a.md"),
     Git("log --format= -M --diff-filter=R --name-status --reverse HEAD"),
     Git("log --format=>%s --name-only -G^\\*\\*Status\\*\\*: HEAD -- a.md"),
-    Git("log --format=%s --since=@1 HEAD"),
+    // no shorter number: git reads `@1` as the first of this month, at this time of day
+    Git("log --format=%s --since=@1000000000 HEAD"),
     Git("log --format=%s -G ^c HEAD -- a.md"),
     Git("log --format=%s -Sheld HEAD"),
     Git("log --format=%s -Sheld HEAD -- a.md"),

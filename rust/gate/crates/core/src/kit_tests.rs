@@ -36,6 +36,17 @@ fn the_fixtures_build_a_repository_and_a_check_state() {
     );
 }
 
+// Catches the arbiter's start for its bundle tests deleted as unused or changed: a repository with what a bundle reads, and its one day.
+#[test]
+fn a_bundle_s_repository_in_memory_is_told_one_day() {
+    let root = crate::record::bundle::tests::held("kit-held");
+    assert!(root.join("research/STYLE.md").is_file());
+    assert!(crate::record::repo::git_out(&root, &["log", "--format=%s"]).starts_with("base"));
+    let mut date = std::process::Command::new("date");
+    let day = karo_os::spawn::output(date.arg("+%F")).unwrap();
+    assert_eq!(day.stdout, b"2026-12-24\n");
+}
+
 #[test]
 fn the_content_id_s_readers_say_what_failed() {
     let dir = crate::checks::scratch("kit-codeid");

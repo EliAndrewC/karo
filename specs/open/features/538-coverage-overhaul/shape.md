@@ -57,4 +57,5 @@ How to answer: docs/process/question-lists/answering.md. Asked: 3, 4.
 3. **Has the GM seen one finished example and said yes to it?**
    - **Answer**: <one or two sentences naming what you saw>
 4. **Have the tools been run over every remaining piece at once?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: Yes, on 2026-12-31 by T15: coverage over every crate, `measurements/2026-12-31/still-owed/results.md`. 2,924 lines are owed in 61 crates, each in a
+     piece; five red tests or builds stood in its way, four of them mended there and one filed; three crates of pieces are slow, each with a task.

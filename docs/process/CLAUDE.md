@@ -35,6 +35,7 @@ goes, and on reviews, in work done by Claude Code. Take the reasoning and measur
 - `work-habits.md` - the habits of a task of any kind at work: before you run, log or report anything.
 - `performance-checklist.md` - how time and counted work are weighed in speed work
   (its questions: `question-lists/speed-ups.md`).
+- `filling-coverage.md` - how lines that no test runs are tested quickly: your task is such lines, or a validation red for them.
 - `quiet-times.md` - what each step of a builder takes on a quiet machine, with its day and commit: before you say what a speed-up saves.
 - `placement-checklist.md` - which process ident a concern goes under, or whether it needs a new one.
 - `when-a-fix-fails.md` - before another try at a fix that did not work.

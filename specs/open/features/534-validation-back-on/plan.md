@@ -57,7 +57,7 @@ The session shows it to the GM and talks over the rest with them (FR-013). No ta
 | step | requirements | what it waits for |
 |---|---|---|
 | What the run found is mended, biggest first, and the run repeated until clean | FR-018, FR-001 to FR-004 where the run shows them unmet, and FR-007 if the fixer proves not cheap | the talk with the GM |
-| The new way of handling a failure, from 533's parts, with the checklist for the Sonnet builder | FR-014 to FR-017 | the talk; how 533 has done on real failures by then |
+| The new way of handling a failure, from 533's parts, with the checklist for the Sonnet builder; a builder who mends missing coverage is given `docs/process/filling-coverage.md` (538 FR-017) | FR-014 to FR-017 | the talk; how 533 has done on real failures by then |
 | One real batch, watched; what is left of the batch of 2026-12-22 is closed first | FR-019 | the two steps above, and the GM's word |
 | The old search and the old fix-up's leftovers removed, the documents updated, the tasks the spec calls moot closed | FR-020 | that batch on `main` |
 

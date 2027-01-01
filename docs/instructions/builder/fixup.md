@@ -21,10 +21,8 @@ FIX-UPS ALREADY ON STAGING FIRST (477 T599): a `HEAD START` line naming a fix-up
 `staging` and your batch lacks is taken first (`git cherry-pick -n`), then the red is run again BEFORE you fix anything: fix only what
 still stands.
 
-COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log):
-write the tests for every one of them first, then run `make crate-checks` once over the crates named; a second run only for
-what that run still shows. Never a run per line or per file. Run `make lint-fix CRATE=<dir>` over each crate you edited before it, and mend what it
-leaves: `make crate-checks` itself runs that step first, then the tests, then coverage, and stops at the first red (468 T230), so a lint or format red costs seconds, not a coverage build.
+COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log). Read
+`docs/process/filling-coverage.md` and work by it: it says how the tests are written and in what order the commands run.
 
 That hand-in tests nothing (516 T01): it confirms the green your `make crate-checks` kept over the crates your code changed, and asks
 only which rule of a process decision you changed. The landing's first pass (its gates and the push's table) is asked at the promotion, of
