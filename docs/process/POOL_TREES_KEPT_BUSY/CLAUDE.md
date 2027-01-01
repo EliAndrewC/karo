@@ -25,7 +25,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `decision_clears`: a pick held by a recorded decision (`waits-on`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by no wake until
   the decision's time (`UNTIL=`, or the task line's `(waits: <time>)`) or conditions (`ON=`) are met. Every hold names one: `make
   pool-hold` and `make run-stop` refuse none, a filing is held on what holds it, a close-out's fix round for a day (a GUESS). `make
-  builder-next` says once each hold lifted so. A lift names its tasks and is logged; only `make pool-hold CLEAR=1` with no `TASKS=` lifts
+  builder-next` says once each hold lifted so. A lift names its tasks and is logged; only `make pool-hold CLEAR=1` with no `TASKS=` or `CATEGORY=` lifts
   every one, and a hold file that cannot be read is written over by nothing.
 - `no_handout_passes`: where `make builder-tree` would refuse every pick, no pick is offered.
 - `unfiled_commits_hold_no_tree`: a handout that starts from `develop` is not refused for the coordinator's commits `staging` lacks,

@@ -42,6 +42,11 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     if !var("CATEGORY").trim().is_empty() || !var("RUNNING").trim().is_empty() {
         return category::cli(cwd, var, (clear, &utc));
     }
+    // nor is a category that came out empty: it names what to act on, and none is not every one
+    // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
+    if !matches!(var("CATEGORY_GIVEN").as_str(), "" | "undefined") {
+        return refused("pool-hold: CATEGORY= is given and names no category, so nothing is done - give CATEGORY=\"type:<type> /<domain> F<n>\", or leave the word out\n".to_owned());
+    }
     // a list that came out empty names nothing to lift, and is no word to lift every hold
     if clear && tasks.trim().is_empty() && !matches!(var("GIVEN").as_str(), "" | "undefined") {
         return refused("pool-hold: TASKS= is given and names no task, so nothing is lifted - make pool-hold CLEAR=1 with no TASKS= lifts every hold\n".to_owned());

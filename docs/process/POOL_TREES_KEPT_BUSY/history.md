@@ -83,3 +83,11 @@
 - **Rejected**: the refs read from git's own files in place of `for-each-ref`, 3 programs a move: it is the look that tells whether anything moved, and some 8 ms.
 - **Measurements**: `measurements/2027-01-01/s3579-gits-a-move/results.md`: 206 programs to 122 in twelve moves, git's processor time a third less, the answers the same.
 - **Reopens**: a task briefed or held by the runner that a command's own ranking, over the same records, would have otherwise.
+
+## A category given blank is refused, as an empty list of tasks is (2027-01-01, S3484, `decision_clears`)
+
+- **Weighed**: a further attempt after S2942, not enough because a case was left: it looked at the origin of `TASKS=` alone. **The cause**:
+  a word given blank is read as a word not given, so `make pool-hold CLEAR=1 CATEGORY=` lifted every hold (`an_empty_category_lifts_nothing`).
+- **Taken**: `pool_hold.rs` refuses a blank `CATEGORY=` by its origin, before any lift, hold or listing.
+- **Rejected**: a refusal beside `CLEAR=1` alone: a hold or listing with a blank category is a mistake too.
+- **Reopens**: a hold lifted by a command whose words naming what to lift came out blank.

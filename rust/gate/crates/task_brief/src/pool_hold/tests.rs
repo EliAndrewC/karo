@@ -655,3 +655,25 @@ fn a_filed_task_stands_on_the_priority_it_was_put_on() {
     let r = put(&root, ("9001", "T78", "- [ ] T78 newer"), false, "u");
     assert_eq!(r.code, 0, "{}", r.stderr);
 }
+
+// Would catch: `CATEGORY=` given and come out blank (a shell variable never set) lifting every hold, or listing and holding as if no
+// category were named.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn an_empty_category_lifts_nothing() {
+    let (_dir, root) = layout_world("pool-hold-empty-category");
+    let common = common_of(&root);
+    pool_hold::set(&common, &["9001 T01".to_owned()], "the GM's go", "t").unwrap();
+    for (clear, category) in [("1", ""), ("1", "  "), ("", "")] {
+        let no = super::cli_with(&root, &|k: &str| match k {
+            "CLEAR" => clear.to_owned(),
+            "CATEGORY" => category.to_owned(),
+            "CATEGORY_GIVEN" => "command line".to_owned(),
+            "GIVEN" => "undefined".to_owned(),
+            _ => String::new(),
+        });
+        assert_eq!(no.code, 2, "{}", no.stdout);
+        assert!(no.stderr.contains("names no category"), "{}", no.stderr);
+    }
+    assert_eq!(pool_hold::recorded(&common).len(), 1);
+}
