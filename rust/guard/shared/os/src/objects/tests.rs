@@ -47,13 +47,22 @@ fn kept() -> Vec<u32> {
     OPEN.with_borrow(|o| o.values().map(|s| s.child.id()).collect())
 }
 
-// Would catch: an object's text asked of git again, and one that was missing still told as missing once it is there.
+// Would catch: an object's text asked of git again, one that was missing still told as missing once it is there,
+// and one read put twice to what answers in a git's place, so that a test counts two reads where one git ran (r811).
 #[test]
 fn what_an_id_holds_is_asked_once_and_a_missing_one_again() {
     let (_d, clone, ids) = world("once", &["a"]);
     let asks = || crate::spawn::SPAWNED.get();
     let (name, want) = (format!("{}\n", ids[0]), Some(said(&ids[0], "a")));
-    assert_eq!(ask(&clone, &name), want);
+    let puts = std::rc::Rc::new(std::cell::Cell::new(0));
+    let count = std::rc::Rc::clone(&puts);
+    let answers = std::rc::Rc::new(move |_: &Command, _: &str| {
+        count.set(count.get() + 1);
+        None
+    });
+    let given = crate::spawn::answering(Some(answers));
+    assert_eq!((ask(&clone, &name), puts.get()), (want.clone(), 1));
+    crate::spawn::answering(given);
     let before = asks();
     assert_eq!((ask(&clone, &name), asks()), (want, before));
     // the id git gives a blob that holds `b`
