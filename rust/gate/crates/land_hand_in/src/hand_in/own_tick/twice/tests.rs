@@ -52,3 +52,20 @@ fn an_edit_that_makes_two_tasks_wait_on_each_other_is_refused() {
     let says = "F451.T70 waits on F451.T71, which waits on F451.T70: none of them could start";
     assert!(why.starts_with(says), "{why}");
 }
+
+// Would catch a hand-in that rewrites a task's file in a form the lane's runner does not read, as S3730's did of S3452 and S3591 (S3738).
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+#[test]
+fn a_task_file_rewritten_in_a_form_no_tool_at_work_reads_is_refused() {
+    let (_dir, root) = repo("own-tick-form");
+    let path = "specs/open/features/451-x/tasks/F451.T70.md";
+    let text = |title: &str| format!("---\nid: F451.T70\ntitle: {title}\n---\n\nWhy.\n");
+    commit(&root, path, &text("a find"));
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    put(&root, path, &text("a find, reworded"));
+    assert_eq!(refused(&root, &base), Ok(()));
+    put(&root, path, &text("|a find|"));
+    let why = refused(&root, &base).unwrap_err();
+    let says = "hand in the code that reads the new form first";
+    assert!(why.contains(says) && why.contains("F451.T70.md: "), "{why}");
+}

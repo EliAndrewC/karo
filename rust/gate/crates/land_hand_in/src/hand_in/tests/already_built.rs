@@ -107,12 +107,13 @@ fn an_already_built_task_is_withdrawn_onto_staging_and_its_tree_freed() {
     assert_eq!(said.stdout.lines().count(), 1, "{}", said.stdout);
     has(&said.stdout, "9001 T01 withdrawn as already built");
     has(&said.stdout, "refs/heads/staging moved to it");
-    // staging moved one commit on, the task's file closed, withdrawn with the evidence, nothing else changed
+    // staging moved one commit on, the task's file closed, withdrawn with the evidence, nothing else changed: both paths
+    // are named, since a file so small is mostly its new header lines and git sees no move
     let now = tip(&root);
     assert_eq!(git(&root, &["rev-parse", &format!("{now}^")]), was);
     assert_eq!(
         git(&root, &["show", "--name-only", "--format=", &now]),
-        format!("{HOME}/tasks/closed/F9001.T01.md")
+        format!("{HOME}/tasks/F9001.T01.md\n{HOME}/tasks/closed/F9001.T01.md")
     );
     let line = of(&root, &now, "T01");
     assert!(line.starts_with("- [x] T01 "), "{line}");

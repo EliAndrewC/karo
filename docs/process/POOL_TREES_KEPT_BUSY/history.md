@@ -110,3 +110,15 @@
 - **Rejected**: reading the reason when a lift is asked: a wait worded another way would be lifted.
 - **Measurements**: `measurements/2027-01-01/s3728-gm-holds/count.py`.
 - **Reopens**: a task that waits for the GM briefed or put first by a program.
+
+## A new form of the task files lands its reader before any file is written in it (2027-01-01, S3738, `unread_wait_refused`)
+
+- **Weighed**: a further attempt after 494 T60, not enough because a case was left: it asks a wait clause as it is filed, by the build that files it. S3730 put quotes
+  round the header values of 595 open task files in the commit that taught the reader to take them off. **The cause**: the lane's runner reads task files from `staging` and
+  runs code from `develop`, so it read the new form with the old reader: S3452, which waits for 2027-01-30, was briefed within half a minute.
+- **Taken**: the hand-in and `make file-staged`, which run on `develop`'s tools as the runner does, read each open task file before and after the
+  move, and refuse one whose header stops reading, whose value is its old one in new marks, whose marks hide a wait or whose wait moved to a field no tool knows (`task_forms::introduced`).
+- **Rejected**: a red of the correctness tier, which comes after `staging` moved: the runner had read the files by then.
+- **Rejected**: `waits::unread` telling a clause before a quote: it knows one mark, and a hold with no clause (S3591's) would still be lost.
+- **Measurements**: `measurements/2027-01-01/s3738-task-forms/results.md`.
+- **Reopens**: a task briefed before the time its file names, or a refusal of an edit that changed no form.

@@ -7,6 +7,7 @@ pub mod index_lock;
 pub mod lay;
 pub mod scratch_tree;
 pub mod taken_ids;
+pub mod task_forms;
 #[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
 pub mod tools_look;

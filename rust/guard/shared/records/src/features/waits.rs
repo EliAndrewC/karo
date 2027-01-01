@@ -84,7 +84,8 @@ pub fn perf_tagged(title: &str) -> bool {
 }
 
 // What a line's `(waits: ...)` clause names (`WAITS`).
-fn when(title: &str) -> Option<String> {
+#[must_use]
+pub fn when(title: &str) -> Option<String> {
     // the plain words first, for speed: every task's line is asked, and few have a clause
     if !title.contains("(waits: ") {
         return None;

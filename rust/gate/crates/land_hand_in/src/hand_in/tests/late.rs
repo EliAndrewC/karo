@@ -155,7 +155,7 @@ fn a_late_note_in_a_task_s_own_file_is_unmarked_where_the_tree_held_it() {
     );
     let kept = at("F9001.T01a.md");
     assert!(
-        kept.contains("title: a slip\ndescription: a slip (folded into T01 late"),
+        kept.contains("title: a slip\ndescription: 'a slip (folded into T01 late"),
         "{kept}"
     );
 }

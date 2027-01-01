@@ -31,6 +31,15 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
             ),
             1,
         ),
+        Stop::Forms(found) => said(
+            String::new(),
+            format!(
+                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: {}; then make file-staged MSG=\"<subject>\" again\n",
+                short(head),
+                found.join("; "), STAGING = *STAGING
+            ),
+            1,
+        ),
         Stop::Coverage(found) => said(
             String::new(),
             format!(

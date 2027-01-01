@@ -698,6 +698,26 @@ fn a_filing_that_makes_two_tasks_wait_on_each_other_stops_with_staging_unmoved()
     assert_eq!(w.rev(*STAGING), tip);
 }
 
+// SLOW: a filing over a real repository, as the other cases of this file are.
+// Would catch: a task's file the lane's runner cannot read filed onto `staging` (S3738).
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+#[test]
+fn a_filing_of_a_task_file_no_tool_at_work_reads_stops_with_staging_unmoved() {
+    let w = World::new("file-staged-form", UNSET);
+    let path = "specs/open/standalone-tasks/S1.md";
+    put(
+        &w.root,
+        path,
+        "---\nid: S1\ntitle: |x (waits: 2999-01-01T00:00Z)|\n---\n",
+    );
+    let tip = w.rev(*STAGING);
+    let said = file(&w.root, "S1 filed", &[path.to_owned()], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    let named = "would read a task's file wrongly - S1.md: its `title` reads as a (waits: ...)";
+    assert!(said.stderr.contains(named), "{}", said.stderr);
+    assert_eq!(w.rev(*STAGING), tip);
+}
+
 // A filing that puts a task id on a second task line - here beside a hand-in that filed another task under the same id - stops with
 // `staging` unmoved, naming the id; a fix filed after it files. The hand-in's box has other words, since one the tip holds with the same
 // words is that filing again, and is skipped.
