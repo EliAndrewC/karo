@@ -45,6 +45,7 @@
 // - `whole.rs`: its reads of files together stay under the knob `builder-read-bar`, the escape `WHOLE_READ_OK`.
 // - `trial.rs`: a speed-up's timed trials, and any task's replays over past cases, take 10 minutes in all, the escape `TRIAL_OK`.
 // - `light.rs`: in a light tree (`light<N>`) it runs nothing that compiles.
+// - `estimate.rs`: it starts no estimate of a guard suite, the escape `BUILDER_CONFINE_OK`.
 // - `background.rs`: its long make runs in the foreground.
 
 use std::fmt::Write as _;
@@ -73,6 +74,7 @@ pub const GUARD: Guard = Guard {
 };
 
 mod background;
+mod estimate;
 mod light;
 mod plan;
 mod sleep;
@@ -324,6 +326,12 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
             return refused;
         }
     }
+    // an estimate of a guard suite, which two agents make
+    if said.is_empty() && event.tool() == "Bash" {
+        if let Some(refused) = estimate_verdict(event, session, field(input, "command")) {
+            return refused;
+        }
+    }
     // a call that only sleeps while its plan review is unanswered waits on the reply instead
     if said.is_empty() && event.tool() == "Bash" && sleep::only_sleeps(field(input, "command")) {
         if let Some(refused) = sleep_verdict(event, session, field(input, "command")) {
@@ -413,6 +421,19 @@ fn light_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
         session,
     );
     Some(vec![Answer::Refuse(light::refusal(&what, &tree))])
+}
+
+// The refusal of a builder's call `cmd` that starts an estimate of a guard suite; None passes it.
+fn estimate_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
+    let suites = estimate::asked(cmd)?;
+    caller(&event.input)?;
+    let rules = [
+        "estimate-ok",
+        "BUILDER_CONFINE_OK-no-reason",
+        "suite-estimate",
+    ];
+    let text = estimate::refusal(&suites);
+    unless_escaped(event, session, (cmd, TOKEN), rules, text)
 }
 
 // PROCESS: `NO_POLLING.review_waited_by_reply`

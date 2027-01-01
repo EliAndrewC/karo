@@ -174,8 +174,8 @@ suite-lines:   ## [tests] where a guard suite's seconds go: each suite named, ev
 	@out="$(OUT)"; [ -n "$$out" ] || out=$$(mktemp -d) || exit 1; exec bash "$(CURDIR)/tests/hooks/suite-lines.sh" "$$out" $(SUITE)
 
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
-expected-suites: ## [tests] what each guard suite should take by what its cases must do, beside its least green time, and which are past their bar; with SUITE= those suites are estimated first, by two agents shown no time: a new suite, or a new kind of case, before the hand-in (535 T21)   [SUITE="<suite> ..." | SUITE=new]
-	@exec bash "$(CURDIR)/tests/hooks/expected-suites.sh" $(if $(SUITE),ask $(filter-out new,$(SUITE)),table)
+expected-suites: ## [tests] what each guard suite should take by what its cases must do, beside its least green time, and which are past their bar; with READ= those suites alone, the form for a builder; with SUITE= those suites are estimated first, by two agents shown no time: a new suite, or a new kind of case, before the hand-in (535 T21)   [READ="<suite> ..." | SUITE="<suite> ..." | SUITE=new]
+	@exec bash "$(CURDIR)/tests/hooks/expected-suites.sh" $(if $(READ),table $(READ),$(if $(SUITE),ask $(filter-out new,$(SUITE)),table))
 
 # THE SUITES ON NO ROSTER ALONE (S3498), which compiles and runs nothing: make builder-checks asks it, so that a builder meets the refusal
 # make hooks-test would give at promotion.

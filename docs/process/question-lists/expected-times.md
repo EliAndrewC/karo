@@ -45,7 +45,7 @@ of slow steps. Whoever has seen one of these does not estimate that step.
 
 A suite has no size of the six: each is several times as long at its upper end as at its lower, too wide to hold a suite to (535 plan D7). One agent writes the suite's cases in groups that
 test the same kind of thing; another, shown those lines and the names of the kinds alone, answers the three questions below for each group; a program multiplies by
-`tests/hooks/expected-rates.tsv` and adds. The command is `make expected-suites SUITE=<suite>`. Whoever has seen how long a suite takes writes none of it.
+`tests/hooks/expected-rates.tsv` and adds. The command is `make expected-suites SUITE=<suite>`, the session's; `READ=<suite>` only reads the sum. Whoever has seen how long a suite takes writes none of it.
 
 1. **What must one case do, at the least, to test what it tests?**
    - **SETTLED BY**: counts of the kinds, and of nothing else. A question with an answer is a decision, asked in the program that decides, with no start of it. A launcher, the built program, `make`

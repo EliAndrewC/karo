@@ -187,6 +187,10 @@ if [ "$RC" -eq 2 ] && grep -qF 'this call may end 600 s after its message began'
   { pass=$((pass+1)); echo ok line $LINENO; }; else fail=$((fail+1)); echo "FAIL: expected the long wait refused, got rc=$RC: $OUT"; fi
 rm -f "$W/s.jsonl"
 
+# --- 535 T40: a builder's estimate of a suite is refused with the command that only reads; who else passes is the guard's Rust tests'
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+expect_block a1 Bash "$(b "cd $T && make expected-suites SUITE=discard-hooks")" 'make expected-suites READ="discard-hooks"'
+
 # --- 497 T09: a light builder's build is refused, its documents' checks pass; the registry names a light tree for the same brief
 # Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 jq -nc --arg t "$(dirname "$T")/light1" '{trees:[{tree:$t,feature:"470",tasks:["T06"],since:""}]}' > "$(git -C "$T" rev-parse --path-format=absolute --git-common-dir)/builder-pool.json"

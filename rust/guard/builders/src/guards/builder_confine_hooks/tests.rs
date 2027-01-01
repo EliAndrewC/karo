@@ -872,6 +872,7 @@ fn a_command_misread_as_a_write_outside_passes() {
     }
 }
 
+mod estimate;
 mod light;
 mod repeat;
 mod sleep;

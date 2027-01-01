@@ -52,5 +52,5 @@ them again, for the `measure spec` commands.
 - `make words-said`: what was said of a pattern in the transcripts (`rust/gate/crates/measure_session/src/measure/words_said.rs`).
 - `make reviewer-step`: whether a step of a reviewer's prompt is taken, out or cannot tell
   (`rust/gate/crates/trials/src/measure/reviewer_step.rs`).
-- `make expected-suites`: what each guard suite should take beside its least green time.
+- `make expected-suites`: what each guard suite should take beside its least green time; `READ=<suite>` for one.
 - `make suite-lines`: where a guard suite's seconds go, line by line.

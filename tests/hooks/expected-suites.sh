@@ -3,15 +3,15 @@
 #   expected-suites.sh ask [<suite>...]    has the suites estimated (none named: each that has no line), and writes expected-suites.tsv
 #   expected-suites.sh sums [<suite>...]   <suite> <expected seconds>, a line each
 #   expected-suites.sh table [<suite>...]  the same beside each suite's least green time, its times above and `past` or `within` its bar,
-#                                          the suites with no expected time last; then how many are past
+#                                          the suites with no expected time last; then how many are past: `make expected-suites [READ="<suite> ..."]`
 # A suite is the name of its file without test- and .sh: `karo-gate.5`, `discard-hooks`.
 #
 # `ask` is two agents, ten suites to a call (a GUESS). The first reads the cases and writes what they test; the second sees those lines and the
 # names of the kinds alone, and says what a case must do. No builder or session writes a need: they have seen the times. The count of cases alone is
 # changed by hand, in the change that moves it: a new case of a kind its suite has raises that line's count by one, and a case taken out, or turned
 # into an ask of a function, lowers it by one (or the suite is asked again).
-# A new suite has its lines BEFORE its hand-in. A builder starts no agent, so its report says `NOT met`, and asks the session to run
-# `make expected-suites SUITE=<suite>` in the builder's tree; the suite is handed in once the lines are there (535 T29).
+# A new suite has its lines BEFORE its hand-in. A builder starts no agent (`builder-confine` refuses it, 535 T40), so its report
+# says `NOT met`, and asks the session to run `make expected-suites SUITE=<suite>` in the builder's tree; the suite is handed in once the lines are there (535 T29).
 #
 # expected-suites.tsv, tabs between: suite, cases, what each case needs, what the group needs once, what the cases test. A need is `git 3, decision 1`
 # by the names of expected-rates.tsv, or `-`. The sum: cases times each need, divided by the parts the suite runs side by side, and the once.
@@ -165,5 +165,5 @@ ask() {
 
 case ${1:-} in
   ask|sums|table) verb=$1; shift; "$verb" "$@" ;;
-  *) echo 'usage: expected-suites.sh ask|sums|table [<suite>...]   (make expected-suites [SUITE="<suite> ..." | SUITE=new])' >&2; exit 2 ;;
+  *) echo 'usage: expected-suites.sh ask|sums|table [<suite>...]   (make expected-suites [READ="<suite> ..." | SUITE="<suite> ..." | SUITE=new])' >&2; exit 2 ;;
 esac

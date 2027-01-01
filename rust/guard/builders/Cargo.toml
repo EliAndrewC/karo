@@ -14,6 +14,7 @@ reads = ["Makefile", "scripts/", ".claude/settings.json", ".settings/split/elsew
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
 # until it is named here.
 readers = [
+  "guards::builder_confine_hooks::tests::estimate::the_command_named_only_reads",
   "guards::builder_confine_hooks::tests::light::the_list_is_the_makefile_s",
   "guards::last_run_hooks::tests::",
   "guards::pool_idle_hooks::watchdog_guard::tests::a_session_s_start_and_each_stop_run_it_with_async_rewake",
