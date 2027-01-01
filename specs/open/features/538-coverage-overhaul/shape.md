@@ -41,7 +41,7 @@ laptop holds 25 W under load, without one it falls to 17 W. A trial may run at a
 T08's figures: 16:53:58Z to 18:00:53Z on 2027-01-01, two builders (32 and 35 minutes); the first ended at its context cap (318 thousand). About 0.86 GHz at 20 W, beside 534 T25's
 practice run and seven builders. From the gate's phase records and the two transcripts: compiling took 708 processor seconds under coverage, 622 in `rust-test` and 57 in
 `builder-checks`, and the guard's build 337 s of clock, where the estimate had 45 s of all computing. At 1.28 GHz the 1,390 processor seconds would be about 930, so the
-machine is at most a third of that and the crates built over are the rest. Waits for a compiler place or a lock: 4.7 minutes. By step, beside the table below: coverage builds
+machine is at most a third of that and the crates built over are the rest. Waits for a compiler place or a lock: 4.7 minutes. Coverage runs: 9 (the gate's `cover-build` lines by run, 16:56Z to 17:44Z), where one was expected; 3 of them stopped at a compile error. By step, beside the table below: coverage builds
 13 minutes of clock (10 s expected), `rust-test` builds about 16 (none expected), the guard's build 5.6 (none). The 13 `rust-test` calls were 6 builds, a cut call asked again.
 Causes: `rust-test` and coverage build separate units (T33); the lowest crate was not run first, and an edit of `project` (85 crates on it) at 17:17 made nearly every unit be
 built again (T34); the guard's suites built 12 crates from nothing (T35); the first coverage run of `measure` built 27 crates though the kept folder had built 113 the day
