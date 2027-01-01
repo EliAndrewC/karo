@@ -8,7 +8,6 @@
     {"name": "BATCH_SAME_TURN_MS", "value": 3000, "date": "2026-07-25", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"}
   ],
   "triggers": [
-    {"kind": "looks", "task": "S3156", "rule": "lookups_together", "figures": {"works": {"clock": false, "by_hand": "the session: joinable turns told by measurements/2026-12-30/s3141-joined-turns/pairs.py <the landing's UTC time>, less those told by ranges.py of S3151 for the same time; 251 before, above 25 is a miss, minor", "no_command": "it reads every builder's transcript, which no report does"}, "unbroken": {"clock": false, "by_hand": "the session: the builders counted by the same pairs.py run, less those of the same ranges.py run; 0 before, above 0 is a miss, minor", "no_command": "it reads every builder's transcript, which no report does"}, "used": {"clock": false, "by_hand": "the session: builders in the line `prompt says the title: True` of measurements/2026-12-30/s3156-first-turn/first.py <the landing's UTC time>; 4 before, below 1 is a miss", "no_command": "it reads every builder's transcript, which no report does"}}},
     {"kind": "event", "case": "a refusal of a lookup that depended on the one before it in over 5 of the last 100 landed tasks (a GUESS; a bound, each refusal taken as a task), as make guard-log GUARD=batching EVENT=blocked shows"},
     {"kind": "event", "case": "a median above 4 tool-calling turns a task-notification wake over the wakes of the last 100 landed tasks (a GUESS), as make task-time shows"}
   ],
