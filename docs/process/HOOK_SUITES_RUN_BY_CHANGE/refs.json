@@ -178,6 +178,7 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/CLAUDE.md",

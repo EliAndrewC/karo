@@ -580,10 +580,6 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "S3625"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "S3636"
     },
     {
@@ -1009,6 +1005,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
       "name": "S3621"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
+      "name": "S3625"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",

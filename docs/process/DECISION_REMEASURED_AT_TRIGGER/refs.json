@@ -3821,6 +3821,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3610-rates/rated.sh"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
@@ -4238,6 +4242,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S3609"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S3610"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
