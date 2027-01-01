@@ -476,7 +476,9 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
         Vec::new()
     };
     let asked = root.as_deref().map(|r| subject_blocks(r, &subjects));
-    let blocks = match asked.unwrap_or_else(|| Ok(Blocks::new())) {
+    // No closure for the default: none could run, since a state file means a tree root, and every line here is one a test reaches.
+    // PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full
+    let blocks = match asked.unwrap_or(Ok(Blocks::new())) {
         Ok(blocks) => blocks,
         // the escape that passes a round unjudged passes one that cannot be judged
         Err(_) if arbiter_ok => Blocks::new(),

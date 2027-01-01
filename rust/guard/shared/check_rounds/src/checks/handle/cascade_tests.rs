@@ -6,6 +6,14 @@ use super::tests::{agent, setup};
 use super::{cascade_check, handle, times};
 use crate::checks::{arbiter, save};
 
+// Waits till the count's lock of `root` is free and lets it go for every copy. A count closes its lock, and a child another test's
+// thread is starting keeps the copy it inherited till it execs: under load longer than the next count waits, which then counts nothing.
+fn count_lock_freed(root: &std::path::Path) {
+    let lock = root.join(".git/cascade-lines.lock");
+    let held = karo_os::tool::flock_within(&lock, 10.0).unwrap().unwrap();
+    karo_os::tool::flock_released(&held);
+}
+
 #[test]
 fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
     // the dispatches since the last ruling are held against CASCADE_MIN before the changed lines are counted, since the count is a
@@ -38,6 +46,7 @@ fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
     )
     .unwrap();
     let late = 21.0 + crate::checks::store::UNHEARD_S;
+    count_lock_freed(&root);
     cascade_check(
         &|since| times(&state, &path, &root, since, late),
         &root,
@@ -122,6 +131,7 @@ fn the_cascade_counts_the_asking_tree_s_own_checks_the_reviews_among_them() {
         assert_eq!(ask("glyph-check", &format!("s{i}"), start + 3.0 * day), "");
     }
     assert!(!owed.exists(), "nine since the ruling");
+    count_lock_freed(&root);
     assert_eq!(ask("glyph-check", "s9", start + 3.0 * day), "");
     assert!(std::fs::read_to_string(&owed)
         .unwrap()
@@ -160,6 +170,7 @@ fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
     assert_eq!(dispatch("a", "x"), 1);
     assert_eq!(dispatch("b", "x"), 1, "the kept 40 lines settle 14");
     // 21 dispatches are past half of the 40: counted again, and no trip
+    count_lock_freed(&root);
     cascade_check(&|_| vec![later; 21], &root, later);
     assert_eq!(counted() - before, 2);
     // another call counting this tree now: this one asks nothing

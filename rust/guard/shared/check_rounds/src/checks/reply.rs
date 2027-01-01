@@ -305,14 +305,11 @@ mod tests {
         for entry in std::fs::read_dir(&agents).unwrap() {
             let path = entry.unwrap().path();
             let text = std::fs::read_to_string(&path).unwrap();
-            for line in text
+            let wrong: Vec<&str> = text
                 .lines()
-                .filter(|l| says_edit(l) && named.is_match(l).unwrap())
-            {
-                let at = path.file_name().unwrap().to_string_lossy().into_owned();
-                let held = line.contains(NO_EDIT);
-                assert!(held, "{at}: no-edit line not `{NO_EDIT}`: {line}");
-            }
+                .filter(|l| says_edit(l) && named.is_match(l).unwrap() && !l.contains(NO_EDIT))
+                .collect();
+            assert!(wrong.is_empty(), "{path:?} names no `{NO_EDIT}`: {wrong:?}");
         }
         let line = NO_EDIT.replace("<why>", "a source to find");
         for reply in [

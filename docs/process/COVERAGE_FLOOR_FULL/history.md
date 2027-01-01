@@ -97,3 +97,12 @@
   the generic `each` hands a thread's panic to a plain function (`raised`), as F538.T01 did with its generic functions.
 - **Rejected**: a dead branch kept with a test that forces it: nothing outside the test would ever take it.
 - **Reopens**: the next validation lists more than 10 lines of these four crates that no later task brought in.
+
+## A test that counts twice under one lock frees it for every copy before the second count (2027-01-01, S3394, `whole_gate_full`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: `changed_lines_for` lets its lock go by closing the file, and a child
+  another test thread forks keeps the copy till it execs; under load that outlasts the next count's 0.05 s, which then counts nothing.
+- **Taken**: `count_lock_freed` in `cascade_tests.rs` before each later count; the hook process counts once, so the product stands. The
+  crate's four lines no test reached are tested or, for a closure that could not run, written without one.
+- **Rejected**: a longer `COUNT_WAIT_S`: it changes what a dispatch waits for, and load has no bound.
+- **Reopens**: `a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock` failing again.

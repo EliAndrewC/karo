@@ -987,3 +987,12 @@ fn a_source_folder_named_plan_is_no_plan() {
         assert!(refused(plan), "{plan}");
     }
 }
+
+// Would catch the end of a call that took a snapshot passed over as owing nothing, and one with no tree asked for a text kept for a tree.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
+#[test]
+fn a_call_s_end_owes_a_restore_for_its_own_snapshot_and_none_with_no_tree() {
+    let state = json!({"plan_snaps": {"c": {}}});
+    assert!(owes_restore(&state, None, "c"));
+    assert!(!owes_restore(&state, None, "d"));
+}

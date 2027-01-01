@@ -142,6 +142,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
       "file": "rust/guard/src/lib.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -269,6 +273,7 @@
     "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation/tests.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/src/lib.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/builder-checks.mk",
@@ -332,6 +337,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S3328"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S3394"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -991,6 +1000,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "S3394"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T02"
     },
     {
@@ -1462,6 +1475,10 @@
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
     },
     {
       "file": "rust/guard/src/lib.rs",
