@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/results.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion -->"
+    },
+    {
       "file": "docs/process/audits/builder-checks-comment-skip.md",
       "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing -->"
     },
@@ -691,6 +695,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S3314"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S3315"
     },
     {
@@ -1316,6 +1324,38 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/f537-t09-together/results.md",
       "name": "537 T09"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/added.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/added.py",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/cost.py",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/results.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/results.md",
+      "name": "S1772"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/results.md",
+      "name": "S1926"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/results.md",
+      "name": "S2357"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/results.md",
+      "name": "S3314"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",

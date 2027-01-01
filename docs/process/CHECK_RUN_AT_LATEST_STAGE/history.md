@@ -126,3 +126,14 @@
 - **Rejected**: an estimate of a whole validation by the blind reader of `expected_time_blind`: its largest size ends at ten minutes, and each step of a validation is held to its own.
 - **Rejected**: the numbers on the card: they move, and the card is read at every launch that touches the rule.
 - **Reopens**: one of the three places giving another number than the table; or the first validation that moves `main` showing the hour wrong.
+
+## `land_carry` and `land_run` are not tested with every change below them (2027-01-01, S3314, `callers_at_promotion`)
+
+- **Weighed**: a further attempt after S1991, S2092 and S2357, not enough because a case was left: a crate whose tests drive a whole hand-in or landing breaks through
+  a function that did not change (r744, r751). **The cause**: the pick reads the names of altered public items, and such a crate names none.
+- **Taken**: nothing is built; validation meets them, or the next promotion that tests the crate. The pick was built, tried and taken out: it adds 1.16 crates a
+  promotion, in 111 of 165, 44 to 81 minutes a week. The two breaks cost about 10 minutes each, and none was seen from 2026-12-28 on. `earlier_only_if_develop_breaks` asks for more.
+- **Rejected**: a list of the crates the two breaks came through: still 55 and 51 of 165 promotions, and it fits those two alone.
+- **Rejected**: the calls followed further (S2092).
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s3314-driven-whole/results.md`.
+- **Reopens**: five or more such breaks of `develop` in a week, or one that holds promotion for an hour. This takes the place of S1991's "more than 1" for these two crates.
