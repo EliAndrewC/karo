@@ -157,3 +157,16 @@
 - **Taken**: an answer told of already is told once more at a turn, since 11 of the 12 kept had been told of for something small.
 - **Rejected**: the switch as 1 or 0: it stood at `on` all the while.
 - **Reopens**: validation turned on and `make settled` silent on `builders`, or an answer called OWED AGAIN for a hold of an hour.
+
+## A look tells how long one fixed compile takes, reckoned from the samples and not timed (2027-01-01, S3493, `trial_looked_at`)
+
+- **Weighed**: a further attempt after 529 T11, not enough because a case was left: its look judges by tasks an hour, which move so much by themselves
+  that one trial seldom tells. **The cause**: tasks differ in size, where a fixed piece of work does not.
+- **Taken**: `make fixed-compile`, and its line at the looks of `builders` and `compiler-places`: the time from the samples of processor wait and speed,
+  and the builders over it. Against S2505's 352 timed compiles it went at 0.99 by the hour.
+- **Taken**: it explains and does not judge: of two hours it named the one with more tasks 70 times in 100.
+- **Rejected**: a compile timed every few minutes, as the task's title has it: it tells no more, loads a full machine, and has nothing for the hours before
+  a set unless it runs always.
+- **Rejected**: the builders over the time as a figure that judges: 50 stretches of two hours a side to show a fifth, and the power limit moves it.
+- **Measurements**: `measurements/2027-01-01/s3493-fixed-compile/results.md`.
+- **Reopens**: a fixed compile timed by hand over an hour that is a third or more off what `make fixed-compile` says of it.

@@ -1,0 +1,4 @@
+# S3493: milliseconds of libtest's own, 2027-01-01, one run of the whole crate at load 5 to 6
+test	crate	least ms before	median ms before	least ms after	median ms after	programs started before	after	why it is kept over 10 ms
+measure::setting_trials::tests::fixed::the_look_tells_the_fixed_compile_where_its_sheet_asks	rust/gate/crates/trials	-	-	74	74	-	-	a whole look over a clone with its set, its hand-ins and its samples: that the line reaches what the session is told is seen nowhere smaller
+measure::setting_trials::tests::fixed::a_fixed_compile_is_reckoned_over_any_hours_from_the_samples	rust/gate/crates/trials	-	-	12	12	-	-	eight hours of samples written and read through the command's own words

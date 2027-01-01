@@ -18,6 +18,7 @@ use crate::measure::how_sure::sums::Word;
 use crate::measure::how_sure::{Compared, Loss};
 use crate::{write_executable, Reply};
 
+mod fixed;
 mod next;
 mod settled;
 

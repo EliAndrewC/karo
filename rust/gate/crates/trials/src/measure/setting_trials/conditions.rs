@@ -24,7 +24,7 @@ const SAMPLES: &str = "karo-events/samples";
 const FINISHED: &str = "karo-events/usage/usage.jsonl";
 // The samples under which a span tells nothing: ten minutes of them. GUESS.
 // PROCESS: GUESS
-const FEWEST: usize = 60;
+pub const FEWEST: usize = 60;
 
 // What each figure that is no setting is, as it is told.
 pub const MEASURED: [(&str, &str); 6] = [

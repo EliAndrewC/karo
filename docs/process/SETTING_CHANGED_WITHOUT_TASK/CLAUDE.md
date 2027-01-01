@@ -36,7 +36,8 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   other change of those hours, goes to `.tooling/logs/setting-trials.jsonl`. The session is told once, and only of a figure that judges
   called WORSE, of a squeeze nobody asked for, or of a higher price or more reds. A spoiled trial is not judged, nor one with under half an hour on a side, as after a second set within minutes. Where the sheet says so, the hours in which the
   runner or the builders stood still are left out of both sides, those given by hand too (`make trials STOOD=`), and the look is put off by as much. The look at
-  `compiler-places` also names the next value, up, down or as it is, by what builders waited for a place, and is always told (`make place-waits`). A set of a `never moved` setting makes its place
+  `compiler-places` also names the next value, up, down or as it is, by what builders waited for a place, and is always told (`make place-waits`). At `builders` and
+  `compiler-places` it also tells how long one fixed compile takes on each side, reckoned from the sampler's lines (`make fixed-compile`): that explains and judges nothing. A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
 - `view_from_the_page`: before the session tells the GM that a setting should or should not move, or offers a trial of one, it reads the setting's page
   under `.settings/sheets/` and asks `make settled SET=<setting>`, both within 12 hours (GUESS); a set of it by `make tiers` stands for both. A

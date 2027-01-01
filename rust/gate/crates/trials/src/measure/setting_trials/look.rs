@@ -11,7 +11,7 @@ use serde_json::{json, Map, Value};
 
 use super::record::{self, append, at, look_at, said, text};
 use super::sheet::{Lines, Sheet};
-use super::{conditions, next, stood, Place};
+use super::{conditions, fixed, next, stood, Place};
 use crate::measure::how_sure::known::{Figure, Period};
 use crate::measure::how_sure::sums::Word;
 use crate::measure::how_sure::{compared, held, stamp, too_short, week_before, Compared, Loss};
@@ -340,6 +340,16 @@ pub fn asked(place: &Place, setting: &str, spans: (Period, Period)) -> Result<St
     ))
 }
 
+// The fixed compile over any two spans of hours (`make fixed-compile`), those that stood still left out as at a look.
+pub fn fixed_compile(place: &Place, (before, after): (Period, Period)) -> Result<String, String> {
+    let rows = record::rows(&place.common);
+    let stood = stood::within(&place.common, &rows, (before.0, after.1));
+    let [b, a] = [before, after].map(|p| stood::worked(p, &stood));
+    let told = fixed::compared(&place.common, [&b, &a])
+        .ok_or("under ten minutes of the sampler's lines on a side, hours stood still left out")?;
+    Ok(format!("{}\n{}", text(&told, "said"), left_out(&stood)))
+}
+
 // The hours left out, in words.
 fn left_out(stood: &[Period]) -> String {
     let each: Vec<String> = stood.iter().map(|p| hours(*p)).collect();
@@ -392,11 +402,19 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
     let of = |side: &[Period]| machine_load::over(&place.common, side);
     let load = machine_load::compared(of(&sides.before).as_ref(), of(&sides.after).as_ref());
     let stood: Vec<String> = sides.stood.iter().map(|p| hours(*p)).collect();
+    let asks_fixed = sheet.commands.iter().any(|c| c.starts_with(fixed::COMMAND));
+    let fixed = asks_fixed
+        .then(|| fixed::compared(&place.common, [&sides.before, &sides.after]))
+        .flatten();
     let tell = tell.map(|t| format!("{t} {load}"));
+    let tell = tell.map(|t| match &fixed {
+        Some(f) => format!("{t} {}", text(f, "said")),
+        None => t,
+    });
     Ok(json!({
         "trial": set["trial"], "setting": set["setting"], "from": set["from"], "to": set["to"], "set": set["utc"], "looked": stamp(now),
         "why_set": set["why"], "first": first, "others": set["others"], "before": hours(before), "after": hours(after),
-        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "stood": stood, "next": next, "asks_next": sheet.next.is_some(), "lacks": lacks, "load": load, "rests_on": super::settled::rests_on(place, set, after), "word": word, "why": why, "tell": tell,
+        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "stood": stood, "next": next, "asks_next": sheet.next.is_some(), "lacks": lacks, "load": load, "fixed_compile": fixed, "asks_fixed": asks_fixed, "rests_on": super::settled::rests_on(place, set, after), "word": word, "why": why, "tell": tell,
     }))
 }
 

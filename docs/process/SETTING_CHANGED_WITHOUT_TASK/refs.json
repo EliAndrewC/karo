@@ -130,6 +130,14 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/fixed.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/fixed.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated"
     },
@@ -300,12 +308,14 @@
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
     "rust/gate/crates/trials/src/measure/setting_trials.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/conditions.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/fixed.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/next.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/record.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/settled.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/tests/fixed.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/next.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/settled.rs",
     "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",
@@ -378,6 +388,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2505"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S2510"
     },
     {
@@ -439,6 +453,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S3373"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S3493"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -726,6 +744,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S3493"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "470 T118"
     },
     {
@@ -827,6 +849,18 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-29/s2892-setting-views/results.md",
       "name": "S2892"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3493-fixed-compile/results.md",
+      "name": "S2505"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3493-fixed-compile/results.md",
+      "name": "S3493"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3493-fixed-compile/timed_and_reckoned.py",
+      "name": "S2505"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
@@ -1243,6 +1277,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/fixed.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
@@ -1280,6 +1318,10 @@
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/tests/fixed.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {

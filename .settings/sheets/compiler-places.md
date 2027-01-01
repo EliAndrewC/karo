@@ -19,6 +19,7 @@ Load this file when: you set `compiler-places`, or judge a value of it.
 | minutes a started build had no further place to take, at most | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, for hours since 529 T10 landed | not measured |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | processor stall, its "cpu stall s" and "cpu some avg60", with its line "cores in use" (this container and the whole host) and the speed and the sustained power limit of its processor line; never the load | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, the speed and limit for hours since 2026-12-28T07:42Z, the cores in use since S2941 landed | not measured |
+| seconds one fixed compile takes, and the builders over that time, the work a minute can carry: both sides, with the part of the wait and of the speed | explains | `make fixed-compile BEFORE=<before> AFTER=<after>` | not measured |
 | waits on the disk, its "io full avg60" and "io full avg300" | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | compile minutes, and the minutes work was blocked on a compile or a place | explains | `make measure-compare A=<before> B=<after>` | not measured |
 | hand-in to `develop`, and `develop` to `main` | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |

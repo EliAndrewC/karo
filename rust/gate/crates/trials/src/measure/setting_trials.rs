@@ -3,7 +3,8 @@
 // - `began`, run by every command that sets a setting: opens its trial ([`opened`]).
 // - `figures`, started by it apart: the sheet's commands over the hours before.
 // - `look`, started by the lane's runner once the span has passed (`dispatch/run/trials.rs` of the lane's dispatch crate): the trial judged.
-// - `answer`, `stood` and `list`, by whoever sets a value; `waits` (`make place-waits`), the next value by any hours ([`next`]).
+// - `answer`, `stood` and `list`, by whoever sets a value; `waits` (`make place-waits`), the next value by any hours ([`next`]);
+//   `fixed` (`make fixed-compile`), how long one fixed compile takes in them ([`fixed`]).
 // - `settled` (`make settled`) and `moved`: which answers of earlier trials still stand ([`settled`]).
 
 use std::fmt::Write as _;
@@ -19,6 +20,7 @@ use super::reply;
 use crate::Reply;
 
 mod conditions;
+mod fixed;
 mod look;
 mod next;
 mod opened;
@@ -32,7 +34,7 @@ mod tests;
 use record::{append, look_at, said, text};
 use sheet::Sheet;
 
-const USAGE: &str = "usage: make trials [SET=<setting>]\n   or: make trials SET=<setting> CHANGE=<setting> IS=<spoils|goes-on> WHY=\"<reason>\"   (what a change of another setting does to a running trial)\n   or: make trials SET=<setting> FIRST=\"<compiled|documentation|research> ...\"   (the kinds put first)\n   or: make trials STOOD=\"<from>..<to>\" WHY=\"<what stood still>\"   (hours left out of every trial whose sheet leaves out those that stood still)\n   or: make place-waits BEFORE=<from>..<to> AFTER=<from>..<to>   (whether compiler-places goes up, down or stays, by what builders waited)";
+const USAGE: &str = "usage: make trials [SET=<setting>]\n   or: make trials SET=<setting> CHANGE=<setting> IS=<spoils|goes-on> WHY=\"<reason>\"   (what a change of another setting does to a running trial)\n   or: make trials SET=<setting> FIRST=\"<compiled|documentation|research> ...\"   (the kinds put first)\n   or: make trials STOOD=\"<from>..<to>\" WHY=\"<what stood still>\"   (hours left out of every trial whose sheet leaves out those that stood still)\n   or: make place-waits BEFORE=<from>..<to> AFTER=<from>..<to>   (whether compiler-places goes up, down or stays, by what builders waited)\n   or: make fixed-compile BEFORE=<from>..<to> AFTER=<from>..<to>   (how long one fixed compile takes in each, and the work a minute can carry)";
 
 // What a sheet's command may take: 1.5 GB of address space, and ten minutes. GUESSES: `make measure-compare`, the largest, took
 // 279 MB with its children, and up to 257 s, over a look's own hours on 2026-12-26; its build of three days before took 2.2 GB and ran
@@ -153,6 +155,12 @@ fn waits(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
     look::asked(place, "compiler-places", (of("--before")?, of("--after")?))
 }
 
+// How long one fixed compile takes in the hours of `--before` and in those of `--after`.
+fn fixed_compile(place: &Place, p: &Parsed, now: f64) -> Result<String, String> {
+    let of = |flag: &str| super::how_sure::period(p.text(flag, ""), now);
+    look::fixed_compile(place, (of("--before")?, of("--after")?))
+}
+
 // A looked trial's figures in one cell: `all 18.5 to 18.8 CANNOT TELL; ...`.
 fn figures(line: &Value) -> String {
     let each = line["figures"].as_object().into_iter().flatten();
@@ -202,7 +210,9 @@ fn weighed(lines: &[Value]) -> String {
     let asked = of(&|l| l["asks_next"] == true && l["word"] != "NOT JUDGED");
     let named = of(&|l| l["next"].is_object());
     let moves = of(&|l| matches!(text(&l["next"], "word"), "UP" | "DOWN"));
-    format!("\nPRICE AND REDS READ {read} NOT ASKED {lacks} NO FIGURES {bare}: where they were not asked, the word says nothing of them.\nNEXT NAMED {named} NEXT MISSING {}: looks at a sheet that names a next value; {moves} of them said up or down.\n", asked.saturating_sub(named))
+    let asked_fixed = of(&|l| l["asks_fixed"] == true && l["word"] != "NOT JUDGED");
+    let fixed = of(&|l| l["fixed_compile"].is_object() && l["word"] != "NOT JUDGED");
+    format!("\nPRICE AND REDS READ {read} NOT ASKED {lacks} NO FIGURES {bare}: where they were not asked, the word says nothing of them.\nNEXT NAMED {named} NEXT MISSING {}: looks at a sheet that names a next value; {moves} of them said up or down.\nFIXED COMPILE TOLD {fixed} FIXED COMPILE MISSING {}: looks at a sheet that asks how long one fixed compile takes.\n", asked.saturating_sub(named), asked_fixed.saturating_sub(fixed))
 }
 
 // The trials, of `setting` alone where one is named: those running, those looked at, and those ended with no look.
@@ -345,6 +355,7 @@ pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
         "answer" => one(answered(place, &p, now)),
         "stood" => one(stood_still(place, &p, now)),
         "waits" => one(waits(place, &p, now)),
+        "fixed" => one(fixed_compile(place, &p, now)),
         "began" => several(opened::began(
             place,
             p.text("--first", ""),

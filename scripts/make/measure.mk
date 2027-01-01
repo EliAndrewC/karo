@@ -166,6 +166,8 @@ trials:         ## [project] the trials of settings (529 T11): each set of a val
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure trials $(if $(STOOD),stood --stood "$(STOOD)",$(if $(CHANGE)$(FIRST),answer,list)) --set "$(SET)" --change "$(CHANGE)" --is "$(IS)" --why "$$WHY" --first "$(FIRST)"
 place-waits:    ## [project] whether compiler-places goes up, down or stays, by any two spans of hours: what each builder waited for a first place, how memory stood and what got worse, by the lines of the setting's sheet; the hours stood still are left out and named (S2933)   BEFORE=<from>..<to> AFTER=<from>..<to>
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure trials waits --before "$(BEFORE)" --after "$(AFTER)"
+fixed-compile:  ## [project] how long one fixed compile takes in each of two spans of hours, reckoned from the sampler's lines with nothing compiled, its change parted into the wait for a processor and the processor's speed, and the builders over that time, the work a minute can carry; it explains a trial and judges none (S3493)   BEFORE=<from>..<to> AFTER=<from>..<to>
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure trials fixed --before "$(BEFORE)" --after "$(AFTER)"
 trial-figures:  ## [project] {internal} a set of a setting: its sheet's commands over the hours before, kept for the look   SET=<setting> AT=<utc of the set>
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure trials figures --set "$(SET)" --at "$(AT)"
 trial-look:     ## [project] {internal} the lane's runner: each trial whose hours have passed, judged, its line committed to .tooling/logs/setting-trials.jsonl

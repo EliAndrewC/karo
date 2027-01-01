@@ -1,0 +1,13 @@
+from 2026-12-28 07:30 to 2027-01-01 06:30
+0.5 h: 113 stretches, 3 builders or more; rank with tasks/h: builders 0.22 compile time -0.38 builders over it 0.59 ; pairs in the right order 72%
+     compile time scatter of one stretch 26%; stretches a side to show 20%: 33
+     builders over it scatter of one stretch 26%; stretches a side to show 20%: 33
+     tasks/h scatter of one stretch 47%; stretches a side to show 20%: 102
+1.0 h: 58 stretches, 3 builders or more; rank with tasks/h: builders 0.28 compile time -0.3 builders over it 0.59 ; pairs in the right order 70%
+     compile time scatter of one stretch 31%; stretches a side to show 20%: 44
+     builders over it scatter of one stretch 26%; stretches a side to show 20%: 33
+     tasks/h scatter of one stretch 46%; stretches a side to show 20%: 101
+2.0 h: 30 stretches, 3 builders or more; rank with tasks/h: builders 0.51 compile time -0.05 builders over it 0.55 ; pairs in the right order 70%
+     compile time scatter of one stretch 39%; stretches a side to show 20%: 70
+     builders over it scatter of one stretch 32%; stretches a side to show 20%: 50
+     tasks/h scatter of one stretch 55%; stretches a side to show 20%: 145

@@ -1,0 +1,32 @@
+compiles 345 of 352 | rank corr of one compile with stall 0.63 with 1/speed 0.77 with (1+stall/12)/speed 0.82
+30 min, 24 stretches: with tasks an hour: builders 0.28 quotient by compile 0.6 by stall and speed 0.66 | the two with each other 0.92 | compile with stall-and-speed time 0.96
+   pairs of stretches the quotient puts in the right order: 196 of 262 ; by stall and speed 199
+60 min, 12 stretches: with tasks an hour: builders 0.31 quotient by compile 0.54 by stall and speed 0.63 | the two with each other 0.95 | compile with stall-and-speed time 0.99
+   pairs of stretches the quotient puts in the right order: 48 of 65 ; by stall and speed 51
+120 min, 6 stretches: with tasks an hour: builders 0.26 quotient by compile 0.71 by stall and speed 0.71 | the two with each other 1.0 | compile with stall-and-speed time 1.0
+   pairs of stretches the quotient puts in the right order: 12 of 15 ; by stall and speed 12
+   hour 16:03 29 compiles, middle 7.0, 95 in 100 redrawn 6.2 to 7.8
+   hour 17:03 29 compiles, middle 4.2, 95 in 100 redrawn 3.7 to 5.5
+   hour 18:03 28 compiles, middle 8.5, 95 in 100 redrawn 7.7 to 10.5
+   hour 19:03 29 compiles, middle 10.4, 95 in 100 redrawn 8.7 to 12.7
+   hour 20:03 28 compiles, middle 10.8, 95 in 100 redrawn 8.4 to 12.9
+   hour 21:03 29 compiles, middle 15.9, 95 in 100 redrawn 13.2 to 17.2
+   hour 22:03 29 compiles, middle 6.8, 95 in 100 redrawn 4.8 to 8.4
+   hour 23:03 29 compiles, middle 5.8, 95 in 100 redrawn 4.4 to 8.0
+   hour 00:03 28 compiles, middle 5.6, 95 in 100 redrawn 4.8 to 8.0
+   hour 01:03 29 compiles, middle 13.3, 95 in 100 redrawn 9.2 to 16.4
+   hour 02:03 29 compiles, middle 20.0, 95 in 100 redrawn 19.0 to 21.3
+   hour 03:03 29 compiles, middle 21.6, 95 in 100 redrawn 19.2 to 25.7
+seconds at 1 GHz and no wait 6.5
+   hour 16:03 timed middle 7.0 reckoned 5.9
+   hour 17:03 timed middle 4.2 reckoned 5.3
+   hour 18:03 timed middle 8.5 reckoned 8.6
+   hour 19:03 timed middle 10.4 reckoned 10.4
+   hour 20:03 timed middle 10.8 reckoned 12.6
+   hour 21:03 timed middle 15.9 reckoned 14.1
+   hour 22:03 timed middle 6.8 reckoned 5.8
+   hour 23:03 timed middle 5.8 reckoned 5.4
+   hour 00:03 timed middle 5.6 reckoned 5.5
+   hour 01:03 timed middle 13.3 reckoned 11.1
+   hour 02:03 timed middle 20.0 reckoned 21.9
+   hour 03:03 timed middle 21.6 reckoned 23.5
