@@ -39,7 +39,8 @@ puts right something that did not do what it was meant to, and changes no rule. 
 
 - **SETTLED BY**: one time it went wrong, with its date and what it cost, and the process decision that says why the present way was
   chosen, with one sentence on whether that still holds. Also any second way to do the same thing: who uses it, and why it was easier. Of a
-  right way and a bugged one, the bugged one is taken out.
+  right way and a bugged one, the bugged one is taken out. In other processes the 30-day look at standing things lists second ways.
+  <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at, REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->
 - **DEEPER WHEN**: there is no such time, or only one that cost nothing. Then look for it over the last week in the records it would
   show in (`make task-time SINCE=168h` for minutes, `make guard-log` for refusals). If that finds nothing, stop, and say so.
 - **What happened**: the session filed a task to flag large features. The GM had it withdrawn, as nobody knew they were a problem.

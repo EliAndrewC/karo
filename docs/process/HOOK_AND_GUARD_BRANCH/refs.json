@@ -266,6 +266,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
@@ -377,6 +378,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "scripts/container"
     },
     {
@@ -466,6 +471,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3635"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3657"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -887,6 +896,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {

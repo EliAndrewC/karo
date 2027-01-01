@@ -1,3 +1,12 @@
+## Work the GM named holds no other start back by itself (2027-01-01, S3657, `first_at_every_wait`)
+
+- **Weighed**: a first attempt at the question RN-239 asks: does a tool hold other starts back while named work is unworked or unlanded? **The cause** of the night it tells of: none of the
+  named work was on the list, and its builder waited for a promotion and for compiler places.
+- **Taken**: no start is held by itself. Named work has the next free tree, its filing's wait passed over, and the next compiler place; once one builder has it, a second tree left idle brings it no nearer.
+- **Taken**: where the GM wants nothing else begun, `make designate` does it: `POOL_TREES_KEPT_BUSY.designated_only` picks that work alone, and what it waits on, until all of it is done.
+- **Rejected**: every other start held until each named task lands: 8 names may stand at once, each one builder's, so most of the trees would stand idle for hours.
+- **Reopens**: a task among the first 8 names that waits over an hour (GUESS) for a tree, a place or its landing while work below it goes ahead.
+
 ## A number orders the queue, savings of time and tokens in proportion (2026-12-31, S2451, `perf_by_benefit`, `rank_order`, `policy_record`)
 
 - **Weighed**: a further attempt after S2456, not enough because it judged by builders' minutes alone; the GM, 2026-12-28: "We are trying to save both

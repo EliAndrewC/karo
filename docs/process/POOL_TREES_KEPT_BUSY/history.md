@@ -1,3 +1,9 @@
+## What holds other starts back for work the GM named (2027-01-01, S3657, `designated_only`)
+
+- **Weighed**: a first attempt at a question of RN-239: whether a tool, or only a session's attention, holds other starts back. **The cause**: the note's mark did not name this rule.
+- **Taken**: no change: `make designate` holds them back where the GM wants that work alone. Answers RN-239 with `designated_only`. Why it is not done unasked: `BUILDER_SCHEDULING_POLICY`'s history.
+- **Reopens**: a start of other work while a designation stands that the rule does not list.
+
 ## A task a move touched is ranked in from its own file, no other's read for it (2027-01-01, S3523, `runner_dispatches`)
 
 - **Weighed**: a further attempt after S3496, not enough because a case was left: it kept the parsed files over a move, and the ranking in of a moved task still asked its steps of every task.

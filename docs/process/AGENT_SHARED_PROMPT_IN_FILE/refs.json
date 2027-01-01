@@ -155,6 +155,7 @@
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3429-marked-as-met/read-by-another.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
@@ -436,6 +437,10 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2027-01-01/s3623-first-calls/results.md",
       "name": "S3623"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2027-01-01/s3657-launch-spread/results.md",
+      "name": "S3657"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",

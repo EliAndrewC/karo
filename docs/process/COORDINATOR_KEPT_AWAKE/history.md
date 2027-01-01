@@ -1,3 +1,9 @@
+## What asks if named work has moved (2027-01-01, S3657, `watchdog_idle_wake`)
+
+- **Weighed**: a first attempt at a part of RN-239: the progress check of 2026-12-22 asked if things ran, and never if the named work had moved. **The cause**: that check was the session's own.
+- **Taken**: no change: the finding `priority-unmoved` asks it each minute, at an hour unmoved. Answers RN-239 with `watchdog_idle_wake`.
+- **Reopens**: work the GM named found unmoved for over an hour by the GM first.
+
 ## Nothing the session sets waits on main (2026-12-30, S3071)
 
 - **Measurements**: read 2026-12-30 from `.git/karo-owed.jsonl`: since 2026-12-21, the date of the last commit on main, 26 items were owed on `landed:`, 10 on

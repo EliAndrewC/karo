@@ -1,3 +1,10 @@
+## Landed is live within minutes (2027-01-01, S3657, `guard_from_develop`)
+
+- **Weighed**: a first attempt at a part of RN-239: whether "landed" was reported where "live" was meant. **The cause** on 2026-12-22: a fix stood on staging while the running tools stayed the old build for hours.
+- **Taken**: no change: nine in ten promotions of three days had the tools built from them within 4.9 minutes. Answers RN-239 with `guard_from_develop`.
+- **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md`.
+- **Reopens**: a fix called landed while the running tools lacked it for over 30 minutes (GUESS).
+
 ## A project's own guard suites run beside the tools' (2026-12-30, S2839)
 
 - **Weighed**: a further attempt after S2834, not enough because it left `make hooks-test` starting `tests/hooks/hookrun.sh` from the tree's top, which a

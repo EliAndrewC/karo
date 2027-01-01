@@ -66,6 +66,10 @@
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load -->"
     },
     {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at, REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
       "file": "docs/process/tooling-checklist.md",
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at -->"
     },
@@ -373,6 +377,7 @@
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/left.py",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/lowered.py",
@@ -396,6 +401,7 @@
     "docs/process/process-idents/part-2.md",
     "docs/process/question-lists/CLAUDE.md",
     "docs/process/question-lists/expected-times.md",
+    "docs/process/question-lists/task-handling.md",
     "docs/process/tooling-checklist.md",
     "rust/gate/crates/core/src/scatter.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/looks.rs",
@@ -550,6 +556,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3625"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3638"
     },
     {
@@ -571,6 +581,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3656"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3657"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -1279,6 +1293,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3656"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3657"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -4695,6 +4713,18 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
+    },
+    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/lowered.py",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
@@ -4737,6 +4767,10 @@
     {
       "file": "docs/process/question-lists/expected-times.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
     {
       "file": "docs/process/tooling-checklist.md",

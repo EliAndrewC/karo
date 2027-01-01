@@ -1,3 +1,11 @@
+## The look takes in a second way to do one thing, in any process (2027-01-01, S3657, `standing_things_looked_at`)
+
+- **Weighed**: a further attempt after S3625, not enough because a case was left: question 1 of `task-handling.md` asks for a second way only of work on how tasks are handled. The GM's rule of RN-239 is that
+  of a right way and a bugged one the bugged one goes, and the note asks it of every process. **The cause** of its case: named work stood in a private file beside the real list.
+- **Taken**: one more thing for the look to list: who uses each way, and why it was easier. Answers RN-239 with `standing_things_looked_at`.
+- **Rejected**: the question put in every list: each change to our process would answer it, though most add no second way. What already stands is where one hides.
+- **Reopens**: a second way found by the GM first, or one that came in with a change between two looks and cost something.
+
 ## The page of expected times says at what power cap and speed each of its rates holds (2027-01-01, S3609, `time_judged_with_load`)
 
 - **Weighed**: a further attempt after S3520, not enough because a case was left: it took the speed out of a run's time, and `expected-times.md`,

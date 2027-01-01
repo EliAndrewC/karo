@@ -1,3 +1,13 @@
+## The four notes on comparisons, launches and named work are each answered or declined (2027-01-01, S3657, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3623, S3625 and S3637, not enough because a reviewer did not see it: S3625's record answered two parts of RN-239 and its mark did not name it, and S3623 left what its
+  reading did not take. **The cause**: what a note still asks was not held against each of its sentences before it was marked.
+- **Taken**: 13 parts: 3 adopted (RN-071's two with every 30-day reading, RN-239's in the look at standing things), 5 answered already, 4 declined, 1 filed as S3688: work already filed that the GM names in a message. Each mark names the page below.
+- **Taken**: `note-mark-check` ruled RN-071, RN-096 and RN-159 `CAPTURED`. In RN-239 it found four parts that the readers before it had not named, in
+  three readings; each is in the thirteen, and the note is `partly` on S3688.
+- **Measurements**: `measurements/2027-01-01/s3657-four-notes/results.md`.
+- **Reopens**: `note-mark-check` ruling one of the four `PARTIAL` for a part that page settles.
+
 ## The notes whose task had closed are marked again (2027-01-01, S3630, `marks_in_shared_store`)
 
 - **Weighed**: a further attempt after S3370, not enough because left by plan: it named a task for what each note leaves open, and seven of those tasks closed within a

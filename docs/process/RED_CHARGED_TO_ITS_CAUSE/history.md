@@ -1,3 +1,12 @@
+## No batch goes to `main` past a red that `main` has (2027-01-01, S3657, `develop_asked_first`)
+
+- **Weighed**: a further attempt after 477 T31, not enough because left by plan: it was held for the reviewer, withdrawn, and nobody decided it (RN-096).
+- **Rejected**: a batch landed past such a red. `main` would stay red and each later batch meet it again. The hold it saves was 24.4 minutes in lane-253 and 15 in lane-568, the one
+  other the lane's log names (r601, 2026-12-17).
+- **Taken**: the red is mended within the batch, by 534's FR-014 to FR-017, which the GM approved on 2026-12-30: nothing is searched for or put out, one builder mends it, and the batch goes to
+  `main`. Until then the hold stands, and it stops only `main`: promotion to `develop` waits for no such repair. Lines no test reaches are listed as known in 534's first batch.
+- **Reopens**: with 534 built, a batch held over an hour (GUESS) for a red of `main`'s.
+
 ## The state at the change asked too (2026-12-27, S2139)
 
 - **Weighed**: a further attempt after 527 T05, S108, 499 T04, 477 T194 and 497 T44, not enough because the rule was too loose: the first three

@@ -21,7 +21,7 @@
   ],
   "self_assessment": [
     {"kind": "tool", "what": "make guard-log GUARD=agent-prefix over the span of the last 200 landed tasks, the repeated blocks refused and escaped (measurements/results/<run>/commands.sh), recorded under measurements/results/"},
-    {"kind": "tool", "what": "every 30 days (GUESS), on the date trigger's day: measurements/2026-12-28/s2676-cold-starts/firstcalls.py over the last day, a row a kind of launch beside the last reading (measurements/2027-01-01/s3623-first-calls/results.md), the worst named; a kind that wrote over 100,000 tokens again in the day (GUESS) by `differs` and `wave` gets a task; then the date is moved on 30 days"}
+    {"kind": "tool", "what": "every 30 days (GUESS), on the date trigger's day: measurements/2026-12-28/s2676-cold-starts/firstcalls.py over the last day, a row a kind of launch beside the last reading (measurements/2027-01-01/s3623-first-calls/results.md), the worst named, and measurements/2027-01-01/s3657-launch-spread/spread.py for each kind's median, its worst and where two launches part; a kind that wrote over 100,000 tokens again in the day (GUESS) by `differs` and `wave` gets a task; then the date is moved on 30 days"}
   ],
   "untested_by_design": [
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs", "why": "how a fix-up's builder is briefed, started and ended; the test of the agents it is listed names builder_listed_its_agents"},

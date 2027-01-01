@@ -6,3 +6,5 @@
 - `2026-12-28/s2676-cold-starts/` - `firstcalls.py <from UTC> <to UTC>`: how much of its opening each kind's first call read from the cache, and why
   the cold ones were cold.
 - `2027-01-01/s3623-first-calls/` - the first of the 30-day readings of what each kind of launch reads from the cache, by the script above.
+- `2027-01-01/s3657-launch-spread/` - `spread.py <from UTC> <to UTC>`: each kind's median and worst share read from the cache, and where two launches
+  of a kind part. Run with each 30-day reading.

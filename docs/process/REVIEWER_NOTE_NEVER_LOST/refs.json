@@ -58,6 +58,10 @@
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
@@ -88,6 +92,10 @@
     {
       "file": "docs/process/question-lists/review-tasks.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at, REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
       "file": "docs/process/question-lists/task-handling.md",
@@ -224,6 +232,7 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     "Makefile",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2027-01-01/s3657-launch-spread/spread.py",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
@@ -261,6 +270,7 @@
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
+    "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
@@ -272,6 +282,7 @@
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PROCESS_REVIEWED_DAILY/history.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
@@ -463,6 +474,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "S3681"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "S3688"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
@@ -1125,6 +1140,18 @@
       "name": "S3681"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
+      "name": "S3657"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
+      "name": "S3663"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md",
+      "name": "S3688"
+    },
+    {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",
       "name": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3426-past-faults/scripts/cases.tsv"
     },
@@ -1367,6 +1394,14 @@
       "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     },
     {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2027-01-01/s3657-launch-spread/spread.py",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
@@ -1396,6 +1431,10 @@
     },
     {
       "file": "docs/process/question-lists/review-tasks.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
