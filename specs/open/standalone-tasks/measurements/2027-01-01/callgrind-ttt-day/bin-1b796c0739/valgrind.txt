@@ -1,0 +1,14 @@
+==1287070== Callgrind, a call-graph generating cache profiler
+==1287070== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1287070== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==1287070== Command: /ext/builds/scratch/standalone-s3668-p/new measure ttt --root . --since 2026-12-30T00:00Z --until 2026-12-31T00:00Z
+==1287070== 
+==1287070== For interactive control, run 'callgrind_control -h'.
+==1287070== brk segment overflow in thread #1: can't grow to 0x64b4000
+==1287070== (see section Limitations in user manual)
+==1287070== NOTE: further instances of this message will not be shown
+==1287070== 
+==1287070== Events    : Ir
+==1287070== Collected : 15770133653
+==1287070== 
+==1287070== I   refs:      15,770,133,653

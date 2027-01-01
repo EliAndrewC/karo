@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file '/karo/.worktrees/b8/specs/open/standalone-tasks/measurements/2027-01-01/callgrind-ttt-day-read/bin-1b796c0739/callgrind.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 3463417279
+Trigger: Program termination
+Profiled target:  /ext/builds/scratch/standalone-s3668-p/new measure ttt --root . --since 2026-12-30T00:00Z --until 2026-12-31T00:00Z (PID 1287070, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                      
+--------------------------------------------------------------------------------
+15,770,133,653 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+15,768,109,862 (99.99%)  ???:std::sys::backtrace::__rust_begin_short_backtrace [/ext/builds/scratch/standalone-s3668-p/new]
+ 9,414,429,019 (59.70%)  ./nptl/./nptl/pthread_create.c:start_thread [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 9,413,409,418 (59.69%)  ???:std::sys::pal::unix::thread::Thread::new::thread_start [/ext/builds/scratch/standalone-s3668-p/new]
+ 9,413,347,732 (59.69%)  ???:core::ops::function::FnOnce::call_once{{vtable.shim}} [/ext/builds/scratch/standalone-s3668-p/new]
+ 9,038,410,025 (57.31%)  ???:core::ops::function::Fn::call [/ext/builds/scratch/standalone-s3668-p/new]
+ 8,006,188,347 (50.77%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,356,008,931 (40.30%)  ???:core::ops::function::FnOnce::call_once [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,355,704,543 (40.30%)  ???:0x00000000000232c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+ 6,354,876,147 (40.30%)  ???:(below main) [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,354,876,135 (40.30%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 6,354,875,951 (40.30%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 6,354,875,896 (40.30%)  ???:main [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,354,875,887 (40.30%)  ???:std::rt::lang_start_internal [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,354,764,986 (40.30%)  ???:std::rt::lang_start::{{closure}} [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,354,764,981 (40.30%)  ???:karo_gate_measure::main [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,354,764,975 (40.30%)  ???:karo_gate_program::main [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,354,258,814 (40.29%)  ???:karo_gate_core::own_tool::run [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,354,254,238 (40.29%)  ???:karo_gate_program::walked::by_name [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,332,710,284 (40.16%)  ???:karo_gate_program::by_bytes [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,329,744,165 (40.14%)  ???:karo_gate_program::cli [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,329,678,239 (40.14%)  ???:karo_gate_program_measure::dispatch [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,329,677,289 (40.14%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::cli [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,257,892,399 (39.68%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::run [/ext/builds/scratch/standalone-s3668-p/new]
+ 6,148,591,066 (38.99%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::whole [/ext/builds/scratch/standalone-s3668-p/new]
+ 4,408,289,184 (27.95%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter'2 [/ext/builds/scratch/standalone-s3668-p/new]
+ 4,015,209,071 (25.46%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::story::stretches [/ext/builds/scratch/standalone-s3668-p/new]
+ 3,752,587,490 (23.80%)  ./misc/../sysdeps/unix/sysv/linux/x86_64/clone.S:start_thread
+ 3,752,587,455 (23.80%)  ./nptl/./nptl/pthread_create.c:start_thread'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 3,481,735,008 (22.08%)  ???:std::thread::scoped::scope [/ext/builds/scratch/standalone-s3668-p/new]
+ 3,190,981,219 (20.23%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::story::run [/ext/builds/scratch/standalone-s3668-p/new]
+ 2,625,096,137 (16.65%)  ???:karo_gate_pace::pace::recompiled::recompiled [/ext/builds/scratch/standalone-s3668-p/new]
+ 2,482,044,028 (15.74%)  ???:karo_lane_facts::machine_load::ran::stretches [/ext/builds/scratch/standalone-s3668-p/new]
+ 2,398,021,332 (15.21%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::logged [/ext/builds/scratch/standalone-s3668-p/new]
+ 2,391,768,711 (15.17%)  ???:<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct [/ext/builds/scratch/standalone-s3668-p/new]
+ 2,190,099,622 (13.89%)  ???:karo_gate_measure_usage::measure::usage_log::phases::each_of [/ext/builds/scratch/standalone-s3668-p/new]
+ 2,068,426,305 (13.12%)  ???:karo_gate_measure_usage::measure::usage_log::read::rows::lines [/ext/builds/scratch/standalone-s3668-p/new]
+ 1,929,800,687 (12.24%)  ???:karo_gate_pace::pace::lines::all [/ext/builds/scratch/standalone-s3668-p/new]
+ 1,880,786,609 (11.93%)  ???:karo_lane_facts::machine_load::ran::stretch [/ext/builds/scratch/standalone-s3668-p/new]
+ 1,830,828,744 (11.61%)  ???:core::slice::memchr::memchr_aligned [/ext/builds/scratch/standalone-s3668-p/new]
+ 1,691,956,755 (10.73%)  ???:serde_json::de::from_str [/ext/builds/scratch/standalone-s3668-p/new]

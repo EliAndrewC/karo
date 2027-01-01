@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file '/karo/.worktrees/b8/specs/open/standalone-tasks/measurements/2027-01-01/callgrind-ttt-day-read/bin-1b796c0739/callgrind.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 3463417279
+Trigger: Program termination
+Profiled target:  /ext/builds/scratch/standalone-s3668-p/new measure ttt --root . --since 2026-12-30T00:00Z --until 2026-12-31T00:00Z (PID 1287070, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                      
+--------------------------------------------------------------------------------
+15,770,133,653 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+1,830,828,744 (11.61%)  ???:core::slice::memchr::memchr_aligned [/ext/builds/scratch/standalone-s3668-p/new]
+  797,086,284 ( 5.05%)  ???:core::str::pattern::TwoWaySearcher::next [/ext/builds/scratch/standalone-s3668-p/new]
+  761,748,156 ( 4.83%)  ???:<serde_json::read::SliceRead as serde_json::read::Read>::ignore_str [/ext/builds/scratch/standalone-s3668-p/new]
+  711,616,173 ( 4.51%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  541,176,910 ( 3.43%)  ???:core::str::converts::from_utf8 [/ext/builds/scratch/standalone-s3668-p/new]
+  531,790,817 ( 3.37%)  ???:core::str::pattern::StrSearcher::new [/ext/builds/scratch/standalone-s3668-p/new]
+  487,668,082 ( 3.09%)  ./string/../sysdeps/x86_64/multiarch/memcmp-avx2-movbe.S:__memcmp_avx2_movbe [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  483,595,114 ( 3.07%)  ???:core::str::<impl str>::split_once [/ext/builds/scratch/standalone-s3668-p/new]
+  457,064,177 ( 2.90%)  ./malloc/./malloc/malloc.c:_int_malloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  456,117,082 ( 2.89%)  ???:karo_lane_facts::machine_load::ran::stretches [/ext/builds/scratch/standalone-s3668-p/new]
+  363,765,858 ( 2.31%)  ???:<&str as core::str::pattern::Pattern>::is_contained_in [/ext/builds/scratch/standalone-s3668-p/new]
+  358,020,123 ( 2.27%)  ???:<serde_json::read::StrRead as serde_json::read::Read>::parse_str [/ext/builds/scratch/standalone-s3668-p/new]
+  351,772,798 ( 2.23%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::calls::kind::{{closure}} [/ext/builds/scratch/standalone-s3668-p/new]
+  321,754,758 ( 2.04%)  ???:<core::hash::sip::Hasher<S> as core::hash::Hasher>::write [/ext/builds/scratch/standalone-s3668-p/new]
+  268,466,308 ( 1.70%)  ???:core::hash::BuildHasher::hash_one [/ext/builds/scratch/standalone-s3668-p/new]
+  260,500,698 ( 1.65%)  ./malloc/./malloc/malloc.c:_int_free_merge_chunk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  243,471,645 ( 1.54%)  ???:memchr::arch::x86_64::avx2::packedpair::Finder::find_impl [/ext/builds/scratch/standalone-s3668-p/new]
+  211,410,250 ( 1.34%)  ???:<serde_json::read::SliceRead as serde_json::read::Read>::parse_str [/ext/builds/scratch/standalone-s3668-p/new]
+  210,656,664 ( 1.34%)  ???:<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match [/ext/builds/scratch/standalone-s3668-p/new]
+  207,016,694 ( 1.31%)  ???:core::str::<impl str>::contains [/ext/builds/scratch/standalone-s3668-p/new]
+  160,070,127 ( 1.02%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::calls::parts [/ext/builds/scratch/standalone-s3668-p/new]
+  158,759,362 ( 1.01%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter'2 [/ext/builds/scratch/standalone-s3668-p/new]
+  154,768,361 ( 0.98%)  ./malloc/./malloc/malloc.c:free [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  144,550,465 ( 0.92%)  ???:core::slice::memchr::memrchr [/ext/builds/scratch/standalone-s3668-p/new]
+  143,841,164 ( 0.91%)  ???:core::ops::function::impls::<impl core::ops::function::FnMut<A> for &mut F>::call_mut [/ext/builds/scratch/standalone-s3668-p/new]
+  135,525,990 ( 0.86%)  ???:<core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::try_fold [/ext/builds/scratch/standalone-s3668-p/new]
+  123,800,240 ( 0.79%)  ???:core::str::<impl str>::trim_start_matches [/ext/builds/scratch/standalone-s3668-p/new]
+  123,174,519 ( 0.78%)  ???:<serde_json::de::MapAccess<R> as serde_core::de::MapAccess>::next_key_seed::has_next_key [/ext/builds/scratch/standalone-s3668-p/new]
+  114,549,979 ( 0.73%)  ./malloc/./malloc/malloc.c:malloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  106,871,462 ( 0.68%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::script::code [/ext/builds/scratch/standalone-s3668-p/new]
+  103,157,371 ( 0.65%)  ???:<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct'2 [/ext/builds/scratch/standalone-s3668-p/new]
+  100,606,694 ( 0.64%)  ???:core::str::iter::SplitInternal<P>::next_back [/ext/builds/scratch/standalone-s3668-p/new]
+   99,279,507 ( 0.63%)  ???:serde_core::de::MapAccess::next_value [/ext/builds/scratch/standalone-s3668-p/new]
+   97,052,274 ( 0.62%)  ???:karo_gate_measure_usage::measure::usage_log::report::ttt::logged::{{closure}} [/ext/builds/scratch/standalone-s3668-p/new]
+   96,361,877 ( 0.61%)  ./malloc/./malloc/malloc.c:_int_free_chunk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   94,908,454 ( 0.60%)  ???:indexmap::map::IndexMap<K,V,S>::get_index_of [/ext/builds/scratch/standalone-s3668-p/new]
+   91,692,899 ( 0.58%)  ???:<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct [/ext/builds/scratch/standalone-s3668-p/new]
+   90,026,784 ( 0.57%)  ./malloc/./malloc/malloc.c:__libc_malloc2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   87,904,185 ( 0.56%)  ./malloc/./malloc/malloc.c:_int_free_maybe_trim [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   82,738,943 ( 0.52%)  ???:karo_os::iso::moment [/ext/builds/scratch/standalone-s3668-p/new]

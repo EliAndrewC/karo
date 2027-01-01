@@ -1,0 +1,6 @@
+binary: /ext/builds/scratch/standalone-s3668-p/new
+command: karo-gate measure ttt --root . --since 2026-12-30T00:00Z --until 2026-12-31T00:00Z
+run from: /karo/.worktrees/b8 (data), the program: /ext/builds/scratch/standalone-s3668-p/new
+instructions (Ir): 15770133653
+output sha256: cfd48fc420c0e89393e1e64574e927b7cdcf3677922502e8f658db100c0b897e
+exit: 0; wall under callgrind: 648 s; measured 2027-01-01T19:19:13Z

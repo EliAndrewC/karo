@@ -4,6 +4,8 @@ use super::super::tests::{brief_at, put, result, row, said as prompt, tasks, tur
 use super::*;
 use karo_os::tempdir::TempDir;
 use serde_json::json;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 fn names(found: &[&(PathBuf, Head)]) -> Vec<String> {
     let stem = |p: &Path| p.file_stem().unwrap().to_string_lossy().into_owned();
@@ -425,6 +427,31 @@ fn a_session_resumed_into_a_new_transcript_counts_the_rows_it_copied_once() {
     let turns: Vec<usize> = got.iter().map(|a| a.turns.len()).collect();
     assert_eq!(turns.iter().sum::<usize>(), 2);
     assert_eq!(got[0].sid, "s1");
+}
+
+// Would catch one task's transcripts read one after another again: the reading of each waits here until the other's has begun.
+#[test]
+fn the_transcripts_of_one_task_are_read_side_by_side() {
+    static BEGUN: AtomicUsize = AtomicUsize::new(0);
+    let dir = TempDir::new("usage-read-beside");
+    for (name, id) in [("s1", "m1"), ("s2", "m2")] {
+        let call = [("a", "Bash", json!({"command": "ls"}))];
+        let turn = turn_at((NOW + 1, id), (1, 0, 0, 1), &call);
+        let rows = [brief_at(NOW, "494", "T1"), turn].join("\n");
+        put(&dir.join(format!("-karo/{name}.jsonl")), &rows);
+    }
+    let index = Index::new(&[dir.to_path_buf()], 0.0);
+    let met = |_: &str, _: &Value| {
+        BEGUN.fetch_add(1, Ordering::SeqCst);
+        let end = Instant::now() + Duration::from_secs(20);
+        while BEGUN.load(Ordering::SeqCst) < 2 && Instant::now() < end {
+            std::thread::yield_now();
+        }
+        f64::from(u8::from(BEGUN.load(Ordering::SeqCst) == 2))
+    };
+    let got = each(&index.of("494", &tasks(&["T1"])), met);
+    let both: Vec<f64> = got.iter().map(|a| a.turns[0].block).collect();
+    assert_eq!(both, [1.0, 1.0]);
 }
 
 // Catches a script written by the `Write` tool whose text, and so its comment line, is not kept (S3222), and the text of every other file held.

@@ -664,8 +664,9 @@ pub fn agents_alone(found: &[&(PathBuf, Head)]) -> Vec<Agent> {
     each(found, |_, _| 0.0)
 }
 
+// Each is read beside the others: only a message met twice is asked of them all, and that comes after.
 fn each(found: &[&(PathBuf, Head)], block: Block) -> Vec<Agent> {
-    let mut all: Vec<Agent> = found.iter().map(|one| read(one, block)).collect();
+    let mut all: Vec<Agent> = beside::each(found, |one| read(one, block));
     let start = |a: &Agent| a.turns.first().map_or(f64::MAX, |t| t.at);
     all.sort_by(|a, b| start(a).total_cmp(&start(b)));
     let mut seen = HashSet::new();
